@@ -246,5 +246,14 @@
     "source-map-js": "^1.2.2",
     "@tiptap/extension-bubble-menu": "3.31.3",
     "@tiptap/extension-floating-menu": "3.31.3"
+  },
+  "allowScripts": {
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.21.5": true,
+    "msw@2.14.6": true,
+    "@swc/core@1.15.33": true,
+    "core-js@3.49.0": true,
+    "cypress@13.17.0": true
   }
 }
