@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, type PluginOption, type UserConfig } from "vite";
+﻿import { defineConfig, loadEnv, type PluginOption, type UserConfig } from "vite";
 import { aliasSupabaseEnv } from "./src/config/supabaseEnvAlias";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
@@ -7,9 +7,9 @@ import { VitePWA } from "vite-plugin-pwa";
 import { visualizer } from "rollup-plugin-visualizer";
 
 /**
- * Carrega o plugin do Sentry só quando SENTRY_AUTH_TOKEN + org/project
- * estão presentes no ambiente de build (produção/CI). Isso mantém o dev
- * local rápido e evita erro em builds sem credenciais.
+ * Carrega o plugin do Sentry sÃ³ quando SENTRY_AUTH_TOKEN + org/project
+ * estÃ£o presentes no ambiente de build (produÃ§Ã£o/CI). Isso mantÃ©m o dev
+ * local rÃ¡pido e evita erro em builds sem credenciais.
  */
 async function loadSentryPlugin(): Promise<PluginOption | null> {
   const { SENTRY_AUTH_TOKEN, SENTRY_ORG, SENTRY_PROJECT } = process.env;
@@ -27,14 +27,14 @@ async function loadSentryPlugin(): Promise<PluginOption | null> {
       telemetry: false,
     });
   } catch {
-    // Plugin não instalado — segue sem upload de sourcemaps.
+    // Plugin nÃ£o instalado â€” segue sem upload de sourcemaps.
     return null;
   }
 }
 
 // https://vitejs.dev/config/
 export default defineConfig(async ({ mode }) => {
-  // Vite lê as VITE_* de process.env DEPOIS de resolver esta função: preencher aqui basta.
+  // Vite lÃª as VITE_* de process.env DEPOIS de resolver esta funÃ§Ã£o: preencher aqui basta.
   Object.assign(
     process.env,
     aliasSupabaseEnv({ ...loadEnv(mode, process.cwd(), ""), ...process.env })
@@ -60,14 +60,14 @@ export default defineConfig(async ({ mode }) => {
       mode === "production" &&
         VitePWA({
           registerType: "autoUpdate",
-          injectRegister: null, // registro é feito pelo wrapper guardado em src/lib/register-sw.ts
+          injectRegister: null, // registro Ã© feito pelo wrapper guardado em src/lib/register-sw.ts
           devOptions: { enabled: false },
           filename: "sw.js",
           includeAssets: ["favicon.ico", "robots.txt", "offline.html"],
           manifest: {
-            name: "WMS - Sistema de Gestão de Armazém",
+            name: "WMS - Sistema de GestÃ£o de ArmazÃ©m",
             short_name: "WMS",
-            description: "Sistema completo de gestão de armazém e logística",
+            description: "Sistema completo de gestÃ£o de armazÃ©m e logÃ­stica",
             id: "/",
             theme_color: "#3b82f6",
             background_color: "#0f172a",
@@ -107,7 +107,7 @@ export default defineConfig(async ({ mode }) => {
             navigateFallback: "/index.html",
             navigateFallbackDenylist: [/^\/~oauth/],
             runtimeCaching: [
-              // HTML navegações — NetworkFirst (nunca cache-first).
+              // HTML navegaÃ§Ãµes â€” NetworkFirst (nunca cache-first).
               {
                 urlPattern: ({ request }) => request.mode === "navigate",
                 handler: "NetworkFirst",
@@ -117,7 +117,7 @@ export default defineConfig(async ({ mode }) => {
                   expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 },
                 },
               },
-              // Assets hasheados (built) — CacheFirst.
+              // Assets hasheados (built) â€” CacheFirst.
               {
                 urlPattern: ({ url, sameOrigin }) =>
                   sameOrigin && /\/assets\/.+\.(js|css|woff2|png|jpg|svg)$/.test(url.pathname),
@@ -176,7 +176,7 @@ export default defineConfig(async ({ mode }) => {
         polyfill: false, // Modern browsers support modulepreload natively
       },
       cssCodeSplit: true,
-      // 'hidden' gera sourcemaps para upload ao Sentry mas não referencia no bundle.
+      // 'hidden' gera sourcemaps para upload ao Sentry mas nÃ£o referencia no bundle.
       sourcemap: (mode === "production" ? "hidden" : false) as "hidden" | false,
       minify: "terser",
       terserOptions: {
@@ -184,7 +184,7 @@ export default defineConfig(async ({ mode }) => {
           drop_console: true,
           drop_debugger: true,
           pure_funcs: ["console.log", "console.debug", "console.info"],
-          passes: 2,
+
         },
         mangle: { safari10: true },
       },
@@ -212,3 +212,4 @@ export default defineConfig(async ({ mode }) => {
   };
   return config;
 });
+
