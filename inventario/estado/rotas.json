@@ -2,10 +2,10 @@
   "format_version": 1,
   "fonte": "scripts/inventario/gerar-rotas.mjs (le src/App.tsx, src/routes/*.tsx, src/config/menu.ts e os imports de cada pagina)",
   "resumo": {
-    "urls": 85,
-    "telas": 84,
+    "urls": 86,
+    "telas": 85,
     "itens_de_menu": 16,
-    "hooks_distintos": 68,
+    "hooks_distintos": 70,
     "problemas": 0
   },
   "urls": [
@@ -354,6 +354,16 @@
       "componente": "Dashboard",
       "arquivo": "src/pages/Dashboard.tsx",
       "declarada_em": "src/App.tsx",
+      "protegida": false,
+      "papeis": [],
+      "permissao": null,
+      "redireciona": null
+    },
+    {
+      "caminho": "/dashboard-gerencial",
+      "componente": "MultiWarehouseDashboardPage",
+      "arquivo": "src/features/multiWarehouse/pages/MultiWarehouseDashboardPage.tsx",
+      "declarada_em": "src/routes/featureRoutes.tsx",
       "protegida": false,
       "papeis": [],
       "permissao": null,
@@ -930,7 +940,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 128,
+      "arquivos_lidos": 129,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -1027,6 +1037,10 @@
         {
           "nome": "useSidebarFavorites",
           "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
         },
         {
           "nome": "useSwipeBack",
@@ -1062,6 +1076,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -1091,7 +1106,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 121,
+      "arquivos_lidos": 122,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -1190,6 +1205,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -1220,6 +1239,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -1270,7 +1290,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 121,
+      "arquivos_lidos": 122,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -1369,6 +1389,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -1398,6 +1422,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -1427,7 +1452,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 1,
+      "arquivos_lidos": 2,
       "hooks": [],
       "buckets": [],
       "edges": [],
@@ -1445,7 +1470,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 121,
+      "arquivos_lidos": 123,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -1500,6 +1525,10 @@
           "arquivo": "src/utils/performance.ts"
         },
         {
+          "nome": "usePermissions",
+          "arquivo": "src/hooks/usePermissions.ts"
+        },
+        {
           "nome": "usePicking",
           "arquivo": "src/features/picking/hooks/usePicking.ts"
         },
@@ -1542,6 +1571,10 @@
         {
           "nome": "useSidebarFavorites",
           "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
         },
         {
           "nome": "useSwipeBack",
@@ -1573,6 +1606,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -1583,12 +1617,15 @@
         "nfe_documents",
         "nfe_items",
         "notificacoes",
+        "permissions",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
         "rastreamento_historico",
+        "role_permissions",
         "romaneios",
-        "tarefas"
+        "tarefas",
+        "user_roles"
       ],
       "imports_quebrados": []
     },
@@ -1602,7 +1639,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 121,
+      "arquivos_lidos": 122,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -1699,6 +1736,10 @@
         {
           "nome": "useSidebarFavorites",
           "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
         },
         {
           "nome": "useSwipeBack",
@@ -1732,6 +1773,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -1761,7 +1803,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 121,
+      "arquivos_lidos": 122,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -1860,6 +1902,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -1889,6 +1935,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -1938,7 +1985,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 121,
+      "arquivos_lidos": 122,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -2037,6 +2084,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -2066,6 +2117,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -2097,7 +2149,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 121,
+      "arquivos_lidos": 122,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -2196,6 +2248,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -2225,6 +2281,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -2254,7 +2311,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 164,
+      "arquivos_lidos": 166,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -2377,6 +2434,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -2414,6 +2475,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -2443,7 +2505,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 175,
+      "arquivos_lidos": 177,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -2562,6 +2624,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -2599,6 +2665,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -2653,7 +2720,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 166,
+      "arquivos_lidos": 168,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -2772,6 +2839,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -2808,6 +2879,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -2838,7 +2910,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 1,
+      "arquivos_lidos": 2,
       "hooks": [],
       "buckets": [],
       "edges": [],
@@ -3031,7 +3103,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 1,
+      "arquivos_lidos": 2,
       "hooks": [],
       "buckets": [],
       "edges": [],
@@ -3051,7 +3123,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 1,
+      "arquivos_lidos": 2,
       "hooks": [],
       "buckets": [],
       "edges": [],
@@ -3089,7 +3161,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 130,
+      "arquivos_lidos": 131,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -3192,6 +3264,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -3225,6 +3301,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -3257,7 +3334,7 @@
         "rotulo": "Configurações",
         "icone": "Settings"
       },
-      "arquivos_lidos": 168,
+      "arquivos_lidos": 170,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -3374,6 +3451,10 @@
         {
           "nome": "useSidebarFavorites",
           "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
         },
         {
           "nome": "useSwipeBack",
@@ -3420,6 +3501,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -3449,7 +3531,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 120,
+      "arquivos_lidos": 121,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -3548,6 +3630,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -3577,6 +3663,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -3609,7 +3696,7 @@
         "rotulo": "Dashboard",
         "icone": "LayoutDashboard"
       },
-      "arquivos_lidos": 164,
+      "arquivos_lidos": 166,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -3728,6 +3815,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -3764,6 +3855,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -3781,6 +3873,31 @@
         "romaneios",
         "tarefas"
       ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/dashboard-gerencial",
+      "url": "/dashboard-gerencial",
+      "componente": "MultiWarehouseDashboardPage",
+      "arquivo": "src/features/multiWarehouse/pages/MultiWarehouseDashboardPage.tsx",
+      "declarada_em": "src/routes/featureRoutes.tsx",
+      "protegida": false,
+      "papeis": [],
+      "permissao": null,
+      "menu": null,
+      "arquivos_lidos": 3,
+      "hooks": [
+        {
+          "nome": "useMultiWarehouseDashboard",
+          "arquivo": "src/features/multiWarehouse/hooks/useMultiWarehouseDashboard.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [
+        "get_multi_warehouse_dashboard"
+      ],
+      "tabelas": [],
       "imports_quebrados": []
     },
     {
@@ -3821,7 +3938,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 169,
+      "arquivos_lidos": 171,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -3944,6 +4061,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -3981,6 +4102,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -4035,7 +4157,7 @@
         "rotulo": "Estoque",
         "icone": "Package"
       },
-      "arquivos_lidos": 134,
+      "arquivos_lidos": 135,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -4134,6 +4256,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -4163,6 +4289,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -4192,7 +4319,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 167,
+      "arquivos_lidos": 169,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -4311,6 +4438,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -4347,6 +4478,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -4377,7 +4509,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 120,
+      "arquivos_lidos": 121,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -4474,6 +4606,10 @@
         {
           "nome": "useSidebarFavorites",
           "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
         },
         {
           "nome": "useSwipeBack",
@@ -4505,6 +4641,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -4534,7 +4671,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 133,
+      "arquivos_lidos": 134,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -4631,6 +4768,10 @@
         {
           "nome": "useSidebarFavorites",
           "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
         },
         {
           "nome": "useSwipeBack",
@@ -4676,6 +4817,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -4705,7 +4847,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 169,
+      "arquivos_lidos": 171,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -4828,6 +4970,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -4864,6 +5010,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -4917,7 +5064,7 @@
         "rotulo": "Gamificação",
         "icone": "Trophy"
       },
-      "arquivos_lidos": 186,
+      "arquivos_lidos": 188,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -5052,6 +5199,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useStreaks",
           "arquivo": "src/hooks/useStreaks.ts"
         },
@@ -5097,6 +5248,7 @@
         "comprovantes_entrega",
         "conquistas_definicoes",
         "conquistas_usuarios",
+        "db_health_snapshots",
         "desafios_diarios",
         "desafios_usuarios",
         "estoque_posicao",
@@ -5176,7 +5328,7 @@
         "rotulo": "Hub Central",
         "icone": "RefreshCw"
       },
-      "arquivos_lidos": 164,
+      "arquivos_lidos": 166,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -5295,6 +5447,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -5331,6 +5487,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -5380,7 +5537,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 174,
+      "arquivos_lidos": 176,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -5503,6 +5660,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -5539,6 +5700,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -5570,7 +5732,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 125,
+      "arquivos_lidos": 126,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -5673,6 +5835,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -5702,6 +5868,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -5732,7 +5899,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 123,
+      "arquivos_lidos": 124,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -5835,6 +6002,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -5865,6 +6036,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -5926,7 +6098,7 @@
         "rotulo": "KPIs",
         "icone": "BarChart3"
       },
-      "arquivos_lidos": 120,
+      "arquivos_lidos": 121,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -6025,6 +6197,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -6054,6 +6230,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -6086,7 +6263,7 @@
         "rotulo": "Lotes",
         "icone": "ClipboardList"
       },
-      "arquivos_lidos": 171,
+      "arquivos_lidos": 173,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -6205,6 +6382,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -6241,6 +6422,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -6270,7 +6452,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 164,
+      "arquivos_lidos": 166,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -6393,6 +6575,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -6429,6 +6615,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -6495,7 +6682,7 @@
         "rotulo": "Movimentação",
         "icone": "ArrowLeftRight"
       },
-      "arquivos_lidos": 163,
+      "arquivos_lidos": 165,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -6614,6 +6801,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -6650,6 +6841,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -6679,7 +6871,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 122,
+      "arquivos_lidos": 123,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -6782,6 +6974,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -6811,6 +7007,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -6837,6 +7034,1973 @@
       "arquivo": "src/pages/OcupacaoVisual.tsx",
       "declarada_em": "src/routes/wmsRoutes.tsx",
       "protegida": false,
+      "papeis": [],
+      "permissao": null,
+      "menu": null,
+      "arquivos_lidos": 170,
+      "hooks": [
+        {
+          "nome": "useAppLayoutState",
+          "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useAtividadeRecente",
+          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
+        },
+        {
+          "nome": "useAuditLog",
+          "arquivo": "src/hooks/useAuditLog.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCurvaABC",
+          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
+        },
+        {
+          "nome": "useDashboard",
+          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
+        },
+        {
+          "nome": "useDebounce",
+          "arquivo": "src/hooks/useDebounce.ts"
+        },
+        {
+          "nome": "useEstoque",
+          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
+        },
+        {
+          "nome": "useGestaoTarefasPage",
+          "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useKeyboardShortcuts",
+          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
+        },
+        {
+          "nome": "useKPIAlerts",
+          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
+        },
+        {
+          "nome": "useKPIsOperacionais",
+          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/useLocalStorage.ts"
+        },
+        {
+          "nome": "useMovimentacoes",
+          "arquivo": "src/hooks/useMovimentacoes.ts"
+        },
+        {
+          "nome": "useOperationalLive",
+          "arquivo": "src/features/analytics/hooks/useOperationalLive.ts"
+        },
+        {
+          "nome": "usePageTransition",
+          "arquivo": "src/hooks/usePageTransition.ts"
+        },
+        {
+          "nome": "usePerformance",
+          "arquivo": "src/utils/performance.ts"
+        },
+        {
+          "nome": "usePicking",
+          "arquivo": "src/features/picking/hooks/usePicking.ts"
+        },
+        {
+          "nome": "usePosicaoDetalhes",
+          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
+        },
+        {
+          "nome": "useProdutos",
+          "arquivo": "src/hooks/useProdutos.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "usePushNotifications",
+          "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "useRealtimeKPIs",
+          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
+        },
+        {
+          "nome": "useRecebimentos",
+          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
+        },
+        {
+          "nome": "useReducedMotion",
+          "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useRomaneios",
+          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
+        },
+        {
+          "nome": "useRoutePreload",
+          "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useScanner",
+          "arquivo": "src/hooks/useScanner.ts"
+        },
+        {
+          "nome": "useSidebarFavorites",
+          "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
+          "nome": "useSwipeBack",
+          "arquivo": "src/hooks/useSwipeBack.ts"
+        },
+        {
+          "nome": "useSwipeGesture",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "useTarefas",
+          "arquivo": "src/hooks/useTarefas.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTransitionContext",
+          "arquivo": "src/contexts/TransitionContext.tsx"
+        },
+        {
+          "nome": "useTriagens",
+          "arquivo": "src/features/quality/hooks/useTriagens.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [
+        "scanner-ocr"
+      ],
+      "rpcs": [
+        "log_audit_event",
+        "move_stock"
+      ],
+      "tabelas": [
+        "alertas_historico",
+        "audit_log",
+        "comprovantes_entrega",
+        "db_health_snapshots",
+        "estoque_posicao",
+        "eventos_picking",
+        "eventos_triagem",
+        "lotes",
+        "metas_kpi",
+        "metricas_dashboard",
+        "metricas_operacionais",
+        "nfe_documents",
+        "nfe_items",
+        "notificacoes",
+        "posicao_status_log",
+        "posicoes_estoque",
+        "produtos",
+        "rastreamento_historico",
+        "romaneios",
+        "tarefas"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/ondas",
+      "url": "/ondas",
+      "componente": "Ondas",
+      "arquivo": "src/pages/Ondas.tsx",
+      "declarada_em": "src/routes/wmsRoutes.tsx",
+      "protegida": true,
+      "papeis": [],
+      "permissao": null,
+      "menu": {
+        "rotulo": "Ondas",
+        "icone": "Waves"
+      },
+      "arquivos_lidos": 175,
+      "hooks": [
+        {
+          "nome": "useAppLayoutState",
+          "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useAtividadeRecente",
+          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
+        },
+        {
+          "nome": "useAuditLog",
+          "arquivo": "src/hooks/useAuditLog.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCurvaABC",
+          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
+        },
+        {
+          "nome": "useDashboard",
+          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
+        },
+        {
+          "nome": "useDebounce",
+          "arquivo": "src/hooks/useDebounce.ts"
+        },
+        {
+          "nome": "useEstoque",
+          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
+        },
+        {
+          "nome": "useGestaoTarefasPage",
+          "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useKeyboardShortcuts",
+          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
+        },
+        {
+          "nome": "useKPIAlerts",
+          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
+        },
+        {
+          "nome": "useKPIsOperacionais",
+          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/useLocalStorage.ts"
+        },
+        {
+          "nome": "useMovimentacoes",
+          "arquivo": "src/hooks/useMovimentacoes.ts"
+        },
+        {
+          "nome": "useOperationalLive",
+          "arquivo": "src/features/analytics/hooks/useOperationalLive.ts"
+        },
+        {
+          "nome": "usePageTransition",
+          "arquivo": "src/hooks/usePageTransition.ts"
+        },
+        {
+          "nome": "usePerformance",
+          "arquivo": "src/utils/performance.ts"
+        },
+        {
+          "nome": "usePicking",
+          "arquivo": "src/features/picking/hooks/usePicking.ts"
+        },
+        {
+          "nome": "usePosicaoDetalhes",
+          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
+        },
+        {
+          "nome": "useProdutos",
+          "arquivo": "src/hooks/useProdutos.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "usePushNotifications",
+          "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "useRealtimeKPIs",
+          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
+        },
+        {
+          "nome": "useRecebimentos",
+          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
+        },
+        {
+          "nome": "useReducedMotion",
+          "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useRomaneios",
+          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
+        },
+        {
+          "nome": "useRoutePreload",
+          "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useScanner",
+          "arquivo": "src/hooks/useScanner.ts"
+        },
+        {
+          "nome": "useSidebarFavorites",
+          "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
+          "nome": "useSwipeBack",
+          "arquivo": "src/hooks/useSwipeBack.ts"
+        },
+        {
+          "nome": "useSwipeGesture",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "useTarefas",
+          "arquivo": "src/hooks/useTarefas.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTransitionContext",
+          "arquivo": "src/contexts/TransitionContext.tsx"
+        },
+        {
+          "nome": "useTriagens",
+          "arquivo": "src/features/quality/hooks/useTriagens.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [
+        "scanner-ocr"
+      ],
+      "rpcs": [
+        "log_audit_event",
+        "move_stock"
+      ],
+      "tabelas": [
+        "alertas_historico",
+        "audit_log",
+        "comprovantes_entrega",
+        "db_health_snapshots",
+        "estoque_posicao",
+        "eventos_picking",
+        "eventos_triagem",
+        "lotes",
+        "metas_kpi",
+        "metricas_dashboard",
+        "metricas_operacionais",
+        "nfe_documents",
+        "nfe_items",
+        "notificacoes",
+        "ondas_separacao",
+        "posicao_status_log",
+        "posicoes_estoque",
+        "produtos",
+        "rastreamento_historico",
+        "romaneios",
+        "tarefas"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/pedidos",
+      "url": "/pedidos",
+      "componente": "OrdersPage",
+      "arquivo": "src/pages/orders/OrdersPage.tsx",
+      "declarada_em": "src/routes/featureRoutes.tsx",
+      "protegida": false,
+      "papeis": [],
+      "permissao": null,
+      "menu": null,
+      "arquivos_lidos": 123,
+      "hooks": [
+        {
+          "nome": "useAppLayoutState",
+          "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useAtividadeRecente",
+          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
+        },
+        {
+          "nome": "useAuditLog",
+          "arquivo": "src/hooks/useAuditLog.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCurvaABC",
+          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
+        },
+        {
+          "nome": "useDashboard",
+          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
+        },
+        {
+          "nome": "useEstoque",
+          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
+        },
+        {
+          "nome": "useKeyboardShortcuts",
+          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
+        },
+        {
+          "nome": "useKPIAlerts",
+          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
+        },
+        {
+          "nome": "useKPIsOperacionais",
+          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/useLocalStorage.ts"
+        },
+        {
+          "nome": "usePageTransition",
+          "arquivo": "src/hooks/usePageTransition.ts"
+        },
+        {
+          "nome": "usePerformance",
+          "arquivo": "src/utils/performance.ts"
+        },
+        {
+          "nome": "usePicking",
+          "arquivo": "src/features/picking/hooks/usePicking.ts"
+        },
+        {
+          "nome": "usePosicaoDetalhes",
+          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "usePushNotifications",
+          "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "useRealtimeKPIs",
+          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
+        },
+        {
+          "nome": "useRecebimentos",
+          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
+        },
+        {
+          "nome": "useReducedMotion",
+          "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useRomaneios",
+          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
+        },
+        {
+          "nome": "useRoutePreload",
+          "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useScanner",
+          "arquivo": "src/hooks/useScanner.ts"
+        },
+        {
+          "nome": "useSidebarFavorites",
+          "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
+          "nome": "useSwipeBack",
+          "arquivo": "src/hooks/useSwipeBack.ts"
+        },
+        {
+          "nome": "useSwipeGesture",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTransitionContext",
+          "arquivo": "src/contexts/TransitionContext.tsx"
+        },
+        {
+          "nome": "useTriagens",
+          "arquivo": "src/features/quality/hooks/useTriagens.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [
+        "log_audit_event"
+      ],
+      "tabelas": [
+        "alertas_historico",
+        "audit_log",
+        "comprovantes_entrega",
+        "db_health_snapshots",
+        "estoque_posicao",
+        "eventos_picking",
+        "eventos_triagem",
+        "lotes",
+        "metas_kpi",
+        "metricas_dashboard",
+        "metricas_operacionais",
+        "nfe_documents",
+        "nfe_items",
+        "notificacoes",
+        "order_items",
+        "orders",
+        "posicao_status_log",
+        "posicoes_estoque",
+        "produtos",
+        "rastreamento_historico",
+        "romaneios",
+        "tarefas"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/pedidos/:id",
+      "url": "/pedidos/:id",
+      "componente": "OrderDetailPage",
+      "arquivo": "src/pages/orders/OrderDetailPage.tsx",
+      "declarada_em": "src/routes/featureRoutes.tsx",
+      "protegida": false,
+      "papeis": [],
+      "permissao": null,
+      "menu": null,
+      "arquivos_lidos": 1,
+      "hooks": [],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [],
+      "tabelas": [],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/perfil",
+      "url": "/perfil",
+      "componente": "ProfilePage",
+      "arquivo": "src/pages/profile/ProfilePage.tsx",
+      "declarada_em": "src/routes/featureRoutes.tsx",
+      "protegida": false,
+      "papeis": [],
+      "permissao": null,
+      "menu": null,
+      "arquivos_lidos": 122,
+      "hooks": [
+        {
+          "nome": "useAppLayoutState",
+          "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useAtividadeRecente",
+          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
+        },
+        {
+          "nome": "useAuditLog",
+          "arquivo": "src/hooks/useAuditLog.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCurvaABC",
+          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
+        },
+        {
+          "nome": "useDashboard",
+          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
+        },
+        {
+          "nome": "useEstoque",
+          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
+        },
+        {
+          "nome": "useKeyboardShortcuts",
+          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
+        },
+        {
+          "nome": "useKPIAlerts",
+          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
+        },
+        {
+          "nome": "useKPIsOperacionais",
+          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/useLocalStorage.ts"
+        },
+        {
+          "nome": "usePageTransition",
+          "arquivo": "src/hooks/usePageTransition.ts"
+        },
+        {
+          "nome": "usePerformance",
+          "arquivo": "src/utils/performance.ts"
+        },
+        {
+          "nome": "usePicking",
+          "arquivo": "src/features/picking/hooks/usePicking.ts"
+        },
+        {
+          "nome": "usePosicaoDetalhes",
+          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "usePushNotifications",
+          "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "useRealtimeKPIs",
+          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
+        },
+        {
+          "nome": "useRecebimentos",
+          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
+        },
+        {
+          "nome": "useReducedMotion",
+          "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useRomaneios",
+          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
+        },
+        {
+          "nome": "useRoutePreload",
+          "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useScanner",
+          "arquivo": "src/hooks/useScanner.ts"
+        },
+        {
+          "nome": "useSidebarFavorites",
+          "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
+          "nome": "useSwipeBack",
+          "arquivo": "src/hooks/useSwipeBack.ts"
+        },
+        {
+          "nome": "useSwipeGesture",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTransitionContext",
+          "arquivo": "src/contexts/TransitionContext.tsx"
+        },
+        {
+          "nome": "useTriagens",
+          "arquivo": "src/features/quality/hooks/useTriagens.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [
+        "log_audit_event"
+      ],
+      "tabelas": [
+        "alertas_historico",
+        "audit_log",
+        "comprovantes_entrega",
+        "db_health_snapshots",
+        "estoque_posicao",
+        "eventos_picking",
+        "eventos_triagem",
+        "lotes",
+        "metas_kpi",
+        "metricas_dashboard",
+        "metricas_operacionais",
+        "nfe_documents",
+        "nfe_items",
+        "notificacoes",
+        "posicao_status_log",
+        "posicoes_estoque",
+        "produtos",
+        "rastreamento_historico",
+        "romaneios",
+        "tarefas"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/picking",
+      "url": "/picking",
+      "componente": "PickingPage",
+      "arquivo": "src/features/picking/pages/PickingPage.tsx",
+      "declarada_em": "src/routes/wmsRoutes.tsx",
+      "protegida": false,
+      "papeis": [],
+      "permissao": null,
+      "menu": null,
+      "arquivos_lidos": 121,
+      "hooks": [
+        {
+          "nome": "useAppLayoutState",
+          "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useAtividadeRecente",
+          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
+        },
+        {
+          "nome": "useAuditLog",
+          "arquivo": "src/hooks/useAuditLog.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCurvaABC",
+          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
+        },
+        {
+          "nome": "useDashboard",
+          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
+        },
+        {
+          "nome": "useEstoque",
+          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
+        },
+        {
+          "nome": "useKeyboardShortcuts",
+          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
+        },
+        {
+          "nome": "useKPIAlerts",
+          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
+        },
+        {
+          "nome": "useKPIsOperacionais",
+          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/useLocalStorage.ts"
+        },
+        {
+          "nome": "usePageTransition",
+          "arquivo": "src/hooks/usePageTransition.ts"
+        },
+        {
+          "nome": "usePerformance",
+          "arquivo": "src/utils/performance.ts"
+        },
+        {
+          "nome": "usePicking",
+          "arquivo": "src/features/picking/hooks/usePicking.ts"
+        },
+        {
+          "nome": "usePosicaoDetalhes",
+          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "usePushNotifications",
+          "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "useRealtimeKPIs",
+          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
+        },
+        {
+          "nome": "useRecebimentos",
+          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
+        },
+        {
+          "nome": "useReducedMotion",
+          "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useRomaneios",
+          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
+        },
+        {
+          "nome": "useRoutePreload",
+          "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useScanner",
+          "arquivo": "src/hooks/useScanner.ts"
+        },
+        {
+          "nome": "useSidebarFavorites",
+          "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
+          "nome": "useSwipeBack",
+          "arquivo": "src/hooks/useSwipeBack.ts"
+        },
+        {
+          "nome": "useSwipeGesture",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTransitionContext",
+          "arquivo": "src/contexts/TransitionContext.tsx"
+        },
+        {
+          "nome": "useTriagens",
+          "arquivo": "src/features/quality/hooks/useTriagens.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [
+        "log_audit_event"
+      ],
+      "tabelas": [
+        "alertas_historico",
+        "audit_log",
+        "comprovantes_entrega",
+        "db_health_snapshots",
+        "estoque_posicao",
+        "eventos_picking",
+        "eventos_triagem",
+        "lotes",
+        "metas_kpi",
+        "metricas_dashboard",
+        "metricas_operacionais",
+        "nfe_documents",
+        "nfe_items",
+        "notificacoes",
+        "posicao_status_log",
+        "posicoes_estoque",
+        "produtos",
+        "rastreamento_historico",
+        "romaneios",
+        "tarefas"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/posicoes",
+      "url": "/posicoes",
+      "componente": "Posicoes",
+      "arquivo": "src/pages/Posicoes.tsx",
+      "declarada_em": "src/routes/wmsRoutes.tsx",
+      "protegida": true,
+      "papeis": [],
+      "permissao": null,
+      "menu": {
+        "rotulo": "Posições",
+        "icone": "MapPin"
+      },
+      "arquivos_lidos": 164,
+      "hooks": [
+        {
+          "nome": "useAppLayoutState",
+          "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useAtividadeRecente",
+          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
+        },
+        {
+          "nome": "useAuditLog",
+          "arquivo": "src/hooks/useAuditLog.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCurvaABC",
+          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
+        },
+        {
+          "nome": "useDashboard",
+          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
+        },
+        {
+          "nome": "useDebounce",
+          "arquivo": "src/hooks/useDebounce.ts"
+        },
+        {
+          "nome": "useEstoque",
+          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
+        },
+        {
+          "nome": "useGestaoTarefasPage",
+          "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useKeyboardShortcuts",
+          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
+        },
+        {
+          "nome": "useKPIAlerts",
+          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
+        },
+        {
+          "nome": "useKPIsOperacionais",
+          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/useLocalStorage.ts"
+        },
+        {
+          "nome": "useMovimentacoes",
+          "arquivo": "src/hooks/useMovimentacoes.ts"
+        },
+        {
+          "nome": "useOperationalLive",
+          "arquivo": "src/features/analytics/hooks/useOperationalLive.ts"
+        },
+        {
+          "nome": "usePageTransition",
+          "arquivo": "src/hooks/usePageTransition.ts"
+        },
+        {
+          "nome": "usePerformance",
+          "arquivo": "src/utils/performance.ts"
+        },
+        {
+          "nome": "usePicking",
+          "arquivo": "src/features/picking/hooks/usePicking.ts"
+        },
+        {
+          "nome": "usePosicaoDetalhes",
+          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
+        },
+        {
+          "nome": "useProdutos",
+          "arquivo": "src/hooks/useProdutos.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "usePushNotifications",
+          "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "useRealtimeKPIs",
+          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
+        },
+        {
+          "nome": "useRecebimentos",
+          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
+        },
+        {
+          "nome": "useReducedMotion",
+          "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useRomaneios",
+          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
+        },
+        {
+          "nome": "useRoutePreload",
+          "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useScanner",
+          "arquivo": "src/hooks/useScanner.ts"
+        },
+        {
+          "nome": "useSidebarFavorites",
+          "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
+          "nome": "useSwipeBack",
+          "arquivo": "src/hooks/useSwipeBack.ts"
+        },
+        {
+          "nome": "useSwipeGesture",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "useTarefas",
+          "arquivo": "src/hooks/useTarefas.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTransitionContext",
+          "arquivo": "src/contexts/TransitionContext.tsx"
+        },
+        {
+          "nome": "useTriagens",
+          "arquivo": "src/features/quality/hooks/useTriagens.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [
+        "scanner-ocr"
+      ],
+      "rpcs": [
+        "log_audit_event",
+        "move_stock"
+      ],
+      "tabelas": [
+        "alertas_historico",
+        "audit_log",
+        "comprovantes_entrega",
+        "db_health_snapshots",
+        "estoque_posicao",
+        "eventos_picking",
+        "eventos_triagem",
+        "lotes",
+        "metas_kpi",
+        "metricas_dashboard",
+        "metricas_operacionais",
+        "nfe_documents",
+        "nfe_items",
+        "notificacoes",
+        "posicao_status_log",
+        "posicoes_estoque",
+        "produtos",
+        "rastreamento_historico",
+        "romaneios",
+        "tarefas"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/previsao-demanda",
+      "url": "/previsao-demanda",
+      "componente": "PrevisaoDemandaIA",
+      "arquivo": "src/features/analytics/pages/DemandForecastPage.tsx",
+      "declarada_em": "src/routes/featureRoutes.tsx",
+      "protegida": true,
+      "papeis": [],
+      "permissao": null,
+      "menu": null,
+      "arquivos_lidos": 123,
+      "hooks": [
+        {
+          "nome": "useAppLayoutState",
+          "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useAtividadeRecente",
+          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
+        },
+        {
+          "nome": "useAuditLog",
+          "arquivo": "src/hooks/useAuditLog.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCurvaABC",
+          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
+        },
+        {
+          "nome": "useDashboard",
+          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
+        },
+        {
+          "nome": "useDemandForecast",
+          "arquivo": "src/features/analytics/hooks/useDemandForecast.ts"
+        },
+        {
+          "nome": "useEstoque",
+          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
+        },
+        {
+          "nome": "useKeyboardShortcuts",
+          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
+        },
+        {
+          "nome": "useKPIAlerts",
+          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
+        },
+        {
+          "nome": "useKPIsOperacionais",
+          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/useLocalStorage.ts"
+        },
+        {
+          "nome": "usePageTransition",
+          "arquivo": "src/hooks/usePageTransition.ts"
+        },
+        {
+          "nome": "usePerformance",
+          "arquivo": "src/utils/performance.ts"
+        },
+        {
+          "nome": "usePicking",
+          "arquivo": "src/features/picking/hooks/usePicking.ts"
+        },
+        {
+          "nome": "usePosicaoDetalhes",
+          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "usePushNotifications",
+          "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "useRealtimeKPIs",
+          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
+        },
+        {
+          "nome": "useRecebimentos",
+          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
+        },
+        {
+          "nome": "useReducedMotion",
+          "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useRomaneios",
+          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
+        },
+        {
+          "nome": "useRoutePreload",
+          "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useScanner",
+          "arquivo": "src/hooks/useScanner.ts"
+        },
+        {
+          "nome": "useSidebarFavorites",
+          "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
+          "nome": "useSwipeBack",
+          "arquivo": "src/hooks/useSwipeBack.ts"
+        },
+        {
+          "nome": "useSwipeGesture",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTransitionContext",
+          "arquivo": "src/contexts/TransitionContext.tsx"
+        },
+        {
+          "nome": "useTriagens",
+          "arquivo": "src/features/quality/hooks/useTriagens.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [
+        "log_audit_event"
+      ],
+      "tabelas": [
+        "alertas_historico",
+        "audit_log",
+        "comprovantes_entrega",
+        "db_health_snapshots",
+        "estoque_posicao",
+        "eventos_picking",
+        "eventos_triagem",
+        "lotes",
+        "metas_kpi",
+        "metricas_dashboard",
+        "metricas_operacionais",
+        "nfe_documents",
+        "nfe_items",
+        "notificacoes",
+        "posicao_status_log",
+        "posicoes_estoque",
+        "produtos",
+        "rastreamento_historico",
+        "romaneios",
+        "tarefas"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/produtividade",
+      "url": "/produtividade",
+      "componente": "Produtividade",
+      "arquivo": "src/pages/Produtividade.tsx",
+      "declarada_em": "src/routes/analyticsRoutes.tsx",
+      "protegida": true,
+      "papeis": [],
+      "permissao": null,
+      "menu": null,
+      "arquivos_lidos": 171,
+      "hooks": [
+        {
+          "nome": "useAppLayoutState",
+          "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useAtividadeRecente",
+          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
+        },
+        {
+          "nome": "useAuditLog",
+          "arquivo": "src/hooks/useAuditLog.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCurvaABC",
+          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
+        },
+        {
+          "nome": "useDashboard",
+          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
+        },
+        {
+          "nome": "useDebounce",
+          "arquivo": "src/hooks/useDebounce.ts"
+        },
+        {
+          "nome": "useEstoque",
+          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
+        },
+        {
+          "nome": "useGestaoTarefasPage",
+          "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useKeyboardShortcuts",
+          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
+        },
+        {
+          "nome": "useKPIAlerts",
+          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
+        },
+        {
+          "nome": "useKPIsOperacionais",
+          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/useLocalStorage.ts"
+        },
+        {
+          "nome": "useMovimentacoes",
+          "arquivo": "src/hooks/useMovimentacoes.ts"
+        },
+        {
+          "nome": "useOperationalLive",
+          "arquivo": "src/features/analytics/hooks/useOperationalLive.ts"
+        },
+        {
+          "nome": "usePageTransition",
+          "arquivo": "src/hooks/usePageTransition.ts"
+        },
+        {
+          "nome": "usePerformance",
+          "arquivo": "src/utils/performance.ts"
+        },
+        {
+          "nome": "usePicking",
+          "arquivo": "src/features/picking/hooks/usePicking.ts"
+        },
+        {
+          "nome": "usePosicaoDetalhes",
+          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
+        },
+        {
+          "nome": "useProdutividade",
+          "arquivo": "src/hooks/useProdutividade.ts"
+        },
+        {
+          "nome": "useProdutos",
+          "arquivo": "src/hooks/useProdutos.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "usePushNotifications",
+          "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "useRealtimeKPIs",
+          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
+        },
+        {
+          "nome": "useRecebimentos",
+          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
+        },
+        {
+          "nome": "useReducedMotion",
+          "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useRomaneios",
+          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
+        },
+        {
+          "nome": "useRoutePreload",
+          "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useScanner",
+          "arquivo": "src/hooks/useScanner.ts"
+        },
+        {
+          "nome": "useSidebarFavorites",
+          "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
+          "nome": "useSwipeBack",
+          "arquivo": "src/hooks/useSwipeBack.ts"
+        },
+        {
+          "nome": "useSwipeGesture",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "useTarefas",
+          "arquivo": "src/hooks/useTarefas.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTransitionContext",
+          "arquivo": "src/contexts/TransitionContext.tsx"
+        },
+        {
+          "nome": "useTriagens",
+          "arquivo": "src/features/quality/hooks/useTriagens.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [
+        "scanner-ocr"
+      ],
+      "rpcs": [
+        "log_audit_event",
+        "move_stock"
+      ],
+      "tabelas": [
+        "alertas_historico",
+        "audit_log",
+        "comprovantes_entrega",
+        "db_health_snapshots",
+        "estoque_posicao",
+        "eventos_picking",
+        "eventos_triagem",
+        "gamificacao_usuarios",
+        "lotes",
+        "metas_kpi",
+        "metricas_dashboard",
+        "metricas_operacionais",
+        "nfe_documents",
+        "nfe_items",
+        "notificacoes",
+        "posicao_status_log",
+        "posicoes_estoque",
+        "produtos",
+        "profiles",
+        "rastreamento_historico",
+        "romaneios",
+        "tarefas",
+        "user_roles"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/produtos",
+      "url": "/produtos",
+      "componente": "Produtos",
+      "arquivo": "src/pages/Produtos.tsx",
+      "declarada_em": "src/routes/wmsRoutes.tsx",
+      "protegida": false,
+      "papeis": [],
+      "permissao": null,
+      "menu": {
+        "rotulo": "Produtos",
+        "icone": "Layers"
+      },
+      "arquivos_lidos": 165,
+      "hooks": [
+        {
+          "nome": "useAppLayoutState",
+          "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useAtividadeRecente",
+          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
+        },
+        {
+          "nome": "useAuditLog",
+          "arquivo": "src/hooks/useAuditLog.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCurvaABC",
+          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
+        },
+        {
+          "nome": "useDashboard",
+          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
+        },
+        {
+          "nome": "useDebounce",
+          "arquivo": "src/hooks/useDebounce.ts"
+        },
+        {
+          "nome": "useEstoque",
+          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
+        },
+        {
+          "nome": "useGestaoTarefasPage",
+          "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useKeyboardShortcuts",
+          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
+        },
+        {
+          "nome": "useKPIAlerts",
+          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
+        },
+        {
+          "nome": "useKPIsOperacionais",
+          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/useLocalStorage.ts"
+        },
+        {
+          "nome": "useMovimentacoes",
+          "arquivo": "src/hooks/useMovimentacoes.ts"
+        },
+        {
+          "nome": "useOperationalLive",
+          "arquivo": "src/features/analytics/hooks/useOperationalLive.ts"
+        },
+        {
+          "nome": "usePageTransition",
+          "arquivo": "src/hooks/usePageTransition.ts"
+        },
+        {
+          "nome": "usePerformance",
+          "arquivo": "src/utils/performance.ts"
+        },
+        {
+          "nome": "usePicking",
+          "arquivo": "src/features/picking/hooks/usePicking.ts"
+        },
+        {
+          "nome": "usePosicaoDetalhes",
+          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
+        },
+        {
+          "nome": "useProdutos",
+          "arquivo": "src/hooks/useProdutos.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "usePushNotifications",
+          "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "useRealtimeKPIs",
+          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
+        },
+        {
+          "nome": "useRecebimentos",
+          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
+        },
+        {
+          "nome": "useReducedMotion",
+          "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useRomaneios",
+          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
+        },
+        {
+          "nome": "useRoutePreload",
+          "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useScanner",
+          "arquivo": "src/hooks/useScanner.ts"
+        },
+        {
+          "nome": "useSidebarFavorites",
+          "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
+          "nome": "useSwipeBack",
+          "arquivo": "src/hooks/useSwipeBack.ts"
+        },
+        {
+          "nome": "useSwipeGesture",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "useTarefas",
+          "arquivo": "src/hooks/useTarefas.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTransitionContext",
+          "arquivo": "src/contexts/TransitionContext.tsx"
+        },
+        {
+          "nome": "useTriagens",
+          "arquivo": "src/features/quality/hooks/useTriagens.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [
+        "scanner-ocr"
+      ],
+      "rpcs": [
+        "log_audit_event",
+        "move_stock"
+      ],
+      "tabelas": [
+        "alertas_historico",
+        "audit_log",
+        "comprovantes_entrega",
+        "db_health_snapshots",
+        "estoque_posicao",
+        "eventos_picking",
+        "eventos_triagem",
+        "lotes",
+        "metas_kpi",
+        "metricas_dashboard",
+        "metricas_operacionais",
+        "nfe_documents",
+        "nfe_items",
+        "notificacoes",
+        "posicao_status_log",
+        "posicoes_estoque",
+        "produtos",
+        "rastreamento_historico",
+        "romaneios",
+        "tarefas"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/putaway",
+      "url": "/putaway",
+      "componente": "PutawayPage",
+      "arquivo": "src/pages/putaway/PutawayPage.tsx",
+      "declarada_em": "src/routes/wmsRoutes.tsx",
+      "protegida": false,
+      "papeis": [],
+      "permissao": null,
+      "menu": null,
+      "arquivos_lidos": 123,
+      "hooks": [
+        {
+          "nome": "useAppLayoutState",
+          "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useAtividadeRecente",
+          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
+        },
+        {
+          "nome": "useAuditLog",
+          "arquivo": "src/hooks/useAuditLog.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCurvaABC",
+          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
+        },
+        {
+          "nome": "useDashboard",
+          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
+        },
+        {
+          "nome": "useEstoque",
+          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
+        },
+        {
+          "nome": "useKeyboardShortcuts",
+          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
+        },
+        {
+          "nome": "useKPIAlerts",
+          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
+        },
+        {
+          "nome": "useKPIsOperacionais",
+          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/useLocalStorage.ts"
+        },
+        {
+          "nome": "usePageTransition",
+          "arquivo": "src/hooks/usePageTransition.ts"
+        },
+        {
+          "nome": "usePerformance",
+          "arquivo": "src/utils/performance.ts"
+        },
+        {
+          "nome": "usePicking",
+          "arquivo": "src/features/picking/hooks/usePicking.ts"
+        },
+        {
+          "nome": "usePosicaoDetalhes",
+          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "usePushNotifications",
+          "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "usePutaway",
+          "arquivo": "src/hooks/usePutaway.ts"
+        },
+        {
+          "nome": "useRealtimeKPIs",
+          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
+        },
+        {
+          "nome": "useRecebimentos",
+          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
+        },
+        {
+          "nome": "useReducedMotion",
+          "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useRomaneios",
+          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
+        },
+        {
+          "nome": "useRoutePreload",
+          "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useScanner",
+          "arquivo": "src/hooks/useScanner.ts"
+        },
+        {
+          "nome": "useSidebarFavorites",
+          "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
+          "nome": "useSwipeBack",
+          "arquivo": "src/hooks/useSwipeBack.ts"
+        },
+        {
+          "nome": "useSwipeGesture",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTransitionContext",
+          "arquivo": "src/contexts/TransitionContext.tsx"
+        },
+        {
+          "nome": "useTriagens",
+          "arquivo": "src/features/quality/hooks/useTriagens.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [
+        "log_audit_event"
+      ],
+      "tabelas": [
+        "alertas_historico",
+        "audit_log",
+        "comprovantes_entrega",
+        "db_health_snapshots",
+        "estoque_posicao",
+        "eventos_picking",
+        "eventos_triagem",
+        "lotes",
+        "metas_kpi",
+        "metricas_dashboard",
+        "metricas_operacionais",
+        "nfe_documents",
+        "nfe_items",
+        "notificacoes",
+        "posicao_status_log",
+        "posicoes_estoque",
+        "produtos",
+        "rastreamento_historico",
+        "romaneios",
+        "tarefas"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/qualidade",
+      "url": "/qualidade",
+      "componente": "QualityPage",
+      "arquivo": "src/pages/quality/QualityPage.tsx",
+      "declarada_em": "src/routes/wmsRoutes.tsx",
+      "protegida": false,
+      "papeis": [],
+      "permissao": null,
+      "menu": null,
+      "arquivos_lidos": 123,
+      "hooks": [
+        {
+          "nome": "useAppLayoutState",
+          "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useAtividadeRecente",
+          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
+        },
+        {
+          "nome": "useAuditLog",
+          "arquivo": "src/hooks/useAuditLog.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCurvaABC",
+          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
+        },
+        {
+          "nome": "useDashboard",
+          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
+        },
+        {
+          "nome": "useEstoque",
+          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
+        },
+        {
+          "nome": "useKeyboardShortcuts",
+          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
+        },
+        {
+          "nome": "useKPIAlerts",
+          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
+        },
+        {
+          "nome": "useKPIsOperacionais",
+          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/useLocalStorage.ts"
+        },
+        {
+          "nome": "usePageTransition",
+          "arquivo": "src/hooks/usePageTransition.ts"
+        },
+        {
+          "nome": "usePerformance",
+          "arquivo": "src/utils/performance.ts"
+        },
+        {
+          "nome": "usePicking",
+          "arquivo": "src/features/picking/hooks/usePicking.ts"
+        },
+        {
+          "nome": "usePosicaoDetalhes",
+          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "usePushNotifications",
+          "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "useQualityControl",
+          "arquivo": "src/hooks/useQualityControl.ts"
+        },
+        {
+          "nome": "useRealtimeKPIs",
+          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
+        },
+        {
+          "nome": "useRecebimentos",
+          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
+        },
+        {
+          "nome": "useReducedMotion",
+          "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useRomaneios",
+          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
+        },
+        {
+          "nome": "useRoutePreload",
+          "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useScanner",
+          "arquivo": "src/hooks/useScanner.ts"
+        },
+        {
+          "nome": "useSidebarFavorites",
+          "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
+          "nome": "useSwipeBack",
+          "arquivo": "src/hooks/useSwipeBack.ts"
+        },
+        {
+          "nome": "useSwipeGesture",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTransitionContext",
+          "arquivo": "src/contexts/TransitionContext.tsx"
+        },
+        {
+          "nome": "useTriagens",
+          "arquivo": "src/features/quality/hooks/useTriagens.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [
+        "log_audit_event"
+      ],
+      "tabelas": [
+        "alertas_historico",
+        "audit_log",
+        "comprovantes_entrega",
+        "db_health_snapshots",
+        "estoque_posicao",
+        "eventos_picking",
+        "eventos_triagem",
+        "inspecoes_qualidade",
+        "lotes",
+        "metas_kpi",
+        "metricas_dashboard",
+        "metricas_operacionais",
+        "nfe_documents",
+        "nfe_items",
+        "notificacoes",
+        "posicao_status_log",
+        "posicoes_estoque",
+        "produtos",
+        "rastreamento_historico",
+        "romaneios",
+        "tarefas"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/rastreabilidade",
+      "url": "/rastreabilidade",
+      "componente": "Rastreabilidade",
+      "arquivo": "src/pages/Rastreabilidade.tsx",
+      "declarada_em": "src/routes/analyticsRoutes.tsx",
+      "protegida": true,
       "papeis": [],
       "permissao": null,
       "menu": null,
@@ -6959,6 +9123,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -6995,6 +9163,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -7015,17 +9184,396 @@
       "imports_quebrados": []
     },
     {
-      "id": "/ondas",
-      "url": "/ondas",
-      "componente": "Ondas",
-      "arquivo": "src/pages/Ondas.tsx",
+      "id": "/recebimento",
+      "url": "/recebimento",
+      "componente": "Recebimento",
+      "arquivo": "src/features/receiving/pages/RecebimentoPage.tsx",
       "declarada_em": "src/routes/wmsRoutes.tsx",
+      "protegida": false,
+      "papeis": [],
+      "permissao": null,
+      "menu": {
+        "rotulo": "Recebimento",
+        "icone": "Truck"
+      },
+      "arquivos_lidos": 130,
+      "hooks": [
+        {
+          "nome": "useAppLayoutState",
+          "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useAtividadeRecente",
+          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
+        },
+        {
+          "nome": "useAuditLog",
+          "arquivo": "src/hooks/useAuditLog.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCurvaABC",
+          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
+        },
+        {
+          "nome": "useDashboard",
+          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
+        },
+        {
+          "nome": "useEstoque",
+          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
+        },
+        {
+          "nome": "useKeyboardShortcuts",
+          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
+        },
+        {
+          "nome": "useKPIAlerts",
+          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
+        },
+        {
+          "nome": "useKPIsOperacionais",
+          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/useLocalStorage.ts"
+        },
+        {
+          "nome": "usePageTransition",
+          "arquivo": "src/hooks/usePageTransition.ts"
+        },
+        {
+          "nome": "usePerformance",
+          "arquivo": "src/utils/performance.ts"
+        },
+        {
+          "nome": "usePicking",
+          "arquivo": "src/features/picking/hooks/usePicking.ts"
+        },
+        {
+          "nome": "usePosicaoDetalhes",
+          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "usePushNotifications",
+          "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "useRealtimeKPIs",
+          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
+        },
+        {
+          "nome": "useRecebimentos",
+          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
+        },
+        {
+          "nome": "useReducedMotion",
+          "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useRomaneios",
+          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
+        },
+        {
+          "nome": "useRoutePreload",
+          "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useScanner",
+          "arquivo": "src/hooks/useScanner.ts"
+        },
+        {
+          "nome": "useSidebarFavorites",
+          "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
+          "nome": "useSwipeBack",
+          "arquivo": "src/hooks/useSwipeBack.ts"
+        },
+        {
+          "nome": "useSwipeGesture",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTransitionContext",
+          "arquivo": "src/contexts/TransitionContext.tsx"
+        },
+        {
+          "nome": "useTriagens",
+          "arquivo": "src/features/quality/hooks/useTriagens.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [
+        "log_audit_event"
+      ],
+      "tabelas": [
+        "alertas_historico",
+        "audit_log",
+        "comprovantes_entrega",
+        "db_health_snapshots",
+        "estoque_posicao",
+        "eventos_picking",
+        "eventos_triagem",
+        "lotes",
+        "metas_kpi",
+        "metricas_dashboard",
+        "metricas_operacionais",
+        "nfe_documents",
+        "nfe_items",
+        "notificacoes",
+        "posicao_status_log",
+        "posicoes_estoque",
+        "produtos",
+        "rastreamento_historico",
+        "romaneios",
+        "tarefas"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/relatorios",
+      "url": "/relatorios",
+      "componente": "Relatorios",
+      "arquivo": "src/pages/Relatorios.tsx",
+      "declarada_em": "src/routes/analyticsRoutes.tsx",
       "protegida": true,
       "papeis": [],
       "permissao": null,
       "menu": {
-        "rotulo": "Ondas",
-        "icone": "Waves"
+        "rotulo": "Relatórios",
+        "icone": "FileText"
+      },
+      "arquivos_lidos": 165,
+      "hooks": [
+        {
+          "nome": "useAppLayoutState",
+          "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useAtividadeRecente",
+          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
+        },
+        {
+          "nome": "useAuditLog",
+          "arquivo": "src/hooks/useAuditLog.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCurvaABC",
+          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
+        },
+        {
+          "nome": "useDashboard",
+          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
+        },
+        {
+          "nome": "useDebounce",
+          "arquivo": "src/hooks/useDebounce.ts"
+        },
+        {
+          "nome": "useEstoque",
+          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
+        },
+        {
+          "nome": "useGestaoTarefasPage",
+          "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useKeyboardShortcuts",
+          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
+        },
+        {
+          "nome": "useKPIAlerts",
+          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
+        },
+        {
+          "nome": "useKPIsOperacionais",
+          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/useLocalStorage.ts"
+        },
+        {
+          "nome": "useMovimentacoes",
+          "arquivo": "src/hooks/useMovimentacoes.ts"
+        },
+        {
+          "nome": "useOperationalLive",
+          "arquivo": "src/features/analytics/hooks/useOperationalLive.ts"
+        },
+        {
+          "nome": "usePageTransition",
+          "arquivo": "src/hooks/usePageTransition.ts"
+        },
+        {
+          "nome": "usePerformance",
+          "arquivo": "src/utils/performance.ts"
+        },
+        {
+          "nome": "usePicking",
+          "arquivo": "src/features/picking/hooks/usePicking.ts"
+        },
+        {
+          "nome": "usePosicaoDetalhes",
+          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
+        },
+        {
+          "nome": "useProdutos",
+          "arquivo": "src/hooks/useProdutos.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "usePushNotifications",
+          "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "useRealtimeKPIs",
+          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
+        },
+        {
+          "nome": "useRecebimentos",
+          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
+        },
+        {
+          "nome": "useReducedMotion",
+          "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useRomaneios",
+          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
+        },
+        {
+          "nome": "useRoutePreload",
+          "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useScanner",
+          "arquivo": "src/hooks/useScanner.ts"
+        },
+        {
+          "nome": "useSidebarFavorites",
+          "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
+          "nome": "useSwipeBack",
+          "arquivo": "src/hooks/useSwipeBack.ts"
+        },
+        {
+          "nome": "useSwipeGesture",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "useTarefas",
+          "arquivo": "src/hooks/useTarefas.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTransitionContext",
+          "arquivo": "src/contexts/TransitionContext.tsx"
+        },
+        {
+          "nome": "useTriagens",
+          "arquivo": "src/features/quality/hooks/useTriagens.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [
+        "scanner-ocr"
+      ],
+      "rpcs": [
+        "log_audit_event",
+        "move_stock"
+      ],
+      "tabelas": [
+        "alertas_historico",
+        "audit_log",
+        "comprovantes_entrega",
+        "db_health_snapshots",
+        "estoque_posicao",
+        "eventos_picking",
+        "eventos_triagem",
+        "lotes",
+        "metas_kpi",
+        "metricas_dashboard",
+        "metricas_operacionais",
+        "nfe_documents",
+        "nfe_items",
+        "notificacoes",
+        "posicao_status_log",
+        "posicoes_estoque",
+        "produtos",
+        "rastreamento_historico",
+        "romaneios",
+        "tarefas"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/relatorios-agendados",
+      "url": "/relatorios-agendados",
+      "componente": "RelatoriosAgendados",
+      "arquivo": "src/pages/RelatoriosAgendados.tsx",
+      "declarada_em": "src/routes/featureRoutes.tsx",
+      "protegida": true,
+      "papeis": [],
+      "permissao": null,
+      "menu": null,
+      "arquivos_lidos": 1,
+      "hooks": [],
+      "buckets": [],
+      "edges": [
+        "send-email-alert"
+      ],
+      "rpcs": [],
+      "tabelas": [
+        "relatorios_agendados"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/romaneios",
+      "url": "/romaneios",
+      "componente": "Romaneios",
+      "arquivo": "src/pages/Romaneios.tsx",
+      "declarada_em": "src/routes/wmsRoutes.tsx",
+      "protegida": false,
+      "papeis": [],
+      "permissao": null,
+      "menu": {
+        "rotulo": "Romaneios",
+        "icone": "TrendingUp"
       },
       "arquivos_lidos": 173,
       "hooks": [
@@ -7146,683 +9694,8 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
-          "nome": "useSwipeBack",
-          "arquivo": "src/hooks/useSwipeBack.ts"
-        },
-        {
-          "nome": "useSwipeGesture",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "useTarefas",
-          "arquivo": "src/hooks/useTarefas.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTransitionContext",
-          "arquivo": "src/contexts/TransitionContext.tsx"
-        },
-        {
-          "nome": "useTriagens",
-          "arquivo": "src/features/quality/hooks/useTriagens.ts"
-        }
-      ],
-      "buckets": [],
-      "edges": [
-        "scanner-ocr"
-      ],
-      "rpcs": [
-        "log_audit_event",
-        "move_stock"
-      ],
-      "tabelas": [
-        "alertas_historico",
-        "audit_log",
-        "comprovantes_entrega",
-        "estoque_posicao",
-        "eventos_picking",
-        "eventos_triagem",
-        "lotes",
-        "metas_kpi",
-        "metricas_dashboard",
-        "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
-        "notificacoes",
-        "ondas_separacao",
-        "posicao_status_log",
-        "posicoes_estoque",
-        "produtos",
-        "rastreamento_historico",
-        "romaneios",
-        "tarefas"
-      ],
-      "imports_quebrados": []
-    },
-    {
-      "id": "/pedidos",
-      "url": "/pedidos",
-      "componente": "OrdersPage",
-      "arquivo": "src/pages/orders/OrdersPage.tsx",
-      "declarada_em": "src/routes/featureRoutes.tsx",
-      "protegida": false,
-      "papeis": [],
-      "permissao": null,
-      "menu": null,
-      "arquivos_lidos": 122,
-      "hooks": [
-        {
-          "nome": "useAppLayoutState",
-          "arquivo": "src/hooks/useAppLayoutState.ts"
-        },
-        {
-          "nome": "useAtividadeRecente",
-          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
-        },
-        {
-          "nome": "useAuditLog",
-          "arquivo": "src/hooks/useAuditLog.ts"
-        },
-        {
-          "nome": "useAuth",
-          "arquivo": "src/contexts/AuthContext.tsx"
-        },
-        {
-          "nome": "useCurvaABC",
-          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
-        },
-        {
-          "nome": "useDashboard",
-          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
-        },
-        {
-          "nome": "useEstoque",
-          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
-        },
-        {
-          "nome": "useKeyboardShortcuts",
-          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
-        },
-        {
-          "nome": "useKPIAlerts",
-          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
-        },
-        {
-          "nome": "useKPIsOperacionais",
-          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
-        },
-        {
-          "nome": "useLocalStorage",
-          "arquivo": "src/hooks/useLocalStorage.ts"
-        },
-        {
-          "nome": "usePageTransition",
-          "arquivo": "src/hooks/usePageTransition.ts"
-        },
-        {
-          "nome": "usePerformance",
-          "arquivo": "src/utils/performance.ts"
-        },
-        {
-          "nome": "usePicking",
-          "arquivo": "src/features/picking/hooks/usePicking.ts"
-        },
-        {
-          "nome": "usePosicaoDetalhes",
-          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
-        },
-        {
-          "nome": "usePullToRefresh",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "usePushNotifications",
-          "arquivo": "src/hooks/usePushNotifications.ts"
-        },
-        {
-          "nome": "useRealtimeKPIs",
-          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
-        },
-        {
-          "nome": "useRecebimentos",
-          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
-        },
-        {
-          "nome": "useReducedMotion",
-          "arquivo": "src/hooks/useReducedMotion.ts"
-        },
-        {
-          "nome": "useRomaneios",
-          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
-        },
-        {
-          "nome": "useRoutePreload",
-          "arquivo": "src/hooks/useRoutePreload.ts"
-        },
-        {
-          "nome": "useScanner",
-          "arquivo": "src/hooks/useScanner.ts"
-        },
-        {
-          "nome": "useSidebarFavorites",
-          "arquivo": "src/hooks/useSidebarFavorites.ts"
-        },
-        {
-          "nome": "useSwipeBack",
-          "arquivo": "src/hooks/useSwipeBack.ts"
-        },
-        {
-          "nome": "useSwipeGesture",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTransitionContext",
-          "arquivo": "src/contexts/TransitionContext.tsx"
-        },
-        {
-          "nome": "useTriagens",
-          "arquivo": "src/features/quality/hooks/useTriagens.ts"
-        }
-      ],
-      "buckets": [],
-      "edges": [],
-      "rpcs": [
-        "log_audit_event"
-      ],
-      "tabelas": [
-        "alertas_historico",
-        "audit_log",
-        "comprovantes_entrega",
-        "estoque_posicao",
-        "eventos_picking",
-        "eventos_triagem",
-        "lotes",
-        "metas_kpi",
-        "metricas_dashboard",
-        "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
-        "notificacoes",
-        "order_items",
-        "orders",
-        "posicao_status_log",
-        "posicoes_estoque",
-        "produtos",
-        "rastreamento_historico",
-        "romaneios",
-        "tarefas"
-      ],
-      "imports_quebrados": []
-    },
-    {
-      "id": "/pedidos/:id",
-      "url": "/pedidos/:id",
-      "componente": "OrderDetailPage",
-      "arquivo": "src/pages/orders/OrderDetailPage.tsx",
-      "declarada_em": "src/routes/featureRoutes.tsx",
-      "protegida": false,
-      "papeis": [],
-      "permissao": null,
-      "menu": null,
-      "arquivos_lidos": 1,
-      "hooks": [],
-      "buckets": [],
-      "edges": [],
-      "rpcs": [],
-      "tabelas": [],
-      "imports_quebrados": []
-    },
-    {
-      "id": "/perfil",
-      "url": "/perfil",
-      "componente": "ProfilePage",
-      "arquivo": "src/pages/profile/ProfilePage.tsx",
-      "declarada_em": "src/routes/featureRoutes.tsx",
-      "protegida": false,
-      "papeis": [],
-      "permissao": null,
-      "menu": null,
-      "arquivos_lidos": 121,
-      "hooks": [
-        {
-          "nome": "useAppLayoutState",
-          "arquivo": "src/hooks/useAppLayoutState.ts"
-        },
-        {
-          "nome": "useAtividadeRecente",
-          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
-        },
-        {
-          "nome": "useAuditLog",
-          "arquivo": "src/hooks/useAuditLog.ts"
-        },
-        {
-          "nome": "useAuth",
-          "arquivo": "src/contexts/AuthContext.tsx"
-        },
-        {
-          "nome": "useCurvaABC",
-          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
-        },
-        {
-          "nome": "useDashboard",
-          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
-        },
-        {
-          "nome": "useEstoque",
-          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
-        },
-        {
-          "nome": "useKeyboardShortcuts",
-          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
-        },
-        {
-          "nome": "useKPIAlerts",
-          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
-        },
-        {
-          "nome": "useKPIsOperacionais",
-          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
-        },
-        {
-          "nome": "useLocalStorage",
-          "arquivo": "src/hooks/useLocalStorage.ts"
-        },
-        {
-          "nome": "usePageTransition",
-          "arquivo": "src/hooks/usePageTransition.ts"
-        },
-        {
-          "nome": "usePerformance",
-          "arquivo": "src/utils/performance.ts"
-        },
-        {
-          "nome": "usePicking",
-          "arquivo": "src/features/picking/hooks/usePicking.ts"
-        },
-        {
-          "nome": "usePosicaoDetalhes",
-          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
-        },
-        {
-          "nome": "usePullToRefresh",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "usePushNotifications",
-          "arquivo": "src/hooks/usePushNotifications.ts"
-        },
-        {
-          "nome": "useRealtimeKPIs",
-          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
-        },
-        {
-          "nome": "useRecebimentos",
-          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
-        },
-        {
-          "nome": "useReducedMotion",
-          "arquivo": "src/hooks/useReducedMotion.ts"
-        },
-        {
-          "nome": "useRomaneios",
-          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
-        },
-        {
-          "nome": "useRoutePreload",
-          "arquivo": "src/hooks/useRoutePreload.ts"
-        },
-        {
-          "nome": "useScanner",
-          "arquivo": "src/hooks/useScanner.ts"
-        },
-        {
-          "nome": "useSidebarFavorites",
-          "arquivo": "src/hooks/useSidebarFavorites.ts"
-        },
-        {
-          "nome": "useSwipeBack",
-          "arquivo": "src/hooks/useSwipeBack.ts"
-        },
-        {
-          "nome": "useSwipeGesture",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTransitionContext",
-          "arquivo": "src/contexts/TransitionContext.tsx"
-        },
-        {
-          "nome": "useTriagens",
-          "arquivo": "src/features/quality/hooks/useTriagens.ts"
-        }
-      ],
-      "buckets": [],
-      "edges": [],
-      "rpcs": [
-        "log_audit_event"
-      ],
-      "tabelas": [
-        "alertas_historico",
-        "audit_log",
-        "comprovantes_entrega",
-        "estoque_posicao",
-        "eventos_picking",
-        "eventos_triagem",
-        "lotes",
-        "metas_kpi",
-        "metricas_dashboard",
-        "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
-        "notificacoes",
-        "posicao_status_log",
-        "posicoes_estoque",
-        "produtos",
-        "rastreamento_historico",
-        "romaneios",
-        "tarefas"
-      ],
-      "imports_quebrados": []
-    },
-    {
-      "id": "/picking",
-      "url": "/picking",
-      "componente": "PickingPage",
-      "arquivo": "src/features/picking/pages/PickingPage.tsx",
-      "declarada_em": "src/routes/wmsRoutes.tsx",
-      "protegida": false,
-      "papeis": [],
-      "permissao": null,
-      "menu": null,
-      "arquivos_lidos": 120,
-      "hooks": [
-        {
-          "nome": "useAppLayoutState",
-          "arquivo": "src/hooks/useAppLayoutState.ts"
-        },
-        {
-          "nome": "useAtividadeRecente",
-          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
-        },
-        {
-          "nome": "useAuditLog",
-          "arquivo": "src/hooks/useAuditLog.ts"
-        },
-        {
-          "nome": "useAuth",
-          "arquivo": "src/contexts/AuthContext.tsx"
-        },
-        {
-          "nome": "useCurvaABC",
-          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
-        },
-        {
-          "nome": "useDashboard",
-          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
-        },
-        {
-          "nome": "useEstoque",
-          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
-        },
-        {
-          "nome": "useKeyboardShortcuts",
-          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
-        },
-        {
-          "nome": "useKPIAlerts",
-          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
-        },
-        {
-          "nome": "useKPIsOperacionais",
-          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
-        },
-        {
-          "nome": "useLocalStorage",
-          "arquivo": "src/hooks/useLocalStorage.ts"
-        },
-        {
-          "nome": "usePageTransition",
-          "arquivo": "src/hooks/usePageTransition.ts"
-        },
-        {
-          "nome": "usePerformance",
-          "arquivo": "src/utils/performance.ts"
-        },
-        {
-          "nome": "usePicking",
-          "arquivo": "src/features/picking/hooks/usePicking.ts"
-        },
-        {
-          "nome": "usePosicaoDetalhes",
-          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
-        },
-        {
-          "nome": "usePullToRefresh",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "usePushNotifications",
-          "arquivo": "src/hooks/usePushNotifications.ts"
-        },
-        {
-          "nome": "useRealtimeKPIs",
-          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
-        },
-        {
-          "nome": "useRecebimentos",
-          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
-        },
-        {
-          "nome": "useReducedMotion",
-          "arquivo": "src/hooks/useReducedMotion.ts"
-        },
-        {
-          "nome": "useRomaneios",
-          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
-        },
-        {
-          "nome": "useRoutePreload",
-          "arquivo": "src/hooks/useRoutePreload.ts"
-        },
-        {
-          "nome": "useScanner",
-          "arquivo": "src/hooks/useScanner.ts"
-        },
-        {
-          "nome": "useSidebarFavorites",
-          "arquivo": "src/hooks/useSidebarFavorites.ts"
-        },
-        {
-          "nome": "useSwipeBack",
-          "arquivo": "src/hooks/useSwipeBack.ts"
-        },
-        {
-          "nome": "useSwipeGesture",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTransitionContext",
-          "arquivo": "src/contexts/TransitionContext.tsx"
-        },
-        {
-          "nome": "useTriagens",
-          "arquivo": "src/features/quality/hooks/useTriagens.ts"
-        }
-      ],
-      "buckets": [],
-      "edges": [],
-      "rpcs": [
-        "log_audit_event"
-      ],
-      "tabelas": [
-        "alertas_historico",
-        "audit_log",
-        "comprovantes_entrega",
-        "estoque_posicao",
-        "eventos_picking",
-        "eventos_triagem",
-        "lotes",
-        "metas_kpi",
-        "metricas_dashboard",
-        "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
-        "notificacoes",
-        "posicao_status_log",
-        "posicoes_estoque",
-        "produtos",
-        "rastreamento_historico",
-        "romaneios",
-        "tarefas"
-      ],
-      "imports_quebrados": []
-    },
-    {
-      "id": "/posicoes",
-      "url": "/posicoes",
-      "componente": "Posicoes",
-      "arquivo": "src/pages/Posicoes.tsx",
-      "declarada_em": "src/routes/wmsRoutes.tsx",
-      "protegida": true,
-      "papeis": [],
-      "permissao": null,
-      "menu": {
-        "rotulo": "Posições",
-        "icone": "MapPin"
-      },
-      "arquivos_lidos": 162,
-      "hooks": [
-        {
-          "nome": "useAppLayoutState",
-          "arquivo": "src/hooks/useAppLayoutState.ts"
-        },
-        {
-          "nome": "useAtividadeRecente",
-          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
-        },
-        {
-          "nome": "useAuditLog",
-          "arquivo": "src/hooks/useAuditLog.ts"
-        },
-        {
-          "nome": "useAuth",
-          "arquivo": "src/contexts/AuthContext.tsx"
-        },
-        {
-          "nome": "useCurvaABC",
-          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
-        },
-        {
-          "nome": "useDashboard",
-          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
-        },
-        {
-          "nome": "useDebounce",
-          "arquivo": "src/hooks/useDebounce.ts"
-        },
-        {
-          "nome": "useEstoque",
-          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
-        },
-        {
-          "nome": "useGestaoTarefasPage",
-          "arquivo": "src/hooks/useGestaoTarefasPage.ts"
-        },
-        {
-          "nome": "useKeyboardShortcuts",
-          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
-        },
-        {
-          "nome": "useKPIAlerts",
-          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
-        },
-        {
-          "nome": "useKPIsOperacionais",
-          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
-        },
-        {
-          "nome": "useLocalStorage",
-          "arquivo": "src/hooks/useLocalStorage.ts"
-        },
-        {
-          "nome": "useMovimentacoes",
-          "arquivo": "src/hooks/useMovimentacoes.ts"
-        },
-        {
-          "nome": "useOperationalLive",
-          "arquivo": "src/features/analytics/hooks/useOperationalLive.ts"
-        },
-        {
-          "nome": "usePageTransition",
-          "arquivo": "src/hooks/usePageTransition.ts"
-        },
-        {
-          "nome": "usePerformance",
-          "arquivo": "src/utils/performance.ts"
-        },
-        {
-          "nome": "usePicking",
-          "arquivo": "src/features/picking/hooks/usePicking.ts"
-        },
-        {
-          "nome": "usePosicaoDetalhes",
-          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
-        },
-        {
-          "nome": "useProdutos",
-          "arquivo": "src/hooks/useProdutos.ts"
-        },
-        {
-          "nome": "usePullToRefresh",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "usePushNotifications",
-          "arquivo": "src/hooks/usePushNotifications.ts"
-        },
-        {
-          "nome": "useRealtimeKPIs",
-          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
-        },
-        {
-          "nome": "useRecebimentos",
-          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
-        },
-        {
-          "nome": "useReducedMotion",
-          "arquivo": "src/hooks/useReducedMotion.ts"
-        },
-        {
-          "nome": "useRomaneios",
-          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
-        },
-        {
-          "nome": "useRoutePreload",
-          "arquivo": "src/hooks/useRoutePreload.ts"
-        },
-        {
-          "nome": "useScanner",
-          "arquivo": "src/hooks/useScanner.ts"
-        },
-        {
-          "nome": "useSidebarFavorites",
-          "arquivo": "src/hooks/useSidebarFavorites.ts"
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
         },
         {
           "nome": "useSwipeBack",
@@ -7861,1608 +9734,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
-        "estoque_posicao",
-        "eventos_picking",
-        "eventos_triagem",
-        "lotes",
-        "metas_kpi",
-        "metricas_dashboard",
-        "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
-        "notificacoes",
-        "posicao_status_log",
-        "posicoes_estoque",
-        "produtos",
-        "rastreamento_historico",
-        "romaneios",
-        "tarefas"
-      ],
-      "imports_quebrados": []
-    },
-    {
-      "id": "/previsao-demanda",
-      "url": "/previsao-demanda",
-      "componente": "PrevisaoDemandaIA",
-      "arquivo": "src/features/analytics/pages/DemandForecastPage.tsx",
-      "declarada_em": "src/routes/featureRoutes.tsx",
-      "protegida": true,
-      "papeis": [],
-      "permissao": null,
-      "menu": null,
-      "arquivos_lidos": 122,
-      "hooks": [
-        {
-          "nome": "useAppLayoutState",
-          "arquivo": "src/hooks/useAppLayoutState.ts"
-        },
-        {
-          "nome": "useAtividadeRecente",
-          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
-        },
-        {
-          "nome": "useAuditLog",
-          "arquivo": "src/hooks/useAuditLog.ts"
-        },
-        {
-          "nome": "useAuth",
-          "arquivo": "src/contexts/AuthContext.tsx"
-        },
-        {
-          "nome": "useCurvaABC",
-          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
-        },
-        {
-          "nome": "useDashboard",
-          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
-        },
-        {
-          "nome": "useDemandForecast",
-          "arquivo": "src/features/analytics/hooks/useDemandForecast.ts"
-        },
-        {
-          "nome": "useEstoque",
-          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
-        },
-        {
-          "nome": "useKeyboardShortcuts",
-          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
-        },
-        {
-          "nome": "useKPIAlerts",
-          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
-        },
-        {
-          "nome": "useKPIsOperacionais",
-          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
-        },
-        {
-          "nome": "useLocalStorage",
-          "arquivo": "src/hooks/useLocalStorage.ts"
-        },
-        {
-          "nome": "usePageTransition",
-          "arquivo": "src/hooks/usePageTransition.ts"
-        },
-        {
-          "nome": "usePerformance",
-          "arquivo": "src/utils/performance.ts"
-        },
-        {
-          "nome": "usePicking",
-          "arquivo": "src/features/picking/hooks/usePicking.ts"
-        },
-        {
-          "nome": "usePosicaoDetalhes",
-          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
-        },
-        {
-          "nome": "usePullToRefresh",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "usePushNotifications",
-          "arquivo": "src/hooks/usePushNotifications.ts"
-        },
-        {
-          "nome": "useRealtimeKPIs",
-          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
-        },
-        {
-          "nome": "useRecebimentos",
-          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
-        },
-        {
-          "nome": "useReducedMotion",
-          "arquivo": "src/hooks/useReducedMotion.ts"
-        },
-        {
-          "nome": "useRomaneios",
-          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
-        },
-        {
-          "nome": "useRoutePreload",
-          "arquivo": "src/hooks/useRoutePreload.ts"
-        },
-        {
-          "nome": "useScanner",
-          "arquivo": "src/hooks/useScanner.ts"
-        },
-        {
-          "nome": "useSidebarFavorites",
-          "arquivo": "src/hooks/useSidebarFavorites.ts"
-        },
-        {
-          "nome": "useSwipeBack",
-          "arquivo": "src/hooks/useSwipeBack.ts"
-        },
-        {
-          "nome": "useSwipeGesture",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTransitionContext",
-          "arquivo": "src/contexts/TransitionContext.tsx"
-        },
-        {
-          "nome": "useTriagens",
-          "arquivo": "src/features/quality/hooks/useTriagens.ts"
-        }
-      ],
-      "buckets": [],
-      "edges": [],
-      "rpcs": [
-        "log_audit_event"
-      ],
-      "tabelas": [
-        "alertas_historico",
-        "audit_log",
-        "comprovantes_entrega",
-        "estoque_posicao",
-        "eventos_picking",
-        "eventos_triagem",
-        "lotes",
-        "metas_kpi",
-        "metricas_dashboard",
-        "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
-        "notificacoes",
-        "posicao_status_log",
-        "posicoes_estoque",
-        "produtos",
-        "rastreamento_historico",
-        "romaneios",
-        "tarefas"
-      ],
-      "imports_quebrados": []
-    },
-    {
-      "id": "/produtividade",
-      "url": "/produtividade",
-      "componente": "Produtividade",
-      "arquivo": "src/pages/Produtividade.tsx",
-      "declarada_em": "src/routes/analyticsRoutes.tsx",
-      "protegida": true,
-      "papeis": [],
-      "permissao": null,
-      "menu": null,
-      "arquivos_lidos": 169,
-      "hooks": [
-        {
-          "nome": "useAppLayoutState",
-          "arquivo": "src/hooks/useAppLayoutState.ts"
-        },
-        {
-          "nome": "useAtividadeRecente",
-          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
-        },
-        {
-          "nome": "useAuditLog",
-          "arquivo": "src/hooks/useAuditLog.ts"
-        },
-        {
-          "nome": "useAuth",
-          "arquivo": "src/contexts/AuthContext.tsx"
-        },
-        {
-          "nome": "useCurvaABC",
-          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
-        },
-        {
-          "nome": "useDashboard",
-          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
-        },
-        {
-          "nome": "useDebounce",
-          "arquivo": "src/hooks/useDebounce.ts"
-        },
-        {
-          "nome": "useEstoque",
-          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
-        },
-        {
-          "nome": "useGestaoTarefasPage",
-          "arquivo": "src/hooks/useGestaoTarefasPage.ts"
-        },
-        {
-          "nome": "useKeyboardShortcuts",
-          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
-        },
-        {
-          "nome": "useKPIAlerts",
-          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
-        },
-        {
-          "nome": "useKPIsOperacionais",
-          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
-        },
-        {
-          "nome": "useLocalStorage",
-          "arquivo": "src/hooks/useLocalStorage.ts"
-        },
-        {
-          "nome": "useMovimentacoes",
-          "arquivo": "src/hooks/useMovimentacoes.ts"
-        },
-        {
-          "nome": "useOperationalLive",
-          "arquivo": "src/features/analytics/hooks/useOperationalLive.ts"
-        },
-        {
-          "nome": "usePageTransition",
-          "arquivo": "src/hooks/usePageTransition.ts"
-        },
-        {
-          "nome": "usePerformance",
-          "arquivo": "src/utils/performance.ts"
-        },
-        {
-          "nome": "usePicking",
-          "arquivo": "src/features/picking/hooks/usePicking.ts"
-        },
-        {
-          "nome": "usePosicaoDetalhes",
-          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
-        },
-        {
-          "nome": "useProdutividade",
-          "arquivo": "src/hooks/useProdutividade.ts"
-        },
-        {
-          "nome": "useProdutos",
-          "arquivo": "src/hooks/useProdutos.ts"
-        },
-        {
-          "nome": "usePullToRefresh",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "usePushNotifications",
-          "arquivo": "src/hooks/usePushNotifications.ts"
-        },
-        {
-          "nome": "useRealtimeKPIs",
-          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
-        },
-        {
-          "nome": "useRecebimentos",
-          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
-        },
-        {
-          "nome": "useReducedMotion",
-          "arquivo": "src/hooks/useReducedMotion.ts"
-        },
-        {
-          "nome": "useRomaneios",
-          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
-        },
-        {
-          "nome": "useRoutePreload",
-          "arquivo": "src/hooks/useRoutePreload.ts"
-        },
-        {
-          "nome": "useScanner",
-          "arquivo": "src/hooks/useScanner.ts"
-        },
-        {
-          "nome": "useSidebarFavorites",
-          "arquivo": "src/hooks/useSidebarFavorites.ts"
-        },
-        {
-          "nome": "useSwipeBack",
-          "arquivo": "src/hooks/useSwipeBack.ts"
-        },
-        {
-          "nome": "useSwipeGesture",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "useTarefas",
-          "arquivo": "src/hooks/useTarefas.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTransitionContext",
-          "arquivo": "src/contexts/TransitionContext.tsx"
-        },
-        {
-          "nome": "useTriagens",
-          "arquivo": "src/features/quality/hooks/useTriagens.ts"
-        }
-      ],
-      "buckets": [],
-      "edges": [
-        "scanner-ocr"
-      ],
-      "rpcs": [
-        "log_audit_event",
-        "move_stock"
-      ],
-      "tabelas": [
-        "alertas_historico",
-        "audit_log",
-        "comprovantes_entrega",
-        "estoque_posicao",
-        "eventos_picking",
-        "eventos_triagem",
-        "gamificacao_usuarios",
-        "lotes",
-        "metas_kpi",
-        "metricas_dashboard",
-        "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
-        "notificacoes",
-        "posicao_status_log",
-        "posicoes_estoque",
-        "produtos",
-        "profiles",
-        "rastreamento_historico",
-        "romaneios",
-        "tarefas",
-        "user_roles"
-      ],
-      "imports_quebrados": []
-    },
-    {
-      "id": "/produtos",
-      "url": "/produtos",
-      "componente": "Produtos",
-      "arquivo": "src/pages/Produtos.tsx",
-      "declarada_em": "src/routes/wmsRoutes.tsx",
-      "protegida": false,
-      "papeis": [],
-      "permissao": null,
-      "menu": {
-        "rotulo": "Produtos",
-        "icone": "Layers"
-      },
-      "arquivos_lidos": 163,
-      "hooks": [
-        {
-          "nome": "useAppLayoutState",
-          "arquivo": "src/hooks/useAppLayoutState.ts"
-        },
-        {
-          "nome": "useAtividadeRecente",
-          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
-        },
-        {
-          "nome": "useAuditLog",
-          "arquivo": "src/hooks/useAuditLog.ts"
-        },
-        {
-          "nome": "useAuth",
-          "arquivo": "src/contexts/AuthContext.tsx"
-        },
-        {
-          "nome": "useCurvaABC",
-          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
-        },
-        {
-          "nome": "useDashboard",
-          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
-        },
-        {
-          "nome": "useDebounce",
-          "arquivo": "src/hooks/useDebounce.ts"
-        },
-        {
-          "nome": "useEstoque",
-          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
-        },
-        {
-          "nome": "useGestaoTarefasPage",
-          "arquivo": "src/hooks/useGestaoTarefasPage.ts"
-        },
-        {
-          "nome": "useKeyboardShortcuts",
-          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
-        },
-        {
-          "nome": "useKPIAlerts",
-          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
-        },
-        {
-          "nome": "useKPIsOperacionais",
-          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
-        },
-        {
-          "nome": "useLocalStorage",
-          "arquivo": "src/hooks/useLocalStorage.ts"
-        },
-        {
-          "nome": "useMovimentacoes",
-          "arquivo": "src/hooks/useMovimentacoes.ts"
-        },
-        {
-          "nome": "useOperationalLive",
-          "arquivo": "src/features/analytics/hooks/useOperationalLive.ts"
-        },
-        {
-          "nome": "usePageTransition",
-          "arquivo": "src/hooks/usePageTransition.ts"
-        },
-        {
-          "nome": "usePerformance",
-          "arquivo": "src/utils/performance.ts"
-        },
-        {
-          "nome": "usePicking",
-          "arquivo": "src/features/picking/hooks/usePicking.ts"
-        },
-        {
-          "nome": "usePosicaoDetalhes",
-          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
-        },
-        {
-          "nome": "useProdutos",
-          "arquivo": "src/hooks/useProdutos.ts"
-        },
-        {
-          "nome": "usePullToRefresh",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "usePushNotifications",
-          "arquivo": "src/hooks/usePushNotifications.ts"
-        },
-        {
-          "nome": "useRealtimeKPIs",
-          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
-        },
-        {
-          "nome": "useRecebimentos",
-          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
-        },
-        {
-          "nome": "useReducedMotion",
-          "arquivo": "src/hooks/useReducedMotion.ts"
-        },
-        {
-          "nome": "useRomaneios",
-          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
-        },
-        {
-          "nome": "useRoutePreload",
-          "arquivo": "src/hooks/useRoutePreload.ts"
-        },
-        {
-          "nome": "useScanner",
-          "arquivo": "src/hooks/useScanner.ts"
-        },
-        {
-          "nome": "useSidebarFavorites",
-          "arquivo": "src/hooks/useSidebarFavorites.ts"
-        },
-        {
-          "nome": "useSwipeBack",
-          "arquivo": "src/hooks/useSwipeBack.ts"
-        },
-        {
-          "nome": "useSwipeGesture",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "useTarefas",
-          "arquivo": "src/hooks/useTarefas.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTransitionContext",
-          "arquivo": "src/contexts/TransitionContext.tsx"
-        },
-        {
-          "nome": "useTriagens",
-          "arquivo": "src/features/quality/hooks/useTriagens.ts"
-        }
-      ],
-      "buckets": [],
-      "edges": [
-        "scanner-ocr"
-      ],
-      "rpcs": [
-        "log_audit_event",
-        "move_stock"
-      ],
-      "tabelas": [
-        "alertas_historico",
-        "audit_log",
-        "comprovantes_entrega",
-        "estoque_posicao",
-        "eventos_picking",
-        "eventos_triagem",
-        "lotes",
-        "metas_kpi",
-        "metricas_dashboard",
-        "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
-        "notificacoes",
-        "posicao_status_log",
-        "posicoes_estoque",
-        "produtos",
-        "rastreamento_historico",
-        "romaneios",
-        "tarefas"
-      ],
-      "imports_quebrados": []
-    },
-    {
-      "id": "/putaway",
-      "url": "/putaway",
-      "componente": "PutawayPage",
-      "arquivo": "src/pages/putaway/PutawayPage.tsx",
-      "declarada_em": "src/routes/wmsRoutes.tsx",
-      "protegida": false,
-      "papeis": [],
-      "permissao": null,
-      "menu": null,
-      "arquivos_lidos": 122,
-      "hooks": [
-        {
-          "nome": "useAppLayoutState",
-          "arquivo": "src/hooks/useAppLayoutState.ts"
-        },
-        {
-          "nome": "useAtividadeRecente",
-          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
-        },
-        {
-          "nome": "useAuditLog",
-          "arquivo": "src/hooks/useAuditLog.ts"
-        },
-        {
-          "nome": "useAuth",
-          "arquivo": "src/contexts/AuthContext.tsx"
-        },
-        {
-          "nome": "useCurvaABC",
-          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
-        },
-        {
-          "nome": "useDashboard",
-          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
-        },
-        {
-          "nome": "useEstoque",
-          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
-        },
-        {
-          "nome": "useKeyboardShortcuts",
-          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
-        },
-        {
-          "nome": "useKPIAlerts",
-          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
-        },
-        {
-          "nome": "useKPIsOperacionais",
-          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
-        },
-        {
-          "nome": "useLocalStorage",
-          "arquivo": "src/hooks/useLocalStorage.ts"
-        },
-        {
-          "nome": "usePageTransition",
-          "arquivo": "src/hooks/usePageTransition.ts"
-        },
-        {
-          "nome": "usePerformance",
-          "arquivo": "src/utils/performance.ts"
-        },
-        {
-          "nome": "usePicking",
-          "arquivo": "src/features/picking/hooks/usePicking.ts"
-        },
-        {
-          "nome": "usePosicaoDetalhes",
-          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
-        },
-        {
-          "nome": "usePullToRefresh",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "usePushNotifications",
-          "arquivo": "src/hooks/usePushNotifications.ts"
-        },
-        {
-          "nome": "usePutaway",
-          "arquivo": "src/hooks/usePutaway.ts"
-        },
-        {
-          "nome": "useRealtimeKPIs",
-          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
-        },
-        {
-          "nome": "useRecebimentos",
-          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
-        },
-        {
-          "nome": "useReducedMotion",
-          "arquivo": "src/hooks/useReducedMotion.ts"
-        },
-        {
-          "nome": "useRomaneios",
-          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
-        },
-        {
-          "nome": "useRoutePreload",
-          "arquivo": "src/hooks/useRoutePreload.ts"
-        },
-        {
-          "nome": "useScanner",
-          "arquivo": "src/hooks/useScanner.ts"
-        },
-        {
-          "nome": "useSidebarFavorites",
-          "arquivo": "src/hooks/useSidebarFavorites.ts"
-        },
-        {
-          "nome": "useSwipeBack",
-          "arquivo": "src/hooks/useSwipeBack.ts"
-        },
-        {
-          "nome": "useSwipeGesture",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTransitionContext",
-          "arquivo": "src/contexts/TransitionContext.tsx"
-        },
-        {
-          "nome": "useTriagens",
-          "arquivo": "src/features/quality/hooks/useTriagens.ts"
-        }
-      ],
-      "buckets": [],
-      "edges": [],
-      "rpcs": [
-        "log_audit_event"
-      ],
-      "tabelas": [
-        "alertas_historico",
-        "audit_log",
-        "comprovantes_entrega",
-        "estoque_posicao",
-        "eventos_picking",
-        "eventos_triagem",
-        "lotes",
-        "metas_kpi",
-        "metricas_dashboard",
-        "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
-        "notificacoes",
-        "posicao_status_log",
-        "posicoes_estoque",
-        "produtos",
-        "rastreamento_historico",
-        "romaneios",
-        "tarefas"
-      ],
-      "imports_quebrados": []
-    },
-    {
-      "id": "/qualidade",
-      "url": "/qualidade",
-      "componente": "QualityPage",
-      "arquivo": "src/pages/quality/QualityPage.tsx",
-      "declarada_em": "src/routes/wmsRoutes.tsx",
-      "protegida": false,
-      "papeis": [],
-      "permissao": null,
-      "menu": null,
-      "arquivos_lidos": 122,
-      "hooks": [
-        {
-          "nome": "useAppLayoutState",
-          "arquivo": "src/hooks/useAppLayoutState.ts"
-        },
-        {
-          "nome": "useAtividadeRecente",
-          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
-        },
-        {
-          "nome": "useAuditLog",
-          "arquivo": "src/hooks/useAuditLog.ts"
-        },
-        {
-          "nome": "useAuth",
-          "arquivo": "src/contexts/AuthContext.tsx"
-        },
-        {
-          "nome": "useCurvaABC",
-          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
-        },
-        {
-          "nome": "useDashboard",
-          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
-        },
-        {
-          "nome": "useEstoque",
-          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
-        },
-        {
-          "nome": "useKeyboardShortcuts",
-          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
-        },
-        {
-          "nome": "useKPIAlerts",
-          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
-        },
-        {
-          "nome": "useKPIsOperacionais",
-          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
-        },
-        {
-          "nome": "useLocalStorage",
-          "arquivo": "src/hooks/useLocalStorage.ts"
-        },
-        {
-          "nome": "usePageTransition",
-          "arquivo": "src/hooks/usePageTransition.ts"
-        },
-        {
-          "nome": "usePerformance",
-          "arquivo": "src/utils/performance.ts"
-        },
-        {
-          "nome": "usePicking",
-          "arquivo": "src/features/picking/hooks/usePicking.ts"
-        },
-        {
-          "nome": "usePosicaoDetalhes",
-          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
-        },
-        {
-          "nome": "usePullToRefresh",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "usePushNotifications",
-          "arquivo": "src/hooks/usePushNotifications.ts"
-        },
-        {
-          "nome": "useQualityControl",
-          "arquivo": "src/hooks/useQualityControl.ts"
-        },
-        {
-          "nome": "useRealtimeKPIs",
-          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
-        },
-        {
-          "nome": "useRecebimentos",
-          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
-        },
-        {
-          "nome": "useReducedMotion",
-          "arquivo": "src/hooks/useReducedMotion.ts"
-        },
-        {
-          "nome": "useRomaneios",
-          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
-        },
-        {
-          "nome": "useRoutePreload",
-          "arquivo": "src/hooks/useRoutePreload.ts"
-        },
-        {
-          "nome": "useScanner",
-          "arquivo": "src/hooks/useScanner.ts"
-        },
-        {
-          "nome": "useSidebarFavorites",
-          "arquivo": "src/hooks/useSidebarFavorites.ts"
-        },
-        {
-          "nome": "useSwipeBack",
-          "arquivo": "src/hooks/useSwipeBack.ts"
-        },
-        {
-          "nome": "useSwipeGesture",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTransitionContext",
-          "arquivo": "src/contexts/TransitionContext.tsx"
-        },
-        {
-          "nome": "useTriagens",
-          "arquivo": "src/features/quality/hooks/useTriagens.ts"
-        }
-      ],
-      "buckets": [],
-      "edges": [],
-      "rpcs": [
-        "log_audit_event"
-      ],
-      "tabelas": [
-        "alertas_historico",
-        "audit_log",
-        "comprovantes_entrega",
-        "estoque_posicao",
-        "eventos_picking",
-        "eventos_triagem",
-        "inspecoes_qualidade",
-        "lotes",
-        "metas_kpi",
-        "metricas_dashboard",
-        "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
-        "notificacoes",
-        "posicao_status_log",
-        "posicoes_estoque",
-        "produtos",
-        "rastreamento_historico",
-        "romaneios",
-        "tarefas"
-      ],
-      "imports_quebrados": []
-    },
-    {
-      "id": "/rastreabilidade",
-      "url": "/rastreabilidade",
-      "componente": "Rastreabilidade",
-      "arquivo": "src/pages/Rastreabilidade.tsx",
-      "declarada_em": "src/routes/analyticsRoutes.tsx",
-      "protegida": true,
-      "papeis": [],
-      "permissao": null,
-      "menu": null,
-      "arquivos_lidos": 166,
-      "hooks": [
-        {
-          "nome": "useAppLayoutState",
-          "arquivo": "src/hooks/useAppLayoutState.ts"
-        },
-        {
-          "nome": "useAtividadeRecente",
-          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
-        },
-        {
-          "nome": "useAuditLog",
-          "arquivo": "src/hooks/useAuditLog.ts"
-        },
-        {
-          "nome": "useAuth",
-          "arquivo": "src/contexts/AuthContext.tsx"
-        },
-        {
-          "nome": "useCurvaABC",
-          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
-        },
-        {
-          "nome": "useDashboard",
-          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
-        },
-        {
-          "nome": "useDebounce",
-          "arquivo": "src/hooks/useDebounce.ts"
-        },
-        {
-          "nome": "useEstoque",
-          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
-        },
-        {
-          "nome": "useGestaoTarefasPage",
-          "arquivo": "src/hooks/useGestaoTarefasPage.ts"
-        },
-        {
-          "nome": "useKeyboardShortcuts",
-          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
-        },
-        {
-          "nome": "useKPIAlerts",
-          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
-        },
-        {
-          "nome": "useKPIsOperacionais",
-          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
-        },
-        {
-          "nome": "useLocalStorage",
-          "arquivo": "src/hooks/useLocalStorage.ts"
-        },
-        {
-          "nome": "useMovimentacoes",
-          "arquivo": "src/hooks/useMovimentacoes.ts"
-        },
-        {
-          "nome": "useOperationalLive",
-          "arquivo": "src/features/analytics/hooks/useOperationalLive.ts"
-        },
-        {
-          "nome": "usePageTransition",
-          "arquivo": "src/hooks/usePageTransition.ts"
-        },
-        {
-          "nome": "usePerformance",
-          "arquivo": "src/utils/performance.ts"
-        },
-        {
-          "nome": "usePicking",
-          "arquivo": "src/features/picking/hooks/usePicking.ts"
-        },
-        {
-          "nome": "usePosicaoDetalhes",
-          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
-        },
-        {
-          "nome": "useProdutos",
-          "arquivo": "src/hooks/useProdutos.ts"
-        },
-        {
-          "nome": "usePullToRefresh",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "usePushNotifications",
-          "arquivo": "src/hooks/usePushNotifications.ts"
-        },
-        {
-          "nome": "useRealtimeKPIs",
-          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
-        },
-        {
-          "nome": "useRecebimentos",
-          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
-        },
-        {
-          "nome": "useReducedMotion",
-          "arquivo": "src/hooks/useReducedMotion.ts"
-        },
-        {
-          "nome": "useRomaneios",
-          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
-        },
-        {
-          "nome": "useRoutePreload",
-          "arquivo": "src/hooks/useRoutePreload.ts"
-        },
-        {
-          "nome": "useScanner",
-          "arquivo": "src/hooks/useScanner.ts"
-        },
-        {
-          "nome": "useSidebarFavorites",
-          "arquivo": "src/hooks/useSidebarFavorites.ts"
-        },
-        {
-          "nome": "useSwipeBack",
-          "arquivo": "src/hooks/useSwipeBack.ts"
-        },
-        {
-          "nome": "useSwipeGesture",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "useTarefas",
-          "arquivo": "src/hooks/useTarefas.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTransitionContext",
-          "arquivo": "src/contexts/TransitionContext.tsx"
-        },
-        {
-          "nome": "useTriagens",
-          "arquivo": "src/features/quality/hooks/useTriagens.ts"
-        }
-      ],
-      "buckets": [],
-      "edges": [
-        "scanner-ocr"
-      ],
-      "rpcs": [
-        "log_audit_event",
-        "move_stock"
-      ],
-      "tabelas": [
-        "alertas_historico",
-        "audit_log",
-        "comprovantes_entrega",
-        "estoque_posicao",
-        "eventos_picking",
-        "eventos_triagem",
-        "lotes",
-        "metas_kpi",
-        "metricas_dashboard",
-        "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
-        "notificacoes",
-        "posicao_status_log",
-        "posicoes_estoque",
-        "produtos",
-        "rastreamento_historico",
-        "romaneios",
-        "tarefas"
-      ],
-      "imports_quebrados": []
-    },
-    {
-      "id": "/recebimento",
-      "url": "/recebimento",
-      "componente": "Recebimento",
-      "arquivo": "src/features/receiving/pages/RecebimentoPage.tsx",
-      "declarada_em": "src/routes/wmsRoutes.tsx",
-      "protegida": false,
-      "papeis": [],
-      "permissao": null,
-      "menu": {
-        "rotulo": "Recebimento",
-        "icone": "Truck"
-      },
-      "arquivos_lidos": 129,
-      "hooks": [
-        {
-          "nome": "useAppLayoutState",
-          "arquivo": "src/hooks/useAppLayoutState.ts"
-        },
-        {
-          "nome": "useAtividadeRecente",
-          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
-        },
-        {
-          "nome": "useAuditLog",
-          "arquivo": "src/hooks/useAuditLog.ts"
-        },
-        {
-          "nome": "useAuth",
-          "arquivo": "src/contexts/AuthContext.tsx"
-        },
-        {
-          "nome": "useCurvaABC",
-          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
-        },
-        {
-          "nome": "useDashboard",
-          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
-        },
-        {
-          "nome": "useEstoque",
-          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
-        },
-        {
-          "nome": "useKeyboardShortcuts",
-          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
-        },
-        {
-          "nome": "useKPIAlerts",
-          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
-        },
-        {
-          "nome": "useKPIsOperacionais",
-          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
-        },
-        {
-          "nome": "useLocalStorage",
-          "arquivo": "src/hooks/useLocalStorage.ts"
-        },
-        {
-          "nome": "usePageTransition",
-          "arquivo": "src/hooks/usePageTransition.ts"
-        },
-        {
-          "nome": "usePerformance",
-          "arquivo": "src/utils/performance.ts"
-        },
-        {
-          "nome": "usePicking",
-          "arquivo": "src/features/picking/hooks/usePicking.ts"
-        },
-        {
-          "nome": "usePosicaoDetalhes",
-          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
-        },
-        {
-          "nome": "usePullToRefresh",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "usePushNotifications",
-          "arquivo": "src/hooks/usePushNotifications.ts"
-        },
-        {
-          "nome": "useRealtimeKPIs",
-          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
-        },
-        {
-          "nome": "useRecebimentos",
-          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
-        },
-        {
-          "nome": "useReducedMotion",
-          "arquivo": "src/hooks/useReducedMotion.ts"
-        },
-        {
-          "nome": "useRomaneios",
-          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
-        },
-        {
-          "nome": "useRoutePreload",
-          "arquivo": "src/hooks/useRoutePreload.ts"
-        },
-        {
-          "nome": "useScanner",
-          "arquivo": "src/hooks/useScanner.ts"
-        },
-        {
-          "nome": "useSidebarFavorites",
-          "arquivo": "src/hooks/useSidebarFavorites.ts"
-        },
-        {
-          "nome": "useSwipeBack",
-          "arquivo": "src/hooks/useSwipeBack.ts"
-        },
-        {
-          "nome": "useSwipeGesture",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTransitionContext",
-          "arquivo": "src/contexts/TransitionContext.tsx"
-        },
-        {
-          "nome": "useTriagens",
-          "arquivo": "src/features/quality/hooks/useTriagens.ts"
-        }
-      ],
-      "buckets": [],
-      "edges": [],
-      "rpcs": [
-        "log_audit_event"
-      ],
-      "tabelas": [
-        "alertas_historico",
-        "audit_log",
-        "comprovantes_entrega",
-        "estoque_posicao",
-        "eventos_picking",
-        "eventos_triagem",
-        "lotes",
-        "metas_kpi",
-        "metricas_dashboard",
-        "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
-        "notificacoes",
-        "posicao_status_log",
-        "posicoes_estoque",
-        "produtos",
-        "rastreamento_historico",
-        "romaneios",
-        "tarefas"
-      ],
-      "imports_quebrados": []
-    },
-    {
-      "id": "/relatorios",
-      "url": "/relatorios",
-      "componente": "Relatorios",
-      "arquivo": "src/pages/Relatorios.tsx",
-      "declarada_em": "src/routes/analyticsRoutes.tsx",
-      "protegida": true,
-      "papeis": [],
-      "permissao": null,
-      "menu": {
-        "rotulo": "Relatórios",
-        "icone": "FileText"
-      },
-      "arquivos_lidos": 163,
-      "hooks": [
-        {
-          "nome": "useAppLayoutState",
-          "arquivo": "src/hooks/useAppLayoutState.ts"
-        },
-        {
-          "nome": "useAtividadeRecente",
-          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
-        },
-        {
-          "nome": "useAuditLog",
-          "arquivo": "src/hooks/useAuditLog.ts"
-        },
-        {
-          "nome": "useAuth",
-          "arquivo": "src/contexts/AuthContext.tsx"
-        },
-        {
-          "nome": "useCurvaABC",
-          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
-        },
-        {
-          "nome": "useDashboard",
-          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
-        },
-        {
-          "nome": "useDebounce",
-          "arquivo": "src/hooks/useDebounce.ts"
-        },
-        {
-          "nome": "useEstoque",
-          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
-        },
-        {
-          "nome": "useGestaoTarefasPage",
-          "arquivo": "src/hooks/useGestaoTarefasPage.ts"
-        },
-        {
-          "nome": "useKeyboardShortcuts",
-          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
-        },
-        {
-          "nome": "useKPIAlerts",
-          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
-        },
-        {
-          "nome": "useKPIsOperacionais",
-          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
-        },
-        {
-          "nome": "useLocalStorage",
-          "arquivo": "src/hooks/useLocalStorage.ts"
-        },
-        {
-          "nome": "useMovimentacoes",
-          "arquivo": "src/hooks/useMovimentacoes.ts"
-        },
-        {
-          "nome": "useOperationalLive",
-          "arquivo": "src/features/analytics/hooks/useOperationalLive.ts"
-        },
-        {
-          "nome": "usePageTransition",
-          "arquivo": "src/hooks/usePageTransition.ts"
-        },
-        {
-          "nome": "usePerformance",
-          "arquivo": "src/utils/performance.ts"
-        },
-        {
-          "nome": "usePicking",
-          "arquivo": "src/features/picking/hooks/usePicking.ts"
-        },
-        {
-          "nome": "usePosicaoDetalhes",
-          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
-        },
-        {
-          "nome": "useProdutos",
-          "arquivo": "src/hooks/useProdutos.ts"
-        },
-        {
-          "nome": "usePullToRefresh",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "usePushNotifications",
-          "arquivo": "src/hooks/usePushNotifications.ts"
-        },
-        {
-          "nome": "useRealtimeKPIs",
-          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
-        },
-        {
-          "nome": "useRecebimentos",
-          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
-        },
-        {
-          "nome": "useReducedMotion",
-          "arquivo": "src/hooks/useReducedMotion.ts"
-        },
-        {
-          "nome": "useRomaneios",
-          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
-        },
-        {
-          "nome": "useRoutePreload",
-          "arquivo": "src/hooks/useRoutePreload.ts"
-        },
-        {
-          "nome": "useScanner",
-          "arquivo": "src/hooks/useScanner.ts"
-        },
-        {
-          "nome": "useSidebarFavorites",
-          "arquivo": "src/hooks/useSidebarFavorites.ts"
-        },
-        {
-          "nome": "useSwipeBack",
-          "arquivo": "src/hooks/useSwipeBack.ts"
-        },
-        {
-          "nome": "useSwipeGesture",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "useTarefas",
-          "arquivo": "src/hooks/useTarefas.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTransitionContext",
-          "arquivo": "src/contexts/TransitionContext.tsx"
-        },
-        {
-          "nome": "useTriagens",
-          "arquivo": "src/features/quality/hooks/useTriagens.ts"
-        }
-      ],
-      "buckets": [],
-      "edges": [
-        "scanner-ocr"
-      ],
-      "rpcs": [
-        "log_audit_event",
-        "move_stock"
-      ],
-      "tabelas": [
-        "alertas_historico",
-        "audit_log",
-        "comprovantes_entrega",
-        "estoque_posicao",
-        "eventos_picking",
-        "eventos_triagem",
-        "lotes",
-        "metas_kpi",
-        "metricas_dashboard",
-        "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
-        "notificacoes",
-        "posicao_status_log",
-        "posicoes_estoque",
-        "produtos",
-        "rastreamento_historico",
-        "romaneios",
-        "tarefas"
-      ],
-      "imports_quebrados": []
-    },
-    {
-      "id": "/relatorios-agendados",
-      "url": "/relatorios-agendados",
-      "componente": "RelatoriosAgendados",
-      "arquivo": "src/pages/RelatoriosAgendados.tsx",
-      "declarada_em": "src/routes/featureRoutes.tsx",
-      "protegida": true,
-      "papeis": [],
-      "permissao": null,
-      "menu": null,
-      "arquivos_lidos": 1,
-      "hooks": [],
-      "buckets": [],
-      "edges": [
-        "send-email-alert"
-      ],
-      "rpcs": [],
-      "tabelas": [
-        "relatorios_agendados"
-      ],
-      "imports_quebrados": []
-    },
-    {
-      "id": "/romaneios",
-      "url": "/romaneios",
-      "componente": "Romaneios",
-      "arquivo": "src/pages/Romaneios.tsx",
-      "declarada_em": "src/routes/wmsRoutes.tsx",
-      "protegida": false,
-      "papeis": [],
-      "permissao": null,
-      "menu": {
-        "rotulo": "Romaneios",
-        "icone": "TrendingUp"
-      },
-      "arquivos_lidos": 171,
-      "hooks": [
-        {
-          "nome": "useAppLayoutState",
-          "arquivo": "src/hooks/useAppLayoutState.ts"
-        },
-        {
-          "nome": "useAtividadeRecente",
-          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
-        },
-        {
-          "nome": "useAuditLog",
-          "arquivo": "src/hooks/useAuditLog.ts"
-        },
-        {
-          "nome": "useAuth",
-          "arquivo": "src/contexts/AuthContext.tsx"
-        },
-        {
-          "nome": "useCurvaABC",
-          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
-        },
-        {
-          "nome": "useDashboard",
-          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
-        },
-        {
-          "nome": "useDebounce",
-          "arquivo": "src/hooks/useDebounce.ts"
-        },
-        {
-          "nome": "useEstoque",
-          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
-        },
-        {
-          "nome": "useGestaoTarefasPage",
-          "arquivo": "src/hooks/useGestaoTarefasPage.ts"
-        },
-        {
-          "nome": "useKeyboardShortcuts",
-          "arquivo": "src/hooks/useKeyboardShortcuts.ts"
-        },
-        {
-          "nome": "useKPIAlerts",
-          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
-        },
-        {
-          "nome": "useKPIsOperacionais",
-          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
-        },
-        {
-          "nome": "useLocalStorage",
-          "arquivo": "src/hooks/useLocalStorage.ts"
-        },
-        {
-          "nome": "useMovimentacoes",
-          "arquivo": "src/hooks/useMovimentacoes.ts"
-        },
-        {
-          "nome": "useOperationalLive",
-          "arquivo": "src/features/analytics/hooks/useOperationalLive.ts"
-        },
-        {
-          "nome": "usePageTransition",
-          "arquivo": "src/hooks/usePageTransition.ts"
-        },
-        {
-          "nome": "usePerformance",
-          "arquivo": "src/utils/performance.ts"
-        },
-        {
-          "nome": "usePicking",
-          "arquivo": "src/features/picking/hooks/usePicking.ts"
-        },
-        {
-          "nome": "usePosicaoDetalhes",
-          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
-        },
-        {
-          "nome": "useProdutos",
-          "arquivo": "src/hooks/useProdutos.ts"
-        },
-        {
-          "nome": "usePullToRefresh",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "usePushNotifications",
-          "arquivo": "src/hooks/usePushNotifications.ts"
-        },
-        {
-          "nome": "useRealtimeKPIs",
-          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
-        },
-        {
-          "nome": "useRecebimentos",
-          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
-        },
-        {
-          "nome": "useReducedMotion",
-          "arquivo": "src/hooks/useReducedMotion.ts"
-        },
-        {
-          "nome": "useRomaneios",
-          "arquivo": "src/features/shipping/hooks/useRomaneios.ts"
-        },
-        {
-          "nome": "useRoutePreload",
-          "arquivo": "src/hooks/useRoutePreload.ts"
-        },
-        {
-          "nome": "useScanner",
-          "arquivo": "src/hooks/useScanner.ts"
-        },
-        {
-          "nome": "useSidebarFavorites",
-          "arquivo": "src/hooks/useSidebarFavorites.ts"
-        },
-        {
-          "nome": "useSwipeBack",
-          "arquivo": "src/hooks/useSwipeBack.ts"
-        },
-        {
-          "nome": "useSwipeGesture",
-          "arquivo": "src/hooks/useTouchGestures.ts"
-        },
-        {
-          "nome": "useTarefas",
-          "arquivo": "src/hooks/useTarefas.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTransitionContext",
-          "arquivo": "src/contexts/TransitionContext.tsx"
-        },
-        {
-          "nome": "useTriagens",
-          "arquivo": "src/features/quality/hooks/useTriagens.ts"
-        }
-      ],
-      "buckets": [],
-      "edges": [
-        "scanner-ocr"
-      ],
-      "rpcs": [
-        "log_audit_event",
-        "move_stock"
-      ],
-      "tabelas": [
-        "alertas_historico",
-        "audit_log",
-        "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -9492,7 +9764,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 162,
+      "arquivos_lidos": 164,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -9611,6 +9883,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -9647,6 +9923,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -9760,7 +10037,7 @@
         "rotulo": "Tarefas",
         "icone": "ListChecks"
       },
-      "arquivos_lidos": 162,
+      "arquivos_lidos": 164,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -9879,6 +10156,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -9915,6 +10196,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -9947,7 +10229,9 @@
       "arquivos_lidos": 1,
       "hooks": [],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "carrier-track"
+      ],
       "rpcs": [],
       "tabelas": [
         "romaneios"
@@ -9964,7 +10248,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 127,
+      "arquivos_lidos": 128,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -10083,6 +10367,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useStreaks",
           "arquivo": "src/hooks/useStreaks.ts"
         },
@@ -10122,6 +10410,7 @@
         "comprovantes_entrega",
         "conquistas_definicoes",
         "conquistas_usuarios",
+        "db_health_snapshots",
         "desafios_diarios",
         "desafios_usuarios",
         "estoque_posicao",
@@ -10161,7 +10450,7 @@
         "rotulo": "Triagem",
         "icone": "FileSearch"
       },
-      "arquivos_lidos": 131,
+      "arquivos_lidos": 132,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -10258,6 +10547,10 @@
         {
           "nome": "useSidebarFavorites",
           "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
         },
         {
           "nome": "useSwipeBack",
@@ -10289,6 +10582,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -10318,7 +10612,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 171,
+      "arquivos_lidos": 173,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -10437,6 +10731,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -10477,6 +10775,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -10507,7 +10806,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 167,
+      "arquivos_lidos": 169,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -10626,6 +10925,10 @@
           "arquivo": "src/hooks/useSidebarFavorites.ts"
         },
         {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
           "nome": "useSwipeBack",
           "arquivo": "src/hooks/useSwipeBack.ts"
         },
@@ -10666,6 +10969,7 @@
         "alertas_historico",
         "audit_log",
         "comprovantes_entrega",
+        "db_health_snapshots",
         "estoque_posicao",
         "eventos_picking",
         "eventos_triagem",
@@ -11534,6 +11838,12 @@
         "/trocas-dashboard"
       ]
     },
+    "useMultiWarehouseDashboard": {
+      "arquivo": "src/features/multiWarehouse/hooks/useMultiWarehouseDashboard.ts",
+      "telas": [
+        "/dashboard-gerencial"
+      ]
+    },
     "useNotificacoes": {
       "arquivo": "src/hooks/useNotificacoes.ts",
       "telas": [
@@ -11707,6 +12017,7 @@
     "usePermissions": {
       "arquivo": "src/hooks/usePermissions.ts",
       "telas": [
+        "/admin/roles",
         "/seguranca"
       ]
     },
@@ -12341,6 +12652,63 @@
     },
     "useSidebarFavorites": {
       "arquivo": "src/hooks/useSidebarFavorites.ts",
+      "telas": [
+        "/admin/auditoria",
+        "/admin/auditoria-critica",
+        "/admin/configuracoes",
+        "/admin/roles",
+        "/admin/saude-backend",
+        "/admin/simulacao",
+        "/admin/usuarios",
+        "/ajuda",
+        "/ajustes",
+        "/alertas",
+        "/armazenamento",
+        "/conferencia",
+        "/configuracoes",
+        "/curva-abc",
+        "/dashboard",
+        "/divergencias",
+        "/estoque",
+        "/etiquetas",
+        "/expedicao",
+        "/formulario-triagem",
+        "/fornecedores",
+        "/gamificacao",
+        "/hub",
+        "/inventario",
+        "/inventory",
+        "/inventory/movements",
+        "/kpis-operacionais",
+        "/lotes",
+        "/modo-offline",
+        "/movimentacao",
+        "/notificacoes",
+        "/ocupacao",
+        "/ondas",
+        "/pedidos",
+        "/perfil",
+        "/picking",
+        "/posicoes",
+        "/previsao-demanda",
+        "/produtividade",
+        "/produtos",
+        "/putaway",
+        "/qualidade",
+        "/rastreabilidade",
+        "/recebimento",
+        "/relatorios",
+        "/romaneios",
+        "/scanner",
+        "/tarefas",
+        "/triador",
+        "/triagem",
+        "/trocas",
+        "/trocas-dashboard"
+      ]
+    },
+    "useSpeechRecognition": {
+      "arquivo": "src/hooks/useSpeechRecognition.ts",
       "telas": [
         "/admin/auditoria",
         "/admin/auditoria-critica",
