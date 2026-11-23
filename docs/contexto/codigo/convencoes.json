@@ -1,0 +1,96 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (71)",
+   "src/features (14)",
+   "src/components (2)"
+  ],
+  "componentes": [
+   "src/components (468)",
+   "src/pages (71)",
+   "src/features (68)"
+  ],
+  "hooks": [
+   "src/hooks (286)",
+   "src/features (17)",
+   "src/components (7)"
+  ],
+  "servicos_logica": [
+   "src/lib (107)",
+   "src/services (25)",
+   "src/utils (15)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (42)",
+   "co-localizado (__tests__) (19)",
+   "outro (15)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/db-audit (11)",
+   "scripts/ci (7)",
+   "scripts/inventario (5)"
+  ],
+  "docs": [
+   "docs (11)",
+   "(raiz) (7)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (87%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (95%)",
+  "edge_functions": "kebab-case (97%)",
+  "tabelas": "snake_case (78%)"
+ },
+ "barrels_index": 31,
+ "extensao_componentes": [
+  ".tsx (624)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "@/components/": "src/components/",
+   "@/hooks/": "src/hooks/",
+   "@/lib/": "src/lib/",
+   "@/services/": "src/services/",
+   "@/types/": "src/types/",
+   "@/utils/": "src/utils/",
+   "@/contexts/": "src/contexts/",
+   "@/guards/": "src/guards/",
+   "@/hoc/": "src/hoc/",
+   "@/workers/": "src/workers/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "conventional commits (observado)",
+  "exemplos": [
+   "fix(estoque): stock atualizado em putaway + ajuste com seletor de produto (F014/F023/F055) (#194)",
+   "fix(expedicao): romaneio sai de rascunho - confirmar + registrar entrega real (F008/F009/F011) (#192)",
+   "fix(seguranca): remove senha DB exposta + bloqueia webauthn sem JWT (F072/F007/F042) (#191)",
+   "docs(qa): auditoria de QA completa + plano de correção em etapas (#190)",
+   "infra(ci): E2E smoke passa a bloquear merge (#189)"
+  ]
+ },
+ "pr_template": null,
+ "codeowners": null,
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json",
+   "tsconfig.paths.json"
+  ]
+ }
+}
