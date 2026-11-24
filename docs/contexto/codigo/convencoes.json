@@ -1,0 +1,96 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (72)",
+   "src/features (14)",
+   "src/components (2)"
+  ],
+  "componentes": [
+   "src/components (464)",
+   "src/pages (72)",
+   "src/features (68)"
+  ],
+  "hooks": [
+   "src/hooks (277)",
+   "src/features (17)",
+   "src/components (7)"
+  ],
+  "servicos_logica": [
+   "src/lib (113)",
+   "src/services (26)",
+   "src/utils (15)"
+  ],
+  "testes": [
+   "co-localizado (__tests__) (61)",
+   "co-localizado (*.test) (43)",
+   "outro (15)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/db-audit (11)",
+   "scripts/ci (7)",
+   "scripts/inventario (5)"
+  ],
+  "docs": [
+   "docs (11)",
+   "(raiz) (7)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (87%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (95%)",
+  "edge_functions": "kebab-case (97%)",
+  "tabelas": "snake_case (78%)"
+ },
+ "barrels_index": 31,
+ "extensao_componentes": [
+  ".tsx (621)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "@/components/": "src/components/",
+   "@/hooks/": "src/hooks/",
+   "@/lib/": "src/lib/",
+   "@/services/": "src/services/",
+   "@/types/": "src/types/",
+   "@/utils/": "src/utils/",
+   "@/contexts/": "src/contexts/",
+   "@/guards/": "src/guards/",
+   "@/hoc/": "src/hoc/",
+   "@/workers/": "src/workers/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "conventional commits (observado)",
+  "exemplos": [
+   "fix(seo): canonical e metadados no domínio próprio, tema único (#260)",
+   "feat: título da aba por rota no AppLayout (E-184 lote B) (#257)",
+   "feat(a11y): estados de erro com nova tentativa em seriais, roles, usuários, ocupação e fornecedores (E-181 lote 5) (#256)",
+   "feat(ux): confirmacao destrutiva com ConfirmDialog e toast global de mutacao (E-183) (#253)",
+   "chore(seo): manifest único, robots/sitemap só com rotas públicas e og:image própria (E-184) (#255)"
+  ]
+ },
+ "pr_template": null,
+ "codeowners": null,
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json",
+   "tsconfig.paths.json"
+  ]
+ }
+}
