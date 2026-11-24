@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
-# Consulta read-only no Postgres de produ??o via Management API para responder
-# com dado real, n?o com infer?ncia:
-#   - as RPCs de picking existem no schema public?
-#   - anon e authenticated t?m EXECUTE nelas?
-#   - system_settings tem linhas e RLS?
+# Consulta read-only no Postgres de producao via Management API.
 set +e
 
 TOKEN="${SUPABASE_ACCESS_TOKEN:?}"
@@ -13,24 +9,27 @@ REF="${REF%%.supabase.co*}"
 echo "== projeto: $REF =="
 
 q() {
-  local label="$1" sql="$2"
+  local label="$1" sql="$2" body
   echo "===== $label ====="
-  local body
   body=$(jq -nc --arg q "$sql" '{query:$q}')
   curl -s -X POST "https://api.supabase.com/v1/projects/$REF/database/query" \
     -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-    --data-binary "$body" | head -c 1200
+    --data-binary "$body" | head -c 4000
   echo
 }
 
-q "RPCs de picking no catalogo" "select p.proname, pg_get_function_identity_arguments(p.oid) as args, p.prosecdef as security_definer from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('iniciar_tarefa_picking','concluir_tarefa_picking') order by 1"
+q "Funcoes de picking no catalogo" "select p.proname, pg_get_function_identity_arguments(p.oid) as args, p.prosecdef as secdef from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname in ('iniciar_tarefa_picking','concluir_tarefa_picking') order by 1"
 
-q "EXECUTE por role" "select has_function_privilege('anon','public.iniciar_tarefa_picking(uuid)','EXECUTE') as anon_iniciar, has_function_privilege('authenticated','public.iniciar_tarefa_picking(uuid)','EXECUTE') as auth_iniciar, has_function_privilege('anon','public.concluir_tarefa_picking(uuid,numeric,text)','EXECUTE') as anon_concluir, has_function_privilege('authenticated','public.concluir_tarefa_picking(uuid,numeric,text)','EXECUTE') as auth_concluir"
+q "EXECUTE por role nas RPCs de picking" "select has_function_privilege('anon','public.iniciar_tarefa_picking(uuid)','EXECUTE') as anon_iniciar, has_function_privilege('authenticated','public.iniciar_tarefa_picking(uuid)','EXECUTE') as auth_iniciar, has_function_privilege('anon','public.concluir_tarefa_picking(uuid,numeric,text)','EXECUTE') as anon_concluir, has_function_privilege('authenticated','public.concluir_tarefa_picking(uuid,numeric,text)','EXECUTE') as auth_concluir"
 
-q "Registros em system_settings" "select count(*) as linhas from public.system_settings"
+q "Superficie anon: funcoes publicas executaveis pela chave publica" "select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.prokind='f' and has_function_privilege('anon', p.oid, 'EXECUTE') order by 1"
 
-q "RLS em system_settings" "select relrowsecurity as rls_on, (select count(*) from pg_policies where schemaname='public' and tablename='system_settings') as policies from pg_class where oid='public.system_settings'::regclass"
+q "Tabelas chave: existe, RLS, policies" "select c.relname, c.relrowsecurity as rls, (select count(*) from pg_policies pol where pol.schemaname='public' and pol.tablename=c.relname) as policies from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and c.relname in ('tarefas','system_settings','produtos','user_roles','estoque_posicoes') order by 1"
 
-q "Usuarios e admins" "select (select count(*) from auth.users) as usuarios, (select count(*) from public.user_roles where role='admin') as admins"
+q "SELECT concedido a anon nas tabelas chave" "select c.relname, has_table_privilege('anon', c.oid, 'SELECT') as anon_select from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and c.relname in ('tarefas','system_settings','produtos','user_roles','estoque_posicoes') order by 1"
 
-q "Tarefas de picking existentes" "select count(*) as tarefas, count(*) filter (where status in ('pendente','PENDENTE')) as pendentes from public.tarefas_picking"
+q "Volumes" "select (select count(*) from public.system_settings) as system_settings, (select count(*) from public.tarefas) as tarefas, (select count(*) from public.user_roles where role='admin') as admins"
+
+q "Migrations registradas no banco" "select count(*) as aplicadas from supabase_migrations.schema_migrations"
+
+q "Ultimas migrations aplicadas" "select version from supabase_migrations.schema_migrations order by version desc limit 8"
