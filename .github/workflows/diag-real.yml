@@ -2,7 +2,7 @@ name: DIAG real temporario
 
 on:
   push:
-    branches: [claude/diag-e2e-real-*]
+    branches: [claude/diag-*]
   workflow_dispatch:
 
 permissions:
