@@ -78,17 +78,13 @@ const PRIVATE_ROUTES = [
  *   (`text-primary/60..80`, `text-muted-foreground/60..70`, `text-warning/80`,
  *   `text-success` e `text-muted-foreground` em caixa alta de 10px), além dos
  *   triggers inativos do Radix Tabs. Correção é de design token, não de marcação.
- * - `aria-valid-attr-value` em `/recebimento`: os 6 filtros usam `TabsTrigger`
- *   sem nenhum `TabsContent`, então o `aria-controls` que o Radix gera aponta
- *   para um id inexistente. Ou viram segmented control (`aria-pressed`), ou
- *   ganham os tabpanels.
+ * - `aria-valid-attr-value`: zero dívida. Os 6 filtros de `/recebimento`
+ *   deixaram de ser `TabsTrigger` sem `TabsContent` e viraram `ToggleGroup`
+ *   (`role="group"` + `aria-pressed`), sem `aria-controls` órfão.
  *
  * Ao corrigir, **baixe o número aqui** — este mapa é o burndown.
  */
-const KNOWN_DEBT_MARCACAO: Record<string, Record<string, number>> = {
-  // 6 `TabsTrigger` de filtro sem `TabsContent` → `aria-controls` órfão.
-  "/recebimento": { "aria-valid-attr-value": 1 },
-};
+const KNOWN_DEBT_MARCACAO: Record<string, Record<string, number>> = {};
 
 const KNOWN_DEBT: Record<string, number> = {
   "/": 12,

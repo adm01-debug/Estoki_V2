@@ -26,7 +26,7 @@ import { BasePageTemplate } from "@/components/templates/BasePageTemplate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useRecebimentos } from "../hooks/useRecebimentos";
 import { NovoRecebimentoDialog } from "../components/NovoRecebimentoDialog";
 import { ImportarNFDialog } from "../components/ImportarNFDialog";
@@ -65,6 +65,9 @@ const statusConfig: Record<
   },
   cancelado: { label: "Cancelado", variant: "destructive", icon: <XCircle className="h-3 w-3" /> },
 };
+
+const FILTRO_ITEM_CLASS =
+  "h-auto gap-1 rounded-lg px-3 py-1.5 data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm";
 
 export default function RecebimentoPage() {
   const navigate = useNavigate();
@@ -194,46 +197,50 @@ export default function RecebimentoPage() {
             </motion.div>
           )}
 
-          <Tabs value={statusFilter} onValueChange={setStatusFilter} className="w-full">
-            <TabsList className="scrollbar-hide w-full flex-nowrap justify-start overflow-x-auto rounded-xl bg-muted/30 p-1">
-              <TabsTrigger value="todos" className="gap-1 rounded-lg">
-                Todos{" "}
-                <Badge variant="secondary" className="ml-1 text-[10px]">
-                  {contagens.todos}
-                </Badge>
-              </TabsTrigger>
-              <TabsTrigger value="aguardando" className="gap-1 rounded-lg">
-                <Clock className="mr-1 h-3 w-3" /> Aguardando{" "}
-                <Badge variant="secondary" className="ml-1 text-[10px]">
-                  {contagens.aguardando}
-                </Badge>
-              </TabsTrigger>
-              <TabsTrigger value="em_transito" className="gap-1 rounded-lg">
-                <Truck className="mr-1 h-3 w-3" /> Trânsito{" "}
-                <Badge variant="secondary" className="ml-1 text-[10px]">
-                  {contagens.em_transito}
-                </Badge>
-              </TabsTrigger>
-              <TabsTrigger value="recebido" className="gap-1 rounded-lg">
-                <Package className="mr-1 h-3 w-3" /> Recebido{" "}
-                <Badge variant="secondary" className="ml-1 text-[10px]">
-                  {contagens.recebido}
-                </Badge>
-              </TabsTrigger>
-              <TabsTrigger value="em_conferencia" className="gap-1 rounded-lg">
-                <Loader2 className="mr-1 h-3 w-3 animate-spin" /> Em Conferência{" "}
-                <Badge variant="secondary" className="ml-1 text-[10px]">
-                  {contagens.em_conferencia}
-                </Badge>
-              </TabsTrigger>
-              <TabsTrigger value="divergencia" className="gap-1 rounded-lg">
-                <AlertTriangle className="mr-1 h-3 w-3" /> Divergência{" "}
-                <Badge variant="destructive" className="ml-1 text-[10px]">
-                  {contagens.divergencia}
-                </Badge>
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <ToggleGroup
+            type="single"
+            value={statusFilter}
+            onValueChange={(valor) => valor && setStatusFilter(valor)}
+            aria-label="Filtrar recebimentos por status"
+            className="scrollbar-hide w-full flex-nowrap justify-start overflow-x-auto rounded-xl bg-muted/30 p-1"
+          >
+            <ToggleGroupItem value="todos" className={FILTRO_ITEM_CLASS}>
+              Todos{" "}
+              <Badge variant="secondary" className="ml-1 text-[10px]">
+                {contagens.todos}
+              </Badge>
+            </ToggleGroupItem>
+            <ToggleGroupItem value="aguardando" className={FILTRO_ITEM_CLASS}>
+              <Clock className="mr-1 h-3 w-3" /> Aguardando{" "}
+              <Badge variant="secondary" className="ml-1 text-[10px]">
+                {contagens.aguardando}
+              </Badge>
+            </ToggleGroupItem>
+            <ToggleGroupItem value="em_transito" className={FILTRO_ITEM_CLASS}>
+              <Truck className="mr-1 h-3 w-3" /> Trânsito{" "}
+              <Badge variant="secondary" className="ml-1 text-[10px]">
+                {contagens.em_transito}
+              </Badge>
+            </ToggleGroupItem>
+            <ToggleGroupItem value="recebido" className={FILTRO_ITEM_CLASS}>
+              <Package className="mr-1 h-3 w-3" /> Recebido{" "}
+              <Badge variant="secondary" className="ml-1 text-[10px]">
+                {contagens.recebido}
+              </Badge>
+            </ToggleGroupItem>
+            <ToggleGroupItem value="em_conferencia" className={FILTRO_ITEM_CLASS}>
+              <Loader2 className="mr-1 h-3 w-3 animate-spin" /> Em Conferência{" "}
+              <Badge variant="secondary" className="ml-1 text-[10px]">
+                {contagens.em_conferencia}
+              </Badge>
+            </ToggleGroupItem>
+            <ToggleGroupItem value="divergencia" className={FILTRO_ITEM_CLASS}>
+              <AlertTriangle className="mr-1 h-3 w-3" /> Divergência{" "}
+              <Badge variant="destructive" className="ml-1 text-[10px]">
+                {contagens.divergencia}
+              </Badge>
+            </ToggleGroupItem>
+          </ToggleGroup>
 
           <div className="grid gap-3">
             {filteredItems.length === 0 ? (
