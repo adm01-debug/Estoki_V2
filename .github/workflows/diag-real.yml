@@ -44,6 +44,17 @@ jobs:
           SB_ANON: ${{ secrets.SUPABASE_ANON_KEY }}
         run: bash scripts/diag/probe-signup.sh
 
+  probe-db:
+    name: Consulta read-only no banco real
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Consultar catalogo e privilegios
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_MANAGEMENT_TOKEN || secrets.SUPABASE_ACCESS_TOKEN }}
+          SB_URL: ${{ secrets.SUPABASE_URL }}
+        run: bash scripts/diag/probe-db.sh
+
   e2e-real:
     name: E2E logado de verdade
     runs-on: ubuntu-latest
