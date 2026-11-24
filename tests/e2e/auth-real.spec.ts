@@ -29,7 +29,19 @@ test.describe("fluxo logado real (sem mocks)", () => {
     await page.fill("#login-password", PASSWORD);
     await page.locator('form button[type="submit"]').first().click();
 
-    await expect(page).not.toHaveURL(/\/auth/, { timeout: 30_000 });
+    const loggedIn = await page
+      .waitForURL((u) => !u.pathname.startsWith("/auth"), { timeout: 25_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!loggedIn) {
+      const alerts = await page
+        .locator('[role="alert"], [data-sonner-toast], .text-destructive')
+        .allInnerTexts()
+        .catch(() => [] as string[]);
+      throw new Error(
+        `login nao redirecionou. url=${page.url()} mensagens=${JSON.stringify(alerts)}`
+      );
+    }
 
     // Configura??es do Sistema: rota protegida por role admin, l? system_settings.
     await page.goto("/admin/configuracoes");
