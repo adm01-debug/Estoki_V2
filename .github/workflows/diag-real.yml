@@ -13,21 +13,26 @@ jobs:
     name: RPCs de picking com a chave anon
     runs-on: ubuntu-latest
     steps:
-      - name: Chamar RPCs sem JWT de usu?rio
+      - name: Chamar RPCs sem JWT de usuario (assinaturas exatas)
         env:
           SB_URL: ${{ secrets.SUPABASE_URL }}
           SB_ANON: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           set +e
-          for fn in iniciar_tarefa_picking concluir_tarefa_picking; do
+          probe() {
+            local fn="$1" payload="$2"
             echo "===== $fn ====="
-            code=$(curl -s -o /tmp/b.txt -w '%{http_code}' -X POST "$SB_URL/rest/v1/rpc/$fn" \
-              -H "apikey: $SB_ANON" -H "Authorization: Bearer $SB_ANON" \
-              -H "Content-Type: application/json" \
-              -d '{"p_tarefa_id":"00000000-0000-0000-0000-000000000001","p_quantidade":1}')
+            local code
+            code=$(curl -s -o /tmp/b.txt -w '%{http_code}' -X POST "$SB_URL/rest/v1/rpc/$fn"               -H "apikey: $SB_ANON" -H "Authorization: Bearer $SB_ANON"               -H "Content-Type: application/json" -d "$payload")
             echo "HTTP=$code"
-            echo "BODY=$(head -c 400 /tmp/b.txt)"
-          done
+            echo "BODY=$(head -c 500 /tmp/b.txt)"
+          }
+          probe iniciar_tarefa_picking '{"p_tarefa_id":"00000000-0000-0000-0000-000000000001"}'
+          probe concluir_tarefa_picking '{"p_tarefa_id":"00000000-0000-0000-0000-000000000001","p_quantidade":1}'
+          probe concluir_tarefa_picking '{"p_tarefa_id":"00000000-0000-0000-0000-000000000001","p_quantidade":1,"p_codigo_lido":null}'
+          echo "===== funcao inexistente (controle: como fica uma funcao SEM grant) ====="
+          probe funcao_que_nao_existe_xyz '{}'
+
       - name: Ler system_settings como anon
         env:
           SB_URL: ${{ secrets.SUPABASE_URL }}

@@ -27,7 +27,7 @@ test.describe("fluxo logado real (sem mocks)", () => {
     await page.goto("/auth");
     await page.fill("#login-email", EMAIL);
     await page.fill("#login-password", PASSWORD);
-    await page.getByRole("button", { name: /Entrar/i }).click();
+    await page.locator('form button[type="submit"]').first().click();
 
     await expect(page).not.toHaveURL(/\/auth/, { timeout: 30_000 });
 
