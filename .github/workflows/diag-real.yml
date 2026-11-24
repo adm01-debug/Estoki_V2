@@ -61,3 +61,33 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_MANAGEMENT_TOKEN || secrets.SUPABASE_ACCESS_TOKEN }}
           SB_URL: ${{ env.PROD_URL }}
         run: bash scripts/diag/probe-db.sh
+  probe-e2e-real:
+    name: Fluxo logado real (Playwright sem mocks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Rodar spec de login real
+        run: npx playwright test tests/e2e/auth-real.spec.ts --project=chromium --reporter=line
+        env:
+          CI: "true"
+          VITE_APP_URL: https://estoki-v2.vercel.app
+          VITE_SUPABASE_URL: https://ookjbflsnoefnsixrspc.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_lBoxcGwOv0lccSjiahKbng_0XD1m9RO
+          E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
+          E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
+      - name: Artefatos de falha
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-real-falhas
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
