@@ -91,3 +91,13 @@ jobs:
             playwright-report/
           if-no-files-found: ignore
           retention-days: 7
+  probe-migration-dryrun:
+    name: Dry-run da migration de revoke (ROLLBACK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Dry-run
+        run: bash scripts/diag/dryrun-migration.sh scripts/diag/_mig_teste.sql
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_MANAGEMENT_TOKEN }}
+          SB_URL: https://ookjbflsnoefnsixrspc.supabase.co
