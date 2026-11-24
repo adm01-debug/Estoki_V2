@@ -33,6 +33,17 @@ jobs:
           SB_ANON: ${{ secrets.SUPABASE_ANON_KEY }}
         run: bash scripts/diag/probe-anon.sh
 
+  probe-signup:
+    name: JWT authenticated por signup descartavel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Probe com JWT authenticated
+        env:
+          SB_URL: ${{ secrets.SUPABASE_URL }}
+          SB_ANON: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: bash scripts/diag/probe-signup.sh
+
   e2e-real:
     name: E2E logado de verdade
     runs-on: ubuntu-latest
