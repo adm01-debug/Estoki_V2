@@ -32,4 +32,8 @@ q "Volumes" "select (select count(*) from public.system_settings) as system_sett
 
 q "Migrations registradas no banco" "select count(*) as aplicadas from supabase_migrations.schema_migrations"
 
-q "Ultimas migrations aplicadas" "select version from supabase_migrations.schema_migrations order by version desc limit 8"
+q "Ultimas migrations aplicadas" "select version from supabase_migrations.schema_migrations order by version desc limit 8"q "Guardas internas das funcoes expostas a anon" "select p.proname, p.prosecdef as definer, (pg_get_functiondef(p.oid) like '%auth.uid()%') as checa_auth_uid from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.prokind='f' and has_function_privilege('anon', p.oid, 'EXECUTE') order by 1"
+
+q "Funcoes citadas em policies de RLS" "select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and exists (select 1 from pg_policies pol where pol.schemaname='public' and ((coalesce(pol.qual,'') like '%'||p.proname||'%') or (coalesce(pol.with_check,'') like '%'||p.proname||'%'))) order by 1"
+
+q "Policies das tabelas chave" "select tablename, policyname, cmd, coalesce(qual,'') as usando, coalesce(with_check,'') as com_check from pg_policies where schemaname='public' and tablename in ('tarefas','produtos','system_settings','user_roles') order by 1,2"
