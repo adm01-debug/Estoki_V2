@@ -124,9 +124,23 @@ test.describe("fluxo logado real (sem mocks)", () => {
       expect(out.status, `${fn} recusou o usuário logado: ${out.body}`).toBeLessThan(400);
     }
 
-    // Picking: a rota carrega sem cair no RouteErrorBoundary.
+    // Configurações: a tela abre com sessão real, sem estado de erro.
+    await page.goto("/configuracoes");
+    await expect(page.getByText("Ops! Algo deu errado")).toHaveCount(0);
+    await expect(page.getByText("Configurações").first()).toBeVisible();
+
+    // Picking: a rota carrega sem cair no RouteErrorBoundary E a consulta da
+    // lista responde de fato — ou existe tarefa pendente com "Iniciar", ou o
+    // vazio explícito aparece. Skeleton eterno, erro de RLS ou lista em branco
+    // por falta de permissão não passam daqui.
     await page.goto("/picking");
     await expect(page.getByText("Ops! Algo deu errado")).toHaveCount(0);
+    await expect(
+      page
+        .getByRole("button", { name: /^Iniciar/ })
+        .first()
+        .or(page.getByText("Nenhuma tarefa de picking pendente."))
+    ).toBeVisible({ timeout: 25_000 });
   });
 
   test("edge com sessao obrigatoria recusa a chave publica sem login", async ({ request }) => {
