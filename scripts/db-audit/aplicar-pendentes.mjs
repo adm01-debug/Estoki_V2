@@ -437,6 +437,17 @@ const PENDENCIAS = [
       "has_column_privilege('authenticated','public.reorder_suggestions','status','UPDATE')",
     dependencias: [],
   },
+  {
+    // 20261130090000 cria `feature_flags`: a tabela que src/lib/featureFlags.ts lia desde
+    // sempre e que nunca existiu (HTTP 404 PGRST205 medido em producao em 26/11/2026).
+    arquivo: "20261130090000_FLAGS_feature_flags.sql",
+    nome: "feature_flags",
+    aplicado:
+      "to_regclass('public.feature_flags') is not null and " +
+      "(select relrowsecurity from pg_class where oid = 'public.feature_flags'::regclass) " +
+      "and (select count(*) from pg_policies where schemaname = 'public' and tablename = 'feature_flags') = 4",
+    dependencias: [["public.has_role", EXISTE_HAS_ROLE]],
+  },
 ];
 
 function sqlEstado() {
