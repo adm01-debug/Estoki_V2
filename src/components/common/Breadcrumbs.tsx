@@ -69,6 +69,7 @@ const routeLabels: Record<string, string> = {
   "/admin/configuracoes": "Config Admin",
   "/admin/auditoria": "Auditoria",
   "/admin/integracoes": "Integrações",
+  "/admin/automacoes": "Automações",
 };
 
 const sectionLabels: Record<string, string> = {
