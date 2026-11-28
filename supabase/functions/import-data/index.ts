@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
+import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 
 const jsonResponse = (body: unknown, status = 200, request?: Request) =>
@@ -28,6 +29,9 @@ const ImportSchema = z.object({
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+
+  const semSessao = await exigirSessaoOuCron(req);
+  if (semSessao) return semSessao;
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405, req);
 
   try {
