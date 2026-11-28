@@ -404,6 +404,16 @@ const PENDENCIAS = [
     dependencias: [["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"]],
   },
   {
+    // 20261128230000 troca o ON CONFLICT de move_stock para a chave unica real; sem ela toda
+    // movimentacao com destino estoura 42P10. A funcao ja existe, entao a prova e o corpo vigente.
+    arquivo: "20261128230000_WMS_move_stock_chave_upsert.sql",
+    nome: "move_stock_chave_upsert",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.move_stock(uuid,uuid,uuid,numeric,uuid,text,text)')), '') " +
+      "ilike '%on conflict (posicao_id, produto_id, lote_id)%'",
+    dependencias: [["estoque_posicao.chave_upsert", ESTOQUE_CHAVE_UPSERT]],
+  },
+  {
     // 20261129100000 nao cria objeto: fecha EXECUTE de anon/PUBLIC nas funcoes de trigger e nas duas
     // RPC de escrita que a revogacao anterior deixou abertas.
     arquivo: "20261129100000_SEC_revoke_anon_todas_funcoes.sql",
