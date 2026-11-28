@@ -60,7 +60,10 @@ jobs:
           jq -r '[.funcoes[] | select(.decisao=="remover")] | .[].slug' \
             scripts/edge-functions/decisao-edges.json | sort > /tmp/slugs.txt
           TOTAL=$(wc -l < /tmp/slugs.txt)
-          if [ "$TOTAL" -eq 0 ]; then echo "::error::lista vazia"; exit 1; fi
+          if [ "$TOTAL" -eq 0 ]; then
+            echo "nada a remover: nenhuma edge marcada como remover em decisao-edges.json"
+            exit 0
+          fi
           while read -r s; do
             if [ ! -f "supabase/functions/$s/index.ts" ]; then
               echo "::error::$s sem fonte no repo - nao removemos o que nao esta versionado"; exit 1
