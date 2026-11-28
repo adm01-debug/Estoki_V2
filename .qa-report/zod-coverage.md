@@ -2,9 +2,9 @@
 
 - Total de functions: **247**
 - Com body (req.json/text): **166**
-- Com Zod: **95**
+- Com Zod: **96**
 - **Schema genérico (GenericPayloadSchema — não valida campo): 70**
-- **Faltando Zod: 1**
+- **Faltando Zod: 0**
 
 ## Functions com GenericPayloadSchema (contrato vazio)
 
@@ -40,7 +40,3 @@
 - `receiving-cancel`
 
 _...e mais 40._
-
-## Functions sem validação Zod (top 30)
-
-- `produtos-sync`

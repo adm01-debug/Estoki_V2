@@ -23,6 +23,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
+import { ProdutosSyncSchema, validateInput } from "../_shared/schemas.ts";
 
 const PAGINA_ORIGEM = 500;
 const LOTE_DESTINO = 200;
@@ -234,7 +235,15 @@ serve(async (req) => {
   const admin = criarAdmin();
 
   try {
-    const corpo = (await req.json().catch(() => ({}))) as { modo?: string; limite?: number };
+    const bruto = await req.json().catch(() => ({}));
+    const validado = validateInput(ProdutosSyncSchema, bruto);
+    if (!validado.success) {
+      return new Response(JSON.stringify(validado), {
+        status: 400,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+    const corpo = validado.data;
     const modo = corpo.modo === "completo" ? "completo" : "incremental";
     const limite = Math.min(Math.max(Number(corpo.limite) || LIMITE_PADRAO, 1), LIMITE_MAXIMO);
 

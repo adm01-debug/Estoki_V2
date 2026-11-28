@@ -927,3 +927,9 @@ export const PickingOptimizeSchema = z.object({
   order_ids: z.array(z.string().uuid("Pedido inválido")).min(1).max(100),
   strategy: z.enum(["zone", "product", "priority"]).optional(),
 });
+
+// ── Replicação do catálogo mestre ─────────────────────────
+export const ProdutosSyncSchema = z.object({
+  modo: z.enum(["incremental", "completo"]).optional(),
+  limite: z.coerce.number().int().min(1).max(20000).optional(),
+});
