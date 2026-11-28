@@ -1,105 +1,70 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { CleanupSessionsSchema, validateInput } from "../_shared/schemas.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { CleanupSessionsSchema } from "../_shared/schemas.ts";
+
+/**
+ * Limpa o que acumula e pode ser apagado com segurança: notificações já lidas
+ * e expiradas por idade, e eventos antigos de `rastreamento_historico`.
+ *
+ * As tabelas originais (`user_sessions`, `temp_tokens`, `temp_files`,
+ * `cache_entries`, `cron_logs`) não existem no banco — a limpeza "rodava" sem
+ * apagar nada e ainda gravava log em tabela ausente. As sessões do Supabase Auth
+ * ficam no schema `auth`, fora do alcance da chave de serviço usada aqui, então
+ * não entram nesta rotina.
+ */
+type Cliente = any;
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
   try {
+    const parsed = await corpoValidado(req, CleanupSessionsSchema);
+    if (!parsed.ok) return parsed.resposta;
+    const { max_age_hours, dry_run } = parsed.data as { max_age_hours: number; dry_run: boolean };
+
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    const raw = await req.json().catch(() => ({}));
-    const validation = validateInput(CleanupSessionsSchema, raw);
-    if (!validation.success) {
-      return new Response(
-        JSON.stringify({ error: validation.error, details: validation.details }),
-        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-      );
+    const corte = new Date(Date.now() - max_age_hours * 60 * 60 * 1000).toISOString();
+    const resultado: Record<string, unknown> = { corte, dry_run };
+
+    const contar = async (tabela: string, filtro: (q: Cliente) => Cliente) => {
+      const { count, error } = await filtro(supabase.from(tabela).select("id", { count: "exact", head: true }));
+      if (error) throw error;
+      return count ?? 0;
+    };
+
+    // Notificações lidas há mais que o corte.
+    const filtroLidas = (q: Cliente) => q.eq("lida", true).lt("created_at", corte);
+    const lidas = await contar("notificacoes", filtroLidas);
+    if (!dry_run && lidas > 0) {
+      const { error } = await filtroLidas(supabase.from("notificacoes").delete());
+      if (error) throw error;
     }
-    const { max_age_hours, dry_run } = validation.data;
+    resultado.notificacoes_lidas = lidas;
 
-    const cutoffDate = new Date(Date.now() - max_age_hours * 60 * 60 * 1000).toISOString();
-    const results: any = { cleaned: {} };
-
-    // 1. Limpar sessões expiradas
-    if (!dry_run) {
-      const { count: sessions } = await supabase
-        .from("user_sessions")
-        .delete()
-        .lt("expires_at", new Date().toISOString());
-      results.cleaned.sessions = sessions || 0;
-    } else {
-      const { count } = await supabase
-        .from("user_sessions")
-        .select("*", { count: "exact", head: true })
-        .lt("expires_at", new Date().toISOString());
-      results.cleaned.sessions = count || 0;
+    // Eventos de rastreamento muito antigos.
+    const filtroEventos = (q: Cliente) => q.lt("created_at", corte);
+    const eventos = await contar("rastreamento_historico", filtroEventos);
+    if (!dry_run && eventos > 0) {
+      const { error } = await filtroEventos(supabase.from("rastreamento_historico").delete());
+      if (error) throw error;
     }
+    resultado.eventos_rastreamento = eventos;
 
-    // 2. Limpar tokens temporários
-    if (!dry_run) {
-      const { count: tokens } = await supabase
-        .from("temp_tokens")
-        .delete()
-        .lt("created_at", cutoffDate);
-      results.cleaned.tokens = tokens || 0;
-    }
+    resultado.total = lidas + eventos;
+    resultado.sucesso = true;
 
-    // 3. Limpar arquivos temporários
-    if (!dry_run) {
-      const { count: tempFiles } = await supabase
-        .from("temp_files")
-        .delete()
-        .lt("created_at", cutoffDate);
-      results.cleaned.temp_files = tempFiles || 0;
-    }
-
-    // 4. Limpar cache expirado
-    if (!dry_run) {
-      const { count: cache } = await supabase
-        .from("cache_entries")
-        .delete()
-        .lt("expires_at", new Date().toISOString());
-      results.cleaned.cache = cache || 0;
-    }
-
-    // Registrar execução
-    if (!dry_run) {
-      await supabase.from("cron_logs").insert({
-        job_name: "cleanup-sessions",
-        executed_at: new Date().toISOString(),
-        details: results,
-      });
-    }
-
-    const totalCleaned = Object.values(results.cleaned).reduce(
-      (a: number, b: any) => a + (b || 0),
-      0
-    );
-
-    return new Response(
-      JSON.stringify({
-        success: true,
-        dry_run,
-        cutoff_date: cutoffDate,
-        total_cleaned: totalCleaned,
-        details: results.cleaned,
-      }),
-      {
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      }
-    );
-  } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify(resultado), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
     });
+  } catch (error) {
+    return erroInterno(req, error, "cleanup-sessions");
   }
 });

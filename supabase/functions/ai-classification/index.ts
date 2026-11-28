@@ -102,23 +102,22 @@ serve(async (req) => {
       all_scores: scores,
     };
 
-    // Log para auditoria
-    await supabaseClient
-      .from("ai_logs")
-      .insert({
-        function_name: "ai-classification",
-        input: { text, categories, model },
-        output: result,
-        created_at: new Date().toISOString(),
-      })
-      .catch(() => {});
+    // Log para auditoria em `audit_log` (a tabela `ai_logs` nao existe).
+    // O insert antigo era fire-and-forget; aqui o erro e apenas logado, sem
+    // derrubar a classificacao.
+    const { error: erroLog } = await supabaseClient.from("audit_log").insert({
+      action: "ai_classification",
+      entity_type: "ai",
+      new_values: { texto: text, categorias: categories, modelo: model, resultado: result },
+    });
+    if (erroLog) console.error("ai-classification: falha ao registrar auditoria", erroLog.message);
 
     return new Response(JSON.stringify(result), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       status: 200,
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       status: 400,
     });
