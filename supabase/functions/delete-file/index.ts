@@ -1,9 +1,13 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { DeleteFileSchema, validateInput } from "../_shared/schemas.ts";
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: getCorsHeaders(req) });
+
+  const semSessao = await exigirSessaoOuCron(req);
+  if (semSessao) return semSessao;
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
   try {
     const raw = await req.json().catch(() => ({}));
