@@ -1,5 +1,5 @@
 {
-  "_medido_em": "2026-11-28T19:50:39Z",
+  "_medido_em": "2026-11-28T19:59:32Z",
   "_fonte": "inventario/estado/banco.json (publicadas) + supabase/functions/**/index.ts + inventario/estado/edges.json",
   "_gerado_por": "node scripts/edge-functions/medir-decisoes.mjs --escrever",
   "_criterios": {
@@ -117,7 +117,7 @@
     {
       "slug": "auth-change-password",
       "decisao": "publica-por-design",
-      "motivo": "precisa rodar antes de existir sessao",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
       "versao": 13,
       "atualizada_em": "2026-08-11T20:20Z"
@@ -125,7 +125,7 @@
     {
       "slug": "auth-login",
       "decisao": "publica-por-design",
-      "motivo": "precisa rodar antes de existir sessao",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
       "versao": 13,
       "atualizada_em": "2026-08-11T20:20Z"
@@ -145,7 +145,7 @@
     {
       "slug": "auth-refresh-token",
       "decisao": "publica-por-design",
-      "motivo": "precisa rodar antes de existir sessao",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
       "versao": 13,
       "atualizada_em": "2026-08-11T20:20Z"
@@ -153,7 +153,7 @@
     {
       "slug": "auth-register",
       "decisao": "publica-por-design",
-      "motivo": "precisa rodar antes de existir sessao",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
       "versao": 13,
       "atualizada_em": "2026-08-11T20:20Z"
@@ -161,7 +161,7 @@
     {
       "slug": "auth-reset-password",
       "decisao": "publica-por-design",
-      "motivo": "precisa rodar antes de existir sessao",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
       "versao": 13,
       "atualizada_em": "2026-08-11T20:20Z"
@@ -192,8 +192,8 @@
     },
     {
       "slug": "auth-social-login",
-      "decisao": "publica-por-design",
-      "motivo": "precisa rodar antes de existir sessao",
+      "decisao": "remover",
+      "motivo": "stub de eco (devolve o proprio body com selo de sucesso), nao le nem escreve o WMS e nao tem chamador no repo",
       "verify_jwt": true,
       "versao": 13,
       "atualizada_em": "2026-08-11T20:21Z"
@@ -201,7 +201,7 @@
     {
       "slug": "auth-verify-email",
       "decisao": "publica-por-design",
-      "motivo": "precisa rodar antes de existir sessao",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
       "versao": 13,
       "atualizada_em": "2026-08-11T20:21Z"
@@ -706,7 +706,7 @@
     {
       "slug": "health",
       "decisao": "publica-por-design",
-      "motivo": "precisa rodar antes de existir sessao",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
       "versao": 13,
       "atualizada_em": "2026-08-11T20:24Z"
@@ -900,16 +900,16 @@
     },
     {
       "slug": "webauthn-auth-options",
-      "decisao": "publica-por-design",
-      "motivo": "precisa rodar antes de existir sessao",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": false,
       "versao": 16,
       "atualizada_em": "2026-11-26T11:45Z"
     },
     {
       "slug": "webauthn-auth-verify",
-      "decisao": "publica-por-design",
-      "motivo": "precisa rodar antes de existir sessao",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": false,
       "versao": 16,
       "atualizada_em": "2026-11-26T11:45Z"
