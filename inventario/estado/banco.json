@@ -2,12 +2,6 @@
   "alertas": [
     {
       "detalhe": [
-        "fechar_execute_anon_funcao_nova"
-      ],
-      "tipo": "funcao_definer_sem_guarda"
-    },
-    {
-      "detalhe": [
         "adjust-inventory",
         "agv-dispatch",
         "ai-classification",
@@ -24,6 +18,7 @@
         "auth-logout",
         "auth-session-list",
         "auth-session-revoke",
+        "auth-social-login",
         "backup-database",
         "batch-import",
         "batch-processor",
@@ -216,9 +211,9 @@
     },
     "historico": {
       "bytes": 204800,
-      "linhas": 381,
+      "linhas": 387,
       "mais_antigo": "2026-08-14T09:00:00Z",
-      "mais_de_7_dias": 43
+      "mais_de_7_dias": 45
     },
     "horas_paradas_7d": [],
     "jobs": [
@@ -276,7 +271,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 48,
-        "execucoes_7d": 126,
+        "execucoes_7d": 130,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "produtos-sync-catalogo",
@@ -337,6 +332,7 @@
       "auth-logout",
       "auth-session-list",
       "auth-session-revoke",
+      "auth-social-login",
       "backup-database",
       "batch-import",
       "batch-processor",
@@ -619,13 +615,6 @@
       {
         "atualizada_em": "2026-08-11T20:20Z",
         "slug": "auth-reset-password",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 13
-      },
-      {
-        "atualizada_em": "2026-08-11T20:21Z",
-        "slug": "auth-social-login",
         "status": "ACTIVE",
         "verify_jwt": true,
         "versao": 13
@@ -986,14 +975,6 @@
       "service_role": true
     },
     {
-      "anon": false,
-      "args": "",
-      "authenticated": true,
-      "chamada_por": [],
-      "nome": "fechar_execute_anon_funcao_nova",
-      "service_role": true
-    },
-    {
       "anon": true,
       "args": "_tenant_id uuid, _user_id uuid",
       "authenticated": true,
@@ -1020,7 +1001,7 @@
     "is_tenant_member"
   ],
   "funcoes_security_definer_sem_search_path": [],
-  "medido_em": "2026-11-28T19:46:29Z",
+  "medido_em": "2026-11-28T21:44:58Z",
   "migrations_orfas": {
     "criterio": "migration de supabase/migrations/ cuja tabela/funcao nao existe no banco (view fica de fora: o inventario nao guarda nome de view)",
     "lista": [
@@ -1395,7 +1376,7 @@
     {
       "bytes": 81920,
       "citada_no_banco": true,
-      "linhas": 195,
+      "linhas": 197,
       "linhas_exatas": true,
       "nome": "db_health_snapshots",
       "policies": 1,
