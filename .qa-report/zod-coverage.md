@@ -2,8 +2,8 @@
 
 - Total de functions: **247**
 - Com body (req.json/text): **166**
-- Com Zod: **96**
-- **Schema genérico (GenericPayloadSchema — não valida campo): 70**
+- Com Zod: **97**
+- **Schema genérico (GenericPayloadSchema — não valida campo): 69**
 - **Faltando Zod: 0**
 
 ## Functions com GenericPayloadSchema (contrato vazio)
@@ -25,7 +25,6 @@
 - `picking-cancel`
 - `picking-skip`
 - `picking-split`
-- `previsao-demanda`
 - `process-queue`
 - `process-sales-order`
 - `push-notification`
@@ -38,5 +37,6 @@
 - `rate-limiter`
 - `receive-purchase-order`
 - `receiving-cancel`
+- `receiving-confirm`
 
-_...e mais 40._
+_...e mais 39._
