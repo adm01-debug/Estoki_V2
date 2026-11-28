@@ -5,7 +5,7 @@
     "urls": 93,
     "telas": 92,
     "itens_de_menu": 17,
-    "hooks_distintos": 73,
+    "hooks_distintos": 75,
     "problemas": 0
   },
   "urls": [
@@ -2509,7 +2509,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 169,
+      "arquivos_lidos": 171,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -2518,6 +2518,10 @@
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -2626,6 +2630,10 @@
         {
           "nome": "useRoutePreload",
           "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useScanner",
@@ -2696,6 +2704,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -2710,11 +2719,15 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 180,
+      "arquivos_lidos": 182,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -2823,6 +2836,10 @@
         {
           "nome": "useRoutePreload",
           "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useScanner",
@@ -2893,6 +2910,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -2932,11 +2950,15 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 172,
+      "arquivos_lidos": 174,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -3047,6 +3069,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -3115,6 +3141,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -3395,11 +3422,15 @@
         "rotulo": "Configurações",
         "icone": "Settings"
       },
-      "arquivos_lidos": 173,
+      "arquivos_lidos": 175,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -3510,6 +3541,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -3585,6 +3620,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -3771,11 +3807,15 @@
         "rotulo": "Dashboard",
         "icone": "LayoutDashboard"
       },
-      "arquivos_lidos": 169,
+      "arquivos_lidos": 171,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -3886,6 +3926,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -3953,6 +3997,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -4020,11 +4065,15 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 174,
+      "arquivos_lidos": 176,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -4139,6 +4188,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -4207,6 +4260,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -4415,11 +4469,15 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 172,
+      "arquivos_lidos": 174,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -4530,6 +4588,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -4597,6 +4659,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -4965,11 +5028,15 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 176,
+      "arquivos_lidos": 178,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -5084,6 +5151,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -5152,6 +5223,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -5191,11 +5263,15 @@
         "rotulo": "Gamificação",
         "icone": "Trophy"
       },
-      "arquivos_lidos": 191,
+      "arquivos_lidos": 193,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -5322,6 +5398,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -5404,6 +5484,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "streaks_historico",
         "streaks_usuarios",
         "tarefas"
@@ -5462,11 +5543,15 @@
         "rotulo": "Hub Central",
         "icone": "RefreshCw"
       },
-      "arquivos_lidos": 169,
+      "arquivos_lidos": 171,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -5577,6 +5662,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -5644,6 +5733,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -5678,11 +5768,15 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 180,
+      "arquivos_lidos": 182,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -5801,6 +5895,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -5871,6 +5969,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -5885,11 +5984,15 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 173,
+      "arquivos_lidos": 175,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -6004,6 +6107,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -6074,6 +6181,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -6636,11 +6744,15 @@
         "rotulo": "Lotes",
         "icone": "ClipboardList"
       },
-      "arquivos_lidos": 176,
+      "arquivos_lidos": 178,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -6751,6 +6863,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -6818,6 +6934,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -6832,11 +6949,15 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 169,
+      "arquivos_lidos": 171,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -6951,6 +7072,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -7018,6 +7143,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -7069,11 +7195,15 @@
         "rotulo": "Movimentação",
         "icone": "ArrowLeftRight"
       },
-      "arquivos_lidos": 168,
+      "arquivos_lidos": 170,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -7184,6 +7314,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -7251,6 +7385,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -7438,11 +7573,15 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 173,
+      "arquivos_lidos": 175,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -7551,6 +7690,10 @@
         {
           "nome": "useRoutePreload",
           "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useScanner",
@@ -7620,6 +7763,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -7637,11 +7781,15 @@
         "rotulo": "Ondas",
         "icone": "Waves"
       },
-      "arquivos_lidos": 179,
+      "arquivos_lidos": 181,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -7750,6 +7898,10 @@
         {
           "nome": "useRoutePreload",
           "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useScanner",
@@ -7820,6 +7972,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -8369,11 +8522,15 @@
         "rotulo": "Posições",
         "icone": "MapPin"
       },
-      "arquivos_lidos": 167,
+      "arquivos_lidos": 169,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -8484,6 +8641,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -8551,6 +8712,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -8738,11 +8900,15 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 174,
+      "arquivos_lidos": 176,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -8857,6 +9023,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -8926,6 +9096,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas",
         "user_roles"
       ],
@@ -8944,11 +9115,15 @@
         "rotulo": "Produtos",
         "icone": "Layers"
       },
-      "arquivos_lidos": 169,
+      "arquivos_lidos": 171,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -9059,6 +9234,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -9126,6 +9305,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -9487,11 +9667,15 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 171,
+      "arquivos_lidos": 173,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -9602,6 +9786,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -9669,6 +9857,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -10212,11 +10401,15 @@
         "rotulo": "Relatórios",
         "icone": "FileText"
       },
-      "arquivos_lidos": 168,
+      "arquivos_lidos": 170,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -10327,6 +10520,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -10394,6 +10591,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -10433,11 +10631,15 @@
         "rotulo": "Romaneios",
         "icone": "TrendingUp"
       },
-      "arquivos_lidos": 176,
+      "arquivos_lidos": 178,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -10548,6 +10750,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -10615,6 +10821,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -10629,11 +10836,15 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 167,
+      "arquivos_lidos": 169,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -10744,6 +10955,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -10811,6 +11026,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -10909,11 +11125,15 @@
         "rotulo": "Setor de Conserto",
         "icone": "Wrench"
       },
-      "arquivos_lidos": 170,
+      "arquivos_lidos": 172,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -11028,6 +11248,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -11096,6 +11320,7 @@
         "recuperacao_materiais",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "setores_checkpoint",
         "tarefas"
       ],
@@ -11114,11 +11339,15 @@
         "rotulo": "Tarefas",
         "icone": "ListChecks"
       },
-      "arquivos_lidos": 167,
+      "arquivos_lidos": 169,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -11229,6 +11458,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -11296,6 +11529,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas"
       ],
       "imports_quebrados": []
@@ -11895,11 +12129,15 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 176,
+      "arquivos_lidos": 178,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -12010,6 +12248,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -12081,6 +12323,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas",
         "trocas_devolucoes"
       ],
@@ -12096,11 +12339,15 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 172,
+      "arquivos_lidos": 174,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -12211,6 +12458,10 @@
           "arquivo": "src/hooks/useRoutePreload.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -12282,6 +12533,7 @@
         "rastreamento_historico",
         "romaneio_itens",
         "romaneios",
+        "saved_filters",
         "tarefas",
         "trocas_devolucoes"
       ],
@@ -12370,6 +12622,39 @@
         "/triador",
         "/triagem",
         "/triagem/:id",
+        "/trocas",
+        "/trocas-dashboard"
+      ]
+    },
+    "useApplyDefaultSavedFilter": {
+      "arquivo": "src/hooks/useSavedFilters.ts",
+      "telas": [
+        "/ajustes",
+        "/alertas",
+        "/armazenamento",
+        "/configuracoes",
+        "/dashboard",
+        "/divergencias",
+        "/etiquetas",
+        "/fornecedores",
+        "/gamificacao",
+        "/hub",
+        "/inventario",
+        "/inventario/:id",
+        "/lotes",
+        "/modo-offline",
+        "/movimentacao",
+        "/ocupacao",
+        "/ondas",
+        "/posicoes",
+        "/produtividade",
+        "/produtos",
+        "/rastreabilidade",
+        "/relatorios",
+        "/romaneios",
+        "/scanner",
+        "/setor-conserto",
+        "/tarefas",
         "/trocas",
         "/trocas-dashboard"
       ]
@@ -14059,6 +14344,39 @@
         "/triador",
         "/triagem",
         "/triagem/:id",
+        "/trocas",
+        "/trocas-dashboard"
+      ]
+    },
+    "useSavedFilters": {
+      "arquivo": "src/hooks/useSavedFilters.ts",
+      "telas": [
+        "/ajustes",
+        "/alertas",
+        "/armazenamento",
+        "/configuracoes",
+        "/dashboard",
+        "/divergencias",
+        "/etiquetas",
+        "/fornecedores",
+        "/gamificacao",
+        "/hub",
+        "/inventario",
+        "/inventario/:id",
+        "/lotes",
+        "/modo-offline",
+        "/movimentacao",
+        "/ocupacao",
+        "/ondas",
+        "/posicoes",
+        "/produtividade",
+        "/produtos",
+        "/rastreabilidade",
+        "/relatorios",
+        "/romaneios",
+        "/scanner",
+        "/setor-conserto",
+        "/tarefas",
         "/trocas",
         "/trocas-dashboard"
       ]

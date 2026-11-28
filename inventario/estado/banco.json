@@ -8,18 +8,6 @@
     },
     {
       "detalhe": [
-        "dashboard-mv-refresh"
-      ],
-      "tipo": "cron_sem_execucao"
-    },
-    {
-      "detalhe": [
-        "tabela:lots"
-      ],
-      "tipo": "objeto_citado_sem_banco"
-    },
-    {
-      "detalhe": [
         "adjust-inventory",
         "agv-dispatch",
         "ai-classification",
@@ -53,7 +41,6 @@
         "carrier-quote",
         "carrier-quote-correios",
         "carrier-quote-jadlog",
-        "check-expiration",
         "check-permission",
         "cleanup-old-data",
         "cleanup-sessions",
@@ -228,10 +215,10 @@
       "max_worker_processes": "6"
     },
     "historico": {
-      "bytes": 131072,
-      "linhas": 229,
+      "bytes": 204800,
+      "linhas": 381,
       "mais_antigo": "2026-08-14T09:00:00Z",
-      "mais_de_7_dias": 20
+      "mais_de_7_dias": 43
     },
     "horas_paradas_7d": [],
     "jobs": [
@@ -243,7 +230,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 1,
-        "execucoes_7d": 1,
+        "execucoes_7d": 3,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "alert-expiration-daily",
@@ -255,9 +242,9 @@
         "agenda": "20 7 * * *",
         "ativo": true,
         "chama": [],
-        "duracao_max_s_7d": null,
-        "execucoes_24h": 0,
-        "execucoes_7d": 0,
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 2,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "dashboard-mv-refresh",
@@ -273,7 +260,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 24,
-        "execucoes_7d": 143,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "db-health-check",
@@ -288,8 +275,8 @@
           "net.http_post"
         ],
         "duracao_max_s_7d": 0,
-        "execucoes_24h": 30,
-        "execucoes_7d": 30,
+        "execucoes_24h": 48,
+        "execucoes_7d": 126,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "produtos-sync-catalogo",
@@ -305,7 +292,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 1,
-        "execucoes_7d": 1,
+        "execucoes_7d": 3,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "reorder-check-daily",
@@ -321,7 +308,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 1,
-        "execucoes_7d": 1,
+        "execucoes_7d": 3,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "stock-alert-daily",
@@ -332,7 +319,7 @@
     ]
   },
   "edge_functions": {
-    "no_repo": 248,
+    "no_repo": 247,
     "no_repo_sem_deploy": [
       "adjust-inventory",
       "agv-dispatch",
@@ -367,7 +354,6 @@
       "carrier-quote",
       "carrier-quote-correios",
       "carrier-quote-jadlog",
-      "check-expiration",
       "check-permission",
       "cleanup-old-data",
       "cleanup-sessions",
@@ -708,11 +694,11 @@
         "versao": 16
       },
       {
-        "atualizada_em": "2026-11-26T14:17Z",
+        "atualizada_em": "2026-11-26T21:53Z",
         "slug": "create-lot",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 1
+        "versao": 2
       },
       {
         "atualizada_em": "2026-11-26T04:59Z",
@@ -1034,7 +1020,7 @@
     "is_tenant_member"
   ],
   "funcoes_security_definer_sem_search_path": [],
-  "medido_em": "2026-11-26T19:47:14Z",
+  "medido_em": "2026-11-28T19:46:29Z",
   "migrations_orfas": {
     "criterio": "migration de supabase/migrations/ cuja tabela/funcao nao existe no banco (view fica de fora: o inventario nao guarda nome de view)",
     "lista": [
@@ -1141,14 +1127,6 @@
     "lista": [
       {
         "arquivos": [
-          "supabase/functions/create-lot/index.ts"
-        ],
-        "motivo": null,
-        "nome": "lots",
-        "tipo": "tabela"
-      },
-      {
-        "arquivos": [
           "src/features/inventory/components/EstoqueToolbar.tsx"
         ],
         "motivo": "EstoqueToolbar: componente nao importado por nenhuma tela",
@@ -1169,7 +1147,7 @@
     "postgres": "17.11",
     "tabelas_public": 95,
     "tabelas_sem_rls": 0,
-    "tamanho_bytes": 46741171,
+    "tamanho_bytes": 46888627,
     "triggers_public": 60,
     "views_public": 3
   },
@@ -1215,7 +1193,7 @@
       "rls_forcado": false,
       "triggers": 3,
       "uso_no_codigo": {
-        "edges": 0,
+        "edges": 1,
         "src": 4
       }
     },
@@ -1305,7 +1283,7 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 8,
+        "edges": 10,
         "src": 2
       }
     },
@@ -1415,9 +1393,9 @@
       }
     },
     {
-      "bytes": 73728,
+      "bytes": 81920,
       "citada_no_banco": true,
-      "linhas": 147,
+      "linhas": 195,
       "linhas_exatas": true,
       "nome": "db_health_snapshots",
       "policies": 1,
@@ -1432,7 +1410,7 @@
     {
       "bytes": 49152,
       "citada_no_banco": true,
-      "linhas": 35,
+      "linhas": 40,
       "linhas_exatas": true,
       "nome": "desafios_diarios",
       "policies": 3,
@@ -1485,7 +1463,7 @@
       "rls_forcado": false,
       "triggers": 2,
       "uso_no_codigo": {
-        "edges": 3,
+        "edges": 18,
         "src": 14
       }
     },
@@ -1500,7 +1478,7 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 0,
+        "edges": 1,
         "src": 5
       }
     },
@@ -1545,7 +1523,7 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 0,
+        "edges": 1,
         "src": 2
       }
     },
@@ -1650,7 +1628,7 @@
       "rls_forcado": false,
       "triggers": 1,
       "uso_no_codigo": {
-        "edges": 0,
+        "edges": 1,
         "src": 7
       }
     },
@@ -1665,7 +1643,7 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 0,
+        "edges": 1,
         "src": 4
       }
     },
@@ -1680,7 +1658,7 @@
       "rls_forcado": false,
       "triggers": 2,
       "uso_no_codigo": {
-        "edges": 0,
+        "edges": 2,
         "src": 6
       }
     },
@@ -1740,7 +1718,7 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 10,
+        "edges": 8,
         "src": 0
       }
     },
@@ -1800,7 +1778,7 @@
       "rls_forcado": false,
       "triggers": 3,
       "uso_no_codigo": {
-        "edges": 2,
+        "edges": 8,
         "src": 36
       }
     },
@@ -1890,7 +1868,7 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 2,
+        "edges": 8,
         "src": 17
       }
     },
@@ -1920,7 +1898,7 @@
       "rls_forcado": false,
       "triggers": 2,
       "uso_no_codigo": {
-        "edges": 2,
+        "edges": 5,
         "src": 4
       }
     },
@@ -1935,7 +1913,7 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 3,
+        "edges": 8,
         "src": 3
       }
     },
@@ -1950,7 +1928,7 @@
       "rls_forcado": false,
       "triggers": 2,
       "uso_no_codigo": {
-        "edges": 10,
+        "edges": 13,
         "src": 10
       }
     },
@@ -2040,7 +2018,7 @@
       "rls_forcado": false,
       "triggers": 2,
       "uso_no_codigo": {
-        "edges": 3,
+        "edges": 6,
         "src": 35
       }
     },
@@ -2055,7 +2033,7 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 20,
+        "edges": 14,
         "src": 0
       }
     },
@@ -2077,7 +2055,7 @@
     {
       "bytes": 21192704,
       "citada_no_banco": true,
-      "linhas": 20814,
+      "linhas": 20860,
       "linhas_exatas": true,
       "nome": "produtos",
       "policies": 5,
@@ -2085,7 +2063,7 @@
       "rls_forcado": false,
       "triggers": 2,
       "uso_no_codigo": {
-        "edges": 5,
+        "edges": 19,
         "src": 23
       }
     },
@@ -2115,7 +2093,7 @@
       "rls_forcado": false,
       "triggers": 1,
       "uso_no_codigo": {
-        "edges": 4,
+        "edges": 5,
         "src": 6
       }
     },
@@ -2190,7 +2168,7 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 2,
+        "edges": 7,
         "src": 12
       }
     },
@@ -2205,7 +2183,7 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 6,
+        "edges": 7,
         "src": 0
       }
     },
@@ -2220,7 +2198,7 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 4,
+        "edges": 7,
         "src": 0
       }
     },
@@ -2385,7 +2363,7 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 8,
+        "edges": 10,
         "src": 0
       }
     },
@@ -2400,7 +2378,7 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 0,
+        "edges": 3,
         "src": 0
       }
     },
@@ -2415,7 +2393,7 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 7,
+        "edges": 3,
         "src": 1
       }
     },
@@ -2490,7 +2468,7 @@
       "rls_forcado": false,
       "triggers": 3,
       "uso_no_codigo": {
-        "edges": 0,
+        "edges": 12,
         "src": 18
       }
     },
@@ -2565,7 +2543,7 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 5,
+        "edges": 7,
         "src": 11
       }
     },
@@ -2605,8 +2583,7 @@
     "lista": [
       "ip_whitelist",
       "produtividade_operador",
-      "regras_ponto_pedido",
-      "stock_alerts"
+      "regras_ponto_pedido"
     ]
   },
   "tabelas_sem_pk": [],
