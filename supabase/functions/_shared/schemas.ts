@@ -897,3 +897,33 @@ export const ReceivingPutawaySchema = z.object({
   putaway_by: z.string().uuid().optional(),
   lote_id: z.string().uuid().optional(),
 });
+
+export const ShippingManifestSchema = z.object({
+  shipment_ids: z.array(z.string().uuid("Envio inválido")).min(1).max(500),
+  carrier_id: z.string().uuid().optional(),
+  vehicle_plate: z.string().max(12).optional(),
+  driver_name: z.string().max(120).optional(),
+  manifest_date: z.string().datetime().optional(),
+});
+
+export const SalesOrderSchema = z.object({
+  cliente_id: z.string().uuid().optional(),
+  cliente_nome: z.string().min(1, "Cliente é obrigatório").max(160),
+  data_prometida: z.string().datetime().optional(),
+  prioridade: z.number().int().min(0).max(10).optional(),
+  observacoes: z.string().max(1000).optional(),
+  itens: z
+    .array(
+      z.object({
+        produto_id: z.string().uuid("Produto inválido"),
+        quantidade: z.number().positive().max(1_000_000),
+      })
+    )
+    .min(1, "Pedido precisa de ao menos um item")
+    .max(500),
+});
+
+export const PickingOptimizeSchema = z.object({
+  order_ids: z.array(z.string().uuid("Pedido inválido")).min(1).max(100),
+  strategy: z.enum(["zone", "product", "priority"]).optional(),
+});

@@ -1,13 +1,10 @@
 {
-  "total_referencias": 28,
-  "total_tabelas": 26,
-  "generatedAt": "2026-11-28T18:57:26.691Z",
+  "total_referencias": 17,
+  "total_tabelas": 16,
+  "generatedAt": "2026-11-28T18:59:18.343Z",
   "tabelas": {
     "activity_logs": [
       "cron-weekly"
-    ],
-    "ai_logs": [
-      "ai-classification"
     ],
     "backups": [
       "backup-database"
@@ -15,14 +12,10 @@
     "boletos": [
       "boleto-generate"
     ],
-    "cache_entries": [
-      "cleanup-sessions"
-    ],
     "categories": [
       "batch-import"
     ],
     "cron_logs": [
-      "cleanup-sessions",
       "cron-daily",
       "cron-weekly"
     ],
@@ -31,9 +24,6 @@
     ],
     "import_logs": [
       "batch-import"
-    ],
-    "inventory_reservations": [
-      "inventory-reserve"
     ],
     "invoices": [
       "invoice-generate"
@@ -47,9 +37,6 @@
     "payments": [
       "payment-create"
     ],
-    "picking_routes": [
-      "picking-optimize"
-    ],
     "pix_payments": [
       "pix-generate"
     ],
@@ -59,29 +46,11 @@
     "receiving_documents": [
       "batch-import"
     ],
-    "sales_orders": [
-      "create-sales-order"
-    ],
     "sessions": [
       "cron-daily"
     ],
-    "shipping_labels": [
-      "carrier-label"
-    ],
-    "shipping_manifests": [
-      "shipping-manifest"
-    ],
-    "temp_files": [
-      "cleanup-sessions"
-    ],
-    "temp_tokens": [
-      "cleanup-sessions"
-    ],
     "units_of_measure": [
       "batch-import"
-    ],
-    "user_sessions": [
-      "cleanup-sessions"
     ]
   }
 }
