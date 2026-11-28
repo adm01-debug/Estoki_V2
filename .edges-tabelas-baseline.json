@@ -1,11 +1,9 @@
 {
-  "total_referencias": 43,
-  "total_tabelas": 35,
-  "generatedAt": "2026-11-26T20:01:42.995Z",
+  "total_referencias": 42,
+  "total_tabelas": 34,
   "tabelas": {
     "activity_logs": ["cron-weekly"],
     "ai_logs": ["ai-classification"],
-    "ajustes_inventario": ["adjust-inventory"],
     "backups": ["backup-database"],
     "boletos": ["boleto-generate"],
     "cache_entries": ["cleanup-sessions"],
