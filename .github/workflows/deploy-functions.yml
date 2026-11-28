@@ -121,11 +121,11 @@ jobs:
           cat > /tmp/deploy.sh <<'SH'
           #!/usr/bin/env bash
           set -euo pipefail
-          echo "== $1"
-          npx --yes supabase@3.1.0 functions deploy "$1" --project-ref "$2" --use-api --yes
+          echo "== $2"
+          npx --yes supabase@3.1.0 functions deploy "$2" --project-ref "$1" --use-api --yes
           SH
           chmod +x /tmp/deploy.sh
-          xargs -P 6 -n 1 /tmp/deploy.sh -- "$REF" < /tmp/slugs.txt
+          xargs -P 6 -n 1 /tmp/deploy.sh "$REF" < /tmp/slugs.txt
       - name: Provar que a chave publica nao executa mais
         if: env.SEM_TOKEN != '1'
         run: |
