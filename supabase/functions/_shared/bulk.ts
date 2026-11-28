@@ -6,6 +6,7 @@
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import type { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { getCorsHeaders } from "./cors.ts";
+import { exigirSessaoOuCron } from "./auth.ts";
 import { validateInput } from "./schemas.ts";
 
 /** Reutilizado entre requests do mesmo isolate — reduz latência de cold path. */
@@ -50,6 +51,11 @@ export function createBulkHandler<S extends z.ZodTypeAny>(schema: S, handler: Ha
   return async (req: Request): Promise<Response> => {
     const cors = getCorsHeaders(req);
     if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+
+    // Escrita em massa com service role: sem a guarda, qualquer portador da chave publica
+    // apagava/alterava linhas de qualquer tabela.
+    const semSessao = await exigirSessaoOuCron(req);
+    if (semSessao) return semSessao;
 
     const headers = { ...cors, "Content-Type": "application/json" };
     try {

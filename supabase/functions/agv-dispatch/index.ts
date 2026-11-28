@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
+import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { validateInput } from "../_shared/schemas.ts";
 import { buildVda5050Order, dispatchOrder, type AgvProtocol } from "../_shared/agv.ts";
@@ -28,6 +29,9 @@ const BodySchema = z.object({
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+
+  const semSessao = await exigirSessao(req);
+  if (semSessao) return semSessao;
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
   try {
