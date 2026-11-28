@@ -803,3 +803,46 @@ export function validateInput<T>(
     details: result.error.flatten().fieldErrors as Record<string, string[]>,
   };
 }
+
+/** Payload da edge `stock-movement` (ações create_movement/get_balance/get_movements). */
+export const StockMovementActionSchema = z.object({
+  action: z.enum(["create_movement", "get_balance", "get_movements"]),
+  data: z
+    .object({
+      produto_id: z.string().uuid().optional(),
+      product_id: z.string().uuid().optional(),
+      from_posicao_id: z.string().uuid().optional(),
+      to_posicao_id: z.string().uuid().optional(),
+      location_id: z.string().uuid().optional(),
+      lote_id: z.string().uuid().nullish(),
+      quantity: z.number().finite().optional(),
+      type: z.enum(["entrada", "saida", "transferencia", "ajuste", "in", "out", "transfer", "adjustment"]).optional(),
+      descricao: z.string().max(500).nullish(),
+      start_date: z.string().datetime({ offset: true }).optional(),
+      end_date: z.string().datetime({ offset: true }).optional(),
+      limit: z.number().int().min(1).max(500).optional(),
+    })
+    .default({}),
+});
+
+/** Notificações: `create | broadcast | mark_read | cleanup`. */
+export const NotificationsSchema = z.object({
+  action: z.enum(["create", "broadcast", "mark_read", "cleanup"]),
+  data: z
+    .object({
+      user_id: z.string().uuid().optional(),
+      tipo: z.enum(["info", "success", "warning", "error"]).optional(),
+      type: z.string().max(40).optional(),
+      titulo: z.string().min(1).max(200).optional(),
+      title: z.string().min(1).max(200).optional(),
+      mensagem: z.string().min(1).max(2000).optional(),
+      message: z.string().min(1).max(2000).optional(),
+      referencia_tipo: z.string().max(60).nullish(),
+      referencia_id: z.string().max(120).nullish(),
+      tenant_id: z.string().uuid().nullish(),
+      notification_id: z.string().uuid().optional(),
+      id: z.string().uuid().optional(),
+      days_old: z.number().int().min(1).max(3650).optional(),
+    })
+    .default({}),
+});

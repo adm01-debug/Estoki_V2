@@ -1,66 +1,80 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { AlertPendingOrdersSchema, validateInput } from "../_shared/schemas.ts";
 
+import { exigirSessao } from "../_shared/auth.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { corpoValidado, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { AlertPendingOrdersSchema } from "../_shared/schemas.ts";
+
+/**
+ * Alertas para pedidos que estouraram o SLA de espera.
+ * Antes consultava `orders` com join em `customers` e gravava em `alerts`
+ * (nenhuma das tres existe no banco de producao). Agora usa `orders` ->
+ * `cliente_nome` e `codigo` (colunas reais) e grava em `stock_alerts`, a
+ * tabela que a tela de alertas le.
+ */
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+  const recusaSemSessao = await exigirSessao(req);
+  if (recusaSemSessao) return recusaSemSessao;
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
+
+  const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
+
   try {
+    const parsed = await corpoValidado(req, AlertPendingOrdersSchema);
+    if (!parsed.ok) return parsed.resposta;
+    const { hours_threshold = 24 } = parsed.data;
+
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
-    const body = await req.json().catch(() => ({}));
-    const v = validateInput(AlertPendingOrdersSchema, body);
-    if (!v.success) {
-      return new Response(JSON.stringify({ error: v.error, details: v.details }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-    const { hours_threshold = 24 } = v.data;
 
-    const thresholdDate = new Date(Date.now() - hours_threshold * 60 * 60 * 1000).toISOString();
-    const { data: pendingOrders } = await supabase
+    const limite = new Date(Date.now() - hours_threshold * 60 * 60 * 1000).toISOString();
+    const { data: pedidos, error } = await supabase
       .from("orders")
-      .select("*, customer:customers(name)")
-      .in("status", ["pending", "confirmed"])
-      .lt("created_at", thresholdDate);
+      .select("id, codigo, cliente_nome, status, created_at, data_prometida")
+      .in("status", ["pendente", "aberto", "em_separacao"])
+      .lt("created_at", limite);
+    if (error) throw error;
 
-    const alerts = [];
-    for (const order of pendingOrders || []) {
-      const hoursWaiting = Math.floor(
-        (Date.now() - new Date(order.created_at).getTime()) / (60 * 60 * 1000)
-      );
-      const severity = hoursWaiting > 48 ? "critical" : hoursWaiting > 24 ? "high" : "warning";
-
-      const alert = {
+    const alertas = ((pedidos ?? []) as {
+      id: string;
+      codigo: string | null;
+      cliente_nome: string | null;
+      status: string;
+      created_at: string;
+      data_prometida: string | null;
+    }[]).map((pedido) => {
+      const horas = Math.floor((Date.now() - new Date(pedido.created_at).getTime()) / 3_600_000);
+      return {
+        product_id: null,
         type: "pending_order",
-        severity,
-        title: `Pedido aguardando: ${order.order_number}`,
-        message: `Pedido de ${order.customer?.name} aguarda há ${hoursWaiting}h`,
-        entity_type: "order",
-        entity_id: order.id,
-        data: {
-          order_number: order.order_number,
-          customer: order.customer?.name,
-          hours_waiting: hoursWaiting,
-          status: order.status,
-        },
+        severity: horas > 48 ? "critical" : "warning",
+        message:
+          `Pedido ${pedido.codigo ?? pedido.id.slice(0, 8)} de ` +
+          `${pedido.cliente_nome ?? "cliente não identificado"} aguarda há ${horas}h ` +
+          `(status ${pedido.status})`,
+        status: "active",
       };
+    });
 
-      await supabase.from("alerts").insert({ ...alert, status: "active" });
-      alerts.push(alert);
+    if (alertas.length) {
+      const { error: erroInsert } = await supabase.from("stock_alerts").insert(alertas);
+      if (erroInsert) throw erroInsert;
     }
 
     return new Response(
-      JSON.stringify({ success: true, alerts_generated: alerts.length, alerts }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      JSON.stringify({
+        success: true,
+        function: "alert-pending-orders",
+        horas_limite: hours_threshold,
+        alertas_criados: alertas.length,
+      }),
+      { headers }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, error, "alert-pending-orders");
   }
 });

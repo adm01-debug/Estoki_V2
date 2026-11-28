@@ -1,326 +1,307 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
+import {
+  CODIGOS,
+  corpoValidado,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+  semValidacao,
+} from "../_shared/envelope.ts";
+import { StockMovementActionSchema } from "../_shared/schemas.ts";
 
-interface StockMovement {
-  product_id: string;
-  from_location_id?: string;
-  to_location_id?: string;
-  quantity: number;
-  type: "in" | "out" | "transfer" | "adjustment";
-  reference_type?: string;
-  reference_id?: string;
-  lot_id?: string;
-  notes?: string;
-  user_id: string;
+/**
+ * Operação de estoque sobre as tabelas que existem em produção:
+ *   `estoque_posicao` (saldos por posição), `lotes` (quantidade_atual),
+ *   `rastreamento_historico` (trilha de auditoria) e `stock_alerts`.
+ *
+ * Antes usava `stock_balances`, `stock_reservations` e `notifications`, que
+ * não existem: todas as actions morriam com 42P01. Além disso `get_movements`
+ * consultava `stock_movements` (existe, porém vazia e sem trilha) — a trilha
+ * real do app é `rastreamento_historico` (`src/services/movimentacaoService.ts`).
+ *
+ * Saldo é mantido pelo RPC `move_stock` quando há lote (mesmo caminho do app);
+ * sem lote, o delta é aplicado direto na linha de `estoque_posicao`.
+ */
+type Cliente = any;
+
+const TIPOS = ["entrada", "saida", "transferencia", "ajuste"] as const;
+
+function corpoValido(corpo: unknown):
+  | { ok: true; action: string; data: Record<string, unknown> }
+  | { ok: false; mensagem: string } {
+  if (!corpo || typeof corpo !== "object") return { ok: false, mensagem: "Corpo deve ser um objeto JSON." };
+  const { action, data } = corpo as { action?: unknown; data?: unknown };
+  if (typeof action !== "string" || !action) return { ok: false, mensagem: "Campo `action` é obrigatório." };
+  if (data !== undefined && (typeof data !== "object" || data === null)) {
+    return { ok: false, mensagem: "Campo `data` deve ser um objeto." };
+  }
+  return { ok: true, action, data: (data ?? {}) as Record<string, unknown> };
 }
 
-interface StockBalance {
-  product_id: string;
-  location_id: string;
-  quantity: number;
-  reserved_quantity: number;
-  available_quantity: number;
+async function exigirNumero(valor: unknown, campo: string): Promise<number> {
+  const numero = typeof valor === "string" ? Number(valor) : (valor as number);
+  if (typeof numero !== "number" || !Number.isFinite(numero) || numero === 0) {
+    throw new Error(`Campo \`${campo}\` deve ser um número diferente de zero.`);
+  }
+  return numero;
+}
+
+async function exigirTexto(valor: unknown, campo: string): Promise<string> {
+  if (typeof valor !== "string" || !valor.trim()) throw new Error(`Campo \`${campo}\` é obrigatório.`);
+  return valor.trim();
+}
+
+async function saldoDoProduto(supabase: Cliente, produtoId: string): Promise<number> {
+  const { data, error } = await supabase
+    .from("estoque_posicao")
+    .select("quantidade")
+    .eq("produto_id", produtoId);
+  if (error) throw error;
+  return ((data ?? []) as { quantidade: number | null }[]).reduce(
+    (soma, linha) => soma + (linha.quantidade ?? 0),
+    0
+  );
+}
+
+async function aplicarDelta(
+  supabase: Cliente,
+  produtoId: string,
+  posicaoId: string,
+  loteId: string | null,
+  delta: number
+): Promise<void> {
+  if (loteId) {
+    const { error } = await supabase.rpc("move_stock", {
+      p_lote_id: loteId,
+      p_from_posicao_id: delta < 0 ? posicaoId : null,
+      p_to_posicao_id: delta > 0 ? posicaoId : null,
+      p_quantidade: Math.abs(delta),
+      p_operador_id: null,
+      p_tipo_evento: delta > 0 ? "entrada" : "saida",
+      p_descricao: "stock-movement",
+    });
+    if (error) throw error;
+    return;
+  }
+
+  const { data: atual, error: erroBusca } = await supabase
+    .from("estoque_posicao")
+    .select("id, quantidade")
+    .eq("produto_id", produtoId)
+    .eq("posicao_id", posicaoId)
+    .is("lote_id", null)
+    .maybeSingle();
+  if (erroBusca) throw erroBusca;
+
+  const quantidadeAtual = (atual?.quantidade as number | null) ?? 0;
+  const novoSaldo = quantidadeAtual + delta;
+  if (novoSaldo < 0) {
+    throw new Error(`Saldo insuficiente na posição: disponível ${quantidadeAtual}, pedido ${Math.abs(delta)}.`);
+  }
+
+  if (atual?.id) {
+    const { error } = await supabase
+      .from("estoque_posicao")
+      .update({ quantidade: novoSaldo, updated_at: new Date().toISOString() })
+      .eq("id", atual.id);
+    if (error) throw error;
+    return;
+  }
+
+  const { error: erroInsert } = await supabase.from("estoque_posicao").insert({
+    produto_id: produtoId,
+    posicao_id: posicaoId,
+    lote_id: null,
+    quantidade: novoSaldo,
+  });
+  if (erroInsert) throw erroInsert;
+}
+
+async function registrarTrilha(
+  supabase: Cliente,
+  dados: {
+    produto_id: string;
+    posicao_id: string | null;
+    lote_id: string | null;
+    tipo_evento: string;
+    quantidade: number;
+    descricao: string | null;
+    operador_id: string | null;
+  }
+): Promise<void> {
+  const { error } = await supabase.from("rastreamento_historico").insert(dados);
+  if (error) throw error;
+}
+
+async function alertarSeBaixo(supabase: Cliente, produtoId: string): Promise<boolean> {
+  const { data: produto, error } = await supabase
+    .from("produtos")
+    .select("id, sku, nome, ponto_pedido")
+    .eq("id", produtoId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!produto?.ponto_pedido) return false;
+
+  const total = await saldoDoProduto(supabase, produtoId);
+  if (total > produto.ponto_pedido) return false;
+
+  const { error: erroAlerta } = await supabase.from("stock_alerts").insert({
+    product_id: produtoId,
+    type: "stock_low",
+    severity: total === 0 ? "critical" : "warning",
+    message:
+      `${produto.sku} — ${produto.nome}: ${total} em estoque após movimentação, ` +
+      `ponto de pedido ${produto.ponto_pedido}`,
+    status: "active",
+  });
+  if (erroAlerta) throw erroAlerta;
+  return true;
 }
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+  const recusaSemSessao = await exigirSessao(req);
+  if (recusaSemSessao) return recusaSemSessao;
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-  );
+  const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
   try {
-    const __raw = await req.json();
-    const __v = validateInput(GenericPayloadSchema, __raw);
-    if (!__v.success) return new Response(JSON.stringify(__v), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
-    const { action, data } = __raw;
+    const parsed = await corpoValidado(req, StockMovementActionSchema);
+    if (!parsed.ok) return parsed.resposta;
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+    const autor = await usuarioDaSessao(req);
+    const { action } = parsed.data;
+    const data = parsed.data.data as Record<string, unknown>;
 
     switch (action) {
       case "create_movement": {
-        const movement = data as StockMovement;
+        const produtoId = await exigirTexto(data.produto_id, "produto_id");
+        const tipo = String(data.type ?? "").trim();
+        if (!TIPOS.includes(tipo as (typeof TIPOS)[number])) {
+          return semValidacao(req, { tipo: data.type ?? null }, `Campo \`type\` deve ser um de: ${TIPOS.join(", ")}.`);
+        }
+        const quantidade = await exigirNumero(data.quantity, "quantity");
+        const origem = typeof data.from_posicao_id === "string" ? data.from_posicao_id : null;
+        const destino = typeof data.to_posicao_id === "string" ? data.to_posicao_id : null;
+        const loteId = typeof data.lote_id === "string" ? data.lote_id : null;
+        const descricao = typeof data.descricao === "string" ? data.descricao : null;
 
-        // Validar movimento
-        if (!movement.product_id || !movement.quantity || !movement.type) {
-          throw new Error("Campos obrigatórios: product_id, quantity, type");
+        if (tipo === "transferencia" && (!origem || !destino)) {
+          return semValidacao(req, {}, "Transferência exige `from_posicao_id` e `to_posicao_id`.");
+        }
+        if (tipo !== "transferencia" && !origem && !destino) {
+          return semValidacao(req, {}, "Informe `to_posicao_id` (entrada) ou `from_posicao_id` (saída).");
         }
 
-        if (movement.quantity <= 0) {
-          throw new Error("Quantidade deve ser maior que zero");
+        const valor = Math.abs(quantidade);
+        if (tipo === "transferencia") {
+          await aplicarDelta(supabase, produtoId, origem!, loteId, -valor);
+          await aplicarDelta(supabase, produtoId, destino!, loteId, valor);
+        } else if (tipo === "entrada") {
+          await aplicarDelta(supabase, produtoId, destino!, loteId, valor);
+        } else if (tipo === "saida") {
+          await aplicarDelta(supabase, produtoId, origem ?? destino!, loteId, -valor);
+        } else {
+          const posicao = destino ?? origem!;
+          await aplicarDelta(supabase, produtoId, posicao, loteId, quantidade);
         }
 
-        // Iniciar transação
-        const movementRecord = {
-          ...movement,
-          created_at: new Date().toISOString(),
-        };
+        await registrarTrilha(supabase, {
+          produto_id: produtoId,
+          posicao_id: destino ?? origem,
+          lote_id: loteId,
+          tipo_evento: tipo,
+          quantidade,
+          descricao,
+          operador_id: autor,
+        });
 
-        // Inserir movimento
-        const { data: insertedMovement, error: moveError } = await supabase
-          .from("stock_movements")
-          .insert(movementRecord)
-          .select()
-          .single();
-
-        if (moveError) throw moveError;
-
-        // Atualizar saldos baseado no tipo
-        if (movement.type === "in" && movement.to_location_id) {
-          // Entrada: adicionar ao destino
-          await updateStockBalance(
-            supabase,
-            movement.product_id,
-            movement.to_location_id,
-            movement.quantity
-          );
-        } else if (movement.type === "out" && movement.from_location_id) {
-          // Saída: remover da origem
-          await updateStockBalance(
-            supabase,
-            movement.product_id,
-            movement.from_location_id,
-            -movement.quantity
-          );
-        } else if (
-          movement.type === "transfer" &&
-          movement.from_location_id &&
-          movement.to_location_id
-        ) {
-          // Transferência: remover da origem e adicionar ao destino
-          await updateStockBalance(
-            supabase,
-            movement.product_id,
-            movement.from_location_id,
-            -movement.quantity
-          );
-          await updateStockBalance(
-            supabase,
-            movement.product_id,
-            movement.to_location_id,
-            movement.quantity
-          );
-        } else if (movement.type === "adjustment" && movement.to_location_id) {
-          // Ajuste: pode ser positivo ou negativo
-          await updateStockBalance(
-            supabase,
-            movement.product_id,
-            movement.to_location_id,
-            movement.quantity
-          );
-        }
-
-        // Verificar alertas de estoque baixo
-        await checkLowStockAlert(supabase, movement.product_id);
+        const alertaGerado = await alertarSeBaixo(supabase, produtoId);
+        const saldo = await saldoDoProduto(supabase, produtoId);
 
         return new Response(
           JSON.stringify({
             success: true,
-            movement: insertedMovement,
+            produto_id: produtoId,
+            tipo,
+            quantidade,
+            saldo_total: saldo,
+            alerta_estoque_baixo: alertaGerado,
           }),
-          {
-            headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-          }
+          { headers }
         );
       }
 
       case "get_balance": {
-        const { product_id, location_id } = data;
+        const produtoId = typeof data.product_id === "string" ? data.product_id : null;
+        const posicaoId = typeof data.location_id === "string" ? data.location_id : null;
 
-        let query = supabase.from("stock_balances").select("*");
+        let query = supabase
+          .from("estoque_posicao")
+          .select(
+            "id, produto_id, posicao_id, lote_id, quantidade, data_entrada, updated_at, posicoes_estoque(codigo), lotes(numero_lote, data_validade)"
+          )
+          .order("updated_at", { ascending: false })
+          .limit(1000);
+        if (produtoId) query = query.eq("produto_id", produtoId);
+        if (posicaoId) query = query.eq("posicao_id", posicaoId);
 
-        if (product_id) query = query.eq("product_id", product_id);
-        if (location_id) query = query.eq("location_id", location_id);
-
-        const { data: balances, error } = await query;
+        const { data: saldos, error } = await query;
         if (error) throw error;
 
+        const linhas = (saldos ?? []) as { quantidade: number | null }[];
         return new Response(
           JSON.stringify({
             success: true,
-            balances,
+            saldos,
+            total_quantidade: linhas.reduce((soma, linha) => soma + (linha.quantidade ?? 0), 0),
+            total_linhas: linhas.length,
           }),
-          {
-            headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-          }
+          { headers }
         );
       }
 
       case "get_movements": {
-        const { product_id, location_id, type, start_date, end_date, limit = 50 } = data;
-
+        const limit = Math.min(Number(data.limit) || 50, 500);
         let query = supabase
-          .from("stock_movements")
+          .from("rastreamento_historico")
           .select(
-            "*, product:products(*), from_location:locations!from_location_id(*), to_location:locations!to_location_id(*)"
+            "id, produto_id, posicao_id, lote_id, tipo_evento, quantidade, descricao, operador_id, created_at, produtos(nome, sku), lotes(numero_lote)"
           )
           .order("created_at", { ascending: false })
           .limit(limit);
+        if (typeof data.product_id === "string") query = query.eq("produto_id", data.product_id);
+        if (typeof data.type === "string") query = query.eq("tipo_evento", data.type);
+        if (typeof data.start_date === "string") query = query.gte("created_at", data.start_date);
+        if (typeof data.end_date === "string") query = query.lte("created_at", data.end_date);
+        if (typeof data.location_id === "string") query = query.eq("posicao_id", data.location_id);
 
-        if (product_id) query = query.eq("product_id", product_id);
-        if (type) query = query.eq("type", type);
-        if (start_date) query = query.gte("created_at", start_date);
-        if (end_date) query = query.lte("created_at", end_date);
-        if (location_id) {
-          query = query.or(`from_location_id.eq.${location_id},to_location_id.eq.${location_id}`);
-        }
-
-        const { data: movements, error } = await query;
+        const { data: movimentos, error } = await query;
         if (error) throw error;
 
-        return new Response(
-          JSON.stringify({
-            success: true,
-            movements,
-          }),
-          {
-            headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-          }
-        );
-      }
-
-      case "reserve_stock": {
-        const { product_id, location_id, quantity, order_id } = data;
-
-        // Verificar disponibilidade
-        const { data: balance, error: balanceError } = await supabase
-          .from("stock_balances")
-          .select("*")
-          .eq("product_id", product_id)
-          .eq("location_id", location_id)
-          .single();
-
-        if (balanceError) throw balanceError;
-        if (!balance || balance.available_quantity < quantity) {
-          throw new Error(`Estoque insuficiente. Disponível: ${balance?.available_quantity || 0}`);
-        }
-
-        // Criar reserva
-        const { error: reserveError } = await supabase.from("stock_reservations").insert({
-          product_id,
-          location_id,
-          quantity,
-          order_id,
-          status: "active",
-          expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(), // 24h
-        });
-
-        if (reserveError) throw reserveError;
-
-        // Atualizar saldo reservado
-        const { error: updateError } = await supabase
-          .from("stock_balances")
-          .update({
-            reserved_quantity: balance.reserved_quantity + quantity,
-            available_quantity: balance.available_quantity - quantity,
-          })
-          .eq("product_id", product_id)
-          .eq("location_id", location_id);
-
-        if (updateError) throw updateError;
-
-        return new Response(
-          JSON.stringify({
-            success: true,
-            message: "Estoque reservado com sucesso",
-          }),
-          {
-            headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-          }
-        );
+        return new Response(JSON.stringify({ success: true, movements: movimentos }), { headers });
       }
 
       default:
-        throw new Error(`Ação desconhecida: ${action}`);
+        return semValidacao(
+          req,
+          { acoes: ["create_movement", "get_balance", "get_movements"] },
+          `Ação desconhecida: ${action}.`
+        );
     }
   } catch (error) {
-    console.error("[stock-movement] Error:", error);
-    return new Response(
-      JSON.stringify({
-        success: false,
-        error: error.message,
-      }),
-      {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      }
-    );
+    if (error instanceof Error && /insuficiente|obrigatório|diferente de zero/i.test(error.message)) {
+      return erro(req, 422, CODIGOS.VALIDATION_ERROR, error.message);
+    }
+    return erroInterno(req, error, "stock-movement");
   }
 });
-
-// Helper: Atualizar saldo de estoque
-async function updateStockBalance(
-  supabase: any,
-  productId: string,
-  locationId: string,
-  quantityChange: number
-) {
-  // Buscar saldo atual
-  const { data: existing } = await supabase
-    .from("stock_balances")
-    .select("*")
-    .eq("product_id", productId)
-    .eq("location_id", locationId)
-    .single();
-
-  if (existing) {
-    const newQuantity = existing.quantity + quantityChange;
-    if (newQuantity < 0) {
-      throw new Error(`Saldo insuficiente. Disponível: ${existing.quantity}`);
-    }
-
-    await supabase
-      .from("stock_balances")
-      .update({
-        quantity: newQuantity,
-        available_quantity: newQuantity - existing.reserved_quantity,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("product_id", productId)
-      .eq("location_id", locationId);
-  } else if (quantityChange > 0) {
-    // Criar novo registro de saldo
-    await supabase.from("stock_balances").insert({
-      product_id: productId,
-      location_id: locationId,
-      quantity: quantityChange,
-      reserved_quantity: 0,
-      available_quantity: quantityChange,
-    });
-  } else {
-    throw new Error("Não é possível criar saldo negativo");
-  }
-}
-
-// Helper: Verificar alerta de estoque baixo
-async function checkLowStockAlert(supabase: any, productId: string) {
-  const { data: product } = await supabase
-    .from("products")
-    .select("id, name, sku, min_stock")
-    .eq("id", productId)
-    .single();
-
-  if (!product || !product.min_stock) return;
-
-  const { data: balances } = await supabase
-    .from("stock_balances")
-    .select("quantity")
-    .eq("product_id", productId);
-
-  const totalStock = balances?.reduce((sum: number, b: any) => sum + b.quantity, 0) || 0;
-
-  if (totalStock <= product.min_stock) {
-    // Criar notificação de alerta
-    await supabase.from("notifications").insert({
-      type: "warning",
-      title: "Estoque Baixo",
-      message: `${product.name} (${product.sku}) está com estoque baixo: ${totalStock} unidades`,
-      priority: totalStock === 0 ? "urgent" : "high",
-      metadata: { product_id: productId, current_stock: totalStock, min_stock: product.min_stock },
-    });
-  }
-}
