@@ -846,3 +846,45 @@ export const NotificationsSchema = z.object({
     })
     .default({}),
 });
+
+export const TransferStockSchema = z.object({
+  productId: z.string().uuid("Produto inválido"),
+  fromLocation: z.string().uuid("Posição de origem inválida"),
+  toLocation: z.string().uuid("Posição de destino inválida"),
+  quantity: z.number().int().positive("Quantidade deve ser positiva").max(1_000_000),
+  userId: z.string().uuid().optional(),
+});
+
+export const WavePlanningSchema = z.object({
+  zona: z.string().min(1).max(60).optional(),
+  limite: z.number().int().min(1).max(1000).optional(),
+  max_tarefas_por_onda: z.number().int().min(1).max(200).optional(),
+  descricao: z.string().max(500).optional(),
+});
+
+export const WaveReleaseSchema = z.object({
+  wave_id: z.string().uuid("Onda inválida"),
+  released_by: z.string().uuid().optional(),
+});
+
+export const PackingStartSchema = z.object({
+  order_id: z.string().uuid("Pedido inválido"),
+  packer_id: z.string().uuid().optional(),
+  station_id: z.string().max(60).optional(),
+});
+
+export const ReceivingPutawaySchema = z.object({
+  receiving_id: z.string().uuid("Recebimento inválido"),
+  items: z
+    .array(
+      z.object({
+        receiving_item_id: z.string().uuid("Item do recebimento inválido"),
+        location_id: z.string().uuid("Posição de destino inválida"),
+        quantity: z.number().positive().max(1_000_000),
+      })
+    )
+    .min(1)
+    .max(500),
+  putaway_by: z.string().uuid().optional(),
+  lote_id: z.string().uuid().optional(),
+});
