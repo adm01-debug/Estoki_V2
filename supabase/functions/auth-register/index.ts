@@ -32,10 +32,14 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
+    // createUser (admin) pula a verificacao por e-mail. Com email_confirm: true,
+    // qualquer visitante criava conta ja confirmada sem nunca provar posse do
+    // endereco. O app nao usa esta function (o cadastro real e auth.signUp em
+    // AuthContext.tsx), entao ela fica fechada: sem confirmacao automatica.
     const { data, error } = await supabase.auth.admin.createUser({
       email,
       password,
-      email_confirm: true,
+      email_confirm: false,
       user_metadata: { nome: nome || email.split("@")[0] },
     });
     if (error) throw error;
