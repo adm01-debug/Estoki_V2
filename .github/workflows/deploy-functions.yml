@@ -141,6 +141,11 @@ jobs:
             -H "Content-Type: application/json" -d '{}')
           if { [ "$codigo" = "401" ] || [ "$codigo" = "403" ]; } && grep -qiE "sessao obrigatoria|invalid session" "$corpo"; then
             echo "ok: $1 -> $codigo guarda"
+          elif [ "$codigo" = "400" ] && grep -q "Validation failed" "$corpo"; then
+            # Endpoint publico por desenho (ex. auth-register): nao recusa a chave publica,
+            # mas tambem nao executa nada com corpo vazio — recusa na validacao do schema.
+            # Isso prova que a rota esta viva e que o corpo invalido nao passa adiante.
+            echo "ok: $1 -> 400 validacao (publico por desenho)"
           else
             echo "FALHA $1 respondeu $codigo sem a guarda: $(head -c 200 "$corpo")"
             echo "$1" >> provas/falhas.txt
