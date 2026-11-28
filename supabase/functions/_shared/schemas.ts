@@ -933,3 +933,9 @@ export const ProdutosSyncSchema = z.object({
   modo: z.enum(["incremental", "completo"]).optional(),
   limite: z.coerce.number().int().min(1).max(20000).optional(),
 });
+
+// ── Previsão de demanda ───────────────────────────────────
+// Corpo vazio = prever todos os produtos ativos; com produto_id = só aquele SKU.
+export const PrevisaoDemandaSchema = z.object({
+  produto_id: z.string().uuid("Produto inválido").optional(),
+});
