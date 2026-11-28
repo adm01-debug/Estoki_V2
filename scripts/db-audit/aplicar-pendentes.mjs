@@ -531,6 +531,20 @@ const PENDENCIAS = [
       ["public.setores_checkpoint", "to_regclass('public.setores_checkpoint') is not null"],
     ],
   },
+  {
+    // move_stock gravava o destino com ON CONFLICT (posicao_id, lote_id), chave que nao existe
+    // em estoque_posicao. Em producao a RPC respondia 400 42P10 e toda movimentacao de estoque
+    // pelo WMS falhava antes de gravar. A prova de "aplicado" e o corpo da funcao citar a
+    // produto_id na chave do upsert.
+    arquivo: "20261128230000_WMS_move_stock_chave_upsert.sql",
+    nome: "move_stock_chave_upsert",
+    aplicado: "position('ON CONFLICT (posicao_id, produto_id, lote_id)' in (select prosrc from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'move_stock' limit 1)) > 0",
+    dependencias: [
+      ["public.move_stock", "to_regprocedure('public.move_stock(uuid,uuid,uuid,numeric,uuid,text,text)') is not null"],
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
+    ],
+  },
 ];
 
 function sqlEstado() {
