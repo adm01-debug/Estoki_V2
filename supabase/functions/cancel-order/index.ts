@@ -1,58 +1,89 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { CancelOrderSchema, validateInput } from "../_shared/schemas.ts";
+
+import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
+import {
+  corpoValidado,
+  erroInterno,
+  metodoNaoPermitido,
+  naoEncontrado,
+  semValidacao,
+} from "../_shared/envelope.ts";
+import { CancelOrderSchema } from "../_shared/schemas.ts";
+
+/**
+ * Cancela um pedido em `orders` respeitando o fluxo de status do kanban
+ * (`src/lib/schemas/pedidoFormSchema.ts`, TRANSICOES_PEDIDO): `enviado` e
+ * `cancelado` são finais.
+ * Antes operava em `sales_orders`, que não existe no banco de produção.
+ */
+const FINAIS = new Set(["enviado", "cancelado"]);
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+  const recusaSemSessao = await exigirSessao(req);
+  if (recusaSemSessao) return recusaSemSessao;
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
+
+  const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
+
   try {
-    const body = await req.json().catch(() => ({}));
-    const v = validateInput(CancelOrderSchema, body);
-    if (!v.success) {
-      return new Response(JSON.stringify({ error: v.error, details: v.details }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-    const { orderId, reason, userId } = v.data;
+    const parsed = await corpoValidado(req, CancelOrderSchema);
+    if (!parsed.ok) return parsed.resposta;
+    const { orderId, reason } = parsed.data as { orderId: string; reason?: string };
+
     const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
-    const { data: order } = await supabase
-      .from("sales_orders")
-      .select("*")
+
+    const { data: pedido, error: erroBusca } = await supabase
+      .from("orders")
+      .select("id, codigo, status, cliente_nome")
       .eq("id", orderId)
-      .single();
-    if (order?.status === "shipped" || order?.status === "delivered")
-      throw new Error("Pedido já enviado");
-    for (const item of order?.items || []) {
-      const { data: product } = await supabase
-        .from("products")
-        .select("reserved_quantity")
-        .eq("id", item.productId)
-        .single();
-      if (product)
-        await supabase
-          .from("products")
-          .update({ reserved_quantity: Math.max(0, product.reserved_quantity - item.quantity) })
-          .eq("id", item.productId);
+      .maybeSingle();
+    if (erroBusca) throw erroBusca;
+    if (!pedido) return naoEncontrado(req, `Pedido ${orderId} não encontrado.`);
+
+    const statusAtual = pedido.status as string | null;
+    if (statusAtual && FINAIS.has(statusAtual)) {
+      return semValidacao(
+        req,
+        {
+          status_atual: statusAtual,
+          status_permitidos: ["pendente", "em_separacao", "embalagem", "aguardando_transporte"],
+        },
+        `Pedido ${pedido.codigo ?? orderId} está "${statusAtual}" e não pode mais ser cancelado.`
+      );
     }
-    await supabase
-      .from("sales_orders")
+
+    const autor = await usuarioDaSessao(req);
+    const { error: erroUpdate } = await supabase
+      .from("orders")
       .update({
-        status: "cancelled",
-        cancelled_at: new Date().toISOString(),
-        cancelled_by: userId,
-        cancel_reason: reason,
+        status: "cancelado",
+        observacoes: reason
+          ? `${pedido.codigo ?? ""} cancelado por ${autor ?? "sistema"}: ${reason}`.trim()
+          : undefined,
+        updated_at: new Date().toISOString(),
       })
       .eq("id", orderId);
-    return new Response(JSON.stringify({ cancelled: true, orderId }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    if (erroUpdate) throw erroUpdate;
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        cancelled: true,
+        orderId,
+        codigo: pedido.codigo,
+        status_anterior: statusAtual,
+        status_atual: "cancelado",
+        cancelado_por: autor,
+      }),
+      { headers }
+    );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 400,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, error, "cancel-order");
   }
 });
