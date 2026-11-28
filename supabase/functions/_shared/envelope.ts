@@ -23,6 +23,8 @@ export const CODIGOS = {
   METHOD_NOT_ALLOWED: "METHOD_NOT_ALLOWED",
   NOT_FOUND: "NOT_FOUND",
   INTERNAL_ERROR: "INTERNAL_ERROR",
+  /** Dependência externa (banco, RPC, terceiro) falhou — não é culpa do body. */
+  DEPENDENCY_ERROR: "DEPENDENCY_ERROR",
 } as const;
 
 export type CodigoErro = (typeof CODIGOS)[keyof typeof CODIGOS];

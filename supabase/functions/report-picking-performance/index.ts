@@ -32,7 +32,7 @@ serve(async (req) => {
         "Content-Type": "application/json",
         Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
       },
-      body: JSON.stringify({ report: "location_utilization", params: parsed.data }),
+      body: JSON.stringify({ report: "picking_performance", params: parsed.data }),
     });
 
     const corpo = await resposta.json().catch(() => null);

@@ -1,13 +1,64 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
-import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { exigirSessao } from "../_shared/auth.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
+import {
+  corpoValidado,
+  ErroPublico,
+  erroInterno,
+  metodoNaoPermitido,
+} from "../_shared/envelope.ts";
+
+const ParametrosSchema = z
+  .object({
+    start_date: z.string().datetime({ offset: true }).optional(),
+    end_date: z.string().datetime({ offset: true }).optional(),
+    type: z.string().max(40).optional(),
+    limit: z.number().int().min(1).max(5000).optional(),
+    threshold_percentage: z.number().min(0).max(1000).optional(),
+    days_ahead: z.number().int().min(0).max(730).optional(),
+    period_days: z.number().int().min(1).max(365).optional(),
+    format: z.enum(["json", "csv", "pdf", "xlsx"]).optional(),
+  })
+  .strict();
+
+const RelatorioSchema = z
+  .object({
+    report: z.enum([
+      "inventory_summary",
+      "stock_movement_history",
+      "low_stock_report",
+      "receiving_performance",
+      "shipping_performance",
+      "location_utilization",
+      "product_abc_analysis",
+      "expiry_report",
+      "inventory_valuation",
+      "kpi_dashboard",
+      "picking_performance",
+      "supplier_performance",
+      "inventory_accuracy",
+    ]),
+    params: ParametrosSchema.optional(),
+  })
+  .strict();
+
+type Cliente = any;
+type Parametros = z.infer<typeof ParametrosSchema>;
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
+  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+  if (req.method !== "POST") {
+    return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
   }
+
+  const semSessao = await exigirSessao(req);
+  if (semSessao) return semSessao;
+
+  const corpo = await corpoValidado(req, RelatorioSchema);
+  if (!corpo.ok) return corpo.resposta;
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
@@ -15,13 +66,9 @@ serve(async (req) => {
   );
 
   try {
-    const __raw = await req.json().catch(() => ({}));
-    const __v = validateInput(GenericPayloadSchema, __raw);
-    if (!__v.success) return new Response(JSON.stringify(__v), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
-
-    const { report, params = {} } = await req.json();
-
-    let result;
+    const { report, params = {} } = corpo.data;
+    const inicio = performance.now();
+    let result: unknown;
 
     switch (report) {
       case "inventory_summary":
@@ -54,377 +101,649 @@ serve(async (req) => {
       case "kpi_dashboard":
         result = await kpiDashboard(supabase, params);
         break;
-      default:
-        throw new Error(`Relatório não encontrado: ${report}`);
+      case "picking_performance":
+        result = await pickingPerformance(supabase, params);
+        break;
+      case "supplier_performance":
+        result = await supplierPerformance(supabase, params);
+        break;
+      case "inventory_accuracy":
+        result = await inventoryAccuracy(supabase, params);
+        break;
     }
 
+    console.log(
+      `[reports] ${report} ok em ${Math.round(performance.now() - inicio)}ms`
+    );
     return new Response(JSON.stringify({ success: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    console.error("[reports] Error:", error);
-    return new Response(JSON.stringify({ success: false, error: error.message }), {
-      status: 400,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    if (error instanceof ErroPublico) {
+      return new Response(
+        JSON.stringify({ success: false, code: error.codigo, error: error.message }),
+        {
+          status: error.status,
+          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        }
+      );
+    }
+    return erroInterno(req, error, "reports");
   }
 });
 
-// Resumo de inventário
-async function inventorySummary(supabase: any, params: any) {
-  const { data } = await supabase.rpc("get_inventory_summary", params);
-
-  // Fallback query
-  if (!data) {
-    const { data: balances } = await supabase.from("stock_balances").select(`
-        quantity,
-        reserved_quantity,
-        available_quantity,
-        product:products(id, name, sku, cost_price, sell_price, category:categories(name)),
-        location:locations(id, name, zone)
-      `);
-
-    const summary = {
-      total_products: new Set(balances?.map((b: any) => b.product?.id)).size,
-      total_quantity: balances?.reduce((sum: number, b: any) => sum + b.quantity, 0) || 0,
-      total_value:
-        balances?.reduce(
-          (sum: number, b: any) => sum + b.quantity * (b.product?.cost_price || 0),
-          0
-        ) || 0,
-      by_category: {},
-      by_zone: {},
-    };
-
-    return summary;
+/** Levanta em uma consulta o estoque por produto (tabelas `estoque_posicao` + `lotes`). */
+async function estoquePorProduto(supabase: Cliente): Promise<Map<string, number>> {
+  const { data, error } = await supabase.from("estoque_posicao").select("produto_id, quantidade");
+  if (error) throw new ErroPublico("Falha ao ler o estoque: " + error.message, 502, "DEPENDENCY_ERROR");
+  const mapa = new Map<string, number>();
+  for (const linha of (data ?? []) as { produto_id: string | null; quantidade: number | null }[]) {
+    if (!linha.produto_id) continue;
+    mapa.set(linha.produto_id, (mapa.get(linha.produto_id) ?? 0) + (linha.quantidade ?? 0));
   }
-
-  return data;
+  return mapa;
 }
 
-// Histórico de movimentações
-async function stockMovementHistory(supabase: any, params: any) {
-  const { start_date, end_date, product_id, type, limit = 1000 } = params;
+/** Preço unitário do produto: a tabela `produtos` não guarda preço, então usamos o lote. */
+async function precosPorProduto(supabase: Cliente): Promise<Map<string, number>> {
+  const { data } = await supabase
+    .from("lotes")
+    .select("produto_id, quantidade_inicial, valor_unitario")
+    .order("data_recebimento", { ascending: false })
+    .limit(20000);
+  const mapa = new Map<string, number>();
+  for (const item of (data ?? []) as { produto_id: string | null; valor_unitario?: number }[]) {
+    if (!item.produto_id || mapa.has(item.produto_id)) continue;
+    const valor = Number(item.valor_unitario ?? 0);
+    if (valor > 0) mapa.set(item.produto_id, valor);
+  }
+  return mapa;
+}
 
+/** Resumo de inventário: produtos, quantidade total, valor e distribuição por curva ABC. */
+async function inventorySummary(supabase: Cliente, _params: Parametros) {
+  const [produtos, estoque, precos] = await Promise.all([
+    supabase.from("produtos").select("id, sku, nome, unidade, curva_abc, estoque_minimo"),
+    estoquePorProduto(supabase),
+    precosPorProduto(supabase),
+  ]);
+  if (produtos.error) {
+    throw new ErroPublico("Falha ao ler produtos: " + produtos.error.message, 502, "DEPENDENCY_ERROR");
+  }
+
+  const lista = (produtos.data ?? []) as {
+    id: string;
+    sku: string;
+    nome: string;
+    unidade: string | null;
+    curva_abc: string | null;
+    estoque_minimo: number | null;
+  }[];
+
+  let quantidadeTotal = 0;
+  let valorTotal = 0;
+  let semEstoque = 0;
+  let abaixoDoMinimo = 0;
+  const porCurva: Record<string, { produtos: number; quantidade: number; valor: number }> = {};
+
+  for (const produto of lista) {
+    const quantidade = estoque.get(produto.id) ?? 0;
+    const valor = quantidade * (precos.get(produto.id) ?? 0);
+    quantidadeTotal += quantidade;
+    valorTotal += valor;
+    if (quantidade === 0) semEstoque++;
+    if ((produto.estoque_minimo ?? 0) > 0 && quantidade <= (produto.estoque_minimo ?? 0)) {
+      abaixoDoMinimo++;
+    }
+    const curva = produto.curva_abc ?? "sem_curva";
+    const bucket = (porCurva[curva] ??= { produtos: 0, quantidade: 0, valor: 0 });
+    bucket.produtos++;
+    bucket.quantidade += quantidade;
+    bucket.valor += valor;
+  }
+
+  return {
+    total_produtos: lista.length,
+    quantidade_total: quantidadeTotal,
+    valor_total_estimado: Math.round(valorTotal * 100) / 100,
+    produtos_sem_estoque: semEstoque,
+    produtos_abaixo_do_minimo: abaixoDoMinimo,
+    por_curva_abc: porCurva,
+  };
+}
+
+/** Histórico de movimentações de estoque no período, agregado por tipo. */
+async function stockMovementHistory(supabase: Cliente, params: Parametros) {
+  const limite = params.limit ?? 1000;
   let query = supabase
     .from("stock_movements")
-    .select(
-      `
-      *,
-      product:products(name, sku),
-      from_location:locations!from_location_id(name, code),
-      to_location:locations!to_location_id(name, code)
-    `
-    )
+    .select("id, product_id, type, quantity, from_location, to_location, user_id, created_at")
     .order("created_at", { ascending: false })
-    .limit(limit);
+    .limit(limite);
 
-  if (start_date) query = query.gte("created_at", start_date);
-  if (end_date) query = query.lte("created_at", end_date);
-  if (product_id) query = query.eq("product_id", product_id);
-  if (type) query = query.eq("type", type);
+  if (params.start_date) query = query.gte("created_at", params.start_date);
+  if (params.end_date) query = query.lte("created_at", params.end_date);
+    if (params.type) query = query.eq("type", params.type);
 
-  const { data } = await query;
-
-  // Agregar por tipo
-  const byType = data?.reduce((acc: any, m: any) => {
-    acc[m.type] = (acc[m.type] || 0) + 1;
-    return acc;
-  }, {});
-
-  return { movements: data, summary: { total: data?.length, by_type: byType } };
-}
-
-// Produtos com estoque baixo
-async function lowStockReport(supabase: any, params: any) {
-  const { threshold_percentage = 100 } = params;
-
-  const { data } = await supabase
-    .from("products")
-    .select(
-      `
-      id, name, sku, min_stock, max_stock,
-      stock_balances(quantity, location:locations(name))
-    `
-    )
-    .gt("min_stock", 0);
-
-  const lowStockProducts = data
-    ?.filter((p: any) => {
-      const totalStock =
-        p.stock_balances?.reduce((sum: number, b: any) => sum + b.quantity, 0) || 0;
-      const threshold = (p.min_stock * threshold_percentage) / 100;
-      return totalStock <= threshold;
-    })
-    .map((p: any) => ({
-      ...p,
-      current_stock: p.stock_balances?.reduce((sum: number, b: any) => sum + b.quantity, 0) || 0,
-      shortage:
-        p.min_stock - (p.stock_balances?.reduce((sum: number, b: any) => sum + b.quantity, 0) || 0),
-    }));
-
-  return {
-    products: lowStockProducts,
-    total: lowStockProducts?.length || 0,
-    critical: lowStockProducts?.filter((p: any) => p.current_stock === 0).length || 0,
-  };
-}
-
-// Performance de recebimento
-async function receivingPerformance(supabase: any, params: any) {
-  const { start_date, end_date } = params;
-
-  let query = supabase.from("receiving_documents").select(`
-      id, document_number, status, created_at, completed_at,
-      receiving_items(expected_quantity, received_quantity)
-    `);
-
-  if (start_date) query = query.gte("created_at", start_date);
-  if (end_date) query = query.lte("created_at", end_date);
-
-  const { data } = await query;
-
-  const metrics = {
-    total_documents: data?.length || 0,
-    completed: data?.filter((d: any) => d.status === "completed").length || 0,
-    pending: data?.filter((d: any) => d.status === "pending").length || 0,
-    avg_processing_time_hours: 0,
-    accuracy_rate: 0,
-  };
-
-  // Calcular tempo médio
-  const completedDocs = data?.filter((d: any) => d.completed_at);
-  if (completedDocs?.length) {
-    const totalHours = completedDocs.reduce((sum: number, d: any) => {
-      const created = new Date(d.created_at).getTime();
-      const completed = new Date(d.completed_at).getTime();
-      return sum + (completed - created) / (1000 * 60 * 60);
-    }, 0);
-    metrics.avg_processing_time_hours = totalHours / completedDocs.length;
+  const { data, error } = await query;
+  if (error) {
+    throw new ErroPublico("Falha ao ler movimentações: " + error.message, 502, "DEPENDENCY_ERROR");
   }
 
-  return metrics;
-}
-
-// Performance de expedição
-async function shippingPerformance(supabase: any, params: any) {
-  const { start_date, end_date } = params;
-
-  let query = supabase.from("shipments").select(`
-      id, status, created_at, shipped_at, delivered_at,
-      carrier:carriers(name)
-    `);
-
-  if (start_date) query = query.gte("created_at", start_date);
-  if (end_date) query = query.lte("created_at", end_date);
-
-  const { data } = await query;
+  const movimentos = (data ?? []) as { type: string | null; quantity: number | null }[];
+  const porTipo: Record<string, { movimentos: number; quantidade: number }> = {};
+  for (const mov of movimentos) {
+    const tipo = mov.type ?? "desconhecido";
+    const bucket = (porTipo[tipo] ??= { movimentos: 0, quantidade: 0 });
+    bucket.movimentos++;
+    bucket.quantidade += mov.quantity ?? 0;
+  }
 
   return {
-    total_shipments: data?.length || 0,
-    shipped: data?.filter((s: any) => s.status === "shipped").length || 0,
-    delivered: data?.filter((s: any) => s.status === "delivered").length || 0,
-    by_carrier: data?.reduce((acc: any, s: any) => {
-      const carrier = s.carrier?.name || "Outros";
-      acc[carrier] = (acc[carrier] || 0) + 1;
-      return acc;
-    }, {}),
+    movements: movimentos,
+    summary: { total: movimentos.length, by_type: porTipo },
   };
 }
 
-// Utilização de localizações
-async function locationUtilization(supabase: any, params: any) {
-  const { data: locations } = await supabase
-    .from("locations")
-    .select(
-      `
-      id, code, name, zone, capacity, type,
-      stock_balances(quantity)
-    `
-    )
-    .eq("is_active", true);
+/** Produtos cujo estoque está abaixo do mínimo (ou do percentual informado dele). */
+async function lowStockReport(supabase: Cliente, params: Parametros) {
+  const limite = params.threshold_percentage ?? 100;
+  const [produtos, estoque] = await Promise.all([
+    supabase.from("produtos").select("id, sku, nome, estoque_minimo, ponto_pedido, curva_abc"),
+    estoquePorProduto(supabase),
+  ]);
+  if (produtos.error) {
+    throw new ErroPublico("Falha ao ler produtos: " + produtos.error.message, 502, "DEPENDENCY_ERROR");
+  }
 
-  return locations?.map((loc: any) => {
-    const usedCapacity =
-      loc.stock_balances?.reduce((sum: number, b: any) => sum + b.quantity, 0) || 0;
-    const utilization = loc.capacity ? (usedCapacity / loc.capacity) * 100 : 0;
+  const lista = (produtos.data ?? []) as {
+    id: string;
+    sku: string;
+    nome: string;
+    estoque_minimo: number | null;
+    ponto_pedido: number | null;
+    curva_abc: string | null;
+  }[];
 
-    return {
-      id: loc.id,
-      code: loc.code,
-      name: loc.name,
-      zone: loc.zone,
-      type: loc.type,
-      capacity: loc.capacity,
-      used: usedCapacity,
-      available: (loc.capacity || 0) - usedCapacity,
-      utilization_percent: Math.round(utilization * 100) / 100,
-    };
-  });
-}
-
-// Análise ABC de produtos
-async function productABCAnalysis(supabase: any, params: any) {
-  const { data } = await supabase
-    .from("stock_movements")
-    .select(
-      `
-      product_id,
-      quantity,
-      product:products(id, name, sku, sell_price)
-    `
-    )
-    .eq("type", "out");
-
-  // Calcular valor vendido por produto
-  const productValues: Record<string, { id: string; name: string; sku: string; value: number }> =
-    {};
-
-  data?.forEach((m: any) => {
-    if (!m.product) return;
-    const key = m.product_id;
-    if (!productValues[key]) {
-      productValues[key] = {
-        id: m.product.id,
-        name: m.product.name,
-        sku: m.product.sku,
-        value: 0,
+  const abaixo = lista
+    .filter((p) => (p.estoque_minimo ?? 0) > 0)
+    .map((p) => {
+      const atual = estoque.get(p.id) ?? 0;
+      const minimo = p.estoque_minimo ?? 0;
+      return {
+        id: p.id,
+        sku: p.sku,
+        nome: p.nome,
+        curva_abc: p.curva_abc,
+        estoque_minimo: minimo,
+        ponto_pedido: p.ponto_pedido,
+        current_stock: atual,
+        shortage: Math.max(0, minimo - atual),
+        abaixo_do_ponto_pedido: (p.ponto_pedido ?? 0) > 0 && atual <= (p.ponto_pedido ?? 0),
       };
+    })
+    .filter((p) => p.current_stock <= (p.estoque_minimo * limite) / 100)
+    .sort((a, b) => b.shortage - a.shortage);
+
+  return {
+    products: abaixo,
+    total: abaixo.length,
+    critical: abaixo.filter((p) => p.current_stock === 0).length,
+  };
+}
+
+/** Performance de recebimento: documentos, concluídos, tempo médio e acuracidade. */
+async function receivingPerformance(supabase: Cliente, params: Parametros) {
+  let query = supabase
+    .from("receivings")
+    .select("id, status, created_at, confirmed_at, receiving_items(expected_quantity, received_quantity)")
+    .order("created_at", { ascending: false })
+    .limit(5000);
+
+  if (params.start_date) query = query.gte("created_at", params.start_date);
+  if (params.end_date) query = query.lte("created_at", params.end_date);
+
+  const { data, error } = await query;
+  if (error) {
+    throw new ErroPublico("Falha ao ler recebimentos: " + error.message, 502, "DEPENDENCY_ERROR");
+  }
+
+  const docs = (data ?? []) as {
+    status: string | null;
+    created_at: string;
+    confirmed_at: string | null;
+    receiving_items?: { expected_quantity: number | null; received_quantity: number | null }[];
+  }[];
+
+  const concluidos = docs.filter((d) => d.confirmed_at);
+  const tempoHoras = concluidos.reduce((soma, d) => {
+    const inicio = new Date(d.created_at).getTime();
+    const fim = new Date(d.confirmed_at as string).getTime();
+    return soma + Math.max(0, fim - inicio) / 3_600_000;
+  }, 0);
+
+  let esperado = 0;
+  let recebido = 0;
+  for (const d of docs) {
+    for (const item of d.receiving_items ?? []) {
+      esperado += item.expected_quantity ?? 0;
+      recebido += item.received_quantity ?? 0;
     }
-    productValues[key].value += m.quantity * (m.product.sell_price || 0);
-  });
-
-  // Ordenar por valor
-  const sorted = Object.values(productValues).sort((a, b) => b.value - a.value);
-  const totalValue = sorted.reduce((sum, p) => sum + p.value, 0);
-
-  // Classificar ABC
-  let cumulative = 0;
-  const classified = sorted.map((p) => {
-    cumulative += p.value;
-    const percentage = (cumulative / totalValue) * 100;
-    let classification = "C";
-    if (percentage <= 80) classification = "A";
-    else if (percentage <= 95) classification = "B";
-
-    return { ...p, classification, percentage_of_total: (p.value / totalValue) * 100 };
-  });
+  }
 
   return {
-    products: classified,
-    summary: {
-      A: classified.filter((p) => p.classification === "A").length,
-      B: classified.filter((p) => p.classification === "B").length,
-      C: classified.filter((p) => p.classification === "C").length,
-    },
+    total_documents: docs.length,
+    completed: concluidos.length,
+    pending: docs.length - concluidos.length,
+    avg_processing_time_hours: concluidos.length
+      ? Math.round((tempoHoras / concluidos.length) * 100) / 100
+      : 0,
+    accuracy_rate: esperado > 0 ? Math.round((recebido / esperado) * 10000) / 100 : 0,
   };
 }
 
-// Relatório de validade
-async function expiryReport(supabase: any, params: any) {
-  const { days_ahead = 30 } = params;
-  const futureDate = new Date();
-  futureDate.setDate(futureDate.getDate() + days_ahead);
+/** Performance de expedição: expedidos, entregues e distribuição por transportadora. */
+async function shippingPerformance(supabase: Cliente, params: Parametros) {
+  let query = supabase
+    .from("shipments")
+    .select("id, current_status, carrier, created_at, last_tracking_update")
+    .order("created_at", { ascending: false })
+    .limit(5000);
 
-  const { data } = await supabase
-    .from("lot_tracking")
-    .select(
-      `
-      id, lot_number, expiry_date, quantity,
-      product:products(name, sku),
-      location:locations(name, code)
-    `
-    )
-    .lte("expiry_date", futureDate.toISOString())
-    .gt("quantity", 0)
-    .order("expiry_date");
+  if (params.start_date) query = query.gte("created_at", params.start_date);
+  if (params.end_date) query = query.lte("created_at", params.end_date);
 
-  const now = new Date();
-  const categorized = {
-    expired: data?.filter((l: any) => new Date(l.expiry_date) < now) || [],
-    expiring_soon:
-      data?.filter((l: any) => {
-        const exp = new Date(l.expiry_date);
-        return exp >= now && exp <= futureDate;
-      }) || [],
-  };
+  const { data, error } = await query;
+  if (error) {
+    throw new ErroPublico("Falha ao ler expedições: " + error.message, 502, "DEPENDENCY_ERROR");
+  }
+
+  const envios = (data ?? []) as { current_status: string | null; carrier: string | null }[];
+  const porStatus: Record<string, number> = {};
+  const porTransportadora: Record<string, number> = {};
+  for (const envio of envios) {
+    const status = envio.current_status ?? "sem_status";
+    porStatus[status] = (porStatus[status] ?? 0) + 1;
+    const transportadora = envio.carrier || "Outros";
+    porTransportadora[transportadora] = (porTransportadora[transportadora] ?? 0) + 1;
+  }
 
   return {
-    ...categorized,
-    total_expired: categorized.expired.length,
-    total_expiring: categorized.expiring_soon.length,
+    total_shipments: envios.length,
+    by_status: porStatus,
+    by_carrier: porTransportadora,
   };
 }
 
-// Valorização de inventário
-async function inventoryValuation(supabase: any, params: any) {
-  const { data } = await supabase
-    .from("stock_balances")
-    .select(
-      `
-      quantity,
-      product:products(id, name, sku, cost_price, sell_price, category:categories(name))
-    `
-    )
-    .gt("quantity", 0);
+/** Utilização das posições de estoque: ocupadas, livres, bloqueadas e reservadas. */
+async function locationUtilization(supabase: Cliente, params: Parametros) {
+  void params;
+  const { data, error } = await supabase
+    .from("posicoes_estoque")
+    .select("id, codigo, tipo, zona, secao, status, capacidade_kg, warehouse_id")
+    .limit(5000);
 
-  const valuation = data?.reduce(
-    (acc: any, b: any) => {
-      const costValue = b.quantity * (b.product?.cost_price || 0);
-      const sellValue = b.quantity * (b.product?.sell_price || 0);
+  if (error) {
+    throw new ErroPublico("Falha ao ler posições: " + error.message, 502, "DEPENDENCY_ERROR");
+  }
 
-      acc.total_cost += costValue;
-      acc.total_sell += sellValue;
-      acc.total_items += b.quantity;
+  const posicoes = (data ?? []) as {
+    id: string;
+    codigo: string;
+    tipo: string | null;
+    zona: string | null;
+    secao: string | null;
+    status: string | null;
+    capacidade_kg: number | null;
+  }[];
 
-      const category = b.product?.category?.name || "Sem Categoria";
-      if (!acc.by_category[category]) {
-        acc.by_category[category] = { cost: 0, sell: 0, items: 0 };
-      }
-      acc.by_category[category].cost += costValue;
-      acc.by_category[category].sell += sellValue;
-      acc.by_category[category].items += b.quantity;
+  const porZona: Record<string, { posicoes: number; ocupadas: number; ocupacao_percent: number }> =
+    {};
+  let ocupadas = 0;
+  for (const posicao of posicoes) {
+    const ocupada = (posicao.status ?? "").toLowerCase() === "ocupada";
+    if (ocupada) ocupadas++;
+    const zona = posicao.zona ?? "sem_zona";
+    const bucket = (porZona[zona] ??= { posicoes: 0, ocupadas: 0, ocupacao_percent: 0 });
+    bucket.posicoes++;
+    if (ocupada) bucket.ocupadas++;
+  }
+  for (const bucket of Object.values(porZona)) {
+    bucket.ocupacao_percent = Math.round((bucket.ocupadas / bucket.posicoes) * 10000) / 100;
+  }
 
-      return acc;
-    },
-    { total_cost: 0, total_sell: 0, total_items: 0, by_category: {} }
+  return {
+    total_posicoes: posicoes.length,
+    ocupadas,
+    livres: posicoes.length - ocupadas,
+    ocupacao_percent: posicoes.length
+      ? Math.round((ocupadas / posicoes.length) * 10000) / 100
+      : 0,
+    por_zona: porZona,
+  };
+}
+
+/** Curva ABC pela quantidade movimentada de saída (sem preço no catálogo). */
+async function productABCAnalysis(supabase: Cliente, params: Parametros) {
+  let query = supabase
+    .from("stock_movements")
+    .select("product_id, quantity, type, created_at")
+    .eq("type", "out")
+    .limit(50000);
+
+  const dias = params.period_days ?? 90;
+  const inicio = new Date(Date.now() - dias * 86_400_000).toISOString();
+  query = query.gte("created_at", inicio);
+
+  const { data, error } = await query;
+  if (error) {
+    throw new ErroPublico("Falha ao ler movimentações: " + error.message, 502, "DEPENDENCY_ERROR");
+  }
+
+  const porProduto = new Map<string, number>();
+  for (const mov of (data ?? []) as { product_id: string | null; quantity: number | null }[]) {
+    if (!mov.product_id) continue;
+    porProduto.set(mov.product_id, (porProduto.get(mov.product_id) ?? 0) + (mov.quantity ?? 0));
+  }
+
+  const { data: produtos } = await supabase
+    .from("produtos")
+    .select("id, sku, nome")
+    .in("id", [...porProduto.keys()].slice(0, 1000));
+  const nomes = new Map(
+    ((produtos ?? []) as { id: string; sku: string; nome: string }[]).map((p) => [p.id, p])
   );
 
+  const ordenado = [...porProduto.entries()]
+    .map(([id, quantidade]) => ({
+      id,
+      sku: nomes.get(id)?.sku ?? "",
+      nome: nomes.get(id)?.nome ?? "",
+      quantidade,
+    }))
+    .sort((a, b) => b.quantidade - a.quantidade);
+
+  const total = ordenado.reduce((soma, p) => soma + p.quantidade, 0);
+  let acumulado = 0;
+  const classificados = ordenado.map((p) => {
+    acumulado += p.quantidade;
+    const percentualAcumulado = total > 0 ? (acumulado / total) * 100 : 0;
+    const classificacao =
+      percentualAcumulado <= 80 ? "A" : percentualAcumulado <= 95 ? "B" : "C";
+    return {
+      ...p,
+      classification: classificacao,
+      percentage_of_total: total > 0 ? Math.round((p.quantidade / total) * 10000) / 100 : 0,
+    };
+  });
+
   return {
-    ...valuation,
-    potential_profit: valuation.total_sell - valuation.total_cost,
-    margin_percent:
-      valuation.total_cost > 0
-        ? ((valuation.total_sell - valuation.total_cost) / valuation.total_cost) * 100
-        : 0,
+    periodo_dias: dias,
+    produtos: classificados,
+    summary: {
+      A: classificados.filter((p) => p.classification === "A").length,
+      B: classificados.filter((p) => p.classification === "B").length,
+      C: classificados.filter((p) => p.classification === "C").length,
+    },
   };
 }
 
-// Dashboard KPIs
-async function kpiDashboard(supabase: any, params: any) {
-  const today = new Date();
-  const startOfDay = new Date(today.setHours(0, 0, 0, 0)).toISOString();
-  const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString();
+/** Relatório de validade dos lotes: vencidos e a vencer na janela informada. */
+async function expiryReport(supabase: Cliente, params: Parametros) {
+  const dias = params.days_ahead ?? 30;
+  const limite = new Date(Date.now() + dias * 86_400_000);
+  const agora = new Date();
 
-  // Buscar dados em paralelo
-  const [receivingToday, shippingToday, lowStock, movements] = await Promise.all([
-    supabase
-      .from("receiving_documents")
-      .select("id", { count: "exact" })
-      .gte("created_at", startOfDay),
-    supabase.from("shipments").select("id", { count: "exact" }).gte("created_at", startOfDay),
-    supabase.from("products").select("id", { count: "exact" }).gt("min_stock", 0),
-    supabase.from("stock_movements").select("id, type").gte("created_at", startOfMonth),
-  ]);
+  const { data, error } = await supabase
+    .from("lotes")
+    .select(
+      "id, numero_lote, data_validade, quantidade_atual, produto_id, fornecedor, status"
+    )
+    .not("data_validade", "is", null)
+    .gt("quantidade_atual", 0)
+    .lte("data_validade", limite.toISOString().slice(0, 10))
+    .order("data_validade", { ascending: true })
+    .limit(5000);
+
+  if (error) {
+    throw new ErroPublico("Falha ao ler lotes: " + error.message, 502, "DEPENDENCY_ERROR");
+  }
+
+  const lotes = (data ?? []) as {
+    id: string;
+    numero_lote: string | null;
+    data_validade: string;
+    quantidade_atual: number | null;
+    produto_id: string | null;
+  }[];
+
+  const ids = [...new Set(lotes.map((l) => l.produto_id).filter((id): id is string => !!id))];
+  const { data: produtos } = ids.length
+    ? await supabase.from("produtos").select("id, sku, nome").in("id", ids)
+    : { data: [] };
+  const nomes = new Map(
+    ((produtos ?? []) as { id: string; sku: string; nome: string }[]).map((p) => [p.id, p])
+  );
+
+  const enriquecidos = lotes.map((lote) => ({
+    ...lote,
+    sku: lote.produto_id ? (nomes.get(lote.produto_id)?.sku ?? "") : "",
+    nome: lote.produto_id ? (nomes.get(lote.produto_id)?.nome ?? "") : "",
+  }));
+
+  const vencidos = enriquecidos.filter((l) => new Date(l.data_validade) < agora);
+  const aVencer = enriquecidos.filter((l) => new Date(l.data_validade) >= agora);
 
   return {
-    receiving_today: receivingToday.count || 0,
-    shipping_today: shippingToday.count || 0,
-    low_stock_products: lowStock.count || 0,
-    movements_this_month: movements.data?.length || 0,
-    movement_breakdown: movements.data?.reduce((acc: any, m: any) => {
-      acc[m.type] = (acc[m.type] || 0) + 1;
-      return acc;
-    }, {}),
+    expired: vencidos,
+    expiring_soon: aVencer,
+    total_expired: vencidos.length,
+    total_expiring: aVencer.length,
+    janela_dias: dias,
+  };
+}
+
+/** Valorização do estoque atual, por curva ABC, com base no valor unitário dos lotes. */
+async function inventoryValuation(supabase: Cliente, params: Parametros) {
+  void params;
+  const [produtos, estoque, precos] = await Promise.all([
+    supabase.from("produtos").select("id, sku, nome, curva_abc").limit(30000),
+    estoquePorProduto(supabase),
+    precosPorProduto(supabase),
+  ]);
+  if (produtos.error) {
+    throw new ErroPublico("Falha ao ler produtos: " + produtos.error.message, 502, "DEPENDENCY_ERROR");
+  }
+
+  let totalItens = 0;
+  let totalValor = 0;
+  let semPreco = 0;
+  const porCurva: Record<string, { itens: number; valor: number }> = {};
+
+  for (const produto of (produtos.data ?? []) as {
+    id: string;
+    curva_abc: string | null;
+  }[]) {
+    const quantidade = estoque.get(produto.id) ?? 0;
+    if (quantidade <= 0) continue;
+    const preco = precos.get(produto.id) ?? 0;
+    if (!preco) semPreco++;
+    totalItens += quantidade;
+    totalValor += quantidade * preco;
+    const curva = produto.curva_abc ?? "sem_curva";
+    const bucket = (porCurva[curva] ??= { itens: 0, valor: 0 });
+    bucket.itens += quantidade;
+    bucket.valor += quantidade * preco;
+  }
+
+  return {
+    total_items: totalItens,
+    total_value: Math.round(totalValor * 100) / 100,
+    produtos_sem_preco: semPreco,
+    by_curva_abc: porCurva,
+  };
+}
+
+/** KPIs operacionais: recebimentos, expedições, estoque baixo e movimentações do mês. */
+async function kpiDashboard(supabase: Cliente, params: Parametros) {
+  void params;
+  const agora = new Date();
+  const inicioDoDia = new Date(
+    agora.getFullYear(),
+    agora.getMonth(),
+    agora.getDate()
+  ).toISOString();
+  const inicioDoMes = new Date(agora.getFullYear(), agora.getMonth(), 1).toISOString();
+
+  const [recebimentos, expedicoes, produtos, movimentos] = await Promise.all([
+    supabase.from("receivings").select("id", { count: "exact", head: true }).gte("created_at", inicioDoDia),
+    supabase.from("shipments").select("id", { count: "exact", head: true }).gte("created_at", inicioDoDia),
+    supabase.from("produtos").select("id", { count: "exact", head: true }).gt("estoque_minimo", 0),
+    supabase.from("stock_movements").select("type").gte("created_at", inicioDoMes).limit(20000),
+  ]);
+
+  const porTipo: Record<string, number> = {};
+  for (const mov of (movimentos.data ?? []) as { type: string | null }[]) {
+    const tipo = mov.type ?? "desconhecido";
+    porTipo[tipo] = (porTipo[tipo] ?? 0) + 1;
+  }
+
+  return {
+    receiving_today: recebimentos.count ?? 0,
+    shipping_today: expedicoes.count ?? 0,
+    produtos_com_minimo_definido: produtos.count ?? 0,
+    movements_this_month: movimentos.data?.length ?? 0,
+    movement_breakdown: porTipo,
+  };
+}
+
+/** Performance de separação: tarefas iniciadas x concluídas e tempo médio. */
+async function pickingPerformance(supabase: Cliente, params: Parametros) {
+  const limite = params.limit ?? 5000;
+  let query = supabase
+    .from("tarefas")
+    .select("id, status, tipo, prioridade, tempo_real_minutos, created_at, data_inicio, data_conclusao")
+    .order("created_at", { ascending: false })
+    .limit(limite);
+
+  if (params.start_date) query = query.gte("created_at", params.start_date);
+  if (params.end_date) query = query.lte("created_at", params.end_date);
+
+  const { data, error } = await query;
+  if (error) {
+    throw new ErroPublico("Falha ao ler tarefas: " + error.message, 502, "DEPENDENCY_ERROR");
+  }
+
+  const tarefas = (data ?? []) as {
+    status: string | null;
+    tipo: string | null;
+    tempo_real_minutos: number | null;
+    created_at: string;
+    data_inicio: string | null;
+    data_conclusao: string | null;
+  }[];
+
+  const concluidas = tarefas.filter((t) => t.data_conclusao || t.status === "concluida");
+  const porStatus: Record<string, number> = {};
+  const porTipo: Record<string, number> = {};
+  let somaMinutos = 0;
+  let comTempo = 0;
+
+  for (const tarefa of tarefas) {
+    const status = tarefa.status ?? "desconhecido";
+    porStatus[status] = (porStatus[status] ?? 0) + 1;
+    const tipo = tarefa.tipo ?? "sem_tipo";
+    porTipo[tipo] = (porTipo[tipo] ?? 0) + 1;
+    const minutosInformados = Number(tarefa.tempo_real_minutos);
+    if (Number.isFinite(minutosInformados) && minutosInformados > 0) {
+      somaMinutos += minutosInformados;
+      comTempo++;
+    } else if (tarefa.data_conclusao) {
+      const inicio = tarefa.data_inicio ?? tarefa.created_at;
+      const minutos =
+        (new Date(tarefa.data_conclusao).getTime() - new Date(inicio).getTime()) / 60_000;
+      if (Number.isFinite(minutos) && minutos >= 0) {
+        somaMinutos += minutos;
+        comTempo++;
+      }
+    }
+  }
+
+  return {
+    total_tarefas: tarefas.length,
+    concluidas: concluidas.length,
+    em_andamento: tarefas.length - concluidas.length,
+    tempo_medio_minutos: comTempo ? Math.round((somaMinutos / comTempo) * 100) / 100 : 0,
+    por_status: porStatus,
+    por_tipo: porTipo,
+  };
+}
+
+/** Performance de fornecedores pela tabela de scores já calculada no banco. */
+async function supplierPerformance(supabase: Cliente, params: Parametros) {
+  void params;
+  const { data, error } = await supabase
+    .from("fornecedor_scores")
+    .select(
+      "fornecedor, score, total_entregas, entregas_conformes, entregas_divergentes, lead_time_medio_dias, ultima_entrega"
+    )
+    .order("score", { ascending: false })
+    .limit(1000);
+
+  if (error) {
+    throw new ErroPublico("Falha ao ler scores: " + error.message, 502, "DEPENDENCY_ERROR");
+  }
+
+  const fornecedores = (data ?? []) as {
+    fornecedor: string | null;
+    score: number | null;
+    total_entregas: number | null;
+    entregas_conformes: number | null;
+    entregas_divergentes: number | null;
+    lead_time_medio_dias: number | null;
+  }[];
+
+  const comEntrega = fornecedores.filter((f) => (f.total_entregas ?? 0) > 0);
+  const somaScore = comEntrega.reduce((soma, f) => soma + (f.score ?? 0), 0);
+
+  return {
+    fornecedores,
+    total: fornecedores.length,
+    score_medio: comEntrega.length
+      ? Math.round((somaScore / comEntrega.length) * 100) / 100
+      : 0,
+    criticos: fornecedores.filter((f) => (f.score ?? 0) > 0 && (f.score ?? 0) < 70).length,
+  };
+}
+
+/** Acuracidade de inventário: contagens cegas por divergência encontrada. */
+async function inventoryAccuracy(supabase: Cliente, params: Parametros) {
+  void params;
+  const { data, error } = await supabase
+    .from("inventario_contagens")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(5000);
+
+  if (error) {
+    throw new ErroPublico("Falha ao ler contagens: " + error.message, 502, "DEPENDENCY_ERROR");
+  }
+
+  const contagens = (data ?? []) as Record<string, unknown>[];
+  const divergentes = contagens.filter((c) => {
+    const esperado = Number(c.quantidade_sistema);
+    const contado = Number(c.quantidade_contada);
+    if (!Number.isFinite(esperado) || !Number.isFinite(contado)) return false;
+    return esperado !== contado;
+  });
+
+  const acertos = contagens.length - divergentes.length;
+  return {
+    total_contagens: contagens.length,
+    acertos,
+    divergentes: divergentes.length,
+    acuracidade_percent: contagens.length
+      ? Math.round((acertos / contagens.length) * 10000) / 100
+      : 0,
   };
 }

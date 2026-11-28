@@ -6,9 +6,13 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { corpoValidado, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 
+const DIA_MS = 86_400_000;
+const diasAtras = (dias: number) => new Date(Date.now() - dias * DIA_MS).toISOString();
+
+// Janela padrao por relatorio: diario=1, semanal=7, mensal=30, inventario=90.
 const RelatorioPeriodoSchema = z.object({
-  start_date: z.string().max(40).optional(),
-  end_date: z.string().max(40).optional(),
+  start_date: z.string().datetime({ offset: true }).default(() => diasAtras(1)),
+  end_date: z.string().datetime({ offset: true }).optional(),
   limit: z.coerce.number().int().min(1).max(10000).default(1000),
 });
 
