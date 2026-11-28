@@ -414,6 +414,21 @@ const PENDENCIAS = [
     dependencias: [["estoque_posicao.chave_upsert", ESTOQUE_CHAVE_UPSERT]],
   },
   {
+    // 20261129000000 fecha o segundo defeito da mesma RPC: rastreamento_historico.tipo_evento e
+    // enum tipo_evento_rastreamento e p_tipo_evento e text, sem cast. Medido em producao depois
+    // do fix acima: HTTP 400 42804 "column tipo_evento is of type tipo_evento_rastreamento but
+    // expression is of type text". A prova e o corpo da funcao ter o cast.
+    arquivo: "20261129000000_WMS_move_stock_cast_enum.sql",
+    nome: "move_stock_cast_enum",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.move_stock(uuid,uuid,uuid,numeric,uuid,text,text)')), '') " +
+      "ilike '%p_tipo_evento::public.tipo_evento_rastreamento%'",
+    dependencias: [
+      ["public.rastreamento_historico", "to_regclass('public.rastreamento_historico') is not null"],
+      ["tipo_evento_rastreamento", "to_regtype('public.tipo_evento_rastreamento') is not null"],
+    ],
+  },
+  {
     // 20261129100000 nao cria objeto: fecha EXECUTE de anon/PUBLIC nas funcoes de trigger e nas duas
     // RPC de escrita que a revogacao anterior deixou abertas.
     arquivo: "20261129100000_SEC_revoke_anon_todas_funcoes.sql",
