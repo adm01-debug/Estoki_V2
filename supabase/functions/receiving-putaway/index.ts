@@ -1,140 +1,187 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { ReceivingPutawaySchema } from "../_shared/schemas.ts";
 
-interface PutawayItem {
-  receiving_item_id: string;
-  location_id: string;
-  quantity: number;
-}
-
-interface ReceivingPutawayRequest {
-  receiving_id: string;
-  items: PutawayItem[];
-  putaway_by: string;
-}
+/**
+ * Endereça (putaway) os itens de um recebimento: lança a entrada em
+ * `estoque_posicao` e registra em `rastreamento_historico`.
+ *
+ * Antes escrevia em `stock_movements` (com `location_id`/`movement_type` —
+ * colunas que não existem) e em `location_stock` (tabela inexistente) com
+ * `details` (coluna que `audit_log` não tem): nada era armazenado. Agora a
+ * posição de destino é validada em `posicoes_estoque` e o item do recebimento
+ * recebe `received_quantity` + `status`.
+ */
+type Cliente = any;
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+  const recusaSemSessao = await exigirSessao(req);
+  if (recusaSemSessao) return recusaSemSessao;
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
+
+  const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
   try {
+    const parsed = await corpoValidado(req, ReceivingPutawaySchema);
+    if (!parsed.ok) return parsed.resposta;
+    const { receiving_id, items, putaway_by, lote_id } = parsed.data as {
+      receiving_id: string;
+      items: { receiving_item_id: string; location_id: string; quantity: number }[];
+      putaway_by?: string;
+      lote_id?: string;
+    };
+
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
+    const autor = (await usuarioDaSessao(req)) ?? putaway_by ?? null;
 
-    const { receiving_id, items, putaway_by }: ReceivingPutawayRequest = await req.json();
+    const { data: recebimento, error: erroRecebimento } = await supabase
+      .from("receivings")
+      .select("id, receiving_number, status")
+      .eq("id", receiving_id)
+      .maybeSingle();
+    if (erroRecebimento) throw erroRecebimento;
+    if (!recebimento) return erro(req, 404, CODIGOS.NOT_FOUND, `Recebimento ${receiving_id} não encontrado.`);
 
-    if (!receiving_id || !items?.length) {
-      return new Response(JSON.stringify({ error: "receiving_id and items are required" }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-
-    const results = [];
+    const armazenados: Record<string, unknown>[] = [];
+    const falhas: Record<string, unknown>[] = [];
 
     for (const item of items) {
-      // Buscar item do recebimento
-      const { data: recItem } = await supabase
+      const { data: itemRecebimento, error: erroItem } = await supabase
         .from("receiving_items")
-        .select("*, product:products(*)")
+        .select("id, product_id, receiving_id, expected_quantity, received_quantity")
         .eq("id", item.receiving_item_id)
-        .single();
-
-      if (!recItem) continue;
-
-      // Verificar se localização existe e está disponível
-      const { data: location } = await supabase
-        .from("locations")
-        .select("*")
-        .eq("id", item.location_id)
-        .single();
-
-      if (!location) continue;
-
-      // Criar movimentação de estoque (entrada)
-      const { data: movement, error: movError } = await supabase
-        .from("stock_movements")
-        .insert({
-          product_id: recItem.product_id,
-          location_id: item.location_id,
-          movement_type: "IN",
-          quantity: item.quantity,
-          reference_type: "receiving",
-          reference_id: receiving_id,
-          lot_number: recItem.lot_number,
-          expiration_date: recItem.expiration_date,
-          unit_cost: recItem.unit_cost,
-          created_by: putaway_by,
-        })
-        .select()
-        .single();
-
-      if (movError) throw movError;
-
-      // Atualizar ou criar estoque na localização
-      const { data: existingStock } = await supabase
-        .from("location_stock")
-        .select("*")
-        .eq("product_id", recItem.product_id)
-        .eq("location_id", item.location_id)
         .maybeSingle();
-
-      if (existingStock) {
-        await supabase
-          .from("location_stock")
-          .update({ quantity: existingStock.quantity + item.quantity })
-          .eq("id", existingStock.id);
-      } else {
-        await supabase.from("location_stock").insert({
-          product_id: recItem.product_id,
-          location_id: item.location_id,
-          quantity: item.quantity,
-          lot_number: recItem.lot_number,
-          expiration_date: recItem.expiration_date,
-        });
+      if (erroItem) throw erroItem;
+      if (!itemRecebimento || itemRecebimento.receiving_id !== receiving_id) {
+        falhas.push({ receiving_item_id: item.receiving_item_id, motivo: "item não pertence a este recebimento" });
+        continue;
       }
 
-      // Marcar item como armazenado
-      await supabase
-        .from("receiving_items")
-        .update({ status: "putaway", putaway_location_id: item.location_id })
-        .eq("id", item.receiving_item_id);
+      const { data: posicao } = await supabase
+        .from("posicoes_estoque")
+        .select("id, codigo, status")
+        .eq("id", item.location_id)
+        .maybeSingle();
+      if (!posicao) {
+        falhas.push({ receiving_item_id: item.receiving_item_id, motivo: "posição de destino não existe" });
+        continue;
+      }
+      if (posicao.status && posicao.status !== "livre") {
+        falhas.push({
+          receiving_item_id: item.receiving_item_id,
+          motivo: `posição ${posicao.codigo} está ${posicao.status}`,
+        });
+        continue;
+      }
 
-      results.push({
+      const { data: existente } = await supabase
+        .from("estoque_posicao")
+        .select("id, quantidade")
+        .eq("produto_id", itemRecebimento.product_id)
+        .eq("posicao_id", item.location_id)
+        .maybeSingle();
+
+      if (existente) {
+        const { error: erroSaldo } = await supabase
+          .from("estoque_posicao")
+          .update({
+            quantidade: Number(existente.quantidade) + item.quantity,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", existente.id);
+        if (erroSaldo) {
+          falhas.push({ receiving_item_id: item.receiving_item_id, motivo: erroSaldo.message });
+          continue;
+        }
+      } else {
+        const { error: erroSaldo } = await supabase.from("estoque_posicao").insert({
+          produto_id: itemRecebimento.product_id,
+          posicao_id: item.location_id,
+          lote_id: lote_id ?? null,
+          quantidade: item.quantity,
+          data_entrada: new Date().toISOString(),
+        });
+        if (erroSaldo) {
+          falhas.push({ receiving_item_id: item.receiving_item_id, motivo: erroSaldo.message });
+          continue;
+        }
+      }
+
+      await supabase.from("rastreamento_historico").insert({
+        produto_id: itemRecebimento.product_id,
+        posicao_id: item.location_id,
+        tipo_evento: "entrada",
+        quantidade: item.quantity,
+        descricao: `Putaway do recebimento ${recebimento.receiving_number ?? receiving_id}`,
+        operador_id: autor,
+      });
+
+      const { error: erroItemUpdate } = await supabase
+        .from("receiving_items")
+        .update({
+          received_quantity: Number(itemRecebimento.received_quantity ?? 0) + item.quantity,
+          status: "received",
+          received_at: new Date().toISOString(),
+        })
+        .eq("id", item.receiving_item_id);
+      if (erroItemUpdate) {
+        falhas.push({ receiving_item_id: item.receiving_item_id, motivo: erroItemUpdate.message });
+        continue;
+      }
+
+      armazenados.push({
         item_id: item.receiving_item_id,
         location_id: item.location_id,
+        location_code: posicao.codigo,
         quantity: item.quantity,
       });
     }
 
-    // Atualizar status do recebimento
-    await supabase
-      .from("receivings")
-      .update({ status: "putaway_completed", putaway_at: new Date().toISOString() })
-      .eq("id", receiving_id);
+    if (!armazenados.length) {
+      return erro(req, 422, CODIGOS.VALIDATION_ERROR, "Nenhum item pôde ser armazenado.", { falhas });
+    }
 
-    // Log de auditoria
+    const { data: pendentes } = await supabase
+      .from("receiving_items")
+      .select("id, status")
+      .eq("receiving_id", receiving_id);
+    const tudoArmazenado = (pendentes ?? []).every((p: Cliente) => p.status === "received");
+
+    if (tudoArmazenado) {
+      await supabase
+        .from("receivings")
+        .update({ status: "completed", confirmed_at: new Date().toISOString(), confirmed_by: autor })
+        .eq("id", receiving_id);
+    }
+
     await supabase.from("audit_log").insert({
       action: "receiving_putaway",
       entity_type: "receiving",
       entity_id: receiving_id,
-      user_id: putaway_by,
-      details: { items_putaway: results.length },
+      entity_label: recebimento.receiving_number,
+      user_id: autor,
+      new_values: { itens_armazenados: armazenados.length, falhas: falhas.length },
     });
 
-    return new Response(JSON.stringify({ success: true, items_putaway: results }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({
+        success: true,
+        recebimento_id: receiving_id,
+        itens_armazenados: armazenados,
+        falhas,
+        recebimento_concluido: tudoArmazenado,
+      }),
+      { headers }
+    );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, error, "receiving-putaway");
   }
 });
