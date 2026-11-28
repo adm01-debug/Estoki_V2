@@ -45,8 +45,15 @@ function ehPorDesign(slug) {
   return POR_DESIGN.has(slug) || slug.startsWith("auth-");
 }
 
+// Mesma regua de scripts/edge-functions/medir-stubs.mjs: "eco" devolve o proprio body
+// recebido com selo de sucesso e nao le nem escreve o WMS — nao e funcionalidade.
+const ECO = /\.\.\.\s*(v|__v|validation)\.data|\.\.\.\s*body\b|\{\s*ok:\s*true,\s*fn:/;
+
 function classificar(slug, src, total) {
   if (!src) return "sem-codigo-no-repo";
+  // Stub de eco sem chamador no repo: nao ha funcionalidade a preservar — nem quando
+  // o nome esta na lista de fluxo publico (auth-social-login devolve o proprio body).
+  if (ECO.test(src) && !/\.from\(|\.rpc\(/.test(src) && total === 0) return "remover";
   if (ehPorDesign(slug)) return "publica-por-design";
   if (GUARDA.test(src) || SESSAO_DO_CHAMADOR.test(src)) return "mantem";
   if (total > 0) return "precisa-guarda";
@@ -70,15 +77,11 @@ for (const slug of [...porSlug.keys()].sort()) {
   const src = fonte(slug);
   const total = chamadores(slug);
   const anterior = atual.funcoes.find((f) => f.slug === slug);
-  const decididoAntes =
-    anterior &&
-    [
-      "mantem",
-      "publica-por-design",
-      "precisa-guarda",
-      "stub-sem-implementacao",
-      "remover",
-    ].includes(anterior.decisao);
+  // A decisao antiga so vale enquanto e prova de leitura: "mantem" (dono confirmado)
+  // e "stub-sem-implementacao" (veio do medidor de stubs). As demais sao remedidas,
+  // porque a funcao pode ter virado stub ou ganhado guarda depois de 24/11 — era o
+  // que mantinha "auth-social-login" congelada como "publica-por-design".
+  const decididoAntes = anterior && ["mantem", "stub-sem-implementacao"].includes(anterior.decisao);
   const decisao = decididoAntes ? anterior.decisao : classificar(slug, src, total);
   const motivo = decididoAntes
     ? anterior.motivo
@@ -90,7 +93,9 @@ for (const slug of [...porSlug.keys()].sort()) {
           ? `sem guarda de sessao e chamada ${total}x pelo app — adicionar exigirSessao`
           : decisao === "sem-codigo-no-repo"
             ? "publicada mas sem pasta/index.ts no repo — ninguem consegue auditar nem corrigir"
-            : "sem guarda de sessao e sem chamador no repo; decisao manual pendente";
+            : decisao === "remover"
+              ? "stub de eco (devolve o proprio body com selo de sucesso), nao le nem escreve o WMS e nao tem chamador no repo"
+              : "sem guarda de sessao e sem chamador no repo; decisao manual pendente";
   decisoes.push({
     slug,
     decisao,
