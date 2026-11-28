@@ -184,3 +184,5 @@ qj "INV 5: tabelas de public com RLS DESABILITADO (falha de seguranca)" "select 
 qj "INV 6: buckets de storage e nº de objetos" "select b.id, b.name, b.public, (select count(*) from storage.objects o where o.bucket_id = b.id) as objetos from storage.buckets b order by 1"
 
 qj "INV 7: jobs do pg_cron ativos" "select jobid, jobname, schedule, command, active from cron.job order by 1"
+
+qj "INV 7b: agenda versus execucao real de cada job (job agendado que nunca rodou aparece com n_execucoes=0)" "select j.jobid, j.jobname, j.schedule, j.active, (select count(*) from cron.job_run_details d where d.jobid = j.jobid) as n_execucoes, (select max(d.start_time) from cron.job_run_details d where d.jobid = j.jobid) as ultima_execucao, (select d.status from cron.job_run_details d where d.jobid = j.jobid order by d.start_time desc limit 1) as ultimo_status, (select count(*) from cron.job_run_details d where d.jobid = j.jobid and d.status = 'failed') as n_falhas from cron.job j order by j.jobid"
