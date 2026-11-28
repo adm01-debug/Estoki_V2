@@ -1,5 +1,5 @@
 {
-  "_medido_em": "2026-11-26T22:52:54Z",
+  "_medido_em": "2026-11-28T19:50:39Z",
   "_fonte": "inventario/estado/banco.json (publicadas) + supabase/functions/**/index.ts + inventario/estado/edges.json",
   "_gerado_por": "node scripts/edge-functions/medir-decisoes.mjs --escrever",
   "_criterios": {
@@ -451,8 +451,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-26T14:17Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-26T21:53Z"
     },
     {
       "slug": "create-payment-intent",
