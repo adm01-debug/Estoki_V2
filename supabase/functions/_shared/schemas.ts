@@ -898,6 +898,63 @@ export const ReceivingPutawaySchema = z.object({
   lote_id: z.string().uuid().optional(),
 });
 
+// ── Lote financeiro: cobranca, fatura, EDI e NF-e ─────────
+export const PaymentCreateSchema = z.object({
+  amount: z.number().positive().max(1_000_000_000),
+  currency: z.string().length(3).optional(),
+  method: z.enum(["pix", "boleto", "credit_card"]),
+  customer: z.object({
+    name: z.string().min(1).max(200),
+    email: z.string().email(),
+    document: z.string().min(11).max(20),
+  }),
+  description: z.string().max(500).optional(),
+  metadata: z.record(z.unknown()).optional(),
+});
+
+export const InvoiceGenerateSchema = z.object({
+  order_id: z.string().uuid(),
+  customer: z.object({
+    name: z.string().min(1).max(200),
+    email: z.string().email(),
+    document: z.string().min(11).max(20),
+    address: z.string().max(500).optional(),
+  }),
+  items: z
+    .array(
+      z.object({
+        description: z.string().min(1).max(300),
+        quantity: z.number().positive(),
+        unit_price: z.number().nonnegative(),
+        total: z.number().nonnegative(),
+        due_date: z.string().max(40).optional(),
+        notes: z.string().max(2000).optional(),
+      })
+    )
+    .min(1)
+    .max(500),
+});
+
+export const EdiProcessSchema = z.object({
+  type: z.enum(["ORDERS", "INVOIC", "DESADV", "RECADV"]),
+  format: z.enum(["EDIFACT", "X12"]).optional(),
+  sender_id: z.string().min(1).max(100),
+  receiver_id: z.string().min(1).max(100),
+  content: z.string().min(1).max(1_000_000),
+});
+
+export const NfeProcessSchema = z.object({
+  action: z.enum(["validate", "calculate", "generate"]),
+  nfe_data: z
+    .object({
+      emitente: z.record(z.unknown()).optional(),
+      destinatario: z.record(z.unknown()).optional(),
+      itens: z.array(z.record(z.unknown())).max(5000).optional(),
+      totais: z.record(z.unknown()).optional(),
+    })
+    .optional(),
+});
+
 export const ShippingManifestSchema = z.object({
   shipment_ids: z.array(z.string().uuid("Envio inválido")).min(1).max(500),
   carrier_id: z.string().uuid().optional(),
@@ -926,4 +983,5 @@ export const SalesOrderSchema = z.object({
 export const PickingOptimizeSchema = z.object({
   order_ids: z.array(z.string().uuid("Pedido inválido")).min(1).max(100),
   strategy: z.enum(["zone", "product", "priority"]).optional(),
+  lote_id: z.string().uuid().optional(),
 });

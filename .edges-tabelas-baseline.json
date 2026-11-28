@@ -1,56 +1,15 @@
 {
-  "total_referencias": 17,
-  "total_tabelas": 16,
-  "generatedAt": "2026-11-28T18:59:18.343Z",
+  "total_referencias": 7,
+  "total_tabelas": 2,
+  "generatedAt": "2026-11-28T19:09:04.973Z",
   "tabelas": {
-    "activity_logs": [
-      "cron-weekly"
-    ],
-    "backups": [
-      "backup-database"
-    ],
-    "boletos": [
-      "boleto-generate"
-    ],
-    "categories": [
-      "batch-import"
-    ],
-    "cron_logs": [
-      "cron-daily",
-      "cron-weekly"
-    ],
-    "edi_documents": [
-      "edi-process"
-    ],
-    "import_logs": [
-      "batch-import"
-    ],
-    "invoices": [
-      "invoice-generate"
-    ],
-    "merged_documents": [
-      "merge-pdfs"
-    ],
-    "nfe": [
-      "nfe-process"
-    ],
-    "payments": [
-      "payment-create"
-    ],
-    "pix_payments": [
+    "backups": ["backup-database", "merge-pdfs"],
+    "pagamentos": [
+      "boleto-generate",
+      "invoice-generate",
+      "nfe-process",
+      "payment-create",
       "pix-generate"
-    ],
-    "recebimentos": [
-      "generate-pdf-report"
-    ],
-    "receiving_documents": [
-      "batch-import"
-    ],
-    "sessions": [
-      "cron-daily"
-    ],
-    "units_of_measure": [
-      "batch-import"
     ]
   }
 }
