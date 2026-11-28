@@ -42,22 +42,27 @@ serve(async (req) => {
     const total = subtotal + tax;
 
     const { data, error } = await supabase
-      .from("invoices")
+      .from("pagamentos")
       .insert({
-        invoice_number: invoiceNumber,
-        order_id: invoice.order_id,
-        customer_name: invoice.customer.name,
-        customer_email: invoice.customer.email,
-        customer_document: invoice.customer.document,
-        customer_address: invoice.customer.address,
-        items: invoice.items,
-        subtotal,
-        tax,
-        total,
-        due_date: invoice.due_date || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-        notes: invoice.notes,
-        status: "pending",
-        created_at: new Date().toISOString(),
+        metodo: "transferencia",
+        referencia_externa: invoiceNumber,
+        valor: total,
+        descricao: `Fatura ${invoiceNumber}`,
+        pagador_nome: invoice.customer.name,
+        pagador_email: invoice.customer.email,
+        pagador_documento: invoice.customer.document,
+        pedido_id: invoice.order_id,
+        vencimento: invoice.due_date || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        status: "pendente",
+        dados: {
+          origem: "fatura",
+          numero: invoiceNumber,
+          itens: invoice.items,
+          subtotal,
+          imposto: tax,
+          endereco: invoice.customer.address ?? null,
+          observacoes: invoice.notes ?? null,
+        },
       })
       .select()
       .single();
@@ -68,14 +73,14 @@ serve(async (req) => {
       JSON.stringify({
         success: true,
         invoice: data,
-        pdf_url: `https://invoices.example.com/${invoiceNumber}.pdf`,
+        invoice_number: invoiceNumber,
       }),
       {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       status: 400,
     });

@@ -19,21 +19,22 @@ Deno.serve(async (req) => {
     if (!v.success) return new Response(JSON.stringify(v), { status: 400, headers });
     const { tipo, filtros, titulo } = v.data;
 
-    let dados: any[] = [];
-    switch (tipo) {
-      case "estoque":
-        const { data: estoque } = await supabase.from("posicoes_estoque").select("*");
-        dados = estoque || [];
-        break;
-      case "triagem":
-        const { data: triagem } = await supabase.from("eventos_triagem").select("*");
-        dados = triagem || [];
-        break;
-      case "recebimento":
-        const { data: recebimento } = await supabase.from("recebimentos").select("*");
-        dados = recebimento || [];
-        break;
-    }
+    // `recebimentos` nao existe: o recebimento real fica em `receivings`.
+    // O relatorio de estoque precisa do saldo (estoque_posicao), nao so do
+    // cadastro de posicoes.
+    const consultas: Record<string, () => PromiseLike<{ data: unknown[] | null; error: unknown }>> = {
+      estoque: () =>
+        supabase
+          .from("estoque_posicao")
+          .select("produto_id, posicao_id, lote_id, quantidade, data_entrada, produtos(sku, nome), posicoes_estoque(codigo, zona)")
+          .limit(5000),
+      triagem: () => supabase.from("eventos_triagem").select("*, produtos(sku, nome)").limit(5000),
+      recebimento: () => supabase.from("receivings").select("*, receiving_items(*)").limit(2000),
+    };
+
+    const { data: resultado, error: erroConsulta } = await consultas[tipo]();
+    if (erroConsulta) throw erroConsulta;
+    const dados = resultado ?? [];
 
     // Aqui integraria com biblioteca de PDF (jsPDF, PDFKit, etc)
     const pdfBase64 = btoa(JSON.stringify({ titulo, tipo, registros: dados.length, dados }));
@@ -49,7 +50,7 @@ Deno.serve(async (req) => {
       }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
       status: 500,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });

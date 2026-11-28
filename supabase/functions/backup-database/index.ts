@@ -12,18 +12,15 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const tables = [
-      "posicoes_estoque",
-      "eventos_triagem",
-      "recebimentos",
-      "gamificacao_usuarios",
-      "lotes",
-    ];
-    const backup: Record<string, any[]> = {};
+    // `recebimentos` nao existe (o recebimento real e `receivings`).
+    const tables = ["posicoes_estoque", "eventos_triagem", "receivings", "lotes", "tarefas"];
+    const backup: Record<string, unknown[]> = {};
+    const falhas: string[] = [];
 
     for (const table of tables) {
-      const { data } = await supabase.from(table).select("*");
-      backup[table] = data || [];
+      const { data, error } = await supabase.from(table).select("*").limit(50000);
+      if (error) falhas.push(`${table}: ${error.message}`);
+      backup[table] = data ?? [];
     }
 
     const backupData = {
@@ -35,12 +32,13 @@ Deno.serve(async (req) => {
 
     // Salvar no storage
     const fileName = `backup_${new Date().toISOString().split("T")[0]}.json`;
-    await supabase.storage
+    const { error: erroUpload } = await supabase.storage
       .from("backups")
       .upload(fileName, JSON.stringify(backupData), {
         contentType: "application/json",
         upsert: true,
       });
+    if (erroUpload) throw erroUpload;
 
     return new Response(
       JSON.stringify({
@@ -48,6 +46,7 @@ Deno.serve(async (req) => {
         fileName,
         tables: backupData.tables,
         counts: backupData.counts,
+        falhas,
         timestamp: backupData.timestamp,
       }),
       {
@@ -55,7 +54,7 @@ Deno.serve(async (req) => {
       }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
       status: 500,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });

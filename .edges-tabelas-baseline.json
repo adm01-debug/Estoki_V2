@@ -1,42 +1,120 @@
 {
   "total_referencias": 43,
   "total_tabelas": 35,
-  "generatedAt": "2026-11-26T20:01:42.995Z",
+  "generatedAt": "2026-11-28T18:46:35.732Z",
   "tabelas": {
-    "activity_logs": ["cron-weekly"],
-    "ai_logs": ["ai-classification"],
-    "ajustes_inventario": ["adjust-inventory"],
-    "backups": ["backup-database"],
-    "boletos": ["boleto-generate"],
-    "cache_entries": ["cleanup-sessions"],
-    "categories": ["batch-import"],
-    "cron_logs": ["cleanup-sessions", "cron-daily", "cron-weekly"],
-    "edi_documents": ["edi-process"],
-    "files": ["upload-file"],
-    "import_logs": ["batch-import"],
-    "inventory_reservations": ["inventory-reserve"],
-    "invoices": ["invoice-generate"],
-    "location_stock": ["generate-pick-list", "receiving-putaway", "transfer-stock"],
-    "merged_documents": ["merge-pdfs"],
-    "nfe": ["nfe-process"],
-    "packings": ["packing-start"],
-    "payments": ["payment-create"],
-    "pick_list_items": ["picking-confirm", "wave-release"],
-    "pick_lists": ["picking-assign", "picking-confirm", "wave-release"],
-    "picking_routes": ["picking-optimize"],
-    "picking_waves": ["wave-planning", "wave-release"],
-    "pix_payments": ["pix-generate"],
-    "recebimentos": ["generate-pdf-report"],
-    "receiving_documents": ["batch-import"],
-    "sales_orders": ["create-sales-order"],
-    "sessions": ["cron-daily"],
-    "shipping_labels": ["carrier-label"],
-    "shipping_manifests": ["shipping-manifest"],
-    "stock_transfers": ["transfer-stock"],
-    "temp_files": ["cleanup-sessions"],
-    "temp_tokens": ["cleanup-sessions"],
-    "units_of_measure": ["batch-import"],
-    "user_sessions": ["cleanup-sessions"],
-    "users": ["picking-assign"]
+    "activity_logs": [
+      "cron-weekly"
+    ],
+    "ai_logs": [
+      "ai-classification"
+    ],
+    "ajustes_inventario": [
+      "adjust-inventory"
+    ],
+    "backups": [
+      "backup-database"
+    ],
+    "boletos": [
+      "boleto-generate"
+    ],
+    "cache_entries": [
+      "cleanup-sessions"
+    ],
+    "categories": [
+      "batch-import"
+    ],
+    "cron_logs": [
+      "cleanup-sessions",
+      "cron-daily",
+      "cron-weekly"
+    ],
+    "edi_documents": [
+      "edi-process"
+    ],
+    "files": [
+      "upload-file"
+    ],
+    "import_logs": [
+      "batch-import"
+    ],
+    "inventory_reservations": [
+      "inventory-reserve"
+    ],
+    "invoices": [
+      "invoice-generate"
+    ],
+    "location_stock": [
+      "generate-pick-list",
+      "receiving-putaway",
+      "transfer-stock"
+    ],
+    "merged_documents": [
+      "merge-pdfs"
+    ],
+    "nfe": [
+      "nfe-process"
+    ],
+    "packings": [
+      "packing-start"
+    ],
+    "payments": [
+      "payment-create"
+    ],
+    "pick_list_items": [
+      "picking-confirm",
+      "wave-release"
+    ],
+    "pick_lists": [
+      "picking-assign",
+      "picking-confirm",
+      "wave-release"
+    ],
+    "picking_routes": [
+      "picking-optimize"
+    ],
+    "picking_waves": [
+      "wave-planning",
+      "wave-release"
+    ],
+    "pix_payments": [
+      "pix-generate"
+    ],
+    "recebimentos": [
+      "generate-pdf-report"
+    ],
+    "receiving_documents": [
+      "batch-import"
+    ],
+    "sales_orders": [
+      "create-sales-order"
+    ],
+    "sessions": [
+      "cron-daily"
+    ],
+    "shipping_labels": [
+      "carrier-label"
+    ],
+    "shipping_manifests": [
+      "shipping-manifest"
+    ],
+    "stock_transfers": [
+      "transfer-stock"
+    ],
+    "temp_files": [
+      "cleanup-sessions"
+    ],
+    "temp_tokens": [
+      "cleanup-sessions"
+    ],
+    "units_of_measure": [
+      "batch-import"
+    ],
+    "user_sessions": [
+      "cleanup-sessions"
+    ],
+    "users": [
+      "picking-assign"
+    ]
   }
 }

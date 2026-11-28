@@ -58,18 +58,30 @@ serve(async (req) => {
 
       case "generate": {
         const nfeId = crypto.randomUUID();
-        const chaveAcesso = `35${new Date().toISOString().slice(0, 7).replace("-", "")}${nfeData.emitente?.cnpj || "00000000000000"}55001${String(nfeId).substring(0, 9)}1${String(Math.random()).substring(2, 11)}`;
+        const chaveAcesso = `35${new Date().toISOString().slice(0, 7).replace("-", "")}${nfe_data.emitente?.cnpj || "00000000000000"}55001${String(nfeId).substring(0, 9)}1${String(Math.random()).substring(2, 11)}`;
 
         const { data: nfe, error } = await supabase
-          .from("nfe")
+          // Nao existe tabela `nfe`: o documento autorizado vira registro em
+          // `pagamentos` (metodo `transferencia` + origem `nfe`) enquanto a
+          // integracao SEFAZ nao tiver tabela propria.
+          .from("pagamentos")
           .insert({
             id: nfeId,
-            chave_acesso: chaveAcesso,
-            status: "pending",
-            emitente: nfe_data.emitente,
-            destinatario: nfe_data.destinatario,
-            itens: nfe_data.itens,
-            totais: nfe_data.totais,
+            metodo: "transferencia",
+            origem: "nfe",
+            referencia_externa: chaveAcesso,
+            valor: Number(nfe_data.totais?.total_nota ?? 0) || 0.01,
+            descricao: `NF-e ${chaveAcesso}`,
+            pagador_nome: nfe_data.destinatario?.nome ?? null,
+            pagador_documento: nfe_data.destinatario?.cnpj ?? null,
+            status: "pendente",
+            dados: {
+              chave_acesso: chaveAcesso,
+              emitente: nfe_data.emitente,
+              destinatario: nfe_data.destinatario,
+              itens: nfe_data.itens,
+              totais: nfe_data.totais,
+            },
           })
           .select()
           .single();
@@ -87,7 +99,7 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       status: 400,
     });
