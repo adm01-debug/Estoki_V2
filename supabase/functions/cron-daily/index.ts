@@ -3,6 +3,33 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 
+/**
+ * Rotina diária orquestrada.
+ *
+ * Antes apagava de `sessions` (inexistente) e gravava o log em `cron_logs`
+ * (também inexistente): o job "rodava" sem deixar rastro e sem chamar as
+ * funções que importam, porque `functions.invoke` sem Authorization nunca
+ * chega nas edges protegidas por sessão. Agora chama `alert-stock-low` e
+ * `reorder-check` por HTTP com a chave de serviço e registra o resumo em
+ * `audit_log`.
+ */
+const FUNCOES = ["alert-stock-low", "reorder-check"] as const;
+
+const base = Deno.env.get("SUPABASE_URL") ?? "";
+
+async function chamarFuncao(nome: string, corpo: Record<string, unknown>) {
+  const resposta = await fetch(`${base}/functions/v1/${nome}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""}`,
+    },
+    body: JSON.stringify(corpo),
+  });
+  const texto = await resposta.text();
+  return { nome, status: resposta.status, ok: resposta.ok, corpo: texto.slice(0, 500) };
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
@@ -10,59 +37,52 @@ serve(async (req) => {
   if (semSessao) return semSessao;
   try {
     const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
-    const tasks = { completed: [] as string[], failed: [] as string[] };
 
-    // 1. Limpar sessões expiradas
-    try {
-      await supabase.from("sessions").delete().lt("expires_at", new Date().toISOString());
-      tasks.completed.push("cleanup_sessions");
-    } catch (e) {
-      tasks.failed.push("cleanup_sessions");
+    const inicio = Date.now();
+    const resultados = [];
+    for (const nome of FUNCOES) {
+      try {
+        resultados.push(await chamarFuncao(nome, {}));
+      } catch (e) {
+        resultados.push({
+          nome,
+          ok: false,
+          erro: e instanceof Error ? e.message : String(e),
+        });
+      }
     }
 
-    // 2. Verificar estoques baixos
-    try {
-      await supabase.functions.invoke("stock-alert");
-      tasks.completed.push("stock_alerts");
-    } catch (e) {
-      tasks.failed.push("stock_alerts");
-    }
+    const { data: estoqueBaixo } = await supabase
+      .from("produtos")
+      .select("id", { count: "exact", head: true })
+      .gt("estoque_minimo", 0);
 
-    // 3. Verificar vencimentos
-    try {
-      await supabase.functions.invoke("expiration-check", { body: { days_ahead: 30 } });
-      tasks.completed.push("expiration_check");
-    } catch (e) {
-      tasks.failed.push("expiration_check");
-    }
-
-    // 4. Processar fila de jobs
-    try {
-      await supabase.functions.invoke("queue-process", { body: { batch_size: 50 } });
-      tasks.completed.push("queue_process");
-    } catch (e) {
-      tasks.failed.push("queue_process");
-    }
-
-    // Log do cron
-    await supabase.from("cron_logs").insert({
-      cron_name: "daily",
-      executed_at: new Date().toISOString(),
-      tasks_completed: tasks.completed.length,
-      tasks_failed: tasks.failed.length,
-      details: tasks,
+    await supabase.from("audit_log").insert({
+      action: "cron_daily",
+      entity_type: "cron",
+      new_values: {
+        duracao_ms: Date.now() - inicio,
+        funcoes: resultados,
+        produtos_com_minimo: estoqueBaixo ?? null,
+      },
     });
 
-    return new Response(JSON.stringify({ success: true, ...tasks }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({
+        success: true,
+        executado_em: new Date().toISOString(),
+        duracao_ms: Date.now() - inicio,
+        resultados,
+      }),
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+    );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
-    });
+    return new Response(
+      JSON.stringify({ error: error instanceof Error ? error.message : String(error) }),
+      { status: 500, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+    );
   }
 });

@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { PaymentCreateSchema, validateInput } from "../_shared/schemas.ts";
 
 interface PaymentRequest {
   amount: number;
@@ -28,32 +28,35 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    const payment: PaymentRequest = await req.json();
-
-    if (!payment.amount || !payment.method || !payment.customer) {
-      throw new Error("amount, method e customer são obrigatórios");
+    const v = validateInput(PaymentCreateSchema, await req.json().catch(() => ({})));
+    if (!v.success) {
+      return new Response(JSON.stringify(v), {
+        status: 400,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
     }
+    const payment: PaymentRequest = v.data;
 
     // Gerar ID único do pagamento
     const paymentId = crypto.randomUUID();
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 3);
 
-    // Salvar no banco
+    // Salvar no banco (tabela unica de cobrancas: `pagamentos`).
     const { data, error } = await supabase
-      .from("payments")
+      .from("pagamentos")
       .insert({
         id: paymentId,
-        amount: payment.amount,
-        currency: payment.currency || "BRL",
-        method: payment.method,
-        status: "pending",
-        customer_name: payment.customer.name,
-        customer_email: payment.customer.email,
-        customer_document: payment.customer.document,
-        description: payment.description,
-        metadata: payment.metadata,
-        expires_at: expiresAt.toISOString(),
+        metodo: payment.method === "credit_card" ? "cartao" : payment.method,
+        valor: payment.amount,
+        status: "pendente",
+        pagador_nome: payment.customer.name,
+        pagador_email: payment.customer.email,
+        pagador_documento: payment.customer.document,
+        descricao: payment.description ?? null,
+        vencimento: expiresAt.toISOString(),
+        pedido_id: (payment.metadata?.order_id as string | undefined) ?? null,
+        dados: { moeda: payment.currency || "BRL", ...(payment.metadata ?? {}) },
       })
       .select()
       .single();
@@ -82,7 +85,7 @@ serve(async (req) => {
       }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       status: 400,
     });
