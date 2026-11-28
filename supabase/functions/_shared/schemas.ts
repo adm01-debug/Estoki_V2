@@ -846,3 +846,12 @@ export const NotificationsSchema = z.object({
     })
     .default({}),
 });
+
+export const PickingAssignSchema = z.object({
+  picking_id: z.string().uuid().optional(),
+  tarefa_id: z.string().uuid().optional(),
+  operador_id: z.string().uuid().optional(),
+  picker_id: z.string().uuid().optional(),
+  auto_assign: z.boolean().optional(),
+  limite: z.number().int().min(1).max(50).optional(),
+});
