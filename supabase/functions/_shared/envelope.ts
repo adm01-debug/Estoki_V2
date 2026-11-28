@@ -1,0 +1,154 @@
+/**
+ * Envelope único de erro das Edge Functions (E-013/E-014 do PLANO_190).
+ *
+ * Antes: cada função respondia 400 com `{ success, error, details }` ou com
+ * `{ error }` cru, e exceção interna virava 400 — o front não distinguia
+ * "você digitou errado" de "o servidor quebrou". Agora:
+ *
+ *   422 VALIDATION_ERROR → body não passou no schema; `details` traz o campo
+ *   422 INVALID_JSON     → body não é JSON legível
+ *   405 METHOD_NOT_ALLOWED → método fora do contrato (header `Allow`)
+ *   404 NOT_FOUND, 500 INTERNAL_ERROR → exceção não tratada; a mensagem real
+ *     só vai para o log, nunca para o cliente (evita vazar nome de tabela).
+ *
+ * Erro de negócio esperado dentro do `try` deve ser lançado como `ErroPublico`.
+ */
+import type { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+
+import { getCorsHeaders } from "./cors.ts";
+
+export const CODIGOS = {
+  VALIDATION_ERROR: "VALIDATION_ERROR",
+  INVALID_JSON: "INVALID_JSON",
+  METHOD_NOT_ALLOWED: "METHOD_NOT_ALLOWED",
+  NOT_FOUND: "NOT_FOUND",
+  INTERNAL_ERROR: "INTERNAL_ERROR",
+} as const;
+
+export type CodigoErro = (typeof CODIGOS)[keyof typeof CODIGOS];
+
+export type ValidationDetails = Record<string, string[]>;
+
+export interface ErroEnvelope {
+  success: false;
+  error: string;
+  code: CodigoErro;
+  details?: ValidationDetails;
+}
+
+/** Monta o corpo do erro. Puro: não toca em rede, dá para testar isolado. */
+export function montarErro(
+  code: CodigoErro,
+  error: string,
+  details?: ValidationDetails | Record<string, unknown>
+): ErroEnvelope {
+  const limpos = details && Object.keys(details).length ? details : undefined;
+  return limpos
+    ? ({ success: false, error, code, details: limpos } as ErroEnvelope)
+    : { success: false, error, code };
+}
+
+export function erro(
+  req: Request,
+  status: number,
+  code: CodigoErro,
+  mensagem: string,
+  details?: ValidationDetails | Record<string, unknown>,
+  extraHeaders: Record<string, string> = {}
+): Response {
+  return new Response(JSON.stringify(montarErro(code, mensagem, details)), {
+    status,
+    headers: {
+      ...getCorsHeaders(req),
+      "Content-Type": "application/json",
+      ...extraHeaders,
+    },
+  });
+}
+
+export function semValidacao(
+  req: Request,
+  details: ValidationDetails | Record<string, unknown>,
+  mensagem = "Dados inválidos"
+): Response {
+  return erro(req, 422, CODIGOS.VALIDATION_ERROR, mensagem, details);
+}
+
+export function metodoNaoPermitido(req: Request, permitidos: string[]): Response {
+  return erro(req, 405, CODIGOS.METHOD_NOT_ALLOWED, "Método não permitido", undefined, {
+    Allow: permitidos.join(", "),
+  });
+}
+
+export function naoEncontrado(req: Request, mensagem = "Recurso não encontrado"): Response {
+  return erro(req, 404, CODIGOS.NOT_FOUND, mensagem);
+}
+
+/** Erro de negócio deliberado: a mensagem é segura para o cliente. */
+export class ErroPublico extends Error {
+  status: number;
+  codigo: CodigoErro;
+
+  constructor(mensagem: string, status = 400, codigo: CodigoErro = CODIGOS.VALIDATION_ERROR) {
+    super(mensagem);
+    this.name = "ErroPublico";
+    this.status = status;
+    this.codigo = codigo;
+  }
+}
+
+function ehDesenvolvimento(): boolean {
+  const ambiente = Deno.env.get("ENVIRONMENT") ?? Deno.env.get("DENO_ENV") ?? "";
+  return ambiente === "development" || ambiente === "dev";
+}
+
+/**
+ * Resposta para exceção não tratada: 500 para qualquer falha inesperada.
+ * `ErroPublico` escapa dessa regra e responde com o próprio status.
+ */
+export function erroInterno(req: Request, error: unknown, funcao: string): Response {
+  if (error instanceof ErroPublico) {
+    return erro(req, error.status, error.codigo, error.message);
+  }
+
+  console.error(`[${funcao}] erro não tratado:`, error);
+  const detalhe = error instanceof Error ? error.message : String(error);
+  return erro(
+    req,
+    500,
+    CODIGOS.INTERNAL_ERROR,
+    ehDesenvolvimento() ? detalhe : "Erro interno ao processar a solicitação"
+  );
+}
+
+export type ResultadoCorpo<T> = { ok: true; data: T } | { ok: false; resposta: Response };
+
+/**
+ * Lê e valida o body JSON em uma chamada.
+ *
+ *   const parsed = await corpoValidado(req, MeuSchema);
+ *   if (!parsed.ok) return parsed.resposta;
+ *   const { campo } = parsed.data;
+ */
+export async function corpoValidado<T extends z.ZodTypeAny>(
+  req: Request,
+  schema: T,
+  mensagem = "Dados inválidos"
+): Promise<ResultadoCorpo<z.infer<T>>> {
+  let raw: unknown;
+  try {
+    raw = await req.json();
+  } catch {
+    return {
+      ok: false,
+      resposta: erro(req, 422, CODIGOS.INVALID_JSON, "Corpo da requisição não é JSON válido"),
+    };
+  }
+
+  const parsed = schema.safeParse(raw);
+  if (!parsed.success) {
+    return { ok: false, resposta: semValidacao(req, parsed.error.flatten().fieldErrors, mensagem) };
+  }
+
+  return { ok: true, data: parsed.data as z.infer<T> };
+}

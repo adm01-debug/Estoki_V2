@@ -1,5 +1,5 @@
 {
-  "total_referencias": 54,
+  "total_referencias": 55,
   "total_tabelas": 41,
   "generatedAt": "2026-11-26T20:01:42.995Z",
   "tabelas": {
@@ -22,7 +22,7 @@
     "lot_tracking": ["reports"],
     "merged_documents": ["merge-pdfs"],
     "nfe": ["nfe-process"],
-    "notifications": ["notifications", "stock-movement"],
+    "notifications": ["notifications", "notify-user", "stock-movement"],
     "packings": ["packing-start"],
     "payments": ["payment-create"],
     "pick_list_items": ["picking-confirm", "wave-release"],

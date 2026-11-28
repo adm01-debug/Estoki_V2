@@ -1,13 +1,13 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
-import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-
-const jsonResponse = (body: unknown, status = 200, request?: Request) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { ...getCorsHeaders(request), "Content-Type": "application/json" },
-  });
+import { getCorsHeaders } from "../_shared/cors.ts";
+import {
+  CODIGOS,
+  corpoValidado,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+} from "../_shared/envelope.ts";
 
 const SendEmailSchema = z.object({
   to: z.union([z.string().email(), z.array(z.string().email()).min(1)]),
@@ -16,26 +16,24 @@ const SendEmailSchema = z.object({
   template: z.string().max(100).optional(),
 });
 
+const jsonResponse = (body: unknown, status = 200, request?: Request) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...getCorsHeaders(request), "Content-Type": "application/json" },
+  });
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
 
-  if (req.method !== "POST") {
-    return jsonResponse({ error: "Method not allowed" }, 405, req);
-  }
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
 
   try {
-    const parsed = SendEmailSchema.safeParse(await req.json());
-    if (!parsed.success) {
-      return jsonResponse(
-        { error: "Validation failed", details: parsed.error.flatten().fieldErrors },
-        400,
-        req
-      );
-    }
+    const parsed = await corpoValidado(req, SendEmailSchema);
+    if (!parsed.ok) return parsed.resposta;
 
-    const { to, subject, body, template } = parsed.data;
+    const { to, subject } = parsed.data;
 
     console.log(
       `Email queued → to: ${Array.isArray(to) ? to.join(", ") : to}, subject: ${subject}`
@@ -43,7 +41,9 @@ Deno.serve(async (req) => {
 
     return jsonResponse({ success: true, message: "Email queued" }, 200, req);
   } catch (error) {
-    console.error("send-email error:", error);
-    return jsonResponse({ error: "Internal server error" }, 500, req);
+    return erroInterno(req, error, "send-email");
   }
 });
+
+// Reexportado para quem já importava o código de erro desta função.
+export { CODIGOS, erro };

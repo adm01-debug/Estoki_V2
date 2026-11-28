@@ -752,6 +752,14 @@
       "manual": ["node", "scripts/edge-functions/medir-decisoes.mjs"],
       "triggers": ["manual"],
       "reason": "Remede scripts/edge-functions/decisao-edges.json a partir do inventario de producao; roda a mao quando o conjunto de edges publicadas mudar (o edges-obsoletas.yml consome o arquivo gerado)."
+    },
+    {
+      "id": "legacy-medir-stubs-edges",
+      "kind": "legacy",
+      "files": ["scripts/edge-functions/medir-stubs.mjs"],
+      "manual": ["node", "scripts/edge-functions/medir-stubs.mjs"],
+      "triggers": ["manual"],
+      "reason": "Classifica cada edge function em real/stub/auth e detecta uso do envelope de erro; gera inventario/estado/edges-por-tipo.json, consumido pelos numeros do PLANO_190. Roda a mao quando o conjunto de edges mudar."
     }
   ],
   "ci": [
