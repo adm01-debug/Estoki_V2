@@ -62,19 +62,24 @@ serve(async (req) => {
     const digitableLine = generateDigitableLine(barcode);
 
     const { data: boleto, error } = await supabase
-      .from("boletos")
+      .from("pagamentos")
       .insert({
         id: boletoId,
-        amount: data.amount,
-        due_date: data.due_date,
-        barcode,
-        digitable_line: digitableLine,
-        payer_name: data.payer.name,
-        payer_document: data.payer.document,
-        payer_address: data.payer.address,
-        description: data.description,
-        instructions: data.instructions || [],
-        status: "pending",
+        metodo: "boleto",
+        referencia_externa: barcode,
+        valor: data.amount,
+        vencimento: data.due_date,
+        codigo_pagamento: barcode,
+        linha_digitavel: digitableLine,
+        pagador_nome: data.payer.name,
+        pagador_documento: data.payer.document,
+        descricao: data.description,
+        status: "pendente",
+        dados: {
+          endereco_pagador: data.payer.address ?? null,
+          instrucoes: data.instructions || [],
+          banco: "237",
+        },
       })
       .select()
       .single();
@@ -86,7 +91,8 @@ serve(async (req) => {
         success: true,
         boleto: {
           ...boleto,
-          pdf_url: `/api/boleto/${boletoId}/pdf`,
+          barcode,
+          digitable_line: digitableLine,
         },
       }),
       {
@@ -94,7 +100,7 @@ serve(async (req) => {
       }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       status: 400,
     });
