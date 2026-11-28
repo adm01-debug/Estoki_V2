@@ -6,23 +6,26 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { corpoValidado, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 
-/** Grava a notificacao na tabela lida pela tela /notifications. */
+/**
+ * Grava a notificação na tabela que a tela `/notifications` realmente lê (`notificacoes`,
+ * usada por `src/services/notificacaoService.ts`). A tabela `notifications` nunca existiu
+ * neste banco — todo insert falhava com 42P01 e o 500 era mascarado como "erro interno".
+ */
 const NotifyUserSchema = z.object({
   userId: z.string().uuid(),
   titulo: z.string().min(1).max(255),
   mensagem: z.string().min(1).max(2000),
-  tipo: z.string().max(50).optional(),
-  prioridade: z.enum(["low", "normal", "high", "urgent"]).default("normal"),
-  acao_url: z.string().max(500).optional(),
-  referencia_id: z.string().max(200).optional(),
-  referencia_tipo: z.string().max(100).optional(),
+  tipo: z.string().min(1).max(50).default("info"),
+  referencia_id: z.string().max(200).nullish(),
+  referencia_tipo: z.string().max(100).nullish(),
+  tenant_id: z.string().uuid().nullish(),
 });
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
-  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
@@ -37,21 +40,17 @@ serve(async (req) => {
     );
 
     const { data: notification, error } = await supabase
-      .from("notifications")
+      .from("notificacoes")
       .insert({
         user_id: dados.userId,
-        type: dados.tipo ?? "info",
-        title: dados.titulo,
-        message: dados.mensagem,
-        priority: dados.prioridade,
-        action_url: dados.acao_url ?? null,
-        metadata: {
-          referencia_id: dados.referencia_id ?? null,
-          referencia_tipo: dados.referencia_tipo ?? null,
-        },
-        read: false,
+        tipo: dados.tipo,
+        titulo: dados.titulo,
+        mensagem: dados.mensagem,
+        referencia_id: dados.referencia_id ?? null,
+        referencia_tipo: dados.referencia_tipo ?? null,
+        ...(dados.tenant_id ? { tenant_id: dados.tenant_id } : {}),
       })
-      .select("id, user_id, title, created_at")
+      .select("id, user_id, titulo, lida, created_at")
       .single();
     if (error) throw error;
 

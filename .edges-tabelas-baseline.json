@@ -1,5 +1,5 @@
 {
-  "total_referencias": 52,
+  "total_referencias": 51,
   "total_tabelas": 40,
   "generatedAt": "2026-11-26T20:01:42.995Z",
   "tabelas": {
@@ -21,7 +21,7 @@
     "location_stock": ["generate-pick-list", "receiving-putaway", "transfer-stock"],
     "merged_documents": ["merge-pdfs"],
     "nfe": ["nfe-process"],
-    "notifications": ["notifications", "notify-user", "stock-movement"],
+    "notifications": ["notifications", "stock-movement"],
     "packings": ["packing-start"],
     "payments": ["payment-create"],
     "pick_list_items": ["picking-confirm", "wave-release"],
