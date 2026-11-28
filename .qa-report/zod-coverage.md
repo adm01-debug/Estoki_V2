@@ -2,8 +2,8 @@
 
 - Total de functions: **247**
 - Com body (req.json/text): **166**
-- Com Zod: **97**
-- **Schema genérico (GenericPayloadSchema — não valida campo): 69**
+- Com Zod: **98**
+- **Schema genérico (GenericPayloadSchema — não valida campo): 68**
 - **Faltando Zod: 0**
 
 ## Functions com GenericPayloadSchema (contrato vazio)
@@ -17,7 +17,6 @@
 - `invoice-generate`
 - `label-print`
 - `location-utilization`
-- `lot-tracking`
 - `packing-repack`
 - `packing-split`
 - `payment-create`
@@ -38,5 +37,6 @@
 - `receive-purchase-order`
 - `receiving-cancel`
 - `receiving-confirm`
+- `receiving-create`
 
-_...e mais 39._
+_...e mais 38._

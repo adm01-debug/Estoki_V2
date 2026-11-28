@@ -939,3 +939,27 @@ export const ProdutosSyncSchema = z.object({
 export const PrevisaoDemandaSchema = z.object({
   produto_id: z.string().uuid("Produto inválido").optional(),
 });
+
+// ── Rastreio de lote ──────────────────────────────────────
+// Move estoque com service role: quantity precisa ser numero positivo, nao texto.
+export const LotTrackingSchema = z
+  .object({
+    action: z.enum(["create", "move", "consume", "history"]),
+    lot_number: z.string().min(1, "Lote é obrigatório").max(120),
+    product_id: z.string().uuid("Produto inválido").optional(),
+    quantity: z.coerce.number().positive("Quantidade deve ser positiva").optional(),
+    location: z.string().min(1).max(120).optional(),
+    metadata: z.record(z.unknown()).optional(),
+  })
+  .refine((d) => d.action !== "create" || d.quantity !== undefined, {
+    message: "create exige quantity",
+    path: ["quantity"],
+  })
+  .refine((d) => d.action !== "move" || d.location !== undefined, {
+    message: "move exige location",
+    path: ["location"],
+  })
+  .refine((d) => d.action !== "consume" || d.quantity !== undefined, {
+    message: "consume exige quantity",
+    path: ["quantity"],
+  });
