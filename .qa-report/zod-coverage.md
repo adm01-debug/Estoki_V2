@@ -2,8 +2,8 @@
 
 - Total de functions: **247**
 - Com body (req.json/text): **166**
-- Com Zod: **96**
-- **Schema genérico (GenericPayloadSchema — não valida campo): 70**
+- Com Zod: **99**
+- **Schema genérico (GenericPayloadSchema — não valida campo): 67**
 - **Faltando Zod: 0**
 
 ## Functions com GenericPayloadSchema (contrato vazio)
@@ -11,16 +11,13 @@
 - `cte-import`
 - `data-migration`
 - `download-file`
-- `edi-process`
 - `expiration-check`
 - `external-db-bridge`
-- `invoice-generate`
 - `label-print`
 - `location-utilization`
 - `lot-tracking`
 - `packing-repack`
 - `packing-split`
-- `payment-create`
 - `picking-batch`
 - `picking-cancel`
 - `picking-skip`
@@ -38,5 +35,8 @@
 - `rate-limiter`
 - `receive-purchase-order`
 - `receiving-cancel`
+- `receiving-confirm`
+- `receiving-create`
+- `receiving-inspect`
 
-_...e mais 40._
+_...e mais 37._

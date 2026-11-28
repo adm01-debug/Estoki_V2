@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { InvoiceGenerateSchema, validateInput } from "../_shared/schemas.ts";
 
 interface InvoiceItem {
   description: string;
@@ -30,11 +30,14 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    const invoice: InvoiceRequest = await req.json();
-
-    if (!invoice.order_id || !invoice.customer || !invoice.items?.length) {
-      throw new Error("order_id, customer e items são obrigatórios");
+    const v = validateInput(InvoiceGenerateSchema, await req.json().catch(() => ({})));
+    if (!v.success) {
+      return new Response(JSON.stringify(v), {
+        status: 400,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
     }
+    const invoice: InvoiceRequest = v.data;
 
     const invoiceNumber = `INV-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
     const subtotal = invoice.items.reduce((sum, item) => sum + item.total, 0);
@@ -42,22 +45,27 @@ serve(async (req) => {
     const total = subtotal + tax;
 
     const { data, error } = await supabase
-      .from("invoices")
+      .from("pagamentos")
       .insert({
-        invoice_number: invoiceNumber,
-        order_id: invoice.order_id,
-        customer_name: invoice.customer.name,
-        customer_email: invoice.customer.email,
-        customer_document: invoice.customer.document,
-        customer_address: invoice.customer.address,
-        items: invoice.items,
-        subtotal,
-        tax,
-        total,
-        due_date: invoice.due_date || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-        notes: invoice.notes,
-        status: "pending",
-        created_at: new Date().toISOString(),
+        metodo: "transferencia",
+        referencia_externa: invoiceNumber,
+        valor: total,
+        descricao: `Fatura ${invoiceNumber}`,
+        pagador_nome: invoice.customer.name,
+        pagador_email: invoice.customer.email,
+        pagador_documento: invoice.customer.document,
+        pedido_id: invoice.order_id,
+        vencimento: invoice.due_date || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        status: "pendente",
+        dados: {
+          origem: "fatura",
+          numero: invoiceNumber,
+          itens: invoice.items,
+          subtotal,
+          imposto: tax,
+          endereco: invoice.customer.address ?? null,
+          observacoes: invoice.notes ?? null,
+        },
       })
       .select()
       .single();
@@ -68,14 +76,14 @@ serve(async (req) => {
       JSON.stringify({
         success: true,
         invoice: data,
-        pdf_url: `https://invoices.example.com/${invoiceNumber}.pdf`,
+        invoice_number: invoiceNumber,
       }),
       {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       status: 400,
     });
