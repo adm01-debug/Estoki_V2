@@ -1,5 +1,6 @@
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
+import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   CODIGOS,
@@ -26,6 +27,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
+
+  const semSessao = await exigirSessao(req);
+  if (semSessao) return semSessao;
 
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
 

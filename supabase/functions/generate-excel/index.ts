@@ -1,8 +1,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { GenerateExcelSchema, validateInput } from "../_shared/schemas.ts";
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+
+  const semSessao = await exigirSessao(req);
+  if (semSessao) return semSessao;
   try {
     const raw = await req.json().catch(() => ({}));
     const v = validateInput(GenerateExcelSchema, raw);

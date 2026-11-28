@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@13.0.0?target=deno";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 
 const CustomerSchema = z.object({
@@ -11,6 +12,9 @@ const CustomerSchema = z.object({
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+
+  const semSessao = await exigirSessao(req);
+  if (semSessao) return semSessao;
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), {
       status: 405,
