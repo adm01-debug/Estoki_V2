@@ -1,9 +1,9 @@
 # Zod Coverage — Edge Functions
 
 - Total de functions: **247**
-- Com body (req.json/text): **188**
-- Com Zod: **106**
-- **Schema genérico (GenericPayloadSchema — não valida campo): 81**
+- Com body (req.json/text): **185**
+- Com Zod: **104**
+- **Schema genérico (GenericPayloadSchema — não valida campo): 80**
 - **Faltando Zod: 1**
 
 ## Functions com GenericPayloadSchema (contrato vazio)
@@ -39,7 +39,7 @@
 - `queue-process`
 - `queue-retry`
 
-_...e mais 51._
+_...e mais 50._
 
 ## Functions sem validação Zod (top 30)
 

@@ -1,11 +1,10 @@
 {
-  "total_referencias": 51,
-  "total_tabelas": 40,
+  "total_referencias": 50,
+  "total_tabelas": 39,
   "generatedAt": "2026-11-26T20:01:42.995Z",
   "tabelas": {
     "activity_logs": ["cron-weekly"],
     "ai_logs": ["ai-classification"],
-    "ajustes_inventario": ["adjust-inventory"],
     "alerts": ["alert-pending-orders", "alert-stock-low"],
     "backups": ["backup-database"],
     "boletos": ["boleto-generate"],
