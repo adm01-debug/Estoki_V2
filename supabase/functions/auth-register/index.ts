@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { usuarioDaSessao, veioDoInterno } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { RegisterSchema, validateInput } from "../_shared/schemas.ts";
 import { rateLimit, rateLimitResponse, RateLimitPresets } from "../_shared/rate-limit.ts";
@@ -18,6 +19,27 @@ serve(async (req) => {
       });
     }
 
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+    // Criar conta e ato de admin: sem esta guarda qualquer visitante com a chave publica do
+    // site criava usuario, que o trigger handle_new_user promove a operador. Vem antes do
+    // corpo para a prova do deploy-functions.yml (POST {} com a chave publica -> 401).
+    if (!veioDoInterno(req)) {
+      const usuarioId = await usuarioDaSessao(req);
+      if (!usuarioId) {
+        return new Response(JSON.stringify({ error: "sessao obrigatoria" }), { status: 401, headers });
+      }
+      const { data: papeis, error: erroPapel } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", usuarioId);
+      if (erroPapel || !(papeis ?? []).some((p: { role: string }) => p.role === "admin")) {
+        return new Response(JSON.stringify({ error: "apenas admin cria contas" }), { status: 403, headers });
+      }
+    }
+
     const body = await req.json();
     const validation = validateInput(RegisterSchema, body);
     if (!validation.success) {
@@ -28,10 +50,6 @@ serve(async (req) => {
     }
 
     const { email, password, nome } = validation.data;
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
     // createUser (admin) pula a verificacao por e-mail. Com email_confirm: true,
     // qualquer visitante criava conta ja confirmada sem nunca provar posse do
     // endereco. O app nao usa esta function (o cadastro real e auth.signUp em
