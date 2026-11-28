@@ -1,125 +1,118 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { CODIGOS, corpoValidado, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { WavePlanningSchema } from "../_shared/schemas.ts";
 
-interface WavePlanningRequest {
-  warehouse_id: string;
-  order_ids?: string[];
-  priority?: "high" | "normal" | "low";
-  max_orders_per_wave?: number;
-  strategy?: "zone" | "product" | "carrier" | "priority";
-}
+/**
+ * Agrupa tarefas de separação em onda, como a tela `src/pages/Ondas.tsx:59`
+ * faz sobre `ondas_separacao`.
+ *
+ * Antes lia `orders` com colunas que não existem (`warehouse_id` existe, mas
+ * `priority` não; o status é `pendente`), seguia para `picking_waves` (tabela
+ * inexistente) e gravava tudo em silêncio: `savedWave` era `null` e nenhum
+ * pedido recebia onda. Agora cada onda é uma linha real em `ondas_separacao` e
+ * as tarefas pendentes recebem `onda_id`.
+ */
+type Cliente = any;
+
+const STATUS_PENDENTES = ["pendente", "em_separacao"];
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+  const recusaSemSessao = await exigirSessao(req);
+  if (recusaSemSessao) return recusaSemSessao;
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
+
+  const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
   try {
-    const __raw = await req.json().catch(() => ({}));
-    const __v = validateInput(GenericPayloadSchema, __raw);
-    if (!__v.success) return new Response(JSON.stringify(__v), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
+    const parsed = await corpoValidado(req, WavePlanningSchema);
+    if (!parsed.ok) return parsed.resposta;
+    const { zona, limite = 200, max_tarefas_por_onda = 50, descricao } = parsed.data as {
+      zona?: string;
+      limite?: number;
+      max_tarefas_por_onda?: number;
+      descricao?: string;
+    };
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
+    const autor = await usuarioDaSessao(req);
 
-    const {
-      warehouse_id,
-      order_ids,
-      priority,
-      max_orders_per_wave = 50,
-      strategy = "zone",
-    }: WavePlanningRequest = await req.json();
+    const consulta = () =>
+      supabase
+        .from("tarefas")
+        .select("id, produto_id, quantidade, prioridade, zona, posicao_origem_id")
+        .eq("tipo", "separacao")
+        .in("status", STATUS_PENDENTES)
+        .is("onda_id", null)
+        .order("prioridade", { ascending: false })
+        .limit(limite);
+    const base = consulta();
+    const { data: tarefas, error: erroTarefas } = zona ? await base.eq("zona", zona) : await base;
+    if (erroTarefas) throw erroTarefas;
 
-    // Buscar pedidos pendentes
-    let query = supabase
-      .from("orders")
-      .select("*, items:order_items(*, product:products(*, locations:location_stock(*)))")
-      .eq("warehouse_id", warehouse_id)
-      .eq("status", "pending")
-      .order("priority", { ascending: false })
-      .order("created_at", { ascending: true });
-
-    if (order_ids?.length) {
-      query = query.in("id", order_ids);
-    }
-    if (priority) {
-      query = query.eq("priority", priority);
-    }
-
-    const { data: orders, error } = await query.limit(max_orders_per_wave);
-    if (error) throw error;
-
-    if (!orders?.length) {
+    if (!tarefas?.length) {
       return new Response(
-        JSON.stringify({ success: true, waves: [], message: "No pending orders found" }),
-        { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+        JSON.stringify({ success: true, ondas_criadas: 0, ondas: [], mensagem: "Nenhuma tarefa pendente." }),
+        { headers }
       );
     }
 
-    // Agrupar por estratégia
-    const waves: any[] = [];
-    let currentWave: any = { orders: [], zones: new Set(), total_items: 0 };
-
-    for (const order of orders) {
-      const orderZones = new Set(
-        order.items?.flatMap((i: any) => i.product?.locations?.map((l: any) => l.zone_id) || [])
-      );
-
-      currentWave.orders.push(order.id);
-      orderZones.forEach((z) => currentWave.zones.add(z));
-      currentWave.total_items += order.items?.length || 0;
-
-      if (currentWave.orders.length >= 10 || currentWave.zones.size >= 5) {
-        waves.push({
-          ...currentWave,
-          zones: Array.from(currentWave.zones),
-          wave_number: `WAVE-${Date.now()}-${waves.length + 1}`,
-        });
-        currentWave = { orders: [], zones: new Set(), total_items: 0 };
-      }
+    const lotes: Cliente[][] = [];
+    for (const tarefa of tarefas as Cliente[]) {
+      const ultimo = lotes[lotes.length - 1];
+      if (!ultimo || ultimo.length >= max_tarefas_por_onda) lotes.push([tarefa]);
+      else ultimo.push(tarefa);
     }
 
-    if (currentWave.orders.length > 0) {
-      waves.push({
-        ...currentWave,
-        zones: Array.from(currentWave.zones),
-        wave_number: `WAVE-${Date.now()}-${waves.length + 1}`,
-      });
-    }
-
-    // Salvar waves no banco
-    for (const wave of waves) {
-      const { data: savedWave } = await supabase
-        .from("picking_waves")
+    const ondas: Record<string, unknown>[] = [];
+    for (const [indice, lote] of lotes.entries()) {
+      const zonasDoLote = [...new Set(lote.map((t) => t.zona).filter(Boolean))];
+      const { data: onda, error: erroOnda } = await supabase
+        .from("ondas_separacao")
         .insert({
-          wave_number: wave.wave_number,
-          warehouse_id,
-          status: "planned",
-          order_count: wave.orders.length,
-          item_count: wave.total_items,
-          zones: wave.zones,
+          codigo: `ONDA-${Date.now()}-${indice + 1}`,
+          status: "pendente",
+          data_criacao: new Date().toISOString(),
+          total_tarefas: lote.length,
+          tarefas_concluidas: 0,
+          prioridade: Math.max(...lote.map((t) => Number(t.prioridade) || 0)),
+          zona_alvo: zona ?? (zonasDoLote.length === 1 ? String(zonasDoLote[0]) : null),
+          responsavel_id: autor,
+          descricao: descricao ?? `Onda planejada com ${lote.length} tarefa(s)`,
         })
-        .select()
+        .select("id, codigo, status, total_tarefas")
         .single();
+      if (erroOnda) throw erroOnda;
 
-      if (savedWave) {
-        await supabase
-          .from("orders")
-          .update({ wave_id: savedWave.id, status: "wave_assigned" })
-          .in("id", wave.orders);
-      }
+      const { error: erroVinculo } = await supabase
+        .from("tarefas")
+        .update({ onda_id: onda.id, updated_at: new Date().toISOString() })
+        .in(
+          "id",
+          lote.map((t) => t.id)
+        );
+      if (erroVinculo) throw erroVinculo;
+
+      ondas.push({ ...onda, tarefas: lote.length, produtos: [...new Set(lote.map((t) => t.produto_id))].length });
     }
 
-    return new Response(JSON.stringify({ success: true, waves_created: waves.length, waves }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({
+        success: true,
+        ondas_criadas: ondas.length,
+        tarefas_alocadas: tarefas.length,
+        ondas,
+      }),
+      { headers }
+    );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, error, "wave-planning");
   }
 });

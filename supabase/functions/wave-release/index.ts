@@ -1,108 +1,95 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { WaveReleaseSchema } from "../_shared/schemas.ts";
+
+/**
+ * Libera a onda para execução: coloca as tarefas vinculadas em `pendente`
+ * (prontas para `picking-assign`) e marca a onda como `em_andamento`.
+ *
+ * Antes procurava `picking_waves`, `pick_lists` e `pick_list_items` — nenhuma
+ * existe — então respondia 404 "Wave not found" para toda onda real e nunca
+ * liberava nada.
+ */
+type Cliente = any;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+  const recusaSemSessao = await exigirSessao(req);
+  if (recusaSemSessao) return recusaSemSessao;
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
+
+  const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
   try {
+    const parsed = await corpoValidado(req, WaveReleaseSchema);
+    if (!parsed.ok) return parsed.resposta;
+    const { wave_id, released_by } = parsed.data as { wave_id: string; released_by?: string };
+
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
+    const autor = (await usuarioDaSessao(req)) ?? released_by ?? null;
 
-    const __raw = await req.json();
-    const __v = validateInput(GenericPayloadSchema, __raw);
-    if (!__v.success) return new Response(JSON.stringify(__v), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
-    const { wave_id, released_by } = __raw;
-
-    if (!wave_id) {
-      return new Response(JSON.stringify({ error: "wave_id is required" }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-
-    // Buscar wave e pedidos
-    const { data: wave } = await supabase
-      .from("picking_waves")
-      .select("*, orders(*)")
+    const { data: onda, error: erroOnda } = await supabase
+      .from("ondas_separacao")
+      .select("id, codigo, status, total_tarefas, tarefas_concluidas")
       .eq("id", wave_id)
-      .single();
+      .maybeSingle();
+    if (erroOnda) throw erroOnda;
+    if (!onda) return erro(req, 404, CODIGOS.NOT_FOUND, `Onda ${wave_id} não encontrada.`);
+    if (onda.status === "concluida" || onda.status === "cancelada") {
+      return erro(req, 422, CODIGOS.VALIDATION_ERROR, `Onda ${onda.codigo} já está ${onda.status}.`);
+    }
 
-    if (!wave) {
-      return new Response(JSON.stringify({ error: "Wave not found" }), {
-        status: 404,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+    const { data: tarefas, error: erroTarefas } = await supabase
+      .from("tarefas")
+      .select("id, status")
+      .eq("onda_id", wave_id);
+    if (erroTarefas) throw erroTarefas;
+
+    const liberaveis = (tarefas ?? []).filter((t: Cliente) => t.status !== "concluida" && t.status !== "cancelada");
+    if (!liberaveis.length) {
+      return erro(req, 422, CODIGOS.VALIDATION_ERROR, "Onda sem tarefas para liberar.", {
+        total_tarefas: (tarefas ?? []).length,
       });
     }
 
-    // Gerar pick lists para cada pedido
-    const pickLists = [];
-    for (const order of wave.orders || []) {
-      const { data: items } = await supabase
-        .from("order_items")
-        .select("*, product:products(*, locations:location_stock(*, location:locations(*)))")
-        .eq("order_id", order.id);
+    const { error: erroUpdate } = await supabase
+      .from("tarefas")
+      .update({ status: "pendente", updated_at: new Date().toISOString() })
+      .in(
+        "id",
+        liberaveis.map((t: Cliente) => t.id)
+      )
+      .neq("status", "em_andamento");
+    if (erroUpdate) throw erroUpdate;
 
-      const pickItems =
-        items?.flatMap((item: any) => {
-          const bestLocation = item.product?.locations
-            ?.filter((l: any) => l.quantity >= item.quantity)
-            ?.sort((a: any, b: any) => a.location?.sequence - b.location?.sequence)[0];
-
-          return bestLocation
-            ? [
-                {
-                  order_item_id: item.id,
-                  product_id: item.product_id,
-                  location_id: bestLocation.location_id,
-                  location_code: bestLocation.location?.code,
-                  quantity: item.quantity,
-                  status: "pending",
-                },
-              ]
-            : [];
-        }) || [];
-
-      if (pickItems.length) {
-        const { data: pickList } = await supabase
-          .from("pick_lists")
-          .insert({
-            wave_id,
-            order_id: order.id,
-            status: "pending",
-            total_items: pickItems.length,
-          })
-          .select()
-          .single();
-
-        if (pickList) {
-          await supabase
-            .from("pick_list_items")
-            .insert(pickItems.map((pi: any) => ({ ...pi, pick_list_id: pickList.id })));
-          pickLists.push(pickList);
-        }
-      }
-    }
-
-    // Atualizar status da wave
-    await supabase
-      .from("picking_waves")
-      .update({ status: "released", released_at: new Date().toISOString(), released_by })
+    const { error: erroOndaStatus } = await supabase
+      .from("ondas_separacao")
+      .update({
+        status: "em_andamento",
+        data_inicio: new Date().toISOString(),
+        responsavel_id: autor,
+        total_tarefas: (tarefas ?? []).length,
+        updated_at: new Date().toISOString(),
+      })
       .eq("id", wave_id);
+    if (erroOndaStatus) throw erroOndaStatus;
 
-    await supabase.from("orders").update({ status: "picking" }).eq("wave_id", wave_id);
-
-    return new Response(JSON.stringify({ success: true, pick_lists_created: pickLists.length }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({
+        success: true,
+        onda: { id: onda.id, codigo: onda.codigo, status: "em_andamento" },
+        tarefas_liberadas: liberaveis.length,
+      }),
+      { headers }
+    );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, error, "wave-release");
   }
 });

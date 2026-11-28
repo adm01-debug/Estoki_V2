@@ -1,6 +1,9 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
+
+// O bucket "files" nao existe no projeto; o app usa estes dois (ver upload-image).
+const BUCKET_PADRAO = "triagem-fotos";
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: getCorsHeaders(req) });
   try {
@@ -13,15 +16,15 @@ serve(async (req) => {
     );
     const fileName = `${folder}/${Date.now()}-${file.name}`;
     const { data, error } = await supabase.storage
-      .from("files")
+      .from(BUCKET_PADRAO)
       .upload(fileName, file, { contentType: file.type });
     if (error) throw error;
-    const { data: urlData } = supabase.storage.from("files").getPublicUrl(fileName);
+    const { data: urlData } = supabase.storage.from(BUCKET_PADRAO).getPublicUrl(fileName);
     return new Response(JSON.stringify({ path: data.path, url: urlData.publicUrl }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
       status: 400,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
