@@ -515,10 +515,17 @@
 
 ## 6. Como medir que o plano está andando
 
+> **Remedido em 28/11/2026** com `node scripts/edge-functions/medir-stubs.mjs` (saída em
+> `inventario/estado/edges-por-tipo.json`). A régua mudou: a contagem antiga de "152 com schema
+> específico" somava `GenericPayloadSchema`, que aceita qualquer objeto. Agora só conta
+> `.safeParse`/`validateInput` com schema próprio. Das 52 funções publicadas, **5** já respondem
+> pelo envelope de 422 (`_shared/envelope.ts`) e **29** leem ou gravam o WMS.
+
 | Indicador                                                  | Hoje             | Alvo                      |
 | ---------------------------------------------------------- | ---------------- | ------------------------- |
-| Funções com schema específico (não `GenericPayloadSchema`) | 152 de 248       | 248                       |
-| Funções com erro de validação 422 padronizado              | 0                | 100% das que recebem body |
+| Funções com schema específico (não `GenericPayloadSchema`) | 106 de 247       | 247                       |
+| Funções com erro de validação 422 padronizado              | 23 de 247        | 100% das que recebem body |
+| Funções que só devolvem eco do body (sem ler/gravar o WMS) | 88               | 0                         |
 | Contract tests executados em CI                            | 0                | 1 por função deployada    |
 | Webhooks com assinatura e idempotência                     | 0 de 5           | 5 de 5                    |
 | Telas com dado fabricado exibido como real                 | ≥ 18 componentes | 0                         |

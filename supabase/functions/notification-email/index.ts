@@ -1,20 +1,68 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { exigirSessao } from "../_shared/auth.ts";
+
+/** Envio de e-mail transacional pelo Resend, reaproveitando RESEND_API_KEY. */
+const NotificationEmailSchema = z.object({
+  to: z.union([z.string().email(), z.array(z.string().email()).min(1).max(50)]),
+  subject: z.string().min(1).max(500).optional(),
+  html: z.string().min(1).max(100000).optional(),
+  text: z.string().max(50000).optional(),
+  titulo: z.string().max(300).optional(),
+  mensagem: z.string().max(50000).optional(),
+});
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+  const recusaSemSessao = await exigirSessao(req);
+  if (recusaSemSessao) return recusaSemSessao;
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
+
   try {
-    const sb = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    const parsed = await corpoValidado(req, NotificationEmailSchema);
+    if (!parsed.ok) return parsed.resposta;
+    const dados = parsed.data;
+
+    const resendKey = Deno.env.get("RESEND_API_KEY");
+    if (!resendKey) {
+      return erro(req, 503, "INTERNAL_ERROR", "Serviço de e-mail não configurado");
+    }
+
+    const html =
+      dados.html ??
+      (dados.mensagem
+        ? `<h2>${dados.titulo ?? "ESTOKI WMS"}</h2><p>${dados.mensagem}</p>`
+        : "<p>Notificação do ESTOKI WMS</p>");
+
+    const resposta = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${resendKey}`,
+      },
+      body: JSON.stringify({
+        from: "ESTOKI WMS <onboarding@resend.dev>",
+        to: Array.isArray(dados.to) ? dados.to : [dados.to],
+        subject: dados.subject ?? dados.titulo ?? "[ESTOKI] Notificação",
+        html,
+        ...(dados.text ? { text: dados.text } : {}),
+      }),
+    });
+
+    if (!resposta.ok) {
+      console.error(`[notification-email] Resend ${resposta.status}: ${(await resposta.text()).slice(0, 300)}`);
+      return erro(req, 502, "INTERNAL_ERROR", "O serviço de e-mail recusou o envio");
+    }
+
+    const enviado = await resposta.json();
+    return new Response(
+      JSON.stringify({ success: true, function: "notification-email", id: enviado.id }),
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
     );
-    return new Response(JSON.stringify({ ok: true, fn: "notification-email" }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
-  } catch (e) {
-    return new Response(JSON.stringify({ error: e.message }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+  } catch (error) {
+    return erroInterno(req, error, "notification-email");
   }
 });

@@ -1,32 +1,61 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { ReportRangeSchema, validateInput } from "../_shared/schemas.ts";
+import { corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 import { exigirSessao } from "../_shared/auth.ts";
+
+/** Janela em dias; mesmo default de `get_dashboard_metrics`. */
+const DashboardStatsSchema = z.object({
+  dias: z.coerce.number().int().min(1).max(365).default(30),
+});
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
+
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
+
   try {
-    const raw = await req.json().catch(() => ({}));
-    const v = validateInput(ReportRangeSchema, raw);
-    if (!v.success) return new Response(JSON.stringify(v), { status: 400, headers });
+    const parsed = await corpoValidado(req, DashboardStatsSchema);
+    if (!parsed.ok) return parsed.resposta;
+
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
+
+    const { data, error } = await supabase.rpc("get_dashboard_metrics", {
+      _dias: parsed.data.dias,
+    });
+
+    // A RPC exige admin; a recusa dela e erro de negocio, nao falha interna.
+    if (error) {
+      if (/restrito a administradores/i.test(error.message)) {
+        return erro(req, 403, "VALIDATION_ERROR", "Acesso restrito a administradores");
+      }
+      throw error;
+    }
+
+    const metricas = (data ?? {}) as Record<string, unknown>;
+
     return new Response(
       JSON.stringify({
         success: true,
         function: "dashboard-stats",
+        dias: parsed.data.dias,
+        audit: metricas.audit ?? [],
+        alertas: metricas.alertas ?? [],
+        notificacoes: metricas.notificacoes ?? [],
+        generated_at: metricas.generated_at ?? new Date().toISOString(),
         timestamp: new Date().toISOString(),
-        ...v.data,
       }),
       { headers }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: (error as Error).message }), { status: 400, headers });
+    return erroInterno(req, error, "dashboard-stats");
   }
 });

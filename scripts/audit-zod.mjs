@@ -27,6 +27,7 @@ let total = 0;
 let withBody = 0;
 let withZod = 0;
 const missing = [];
+const genericos = [];
 
 for (const name of dirs) {
   const file = join(FUNCTIONS_DIR, name, "index.ts");
@@ -37,11 +38,16 @@ for (const name of dirs) {
   if (!hasBody) continue;
   withBody++;
   // Direct zod import OR use of shared validator that internally uses zod.
+  // E-008: GenericPayloadSchema (z.record(z.unknown())) aceita qualquer objeto; contá-lo
+  // como cobertura fechava o relatório em 100% com dezenas de funções sem contrato.
+  const usaGenerico = /GenericPayloadSchema/.test(src);
   const hasZod =
-    /from\s+["']https?:\/\/[^"']*zod[^"']*["']/i.test(src) ||
-    /from\s+["'][^"']*_shared\/(schemas|validation)[^"']*["']/i.test(src) ||
-    /validateInput\s*\(/.test(src);
+    (/from\s+["']https?:\/\/[^"']*zod[^"']*["']/i.test(src) ||
+      /from\s+["'][^"']*_shared\/(schemas|validation)[^"']*["']/i.test(src) ||
+      /validateInput\s*\(/.test(src)) &&
+    (!usaGenerico || /\.safeParse\(/.test(src));
   if (hasZod) withZod++;
+  else if (usaGenerico) genericos.push(name);
   else missing.push(name);
 }
 
@@ -52,9 +58,15 @@ const lines = [
   `- Total de functions: **${total}**`,
   `- Com body (req.json/text): **${withBody}**`,
   `- Com Zod: **${withZod}**`,
+  `- **Schema genérico (GenericPayloadSchema — não valida campo): ${genericos.length}**`,
   `- **Faltando Zod: ${missing.length}**`,
   "",
 ];
+if (genericos.length) {
+  lines.push("## Functions com GenericPayloadSchema (contrato vazio)", "");
+  lines.push(...genericos.slice(0, 30).map((n) => `- \`${n}\``), "");
+  if (genericos.length > 30) lines.push(`_...e mais ${genericos.length - 30}._`, "");
+}
 if (missing.length) {
   lines.push("## Functions sem validação Zod (top 30)", "");
   lines.push(...missing.slice(0, 30).map((n) => `- \`${n}\``), "");
