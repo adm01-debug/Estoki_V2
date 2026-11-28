@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { LotTrackingSchema, validateInput } from "../_shared/schemas.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -17,10 +17,10 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
-    const __raw = await req.json();
-    const __v = validateInput(GenericPayloadSchema, __raw);
+    const __raw = await req.json().catch(() => ({}));
+    const __v = validateInput(LotTrackingSchema, __raw);
     if (!__v.success) return new Response(JSON.stringify(__v), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
-    const { action, lot_number, product_id, quantity, location, metadata } = __raw;
+    const { action, lot_number, product_id, quantity, location, metadata } = __v.data;
 
     if (!action || !lot_number) throw new Error("action e lot_number são obrigatórios");
 
@@ -64,6 +64,8 @@ serve(async (req) => {
           .eq("batch_number", lot_number)
           .single();
 
+        // O schema ja garante quantity; o TS nao enxerga o refine por acao.
+        if (quantity === undefined) throw new Error("consume exige quantity");
         if (!lot || lot.quantity < quantity) throw new Error("Quantidade insuficiente no lote");
 
         result = await supabase
@@ -96,7 +98,7 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: (error as Error).message }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       status: 400,
     });
