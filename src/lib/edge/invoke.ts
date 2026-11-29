@@ -82,7 +82,7 @@ async function lerCorpo(erro: unknown): Promise<{ corpo: CorpoErroEdge | null; s
  * Sucesso devolve o corpo já desserializado.
  */
 export async function invokeFn<
-  TIn extends Record<string, unknown> = Record<string, unknown>,
+  TIn extends Record<string, unknown> | FormData = Record<string, unknown>,
   TOut = unknown,
 >(name: string, body?: TIn): Promise<TOut> {
   const { data, error } = await supabase.functions.invoke(name, { body });
