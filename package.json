@@ -12,6 +12,7 @@
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
+    "test:edge": "find supabase/functions -name \"contract*.ts\" -not -path \"*/_shared/*\" -print0 | xargs -0 deno test --config supabase/functions/deno.json --allow-all --node-modules-dir=none",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:build": "PW_TARGET=build VITE_APP_URL=http://localhost:4173 playwright test",

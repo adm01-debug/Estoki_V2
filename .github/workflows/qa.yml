@@ -109,7 +109,13 @@ jobs:
 
       - name: Testes das Edge Functions (deno)
         id: deno
-        run: deno test --allow-all --node-modules-dir=none supabase/functions/_shared/
+        run: |
+          # E-004/E-006: --config aponta para supabase/functions/deno.json (import map,
+          # lint, test.include). O deno 2.9 nao descobre esse arquivo por conta propria
+          # quando a raiz do repo tem outro contexto.
+          CFG=supabase/functions/deno.json
+          deno check --config "$CFG" supabase/functions/_shared/*.ts
+          deno test --config "$CFG" --allow-all --node-modules-dir=none supabase/functions/_shared/
         continue-on-error: true
 
       - name: E2E smoke (Playwright)
