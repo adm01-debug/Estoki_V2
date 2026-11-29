@@ -16,6 +16,7 @@
 import type { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { getCorsHeaders } from "./cors.ts";
+import { requestIdFrom } from "./logger.ts";
 
 export const CODIGOS = {
   VALIDATION_ERROR: "VALIDATION_ERROR",
@@ -42,7 +43,7 @@ export interface ErroEnvelope {
 export function montarErro(
   code: CodigoErro,
   error: string,
-  details?: ValidationDetails | Record<string, unknown>
+  details?: ValidationDetails | Record<string, unknown>,
 ): ErroEnvelope {
   const limpos = details && Object.keys(details).length ? details : undefined;
   return limpos
@@ -56,13 +57,15 @@ export function erro(
   code: CodigoErro,
   mensagem: string,
   details?: ValidationDetails | Record<string, unknown>,
-  extraHeaders: Record<string, string> = {}
+  extraHeaders: Record<string, string> = {},
 ): Response {
   return new Response(JSON.stringify(montarErro(code, mensagem, details)), {
     status,
     headers: {
       ...getCorsHeaders(req),
       "Content-Type": "application/json",
+      // Rastreabilidade mesmo em funcao que nao usa withLogging.
+      "x-request-id": requestIdFrom(req),
       ...extraHeaders,
     },
   });
@@ -71,7 +74,7 @@ export function erro(
 export function semValidacao(
   req: Request,
   details: ValidationDetails | Record<string, unknown>,
-  mensagem = "Dados inválidos"
+  mensagem = "Dados inválidos",
 ): Response {
   return erro(req, 422, CODIGOS.VALIDATION_ERROR, mensagem, details);
 }
@@ -119,7 +122,7 @@ export function erroInterno(req: Request, error: unknown, funcao: string): Respo
     req,
     500,
     CODIGOS.INTERNAL_ERROR,
-    ehDesenvolvimento() ? detalhe : "Erro interno ao processar a solicitação"
+    ehDesenvolvimento() ? detalhe : "Erro interno ao processar a solicitação",
   );
 }
 
@@ -135,7 +138,7 @@ export type ResultadoCorpo<T> = { ok: true; data: T } | { ok: false; resposta: R
 export async function corpoValidado<T extends z.ZodTypeAny>(
   req: Request,
   schema: T,
-  mensagem = "Dados inválidos"
+  mensagem = "Dados inválidos",
 ): Promise<ResultadoCorpo<z.infer<T>>> {
   let raw: unknown;
   try {
