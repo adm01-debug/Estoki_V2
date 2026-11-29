@@ -157,3 +157,22 @@ export async function corpoValidado<T extends z.ZodTypeAny>(
 
   return { ok: true, data: parsed.data as z.infer<T> };
 }
+
+/**
+ * Valida a query string (`?a=1&b=2`) no envelope único.
+ *
+ *   const q = await consultaValidada(req, FiltroSchema);
+ *   if (!q.ok) return q.resposta;
+ */
+export function consultaValidada<T extends z.ZodTypeAny>(
+  req: Request,
+  schema: T,
+  mensagem = "Parâmetros inválidos",
+): ResultadoCorpo<z.infer<T>> {
+  const bruto = Object.fromEntries(new URL(req.url).searchParams.entries());
+  const parsed = schema.safeParse(bruto);
+  if (!parsed.success) {
+    return { ok: false, resposta: semValidacao(req, parsed.error.flatten().fieldErrors, mensagem) };
+  }
+  return { ok: true, data: parsed.data as z.infer<T> };
+}
