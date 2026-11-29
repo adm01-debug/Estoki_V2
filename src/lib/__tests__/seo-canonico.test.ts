@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -32,10 +32,17 @@ describe("SEO canônico e tema único", () => {
 
   it("security.txt e openapi.json não apontam para domínio de preview", () => {
     const security = read("public/.well-known/security.txt");
-    const openapi = read("public/openapi.json");
+    const openapi = read("src/contracts/openapi.json");
     expect(security).not.toContain("lovable.app");
     expect(security).toContain("Canonical: https://estoki.app/.well-known/security.txt");
     expect(openapi).not.toContain("lovable.app");
     expect(openapi).toContain('"url": "https://estoki.app"');
+  });
+
+  it("o contrato OpenAPI não é servido publicamente (E-026)", () => {
+    // Antes ficava em public/openapi.json: 346 KB de contrato da API baixaveis
+    // por qualquer visitante sem login. Agora entra pelo bundle, so na tela admin.
+    expect(existsSync(resolve(process.cwd(), "public/openapi.json"))).toBe(false);
+    expect(existsSync(resolve(process.cwd(), "src/contracts/openapi.json"))).toBe(true);
   });
 });

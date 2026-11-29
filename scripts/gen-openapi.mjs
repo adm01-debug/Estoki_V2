@@ -20,7 +20,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 
-const ARQ = "public/openapi.json";
+const ARQ = "src/contracts/openapi.json";
 const METODOS = ["get", "post", "put", "patch", "delete", "head", "options"];
 
 const FIELD_ERROR = {
