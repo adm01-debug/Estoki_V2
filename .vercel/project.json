@@ -1,0 +1,16 @@
+{
+  "projectId": "prj_ieFhclSWA3KUvArgWbzHYBkx2Nd8",
+  "orgId": "team_QyN41X0q8hrqhW80AwokbFLv",
+  "projectName": "estoki-v2",
+  "settings": {
+    "createdAt": 1788631296452,
+    "framework": "vite",
+    "devCommand": null,
+    "installCommand": null,
+    "buildCommand": null,
+    "outputDirectory": null,
+    "rootDirectory": null,
+    "directoryListing": false,
+    "nodeVersion": "24.x"
+  }
+}

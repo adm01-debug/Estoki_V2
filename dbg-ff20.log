@@ -1,0 +1,39 @@
+=== run 0: boundary=true rootLen=565
+    [pageerror] Error: Acquiring an exclusive Navigator LockManager lock "lock:sb-ookjbflsnoefnsixrspc-auth-token" immediately failed
+    at sl/< (http://localhost:4173/assets/index-F42FxlEq.js:2:207400)
+    at LockGrantedCallback*sl (http://localhost:4173/assets/index-F42FxlEq.js:2:207283)
+    at async*_acquireLock (http://localhost:4173/assets/index-F42FxlEq.js:2:246473)
+    at _autoRefreshTokenTick (http://localhost:4173/assets/index-F42FxlEq.js:2:265455)
+    at _startAutoRefresh/t< (http://localhost:4173/assets/index-F42FxlEq.js:2:264746)
+    at async*_startAutoRefresh (http://localhost:4173/assets/index-F42FxlEq.js:2:264695)
+    at async*_onVisibilityChanged (http://localhost:4173/assets/index-F42FxlEq.js:2:266774)
+    at _handleVisibilityChange (http://localhost:4173/assets/index-F42FxlE
+=== run 1: boundary=true rootLen=565
+    [pageerror] Error: Acquiring an exclusive Navigator LockManager lock "lock:sb-ookjbflsnoefnsixrspc-auth-token" immediately failed
+    at sl/< (http://localhost:4173/assets/index-F42FxlEq.js:2:207400)
+    at LockGrantedCallback*sl (http://localhost:4173/assets/index-F42FxlEq.js:2:207283)
+    at async*_acquireLock (http://localhost:4173/assets/index-F42FxlEq.js:2:246473)
+    at _autoRefreshTokenTick (http://localhost:4173/assets/index-F42FxlEq.js:2:265455)
+    at _startAutoRefresh/t< (http://localhost:4173/assets/index-F42FxlEq.js:2:264746)
+    at async*_startAutoRefresh (http://localhost:4173/assets/index-F42FxlEq.js:2:264695)
+    at async*_onVisibilityChanged (http://localhost:4173/assets/index-F42FxlEq.js:2:266774)
+    at _handleVisibilityChange (http://localhost:4173/assets/index-F42FxlE
+    [JavaScript Error: "Cookie “__cf_bm” has been rejected for invalid domain." {file: "https://ookjbflsnoefnsixrspc.supabase.co/realtime/v1/websocket?apikey=sb_publishable_lBoxcGwOv0lccSjiahKbng_0XD1m9RO&vsn=2.0.0" line: 0}]
+=== run 2: boundary=false rootLen=420
+=== run 3: boundary=false rootLen=420
+=== run 4: boundary=false rootLen=420
+=== run 5: boundary=false rootLen=420
+=== run 6: boundary=false rootLen=420
+=== run 7: boundary=false rootLen=420
+=== run 8: boundary=false rootLen=420
+=== run 9: boundary=false rootLen=420
+=== run 10: boundary=false rootLen=420
+=== run 11: boundary=false rootLen=420
+=== run 12: boundary=false rootLen=420
+=== run 13: boundary=false rootLen=420
+=== run 14: boundary=false rootLen=420
+=== run 15: boundary=false rootLen=420
+=== run 16: boundary=false rootLen=420
+=== run 17: boundary=false rootLen=420
+=== run 18: boundary=false rootLen=420
+=== run 19: boundary=false rootLen=420

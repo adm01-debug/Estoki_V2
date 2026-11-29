@@ -1,0 +1,40 @@
+npm notice run vite_react_shadcn_ts@0.0.0 test
+npm notice run vitest --run
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vitest.config.ts:47:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[2m20:31:27[22m [33m[1m[vite][22m[39m [33mwarning: `optimizeDeps.esbuildOptions` option was specified by "vite:react-swc" plugin. This option is deprecated, please use `optimizeDeps.rolldownOptions` instead.[39m
+
+ RUN  v4.1.12 C:/Users/Joaquim Ataides/.copilot/chats/2026-11-11/copilot-ref-kind-pr-target-id-adm01-debu-40e170e1/estoki-main
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: target.getClientRects is not a function
+ ❯ singleRect ../../../../../../Joaquim%20Ataides/.copilot/chats/2026-11-11/copilot-ref-kind-pr-target-id-adm01-debu-40e170e1/estoki-main/node_modules/prosemirror-view/dist/index.js:524:24
+ ❯ coordsAtPos ../../../../../../Joaquim%20Ataides/.copilot/chats/2026-11-11/copilot-ref-kind-pr-target-id-adm01-debu-40e170e1/estoki-main/node_modules/prosemirror-view/dist/index.js:572:29
+ ❯ EditorView.coordsAtPos ../../../../../../Joaquim%20Ataides/.copilot/chats/2026-11-11/copilot-ref-kind-pr-target-id-adm01-debu-40e170e1/estoki-main/node_modules/prosemirror-view/dist/index.js:5781:16
+ ❯ EditorView.scrollToSelection ../../../../../../Joaquim%20Ataides/.copilot/chats/2026-11-11/copilot-ref-kind-pr-target-id-adm01-debu-40e170e1/estoki-main/node_modules/prosemirror-view/dist/index.js:5639:43
+ ❯ EditorView.updateStateInner ../../../../../../Joaquim%20Ataides/.copilot/chats/2026-11-11/copilot-ref-kind-pr-target-id-adm01-debu-40e170e1/estoki-main/node_modules/prosemirror-view/dist/index.js:5620:18
+ ❯ EditorView.updateState ../../../../../../Joaquim%20Ataides/.copilot/chats/2026-11-11/copilot-ref-kind-pr-target-id-adm01-debu-40e170e1/estoki-main/node_modules/prosemirror-view/dist/index.js:5540:14
+ ❯ Editor.dispatchTransaction ../../../../../../Joaquim%20Ataides/.copilot/chats/2026-11-11/copilot-ref-kind-pr-target-id-adm01-debu-40e170e1/estoki-main/node_modules/@tiptap/core/dist/index.js:6540:13
+ ❯ EditorView.dispatch ../../../../../../Joaquim%20Ataides/.copilot/chats/2026-11-11/copilot-ref-kind-pr-target-id-adm01-debu-40e170e1/estoki-main/node_modules/prosemirror-view/dist/index.js:5916:29
+ ❯ Object.method [as scrollIntoView] ../../../../../../Joaquim%20Ataides/.copilot/chats/2026-11-11/copilot-ref-kind-pr-target-id-adm01-debu-40e170e1/estoki-main/node_modules/@tiptap/core/dist/index.js:67:70
+ ❯ ../../../../../../Joaquim%20Ataides/.copilot/chats/2026-11-11/copilot-ref-kind-pr-target-id-adm01-debu-40e170e1/estoki-main/node_modules/@tiptap/core/dist/index.js:506:99
+
+This error originated in "src/components/forms/__tests__/RichTextEditor.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "barra reflete o negrito ativo no cursor (re-render por transação)". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  19 passed (19)
+      Tests  61 passed (61)
+     Errors  1 error
+   Start at  20:31:27
+   Duration  3.83s (transform 2.64s, setup 9.15s, import 5.85s, tests 3.36s, environment 23.48s)
+
