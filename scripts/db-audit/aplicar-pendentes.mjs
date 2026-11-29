@@ -556,6 +556,15 @@ const PENDENCIAS = [
       ["public.setores_checkpoint", "to_regclass('public.setores_checkpoint') is not null"],
     ],
   },
+  {
+    // As edges de pagamento (boleto/pix/payment/invoice/nfe) gravavam em `boletos`,
+    // `pix_payments`, `payments`, `invoices` e `nfe` — nenhuma existe (todas 404 em
+    // producao). Sem esta tabela as cinco respondiam 2xx sem registrar nada.
+    arquivo: "20261130140000_UI_pagamentos_registro.sql",
+    nome: "pagamentos_registro",
+    aplicado: "to_regclass('public.pagamentos') is not null",
+    dependencias: [],
+  },
 ];
 
 function sqlEstado() {
