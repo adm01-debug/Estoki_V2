@@ -6,7 +6,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ANON_PRE_LOGIN, montarInventario } from "./gerar-banco.mjs";
+import { ANON_PRE_LOGIN, montarInventario, sondarPublicadas } from "./gerar-banco.mjs";
 
 const base = (funcoesAnon) => ({
   medido_em: "2026-11-24T00:00:00Z",
@@ -144,4 +144,49 @@ test("so funcao do fluxo pre-login sem guarda nao gera alerta", () => {
 test("inventario sem a chave de definer sem guarda nao quebra nem inventa alerta", () => {
   assert.deepEqual(montarInventario({ ...base([]), funcoes_definer_sem_guarda: [] }, {}).alertas, []);
   assert.deepEqual(montarInventario(base([]), {}).alertas, []);
+});
+
+// A sonda substitui o GET /v1/projects/<ref>/functions, que exige token: sem ele o inventario
+// gravava `publicadas` sem as funcoes implantadas depois da ultima medicao (backup-database,
+// batch-import e boleto-generate estavam no ar devolvendo 401 e ficavam de fora). A regra e so o
+// 404: ele e a unica resposta que prova ausencia; 401/400/422 provam que a funcao existe.
+test("sonda so descarta a funcao que responde 404", async () => {
+  const chamadas = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    chamadas.push(url);
+    const status = url.endsWith("/inexistente") ? 404 : url.endsWith("/health") ? 200 : 401;
+    return { status };
+  };
+  const anteriorUrl = process.env.SUPABASE_URL;
+  const anteriorChave = process.env.SUPABASE_ANON_KEY;
+  const anteriorPub = process.env.SUPABASE_PUBLISHABLE_KEY;
+  process.env.SUPABASE_URL = "https://exemplo.supabase.co";
+  process.env.SUPABASE_ANON_KEY = "chave";
+  delete process.env.SUPABASE_PUBLISHABLE_KEY;
+  try {
+    const achadas = await sondarPublicadas(["com-sessao", "inexistente", "health"]);
+    assert.deepEqual(achadas, ["com-sessao", "health"]);
+    assert.ok(chamadas.includes("https://exemplo.supabase.co/functions/v1/com-sessao"));
+  } finally {
+    globalThis.fetch = original;
+    if (anteriorUrl === undefined) delete process.env.SUPABASE_URL; else process.env.SUPABASE_URL = anteriorUrl;
+    if (anteriorChave === undefined) delete process.env.SUPABASE_ANON_KEY; else process.env.SUPABASE_ANON_KEY = anteriorChave;
+    if (anteriorPub === undefined) delete process.env.SUPABASE_PUBLISHABLE_KEY; else process.env.SUPABASE_PUBLISHABLE_KEY = anteriorPub;
+  }
+});
+
+test("sonda sem chave publica nao afirma nada", async () => {
+  const anteriorUrl = process.env.SUPABASE_URL;
+  const anteriorChave = process.env.SUPABASE_ANON_KEY;
+  const anteriorPub = process.env.SUPABASE_PUBLISHABLE_KEY;
+  delete process.env.SUPABASE_ANON_KEY;
+  delete process.env.SUPABASE_PUBLISHABLE_KEY;
+  try {
+    assert.equal(await sondarPublicadas(["qualquer"]), null);
+  } finally {
+    if (anteriorUrl === undefined) delete process.env.SUPABASE_URL; else process.env.SUPABASE_URL = anteriorUrl;
+    if (anteriorChave === undefined) delete process.env.SUPABASE_ANON_KEY; else process.env.SUPABASE_ANON_KEY = anteriorChave;
+    if (anteriorPub === undefined) delete process.env.SUPABASE_PUBLISHABLE_KEY; else process.env.SUPABASE_PUBLISHABLE_KEY = anteriorPub;
+  }
 });
