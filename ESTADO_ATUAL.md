@@ -9,6 +9,31 @@
 
 ---
 
+## 🔄 Atualização 29/11/2026 — estado real medido (fechamento do backlog)
+
+> Medição desta sessão contra `main` = `f664ad21` e produção `ookjbflsnoefnsixrspc`.
+> Substitui os números da seção de 21/11 onde houver divergência. O histórico acima fica preservado.
+
+| #   | Item da seção 21/11                  | Estado real (29/11/2026)                                                                                                                                                                                                    | Veredito     |
+| --- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 🔴3 | "2 crons ativos"                     | **6 jobs ativos**, `falhas_7d: 0` em todos: `db-health-check` @hourly, `produtos-sync-catalogo` \*/30, `reorder-check-daily` 06:30, `stock-alert-daily` 06:45, `alert-expiration-daily` 07:00, `dashboard-mv-refresh` 07:20 | ✅ RESOLVIDO |
+| 🟡9 | "47 Math.random · 11 TODO · 10 MOCK" | **Math.random 38 · TODO/FIXME 0 · MOCK 0**; os 38 restantes são todos legítimos (ids realtime, toasts, animações, skeletons — triados um a um)                                                                              | ✅ RESOLVIDO |
+
+**Números que mudaram (medição direta 29/11/2026):**
+
+- Edge Functions com `index.ts` no repo: **247**. Publicadas em produção: **100**. Sem deploy: **147**.
+- `decisao-edges.json`: **247 funções, 247 únicas, 0 sem decisão** — `{mantem: 90, nao-publicada: 118, removido: 29, publica-por-design: 10}`.
+- **22 edges invocadas pela UI; 0 delas sem deploy.** Nenhum botão morto.
+- Crons chamam **4 edges** (`produtos-sync`, `reorder-check`, `stock-alert`, `alert-expiration`) + 2 jobs de SQL puro. `cron-daily`, `cron-weekly` e `edi-process` **não são chamadas por ninguém** — ficam `nao-publicada`, não devem ser publicadas.
+- Banco: **96 tabelas**, **0 sem RLS**, **323 policies**, **61 triggers**, **0 constraints não validadas**, Postgres 17.11, `ledger_versao_max = 20261130140000`.
+- Backlog `docs/pendencias/_ordem.md`: itens **1 a 8 todos ✔ EXECUTADOS**.
+- **SEC-02 provado**: o bundle do Vercel usa `sb_publishable_lBoxcGwOv0lccSjiahKbng_0XD1m9RO` (mesma do ambiente local) e ela responde `200` em `rest/v1` e `functions/v1`.
+- O inventário media errado: dizia **75 publicadas** quando eram **102**, porque dependia de token. Corrigido com [sonda HTTP que dispensa token](scripts/inventario/gerar-banco.mjs) — `404` = não existe, qualquer outro código = existe.
+
+**Pendente de decisão do dono:** SEC-01 (rotacionar o Management token exposto), política de exclusão de usuário (relações que apontam para `profiles`/`auth.users`) e a `SUPABASE_DB_URL` real para regenerar a branch `contexto`.
+
+---
+
 ## 🔄 Atualização 21/11/2026 — estado real medido (Fase 1 do backlog)
 
 > Documento original acima reflete a auditoria de 16/08/2026. Esta seção anexa o estado real medido
