@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { exigirSessao } from "../_shared/auth.ts";
+import { erroInterno } from "../_shared/envelope.ts";
 
 interface DivergenciaFornecedor {
   fornecedor: string;
@@ -172,15 +173,7 @@ serve(async (req) => {
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("Erro na função alerta-divergencia-fornecedor:", error);
-    return new Response(
-      JSON.stringify({
-        success: false,
-        error: errorMessage,
-      }),
-      {
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        status: 500,
-      }
-    );
+    return erroInterno(req, "alerta-divergencia-fornecedor", errorMessage,
+      });
   }
 });

@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -62,18 +63,11 @@ serve(async (req) => {
     } else {
       // Para XLSX real, seria necessário biblioteca especializada
       // Retornamos indicação de que precisa de processamento especial
-      return new Response(
-        JSON.stringify({
-          error: "XLSX requires specialized parsing",
+      return semValidacao(req, "XLSX requires specialized parsing",
           suggestion: "Use CSV format or process on client-side with xlsx library",
           filename: file.name,
           size_bytes: bytes.length,
-        }),
-        {
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-          status: 400,
-        }
-      );
+        });
     }
 
     // Converter para objetos
@@ -100,9 +94,6 @@ serve(async (req) => {
       }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
-    });
+    return semValidacao(req, error.message });
   }
 });

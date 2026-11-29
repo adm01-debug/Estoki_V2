@@ -24,6 +24,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { ProdutosSyncSchema, validateInput } from "../_shared/schemas.ts";
+import { erroInterno } from "../_shared/envelope.ts";
 
 const PAGINA_ORIGEM = 500;
 const LOTE_DESTINO = 200;
@@ -341,9 +342,6 @@ serve(async (req) => {
   } catch (erro) {
     const mensagem = erro instanceof Error ? erro.message : String(erro);
     console.error("produtos-sync:", mensagem);
-    return new Response(JSON.stringify({ ok: false, error: mensagem }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, "produtos-sync", mensagem });
   }
 });

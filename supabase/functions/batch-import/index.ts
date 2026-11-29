@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { BatchImportSchema, validateInput } from "../_shared/schemas.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 /**
  * Importacao em lote de produtos, recebimento, enderecos e ajuste de estoque.
@@ -50,10 +51,7 @@ serve(async (req) => {
     const raw = await req.json().catch(() => ({}));
     const v = validateInput(BatchImportSchema, raw);
     if (!v.success) {
-      return new Response(JSON.stringify({ success: false, error: v.error, details: v.details }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
+      return semValidacao(req, v.details }, v.error, details: v.details });
     }
 
     const { type, data } = v.data as {
@@ -113,10 +111,7 @@ serve(async (req) => {
     });
   } catch (error) {
     console.error("[batch-import] Error:", error);
-    return new Response(JSON.stringify({ success: false, error: mensagemErro(error) }), {
-      status: 400,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return semValidacao(req, mensagemErro(error) });
   }
 });
 

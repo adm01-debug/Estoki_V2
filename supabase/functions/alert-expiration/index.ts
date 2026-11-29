@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { AlertExpirationSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -22,8 +23,7 @@ serve(async (req) => {
     const raw = await req.json().catch(() => ({}));
     const v = validateInput(AlertExpirationSchema, raw);
     if (!v.success) {
-      return new Response(
-        JSON.stringify({ error: v.error, details: v.details }),
+      return semValidacao(req, v)
         {
           status: 400,
           headers: {
@@ -132,9 +132,6 @@ serve(async (req) => {
     );
   } catch (error) {
     const msg = error instanceof Error ? error.message : "Unknown error";
-    return new Response(JSON.stringify({ error: msg }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
-    });
+    return semValidacao(req, msg });
   }
 });

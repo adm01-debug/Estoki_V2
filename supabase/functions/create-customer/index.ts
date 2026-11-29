@@ -3,6 +3,7 @@ import Stripe from "https://esm.sh/stripe@13.0.0?target=deno";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { semValidacao, metodoNaoPermitido } from "../_shared/envelope.ts";
 
 const CustomerSchema = z.object({
   email: z.string().email().max(254),
@@ -16,7 +17,7 @@ serve(async (req) => {
   const semSessao = await exigirSessao(req);
   if (semSessao) return semSessao;
   if (req.method !== "POST") {
-    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+    return metodoNaoPermitido(req, ["POST"]), {
       status: 405,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
@@ -27,13 +28,7 @@ serve(async (req) => {
     const parsed = CustomerSchema.safeParse(body);
 
     if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: "Validation failed", details: parsed.error.flatten().fieldErrors }),
-        {
-          status: 400,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        }
-      );
+      return semValidacao(req, parsed.error.flatten().fieldErrors }, "Validation failed", details: parsed.error.flatten().fieldErrors });
     }
 
     const { email, name, metadata } = parsed.data;
@@ -45,9 +40,6 @@ serve(async (req) => {
     });
   } catch (error) {
     const msg = error instanceof Error ? error.message : "Unknown error";
-    return new Response(JSON.stringify({ error: msg }), {
-      status: 400,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return semValidacao(req, msg });
   }
 });

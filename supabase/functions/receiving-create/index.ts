@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { semValidacao, erroInterno } from "../_shared/envelope.ts";
 
 interface ReceivingItem {
   product_id: string;
@@ -47,10 +48,7 @@ serve(async (req) => {
 
     // Validações
     if (!supplier_id || !warehouse_id || !items?.length) {
-      return new Response(
-        JSON.stringify({ error: "supplier_id, warehouse_id and items are required" }),
-        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-      );
+      return semValidacao(req, "supplier_id, warehouse_id and items are required" });
     }
 
     // Gerar número do recebimento
@@ -103,9 +101,6 @@ serve(async (req) => {
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, "receiving-create", error.message });
   }
 });

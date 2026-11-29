@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { exigirSessao } from "../_shared/auth.ts";
+import { erroInterno } from "../_shared/envelope.ts";
 
 // Templates de desafios por tipo
 const DESAFIOS_TEMPLATES = [
@@ -262,9 +263,6 @@ Deno.serve(async (req) => {
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Erro ao gerar desafios:", errorMessage);
-    return new Response(JSON.stringify({ success: false, error: errorMessage }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, "gerar-desafios-diarios", errorMessage });
   }
 });

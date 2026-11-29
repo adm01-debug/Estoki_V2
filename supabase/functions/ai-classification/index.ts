@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { AiClassificationSchema, validateInput } from "../_shared/schemas.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 interface ClassificationResult {
   category: string;
@@ -30,8 +31,7 @@ serve(async (req) => {
     const validation = validateInput(AiClassificationSchema, body);
 
     if (!validation.success) {
-      return new Response(
-        JSON.stringify({ error: validation.error, details: validation.details }),
+      return semValidacao(req, validation)
         {
           status: 400,
           headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
@@ -121,9 +121,6 @@ serve(async (req) => {
       status: 200,
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
-    });
+    return semValidacao(req, error instanceof Error ? error.message : String(error) });
   }
 });
