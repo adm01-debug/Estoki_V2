@@ -1,0 +1,36 @@
+name: temp db url test
+on: workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install --only-binary ":all:" "psycopg[binary]" >/dev/null
+      - name: testar variantes
+        env:
+          PW: ${{ secrets.PROVA_PW }}
+        run: |
+          python3 - <<'PY'
+          import os,psycopg
+          ref="ookjbflsnoefnsixrspc"; pw=os.environ["PW"]
+          cands=[
+            ("pooler us-east-1","aws-0-us-east-1.pooler.supabase.com",6543,f"postgres.{ref}"),
+            ("pooler sa-east-1 6543","aws-0-sa-east-1.pooler.supabase.com",6543,f"postgres.{ref}"),
+            ("pooler sa-east-1 5432","aws-0-sa-east-1.pooler.supabase.com",5432,f"postgres.{ref}"),
+            ("pooler us-east-1 5432","aws-0-us-east-1.pooler.supabase.com",5432,f"postgres.{ref}"),
+            ("direto","db.{ref}.supabase.co",5432,"postgres"),
+            ("direto 6543","db.{ref}.supabase.co",6543,"postgres"),
+          ]
+          for nome,h,p,u in cands:
+            url=f"postgresql://{u}:{pw}@{h}:{p}/postgres"
+            try:
+              with psycopg.connect(url,connect_timeout=8) as c:
+                r=c.execute("select current_user, count(*) from information_schema.tables where table_schema='public'").fetchone()
+                print(f"OK   {nome}: user={r[0]} tabelas={r[1]}")
+            except Exception as e:
+              print(f"FAIL {nome}: {str(e).splitlines()[0][:120]}")
+          PY
