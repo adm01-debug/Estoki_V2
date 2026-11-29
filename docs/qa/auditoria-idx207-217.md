@@ -140,7 +140,7 @@ Lacunas: criar grupos "Operação avançada" e "Diagnóstico" em `sidebarNavData
 Lacunas: adicionar `{ path: "/hub", icon: Box, label: "Hub" }` em `sidebarNavData.ts`; adicionar card de
 Hub no `DashboardPage`.
 
-## idx 217 — U-028 Histórico multi-passo navегável (`useHistory` ligado)
+## idx 217 — U-028 Histórico multi-passo navegavel (`useHistory` ligado)
 
 **Status: nao_implementado** (mantido)
 
