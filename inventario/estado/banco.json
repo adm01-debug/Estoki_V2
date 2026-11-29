@@ -5,12 +5,14 @@
         "agv-dispatch",
         "ai-classify",
         "ai-completion",
+        "alert-monitor",
         "auth-social-login",
         "batch-processor",
         "bulk-delete",
         "bulk-insert",
         "bulk-update",
         "bulk-upsert",
+        "cache-invalidate",
         "create-shipment",
         "create-subscription",
         "cron-daily",
@@ -160,9 +162,9 @@
     },
     "historico": {
       "bytes": 212992,
-      "linhas": 399,
+      "linhas": 402,
       "mais_antigo": "2026-08-14T09:00:00Z",
-      "mais_de_7_dias": 49
+      "mais_de_7_dias": 50
     },
     "horas_paradas_7d": [],
     "jobs": [
@@ -220,7 +222,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 48,
-        "execucoes_7d": 138,
+        "execucoes_7d": 140,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "produtos-sync-catalogo",
@@ -268,12 +270,14 @@
       "agv-dispatch",
       "ai-classify",
       "ai-completion",
+      "alert-monitor",
       "auth-social-login",
       "batch-processor",
       "bulk-delete",
       "bulk-insert",
       "bulk-update",
       "bulk-upsert",
+      "cache-invalidate",
       "create-shipment",
       "create-subscription",
       "cron-daily",
@@ -477,13 +481,6 @@
       },
       {
         "atualizada_em": "2026-11-28T22:39Z",
-        "slug": "alert-monitor",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 1
-      },
-      {
-        "atualizada_em": "2026-11-28T22:39Z",
         "slug": "alert-pending-orders",
         "status": "ACTIVE",
         "verify_jwt": true,
@@ -656,13 +653,6 @@
         "status": "ACTIVE",
         "verify_jwt": true,
         "versao": 2
-      },
-      {
-        "atualizada_em": "2026-11-28T22:39Z",
-        "slug": "cache-invalidate",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 1
       },
       {
         "atualizada_em": "2026-11-26T04:59Z",
@@ -1257,7 +1247,7 @@
     "is_tenant_member"
   ],
   "funcoes_security_definer_sem_search_path": [],
-  "medido_em": "2026-11-29T01:46:57Z",
+  "medido_em": "2026-11-29T02:53:35Z",
   "migrations_orfas": {
     "criterio": "migration de supabase/migrations/ cuja tabela/funcao nao existe no banco (view fica de fora: o inventario nao guarda nome de view)",
     "lista": [
@@ -1632,7 +1622,7 @@
     {
       "bytes": 81920,
       "citada_no_banco": true,
-      "linhas": 201,
+      "linhas": 202,
       "linhas_exatas": true,
       "nome": "db_health_snapshots",
       "policies": 1,
