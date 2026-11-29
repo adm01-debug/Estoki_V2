@@ -192,6 +192,42 @@ export function compararEdges(publicadasApi, noRepo) {
   };
 }
 
+/**
+ * Descobre as funcoes publicadas sondando o runtime, sem Management API.
+ *
+ * O GET /v1/projects/<ref>/functions exige token e, quando ele falta, o inventario gravava
+ * `publicadas: 75` sem as funcoes implantadas depois da ultima medicao - `backup-database`,
+ * `batch-import` e `boleto-generate` existiam no ar (401) e ficavam de fora. A sonda distingue
+ * publicada de inexistente pelo codigo: 404 = nao existe; qualquer outro = existe (401 quando a
+ * funcao exige sessao, 400/422 quando o corpo nao serve). O corpo enviado e `{}` e a chave e a
+ * publica: nao cria, nao altera e nao le dado.
+ */
+export async function sondarPublicadas(slugs, { concorrencia = 8 } = {}) {
+  const base = (process.env.SUPABASE_URL || `https://${PROJETO_OFICIAL}.supabase.co`).replace(/\/$/, '');
+  const chave = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
+  if (!chave) return null;
+  const achadas = [];
+  let i = 0;
+  async function trabalhar() {
+    while (i < slugs.length) {
+      const slug = slugs[i++];
+      try {
+        const res = await fetch(`${base}/functions/v1/${encodeURIComponent(slug)}`, {
+          method: 'POST',
+          headers: { apikey: chave, 'Content-Type': 'application/json' },
+          body: '{}',
+          signal: AbortSignal.timeout(20_000),
+        });
+        if (res.status !== 404) achadas.push(slug);
+      } catch {
+        // sem resposta da rede nao da para afirmar existencia: fica de fora, como antes
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: concorrencia }, trabalhar));
+  return achadas.sort();
+}
+
 /** Ordena chaves recursivamente: o diff entre execucoes fica so no que mudou. */
 function ordenar(valor) {
   if (Array.isArray(valor)) return valor.map(ordenar);
@@ -362,6 +398,14 @@ async function main(argv) {
     });
   }
   if (!publicadasApi && token) publicadasApi = await chamarApi('/functions');
+
+  // A sonda e a fonte primaria: nao depende de token nem da data da ultima medicao da API, e
+  // responde "existe ou nao" no runtime que o cliente enxerga. A Management API so entra quando
+  // a sonda nao pode rodar (sem chave publica no ambiente).
+  if (!publicadasApi) {
+    const sondadas = await sondarPublicadas(edgesNoRepo(RAIZ));
+    if (sondadas) publicadasApi = sondadas.map((slug) => ({ slug, status: 'ACTIVE' }));
+  }
 
   const dado = extrairInventario(bruto);
   // A Management API monta a URL em chamarApi() com o ref conferido em projeto(): a origem ja esta
