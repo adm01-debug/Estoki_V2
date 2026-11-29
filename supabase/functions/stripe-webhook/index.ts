@@ -3,10 +3,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { semValidacao, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
 
   const semSessao = await exigirSessao(req);
   if (semSessao) return semSessao;
@@ -29,6 +30,6 @@ serve(async (req) => {
       { headers }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: (error as Error).message }), { status: 400, headers });
+    return erroInterno(req, error, "stripe-webhook");
   }
 });
