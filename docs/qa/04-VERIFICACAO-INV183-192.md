@@ -89,7 +89,7 @@
 
 - **Status:** confirmado, inalterado (defeito continua, em código morto).
 - **Evidência:** `SheetContent` em `src/components/ui/sidebar.tsx:186-195`; `grep -n "SheetTitle"
-  src/components/ui/sidebar.tsx` não retorna nada no arquivo de 734 linhas; `grep -rn "ui/sidebar"`
+src/components/ui/sidebar.tsx` não retorna nada no arquivo de 734 linhas; `grep -rn "ui/sidebar"`
   fora do próprio arquivo não retorna nada (0 imports).
 - **Lacuna:** nenhuma mudança; arquivo morto.
 
