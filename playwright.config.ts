@@ -24,7 +24,9 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: process.env.VITE_APP_URL || "http://localhost:5173",
+    // PW_BASE_URL próprio: VITE_APP_URL é a URL de runtime do app (ver .env.example)
+    // e não deve decidir contra qual servidor o teste roda.
+    baseURL: process.env.PW_BASE_URL || "http://localhost:5173",
 
     /* Retém trace, vídeo e screenshot somente quando o teste falhar — essenciais para debug no CI */
     trace: "retain-on-failure",
