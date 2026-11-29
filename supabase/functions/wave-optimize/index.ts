@@ -5,6 +5,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { validateInput } from "../_shared/schemas.ts";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { optimizeRoute, locationToPoint, routeLength, type Point } from "../_shared/tsp.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 const BodySchema = z.object({
   wave_id: z.string().uuid().optional(),
@@ -23,7 +24,7 @@ serve(async (req) => {
   try {
     const raw = await req.json().catch(() => ({}));
     const v = validateInput(BodySchema, raw);
-    if (!v.success) return new Response(JSON.stringify(v), { status: 400, headers });
+    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,

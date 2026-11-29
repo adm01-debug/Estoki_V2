@@ -106,6 +106,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/qa.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-codemod-422",
+      "kind": "legacy",
+      "files": ["scripts/codemod-422.mjs"],
+      "manual": ["node", "scripts/codemod-422.mjs"],
+      "triggers": ["manual"],
+      "reason": "E-019 do PLANO_190: migracao do 400 para o 422. Rodado em 109 funcoes; fica para regerar quando houver funcao nova com o bloco antigo."
+    },
+    {
       "id": "legacy-gen-contract-test",
       "kind": "legacy",
       "files": ["scripts/gen-contract-test.mjs"],

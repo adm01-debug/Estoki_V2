@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { GeneratePdfReportSchema, validateInput } from "../_shared/schemas.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -20,7 +21,7 @@ Deno.serve(async (req) => {
 
     const raw = await req.json().catch(() => ({}));
     const v = validateInput(GeneratePdfReportSchema, raw);
-    if (!v.success) return new Response(JSON.stringify(v), { status: 400, headers });
+    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const { tipo, filtros, titulo } = v.data;
 
     // `recebimentos` nao existe: o recebimento real fica em `receivings`.
