@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { InvoiceGenerateSchema, validateInput } from "../_shared/schemas.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 interface InvoiceItem {
   description: string;
@@ -35,12 +36,7 @@ serve(async (req) => {
     );
 
     const v = validateInput(InvoiceGenerateSchema, await req.json().catch(() => ({})));
-    if (!v.success) {
-      return new Response(JSON.stringify(v), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
+    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const invoice: InvoiceRequest = v.data;
 
     const invoiceNumber = `INV-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
