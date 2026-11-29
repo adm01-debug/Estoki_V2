@@ -106,6 +106,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/qa.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-gen-openapi",
+      "kind": "legacy",
+      "files": ["scripts/gen-openapi.mjs", "scripts/gen-openapi.test.mjs"],
+      "manual": ["node", "scripts/gen-openapi.mjs", "--apply"],
+      "triggers": ["manual"],
+      "reason": "E-022 do PLANO_190: garante 422 e os schemas ValidationError no openapi.json. Idempotente; --check falha se o arquivo estiver desatualizado."
+    },
+    {
       "id": "legacy-codemod-422",
       "kind": "legacy",
       "files": ["scripts/codemod-422.mjs"],
