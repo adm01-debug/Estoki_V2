@@ -1,0 +1,35 @@
+{
+  "//": "E-004 do PLANO_190. Config do Deno restrita as Edge Functions: sem isso, `deno` na raiz usa padroes globais e os testes de _shared e dos contract tests divergem de como o Supabase roda em producao. As versoes de std em uso (0.168/0.203/0.224) seguem declaradas nos imports de cada funcao — unifica-las e mudanca de comportamento e fica para PR propria.",
+  "nodeModulesDir": "none",
+  "test": {
+    "include": [
+      "_shared/",
+      "."
+    ]
+  },
+  "lint": {
+    "include": [
+      "./"
+    ],
+    "exclude": [
+      "**/node_modules/**"
+    ],
+    "rules": {
+      "exclude": [
+        "no-explicit-any",
+        "no-unused-vars",
+        "require-await",
+        "no-import-prefix"
+      ]
+    }
+  },
+  "fmt": {
+    "include": [
+      "./"
+    ],
+    "exclude": [
+      "**/node_modules/**"
+    ],
+    "lineWidth": 100
+  }
+}

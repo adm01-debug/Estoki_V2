@@ -74,3 +74,27 @@ if (missing.length) {
 }
 writeFileSync(join(REPORT_DIR, "zod-coverage.md"), lines.join("\n"));
 console.log(lines.join("\n"));
+
+// E-008: baseline impede regressao — nenhuma funcao pode passar a usar
+// GenericPayloadSchema nem perder Zod sem que o arquivo seja atualizado.
+const BASELINE = ".zod-audit-baseline.json";
+const atual = { functions: total, comBody: withBody, comZod: withZod, genericos: genericos.length, faltandoZod: missing.length };
+if (process.argv.includes("--write-baseline")) {
+  writeFileSync(BASELINE, JSON.stringify(atual, null, 2) + "\n");
+  console.log(`\n[audit-zod] baseline gravado em ${BASELINE}`);
+  process.exit(0);
+}
+if (!existsSync(BASELINE)) {
+  console.log(`\n[audit-zod] baseline ausente — rode com --write-baseline`);
+  process.exit(0);
+}
+const base = JSON.parse(readFileSync(BASELINE, "utf8"));
+const pior = [];
+if (atual.comZod < base.comZod) pior.push(`comZod caiu ${base.comZod} -> ${atual.comZod}`);
+if (atual.genericos > base.genericos) pior.push(`GenericPayloadSchema subiu ${base.genericos} -> ${atual.genericos}`);
+if (atual.faltandoZod > base.faltandoZod) pior.push(`sem Zod subiu ${base.faltandoZod} -> ${atual.faltandoZod}`);
+if (pior.length) {
+  console.error(`\n[audit-zod] REGRESSAO DE CONTRATO:\n  - ` + pior.join("\n  - "));
+  process.exit(1);
+}
+console.log("\n[audit-zod] baseline respeitado (sem regressao).");
