@@ -109,7 +109,12 @@ jobs:
 
       - name: Testes das Edge Functions (deno)
         id: deno
-        run: deno test --allow-all --node-modules-dir=none supabase/functions/_shared/
+        run: |
+          # _shared: helpers compartilhados. contract*: contrato HTTP de cada funcao
+          # (25 arquivos, 89 testes) — antes nao rodavam em nenhum workflow.
+          deno test --allow-all --node-modules-dir=none supabase/functions/_shared/
+          find supabase/functions -name 'contract*.ts' -not -path '*/_shared/*' -print0 \
+            | xargs -0 deno test --allow-all --node-modules-dir=none
         continue-on-error: true
 
       - name: E2E smoke (Playwright)
