@@ -714,6 +714,14 @@
       "reason": "Probe manual de producao chamado por .github/workflows/diag-producao.yml. O dispatcher nao executa esta operacao."
     },
     {
+      "id": "legacy-7a41fkperfis0001",
+      "kind": "legacy",
+      "files": ["scripts/diag/probe-fk-perfis.sh"],
+      "manual": ["bash", "scripts/diag/probe-fk-perfis.sh"],
+      "triggers": ["manual"],
+      "reason": "Probe manual de producao (somente leitura) chamado por .github/workflows/fk-perfis-audit.yml. Le o catalogo pela Management API e mede as relacoes que apontam para public.profiles/auth.users, a regra de exclusao de cada uma e se profiles tem linha sem usuario no auth. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-6056e032d0ed349e",
       "kind": "legacy",
       "files": ["scripts/diag/probe-edge-env.sh"],
