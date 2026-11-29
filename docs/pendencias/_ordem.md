@@ -19,6 +19,21 @@
 7. **QUAL-02 — Swagger/OpenAPI para Edge Functions** — ✔ EXECUTADO (21/11/2026): openapi.json com 248 paths (PR #144) + portal /admin/api. Ver docs/pendencias/QUAL-02-doc-api-openapi.md. · supabase/functions/
 8. **DOC-01 — ESTADO_ATUAL.md e docs/estado defasados (16/08/2026)** — ✅ EXECUTADO (21/11/2026): seção “Atualização 21/11/2026” no ESTADO_ATUAL.md + nota em EVIDENCIAS.md, histórico preservado; link para _linha-de-base.md. · ESTADO_ATUAL.md
 
+### Mapa real dos crons (medido 29/11/2026, `diag-producao` alvo=db, job 46221861853)
+
+Os 6 jobs `pg_cron` chamam **exatamente 4 edges**, todas publicadas e respondendo:
+
+| job                         | agenda         | chama                                                       |
+| --------------------------- | -------------- | ----------------------------------------------------------- |
+| 4 `db-health-check`         | `@hourly`      | SQL puro (`public.check_db_alert_thresholds`), nenhuma edge |
+| 35 `produtos-sync-catalogo` | `*/30 * * * *` | `produtos-sync`                                             |
+| 36 `reorder-check-daily`    | `30 6 * * *`   | `reorder-check`                                             |
+| 37 `stock-alert-daily`      | `45 6 * * *`   | `stock-alert`                                               |
+| 38 `alert-expiration-daily` | `0 7 * * *`    | `alert-expiration`                                          |
+| 39 `dashboard-mv-refresh`   | `20 7 * * *`   | SQL puro (3 `refresh materialized view concurrently`)       |
+
+**Correção de premissa:** `cron-daily`, `cron-weekly` e `edi-process` existem em `supabase/functions/` sem deploy, mas **não são chamadas por nenhum cron nem pelo app** (sonda `404`, cruzamento contra as 22 edges invocadas na UI e contra o corpo real dos 6 jobs). Publicá-las criaria endpoints sem chamador — ficam `nao-publicada` em `decisao-edges.json`, que é a decisão correta. `falhas_7d: 0` nos 6 jobs.
+
 ### Itens OBSOLETOS (auditoria defasada — já resolvidos)
 
 - **🔴1 Migrations sem controle** — supabase_migrations.schema_migrations existe.
@@ -29,7 +44,8 @@
 ### Itens AGUARDANDO HUMANO (decisão / credencial / produção)
 
 - **SEC-01 — Rotacionar o Management token sbp\_...** — foi exposto em chat/.env local (aparou na conversa). Tem poder de deploy/delete de functions.
-- **SEC-02 — Conferir publishable key ativa no Vercel** — a sb_publishable_... retornou 401 em momento anterior; confirmar qual o Vercel injeta para o Simulador de Stress.
+- **SEC-02 — Conferir publishable key ativa no Vercel** — ✅ RESOLVIDO (29/11/2026), medido contra produção: o bundle servido por `estoki-v2.vercel.app` (`/assets/index-C4W6JP0p.js`) contém **`sb_publishable_lBoxcGwOv0lccSjiahKbng_0XD1m9RO`**, a mesma chave do ambiente local. Ela responde **`200`** em `GET /rest/v1/produtos?limit=1` **e** em `POST /functions/v1/health` com essa apikey. O `401` anterior era pontual, não é o estado atual. Nenhuma ação necessária.
+- **SEC-01 — pendente** (ação exclusiva do dono, fora do alcance de MCP).
 
 ## Regras herdadas (repo)
 
