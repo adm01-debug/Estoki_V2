@@ -106,11 +106,39 @@ for (const slug of [...porSlug.keys()].sort()) {
   });
 }
 
+// Funcoes que tem fonte no repo e nunca foram implantadas. Sem isto elas ficavam fora do
+// arquivo e cada agente recomecava a analise: sao 118 pastas, quase todas de dominio real
+// (NFe, contagem, picking, relatorios). "nao-publicada" nao e decisao de negocio, e o
+// estado medido: nada em producao, nada para o app chamar, nada para remover do repo.
+const semDeploy = new Set(banco.edge_functions?.no_repo_sem_deploy ?? []);
+const jaEmitido = new Set(decisoes.map((d) => d.slug));
+for (const slug of semDeploy) {
+  if (porSlug.has(slug) || jaEmitido.has(slug)) continue;
+  const anterior = atual.funcoes.find((f) => f.slug === slug);
+  if (anterior && anterior.decisao === "removido") {
+    decisoes.push(anterior);
+    jaEmitido.add(slug);
+    continue;
+  }
+  const src = fonte(slug);
+  decisoes.push({
+    slug,
+    decisao: "nao-publicada",
+    motivo: src
+      ? "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app"
+      : "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+    verify_jwt: null,
+    versao: null,
+    atualizada_em: null,
+  });
+  jaEmitido.add(slug);
+}
+
 // Preserva o historico: funcao que estava no arquivo e nao esta mais publicada
 // continua registrada como "removido" (prova ao vivo e HTTP 404 com a chave publica),
 // para o proximo agente nao recriar uma funcao que ja foi decidida.
 for (const antiga of atual.funcoes) {
-  if (porSlug.has(antiga.slug)) continue;
+  if (porSlug.has(antiga.slug) || jaEmitido.has(antiga.slug)) continue;
   decisoes.push({
     ...antiga,
     decisao: "removido",
@@ -135,6 +163,8 @@ const novo = {
     "precisa-guarda": "sem guarda e chamada pelo app",
     remover: "sem guarda, sem chamador no repo (remocao exige autorizacao)",
     "sem-codigo-no-repo": "publicada em producao sem fonte versionado",
+    "nao-publicada":
+      "tem fonte no repo e nunca foi implantada: nenhum endpoint publico, nenhum chamador no app; publicado so consome slot do plano",
     revisar:
       "sem guarda detectavel e sem chamador no repo: decisao manual pendente (nao remover por atacado)",
     removido: "ja removida de producao; prova ao vivo: HTTP 404 com a chave publica",
