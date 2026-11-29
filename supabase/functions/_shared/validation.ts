@@ -1,8 +1,13 @@
 /**
  * Shared validation utilities for Edge Functions
  * Provides type-safe request parsing and error responses
+ *
+ * @deprecated Use `_shared/envelope.ts` (`erro`, `semValidacao`,
+ * `metodoNaoPermitido`, `corpoValidado`), que aplica o envelope único de erro
+ * com `x-request-id` e CORS. Este módulo fica apenas como compatibilidade.
  */
 
+/** @deprecated Use `_shared/envelope.ts`. */
 export function methodGuard(req: Request, allowed: string | string[]): Response | null {
   const methods = Array.isArray(allowed) ? allowed : [allowed];
   if (!methods.includes(req.method)) {
@@ -14,6 +19,7 @@ export function methodGuard(req: Request, allowed: string | string[]): Response 
   return null;
 }
 
+/** @deprecated Use `_shared/envelope.ts`. */
 export function errorResponse(message: string, status = 400, details?: unknown): Response {
   return new Response(JSON.stringify({ error: message, ...(details ? { details } : {}) }), {
     status,
@@ -21,6 +27,7 @@ export function errorResponse(message: string, status = 400, details?: unknown):
   });
 }
 
+/** @deprecated Use `_shared/envelope.ts`. */
 export function successResponse(data: unknown, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(data), {
     status: 200,
@@ -28,6 +35,7 @@ export function successResponse(data: unknown, headers: Record<string, string> =
   });
 }
 
+/** @deprecated Use `_shared/envelope.ts`. */
 export async function parseJsonBody<T>(req: Request): Promise<T | null> {
   try {
     return (await req.json()) as T;
