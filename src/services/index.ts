@@ -20,5 +20,4 @@ export * from "./qualityService";
 export * from "./receivingService";
 export * from "./relatorioService";
 export * from "./stockService";
-export * from "./supplierService";
 export * from "./warehouseService";
