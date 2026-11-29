@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
+import { erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 
 const BroadcastSchema = z.object({
   channel: z.string().min(1).max(100),
@@ -16,10 +17,7 @@ serve(async (req) => {
   const semSessao = await exigirSessao(req);
   if (semSessao) return semSessao;
   if (req.method !== "POST") {
-    return new Response(JSON.stringify({ error: "Method not allowed" }), {
-      status: 405,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return metodoNaoPermitido(req, ["POST"]);;
   }
 
   try {
@@ -48,9 +46,6 @@ serve(async (req) => {
     });
   } catch (error) {
     const msg = error instanceof Error ? error.message : "Unknown error";
-    return new Response(JSON.stringify({ error: msg }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, "broadcast-event", msg);;
   }
 });

@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { CreateShipmentSchema, validateInput } from "../_shared/schemas.ts";
+import { erroInterno } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -52,6 +53,6 @@ serve(async (req) => {
 
     return new Response(JSON.stringify({ shipment }), { headers });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), { status: 500, headers });
+    return erroInterno(req, "create-shipment", error.message);;
   }
 });

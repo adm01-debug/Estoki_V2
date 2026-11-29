@@ -4,6 +4,7 @@ import { usuarioDaSessao, veioDoInterno } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { RegisterSchema, validateInput } from "../_shared/schemas.ts";
 import { rateLimit, rateLimitResponse, RateLimitPresets } from "../_shared/rate-limit.ts";
+import { metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: getCorsHeaders(req) });
@@ -13,10 +14,7 @@ serve(async (req) => {
 
   try {
     if (req.method !== "POST") {
-      return new Response(JSON.stringify({ error: "Method not allowed" }), {
-        status: 405,
-        headers,
-      });
+      return metodoNaoPermitido(req, ["POST"]);;
     }
 
     const supabase = createClient(
@@ -64,6 +62,6 @@ serve(async (req) => {
 
     return new Response(JSON.stringify({ user: data.user }), { headers });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), { status: 400, headers });
+    return semValidacao(req, {}, error.message);;
   }
 });

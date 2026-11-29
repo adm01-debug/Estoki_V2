@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { CarrierQuoteRequestSchema, validateInput } from "../_shared/schemas.ts";
+import { erroInterno } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -46,6 +47,6 @@ serve(async (req) => {
 
     return new Response(JSON.stringify({ success: true, quotes }), { headers });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), { status: 500, headers });
+    return erroInterno(req, "carrier-quote", error.message);;
   }
 });

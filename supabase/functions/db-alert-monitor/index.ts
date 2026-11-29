@@ -11,6 +11,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { withLogging, type Logger } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { erroInterno } from "../_shared/envelope.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -87,7 +88,7 @@ const handler = async (req: Request, log: Logger): Promise<Response> => {
 
   if (error) {
     log.error("db_alert.rpc_failed", { error: error.message });
-    return new Response(JSON.stringify({ error: error.message }), { status: 500, headers });
+    return erroInterno(req, "db-alert-monitor", error.message);;
   }
 
   const result = data as Record<string, unknown>;

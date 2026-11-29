@@ -4,6 +4,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { CarrierTrackSchema, validateInput } from "../_shared/schemas.ts";
 import { hasCredentials, track as correiosTrack, MissingCredentialsError } from "../_shared/correios.ts";
 import { exigirSessao } from "../_shared/auth.ts";
+import { erroInterno } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -101,6 +102,6 @@ serve(async (req) => {
     );
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
-    return new Response(JSON.stringify({ error: msg }), { status: 500, headers });
+    return erroInterno(req, "carrier-track", msg);;
   }
 });

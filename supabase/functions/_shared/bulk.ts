@@ -8,6 +8,7 @@ import type { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { getCorsHeaders } from "./cors.ts";
 import { exigirSessaoOuCron } from "./auth.ts";
 import { validateInput } from "./schemas.ts";
+import { erroInterno, semValidacao } from "./envelope.ts";
 
 /** Reutilizado entre requests do mesmo isolate — reduz latência de cold path. */
 let cachedClient: SupabaseClient | null = null;
@@ -62,18 +63,14 @@ export function createBulkHandler<S extends z.ZodTypeAny>(schema: S, handler: Ha
       const body = await req.json().catch(() => ({}));
       const v = validateInput(schema as unknown as z.ZodSchema<z.infer<S>>, body);
       if (!v.success) {
-        return new Response(JSON.stringify({ error: v.error, details: v.details }), {
-          status: 400,
-          headers,
-        });
+        return semValidacao(req, v.details, v.error);
       }
       const payload = await handler(v.data as z.infer<S>, getServiceClient(), req);
       return new Response(JSON.stringify(payload), { headers });
     } catch (error) {
-      return new Response(JSON.stringify({ error: (error as Error).message }), {
-        status: 400,
-        headers,
-      });
+      // Antes era 400: ensinava o cliente a reenviar um payload valido que falharia
+      // sempre. Falha inesperada e 500.
+      return erroInterno(req, error, "bulk");
     }
   };
 }

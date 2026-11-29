@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { erroInterno, semValidacao } from "../_shared/envelope.ts";
 
 interface ConfirmItemRequest {
   item_id: string;
@@ -37,10 +38,7 @@ serve(async (req) => {
     const { receiving_id, items, confirmed_by }: ConfirmReceivingRequest = await req.json();
 
     if (!receiving_id || !items?.length) {
-      return new Response(JSON.stringify({ error: "receiving_id and items are required" }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
+      return semValidacao(req, {}, "receiving_id and items are required");;
     }
 
     // Verificar se recebimento existe
@@ -111,9 +109,6 @@ serve(async (req) => {
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, "receiving-confirm", error.message);;
   }
 });
