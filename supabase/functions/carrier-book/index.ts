@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { CarrierBookSchema, validateInput } from "../_shared/schemas.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -28,12 +29,7 @@ serve(async (req) => {
 
     const body = await req.json();
     const v = validateInput(CarrierBookSchema, body);
-    if (!v.success) {
-      return new Response(JSON.stringify({ error: v.error, details: v.details }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
+    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const result = {
       success: true,
       function: "carrier-book",

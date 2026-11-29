@@ -34,6 +34,16 @@ const PADROES = [
     re: /if \(!v\.success\) \{\s*return new Response\(JSON\.stringify\(v\), \{\s*status: 400,\s*headers: \{[^}]*\},?\s*\}\);\s*\}/g,
   },
   {
+    // { error: v.error, details: v.details } multilinha
+    nome: "v-erro-details-multilinha",
+    re: /if \(!v\.success\) \{\s*return new Response\(JSON\.stringify\(\{ error: v\.error, details: v\.details \}\), \{\s*status: 400,\s*headers: \{[^}]*\},?\s*\}\);\s*\}/g,
+  },
+  {
+    // { error: v.error, details: v.details } em uma linha
+    nome: "v-erro-details-uma-linha",
+    re: /if \(!v\.success\)\s*return new Response\(JSON\.stringify\(\{ error: v\.error, details: v\.details \}\), \{[^}]*status: 400[^}]*\}\);/g,
+  },
+  {
     nome: "__v-uma-linha",
     re: /if \(!__v\.success\) return new Response\(JSON\.stringify\(__v\), \{ status: 400, headers: \{[^}]*\} \}\);/g,
   },
