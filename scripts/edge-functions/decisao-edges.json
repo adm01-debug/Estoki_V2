@@ -1,5 +1,5 @@
 {
-  "_medido_em": "2026-11-29T01:41:54Z",
+  "_medido_em": "2026-11-29T02:20:42Z",
   "_fonte": "inventario/estado/banco.json (publicadas) + supabase/functions/**/index.ts + inventario/estado/edges.json",
   "_gerado_por": "node scripts/edge-functions/medir-decisoes.mjs --escrever",
   "_criterios": {
@@ -37,6 +37,46 @@
       "atualizada_em": "2026-11-26T04:59Z"
     },
     {
+      "slug": "ai-classification",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-11-28T22:39Z"
+    },
+    {
+      "slug": "ai-embedding",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:45Z"
+    },
+    {
+      "slug": "ai-sentiment",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-11-28T22:39Z"
+    },
+    {
+      "slug": "ai-summarize",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-11-28T22:39Z"
+    },
+    {
+      "slug": "ai-translate",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-11-28T22:39Z"
+    },
+    {
       "slug": "alert-expiration",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
@@ -46,22 +86,19 @@
     },
     {
       "slug": "alert-monitor",
-      "decisao": "removido",
-      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "decisao": "remover",
+      "motivo": "stub de eco (devolve o proprio body com selo de sucesso), nao le nem escreve o WMS e nao tem chamador no repo",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "alert-pending-orders",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "alert-productivity",
@@ -92,8 +129,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "alerta-divergencia-fornecedor",
@@ -113,14 +150,11 @@
     },
     {
       "slug": "audit-log",
-      "decisao": "removido",
-      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "auth-2fa-setup",
@@ -156,15 +190,11 @@
     },
     {
       "slug": "auth-logout",
-      "decisao": "removido",
-      "motivo": "stub de 24-29 linhas: devolve {success:true} sem executar nada; o app autentica pelo GoTrue (supabase.auth) e nada no repo chama este slug (grep repo-wide em 25/11/2026); respondia HTTP 200 com a chave publica. Rollback: o fonte permanece no repo",
+      "decisao": "publica-por-design",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true,
-      "endpoint_vivo_em": "2026-11-25"
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "auth-refresh-token",
@@ -179,8 +209,8 @@
       "decisao": "publica-por-design",
       "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:20Z"
+      "versao": 15,
+      "atualizada_em": "2026-11-28T23:48Z"
     },
     {
       "slug": "auth-reset-password",
@@ -192,27 +222,19 @@
     },
     {
       "slug": "auth-session-list",
-      "decisao": "removido",
-      "motivo": "stub de 24-29 linhas: devolve {success:true} sem executar nada; o app autentica pelo GoTrue (supabase.auth) e nada no repo chama este slug (grep repo-wide em 25/11/2026); respondia HTTP 200 com a chave publica. Rollback: o fonte permanece no repo",
+      "decisao": "publica-por-design",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true,
-      "endpoint_vivo_em": "2026-11-25"
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "auth-session-revoke",
-      "decisao": "removido",
-      "motivo": "stub de 24-29 linhas: devolve {success:true} sem executar nada; o app autentica pelo GoTrue (supabase.auth) e nada no repo chama este slug (grep repo-wide em 25/11/2026); respondia HTTP 200 com a chave publica. Rollback: o fonte permanece no repo",
+      "decisao": "publica-por-design",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true,
-      "endpoint_vivo_em": "2026-11-25"
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "auth-social-login",
@@ -239,6 +261,22 @@
       "atualizada_em": "2026-11-26T11:45Z"
     },
     {
+      "slug": "backup-database",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 2,
+      "atualizada_em": "2026-11-29T00:55Z"
+    },
+    {
+      "slug": "batch-import",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 2,
+      "atualizada_em": "2026-11-29T00:55Z"
+    },
+    {
       "slug": "batch-processor",
       "decisao": "removido",
       "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
@@ -250,15 +288,20 @@
       "exige_autorizacao": true
     },
     {
+      "slug": "boleto-generate",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 2,
+      "atualizada_em": "2026-11-29T00:55Z"
+    },
+    {
       "slug": "broadcast-event",
-      "decisao": "removido",
-      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "bulk-delete",
@@ -306,25 +349,19 @@
     },
     {
       "slug": "cache",
-      "decisao": "removido",
-      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:43Z"
     },
     {
       "slug": "cache-invalidate",
-      "decisao": "removido",
-      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "decisao": "remover",
+      "motivo": "stub de eco (devolve o proprio body com selo de sucesso), nao le nem escreve o WMS e nao tem chamador no repo",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "calculate-kpis",
@@ -336,22 +373,19 @@
     },
     {
       "slug": "calculate-shipping",
-      "decisao": "removido",
-      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "cancel-order",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "carrier-book",
@@ -374,41 +408,32 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "carrier-quote",
-      "decisao": "removido",
-      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "carrier-quote-correios",
-      "decisao": "removido",
-      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "carrier-quote-jadlog",
-      "decisao": "removido",
-      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "carrier-rates-cache",
@@ -436,14 +461,11 @@
     },
     {
       "slug": "check-permission",
-      "decisao": "removido",
-      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "check-reorder",
@@ -455,36 +477,35 @@
     },
     {
       "slug": "cleanup-old-data",
-      "decisao": "removido",
-      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true
+      "atualizada_em": "2026-11-28T22:39Z"
+    },
+    {
+      "slug": "cleanup-sessions",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "complete-job",
-      "decisao": "removido",
-      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "create-customer",
-      "decisao": "removido",
-      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true
+      "atualizada_em": "2026-11-28T22:40Z"
     },
     {
       "slug": "create-lot",
@@ -496,33 +517,27 @@
     },
     {
       "slug": "create-payment-intent",
-      "decisao": "removido",
-      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true
+      "atualizada_em": "2026-11-28T22:40Z"
     },
     {
       "slug": "create-purchase-order",
-      "decisao": "removido",
-      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
       "versao": 1,
-      "atualizada_em": "2026-08-11",
-      "guarda_no_codigo": false,
-      "chamada_pelo_app": false,
-      "exige_autorizacao": true
+      "atualizada_em": "2026-11-28T22:40Z"
     },
     {
       "slug": "create-sales-order",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:40Z"
     },
     {
       "slug": "create-subscription",
@@ -551,8 +566,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:40Z"
     },
     {
       "slug": "danfe-generate",
@@ -704,8 +719,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:40Z"
     },
     {
       "slug": "generate-putaway-list",
@@ -884,8 +899,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:40Z"
     },
     {
       "slug": "lot-tracking",
@@ -908,48 +923,48 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:40Z"
     },
     {
       "slug": "notify-user",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:40Z"
     },
     {
       "slug": "packing-start",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:40Z"
     },
     {
       "slug": "picking-assign",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:40Z"
     },
     {
       "slug": "picking-confirm",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:40Z"
     },
     {
       "slug": "picking-optimize",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:40Z"
     },
     {
       "slug": "previsao-demanda",
@@ -964,8 +979,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:40Z"
     },
     {
       "slug": "produtos-sync",
@@ -980,8 +995,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:41Z"
     },
     {
       "slug": "reorder-check",
@@ -996,8 +1011,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:41Z"
     },
     {
       "slug": "safety-stock",
@@ -1028,8 +1043,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:41Z"
     },
     {
       "slug": "stock-alert",
@@ -1044,40 +1059,40 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:55Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:41Z"
     },
     {
       "slug": "transfer-stock",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:55Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:41Z"
     },
     {
       "slug": "upload-image",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:55Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:41Z"
     },
     {
       "slug": "wave-planning",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:55Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:41Z"
     },
     {
       "slug": "wave-release",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:55Z"
+      "versao": 2,
+      "atualizada_em": "2026-11-28T22:41Z"
     },
     {
       "slug": "webauthn-auth-options",
