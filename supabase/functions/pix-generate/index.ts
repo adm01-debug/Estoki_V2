@@ -85,15 +85,17 @@ serve(async (req) => {
     );
 
     const { data: pix, error } = await supabase
-      .from("pix_payments")
+      .from("pagamentos")
       .insert({
-        tx_id: txId,
-        amount: data.amount,
-        description: data.description,
-        payer_name: data.payer_name,
-        payload,
-        status: "pending",
-        expires_at: expiresAt.toISOString(),
+        metodo: "pix",
+        referencia_externa: txId,
+        valor: data.amount,
+        descricao: data.description ?? "Pagamento",
+        pagador_nome: data.payer_name,
+        codigo_pagamento: payload,
+        vencimento: expiresAt.toISOString(),
+        status: "pendente",
+        dados: { tx_id: txId, chave_pix: pixKey },
       })
       .select()
       .single();
@@ -114,7 +116,7 @@ serve(async (req) => {
       }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       status: 400,
     });

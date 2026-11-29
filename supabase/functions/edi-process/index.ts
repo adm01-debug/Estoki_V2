@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { EdiProcessSchema, validateInput } from "../_shared/schemas.ts";
 
 interface EDIDocument {
   type: "ORDERS" | "DESADV" | "INVOIC" | "RECADV" | "INVRPT";
@@ -27,7 +27,14 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    const edi: EDIDocument = await req.json();
+    const v = validateInput(EdiProcessSchema, await req.json().catch(() => ({})));
+    if (!v.success) {
+      return new Response(JSON.stringify(v), {
+        status: 400,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+    const edi: EDIDocument = v.data;
 
     if (!edi.type || !edi.content) {
       throw new Error("type e content são obrigatórios");
@@ -63,28 +70,30 @@ serve(async (req) => {
       }
     });
 
-    // Salvar documento processado
-    const { data, error } = await supabase
-      .from("edi_documents")
-      .insert({
-        document_type: edi.type,
-        format: edi.format || "EDIFACT",
-        sender_id: edi.sender_id,
-        receiver_id: edi.receiver_id,
-        raw_content: edi.content,
-        parsed_data: parsedData,
-        status: "processed",
-        processed_at: new Date().toISOString(),
-      })
-      .select()
-      .single();
+    // `edi_documents` nao existe: o documento processado fica no log de
+    // auditoria, com conteudo bruto e dados extraidos.
+    const documentoId = crypto.randomUUID();
+    const { error } = await supabase.from("audit_log").insert({
+      action: "edi_process",
+      entity_type: "edi_document",
+      entity_id: documentoId,
+      entity_label: `${edi.type} ${edi.format || "EDIFACT"}`,
+      new_values: {
+        tipo: edi.type,
+        formato: edi.format || "EDIFACT",
+        remetente: edi.sender_id,
+        destinatario: edi.receiver_id,
+        conteudo_bruto: edi.content,
+        dados: parsedData,
+      },
+    });
 
     if (error) throw error;
 
     return new Response(
       JSON.stringify({
         success: true,
-        document_id: data.id,
+        document_id: documentoId,
         parsed: parsedData,
         segments_count: parsedData.segments.length,
         items_count: parsedData.items.length,
@@ -94,7 +103,7 @@ serve(async (req) => {
       }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       status: 400,
     });
