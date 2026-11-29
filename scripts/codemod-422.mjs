@@ -31,21 +31,31 @@ const PADROES = [
   },
   {
     nome: "v-multilinha",
-    re: /if \(!v\.success\) \{\s*return new Response\(JSON\.stringify\(v\), \{\s*status: 400,\s*headers: \{[^}]*\},?\s*\}\);\s*\}/g,
+    re: /if \(!v\.success\) \{\s*return new Response\(JSON\.stringify\(v\), \{\s*status: 400,\s*headers: \{\s*(?:[^}]|\{[^{}]*\})*,?\s*\}\s*\);\s*\}/g,
   },
   {
     // { error: v.error, details: v.details } multilinha
     nome: "v-erro-details-multilinha",
-    re: /if \(!v\.success\) \{\s*return new Response\(JSON\.stringify\(\{ error: v\.error, details: v\.details \}\), \{\s*status: 400,\s*headers: \{[^}]*\},?\s*\}\);\s*\}/g,
+    re: /if \(!v\.success\) \{\s*return new Response\(JSON\.stringify\(\{ error: v\.error, details: v\.details \}\), \{\s*status: 400,\s*headers: \{\s*(?:[^}]|\{[^{}]*\})*,?\s*\}\s*\);\s*\}/g,
   },
   {
     // { error: v.error, details: v.details } em uma linha
     nome: "v-erro-details-uma-linha",
-    re: /if \(!v\.success\)\s*return new Response\(JSON\.stringify\(\{ error: v\.error, details: v\.details \}\), \{[^}]*status: 400[^}]*\}\);/g,
+    re: /if \(!v\.success\)\s*return new Response\(JSON\.stringify\(\{ error: v\.error, details: v\.details \}\), \{(?:[^}]|\{[^{}]*\})*status: 400(?:[^}]|\{[^{}]*\})*\}\);/g,
+  },
+  {
+    // if (!v.success) quebrado em duas linhas
+    nome: "v-if-quebrado-multilinha",
+    re: /if \(!v\.success\)\s*return new Response\(JSON\.stringify\(v\), \{\s*status: 400,\s*headers: \{\s*(?:[^}]|\{[^{}]*\})*,?\s*\}\s*\);/g,
+  },
+  {
+    // mesma variante para __v
+    nome: "__v-if-quebrado-multilinha",
+    re: /if \(!__v\.success\)\s*return new Response\(JSON\.stringify\(__v\), \{\s*status: 400,\s*headers: \{\s*(?:[^}]|\{[^{}]*\})*,?\s*\}\s*\);/g,
   },
   {
     nome: "__v-uma-linha",
-    re: /if \(!__v\.success\) return new Response\(JSON\.stringify\(__v\), \{ status: 400, headers: \{[^}]*\} \}\);/g,
+    re: /if \(!__v\.success\) return new Response\(JSON\.stringify\(__v\), \{ status: 400, headers: \{(?:[^}]|\{[^{}]*\})*\} \}\);/g,
   },
 ];
 

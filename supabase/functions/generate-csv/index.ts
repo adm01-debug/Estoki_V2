@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { GenerateCsvSchema, validateInput } from "../_shared/schemas.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
@@ -10,11 +11,7 @@ serve(async (req) => {
   try {
     const raw = await req.json().catch(() => ({}));
     const v = validateInput(GenerateCsvSchema, raw);
-    if (!v.success)
-      return new Response(JSON.stringify(v), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
+    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const { data, columns, separator = ",", filename = "export.csv" } = v.data;
     const header = columns.join(separator);
     const rows = data.map((row: any) =>
