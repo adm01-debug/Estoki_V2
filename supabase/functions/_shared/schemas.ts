@@ -2,6 +2,7 @@
  * Shared Zod schemas for Edge Function input validation
  */
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { semValidacao } from "./envelope.ts";
 
 // ── Auth schemas ──────────────────────────────────────────
 export const LoginSchema = z.object({
@@ -787,6 +788,13 @@ export const ReportRangeSchema = z.object({
   limit: z.number().int().min(1).max(10_000).optional(),
 });
 
+/**
+ * Formato legado de validação (objeto `{success,data}` / `{success:false,...}`).
+ *
+ * @deprecated Use `corpoValidado(req, schema)` de `_shared/envelope.ts`, que já
+ * devolve a `Response` 422 no envelope único. Mantido apenas para compatibilidade
+ * com as funções ainda não migradas.
+ */
 export function validateInput<T>(
   schema: z.ZodSchema<T>,
   data: unknown
@@ -802,6 +810,22 @@ export function validateInput<T>(
     error: "Validation failed",
     details: result.error.flatten().fieldErrors as Record<string, string[]>,
   };
+}
+
+/**
+ * Compatibilidade para as funções que ainda serializam o objeto de
+ * `validateInput` diretamente: devolve a `Response` 422 do envelope único,
+ * sem mudar o retorno de `validateInput`.
+ *
+ *   const v = validateInput(Schema, raw);
+ *   if (!v.success) return validateInputResponse(req, v, Schema);
+ */
+export function validateInputResponse<T>(
+  req: Request,
+  resultado: Exclude<ReturnType<typeof validateInput<T>>, { success: true }>,
+  _schema?: z.ZodSchema<T>,
+): Response {
+  return semValidacao(req, resultado.details);
 }
 
 /** Payload da edge `stock-movement` (ações create_movement/get_balance/get_movements). */

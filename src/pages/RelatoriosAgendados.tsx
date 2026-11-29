@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { invokeFn } from "@/lib/edge/invoke";
 import { toast } from "sonner";
 import { Calendar, Clock, Mail, Plus, Trash2, Send } from "lucide-react";
 import {
@@ -121,13 +122,11 @@ export default function RelatoriosAgendados() {
 
   const handleEnviarAgora = async (rel: RelatorioAgendado) => {
     try {
-      await supabase.functions.invoke("send-email-alert", {
-        body: {
-          type: "scheduled_report",
-          reportType: rel.tipo,
-          recipients: rel.destinatarios,
-          reportName: rel.nome,
-        },
+      await invokeFn("send-email-alert", {
+        type: "scheduled_report",
+        reportType: rel.tipo,
+        recipients: rel.destinatarios,
+        reportName: rel.nome,
       });
       await supabase
         .from("relatorios_agendados")

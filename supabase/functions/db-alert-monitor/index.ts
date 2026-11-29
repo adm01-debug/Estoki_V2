@@ -11,6 +11,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { withLogging, type Logger } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { erroInterno } from "../_shared/envelope.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -18,9 +19,20 @@ const SUPABASE_ANON_KEY =
   Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
 const METRICS_TOKEN = Deno.env.get("METRICS_TOKEN") ?? "";
 
-const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
+/** Lazy: criar no topo quebra o import do módulo (e os contract tests) sem env. */
+// deno-lint-ignore no-explicit-any
+let _admin: any = null;
+function adminClient() {
+  if (!_admin) {
+    if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+      throw new Error("SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY ausentes");
+    }
+    _admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  }
+  return _admin;
+}
 
 /** Limites configuráveis pelo chamador; defaults = contrato do item P2 #27. */
 export const DbAlertMonitorSchema = z.object({
@@ -46,7 +58,7 @@ async function authorize(req: Request): Promise<boolean> {
   });
   const { data, error } = await userClient.auth.getUser();
   if (error || !data?.user) return false;
-  const { data: roles } = await admin.from("user_roles").select("role").eq("user_id", data.user.id);
+  const { data: roles } = await adminClient().from("user_roles").select("role").eq("user_id", data.user.id);
   return (roles ?? []).some((r: { role: string }) => r.role === "admin");
 }
 
@@ -69,14 +81,14 @@ const handler = async (req: Request, log: Logger): Promise<Response> => {
   }
 
   const { walLimitMb, rollbackRatio } = parsed.data;
-  const { data, error } = await admin.rpc("check_db_alert_thresholds", {
+  const { data, error } = await adminClient().rpc("check_db_alert_thresholds", {
     p_wal_limit_mb: walLimitMb,
     p_rollback_ratio: rollbackRatio,
   });
 
   if (error) {
     log.error("db_alert.rpc_failed", { error: error.message });
-    return new Response(JSON.stringify({ error: error.message }), { status: 500, headers });
+    return erroInterno(req, error.message, "db-alert-monitor");
   }
 
   const result = data as Record<string, unknown>;

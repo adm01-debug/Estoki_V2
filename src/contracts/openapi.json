@@ -145,6 +145,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
           }
         }
       }
@@ -220,6 +223,9 @@
         "responses": {
           "200": {
             "description": "Resposta do assistente"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
           }
         }
       }
@@ -1335,6 +1341,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
@@ -1476,6 +1485,9 @@
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"
@@ -1943,6 +1955,9 @@
         "responses": {
           "200": {
             "description": "Boleto gerado"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
           }
         }
       }
@@ -2396,6 +2411,9 @@
         "responses": {
           "200": {
             "description": "Cotações"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
           }
         }
       }
@@ -6180,6 +6198,9 @@
                 }
               }
             }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
           }
         }
       }
@@ -7014,6 +7035,9 @@
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
           }
         }
       }
@@ -8169,6 +8193,9 @@
         "responses": {
           "200": {
             "description": "Item confirmado"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
           }
         }
       }
@@ -8352,6 +8379,9 @@
         "responses": {
           "200": {
             "description": "PIX gerado"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
           }
         }
       }
@@ -11839,6 +11869,9 @@
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
           }
         }
       }
@@ -13129,6 +13162,16 @@
             }
           }
         }
+      },
+      "ValidationError": {
+        "description": "JSON valido que viola o schema (envelope de validacao)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ValidationError"
+            }
+          }
+        }
       }
     },
     "schemas": {
@@ -13371,6 +13414,63 @@
           "context": {
             "type": "object",
             "additionalProperties": true
+          }
+        }
+      },
+      "FieldError": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Campo que falhou na validacao"
+          },
+          "code": {
+            "type": "string",
+            "description": "Codigo do zod, ex.: too_small"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "example": "validation_error"
+              },
+              "message": {
+                "type": "string",
+                "example": "Payload invalido"
+              }
+            }
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          },
+          "details": {
+            "type": "object",
+            "description": "Mapa campo -> mensagens (compatibilidade com validateInput)",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "request_id": {
+            "type": "string",
+            "description": "Correlaciona com o log da funcao"
           }
         }
       }

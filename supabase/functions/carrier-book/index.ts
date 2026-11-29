@@ -2,7 +2,8 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { CarrierBookSchema, validateInput } from "../_shared/schemas.ts";
+import { CarrierBookSchema } from "../_shared/schemas.ts";
+import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -26,18 +27,12 @@ serve(async (req) => {
       });
     }
 
-    const body = await req.json();
-    const v = validateInput(CarrierBookSchema, body);
-    if (!v.success) {
-      return new Response(JSON.stringify({ error: v.error, details: v.details }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
+    const corpo = await corpoValidado(req, CarrierBookSchema);
+    if (!corpo.ok) return corpo.resposta;
     const result = {
       success: true,
       function: "carrier-book",
-      data: v.data,
+      data: corpo.data,
       timestamp: new Date().toISOString(),
     };
 
@@ -45,9 +40,6 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, error, "carrier-book");
   }
 });

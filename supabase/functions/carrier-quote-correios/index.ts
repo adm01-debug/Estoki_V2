@@ -3,6 +3,7 @@ import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { CarrierQuoteSchema, validateInput } from "../_shared/schemas.ts";
 import { hasCredentials, quote as correiosQuote, MissingCredentialsError } from "../_shared/correios.ts";
+import { erroInterno } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -78,9 +79,6 @@ serve(async (req) => {
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, error.message, "carrier-quote-correios");
   }
 });

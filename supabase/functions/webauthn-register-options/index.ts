@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { usuarioDaSessao } from "../_shared/auth.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
 import { buildRegistrationOptions, resolveRp } from "../_shared/webauthn.ts";
@@ -23,10 +24,7 @@ serve(async (req) => {
     const __raw = await req.json().catch(() => ({}));
     const __v = validateInput(GenericPayloadSchema, __raw);
     if (!__v.success) {
-      return new Response(JSON.stringify(__v), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
+      return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;

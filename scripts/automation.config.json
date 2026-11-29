@@ -106,6 +106,30 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/qa.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-gen-openapi",
+      "kind": "legacy",
+      "files": ["scripts/gen-openapi.mjs", "scripts/gen-openapi.test.mjs"],
+      "manual": ["node", "scripts/gen-openapi.mjs", "--apply"],
+      "triggers": ["manual"],
+      "reason": "E-022 do PLANO_190: garante 422 e os schemas ValidationError no openapi.json. Idempotente; --check falha se o arquivo estiver desatualizado."
+    },
+    {
+      "id": "legacy-codemod-422",
+      "kind": "legacy",
+      "files": ["scripts/codemod-422.mjs"],
+      "manual": ["node", "scripts/codemod-422.mjs"],
+      "triggers": ["manual"],
+      "reason": "E-019 do PLANO_190: migracao do 400 para o 422. Rodado em 109 funcoes; fica para regerar quando houver funcao nova com o bloco antigo."
+    },
+    {
+      "id": "legacy-gen-contract-test",
+      "kind": "legacy",
+      "files": ["scripts/gen-contract-test.mjs"],
+      "manual": ["node", "scripts/gen-contract-test.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gerador de contract test; uso manual por funcao e documentado em docs/agentes/edge-functions.md. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-1a99e6dc5a08297b",
       "kind": "legacy",
       "files": ["scripts/check-eventos-triagem.cjs"],

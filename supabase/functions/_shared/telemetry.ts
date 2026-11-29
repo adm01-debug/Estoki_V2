@@ -16,7 +16,7 @@ export const trace = async <T>(name: string, fn: () => Promise<T>): Promise<T> =
   } catch (error) {
     const duration = performance.now() - start;
     console.error(
-      `[telemetry] span="${name}" duration_ms=${duration.toFixed(2)} status=error error="${error.message}"`
+      `[telemetry] span="${name}" duration_ms=${duration.toFixed(2)} status=error error="${error instanceof Error ? error.message : String(error)}"`
     );
     throw error;
   }

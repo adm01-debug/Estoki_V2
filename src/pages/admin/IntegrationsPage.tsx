@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { supabase } from "@/integrations/supabase/client";
 import { CatalogoMestreCard } from "@/components/integracoes/CatalogoMestreCard";
 import { toast } from "@/hooks/use-toast";
+import { invokeFn, mensagemParaUsuario } from "@/lib/edge/invoke";
 
 type IntegrationKind = "sap" | "totvs" | "amazon" | "mercado-livre" | "ifood" | "rappi";
 
@@ -114,8 +114,7 @@ export default function IntegrationsPage() {
     if (def.kind === "rappi") body.credentials = { api_key: cfg.cred };
 
     try {
-      const { data, error } = await supabase.functions.invoke(def.fn, { body });
-      if (error) throw error;
+      const data = await invokeFn(def.fn, body);
       const d = (data ?? {}) as { success?: boolean; error?: string; data?: unknown; ok?: boolean };
       if (d.success === true || d.ok === true) {
         setResults((r) => ({
@@ -131,7 +130,7 @@ export default function IntegrationsPage() {
         }));
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
+      const msg = mensagemParaUsuario(err);
       setResults((r) => ({ ...r, [def.kind]: { ok: false, detail: msg } }));
     } finally {
       setTesting(null);
