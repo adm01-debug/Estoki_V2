@@ -88,7 +88,7 @@ const handler = async (req: Request, log: Logger): Promise<Response> => {
 
   if (error) {
     log.error("db_alert.rpc_failed", { error: error.message });
-    return erroInterno(req, "db-alert-monitor", error.message);;
+    return erroInterno(req, error.message, "db-alert-monitor");
   }
 
   const result = data as Record<string, unknown>;

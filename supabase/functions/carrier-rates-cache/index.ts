@@ -46,6 +46,6 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    return erroInterno(req, "carrier-rates-cache", error.message);;
+    return erroInterno(req, error.message, "carrier-rates-cache");
   }
 });

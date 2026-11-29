@@ -102,6 +102,6 @@ serve(async (req) => {
     );
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
-    return erroInterno(req, "carrier-track", msg);;
+    return erroInterno(req, msg, "carrier-track");
   }
 });

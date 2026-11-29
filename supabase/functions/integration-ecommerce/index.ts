@@ -17,6 +17,6 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (e) {
-    return erroInterno(req, "integration-ecommerce", String((e as Error)?.message ?? e));;
+    return erroInterno(req, String((e as Error)?.message ?? e), "integration-ecommerce");
   }
 });

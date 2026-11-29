@@ -61,6 +61,6 @@ serve(async (req) => {
     );
   } catch (error) {
     console.error("Inventory Transfer error:", error);
-    return erroInterno(req, "inventory-transfer", error.message);;
+    return erroInterno(req, error.message, "inventory-transfer");
   }
 });

@@ -56,6 +56,6 @@ Deno.serve(async (req) => {
       }
     );
   } catch (error) {
-    return erroInterno(req, "cleanup-old-data", error.message);;
+    return erroInterno(req, error.message, "cleanup-old-data");
   }
 });

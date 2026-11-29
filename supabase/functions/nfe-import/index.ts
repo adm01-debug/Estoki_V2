@@ -122,6 +122,6 @@ serve(async (req) => {
     );
   } catch (error) {
     console.error("NFE Import error:", error);
-    return erroInterno(req, "nfe-import", error.message);;
+    return erroInterno(req, error.message, "nfe-import");
   }
 });

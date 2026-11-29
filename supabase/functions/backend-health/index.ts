@@ -185,6 +185,6 @@ Deno.serve(async (req) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (e) {
-    return erroInterno(req, "backend-health", e instanceof Error ? e.message : String(e));;
+    return erroInterno(req, e instanceof Error ? e.message : String(e), "backend-health");
   }
 });

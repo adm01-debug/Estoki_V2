@@ -263,6 +263,6 @@ Deno.serve(async (req) => {
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Erro ao gerar desafios:", errorMessage);
-    return erroInterno(req, "gerar-desafios-diarios", errorMessage);
+    return erroInterno(req, errorMessage, "gerar-desafios-diarios");
   }
 });

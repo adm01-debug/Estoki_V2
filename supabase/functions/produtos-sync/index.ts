@@ -342,6 +342,6 @@ serve(async (req) => {
   } catch (erro) {
     const mensagem = erro instanceof Error ? erro.message : String(erro);
     console.error("produtos-sync:", mensagem);
-    return erroInterno(req, "produtos-sync", mensagem);
+    return erroInterno(req, mensagem, "produtos-sync");
   }
 });

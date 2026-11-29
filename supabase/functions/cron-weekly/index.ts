@@ -85,6 +85,6 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    return erroInterno(req, "cron-weekly", error instanceof Error ? error.message : String(error));;
+    return erroInterno(req, error instanceof Error ? error.message : String(error), "cron-weekly");
   }
 });

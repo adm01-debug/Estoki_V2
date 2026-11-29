@@ -47,6 +47,6 @@ serve(async (req) => {
 
     return new Response(JSON.stringify({ success: true, quotes }), { headers });
   } catch (error) {
-    return erroInterno(req, "carrier-quote", error.message);;
+    return erroInterno(req, error.message, "carrier-quote");
   }
 });

@@ -17,6 +17,6 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (e) {
-    return erroInterno(req, "notification-whatsapp", e.message);;
+    return erroInterno(req, e.message, "notification-whatsapp");
   }
 });

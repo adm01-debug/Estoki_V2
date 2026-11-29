@@ -186,6 +186,6 @@ Deno.serve(async (req) => {
     }
   );
   } catch (e) {
-    return erroInterno(req, "simulation-test", e instanceof Error ? e.message : String(e));;
+    return erroInterno(req, e instanceof Error ? e.message : String(e), "simulation-test");
   }
 });

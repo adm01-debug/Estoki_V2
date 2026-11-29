@@ -53,6 +53,6 @@ serve(async (req) => {
 
     return new Response(JSON.stringify({ shipment }), { headers });
   } catch (error) {
-    return erroInterno(req, "create-shipment", error.message);;
+    return erroInterno(req, error.message, "create-shipment");
   }
 });

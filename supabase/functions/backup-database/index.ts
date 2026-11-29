@@ -59,6 +59,6 @@ Deno.serve(async (req) => {
       }
     );
   } catch (error) {
-    return erroInterno(req, "backup-database", error instanceof Error ? error.message : String(error));;
+    return erroInterno(req, error instanceof Error ? error.message : String(error), "backup-database");
   }
 });

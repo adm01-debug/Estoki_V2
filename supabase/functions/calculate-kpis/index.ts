@@ -48,6 +48,6 @@ Deno.serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    return erroInterno(req, "calculate-kpis", error.message);;
+    return erroInterno(req, error.message, "calculate-kpis");
   }
 });
