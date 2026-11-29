@@ -563,9 +563,7 @@ const PENDENCIAS = [
     arquivo: "20261130140000_UI_pagamentos_registro.sql",
     nome: "pagamentos_registro",
     aplicado: "to_regclass('public.pagamentos') is not null",
-    dependencias: [
-      ["public.pagamentos", "to_regclass('public.pagamentos') is not null"],
-    ],
+    dependencias: [],
   },
 ];
 
