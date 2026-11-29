@@ -116,7 +116,9 @@ jobs:
           CFG=supabase/functions/deno.json
           deno check --config "$CFG" supabase/functions/_shared/*.ts
           deno test --config "$CFG" --allow-all --node-modules-dir=none supabase/functions/_shared/
-        continue-on-error: true
+          # contract*: contrato HTTP de cada funcao, gerado por scripts/gen-contract-test.mjs (E-006).
+          find supabase/functions -name 'contract*.ts' -not -path '*/_shared/*' -print0 \
+            | xargs -0 deno test --config "$CFG" --allow-all --node-modules-dir=none
 
       - name: E2E smoke (Playwright)
         id: e2e
