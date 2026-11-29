@@ -106,6 +106,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/qa.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-gen-contract-test",
+      "kind": "legacy",
+      "files": ["scripts/gen-contract-test.mjs"],
+      "manual": ["node", "scripts/gen-contract-test.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gerador de contract test; uso manual por funcao e documentado em docs/agentes/edge-functions.md. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-1a99e6dc5a08297b",
       "kind": "legacy",
       "files": ["scripts/check-eventos-triagem.cjs"],
