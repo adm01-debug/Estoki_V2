@@ -1,9 +1,9 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { AiAssistantSchema, validateInput } from "../_shared/schemas.ts";
+import { AiAssistantSchema } from "../_shared/schemas.ts";
 import { exigirSessao } from "../_shared/auth.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -13,10 +13,9 @@ serve(async (req) => {
   if (recusaSemSessao) return recusaSemSessao;
 
   try {
-    const body = await req.json();
-    const v = validateInput(AiAssistantSchema, body);
-    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
-    const { message, context } = v.data;
+    const corpo = await corpoValidado(req, AiAssistantSchema);
+    if (!corpo.ok) return corpo.resposta;
+    const { message, context } = corpo.data;
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
 
     if (!apiKey) {
@@ -70,9 +69,6 @@ Quando possível, forneça números específicos e ações concretas.`;
     });
   } catch (error) {
     console.error("AI Assistant error:", error);
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, error, "ai-assistant");
   }
 });

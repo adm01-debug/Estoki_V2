@@ -3,9 +3,9 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { WebhookEventSchema, validateInput } from "../_shared/schemas.ts";
+import { WebhookEventSchema } from "../_shared/schemas.ts";
 import { rateLimit, rateLimitResponse, RateLimitPresets } from "../_shared/rate-limit.ts";
-import { semValidacao, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { semValidacao, erroInterno, metodoNaoPermitido, corpoValidado } from "../_shared/envelope.ts";
 
 const jsonResponse = (body: unknown, status = 200, request?: Request) =>
   new Response(JSON.stringify(body), {
@@ -37,14 +37,10 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "Unauthorized" }, 401, req);
     }
 
-    const body = await req.json();
-    const validation = validateInput(WebhookEventSchema, body);
+    const corpo = await corpoValidado(req, WebhookEventSchema);
+    if (!corpo.ok) return corpo.resposta;
 
-    if (!validation.success) {
-      return semValidacao(req, validation.details ?? {}, "Dados invalidos");
-    }
-
-    const { event, data } = validation.data;
+    const { event, data } = corpo.data;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,

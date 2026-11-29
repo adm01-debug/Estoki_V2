@@ -2,9 +2,9 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { usuarioDaSessao, veioDoInterno } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { RegisterSchema, validateInput } from "../_shared/schemas.ts";
+import { RegisterSchema } from "../_shared/schemas.ts";
 import { rateLimit, rateLimitResponse, RateLimitPresets } from "../_shared/rate-limit.ts";
-import { metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
+import { metodoNaoPermitido, semValidacao, corpoValidado } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: getCorsHeaders(req) });
@@ -38,16 +38,10 @@ serve(async (req) => {
       }
     }
 
-    const body = await req.json();
-    const validation = validateInput(RegisterSchema, body);
-    if (!validation.success) {
-      return new Response(
-        JSON.stringify({ error: validation.error, details: validation.details }),
-        { status: 400, headers }
-      );
-    }
+    const corpo = await corpoValidado(req, RegisterSchema);
+    if (!corpo.ok) return corpo.resposta;
 
-    const { email, password, nome } = validation.data;
+    const { email, password, nome } = corpo.data;
     // createUser (admin) pula a verificacao por e-mail. Com email_confirm: true,
     // qualquer visitante criava conta ja confirmada sem nunca provar posse do
     // endereco. O app nao usa esta function (o cadastro real e auth.signUp em

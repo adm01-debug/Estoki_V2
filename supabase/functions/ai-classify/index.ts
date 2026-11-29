@@ -1,18 +1,17 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { AiClassifySchema, validateInput } from "../_shared/schemas.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { AiClassifySchema } from "../_shared/schemas.ts";
+import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const semSessao = await exigirSessao(req);
   if (semSessao) return semSessao;
   try {
-    const body = await req.json();
-    const v = validateInput(AiClassifySchema, body);
-    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
-    const { text, categories } = v.data;
+    const corpo = await corpoValidado(req, AiClassifySchema);
+    if (!corpo.ok) return corpo.resposta;
+    const { text, categories } = corpo.data;
     const prompt = `Classifique o seguinte texto em uma das categorias: ${categories.join(", ")}.\n\nTexto: "${text}"\n\nResponda apenas com o nome da categoria.`;
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
@@ -33,9 +32,6 @@ serve(async (req) => {
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 400,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, error, "ai-classify");
   }
 });

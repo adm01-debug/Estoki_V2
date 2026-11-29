@@ -1,18 +1,17 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { AiEmbeddingSchema, validateInput } from "../_shared/schemas.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { AiEmbeddingSchema } from "../_shared/schemas.ts";
+import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const semSessao = await exigirSessao(req);
   if (semSessao) return semSessao;
   try {
-    const body = await req.json();
-    const v = validateInput(AiEmbeddingSchema, body);
-    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
-    const { text, model = "text-embedding-ada-002" } = v.data;
+    const corpo = await corpoValidado(req, AiEmbeddingSchema);
+    if (!corpo.ok) return corpo.resposta;
+    const { text, model = "text-embedding-ada-002" } = corpo.data;
     const response = await fetch("https://api.openai.com/v1/embeddings", {
       method: "POST",
       headers: {
@@ -30,9 +29,6 @@ serve(async (req) => {
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 400,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, error, "ai-embedding");
   }
 });

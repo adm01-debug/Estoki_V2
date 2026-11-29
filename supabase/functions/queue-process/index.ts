@@ -3,8 +3,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { GenericPayloadSchema } from "../_shared/schemas.ts";
+import { semValidacao, corpoValidado } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -20,10 +20,9 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    const __raw = await req.json();
-    const __v = validateInput(GenericPayloadSchema, __raw);
-    if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
-    const { queue_name, batch_size = 10, worker_id } = __raw;
+    const corpo = await corpoValidado(req, GenericPayloadSchema);
+    if (!corpo.ok) return corpo.resposta;
+    const { queue_name, batch_size = 10, worker_id } = corpo.data;
 
     // Buscar jobs pendentes
     const { data: jobs, error: fetchError } = await supabase
