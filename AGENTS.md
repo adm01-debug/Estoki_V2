@@ -4,6 +4,18 @@ Regras do dono para qualquer agente de IA; vencem `docs/` (histórico) e `CONTRI
 Detalhe em `docs/agentes/<tema>.md`, citado aqui como "ler quando <situação>"; divergiu da realidade →
 corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, commit, PR.
 
+## Onde fica o código nesta máquina (regra do dono)
+
+- Clone oficial: `~/projetos/Estoki_V2`. **Não trabalhe nele**: pode ser espelho da `main`, sobrescrito por rotina automática.
+- Trabalho local: **worktree em `~/projetos/_worktrees/Estoki_V2/<nome-curto>`**:
+  `git -C ~/projetos/Estoki_V2 worktree add ~/projetos/_worktrees/Estoki_V2/<nome> -b <branch> origin/main`
+- **Proibido** criar clone ou worktree em `/tmp` (some no reboot), `~/` solto, `~/work`, `~/tmp`,
+  `~/hermes-workspaces`, `C:\`, `C:\Temp`, `D:\` ou dentro de pastas de app (`.copilot`, `.codex`).
+  Pasta fora do lugar se perde ou faz outro agente refazer o trabalho. No Claude Code um hook recusa
+  esses comandos; um vigia diário resgata para o repo oficial o que ficar fora do lugar.
+- Ao terminar: push da branch, PR e `git worktree remove <pasta>`. Não deixe commit só local.
+- Sessão de nuvem (cada sessão com o próprio clone) não usa esta máquina: branch nova basta.
+
 ## Postura
 
 - O dono não é dev: decide negócio; o agente executa a engenharia inteira via MCP. Nunca passo manual do
@@ -63,7 +75,7 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
   existente é somente leitura. Antes do push, confira que o último commit é seu.
 - PR aberta nos mesmos arquivos → pare e avise o dono (liste via `github_graphql`).
 - Branch de `main` atualizado: `claude/<fix|feat|chore|ci>-<slug>-<AAMMDD-HHMM>`. Sem carimbo não é aceito.
-  Trabalho local em worktree isolado (`git worktree add`), nunca `git checkout -b` no clone principal;
+  Trabalho local em worktree isolado (`git worktree add ~/projetos/_worktrees/Estoki_V2/<nome>`), nunca `git checkout -b` no clone principal;
   cleanup ao fim (`git worktree remove --force` + `git worktree prune`).
 - Commit PT-BR, 1 atômico, `<tipo>(<escopo>): <assunto>`; tipos `feat fix perf refactor test docs chore ci`.
   **Não há hook de commit** (`prepare` é no-op, sem `.husky/`, `.lintstagedrc*` é config morta) — é
