@@ -1,0 +1,158 @@
+npm notice run vite_react_shadcn_ts@0.0.0 test:e2e
+npm notice run playwright test --project=chromium --reporter=list
+[WebServer] npm notice run vite_react_shadcn_ts@0.0.0 build
+[WebServer] npm notice run vite build
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 600 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] npm notice run vite_react_shadcn_ts@0.0.0 preview
+[WebServer] npm notice run vite preview --port 4173 --strictPort
+
+Running 56 tests using 16 workers
+
+  ok  2 [chromium] › tests\e2e\auth-navigation.spec.ts:4:3 › Auth and Navigation Flow › Redirect to login when unauthenticated (3.1s)
+  ok  1 [chromium] › tests\e2e\auth-flow.spec.ts:4:3 › Fluxo crítico: autenticação › redireciona rotas protegidas para /auth quando deslogado (3.5s)
+  ok  7 [chromium] › tests\e2e\auth-navigation.spec.ts:46:3 › Auth and Navigation Flow › Protected Routes access control (3.8s)
+  ok 14 [chromium] › tests\e2e\a11y-smoke.spec.ts:22:3 › a11y: / has no critical/serious violations (5.7s)
+  ok  6 [chromium] › tests\e2e\basic-flow.spec.ts:14:3 › E2E: Fluxos Críticos do Sistema WMS › Módulo: Inventário (estoque) - navegação e renderização (6.8s)
+  ok 11 [chromium] › tests\e2e\a11y-smoke.spec.ts:22:3 › a11y: /auth has no critical/serious violations (7.2s)
+  ok  4 [chromium] › tests\e2e\auth-flow.spec.ts:18:3 › Fluxo crítico: autenticação › credenciais inválidas exibem mensagem de erro (7.5s)
+  ok 18 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth (4.3s)
+  ok  5 [chromium] › tests\e2e\export-reports.spec.ts:18:3 › Fluxo crítico: exportação de relatórios (admin) › rota /admin/auditoria existe e bloqueia perfil sem role admin (7.8s)
+  ok  9 [chromium] › tests\e2e\basic-flow.spec.ts:61:3 › E2E: Fluxos Críticos do Sistema WMS › Resiliência: Erro 404 e Navegação Segura (8.6s)
+  ok  3 [chromium] › tests\e2e\auth-flow.spec.ts:10:3 › Fluxo crítico: autenticação › sessão persistida no localStorage mantém acesso após reload (9.1s)
+  ok 15 [chromium] › tests\e2e\auth-navigation.spec.ts:56:3 › Auth and Navigation Flow › Navigation persistence after page refresh (9.1s)
+  ok 12 [chromium] › tests\e2e\global-search.spec.ts:25:3 › Fluxo crítico: busca global (Ctrl+K) › abre o dialog com Ctrl+K e fecha com Esc (9.6s)
+  ok 13 [chromium] › tests\e2e\global-search.spec.ts:35:3 › Fluxo crítico: busca global (Ctrl+K) › abre o dialog pelo clique no gatilho e fecha com Esc (9.7s)
+  ok 19 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth/login (6.2s)
+  ok 21 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth/reset-password (3.5s)
+  ok 20 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth/forgot-password (4.5s)
+  ok 17 [chromium] › tests\e2e\global-search.spec.ts:49:3 › Fluxo crítico: busca global (Ctrl+K) › prefetch do chunk GlobalSearchDialog dispara ao hover no gatilho (7.4s)
+  ok 22 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth/verify-email (3.2s)
+  ok 10 [chromium] › tests\e2e\auth-navigation.spec.ts:13:3 › Auth and Navigation Flow › Login and Logout Flow (11.8s)
+  ok 24 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /unauthorized (4.5s)
+  ok 23 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /2fa (4.9s)
+  ok 25 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza / (6.3s)
+  ok 29 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /relatorios (4.4s)
+  ok 30 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /kpis-operacionais (4.5s)
+  ok 31 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /produtividade (4.4s)
+  ok 27 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /monitor (5.5s)
+  ok 28 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /hub (5.2s)
+  ok 33 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /rastreabilidade (4.2s)
+  ok 32 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /alertas (4.4s)
+  ok 26 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /dashboard (6.1s)
+  ok 34 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /divergencias (4.6s)
+  ok 35 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /fornecedores (5.8s)
+  ok 37 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /trocas-dashboard (5.9s)
+  ok 38 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/simulacao (6.0s)
+  ok 42 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/auditoria (4.1s)
+  ok 36 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /trocas (6.7s)
+  ok 43 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/integracoes (4.1s)
+  ok 44 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/telemetria (4.2s)
+  ok 45 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /seguranca (4.2s)
+  ok 39 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/usuarios (4.7s)
+  ok 40 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/roles (4.6s)
+  ok 46 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /governanca (4.1s)
+  ok 41 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/configuracoes (4.6s)
+  ok 54 [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /picking renderiza sem crash (3.1s)
+  ok 53 [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /expedicao renderiza sem crash (3.1s)
+  ok 55 [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /kanban renderiza sem crash (3.1s)
+  ok 49 [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /recebimento renderiza sem crash (5.5s)
+  ok 52 [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /romaneios renderiza sem crash (3.2s)
+  ok 51 [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /estoque renderiza sem crash (3.5s)
+  ok 50 [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /triagem renderiza sem crash (3.9s)
+  x   8 [chromium] › tests\e2e\basic-flow.spec.ts:33:3 › E2E: Fluxos Críticos do Sistema WMS › Módulo: Recebimento - renderização do módulo (18.8s)
+  x  16 [chromium] › tests\e2e\basic-flow.spec.ts:49:3 › E2E: Fluxos Críticos do Sistema WMS › Módulo: Romaneios - verificação de entrega (18.8s)
+  ok 56 [chromium] › tests\e2e\wms-flow.spec.ts:140:1 › WMS: fluxo picking → expedição (navegação sequencial) (4.0s)
+  ok 47 [chromium] › tests\e2e\stress.spec.ts:21:3 › Testes de Carga e Estresse › simulação de múltiplas cargas ao dashboard (sequencial) (8.4s)
+  ok 48 [chromium] › tests\e2e\stress.spec.ts:39:3 › Testes de Carga e Estresse › estabilidade sob erro de rede (abort das queries) (11.5s)
+
+
+  1) [chromium] › tests\e2e\basic-flow.spec.ts:33:3 › E2E: Fluxos Críticos do Sistema WMS › Módulo: Recebimento - renderização do módulo 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText(/tentar novamente|importar nf-e|novo recebimento/i).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText(/tentar novamente|importar nf-e|novo recebimento/i).first() with timeout 10000ms
+      - waiting for getByText(/tentar novamente|importar nf-e|novo recebimento/i).first()
+
+
+      44 |     await expect(
+      45 |       page.getByText(/tentar novamente|importar nf-e|novo recebimento/i).first()
+    > 46 |     ).toBeVisible({ timeout: 10_000 });
+         |       ^
+      47 |   });
+      48 |
+      49 |   test("Módulo: Romaneios - verificação de entrega", async ({ authenticatedPage: page }) => {
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\basic-flow.spec.ts:46:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-5535f-to---renderização-do-módulo-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-5535f-to---renderização-do-módulo-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\basic-flow-E2E-Fluxos-Crít-5535f-to---renderização-do-módulo-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-5535f-to---renderização-do-módulo-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\basic-flow-E2E-Fluxos-Crít-5535f-to---renderização-do-módulo-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests\e2e\basic-flow.spec.ts:49:3 › E2E: Fluxos Críticos do Sistema WMS › Módulo: Romaneios - verificação de entrega 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText(/romaneios de entrega|erro ao carregar romaneios/i).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText(/romaneios de entrega|erro ao carregar romaneios/i).first() with timeout 10000ms
+      - waiting for getByText(/romaneios de entrega|erro ao carregar romaneios/i).first()
+
+
+      56 |     await expect(
+      57 |       page.getByText(/romaneios de entrega|erro ao carregar romaneios/i).first()
+    > 58 |     ).toBeVisible({ timeout: 10_000 });
+         |       ^
+      59 |   });
+      60 |
+      61 |   test("Resiliência: Erro 404 e Navegação Segura", async ({ authenticatedPage: page }) => {
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\basic-flow.spec.ts:58:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-66908-os---verificação-de-entrega-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-66908-os---verificação-de-entrega-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\basic-flow-E2E-Fluxos-Crít-66908-os---verificação-de-entrega-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-66908-os---verificação-de-entrega-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\basic-flow-E2E-Fluxos-Crít-66908-os---verificação-de-entrega-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › tests\e2e\basic-flow.spec.ts:33:3 › E2E: Fluxos Críticos do Sistema WMS › Módulo: Recebimento - renderização do módulo 
+    [chromium] › tests\e2e\basic-flow.spec.ts:49:3 › E2E: Fluxos Críticos do Sistema WMS › Módulo: Romaneios - verificação de entrega 
+  54 passed (1.0m)

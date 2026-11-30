@@ -1,0 +1,2809 @@
+npm notice run vite_react_shadcn_ts@0.0.0 test:e2e
+npm notice run playwright test --project=chromium --reporter=list
+[WebServer] npm notice run vite_react_shadcn_ts@0.0.0 build
+[WebServer] npm notice run vite build
+[WebServer] 
+[WebServer] (!) Some chunks are larger than 600 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] npm notice run vite_react_shadcn_ts@0.0.0 preview
+[WebServer] npm notice run vite preview --port 4173 --strictPort
+
+Running 56 tests using 16 workers
+
+  ok  4 [chromium] › tests\e2e\auth-flow.spec.ts:10:3 › Fluxo crítico: autenticação › sessão persistida no localStorage mantém acesso após reload (2.5s)
+  ok  3 [chromium] › tests\e2e\auth-navigation.spec.ts:56:3 › Auth and Navigation Flow › Navigation persistence after page refresh (2.7s)
+A11y violations: [ { id: 'aria-prohibited-attr', impact: 'serious', nodes: 1 } ]
+A11y violations: [ { id: 'aria-prohibited-attr', impact: 'serious', nodes: 1 } ]
+  x  18 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth (1.1s)
+  x  16 [chromium] › tests\e2e\a11y-smoke.spec.ts:22:3 › a11y: /auth has no critical/serious violations (4.4s)
+  x  13 [chromium] › tests\e2e\a11y-smoke.spec.ts:22:3 › a11y: / has no critical/serious violations (4.5s)
+  x  19 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth/login (707ms)
+  x   9 [chromium] › tests\e2e\auth-navigation.spec.ts:46:3 › Auth and Navigation Flow › Protected Routes access control (5.9s)
+  x   2 [chromium] › tests\e2e\auth-navigation.spec.ts:4:3 › Auth and Navigation Flow › Redirect to login when unauthenticated (5.9s)
+  x   1 [chromium] › tests\e2e\auth-flow.spec.ts:4:3 › Fluxo crítico: autenticação › redireciona rotas protegidas para /auth quando deslogado (6.0s)
+  x  20 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth/forgot-password (654ms)
+  x  21 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth/reset-password (548ms)
+  x  23 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /2fa (928ms)
+  x  22 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth/verify-email (1.1s)
+  x  24 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /unauthorized (992ms)
+  x  25 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza / (1.1s)
+  x  27 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /monitor (740ms)
+  x  26 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /dashboard (766ms)
+  x  10 [chromium] › tests\e2e\basic-flow.spec.ts:61:3 › E2E: Fluxos Críticos do Sistema WMS › Resiliência: Erro 404 e Navegação Segura (9.8s)
+  x  28 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /hub (940ms)
+  x  30 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /kpis-operacionais (816ms)
+  x  29 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /relatorios (1.0s)
+  x  31 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /produtividade (1.0s)
+  x  33 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /alertas (699ms)
+  x  32 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /rastreabilidade (713ms)
+  x  15 [chromium] › tests\e2e\global-search.spec.ts:25:3 › Fluxo crítico: busca global (Ctrl+K) › abre o dialog com Ctrl+K e fecha com Esc (11.5s)
+  x  14 [chromium] › tests\e2e\global-search.spec.ts:35:3 › Fluxo crítico: busca global (Ctrl+K) › abre o dialog pelo clique no gatilho e fecha com Esc (12.1s)
+  x  34 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /divergencias (841ms)
+  x  36 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /trocas-dashboard (825ms)
+  x  37 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /fornecedores (833ms)
+  x  11 [chromium] › tests\e2e\export-reports.spec.ts:18:3 › Fluxo crítico: exportação de relatórios (admin) › rota /admin/auditoria existe e bloqueia perfil sem role admin (12.3s)
+  x  35 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /trocas (1.1s)
+  x  38 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/simulacao (998ms)
+  x  40 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/usuarios (684ms)
+  x  39 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/roles (701ms)
+  x  17 [chromium] › tests\e2e\global-search.spec.ts:49:3 › Fluxo crítico: busca global (Ctrl+K) › prefetch do chunk GlobalSearchDialog dispara ao hover no gatilho (10.9s)
+  x  43 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/integracoes (961ms)
+  x  45 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/telemetria (817ms)
+  x  42 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/auditoria (799ms)
+  x  41 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/configuracoes (936ms)
+  x  46 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /governanca (928ms)
+  x  44 [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /seguranca (1.1s)
+  x  47 [chromium] › tests\e2e\stress.spec.ts:21:3 › Testes de Carga e Estresse › simulação de múltiplas cargas ao dashboard (sequencial) (16.0s)
+  x  49 [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /recebimento renderiza sem crash (16.3s)
+  x  50 [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /triagem renderiza sem crash (16.3s)
+  x   7 [chromium] › tests\e2e\auth-navigation.spec.ts:13:3 › Auth and Navigation Flow › Login and Logout Flow (30.7s)
+  x   8 [chromium] › tests\e2e\basic-flow.spec.ts:33:3 › E2E: Fluxos Críticos do Sistema WMS › Módulo: Recebimento - renderização do módulo (30.8s)
+  x   5 [chromium] › tests\e2e\auth-flow.spec.ts:18:3 › Fluxo crítico: autenticação › credenciais inválidas exibem mensagem de erro (30.8s)
+  x  12 [chromium] › tests\e2e\basic-flow.spec.ts:49:3 › E2E: Fluxos Críticos do Sistema WMS › Módulo: Romaneios - verificação de entrega (30.9s)
+  x   6 [chromium] › tests\e2e\basic-flow.spec.ts:14:3 › E2E: Fluxos Críticos do Sistema WMS › Módulo: Inventário (estoque) - navegação e renderização (30.8s)
+  x  51 [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /estoque renderiza sem crash (15.7s)
+  x  53 [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /picking renderiza sem crash (15.8s)
+  x  52 [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /romaneios renderiza sem crash (15.9s)
+  x  55 [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /kanban renderiza sem crash (15.8s)
+  x  54 [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /expedicao renderiza sem crash (16.0s)
+  x  56 [chromium] › tests\e2e\wms-flow.spec.ts:140:1 › WMS: fluxo picking → expedição (navegação sequencial) (16.0s)
+  x  48 [chromium] › tests\e2e\stress.spec.ts:39:3 › Testes de Carga e Estresse › estabilidade sob erro de rede (abort das queries) (30.7s)
+
+
+  1) [chromium] › tests\e2e\a11y-smoke.spec.ts:22:3 › a11y: / has no critical/serious violations ───
+
+    Error: Blocking a11y issues on /
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 47
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure ARIA attributes are not prohibited for an element's role",
+    +     "help": "Elements must only use permitted ARIA attributes",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/aria-prohibited-attr?application=playwright",
+    +     "id": "aria-prohibited-attr",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [],
+    +         "failureSummary": "Fix all of the following:
+    +   aria-label attribute cannot be used on a div with no valid role attribute.",
+    +         "html": "<div class=\"initial-loader\" aria-label=\"Carregando...\">",
+    +         "impact": "serious",
+    +         "none": Array [
+    +           Object {
+    +             "data": Object {
+    +               "messageKey": "noRoleSingular",
+    +               "nodeName": "div",
+    +               "prohibited": Array [
+    +                 "aria-label",
+    +               ],
+    +               "role": null,
+    +             },
+    +             "id": "aria-prohibited-attr",
+    +             "impact": "serious",
+    +             "message": "aria-label attribute cannot be used on a div with no valid role attribute.",
+    +             "relatedNodes": Array [],
+    +           },
+    +         ],
+    +         "target": Array [
+    +           ".initial-loader",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.aria",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      41 |       );
+      42 |     }
+    > 43 |     expect(blocking, `Blocking a11y issues on ${route}`).toEqual([]);
+         |                                                          ^
+      44 |   });
+      45 | }
+      46 |
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\a11y-smoke.spec.ts:43:58
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\a11y-smoke-a11y-has-no-critical-serious-violations-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\a11y-smoke-a11y-has-no-critical-serious-violations-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\a11y-smoke-a11y-has-no-critical-serious-violations-chromium\video-1.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\a11y-smoke-a11y-has-no-critical-serious-violations-chromium\error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\a11y-smoke-a11y-has-no-critical-serious-violations-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\a11y-smoke-a11y-has-no-critical-serious-violations-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests\e2e\a11y-smoke.spec.ts:22:3 › a11y: /auth has no critical/serious violations 
+
+    Error: Blocking a11y issues on /auth
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 47
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure ARIA attributes are not prohibited for an element's role",
+    +     "help": "Elements must only use permitted ARIA attributes",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/aria-prohibited-attr?application=playwright",
+    +     "id": "aria-prohibited-attr",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [],
+    +         "failureSummary": "Fix all of the following:
+    +   aria-label attribute cannot be used on a div with no valid role attribute.",
+    +         "html": "<div class=\"initial-loader\" aria-label=\"Carregando...\">",
+    +         "impact": "serious",
+    +         "none": Array [
+    +           Object {
+    +             "data": Object {
+    +               "messageKey": "noRoleSingular",
+    +               "nodeName": "div",
+    +               "prohibited": Array [
+    +                 "aria-label",
+    +               ],
+    +               "role": null,
+    +             },
+    +             "id": "aria-prohibited-attr",
+    +             "impact": "serious",
+    +             "message": "aria-label attribute cannot be used on a div with no valid role attribute.",
+    +             "relatedNodes": Array [],
+    +           },
+    +         ],
+    +         "target": Array [
+    +           ".initial-loader",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.aria",
+    +       "wcag2a",
+    +       "wcag412",
+    +       "EN-301-549",
+    +       "EN-9.4.1.2",
+    +       "RGAAv4",
+    +       "RGAA-7.1.1",
+    +     ],
+    +   },
+    + ]
+
+      41 |       );
+      42 |     }
+    > 43 |     expect(blocking, `Blocking a11y issues on ${route}`).toEqual([]);
+         |                                                          ^
+      44 |   });
+      45 | }
+      46 |
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\a11y-smoke.spec.ts:43:58
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\a11y-smoke-a11y-auth-has-no-critical-serious-violations-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\a11y-smoke-a11y-auth-has-no-critical-serious-violations-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\a11y-smoke-a11y-auth-has-no-critical-serious-violations-chromium\video-1.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\a11y-smoke-a11y-auth-has-no-critical-serious-violations-chromium\error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\a11y-smoke-a11y-auth-has-no-critical-serious-violations-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\a11y-smoke-a11y-auth-has-no-critical-serious-violations-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › tests\e2e\auth-flow.spec.ts:4:3 › Fluxo crítico: autenticação › redireciona rotas protegidas para /auth quando deslogado 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/auth/
+    Received string:  "http://localhost:4173/dashboard"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        13 × locator resolved to <html lang="pt-BR">…</html>
+           - unexpected value "http://localhost:4173/dashboard"
+
+
+      4 |   test("redireciona rotas protegidas para /auth quando deslogado", async ({ page }) => {
+      5 |     await page.goto("/dashboard");
+    > 6 |     await expect(page).toHaveURL(/\/auth/);
+        |                        ^
+      7 |     await expect(page.locator("#login-email")).toBeVisible();
+      8 |   });
+      9 |
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\auth-flow.spec.ts:6:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\auth-flow-Fluxo-crítico-au-9917a--para-auth-quando-deslogado-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\auth-flow-Fluxo-crítico-au-9917a--para-auth-quando-deslogado-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\auth-flow-Fluxo-crítico-au-9917a--para-auth-quando-deslogado-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\auth-flow-Fluxo-crítico-au-9917a--para-auth-quando-deslogado-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\auth-flow-Fluxo-crítico-au-9917a--para-auth-quando-deslogado-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium] › tests\e2e\auth-flow.spec.ts:18:3 › Fluxo crítico: autenticação › credenciais inválidas exibem mensagem de erro 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: page.fill: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('#login-email')
+
+
+      18 |   test("credenciais inválidas exibem mensagem de erro", async ({ page }) => {
+      19 |     await page.goto("/auth/login");
+    > 20 |     await page.fill("#login-email", "invalido@estoki.dev");
+         |                ^
+      21 |     await page.fill("#login-password", "senha-errada-999");
+      22 |     await page.click('button[type="submit"]');
+      23 |     // Erro pode aparecer como toast (sonner) ou texto na tela.
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\auth-flow.spec.ts:20:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\auth-flow-Fluxo-crítico-au-105b5-das-exibem-mensagem-de-erro-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\auth-flow-Fluxo-crítico-au-105b5-das-exibem-mensagem-de-erro-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\auth-flow-Fluxo-crítico-au-105b5-das-exibem-mensagem-de-erro-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\auth-flow-Fluxo-crítico-au-105b5-das-exibem-mensagem-de-erro-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\auth-flow-Fluxo-crítico-au-105b5-das-exibem-mensagem-de-erro-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [chromium] › tests\e2e\auth-navigation.spec.ts:4:3 › Auth and Navigation Flow › Redirect to login when unauthenticated 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /.*\/auth/
+    Received string:  "http://localhost:4173/dashboard"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        13 × locator resolved to <html lang="pt-BR">…</html>
+           - unexpected value "http://localhost:4173/dashboard"
+
+
+       7 |
+       8 |     // Should redirect to auth/login or auth
+    >  9 |     await expect(page).toHaveURL(/.*\/auth/);
+         |                        ^
+      10 |     await expect(page.locator("#login-email")).toBeVisible();
+      11 |   });
+      12 |
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\auth-navigation.spec.ts:9:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\auth-navigation-Auth-and-N-97deb--login-when-unauthenticated-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\auth-navigation-Auth-and-N-97deb--login-when-unauthenticated-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\auth-navigation-Auth-and-N-97deb--login-when-unauthenticated-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\auth-navigation-Auth-and-N-97deb--login-when-unauthenticated-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\auth-navigation-Auth-and-N-97deb--login-when-unauthenticated-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [chromium] › tests\e2e\auth-navigation.spec.ts:13:3 › Auth and Navigation Flow › Login and Logout Flow 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: page.fill: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('#login-email')
+
+
+      17 |     // 2. Fill login form (Mocking Supabase auth via local storage later if needed,
+      18 |     // but here we check UI elements and transitions)
+    > 19 |     await page.fill("#login-email", "admin@freightquest.com");
+         |                ^
+      20 |     await page.fill("#login-password", "password123");
+      21 |
+      22 |     // 3. Instead of real login which might fail without real backend,
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\auth-navigation.spec.ts:19:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\auth-navigation-Auth-and-N-e7537--Flow-Login-and-Logout-Flow-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\auth-navigation-Auth-and-N-e7537--Flow-Login-and-Logout-Flow-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\auth-navigation-Auth-and-N-e7537--Flow-Login-and-Logout-Flow-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\auth-navigation-Auth-and-N-e7537--Flow-Login-and-Logout-Flow-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\auth-navigation-Auth-and-N-e7537--Flow-Login-and-Logout-Flow-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [chromium] › tests\e2e\auth-navigation.spec.ts:46:3 › Auth and Navigation Flow › Protected Routes access control 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /.*\/auth/
+    Received string:  "http://localhost:4173/admin"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        13 × locator resolved to <html lang="pt-BR">…</html>
+           - unexpected value "http://localhost:4173/admin"
+
+
+      50 |     for (const route of protectedRoutes) {
+      51 |       await page.goto(route);
+    > 52 |       await expect(page).toHaveURL(/.*\/auth/);
+         |                          ^
+      53 |     }
+      54 |   });
+      55 |
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\auth-navigation.spec.ts:52:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\auth-navigation-Auth-and-N-73857-ected-Routes-access-control-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\auth-navigation-Auth-and-N-73857-ected-Routes-access-control-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\auth-navigation-Auth-and-N-73857-ected-Routes-access-control-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\auth-navigation-Auth-and-N-73857-ected-Routes-access-control-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\auth-navigation-Auth-and-N-73857-ected-Routes-access-control-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) [chromium] › tests\e2e\basic-flow.spec.ts:14:3 › E2E: Fluxos Críticos do Sistema WMS › Módulo: Inventário (estoque) - navegação e renderização 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('[data-tour=\'estoque\']').visible().first()
+
+
+       at fixtures\auth.ts:103
+
+      101 |   }
+      102 |   const link = page.locator(`[data-tour='${tour}']`).locator("visible=true").first();
+    > 103 |   await link.click();
+          |              ^
+      104 |   // Fecha o drawer se abriu (overlay claro ou navegação fecha via handleNavigate).
+      105 |   await page.waitForTimeout(300);
+      106 | }
+        at clickNavByTour (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\fixtures\auth.ts:103:14)
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\basic-flow.spec.ts:20:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-1299c----navegação-e-renderização-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-1299c----navegação-e-renderização-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\basic-flow-E2E-Fluxos-Crít-1299c----navegação-e-renderização-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-1299c----navegação-e-renderização-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\basic-flow-E2E-Fluxos-Crít-1299c----navegação-e-renderização-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) [chromium] › tests\e2e\basic-flow.spec.ts:33:3 › E2E: Fluxos Críticos do Sistema WMS › Módulo: Recebimento - renderização do módulo 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('[data-tour=\'recebimento\']').visible().first()
+
+
+       at fixtures\auth.ts:103
+
+      101 |   }
+      102 |   const link = page.locator(`[data-tour='${tour}']`).locator("visible=true").first();
+    > 103 |   await link.click();
+          |              ^
+      104 |   // Fecha o drawer se abriu (overlay claro ou navegação fecha via handleNavigate).
+      105 |   await page.waitForTimeout(300);
+      106 | }
+        at clickNavByTour (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\fixtures\auth.ts:103:14)
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\basic-flow.spec.ts:36:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-5535f-to---renderização-do-módulo-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-5535f-to---renderização-do-módulo-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\basic-flow-E2E-Fluxos-Crít-5535f-to---renderização-do-módulo-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-5535f-to---renderização-do-módulo-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\basic-flow-E2E-Fluxos-Crít-5535f-to---renderização-do-módulo-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  10) [chromium] › tests\e2e\basic-flow.spec.ts:49:3 › E2E: Fluxos Críticos do Sistema WMS › Módulo: Romaneios - verificação de entrega 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('[data-tour=\'romaneios\']').visible().first()
+
+
+       at fixtures\auth.ts:103
+
+      101 |   }
+      102 |   const link = page.locator(`[data-tour='${tour}']`).locator("visible=true").first();
+    > 103 |   await link.click();
+          |              ^
+      104 |   // Fecha o drawer se abriu (overlay claro ou navegação fecha via handleNavigate).
+      105 |   await page.waitForTimeout(300);
+      106 | }
+        at clickNavByTour (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\fixtures\auth.ts:103:14)
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\basic-flow.spec.ts:52:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-66908-os---verificação-de-entrega-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-66908-os---verificação-de-entrega-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\basic-flow-E2E-Fluxos-Crít-66908-os---verificação-de-entrega-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-66908-os---verificação-de-entrega-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\basic-flow-E2E-Fluxos-Crít-66908-os---verificação-de-entrega-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  11) [chromium] › tests\e2e\basic-flow.spec.ts:61:3 › E2E: Fluxos Críticos do Sistema WMS › Resiliência: Erro 404 e Navegação Segura 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: '404' })
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: '404' }) with timeout 8000ms
+      - waiting for getByRole('heading', { name: '404' })
+
+
+      61 |   test("Resiliência: Erro 404 e Navegação Segura", async ({ authenticatedPage: page }) => {
+      62 |     await page.goto("/rota-inexistente", { waitUntil: "domcontentloaded" });
+    > 63 |     await expect(page.getByRole("heading", { name: "404" })).toBeVisible({ timeout: 8000 });
+         |                                                              ^
+      64 |     const homeLink = page.getByRole("link", { name: "Return to Home" });
+      65 |     await expect(homeLink).toBeVisible();
+      66 |
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\basic-flow.spec.ts:63:62
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-36c26-Erro-404-e-Navegação-Segura-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-36c26-Erro-404-e-Navegação-Segura-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\basic-flow-E2E-Fluxos-Crít-36c26-Erro-404-e-Navegação-Segura-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\basic-flow-E2E-Fluxos-Crít-36c26-Erro-404-e-Navegação-Segura-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\basic-flow-E2E-Fluxos-Crít-36c26-Erro-404-e-Navegação-Segura-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  12) [chromium] › tests\e2e\export-reports.spec.ts:18:3 › Fluxo crítico: exportação de relatórios (admin) › rota /admin/auditoria existe e bloqueia perfil sem role admin 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Acesso Negado' })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Acesso Negado' }) with timeout 10000ms
+      - waiting for getByRole('heading', { name: 'Acesso Negado' })
+
+
+      31 |
+      32 |     // O guard de segurança renderiza o estado esperado para mock sem admin
+    > 33 |     await expect(page.getByRole("heading", { name: "Acesso Negado" })).toBeVisible({
+         |                                                                        ^
+      34 |       timeout: 10_000,
+      35 |     });
+      36 |
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\export-reports.spec.ts:33:72
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\export-reports-Fluxo-críti-6152e-queia-perfil-sem-role-admin-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\export-reports-Fluxo-críti-6152e-queia-perfil-sem-role-admin-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\export-reports-Fluxo-críti-6152e-queia-perfil-sem-role-admin-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\export-reports-Fluxo-críti-6152e-queia-perfil-sem-role-admin-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\export-reports-Fluxo-críti-6152e-queia-perfil-sem-role-admin-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  13) [chromium] › tests\e2e\global-search.spec.ts:25:3 › Fluxo crítico: busca global (Ctrl+K) › abre o dialog com Ctrl+K e fecha com Esc 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: /abrir busca global/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: /abrir busca global/i }).first() with timeout 10000ms
+      - waiting for getByRole('button', { name: /abrir busca global/i }).first()
+
+
+      18 |     await page.goto("/");
+      19 |     // Garante que o GlobalSearch montou e registrou os handlers (Ctrl+K e open-global-search).
+    > 20 |     await expect(page.getByRole("button", { name: /abrir busca global/i }).first()).toBeVisible({
+         |                                                                                     ^
+      21 |       timeout: 10000,
+      22 |     });
+      23 |   });
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\global-search.spec.ts:20:85
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\global-search-Fluxo-crític-67f4c--com-Ctrl-K-e-fecha-com-Esc-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\global-search-Fluxo-crític-67f4c--com-Ctrl-K-e-fecha-com-Esc-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\global-search-Fluxo-crític-67f4c--com-Ctrl-K-e-fecha-com-Esc-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\global-search-Fluxo-crític-67f4c--com-Ctrl-K-e-fecha-com-Esc-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\global-search-Fluxo-crític-67f4c--com-Ctrl-K-e-fecha-com-Esc-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  14) [chromium] › tests\e2e\global-search.spec.ts:35:3 › Fluxo crítico: busca global (Ctrl+K) › abre o dialog pelo clique no gatilho e fecha com Esc 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: /abrir busca global/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: /abrir busca global/i }).first() with timeout 10000ms
+      - waiting for getByRole('button', { name: /abrir busca global/i }).first()
+
+
+      18 |     await page.goto("/");
+      19 |     // Garante que o GlobalSearch montou e registrou os handlers (Ctrl+K e open-global-search).
+    > 20 |     await expect(page.getByRole("button", { name: /abrir busca global/i }).first()).toBeVisible({
+         |                                                                                     ^
+      21 |       timeout: 10000,
+      22 |     });
+      23 |   });
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\global-search.spec.ts:20:85
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\global-search-Fluxo-crític-86c22--no-gatilho-e-fecha-com-Esc-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\global-search-Fluxo-crític-86c22--no-gatilho-e-fecha-com-Esc-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\global-search-Fluxo-crític-86c22--no-gatilho-e-fecha-com-Esc-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\global-search-Fluxo-crític-86c22--no-gatilho-e-fecha-com-Esc-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\global-search-Fluxo-crític-86c22--no-gatilho-e-fecha-com-Esc-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  15) [chromium] › tests\e2e\global-search.spec.ts:49:3 › Fluxo crítico: busca global (Ctrl+K) › prefetch do chunk GlobalSearchDialog dispara ao hover no gatilho 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: /abrir busca global/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: /abrir busca global/i }).first() with timeout 10000ms
+      - waiting for getByRole('button', { name: /abrir busca global/i }).first()
+
+
+      18 |     await page.goto("/");
+      19 |     // Garante que o GlobalSearch montou e registrou os handlers (Ctrl+K e open-global-search).
+    > 20 |     await expect(page.getByRole("button", { name: /abrir busca global/i }).first()).toBeVisible({
+         |                                                                                     ^
+      21 |       timeout: 10000,
+      22 |     });
+      23 |   });
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\global-search.spec.ts:20:85
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\global-search-Fluxo-crític-2a119-dispara-ao-hover-no-gatilho-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\global-search-Fluxo-crític-2a119-dispara-ao-hover-no-gatilho-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\global-search-Fluxo-crític-2a119-dispara-ao-hover-no-gatilho-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\global-search-Fluxo-crític-2a119-dispara-ao-hover-no-gatilho-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\global-search-Fluxo-crític-2a119-dispara-ao-hover-no-gatilho-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  16) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-cabbf-review-build-renderiza-auth-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-cabbf-review-build-renderiza-auth-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-cabbf-review-build-renderiza-auth-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-cabbf-review-build-renderiza-auth-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-cabbf-review-build-renderiza-auth-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  17) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth/login 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        4 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Protocol error (Runtime.callFunctionOn): Internal server error, session closed.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-4f393--build-renderiza-auth-login-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-4f393--build-renderiza-auth-login-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-4f393--build-renderiza-auth-login-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-4f393--build-renderiza-auth-login-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-4f393--build-renderiza-auth-login-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  18) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth/forgot-password 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        4 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-0950a-deriza-auth-forgot-password-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-0950a-deriza-auth-forgot-password-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-0950a-deriza-auth-forgot-password-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-0950a-deriza-auth-forgot-password-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  19) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth/reset-password 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        3 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-31c09-nderiza-auth-reset-password-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-31c09-nderiza-auth-reset-password-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-31c09-nderiza-auth-reset-password-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-31c09-nderiza-auth-reset-password-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  20) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth/verify-email 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-b8050-renderiza-auth-verify-email-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-b8050-renderiza-auth-verify-email-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-b8050-renderiza-auth-verify-email-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-b8050-renderiza-auth-verify-email-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-b8050-renderiza-auth-verify-email-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  21) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /2fa 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-2cfa1-preview-build-renderiza-2fa-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-2cfa1-preview-build-renderiza-2fa-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-2cfa1-preview-build-renderiza-2fa-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-2cfa1-preview-build-renderiza-2fa-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-2cfa1-preview-build-renderiza-2fa-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  22) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /unauthorized 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-12218-uild-renderiza-unauthorized-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-12218-uild-renderiza-unauthorized-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-12218-uild-renderiza-unauthorized-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-12218-uild-renderiza-unauthorized-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-12218-uild-renderiza-unauthorized-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  23) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza / 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-31649-no-preview-build-renderiza--chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-31649-no-preview-build-renderiza--chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-31649-no-preview-build-renderiza--chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-31649-no-preview-build-renderiza--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-31649-no-preview-build-renderiza--chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  24) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /dashboard 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        4 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-02325-w-build-renderiza-dashboard-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-02325-w-build-renderiza-dashboard-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-02325-w-build-renderiza-dashboard-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-02325-w-build-renderiza-dashboard-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-02325-w-build-renderiza-dashboard-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  25) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /monitor 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        4 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-0633a-iew-build-renderiza-monitor-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-0633a-iew-build-renderiza-monitor-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-0633a-iew-build-renderiza-monitor-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-0633a-iew-build-renderiza-monitor-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-0633a-iew-build-renderiza-monitor-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  26) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /hub 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-255fa-preview-build-renderiza-hub-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-255fa-preview-build-renderiza-hub-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-255fa-preview-build-renderiza-hub-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-255fa-preview-build-renderiza-hub-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-255fa-preview-build-renderiza-hub-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  27) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /relatorios 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-acaa8--build-renderiza-relatorios-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-acaa8--build-renderiza-relatorios-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-acaa8--build-renderiza-relatorios-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-acaa8--build-renderiza-relatorios-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-acaa8--build-renderiza-relatorios-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  28) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /kpis-operacionais 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        4 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-26c30-renderiza-kpis-operacionais-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-26c30-renderiza-kpis-operacionais-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-26c30-renderiza-kpis-operacionais-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-26c30-renderiza-kpis-operacionais-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-26c30-renderiza-kpis-operacionais-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  29) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /produtividade 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-bb26f-ild-renderiza-produtividade-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-bb26f-ild-renderiza-produtividade-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-bb26f-ild-renderiza-produtividade-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-bb26f-ild-renderiza-produtividade-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-bb26f-ild-renderiza-produtividade-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  30) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /alertas 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        4 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-04a4a-iew-build-renderiza-alertas-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-04a4a-iew-build-renderiza-alertas-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-04a4a-iew-build-renderiza-alertas-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-04a4a-iew-build-renderiza-alertas-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-04a4a-iew-build-renderiza-alertas-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  31) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /rastreabilidade 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        4 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-6b30e-d-renderiza-rastreabilidade-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-6b30e-d-renderiza-rastreabilidade-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-6b30e-d-renderiza-rastreabilidade-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-6b30e-d-renderiza-rastreabilidade-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-6b30e-d-renderiza-rastreabilidade-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  32) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /divergencias 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-2731e-uild-renderiza-divergencias-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-2731e-uild-renderiza-divergencias-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-2731e-uild-renderiza-divergencias-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-2731e-uild-renderiza-divergencias-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-2731e-uild-renderiza-divergencias-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  33) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /fornecedores 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-30e49-uild-renderiza-fornecedores-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-30e49-uild-renderiza-fornecedores-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-30e49-uild-renderiza-fornecedores-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-30e49-uild-renderiza-fornecedores-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-30e49-uild-renderiza-fornecedores-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  34) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /trocas 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        4 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-27907-view-build-renderiza-trocas-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-27907-view-build-renderiza-trocas-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-27907-view-build-renderiza-trocas-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-27907-view-build-renderiza-trocas-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-27907-view-build-renderiza-trocas-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  35) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /trocas-dashboard 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-119f8--renderiza-trocas-dashboard-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-119f8--renderiza-trocas-dashboard-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-119f8--renderiza-trocas-dashboard-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-119f8--renderiza-trocas-dashboard-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-119f8--renderiza-trocas-dashboard-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  36) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/simulacao 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-b3dd9-d-renderiza-admin-simulacao-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-b3dd9-d-renderiza-admin-simulacao-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-b3dd9-d-renderiza-admin-simulacao-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-b3dd9-d-renderiza-admin-simulacao-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-b3dd9-d-renderiza-admin-simulacao-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  37) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/usuarios 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        4 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-0a2b6-ld-renderiza-admin-usuarios-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-0a2b6-ld-renderiza-admin-usuarios-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-0a2b6-ld-renderiza-admin-usuarios-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-0a2b6-ld-renderiza-admin-usuarios-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-0a2b6-ld-renderiza-admin-usuarios-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  38) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/roles 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        4 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-ea355-build-renderiza-admin-roles-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-ea355-build-renderiza-admin-roles-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-ea355-build-renderiza-admin-roles-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-ea355-build-renderiza-admin-roles-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-ea355-build-renderiza-admin-roles-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  39) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/configuracoes 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-eed7d-nderiza-admin-configuracoes-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-eed7d-nderiza-admin-configuracoes-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-eed7d-nderiza-admin-configuracoes-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-eed7d-nderiza-admin-configuracoes-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-eed7d-nderiza-admin-configuracoes-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  40) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/auditoria 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-11b91-d-renderiza-admin-auditoria-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-11b91-d-renderiza-admin-auditoria-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-11b91-d-renderiza-admin-auditoria-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-11b91-d-renderiza-admin-auditoria-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-11b91-d-renderiza-admin-auditoria-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  41) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/integracoes 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-74f58-renderiza-admin-integracoes-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-74f58-renderiza-admin-integracoes-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-74f58-renderiza-admin-integracoes-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-74f58-renderiza-admin-integracoes-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-74f58-renderiza-admin-integracoes-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  42) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/telemetria 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-38440--renderiza-admin-telemetria-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-38440--renderiza-admin-telemetria-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-38440--renderiza-admin-telemetria-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-38440--renderiza-admin-telemetria-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-38440--renderiza-admin-telemetria-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  43) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /seguranca 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-72a4d-w-build-renderiza-seguranca-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-72a4d-w-build-renderiza-seguranca-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-72a4d-w-build-renderiza-seguranca-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-72a4d-w-build-renderiza-seguranca-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-72a4d-w-build-renderiza-seguranca-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  44) [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /governanca 
+
+    Error: [pageerror] Export 'Activity' is not defined in module
+
+      82 |     page.on("pageerror", (err) => {
+      83 |       if (NOISY_PAGEERRORS.some((re) => re.test(err.message))) return;
+    > 84 |       throw new Error(`[pageerror] ${err.message}`);
+         |             ^
+      85 |     });
+      86 |   });
+      87 |
+        at _Page.<anonymous> (C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:84:13)
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        5 × locator resolved to <div id="root">…</div>
+          - unexpected value "empty"
+      - Test ended.
+
+
+      93 |
+      94 |       // Aguarda o root do React montar
+    > 95 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      96 |
+      97 |       // Garante que NÃO caiu no Error Boundary global
+      98 |       const errorBoundary = page.locator(
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\routes-smoke.spec.ts:95:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-d3a5f--build-renderiza-governanca-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-d3a5f--build-renderiza-governanca-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\routes-smoke-Smoke-todas-a-d3a5f--build-renderiza-governanca-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routes-smoke-Smoke-todas-a-d3a5f--build-renderiza-governanca-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routes-smoke-Smoke-todas-a-d3a5f--build-renderiza-governanca-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  45) [chromium] › tests\e2e\stress.spec.ts:21:3 › Testes de Carga e Estresse › simulação de múltiplas cargas ao dashboard (sequencial) 
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        33 × locator resolved to <div id="root">…</div>
+           - unexpected value "empty"
+
+
+      27 |     for (const url of urls) {
+      28 |       await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20_000 });
+    > 29 |       await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+         |                                               ^
+      30 |       // Sem crash boundary após cada carga
+      31 |       await expect(page.locator("text=/Something went wrong/i")).toHaveCount(0);
+      32 |     }
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\stress.spec.ts:29:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\stress-Testes-de-Carga-e-E-d9e95-as-ao-dashboard-sequencial--chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\stress-Testes-de-Carga-e-E-d9e95-as-ao-dashboard-sequencial--chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\stress-Testes-de-Carga-e-E-d9e95-as-ao-dashboard-sequencial--chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\stress-Testes-de-Carga-e-E-d9e95-as-ao-dashboard-sequencial--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\stress-Testes-de-Carga-e-E-d9e95-as-ao-dashboard-sequencial--chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  46) [chromium] › tests\e2e\stress.spec.ts:39:3 › Testes de Carga e Estresse › estabilidade sob erro de rede (abort das queries) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Erro ao carregar estoque' })
+    Expected: visible
+    Timeout: 30000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Erro ao carregar estoque' }) with timeout 30000ms
+      - waiting for getByRole('heading', { name: 'Erro ao carregar estoque' })
+
+
+      47 |     // os retries com backoff esgotarem.
+      48 |     const h2 = page.getByRole("heading", { name: "Erro ao carregar estoque" });
+    > 49 |     await expect(h2).toBeVisible({ timeout: 30_000 });
+         |                      ^
+      50 |     await expect(page.getByRole("button", { name: "Tentar novamente" })).toBeVisible();
+      51 |   });
+      52 | });
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\stress.spec.ts:49:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\stress-Testes-de-Carga-e-E-fedfa--de-rede-abort-das-queries--chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\stress-Testes-de-Carga-e-E-fedfa--de-rede-abort-das-queries--chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\stress-Testes-de-Carga-e-E-fedfa--de-rede-abort-das-queries--chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\stress-Testes-de-Carga-e-E-fedfa--de-rede-abort-das-queries--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\stress-Testes-de-Carga-e-E-fedfa--de-rede-abort-das-queries--chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  47) [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /recebimento renderiza sem crash ────
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        33 × locator resolved to <div id="root">…</div>
+           - unexpected value "empty"
+
+
+      121 |
+      122 |     // Root montou (Suspense do lazy resolveu ou apresentou estado de erro próprio)
+    > 123 |     await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+          |                                             ^
+      124 |
+      125 |     // NÃO caiu no Error Boundary global
+      126 |     const boundary = page.locator("text=/Algo deu errado|Something went wrong/i").first();
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\wms-flow.spec.ts:123:45
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-recebimento-renderiza-sem-crash-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-recebimento-renderiza-sem-crash-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\wms-flow-WMS-rota-recebimento-renderiza-sem-crash-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-recebimento-renderiza-sem-crash-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\wms-flow-WMS-rota-recebimento-renderiza-sem-crash-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  48) [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /triagem renderiza sem crash ────────
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        33 × locator resolved to <div id="root">…</div>
+           - unexpected value "empty"
+
+
+      121 |
+      122 |     // Root montou (Suspense do lazy resolveu ou apresentou estado de erro próprio)
+    > 123 |     await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+          |                                             ^
+      124 |
+      125 |     // NÃO caiu no Error Boundary global
+      126 |     const boundary = page.locator("text=/Algo deu errado|Something went wrong/i").first();
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\wms-flow.spec.ts:123:45
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-triagem-renderiza-sem-crash-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-triagem-renderiza-sem-crash-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\wms-flow-WMS-rota-triagem-renderiza-sem-crash-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-triagem-renderiza-sem-crash-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\wms-flow-WMS-rota-triagem-renderiza-sem-crash-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  49) [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /estoque renderiza sem crash ────────
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        33 × locator resolved to <div id="root">…</div>
+           - unexpected value "empty"
+
+
+      121 |
+      122 |     // Root montou (Suspense do lazy resolveu ou apresentou estado de erro próprio)
+    > 123 |     await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+          |                                             ^
+      124 |
+      125 |     // NÃO caiu no Error Boundary global
+      126 |     const boundary = page.locator("text=/Algo deu errado|Something went wrong/i").first();
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\wms-flow.spec.ts:123:45
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-estoque-renderiza-sem-crash-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-estoque-renderiza-sem-crash-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\wms-flow-WMS-rota-estoque-renderiza-sem-crash-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-estoque-renderiza-sem-crash-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\wms-flow-WMS-rota-estoque-renderiza-sem-crash-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  50) [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /picking renderiza sem crash ────────
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        33 × locator resolved to <div id="root">…</div>
+           - unexpected value "empty"
+
+
+      121 |
+      122 |     // Root montou (Suspense do lazy resolveu ou apresentou estado de erro próprio)
+    > 123 |     await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+          |                                             ^
+      124 |
+      125 |     // NÃO caiu no Error Boundary global
+      126 |     const boundary = page.locator("text=/Algo deu errado|Something went wrong/i").first();
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\wms-flow.spec.ts:123:45
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-picking-renderiza-sem-crash-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-picking-renderiza-sem-crash-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\wms-flow-WMS-rota-picking-renderiza-sem-crash-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-picking-renderiza-sem-crash-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\wms-flow-WMS-rota-picking-renderiza-sem-crash-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  51) [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /romaneios renderiza sem crash ──────
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        33 × locator resolved to <div id="root">…</div>
+           - unexpected value "empty"
+
+
+      121 |
+      122 |     // Root montou (Suspense do lazy resolveu ou apresentou estado de erro próprio)
+    > 123 |     await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+          |                                             ^
+      124 |
+      125 |     // NÃO caiu no Error Boundary global
+      126 |     const boundary = page.locator("text=/Algo deu errado|Something went wrong/i").first();
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\wms-flow.spec.ts:123:45
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-romaneios-renderiza-sem-crash-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-romaneios-renderiza-sem-crash-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\wms-flow-WMS-rota-romaneios-renderiza-sem-crash-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-romaneios-renderiza-sem-crash-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\wms-flow-WMS-rota-romaneios-renderiza-sem-crash-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  52) [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /expedicao renderiza sem crash ──────
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        33 × locator resolved to <div id="root">…</div>
+           - unexpected value "empty"
+
+
+      121 |
+      122 |     // Root montou (Suspense do lazy resolveu ou apresentou estado de erro próprio)
+    > 123 |     await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+          |                                             ^
+      124 |
+      125 |     // NÃO caiu no Error Boundary global
+      126 |     const boundary = page.locator("text=/Algo deu errado|Something went wrong/i").first();
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\wms-flow.spec.ts:123:45
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-expedicao-renderiza-sem-crash-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-expedicao-renderiza-sem-crash-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\wms-flow-WMS-rota-expedicao-renderiza-sem-crash-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-expedicao-renderiza-sem-crash-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\wms-flow-WMS-rota-expedicao-renderiza-sem-crash-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  53) [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /kanban renderiza sem crash ─────────
+
+    Error: expect(locator).not.toBeEmpty() failed
+
+    Locator:  locator('#root')
+    Expected: not empty
+    Received: empty
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "not toBeEmpty" locator('#root') with timeout 15000ms
+      - waiting for locator('#root')
+        33 × locator resolved to <div id="root">…</div>
+           - unexpected value "empty"
+
+
+      121 |
+      122 |     // Root montou (Suspense do lazy resolveu ou apresentou estado de erro próprio)
+    > 123 |     await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+          |                                             ^
+      124 |
+      125 |     // NÃO caiu no Error Boundary global
+      126 |     const boundary = page.locator("text=/Algo deu errado|Something went wrong/i").first();
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\wms-flow.spec.ts:123:45
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-kanban-renderiza-sem-crash-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-kanban-renderiza-sem-crash-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\wms-flow-WMS-rota-kanban-renderiza-sem-crash-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-rota-kanban-renderiza-sem-crash-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\wms-flow-WMS-rota-kanban-renderiza-sem-crash-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  54) [chromium] › tests\e2e\wms-flow.spec.ts:140:1 › WMS: fluxo picking → expedição (navegação sequencial) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('navigation', { name: /breadcrumb/i })
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('navigation', { name: /breadcrumb/i }) with timeout 15000ms
+      - waiting for getByRole('navigation', { name: /breadcrumb/i })
+
+
+      145 |   // o breadcrumb é o shell estável e visível em todas as viewports.
+      146 |   const bc = page.getByRole("navigation", { name: /breadcrumb/i });
+    > 147 |   await expect(bc).toBeVisible({ timeout: 15_000 });
+          |                    ^
+      148 |   await expect(bc.getByText("Picking", { exact: true })).toBeVisible();
+      149 |
+      150 |   await page.goto("/expedicao", { waitUntil: "domcontentloaded", timeout: 20_000 });
+        at C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-40e170e1\estoki-main\tests\e2e\wms-flow.spec.ts:147:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-fluxo-picking-→-expedição-navegação-sequencial--chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-fluxo-picking-→-expedição-navegação-sequencial--chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\wms-flow-WMS-fluxo-picking-→-expedição-navegação-sequencial--chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\wms-flow-WMS-fluxo-picking-→-expedição-navegação-sequencial--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\wms-flow-WMS-fluxo-picking-→-expedição-navegação-sequencial--chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  54 failed
+    [chromium] › tests\e2e\a11y-smoke.spec.ts:22:3 › a11y: / has no critical/serious violations ────
+    [chromium] › tests\e2e\a11y-smoke.spec.ts:22:3 › a11y: /auth has no critical/serious violations 
+    [chromium] › tests\e2e\auth-flow.spec.ts:4:3 › Fluxo crítico: autenticação › redireciona rotas protegidas para /auth quando deslogado 
+    [chromium] › tests\e2e\auth-flow.spec.ts:18:3 › Fluxo crítico: autenticação › credenciais inválidas exibem mensagem de erro 
+    [chromium] › tests\e2e\auth-navigation.spec.ts:4:3 › Auth and Navigation Flow › Redirect to login when unauthenticated 
+    [chromium] › tests\e2e\auth-navigation.spec.ts:13:3 › Auth and Navigation Flow › Login and Logout Flow 
+    [chromium] › tests\e2e\auth-navigation.spec.ts:46:3 › Auth and Navigation Flow › Protected Routes access control 
+    [chromium] › tests\e2e\basic-flow.spec.ts:14:3 › E2E: Fluxos Críticos do Sistema WMS › Módulo: Inventário (estoque) - navegação e renderização 
+    [chromium] › tests\e2e\basic-flow.spec.ts:33:3 › E2E: Fluxos Críticos do Sistema WMS › Módulo: Recebimento - renderização do módulo 
+    [chromium] › tests\e2e\basic-flow.spec.ts:49:3 › E2E: Fluxos Críticos do Sistema WMS › Módulo: Romaneios - verificação de entrega 
+    [chromium] › tests\e2e\basic-flow.spec.ts:61:3 › E2E: Fluxos Críticos do Sistema WMS › Resiliência: Erro 404 e Navegação Segura 
+    [chromium] › tests\e2e\export-reports.spec.ts:18:3 › Fluxo crítico: exportação de relatórios (admin) › rota /admin/auditoria existe e bloqueia perfil sem role admin 
+    [chromium] › tests\e2e\global-search.spec.ts:25:3 › Fluxo crítico: busca global (Ctrl+K) › abre o dialog com Ctrl+K e fecha com Esc 
+    [chromium] › tests\e2e\global-search.spec.ts:35:3 › Fluxo crítico: busca global (Ctrl+K) › abre o dialog pelo clique no gatilho e fecha com Esc 
+    [chromium] › tests\e2e\global-search.spec.ts:49:3 › Fluxo crítico: busca global (Ctrl+K) › prefetch do chunk GlobalSearchDialog dispara ao hover no gatilho 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth/login 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth/forgot-password 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth/reset-password 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /auth/verify-email 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /2fa 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /unauthorized 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza / 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /dashboard 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /monitor 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /hub 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /relatorios 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /kpis-operacionais 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /produtividade 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /alertas 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /rastreabilidade 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /divergencias 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /fornecedores 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /trocas 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /trocas-dashboard 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/simulacao 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/usuarios 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/roles 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/configuracoes 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/auditoria 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/integracoes 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /admin/telemetria 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /seguranca 
+    [chromium] › tests\e2e\routes-smoke.spec.ts:89:5 › Smoke: todas as rotas montam no preview/build › renderiza /governanca 
+    [chromium] › tests\e2e\stress.spec.ts:21:3 › Testes de Carga e Estresse › simulação de múltiplas cargas ao dashboard (sequencial) 
+    [chromium] › tests\e2e\stress.spec.ts:39:3 › Testes de Carga e Estresse › estabilidade sob erro de rede (abort das queries) 
+    [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /recebimento renderiza sem crash ──────
+    [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /triagem renderiza sem crash ──────────
+    [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /estoque renderiza sem crash ──────────
+    [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /picking renderiza sem crash ──────────
+    [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /romaneios renderiza sem crash ────────
+    [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /expedicao renderiza sem crash ────────
+    [chromium] › tests\e2e\wms-flow.spec.ts:86:3 › WMS: rota /kanban renderiza sem crash ───────────
+    [chromium] › tests\e2e\wms-flow.spec.ts:140:1 › WMS: fluxo picking → expedição (navegação sequencial) 
+  2 passed (1.2m)
