@@ -211,7 +211,7 @@
     "postcss": "^8.5.23",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "rollup-plugin-visualizer": "^7.0.1",
+    "rollup-plugin-visualizer": "^7.3.0",
     "size-limit": "^14.3.0",
     "source-map-explorer": "^2.5.3",
     "tailwindcss": "^4.3.5",
