@@ -20,12 +20,12 @@ chechout atual (arquivo:linha).
   havia `CREATE TABLE`.
 - `supabase/migrations/20261127200000_WMS_entity_versions.sql:66-69` — `entity_versions` tem
   `revoke all ... from anon/authenticated` e `grant select, insert ... to authenticated` + `grant
-  all ... to service_role` (linhas 66-69).
+all ... to service_role` (linhas 66-69).
 - `locations` já tinha `CREATE TABLE` em
   `supabase/migrations/20260522135907_d6535911-4dd9-4eed-9112-efc0ed8e5940.sql:15` — migration
   anterior ao HEAD; não é uma correção nova deste período.
 - `grep -rl "CREATE TABLE.*units_of_measure\|categories\b\|carriers\b|order_statuses"
-  supabase/migrations/` — vazio para as 4 tabelas do `seed.sql`: continuam sem `CREATE TABLE`.
+supabase/migrations/` — vazio para as 4 tabelas do `seed.sql`: continuam sem `CREATE TABLE`.
 - `grep -ni grant supabase/migrations/20251230000001_create_audit_log_table.sql` — vazio:
   `audit_log` continua sem `GRANT` explícito.
 - A verificação é estática (lê `.sql`, não `pg_policies`/`pg_class` em produção); `scripts/rls-audit.mjs`
@@ -49,7 +49,7 @@ Lacunas finais: `units_of_measure`, `categories`, `carriers`, `order_statuses` s
   anterior — linhas 3, 27-39 revogam/concedem por função específica).
 - `.github/workflows/db-manifesto.yml` existe, mede grants reais (`ler-banco`), mas dispara só em
   push a `supabase/migrations/**`, cron semanal e `workflow_dispatch` — `grep -n "db-manifesto"
-  .github/workflows/qa.yml` vazio: não é gate obrigatório de PR.
+.github/workflows/qa.yml` vazio: não é gate obrigatório de PR.
 
 Lacunas finais: sem `grants-baseline.json` committado; 401 real só se confirma chamando o PostgREST
 em produção (db-manifesto.yml não bloqueia PR).
@@ -84,7 +84,7 @@ Lacunas finais: nenhuma.
 - `src/pages/DashboardPage.tsx` — `ls` confirma: não existe mais (era a página morta paralela).
 - `src/config/menu.ts` e `src/components/layout/SimpleSidebar.tsx` continuam existindo;
   `src/components/layout/index.ts:2` ainda re-exporta `SimpleSidebar`; `grep -rln
-  'from ".*components/layout"'` em `src` (excluindo o próprio barrel) retorna vazio: nenhum
+'from ".*components/layout"'` em `src` (excluindo o próprio barrel) retorna vazio: nenhum
   arquivo importa o barrel.
 
 Lacunas finais: dois dashboards continuam fora de um único módulo feature-first (`/dashboard` em
@@ -131,8 +131,9 @@ produção continua NÃO VERIFICADO (depende de deploy/dados reais).
 **Veredito: mantido = `parcial`** (mudou: melhorou)
 
 Lido `supabase/functions/calculate-kpis/index.ts` por completo:
+
 - Linhas 10-11: `const recusaSemSessao = await exigirSessao(req); if (recusaSemSessao) return
-  recusaSemSessao;` — autenticação obrigatória (antes qualquer JWT passava).
+recusaSemSessao;` — autenticação obrigatória (antes qualquer JWT passava).
 - Sem Zod (`grep -n "zod\|z\\."` vazio) e sem `withLogging` (`grep -n withLogging` vazio).
 - Linhas 20-23 (`eventos_triagem`) e 25 (`posicoes_estoque`): `select("*")` sem `.limit()`.
 - Linhas 40-44: `supabase.from("metricas_operacionais").insert({ tipo, valor, dados })` — a
@@ -143,7 +144,7 @@ Lido `supabase/functions/calculate-kpis/index.ts` por completo:
   `error`, logo falha silenciosamente.
 - Chamadores: só `src/pages/admin/SimulationPage.tsx` e `supabase/functions/simulation-test/index.ts`
   em `src`/`supabase/functions`; `grep -rn calculate-kpis supabase/migrations
-  .github/workflows` só acha a função listada em `deploy-functions.yml` (deploy, não cron) — sem
+.github/workflows` só acha a função listada em `deploy-functions.yml` (deploy, não cron) — sem
   `cron.schedule` nem `pg_net` chamando a função.
 
 Lacunas finais: sem Zod e sem `withLogging`; `insert` grava em colunas inexistentes com erro
@@ -154,6 +155,7 @@ ignorado; `select` sem `.limit()`; sem chamador de produção/cron.
 **Veredito: mantido = `parcial`** (mudou: melhorou)
 
 Lido `supabase/functions/dashboard-stats/index.ts` por completo:
+
 - Linhas 10-12: `DashboardStatsSchema = z.object({ dias: z.coerce.number()... })` — Zod real.
 - Linhas 16-17: `exigirSessao(req)` obrigatório.
 - Linhas 31-33: `supabase.rpc("get_dashboard_metrics", { _dias: parsed.data.dias })`.
@@ -192,10 +194,10 @@ Lacunas finais: página continua sem estado de erro explícito.
 
 - `src/pages/KPIsOperacionais.tsx` — `ls` confirma: não existe mais (era o re-export morto).
 - `src/routes/analyticsRoutes.tsx:8,33,38` — rota real: `const KPIsOperacionais = lazy(() =>
-  import("@/features/analytics/pages/KPIsPage"))` (linha 8), `path="kpis-operacionais"` (linha 33),
+import("@/features/analytics/pages/KPIsPage"))` (linha 8), `path="kpis-operacionais"` (linha 33),
   `<KPIsOperacionais />` (linha 38, com `ProtectedRoute allowedRoles={["admin","supervisor"]}`).
 - `grep -rln metricas_operacionais .github/workflows` e `grep -rn "cron.schedule"
-  supabase/migrations/*.sql | grep -i "metricas_operacionais\|calculate-kpis"` — ambos vazios: sem
+supabase/migrations/*.sql | grep -i "metricas_operacionais\|calculate-kpis"` — ambos vazios: sem
   pipeline/cron que popule a tabela.
 - `grep -n "vazio|empty|Nenhum|sem dados" src/features/analytics/pages/KPIsPage.tsx` — vazio: sem
   estado vazio explícito.

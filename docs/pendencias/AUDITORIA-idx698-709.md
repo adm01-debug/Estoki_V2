@@ -88,7 +88,7 @@ diferente de produção; `pg_policies` real não consultado (proibido nesta tare
   checam `updateError`; se a RLS filtrar para zero linhas, não há erro e o toast de sucesso dispara
   mesmo sem nenhuma linha afetada. **Ainda presente.**
 - `src/hooks/useInventarioCiclico/index.ts:187-192` (`registrarContagem`) — `.select('*')
-  .eq('ciclo_id',...).eq('posicao_id',...).single()` desestrutura só `data` (sem `error`); duas
+.eq('ciclo_id',...).eq('posicao_id',...).single()` desestrutura só `data` (sem `error`); duas
   linhas (PGRST116) seriam silenciosamente ignoradas. **Ainda presente.**
 
 Lacunas: código exato de erro PGRST116 não confirmado contra Postgres real; outros hooks de
