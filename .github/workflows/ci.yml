@@ -72,7 +72,9 @@ jobs:
 
       - name: Run Playwright tests (production build)
         run: npm run test:e2e:build
-        timeout-minutes: 20
+        # 380 testes, 1 worker: a suíte sozinha já leva ~20 min (PR #480: "320 passed (19.8m)").
+        # Com 20 o step estourava no teste 377/380 (run 46632969787). O teto do job (30) continua.
+        timeout-minutes: 25
         env:
           CI: "true"
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://ookjbflsnoefnsixrspc.supabase.co' }}
