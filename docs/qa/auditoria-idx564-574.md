@@ -10,7 +10,7 @@ veredito proposto. Todos os 10 mantidos.
 
 - 9 das pastas citadas como prioritárias para despublicar continuam existindo:
   `ls supabase/functions/{bulk-delete,cleanup-old-data,data-migration,external-db-bridge,delete-file,
-create-payment-intent,create-subscription,auth-login,auth-register}` — todas as 9 presentes.
+  create-payment-intent,create-subscription,auth-login,auth-register}` — todas as 9 presentes.
 - `supabase/functions/` tem 249 pastas no total; nenhuma baixa documentada em
   `docs/agentes/edge-functions.md` (grep por `despublicad`, `órfã`, `65 funç` sem ocorrência).
 - Status de deploy real (200 vs 404) é NÃO VERIFICÁVEL estaticamente — exigiria probe em produção,
@@ -39,7 +39,7 @@ create-payment-intent,create-subscription,auth-login,auth-register}` — todas a
   `supabase.functions.invoke("stock-alert")`, `invoke("expiration-check", ...)` e
   `invoke("queue-process", ...)`.
 - `git log --oneline -- supabase/functions/cron-daily supabase/functions/batch-import
-supabase/functions/queue-process` → commit mais recente é `52b02f6` (bump de dependência), anterior ao
+  supabase/functions/queue-process` → commit mais recente é `52b02f6` (bump de dependência), anterior ao
   achado; nenhuma remoção/depreciação registrada.
 
 **Mantido**: `nao_implementado`.
