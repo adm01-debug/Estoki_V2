@@ -268,7 +268,8 @@ async function seed() {
   console.log("");
   for (const user of testUsers) {
     console.log(`   Email: ${user.email}`);
-    console.log(`   Senha: ${user.password}`);
+    // Senha não vai para o log (CodeQL js/clear-text-logging, alerta #8): fica só em testUsers acima.
+    console.log("   Senha: (não exibida no log — ver testUsers neste script)");
     console.log(`   Role:  ${user.role}`);
     console.log("");
   }
