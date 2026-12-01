@@ -39,17 +39,17 @@ lista; foco em item no topo fica atrás de header (h-16) + breadcrumb sticky.
 **Veredito: parcial** (mantido)
 
 - `src/components/navigation/Stepper.tsx:15-20` — já é `<button type="button" ...
-  aria-current={i===current?"step":undefined} className="... focus-visible:ring-2
-  focus-visible:ring-ring focus-visible:ring-offset-2 ...">` (confirmado também o `focus-visible`
+aria-current={i===current?"step":undefined} className="... focus-visible:ring-2
+focus-visible:ring-ring focus-visible:ring-offset-2 ...">` (confirmado também o `focus-visible`
   citado no idx 289, aqui já presente). `git log --follow -- src/components/navigation/Stepper.tsx`
   mostra o commit `3c6fb78` ("feat(a11y): teclado, foco visivel e atalhos (E-176) (#247)") como autor
   da mudança.
 - `src/components/navigation/Stepper.tsx:12` — continua `<div className="flex w-full items-center">`
   com `React.Fragment` (linha 14), não `<ol>/<li>`.
 - `src/components/common/StepProgress.tsx:36` — ainda `<div key={step.id} className="flex flex-1
-  flex-col items-center">`, sem `button`/`aria-current`/`role`.
+flex-col items-center">`, sem `button`/`aria-current`/`role`.
 - `src/components/molecules/navigation/PersistentStepper.tsx:41` — ainda `<div key={step.id}
-  className="group flex flex-1 items-center gap-2 ...">`, com `onClick` num `motion.div` (linha 46),
+className="group flex flex-1 items-center gap-2 ...">`, com `onClick` num `motion.div` (linha 46),
   não `button`, sem `aria-current`/`role`/`tabIndex`.
 
 Lacuna: igual à apontada — `Stepper.tsx` corrigido (botão + `aria-current` + foco visível), mas sem
@@ -98,11 +98,11 @@ Lacuna: igual à apontada.
 **Veredito: não implementado** (mantido)
 
 - `src/components/layout/AppLayout.tsx:64-65` — `sidebarWidth = sidebarCollapsed ? "w-[70px]" :
-  "w-[280px]"` e `mainPadding = ... "lg:pl-[280px]"` — em `px` fixo via arbitrary value, não `rem`.
+"w-[280px]"` e `mainPadding = ... "lg:pl-[280px]"` — em `px` fixo via arbitrary value, não `rem`.
 - `src/components/layout/sidebar/SidebarNavButton.tsx:68` — `<span className="truncate text-sm
-  ...">{item.label}</span>`; `grep -n "line-clamp" SidebarNavButton.tsx` — nenhuma ocorrência.
+...">{item.label}</span>`; `grep -n "line-clamp" SidebarNavButton.tsx` — nenhuma ocorrência.
 - `src/components/organisms/layout/MobileNavigation.tsx:85` — `<div className="relative mx-auto flex
-  h-16 max-w-md items-center justify-between px-1">` — ainda `max-w-md`.
+h-16 max-w-md items-center justify-between px-1">` — ainda `max-w-md`.
 
 Lacuna: igual à apontada.
 
@@ -138,7 +138,7 @@ Lacuna: igual à apontada.
 - `src/components/layout/sidebar/SidebarNavButton.tsx:44-48` — indicador ativo é `motion.div` com
   `bg-primary` (só cor de fundo), sem fallback de borda/outline.
 - `src/components/common/Breadcrumbs.tsx:183` — realce do crumb atual usa `border-primary/10
-  bg-primary/5`, sem `border`/`outline` com contraste garantido.
+bg-primary/5`, sem `border`/`outline` com contraste garantido.
 - `grep -rn "forced-colors" src/` — nenhuma ocorrência em todo o repo (`src/index.css` incluso).
 
 Lacuna: igual à apontada.

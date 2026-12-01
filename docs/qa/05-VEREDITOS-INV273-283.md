@@ -5,7 +5,9 @@ sem acesso a produção, sem editar código. Tentei derrubar cada status propost
 itens ganharam evidência nova relevante (710, 712, 718) por migrations recém-aplicadas no próprio HEAD.
 
 ## idx 710 — INV#273 (ON CONFLICT de move_stock/transferir_estoque sem constraint única correspondente)
+
 **Veredito: mantido — não implementado** (evidência reforçada).
+
 - `supabase/migrations/20251216155903_52c599ec-7e02-4b42-9164-1542337d24f0.sql:96,105` — tabela nasce com
   `UNIQUE(posicao_id, produto_id, lote_id)` (3 colunas).
 - Última definição de `move_stock`: `20260619152035_0550e51e-8155-46a7-a362-b07422016f27.sql:179` —
@@ -17,8 +19,8 @@ itens ganharam evidência nova relevante (710, 712, 718) por migrations recém-a
 - **Prova em produção, no próprio repo**: `supabase/migrations/20261128100000_WMS_estoque_posicao_chave_upsert.sql:3-6`
   — comentário da migration (datada 28/11/2026, mesmo dia do HEAD) registra sonda real contra produção
   (`diag-producao`, run `45783591842`): `ON CONFLICT (produto_id, posicao_id)` → `42P10 there is no unique
-  or exclusion constraint matching the ON CONFLICT specification`; só `ON CONFLICT (posicao_id, produto_id,
-  lote_id)` foi aceito. Isto confirma, com teste real e não só leitura estática, exatamente o erro que o
+or exclusion constraint matching the ON CONFLICT specification`; só `ON CONFLICT (posicao_id, produto_id,
+lote_id)` foi aceito. Isto confirma, com teste real e não só leitura estática, exatamente o erro que o
   achado original previu para `transferir_estoque`.
 - Essa mesma migration **não corrige** `move_stock`/`transferir_estoque`: só troca a UNIQUE de 3 colunas
   para `NULLS NOT DISTINCT` (linhas 21-26); não cria índice de 2 colunas nem redefine o corpo das duas
@@ -29,7 +31,9 @@ itens ganharam evidência nova relevante (710, 712, 718) por migrations recém-a
   na prática (não verificado nesta sessão).
 
 ## idx 711 — INV#274 (erro cru do Postgres e botão oculto do EmptyState em /estoque)
+
 **Veredito: mantido — parcial** (achado piora na verificação: o diálogo nem chega a montar).
+
 - Rota confirmada: `src/routes/wmsRoutes.tsx` carrega `EstoquePage` em `path="estoque"`; o componente é
   `src/features/inventory/pages/EstoquePage.tsx`.
 - `EstoquePage.tsx:236` — `{error instanceof Error ? error.message : "Erro desconhecido"}`: mensagem crua
@@ -47,9 +51,11 @@ itens ganharam evidência nova relevante (710, 712, 718) por migrations recém-a
   achado original quanto a esse sub-ponto específico.
 
 ## idx 712 — INV#275 (produtos sem separação por filial/tenant e policy USING (true))
+
 **Veredito: mantido — parcial** (incerteza de produção reduzida por evidência do próprio repo).
+
 - `src/integrations/supabase/types.ts:3549` (dentro do bloco `produtos: { Row: {...} }`) — `tenant_id:
-  string` já existe na tabela `produtos`.
+string` já existe na tabela `produtos`.
 - `supabase/migrations/20260713105443_865dfc58-538d-4fb7-8566-837286eeeef8.sql:22-26` — policy de SELECT
   em `produtos` ainda é `USING (true)`, confirmado.
 - `supabase/migrations/20261122134000_WMS9_fase2_tenant_isolation.sql:50-94` — cria policy `RESTRICTIVE`
@@ -68,13 +74,15 @@ itens ganharam evidência nova relevante (710, 712, 718) por migrations recém-a
   queria dizer "filial" nesse segundo sentido, a lacuna continua real.
 
 ## idx 713 — INV#276 (log_audit_event grava entity_id nulo a partir de useProdutos)
+
 **Veredito: mantido — não implementado.**
+
 - `src/hooks/useProdutos.ts:74,91,106` — chama `log.custom("create"/"update"/"bulk_create", "produtos",
-  {...})`, sem `entityId`.
+{...})`, sem `entityId`.
 - `src/hooks/useAuditLog.ts:69-70` — `custom: (action, entityType, metadata) => logAction.mutate({
-  action, entity_type: entityType, metadata })`: assinatura não tem parâmetro de `entity_id`.
+action, entity_type: entityType, metadata })`: assinatura não tem parâmetro de `entity_id`.
 - `src/services/auditService.ts:28` — `entity_id?: string` opcional; linha 86 — `p_entity_id:
-  entry.entity_id` (fica `undefined` quando a chamada vem de `custom`).
+entry.entity_id` (fica `undefined` quando a chamada vem de `custom`).
 - `supabase/migrations/20260513140135_415e8ffb-e33e-407b-a9ee-996af6aee255.sql:34-80` — corpo completo de
   `log_audit_event` lido: grava `p_entity_id` exatamente como recebido (linha 73 do `INSERT`), sem
   nenhuma lógica de derivar `entity_id` a partir de `p_metadata`.
@@ -82,7 +90,9 @@ itens ganharam evidência nova relevante (710, 712, 718) por migrations recém-a
   linha gravada em produção.
 
 ## idx 714 — INV#277 (sem caminho funcional de entrada de saldo em Armazenamento/Endereçamento/EstoqueToolbar)
+
 **Veredito: mantido — parcial.**
+
 - `src/pages/Armazenamento.tsx` (559 linhas) carregado por `src/routes/wmsRoutes.tsx:13,106`; grep por
   `insert|rpc(|.update(` no arquivo inteiro: **zero ocorrências** — tela puramente de leitura.
 - `src/features/inventory/components/EstoqueToolbar.tsx:34` — `handleImport` faz
@@ -98,7 +108,9 @@ itens ganharam evidência nova relevante (710, 712, 718) por migrations recém-a
   quantidade — não testado em runtime.
 
 ## idx 716 — INV#279 (alert-stock-low e reorder-suggestions respondendo 404, sem chamador)
+
 **Veredito: mantido — não verificável estaticamente** (quanto a deploy); código confirma órfãs.
+
 - `supabase/functions/alert-stock-low/index.ts` e `supabase/functions/reorder-suggestions/index.ts`
   existem com `index.ts`.
 - Chamadores reais: as duas funções agendadas por `cron.schedule` (ver idx 717) são **outras**,
@@ -112,10 +124,12 @@ itens ganharam evidência nova relevante (710, 712, 718) por migrations recém-a
   falta de chamador está confirmado independente disso.
 
 ## idx 717 — INV#280 (aplicação das migrations EST01 — stock-alert/reorder-check cron — não verificada)
+
 **Veredito: mantido — não verificável estaticamente.**
+
 - `supabase/migrations/20261121090000_EST01_stock-alert-backbone.sql`,
   `20261121110000_EST01_reorder-check-cron.sql:13-17` (`cron.schedule('reorder-check-daily', '30 6 * *
-  *', ...)`) e `20261121120000_EST01_stock-alert-cron.sql:13-17`
+*', ...)`) e `20261121120000_EST01_stock-alert-cron.sql:13-17`
   (`cron.schedule('stock-alert-daily', '45 6 * * *', ...)`) confirmados no repo.
 - `supabase/migrations/20261126090000_SEC_edges-cron-com-credencial.sql` reagenda os mesmos dois jobs
   (mais `alert-expiration-daily`) com `Authorization` via `vault.decrypted_secrets`.
@@ -123,8 +137,10 @@ itens ganharam evidência nova relevante (710, 712, 718) por migrations recém-a
   sem ledger).
 
 ## idx 718 — INV#281 (nenhuma migration cria pg_cron/pg_net; nada lê net._http_response)
+
 **Veredito: mantido — não implementado quanto ao código**, com lacuna de produção resolvida por evidência
 do próprio repo.
+
 - `grep -rniE "CREATE EXTENSION" supabase/migrations/*.sql | grep -iE "pg_cron|pg_net"` → zero resultados.
 - `grep -rn "net\._http_response" supabase/migrations/*.sql supabase/functions/**/*.ts` → zero resultados:
   nenhum código lê a tabela de respostas assíncronas do pg_net.
@@ -140,18 +156,22 @@ do próprio repo.
   timeouts passarem despercebidos.
 
 ## idx 719 — INV#282 (fuso horário do cron.schedule não verificado)
+
 **Veredito: mantido — não verificável estaticamente.**
+
 - `supabase/migrations/20261121120000_EST01_stock-alert-cron.sql:2,14` e
   `20261121110000_EST01_reorder-check-cron.sql:2,14` — comentários citam "06:45"/"06:30", mas o
   `cron.schedule` usa só a expressão cron, sem parâmetro de timezone.
 - `grep -rniE "timezone" supabase/migrations/*.sql` — único hit fora de contexto de cron é
   `timezone('utc'::text, now())` em `20260521103249_ac506458-f9b6-4a80-b501-91b5d21a6c4c.sql:11,12,23`
   (default de coluna `created_at`/`updated_at`/`timestamp`), não um `ALTER DATABASE`/`SET
-  cron.timezone`. Isso é indício (não prova) de que a convenção do banco é UTC.
+cron.timezone`. Isso é indício (não prova) de que a convenção do banco é UTC.
 - Lacuna: fuso efetivo do `cron.schedule` depende de GUC de produção, não verificável nesta sessão.
 
 ## idx 720 — INV#283 (varreduras de alertas/reposição sem .limit())
+
 **Veredito: mantido — não implementado.**
+
 - `supabase/functions/stock-alert/index.ts:21-23` (`produtos`), `:31-33` (`alertas_config`) e `:39-44`
   (`alertas_historico`) — nenhum `.select(...)` tem `.limit()`.
 - `supabase/functions/reorder-check/index.ts:19-21` (`suppliers`) e `:27-29` (`products`) — idem.
@@ -163,6 +183,7 @@ do próprio repo.
   do limite do projeto não verificado (produção).
 
 ## Resumo
+
 10/10 mantidos. Nenhum caiu com a leitura mais profunda; três (710, 712, 718) ganharam evidência de
 produção citada no próprio repo (migrations de 26–28/11/2026) que reforça o achado original em vez de
 contradizê-lo. Nenhuma edição de código foi feita nesta sessão (auditoria só leitura).
