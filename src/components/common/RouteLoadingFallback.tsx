@@ -20,7 +20,7 @@ interface RouteLoadingFallbackProps {
  * Route-specific loading fallback that shows contextual skeletons
  * based on the type of page being loaded.
  */
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
 export const RouteLoadingFallback = memo(
   forwardRef<HTMLDivElement, RouteLoadingFallbackProps>(function RouteLoadingFallback(
@@ -79,24 +79,21 @@ export const RouteLoadingFallback = memo(
       }
     })();
 
+    // U-064: `type` vem de prop e nao muda em vida — AnimatePresence aqui nunca
+    // teve o que animar na saida; so o motion.div de entrada importa.
     return (
-      <AnimatePresence mode="wait">
-        <motion.div
-          ref={ref}
-          key={type}
-          initial={{ opacity: 0, scale: 0.995 }}
-          animate={{ opacity: 1, scale: 1 }}
-          // U-065: a saída do skeleton é instantânea para não somar com o fade da página.
-          exit={{ opacity: 0, scale: 1, transition: { duration: 0 } }}
-          transition={{
-            duration: 0.2,
-            ease: "easeOut",
-          }}
-          className="w-full will-change-transform"
-        >
-          {content}
-        </motion.div>
-      </AnimatePresence>
+      <motion.div
+        ref={ref}
+        initial={{ opacity: 0, scale: 0.995 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{
+          duration: 0.2,
+          ease: "easeOut",
+        }}
+        className="w-full will-change-transform"
+      >
+        {content}
+      </motion.div>
     );
   })
 );

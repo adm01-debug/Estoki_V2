@@ -327,5 +327,31 @@
       "embalagem": "Embalagem",
       "volumes": "Volumes conferidos"
     }
+  },
+  "experiencia": {
+    "desfazer": "Desfazer",
+    "acaoDesfeita": "Ação desfeita",
+    "falhaDesfazer": "Não foi possível desfazer",
+    "modoFoco": {
+      "chip": "Modo foco · Esc para sair"
+    },
+    "tour": {
+      "abrira": "Isso vai abrir {{rota}}"
+    },
+    "naoEncontrado": {
+      "titulo": "Página não encontrada",
+      "descricao": "O endereço que você abriu não existe neste sistema.",
+      "quisDizer": "Você quis dizer:",
+      "inicio": "Início",
+      "dashboard": "Dashboard",
+      "buscar": "Buscar"
+    },
+    "acessoNegado": {
+      "titulo": "Acesso negado",
+      "descricao": "Você não tem permissão para acessar esta página.",
+      "papelExigido": "Papel necessário: {{papel}}",
+      "entrar": "Fazer login",
+      "inicio": "Início"
+    }
   }
 }

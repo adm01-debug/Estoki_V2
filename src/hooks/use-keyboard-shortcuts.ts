@@ -74,6 +74,22 @@ function normalizeKey(key: string): string {
   return keyMap[key.toLowerCase()] || key;
 }
 
+/**
+ * A tecla do evento casa com a do atalho?
+ *
+ * U-041 (lote E): com Alt pressionado `event.key` vira caractere morto em
+ * varios layouts (macOS, ABNT com AltGr) — Alt+D chega como "∂". Por isso o
+ * `event.code` fisico ("KeyD") entra como segunda via, so para letra simples.
+ */
+function teclaCombina(event: KeyboardEvent, key: string): boolean {
+  const normalizada = normalizeKey(key);
+  const doEvento = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  const doAtalho = normalizada.length === 1 ? normalizada.toLowerCase() : normalizada;
+
+  if (doEvento === doAtalho) return true;
+  return /^[a-z]$/.test(doAtalho) && event.code === `Key${doAtalho.toUpperCase()}`;
+}
+
 // Hook principal
 export function useKeyboardShortcuts(
   shortcuts: ShortcutConfig[],
@@ -100,11 +116,7 @@ export function useKeyboardShortcuts(
     for (const shortcut of shortcutsRef.current) {
       if (shortcut.enabled === false) continue;
 
-      const normalizedKey = normalizeKey(shortcut.key);
-      const eventKey = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-      const shortcutKey = normalizedKey.length === 1 ? normalizedKey.toLowerCase() : normalizedKey;
-
-      if (eventKey === shortcutKey && checkModifiers(event, shortcut.modifiers)) {
+      if (teclaCombina(event, shortcut.key) && checkModifiers(event, shortcut.modifiers)) {
         // Permitir Escape mesmo em inputs
         if (isEditable && shortcut.key !== "Escape") {
           continue;

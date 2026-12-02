@@ -246,6 +246,33 @@ export function useNotificacoes() {
     }
   };
 
+  /**
+   * U-126: desfazer o arquivamento. Alerta volta ao status anterior no banco;
+   * notificacao comum nunca foi apagada (so saiu da lista), entao basta recarregar.
+   */
+  const reabrirNotificacao = async (notificacao: Notificacao): Promise<boolean> => {
+    try {
+      if (notificacao.tipo === "alerta") {
+        const { error } = await supabase
+          .from("alertas_historico")
+          .update({
+            status: notificacao.lida ? "reconhecido" : "ativo",
+            data_resolucao: null,
+            resolvido_por: null,
+          })
+          .eq("id", notificacao.id);
+
+        if (error) throw error;
+      }
+
+      await fetchNotificacoes();
+      return true;
+    } catch (err) {
+      if (import.meta.env.DEV) console.error("Erro ao reabrir notificação:", err);
+      return false;
+    }
+  };
+
   const limparTodas = async (): Promise<boolean> => {
     try {
       setNotificacoes([]);
@@ -267,6 +294,7 @@ export function useNotificacoes() {
     marcarComoLida,
     marcarTodasComoLidas,
     removerNotificacao,
+    reabrirNotificacao,
     limparTodas,
   };
 }

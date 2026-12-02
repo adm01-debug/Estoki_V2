@@ -9,6 +9,10 @@
  * U-044: a lista inclui os atalhos tratados fora deste hook (Alt+seta e Alt+/)
  * e o gesto de voltar, marcados com `apenasDocumentacao`, para que o painel de
  * atalhos consiga mostrar tudo o que existe de verdade.
+ * U-041 (lote E): o modificador e Alt, nao Ctrl. Ctrl+R, Ctrl+F e Ctrl+T sao do
+ * navegador (recarregar, buscar na pagina, nova aba) e o app os sequestrava;
+ * Cmd+letra e do macOS pelo mesmo motivo. Alt+S substitui o Ctrl+Shift+S do
+ * scanner, que era a unica combinacao de tres teclas da lista.
  */
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
@@ -42,56 +46,56 @@ export interface AtalhoNavegacao {
 export const ATALHOS_NAVEGACAO: readonly AtalhoNavegacao[] = [
   {
     key: "h",
-    modifiers: ["ctrl"],
+    modifiers: ["alt"],
     path: "/",
     descricaoKey: "acessibilidade.atalhos.inicio",
     categoria: "navegacao",
   },
   {
     key: "d",
-    modifiers: ["ctrl"],
+    modifiers: ["alt"],
     path: "/dashboard",
     descricaoKey: "acessibilidade.atalhos.dashboard",
     categoria: "navegacao",
   },
   {
     key: "r",
-    modifiers: ["ctrl"],
+    modifiers: ["alt"],
     path: "/recebimento",
     descricaoKey: "acessibilidade.atalhos.recebimento",
     categoria: "navegacao",
   },
   {
     key: "t",
-    modifiers: ["ctrl"],
+    modifiers: ["alt"],
     path: "/triagem",
     descricaoKey: "acessibilidade.atalhos.triagem",
     categoria: "navegacao",
   },
   {
     key: "e",
-    modifiers: ["ctrl"],
+    modifiers: ["alt"],
     path: "/estoque",
     descricaoKey: "acessibilidade.atalhos.estoque",
     categoria: "navegacao",
   },
   {
     key: "l",
-    modifiers: ["ctrl"],
+    modifiers: ["alt"],
     path: "/admin/auditoria",
     descricaoKey: "acessibilidade.atalhos.auditoria",
     categoria: "navegacao",
   },
   {
     key: "s",
-    modifiers: ["ctrl", "shift"],
+    modifiers: ["alt"],
     path: "/scanner",
     descricaoKey: "acessibilidade.atalhos.scanner",
     categoria: "navegacao",
   },
   {
     key: "f",
-    modifiers: ["ctrl"],
+    modifiers: ["alt"],
     evento: "open-global-search",
     descricaoKey: "acessibilidade.atalhos.buscaRapida",
     categoria: "acoes",

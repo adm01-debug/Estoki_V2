@@ -1,7 +1,7 @@
 import type { TransitionName, TransitionPreset } from "./types";
 import { easings, springs } from "./easings";
 
-const base = (duration = 0.32) => ({
+const base = (duration = 0.18) => ({
   duration,
   ease: easings.easeOut,
   opacity: { duration: duration * 0.7 },
@@ -12,7 +12,7 @@ export const presets: Record<TransitionName, TransitionPreset> = {
     initial: { opacity: 0 },
     animate: { opacity: 1 },
     exit: { opacity: 0 },
-    transition: base(0.28),
+    transition: base(),
   },
   "slide-left": {
     initial: { opacity: 0, x: 24 },
@@ -49,18 +49,6 @@ export const presets: Record<TransitionName, TransitionPreset> = {
     animate: { opacity: 1, scale: 1 },
     exit: { opacity: 0, scale: 0.95 },
     transition: base(0.3),
-  },
-  "flip-x": {
-    initial: { opacity: 0, rotateX: 90 },
-    animate: { opacity: 1, rotateX: 0 },
-    exit: { opacity: 0, rotateX: -90 },
-    transition: { ...base(0.45), ease: easings.smooth },
-  },
-  "flip-y": {
-    initial: { opacity: 0, rotateY: 90 },
-    animate: { opacity: 1, rotateY: 0 },
-    exit: { opacity: 0, rotateY: -90 },
-    transition: { ...base(0.45), ease: easings.smooth },
   },
   parallax: {
     initial: { opacity: 0, y: 40 },

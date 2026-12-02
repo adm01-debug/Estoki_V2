@@ -35,6 +35,29 @@ export default tseslint.config(
     },
   },
   {
+    // U-162: rota interna com <a href="/..."> recarrega o SPA inteiro (perde
+    // estado, refaz o bundle). Dentro do app, navegacao e <Link to>.
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXAttribute[name.name='href'] > Literal[value=/^\\//]",
+          message:
+            'Rota interna: use <Link to="/rota"> do react-router em vez de <a href="/rota">.',
+        },
+      ],
+      "no-restricted-globals": [
+        "error",
+        {
+          name: "confirm",
+          message:
+            "Use ConfirmDialog (src/components/ui/confirm-dialog.tsx), nao confirm() nativo.",
+        },
+      ],
+    },
+  },
+  {
     // Scripts CLI Node (ESM) e testes E2E Playwright rodam em Node,
     // não no browser — habilita globais Node e desabila regras React.
     files: ["scripts/**/*.{js,mjs,cjs}", "tests/**/*.{ts,tsx}"],

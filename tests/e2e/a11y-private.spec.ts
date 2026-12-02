@@ -46,6 +46,10 @@ const PRIVATE_ROUTES = [
   "/estoque",
   "/produtos",
   "/recebimento",
+  // U-159: triagem e a conferencia com :id ficavam fora do sweep — sao as duas
+  // telas de operacao mais usadas e nunca passaram por axe-core.
+  "/triagem",
+  "/recebimento/conferencia/00000000-0000-0000-0000-000000000000",
   "/expedicao",
   "/picking",
   "/tarefas",
