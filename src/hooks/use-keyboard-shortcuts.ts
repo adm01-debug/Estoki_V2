@@ -5,10 +5,10 @@
 
 import { useEffect, useCallback, useRef } from "react";
 
-type ModifierKey = "ctrl" | "alt" | "shift" | "meta";
+export type ModifierKey = "ctrl" | "alt" | "shift" | "meta";
 type KeyHandler = (event: KeyboardEvent) => void;
 
-interface ShortcutConfig {
+export interface ShortcutConfig {
   key: string;
   modifiers?: ModifierKey[];
   handler: KeyHandler;
@@ -37,19 +37,22 @@ export const GLOBAL_SHORTCUTS: Record<string, Omit<ShortcutConfig, "handler">> =
   SHIPPING: { key: "x", modifiers: ["ctrl", "shift"], description: "Ir para Expedição" },
 };
 
-// Verificar se modifiers batem
+// Verificar se modifiers batem.
+// U-042: "ctrl" aceita Ctrl **ou** Cmd (macOS), como fazia o hook fixo que este
+// substituiu. "meta" continua exigindo Cmd/Meta explicitamente.
 function checkModifiers(event: KeyboardEvent, modifiers: ModifierKey[] = []): boolean {
   const requiredCtrl = modifiers.includes("ctrl");
   const requiredAlt = modifiers.includes("alt");
   const requiredShift = modifiers.includes("shift");
   const requiredMeta = modifiers.includes("meta");
 
-  return (
-    event.ctrlKey === requiredCtrl &&
-    event.altKey === requiredAlt &&
-    event.shiftKey === requiredShift &&
-    event.metaKey === requiredMeta
-  );
+  const ctrlOrMeta = event.ctrlKey || event.metaKey;
+
+  if (requiredMeta && !event.metaKey) return false;
+  if (requiredCtrl && !ctrlOrMeta) return false;
+  if (!requiredCtrl && !requiredMeta && ctrlOrMeta) return false;
+
+  return event.altKey === requiredAlt && event.shiftKey === requiredShift;
 }
 
 // Normalizar tecla
@@ -81,12 +84,18 @@ export function useKeyboardShortcuts(
   shortcutsRef.current = shortcuts;
 
   const handleKeyDown = useCallback((event: KeyboardEvent) => {
-    // Ignorar se estiver digitando em input/textarea
+    // Ignorar se estiver digitando em campo de formulario.
+    // U-042: inclui SELECT e os papeis ARIA de edicao (combobox/textbox dos
+    // componentes shadcn), como fazia o hook fixo que este substituiu.
     const targetElement = event.target as HTMLElement;
     const isEditable =
       targetElement.tagName === "INPUT" ||
       targetElement.tagName === "TEXTAREA" ||
-      targetElement.isContentEditable;
+      targetElement.tagName === "SELECT" ||
+      targetElement.isContentEditable ||
+      Boolean(
+        targetElement.closest?.('[role="textbox"], [role="combobox"], [contenteditable="true"]')
+      );
 
     for (const shortcut of shortcutsRef.current) {
       if (shortcut.enabled === false) continue;

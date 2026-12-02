@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils";
 import { Check, Circle } from "lucide-react";
 import { motion } from "framer-motion";
 import { haptics } from "@/utils/haptics";
+import { useTranslation } from "react-i18next";
 
 interface Step {
   id: string | number;
@@ -22,6 +23,8 @@ export function PersistentStepper({
   className,
   sticky = true,
 }: PersistentStepperProps) {
+  const { t } = useTranslation();
+
   return (
     <motion.div
       initial={{ opacity: 0, y: -20 }}
@@ -39,7 +42,15 @@ export function PersistentStepper({
 
           return (
             <div key={step.id} className="group flex flex-1 items-center gap-2 last:flex-none">
-              <div className="flex flex-col items-center sm:flex-row sm:gap-3">
+              {/* U-103: a etapa era comunicada so por cor e numero visual. */}
+              <span className="sr-only">
+                {t("acessibilidade.etapas.atual", {
+                  atual: index + 1,
+                  total: steps.length,
+                  rotulo: step.label,
+                })}
+              </span>
+              <div className="flex flex-col items-center sm:flex-row sm:gap-3" aria-hidden="true">
                 <motion.div
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.9 }}
