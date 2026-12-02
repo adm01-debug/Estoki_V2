@@ -77,50 +77,72 @@ export function usePutaway() {
       if (status === "concluida" && qty) {
         const task = tasks.find((t) => t.id === taskId);
         if (task && task.produto_id && task.posicao_destino_id) {
-          // Atualiza estoque real
-          const { error: upsertErr } = await supabase.from("estoque_posicao").upsert(
-            {
+          // Soma no saldo do destino. Nao usar upsert: o DO UPDATE do PostgREST grava o payload
+          // e sobrescreveria o saldo existente da posicao em vez de somar.
+          const { data: estoqueDestino, error: destinoSelectErr } = await supabase
+            .from("estoque_posicao")
+            .select("id,quantidade")
+            .eq("produto_id", task.produto_id)
+            .eq("posicao_id", task.posicao_destino_id)
+            .is("lote_id", null)
+            .maybeSingle();
+          if (destinoSelectErr) throw destinoSelectErr;
+
+          if (estoqueDestino) {
+            const { error: destinoUpdateErr } = await supabase
+              .from("estoque_posicao")
+              .update({ quantidade: estoqueDestino.quantidade + qty })
+              .eq("id", estoqueDestino.id);
+            if (destinoUpdateErr) throw destinoUpdateErr;
+          } else {
+            const { error: destinoInsertErr } = await supabase.from("estoque_posicao").insert({
               produto_id: task.produto_id,
               posicao_id: task.posicao_destino_id,
               quantidade: qty,
               lote_id: null,
-            },
-            { onConflict: "posicao_id,produto_id,lote_id" }
-          );
-          if (upsertErr) throw upsertErr;
+            });
+            if (destinoInsertErr) throw destinoInsertErr;
+          }
 
           // Remove do estoque origem, se houver
           if (task.posicao_origem_id) {
-            const { data: estoqueOrigem } = await supabase
+            const { data: estoqueOrigem, error: origemSelectErr } = await supabase
               .from("estoque_posicao")
               .select("id,quantidade")
               .eq("produto_id", task.produto_id)
               .eq("posicao_id", task.posicao_origem_id)
               .maybeSingle();
+            if (origemSelectErr) throw origemSelectErr;
             if (estoqueOrigem) {
               const novaQtd = estoqueOrigem.quantidade - qty;
               if (novaQtd <= 0) {
-                await supabase.from("estoque_posicao").delete().eq("id", estoqueOrigem.id);
+                const { error: origemDeleteErr } = await supabase
+                  .from("estoque_posicao")
+                  .delete()
+                  .eq("id", estoqueOrigem.id);
+                if (origemDeleteErr) throw origemDeleteErr;
               } else {
-                await supabase
+                const { error: origemUpdateErr } = await supabase
                   .from("estoque_posicao")
                   .update({ quantidade: novaQtd })
                   .eq("id", estoqueOrigem.id);
+                if (origemUpdateErr) throw origemUpdateErr;
               }
             }
           }
 
           // Trilha de auditoria
-          await supabase.from("rastreamento_historico").insert([
+          const { error: eventoError } = await supabase.from("rastreamento_historico").insert([
             {
-              produto_id: task.produto_id as any,
-              posicao_id: task.posicao_destino_id as any,
-              tipo_evento: "entrada_estoque" as any,
-              quantidade: qty as any,
-              descricao: `Armazenamento via tarefa ${task.id}` as any,
-              operador_id: user?.id as any,
+              produto_id: task.produto_id,
+              posicao_id: task.posicao_destino_id,
+              tipo_evento: "armazenamento",
+              quantidade: qty,
+              descricao: `Armazenamento via tarefa ${task.id}`,
+              operador_id: user?.id ?? null,
             },
           ]);
+          if (eventoError) throw eventoError;
         }
       }
     },

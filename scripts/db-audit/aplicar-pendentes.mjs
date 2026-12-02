@@ -643,6 +643,24 @@ const PENDENCIAS = [
     dependencias: [],
   },
   {
+    // Entrou na main pela PR #513 SEM entrada aqui, o que fazia o proprio script abortar em
+    // `migration sem entrada em PENDENCIAS` e travava a aplicacao de DDL inteira. A migration so
+    // faz CREATE OR REPLACE de transferir_estoque trocando a chave do ON CONFLICT, entao
+    // `to_regprocedure is not null` passaria antes de aplicar: a prova e o corpo vigente NAO
+    // conter mais a chave de 2 colunas que da 42P10. A prova continua verdadeira depois de
+    // 20261202133000 (que reescreve a mesma funcao sem ON CONFLICT nenhum), de proposito -- prova
+    // amarrada ao texto novo viraria pendente para sempre no dia em que a 133000 entrasse.
+    arquivo: "20261202040000_WMS_transferir_estoque_chave_upsert.sql",
+    nome: "transferir_estoque_chave_upsert",
+    aplicado:
+      "to_regprocedure('public.transferir_estoque(uuid,uuid,uuid,integer,uuid)') is not null and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.transferir_estoque(uuid,uuid,uuid,integer,uuid)')), '') " +
+      "not ilike '%on conflict (produto_id, posicao_id)%'",
+    dependencias: [
+      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
+    ],
+  },
+  {
     // `pagamentos` nasceu depois de 20261126180000 e de 20261127090000 e herdou do ALTER DEFAULT
     // PRIVILEGES do projeto o GRANT de escrita para `anon` -- o que fazia as DUAS aparecerem como
     // PENDENTE sem nunca terem deixado de ser aplicadas. Esta migration revoga em loop, fecha a
@@ -653,6 +671,149 @@ const PENDENCIAS = [
     dependencias: [
       ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
       ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
+    // Acrescenta a guarda de tenant/filial ao corpo de move_stock; nao cria objeto nenhum.
+    // A funcao existe desde 20260619152035, entao `to_regprocedure is not null` passaria antes de
+    // aplicar: a prova e o corpo vigente carregar os dois RAISE que so existem depois dela.
+    arquivo: "20261202130000_SEC_move_stock_guarda_tenant_filial.sql",
+    nome: "move_stock_guarda_tenant_filial",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.move_stock(uuid,uuid,uuid,numeric,uuid,text,text)')), '') " +
+      "ilike '%Lote de outro tenant%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.move_stock(uuid,uuid,uuid,numeric,uuid,text,text)')), '') " +
+      "ilike '%Origem e destino em filiais diferentes%'",
+    dependencias: [
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
+      [
+        "lotes.tenant_id",
+        "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+          "and table_name = 'lotes' and column_name = 'tenant_id')",
+      ],
+      [
+        "posicoes_estoque.warehouse_id",
+        "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+          "and table_name = 'posicoes_estoque' and column_name = 'warehouse_id')",
+      ],
+    ],
+  },
+  {
+    // Cria confirmar_armazenamento, a RPC que a tela de Enderecamento Automatico passa a chamar no
+    // lugar das duas escritas soltas. Prova: a assinatura exata existe, `authenticated` executa e
+    // `anon` nao -- o REVOKE de anon e parte do estado final e e cobrado tambem por ANON_SEM_EXECUTE.
+    arquivo: "20261202131000_WMS_confirmar_armazenamento.sql",
+    nome: "confirmar_armazenamento",
+    aplicado:
+      "to_regprocedure('public.confirmar_armazenamento(uuid,uuid,numeric)') is not null and " +
+      "has_function_privilege('authenticated', to_regprocedure('public.confirmar_armazenamento(uuid,uuid,numeric)'), 'EXECUTE') and " +
+      "not has_function_privilege('anon', to_regprocedure('public.confirmar_armazenamento(uuid,uuid,numeric)'), 'EXECUTE')",
+    dependencias: [
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+      ["public.produtos", "to_regclass('public.produtos') is not null"],
+      [
+        "rastreamento_historico.posicao_id",
+        "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+          "and table_name = 'rastreamento_historico' and column_name = 'posicao_id')",
+      ],
+      [
+        "tipo_evento_rastreamento.armazenamento",
+        "exists (select 1 from pg_enum e join pg_type t on t.oid = e.enumtypid " +
+          "join pg_namespace n on n.oid = t.typnamespace where n.nspname = 'public' " +
+          "and t.typname = 'tipo_evento_rastreamento' and e.enumlabel = 'armazenamento')",
+      ],
+    ],
+  },
+  {
+    // Tira o DELETE do livro-razao (stock_movements/lot_movements). Nao cria objeto: a prova e
+    // negativa (o GRANT de DELETE de `authenticated` saiu e as duas policies legadas FOR DELETE
+    // nao existem mais) somada a positiva das duas RESTRICTIVE de negacao -- so o conjunto prova
+    // que nao sobrou caminho de DELETE para quem tem JWT, mesmo se alguem recriar uma permissiva.
+    arquivo: "20261202132000_SEC_livro_razao_append_only.sql",
+    nome: "livro_razao_append_only",
+    aplicado:
+      "to_regclass('public.stock_movements') is not null and " +
+      "to_regclass('public.lot_movements') is not null and " +
+      "not has_table_privilege('authenticated', to_regclass('public.stock_movements'), 'DELETE') and " +
+      "not has_table_privilege('authenticated', to_regclass('public.lot_movements'), 'DELETE') and " +
+      "not exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and policyname in ('Authenticated delete stock_movements', 'Authenticated delete lot_movements')) and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'stock_movements' " +
+      "and policyname = 'stock_movements_sem_delete' and permissive = 'RESTRICTIVE' and cmd = 'DELETE') and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'lot_movements' " +
+      "and policyname = 'lot_movements_sem_delete' and permissive = 'RESTRICTIVE' and cmd = 'DELETE')",
+    dependencias: [],
+  },
+  {
+    // Reescreve transferir_estoque (chave do upsert, colunas inexistentes de stock_movements e o
+    // lote fora do predicado da origem). A funcao ja existe, logo a prova e o corpo vigente: tem o
+    // predicado por lote e NAO tem mais `location_id`, a coluna que estourava 42703 em toda chamada.
+    arquivo: "20261202133000_WMS_transferir_estoque_upsert_e_colunas.sql",
+    nome: "transferir_estoque_upsert_e_colunas",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.transferir_estoque(uuid,uuid,uuid,integer,uuid)')), '') " +
+      "ilike '%lote_id is not distinct from p_lote_id%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.transferir_estoque(uuid,uuid,uuid,integer,uuid)')), '') " +
+      "not ilike '%location_id%'",
+    dependencias: [
+      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
+      [
+        "stock_movements.from_location",
+        "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+          "and table_name = 'stock_movements' and column_name = 'from_location')",
+      ],
+    ],
+  },
+  {
+    // Fecha saldo negativo com 6 CHECK em lotes, estoque_posicao e inventario_contagens. Cada uma
+    // entra NOT VALID e so depois VALIDATE, entao a prova exige `convalidated`: constraint parada
+    // em NOT VALID aceitaria linha negativa nova e passaria num `exists` simples.
+    arquivo: "20261202134000_WMS_integridade_saldo_nao_negativo.sql",
+    nome: "integridade_saldo_nao_negativo",
+    aplicado:
+      "(select count(*) from pg_constraint where connamespace = 'public'::regnamespace " +
+      "and contype = 'c' and convalidated and conname in (" +
+      "'ck_lotes_qtd_atual_nao_negativa','ck_lotes_qtd_inicial_nao_negativa'," +
+      "'ck_estoque_posicao_qtd_nao_negativa','ck_inv_contagens_qtd_sistema'," +
+      "'ck_inv_contagens_qtd_contada','ck_inv_contagens_qtd_recontada')) = 6",
+    dependencias: [
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
+      ["public.inventario_contagens", "to_regclass('public.inventario_contagens') is not null"],
+    ],
+  },
+  {
+    // Carimba em CHECK o vocabulario de `ajustes_estoque`, que vivia so em comentario. Mesma regra
+    // da entrada acima: `convalidated`, porque e o VALIDATE que prova que nenhuma linha existente
+    // esta fora da lista -- e e esse fato que permite o casamento literal do trigger de 20261202136000.
+    arquivo: "20261202135000_WMS_ajustes_estoque_vocabulario.sql",
+    nome: "ajustes_estoque_vocabulario",
+    aplicado:
+      "(select count(*) from pg_constraint where connamespace = 'public'::regnamespace " +
+      "and contype = 'c' and convalidated " +
+      "and conname in ('ck_ajustes_status','ck_ajustes_motivo','ck_ajustes_qtd')) = 3",
+    dependencias: [["public.ajustes_estoque", "to_regclass('public.ajustes_estoque') is not null"]],
+  },
+  {
+    // aplicar_ajuste_estoque passa a somar o DELTA (NEW.diferenca) em vez de sobrescrever o saldo do
+    // lote com valor absoluto, e ganha o ramo de estorno. A funcao de trigger ja existe, entao a
+    // prova sao os dois ramos no corpo vigente: `+ NEW.diferenca` na aprovacao e `- NEW.diferenca` no
+    // estorno. Exigir so um dos dois deixaria passar a versao antiga meio corrigida.
+    arquivo: "20261202136000_WMS_aplicar_ajuste_estoque_delta.sql",
+    nome: "aplicar_ajuste_estoque_delta",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.aplicar_ajuste_estoque()')), '') " +
+      "ilike '%quantidade_atual + new.diferenca%' and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.aplicar_ajuste_estoque()')), '') " +
+      "ilike '%quantidade_atual - new.diferenca%'",
+    dependencias: [
+      ["public.audit_log", "to_regclass('public.audit_log') is not null"],
+      [
+        "ajustes_estoque.diferenca",
+        "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+          "and table_name = 'ajustes_estoque' and column_name = 'diferenca')",
+      ],
     ],
   },
 ];

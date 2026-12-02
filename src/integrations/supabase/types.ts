@@ -5509,6 +5509,14 @@ export type Database = {
         }
         Returns: string
       }
+      confirmar_armazenamento: {
+        Args: {
+          p_posicao_id: string
+          p_produto_id: string
+          p_quantidade: number
+        }
+        Returns: undefined
+      }
       current_tenant_id: { Args: never; Returns: string }
       default_tenant_id: { Args: never; Returns: string }
       descontar_pontos: {

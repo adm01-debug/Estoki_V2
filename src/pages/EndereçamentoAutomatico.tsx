@@ -179,20 +179,18 @@ export default function EndereçamentoAutomatico() {
   };
 
   const confirmarArmazenamento = async (sugestao: Sugestao) => {
-    const { error } = await supabase.from("estoque_posicao").insert({
-      posicao_id: sugestao.posicao.id,
-      produto_id: selectedProduto,
-      quantidade,
+    // RPC atomica: soma o saldo e marca a posicao como ocupada na mesma transacao.
+    // Ver supabase/migrations/20261202131000_WMS_confirmar_armazenamento.sql.
+    const { error } = await supabase.rpc("confirmar_armazenamento", {
+      p_posicao_id: sugestao.posicao.id,
+      p_produto_id: selectedProduto,
+      p_quantidade: quantidade,
     });
     if (error) {
-      toast.error("Erro ao armazenar");
+      toast.error(error.message || "Erro ao armazenar");
       return;
     }
 
-    await supabase
-      .from("posicoes_estoque")
-      .update({ status: "ocupado" } as any)
-      .eq("id", sugestao.posicao.id);
     toast.success(`Produto armazenado em ${sugestao.posicao.codigo}!`);
     setSugestoes([]);
   };
