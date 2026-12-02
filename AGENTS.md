@@ -108,11 +108,13 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 - Diagnóstico = produção só leitura; teste de banco = Postgres descartável. **Nunca** `npm run db:migrate`
   nem `db:reset` para "testar": miram o projeto linkado (produção) e o segundo é destrutivo. `db:seed`
   roda `supabase/seed.sql` (10 `INSERT`, cabeçalho diz "para produção") contra o mesmo alvo.
-- DDL = arquivo em `supabase/migrations/` (212 hoje; **nenhum ledger commitado no repo**, mas
+- DDL = arquivo em `supabase/migrations/` (215 hoje; **nenhum ledger commitado no repo**, mas
   **produção TEM ledger**: `supabase_migrations.schema_migrations` com **125 registros** e versão
-  máxima `20261130140000`, medido em produção 02/12/2026 03:09 UTC — ou seja, **87 arquivos a mais no
-  repo do que registros no banco**, e nada que entrou na `main` depois de 30/11 foi aplicado, nem as
-  migrations de segurança. Ver `docs/agentes/banco.md`), ordem arquivo → PR →
+  máxima `20261130140000`, medido em produção 02/12/2026 — **90 arquivos a mais no repo do que
+  registros no ledger, mas isso NÃO são 90 migrations pendentes**: medido objeto por objeto contra
+  `inventario/estado/banco.json`, **87 já estão aplicadas e só não foram carimbadas** (era
+  Lovable/Studio, antes do ledger começar). **Pendentes de verdade são 3**, as de segurança de
+  02/12: `20261202030000`, `20261202031000` e `20261202032000`. Ver `docs/agentes/banco.md`), ordem arquivo → PR →
   merge → deploy do código → apply. Nenhum workflow aplica DDL: é manual, registre na PR.
 - Todo `CREATE TABLE` em `public` leva, na mesma migration, `GRANT` → `ENABLE ROW LEVEL SECURITY` →
   `CREATE POLICY` por `auth.uid()`/`has_role()`; sem `anon` salvo tabela pública; `SECURITY DEFINER` exige
@@ -156,11 +158,18 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 
 ## Qualidade e guardas
 
-- Barram a PR (`qa.yml:167-172` na `main`): `lint`, `typecheck`, testes unitários, `build`, `rls-audit`,
-  `dep-audit` — e `check-agents-integrity` quando a PR que liga o guard no CI entrar (aí são 7, em
-  `qa.yml:177-183`).
-  Rodam e **não** barram: `size-limit`, cobertura Zod, `i18n:check`, `i18n:hardcoded`,
-  `migrations-todo-check`, E2E smoke, `npm audit`.
+- Barram a PR — **são 10**, decididos no passo `Falhar se qualquer verificação crítica quebrou`
+  (`qa.yml:197-212`, lido em 02/12/2026): `check-agents-integrity`, `lint`, `typecheck`, testes
+  unitários, `build`, `rls-audit`, **`i18n:hardcoded`**, **`deno check` + `deno test` das edge
+  functions**, `dep-audit` e **E2E smoke** (`tests/e2e/routes-smoke.spec.ts`, que é outra coisa que o
+  job `Playwright E2E (build)`, esse sim não barra).
+  Rodam e **não** barram (`continue-on-error: true`): `size-limit`, cobertura Zod, `i18n:check`,
+  `migrations-todo-check`, `npm audit`.
+  `i18n:hardcoded` e E2E smoke estavam listados aqui como "não barram" — **errado, e custou uma
+  reprovação**: a PR #509 foi barrada em `i18n hardcoded` por 3 strings PT num arquivo de teste
+  (`atual=1581 baseline=1578`). Escape hatch sancionado pelo próprio script quando o PT é legítimo
+  (teste que asserta rótulo): `node scripts/i18n-hardcoded-check.mjs --update`, com o diff do baseline
+  mostrando só os arquivos esperados.
 - `scripts/rls-audit.mjs` é **estático** (lê `supabase/migrations/*.sql`, não o banco) e falha só com
   tabela sem `ENABLE ROW LEVEL SECURITY`. Verde nele não prova RLS em produção — consulte `pg_policies`.
 - `scripts/dep-audit.mjs` é o gate real de supply chain (`npm audit` dá 404 no mirror); exceção só em
