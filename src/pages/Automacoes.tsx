@@ -73,7 +73,7 @@ const defaultWorkflows: Workflow[] = [
 ];
 
 export default function Automacoes() {
-  const { role, user } = useAuth();
+  const { role, user, hasRole } = useAuth();
   const [workflows, setWorkflows] = useState<Workflow[]>(defaultWorkflows);
   const [executing, setExecuting] = useState<string | null>(null);
 
@@ -128,39 +128,28 @@ export default function Automacoes() {
         }
 
         case "alerta_estoque_baixo": {
-          // Check products below reorder point
-          const { data: produtos } = await supabase
-            .from("produtos")
-            .select("id, sku, nome, ponto_pedido, estoque_minimo");
-
-          const { data: estoque } = await supabase
-            .from("estoque_posicao")
-            .select("produto_id, quantidade");
-
-          const estoqueMap: Record<string, number> = {};
-          estoque?.forEach((e) => {
-            estoqueMap[e.produto_id] = (estoqueMap[e.produto_id] || 0) + e.quantidade;
-          });
-
-          let alertas = 0;
-          for (const p of produtos || []) {
-            const qtdAtual = estoqueMap[p.id] || 0;
-            if (p.ponto_pedido && qtdAtual <= p.ponto_pedido) {
-              if (user?.id) {
-                await supabase.from("notificacoes").insert({
-                  user_id: user.id,
-                  tipo: "estoque_baixo",
-                  titulo: "📦 Estoque Baixo",
-                  mensagem: `${p.nome} (${p.sku}) está com ${qtdAtual} un. Ponto de pedido: ${p.ponto_pedido} un.`,
-                  referencia_tipo: "produto",
-                  referencia_id: p.id,
-                });
-              }
-              alertas++;
-            }
+          // A regra de alerta é da edge function `stock-alert` (e da configuração em
+          // Configurações > Alertas). Esta tela mantinha uma segunda régua, mais frouxa
+          // (`ponto_pedido` sozinho), e gravava notificação pessoal em vez de alerta
+          // visível em /alertas. Agora só dispara a função e mostra o que ela devolveu.
+          // A função varre o catálogo com service_role: restrito a admin.
+          if (!hasRole("admin")) {
+            toast.error("Gerar alertas de estoque é ação de administrador");
+            break;
           }
-
-          toast.success(`${alertas} alertas de estoque baixo gerados`);
+          const { data, error } = await supabase.functions.invoke("stock-alert");
+          if (error) {
+            toast.error(`Não foi possível gerar os alertas: ${error.message}`);
+            break;
+          }
+          const r = data as {
+            alerts_created?: number;
+            low_stock?: number;
+            out_of_stock?: number;
+          } | null;
+          toast.success(`${r?.alerts_created ?? 0} alertas criados`, {
+            description: `Abaixo do mínimo: ${r?.low_stock ?? 0} · Zerados: ${r?.out_of_stock ?? 0}`,
+          });
           break;
         }
 

@@ -201,6 +201,10 @@
     "signOut": "Sign Out"
   },
   "alerts": {
-    "thresholdPlaceholder": "Set threshold"
+    "thresholdPlaceholder": "Set threshold",
+    "notifyColumn": "Notify",
+    "notifyEmail": "Email",
+    "notifyPush": "Push",
+    "notifyWithoutChannel": "Email and push are stored as preferences only: no delivery is implemented yet, so turning them on sends nothing."
   }
 }

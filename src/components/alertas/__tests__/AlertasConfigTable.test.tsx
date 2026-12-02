@@ -12,6 +12,8 @@ const config: ConfigAlerta[] = [
     threshold_dias: null,
     severidade: "critico",
     ativo: true,
+    notificar_email: false,
+    notificar_push: false,
   },
   {
     id: "c2",
@@ -21,6 +23,8 @@ const config: ConfigAlerta[] = [
     threshold_dias: 30,
     severidade: "info",
     ativo: false,
+    notificar_email: false,
+    notificar_push: false,
   },
 ];
 
@@ -70,6 +74,8 @@ describe("AlertasConfigTable", () => {
         threshold_dias: null,
         severidade: "critico",
         ativo: true,
+        notificar_email: false,
+        notificar_push: false,
       },
     ];
     render(<AlertasConfigTable configAlertas={semLimiar} podeEditar onSalvar={onSalvar} />);
@@ -95,6 +101,8 @@ describe("AlertasConfigTable", () => {
         threshold_dias: null,
         severidade: "critico",
         ativo: true,
+        notificar_email: false,
+        notificar_push: false,
       },
     ];
     render(<AlertasConfigTable configAlertas={semLimiar} podeEditar onSalvar={onSalvar} />);
@@ -112,5 +120,50 @@ describe("AlertasConfigTable", () => {
     expect(screen.queryByRole("button", { name: "Salvar" })).not.toBeInTheDocument();
     expect(screen.getByLabelText("Ativar divergencia_inventario")).toBeDisabled();
     expect(screen.getByText("critico")).toBeInTheDocument();
+  });
+});
+
+describe("AlertasConfigTable — canais de notificação", () => {
+  it("liga o e-mail e o push direto no switch da linha", async () => {
+    const onSalvar = vi.fn().mockResolvedValue(true);
+    render(<AlertasConfigTable configAlertas={config} podeEditar onSalvar={onSalvar} />);
+
+    await userEvent.click(screen.getByLabelText("Notificar por e-mail divergencia_inventario"));
+    expect(onSalvar).toHaveBeenCalledWith("divergencia_inventario", { notificar_email: true });
+
+    await userEvent.click(screen.getByLabelText("Notificar por push divergencia_inventario"));
+    expect(onSalvar).toHaveBeenCalledWith("divergencia_inventario", { notificar_push: true });
+  });
+
+  it("sem permissão os switches de notificação ficam travados", () => {
+    render(<AlertasConfigTable configAlertas={config} />);
+
+    expect(screen.getByLabelText("Notificar por e-mail divergencia_inventario")).toBeDisabled();
+    expect(screen.getByLabelText("Notificar por push divergencia_inventario")).toBeDisabled();
+  });
+
+  it("recusa limiar invalido antes de chamar o banco", async () => {
+    const onSalvar = vi.fn().mockResolvedValue(true);
+    render(<AlertasConfigTable configAlertas={config} podeEditar onSalvar={onSalvar} />);
+
+    const input = screen.getByLabelText("Limiar de divergencia_inventario");
+    await userEvent.clear(input);
+    await userEvent.type(input, "2.5");
+    await userEvent.click(screen.getAllByRole("button", { name: "Salvar" })[0]);
+
+    expect(onSalvar).not.toHaveBeenCalled();
+  });
+
+  it("salvamento recusado pelo banco nao finge sucesso: a linha volta ao valor original", async () => {
+    const onSalvar = vi.fn().mockResolvedValue(false);
+    render(<AlertasConfigTable configAlertas={config} podeEditar onSalvar={onSalvar} />);
+
+    const input = screen.getByLabelText("Limiar de divergencia_inventario");
+    await userEvent.clear(input);
+    await userEvent.type(input, "9");
+    await userEvent.click(screen.getAllByRole("button", { name: "Salvar" })[0]);
+
+    expect(onSalvar).toHaveBeenCalledWith("divergencia_inventario", { threshold_valor: 9 });
+    expect(screen.getByLabelText("Limiar de divergencia_inventario")).toHaveValue(9);
   });
 });

@@ -15,11 +15,16 @@ vi.mock("@/contexts/AuthContext", () => ({
   }),
 }));
 
-const { update, toastErro, toastSucesso } = vi.hoisted(() => ({
-  update: vi.fn(),
-  toastErro: vi.fn(),
-  toastSucesso: vi.fn(),
-}));
+const { update, filtroStatus, toastErro, toastSucesso, removeChannel, subscribe } = vi.hoisted(
+  () => ({
+    update: vi.fn(),
+    filtroStatus: vi.fn(),
+    toastErro: vi.fn(),
+    toastSucesso: vi.fn(),
+    removeChannel: vi.fn(),
+    subscribe: vi.fn(),
+  })
+);
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -31,9 +36,28 @@ vi.mock("@/integrations/supabase/client", () => ({
       }),
       update: (...args: unknown[]) => {
         update(...args);
-        return { eq: () => ({ select: () => Promise.resolve({ data: [{ id: "a-1" }] }) }) };
+        return {
+          eq: () => ({
+            in: (coluna: string, valores: unknown) => {
+              filtroStatus(coluna, valores);
+              return { select: () => Promise.resolve({ data: [{ id: "a-1" }] }) };
+            },
+            select: () => Promise.resolve({ data: [{ id: "a-1" }] }),
+          }),
+        };
       },
     }),
+    channel: () => {
+      const canal = {
+        on: () => canal,
+        subscribe: () => {
+          subscribe();
+          return canal;
+        },
+      };
+      return canal;
+    },
+    removeChannel,
   },
 }));
 
@@ -79,8 +103,11 @@ const renderizar = () =>
 describe("AlertasInteligentes — reconhecer alerta por papel", () => {
   beforeEach(() => {
     update.mockClear();
+    filtroStatus.mockClear();
     toastErro.mockClear();
     toastSucesso.mockClear();
+    removeChannel.mockClear();
+    subscribe.mockClear();
   });
 
   it("nao grava nada quando o papel nao pode tratar alerta", async () => {
@@ -104,5 +131,24 @@ describe("AlertasInteligentes — reconhecer alerta por papel", () => {
       status: "reconhecido",
       reconhecido_por: "u-1",
     });
+  });
+
+  it("so reconhece alerta que ainda esta ativo (filtro de status de origem)", async () => {
+    papel.atual = "supervisor";
+    renderizar();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Reconhecer" }));
+
+    await waitFor(() => expect(filtroStatus).toHaveBeenCalled());
+    expect(filtroStatus).toHaveBeenCalledWith("status", ["ativo"]);
+  });
+
+  it("assina o realtime de alertas_historico e solta o canal no unmount", async () => {
+    papel.atual = "supervisor";
+    const { unmount } = renderizar();
+
+    await waitFor(() => expect(subscribe).toHaveBeenCalled());
+    unmount();
+    expect(removeChannel).toHaveBeenCalled();
   });
 });

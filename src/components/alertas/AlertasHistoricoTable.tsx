@@ -18,7 +18,7 @@ export interface AlertaHistorico {
   titulo: string;
   mensagem: string;
   severidade: "info" | "warning" | "critical";
-  status: "ativo" | "reconhecido" | "resolvido";
+  status: "ativo" | "reconhecido" | "resolvido" | "ignorado";
   dados_contexto?: Record<string, unknown>;
   created_at: string;
 }
@@ -33,7 +33,10 @@ const statusConfig = {
   ativo: { label: "Ativo", variant: "destructive" as const },
   reconhecido: { label: "Reconhecido", variant: "secondary" as const },
   resolvido: { label: "Resolvido", variant: "outline" as const },
+  ignorado: { label: "Ignorado", variant: "outline" as const },
 };
+
+const SEVERIDADE_FALLBACK = { label: "Info", color: "bg-muted", icon: Bell };
 
 interface Props {
   historico: AlertaHistorico[];
@@ -109,7 +112,13 @@ export function AlertasHistoricoTable({
                 </TableHeader>
                 <TableBody>
                   {historico.map((alerta) => {
-                    const sevConfig = severidadeConfig[alerta.severidade];
+                    // Status/severidade vem do banco: enum novo (ou valor nao previsto)
+                    // derrubava a aba inteira com TypeError no lookup direto.
+                    const sevConfig = severidadeConfig[alerta.severidade] ?? SEVERIDADE_FALLBACK;
+                    const stConfig = statusConfig[alerta.status] ?? {
+                      label: alerta.status,
+                      variant: "secondary" as const,
+                    };
                     const SevIcon = sevConfig.icon;
                     return (
                       <TableRow key={alerta.id}>
@@ -130,9 +139,7 @@ export function AlertasHistoricoTable({
                           })}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={statusConfig[alerta.status].variant}>
-                            {statusConfig[alerta.status].label}
-                          </Badge>
+                          <Badge variant={stConfig.variant}>{stConfig.label}</Badge>
                         </TableCell>
                         <TableCell>
                           {alerta.status === "ativo" && (
