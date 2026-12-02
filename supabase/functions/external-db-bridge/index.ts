@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 const SLOW_QUERY_THRESHOLD_MS = 3000;
 const VERY_SLOW_QUERY_THRESHOLD_MS = 8000;
@@ -144,7 +145,7 @@ Deno.serve(async (req) => {
 
     const __raw = await req.json().catch(() => ({}));
     const __v = validateInput(GenericPayloadSchema, __raw);
-    if (!__v.success) return new Response(JSON.stringify(__v), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
+    if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const body = __v.data as any;
     const { action } = body;
 

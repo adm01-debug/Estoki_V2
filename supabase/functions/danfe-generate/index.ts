@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { NfeActionSchema, validateInput } from "../_shared/schemas.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -16,7 +17,7 @@ serve(async (req) => {
     );
     const __raw = await req.json();
     const __v = validateInput(NfeActionSchema, __raw);
-    if (!__v.success) return new Response(JSON.stringify(__v), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
+    if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { nfe_id, format = "pdf" } = __raw;
     if (!nfe_id)
       return new Response(JSON.stringify({ error: "nfe_id required" }), {

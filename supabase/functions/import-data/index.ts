@@ -3,6 +3,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
+import { erroInterno } from "../_shared/envelope.ts";
 
 const jsonResponse = (body: unknown, status = 200, request?: Request) =>
   new Response(JSON.stringify(body), {
@@ -84,7 +85,6 @@ Deno.serve(async (req) => {
 
     return jsonResponse({ success: true, ...results }, 200, req);
   } catch (error) {
-    console.error("import-data error:", error);
-    return jsonResponse({ error: "Internal server error" }, 500, req);
+    return erroInterno(req, error, "import-data");
   }
 });

@@ -8,6 +8,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { PROM_CONTENT_TYPE, PrometheusRegistry } from "../_shared/prometheus.ts";
 import { withLogging, type Logger } from "../_shared/logger.ts";
+import { CODIGOS, erro, metodoNaoPermitido } from "../_shared/envelope.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -184,12 +185,14 @@ async function buildMetrics(log: Logger): Promise<string> {
 const handler = async (req: Request, log: Logger): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "GET" && req.method !== "POST") {
-    return new Response("method not allowed", { status: 405, headers: corsHeaders });
+    return metodoNaoPermitido(req, ["GET", "POST"]);
   }
 
   if (!(await authorize(req))) {
     log.warn("metrics.unauthorized");
-    return new Response("unauthorized", { status: 401, headers: corsHeaders });
+    // Texto puro nao dizia nada a quem consome: agora e o mesmo envelope das
+    // demais edges, com code e request_id para rastrear no log.
+    return erro(req, 401, CODIGOS.VALIDATION_ERROR, "Credencial de metricas invalida");
   }
 
   try {

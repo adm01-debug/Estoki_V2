@@ -5,6 +5,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { validateInput } from "../_shared/schemas.ts";
 import { autoForecast, bucketDaily, runModel, type ForecastModel } from "../_shared/forecast.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 /**
  * demand-forecast — previsão real de demanda diária por produto.
@@ -35,7 +36,7 @@ serve(async (req) => {
   try {
     const raw = await req.json().catch(() => ({}));
     const v = validateInput(RequestSchema, raw);
-    if (!v.success) return new Response(JSON.stringify(v), { status: 400, headers });
+    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const { produto_id, horizon_days, history_days, holdout_days, model } = v.data;
 
     const supabase = createClient(

@@ -118,3 +118,26 @@ exclui `supabase/**`) e **não rodam em nenhum workflow** — rode à mão com `
   banco antes de criar função que presuma cron.
 - **Deploy é manual.** Nenhum workflow faz `supabase functions deploy`. Mudança em função só vale em
   produção depois de publicada à mão — diga na PR se publicou ou não.
+
+## Contract test por função (`contract_test.ts`)
+
+Toda função com schema em `_shared/schemas.ts` pode ganhar um contract test que prova o schema
+sozinho — sem subir servidor, sem banco, sem segredo.
+
+```bash
+node scripts/gen-contract-test.mjs <nome-da-funcao>      # cria supabase/functions/<fn>/contract_test.ts
+node scripts/gen-contract-test.mjs <fn> --dry            # imprime sem gravar
+node scripts/gen-contract-test.mjs <fn> --force          # sobrescreve o existente
+```
+
+O gerador escolhe o schema pelo que o próprio `index.ts` importa (fonte da verdade) e, quando não há
+import, infere pelo nome da função. Se não existir schema para a função, ele **falha com exit 1** em vez
+de inventar um teste — função sem schema não pode ganhar contract test de schema.
+
+O teste nasce verde: a amostra do payload é extraída dos campos obrigatórios do schema (uuid, regex,
+enum, números com `positive`/`min`, arrays de objeto, `.optional()`/`.default()`). Os testes de
+rejeição (corpo vazio, campo obrigatório ausente, tipo errado) só são emitidos quando existe ao menos
+um campo obrigatório — schema todo opcional ou `GenericPayloadSchema` aceita `{}` por definição.
+
+Medido em 29/11: **150 funções geradas, 150 verdes**; 61 funções não têm schema e são recusadas.
+Rodam em `npm run test:edge` (`deno test`), que é o que o `qa.yml` executa.

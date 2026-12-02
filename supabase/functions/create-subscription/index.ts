@@ -3,6 +3,7 @@ import Stripe from "https://esm.sh/stripe@13.0.0?target=deno";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { CreateSubscriptionSchema, validateInput } from "../_shared/schemas.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
@@ -11,12 +12,7 @@ serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     const v = validateInput(CreateSubscriptionSchema, body);
-    if (!v.success) {
-      return new Response(JSON.stringify(v), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
+    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const { customerId, priceId, successUrl, cancelUrl } = v.data;
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2023-10-16" });
     const session = await stripe.checkout.sessions.create({
