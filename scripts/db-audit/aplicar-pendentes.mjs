@@ -1044,17 +1044,29 @@ const PENDENCIAS = [
   },
 ];
 
+// Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
+// (110 argumentos) e 79 dependencias (158) a consulta estourava o limite e a leitura morria em
+// HTTP 400. Monta em blocos de 50 pares e concatena em jsonb, que nao tem esse limite.
+function objetoJson(pares) {
+  if (pares.length === 0) return "'{}'::json";
+  const blocos = [];
+  for (let i = 0; i < pares.length; i += 50) {
+    blocos.push(`jsonb_build_object(${pares.slice(i, i + 50).join(",")})`);
+  }
+  return `(${blocos.join(" || ")})::json`;
+}
+
 function sqlEstado() {
   const pares = Object.entries(COLUNAS)
     .flatMap(([tabela, cols]) => cols.map((col) => `('${tabela}','${col}')`))
     .join(",");
-  const pendencias = PENDENCIAS.map((p) => `'${p.nome}', ${p.aplicado}`).join(",");
-  const deps = PENDENCIAS.flatMap((p) => p.dependencias)
-    .map(([rotulo, expr]) => `'${rotulo}', ${expr}`)
-    .join(",");
+  const pendencias = PENDENCIAS.map((p) => `'${p.nome}', ${p.aplicado}`);
+  const deps = PENDENCIAS.flatMap((p) => p.dependencias).map(
+    ([rotulo, expr]) => `'${rotulo}', ${expr}`,
+  );
   return `select json_build_object(
-  'aplicado', json_build_object(${pendencias}),
-  'dependencias', json_build_object(${deps}),
+  'aplicado', ${objetoJson(pendencias)},
+  'dependencias', ${objetoJson(deps)},
   'colunas_faltando', coalesce((
     select json_agg(t.tabela || '.' || t.coluna)
     from (values ${pares}) as t(tabela, coluna)
