@@ -121,9 +121,16 @@ exclui `supabase/**`) e **não rodam em nenhum workflow** — rode à mão com `
 
 ## Superfícies que exigem cuidado extra
 
-- **`/functions/v1/metrics` nunca é público:** exige `Bearer METRICS_TOKEN` **ou** JWT de `admin`, senão
-  401; cardinalidade capada em 20 séries por operação. **15** famílias `estoki_*`.
-- **`external-db-bridge`** tem contrato fixo (`docs/ARCHITECTURE.md:198-230`): `POST` com
+- **`metrics` e `external-db-bridge` NÃO ESTÃO PUBLICADAS.** As duas constam em
+  `inventario/estado/banco.json`, `edge_functions.no_repo_sem_deploy` (147 funções com código no
+  repo e sem deploy, medido 29/11/2026). O contrato abaixo é o do **código no repo**, não de rota
+  no ar: chamar `/functions/v1/metrics` ou `/functions/v1/external-db-bridge` hoje não encontra
+  função. Vale ao editar o código ou depois de publicar.
+- **`/functions/v1/metrics` nunca é público** (no código, não publicado): exige
+  `Bearer METRICS_TOKEN` **ou** JWT de `admin`, senão 401; cardinalidade capada em 20 séries por
+  operação. **15** famílias `estoki_*`.
+- **`external-db-bridge`** (no código, não publicado) tem contrato fixo
+  (`docs/ARCHITECTURE.md:198-230`): `POST` com
   `{action: emit_telemetry|query_telemetry|cleanup_telemetry, payload}`; resposta
   `{success, severity: normal|slow|very_slow|error, persisted}`; 400 payload/ação inválida, 401 JWT,
   403 RLS, 500 interno.
@@ -133,10 +140,17 @@ exclui `supabase/**`) e **não rodam em nenhum workflow** — rode à mão com `
   `picking-confirm`, `reports`, `stock-alert`, `cron-weekly`, `check-reorder`. Da mesma forma, nome de
   tabela usado em edge function **não é fonte de verdade**: 43 tabelas pressupostas pelo backend nunca
   foram declaradas em migration. Confira no banco antes de assumir.
-- **Agendamento:** `docs/OBSERVABILIDADE.md:181-183` afirma que `pg_cron`/`pg_net` **não** estão
-  habilitados e que o agendamento é externo; `ESTADO_ATUAL.md` mediu **1** job `pg_cron` ativo
-  (`update-profile-nome-daily-v3`, `0 9 * * *`). Os dois se contradizem — **NÃO VERIFICADO**; confirme no
-  banco antes de criar função que presuma cron.
+- **Agendamento: `pg_cron` está no ar, com 6 jobs ativos.** `inventario/estado/banco.json` (chave
+  `cron`, medido em produção 29/11/2026) lista os **6**, todos `ativo: true`:
+  `alert-expiration-daily` (`0 7 * * *`), `dashboard-mv-refresh` (`20 7 * * *`), `db-health-check`
+  (`@hourly`), `produtos-sync-catalogo` (`*/30 * * * *`), `reorder-check-daily` (`30 6 * * *`) e
+  `stock-alert-daily` (`45 6 * * *`); **402** linhas de histórico (a mais antiga de 14/08/2026) e
+  `cron.max_running_jobs=32`. Quatro deles chamam `net.http_post` — ou seja, `pg_net` também está
+  no ar. As duas afirmações anteriores estão **erradas**: `docs/OBSERVABILIDADE.md:181-183` diz que
+  `pg_cron`/`pg_net` não estão habilitados e que o agendamento é externo, e o job
+  `update-profile-nome-daily-v3` que o `ESTADO_ATUAL.md` citava como o único ativo **não existe**
+  entre os 6 medidos. Antes de criar função que presuma cron, confira a chave `cron` do JSON (ou o
+  banco), não esses dois documentos.
 - **Deploy é manual.** Nenhum workflow faz `supabase functions deploy`. Mudança em função só vale em
   produção depois de publicada à mão — diga na PR se publicou ou não.
 

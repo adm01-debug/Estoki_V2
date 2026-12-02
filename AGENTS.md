@@ -135,8 +135,11 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 - **Deploy** — ler `docs/agentes/deploy.md` antes de dizer "deploy confirmado". O CI aponta para Lovable
   (`estoki.lovable.app`), o repo aponta para a Vercel (projeto `estoki-v2`, team `juca1`, `live: false`,
   últimos deploys `BLOCKED`): qual é a produção viva é **NÃO VERIFICADO** e a escolha é do dono.
-- **Observabilidade** — Sentry só com `PROD` + `VITE_SENTRY_DSN`, PII removida em `src/lib/sentry.ts`;
-  `/functions/v1/metrics` exige `Bearer METRICS_TOKEN` ou JWT `admin`; painel `/admin/saude-backend`.
+- **Observabilidade** — Sentry só com `PROD` + `VITE_SENTRY_DSN`, PII removida em `src/lib/sentry.ts`.
+  `metrics` **não está publicada** (`inventario/estado/banco.json`, `edge_functions.no_repo_sem_deploy`,
+  medido 29/11/2026): o código exige `Bearer METRICS_TOKEN` ou JWT `admin`, mas a rota não existe no
+  ar. O painel `/admin/saude-backend` não depende dela — chama `backend-health`
+  (`src/pages/admin/BackendHealthPage.tsx:127`), essa sim publicada e `ACTIVE`.
 - **GitHub/CI** — ler `docs/agentes/github-ci.md` ao mexer em workflow ou settings do repo.
 - **Regras de domínio** — ler `docs/agentes/regras-dominio.md` ao mexer em recebimento, triagem, picking,
   expedição, inventário, trocas ou alertas.

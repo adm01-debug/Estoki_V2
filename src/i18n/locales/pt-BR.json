@@ -199,5 +199,8 @@
     "signUp": "Criar conta",
     "signIn": "Acessar",
     "signOut": "Sair"
+  },
+  "alerts": {
+    "thresholdPlaceholder": "Definir limiar"
   }
 }

@@ -68,7 +68,7 @@ serve(async (req) => {
         break;
 
       case "update_stock":
-        if (!data?.item_code || data?.warehouse || data?.quantity === undefined) {
+        if (!data?.item_code || !data?.warehouse || data?.quantity === undefined) {
           throw new Error("item_code, warehouse e quantity são obrigatórios");
         }
         // SAP usa Goods Receipt/Issue para atualizar estoque
