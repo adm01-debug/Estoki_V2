@@ -21,6 +21,7 @@ import { useTriagens } from "../hooks/useTriagens";
 import { useTriagemTimer } from "@/hooks/useTriagemTimer";
 import { useTriagemFotos, FotoTriagem } from "@/hooks/useTriagemFotos";
 import { AmostragemAutomatica } from "../components/AmostragemAutomatica";
+import { avaliarAmostragem } from "../components/amostragemUtils";
 import { DefeitoHistorico, derivaHistoricoDefeitos } from "../components/DefeitoHistorico";
 import { FotosLoteObrigatorias } from "../components/FotosLoteObrigatorias";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
@@ -71,6 +72,11 @@ export default function FormularioTriagem() {
   const [quantidadeReprovada, setQuantidadeReprovada] = useState(0);
   const [mostrarAmostragem, setMostrarAmostragem] = useState(true);
   const [amostragemConfirmada, setAmostragemConfirmada] = useState(false);
+  const [amostragem, setAmostragem] = useState<{
+    tamanhoAmostra: number;
+    metodo: string;
+    criterios: { aceite: number; rejeite: number };
+  } | null>(null);
   const [quantidadeConserto, setQuantidadeConserto] = useState(0);
   const [planoConserto, setPlanoConserto] = useState<{
     selectedActions: string[];
@@ -88,7 +94,11 @@ export default function FormularioTriagem() {
 
   useEffect(() => {
     const carregarTriagem = async () => {
-      if (!id) return;
+      // Sem zerar o loading a rota /formulario-triagem (sem :id) ficava em spinner infinito.
+      if (!id) {
+        setLoadingTriagem(false);
+        return;
+      }
 
       setLoadingTriagem(true);
       if (triagens) {
@@ -144,6 +154,24 @@ export default function FormularioTriagem() {
 
   const handleSubmit = async (resultado: "aprovado" | "reprovado") => {
     if (!id || !triagem) return;
+
+    // A amostragem definia aceite/rejeite e o resultado era ignorado: dava para aprovar um
+    // lote que a propria amostra reprovou. Os tres argumentos de onConfirmarAmostra eram
+    // descartados em :423.
+    if (resultado === "aprovado" && amostragem) {
+      const selo = avaliarAmostragem(
+        quantidadeAprovada + quantidadeReprovada,
+        amostragem.tamanhoAmostra,
+        quantidadeReprovada,
+        amostragem.criterios
+      );
+      if (selo === "rejeitado") {
+        toast.error("Amostragem reprovou o lote", {
+          description: `${quantidadeReprovada} defeito(s) na amostra de ${amostragem.tamanhoAmostra} (rejeite ${amostragem.criterios.rejeite}). Registre como reprovado.`,
+        });
+        return;
+      }
+    }
 
     if (!requisitosAtendidos) {
       toast.error("Fotos obrigatórias", {
@@ -420,7 +448,12 @@ export default function FormularioTriagem() {
                         tamanhoLote={quantidadeTotal}
                         sku={triagem?.produto_sku}
                         triagens={triagens}
-                        onConfirmarAmostra={() => setAmostragemConfirmada(true)}
+                        itensVerificados={quantidadeAprovada + quantidadeReprovada}
+                        defeitosEncontrados={quantidadeReprovada}
+                        onConfirmarAmostra={(tamanhoAmostra, metodo, criterios) => {
+                          setAmostragem({ tamanhoAmostra, metodo, criterios });
+                          setAmostragemConfirmada(true);
+                        }}
                       />
                     )}
                   </CardContent>

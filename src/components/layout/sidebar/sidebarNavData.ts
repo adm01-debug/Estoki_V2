@@ -141,7 +141,7 @@ export const sidebarGroups: SidebarGroup[] = [
       { path: "/picking", icon: ListTodo, label: "Picking" },
       { path: "/putaway", icon: Package, label: "Putaway" },
       { path: "/ondas", icon: Route, label: "Ondas" },
-      { path: "/recebimento", icon: Scan, label: "Conferência" },
+      { path: "/recebimento", icon: Scan, label: "Recebimento e Conferência" },
       { path: "/expedicao", icon: Truck, label: "Expedição" },
       {
         path: "/transportadoras",
@@ -158,6 +158,7 @@ export const sidebarGroups: SidebarGroup[] = [
     items: [
       { path: "/qualidade", icon: ClipboardList, label: "Qualidade" },
       { path: "/divergencias", icon: AlertTriangle, label: "Divergências" },
+      { path: "/triador", icon: ClipboardList, label: "Painel do Triador" },
       { path: "/fornecedores", icon: Building2, label: "Qualidade Fornec." },
       { path: "/fornecedores-avancado", icon: Building2, label: "Fornecedores Score" },
       { path: "/trocas", icon: Undo2, label: "Trocas/Devoluções" },

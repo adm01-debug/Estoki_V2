@@ -24,9 +24,6 @@ export function useAuditLog(filters: AuditFilter = { pageSize: 200 }) {
       const newEntry: Omit<AuditLogEntry, "id" | "created_at"> = {
         ...entry,
         user_id: user.id,
-        user_email: user.email || undefined,
-        user_agent: typeof navigator !== "undefined" ? navigator.userAgent : "server-side",
-        ip_address: "client-side",
       };
 
       return auditService.log(newEntry);

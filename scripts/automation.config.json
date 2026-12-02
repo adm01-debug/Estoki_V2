@@ -116,6 +116,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/qa.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-edge-stub-audit",
+      "kind": "legacy",
+      "manual": ["node", "scripts/edge-stub-audit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate de casca nas edge functions. Referencias literais: package.json:scripts (qa:edge-stub), .github/workflows/qa.yml. Falha so em regressao contra .edge-stub-baseline.json; --update regrava o baseline. O dispatcher nao executa esta operacao.",
+      "files": ["scripts/edge-stub-audit.mjs"]
+    },
+    {
       "id": "legacy-gen-openapi",
       "kind": "legacy",
       "files": ["scripts/gen-openapi.mjs", "scripts/gen-openapi.test.mjs"],

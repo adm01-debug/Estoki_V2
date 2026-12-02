@@ -8,12 +8,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { AmostragemAutomatica } from "../components/AmostragemAutomatica";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Search,
   QrCode,
-  Calculator,
   ChevronRight,
   CheckCircle,
   ArrowUpDown,
@@ -76,7 +74,6 @@ export default function TriagemPage() {
   const [statusFilter, setStatusFilter] = useState<string>(searchParams.get("status") || "todos");
   const [sortOrder, setSortOrder] = useState<SortOrder>("data");
   const [currentPage, setCurrentPage] = useState(parseInt(searchParams.get("page") || "1"));
-  const [showAmostragem, setShowAmostragem] = useState(false);
   const [zenMode, setZenMode] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -259,18 +256,6 @@ export default function TriagemPage() {
             </Button>
             <Button
               size="sm"
-              variant={showAmostragem ? "secondary" : "outline"}
-              className="h-10 gap-2 rounded-xl border-border/40 text-[10px] font-bold tracking-wider uppercase"
-              onClick={() => {
-                haptics.light();
-                setShowAmostragem(!showAmostragem);
-              }}
-            >
-              <Calculator className="h-4 w-4" />{" "}
-              <span className="sr-only md:not-sr-only md:inline">Amostragem</span>
-            </Button>
-            <Button
-              size="sm"
               variant={zenMode ? "secondary" : "outline"}
               className="h-10 gap-2 rounded-xl border-border/40 text-[10px] font-bold tracking-wider uppercase"
               onClick={() => {
@@ -340,18 +325,6 @@ export default function TriagemPage() {
             threshold={pullThreshold}
             isRefreshing={isRefreshing}
           />
-
-          {showAmostragem && (
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
-              <AmostragemAutomatica
-                tamanhoLote={100}
-                triagens={triagens}
-                onConfirmarAmostra={() => {
-                  haptics.success();
-                }}
-              />
-            </motion.div>
-          )}
 
           {items.length > 0 && !zenMode && (
             <motion.div

@@ -1,8 +1,9 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
-import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { erroInterno } from "../_shared/envelope.ts";
+import { withLogging } from "../_shared/logger.ts";
 
 /**
  * Rotina diária orquestrada.
@@ -31,7 +32,8 @@ async function chamarFuncao(nome: string, corpo: Record<string, unknown>) {
   return { nome, status: resposta.status, ok: resposta.ok, corpo: texto.slice(0, 500) };
 }
 
-serve(async (req) => {
+serve(
+  withLogging("cron-daily", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const semSessao = await exigirSessaoOuCron(req);
@@ -56,12 +58,18 @@ serve(async (req) => {
       }
     }
 
-    const { data: estoqueBaixo } = await supabase
+    // O `error` de cada consulta era descartado: a rodada respondia 200 mesmo
+    // sem ler nada e sem gravar o resumo. Agora cada falha entra em `falhas` e
+    // decide o status (padrao de supabase/functions/adjust-inventory/index.ts).
+    const falhas: string[] = [];
+
+    const { data: estoqueBaixo, error: erroEstoque } = await supabase
       .from("produtos")
       .select("id", { count: "exact", head: true })
       .gt("estoque_minimo", 0);
+    if (erroEstoque) falhas.push(`produtos: ${erroEstoque.message}`);
 
-    await supabase.from("audit_log").insert({
+    const { error: erroAuditoria } = await supabase.from("audit_log").insert({
       action: "cron_daily",
       entity_type: "cron",
       new_values: {
@@ -70,17 +78,26 @@ serve(async (req) => {
         produtos_com_minimo: estoqueBaixo ?? null,
       },
     });
+    if (erroAuditoria) falhas.push(`audit_log: ${erroAuditoria.message}`);
+
+    const funcoesComFalha = resultados.filter((r) => !r.ok).map((r) => r.nome);
+    const houveFalha = falhas.length > 0 || funcoesComFalha.length > 0;
 
     return new Response(
       JSON.stringify({
-        success: true,
+        success: !houveFalha,
         executado_em: new Date().toISOString(),
         duracao_ms: Date.now() - inicio,
         resultados,
+        falhas: [...falhas, ...funcoesComFalha.map((n) => `funcao ${n}`)],
       }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      {
+        status: houveFalha ? 500 : 200,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      }
     );
-  } catch (error) {
-    return erroInterno(req, error instanceof Error ? error.message : String(error), "cron-daily");
-  }
-});
+    } catch (error) {
+      return erroInterno(req, error instanceof Error ? error.message : String(error), "cron-daily");
+    }
+  })
+);

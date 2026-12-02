@@ -3,6 +3,8 @@
  * RLS Audit — varre supabase/migrations/*.sql e falha quando:
  *  - alguma tabela pública (public.*) ativa não tiver `ENABLE ROW LEVEL SECURITY`;
  *  - alguma tabela pública ativa não tiver nenhuma `CREATE POLICY` (etapa 109);
+ *  - alguma tabela pública ativa COM RLS não estiver isolada por tenant nem declarada
+ *    como exceção aqui (etapa 109);
  *  - a contagem de `CREATE POLICY` sem cláusula `TO` subir acima do baseline (etapa 261);
  *  - a contagem de policy de escrita (`FOR UPDATE`/`FOR ALL`, ou sem cláusula `FOR`, que no
  *    Postgres é `FOR ALL`) sem `WITH CHECK` subir (etapa 265).
@@ -31,6 +33,53 @@ const REPORT_DIR = ".qa-report";
 const REPORT_FILE = join(REPORT_DIR, "rls-audit.md");
 const BASELINE_FILE = ".rls-audit-baseline.json";
 const UPDATE = process.argv.includes("--update");
+
+// Fonte única da verdade do conjunto isolado por tenant: o ARRAY `v_tabelas` da Fase 2.
+// Lido por regex em vez de copiado, porque duas listas divergem na próxima fase.
+const FASE2_FILE = "20261122134000_WMS9_fase2_tenant_isolation.sql";
+const RE_V_TABELAS = /v_tabelas\s+text\[\]\s*:=\s*ARRAY\[([\s\S]*?)\]\s*;/i;
+
+/**
+ * Tabela com RLS que NÃO está em `v_tabelas` e não é exceção declarada aqui reprova.
+ * Motivo que começa com "PENDENTE" é dívida conhecida: sai no relatório a cada rodada
+ * e deve sair desta lista quando a migration de isolamento entrar.
+ */
+const ISOLAMENTO_EXCECOES = {
+  // Identidade e plataforma — fora do escopo por desenho (cabeçalho do arquivo da Fase 2,
+  // linhas 6-17): isolar por tenant trancaria login e RBAC de quem ainda não tem vínculo.
+  tenants: "identidade/plataforma",
+  tenant_members: "identidade/plataforma",
+  profiles: "identidade/plataforma",
+  user_roles: "identidade/plataforma",
+  permissions: "identidade/plataforma",
+  role_permissions: "identidade/plataforma",
+  user_devices: "identidade/plataforma",
+  passkey_credentials: "identidade/plataforma",
+  webauthn_challenges: "identidade/plataforma",
+  login_attempts: "identidade/plataforma",
+  login_logs: "identidade/plataforma",
+  password_reset_requests: "identidade/plataforma",
+  ip_whitelist: "identidade/plataforma",
+  geo_whitelist: "identidade/plataforma",
+  job_queue: "identidade/plataforma",
+  db_health_snapshots: "identidade/plataforma",
+  query_telemetry: "identidade/plataforma",
+  analytics_events: "identidade/plataforma",
+  // Nasceram depois da Fase 2 já com tenant_id na própria migration.
+  entity_versions: "isolada na própria migration (20261127200000:40, índice por tenant_id)",
+  pagamentos: "isolada na própria migration (20261130140000:27, coluna tenant_id)",
+  // PENDENTE: sem tenant_id em nenhuma migration mergeada hoje (02/12/2026).
+  audit_logs: "PENDENTE — tabela legada duplicada de audit_log (20240115000002); decidir se sai",
+  products: "PENDENTE — isolamento está em PR aberta (#517), não na main",
+  inventory_counts: "PENDENTE — isolamento está em PR aberta (#517), não na main",
+  inventory_count_items: "PENDENTE — filha de inventory_counts (20240115000003), mesma PR",
+  notifications: "PENDENTE — Fase 3 (20240115000001)",
+  recebimentos: "PENDENTE — Fase 3 (20251220114459)",
+  triagens: "PENDENTE — Fase 3 (20251220114813)",
+  produtos_sync_estado:
+    "PENDENTE — estado de sync do catálogo, 1 linha por integração (20261126130000)",
+  system_settings: "PENDENTE — configuração global, decidir se é por tenant (20261123080000)",
+};
 
 if (!existsSync(MIGRATIONS_DIR)) {
   console.log(`[rls-audit] Diretório ${MIGRATIONS_DIR} não encontrado — pulando.`);
@@ -107,6 +156,36 @@ const active = [...created].filter((t) => !dropped.has(t));
 const missingRls = active.filter((t) => !rlsEnabled.has(t));
 const missingPolicy = active.filter((t) => !withPolicy.has(t));
 
+const fase2Sql = existsSync(join(MIGRATIONS_DIR, FASE2_FILE))
+  ? readFileSync(join(MIGRATIONS_DIR, FASE2_FILE), "utf8")
+  : "";
+const blocoVTabelas = fase2Sql.match(RE_V_TABELAS);
+const vTabelas = new Set(
+  [...(blocoVTabelas?.[1] ?? "").matchAll(/'([a-z0-9_]+)'/gi)].map((m) => m[1].toLowerCase())
+);
+// Sem o arquivo da Fase 2 o conjunto isolado por tenant nao existe para ser medido: e o caso de
+// fixture de teste ou de outro repo, e o gate PULA. Se o arquivo esta la e o ARRAY sumiu, alguem
+// quebrou a fonte da verdade e isso segue reprovando -- fail-closed onde importa.
+const fase2Existe = existsSync(join(MIGRATIONS_DIR, FASE2_FILE));
+if (fase2Existe && !vTabelas.size) {
+  console.error(
+    `[rls-audit] nao achei o ARRAY v_tabelas em ${MIGRATIONS_DIR}/${FASE2_FILE} — o gate de isolamento por tenant nao pode rodar.`
+  );
+  process.exit(1);
+}
+const gateTenantAtivo = fase2Existe && vTabelas.size > 0;
+if (!gateTenantAtivo) {
+  console.log(
+    `[rls-audit] ${MIGRATIONS_DIR}/${FASE2_FILE} ausente — gate de isolamento por tenant pulado.`
+  );
+}
+const semIsolamento = gateTenantAtivo
+  ? active.filter((t) => rlsEnabled.has(t) && !vTabelas.has(t) && !(t in ISOLAMENTO_EXCECOES))
+  : [];
+const pendentes = Object.entries(ISOLAMENTO_EXCECOES)
+  .filter(([t, motivo]) => motivo.startsWith("PENDENTE") && active.includes(t))
+  .map(([t, motivo]) => `- \`public.${t}\` — ${motivo}`);
+
 const porArquivo = (lista) => {
   const perFile = {};
   for (const v of lista) perFile[v.file] = (perFile[v.file] ?? 0) + 1;
@@ -159,31 +238,50 @@ const lines = [
   `- Tabelas ativas em \`public\`: **${active.length}**`,
   `- Sem RLS habilitado: **${missingRls.length}**`,
   `- Sem policy: **${missingPolicy.length}**`,
+  `- Com RLS e sem isolamento por tenant: **${semIsolamento.length}** (${vTabelas.size} em \`v_tabelas\`, ${Object.keys(ISOLAMENTO_EXCECOES).length} exceções declaradas)`,
   `- Policies sem cláusula \`TO\`: **${atual.semTo.total}** (baseline ${baseline?.semTo?.total ?? "—"})`,
   `- Policies de escrita sem \`WITH CHECK\`: **${atual.semWithCheck.total}** (baseline ${baseline?.semWithCheck?.total ?? "—"})`,
   "",
 ];
 if (missingRls.length) {
-  lines.push("## ❌ Tabelas sem `ENABLE ROW LEVEL SECURITY`");
+  lines.push("## ❌ Tabelas sem `ENABLE ROW LEVEL SECURITY`", "");
   lines.push(...missingRls.map((t) => `- \`public.${t}\``), "");
 }
 if (missingPolicy.length) {
-  lines.push("## ❌ Tabelas sem `CREATE POLICY`");
+  lines.push("## ❌ Tabelas sem `CREATE POLICY`", "");
   lines.push(...missingPolicy.map((t) => `- \`public.${t}\``), "");
 }
+if (semIsolamento.length) {
+  lines.push("## ❌ Tabelas com RLS e sem isolamento por tenant", "");
+  lines.push(
+    `Entre na lista \`v_tabelas\` de \`${MIGRATIONS_DIR}/${FASE2_FILE}\` ou nas exceções de \`scripts/rls-audit.mjs\`:`
+  );
+  lines.push(...semIsolamento.map((t) => `- \`public.${t}\``), "");
+}
+if (pendentes.length) {
+  lines.push("## ⚠️ Dívida declarada: sem isolamento por tenant, não reprova", "");
+  lines.push(...pendentes, "");
+}
 if (regTo.length) {
-  lines.push("## ❌ Regressão: policy nova sem cláusula `TO` (vale para `anon`)");
+  lines.push("## ❌ Regressão: policy nova sem cláusula `TO` (vale para `anon`)", "");
   lines.push(...regTo.map((r) => `- \`${r.file}\`: ${r.antes} → ${r.n}`));
   lines.push(...detalhe(semTo, regTo), "");
 }
 if (regCheck.length) {
   lines.push(
-    "## ❌ Regressão: policy nova de escrita sem `WITH CHECK` (`FOR UPDATE`/`FOR ALL`/sem `FOR`)"
+    "## ❌ Regressão: policy nova de escrita sem `WITH CHECK` (`FOR UPDATE`/`FOR ALL`/sem `FOR`)",
+    ""
   );
   lines.push(...regCheck.map((r) => `- \`${r.file}\`: ${r.antes} → ${r.n}`));
   lines.push(...detalhe(semWithCheck, regCheck), "");
 }
-if (!missingRls.length && !missingPolicy.length && !regTo.length && !regCheck.length) {
+if (
+  !missingRls.length &&
+  !missingPolicy.length &&
+  !semIsolamento.length &&
+  !regTo.length &&
+  !regCheck.length
+) {
   lines.push(
     "✅ Todas as tabelas públicas têm RLS habilitado e ao menos uma policy; sem regressão de `TO` nem de `WITH CHECK`."
   );
@@ -195,12 +293,18 @@ console.log(lines.join("\n"));
 const falhas = [];
 if (missingRls.length) falhas.push(`${missingRls.length} tabela(s) sem RLS`);
 if (missingPolicy.length) falhas.push(`${missingPolicy.length} tabela(s) sem nenhuma policy`);
+if (semIsolamento.length)
+  falhas.push(`${semIsolamento.length} tabela(s) com RLS e sem isolamento por tenant`);
 if (regTo.length) falhas.push(`${regTo.length} arquivo(s) com policy nova sem cláusula TO`);
 if (regCheck.length)
   falhas.push(`${regCheck.length} arquivo(s) com policy nova de escrita sem WITH CHECK`);
 if (falhas.length) {
   console.error(`\n[rls-audit] FALHA: ${falhas.join("; ")}.`);
   for (const r of [...regTo, ...regCheck]) console.error(`  ${r.antes} → ${r.n}\t${r.file}`);
+  if (semIsolamento.length)
+    console.error(
+      `Entre na lista v_tabelas de ${MIGRATIONS_DIR}/${FASE2_FILE} ou nas excecoes de scripts/rls-audit.mjs: ${semIsolamento.join(", ")}`
+    );
   if (regTo.length || regCheck.length)
     console.error(
       `Declare o papel em \`TO\`/o \`WITH CHECK\` ou, se o passivo foi revisado, regrave o baseline: node scripts/rls-audit.mjs --update`

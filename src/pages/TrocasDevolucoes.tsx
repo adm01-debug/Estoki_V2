@@ -58,7 +58,9 @@ export default function TrocasDevolucoes() {
       let matchesTab = true;
       if (activeTab === "pendentes") matchesTab = ["pendente", "em_analise"].includes(uiStatus);
       else if (activeTab === "em_andamento")
-        matchesTab = ["autorizado", "enviado"].includes(uiStatus);
+        // 'recebido' deixou de ser dobrado em 'enviado' (mapStatusToUI): sem entrar aqui o
+        // registro contava no badge de em andamento e nao aparecia em nenhuma aba.
+        matchesTab = ["autorizado", "enviado", "recebido"].includes(uiStatus);
       else if (activeTab === "concluidos")
         matchesTab = ["concluido", "recusado"].includes(uiStatus);
       return matchesSearch && matchesTipo && matchesTab;
@@ -78,10 +80,10 @@ export default function TrocasDevolucoes() {
     [registros]
   );
 
-  const handleNovoRegistro = async (input: TrocaDevolucaoInput) => {
+  const handleNovoRegistro = async (input: TrocaDevolucaoInput): Promise<TrocaDevolucao | null> => {
     setSaving(true);
     try {
-      await criarRegistro(input);
+      return await criarRegistro(input);
     } finally {
       setSaving(false);
     }
