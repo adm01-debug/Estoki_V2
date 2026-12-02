@@ -8,6 +8,7 @@
 - Policies de escrita sem `WITH CHECK`: **88** (baseline 88)
 
 ## ⚠️ Dívida declarada: sem isolamento por tenant, não reprova
+
 - `public.audit_logs` — PENDENTE — tabela legada duplicada de audit_log (20240115000002); decidir se sai
 - `public.products` — PENDENTE — isolamento está em PR aberta (#517), não na main
 - `public.inventory_counts` — PENDENTE — isolamento está em PR aberta (#517), não na main
