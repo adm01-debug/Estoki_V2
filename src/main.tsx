@@ -7,9 +7,14 @@ import { prefetchCriticalRoutes } from "./lib/prefetch";
 import { initWebVitals } from "./lib/web-vitals";
 import { setupGlobalErrorHandler } from "./config/error-handler";
 import { initSentry } from "./lib/sentry";
+import { iniciarEscalaFonte } from "./lib/fontScale";
 // 0) Setup global monitoring
 setupGlobalErrorHandler();
 initSentry();
+
+// U-107: escala de tipografia aplicada antes do primeiro paint, para o texto
+// nao "pular" de tamanho depois da montagem.
+iniciarEscalaFonte();
 
 // Report unhandled promise rejections (não silencia: deixa o console do navegador imprimir)
 window.addEventListener("unhandledrejection", (event) => {

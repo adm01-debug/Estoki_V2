@@ -81,8 +81,18 @@ export function PersistentStepper({
               aria-current={isActive ? "step" : undefined}
               className="group flex flex-1 items-center gap-2 last:flex-none"
             >
+              {/* U-103: a etapa era comunicada so por cor e numero visual. */}
+              <span className="sr-only">
+                {t("acessibilidade.etapas.atual", {
+                  atual: index + 1,
+                  total: steps.length,
+                  rotulo: step.label,
+                })}
+              </span>
               <div className="flex flex-col items-center sm:flex-row sm:gap-3">
                 {navegavel ? (
+                  // Botao real: NAO entra em `aria-hidden` (seria
+                  // aria-hidden-focus no axe) — ele se anuncia pelo aria-label.
                   <motion.button
                     type="button"
                     whileHover={{ scale: 1.1 }}
@@ -100,9 +110,12 @@ export function PersistentStepper({
                     {conteudo}
                   </motion.button>
                 ) : (
-                  <div className={aparencia}>{conteudo}</div>
+                  <div className={aparencia} aria-hidden="true">
+                    {conteudo}
+                  </div>
                 )}
-                <div className="hidden sm:block">
+                {/* Repete em pixels o que o sr-only ja disse em texto. */}
+                <div className="hidden sm:block" aria-hidden="true">
                   <p
                     className={cn(
                       "text-[10px] font-black tracking-tighter uppercase transition-colors",
@@ -124,7 +137,10 @@ export function PersistentStepper({
               </div>
 
               {index < steps.length - 1 && (
-                <div className="mx-2 h-[2px] flex-1 overflow-hidden rounded-full bg-muted/30">
+                <div
+                  aria-hidden="true"
+                  className="mx-2 h-[2px] flex-1 overflow-hidden rounded-full bg-muted/30"
+                >
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: isCompleted ? "100%" : isActive ? "50%" : "0%" }}

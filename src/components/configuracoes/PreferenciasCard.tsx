@@ -10,8 +10,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { User, Palette } from "lucide-react";
+import { User, Palette, Type } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useFontScale } from "@/hooks/useFontScale";
+import { ESCALAS_FONTE, type EscalaFonte } from "@/lib/fontScale";
 
 export interface PreferenciasUsuario {
   nome: string;
@@ -34,8 +36,16 @@ interface Props {
   onThemeChange: (v: "light" | "dark" | "system") => void;
 }
 
+const ROTULO_ESCALA: Record<EscalaFonte, string> = {
+  md: "acessibilidade.fonte.confortavel",
+  lg: "acessibilidade.fonte.grande",
+  xl: "acessibilidade.fonte.muitoGrande",
+};
+
 export function PreferenciasCard({ preferencias, theme, onChange, onThemeChange }: Props) {
   const { t } = useTranslation();
+  // U-107: aplica na hora, como o tema — nao depende do "Salvar" da pagina.
+  const { escala, definirEscala } = useFontScale();
 
   return (
     <Card>
@@ -116,6 +126,25 @@ export function PreferenciasCard({ preferencias, theme, onChange, onThemeChange 
               <SelectItem value="100">100 itens</SelectItem>
             </SelectContent>
           </Select>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="escala-de-texto" className="flex items-center gap-2 text-sm">
+            <Type className="h-4 w-4" aria-hidden="true" />
+            {t("acessibilidade.fonte.rotulo")}
+          </Label>
+          <Select value={escala} onValueChange={(v: EscalaFonte) => definirEscala(v)}>
+            <SelectTrigger id="escala-de-texto">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {ESCALAS_FONTE.map((valor) => (
+                <SelectItem key={valor} value={valor}>
+                  {t(ROTULO_ESCALA[valor])}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">{t("acessibilidade.fonte.descricao")}</p>
         </div>
         <Separator />
         <div className="flex items-center justify-between">

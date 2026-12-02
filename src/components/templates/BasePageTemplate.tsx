@@ -35,24 +35,20 @@ export const BasePageTemplate = ({
   }[maxWidth];
 
   return (
-    <div className={cn("flex flex-col gap-6", className)}>
-      {showBreadcrumbs && (
-        <motion.div
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <Breadcrumbs className="mb-2" />
-        </motion.div>
-      )}
+    // U-058: uma unica animacao de entrada para a pagina inteira. Os tres
+    // motion.div em cascata (delay 0.1 / 0.2 / 0.2+0.5s) faziam o conteudo
+    // aparecer 700ms depois do breadcrumb; agora tudo entra junto em 0.15s.
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.15, ease: "easeOut" }}
+      className={cn("flex flex-col gap-6", className)}
+    >
+      {showBreadcrumbs && <Breadcrumbs className="mb-2" />}
 
       {(title || headerActions) && (
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-          >
+          <div>
             {title && (
               <h1 className="gradient-text text-3xl font-black tracking-tight text-foreground">
                 {title}
@@ -63,29 +59,13 @@ export const BasePageTemplate = ({
                 {description}
               </p>
             )}
-          </motion.div>
+          </div>
 
-          {headerActions && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2 }}
-              className="flex items-center gap-2"
-            >
-              {headerActions}
-            </motion.div>
-          )}
+          {headerActions && <div className="flex items-center gap-2">{headerActions}</div>}
         </div>
       )}
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.2 }}
-        className={cn("mx-auto w-full", maxWidthClass)}
-      >
-        {children}
-      </motion.div>
-    </div>
+      <div className={cn("mx-auto w-full", maxWidthClass)}>{children}</div>
+    </motion.div>
   );
 };

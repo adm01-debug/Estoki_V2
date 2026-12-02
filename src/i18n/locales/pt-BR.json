@@ -243,5 +243,42 @@
       "armazens": "Armazéns",
       "pedidos": "Pedidos"
     }
+  },
+  "acessibilidade": {
+    "atalhos": {
+      "titulo": "Atalhos de teclado",
+      "subtitulo": "Navegue sem sair do teclado",
+      "fechar": "Fechar atalhos",
+      "inicio": "Ir para Início",
+      "dashboard": "Ir para Dashboard",
+      "recebimento": "Ir para Recebimento",
+      "triagem": "Ir para Triagem",
+      "estoque": "Ir para Estoque",
+      "auditoria": "Ir para Auditoria",
+      "scanner": "Abrir Scanner",
+      "buscaRapida": "Busca rápida",
+      "voltar": "Voltar para a tela anterior",
+      "painelAtalhos": "Abrir este painel de atalhos"
+    },
+    "gestos": {
+      "voltar": "Arraste da borda esquerda para a direita para voltar"
+    },
+    "categorias": {
+      "navegacao": "Navegação",
+      "acoes": "Ações",
+      "ajuda": "Ajuda",
+      "gestos": "Gestos"
+    },
+    "etapas": {
+      "atual": "Etapa {{atual}} de {{total}}: {{rotulo}}",
+      "progresso": "Progresso das etapas"
+    },
+    "fonte": {
+      "rotulo": "Tamanho do texto",
+      "descricao": "Aumenta o texto de todo o sistema, sem usar o zoom do navegador.",
+      "confortavel": "Confortável",
+      "grande": "Grande",
+      "muitoGrande": "Muito grande"
+    }
   }
 }

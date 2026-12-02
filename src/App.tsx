@@ -62,7 +62,10 @@ const App = () => (
             path="hub"
             element={
               <RouteErrorBoundary>
-                <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
+                {/* U-063: o Hub nao e um dashboard de KPIs — e um cabecalho + 3 cards
+                    (src/pages/Hub.tsx:143). O skeleton "hub" existe desde
+                    RouteLoadingFallback.tsx:34 e e o que corresponde ao layout real. */}
+                <Suspense fallback={<RouteLoadingFallback type="hub" />}>
                   <Hub />
                 </Suspense>
               </RouteErrorBoundary>

@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { Check } from "lucide-react";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 
 interface Step {
   id: string | number;
@@ -15,12 +16,28 @@ interface StepProgressProps {
 }
 
 export function StepProgress({ steps, currentStep, className }: StepProgressProps) {
+  const { t } = useTranslation();
+
   return (
     <div className={cn("w-full py-4", className)}>
       {/* A linha fica FORA da lista: filho de ol que nao seja li e violacao de
           marcacao (regra "list" do axe). */}
       <div className="relative">
-        <div className="absolute top-5 right-0 left-0 -z-10 mx-6 h-0.5 bg-muted">
+        {/* U-103: o trilho e a unica representacao do progresso — sem role de
+            progressbar o leitor de tela nao anunciava etapa nenhuma. */}
+        <div
+          role="progressbar"
+          aria-label={t("acessibilidade.etapas.progresso")}
+          aria-valuemin={1}
+          aria-valuemax={steps.length}
+          aria-valuenow={currentStep + 1}
+          aria-valuetext={t("acessibilidade.etapas.atual", {
+            atual: currentStep + 1,
+            total: steps.length,
+            rotulo: steps[currentStep]?.label ?? "",
+          })}
+          className="absolute top-5 right-0 left-0 -z-10 mx-6 h-0.5 bg-muted"
+        >
           <motion.div
             className="h-full bg-primary"
             initial={{ width: "0%" }}
@@ -40,7 +57,15 @@ export function StepProgress({ steps, currentStep, className }: StepProgressProp
                 aria-current={isActive ? "step" : undefined}
                 className="flex flex-1 flex-col items-center"
               >
+                <span className="sr-only">
+                  {t("acessibilidade.etapas.atual", {
+                    atual: index + 1,
+                    total: steps.length,
+                    rotulo: step.label,
+                  })}
+                </span>
                 <motion.div
+                  aria-hidden="true"
                   initial={false}
                   animate={{
                     backgroundColor: isCompleted || isActive ? "var(--primary)" : "var(--muted)",
@@ -53,7 +78,7 @@ export function StepProgress({ steps, currentStep, className }: StepProgressProp
                 >
                   {isCompleted ? <Check className="h-5 w-5" /> : <span>{index + 1}</span>}
                 </motion.div>
-                <div className="mt-2 text-center">
+                <div className="mt-2 text-center" aria-hidden="true">
                   <p
                     className={cn(
                       "text-[10px] font-bold tracking-wider uppercase",

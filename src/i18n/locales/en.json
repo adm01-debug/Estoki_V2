@@ -243,5 +243,42 @@
       "armazens": "Warehouses",
       "pedidos": "Orders"
     }
+  },
+  "acessibilidade": {
+    "atalhos": {
+      "titulo": "Keyboard shortcuts",
+      "subtitulo": "Get around without leaving the keyboard",
+      "fechar": "Close shortcuts",
+      "inicio": "Go to Home",
+      "dashboard": "Go to Dashboard",
+      "recebimento": "Go to Receiving",
+      "triagem": "Go to Sorting",
+      "estoque": "Go to Stock",
+      "auditoria": "Go to Audit log",
+      "scanner": "Open Scanner",
+      "buscaRapida": "Quick search",
+      "voltar": "Back to the previous screen",
+      "painelAtalhos": "Open this shortcuts panel"
+    },
+    "gestos": {
+      "voltar": "Swipe from the left edge to the right to go back"
+    },
+    "categorias": {
+      "navegacao": "Navigation",
+      "acoes": "Actions",
+      "ajuda": "Help",
+      "gestos": "Gestures"
+    },
+    "etapas": {
+      "atual": "Step {{atual}} of {{total}}: {{rotulo}}",
+      "progresso": "Step progress"
+    },
+    "fonte": {
+      "rotulo": "Text size",
+      "descricao": "Enlarges text across the whole system, without browser zoom.",
+      "confortavel": "Comfortable",
+      "grande": "Large",
+      "muitoGrande": "Extra large"
+    }
   }
 }

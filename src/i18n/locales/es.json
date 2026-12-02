@@ -243,5 +243,42 @@
       "armazens": "Almacenes",
       "pedidos": "Pedidos"
     }
+  },
+  "acessibilidade": {
+    "atalhos": {
+      "titulo": "Atajos de teclado",
+      "subtitulo": "Muévete sin soltar el teclado",
+      "fechar": "Cerrar atajos",
+      "inicio": "Ir a Inicio",
+      "dashboard": "Ir al Panel",
+      "recebimento": "Ir a Recepción",
+      "triagem": "Ir a Clasificación",
+      "estoque": "Ir a Inventario",
+      "auditoria": "Ir a Auditoría",
+      "scanner": "Abrir Escáner",
+      "buscaRapida": "Búsqueda rápida",
+      "voltar": "Volver a la pantalla anterior",
+      "painelAtalhos": "Abrir este panel de atajos"
+    },
+    "gestos": {
+      "voltar": "Desliza desde el borde izquierdo hacia la derecha para volver"
+    },
+    "categorias": {
+      "navegacao": "Navegación",
+      "acoes": "Acciones",
+      "ajuda": "Ayuda",
+      "gestos": "Gestos"
+    },
+    "etapas": {
+      "atual": "Paso {{atual}} de {{total}}: {{rotulo}}",
+      "progresso": "Progreso de los pasos"
+    },
+    "fonte": {
+      "rotulo": "Tamaño del texto",
+      "descricao": "Aumenta el texto de todo el sistema, sin usar el zoom del navegador.",
+      "confortavel": "Cómodo",
+      "grande": "Grande",
+      "muitoGrande": "Muy grande"
+    }
   }
 }
