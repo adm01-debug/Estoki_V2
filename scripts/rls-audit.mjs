@@ -68,7 +68,7 @@ if (missingPolicy.length) {
 if (!missingRls.length && !missingPolicy.length) {
   lines.push("✅ Todas as tabelas públicas têm RLS habilitado e ao menos uma policy.");
 }
-writeFileSync(REPORT_FILE, lines.join("\n"));
+writeFileSync(REPORT_FILE, lines.join("\n").replace(/\n*$/, "") + "\n");
 
 console.log(lines.join("\n"));
 

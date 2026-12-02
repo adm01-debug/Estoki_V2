@@ -34,7 +34,13 @@ for (const name of dirs) {
   if (!existsSync(file)) continue;
   const src = readFileSync(file, "utf8");
   total++;
-  const hasBody = /req\.json\(\)|await\s+req\.text\(\)/.test(src);
+  // F1 do plano 190: corpoValidado/parseBody/parseMultipart (_shared/http.ts) leem o corpo
+  // e validam com Zod numa chamada só, no lugar do antigo `await req.json()` + validateInput.
+  // Sem reconhecê-los aqui, cada função migrada sai da conta de `comBody` e derruba o
+  // baseline como se tivesse perdido contrato — o inverso do que o refactor fez.
+  const hasBody =
+    /req\.json\(\)|await\s+req\.text\(\)/.test(src) ||
+    /\b(corpoValidado|parseBody|parseMultipart)\s*(<|\()/.test(src);
   if (!hasBody) continue;
   withBody++;
   // Direct zod import OR use of shared validator that internally uses zod.
@@ -43,8 +49,9 @@ for (const name of dirs) {
   const usaGenerico = /GenericPayloadSchema/.test(src);
   const hasZod =
     (/from\s+["']https?:\/\/[^"']*zod[^"']*["']/i.test(src) ||
-      /from\s+["'][^"']*_shared\/(schemas|validation)[^"']*["']/i.test(src) ||
-      /validateInput\s*\(/.test(src)) &&
+      /from\s+["'][^"']*_shared\/(schemas|validation|http|envelope)[^"']*["']/i.test(src) ||
+      /validateInput\s*\(/.test(src) ||
+      /\b(corpoValidado|parseBody|parseMultipart)\s*(<|\()/.test(src)) &&
     (!usaGenerico || /\.safeParse\(/.test(src));
   if (hasZod) withZod++;
   else if (usaGenerico) genericos.push(name);
@@ -56,7 +63,7 @@ const lines = [
   "# Zod Coverage — Edge Functions",
   "",
   `- Total de functions: **${total}**`,
-  `- Com body (req.json/text): **${withBody}**`,
+  `- Com leitura de corpo (req.json/text ou corpoValidado/parseBody/parseMultipart): **${withBody}**`,
   `- Com Zod: **${withZod}**`,
   `- **Schema genérico (GenericPayloadSchema — não valida campo): ${genericos.length}**`,
   `- **Faltando Zod: ${missing.length}**`,
@@ -72,7 +79,7 @@ if (missing.length) {
   lines.push(...missing.slice(0, 30).map((n) => `- \`${n}\``), "");
   if (missing.length > 30) lines.push(`_...e mais ${missing.length - 30}._`, "");
 }
-writeFileSync(join(REPORT_DIR, "zod-coverage.md"), lines.join("\n"));
+writeFileSync(join(REPORT_DIR, "zod-coverage.md"), lines.join("\n").replace(/\n*$/, "") + "\n");
 console.log(lines.join("\n"));
 
 // E-008: baseline impede regressao — nenhuma funcao pode passar a usar

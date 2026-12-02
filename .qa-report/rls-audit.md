@@ -1,6 +1,6 @@
 # RLS Audit
 
-- Tabelas ativas em `public`: **76**
+- Tabelas ativas em `public`: **93**
 - Sem RLS habilitado: **0**
 - Sem policy: **0**
 
