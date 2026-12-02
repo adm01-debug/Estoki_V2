@@ -41,12 +41,38 @@ rodar SQL.** Nenhum dos abaixo é o Estoki:
   descritivo. Primeiro: `20240115000001_notifications.sql`. Último:
   `20261130140000_UI_pagamentos_registro.sql`.
 - **Não existe ledger, manifesto ou catálogo de schema commitado** neste repo (diferente do Zapp Web V2).
-  `ESTADO_ATUAL.md:65-67` registra que `supabase_migrations.schema_migrations` **não existe** no banco de
-  produção (erro `42P01`) e que as migrations não têm registro de aplicação. A atualização de 29/11 do
-  mesmo `ESTADO_ATUAL.md` diz o contrário — `supabase_migrations.schema_migrations` **existe** e
-  `ledger_versao_max = 20261130140000`. **NÃO VERIFICADO nesta
-  sessão** (a sessão não tem MCP do Estoki carregado para conferir no banco) — confirme com um `SELECT`
-  antes de concluir qualquer coisa a partir disso.
+  Mas **produção tem ledger, e a contradição que estava registrada aqui está RESOLVIDA.**
+
+  `ESTADO_ATUAL.md:65-67` dizia que `supabase_migrations.schema_migrations` **não existe** (erro `42P01`);
+  a atualização de 29/11 do mesmo arquivo dizia o contrário. **Medido em produção em 02/12/2026 03:09 UTC**
+  (run `success` de `.github/workflows/inventario-estado.yml`, que roda `scripts/inventario/banco.sql`
+  pela Management API com o secret `SUPABASE_MANAGEMENT_TOKEN`; resultado em
+  `inventario/estado/banco.json`): a tabela **existe** e tem
+
+  |                                    |                      |
+  | ---------------------------------- | -------------------- |
+  | `ledger_registros`                 | **125**              |
+  | `ledger_versao_max`                | **`20261130140000`** |
+  | arquivos em `supabase/migrations/` | **212**              |
+
+  Ou seja: **87 arquivos a mais no repo do que registros no banco**, e a versão máxima aplicada é de
+  30/11 — **nada que entrou na `main` depois disso chegou ao banco**, inclusive
+  `20261202030000_SEC_restaura_execute_has_role.sql`,
+  `20261202031000_SEC_policies_legadas_tabela_roles.sql` e
+  `20261202032000_SEC_fecha_policies_de_anon_e_denies_restritivos.sql`. Confirmação independente na
+  mesma medição: `funcoes_executaveis_anon` ainda lista `has_role`, `is_tenant_admin` e
+  `is_tenant_member` — exatamente o que a primeira dessas migrations revoga.
+
+  **A lacuna de 87 não é prova de 87 migrations pendentes.** O ledger carimba segundos próprios (visto:
+  ledger `20260512154025` para o arquivo `20260512154028_...`), então comparar versão por versão dá
+  lixo, e `banco.sql` publicava só os dois escalares acima — não a lista. A PR #494 faz o inventário
+  publicar `ledger` e derivar `migrations_nao_aplicadas` **por nome de arquivo**, casando por versão
+  igual → nome igual → versão a menos de 120s. Depois dela, a resposta definitiva sai do próprio
+  inventário; até então, trate o 87 como ordem de grandeza.
+
+  Para medir de novo sem credencial na mão: `workflow_dispatch` em `inventario-estado.yml` (é só
+  leitura) e leia `inventario/estado/banco.json` na branch `automation/inventario-estado`.
+
 - Há **5 pares** que criam a mesma tabela em arquivos diferentes, e não só no começo da série:
   `20240115000001_notifications` × `20240115_notifications`; `20240115000002_audit_logs` ×
   `20240116_audit_logs`; `20240115000003_inventory_counts` × `20240117_inventory_count`;
