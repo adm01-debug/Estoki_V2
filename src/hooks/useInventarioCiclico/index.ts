@@ -184,51 +184,44 @@ export function useInventarioCiclico() {
     observacao?: string
   ): Promise<boolean> => {
     try {
-      const { data: contagem } = await supabase
+      const { data: contagem, error: selectError } = await supabase
         .from("inventario_contagens")
         .select("*")
         .eq("ciclo_id", cicloId)
         .eq("posicao_id", posicaoId)
-        .single();
+        .maybeSingle();
 
-      if (contagem) {
-        const divergencia = divergenciaExcedeTolerancia(
-          quantidadeContada,
-          contagem.quantidade_sistema,
-          thresholdDivergencia
-        );
-        const newStatus: StatusContagem = divergencia ? "divergencia" : "concluido";
+      if (selectError) throw selectError;
 
-        const { error: updateError } = await supabase
-          .from("inventario_contagens")
-          .update({
-            quantidade_contada: quantidadeContada,
-            status: newStatus,
-            recontagem_necessaria: divergencia,
-            contado_por: user?.id,
-            data_contagem: new Date().toISOString(),
-            observacoes: observacao,
-          })
-          .eq("id", contagem.id);
-
-        if (updateError) throw updateError;
-      } else {
-        const { error: insertError } = await supabase.from("inventario_contagens").insert([
-          {
-            ciclo_id: cicloId,
-            posicao_id: posicaoId,
-            quantidade_sistema: 0,
-            quantidade_contada: quantidadeContada,
-            status: "concluido" as StatusContagem,
-            recontagem_necessaria: false,
-            contado_por: user?.id,
-            data_contagem: new Date().toISOString(),
-            observacoes: observacao,
-          },
-        ]);
-
-        if (insertError) throw insertError;
+      if (!contagem) {
+        toast({
+          title: "Erro",
+          description: "Posição não faz parte deste ciclo",
+          variant: "destructive",
+        });
+        return false;
       }
+
+      const divergencia = divergenciaExcedeTolerancia(
+        quantidadeContada,
+        contagem.quantidade_sistema,
+        thresholdDivergencia
+      );
+      const newStatus: StatusContagem = divergencia ? "divergencia" : "concluido";
+
+      const { error: updateError } = await supabase
+        .from("inventario_contagens")
+        .update({
+          quantidade_contada: quantidadeContada,
+          status: newStatus,
+          recontagem_necessaria: divergencia,
+          contado_por: user?.id,
+          data_contagem: new Date().toISOString(),
+          observacoes: observacao,
+        })
+        .eq("id", contagem.id);
+
+      if (updateError) throw updateError;
 
       await updateCicloProgress(cicloId);
 

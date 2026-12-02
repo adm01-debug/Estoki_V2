@@ -3,7 +3,8 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { Button } from "@/components/ui/button";
 import { useInventoryCount } from "@/hooks/useInventoryCount";
-import { Plus, Download, Clock } from "lucide-react";
+import { Download, Clock } from "lucide-react";
+import { exportRowsToCSV } from "@/lib/export";
 import { InventoryStats } from "@/features/inventory/components/inventory-page/InventoryStats";
 import { InventoryActionCards } from "@/features/inventory/components/inventory-page/InventoryActionCards";
 import { InventorySessionList } from "@/features/inventory/components/inventory-page/InventorySessionList";
@@ -14,6 +15,16 @@ export default function InventoryPage() {
 
   const accuracy = getAccuracy();
   const variance = getTotalVariance();
+
+  const handleExportCSV = () => {
+    const headers = ["SKU", "Esperado", "Contado", "Variação"];
+    const rows = items.map((item) => [item.sku, item.expected, item.counted, item.variance]);
+    exportRowsToCSV(
+      headers,
+      rows,
+      `inventario_contagens_${new Date().toISOString().split("T")[0]}`
+    );
+  };
 
   return (
     <AppLayout title="Centro de Inventário" showBack>
@@ -33,15 +44,11 @@ export default function InventoryPage() {
               <Button
                 variant="outline"
                 size="sm"
+                onClick={handleExportCSV}
+                disabled={items.length === 0}
                 className="h-9 gap-2 rounded-xl border-border/40 text-xs font-bold tracking-wider uppercase"
               >
                 <Download className="h-4 w-4" /> Exportar
-              </Button>
-              <Button
-                size="sm"
-                className="glow-button h-9 gap-2 rounded-xl text-xs font-bold tracking-wider uppercase"
-              >
-                <Plus className="h-4 w-4" /> Nova Contagem
               </Button>
             </div>
           </div>
