@@ -251,8 +251,10 @@ jobs:
         with:
           node-version: "22"
 
+      # Reusa o instalador endurecido que o db-manifesto.yml ja usa: ele ignora os
+      # repositorios de terceiros do runner, que ja derrubaram job por espelho ruim.
       - name: Cliente psql
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
+        run: sudo bash scripts/ci/install-postgresql-client.sh
 
       - name: Replay (falha só em regressão contra o baseline)
         run: node scripts/ci/migrations-replay.mjs --continuar --check

@@ -110,9 +110,18 @@ const md = [
   `- Abortaram: **${resumo.falhas}**`,
   "",
 ];
+/**
+ * Deixa a mensagem do Postgres segura dentro de uma celula de tabela Markdown.
+ * A ordem importa: escapar `|` antes da barra invertida transformaria o `\\|`
+ * recem-criado em `\\\\|`, que renderiza a barra e volta a quebrar a celula.
+ * Quebra de linha vira espaco porque uma linha de tabela nao pode conter `\n`.
+ */
+const celula = (texto) =>
+  texto.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, " ").trim();
+
 if (falhas.length) {
   md.push("## Onde aborta", "", "| Arquivo | Erro |", "| --- | --- |");
-  for (const f of falhas) md.push(`| \`${f.arquivo}\` | ${f.erro.replace(/\|/g, "\\|")} |`);
+  for (const f of falhas) md.push(`| \`${celula(f.arquivo)}\` | ${celula(f.erro)} |`);
   md.push("");
 } else {
   md.push("A pasta reconstroi o schema do zero sem erro.", "");

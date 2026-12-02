@@ -28,3 +28,7 @@ docs/contexto
 # O gerador nao segue o estilo do prettier: reformatar a cada geracao produziria
 # milhares de linhas de diff sem mudanca de conteudo.
 src/integrations/supabase/types.ts
+# Gerado por scripts/ci/migrations-replay.mjs. A tabela sai do gerador com colunas
+# nao-alinhadas; o prettier alinha, entao qualquer rodada local derrubaria o
+# format:check. Mesmo motivo de inventario/estado e docs/contexto acima.
+.qa-report/migrations-replay.md
