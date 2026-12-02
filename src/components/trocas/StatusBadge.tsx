@@ -1,9 +1,17 @@
-import { CheckCircle2, Clock, AlertCircle, Truck, XCircle, FileCheck } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  Truck,
+  XCircle,
+  FileCheck,
+  PackageCheck,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 export type UIStatus =
-  "pendente" | "em_analise" | "autorizado" | "enviado" | "concluido" | "recusado";
+  "pendente" | "em_analise" | "autorizado" | "enviado" | "recebido" | "concluido" | "recusado";
 
 export const statusConfig: Record<
   UIStatus,
@@ -28,6 +36,11 @@ export const statusConfig: Record<
     label: "Enviado",
     color: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
     icon: <Truck className="h-3 w-3" />,
+  },
+  recebido: {
+    label: "Recebido",
+    color: "bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400",
+    icon: <PackageCheck className="h-3 w-3" />,
   },
   concluido: {
     label: "Concluído",

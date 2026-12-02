@@ -15,6 +15,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
@@ -173,7 +174,9 @@ export default function ConferenciaRecebimento() {
     setSalvando(true);
     try {
       const novoStatus = quantidadeConferida === quantidadeEsperada ? "conferido" : "divergencia";
-      const { error: lotesError } = await supabase
+      // Lock otimista: sem .eq("version") duas conferencias simultaneas sobrescreviam uma a
+      // outra, e um UPDATE barrado pela RLS voltava "sucesso" com 0 linhas.
+      const resultadoLote = await supabase
         .from("lotes")
         .update({
           quantidade_atual: quantidadeConferida,
@@ -181,9 +184,11 @@ export default function ConferenciaRecebimento() {
           status: novoStatus,
           data_conferencia: new Date().toISOString(),
         })
-        .eq("id", id);
+        .eq("id", id)
+        .eq("version", recebimento.version)
+        .select("id");
 
-      if (lotesError) throw lotesError;
+      exigirLinhaAfetada(resultadoLote, "salvar a conferencia");
 
       // F026: registrar estoque na posicao de destino quando disponivel
       if (posicaoDestinoId && recebimento?.produto_id && quantidadeConferida > 0) {
@@ -205,10 +210,10 @@ export default function ConferenciaRecebimento() {
 
       setHasChanges(false);
       navigate("/recebimento");
-    } catch {
+    } catch (erro) {
       toast({
         title: "Erro ao salvar",
-        description: "Nao foi possivel salvar a conferencia",
+        description: erro instanceof Error ? erro.message : "Nao foi possivel salvar a conferencia",
         variant: "destructive",
       });
     } finally {

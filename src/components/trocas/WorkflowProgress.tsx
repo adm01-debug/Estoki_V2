@@ -7,6 +7,7 @@ export const statusWorkflow: UIStatus[] = [
   "em_analise",
   "autorizado",
   "enviado",
+  "recebido",
   "concluido",
 ];
 

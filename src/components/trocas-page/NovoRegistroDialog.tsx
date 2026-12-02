@@ -18,7 +18,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Plus, ArrowLeftRight, Undo2, Loader2 } from "lucide-react";
-import type { TrocaDevolucaoInput, MotivoTD } from "@/hooks/useTrocasDevolucoes";
+import type { TrocaDevolucao, TrocaDevolucaoInput, MotivoTD } from "@/hooks/useTrocasDevolucoes";
 
 const motivosDefeito: { value: MotivoTD; label: string }[] = [
   { value: "defeito", label: "Defeito de fabricação" },
@@ -32,7 +32,7 @@ const motivosDefeito: { value: MotivoTD; label: string }[] = [
 ];
 
 interface NovoRegistroDialogProps {
-  onSave: (input: TrocaDevolucaoInput) => Promise<void>;
+  onSave: (input: TrocaDevolucaoInput) => Promise<TrocaDevolucao | null>;
   saving: boolean;
 }
 
@@ -49,7 +49,7 @@ export function NovoRegistroDialog({ onSave, saving }: NovoRegistroDialogProps) 
   const [descricaoProblema, setDescricaoProblema] = useState("");
 
   const handleSave = async () => {
-    await onSave({
+    const salvo = await onSave({
       tipo,
       pedido,
       cliente,
@@ -60,6 +60,9 @@ export function NovoRegistroDialog({ onSave, saving }: NovoRegistroDialogProps) 
       motivo,
       descricao_problema: descricaoProblema || undefined,
     });
+    // Sem esta guarda o dialogo fechava e limpava os campos mesmo quando a gravacao
+    // falhava: o operador perdia tudo o que digitou e nao havia registro no banco.
+    if (!salvo) return;
     setOpen(false);
     setTipo("troca");
     setPedido("");
