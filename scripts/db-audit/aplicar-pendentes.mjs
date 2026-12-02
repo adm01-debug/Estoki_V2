@@ -275,6 +275,21 @@ const ANON_E_DENIES_FECHADOS =
   "where to_regclass('public.' || t.tabela) is not null " +
   "and has_table_privilege('anon', ('public.' || quote_ident(t.tabela))::regclass, 'SELECT'))";
 
+// Prova de 20261202120000: `anon` sem escrita em nenhuma tabela de `public`, e `pagamentos` sem
+// policy permissiva de predicado `true` (que dava leitura cruzada entre tenants) mas com SELECT.
+const PAGAMENTOS_FECHADO =
+  "not exists (select 1 from pg_class c join pg_namespace ns on ns.oid = c.relnamespace " +
+  "where ns.nspname = 'public' and c.relkind in ('r','p','f') " +
+  "and (has_table_privilege('anon', c.oid, 'INSERT') " +
+  "or has_table_privilege('anon', c.oid, 'UPDATE') " +
+  "or has_table_privilege('anon', c.oid, 'DELETE'))) " +
+  "and (to_regclass('public.pagamentos') is null or (" +
+  "not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'pagamentos' " +
+  "and permissive = 'PERMISSIVE' " +
+  "and (btrim(coalesce(qual,'')) = 'true' or btrim(coalesce(with_check,'')) = 'true')) " +
+  "and exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'pagamentos' " +
+  "and cmd = 'SELECT')))";
+
 // Toda migration com timestamp >= este corte precisa de entrada em PENDENCIAS, senao o job falha.
 // 20261127 escondia a 20261126194000 (refresh das matviews do dashboard), criada fora de ordem.
 const CORTE_COBERTURA = "20261126";
@@ -626,6 +641,19 @@ const PENDENCIAS = [
     nome: "fecha_anon_e_denies_restritivos",
     aplicado: ANON_E_DENIES_FECHADOS,
     dependencias: [],
+  },
+  {
+    // `pagamentos` nasceu depois de 20261126180000 e de 20261127090000 e herdou do ALTER DEFAULT
+    // PRIVILEGES do projeto o GRANT de escrita para `anon` -- o que fazia as DUAS aparecerem como
+    // PENDENTE sem nunca terem deixado de ser aplicadas. Esta migration revoga em loop, fecha a
+    // leitura cruzada entre tenants da tabela e corta o default do schema.
+    arquivo: "20261202120000_SEC_pagamentos_anon_e_tenant.sql",
+    nome: "pagamentos_anon_e_tenant",
+    aplicado: PAGAMENTOS_FECHADO,
+    dependencias: [
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
   },
 ];
 
