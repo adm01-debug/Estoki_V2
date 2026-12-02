@@ -1,4 +1,4 @@
-import { test, expect, clickNavByTour } from "./fixtures/auth";
+import { test, expect, clickNavByTour, concederPapel } from "./fixtures/auth";
 
 /**
  * Fluxos críticos do sistema WMS mapeados contra a UI real.
@@ -31,6 +31,8 @@ test.describe("E2E: Fluxos Críticos do Sistema WMS", () => {
   });
 
   test("Módulo: Recebimento - renderização do módulo", async ({ authenticatedPage: page }) => {
+    // Sem papel o RoleRoute mostra "Acesso Negado" e o modulo nao renderiza.
+    await concederPapel(page);
     await page.goto("/");
 
     await clickNavByTour(page, "recebimento");
@@ -47,6 +49,8 @@ test.describe("E2E: Fluxos Críticos do Sistema WMS", () => {
   });
 
   test("Módulo: Romaneios - verificação de entrega", async ({ authenticatedPage: page }) => {
+    // Sem papel o RoleRoute mostra "Acesso Negado" e o modulo nao renderiza.
+    await concederPapel(page);
     await page.goto("/");
 
     await clickNavByTour(page, "romaneios");
