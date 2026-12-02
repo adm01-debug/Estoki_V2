@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useNotificacoes } from "@/hooks/useNotificacoes";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
+import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 
 interface NotificacoesGlobaisProps {
@@ -13,6 +14,10 @@ export function NotificacoesGlobais({
   enablePush = true,
 }: NotificacoesGlobaisProps) {
   const { notificacoes, marcarComoLida } = useNotificacoes();
+  const { hasRole, loading: carregandoPerfil } = useAuth();
+  // Reconhecer alerta e escrita de admin/supervisor em alertas_historico: oferecer a
+  // acao a quem nao pode so produzia erro de RLS no clique.
+  const podeReconhecerAlerta = carregandoPerfil || hasRole("supervisor");
   const { permission, isSupported, requestPermission, showNotification } = usePushNotifications();
   const notificadasRef = useRef<Set<string>>(new Set());
   const pushNotificadasRef = useRef<Set<string>>(new Set());
@@ -55,24 +60,22 @@ export function NotificacoesGlobais({
 
       // Toast notification (sempre)
       const tipo = getTipoToast(notif.severidade);
+      const podeAgir = notif.tipo !== "alerta" || podeReconhecerAlerta;
+      const acaoMarcar = podeAgir
+        ? { label: "Marcar como lida", onClick: () => marcarComoLida(notif.id) }
+        : undefined;
 
       if (tipo === "error") {
         toast.error(notif.titulo, {
           description: notif.mensagem,
           duration: 8000,
-          action: {
-            label: "Marcar como lida",
-            onClick: () => marcarComoLida(notif.id),
-          },
+          action: acaoMarcar,
         });
       } else if (tipo === "warning") {
         toast.warning(notif.titulo, {
           description: notif.mensagem,
           duration: 6000,
-          action: {
-            label: "Marcar como lida",
-            onClick: () => marcarComoLida(notif.id),
-          },
+          action: acaoMarcar,
         });
       } else if (tipo === "success") {
         toast.success(notif.titulo, {
@@ -83,14 +86,19 @@ export function NotificacoesGlobais({
         toast.info(notif.titulo, {
           description: notif.mensagem,
           duration: 5000,
-          action: {
-            label: "Ver",
-            onClick: () => marcarComoLida(notif.id),
-          },
+          action: podeAgir ? { label: "Ver", onClick: () => marcarComoLida(notif.id) } : undefined,
         });
       }
     });
-  }, [notificacoes, enabled, enablePush, permission, marcarComoLida, showNotification]);
+  }, [
+    notificacoes,
+    enabled,
+    enablePush,
+    permission,
+    marcarComoLida,
+    showNotification,
+    podeReconhecerAlerta,
+  ]);
 
   return null;
 }

@@ -201,6 +201,10 @@
     "signOut": "Sair"
   },
   "alerts": {
-    "thresholdPlaceholder": "Definir limiar"
+    "thresholdPlaceholder": "Definir limiar",
+    "notifyColumn": "Notificar",
+    "notifyEmail": "E-mail",
+    "notifyPush": "Push",
+    "notifyWithoutChannel": "E-mail e push ficam gravados como preferência: ainda não existe envio implementado, então ligá-los não dispara mensagem."
   }
 }

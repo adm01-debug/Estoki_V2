@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { z } from "zod";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,11 +35,32 @@ export interface ConfigAlerta {
   threshold_dias: number | null;
   severidade: ConfigRow["severidade"];
   ativo: boolean;
+  notificar_email: boolean | null;
+  notificar_push: boolean | null;
 }
 
 export type AlteracaoAlerta = Partial<
-  Pick<ConfigRow, "ativo" | "threshold_valor" | "threshold_dias" | "severidade">
+  Pick<
+    ConfigRow,
+    | "ativo"
+    | "threshold_valor"
+    | "threshold_dias"
+    | "severidade"
+    | "notificar_email"
+    | "notificar_push"
+  >
 >;
+
+// O que a tela tem permissão de gravar em alertas_config. Antes a unica validacao era
+// um `Number.isFinite` solto: limiar negativo ou fracionario seguia para o banco.
+const alteracaoSchema = z.object({
+  ativo: z.boolean().optional(),
+  threshold_valor: z.number().int().min(0).nullable().optional(),
+  threshold_dias: z.number().int().min(0).nullable().optional(),
+  severidade: z.enum(["info", "aviso", "critico", "urgente"]).optional(),
+  notificar_email: z.boolean().optional(),
+  notificar_push: z.boolean().optional(),
+});
 
 const SEVERIDADES: { valor: ConfigRow["severidade"]; rotulo: string }[] = [
   { valor: "info", rotulo: "Informativo" },
@@ -93,9 +115,11 @@ function LinhaConfig({
 
   const salvar = async (alteracao: AlteracaoAlerta) => {
     if (!onSalvar) return;
+    const validado = alteracaoSchema.safeParse(alteracao);
+    if (!validado.success) return;
     setSalvando(true);
     try {
-      await onSalvar(config.tipo, alteracao);
+      await onSalvar(config.tipo, validado.data);
     } finally {
       setSalvando(false);
     }
@@ -106,7 +130,6 @@ function LinhaConfig({
     if (severidade !== config.severidade) alteracao.severidade = severidade;
 
     const numero = valor.trim() === "" ? null : Number(valor);
-    if (numero !== null && !Number.isFinite(numero)) return;
     if (usaDias && numero !== config.threshold_dias) alteracao.threshold_dias = numero;
     if (!usaDias && numero !== config.threshold_valor) alteracao.threshold_valor = numero;
 
@@ -159,6 +182,28 @@ function LinhaConfig({
         )}
       </TableCell>
       <TableCell>
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <Switch
+              aria-label={`Notificar por e-mail ${config.tipo}`}
+              checked={config.notificar_email ?? false}
+              disabled={!podeEditar || salvando}
+              onCheckedChange={(v) => salvar({ notificar_email: v })}
+            />
+            <Label className="text-xs text-muted-foreground">{t("alerts.notifyEmail")}</Label>
+          </div>
+          <div className="flex items-center gap-2">
+            <Switch
+              aria-label={`Notificar por push ${config.tipo}`}
+              checked={config.notificar_push ?? false}
+              disabled={!podeEditar || salvando}
+              onCheckedChange={(v) => salvar({ notificar_push: v })}
+            />
+            <Label className="text-xs text-muted-foreground">{t("alerts.notifyPush")}</Label>
+          </div>
+        </div>
+      </TableCell>
+      <TableCell>
         <div className="flex items-center gap-2">
           <Switch
             aria-label={`Ativar ${config.tipo}`}
@@ -188,6 +233,7 @@ function LinhaConfig({
 }
 
 export function AlertasConfigTable({ configAlertas, podeEditar = false, onSalvar }: Props) {
+  const { t } = useTranslation();
   return (
     <Card>
       <CardHeader>
@@ -197,6 +243,7 @@ export function AlertasConfigTable({ configAlertas, podeEditar = false, onSalvar
             ? "Ligue, desligue e ajuste o limiar e a severidade de cada tipo de alerta. A geração de alertas usa exatamente estes valores."
             : "Somente administradores podem alterar estas configurações."}
         </CardDescription>
+        <CardDescription>{t("alerts.notifyWithoutChannel")}</CardDescription>
       </CardHeader>
       <CardContent>
         {configAlertas.length === 0 ? (
@@ -212,6 +259,7 @@ export function AlertasConfigTable({ configAlertas, podeEditar = false, onSalvar
                   <TableHead className="hidden md:table-cell">Descrição</TableHead>
                   <TableHead>Limiar</TableHead>
                   <TableHead>Severidade</TableHead>
+                  <TableHead>{t("alerts.notifyColumn")}</TableHead>
                   <TableHead>Ativo</TableHead>
                   {podeEditar && <TableHead className="text-right">Ações</TableHead>}
                 </TableRow>
@@ -219,7 +267,7 @@ export function AlertasConfigTable({ configAlertas, podeEditar = false, onSalvar
               <TableBody>
                 {configAlertas.map((config) => (
                   <LinhaConfig
-                    key={`${config.id}-${config.ativo}-${config.threshold_valor}-${config.threshold_dias}-${config.severidade}`}
+                    key={`${config.id}-${config.ativo}-${config.threshold_valor}-${config.threshold_dias}-${config.severidade}-${config.notificar_email}-${config.notificar_push}`}
                     config={config}
                     podeEditar={podeEditar}
                     onSalvar={onSalvar}

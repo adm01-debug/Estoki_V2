@@ -8,6 +8,7 @@ export interface RegraAlerta {
 
 export interface ProdutoComEstoque {
   id: string;
+  tenant_id: string | null;
   sku: string | null;
   nome: string | null;
   estoque_minimo: number | null;
@@ -18,6 +19,7 @@ export interface ProdutoComEstoque {
 
 export interface AlertaGerado {
   produto_id: string;
+  tenant_id: string | null;
   tipo: string;
   severidade: string;
   titulo: string;
@@ -55,6 +57,20 @@ export function severidadeDe(mapa: Map<string, RegraAlerta>, tipo: string): stri
   return SEVERIDADE_PADRAO[tipo] ?? "aviso";
 }
 
+/**
+ * Limiar efetivo de um tipo: o valor do produto manda; `alertas_config.threshold_valor`
+ * so entra quando o produto nao tem valor proprio. Sem os dois, o tipo nao alerta.
+ */
+function limiarEfetivo(
+  mapa: Map<string, RegraAlerta>,
+  tipo: string,
+  doProduto: number | null | undefined
+): number {
+  if (doProduto != null && doProduto > 0) return doProduto;
+  const daConfig = mapa.get(tipo)?.threshold_valor;
+  return daConfig != null && daConfig > 0 ? daConfig : 0;
+}
+
 export function montarAlertas(
   produtos: ProdutoComEstoque[] | null | undefined,
   config: RegraAlerta[] | null | undefined
@@ -64,14 +80,36 @@ export function montarAlertas(
 
   for (const produto of produtos ?? []) {
     const atual = produto.estoque_atual ?? 0;
-    const minimo = produto.estoque_minimo ?? 0;
-    const ponto = produto.ponto_pedido ?? 0;
-    const maximo = produto.estoque_maximo ?? 0;
+    const minimo = limiarEfetivo(mapa, "estoque_minimo", produto.estoque_minimo);
+    const ponto = limiarEfetivo(mapa, "ponto_pedido", produto.ponto_pedido);
+    const maximo = limiarEfetivo(mapa, "estoque_maximo", produto.estoque_maximo);
     const nome = produto.nome ?? produto.sku ?? produto.id;
 
-    if (minimo > 0 && atual < minimo && regraAtiva(mapa, "estoque_minimo")) {
+    // Ruptura: estoque zerado (ou negativo) e o pior caso possivel e nao dependia de
+    // ter `estoque_minimo` configurado. Antes nao gerava alerta nenhum: a regra exigia
+    // `minimo > 0`, e `out_of_stock` ficava so como metrica da resposta da funcao.
+    if (atual <= 0 && regraAtiva(mapa, "estoque_minimo")) {
       alertas.push({
         produto_id: produto.id,
+        tenant_id: produto.tenant_id ?? null,
+        tipo: "estoque_minimo",
+        severidade: "urgente",
+        titulo: `Ruptura de estoque: ${nome}`,
+        mensagem: `${produto.sku}: 0 un. em estoque`,
+        status: "ativo",
+        dados_contexto: {
+          sku: produto.sku,
+          estoque_atual: atual,
+          estoque_minimo: minimo,
+          ponto_pedido: produto.ponto_pedido,
+          fonte: "stock-alert",
+          motivo: "ruptura",
+        },
+      });
+    } else if (minimo > 0 && atual < minimo && regraAtiva(mapa, "estoque_minimo")) {
+      alertas.push({
+        produto_id: produto.id,
+        tenant_id: produto.tenant_id ?? null,
         tipo: "estoque_minimo",
         severidade: severidadeDe(mapa, "estoque_minimo"),
         titulo: `Estoque abaixo do mínimo: ${nome}`,
@@ -83,6 +121,7 @@ export function montarAlertas(
           estoque_minimo: minimo,
           ponto_pedido: produto.ponto_pedido,
           fonte: "stock-alert",
+          motivo: "abaixo_minimo",
         },
       });
     }
@@ -90,6 +129,7 @@ export function montarAlertas(
     if (minimo > 0 && ponto > 0 && atual >= minimo && atual <= ponto && regraAtiva(mapa, "ponto_pedido")) {
       alertas.push({
         produto_id: produto.id,
+        tenant_id: produto.tenant_id ?? null,
         tipo: "ponto_pedido",
         severidade: severidadeDe(mapa, "ponto_pedido"),
         titulo: `Ponto de pedido atingido: ${nome}`,
@@ -108,6 +148,7 @@ export function montarAlertas(
     if (maximo > 0 && atual > maximo && regraAtiva(mapa, "estoque_maximo")) {
       alertas.push({
         produto_id: produto.id,
+        tenant_id: produto.tenant_id ?? null,
         tipo: "estoque_maximo",
         severidade: severidadeDe(mapa, "estoque_maximo"),
         titulo: `Estoque acima do máximo: ${nome}`,

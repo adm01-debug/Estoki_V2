@@ -19,9 +19,15 @@ serve(async (req) => {
     );
 
     // Estoque real: produtos (PT) + soma das quantidades em estoque_posicao
+    // `.limit(500)` e teto de seguranca: sem ele a funcao carregava o catalogo inteiro
+    // (20.860 produtos) numa unica resposta. Cobre so parte do catalogo por execucao —
+    // paginacao em lote no cron e decisao do dono (registrada na PR).
     const { data: produtos, error } = await supabase
       .from("produtos")
-      .select("id, sku, nome, estoque_minimo, estoque_maximo, ponto_pedido, estoque:estoque_posicao(quantidade)");
+      .select(
+        "id, tenant_id, sku, nome, estoque_minimo, estoque_maximo, ponto_pedido, estoque:estoque_posicao(quantidade)"
+      )
+      .limit(500);
     if (error) throw error;
 
     const withStock = (produtos || []).map((p) => ({
@@ -44,15 +50,20 @@ serve(async (req) => {
       .select("produto_id, tipo, created_at")
       .in("tipo", ["estoque_minimo", "ponto_pedido", "estoque_maximo"])
       .eq("status", "ativo")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(500);
     const lastOpen = new Map();
     for (const a of pending || []) {
       const key = `${a.produto_id}|${a.tipo}`;
       if (!lastOpen.has(key)) lastOpen.set(key, a.created_at);
     }
 
-    // Apenas alertas sem duplicata ativa do mesmo produto+tipo
-    const toInsert = alerts.filter((a) => lastOpen.get(`${a.produto_id}|${a.tipo}`) == null);
+    // Apenas alertas sem duplicata ativa do mesmo produto+tipo. `tenant_id` nulo fica de
+    // fora: alerta orfao nasceria no tenant de `effective_tenant_id()` do service role e
+    // ficaria visivel no tenant errado (ou invisivel a todos).
+    const toInsert = alerts.filter(
+      (a) => a.tenant_id != null && lastOpen.get(`${a.produto_id}|${a.tipo}`) == null
+    );
 
     if (toInsert.length > 0) {
       const { error: insErr } = await supabase.from("alertas_historico").insert(toInsert);
@@ -66,6 +77,7 @@ serve(async (req) => {
         low_stock: alerts.filter((a) => a.tipo === "estoque_minimo").length,
         out_of_stock: outOfStock.length,
         pending_dup: alerts.length - toInsert.length,
+        sem_tenant: alerts.filter((a) => a.tenant_id == null).length,
         regras_desativadas: (config || []).filter((c) => c.ativo === false).map((c) => c.tipo),
       }),
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }

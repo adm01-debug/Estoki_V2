@@ -3,6 +3,7 @@ import { montarAlertas, severidadeDe, mapaDeRegras, type ProdutoComEstoque, type
 
 const produto = (over: Partial<ProdutoComEstoque> = {}): ProdutoComEstoque => ({
   id: "p1",
+  tenant_id: "t1",
   sku: "SKU-1",
   nome: "Produto 1",
   estoque_minimo: 10,
@@ -55,4 +56,56 @@ Deno.test("ponto de pedido so alerta entre o minimo e o ponto", () => {
 Deno.test("estoque acima do maximo gera alerta quando ha maximo definido", () => {
   const alertas = montarAlertas([produto({ estoque_atual: 50, estoque_maximo: 40 })], [regra({ tipo: "estoque_maximo" })]);
   assertEquals(alertas.map((a) => a.tipo), ["estoque_maximo"]);
+});
+
+Deno.test("estoque zerado gera um alerta urgente de ruptura mesmo sem minimo configurado", () => {
+  const alertas = montarAlertas(
+    [produto({ estoque_atual: 0, estoque_minimo: null, ponto_pedido: null })],
+    []
+  );
+  assertEquals(alertas.length, 1);
+  assertEquals(alertas[0].tipo, "estoque_minimo");
+  assertEquals(alertas[0].severidade, "urgente");
+  assertEquals((alertas[0].dados_contexto as { motivo: string }).motivo, "ruptura");
+});
+
+Deno.test("estoque zerado com minimo definido gera um unico alerta, nao dois", () => {
+  const alertas = montarAlertas([produto({ estoque_atual: 0, estoque_minimo: 10 })], [regra()]);
+  assertEquals(alertas.length, 1);
+  assertEquals((alertas[0].dados_contexto as { motivo: string }).motivo, "ruptura");
+});
+
+Deno.test("alerta abaixo do minimo registra o motivo abaixo_minimo", () => {
+  const alertas = montarAlertas([produto({ estoque_atual: 3, estoque_minimo: 10 })], [regra()]);
+  assertEquals((alertas[0].dados_contexto as { motivo: string }).motivo, "abaixo_minimo");
+});
+
+Deno.test("threshold_valor da config vale como limiar quando o produto nao tem o seu", () => {
+  const alertas = montarAlertas(
+    [produto({ estoque_atual: 3, estoque_minimo: null, ponto_pedido: null })],
+    [regra({ threshold_valor: 5 })]
+  );
+  assertEquals(alertas.length, 1);
+  assertEquals((alertas[0].dados_contexto as { estoque_minimo: number }).estoque_minimo, 5);
+});
+
+Deno.test("limiar do produto tem precedencia sobre o threshold_valor da config", () => {
+  const alertas = montarAlertas(
+    [produto({ estoque_atual: 8, estoque_minimo: 10, ponto_pedido: null })],
+    [regra({ threshold_valor: 5 })]
+  );
+  assertEquals((alertas[0].dados_contexto as { estoque_minimo: number }).estoque_minimo, 10);
+});
+
+Deno.test("sem limiar no produto nem na config o tipo nao alerta", () => {
+  const alertas = montarAlertas(
+    [produto({ estoque_atual: 3, estoque_minimo: null, ponto_pedido: null })],
+    [regra()]
+  );
+  assertEquals(alertas.length, 0);
+});
+
+Deno.test("o alerta carrega o tenant do produto e produto sem tenant sai como nulo", () => {
+  assertEquals(montarAlertas([produto()], [regra()])[0].tenant_id, "t1");
+  assertEquals(montarAlertas([produto({ tenant_id: null })], [regra()])[0].tenant_id, null);
 });

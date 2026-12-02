@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { getTipoSeveridade, mapSeveridade } from "@/components/notification/notificationHelpers";
 
 export type TipoNotificacao =
   | "estoque_baixo"
@@ -25,24 +26,6 @@ export interface Notificacao {
   severidade?: "info" | "warning" | "critical";
   referencia_tipo?: string;
   referencia_id?: string;
-}
-
-function mapSeveridade(dbSeveridade: string | null): "info" | "warning" | "critical" {
-  switch (dbSeveridade) {
-    case "critico":
-    case "urgente":
-      return "critical";
-    case "aviso":
-      return "warning";
-    default:
-      return "info";
-  }
-}
-
-function getTipoSeveridade(tipo: string): "info" | "warning" | "critical" {
-  if (tipo.includes("divergencia")) return "critical";
-  if (tipo.includes("chegou")) return "warning";
-  return "info";
 }
 
 export function useNotificacoes() {

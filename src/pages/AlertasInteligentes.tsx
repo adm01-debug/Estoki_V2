@@ -1,6 +1,6 @@
 import { AlertasCharts } from "@/components/charts/WMSModuleCharts";
 import { SEO } from "@/components/common/SEO";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -20,6 +20,7 @@ import {
   type ConfigAlerta,
 } from "@/components/alertas/AlertasConfigTable";
 import { ErrorState } from "@/components/common/AsyncStates";
+import { mapSeveridade } from "@/components/notification/notificationHelpers";
 import { SavedFiltersDropdown } from "@/components/filters/SavedFiltersDropdown";
 import { useApplyDefaultSavedFilter } from "@/hooks/useSavedFilters";
 
@@ -74,22 +75,36 @@ export default function AlertasInteligentesPage() {
         );
       const { data, error } = await query;
       if (error) throw error;
-      return (data || []).map((item) => ({
+      // `urgente` caia em "info" no ternario antigo: o alerta mais grave aparecia como
+      // o mais brando. `mapSeveridade` é a mesma régua do sino de notificações.
+      const alertas: AlertaHistorico[] = (data || []).map((item) => ({
         id: item.id,
         titulo: item.titulo,
         mensagem: item.mensagem,
-        severidade:
-          item.severidade === "critico"
-            ? "critical"
-            : item.severidade === "aviso"
-              ? "warning"
-              : "info",
+        severidade: mapSeveridade(item.severidade),
         status: item.status,
-        dados_contexto: item.dados_contexto as Record<string, unknown> | undefined,
+        dados_contexto: (item.dados_contexto ?? undefined) as Record<string, unknown> | undefined,
         created_at: item.created_at,
-      })) as AlertaHistorico[];
+      }));
+      return alertas;
     },
   });
+
+  // A tela so recarregava depois de uma acao local: alerta criado pelo cron
+  // (stock-alert, 06:45) ou tratado em outra aba nao aparecia até o F5.
+  useEffect(() => {
+    const canal = supabase
+      .channel("alertas_inteligentes_page")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "alertas_historico" },
+        () => void refetch()
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(canal);
+    };
+  }, [refetch]);
 
   const { data: configAlertas = [] } = useQuery({
     queryKey: ["alertas_config"],
@@ -101,14 +116,24 @@ export default function AlertasInteligentesPage() {
   });
 
   const salvarConfigAlerta = async (tipo: ConfigAlerta["tipo"], alteracao: AlteracaoAlerta) => {
-    const { error } = await supabase.from("alertas_config").update(alteracao).eq("tipo", tipo);
-    if (error) {
-      toast.error("Não foi possível salvar a configuração", { description: error.message });
+    try {
+      // Sem `.select("id")` o UPDATE barrado pela policy de admin afeta 0 linhas, não
+      // devolve `error`, e a tela dava a configuração como salva sem ter gravado nada.
+      const resultado = await supabase
+        .from("alertas_config")
+        .update(alteracao)
+        .eq("tipo", tipo)
+        .select("id");
+      exigirLinhaAfetada(resultado, `salvar a configuração do alerta ${tipo}`);
+      await queryClient.invalidateQueries({ queryKey: ["alertas_config"] });
+      toast.success(`Configuração de ${tipo} atualizada`);
+      return true;
+    } catch (erro) {
+      toast.error("Não foi possível salvar a configuração", {
+        description: erro instanceof Error ? erro.message : String(erro),
+      });
       return false;
     }
-    await queryClient.invalidateQueries({ queryKey: ["alertas_config"] });
-    toast.success(`Configuração de ${tipo} atualizada`);
-    return true;
   };
 
   /**
@@ -122,6 +147,7 @@ export default function AlertasInteligentesPage() {
   const marcarAlerta = async (
     id: string,
     status: "reconhecido" | "resolvido",
+    statusDeOrigem: ("ativo" | "reconhecido")[],
     extra: Record<string, string | null>
   ) => {
     // Etapa 290: a leitura de alertas e liberada a qualquer autenticado, mas a escrita
@@ -135,29 +161,36 @@ export default function AlertasInteligentesPage() {
       return;
     }
     try {
+      // Sem o filtro de status de origem, dois cliques (ou duas abas) reescreviam um
+      // alerta já resolvido. `src/lib/state-machines.ts:69-70` define as transições
+      // válidas; aqui o banco recusa a inválida devolvendo 0 linhas.
       const resultado = await supabase
         .from("alertas_historico")
         .update({ status, ...extra })
         .eq("id", id)
+        .in("status", statusDeOrigem)
         .select("id");
       exigirLinhaAfetada(resultado, `marcar o alerta como ${status}`);
       await refetch();
       toast.success(`Alerta ${status}`);
     } catch (erro) {
       toast.error(`Não foi possível marcar o alerta como ${status}`, {
-        description: erro instanceof Error ? erro.message : String(erro),
+        description:
+          erro instanceof Error
+            ? `${erro.message} O alerta pode já ter sido tratado em outra aba.`
+            : String(erro),
       });
     }
   };
 
   const handleReconhecer = (id: string) =>
-    marcarAlerta(id, "reconhecido", {
+    marcarAlerta(id, "reconhecido", ["ativo"], {
       reconhecido_por: user?.id ?? null,
       data_reconhecimento: new Date().toISOString(),
     });
 
   const handleResolver = (id: string) =>
-    marcarAlerta(id, "resolvido", {
+    marcarAlerta(id, "resolvido", ["ativo", "reconhecido"], {
       resolvido_por: user?.id ?? null,
       data_resolucao: new Date().toISOString(),
     });

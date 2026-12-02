@@ -37,11 +37,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { useNotificacoes, type Notificacao, type TipoNotificacao } from "@/hooks/useNotificacoes";
+import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 type Severidade = "info" | "warning" | "critical";
 type FiltroStatus = "todas" | "nao_lidas" | "lidas";
+
+// Reconhecer alerta e escrita em alertas_historico, liberada so a admin/supervisor
+// (supabase/migrations/20260531125120_59015d9b-23c6-463b-a314-f807c5b7602c.sql:6-11).
+// Sem isto o operador clicava e levava erro cru de RLS.
+const MOTIVO_SEM_PAPEL = "Reconhecer alerta é ação de supervisor";
 
 const SEVERIDADE_CONFIG: Record<Severidade, { label: string; className: string; icon: any }> = {
   info: {
@@ -84,6 +90,10 @@ function getSeveridade(n: Notificacao): Severidade {
 }
 
 export default function NotificationsPage() {
+  const { hasRole, loading: carregandoPerfil } = useAuth();
+  // Enquanto o perfil carrega o botao continua habilitado, para o admin nao achar que
+  // perdeu a permissao; o update ainda e validado pela RLS.
+  const podeReconhecerAlerta = carregandoPerfil || hasRole("supervisor");
   const {
     notificacoes,
     loading,
@@ -332,6 +342,7 @@ export default function NotificationsPage() {
                       expandida={expandida === n.id}
                       onToggle={() => setExpandida(expandida === n.id ? null : n.id)}
                       onMarcar={() => handleMarcarComoLida(n.id)}
+                      podeReconhecerAlerta={podeReconhecerAlerta}
                       onRemover={() => handleRemover(n.id)}
                     />
                   ))}
@@ -360,6 +371,7 @@ interface NotificationItemProps {
   onToggle: () => void;
   onMarcar: () => void;
   onRemover: () => void;
+  podeReconhecerAlerta: boolean;
 }
 
 function NotificationItem({
@@ -368,7 +380,9 @@ function NotificationItem({
   onToggle,
   onMarcar,
   onRemover,
+  podeReconhecerAlerta,
 }: NotificationItemProps) {
+  const bloqueado = item.tipo === "alerta" && !podeReconhecerAlerta;
   const Icon = getIcon(item.tipo);
   const sev = getSeveridade(item);
   const cfg = SEVERIDADE_CONFIG[sev];
@@ -443,11 +457,12 @@ function NotificationItem({
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8"
+                    disabled={bloqueado}
                     onClick={(e) => {
                       e.stopPropagation();
                       onMarcar();
                     }}
-                    title="Marcar como lida"
+                    title={bloqueado ? MOTIVO_SEM_PAPEL : "Marcar como lida"}
                   >
                     <Check className="h-4 w-4 text-success" />
                   </Button>
