@@ -21,8 +21,9 @@ serve(async (req) => {
     const { data: suppliers } = await supabase
       .from("suppliers")
       .select("id, name, email, lead_time_days");
-    const supplierMap = (suppliers || []).reduce((m, s) => {
-      m[s.id] = s;
+    type Fornecedor = { id: string; name: string; email: string | null; lead_time_days: number | null };
+    const supplierMap = (suppliers || []).reduce<Record<string, Fornecedor>>((m, s) => {
+      m[s.id] = s as Fornecedor;
       return m;
     }, {});
 
@@ -59,7 +60,7 @@ serve(async (req) => {
       await supabase.from("reorder_suggestions").upsert(
         suggestions.map((s) => ({ ...s, status: "pending", created_at: new Date().toISOString() })),
         // Chave por tenant (etapa 219). REDEPLOY SO DEPOIS do apply de
-        // supabase/migrations/20261202136000_WMS9_unique_por_tenant_en.sql, que troca
+        // supabase/migrations/20261202146000_WMS9_unique_por_tenant_en.sql, que troca
         // uq_reorder_product por uq_reorder_tenant_product: antes disso o upsert nao acha a chave.
         { onConflict: "tenant_id,product_id" }
       );
@@ -69,6 +70,6 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    return semValidacao(req, {}, error.message);;
+    return semValidacao(req, {}, error instanceof Error ? error.message : String(error));
   }
 });
