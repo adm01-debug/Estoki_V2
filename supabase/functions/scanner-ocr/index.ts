@@ -3,8 +3,9 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 
 import { SCANNER_OCR_PROMPT } from "../_shared/prompts.ts";
-import { exigirSessao } from "../_shared/auth.ts";
-import { erroInterno } from "../_shared/envelope.ts";
+import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+import { erroInterno, semValidacao } from "../_shared/envelope.ts";
+import { RateLimitPresets, rateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -12,6 +13,17 @@ serve(async (req) => {
   }
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
+
+  // Teto de chamada: cada OCR e uma chamada paga ao gateway de IA. Escopo por USUARIO, nao so por
+  // IP (o limitador identifica o cliente pelo IP: operador atras de NAT dividiria balde com
+  // estranhos, e o mesmo operador em dois IPs escaparia do teto).
+  const usuario = await usuarioDaSessao(req);
+  const rl = rateLimit(req, {
+    key: "scanner-ocr",
+    ...RateLimitPresets.ia,
+    scope: usuario ?? undefined,
+  });
+  if (!rl.ok) return rateLimitResponse(rl, req);
 
   try {
     const lovableApiKey = Deno.env.get("LOVABLE_API_KEY")!;
@@ -21,6 +33,24 @@ serve(async (req) => {
 
     if (!imageFile) {
       throw new Error("Nenhuma imagem fornecida");
+    }
+
+    // Teto de tamanho. Duas razoes, as duas medidas neste arquivo:
+    // 1. a conversao abaixo monta a base64 com `reduce` sobre o Uint8Array, concatenando string
+    //    byte a byte -- em imagem grande isso estoura a memoria da instancia ANTES de chegar na IA;
+    // 2. o payload vai inteiro para o gateway pago, e foto de celular passa de 10 MB com facilidade.
+    // 8 MB cobre foto de nota fiscal com folga. Erro de entrada e 422 pelo envelope, nao excecao.
+    const LIMITE_BYTES = 8 * 1024 * 1024;
+    if (imageFile.size > LIMITE_BYTES) {
+      return semValidacao(
+        req,
+        {
+          image: [
+            `Imagem de ${(imageFile.size / 1024 / 1024).toFixed(1)} MB excede o limite de ${LIMITE_BYTES / 1024 / 1024} MB`,
+          ],
+        },
+        "Imagem muito grande"
+      );
     }
 
     console.log("Processando imagem para OCR:", imageFile.name, imageFile.size);
@@ -60,6 +90,9 @@ serve(async (req) => {
         max_tokens: 2000,
         temperature: 0.2,
       }),
+      // Sem timeout, uma resposta que nunca chega prende a instancia da funcao ate o limite da
+      // plataforma. 60s porque OCR de imagem e mais lento que chat de texto.
+      signal: AbortSignal.timeout(60_000),
     });
 
     if (!aiResponse.ok) {
