@@ -1,10 +1,25 @@
 #!/usr/bin/env node
 /**
- * RLS Audit — varre supabase/migrations/*.sql e falha se alguma tabela
- * pública (public.*) não tiver `ENABLE ROW LEVEL SECURITY` E pelo menos
- * uma `CREATE POLICY` correspondente no conjunto de migrations.
+ * RLS Audit — varre supabase/migrations/*.sql e falha quando:
+ *  - alguma tabela pública (public.*) ativa não tiver `ENABLE ROW LEVEL SECURITY`;
+ *  - alguma tabela pública ativa não tiver nenhuma `CREATE POLICY` (etapa 109);
+ *  - a contagem de `CREATE POLICY` sem cláusula `TO` subir acima do baseline (etapa 261);
+ *  - a contagem de policy de escrita (`FOR UPDATE`/`FOR ALL`, ou sem cláusula `FOR`, que no
+ *    Postgres é `FOR ALL`) sem `WITH CHECK` subir (etapa 265).
  *
- * Uso: node scripts/rls-audit.mjs
+ * Escopo: as duas primeiras regras olham só tabela de `public`; as duas de policy contam
+ * `CREATE POLICY` de qualquer schema (19 dos 528 corpos analisados hoje não escrevem o schema).
+ *
+ * As duas últimas são regras de REGRESSÃO contra `.rls-audit-baseline.json` (mesma
+ * mecânica de `.i18n-hardcoded-baseline.json`): o passivo de hoje está congelado por
+ * arquivo e só uma contagem MAIOR reprova. Regravar: `node scripts/rls-audit.mjs --update`.
+ *
+ * Limitação conhecida e intencional: o parser é textual e o conteúdo de literais é mascarado,
+ * então policy criada dentro de bloco DO com `EXECUTE '...'`/`EXECUTE format(...)` fica fora
+ * das duas regras de corpo (ex.: supabase/migrations/20261122134000_WMS9_fase2_tenant_isolation.sql:82-87).
+ * Verde aqui não prova RLS correta em produção — isso se confere em `pg_policies`.
+ *
+ * Uso: node scripts/rls-audit.mjs [--update]
  * Saída: exit 0 se limpo, exit 1 se houver violação. Sempre imprime um
  *        relatório em Markdown para o CI colar como comentário do PR.
  */
@@ -14,6 +29,8 @@ import { join } from "node:path";
 const MIGRATIONS_DIR = "supabase/migrations";
 const REPORT_DIR = ".qa-report";
 const REPORT_FILE = join(REPORT_DIR, "rls-audit.md");
+const BASELINE_FILE = ".rls-audit-baseline.json";
+const UPDATE = process.argv.includes("--update");
 
 if (!existsSync(MIGRATIONS_DIR)) {
   console.log(`[rls-audit] Diretório ${MIGRATIONS_DIR} não encontrado — pulando.`);
@@ -33,8 +50,37 @@ const dropped = new Set();
 const RE_CREATE = /create\s+table\s+(?:if\s+not\s+exists\s+)?public\.([a-z0-9_]+)/gi;
 const RE_ENABLE =
   /alter\s+table\s+(?:only\s+)?public\.([a-z0-9_]+)\s+enable\s+row\s+level\s+security/gi;
-const RE_POLICY = /create\s+policy\s+[^;]*?\s+on\s+(?:only\s+)?public\.([a-z0-9_]+)/gi;
+// `public.` é opcional: 19 policies deste repo escrevem `ON tabela` sem schema, e exigir o
+// prefixo marcava a tabela como "sem policy". O lookahead descarta tabela de outro
+// schema (`ON storage.objects`) e `[^;(]` impede casar com o `ON` de um JOIN em `USING (…)`.
+const RE_POLICY =
+  /create\s+policy\s+[^;(]*?\s+on\s+(?:only\s+)?(?:public\.)?([a-z0-9_]+)(?![a-z0-9_.])/gi;
 const RE_DROP = /drop\s+table\s+(?:if\s+exists\s+)?public\.([a-z0-9_]+)/gi;
+
+// Corpo da policy: do `create policy` até o `;`. Vale para as policies quebradas em
+// várias linhas (a maioria deste repo), e não casa com DROP/ALTER POLICY.
+const RE_POLICY_BODY = /create\s+policy\s+[\s\S]*?;/gi;
+const RE_POLICY_NAME = /create\s+policy\s+(?:if\s+not\s+exists\s+)?("[^"]+"|[a-z0-9_]+)/i;
+// Sem `TO`, a policy vale para PUBLIC — no Supabase isso inclui o papel `anon`.
+const RE_TO_ROLE = /\bto\s+(?:authenticated|anon|service_role|public|postgres)\b/i;
+// `FOR INSERT` fica de fora de propósito: INSERT só tem WITH CHECK, nunca USING.
+const RE_FOR_WRITE = /\bfor\s+(?:update|all)\b/i;
+// Policy sem nenhuma cláusula `FOR` é `FOR ALL` no Postgres — logo, policy de escrita.
+const RE_FOR_ANY = /\bfor\s+(?:select|insert|update|delete|all)\b/i;
+const RE_WITH_CHECK = /\bwith\s+check\b/i;
+const ehEscrita = (corpo) => RE_FOR_WRITE.test(corpo) || !RE_FOR_ANY.test(corpo);
+
+/** Neutraliza comentários SQL preservando as quebras de linha (a linha reportada). */
+const semComentarios = (sql) =>
+  sql.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " ")).replace(/--[^\n]*/g, "");
+
+/** Mascara o conteúdo dos literais ('…' e "…") preservando offsets e quebras de linha, para
+ *  que `;`, `TO` ou `FOR UPDATE` dentro de texto (inclusive no nome da policy) não contem. */
+const semLiterais = (sql) =>
+  sql.replace(/'[^']*'|"[^"]*"/g, (m) => m[0] + m.slice(1, -1).replace(/[^\n]/g, " ") + m[0]);
+
+const semTo = [];
+const semWithCheck = [];
 
 for (const file of files) {
   const sql = readFileSync(join(MIGRATIONS_DIR, file), "utf8");
@@ -42,11 +88,69 @@ for (const file of files) {
   for (const m of sql.matchAll(RE_ENABLE)) rlsEnabled.add(m[1].toLowerCase());
   for (const m of sql.matchAll(RE_POLICY)) withPolicy.add(m[1].toLowerCase());
   for (const m of sql.matchAll(RE_DROP)) dropped.add(m[1].toLowerCase());
+
+  const limpo = semComentarios(sql);
+  const mascarado = semLiterais(limpo);
+  for (const m of mascarado.matchAll(RE_POLICY_BODY)) {
+    const corpo = m[0];
+    const linha = mascarado.slice(0, m.index).split("\n").length;
+    // O nome sai do texto sem máscara: semLiterais preserva o tamanho, logo os offsets batem.
+    const nome = (limpo.slice(m.index, m.index + corpo.length).match(RE_POLICY_NAME)?.[1] ?? "?")
+      .replace(/"/g, "")
+      .trim();
+    if (!RE_TO_ROLE.test(corpo)) semTo.push({ file, linha, nome });
+    if (ehEscrita(corpo) && !RE_WITH_CHECK.test(corpo)) semWithCheck.push({ file, linha, nome });
+  }
 }
 
 const active = [...created].filter((t) => !dropped.has(t));
 const missingRls = active.filter((t) => !rlsEnabled.has(t));
 const missingPolicy = active.filter((t) => !withPolicy.has(t));
+
+const porArquivo = (lista) => {
+  const perFile = {};
+  for (const v of lista) perFile[v.file] = (perFile[v.file] ?? 0) + 1;
+  return perFile;
+};
+const atual = {
+  semTo: { total: semTo.length, perFile: porArquivo(semTo) },
+  semWithCheck: { total: semWithCheck.length, perFile: porArquivo(semWithCheck) },
+};
+
+if (UPDATE) {
+  writeFileSync(
+    BASELINE_FILE,
+    JSON.stringify({ generatedAt: new Date().toISOString(), ...atual }, null, 2) + "\n"
+  );
+  console.log(
+    `[rls-audit] baseline gravado em ${BASELINE_FILE}: ${atual.semTo.total} policy(s) sem TO, ` +
+      `${atual.semWithCheck.total} sem WITH CHECK.`
+  );
+  // Sem sair aqui: segue para regravar .qa-report/rls-audit.md, senão o relatório commitado
+  // fica desatualizado até alguém rodar o script outra vez sem a flag.
+}
+
+const baseline = existsSync(BASELINE_FILE) ? JSON.parse(readFileSync(BASELINE_FILE, "utf8")) : null;
+if (!baseline)
+  console.warn(
+    `[rls-audit] sem ${BASELINE_FILE} — regras de regressão de policy desligadas; gere com --update.`
+  );
+
+/** Regressão = arquivo com MAIS ocorrências do que o baseline congelado. */
+const regressoes = (chave) => {
+  const base = baseline?.[chave]?.perFile;
+  if (!base) return [];
+  return Object.entries(atual[chave].perFile)
+    .filter(([file, n]) => n > (base[file] ?? 0))
+    .map(([file, n]) => ({ file, n, antes: base[file] ?? 0 }));
+};
+const regTo = regressoes("semTo");
+const regCheck = regressoes("semWithCheck");
+
+const detalhe = (lista, arquivos) =>
+  lista
+    .filter((v) => arquivos.some((r) => r.file === v.file))
+    .map((v) => `- \`${MIGRATIONS_DIR}/${v.file}:${v.linha}\` — policy \`${v.nome}\``);
 
 mkdirSync(REPORT_DIR, { recursive: true });
 const lines = [
@@ -55,6 +159,8 @@ const lines = [
   `- Tabelas ativas em \`public\`: **${active.length}**`,
   `- Sem RLS habilitado: **${missingRls.length}**`,
   `- Sem policy: **${missingPolicy.length}**`,
+  `- Policies sem cláusula \`TO\`: **${atual.semTo.total}** (baseline ${baseline?.semTo?.total ?? "—"})`,
+  `- Policies de escrita sem \`WITH CHECK\`: **${atual.semWithCheck.total}** (baseline ${baseline?.semWithCheck?.total ?? "—"})`,
   "",
 ];
 if (missingRls.length) {
@@ -62,18 +168,43 @@ if (missingRls.length) {
   lines.push(...missingRls.map((t) => `- \`public.${t}\``), "");
 }
 if (missingPolicy.length) {
-  lines.push("## ⚠️ Tabelas sem `CREATE POLICY`");
+  lines.push("## ❌ Tabelas sem `CREATE POLICY`");
   lines.push(...missingPolicy.map((t) => `- \`public.${t}\``), "");
 }
-if (!missingRls.length && !missingPolicy.length) {
-  lines.push("✅ Todas as tabelas públicas têm RLS habilitado e ao menos uma policy.");
+if (regTo.length) {
+  lines.push("## ❌ Regressão: policy nova sem cláusula `TO` (vale para `anon`)");
+  lines.push(...regTo.map((r) => `- \`${r.file}\`: ${r.antes} → ${r.n}`));
+  lines.push(...detalhe(semTo, regTo), "");
+}
+if (regCheck.length) {
+  lines.push(
+    "## ❌ Regressão: policy nova de escrita sem `WITH CHECK` (`FOR UPDATE`/`FOR ALL`/sem `FOR`)"
+  );
+  lines.push(...regCheck.map((r) => `- \`${r.file}\`: ${r.antes} → ${r.n}`));
+  lines.push(...detalhe(semWithCheck, regCheck), "");
+}
+if (!missingRls.length && !missingPolicy.length && !regTo.length && !regCheck.length) {
+  lines.push(
+    "✅ Todas as tabelas públicas têm RLS habilitado e ao menos uma policy; sem regressão de `TO` nem de `WITH CHECK`."
+  );
 }
 writeFileSync(REPORT_FILE, lines.join("\n").replace(/\n*$/, "") + "\n");
 
 console.log(lines.join("\n"));
 
-if (missingRls.length) {
-  console.error(`\n[rls-audit] FALHA: ${missingRls.length} tabela(s) sem RLS.`);
+const falhas = [];
+if (missingRls.length) falhas.push(`${missingRls.length} tabela(s) sem RLS`);
+if (missingPolicy.length) falhas.push(`${missingPolicy.length} tabela(s) sem nenhuma policy`);
+if (regTo.length) falhas.push(`${regTo.length} arquivo(s) com policy nova sem cláusula TO`);
+if (regCheck.length)
+  falhas.push(`${regCheck.length} arquivo(s) com policy nova de escrita sem WITH CHECK`);
+if (falhas.length) {
+  console.error(`\n[rls-audit] FALHA: ${falhas.join("; ")}.`);
+  for (const r of [...regTo, ...regCheck]) console.error(`  ${r.antes} → ${r.n}\t${r.file}`);
+  if (regTo.length || regCheck.length)
+    console.error(
+      `Declare o papel em \`TO\`/o \`WITH CHECK\` ou, se o passivo foi revisado, regrave o baseline: node scripts/rls-audit.mjs --update`
+    );
   process.exit(1);
 }
 process.exit(0);
