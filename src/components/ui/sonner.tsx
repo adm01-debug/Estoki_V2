@@ -10,6 +10,15 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
+      // No celular o toast nascia embaixo, debaixo do bottom nav (faixa fixa de
+      // 64px + safe-area em `MobileNavigation`): a mensagem do que o operador
+      // acabou de fazer ficava escondida atras do menu.
+      position="bottom-right"
+      mobileOffset={{
+        bottom: "calc(5.5rem + env(safe-area-inset-bottom))",
+        left: "1rem",
+        right: "1rem",
+      }}
       toastOptions={{
         classNames: {
           toast:

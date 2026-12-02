@@ -214,5 +214,34 @@
     "semRotasRecentes": "Nenhuma rota recente",
     "expandirSidebar": "Expandir menu lateral",
     "recolherSidebar": "Recolher menu lateral"
+  },
+  "navegacao": {
+    "voltar": "Voltar",
+    "voltarPara": "Voltar para {{destino}}",
+    "voltarTelaAnterior": "Voltar para tela anterior",
+    "hub": "Hub",
+    "acoesRapidas": "Ações rápidas",
+    "fecharAcoesRapidas": "Fechar ações rápidas",
+    "navegacaoMobile": "Navegação mobile",
+    "trilha": "Trilha de navegação",
+    "paginaInicial": "Página inicial",
+    "detalhes": "Detalhes",
+    "mostrarCaminhoOculto": "Mostrar os caminhos ocultos",
+    "etapas": "Etapas do fluxo",
+    "etapaAtual": "Etapa {{atual}} de {{total}}",
+    "irParaEtapa": "Ir para a etapa {{etapa}}",
+    "somNavegacao": "Som ao navegar",
+    "somNavegacaoDescricao": "Toca um som curto ao abrir uma tela pelo menu",
+    "destinos": {
+      "inicio": "Início",
+      "dashboard": "Dashboard",
+      "recebimento": "Recebimento",
+      "triagem": "Triagem",
+      "estoque": "Estoque",
+      "inventario": "Inventário",
+      "clientes": "Clientes",
+      "armazens": "Armazéns",
+      "pedidos": "Pedidos"
+    }
   }
 }

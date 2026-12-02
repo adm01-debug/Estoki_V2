@@ -214,5 +214,34 @@
     "semRotasRecentes": "Ninguna página reciente",
     "expandirSidebar": "Expandir menú lateral",
     "recolherSidebar": "Contraer menú lateral"
+  },
+  "navegacao": {
+    "voltar": "Volver",
+    "voltarPara": "Volver a {{destino}}",
+    "voltarTelaAnterior": "Volver a la pantalla anterior",
+    "hub": "Hub",
+    "acoesRapidas": "Acciones rápidas",
+    "fecharAcoesRapidas": "Cerrar acciones rápidas",
+    "navegacaoMobile": "Navegación móvil",
+    "trilha": "Ruta de navegación",
+    "paginaInicial": "Página de inicio",
+    "detalhes": "Detalles",
+    "mostrarCaminhoOculto": "Mostrar las rutas ocultas",
+    "etapas": "Pasos del flujo",
+    "etapaAtual": "Paso {{atual}} de {{total}}",
+    "irParaEtapa": "Ir al paso {{etapa}}",
+    "somNavegacao": "Sonido al navegar",
+    "somNavegacaoDescricao": "Reproduce un sonido corto al abrir una pantalla desde el menú",
+    "destinos": {
+      "inicio": "Inicio",
+      "dashboard": "Panel",
+      "recebimento": "Recepción",
+      "triagem": "Clasificación",
+      "estoque": "Stock",
+      "inventario": "Inventario",
+      "clientes": "Clientes",
+      "armazens": "Almacenes",
+      "pedidos": "Pedidos"
+    }
   }
 }

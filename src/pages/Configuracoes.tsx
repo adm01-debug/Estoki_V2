@@ -40,6 +40,7 @@ const configPadrao = {
     formatoData: "DD/MM/YYYY",
     paginacaoPadrao: 20,
     exibirValores: true,
+    navSound: false,
   } as PreferenciasUsuario,
 };
 

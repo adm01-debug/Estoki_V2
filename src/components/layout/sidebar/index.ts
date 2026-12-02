@@ -3,6 +3,7 @@ export { SidebarAccordionGroup } from "./SidebarAccordionGroup";
 export { SidebarSectionLabel } from "./SidebarSectionLabel";
 export {
   mobileNavItems,
+  mobileNavItemsParaPapel,
   fabActions,
   sidebarMainItems,
   sidebarGroups,

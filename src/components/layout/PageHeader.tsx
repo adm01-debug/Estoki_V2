@@ -21,7 +21,7 @@ export function PageHeader({
   onBack,
 }: PageHeaderProps) {
   // U-020: antes era `navigate(-1)` cru, que em aba nova não saía do lugar.
-  const voltar = useBackNavigation();
+  const { voltar } = useBackNavigation();
   const handleBack = onBack || voltar;
 
   return (

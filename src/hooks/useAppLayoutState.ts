@@ -16,7 +16,7 @@ function destacarTituloDaPagina(): void {
 export function useAppLayoutState() {
   const location = useLocation();
   const navigate = useNavigate();
-  const voltar = useBackNavigation();
+  const { voltar } = useBackNavigation();
   const { signOut } = useAuth();
   const { permission, isSupported, requestPermission } = usePushNotifications();
 
@@ -34,10 +34,10 @@ export function useAppLayoutState() {
   const isHome = location.pathname === "/";
 
   const handleBack = useCallback(() => {
-    if (window.navigator.vibrate) {
-      window.navigator.vibrate([5, 10, 5]);
-    }
-    // Decisão de voltar centralizada em useBackNavigation (U-020).
+    // Decisão de voltar centralizada em useBackNavigation (U-020), que já
+    // dispara o padrão háptico do Voltar (`haptics.back()`, do lote B). O
+    // `navigator.vibrate([5, 10, 5])` que vivia aqui saiu por ser o mesmo
+    // padrão: mantidos os dois, cada clique vibrava duas vezes.
     voltar();
   }, [voltar]);
 

@@ -1,36 +1,69 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { haptics } from "@/utils/haptics";
+import {
+  ROTA_PAI_PADRAO,
+  resolverDestinoVoltar,
+  type DestinoVoltar,
+} from "@/lib/navigation/parents";
+
+export interface OpcoesBackNavigation {
+  /** Destino quando nao ha historico nem pai calculavel. */
+  fallbackPath?: string;
+  /** `true` troca a entrada atual do historico em vez de empilhar (padrao). */
+  replace?: boolean;
+}
+
+export interface BackNavigation {
+  /** Executa o Voltar: historico do app se houver, senao o pai da rota. */
+  voltar: () => void;
+  /** Para onde o Voltar vai quando nao ha historico, com a chave do rotulo. */
+  destino: DestinoVoltar;
+  /** `true` quando ha entrada anterior DENTRO do app para voltar. */
+  temHistorico: boolean;
+}
 
 /**
- * Fonte única do "voltar" do app (U-020).
- *
- * Antes cada ponto de voltar decidia sozinho: dois chamavam `navigate(-1)` sem
- * checar se existe entrada anterior no histórico, o que em aba nova (entrada
- * direta na URL) deixava o usuário preso. Aqui a decisão é uma só.
+ * `true` quando o historico tem entrada anterior criada pelo proprio app.
+ * O react-router grava `idx` em `window.history.state`; `idx === 0` (ou state
+ * ausente, caso de aba aberta direto na URL) significa que `navigate(-1)`
+ * sairia do app — dai o fallback para o pai da rota.
  */
-
-/** Existe entrada anterior nesta sessão de histórico? */
-export function temHistoricoAnterior(): boolean {
+export function temHistoricoNoApp(): boolean {
   if (typeof window === "undefined") return false;
   const estado = window.history.state as { idx?: number } | null;
   return typeof estado?.idx === "number" && estado.idx > 0;
 }
 
-/** Rota pai de um pathname; cai no `fallback` quando já está no primeiro nível. */
-export function rotaPai(pathname: string, fallback = "/dashboard"): string {
-  const segmentos = pathname.split("/").filter(Boolean);
-  return segmentos.length > 1 ? "/" + segmentos.slice(0, -1).join("/") : fallback;
-}
-
-export function useBackNavigation(fallback = "/dashboard"): () => void {
+/**
+ * Unica regra de Voltar do app. Antes a mesma logica vivia copiada em
+ * `BackButton`, `useAppLayoutState` e `ui/page-header`, cada copia com um
+ * comportamento diferente (uma com `replace`, outra sem, a terceira sem checar
+ * historico) — o mesmo botao fazia tres coisas dependendo da tela.
+ */
+export function useBackNavigation({
+  fallbackPath = ROTA_PAI_PADRAO,
+  replace = true,
+}: OpcoesBackNavigation = {}): BackNavigation {
   const navigate = useNavigate();
-  const location = useLocation();
+  const { pathname } = useLocation();
 
-  return useCallback(() => {
-    if (temHistoricoAnterior()) {
+  const destino = useMemo(
+    () => resolverDestinoVoltar(pathname, fallbackPath),
+    [pathname, fallbackPath]
+  );
+  // Lido no render (nao memoizado): o `idx` muda a cada navegacao e memoizar
+  // por pathname devolveria valor velho ao voltar para a mesma rota.
+  const temHistorico = temHistoricoNoApp();
+
+  const voltar = useCallback(() => {
+    haptics.back();
+    if (temHistoricoNoApp()) {
       navigate(-1);
       return;
     }
-    navigate(rotaPai(location.pathname, fallback));
-  }, [navigate, location.pathname, fallback]);
+    navigate(destino.caminho, { replace });
+  }, [navigate, destino.caminho, replace]);
+
+  return { voltar, destino, temHistorico };
 }

@@ -9,7 +9,7 @@ import { useBackNavigation } from "@/hooks/useBackNavigation";
  * entrada anterior no histórico antes de chamar `navigate(-1)`.
  */
 export function useSwipeBack(enabled = true) {
-  const voltar = useBackNavigation();
+  const { voltar } = useBackNavigation();
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
 

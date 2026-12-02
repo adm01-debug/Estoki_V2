@@ -1,157 +1,78 @@
-import { ChevronRight, Home } from "lucide-react";
+import { ChevronRight, Home, MoreHorizontal } from "lucide-react";
 import { useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { haptics } from "@/utils/haptics";
 import { BackButton } from "@/components/molecules/navigation/BackButton";
-
-const routeLabels: Record<string, string> = {
-  "/": "Início",
-  "/dashboard": "Dashboard",
-  "/dashboard-realtime": "Tempo Real",
-  "/monitor": "Monitor Live",
-  "/assistente-ia": "Assistente IA",
-  "/recebimento": "Recebimento",
-  "/triagem": "Triagem",
-  "/estoque": "Estoque",
-  "/scanner": "Scanner",
-  "/romaneios": "Romaneios",
-  "/kanban": "Kanban Pipeline",
-  "/governanca": "Governança",
-  "/produtos": "Produtos",
-  "/lotes": "Lotes",
-  "/posicoes": "Posições",
-  "/categorias": "Categorias",
-  "/movimentacao": "Movimentação",
-  "/armazenamento": "Armazenamento",
-  "/picking": "Picking",
-  "/putaway": "Putaway",
-  "/ondas": "Ondas",
-  "/qualidade": "Qualidade",
-  "/conferencia": "Conferência",
-  "/expedicao": "Expedição",
-  "/inventario": "Inventário Cíclico",
-  "/curva-abc": "Curva ABC",
-  "/tarefas": "Gestão Tarefas",
-  "/alertas": "Alertas",
-  "/kpis-operacionais": "KPIs Operacionais",
-  "/produtividade": "Produtividade",
-  "/gamificacao": "Gamificação",
-  "/rastreabilidade": "Rastreabilidade",
-  "/seriais": "Seriais",
-  "/etiquetas": "Etiquetas QR",
-  "/pedidos": "Pedidos",
-  "/clientes": "Clientes",
-  "/armazens": "Armazéns",
-  "/fornecedores": "Qualidade Fornec.",
-  "/fornecedores-avancado": "Fornecedores Score",
-  "/trocas": "Trocas/Devoluções",
-  "/trocas-dashboard": "Dashboard Trocas",
-  "/divergencias": "Divergências",
-  "/import-export": "Import/Export",
-  "/automacoes": "Automações",
-  "/aprovacoes": "Aprovações",
-  "/relatorios-agendados": "Relatórios Agendados",
-  "/enderecamento": "Endereçamento Auto",
-  "/transportadoras": "Transportadoras",
-  "/previsao-demanda": "Previsão Demanda",
-  "/modo-offline": "Modo Offline",
-  "/relatorios": "Relatórios",
-  "/seguranca": "Segurança",
-  "/ocupacao": "Ocupação Visual",
-  "/configuracoes": "Configurações",
-  "/perfil": "Meu Perfil",
-  "/notificacoes": "Notificações",
-  "/ajuda": "Ajuda",
-  "/admin/usuarios": "Usuários",
-  "/admin/roles": "Papéis",
-  "/admin/configuracoes": "Config Admin",
-  "/admin/auditoria": "Auditoria",
-  "/admin/integracoes": "Integrações",
-  "/admin/observabilidade": "Observabilidade",
-  "/admin/automacoes": "Automações",
-};
-
-const sectionLabels: Record<string, string> = {
-  admin: "Administração",
-};
+import { useTitulosDeCrumb } from "@/components/common/BreadcrumbTitleContext";
+import { dividirCrumbs, montarCrumbs, type Crumb } from "@/lib/navigation/breadcrumbLabels";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface BreadcrumbsProps {
   className?: string;
 }
 
+/** Alvo de toque e anel de foco comuns aos links da trilha. */
+const LINK_BASE =
+  "inline-flex min-h-6 items-center rounded-md transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden hover:bg-primary/10 hover:text-primary";
+
 export function Breadcrumbs({ className }: BreadcrumbsProps) {
+  const { t } = useTranslation();
   const location = useLocation();
   const pathname = location.pathname;
+  const titulosPublicados = useTitulosDeCrumb();
 
-  // Enhanced breadcrumb building with dynamic support
-  const crumbs = useMemo(() => {
-    const segments = pathname.split("/").filter(Boolean);
-    const items: { label: string; href?: string }[] = [{ label: "Início", href: "/" }];
-    let accumulatedPath = "";
-
-    segments.forEach((segment, i) => {
-      accumulatedPath += `/${segment}`;
-      const isLast = i === segments.length - 1;
-
-      let label = routeLabels[accumulatedPath] || sectionLabels[segment] || segment;
-
-      // Basic ID detection and masking
-      if (segment.length > 20 && !routeLabels[accumulatedPath]) {
-        label = "Detalhes";
-      }
-
-      items.push({
-        label,
-        href: isLast ? undefined : accumulatedPath,
-      });
-    });
-    return items;
-  }, [pathname]);
+  const crumbs = useMemo(
+    () =>
+      montarCrumbs(pathname, {
+        titulosPublicados,
+        rotuloDetalhes: t("navegacao.detalhes"),
+        rotuloInicio: t("navegacao.destinos.inicio"),
+      }),
+    [pathname, titulosPublicados, t]
+  );
 
   // Don't show on home or dashboard, or when there's only the root item
   if (pathname === "/" || pathname === "/dashboard" || crumbs.length <= 1) return null;
 
-  const container = {
-    hidden: { opacity: 0, y: -10 },
-    show: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.1,
-      },
-    },
-  };
+  const { visiveis, ocultos } = dividirCrumbs(crumbs);
 
-  const item = {
-    hidden: { opacity: 0, x: -5 },
-    show: { opacity: 1, x: 0 },
-  };
+  const renderLink = (crumb: Crumb) => (
+    <Link
+      to={crumb.href as string}
+      onClick={() => haptics.light()}
+      className={cn(LINK_BASE, "px-3 py-1.5 text-xs font-medium active:scale-95")}
+    >
+      {crumb.label}
+    </Link>
+  );
 
   return (
+    // `initial={false}`: a trilha nasce no lugar. Com variantes de entrada e
+    // stagger, cada navegacao redesenhava os crumbs um a um e a barra piscava.
     <motion.nav
-      variants={container}
-      initial="hidden"
-      animate="show"
-      aria-label="Breadcrumb"
+      initial={false}
+      aria-label={t("navegacao.trilha")}
       className={cn(
         "sticky top-16 z-30 flex items-center gap-3 border-b border-border/5 bg-background/50 px-4 py-2 text-sm text-muted-foreground shadow-xs backdrop-blur-xs lg:px-6",
         className
       )}
     >
-      <motion.div variants={item}>
-        <BackButton size="sm" variant="ghost" className="transition-colors hover:bg-primary/10" />
-      </motion.div>
+      <BackButton size="sm" variant="ghost" className="transition-colors hover:bg-primary/10" />
 
       <div className="mx-1 h-4 w-px shrink-0 bg-border/20" />
 
       <div className="no-scrollbar flex items-center gap-1 overflow-x-auto py-1 pr-4">
-        {crumbs.map((crumb, i) => (
-          <motion.span
-            key={i}
-            variants={item}
+        {visiveis.map((crumb, i) => (
+          <span
+            key={crumb.href ?? `atual-${crumb.label}`}
             className="group/crumb flex items-center gap-1.5 whitespace-nowrap"
           >
             {i > 0 && (
@@ -161,30 +82,46 @@ export function Breadcrumbs({ className }: BreadcrumbsProps) {
               <Link
                 to="/"
                 onClick={() => haptics.light()}
-                className="group/home rounded-md p-1.5 transition-all hover:bg-primary/10 hover:text-primary active:scale-90"
-                title="Página Inicial"
+                className={cn(LINK_BASE, "group/home min-w-6 justify-center p-1.5 active:scale-90")}
+                title={t("navegacao.paginaInicial")}
               >
                 <Home className="h-3.5 w-3.5 transition-transform group-hover/home:scale-110" />
               </Link>
             ) : crumb.href ? (
-              <Link
-                to={crumb.href}
-                onClick={() => haptics.light()}
-                className="relative overflow-hidden rounded-md px-2 py-1 text-xs font-medium transition-all hover:bg-primary/10 hover:text-primary active:scale-95"
-              >
-                {crumb.label}
-                <motion.div
-                  className="absolute right-0 bottom-0 left-0 h-0.5 bg-primary/20"
-                  initial={{ scaleX: 0 }}
-                  whileHover={{ scaleX: 1 }}
-                />
-              </Link>
+              renderLink(crumb)
             ) : (
-              <span className="rounded-md border border-primary/10 bg-primary/5 px-2.5 py-1 text-xs font-bold text-foreground shadow-xs backdrop-blur-md">
+              <span
+                aria-current="page"
+                className="rounded-md border border-primary/10 bg-primary/5 px-2.5 py-1 text-xs font-bold text-foreground shadow-xs backdrop-blur-md forced-colors:border-[CanvasText]"
+              >
                 {crumb.label}
               </span>
             )}
-          </motion.span>
+
+            {/* Meio da trilha colapsado: fica no menu, sem roubar a largura da tela atual. */}
+            {i === 0 && ocultos.length > 0 && (
+              <>
+                <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/30" />
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    className={cn(LINK_BASE, "min-w-6 justify-center p-1.5")}
+                    aria-label={t("navegacao.mostrarCaminhoOculto")}
+                  >
+                    <MoreHorizontal className="h-3.5 w-3.5" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="min-w-40">
+                    {ocultos.map((oculto) => (
+                      <DropdownMenuItem key={oculto.href ?? oculto.label} asChild>
+                        <Link to={oculto.href as string} onClick={() => haptics.light()}>
+                          {oculto.label}
+                        </Link>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            )}
+          </span>
         ))}
       </div>
     </motion.nav>
