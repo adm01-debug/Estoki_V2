@@ -290,6 +290,130 @@ const PAGAMENTOS_FECHADO =
   "and exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'pagamentos' " +
   "and cmd = 'SELECT')))";
 
+// --- PR #517 (etapas 050, 071, 093, 128, 206, 219, 272): isolamento por tenant e por filial. ----
+// As 9 migrations nasceram com as versoes 20261202130000..138000, que colidiam com 7 versoes da
+// PR #516 (medido com `comm -12` entre as duas listas de arquivos). Renumeradas para
+// 20261202140000..148000 no mesmo commit desta cobertura: nenhuma delas foi aplicada nem mergeada,
+// logo o append-only nao foi violado. Colisao de versao e perda silenciosa, nao so sujeira:
+// `version` e chave no ledger e o carimbo sai de `p.arquivo.split("_")`, entao a segunda migration
+// de mesma versao cairia no `on conflict do nothing` -- aplicada e NAO registrada.
+
+// 20261202140000: RESTRICTIVE nova em profiles. A prova e a existencia dela, e isso basta: nenhuma
+// migration posterior a 20260713 cria policy em profiles, e a policy e o efeito todo da migration
+// (nenhuma coluna nova, nenhum GRANT).
+const PROFILES_ISOLADO_POR_TENANT =
+  "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'profiles' " +
+  "and policyname = 'profiles_tenant_isolation' and permissive = 'RESTRICTIVE')";
+
+// 20261202141000: products ganha tenant_id NOT NULL e a RESTRICTIVE `tenant_isolation`. As duas
+// pernas sao cobradas porque uma sozinha nao resolve: coluna sem policy nao isola nada, e policy
+// com tenant_id nullable faz a prova de 20261127090000 (TENANT_NOT_NULL) reprovar -- ela varre
+// toda coluna tenant_id nullable de tabela que tenha a policy `tenant_isolation`.
+const PRODUCTS_ISOLADO_POR_TENANT =
+  "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+  "and table_name = 'products' and column_name = 'tenant_id' and is_nullable = 'NO') " +
+  "and exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'products' " +
+  "and policyname = 'tenant_isolation' and permissive = 'RESTRICTIVE')";
+
+// 20261202142000: a migration so troca policy, entao a prova e negativa + positiva. Negativa:
+// nenhuma permissiva de SELECT/ALL em clientes com predicado `true` (era o "clientes_select_all").
+// Positiva: a policy de staff existe. Sem a negativa, recriar a policy aberta com outro nome
+// passaria batido; sem a positiva, dropar as duas tambem passaria (tabela sem leitor nenhum).
+const CLIENTES_LEITURA_STAFF =
+  "not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'clientes' " +
+  "and permissive = 'PERMISSIVE' and cmd in ('SELECT', 'ALL') " +
+  "and btrim(coalesce(qual, '')) = 'true') " +
+  "and exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'clientes' " +
+  "and policyname = 'clientes_select_staff')";
+
+// 20261202143000: a mesma prova do bloco DO da propria migration (anon sem SELECT), mais a
+// exigencia de que nenhuma policy das duas tabelas alcance anon/public -- policy sem clausula `TO`
+// nasce para PUBLIC, que foi exatamente o defeito corrigido. Tabela ausente nao e cobrada, igual a
+// guarda `to_regclass(...) IS NULL` da migration (inventory_count_items nao existe no replay).
+const INVENTORY_COUNTS_SEM_ANON =
+  "not exists (select 1 from (values ('inventory_counts'),('inventory_count_items')) as t(tabela) " +
+  // to_regclass direto, sem cast ::regclass: para tabela ausente ele devolve NULL em vez de
+  // estourar "relation does not exist", e o SQL nao garante curto-circuito do AND.
+  "where coalesce(has_table_privilege('anon', " +
+  "to_regclass('public.' || quote_ident(t.tabela)), 'SELECT'), false) " +
+  "or exists (select 1 from pg_policies p where p.schemaname = 'public' " +
+  "and p.tablename = t.tabela " +
+  "and ('anon' = any (p.roles) or 'public' = any (p.roles))))";
+
+// 20261202144000: CREATE OR REPLACE de funcao que JA existe desde 20260723151620, entao
+// `to_regprocedure(...) is not null` passaria sem a migration ter rodado. A prova e o corpo vigente
+// ler o slug do metadado, mais o trigger de auth.users continuar no lugar.
+const ATTACH_USER_LE_TENANT_SLUG =
+  "coalesce(pg_get_functiondef(to_regprocedure('public.attach_user_to_default_tenant()')), '') " +
+  "like '%tenant_slug%' " +
+  "and exists (select 1 from pg_trigger where tgname = 'trg_attach_user_default_tenant' " +
+  "and not tgisinternal)";
+
+/**
+ * Prova de chave UNIQUE reescopada por tenant: para cada par, a constraint nova existe.
+ * Tabela inexistente ou sem coluna tenant_id NAO e cobrada -- e exatamente o par que o bloco DO
+ * da migration avisa e ignora; cobrar aqui deixaria a entrada pendente para sempre num banco sem
+ * a Fase 2 do multi-tenant.
+ */
+function unicaPorTenant(pares) {
+  const valores = pares.map(([tabela, chave]) => `('${tabela}','${chave}')`).join(",");
+  return (
+    `not exists (select 1 from (values ${valores}) as t(tabela, chave) ` +
+    // to_regclass no lugar do cast ::regclass: tabela ausente vira NULL (nenhuma linha) em vez de
+    // estourar "relation does not exist" -- o SQL nao garante curto-circuito do AND.
+    "where exists (select 1 from pg_attribute a " +
+    "where a.attrelid = to_regclass('public.' || quote_ident(t.tabela)) " +
+    "and a.attname = 'tenant_id' and not a.attisdropped) " +
+    "and not exists (select 1 from pg_constraint c " +
+    "where c.conrelid = to_regclass('public.' || quote_ident(t.tabela)) " +
+    "and c.contype = 'u' and c.conname = t.chave))"
+  );
+}
+
+// 20261202145000: as 6 chaves do nucleo. Prova pelo NOME da constraint nova, que e explicito na
+// migration (o nome antigo era gerado pelo Postgres, por isso sai de pg_constraint pelas colunas).
+const UNIQUE_POR_TENANT_CORE = unicaPorTenant([
+  ["produtos", "produtos_tenant_sku_key"],
+  ["produtos", "produtos_tenant_barcode_key"],
+  ["posicoes_estoque", "posicoes_estoque_tenant_codigo_key"],
+  ["lotes", "lotes_tenant_produto_numero_key"],
+  ["romaneios", "romaneios_tenant_codigo_key"],
+  ["orders", "orders_tenant_codigo_key"],
+]);
+
+// 20261202146000: as 4 chaves das tabelas em ingles. `products` so tem tenant_id depois de
+// 20261202141000, que vem ANTES nesta array -- a ordem do laco de aplicacao e a ordem daqui.
+const UNIQUE_POR_TENANT_EN = unicaPorTenant([
+  ["products", "products_tenant_sku_key"],
+  ["receivings", "receivings_tenant_number_key"],
+  ["inventory_lots", "inventory_lots_tenant_batch_key"],
+  ["reorder_suggestions", "uq_reorder_tenant_product"],
+]);
+
+// 20261202147000: CREATE OR REPLACE de RPC que ja existe desde 20261122100000, entao de novo
+// `to_regprocedure` nao prova nada. A migration insere 5 filtros por tenant (1 em armazens e 1 em
+// cada uma das 4 subqueries); contar as ocorrencias cobra as cinco, enquanto
+// `like '%effective_tenant_id%'` passaria com uma unica perna aplicada.
+const DASHBOARD_FILIAL_POR_TENANT =
+  "(select count(*) from regexp_matches(" +
+  "coalesce(pg_get_functiondef(to_regprocedure('public.get_multi_warehouse_dashboard()')), ''), " +
+  "'tenant_id = public\\.effective_tenant_id\\(\\)', 'g')) >= 5";
+
+// 20261202148000: tres pernas, porque a migration entrega tres coisas e nenhuma isola filial
+// sozinha -- a coluna no profile, a funcao que a RLS chama e a RESTRICTIVE nas 4 tabelas.
+// Tabela sem warehouse_id nao e cobrada (a migration avisa e segue).
+const FILIAL_ISOLADA =
+  "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+  "and table_name = 'profiles' and column_name = 'warehouse_id') " +
+  "and to_regprocedure('public.user_warehouse_id()') is not null " +
+  "and not exists (select 1 from (values ('posicoes_estoque'),('lotes'),('orders'),('tarefas')) " +
+  "as t(tabela) where exists (select 1 from pg_attribute a " +
+  "where a.attrelid = to_regclass('public.' || quote_ident(t.tabela)) " +
+  "and a.attname = 'warehouse_id' and not a.attisdropped) " +
+  "and not exists (select 1 from pg_policies p where p.schemaname = 'public' " +
+  "and p.tablename = t.tabela and p.policyname = 'filial_isolation' " +
+  "and p.permissive = 'RESTRICTIVE'))";
+
 // Toda migration com timestamp >= este corte precisa de entrada em PENDENCIAS, senao o job falha.
 // 20261127 escondia a 20261126194000 (refresh das matviews do dashboard), criada fora de ordem.
 const CORTE_COBERTURA = "20261126";
@@ -814,6 +938,108 @@ const PENDENCIAS = [
         "exists (select 1 from information_schema.columns where table_schema = 'public' " +
           "and table_name = 'ajustes_estoque' and column_name = 'diferenca')",
       ],
+    ],
+  },
+  {
+    // Etapa 050: admin/supervisor de outro tenant deixa de ler profile alheio. A policy e
+    // RESTRICTIVE porque PERMISSIVE combina por OR e seria inutil ao lado das 3 ja vigentes.
+    arquivo: "20261202140000_SEC_profiles_tenant_isolation.sql",
+    nome: "profiles_tenant_isolation",
+    aplicado: PROFILES_ISOLADO_POR_TENANT,
+    dependencias: [
+      ["public.is_tenant_member(uuid,uuid)", "to_regprocedure('public.is_tenant_member(uuid,uuid)') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+      ["public.tenant_members", "to_regclass('public.tenant_members') is not null"],
+    ],
+  },
+  {
+    // Etapa 071: `products` ficou fora da ARRAY de 72 tabelas da Fase 2 (20261122134000:54) e as 4
+    // policies de 20260619150429:27-30 seguem abertas. Coluna + backfill + indice + RESTRICTIVE.
+    // Vem ANTES de unique_por_tenant_en: o bloco de `products` de la depende desta coluna.
+    arquivo: "20261202141000_WMS9_products_tenant_isolation.sql",
+    nome: "products_tenant_isolation",
+    aplicado: PRODUCTS_ISOLADO_POR_TENANT,
+    dependencias: [
+      ["public.products", "to_regclass('public.products') is not null"],
+      ["public.tenants", "to_regclass('public.tenants') is not null"],
+      ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+    ],
+  },
+  {
+    // Etapa 093: 20260520120000:78 da SELECT a todo autenticado (cpf_cnpj, email, telefone,
+    // endereco) enquanto :79-87 exigem admin/supervisor para escrever. A policy nova reusa o
+    // mesmo predicado das 3 de escrita.
+    arquivo: "20261202142000_SEC_clientes_leitura_staff.sql",
+    nome: "clientes_leitura_staff",
+    aplicado: CLIENTES_LEITURA_STAFF,
+    dependencias: [
+      ["public.clientes", "to_regclass('public.clientes') is not null"],
+      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
+    ],
+  },
+  {
+    // 20240115000003:39-40 cria SELECT `USING (true)` SEM clausula `TO`, logo vale para PUBLIC --
+    // e 20261126180000 revogou so o DML de anon (:21), nunca o SELECT. Com a chave publica do
+    // bundle da para ler contagem, divergencia por produto e quem contou.
+    arquivo: "20261202143000_SEC_inventory_counts_fecha_anon.sql",
+    nome: "inventory_counts_fecha_anon",
+    aplicado: INVENTORY_COUNTS_SEM_ANON,
+    dependencias: [],
+  },
+  {
+    // Etapa 111: 20260723151620:146 fixa `slug = 'default'` dentro do trigger de auth.users.
+    // Agora le `raw_user_meta_data->>'tenant_slug'` casando so com tenant existente.
+    arquivo: "20261202144000_WMS9_attach_user_tenant_parametrizado.sql",
+    nome: "attach_user_tenant_parametrizado",
+    aplicado: ATTACH_USER_LE_TENANT_SLUG,
+    dependencias: [
+      ["public.tenants", "to_regclass('public.tenants') is not null"],
+      ["public.tenant_members", "to_regclass('public.tenant_members') is not null"],
+    ],
+  },
+  {
+    // Etapa 206: unicidade e avaliada ANTES da RLS, logo a RESTRICTIVE `tenant_isolation` nao
+    // reescopa chave nenhuma -- o tenant B nao cadastra um SKU que o A usa, e a mensagem de chave
+    // duplicada confirma a ele que o valor existe na base do concorrente.
+    arquivo: "20261202145000_WMS9_unique_por_tenant_core.sql",
+    nome: "unique_por_tenant_core",
+    aplicado: UNIQUE_POR_TENANT_CORE,
+    dependencias: [],
+  },
+  {
+    // Etapa 219: mesma mecanica nas 4 tabelas em ingles. `products.tenant_id` nao entra em
+    // `dependencias` de proposito: a coluna nasce na entrada products_tenant_isolation, aplicada
+    // antes desta no mesmo laco. Como dependencia, travaria o run inteiro no primeiro apply.
+    arquivo: "20261202146000_WMS9_unique_por_tenant_en.sql",
+    nome: "unique_por_tenant_en",
+    aplicado: UNIQUE_POR_TENANT_EN,
+    dependencias: [["public.products", "to_regclass('public.products') is not null"]],
+  },
+  {
+    // Etapa 272: a RPC e SECURITY DEFINER (RLS nao vale dentro dela) e o corpo de
+    // 20261122100000:80-108 nao tem NENHUM WHERE -- o comparativo de filiais soma todos os
+    // tenants. Depois do apply, redeploy de edge nao e necessario: a RPC e chamada pelo front.
+    arquivo: "20261202147000_SEC_multi_warehouse_dashboard_por_tenant.sql",
+    nome: "multi_warehouse_dashboard_por_tenant",
+    aplicado: DASHBOARD_FILIAL_POR_TENANT,
+    dependencias: [
+      ["public.has_role", EXISTE_HAS_ROLE],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+      ["public.armazens", "to_regclass('public.armazens') is not null"],
+    ],
+  },
+  {
+    // Etapa 128, a de maior risco do conjunto: RESTRICTIVE errada esconde estoque de quem trabalha
+    // com ele. Fica por ultimo na array porque o apply dela espera decisao do dono (filial e
+    // fronteira de seguranca ou filtro de tela?) e o seletor de filial na UI.
+    arquivo: "20261202148000_SEC_isolamento_por_filial.sql",
+    nome: "isolamento_por_filial",
+    aplicado: FILIAL_ISOLADA,
+    dependencias: [
+      ["public.armazens", "to_regclass('public.armazens') is not null"],
+      ["public.profiles", "to_regclass('public.profiles') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
     ],
   },
 ];
