@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
+import { useFilialAtual } from "@/contexts/TenantContext";
 
 export interface AtividadeRecente {
   id: string;
@@ -26,6 +27,7 @@ function formatTimeAgo(date: Date): string {
 }
 
 export function useAtividadeRecente(limit: number = 10) {
+  const filialAtual = useFilialAtual();
   const [atividades, setAtividades] = useState<AtividadeRecente[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -163,13 +165,16 @@ export function useAtividadeRecente(limit: number = 10) {
       });
 
       // 5. Buscar tarefas concluídas recentemente
-      const { data: tarefas, error: tarefasError } = await supabase
+      // Tarefas da filial atual. Sem filial resolvida segue sem filtro, como antes.
+      let consultaTarefas = supabase
         .from("tarefas")
         .select("id, tipo, data_conclusao")
         .eq("status", "concluida")
         .not("data_conclusao", "is", null)
         .order("data_conclusao", { ascending: false })
         .limit(5);
+      if (filialAtual) consultaTarefas = consultaTarefas.eq("warehouse_id", filialAtual);
+      const { data: tarefas, error: tarefasError } = await consultaTarefas;
 
       if (tarefasError) logger.error("Erro ao buscar tarefas recentes", tarefasError);
 
@@ -197,7 +202,7 @@ export function useAtividadeRecente(limit: number = 10) {
     } finally {
       setLoading(false);
     }
-  }, [limit]);
+  }, [limit, filialAtual]);
 
   useEffect(() => {
     fetchAtividades();

@@ -58,7 +58,10 @@ serve(async (req) => {
     if (suggestions.length > 0) {
       await supabase.from("reorder_suggestions").upsert(
         suggestions.map((s) => ({ ...s, status: "pending", created_at: new Date().toISOString() })),
-        { onConflict: "product_id" }
+        // Chave por tenant (etapa 219). REDEPLOY SO DEPOIS do apply de
+        // supabase/migrations/20261202136000_WMS9_unique_por_tenant_en.sql, que troca
+        // uq_reorder_product por uq_reorder_tenant_product: antes disso o upsert nao acha a chave.
+        { onConflict: "tenant_id,product_id" }
       );
     }
 

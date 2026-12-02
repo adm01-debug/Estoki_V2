@@ -5,6 +5,7 @@ import { mutationCache } from "@/lib/mutationCache";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { TenantProvider } from "@/contexts/TenantContext";
 import { AppProvider } from "@/contexts/AppContext";
 import { NotificationProvider } from "@/contexts/NotificationContext";
 import { TransitionProvider } from "@/contexts/TransitionContext";
@@ -52,18 +53,20 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
           <QueryClientProvider client={queryClient}>
             <ThemeProvider>
               <AuthProvider>
-                <AppProvider>
-                  <NotificationProvider>
-                    <KeyboardShortcuts />
-                    <Sonner />
-                    <Suspense fallback={null}>
-                      <InstallPrompt />
-                      <UpdatePrompt />
-                      <PerformanceMonitor />
-                    </Suspense>
-                    <TransitionProvider>{children}</TransitionProvider>
-                  </NotificationProvider>
-                </AppProvider>
+                <TenantProvider>
+                  <AppProvider>
+                    <NotificationProvider>
+                      <KeyboardShortcuts />
+                      <Sonner />
+                      <Suspense fallback={null}>
+                        <InstallPrompt />
+                        <UpdatePrompt />
+                        <PerformanceMonitor />
+                      </Suspense>
+                      <TransitionProvider>{children}</TransitionProvider>
+                    </NotificationProvider>
+                  </AppProvider>
+                </TenantProvider>
               </AuthProvider>
             </ThemeProvider>
           </QueryClientProvider>

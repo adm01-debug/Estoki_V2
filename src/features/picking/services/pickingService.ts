@@ -3,8 +3,12 @@ import { logger } from "@/utils/logger";
 import type { PickingTask } from "../types";
 
 export const pickingService = {
-  async getTasks(): Promise<PickingTask[]> {
-    const { data, error } = await supabase
+  /**
+   * `filialId` vem do chamador (servico nao alcanca o contexto de filial). `null`/ausente
+   * mantem o comportamento antigo: sem filtro de filial.
+   */
+  async getTasks(filialId?: string | null): Promise<PickingTask[]> {
+    let consulta = supabase
       .from("tarefas")
       .select(
         `
@@ -14,7 +18,10 @@ export const pickingService = {
       `
       )
       .eq("tipo", "separacao")
-      .order("prioridade", { ascending: false });
+      .order("prioridade", { ascending: false })
+      .limit(500);
+    if (filialId) consulta = consulta.eq("warehouse_id", filialId);
+    const { data, error } = await consulta;
 
     if (error) {
       logger.error("Erro ao buscar tarefas de picking", error);

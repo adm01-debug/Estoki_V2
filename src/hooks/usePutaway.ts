@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useFilialAtual } from "@/contexts/TenantContext";
 import { toast } from "sonner";
 
 export interface PutawayTask {
@@ -22,11 +23,13 @@ export interface PutawayTask {
 export function usePutaway() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const filialAtual = useFilialAtual();
 
   const { data: tasks = [], isLoading } = useQuery({
-    queryKey: ["putaway-tasks"],
+    // A filial entra na chave: sem isso a troca serve o cache da filial anterior.
+    queryKey: ["putaway-tasks", filialAtual],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let consulta = supabase
         .from("tarefas")
         .select(
           `
@@ -37,7 +40,11 @@ export function usePutaway() {
         `
         )
         .eq("tipo", "armazenagem")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500);
+      // Sem filial resolvida a consulta segue sem filtro, como antes.
+      if (filialAtual) consulta = consulta.eq("warehouse_id", filialAtual);
+      const { data, error } = await consulta;
 
       if (error) throw error;
       return (data || []).map((t) => ({

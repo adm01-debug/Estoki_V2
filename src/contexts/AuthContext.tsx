@@ -12,7 +12,16 @@ interface AuthContextType {
   loading: boolean;
   roleLoading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string, nome: string) => Promise<{ error: Error | null }>;
+  /**
+   * `tenantSlug` e opcional e so viaja como metadado: quem decide o vinculo e o trigger
+   * `attach_user_to_default_tenant` no banco, que ignora slug inexistente e cai no 'default'.
+   */
+  signUp: (
+    email: string,
+    password: string,
+    nome: string,
+    tenantSlug?: string
+  ) => Promise<{ error: Error | null }>;
   signOut: () => Promise<{ error: Error | null }>;
   updateProfile: (
     updates: Partial<Pick<Profile, "nome" | "avatar_url" | "departamento">>
@@ -102,13 +111,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error };
   };
 
-  const signUp = async (email: string, password: string, nome: string) => {
+  const signUp = async (email: string, password: string, nome: string, tenantSlug?: string) => {
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/`,
-        data: { nome },
+        // Sem tenantSlug o metadado nao e enviado: comportamento identico ao de antes.
+        data: { nome, ...(tenantSlug ? { tenant_slug: tenantSlug } : {}) },
       },
     });
     return { error };
