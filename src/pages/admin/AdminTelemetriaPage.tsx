@@ -24,6 +24,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { TelemetryCharts } from "@/components/admin/telemetry/TelemetryCharts";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useAuditLog } from "@/hooks/useAuditLog";
 
 interface TelemetryRow {
   id: string;
@@ -49,6 +51,11 @@ export default function AdminTelemetriaPage() {
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("24h");
   const [customDateFrom, setCustomDateFrom] = useState<Date | undefined>();
   const [customDateTo, setCustomDateTo] = useState<Date | undefined>();
+  const [limpezaAberta, setLimpezaAberta] = useState(false);
+  const [limpezaAlvo, setLimpezaAlvo] = useState(0);
+  const [limpezaLimite, setLimpezaLimite] = useState("");
+  const [limpando, setLimpando] = useState(false);
+  const { log } = useAuditLog();
 
   const getTimeThreshold = (): { from: string; to: string } => {
     const now = new Date();
@@ -131,18 +138,40 @@ export default function AdminTelemetriaPage() {
     staleTime: 10000,
   });
 
-  const handleCleanup = async () => {
+  // Limpeza destrutiva: conta o alvo, pede confirmação e só então apaga.
+  const abrirLimpeza = async () => {
     const threshold = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const { count, error } = await supabase
+      .from("query_telemetry" as any)
+      .select("*", { count: "exact", head: true })
+      .lt("created_at", threshold);
+    if (error) {
+      toast.error("Erro ao contar os dados antigos");
+      return;
+    }
+    setLimpezaLimite(threshold);
+    setLimpezaAlvo(count ?? 0);
+    setLimpezaAberta(true);
+  };
+
+  const confirmarLimpeza = async () => {
+    setLimpando(true);
     const { error } = await supabase
       .from("query_telemetry" as any)
       .delete()
-      .lt("created_at", threshold);
+      .lt("created_at", limpezaLimite);
+    setLimpando(false);
+    setLimpezaAberta(false);
     if (error) {
       toast.error("Erro ao limpar dados antigos");
-    } else {
-      toast.success("Dados com mais de 7 dias removidos");
-      refetch();
+      return;
     }
+    toast.success("Dados com mais de 7 dias removidos");
+    log.custom("delete", "query_telemetry", {
+      removidos: limpezaAlvo,
+      anterior_a: limpezaLimite,
+    });
+    refetch();
   };
 
   // === CSV Export ===
@@ -326,6 +355,13 @@ export default function AdminTelemetriaPage() {
     }
   };
 
+  const tituloLimpeza = "Limpar telemetria com mais de 7 dias";
+  const rotuloLimpeza = "Apagar definitivamente";
+  const descricaoLimpeza =
+    limpezaAlvo === 0
+      ? "Nenhum registro anterior a 7 dias foi encontrado. Nada será apagado."
+      : `${limpezaAlvo} registro(s) de telemetria anteriores a 7 dias serão apagados do banco. Esta ação não tem volta.`;
+
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-6">
       {/* Header */}
@@ -358,7 +394,7 @@ export default function AdminTelemetriaPage() {
             <FileText className="mr-1.5 h-3.5 w-3.5" />
             PDF
           </Button>
-          <Button variant="outline" size="sm" onClick={handleCleanup}>
+          <Button variant="outline" size="sm" onClick={abrirLimpeza}>
             <Trash2 className="mr-1.5 h-3.5 w-3.5" />
             Limpar +7d
           </Button>
@@ -474,6 +510,17 @@ export default function AdminTelemetriaPage() {
       ) : (
         <TelemetryTable rows={rows} isLoading={isLoading} />
       )}
+
+      <ConfirmDialog
+        open={limpezaAberta}
+        onOpenChange={setLimpezaAberta}
+        onConfirm={confirmarLimpeza}
+        variant="destructive"
+        isLoading={limpando}
+        title={tituloLimpeza}
+        description={descricaoLimpeza}
+        confirmLabel={rotuloLimpeza}
+      />
     </div>
   );
 }

@@ -20,24 +20,26 @@ const AUDITORIA_CONTENT = `# RELATÓRIO DE AUDITORIA ENTERPRISE - INVENTÁRIO DE
  
  ## 2. INVENTÁRIO DE MÓDULOS E FUNCIONALIDADES
  
+ Revisão dos caminhos: 02/12/2026. "Implementado" aqui significa apenas que existe rota que carrega o arquivo citado — não é atestado de qualidade nem de cobertura de teste.
+ 
  | Módulo | Funcionalidade | Status | Evidência (Path) | Motivo de Existir |
  | :--- | :--- | :--- | :--- | :--- |
- | **WMS Core** | Gestão de Estoque | Implementado | \`src/pages/Estoque.tsx\` | Controle central de ativos físicos. |
- | | Triagem de Produtos | Implementado | \`src/pages/Triagem.tsx\` | Classificação e inspeção de entrada/retorno. |
- | | Recebimento (NFe) | Implementado | \`src/pages/Recebimento.tsx\` | Validação e entrada de mercadorias. |
+ | **WMS Core** | Gestão de Estoque | Implementado | \`src/features/inventory/pages/EstoquePage.tsx\` | Controle central de ativos físicos. |
+ | | Triagem de Produtos | Implementado | \`src/features/quality/pages/TriagemPage.tsx\` | Classificação e inspeção de entrada/retorno. |
+ | | Recebimento (NFe) | Implementado | \`src/features/receiving/pages/RecebimentoPage.tsx\` | Validação e entrada de mercadorias. |
  | | Armazenamento | Implementado | \`src/pages/Armazenamento.tsx\` | Gestão de endereçamento e posições. |
- | | Conferência Cega | Implementado | \`src/pages/ConferenciaRecebimento.tsx\` | Garantia de integridade física no recebimento. |
+ | | Conferência de recebimento | Parcial | \`src/features/receiving/pages/ConferenciaRecebimento.tsx\` | Garantia de integridade física no recebimento. |
  | | Scanner Integrado | Implementado | \`src/pages/Scanner.tsx\` | Agilidade operacional via dispositivos móveis. |
- | **Logística** | Picking & Packing | Implementado | \`src/pages/picking/PickingPage.tsx\` | Fluxo de saída e separação de pedidos. |
+ | **Logística** | Picking & Packing | Implementado | \`src/features/picking/pages/PickingPage.tsx\` | Fluxo de saída e separação de pedidos. |
  | | Ondas de Separação | Implementado | \`src/pages/Ondas.tsx\` | Otimização de rotas de coleta. |
- | | Expedição | Implementado | \`src/pages/shipping/ShippingPage.tsx\` | Gestão de romaneios e transportadoras. |
+ | | Expedição | Implementado | \`src/features/shipping/pages/ShippingPage.tsx\` | Gestão de romaneios e transportadoras. |
  | | Kanban de Pipeline | Implementado | \`src/pages/KanbanPipeline.tsx\` | Visualização ágil do fluxo operacional. |
- | **Analytics** | KPIs Operacionais | Implementado | \`src/pages/KPIsOperacionais.tsx\` | Monitoramento de performance em tempo real. |
- | | Curva ABC | Implementado | \`src/pages/CurvaABC.tsx\` | Análise de giro e importância de estoque. |
+ | **Analytics** | KPIs Operacionais | Implementado | \`src/features/analytics/pages/KPIsPage.tsx\` | Monitoramento de performance em tempo real. |
+ | | Curva ABC | Implementado | \`src/features/analytics/pages/ABCAnalysisPage.tsx\` | Análise de giro e importância de estoque. |
  | | Produtividade | Implementado | \`src/pages/Produtividade.tsx\` | Gestão de performance por colaborador. |
  | | Alertas Inteligentes | Implementado | \`src/pages/AlertasInteligentes.tsx\` | Detecção proativa de anomalias. |
  | **Inteligência** | Assistente IA | Implementado | \`src/pages/AssistenteIA.tsx\` | Suporte operacional baseado em LLM. |
- | | Previsão de Demanda | Implementado | \`src/pages/PrevisaoDemandaIA.tsx\` | Planejamento preditivo de estoque. |
+ | | Previsão de Demanda | Implementado | \`src/features/analytics/pages/DemandForecastPage.tsx\` | Planejamento preditivo de estoque. |
  | | Endereçamento Auto. | Implementado | \`src/pages/EndereçamentoAutomatico.tsx\` | Sugestão algorítmica de posições. |
  | **Admin** | Gestão de Usuários | Implementado | \`src/pages/admin/UsersPage.tsx\` | Controle de acesso e identidade (RBAC). |
  | | Logs de Auditoria | Implementado | \`src/pages/admin/AuditLogPage.tsx\` | Rastreabilidade total de ações críticas. |
@@ -51,13 +53,13 @@ const AUDITORIA_CONTENT = `# RELATÓRIO DE AUDITORIA ENTERPRISE - INVENTÁRIO DE
  ## 3. CHECKLIST OPERACIONAL E AUDITÁVEL
  
 ### Prioridade Alta (A Implementar/Melhorar)
-- [x] **Validação XML NF-e:** Motor de parsing NF-e validado com 60+ cenários de teste em \`src/utils/nfe-parser.comprehensive.test.ts\`.
-- [x] **Automação de Triagem:** Implementada lógica de amostragem MIL-STD-105E/AQL (\`src/components/triagem/amostragemUtils.ts\`).
+- [ ] **Validação XML NF-e:** O parser vive em \`src/utils/parseNFXML.ts\`. NÃO VERIFICADO: não existe arquivo de teste dedicado ao parser no repositório (conferido em 02/12/2026).
+- [x] **Automação de Triagem:** Implementada lógica de amostragem MIL-STD-105E/AQL (\`src/features/quality/components/amostragemUtils.ts\`).
 - [x] **Cobertura de Testes Lib:** Testes massivos implementados para segurança (RLS), telemetria e utilitários core (400+ testes aprovados).
 
 ### Prioridade Média
 - [ ] **Documentação de API:** Swagger/OpenAPI integrando com as Edge Functions.
-- [x] **Stress Test de Telemetria:** Validada resiliência com 300+ cenários de carga e estresse em \`src/components/admin/telemetry/__tests__/qsa-stress-security.test.ts\`.
+- [ ] **Stress Test de Telemetria:** NÃO VERIFICADO: o teste de carga citado em versões anteriores deste relatório não existe no repositório (conferido em 02/12/2026).
  
  ---
  
@@ -77,7 +79,7 @@ const AUDITORIA_CONTENT = `# RELATÓRIO DE AUDITORIA ENTERPRISE - INVENTÁRIO DE
  - **Rotas de Negócio:** Mapeadas em \`src/routes/wmsRoutes.tsx\` e \`featureRoutes.tsx\`.
  - **Componentes UI:** 300+ componentes atômicos em \`src/components/ui\`.
  - **Lógica de Dados:** Centralizada em \`src/lib/\` com suporte a \`react-query\` e \`zustand\`.
- - **Testes:** Suite Vitest localizada em \`src/tests/\` e \`src/components/**/__tests__/\`.
+ - **Testes:** Suite Vitest localizada em \`src/components/ui\` e nas pastas \`__tests__\` ao lado de cada módulo.
  
  ---
  *Documento gerado automaticamente via Auditoria Enterprise - v3.0*`;

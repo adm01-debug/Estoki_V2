@@ -71,14 +71,18 @@ serve(async (req) => {
           end_date,
           limit,
         } = payload.data;
+        // Sem embed de `profiles`: nao existe FK audit_log -> profiles, entao o
+        // PostgREST recusava `user:profiles(...)` com 400 ("could not find a
+        // relationship"). O nome vem de uma segunda consulta, juntada em memoria
+        // (mesmo padrao de supabase/functions/reorder-check/index.ts:19-26).
         let query = supabase
           .from("audit_log")
-          .select("*, user:profiles(full_name, email)")
+          .select("*")
           .order("created_at", { ascending: false })
           // `?? 100` so por causa do tipo: `validateInput` usa `z.ZodSchema<T>`
           // (entrada = saida), entao o `.default(100)` do schema nao aparece no
-          // tipo, embora valha em runtime. Mesmo valor do default, de proposito.
-          .limit(limit ?? 100);
+          // tipo, embora valha em runtime. Teto de 500 e a convencao do repo.
+          .limit(Math.min(limit ?? 100, 500));
         if (user_id) query = query.eq("user_id", user_id);
         if (entity_type) query = query.eq("entity_type", entity_type);
         if (entity_id) query = query.eq("entity_id", entity_id);
@@ -87,7 +91,29 @@ serve(async (req) => {
         if (end_date) query = query.lte("created_at", end_date);
         const { data: logs, error } = await query;
         if (error) throw error;
-        return new Response(JSON.stringify({ success: true, logs }), {
+
+        const ids = [...new Set((logs ?? []).map((l) => l.user_id).filter(Boolean))];
+        let perfilPorId = new Map<string, { full_name: string | null; email: string | null }>();
+        if (ids.length > 0) {
+          // Falha aqui nao derruba a consulta: responde sem os nomes.
+          const { data: perfis, error: erroPerfis } = await supabase
+            .from("profiles")
+            .select("id, full_name, email")
+            .in("id", ids);
+          if (erroPerfis) {
+            console.warn(`[audit-log] perfis nao resolvidos: ${erroPerfis.message}`);
+          } else {
+            perfilPorId = new Map(
+              (perfis ?? []).map((p) => [p.id, { full_name: p.full_name, email: p.email }])
+            );
+          }
+        }
+        const logsComUsuario = (logs ?? []).map((l) => ({
+          ...l,
+          user: l.user_id ? perfilPorId.get(l.user_id) ?? null : null,
+        }));
+
+        return new Response(JSON.stringify({ success: true, logs: logsComUsuario }), {
           headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
         });
       }
