@@ -7,9 +7,12 @@ import type {
   StatusRomaneio,
   StatusEntrega,
 } from "../types";
-import type { TablesUpdate } from "@/integrations/supabase/types";
+import type { Tables, TablesUpdate } from "@/integrations/supabase/types";
 
 const ENTREGA_CONCLUIDA: StatusEntrega[] = ["entregue", "parcial"];
+
+/** romaneio_itens nao tem coluna `status`: o estado da entrega vive em comprovantes_entrega. */
+type RomaneioItemRow = Tables<"romaneio_itens">;
 
 interface ComprovanteResumo {
   romaneio_item_id: string | null;
@@ -59,7 +62,8 @@ export const shippingService = {
         comprovantes_entrega (romaneio_item_id, status, created_at)
       `
       )
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(500);
 
     if (error) {
       logger.error("Erro ao buscar romaneios", error);
@@ -96,18 +100,18 @@ export const shippingService = {
             : r.entregas_realizadas || 0,
         total_volumes: r.total_volumes || 0,
         total_peso_kg: r.total_peso_kg || 0,
-        itens: (r.romaneio_itens || []).map((item: any) => ({
+        itens: ((r.romaneio_itens || []) as RomaneioItemRow[]).map((item) => ({
           id: item.id,
           romaneio_id: item.romaneio_id,
           cliente: item.cliente,
           endereco_entrega: item.endereco_entrega,
-          telefone_cliente: item.telefone_cliente,
+          telefone_cliente: item.telefone_cliente ?? undefined,
           quantidade: item.quantidade,
-          peso_kg: item.peso_kg,
-          ordem_entrega: item.ordem_entrega,
-          nf_saida: item.nf_saida,
-          observacoes: item.observacoes,
-          status: statusPorItem.get(item.id) || (item.status as StatusEntrega) || "pendente",
+          peso_kg: item.peso_kg ?? undefined,
+          ordem_entrega: item.ordem_entrega ?? undefined,
+          nf_saida: item.nf_saida ?? undefined,
+          observacoes: item.observacoes ?? undefined,
+          status: statusPorItem.get(item.id) ?? "pendente",
         })),
       };
     });

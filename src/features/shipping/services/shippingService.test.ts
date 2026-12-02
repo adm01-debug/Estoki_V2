@@ -28,7 +28,8 @@ describe("shippingService", () => {
 
     (supabase.from as any).mockImplementation(() => ({
       select: vi.fn().mockReturnThis(),
-      order: vi.fn().mockResolvedValue({ data: mockData, error: null }),
+      order: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue({ data: mockData, error: null }),
     }));
 
     const result = await shippingService.getRomaneios();
@@ -39,7 +40,8 @@ describe("shippingService", () => {
   it("should handle errors when fetching romaneios", async () => {
     (supabase.from as any).mockImplementation(() => ({
       select: vi.fn().mockReturnThis(),
-      order: vi.fn().mockResolvedValue({ data: null, error: new Error("DB Error") }),
+      order: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue({ data: null, error: new Error("DB Error") }),
     }));
 
     await expect(shippingService.getRomaneios()).rejects.toThrow("DB Error");
@@ -168,7 +170,8 @@ describe("shippingService", () => {
 
     (supabase.from as any).mockImplementation(() => ({
       select: vi.fn().mockReturnThis(),
-      order: vi.fn().mockResolvedValue({ data: mockData, error: null }),
+      order: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue({ data: mockData, error: null }),
     }));
 
     const [romaneio] = await shippingService.getRomaneios();

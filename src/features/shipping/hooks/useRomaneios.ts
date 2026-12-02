@@ -118,6 +118,9 @@ export function useRomaneios(options?: { enableRealtime?: boolean }) {
     updateStatus: (id: string, status: StatusRomaneio) =>
       updateStatusMutation.mutate({ id, status }),
     confirmarRomaneio: (id: string) => confirmarRomaneioMutation.mutate(id),
+    confirmandoRomaneioId: confirmarRomaneioMutation.isPending
+      ? (confirmarRomaneioMutation.variables ?? null)
+      : null,
     cancelarRomaneio: (id: string, motivo?: string) =>
       cancelarRomaneioMutation.mutate({ id, motivo }),
     atualizarStatus: (id: string, status: StatusRomaneio) =>
