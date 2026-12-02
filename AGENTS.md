@@ -108,9 +108,9 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 - Diagnóstico = produção só leitura; teste de banco = Postgres descartável. **Nunca** `npm run db:migrate`
   nem `db:reset` para "testar": miram o projeto linkado (produção) e o segundo é destrutivo. `db:seed`
   roda `supabase/seed.sql` (10 `INSERT`, cabeçalho diz "para produção") contra o mesmo alvo.
-- DDL = arquivo em `supabase/migrations/` (212 hoje; **nenhum ledger commitado no repo**, mas
+- DDL = arquivo em `supabase/migrations/` (215 hoje; **nenhum ledger commitado no repo**, mas
   **produção TEM ledger**: `supabase_migrations.schema_migrations` com **125 registros** e versão
-  máxima `20261130140000`, medido em produção 02/12/2026 03:09 UTC — ou seja, **87 arquivos a mais no
+  máxima `20261130140000`, medido em produção 02/12/2026 03:09 UTC — ou seja, **90 arquivos a mais no
   repo do que registros no banco**, e nada que entrou na `main` depois de 30/11 foi aplicado, nem as
   migrations de segurança. Ver `docs/agentes/banco.md`), ordem arquivo → PR →
   merge → deploy do código → apply. Nenhum workflow aplica DDL: é manual, registre na PR.

@@ -36,7 +36,11 @@ rodar SQL.** Nenhum dos abaixo é o Estoki:
 
 ## Migrations — estado real
 
-- **212 arquivos** em `supabase/migrations/`, sem subpastas e sem arquivo não-`.sql` (medido 02/12/2026).
+- **215 arquivos** em `supabase/migrations/`, sem subpastas e sem arquivo não-`.sql` (medido 02/12/2026,
+  em `092652dd`: `ls supabase/migrations/*.sql | wc -l` = 215, e o mesmo número casa o padrão
+  `^[0-9]+_.*\.sql$`). **Era 212 mais cedo no mesmo dia**: a PR #489 (`34e7cc7c`) acrescentou as três
+  migrations de segurança `20261202030000`, `20261202031000` e `20261202032000`. Se o número divergir
+  de novo, meça antes de corrigir o texto — ele muda a cada PR com DDL.
 - 145 têm nome gerado (`<timestamp 14 dígitos>_<uuid>.sql`, assinatura Lovable/Studio); 67 têm nome
   descritivo. Primeiro: `20240115000001_notifications.sql`. Último:
   `20261130140000_UI_pagamentos_registro.sql`.
@@ -53,9 +57,9 @@ rodar SQL.** Nenhum dos abaixo é o Estoki:
   | ---------------------------------- | -------------------- |
   | `ledger_registros`                 | **125**              |
   | `ledger_versao_max`                | **`20261130140000`** |
-  | arquivos em `supabase/migrations/` | **212**              |
+  | arquivos em `supabase/migrations/` | **215**              |
 
-  Ou seja: **87 arquivos a mais no repo do que registros no banco**, e a versão máxima aplicada é de
+  Ou seja: **90 arquivos a mais no repo do que registros no banco**, e a versão máxima aplicada é de
   30/11 — **nada que entrou na `main` depois disso chegou ao banco**, inclusive
   `20261202030000_SEC_restaura_execute_has_role.sql`,
   `20261202031000_SEC_policies_legadas_tabela_roles.sql` e
@@ -63,12 +67,12 @@ rodar SQL.** Nenhum dos abaixo é o Estoki:
   mesma medição: `funcoes_executaveis_anon` ainda lista `has_role`, `is_tenant_admin` e
   `is_tenant_member` — exatamente o que a primeira dessas migrations revoga.
 
-  **A lacuna de 87 não é prova de 87 migrations pendentes.** O ledger carimba segundos próprios (visto:
+  **A lacuna de 90 não é prova de 90 migrations pendentes.** O ledger carimba segundos próprios (visto:
   ledger `20260512154025` para o arquivo `20260512154028_...`), então comparar versão por versão dá
   lixo, e `banco.sql` publicava só os dois escalares acima — não a lista. A PR #494 faz o inventário
   publicar `ledger` e derivar `migrations_nao_aplicadas` **por nome de arquivo**, casando por versão
   igual → nome igual → versão a menos de 120s. Depois dela, a resposta definitiva sai do próprio
-  inventário; até então, trate o 87 como ordem de grandeza.
+  inventário; até então, trate o 90 como ordem de grandeza.
 
   Para medir de novo sem credencial na mão: `workflow_dispatch` em `inventario-estado.yml` (é só
   leitura) e leia `inventario/estado/banco.json` na branch `automation/inventario-estado`.
