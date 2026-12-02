@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 /**
  * Junta PDFs enviados e devolve o arquivo unico.
@@ -114,10 +115,7 @@ serve(async (req) => {
       if (key.startsWith("file") && value instanceof File) files.push(value);
     }
     if (files.length < 2) {
-      return new Response(JSON.stringify({ error: "Pelo menos 2 arquivos PDF sao necessarios" }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
+      return semValidacao(req, {}, "Pelo menos 2 arquivos PDF sao necessarios");;
     }
 
     const outputFilename =
@@ -154,9 +152,6 @@ serve(async (req) => {
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
     );
   } catch (error) {
-    return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : String(error) }),
-      { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-    );
+    return semValidacao(req, {}, error instanceof Error ? error.message : String(error));;
   }
 });

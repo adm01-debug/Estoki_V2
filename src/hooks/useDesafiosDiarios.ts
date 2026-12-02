@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { Target, Zap, CheckCircle, Flame, Star, LucideIcon } from "lucide-react";
+import { invokeFn } from "@/lib/edge/invoke";
 
 type Dificuldade = "facil" | "normal" | "dificil";
 
@@ -188,11 +189,10 @@ export function useDesafiosDiarios() {
 
   const gerarDesafios = useCallback(async () => {
     try {
-      const { data, error } = await supabase.functions.invoke("gerar-desafios-diarios", {
-        body: { data: hoje },
-      });
-
-      if (error) throw error;
+      const data = await invokeFn<
+        { data: string },
+        { success?: boolean; error?: string; desafios?: unknown }
+      >("gerar-desafios-diarios", { data: hoje });
 
       if (data?.success) {
         toast.success("Novos desafios gerados!");

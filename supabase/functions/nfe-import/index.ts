@@ -4,6 +4,7 @@ import { XMLParser } from "https://esm.sh/fast-xml-parser@4.3.2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { NfeImportSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirSessao } from "../_shared/auth.ts";
+import { erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -13,10 +14,7 @@ serve(async (req) => {
 
   try {
     if (req.method !== "POST") {
-      return new Response(JSON.stringify({ error: "Method not allowed" }), {
-        status: 405,
-        headers,
-      });
+      return metodoNaoPermitido(req, ["POST"]);;
     }
 
     const body = await req.json();
@@ -124,6 +122,6 @@ serve(async (req) => {
     );
   } catch (error) {
     console.error("NFE Import error:", error);
-    return new Response(JSON.stringify({ error: error.message }), { status: 500, headers });
+    return erroInterno(req, error.message, "nfe-import");
   }
 });

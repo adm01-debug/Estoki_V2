@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
+import { CODIGOS, erro, erroInterno } from "../_shared/envelope.ts";
 
 const jsonResponse = (body: unknown, status = 200, request?: Request) =>
   new Response(JSON.stringify(body), {
@@ -14,7 +15,7 @@ Deno.serve(async (req) => {
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
-      return jsonResponse({ error: "Missing authorization header" }, 401, req);
+      return erro(req, 401, CODIGOS.VALIDATION_ERROR, "Missing authorization header");
     }
 
     const supabase = createClient(
@@ -28,7 +29,7 @@ Deno.serve(async (req) => {
       error: userError,
     } = await supabase.auth.getUser();
     if (userError || !user) {
-      return jsonResponse({ error: "Não autenticado" }, 401, req);
+      return erro(req, 401, CODIGOS.VALIDATION_ERROR, "Não autenticado");
     }
 
     const { data: roles } = await supabase
@@ -50,7 +51,6 @@ Deno.serve(async (req) => {
       permissions: Array.from(permissions),
     });
   } catch (error) {
-    console.error("get-permissions error:", error);
-    return jsonResponse({ error: "Internal server error" }, 500, req);
+    return erroInterno(req, error, "get-permissions");
   }
 });

@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { PrevisaoDemandaSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirSessao } from "../_shared/auth.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 interface PrevisaoDemanda {
   produto_id: string;
@@ -29,7 +30,7 @@ serve(async (req) => {
 
     const __raw = await req.json().catch(() => ({}));
     const __v = validateInput(PrevisaoDemandaSchema, __raw);
-    if (!__v.success) return new Response(JSON.stringify(__v), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
+    if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { produto_id } = __v.data;
 
     console.log(

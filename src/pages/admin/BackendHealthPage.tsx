@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Activity, Database, RefreshCw, Zap, Server, Clock } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeFn } from "@/lib/edge/invoke";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
@@ -124,10 +124,7 @@ export default function BackendHealthPage() {
   const { data, isLoading, isFetching, refetch, error } = useQuery({
     queryKey: ["backend-health"],
     queryFn: async () => {
-      const { data, error } = await supabase.functions.invoke<HealthReport>("backend-health", {
-        body: {},
-      });
-      if (error) throw error;
+      const data = await invokeFn<Record<string, never>, HealthReport>("backend-health", {});
       if (!data) throw new Error("Sem resposta");
       return data;
     },

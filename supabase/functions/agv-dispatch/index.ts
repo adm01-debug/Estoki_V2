@@ -5,6 +5,7 @@ import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { validateInput } from "../_shared/schemas.ts";
 import { buildVda5050Order, dispatchOrder, type AgvProtocol } from "../_shared/agv.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 const ActionSchema = z.object({
   actionType: z.string().min(1),
@@ -37,7 +38,7 @@ serve(async (req) => {
   try {
     const raw = await req.json().catch(() => ({}));
     const v = validateInput(BodySchema, raw);
-    if (!v.success) return new Response(JSON.stringify(v), { status: 400, headers });
+    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
 
     // JWT do usuário
     const authHeader = req.headers.get("Authorization") ?? "";

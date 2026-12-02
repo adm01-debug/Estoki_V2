@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeFn } from "@/lib/edge/invoke";
 import { toast } from "sonner";
 import { Camera, Upload, FileText, Loader2, Copy, Check, RotateCcw } from "lucide-react";
 
@@ -43,17 +43,16 @@ export function ScannerOCR() {
       const formData = new FormData();
       formData.append("image", file);
 
-      const { data, error } = await supabase.functions.invoke("scanner-ocr", {
-        body: formData,
-      });
+      const data = await invokeFn<FormData, { success?: boolean; error?: string }>(
+        "scanner-ocr",
+        formData
+      );
 
-      if (error) throw error;
-
-      if (data.success) {
-        setResult(data);
+      if (data?.success) {
+        setResult(data as never);
         toast.success("Imagem processada com sucesso!");
       } else {
-        throw new Error(data.error || "Erro ao processar imagem");
+        throw new Error(data?.error || "Erro ao processar imagem");
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : "Erro desconhecido";

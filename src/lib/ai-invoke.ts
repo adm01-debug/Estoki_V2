@@ -6,7 +6,7 @@
  * O circuit breaker abre após 4 falhas consecutivas e fast-fails durante
  * 45s, evitando cascata e melhorando UX.
  */
-import { supabase } from "@/integrations/supabase/client";
+import { invokeFn } from "@/lib/edge/invoke";
 import { CircuitBreaker, CircuitBreakerError } from "@/lib/circuit-breaker";
 import { logger } from "@/utils/logger";
 
@@ -28,9 +28,8 @@ export async function aiInvoke<T = unknown>(
 ): Promise<AiInvokeResult<T>> {
   try {
     const data = await aiBreaker.execute(async () => {
-      const { data, error } = await supabase.functions.invoke(functionName, { body });
-      if (error) throw error;
-      return data as T;
+      // invokeFn (E-023) le o corpo do erro: 422 vira EdgeValidationError com fields[]
+      return await invokeFn<Record<string, unknown>, T>(functionName, body);
     });
     return { data, error: null, circuitOpen: false };
   } catch (err) {

@@ -3,6 +3,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { exigirSessao } from "../_shared/auth.ts";
+import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
 
 const jsonResponse = (body: unknown, status = 200, request?: Request) =>
   new Response(JSON.stringify(body), {
@@ -34,16 +35,12 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
-  if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405, req);
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
 
   try {
     const parsed = ExportSchema.safeParse(await req.json());
     if (!parsed.success) {
-      return jsonResponse(
-        { error: "Validation failed", details: parsed.error.flatten().fieldErrors },
-        400,
-        req
-      );
+      return semValidacao(req, parsed.error.flatten().fieldErrors, "Validation failed");
     }
 
     const { table, columns, filters, format, limit } = parsed.data;
@@ -88,7 +85,6 @@ Deno.serve(async (req) => {
 
     return jsonResponse({ success: true, count: data?.length || 0, data }, 200, req);
   } catch (error) {
-    console.error("export-data error:", error);
-    return jsonResponse({ error: "Internal server error" }, 500, req);
+    return erroInterno(req, error, "export-data");
   }
 });
