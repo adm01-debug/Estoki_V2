@@ -206,5 +206,52 @@
     "notifyEmail": "Correo",
     "notifyPush": "Push",
     "notifyWithoutChannel": "Correo y push se guardan solo como preferencia: todavía no hay envío implementado, así que activarlos no envía nada."
+  },
+  "fluxo": {
+    "fila": {
+      "proximo": "Siguiente ítem: {{item}}",
+      "vazia": "La cola está vacía: no hay nada pendiente.",
+      "voltarLista": "Volver a la lista"
+    },
+    "lista": {
+      "rascunhoLocal": "Borrador en este dispositivo",
+      "retomar": "Reanudar"
+    },
+    "pendencias": {
+      "titulo": "Falta {{count}} ítem para avanzar",
+      "titulo_other": "Faltan {{count}} ítems para avanzar",
+      "volume": "Verificar el bulto {{numero}}",
+      "amostragem": "Confirmar el muestreo estadístico",
+      "fotos": "Agregar foto general y foto de la etiqueta"
+    },
+    "picking": {
+      "abrirScanner": "Abrir el lector de códigos",
+      "tituloScanner": "Leer el código del producto",
+      "tituloDivergencia": "¿Registrar diferencia de cantidad?",
+      "descricaoDivergencia": "Recogiste {{coletado}} de {{pedido}} unidades. Al confirmar, la tarea se guarda como diferencia.",
+      "confirmarDivergencia": "Registrar diferencia",
+      "corrigirQuantidade": "Corregir la cantidad",
+      "avisoDivergencia": "Distinta de la cantidad pedida ({{pedido}}). Al confirmar se registrará una diferencia.",
+      "divergenciaRegistrada": "Diferencia registrada: {{coletado}} de {{pedido}} unidades.",
+      "proximaPosicao": "Siguiente ubicación de la ruta: {{posicao}}",
+      "descricaoScanner": "Apunte la cámara al código del producto. Esperado: {{esperado}}."
+    },
+    "rascunho": {
+      "titulo": "Hay un formulario sin enviar",
+      "descricao": "Guardado en este dispositivo el {{quando}}.",
+      "retomar": "Reanudar",
+      "comecarDeNovo": "Empezar de nuevo"
+    },
+    "revisao": {
+      "titulo": "Revisión antes de confirmar",
+      "legenda": "Comparación entre lo verificado y lo esperado",
+      "campo": "Campo",
+      "conferido": "Verificado / esperado",
+      "delta": "Diferencia",
+      "quantidade": "Cantidad",
+      "peso": "Peso",
+      "embalagem": "Embalaje",
+      "volumes": "Bultos verificados"
+    }
   }
 }

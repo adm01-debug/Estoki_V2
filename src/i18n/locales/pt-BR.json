@@ -206,5 +206,52 @@
     "notifyEmail": "E-mail",
     "notifyPush": "Push",
     "notifyWithoutChannel": "E-mail e push ficam gravados como preferência: ainda não existe envio implementado, então ligá-los não dispara mensagem."
+  },
+  "fluxo": {
+    "fila": {
+      "proximo": "Próximo item: {{item}}",
+      "vazia": "A fila está vazia — nenhum item pendente.",
+      "voltarLista": "Voltar para a lista"
+    },
+    "lista": {
+      "rascunhoLocal": "Rascunho neste aparelho",
+      "retomar": "Retomar"
+    },
+    "pendencias": {
+      "titulo": "Falta {{count}} item para avançar",
+      "titulo_other": "Faltam {{count}} itens para avançar",
+      "volume": "Conferir o volume {{numero}}",
+      "amostragem": "Confirmar a amostragem estatística",
+      "fotos": "Adicionar foto geral e foto da etiqueta"
+    },
+    "picking": {
+      "abrirScanner": "Abrir o leitor de código",
+      "tituloScanner": "Ler o código do produto",
+      "tituloDivergencia": "Registrar divergência de quantidade?",
+      "descricaoDivergencia": "Você coletou {{coletado}} de {{pedido}} unidades. Confirmar grava a tarefa como divergência.",
+      "confirmarDivergencia": "Registrar divergência",
+      "corrigirQuantidade": "Corrigir a quantidade",
+      "avisoDivergencia": "Diferente da quantidade pedida ({{pedido}}). Ao confirmar, será registrada uma divergência.",
+      "divergenciaRegistrada": "Divergência registrada: {{coletado}} de {{pedido}} unidades.",
+      "proximaPosicao": "Próxima posição da rota: {{posicao}}",
+      "descricaoScanner": "Aponte a câmera para o código do produto. Esperado: {{esperado}}."
+    },
+    "rascunho": {
+      "titulo": "Há um preenchimento não enviado",
+      "descricao": "Salvo neste aparelho em {{quando}}.",
+      "retomar": "Retomar",
+      "comecarDeNovo": "Começar de novo"
+    },
+    "revisao": {
+      "titulo": "Revisão antes de confirmar",
+      "legenda": "Comparação entre o que foi conferido e o que era esperado",
+      "campo": "Campo",
+      "conferido": "Conferido / esperado",
+      "delta": "Diferença",
+      "quantidade": "Quantidade",
+      "peso": "Peso",
+      "embalagem": "Embalagem",
+      "volumes": "Volumes conferidos"
+    }
   }
 }
