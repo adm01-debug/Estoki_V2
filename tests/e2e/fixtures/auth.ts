@@ -146,6 +146,37 @@ function mockSupabaseNetwork(page: Page): void {
   );
 }
 
+/**
+ * Concede um papel ao usuario mock, para o teste alcancar o modulo em si.
+ *
+ * CAUSA-RAIZ que isto resolve: `mockSupabaseNetwork` devolve `[]` para TODA
+ * listagem PostgREST, inclusive a de `user_roles` que `useAuthorization.ts:22` e
+ * `usePermissions.ts:57` leem. Sem papel, `RoleRoute` renderiza "Acesso Negado -
+ * perfil Nao Definido" e a pagina do modulo nunca aparece. Medido em 02/12/2026:
+ * era a causa das 3 falhas de `basic-flow.spec.ts:33`, `:49` e
+ * `stress.spec.ts:39` em TODOS os browsers.
+ *
+ * NAO entra no fixture `authenticatedPage` de proposito: `export-reports.spec.ts:33`
+ * asserta justamente o "Acesso Negado" do usuario sem papel. Conceder por padrao
+ * quebraria aquele teste. Quem precisa do modulo chama isto explicitamente.
+ *
+ * Chame DEPOIS de qualquer `page.route` de abort do proprio teste (a prioridade de
+ * rota do Playwright e LIFO: o ultimo handler registrado ganha) e ANTES do `goto`
+ * que monta o app.
+ */
+export async function concederPapel(
+  page: Page,
+  papel: "admin" | "supervisor" | "operador" = "admin"
+) {
+  await page.route("**/rest/v1/user_roles*", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([{ role: papel, user_id: "00000000-0000-0000-0000-0000000000e2" }]),
+    })
+  );
+}
+
 export async function injectSession(page: Page): Promise<void> {
   stubNavigatorLocks(page);
   mockSupabaseNetwork(page);
