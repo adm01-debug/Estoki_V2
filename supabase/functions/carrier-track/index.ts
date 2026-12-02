@@ -2,9 +2,10 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { CarrierTrackSchema } from "../_shared/schemas.ts";
-import { hasCredentials, track as correiosTrack, MissingCredentialsError } from "../_shared/correios.ts";
+import { hasCredentials, track as correiosTrack } from "../_shared/correios.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { erroInterno, corpoValidado } from "../_shared/envelope.ts";
+import { podePersistir, resolverRastreio } from "../_shared/rastreio.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -22,74 +23,80 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    let events: Array<{ date: string; status: string; description: string; location: string }> = [];
-    let mode: "real" | "simulated" = "simulated";
+    const rastreio = await resolverRastreio(tracking_number, carrier, {
+      buscar: correiosTrack,
+      temCredencial: hasCredentials,
+    });
 
-    if ((carrier ?? "").toLowerCase() === "correios" && hasCredentials()) {
-      try {
-        events = await correiosTrack(tracking_number);
-        mode = "real";
-      } catch (err) {
-        if (!(err instanceof MissingCredentialsError)) {
-          console.error("[carrier-track] fallback simulação:", err);
+    if (rastreio.modo === "indisponivel") {
+      console.warn(`[carrier-track] ${tracking_number}: sem rastreio real (${rastreio.motivo})`);
+    }
+
+    // Persistencia: so rastreio REAL entra no banco.
+    //
+    // Duas armadilhas corrigidas aqui, as duas invisiveis antes:
+    // 1. a coluna gravada era `status`, que NAO existe em `shipments` (o schema tem `current_status`,
+    //    ver src/integrations/supabase/types.ts) -- o PostgREST devolvia erro de coluna inexistente;
+    // 2. o erro vinha em `{ error }` no RESULTADO, nao como excecao, e o try/catch que envolvia o
+    //    update nunca disparava. Resultado: `tracking_events` e `last_tracking_update` nunca foram
+    //    salvos e ninguem soube.
+    //
+    // O cliente aqui usa `service_role`, que ignora RLS: um `.eq("tracking_number", ...)` solto
+    // escreveria no embarque de OUTRO tenant que tenha o mesmo codigo. Por isso a busca vem primeiro
+    // e a escrita so acontece quando o codigo identifica UM embarque. Escopo por tenant de verdade
+    // depende do helper da etapa 007 (`_shared/tenant.ts`, que ainda nao existe).
+    let persistido = false;
+    let persistenciaErro: string | null = null;
+
+    if (podePersistir(rastreio)) {
+      const { data: alvos, error: erroBusca } = await supabase
+        .from("shipments")
+        .select("id")
+        .eq("tracking_number", tracking_number)
+        .limit(2);
+
+      if (erroBusca) {
+        persistenciaErro = erroBusca.message;
+      } else if (!alvos || alvos.length === 0) {
+        persistenciaErro = "nenhum embarque com este codigo de rastreio";
+      } else if (alvos.length > 1) {
+        persistenciaErro = "mais de um embarque com este codigo; gravacao recusada para nao escrever no embarque errado";
+      } else {
+        const { data: gravados, error: erroUpdate } = await supabase
+          .from("shipments")
+          .update({
+            current_status: rastreio.statusAtual,
+            last_tracking_update: new Date().toISOString(),
+            tracking_events: rastreio.eventos,
+          })
+          .eq("id", alvos[0].id)
+          .select("id");
+
+        if (erroUpdate) {
+          persistenciaErro = erroUpdate.message;
+        } else if (!gravados || gravados.length === 0) {
+          persistenciaErro = "a gravacao nao afetou nenhuma linha";
+        } else {
+          persistido = true;
         }
       }
-    }
 
-    if (events.length === 0) {
-      events = [
-      {
-        date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
-        status: "posted",
-        description: "Objeto postado",
-        location: "São Paulo - SP",
-      },
-      {
-        date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-        status: "in_transit",
-        description: "Em trânsito para destino",
-        location: "Curitiba - PR",
-      },
-      {
-        date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-        status: "out_for_delivery",
-        description: "Saiu para entrega",
-        location: "Destino Final",
-      },
-      {
-        date: new Date().toISOString(),
-        status: "delivered",
-        description: "Entregue ao destinatário",
-        location: "Destino Final",
-      },
-      ];
-    }
-
-    const currentStatus = events[events.length - 1].status;
-
-    // Persistencia opcional: se a tabela shipments nao existir (ex.: schema antigo),
-    // o rastreio ainda assim deve responder. Nunca deixar um 500 derrubar o tracking.
-    try {
-      await supabase
-        .from("shipments")
-        .update({
-          status: currentStatus,
-          last_tracking_update: new Date().toISOString(),
-          tracking_events: events,
-        })
-        .eq("tracking_number", tracking_number);
-    } catch (persistErr) {
-      console.error("[carrier-track] persist failed (non-fatal):", persistErr);
+      if (persistenciaErro) {
+        console.error(`[carrier-track] ${tracking_number}: falha ao gravar -- ${persistenciaErro}`);
+      }
     }
 
     return new Response(
       JSON.stringify({
         success: true,
-        mode,
+        mode: rastreio.modo,
+        motivo: rastreio.motivo,
         tracking_number,
         carrier,
-        current_status: currentStatus,
-        events,
+        current_status: rastreio.statusAtual,
+        events: rastreio.eventos,
+        persistido,
+        persistencia_erro: persistenciaErro,
       }),
       { headers }
     );
