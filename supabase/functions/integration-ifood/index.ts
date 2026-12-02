@@ -5,6 +5,8 @@ import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { IntegrationActionSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
+import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
+import { resumir } from "../_shared/integration-log.ts";
 
 const IFOOD_API_BASE = "https://merchant-api.ifood.com.br";
 
@@ -42,13 +44,13 @@ serve(async (req) => {
     switch (action) {
       case "get_merchants":
         const merchantsResp = await fetch(`${IFOOD_API_BASE}/merchant/v1.0/merchants`, { headers });
-        result = await merchantsResp.json();
+        result = await readUpstream(merchantsResp, "get_merchants");
         break;
 
       case "get_orders":
         if (!data?.merchant_id) throw new Error("merchant_id é obrigatório");
         const ordersResp = await fetch(`${IFOOD_API_BASE}/order/v1.0/events:polling`, { headers });
-        result = await ordersResp.json();
+        result = await readUpstream(ordersResp, "get_orders");
         break;
 
       case "get_order_details":
@@ -56,7 +58,7 @@ serve(async (req) => {
         const orderResp = await fetch(`${IFOOD_API_BASE}/order/v1.0/orders/${data.order_id}`, {
           headers,
         });
-        result = await orderResp.json();
+        result = await readUpstream(orderResp, "get_order_details");
         break;
 
       case "confirm_order":
@@ -65,7 +67,8 @@ serve(async (req) => {
           `${IFOOD_API_BASE}/order/v1.0/orders/${data.order_id}/confirm`,
           { method: "POST", headers }
         );
-        result = { confirmed: confirmResp.ok };
+        await readUpstream(confirmResp, "confirm_order");
+        result = { confirmed: true };
         break;
 
       case "dispatch_order":
@@ -74,7 +77,8 @@ serve(async (req) => {
           `${IFOOD_API_BASE}/order/v1.0/orders/${data.order_id}/dispatch`,
           { method: "POST", headers }
         );
-        result = { dispatched: dispatchResp.ok };
+        await readUpstream(dispatchResp, "dispatch_order");
+        result = { dispatched: true };
         break;
 
       case "update_item_availability":
@@ -89,7 +93,8 @@ serve(async (req) => {
             body: JSON.stringify({ available: data.available }),
           }
         );
-        result = { updated: availResp.ok };
+        await readUpstream(availResp, "update_item_availability");
+        result = { updated: true };
         break;
 
       default:
@@ -102,17 +107,33 @@ serve(async (req) => {
       .insert({
       integration: "ifood",
       action,
-      request: { action, data },
-      response: result,
+      // Sem `data` e sem o corpo cru: pedido de iFood carrega nome, telefone e endereco.
+      request: { action },
+      response: resumir(result),
       created_at: new Date().toISOString(),
       });
     } catch { /* best-effort: log nao pode quebrar a integracao */ }
 
 
-    return new Response(JSON.stringify({ success: true, data: result }), {
+    return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
+    if (error instanceof UpstreamError) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          upstream_ok: false,
+          upstream_status: error.status,
+          upstream_body: error.body,
+          error: error.message,
+        }),
+        {
+          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+          status: 502,
+        }
+      );
+    }
     return new Response(JSON.stringify({ success: false, error: String((error as Error)?.message ?? error) }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       status: 400,

@@ -5,6 +5,8 @@ import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { IntegrationActionSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
+import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
+import { resumir } from "../_shared/integration-log.ts";
 
 const RAPPI_API_BASE = "https://services.rappi.com.br";
 
@@ -42,7 +44,7 @@ serve(async (req) => {
     switch (action) {
       case "get_stores":
         const storesResp = await fetch(`${RAPPI_API_BASE}/api/v1/stores`, { headers });
-        result = await storesResp.json();
+        result = await readUpstream(storesResp, "get_stores");
         break;
 
       case "get_orders":
@@ -51,7 +53,7 @@ serve(async (req) => {
           `${RAPPI_API_BASE}/api/v1/stores/${data.store_id}/orders?status=${data?.status || "pending"}`,
           { headers }
         );
-        result = await ordersResp.json();
+        result = await readUpstream(ordersResp, "get_orders");
         break;
 
       case "get_order":
@@ -59,7 +61,7 @@ serve(async (req) => {
         const orderResp = await fetch(`${RAPPI_API_BASE}/api/v1/orders/${data.order_id}`, {
           headers,
         });
-        result = await orderResp.json();
+        result = await readUpstream(orderResp, "get_order");
         break;
 
       case "accept_order":
@@ -68,7 +70,8 @@ serve(async (req) => {
           method: "POST",
           headers,
         });
-        result = { accepted: acceptResp.ok };
+        await readUpstream(acceptResp, "accept_order");
+        result = { accepted: true };
         break;
 
       case "reject_order":
@@ -78,7 +81,8 @@ serve(async (req) => {
           headers,
           body: JSON.stringify({ reason: data.reason }),
         });
-        result = { rejected: rejectResp.ok };
+        await readUpstream(rejectResp, "reject_order");
+        result = { rejected: true };
         break;
 
       case "update_menu":
@@ -88,7 +92,7 @@ serve(async (req) => {
           headers,
           body: JSON.stringify({ items: data.items }),
         });
-        result = await menuResp.json();
+        result = await readUpstream(menuResp, "update_menu");
         break;
 
       case "update_availability":
@@ -103,7 +107,8 @@ serve(async (req) => {
             body: JSON.stringify({ available: data.available }),
           }
         );
-        result = { updated: availResp.ok };
+        await readUpstream(availResp, "update_availability");
+        result = { updated: true };
         break;
 
       default:
@@ -116,17 +121,33 @@ serve(async (req) => {
       .insert({
       integration: "rappi",
       action,
-      request: { action, data },
-      response: result,
+      // Sem `data` e sem o corpo cru: pedido de Rappi carrega nome, telefone e endereco.
+      request: { action },
+      response: resumir(result),
       created_at: new Date().toISOString(),
       });
     } catch { /* best-effort: log nao pode quebrar a integracao */ }
 
 
-    return new Response(JSON.stringify({ success: true, data: result }), {
+    return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
+    if (error instanceof UpstreamError) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          upstream_ok: false,
+          upstream_status: error.status,
+          upstream_body: error.body,
+          error: error.message,
+        }),
+        {
+          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+          status: 502,
+        }
+      );
+    }
     return new Response(JSON.stringify({ success: false, error: String((error as Error)?.message ?? error) }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       status: 400,

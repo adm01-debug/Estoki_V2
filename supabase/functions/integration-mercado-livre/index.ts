@@ -5,6 +5,8 @@ import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { IntegrationActionSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
+import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
+import { resumir } from "../_shared/integration-log.ts";
 
 const ML_API_BASE = "https://api.mercadolibre.com";
 
@@ -48,7 +50,7 @@ serve(async (req) => {
     switch (action) {
       case "get_user":
         const userResp = await fetch(`${ML_API_BASE}/users/me`, { headers });
-        result = await userResp.json();
+        result = await readUpstream(userResp, "get_user");
         break;
 
       case "list_orders":
@@ -56,20 +58,20 @@ serve(async (req) => {
           `${ML_API_BASE}/orders/search?seller=${credentials.user_id}&sort=date_desc`,
           { headers }
         );
-        result = await ordersResp.json();
+        result = await readUpstream(ordersResp, "list_orders");
         break;
 
       case "get_order":
         if (!data?.order_id) throw new Error("order_id é obrigatório");
         const orderResp = await fetch(`${ML_API_BASE}/orders/${data.order_id}`, { headers });
-        result = await orderResp.json();
+        result = await readUpstream(orderResp, "get_order");
         break;
 
       case "list_items":
         const itemsResp = await fetch(`${ML_API_BASE}/users/${credentials.user_id}/items/search`, {
           headers,
         });
-        result = await itemsResp.json();
+        result = await readUpstream(itemsResp, "list_items");
         break;
 
       case "update_stock":
@@ -81,13 +83,13 @@ serve(async (req) => {
           headers,
           body: JSON.stringify({ available_quantity: data.available_quantity }),
         });
-        result = await stockResp.json();
+        result = await readUpstream(stockResp, "update_stock");
         break;
 
       case "get_shipment":
         if (!data?.shipment_id) throw new Error("shipment_id é obrigatório");
         const shipResp = await fetch(`${ML_API_BASE}/shipments/${data.shipment_id}`, { headers });
-        result = await shipResp.json();
+        result = await readUpstream(shipResp, "get_shipment");
         break;
 
       case "sync_products":
@@ -105,10 +107,11 @@ serve(async (req) => {
               headers,
               body: JSON.stringify({ available_quantity: product.stock_quantity }),
             });
+            await readUpstream(syncResp, "sync_products");
             syncResults.push({
               sku: product.sku,
               ml_item_id: product.ml_item_id,
-              synced: syncResp.ok,
+              synced: true,
             });
           }
         }
@@ -126,17 +129,33 @@ serve(async (req) => {
       .insert({
       integration: "mercado_livre",
       action,
-      request: { action, data },
-      response: result,
+      // Sem `data` e sem o corpo cru: pedido de marketplace carrega PII do comprador.
+      request: { action },
+      response: resumir(result),
       created_at: new Date().toISOString(),
       });
     } catch { /* best-effort: log nao pode quebrar a integracao */ }
 
 
-    return new Response(JSON.stringify({ success: true, data: result }), {
+    return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
+    if (error instanceof UpstreamError) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          upstream_ok: false,
+          upstream_status: error.status,
+          upstream_body: error.body,
+          error: error.message,
+        }),
+        {
+          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+          status: 502,
+        }
+      );
+    }
     return new Response(JSON.stringify({ success: false, error: String((error as Error)?.message ?? error) }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       status: 400,

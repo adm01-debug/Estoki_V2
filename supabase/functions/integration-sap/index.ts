@@ -3,9 +3,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { IntegrationActionSchema, validateInput } from "../_shared/schemas.ts";
-import { erpFetch, ErpCircuitOpenError } from "../_shared/erp.ts";
+import { erpFetch, erpGet, erpPost, ErpCircuitOpenError } from "../_shared/erp.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
+import { assertExternalHttpsUrl } from "../_shared/url-guard.ts";
+import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
+import { resumir } from "../_shared/integration-log.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -25,7 +28,7 @@ serve(async (req) => {
     const __raw = await req.json();
     const __v = validateInput(IntegrationActionSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
-    const { action, config, data } = __raw;
+    const { action, config, data } = __v.data;
 
     if (!action || !config?.base_url || !config?.session_id) {
       throw new Error("action, config.base_url e config.session_id são obrigatórios");
@@ -36,8 +39,11 @@ serve(async (req) => {
       "Content-Type": "application/json",
     };
 
-    let result: any;
-    const baseUrl = config.base_url.replace(/\/$/, "");
+    let result: unknown;
+    // Guarda de SSRF: base_url vem do corpo e é chamada com service_role no mesmo processo.
+    const baseUrl = assertExternalHttpsUrl(config.base_url).toString().replace(/\/$/, "");
+    // Chave de idempotência das escritas (POST não é retentado; o ERP descarta reenvio).
+    let idem: string | undefined;
 
     switch (action) {
       case "login":
@@ -50,21 +56,21 @@ serve(async (req) => {
             Password: config.password,
           }),
         });
-        result = await loginResp.json();
+        result = await readUpstream(loginResp, "login");
         break;
 
       case "get_items":
-        const itemsResp = await erpFetch(
+        const itemsResp = await erpGet(
           `${baseUrl}/b1s/v1/Items?$select=ItemCode,ItemName,QuantityOnStock,AvgStdPrice&$top=${data?.limit || 100}`,
           { headers }
         );
-        result = await itemsResp.json();
+        result = await readUpstream(itemsResp, "get_items");
         break;
 
       case "get_item":
         if (!data?.item_code) throw new Error("item_code é obrigatório");
-        const itemResp = await erpFetch(`${baseUrl}/b1s/v1/Items('${data.item_code}')`, { headers });
-        result = await itemResp.json();
+        const itemResp = await erpGet(`${baseUrl}/b1s/v1/Items('${data.item_code}')`, { headers });
+        result = await readUpstream(itemResp, "get_item");
         break;
 
       case "update_stock":
@@ -72,10 +78,12 @@ serve(async (req) => {
           throw new Error("item_code, warehouse e quantity são obrigatórios");
         }
         // SAP usa Goods Receipt/Issue para atualizar estoque
-        const stockResp = await erpFetch(`${baseUrl}/b1s/v1/InventoryGenEntries`, {
-          method: "POST",
+        idem = crypto.randomUUID();
+        const stockResp = await erpPost(`${baseUrl}/b1s/v1/InventoryGenEntries`, {
           headers,
+          idempotencyKey: idem,
           body: JSON.stringify({
+            U_ExtRef: idem,
             DocumentLines: [
               {
                 ItemCode: data.item_code,
@@ -85,38 +93,40 @@ serve(async (req) => {
             ],
           }),
         });
-        result = await stockResp.json();
+        result = await readUpstream(stockResp, "update_stock");
         break;
 
       case "get_orders":
-        const ordersResp = await erpFetch(
+        const ordersResp = await erpGet(
           `${baseUrl}/b1s/v1/Orders?$select=DocEntry,DocNum,CardCode,DocTotal,DocDate&$orderby=DocDate desc&$top=${data?.limit || 50}`,
           { headers }
         );
-        result = await ordersResp.json();
+        result = await readUpstream(ordersResp, "get_orders");
         break;
 
       case "create_order":
         if (!data?.card_code || !data?.lines) {
           throw new Error("card_code e lines são obrigatórios");
         }
-        const orderResp = await erpFetch(`${baseUrl}/b1s/v1/Orders`, {
-          method: "POST",
+        idem = crypto.randomUUID();
+        const orderResp = await erpPost(`${baseUrl}/b1s/v1/Orders`, {
           headers,
+          idempotencyKey: idem,
           body: JSON.stringify({
+            U_ExtRef: idem,
             CardCode: data.card_code,
             DocumentLines: data.lines,
           }),
         });
-        result = await orderResp.json();
+        result = await readUpstream(orderResp, "create_order");
         break;
 
       case "get_business_partners":
-        const bpResp = await erpFetch(
+        const bpResp = await erpGet(
           `${baseUrl}/b1s/v1/BusinessPartners?$select=CardCode,CardName,CardType,Phone1,EmailAddress&$top=${data?.limit || 100}`,
           { headers }
         );
-        result = await bpResp.json();
+        result = await readUpstream(bpResp, "get_business_partners");
         break;
 
       default:
@@ -129,17 +139,33 @@ serve(async (req) => {
       .insert({
       integration: "sap_b1",
       action,
-      request: { action, data },
-      response: result,
+      // Sem `data` e sem o corpo cru: o payload do ERP carrega dado de parceiro de negócio.
+      request: { action, idempotency_key: idem },
+      response: resumir(result),
       created_at: new Date().toISOString(),
       });
     } catch { /* best-effort: log nao pode quebrar a integracao */ }
 
 
-    return new Response(JSON.stringify({ success: true, data: result }), {
+    return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
+    if (error instanceof UpstreamError) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          upstream_ok: false,
+          upstream_status: error.status,
+          upstream_body: error.body,
+          error: error.message,
+        }),
+        {
+          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+          status: 502,
+        }
+      );
+    }
     const isBreaker = error instanceof ErpCircuitOpenError;
     return new Response(JSON.stringify({ success: false, error: (error as Error).message, circuit_open: isBreaker }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },

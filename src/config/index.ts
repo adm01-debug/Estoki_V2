@@ -44,7 +44,7 @@ export {
 } from "./analytics";
 
 // Bitrix24
-export { bitrix24, Bitrix24Client, lalamove, expedicao, SPA_CONFIG } from "./bitrix24-client";
+export { Bitrix24Client, lalamove, expedicao, SPA_CONFIG } from "./bitrix24-client";
 
 // Feature Flags
 export {
