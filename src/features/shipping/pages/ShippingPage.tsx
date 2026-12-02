@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { ErrorState } from "@/components/common/AsyncStates";
@@ -45,7 +46,17 @@ import { ExpedicaoTimeline } from "../components/ExpedicaoTimeline";
 import { VolumeChecklist } from "../components/VolumeChecklist";
 
 export default function ShippingPage() {
-  const { romaneios, loading, error, refetch, atualizarStatus, cancelarRomaneio } = useRomaneios();
+  const { t } = useTranslation();
+  const {
+    romaneios,
+    loading,
+    error,
+    refetch,
+    atualizarStatus,
+    cancelarRomaneio,
+    confirmarRomaneio,
+    confirmandoRomaneioId,
+  } = useRomaneios();
   const [searchTerm, setSearchTerm] = useState("");
   const [romaneioCancelar, setRomaneioCancelar] = useState<any | null>(null);
 
@@ -298,7 +309,11 @@ export default function ShippingPage() {
                             </span>
                           </div>
                           <Progress
-                            value={(r.entregas_realizadas / r.total_entregas) * 100}
+                            value={
+                              r.total_entregas > 0
+                                ? (r.entregas_realizadas / r.total_entregas) * 100
+                                : 0
+                            }
                             className="h-1.5"
                           />
                         </div>
@@ -313,6 +328,18 @@ export default function ShippingPage() {
                             <span>{r.rota || "Rota Local"}</span>
                           </div>
                         </div>
+
+                        {r.status === "rascunho" && (
+                          <Button
+                            size="sm"
+                            className="w-full"
+                            disabled={confirmandoRomaneioId === r.id}
+                            onClick={() => confirmarRomaneio(r.id)}
+                          >
+                            <CheckCircle2 className="mr-2 h-3 w-3" />
+                            {t("common.confirm")}
+                          </Button>
+                        )}
 
                         <div className="flex items-center justify-between border-t pt-2">
                           <span className="flex items-center gap-1 text-[10px] text-muted-foreground">

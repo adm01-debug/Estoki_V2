@@ -3,6 +3,7 @@ import { useApplyDefaultSavedFilter } from "@/hooks/useSavedFilters";
 import { RomaneiosCharts } from "@/components/charts/WMSModuleCharts";
 import { SEO } from "@/components/common/SEO";
 import { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { romaneioItemSchema, romaneioSchema, validateForm } from "@/lib/validations";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageLoader, ErrorState } from "@/components/common/AsyncStates";
@@ -98,12 +99,14 @@ const itemVazio: RomaneioItemDraft = {
 };
 
 export default function RomaneiosPage() {
+  const { t } = useTranslation();
   const {
     romaneios,
     loading,
     criarRomaneio,
     atualizarStatus,
     confirmarRomaneio,
+    confirmandoRomaneioId,
     cancelarRomaneio,
     registrarEntrega,
     error,
@@ -508,9 +511,10 @@ export default function RomaneiosPage() {
                             {romaneio.status === "rascunho" && (
                               <Button
                                 className="h-9 flex-1 bg-green-600 hover:bg-green-700"
+                                disabled={confirmandoRomaneioId === romaneio.id}
                                 onClick={() => confirmarRomaneio(romaneio.id)}
                               >
-                                <CheckCircle2 className="mr-2 h-3 w-3" /> Confirmar
+                                <CheckCircle2 className="mr-2 h-3 w-3" /> {t("common.confirm")}
                               </Button>
                             )}
                             {romaneio.status === "confirmado" && (
@@ -606,6 +610,16 @@ export default function RomaneiosPage() {
                           <Progress value={progresso} className="h-1.5" />
                         </div>
                         <div className="flex gap-2">
+                          {romaneio.status === "rascunho" && (
+                            <Button
+                              size="sm"
+                              disabled={confirmandoRomaneioId === romaneio.id}
+                              onClick={() => confirmarRomaneio(romaneio.id)}
+                            >
+                              <CheckCircle2 className="mr-2 h-3 w-3" />
+                              {t("common.confirm")}
+                            </Button>
+                          )}
                           {romaneio.status === "confirmado" && (
                             <Button
                               size="sm"
