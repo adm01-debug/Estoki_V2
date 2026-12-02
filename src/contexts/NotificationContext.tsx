@@ -7,6 +7,7 @@ import {
   useCallback,
   useRef,
 } from "react";
+import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Notification, NotificationContextType } from "@/types/notifications";
@@ -131,9 +132,19 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     [pushPermission, soundEnabled]
   );
 
+  // O estado otimista so e aplicado DEPOIS da gravacao confirmada. Antes, qualquer
+  // falha (RLS, rede) deixava a notificacao marcada como lida na tela e nao lida no
+  // banco — e ela voltava no proximo fetch, sem o usuario entender por que.
   const markAsRead = useCallback(
     async (id: string) => {
-      await dbMarkAsRead(id);
+      try {
+        await dbMarkAsRead(id);
+      } catch (erro) {
+        toast.error("Não foi possível marcar como lida", {
+          description: erro instanceof Error ? erro.message : String(erro),
+        });
+        return;
+      }
       setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
     },
     [dbMarkAsRead]
@@ -141,7 +152,15 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
   const markAllAsRead = useCallback(async () => {
     const naoLidas = notifications.filter((n) => !n.read);
-    await dbMarkAllAsRead(naoLidas);
+    if (naoLidas.length === 0) return;
+    try {
+      await dbMarkAllAsRead(naoLidas);
+    } catch (erro) {
+      toast.error("Não foi possível marcar todas como lidas", {
+        description: erro instanceof Error ? erro.message : String(erro),
+      });
+      return;
+    }
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   }, [notifications, dbMarkAllAsRead]);
 

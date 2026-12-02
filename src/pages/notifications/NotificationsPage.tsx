@@ -123,20 +123,29 @@ export default function NotificationsPage() {
     lidas: notificacoes.length - unreadCount,
   };
 
+  // Os tres handlers ignoravam o `false`: a acao falhava e a tela nao dizia nada.
+  const ERRO_NAO_PERMITIDO =
+    "Sem permissão para esta ação, ou o registro não existe mais. Atualize a página.";
+
   async function handleMarcarComoLida(id: string) {
     const ok = await marcarComoLida(id);
     if (ok) toast.success("Marcada como lida");
+    else toast.error("Não foi possível marcar como lida", { description: ERRO_NAO_PERMITIDO });
   }
 
   async function handleMarcarTodas() {
     if (unreadCount === 0) return;
     const ok = await marcarTodasComoLidas();
     if (ok) toast.success(`${unreadCount} notificações marcadas como lidas`);
+    else
+      toast.error("Não foi possível marcar todas como lidas", { description: ERRO_NAO_PERMITIDO });
   }
 
   async function handleRemover(id: string) {
     const ok = await removerNotificacao(id);
     if (ok) toast.success("Notificação resolvida");
+    else
+      toast.error("Não foi possível resolver a notificação", { description: ERRO_NAO_PERMITIDO });
   }
 
   async function handleLimpar() {
