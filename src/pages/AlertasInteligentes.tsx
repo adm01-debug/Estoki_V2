@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -23,7 +24,7 @@ import { SavedFiltersDropdown } from "@/components/filters/SavedFiltersDropdown"
 import { useApplyDefaultSavedFilter } from "@/hooks/useSavedFilters";
 
 export default function AlertasInteligentesPage() {
-  const { hasRole } = useAuth();
+  const { hasRole, user } = useAuth();
   const queryClient = useQueryClient();
   const [alertsEnabled, setAlertsEnabled] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -109,15 +110,46 @@ export default function AlertasInteligentesPage() {
     return true;
   };
 
-  const handleReconhecer = async (id: string) => {
-    await supabase.from("alertas_historico").update({ status: "reconhecido" }).eq("id", id);
-    refetch();
+  /**
+   * Os dois handlers descartavam o resultado do update: sem ler `error` e sem
+   * `.select()`, UPDATE barrado pela RLS afeta 0 linhas e volta "sucesso" — a tela
+   * dava o alerta como tratado sem ter gravado nada. Agora grava tambem QUEM tratou
+   * e QUANDO (colunas `reconhecido_por`/`data_reconhecimento` e
+   * `resolvido_por`/`data_resolucao` ja existiam e ficavam sempre nulas) e so avisa
+   * sucesso depois de confirmar a linha afetada.
+   */
+  const marcarAlerta = async (
+    id: string,
+    status: "reconhecido" | "resolvido",
+    extra: Record<string, string | null>
+  ) => {
+    try {
+      const resultado = await supabase
+        .from("alertas_historico")
+        .update({ status, ...extra })
+        .eq("id", id)
+        .select("id");
+      exigirLinhaAfetada(resultado, `marcar o alerta como ${status}`);
+      await refetch();
+      toast.success(`Alerta ${status}`);
+    } catch (erro) {
+      toast.error(`Não foi possível marcar o alerta como ${status}`, {
+        description: erro instanceof Error ? erro.message : String(erro),
+      });
+    }
   };
 
-  const handleResolver = async (id: string) => {
-    await supabase.from("alertas_historico").update({ status: "resolvido" }).eq("id", id);
-    refetch();
-  };
+  const handleReconhecer = (id: string) =>
+    marcarAlerta(id, "reconhecido", {
+      reconhecido_por: user?.id ?? null,
+      data_reconhecimento: new Date().toISOString(),
+    });
+
+  const handleResolver = (id: string) =>
+    marcarAlerta(id, "resolvido", {
+      resolvido_por: user?.id ?? null,
+      data_resolucao: new Date().toISOString(),
+    });
 
   return (
     <>

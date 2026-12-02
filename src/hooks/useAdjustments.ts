@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 
@@ -85,7 +86,12 @@ export function useAdjustments() {
   const updateStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: "aprovado" | "rejeitado" }) => {
       if (!user) throw new Error("Usuário não autenticado");
-      const { data, error } = await supabase
+      // `.eq("status", "pendente")` fecha a corrida: sem ele, dois aprovadores na
+      // mesma tela aprovavam o mesmo ajuste duas vezes, e o segundo sobrescrevia
+      // `aprovado_por`. E `.single()` com update barrado pela RLS lançava PGRST116
+      // ("0 rows") com mensagem que nao diz nada ao operador; `exigirLinhaAfetada`
+      // diz.
+      const resultado = await supabase
         .from("ajustes_estoque")
         .update({
           status,
@@ -93,10 +99,10 @@ export function useAdjustments() {
           data_aprovacao: new Date().toISOString(),
         })
         .eq("id", id)
-        .select()
-        .single();
-      if (error) throw error;
-      return data;
+        .eq("status", "pendente")
+        .select("id");
+      exigirLinhaAfetada(resultado, `${status === "aprovado" ? "aprovar" : "rejeitar"} o ajuste`);
+      return resultado.data?.[0] ?? null;
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["adjustments"] });
@@ -104,6 +110,15 @@ export function useAdjustments() {
       toast({
         title: variables.status === "aprovado" ? "Ajuste aprovado" : "Ajuste rejeitado",
         description: `O ajuste foi ${variables.status} com sucesso.`,
+      });
+    },
+    // Faltava onError: a mutation falhava e a tela nao dizia nada (compare com
+    // createAdjustment, que ja tinha).
+    onError: (erro) => {
+      toast({
+        title: "Não foi possível mudar o status do ajuste",
+        description: erro instanceof Error ? erro.message : String(erro),
+        variant: "destructive",
       });
     },
   });

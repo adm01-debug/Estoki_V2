@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { logger } from "@/utils/logger";
 import { Notification } from "@/types/notifications";
 import { mapSeveridade, getTipoSeveridade } from "@/components/notification/notificationHelpers";
 
@@ -111,7 +112,11 @@ export function useNotificationOperations(user: { id: string } | null) {
               .eq("id", id);
           }
         } catch (err) {
-          if (import.meta.env.DEV) console.error("Erro ao marcar como lida:", err);
+          // Antes o erro morria aqui e o contexto seguia marcando a notificacao como
+          // lida na tela. Agora propaga: quem chama decide o que mostrar e nao pinta
+          // estado otimista sobre uma gravacao que nao aconteceu.
+          logger.error("Erro ao marcar notificacao como lida", err, { id });
+          throw err;
         }
       }
     },
@@ -154,9 +159,18 @@ export function useNotificationOperations(user: { id: string } | null) {
 
       if (promises.length > 0) {
         try {
-          await Promise.all(promises);
+          // `supabase.from().update()` NAO rejeita: devolve `{ error }`. Um
+          // `Promise.all` sobre essas promessas sempre resolvia, entao o catch abaixo
+          // nunca disparava. Agora cada resultado e inspecionado.
+          const resultados = await Promise.all(promises);
+          const falha = resultados.find((r) => r.error);
+          if (falha?.error) throw falha.error;
         } catch (err) {
-          if (import.meta.env.DEV) console.error("Erro ao marcar tudo como lido:", err);
+          logger.error("Erro ao marcar todas as notificacoes como lidas", err, {
+            alertas: alertaIds.length,
+            notificacoes: notifIds.length,
+          });
+          throw err;
         }
       }
     },

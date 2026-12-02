@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import type { TablesUpdate } from "@/integrations/supabase/types";
 
 export type TipoRegistro = "troca" | "devolucao";
@@ -150,12 +151,22 @@ export function useTrocasDevolucoes() {
         if (resolucao) updates.resolucao = resolucao;
       }
 
-      const { error: updateError } = await supabase
+      // `analisado_por` existia na tabela e ficava SEMPRE nula: a interface declarava
+      // o campo (linha 38) e nenhuma escrita o preenchia, entao nao havia como saber
+      // quem analisou uma troca.
+      const autor = (await supabase.auth.getUser()).data.user?.id ?? null;
+      if (autor && status !== "aberto") updates.analisado_por = autor;
+
+      // `.select("id")` + exigirLinhaAfetada: UPDATE barrado pela RLS afeta 0 linhas e
+      // volta sem erro, e o codigo seguia reescrevendo o estado local e disparando
+      // "Status atualizado" sem ter gravado nada.
+      const resultado = await supabase
         .from("trocas_devolucoes")
         .update(updates as TablesUpdate<"trocas_devolucoes">)
-        .eq("id", id);
+        .eq("id", id)
+        .select("id");
 
-      if (updateError) throw updateError;
+      exigirLinhaAfetada(resultado, `mudar o status para ${status}`);
 
       setRegistros((prev) =>
         prev.map((r) =>
@@ -182,15 +193,18 @@ export function useTrocasDevolucoes() {
 
   const gerarCredito = async (id: string, valor: number): Promise<boolean> => {
     try {
-      const { error: updateError } = await supabase
+      // Mesmo motivo de atualizarStatus: sem `.select()` o 0-linhas da RLS passava
+      // por sucesso e a tela dizia que o credito foi gerado.
+      const resultado = await supabase
         .from("trocas_devolucoes")
         .update({
           credito_gerado: true,
           valor_credito: valor,
         })
-        .eq("id", id);
+        .eq("id", id)
+        .select("id");
 
-      if (updateError) throw updateError;
+      exigirLinhaAfetada(resultado, "gerar o credito");
 
       setRegistros((prev) =>
         prev.map((r) =>
