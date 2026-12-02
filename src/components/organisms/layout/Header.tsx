@@ -4,6 +4,7 @@ import { Menu, Box } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { GlobalSearch } from "@/components/common/GlobalSearch";
+import { RecentRoutes } from "@/components/common/RecentRoutes";
 import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
 import { NotificationCenter } from "@/components/notifications/NotificationCenter";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -89,10 +90,11 @@ export const Header = memo(function Header({
               </span>
             </div>
           )}
+          {/* U-068: o h1 da página é o do conteúdo; aqui o título é só eco visual. */}
           {title && (
-            <h1 className="hidden text-xl font-bold tracking-tight text-foreground sm:block">
+            <p className="hidden text-xl font-bold tracking-tight text-foreground sm:block">
               {title}
-            </h1>
+            </p>
           )}
         </div>
 
@@ -105,6 +107,7 @@ export const Header = memo(function Header({
             </div>
           </div>
           <GlobalSearch />
+          <RecentRoutes />
           <LanguageSwitcher />
           <div role="group" aria-label="Ações rápidas" className="flex items-center gap-0.5">
             <NotificationCenter />

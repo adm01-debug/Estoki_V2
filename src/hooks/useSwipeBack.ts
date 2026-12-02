@@ -1,12 +1,15 @@
 import { useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useBackNavigation } from "@/hooks/useBackNavigation";
 
 /**
  * Enables swipe-from-left-edge gesture to navigate back on mobile.
  * Only activates on touch devices, with swipe starting from the left 30px edge.
+ *
+ * O retorno em si é decidido por `useBackNavigation` (U-020), que checa se há
+ * entrada anterior no histórico antes de chamar `navigate(-1)`.
  */
 export function useSwipeBack(enabled = true) {
-  const navigate = useNavigate();
+  const voltar = useBackNavigation();
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
 
@@ -15,6 +18,12 @@ export function useSwipeBack(enabled = true) {
 
     const handleTouchStart = (e: TouchEvent) => {
       const touch = e.touches[0];
+      // U-083: listas com swipe próprio marcam data-no-swipe-back e ficam de fora.
+      const alvo = e.target as Element | null;
+      if (alvo?.closest?.("[data-no-swipe-back]")) {
+        touchStartX.current = -1;
+        return;
+      }
       // Only track swipes starting from the left edge (30px)
       if (touch.clientX <= 30) {
         touchStartX.current = touch.clientX;
@@ -33,7 +42,7 @@ export function useSwipeBack(enabled = true) {
 
       // Require horizontal swipe > 80px, with vertical movement < 50px
       if (deltaX > 80 && deltaY < 50) {
-        navigate(-1);
+        voltar();
       }
 
       touchStartX.current = -1;
@@ -46,5 +55,5 @@ export function useSwipeBack(enabled = true) {
       document.removeEventListener("touchstart", handleTouchStart);
       document.removeEventListener("touchend", handleTouchEnd);
     };
-  }, [enabled, navigate]);
+  }, [enabled, voltar]);
 }

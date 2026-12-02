@@ -206,5 +206,13 @@
     "notifyEmail": "E-mail",
     "notifyPush": "Push",
     "notifyWithoutChannel": "E-mail e push ficam gravados como preferência: ainda não existe envio implementado, então ligá-los não dispara mensagem."
+  },
+  "layout": {
+    "anuncioNavegacao": "Navegou para {{pagina}}",
+    "menuNavegacao": "Menu de navegação",
+    "rotasRecentes": "Rotas recentes",
+    "semRotasRecentes": "Nenhuma rota recente",
+    "expandirSidebar": "Expandir menu lateral",
+    "recolherSidebar": "Recolher menu lateral"
   }
 }
