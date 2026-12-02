@@ -23,7 +23,7 @@ export const mapStatusToUI = (status: StatusRegistro): UIStatus => {
     aprovado: "autorizado",
     recusado: "recusado",
     em_transito: "enviado",
-    recebido: "enviado",
+    recebido: "recebido",
     finalizado: "concluido",
   };
   return mapping[status] || "pendente";
@@ -35,6 +35,7 @@ export const mapUIStatusToDB = (uiStatus: UIStatus): StatusRegistro => {
     em_analise: "em_analise",
     autorizado: "aprovado",
     enviado: "em_transito",
+    recebido: "recebido",
     concluido: "finalizado",
     recusado: "recusado",
   };

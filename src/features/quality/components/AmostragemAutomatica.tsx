@@ -6,6 +6,7 @@ import {
   calcularAmostraRaizQuadrada,
   calcularAmostraAQL,
   getCriteriosAceite,
+  avaliarAmostragem,
 } from "./amostragemUtils";
 import { AmostragemProgresso } from "./AmostragemProgresso";
 import { AmostragemSelecao } from "./AmostragemSelecao";
@@ -140,10 +141,12 @@ export function AmostragemAutomatica({
 
   const statusAmostragem = useMemo(() => {
     if (!amostraConfirmada) return "pendente";
-    if (itensVerificados < tamanhoAmostraConfirmado) return "em_andamento";
-    if (defeitosEncontrados > criterios.rejeite) return "rejeitado";
-    if (defeitosEncontrados <= criterios.aceite) return "aprovado";
-    return "limite";
+    return avaliarAmostragem(
+      itensVerificados,
+      tamanhoAmostraConfirmado,
+      defeitosEncontrados,
+      criterios
+    );
   }, [
     amostraConfirmada,
     itensVerificados,

@@ -84,3 +84,23 @@ export function getCriteriosAceite(tamanhoAmostra: number): { aceite: number; re
   );
   return criteriosAceite[tamanhoProximo] || { aceite: 0, rejeite: 1 };
 }
+
+export type StatusAmostragem = "em_andamento" | "rejeitado" | "aprovado" | "limite";
+
+/**
+ * Selo da amostragem a partir dos contadores da triagem. Antes a regra vivia dentro do
+ * useMemo de AmostragemAutomatica.tsx com `defeitosEncontrados > criterios.rejeite`: com
+ * Ac=0/Re=1, 1 defeito caia em "limite" em vez de "rejeitado" — o numero de rejeite e o
+ * primeiro valor que REPROVA o lote, nao o primeiro valor tolerado.
+ */
+export function avaliarAmostragem(
+  itensVerificados: number,
+  tamanhoAmostra: number,
+  defeitosEncontrados: number,
+  criterios: { aceite: number; rejeite: number }
+): StatusAmostragem {
+  if (itensVerificados < tamanhoAmostra) return "em_andamento";
+  if (defeitosEncontrados >= criterios.rejeite) return "rejeitado";
+  if (defeitosEncontrados <= criterios.aceite) return "aprovado";
+  return "limite";
+}

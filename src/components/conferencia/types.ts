@@ -30,6 +30,7 @@ export interface Recebimento {
   conferido_por: string | null;
   data_conferencia: string | null;
   data_recebimento: string;
+  version: number;
   created_at: string;
   updated_at: string;
   produto_nome?: string;
