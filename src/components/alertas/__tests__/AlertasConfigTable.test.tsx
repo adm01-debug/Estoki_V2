@@ -59,6 +59,53 @@ describe("AlertasConfigTable", () => {
     expect(onSalvar).toHaveBeenCalledWith("divergencia_inventario", { threshold_valor: 7 });
   });
 
+  it("deixa definir o primeiro limiar de quem nasce com os dois campos nulos", async () => {
+    const onSalvar = vi.fn().mockResolvedValue(true);
+    const semLimiar: ConfigAlerta[] = [
+      {
+        id: "c3",
+        tipo: "estoque_minimo",
+        descricao: null,
+        threshold_valor: null,
+        threshold_dias: null,
+        severidade: "critico",
+        ativo: true,
+      },
+    ];
+    render(<AlertasConfigTable configAlertas={semLimiar} podeEditar onSalvar={onSalvar} />);
+
+    const input = screen.getByLabelText("Limiar de estoque_minimo");
+    expect(input).toBeEnabled();
+    expect(input).toHaveValue(null);
+
+    await userEvent.type(input, "12");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    expect(onSalvar).toHaveBeenCalledWith("estoque_minimo", { threshold_valor: 12 });
+  });
+
+  it("grava em dias o primeiro limiar de tipo medido em dias", async () => {
+    const onSalvar = vi.fn().mockResolvedValue(true);
+    const semLimiar: ConfigAlerta[] = [
+      {
+        id: "c4",
+        tipo: "vencimento_proximo",
+        descricao: null,
+        threshold_valor: null,
+        threshold_dias: null,
+        severidade: "critico",
+        ativo: true,
+      },
+    ];
+    render(<AlertasConfigTable configAlertas={semLimiar} podeEditar onSalvar={onSalvar} />);
+
+    expect(screen.getByText("dias")).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Limiar de vencimento_proximo"), "15");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    expect(onSalvar).toHaveBeenCalledWith("vencimento_proximo", { threshold_dias: 15 });
+  });
+
   it("sem permissao a tela vira leitura: sem salvar e sem switch clicavel", () => {
     render(<AlertasConfigTable configAlertas={config} />);
 

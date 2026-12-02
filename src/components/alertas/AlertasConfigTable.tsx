@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,15 @@ const SEVERIDADES: { valor: ConfigRow["severidade"]; rotulo: string }[] = [
   { valor: "urgente", rotulo: "Urgente" },
 ];
 
+// Qual coluna cada tipo de alerta usa como limiar. A seed nasce com os dois nulos em
+// estoque_minimo, estoque_maximo e ponto_pedido (20261130120000_UI_alertas_config_edicao.sql),
+// então o tipo — não o valor atual — decide onde gravar o primeiro limiar.
+const TIPOS_EM_DIAS: ReadonlySet<ConfigRow["tipo"]> = new Set([
+  "posicao_ociosa",
+  "vencimento_proximo",
+  "item_sem_movimentacao",
+]);
+
 const VARIANTE: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
   urgente: "destructive",
   critico: "destructive",
@@ -71,7 +81,9 @@ function LinhaConfig({
   podeEditar: boolean;
   onSalvar?: Props["onSalvar"];
 }) {
-  const usaDias = config.threshold_dias != null;
+  const { t } = useTranslation();
+  const semLimiar = config.threshold_valor == null && config.threshold_dias == null;
+  const usaDias = semLimiar ? TIPOS_EM_DIAS.has(config.tipo) : config.threshold_dias != null;
   const original = usaDias ? config.threshold_dias : config.threshold_valor;
   const [valor, setValor] = useState(original == null ? "" : String(original));
   const [severidade, setSeveridade] = useState(config.severidade);
@@ -107,7 +119,7 @@ function LinhaConfig({
       <TableCell className="font-medium">{config.tipo}</TableCell>
       <TableCell className="hidden md:table-cell">{config.descricao}</TableCell>
       <TableCell>
-        {config.threshold_valor == null && config.threshold_dias == null ? (
+        {semLimiar && !podeEditar ? (
           <span className="text-muted-foreground">—</span>
         ) : (
           <div className="flex items-center gap-2">
@@ -117,6 +129,7 @@ function LinhaConfig({
               disabled={!podeEditar || salvando}
               min={0}
               onChange={(e) => setValor(e.target.value)}
+              placeholder={t("alerts.thresholdPlaceholder")}
               type="number"
               value={valor}
             />

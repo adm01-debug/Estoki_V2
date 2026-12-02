@@ -199,5 +199,8 @@
     "signUp": "Crear cuenta",
     "signIn": "Acceder",
     "signOut": "Cerrar sesión"
+  },
+  "alerts": {
+    "thresholdPlaceholder": "Definir umbral"
   }
 }
