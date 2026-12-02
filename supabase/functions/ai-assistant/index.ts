@@ -2,8 +2,9 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { AiAssistantSchema } from "../_shared/schemas.ts";
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
 import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
+import { RateLimitPresets, rateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -11,6 +12,18 @@ serve(async (req) => {
   }
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
+
+  // Teto de chamada: sem isto, um unico usuario (ou um retry em laco no front) gera fatura ilimitada
+  // no gateway de IA. O escopo e por USUARIO, nao so por IP: o limitador de _shared/rate-limit.ts
+  // identifica o cliente pelo IP, e um usuario atras de NAT compartilharia balde com estranhos --
+  // e o mesmo usuario em dois IPs escaparia do teto.
+  const usuario = await usuarioDaSessao(req);
+  const rl = rateLimit(req, {
+    key: "ai-assistant",
+    ...RateLimitPresets.ia,
+    scope: usuario ?? undefined,
+  });
+  if (!rl.ok) return rateLimitResponse(rl, req);
 
   try {
     const corpo = await corpoValidado(req, AiAssistantSchema);
@@ -54,6 +67,9 @@ Quando possível, forneça números específicos e ações concretas.`;
         max_tokens: 2000,
         temperature: 0.7,
       }),
+      // Sem timeout, uma resposta que nunca chega prende a instancia da funcao ate o limite da
+      // plataforma, segurando a vaga de quem esta na fila.
+      signal: AbortSignal.timeout(30_000),
     });
 
     if (!response.ok) {

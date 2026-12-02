@@ -100,6 +100,9 @@ export const RateLimitPresets = {
   pix: { max: 30, windowMs: 60_000 },
   boleto: { max: 20, windowMs: 60_000 },
   webhook: { max: 120, windowMs: 60_000 },
+  /** Chamada paga de IA: cada request vira fatura no gateway. 15/min por usuario blinda o loop
+   *  acidental (retry em useEffect, botao sem disabled) sem atrapalhar uso interativo real. */
+  ia: { max: 15, windowMs: 60_000 },
   read: { max: 300, windowMs: 60_000 },
   write: { max: 60, windowMs: 60_000 },
 } as const;
