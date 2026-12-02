@@ -38,8 +38,9 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
   `supabase secrets set`). `VITE_*` entra no bundle e é público. Exposto em chat → rotacionar na hora.
   Nunca imprima nem commite `.env`, token ou `service_role`. **A senha de produção que ficava em
   `scripts/apply_rls_helper.cjs:18` já saiu do código** (PR #191, commit `4df3f7b0`): hoje o script lê
-  `process.env.DATABASE_URL` e aborta sem ela. Mas o valor **continua no histórico do git** — rotação é
-  decisão do dono (SEC-01). Não execute o script sem saber qual banco o `DATABASE_URL` aponta.
+  `process.env.DATABASE_URL` e aborta sem ela. Mas o valor **continua no histórico do git** — e como o
+  repo está **público** (medido 02/12/2026, ver `## Fluxo Git`), está publicamente legível: rotação
+  deixou de ser higiene e virou urgência. Decisão do dono (SEC-01). Não execute o script sem saber qual banco o `DATABASE_URL` aponta.
 
 ## Bugs e funcionalidades
 
@@ -70,7 +71,11 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 
 ## Fluxo Git — detalhe em `docs/agentes/github-ci.md`
 
-- Repo `adm01-debug/Estoki_V2`, `main`, **privado**. Escrita no GitHub: MCP **`GITHUB - MCP - FOREVER`**
+- Repo `adm01-debug/Estoki_V2`, `main`. **ATENÇÃO: o repo está PÚBLICO**, não privado — medido em
+  02/12/2026 (`GET /repos/adm01-debug/Estoki_V2` → `"private": false`, `"visibility": "public"`).
+  Consequência: **tudo no histórico do git é legível por qualquer pessoa**, inclusive a senha de
+  produção do SEC-01 (ver `## Postura`). Fechar o repo é decisão do dono (SEC-02). Escrita no
+  GitHub: MCP **`GITHUB - MCP - FOREVER`**
   (`github_push_files`: `files` + `delete` num commit); `git push`/`gh` só em repo autorizado na sessão.
 - **Nada no GitHub te protege:** `main` sem branch protection e sem ruleset, 4 environments sem revisor,
   merge commit e rebase habilitados. A disciplina é só esta lista.
@@ -103,7 +108,11 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 - Diagnóstico = produção só leitura; teste de banco = Postgres descartável. **Nunca** `npm run db:migrate`
   nem `db:reset` para "testar": miram o projeto linkado (produção) e o segundo é destrutivo. `db:seed`
   roda `supabase/seed.sql` (10 `INSERT`, cabeçalho diz "para produção") contra o mesmo alvo.
-- DDL = arquivo em `supabase/migrations/` (212 hoje, **sem ledger neste repo**), ordem arquivo → PR →
+- DDL = arquivo em `supabase/migrations/` (212 hoje; **nenhum ledger commitado no repo**, mas
+  **produção TEM ledger**: `supabase_migrations.schema_migrations` com **125 registros** e versão
+  máxima `20261130140000`, medido em produção 02/12/2026 03:09 UTC — ou seja, **87 arquivos a mais no
+  repo do que registros no banco**, e nada que entrou na `main` depois de 30/11 foi aplicado, nem as
+  migrations de segurança. Ver `docs/agentes/banco.md`), ordem arquivo → PR →
   merge → deploy do código → apply. Nenhum workflow aplica DDL: é manual, registre na PR.
 - Todo `CREATE TABLE` em `public` leva, na mesma migration, `GRANT` → `ENABLE ROW LEVEL SECURITY` →
   `CREATE POLICY` por `auth.uid()`/`has_role()`; sem `anon` salvo tabela pública; `SECURITY DEFINER` exige
