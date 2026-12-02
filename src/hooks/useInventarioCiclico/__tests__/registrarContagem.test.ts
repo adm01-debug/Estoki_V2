@@ -82,6 +82,25 @@ describe("registrarContagem — contagem fantasma (etapa 133)", () => {
     expect(metodosChamados).not.toContain("inventario_contagens.insert");
   });
 
+  it("explica o caso de dois lotes em vez de repassar o texto do PostgREST", async () => {
+    respostas.set("inventario_contagens", {
+      data: null,
+      error: { code: "PGRST116", message: "JSON object requested, multiple (or no) rows returned" },
+    });
+
+    const result = await montar();
+
+    const ok = await result.current.registrarContagem("ciclo-1", "pos-1", 10);
+
+    expect(ok).toBe(false);
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variant: "destructive",
+        description: expect.stringContaining("mais de uma contagem"),
+      })
+    );
+  });
+
   it("atualiza a linha existente do ciclo", async () => {
     respostas.set("inventario_contagens", {
       data: { id: "cont-1", quantidade_sistema: 10 },

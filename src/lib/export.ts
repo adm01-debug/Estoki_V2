@@ -17,7 +17,9 @@ export function exportToCSV<T extends Record<string, unknown>>(data: T[], filena
 
 function csvCell(valor: unknown): string {
   const texto = String(valor ?? "");
-  const protegido = /^[=+\-@\t\r]/.test(texto) ? `'${texto}` : texto;
+  // A guarda anti-formula vale para texto: numero negativo nunca e payload de injecao e,
+  // prefixado com apostrofo, para de somar no Excel (coluna de variacao de inventario).
+  const protegido = typeof valor !== "number" && /^[=+\-@\t\r]/.test(texto) ? `'${texto}` : texto;
   return /[",\n\r;]/.test(protegido) ? `"${protegido.replace(/"/g, '""')}"` : protegido;
 }
 

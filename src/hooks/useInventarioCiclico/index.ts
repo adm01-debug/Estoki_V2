@@ -191,7 +191,20 @@ export function useInventarioCiclico() {
         .eq("posicao_id", posicaoId)
         .maybeSingle();
 
-      if (selectError) throw selectError;
+      // Com maybeSingle(), PGRST116 significa 2+ linhas (posicao com mais de um lote/produto
+      // no ciclo). A mensagem crua do PostgREST vem em ingles e descreve o caso errado.
+      if (selectError) {
+        if (selectError.code === "PGRST116") {
+          toast({
+            title: "Erro",
+            description:
+              "Posição com mais de uma contagem neste ciclo (lotes ou produtos diferentes). Chame o supervisor.",
+            variant: "destructive",
+          });
+          return false;
+        }
+        throw selectError;
+      }
 
       if (!contagem) {
         toast({

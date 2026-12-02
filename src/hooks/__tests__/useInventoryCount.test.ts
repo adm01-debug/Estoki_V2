@@ -1,5 +1,50 @@
-import { describe, expect, it } from "vitest";
-import { agregarContagensPorSku, type ContagemPorSku } from "../useInventoryCount";
+import { createElement, type ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderHook, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  agregarContagensPorSku,
+  useInventoryCount,
+  type ContagemPorSku,
+} from "../useInventoryCount";
+
+interface Chamada {
+  metodo: string;
+  args: unknown[];
+}
+
+const chamadas = vi.hoisted(() => [] as Chamada[]);
+const resposta = vi.hoisted(() => ({ atual: { data: [] as unknown, error: null as unknown } }));
+
+vi.mock("@/integrations/supabase/client", () => {
+  const chain: PromiseLike<unknown> = new Proxy({} as PromiseLike<unknown>, {
+    get(_alvo, prop) {
+      if (prop === "then") {
+        return (onFulfilled: (r: unknown) => unknown) =>
+          Promise.resolve(resposta.atual).then(onFulfilled);
+      }
+      return (...args: unknown[]) => {
+        chamadas.push({ metodo: String(prop), args });
+        return chain;
+      };
+    },
+  });
+  return {
+    supabase: {
+      from: (tabela: string) => {
+        chamadas.push({ metodo: "from", args: [tabela] });
+        return chain;
+      },
+    },
+  };
+});
+
+function renderInventoryCount() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(QueryClientProvider, { client }, children);
+  return renderHook(() => useInventoryCount(), { wrapper });
+}
 
 const linha = (
   sku: string | null,
@@ -45,5 +90,48 @@ describe("agregarContagensPorSku (etapas 224/247)", () => {
 
   it("devolve lista vazia sem linhas", () => {
     expect(agregarContagensPorSku([])).toEqual([]);
+  });
+});
+
+describe("useInventoryCount — consulta enviada ao banco (etapas 224/247)", () => {
+  beforeEach(() => {
+    chamadas.length = 0;
+    resposta.atual = { data: [], error: null };
+  });
+
+  it("le as 500 linhas mais recentes com o SKU do produto", async () => {
+    renderInventoryCount();
+
+    await waitFor(() => expect(chamadas.map((c) => c.metodo)).toContain("limit"));
+
+    const porMetodo = (metodo: string) => chamadas.find((c) => c.metodo === metodo)?.args;
+    expect(porMetodo("from")).toEqual(["inventario_contagens"]);
+    expect(porMetodo("select")).toEqual([
+      "quantidade_sistema, quantidade_contada, produto:produtos(sku)",
+    ]);
+    expect(porMetodo("not")).toEqual(["quantidade_contada", "is", null]);
+    expect(porMetodo("order")).toEqual(["created_at", { ascending: false }]);
+    expect(porMetodo("limit")).toEqual([500]);
+  });
+
+  it("agrega as linhas do banco por SKU antes de entregar a tela", async () => {
+    resposta.atual = {
+      data: [
+        { quantidade_sistema: 10, quantidade_contada: 10, produto: { sku: "SKU-1" } },
+        { quantidade_sistema: 5, quantidade_contada: 3, produto: { sku: "SKU-1" } },
+      ],
+      error: null,
+    };
+
+    const { result } = renderInventoryCount();
+
+    await waitFor(() => expect(result.current.items).toHaveLength(1));
+    expect(result.current.items[0]).toEqual({
+      sku: "SKU-1",
+      expected: 15,
+      counted: 13,
+      variance: -2,
+    });
+    expect(result.current.getTotalVariance()).toBe(-2);
   });
 });

@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { Button } from "@/components/ui/button";
 import { useInventoryCount } from "@/hooks/useInventoryCount";
-import { Download, Clock } from "lucide-react";
+import { Plus, Download, Clock } from "lucide-react";
 import { exportRowsToCSV } from "@/lib/export";
 import { InventoryStats } from "@/features/inventory/components/inventory-page/InventoryStats";
 import { InventoryActionCards } from "@/features/inventory/components/inventory-page/InventoryActionCards";
@@ -12,6 +13,7 @@ import { InventorySessionList } from "@/features/inventory/components/inventory-
 export default function InventoryPage() {
   const { items, getAccuracy, getTotalVariance } = useInventoryCount();
   const [query, setQuery] = useState("");
+  const navigate = useNavigate();
 
   const accuracy = getAccuracy();
   const variance = getTotalVariance();
@@ -49,6 +51,13 @@ export default function InventoryPage() {
                 className="h-9 gap-2 rounded-xl border-border/40 text-xs font-bold tracking-wider uppercase"
               >
                 <Download className="h-4 w-4" /> Exportar
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => navigate("/inventario")}
+                className="glow-button h-9 gap-2 rounded-xl text-xs font-bold tracking-wider uppercase"
+              >
+                <Plus className="h-4 w-4" /> Nova Contagem
               </Button>
             </div>
           </div>

@@ -74,7 +74,10 @@ export default function InventarioCicloDetalhe() {
     }
     setSalvando((prev) => ({ ...prev, [contagem.id]: true }));
     try {
-      await registrarContagem(contagem.ciclo_id, contagem.posicao_id, qty);
+      // registrarContagem trata o erro e devolve false sem lancar: sem este guard a tela
+      // mostra "Contagem registrada" junto do toast de recusa e apaga a quantidade digitada.
+      const registrou = await registrarContagem(contagem.ciclo_id, contagem.posicao_id, qty);
+      if (!registrou) return;
       toast({ title: "Contagem registrada", description: `${qty} un. salvo.` });
       await fetchContagens();
       setQuantidades((prev) => {
