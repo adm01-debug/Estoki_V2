@@ -4,7 +4,7 @@ import AppLayout from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useCurvaABC } from "../hooks/useCurvaABC";
+import { ErroCurvaABC, useCurvaABC } from "../hooks/useCurvaABC";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { RefreshCw, Loader2 } from "lucide-react";
@@ -14,7 +14,7 @@ import { ABCProductList } from "@/components/analytics/abc/ABCProductList";
 import { ABCActionsList } from "@/components/analytics/abc/ABCActionsList";
 
 export default function CurvaABCPage() {
-  const { produtos, loading, recalcular, getEstatisticas } = useCurvaABC();
+  const { produtos, loading, error, truncado, recalcular, getEstatisticas } = useCurvaABC();
   const estatisticas = getEstatisticas();
   // produtos.curva_abc so aceita UPDATE de admin/supervisor (policy "Admins and supervisors can
   // update products", supabase/migrations/20260516140930_*.sql:32-36): sem o papel, o botao fica
@@ -25,6 +25,19 @@ export default function CurvaABCPage() {
   const [tab, setTab] = useState("analise");
   const [recalculando, setRecalculando] = useState(false);
 
+  // O botao grava em producao: enquanto a leitura nao terminou, falhou ou veio incompleta, nao ha
+  // o que gravar — antes ele ficava habilitado e devolvia "nenhum produto mudou de classe" sobre
+  // uma lista vazia, ou seja, toast verde em cima de estado quebrado.
+  const motivoBloqueio = !podeGravar
+    ? "Apenas admin ou supervisor pode gravar a curva ABC"
+    : error
+      ? "Corrija o erro de carregamento antes de gravar"
+      : truncado
+        ? "Leitura incompleta: gravação bloqueada"
+        : loading
+          ? "Aguarde o cálculo terminar"
+          : undefined;
+
   const handleRecalcular = async () => {
     setRecalculando(true);
     try {
@@ -34,8 +47,11 @@ export default function CurvaABCPage() {
           ? `Curva ABC gravada: ${alterados} produto(s) mudaram de classe`
           : "Curva ABC conferida: nenhum produto mudou de classe"
       );
-    } catch {
-      toast.error("Não foi possível atualizar a curva ABC");
+    } catch (err) {
+      // ErroCurvaABC traz mensagem propria em PT-BR (gravacao parcial / leitura truncada).
+      toast.error(
+        err instanceof ErroCurvaABC ? err.message : "Não foi possível atualizar a curva ABC"
+      );
     } finally {
       setRecalculando(false);
     }
@@ -61,10 +77,8 @@ export default function CurvaABCPage() {
               </div>
               <Button
                 onClick={handleRecalcular}
-                disabled={recalculando || !podeGravar}
-                title={
-                  podeGravar ? undefined : "Apenas admin ou supervisor pode gravar a curva ABC"
-                }
+                disabled={recalculando || !!motivoBloqueio}
+                title={motivoBloqueio}
                 className="gap-2"
               >
                 {recalculando ? (
@@ -76,12 +90,22 @@ export default function CurvaABCPage() {
               </Button>
             </div>
 
-            {loading ? (
+            {error ? (
+              <div className="rounded-md border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive">
+                Não foi possível carregar a curva ABC: {error}
+              </div>
+            ) : loading ? (
               <div className="flex h-64 items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
               </div>
             ) : (
               <>
+                {truncado && (
+                  <div className="rounded-md border border-warning/50 bg-warning/10 p-4 text-sm text-warning">
+                    A base passou do limite de leitura: a classificação abaixo está incompleta e a
+                    gravação ficou bloqueada.
+                  </div>
+                )}
                 <ABCStatsCards estatisticas={estatisticas} />
 
                 <Tabs value={tab} onValueChange={setTab} className="space-y-4">

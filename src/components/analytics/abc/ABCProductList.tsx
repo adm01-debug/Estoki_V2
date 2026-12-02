@@ -81,7 +81,7 @@ export function ABCProductList({ produtos }: ABCProductListProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="valor">Por Valor</SelectItem>
+            <SelectItem value="valor">Por Peso</SelectItem>
             <SelectItem value="giro">Por Giro</SelectItem>
             <SelectItem value="estoque">Por Estoque</SelectItem>
           </SelectContent>
@@ -126,11 +126,14 @@ export function ABCProductList({ produtos }: ABCProductListProps) {
                     </div>
                   </div>
                   <div className="text-right">
+                    {/* `valor_total` e peso_unitario x quantidade (produtos nao tem coluna de
+                        preco) e `percentual_acumulado` e acumulado de MOVIMENTO, nao de valor:
+                        rotular de R$ / "% acumulado" dizia o que o dado nao e. */}
                     <p className="text-lg font-bold">
-                      R$ {p.valor_total.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                      {p.valor_total.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} kg
                     </p>
                     <p className="font-mono text-xs text-muted-foreground">
-                      {p.percentual_acumulado.toFixed(1)}% acumulado
+                      {p.percentual_acumulado.toFixed(1)}% do movimento acumulado
                     </p>
                   </div>
                 </div>

@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { Decimal } from "decimal.js";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 export type ClassificacaoABC = "A" | "B" | "C";
 
@@ -43,6 +44,41 @@ export interface EstatisticasABC {
   percentualValorA: number;
   percentualValorB: number;
   percentualValorC: number;
+}
+
+/** Base para os erros que a pagina pode mostrar literalmente ao usuario. */
+export class ErroCurvaABC extends Error {}
+
+/** O conjunto lido esta incompleto: calcular ate vai, gravar nao. */
+export class ErroCurvaABCTruncada extends ErroCurvaABC {
+  constructor() {
+    super(
+      "A base ficou maior que o limite de leitura: a curva não pode ser gravada pela metade. " +
+        "Chame o suporte."
+    );
+    this.name = "ErroCurvaABCTruncada";
+  }
+}
+
+/** Um dos UPDATEs falhou depois de outros terem sido commitados. */
+export class ErroGravacaoParcialABC extends ErroCurvaABC {
+  constructor(readonly classesGravadas: ClassificacaoABC[]) {
+    super(
+      classesGravadas.length > 0
+        ? `Gravação interrompida: a classe ${classesGravadas.join(", ")} já foi gravada, o resto não. Clique em Atualizar novamente.`
+        : "Não foi possível gravar a curva ABC: nenhuma classe foi alterada."
+    );
+    this.name = "ErroGravacaoParcialABC";
+  }
+}
+
+/** Referencia estavel para o caso "sem dado ainda": evita invalidar os useCallback a cada render. */
+const SEM_PRODUTOS: ProdutoABC[] = [];
+
+export interface ResultadoCurvaABC {
+  produtos: ProdutoABC[];
+  /** Alguma das tres leituras bateu no teto de paginas: o resultado esta incompleto. */
+  truncado: boolean;
 }
 
 /**
@@ -111,25 +147,37 @@ export function classificarPorGiroAcumulado(produtos: ProdutoABC[]): ProdutoABC[
   return ordenados;
 }
 
-async function calcularCurvaABC(): Promise<ProdutoABC[]> {
-  const { data: produtosData, error: prodError } = await supabase
-    .from("produtos")
-    .select("id, nome, sku, curva_abc, giro_mensal, peso_unitario")
-    .limit(500);
-  if (prodError) throw prodError;
+async function calcularCurvaABC(): Promise<ResultadoCurvaABC> {
+  // Paginado e ordenado, nao `.limit(500)`: `giroTotal` abaixo e o denominador dos cortes 80/95 e
+  // o resultado e GRAVADO em produtos.curva_abc, que o enderecamento automatico le
+  // (src/pages/EnderecamentoAutomatico.tsx:107). Um subconjunto arbitrario deslocaria toda classe.
+  const produtosPg = await buscarPaginado((de, ate) =>
+    supabase
+      .from("produtos")
+      .select("id, nome, sku, curva_abc, giro_mensal, peso_unitario")
+      .order("id")
+      .range(de, ate)
+  );
 
-  const { data: lotesData } = await supabase
-    .from("lotes")
-    .select("produto_id, quantidade_atual")
-    .limit(500);
+  const lotesPg = await buscarPaginado((de, ate) =>
+    supabase.from("lotes").select("produto_id, quantidade_atual").order("id").range(de, ate)
+  );
 
   const trintaDiasAtras = new Date();
   trintaDiasAtras.setDate(trintaDiasAtras.getDate() - 30);
-  const { data: movimentacoes } = await supabase
-    .from("rastreamento_historico")
-    .select("produto_id, quantidade, tipo_evento")
-    .gte("created_at", trintaDiasAtras.toISOString())
-    .limit(500);
+  const movimentacoesPg = await buscarPaginado((de, ate) =>
+    supabase
+      .from("rastreamento_historico")
+      .select("produto_id, quantidade, tipo_evento")
+      .gte("created_at", trintaDiasAtras.toISOString())
+      .order("id")
+      .range(de, ate)
+  );
+
+  const produtosData = produtosPg.linhas;
+  const lotesData = lotesPg.linhas;
+  const movimentacoes = movimentacoesPg.linhas;
+  const truncado = produtosPg.truncado || lotesPg.truncado || movimentacoesPg.truncado;
 
   const girosPorProduto: Record<string, number> = {};
   (movimentacoes || []).forEach((mov) => {
@@ -164,7 +212,9 @@ async function calcularCurvaABC(): Promise<ProdutoABC[]> {
       id: p.id,
       sku: p.sku || "N/A",
       nome: p.nome || "Produto",
-      categoria: p.curva_abc || "C",
+      // NAO coalescer para "C": `categoria` e o valor que ESTA no banco e a mutation compara o
+      // calculo contra ele. NULL virando "C" deixaria todo produto sem curva fora do UPDATE.
+      categoria: p.curva_abc ?? undefined,
       quantidade_estoque: quantidadeEstoque,
       valor_unitario: valorUnitario,
       valor_total: valorTotal,
@@ -180,14 +230,14 @@ async function calcularCurvaABC(): Promise<ProdutoABC[]> {
     };
   });
 
-  return classificarPorGiroAcumulado(produtosProcessados);
+  return { produtos: classificarPorGiroAcumulado(produtosProcessados), truncado };
 }
 
 export function useCurvaABC() {
   const queryClient = useQueryClient();
 
   const {
-    data: produtos = [],
+    data,
     isLoading: loading,
     error: queryError,
     refetch,
@@ -198,15 +248,28 @@ export function useCurvaABC() {
     gcTime: 1000 * 60 * 30,
   });
 
+  const produtos = data?.produtos ?? SEM_PRODUTOS;
+  const truncado = data?.truncado ?? false;
+
   const error = queryError ? (queryError instanceof Error ? queryError.message : "Erro") : null;
 
   // A classificacao e calculada no navegador (produtos + lotes + movimentacoes dos ultimos 30
   // dias) e este botao grava o resultado em produtos.curva_abc, que o enderecamento automatico e
-  // os cards de produto leem. Um UPDATE por classe (no maximo 3), so para os produtos cuja classe
-  // mudou em relacao ao valor lido do banco (`categoria`). Devolve quantos mudaram.
+  // os cards de produto leem. Antes de gravar, rele o banco (o cache tem staleTime de 5 min e
+  // persistir calculo sobre dado velho sobrescreveria classe de quem mudou nesse meio-tempo).
+  // Um UPDATE por classe (no maximo 3), so para os produtos cuja classe mudou em relacao ao que
+  // esta no banco (`categoria`, sem coalescer NULL). Devolve quantos mudaram.
   const recalcularMutation = useMutation({
     mutationFn: async () => {
-      const mudaram = produtos.filter((p) => p.classificacao_final !== p.categoria);
+      const relido = await refetch();
+      if (relido.error) throw relido.error;
+      if (!relido.data) throw new ErroGravacaoParcialABC([]);
+      if (relido.data.truncado) throw new ErroCurvaABCTruncada();
+
+      const mudaram = relido.data.produtos.filter((p) => p.classificacao_final !== p.categoria);
+      // Sem transacao: os 3 UPDATEs sao commitados um a um. Se um falhar, o que ja foi gravado
+      // fica gravado — dai o erro dizer quais classes passaram, para o usuario poder repetir.
+      const gravadas: ClassificacaoABC[] = [];
 
       for (const classe of ["A", "B", "C"] as ClassificacaoABC[]) {
         const ids = mudaram.filter((p) => p.classificacao_final === classe).map((p) => p.id);
@@ -216,7 +279,8 @@ export function useCurvaABC() {
           .from("produtos")
           .update({ curva_abc: classe })
           .in("id", ids);
-        if (updateError) throw updateError;
+        if (updateError) throw new ErroGravacaoParcialABC(gravadas);
+        gravadas.push(classe);
       }
 
       await Promise.all([
@@ -282,6 +346,7 @@ export function useCurvaABC() {
     produtos,
     loading,
     error,
+    truncado,
     refetch: () => {
       refetch();
     },

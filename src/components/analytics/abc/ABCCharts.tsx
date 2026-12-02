@@ -27,17 +27,17 @@ const curvaConfig: Record<ClassificacaoABC, { label: string; color: string; desc
     A: {
       label: "Curva A",
       color: "bg-green-500",
-      description: "Alta rotatividade - 20% dos itens, 80% do valor",
+      description: "Alta rotatividade - 80% do movimento dos últimos 30 dias",
     },
     B: {
       label: "Curva B",
       color: "bg-amber-500",
-      description: "Média rotatividade - 30% dos itens, 15% do valor",
+      description: "Média rotatividade - 15% do movimento dos últimos 30 dias",
     },
     C: {
       label: "Curva C",
       color: "bg-blue-500",
-      description: "Baixa rotatividade - 50% dos itens, 5% do valor",
+      description: "Baixa rotatividade - 5% do movimento dos últimos 30 dias",
     },
   };
 
@@ -63,20 +63,21 @@ export function ABCCharts({ estatisticas, produtos }: ABCChartsProps) {
     [estatisticas]
   );
 
-  const dadosPareto = useMemo(() => {
-    const sorted = [...produtos].sort((a, b) => b.valor_total - a.valor_total);
-    let acumulado = 0;
-    const totalValor = sorted.reduce((acc, p) => acc + p.valor_total, 0);
-
-    return sorted.slice(0, 15).map((p) => {
-      acumulado += p.valor_total;
-      return {
-        nome: p.sku.substring(0, 8),
-        valor: p.valor_total,
-        acumulado: totalValor > 0 ? (acumulado / totalValor) * 100 : 0,
-      };
-    });
-  }, [produtos]);
+  // Pareto sobre a MESMA grandeza que classifica (giro dos ultimos 30 dias) e sobre o mesmo
+  // `percentual_acumulado` que o hook calculou. Ordenar e reacumular por `valor_total` aqui, como
+  // antes, fazia o grafico contradizer os cards, a lista e a legenda da pagina.
+  const dadosPareto = useMemo(
+    () =>
+      [...produtos]
+        .sort((a, b) => b.giro_mensal - a.giro_mensal)
+        .slice(0, 15)
+        .map((p) => ({
+          nome: p.sku.substring(0, 8),
+          valor: p.giro_mensal,
+          acumulado: p.percentual_acumulado,
+        })),
+    [produtos]
+  );
 
   return (
     <div className="space-y-4">
@@ -112,7 +113,7 @@ export function ABCCharts({ estatisticas, produtos }: ABCChartsProps) {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Pareto (Top 15)</CardTitle>
+            <CardTitle className="text-base">Pareto — movimento (Top 15)</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-[250px]">

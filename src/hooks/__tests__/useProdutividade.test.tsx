@@ -10,7 +10,8 @@ const banco = vi.hoisted(() => ({
 }));
 
 // Client que aplica de verdade eq/in/gte/not, para que o resultado possa ser comparado entre a
-// versao com laco N+1 e a versao agregada. `banco.chamadas` conta os round-trips por tabela.
+// versao com laco N+1 e a versao agregada. `range` fatia como o PostgREST faria, para a paginacao
+// ser exercitada. `banco.chamadas` conta os round-trips por tabela.
 vi.mock("@/integrations/supabase/client", () => {
   const from = (tabela: string) => {
     banco.chamadas.push(tabela);
@@ -20,6 +21,7 @@ vi.mock("@/integrations/supabase/client", () => {
 
     builder.select = () => builder;
     builder.limit = () => builder;
+    builder.order = () => builder;
     builder.eq = (coluna: string, valor: unknown) => {
       filtros.push((l) => l[coluna] === valor);
       return builder;
@@ -38,6 +40,9 @@ vi.mock("@/integrations/supabase/client", () => {
     };
 
     const resultado = () => (banco.rows[tabela] || []).filter((l) => filtros.every((f) => f(l)));
+
+    builder.range = (de: number, ate: number) =>
+      Promise.resolve({ data: resultado().slice(de, ate + 1), error: null });
 
     builder.single = () => {
       const linhas = resultado();
@@ -154,5 +159,40 @@ describe("useProdutividade", () => {
       "tarefas",
       "gamificacao_usuarios",
     ]);
+  });
+
+  it("agrega todas as paginas: a triagem 501 nao e perdida nem some do operador", async () => {
+    // 500 triagens de Ana + 1 de Bruno. Com `.limit(500)` numa consulta sem ordem o corte cairia
+    // todo em Ana e Bruno apareceria com zero triagens.
+    banco.rows.eventos_triagem = [
+      ...Array.from({ length: 500 }, (_, i) => ({
+        id: `a${String(i).padStart(4, "0")}`,
+        operador_id: "op1",
+        data_inicio: iso(20),
+        data_fim: iso(10),
+        resultado: "aprovado",
+      })),
+      { id: "z999", operador_id: "op2", data_inicio: iso(20), data_fim: iso(10), resultado: null },
+    ];
+
+    const { result } = renderHook(() => useProdutividade());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.metricas.map((m) => m.triagensRealizadas)).toEqual([500, 1]);
+    // 6 round-trips: 2 paginas de eventos_triagem + 1 de cada uma das outras 4 tabelas. Nada de
+    // 3 consultas por operador, e nada de parar na primeira pagina.
+    expect(banco.chamadas).toHaveLength(6);
+    expect(banco.chamadas.filter((t) => t === "eventos_triagem")).toHaveLength(2);
+    expect(banco.chamadas.filter((t) => t === "tarefas")).toHaveLength(1);
+  });
+
+  it("nao consulta nada quando nao ha operador, em vez de 3 `.in(coluna, [])`", async () => {
+    banco.rows.profiles = [];
+
+    const { result } = renderHook(() => useProdutividade());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.metricas).toEqual([]);
+    expect(banco.chamadas).toEqual(["profiles", "user_roles"]);
   });
 });
