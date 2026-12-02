@@ -27,7 +27,8 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
   ter rodado. Branch/commit/PR não provam nada — leia o código.
 - Diff mínimo, zero churn: causa raiz, não reescrita; não refatore, renomeie ou comente o que não foi
   pedido; não reescreva arquivo inteiro para mudar 3 linhas. Dependência nova ou bump major só se
-  indispensável (avise na PR) — e `npm ci` já está quebrado aqui (ver `## Qualidade e guardas`).
+  indispensável (avise na PR). Dependência morta pode sair: `cypress` e `@percy/cypress` estão no
+  `package.json` sem um só teste, config ou import (ver `## Qualidade e guardas`).
 - `APROVADO` = execute o plano como descrito, sem reconfirmar.
 - Uma tarefa por vez, cada uma com sua branch/PR. Outro bug → "Próximos passos". Travou → reporte o erro
   exato e pare; não contorne regra. Releia o pedido antes de concluir.
@@ -35,8 +36,10 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
   exploração ampla → subagente; nenhuma tool "por garantia"; não gere código que não será aplicado.
 - Segredos nunca em código, commit ou resposta — só em env/secret do serviço (nas edges, via
   `supabase secrets set`). `VITE_*` entra no bundle e é público. Exposto em chat → rotacionar na hora.
-  Nunca imprima nem commite `.env`, token ou `service_role`. **Este repo já tem senha de produção em
-  `scripts/apply_rls_helper.cjs:18` — não copie, não execute, não imprima; rotação só com o dono.**
+  Nunca imprima nem commite `.env`, token ou `service_role`. **A senha de produção que ficava em
+  `scripts/apply_rls_helper.cjs:18` já saiu do código** (PR #191, commit `4df3f7b0`): hoje o script lê
+  `process.env.DATABASE_URL` e aborta sem ela. Mas o valor **continua no histórico do git** — rotação é
+  decisão do dono (SEC-01). Não execute o script sem saber qual banco o `DATABASE_URL` aponta.
 
 ## Bugs e funcionalidades
 
@@ -100,7 +103,7 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 - Diagnóstico = produção só leitura; teste de banco = Postgres descartável. **Nunca** `npm run db:migrate`
   nem `db:reset` para "testar": miram o projeto linkado (produção) e o segundo é destrutivo. `db:seed`
   roda `supabase/seed.sql` (10 `INSERT`, cabeçalho diz "para produção") contra o mesmo alvo.
-- DDL = arquivo em `supabase/migrations/` (163 hoje, **sem ledger neste repo**), ordem arquivo → PR →
+- DDL = arquivo em `supabase/migrations/` (212 hoje, **sem ledger neste repo**), ordem arquivo → PR →
   merge → deploy do código → apply. Nenhum workflow aplica DDL: é manual, registre na PR.
 - Todo `CREATE TABLE` em `public` leva, na mesma migration, `GRANT` → `ENABLE ROW LEVEL SECURITY` →
   `CREATE POLICY` por `auth.uid()`/`has_role()`; sem `anon` salvo tabela pública; `SECURITY DEFINER` exige
@@ -111,9 +114,13 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 
 ## Serviços
 
-- **Edge Functions** — ler `docs/agentes/edge-functions.md` ao criar ou alterar função. **248 funções**
-  com `index.ts` (+ `_shared/` e `tests/`, que não são funções); só `migrate-helper` tem
-  `verify_jwt = false`; 201/248 usam `service_role` e só 21/248 leem o header `Authorization` de entrada. Sempre CORS + Zod (400) + `try/catch` + `withLogging()`. Deploy é manual.
+- **Edge Functions** — ler `docs/agentes/edge-functions.md` ao criar ou alterar função. **247 funções**
+  com `index.ts` (249 diretórios, menos `_shared/` e `tests/`, que não são funções); **14** declaram
+  `verify_jwt = false` em `supabase/config.toml:18-58` (não é só `migrate-helper`, que **não existe
+  mais**) — e `false` ali não libera nada: quem decide é a guarda do código (`_shared/auth.ts`);
+  198/247 usam `service_role` e 49/247 leem o header `Authorization` de entrada. Erro de validação é
+  **422 pelo envelope** de `_shared/http.ts`/`_shared/envelope.ts` (`corpoValidado`, `parseBody`,
+  `parseQuery`), não 400 solto. Sempre CORS + Zod + `try/catch` + `withLogging()`. Deploy é manual.
 - **Deploy** — ler `docs/agentes/deploy.md` antes de dizer "deploy confirmado". O CI aponta para Lovable
   (`estoki.lovable.app`), o repo aponta para a Vercel (projeto `estoki-v2`, team `juca1`, `live: false`,
   últimos deploys `BLOCKED`): qual é a produção viva é **NÃO VERIFICADO** e a escolha é do dono.
@@ -155,10 +162,14 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 - Cobertura mede só `src/services/**`, `src/features/**/services/**`, `src/lib/**`
   (`vitest.config.ts:20`), thresholds `12/55/25/12`: `components/`, `pages/` e `hooks/` ficam fora —
   cobertura verde não cobre a UI.
-- **`npm ci` está quebrado:** as execuções recentes do `ci.yml` falham no step `Install dependencies` e
-  `npm ci --dry-run` aborta localmente em `#loadPeerSet` (peer do `vitest@5.0.3`; lockfile **não** está
-  dessincronizado). Convivem `package-lock.json`, `bun.lock` e `bun.lockb` sem
-  `packageManager` declarado — corrigir exige escolher um gerenciador (decisão do dono).
+- **`npm ci` NÃO está quebrado** (medido em 02/12/2026, Node 22.23.5 + npm 10.9.9): resolve e instala
+  1.332 pacotes em ~20s. A afirmação anterior, de que abortava em `#loadPeerSet` por peer do
+  `vitest@5.0.3`, não se reproduz. O que falha é o **postinstall do `cypress`**, que baixa binário de
+  `download.cypress.io`: em sessão de nuvem com proxy isso dá `statusCode=403`. Contorno:
+  `CYPRESS_INSTALL_BINARY=0 npm ci`. **`cypress` e `@percy/cypress` são dependências mortas** — zero
+  teste, zero arquivo de config, zero import em `src/`; só aparecem no `package.json` e em inventários
+  gerados. Convivem `package-lock.json`, `bun.lock` e `bun.lockb` sem `packageManager` declarado —
+  escolher um gerenciador é decisão do dono.
 - `node scripts/check-agents-integrity.mjs` vigia estas instruções: exige os cabeçalhos deste arquivo e
   barra o conjunto vigiado (`AGENTS.md`, `CLAUDE.md`, `docs/agentes/*.md` e os dois `SKILL.md`) encolher
   mais de **30%** em bytes, ou qualquer arquivo dele encolher mais de **50%**, contra a base — proteção

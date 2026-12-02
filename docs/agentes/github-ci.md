@@ -67,16 +67,17 @@ na lista de gates** — então na prática não barra nada.
 
 ## Fatos que já custaram retrabalho
 
-- **`npm ci` está quebrado neste repo — e é o primeiro passo de todos os três workflows.** As três
-  últimas execuções do `ci.yml` (05/10/2026, PRs do dependabot) terminaram em `failure` no step
-  **`Install dependencies`** — ex.: https://github.com/adm01-debug/Estoki_V2/actions/runs/37379691205.
-  Reproduzido localmente nesta sessão com Node 22.23.4 / npm 10.9.9: `npm ci --dry-run` aborta com
-  `npm error Cannot read properties of null (reading 'edgesOut')`. `ESTADO_ATUAL.md` registra o sintoma
-  como `EUSAGE: package.json and package-lock.json are not in sync` — **esse sintoma não reproduz mais**.
-  A hipótese "lockfile dessincronizado" está **descartada por medição**: o lock tem 1.999 pacotes, nenhum
-  sem `resolved`/`version`, e as 146 dependências do `package.json` estão todas lá. O npm aborta em
-  `#loadPeerSet` com o timer `idealTree:node_modules/vitest` aberto — é **resolução de peer do
-  `vitest@5.0.3`**. Antes de qualquer patch, rode `npm ci` e leia o erro atual.
+- **`npm ci` NÃO está mais quebrado.** Medido em 02/12/2026 com Node 22.23.5 / npm 10.9.9: resolve e
+  instala **1.332 pacotes em ~20s**, exit 0. As três hipóteses que já custaram retrabalho estão todas
+  **descartadas por medição**: nem `EUSAGE ... not in sync`, nem
+  `Cannot read properties of null (reading 'edgesOut')`, nem aborto em `#loadPeerSet` por peer do
+  `vitest@5.0.3` se reproduzem. O que falha hoje é **só o postinstall do `cypress`**, que baixa binário
+  de `download.cypress.io`: em sessão de nuvem atrás de proxy isso dá
+  `tunneling socket could not be established, statusCode=403` e derruba o `npm ci` inteiro. Contorno em
+  sessão de nuvem: `CYPRESS_INSTALL_BINARY=0 npm ci`. No runner do GitHub o download passa, então o CI
+  não precisa do contorno. `cypress` e `@percy/cypress` são **dependências mortas** (zero teste, zero
+  config, zero import em `src/`) e a remoção delas elimina o problema na raiz. Antes de qualquer patch,
+  rode `npm ci` e leia o erro atual.
 - **Convivem três lockfiles:** `package-lock.json` (1,0 MB), `bun.lock` (592 KB) e `bun.lockb` (199 KB).
   O CI usa `npm ci` com `cache: npm` e Node **20**; o `package.json` não declara `packageManager`.
   Manter os três sincronizados não é possível na prática — qualquer correção de dependência precisa
@@ -98,9 +99,13 @@ audit:deps`; **não** inclui `i18n:check`, `i18n:hardcoded` nem `audit:zod`, que
 ## Dependabot
 
 `.github/dependabot.yml`: npm semanal (segunda), limite de **10** PRs, grupos `radix-ui`, `testing`,
-`types`, com major de `react`/`react-dom` ignorado; GitHub Actions semanal, limite 5. As 10 PRs abertas
-hoje são exatamente esse limite saturado — e todas com CI vermelha pelo `npm ci`. Enquanto o `npm ci` não
-for corrigido, **nenhuma PR do dependabot pode ser mergeada com CI verde**.
+`types`, com major de `react`/`react-dom` ignorado; GitHub Actions semanal, limite 5. Em 02/12/2026 há
+**9 PRs** do dependabot abertas (#468 a #476). O `npm ci` não é mais o bloqueio; o que travava a fila
+era o gate `dep-audit`, vermelho na própria `main` pelo advisory do `tar` (GHSA-25mm-r35j-6hgm), fechado
+por override. Dos 9, os de risco real são os **majors**: `recharts` 2→3 (31 arquivos importam),
+`react-resizable-panels` 2→4 (só `src/components/ui/resizable.tsx`) e `@tiptap/core` 3.31.3→3.35.1, que
+**desalinha** a família tiptap — `package.json` fixa `@tiptap/{core,extensions,pm,react,starter-kit}` em
+`3.31.3` e ainda tem override de `extension-bubble-menu`/`extension-floating-menu` na mesma versão.
 
 ## Guardas que você pode rodar antes da PR
 

@@ -36,12 +36,15 @@ rodar SQL.** Nenhum dos abaixo é o Estoki:
 
 ## Migrations — estado real
 
-- **163 arquivos** em `supabase/migrations/`, sem subpastas e sem arquivo não-`.sql`.
-- 145 têm nome gerado (`<timestamp 14 dígitos>_<uuid>.sql`, assinatura Lovable/Studio); 18 têm nome
-  descritivo. Primeiro: `20240115000001_notifications.sql`. Último: `20260726161907_...sql`.
+- **212 arquivos** em `supabase/migrations/`, sem subpastas e sem arquivo não-`.sql` (medido 02/12/2026).
+- 145 têm nome gerado (`<timestamp 14 dígitos>_<uuid>.sql`, assinatura Lovable/Studio); 67 têm nome
+  descritivo. Primeiro: `20240115000001_notifications.sql`. Último:
+  `20261130140000_UI_pagamentos_registro.sql`.
 - **Não existe ledger, manifesto ou catálogo de schema commitado** neste repo (diferente do Zapp Web V2).
   `ESTADO_ATUAL.md:65-67` registra que `supabase_migrations.schema_migrations` **não existe** no banco de
-  produção (erro `42P01`) e que as 163 migrations não têm registro de aplicação. **NÃO VERIFICADO nesta
+  produção (erro `42P01`) e que as migrations não têm registro de aplicação. A atualização de 29/11 do
+  mesmo `ESTADO_ATUAL.md` diz o contrário — `supabase_migrations.schema_migrations` **existe** e
+  `ledger_versao_max = 20261130140000`. **NÃO VERIFICADO nesta
   sessão** (a sessão não tem MCP do Estoki carregado para conferir no banco) — confirme com um `SELECT`
   antes de concluir qualquer coisa a partir disso.
 - Há **5 pares** que criam a mesma tabela em arquivos diferentes, e não só no começo da série:
@@ -93,9 +96,10 @@ rodar SQL.** Nenhum dos abaixo é o Estoki:
    `stock_reservations`, `import_logs`, `saved_filters`, `entity_versions`, `feature_flags`) — todas com
    RLS nas suas migrations, então não há exposição ativa; mas uma migration nova sem `public.` e sem RLS
    **passa verde**. Escreva sempre `public.<tabela>`.
-3. **Os relatórios commitados em `.qa-report/` estão velhos.** Rodando os scripts agora: `rls-audit` dá
-   85 tabelas ativas (o `.qa-report/rls-audit.md` versionado diz 76) e `audit-zod` dá 248/209/209 (o
-   arquivo diz 244/212/212). Rode, não leia o arquivo.
+3. **Rode os scripts, não leia o `.qa-report/` de cabeça.** Em 02/12/2026 o `rls-audit` dá **93
+   tabelas ativas, 0 sem RLS, 0 sem policy** e o `audit-zod` dá **247 funções / 210 com leitura de
+   corpo / 145 com Zod / 0 faltando**. Os arquivos versionados foram regenerados junto desta medição,
+   mas envelhecem a cada PR: rode.
 
 ## Armadilhas (verificadas no código)
 
