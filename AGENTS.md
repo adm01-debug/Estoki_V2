@@ -158,11 +158,18 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 
 ## Qualidade e guardas
 
-- Barram a PR (`qa.yml:167-172` na `main`): `lint`, `typecheck`, testes unitários, `build`, `rls-audit`,
-  `dep-audit` — e `check-agents-integrity` quando a PR que liga o guard no CI entrar (aí são 7, em
-  `qa.yml:177-183`).
-  Rodam e **não** barram: `size-limit`, cobertura Zod, `i18n:check`, `i18n:hardcoded`,
-  `migrations-todo-check`, E2E smoke, `npm audit`.
+- Barram a PR — **são 10**, decididos no passo `Falhar se qualquer verificação crítica quebrou`
+  (`qa.yml:197-212`, lido em 02/12/2026): `check-agents-integrity`, `lint`, `typecheck`, testes
+  unitários, `build`, `rls-audit`, **`i18n:hardcoded`**, **`deno check` + `deno test` das edge
+  functions**, `dep-audit` e **E2E smoke** (`tests/e2e/routes-smoke.spec.ts`, que é outra coisa que o
+  job `Playwright E2E (build)`, esse sim não barra).
+  Rodam e **não** barram (`continue-on-error: true`): `size-limit`, cobertura Zod, `i18n:check`,
+  `migrations-todo-check`, `npm audit`.
+  `i18n:hardcoded` e E2E smoke estavam listados aqui como "não barram" — **errado, e custou uma
+  reprovação**: a PR #509 foi barrada em `i18n hardcoded` por 3 strings PT num arquivo de teste
+  (`atual=1581 baseline=1578`). Escape hatch sancionado pelo próprio script quando o PT é legítimo
+  (teste que asserta rótulo): `node scripts/i18n-hardcoded-check.mjs --update`, com o diff do baseline
+  mostrando só os arquivos esperados.
 - `scripts/rls-audit.mjs` é **estático** (lê `supabase/migrations/*.sql`, não o banco) e falha só com
   tabela sem `ENABLE ROW LEVEL SECURITY`. Verde nele não prova RLS em produção — consulte `pg_policies`.
 - `scripts/dep-audit.mjs` é o gate real de supply chain (`npm audit` dá 404 no mirror); exceção só em
