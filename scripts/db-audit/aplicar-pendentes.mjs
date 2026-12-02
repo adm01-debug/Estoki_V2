@@ -242,6 +242,39 @@ const SEC_ANON_PRESERVA_AUTH =
   "and has_function_privilege('authenticated', " +
   "to_regprocedure('public.descontar_pontos(uuid, integer)'), 'EXECUTE'))";
 
+// Prova de 20261202030000: para TODA funcao has_role/has_role_v2 de `public`, `authenticated`
+// executa e `anon` nao. Por pg_proc porque a assinatura usa o enum `app_role`.
+const HAS_ROLE_EXECUTE_CERTO =
+  "not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+  "where n.nspname = 'public' and p.proname in ('has_role','has_role_v2') " +
+  "and (not has_function_privilege('authenticated', p.oid, 'EXECUTE') " +
+  "or has_function_privilege('anon', p.oid, 'EXECUTE')))";
+
+// Prova de 20261202031000: as duas policies legadas de audit_log sairam e feature_flags nao tem
+// permissiva que alcance anon/public.
+const POLICIES_LEGADAS_FORA =
+  "not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'audit_log' " +
+  "and policyname in ('Admins can read audit_log','System can insert audit_log')) " +
+  "and not exists (select 1 from pg_policies where schemaname = 'public' " +
+  "and tablename = 'feature_flags' and permissive = 'PERMISSIVE' " +
+  "and ('public' = any (roles) or 'anon' = any (roles)))";
+
+// Prova de 20261202032000: nenhuma permissiva de anon/public em `public`, a negacao de
+// login_attempts e RESTRICTIVE, a policy propria de audit_logs existe e o GRANT morto de `anon`
+// em feature_flags/system_settings saiu.
+const ANON_E_DENIES_FECHADOS =
+  "not exists (select 1 from pg_policies where schemaname = 'public' " +
+  "and permissive = 'PERMISSIVE' and ('public' = any (roles) or 'anon' = any (roles))) " +
+  "and (to_regclass('public.login_attempts') is null or exists (" +
+  "select 1 from pg_policies where schemaname = 'public' and tablename = 'login_attempts' " +
+  "and permissive = 'RESTRICTIVE' and policyname = 'login_attempts_sem_insert')) " +
+  "and (to_regclass('public.audit_logs') is null or exists (" +
+  "select 1 from pg_policies where schemaname = 'public' and tablename = 'audit_logs' " +
+  "and policyname = 'audit_logs_insercao_propria')) " +
+  "and not exists (select 1 from (values ('feature_flags'),('system_settings')) as t(tabela) " +
+  "where to_regclass('public.' || t.tabela) is not null " +
+  "and has_table_privilege('anon', ('public.' || quote_ident(t.tabela))::regclass, 'SELECT'))";
+
 // Toda migration com timestamp >= este corte precisa de entrada em PENDENCIAS, senao o job falha.
 // 20261127 escondia a 20261126194000 (refresh das matviews do dashboard), criada fora de ordem.
 const CORTE_COBERTURA = "20261126";
@@ -563,6 +596,35 @@ const PENDENCIAS = [
     arquivo: "20261130140000_UI_pagamentos_registro.sql",
     nome: "pagamentos_registro",
     aplicado: "to_regclass('public.pagamentos') is not null",
+    dependencias: [],
+  },
+  {
+    // Devolve EXECUTE de has_role/has_role_v2 a `authenticated` e tira de `anon`. A prova e
+    // por pg_proc, nao por assinatura: has_role recebe o enum `app_role`, e
+    // to_regprocedure('public.has_role(uuid,text)') daria falso negativo.
+    arquivo: "20261202030000_SEC_restaura_execute_has_role.sql",
+    nome: "restaura_execute_has_role",
+    aplicado: HAS_ROLE_EXECUTE_CERTO,
+    dependencias: [["public.has_role", EXISTE_HAS_ROLE]],
+  },
+  {
+    // Remove as policies legadas que citam a tabela `roles` (que nunca existiu aqui) e fecha a
+    // leitura anonima de feature_flags. Em producao a policy legada nunca chegou a ser criada
+    // (pg_policies: zero permissiva de anon/public em 02/12/2026), entao a prova ja passa e o
+    // arquivo e inocuo la; a entrada existe para cobrir a CORTE_COBERTURA e o dia em que alguem
+    // aplicar o repo num banco novo.
+    arquivo: "20261202031000_SEC_policies_legadas_tabela_roles.sql",
+    nome: "policies_legadas_roles",
+    aplicado: POLICIES_LEGADAS_FORA,
+    dependencias: [],
+  },
+  {
+    // Fecha as permissivas que alcancam anon/public, troca as negacoes de login_attempts para
+    // RESTRICTIVE (permissiva com `using false` nao nega nada, porque permissiva combina com OR)
+    // e revoga GRANT morto de `anon`.
+    arquivo: "20261202032000_SEC_fecha_policies_de_anon_e_denies_restritivos.sql",
+    nome: "fecha_anon_e_denies_restritivos",
+    aplicado: ANON_E_DENIES_FECHADOS,
     dependencias: [],
   },
 ];
