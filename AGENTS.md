@@ -170,8 +170,12 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
   (`atual=1581 baseline=1578`). Escape hatch sancionado pelo próprio script quando o PT é legítimo
   (teste que asserta rótulo): `node scripts/i18n-hardcoded-check.mjs --update`, com o diff do baseline
   mostrando só os arquivos esperados.
-- `scripts/rls-audit.mjs` é **estático** (lê `supabase/migrations/*.sql`, não o banco) e falha só com
-  tabela sem `ENABLE ROW LEVEL SECURITY`. Verde nele não prova RLS em produção — consulte `pg_policies`.
+- `scripts/rls-audit.mjs` é **estático** (lê `supabase/migrations/*.sql`, não o banco) e hoje falha em
+  **quatro** coisas: tabela de `public` sem `ENABLE ROW LEVEL SECURITY`, tabela de `public` sem nenhuma
+  `CREATE POLICY`, e **regressão** (contagem por arquivo acima de `.rls-audit-baseline.json`) de policy
+  sem cláusula `TO` ou de policy de escrita sem `WITH CHECK`. Passivo congelado hoje: 150 sem `TO`,
+  88 sem `WITH CHECK`; regravar só com o passivo revisado, via `node scripts/rls-audit.mjs --update`.
+  Verde nele não prova RLS em produção — consulte `pg_policies`.
 - `scripts/dep-audit.mjs` é o gate real de supply chain (`npm audit` dá 404 no mirror); exceção só em
   `.dep-audit-allowlist.json` com justificativa em `docs/SECURITY.md`. **Sem rede o script sai 0** — não
   confunda com "sem advisory".

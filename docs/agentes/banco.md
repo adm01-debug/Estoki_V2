@@ -145,25 +145,29 @@ leitura) e leia `inventario/estado/banco.json` na branch `automation/inventario-
 
 ## RLS e guardas de banco
 
-| Script                              | O que faz                                                                                                                                                            | Falha quando                                                                                                                       |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/rls-audit.mjs`             | Estático: lê só `supabase/migrations/*.sql` e cruza `CREATE TABLE` × `ENABLE ROW LEVEL SECURITY` × `CREATE POLICY` × `DROP TABLE`. Escreve `.qa-report/rls-audit.md` | exit 1 **só** se houver tabela sem `ENABLE ROW LEVEL SECURITY` (`rls-audit.mjs:75-78`). Tabela com RLS e **sem policy** é só aviso |
-| `scripts/audit-zod.mjs`             | Cobertura de validação Zod nas edge functions; escreve `.qa-report/zod-coverage.md`                                                                                  | **nunca** (exit 0 sempre)                                                                                                          |
-| `scripts/migrations-todo-check.mjs` | Marcador pendente em migration                                                                                                                                       | exit 1 por violação, mas **não está na lista de gates** do `qa.yml` → na prática não barra a PR                                    |
+| Script                              | O que faz                                                                                                                                                                                                    | Falha quando                                                                                                                                                                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `scripts/rls-audit.mjs`             | Estático: lê só `supabase/migrations/*.sql`, cruza `CREATE TABLE` × `ENABLE ROW LEVEL SECURITY` × `CREATE POLICY` × `DROP TABLE` e lê o **corpo** de cada `CREATE POLICY`. Escreve `.qa-report/rls-audit.md` | exit 1 em 4 casos: tabela de `public` sem `ENABLE ROW LEVEL SECURITY`; tabela de `public` **sem nenhuma policy**; e regressão por arquivo contra `.rls-audit-baseline.json` de policy sem `TO` (hoje 150) ou de policy de escrita sem `WITH CHECK` (hoje 88) |
+| `scripts/audit-zod.mjs`             | Cobertura de validação Zod nas edge functions; escreve `.qa-report/zod-coverage.md`                                                                                                                          | **nunca** (exit 0 sempre)                                                                                                                                                                                                                                    |
+| `scripts/migrations-todo-check.mjs` | Marcador pendente em migration                                                                                                                                                                               | exit 1 por violação, mas **não está na lista de gates** do `qa.yml` → na prática não barra a PR                                                                                                                                                              |
 
 **Limites de evidência do `rls-audit` — três, e todos deixam passar:**
 
 1. **Ele lê texto de migration, não banco.** Com as migrations sem registro de aplicação (acima), o gate
    fica verde com o banco divergente. Para afirmar que uma tabela tem RLS em produção, consulte
    `pg_policies`/`pg_class` pelo MCP — não o relatório.
-2. **Os 4 regexes exigem o prefixo `public.`** (`rls-audit.mjs:33-37`). Tabela criada como
-   `CREATE TABLE <nome>` sem schema é **invisível ao gate**: não é contada nem checada. Hoje são 10
-   (`notifications`, `audit_logs`, `audit_log`, `inventory_counts`, `inventory_count_items`,
-   `stock_reservations`, `import_logs`, `saved_filters`, `entity_versions`, `feature_flags`) — todas com
-   RLS nas suas migrations, então não há exposição ativa; mas uma migration nova sem `public.` e sem RLS
-   **passa verde**. Escreva sempre `public.<tabela>`.
+2. **`CREATE TABLE`/`ALTER TABLE`/`DROP TABLE` exigem o prefixo `public.`** (`rls-audit.mjs:50-58`).
+   Tabela criada como `CREATE TABLE <nome>` sem schema é **invisível ao gate**: não é contada nem
+   checada. Hoje são 10 (`notifications`, `audit_logs`, `audit_log`, `inventory_counts`,
+   `inventory_count_items`, `stock_reservations`, `import_logs`, `saved_filters`, `entity_versions`,
+   `feature_flags`) — todas com RLS nas suas migrations, então não há exposição ativa; mas uma migration
+   nova sem `public.` e sem RLS **passa verde**. Escreva sempre `public.<tabela>`. O `CREATE POLICY`,
+   ao contrário, **não** exige mais o prefixo (19 policies do repo escrevem `ON <tabela>`) — exigi-lo
+   marcava a tabela como "sem policy" e, com a regra nova, reprovava a PR por engano.
+   O que segue fora de alcance é a policy criada dentro de `EXECUTE '...'`/`EXECUTE format(...)`: o
+   conteúdo dos literais é mascarado, então as duas regras de corpo não a enxergam (3 arquivos hoje).
 3. **Rode os scripts, não leia o `.qa-report/` de cabeça.** Em 02/12/2026 o `rls-audit` dá **93
-   tabelas ativas, 0 sem RLS, 0 sem policy** e o `audit-zod` dá **247 funções / 210 com leitura de
+   tabelas ativas, 0 sem RLS, 0 sem policy, 150 policies sem `TO` e 88 sem `WITH CHECK`** e o `audit-zod` dá **247 funções / 210 com leitura de
    corpo / 145 com Zod / 0 faltando**. Os arquivos versionados foram regenerados junto desta medição,
    mas envelhecem a cada PR: rode.
 
