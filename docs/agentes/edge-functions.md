@@ -283,3 +283,64 @@ Três invokes são dinâmicos e não aparecem em busca literal pelo nome: `src/l
 (`report-*`, `picking-*`, `receiving-*`, `packing-*`, `wave-*`, `nfe-*`, `integration-*`,
 `queue-*`, `bulk-*`, `scheduler-*`, `notification-*`): manter como roadmap, arquivar ou remover.
 Nenhuma função sai sem essa decisão.
+
+## O que há dentro das 147 sem deploy — e das 206 sem chamador (medição de 02/12/2026)
+
+As duas listas acima dizem **se** a função está no ar e **se** alguém a chama. Esta seção diz **o
+que ela tem dentro**, porque "não publicada" não quer dizer "vazia" nem "pronta". Método: régua de
+`scripts/edge-functions/medir-stubs.mjs` (`real` = executa `.from(`/`.rpc(`; `casca` = devolve o
+próprio body com selo de sucesso; `auth` = guarda de sessão sem eco; `indefinido` = nenhum dos
+três), cruzada com `inventario/estado/banco.json` e `inventario/estado/edges.json`. Nenhum `curl`
+manual: regere o inventário antes de usar estes números.
+
+As 246 funções do repo medidas hoje: **103 reais, 85 cascas, 18 de auth, 40 indefinidas**. O guard
+`node scripts/edge-stub-audit.mjs` congela as 85 cascas em `.edge-stub-baseline.json` e reprova
+casca nova ou casca publicada.
+
+### Das 147 sem deploy: 37 têm código real
+
+- **37 reais** · **85 cascas** · **25 indefinidas**.
+- As **37 reais sem deploy** (código que lê ou escreve o WMS e hoje responde 404):
+  `agv-dispatch` · `bulk-delete` · `bulk-insert` · `bulk-update` · `bulk-upsert` · `create-shipment` ·
+  `cron-daily` · `cron-weekly` · `danfe-generate` · `delete-file` · `demand-forecast` · `edi-process` ·
+  `external-db-bridge` · `generate-pdf-report` · `generate-putaway-list` · `generate-report` ·
+  `import-data` · `inventory-transfer` · `invoice-generate` · `label-print` · `merge-pdfs` ·
+  `metrics` · `nfe-process` · `nfe-validate` · `payment-create` · `pix-generate` · `queue-retry` ·
+  `receiving-confirm` · `receiving-create` · `reorder-suggestions` · `report-valuation` ·
+  `shipping-label` · `simulation-test` · `upload-file` · `upload-multiple` · `wave-optimize` ·
+  `webhook-handler`.
+- `queue-process` saiu desta lista na #513: hoje responde **501** pelo envelope em vez de marcar job
+  `completed` com resultado fabricado, então não é mais código "real" nem casca.
+- **Nenhum plano pode supor qualquer função desta lista no ar.** Publicar uma delas é deploy manual
+  (`supabase functions deploy <nome>`) e troca 404 por 500 quando a tabela que ela usa não existe.
+
+### As 206 sem chamador, por grupo de prefixo
+
+Contagem, quantas estão publicadas e o que têm dentro. A **recomendação é do engenheiro; a decisão
+é do dono** (etapa 298) — nada é removido aqui. O workflow `.github/workflows/edges-obsoletas.yml`
+é o caminho para remover, e exige `modo=aplicar` + `confirmacao=REMOVER`.
+
+| Grupo             | Qtd | Publicadas | Dentro                         | Recomendação                                         |
+| ----------------- | --- | ---------- | ------------------------------ | ---------------------------------------------------- |
+| `report-*`        | 14  | 0          | 1 real, 13 indefinidas         | arquivar 13; roadmap só `report-valuation`           |
+| `carrier-*`       | 8   | 8          | 1 real, 4 auth, 3 indefinidas  | manter (publicadas); achar o chamador perdido        |
+| `auth-*`          | 8   | 7          | 1 real, 6 auth, 1 casca        | manter; a casca publicada é risco, implementar       |
+| `generate-*`      | 8   | 1          | 4 reais, 2 cascas, 2 indef.    | roadmap (geração de PDF/etiqueta é produto)          |
+| `ai-*`            | 7   | 5          | 1 real, 6 indefinidas          | arquivar: `ai-assistant` já cobre o caso de uso      |
+| `picking-*`       | 6   | 2          | 2 reais, 4 cascas              | roadmap (fluxo vivo); arquivar as 4 cascas           |
+| `receiving-*`     | 6   | 1          | 3 reais, 3 cascas              | roadmap: 3 reais são o recebimento ponta a ponta     |
+| `wave-*`          | 6   | 2          | 3 reais, 3 cascas              | roadmap                                              |
+| `nfe-*`           | 6   | 0          | 2 reais, 4 cascas              | roadmap fiscal; arquivar as 4 cascas                 |
+| `packing-*`       | 5   | 1          | 1 real, 4 cascas               | arquivar as cascas                                   |
+| `integration-*`   | 5   | 0          | 4 cascas, 1 indefinida         | remover: genéricas, sem contrato e sem chamador      |
+| `scheduler-*`     | 4   | 0          | 4 cascas                       | remover: `pg_cron` já faz o agendamento              |
+| `notification-*`  | 4   | 0          | 3 cascas, 1 indefinida         | remover: `notifications` + `send-email-alert` cobrem |
+| `bulk-*`          | 4   | 0          | 4 reais                        | roadmap (escrita em lote, sem UI hoje)               |
+| `queue-*`         | 4   | 0          | 1 real, 2 cascas, 1 indefinida | roadmap: depende de executor por `job_type`          |
+| `upload-*`        | 3   | 1          | 3 reais                        | roadmap (Storage já existe)                          |
+| sem prefixo comum | 108 | 32         | 43 reais, 51 cascas, 9 indef.  | caso a caso; comece pelas 51 cascas                  |
+
+Soma: 98 nos grupos + 108 sem prefixo = 206 (inclui `check-permission`, que saiu do repo e segue
+publicada; as com código no repo são 205). Antes de recomendar remoção de qualquer grupo, confira
+`grep -rn 'functions/v1/' supabase/migrations/*.sql`: os crons chamam `produtos-sync`,
+`reorder-check`, `stock-alert` e `alert-expiration`, todas já na tabela das 41 com chamador.

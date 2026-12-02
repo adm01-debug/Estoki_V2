@@ -66,7 +66,6 @@ export default function AuditLogPage() {
       { key: "action", header: "Ação" },
       { key: "entity_type", header: "Entidade" },
       { key: "entity_label", header: "Detalhes" },
-      { key: "ip_address", header: "IP" },
     ],
   });
 
@@ -273,8 +272,6 @@ export default function AuditLogPage() {
                                       {
                                         id: log.id,
                                         created_at: log.created_at,
-                                        ip: log.ip_address,
-                                        agent: log.user_agent,
                                       },
                                       null,
                                       2
