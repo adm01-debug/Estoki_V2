@@ -104,27 +104,70 @@ export interface Autorizacao {
   /** `true` para cron (`x-cron-secret`) ou service role: não tem papel a checar. */
   interno: boolean;
   papeis: Papel[];
+  /** Tenant em que os papéis valem. `null` em chamada interna. */
+  tenantId: string | null;
 }
 
 /** Assinatura do leitor de papéis, para o teste trocar sem tocar na rede. */
-export type LeitorDePapeis = (userId: string) => Promise<Papel[]>;
+export type LeitorDePapeis = (userId: string, tenantId: string) => Promise<Papel[]>;
 
 /** Resolvedor do usuário da sessão; mesma razão: testar sem rede. */
 export type ResolvedorDeUsuario = (req: Request) => Promise<string | null>;
+
+/** Resolvedor do tenant da sessão. */
+export type ResolvedorDeTenant = (req: Request) => Promise<string | null>;
 
 /** Costuras de injeção. Produção não passa nenhuma e usa os padrões reais. */
 export interface SeamsAutorizacao {
   lerPapeis?: LeitorDePapeis;
   resolverUsuario?: ResolvedorDeUsuario;
+  resolverTenant?: ResolvedorDeTenant;
 }
 
-/** Papéis do usuário em `user_roles`. Lista vazia quando não tem nenhum. */
-export async function papeisDoUsuario(userId: string): Promise<Papel[]> {
+/**
+ * Tenant desta sessão, resolvido pela MESMA função que as policies de RLS usam:
+ * `public.effective_tenant_id()`, que é `COALESCE(current_tenant_id(), default_tenant_id())`
+ * (supabase/migrations/20261122134000_WMS9_fase2_tenant_isolation.sql:33-40) e aparece em 8
+ * policies da mesma migration. Resolver por outra fonte faria a guarda discordar do banco.
+ *
+ * A chamada vai com a ANON KEY mais o JWT do usuário no `Authorization`: assim o Postgres
+ * executa como `authenticated` e a função devolve o tenant DELE. Com a service role o papel
+ * seria outro e o resultado não valeria. Sem `SUPABASE_ANON_KEY` no ambiente, LANÇA -- o
+ * chamador transforma isso em 503, nunca em "pode seguir".
+ */
+export async function tenantDaSessao(req: Request): Promise<string | null> {
+  const token = tokenDoBearer(req);
+  if (!token) return null;
+  const anon = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!anon) throw new Error("SUPABASE_ANON_KEY ausente: nao da para resolver o tenant da sessao");
+  const comSessao = createClient(Deno.env.get("SUPABASE_URL")!, anon, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data, error } = await comSessao.rpc("effective_tenant_id");
+  if (error) throw error;
+  return (data as string | null) ?? null;
+}
+
+/**
+ * Papéis do usuário NO TENANT informado. Lista vazia quando não tem nenhum lá.
+ *
+ * O filtro por tenant não é zelo: sem ele esta função era escalada de privilégio entre
+ * tenants. O client é `service_role`, que ignora RLS, então `.eq("user_id", userId)` sozinho
+ * devolvia os papéis do usuário em TODOS os tenants -- e `papelSuficiente` concedia admin a
+ * quem é admin em qualquer outro. Como a função chamadora segue agindo com `service_role`, a
+ * RLS também não barrava a escrita depois. `user_roles.tenant_id` é NOT NULL
+ * (src/integrations/supabase/types.ts, Row de user_roles).
+ */
+export async function papeisDoUsuario(userId: string, tenantId: string): Promise<Papel[]> {
   const admin = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
   );
-  const { data, error } = await admin.from("user_roles").select("role").eq("user_id", userId);
+  const { data, error } = await admin
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("tenant_id", tenantId);
   if (error) throw error;
   return ((data ?? []) as { role: Papel }[]).map((linha) => linha.role);
 }
@@ -157,21 +200,34 @@ export async function exigirPapel(
   seams: SeamsAutorizacao = {}
 ): Promise<Autorizacao | Response> {
   if (veioDoCron(req) || veioDoInterno(req)) {
-    return { userId: null, interno: true, papeis: [] };
+    return { userId: null, interno: true, papeis: [], tenantId: null };
   }
   const resolver = seams.resolverUsuario ?? usuarioDaSessao;
   const userId = await resolver(req);
   if (!userId) return semSessao(req);
+
+  // O papel vale POR TENANT: sem este passo, admin de um tenant passava a guarda de admin em
+  // qualquer outro (o leitor usa service_role e ignora RLS).
+  let tenantId: string | null;
+  try {
+    tenantId = await (seams.resolverTenant ?? tenantDaSessao)(req);
+  } catch (e) {
+    console.error("[auth] falha ao resolver o tenant da sessao", e);
+    return erro(req, 503, CODIGOS.DEPENDENCY_ERROR, "Não foi possível verificar a permissão");
+  }
+  // Sem tenant resolvido não há escopo em que o papel valha: nega.
+  if (!tenantId) return semPermissao(req, papeis, "Sessão sem tenant resolvido");
+
   let doUsuario: Papel[];
   try {
-    doUsuario = await (seams.lerPapeis ?? papeisDoUsuario)(userId);
+    doUsuario = await (seams.lerPapeis ?? papeisDoUsuario)(userId, tenantId);
   } catch (e) {
     // Falha de leitura NÃO vira "pode seguir": nega e registra.
     console.error("[auth] falha ao ler papel do usuario", e);
     return erro(req, 503, CODIGOS.DEPENDENCY_ERROR, "Não foi possível verificar a permissão");
   }
   if (!papelSuficiente(doUsuario, papeis)) return semPermissao(req, papeis);
-  return { userId, interno: false, papeis: doUsuario };
+  return { userId, interno: false, papeis: doUsuario, tenantId };
 }
 
 /** Atalho para a guarda mais usada: só `admin`. */
