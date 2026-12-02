@@ -126,7 +126,7 @@ O teste correto é: toda linha que a branch **adicionou** está presente na vers
 
 ### Resultado
 
-**73 branches remotas → 18.** Apagadas **55**, todas com prova registrada acima.
+**74 branches remotas → 18.** Apagadas **56**, todas com prova registrada acima.
 
 ### O que NÃO foi apagado, e por quê
 
@@ -183,6 +183,7 @@ O teste correto é: toda linha que a branch **adicionou** está presente na vers
 - `claude/docs-auditoria-idx705-725-261129-1711`
 - `claude/docs-auditoria-idx753-762-261129-1705`
 - `claude/docs-auditoria-idx77-109-261129-1623`
+- `claude/docs-auditoria-idx783-793-261129-1711`
 - `claude/docs-auditoria-inv193-202-261129-1545`
 - `claude/docs-auditoria-inv203-212-261129-1551`
 - `claude/docs-auditoria-lente-advogado-261129-1637`
