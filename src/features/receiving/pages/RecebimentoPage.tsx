@@ -21,6 +21,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { haptics } from "@/utils/haptics";
+import { useAuth } from "@/contexts/AuthContext";
 import AppLayout from "@/components/layout/AppLayout";
 import { BasePageTemplate } from "@/components/templates/BasePageTemplate";
 import { Button } from "@/components/ui/button";
@@ -74,6 +75,17 @@ const FILTRO_ITEM_ATIVO_CLASS = "bg-background text-foreground shadow-xs";
 
 export default function RecebimentoPage() {
   const navigate = useNavigate();
+  // INSERT e UPDATE em lotes sao de admin/supervisor pela RLS
+  // (supabase/migrations/20260516140930_06010ed1-5d32-4d8d-9c17-6c2c9a3a68b6.sql:38-46) — e
+  // o INSERT em nfe_documents/nfe_items, que o ImportarNFDialog grava (ImportarNFDialog.tsx:82
+  // e :109), e admin/supervisor por outra policy
+  // (supabase/migrations/20260317222315_eba763e3-4ed6-47d3-a81e-978955f1bbee.sql:61-63).
+  // A lista e a busca continuam visiveis para todos: o SELECT de lotes nao e restrito. O que
+  // some para quem nao pode registrar sao as portas de escrita: os dois dialogos do header e
+  // a ida para a tela de conferencia, que faz UPDATE em lotes
+  // (ConferenciaRecebimento.tsx:177-178).
+  const { role } = useAuth();
+  const podeRegistrar = role === "admin" || role === "supervisor";
   const [searchParams, setSearchParams] = useSearchParams();
   const { recebimentos, isLoading, error } = useRecebimentos();
 
@@ -164,10 +176,16 @@ export default function RecebimentoPage() {
         title="Recebimento"
         description="Gestão de entrada de mercadorias, conferência e integração com estoque."
         headerActions={
-          <div className="flex gap-2">
-            <ImportarNFDialog />
-            <NovoRecebimentoDialog />
-          </div>
+          podeRegistrar ? (
+            <div className="flex gap-2">
+              <ImportarNFDialog />
+              <NovoRecebimentoDialog />
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Registrar recebimento e conferir nota exigem perfil de supervisor.
+            </p>
+          )
         }
       >
         <div className="space-y-6">
@@ -318,11 +336,18 @@ export default function RecebimentoPage() {
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.1 + Math.min(index, 10) * 0.05 }}
-                    onClick={() => {
-                      haptics.light();
-                      navigate(`/recebimento/${item.id}`);
-                    }}
-                    className="group cursor-pointer rounded-2xl border border-border/50 bg-card p-5 shadow-xs transition-all will-change-transform content-visibility-auto hover:border-primary/30 hover:bg-card/80 hover:shadow-md active:scale-[0.98]"
+                    onClick={
+                      podeRegistrar
+                        ? () => {
+                            haptics.light();
+                            navigate(`/recebimento/${item.id}`);
+                          }
+                        : undefined
+                    }
+                    className={cn(
+                      "group rounded-2xl border border-border/50 bg-card p-5 shadow-xs transition-all will-change-transform content-visibility-auto hover:border-primary/30 hover:bg-card/80 hover:shadow-md",
+                      podeRegistrar && "cursor-pointer active:scale-[0.98]"
+                    )}
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0 flex-1">
@@ -425,20 +450,22 @@ export default function RecebimentoPage() {
                                   <ArrowRightCircle className="h-3.5 w-3.5" />
                                 </div>
                               </div>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-7 p-1 px-2 text-[9px] font-black uppercase transition-all hover:bg-primary/10 hover:text-primary"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  navigate(`/recebimento/conferencia/${item.id}`);
-                                }}
-                              >
-                                {item.status === "divergencia"
-                                  ? "Resolver Divergência"
-                                  : "Continuar"}
-                                <ChevronRight className="ml-1 h-3 w-3" />
-                              </Button>
+                              {podeRegistrar && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-7 p-1 px-2 text-[9px] font-black uppercase transition-all hover:bg-primary/10 hover:text-primary"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    navigate(`/recebimento/conferencia/${item.id}`);
+                                  }}
+                                >
+                                  {item.status === "divergencia"
+                                    ? "Resolver Divergência"
+                                    : "Continuar"}
+                                  <ChevronRight className="ml-1 h-3 w-3" />
+                                </Button>
+                              )}
                             </div>
                           </div>
                         )}

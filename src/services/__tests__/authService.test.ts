@@ -37,6 +37,19 @@ describe("authService.getRole fail-closed", () => {
     await expect(authService.getRole("user-1")).resolves.toBeNull();
   });
 
+  it("tenta de novo e devolve a role quando a 1a leitura falha por erro transitorio", async () => {
+    const eq = vi
+      .fn()
+      .mockResolvedValueOnce({ data: null, error: new Error("rede instavel") })
+      .mockResolvedValueOnce({ data: [{ role: "supervisor" }], error: null });
+    (supabase.from as unknown as { mockReturnValue: (v: unknown) => void }).mockReturnValue(
+      roleChain({ eq })
+    );
+
+    await expect(authService.getRole("user-1")).resolves.toBe("supervisor");
+    expect(eq).toHaveBeenCalledTimes(2);
+  });
+
   it("retorna role legitima quando existe", async () => {
     const mock = roleChain({
       eq: vi.fn().mockResolvedValue({ data: [{ role: "admin" }], error: null }),

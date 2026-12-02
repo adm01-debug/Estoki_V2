@@ -3,6 +3,7 @@ import { Route } from "react-router-dom";
 import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
 import { LoadingFallback } from "@/components/common/LoadingFallback";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { RoleRoute } from "@/components/auth/RoleRoute";
 import { RouteErrorBoundary } from "@/components/common/RouteErrorBoundary";
 
 // Customers & Orders
@@ -43,98 +44,112 @@ const Etiquetas = lazy(() => import("@/pages/Etiquetas"));
 export const featureRoutes = (
   <>
     {/* Customers & Orders */}
-    <Route
-      path="categorias"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <CategoriesPage />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="clientes"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <CustomersPage />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="clientes/:id"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="form" />}>
-            <CustomerDetailPage />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="pedidos"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <OrdersPage />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="pedidos/:id"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="form" />}>
-            <OrderDetailPage />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="seriais"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <SerialsPage />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="armazens"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <WarehousesPage />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="dashboard-gerencial"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
-            <MultiWarehouseDashboardPage />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="armazens/:id"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="form" />}>
-            <WarehouseDetailPage />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
+    {/* Cadastro e gestao: categorias (etapa 074), clientes e pedidos (etapa 112) */}
+    <Route element={<RoleRoute allowedRoles={["admin", "supervisor"]} />}>
+      <Route
+        path="categorias"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <CategoriesPage />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="clientes"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <CustomersPage />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="clientes/:id"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="form" />}>
+              <CustomerDetailPage />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="pedidos"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <OrdersPage />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="pedidos/:id"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="form" />}>
+              <OrderDetailPage />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+    </Route>
+    {/* Operacao de armazem: exige papel (etapa 112) */}
+    <Route element={<RoleRoute allowedRoles={["operador", "supervisor", "admin"]} />}>
+      <Route
+        path="seriais"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <SerialsPage />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+    </Route>
+    {/* Armazens (etapa 074) e painel gerencial (etapa 112) */}
+    <Route element={<RoleRoute allowedRoles={["admin", "supervisor"]} />}>
+      <Route
+        path="armazens"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <WarehousesPage />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="dashboard-gerencial"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
+              <MultiWarehouseDashboardPage />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="armazens/:id"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="form" />}>
+              <WarehouseDetailPage />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+    </Route>
 
     {/* User */}
+    {/* Sem papel de proposito (etapa 112): /configuracoes, /perfil, /ajuda e /notificacoes sao
+        telas que todo papel precisa; exigir papel aqui tranca o usuario fora do proprio cadastro.
+        /configuracoes e preferencia PESSOAL e nao toca o banco (le e grava so localStorage,
+        Configuracoes.tsx:55 e :71), e e aberta pelo menu do usuario
+        (components/layout/header/UserMenu.tsx:80), que nao filtra papel. */}
     <Route
       path="configuracoes"
       element={
@@ -175,6 +190,8 @@ export const featureRoutes = (
         </RouteErrorBoundary>
       }
     />
+    {/* Sem papel de proposito (etapa 112): /gamificacao e /assistente-ia ficam abertas a
+        qualquer autenticado. */}
     <Route
       path="gamificacao"
       element={
@@ -195,16 +212,19 @@ export const featureRoutes = (
         </RouteErrorBoundary>
       }
     />
-    <Route
-      path="import-export"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <ImportExport />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
+    {/* Importacao/exportacao em massa: escrita (etapa 074) */}
+    <Route element={<RoleRoute allowedRoles={["admin", "supervisor"]} />}>
+      <Route
+        path="import-export"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <ImportExport />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+    </Route>
     <Route
       path="automacoes"
       element={
@@ -217,16 +237,19 @@ export const featureRoutes = (
         </RouteErrorBoundary>
       }
     />
-    <Route
-      path="dashboard-realtime"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
-            <DashboardTempoReal />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
+    {/* Painel gerencial: exige papel (etapa 112) */}
+    <Route element={<RoleRoute allowedRoles={["admin", "supervisor"]} />}>
+      <Route
+        path="dashboard-realtime"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
+              <DashboardTempoReal />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+    </Route>
     <Route
       path="relatorios-agendados"
       element={
@@ -263,6 +286,7 @@ export const featureRoutes = (
         </RouteErrorBoundary>
       }
     />
+    {/* Sem papel de proposito (etapa 112): /modo-offline fica aberta a qualquer autenticado. */}
     <Route
       path="modo-offline"
       element={
@@ -273,26 +297,32 @@ export const featureRoutes = (
         </RouteErrorBoundary>
       }
     />
-    <Route
-      path="enderecamento"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
-            <EndereçamentoAutomatico />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="transportadoras"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <IntegracaoTransportadoras />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
+    {/* Operacao de armazem: exige papel (etapa 112) */}
+    <Route element={<RoleRoute allowedRoles={["operador", "supervisor", "admin"]} />}>
+      <Route
+        path="enderecamento"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
+              <EndereçamentoAutomatico />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+    </Route>
+    {/* Cadastro e gestao: exige papel (etapa 112) */}
+    <Route element={<RoleRoute allowedRoles={["admin", "supervisor"]} />}>
+      <Route
+        path="transportadoras"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <IntegracaoTransportadoras />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+    </Route>
     <Route
       path="previsao-demanda"
       element={
@@ -305,17 +335,21 @@ export const featureRoutes = (
         </RouteErrorBoundary>
       }
     />
-    <Route
-      path="etiquetas"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="form" />}>
-            <Etiquetas />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
+    {/* Operacao de armazem: exige papel (etapa 112) */}
+    <Route element={<RoleRoute allowedRoles={["operador", "supervisor", "admin"]} />}>
+      <Route
+        path="etiquetas"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="form" />}>
+              <Etiquetas />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+    </Route>
 
+    {/* Sem papel de proposito (etapa 112): o catch-all nunca entra em grupo de papel. */}
     <Route
       path="*"
       element={
