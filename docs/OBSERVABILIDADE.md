@@ -178,9 +178,15 @@ credencial → `401`. Instrumentada com `withLogging`, emitindo `db_alert.checke
   -H "Authorization: Bearer $METRICS_TOKEN" -H 'content-type: application/json' -d '{}'
 ```
 
-> `pg_cron`/`pg_net` não estão habilitados neste projeto — por isso o agendamento é externo
-> (cron, GitHub Actions `schedule` ou Grafana Agent). A função é idempotente: execuções extras
-> apenas geram snapshots, nunca alertas duplicados.
+> **Correção (medido em produção em 02/12/2026):** `pg_cron` **1.6.4** e `pg_net` **0.20.4** estão
+> instalados (`select extname, extversion from pg_extension`), e há **6 jobs ativos** em `cron.job`
+> — `alert-expiration-daily` (`0 7 * * *`), `dashboard-mv-refresh` (`20 7 * * *`),
+> `db-health-check` (`@hourly`), `produtos-sync-catalogo` (`*/30 * * * *`),
+> `reorder-check-daily` (`30 6 * * *`) e `stock-alert-daily` (`45 6 * * *`), com **519 execuções
+> em 7 dias e 0 falhas** (`cron.job_run_details`). O texto acima dizia o contrário e induzia a
+> montar agendamento externo para algo que o banco já agenda. O cron externo acima continua
+> valendo como alternativa, não como necessidade. A função é idempotente: execuções extras apenas
+> geram snapshots, nunca alertas duplicados.
 
 ### Testes
 
