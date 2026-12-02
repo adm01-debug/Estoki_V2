@@ -280,5 +280,52 @@
       "grande": "Large",
       "muitoGrande": "Extra large"
     }
+  },
+  "fluxo": {
+    "fila": {
+      "proximo": "Next item: {{item}}",
+      "vazia": "The queue is empty — nothing pending.",
+      "voltarLista": "Back to list"
+    },
+    "lista": {
+      "rascunhoLocal": "Draft on this device",
+      "retomar": "Resume"
+    },
+    "pendencias": {
+      "titulo": "{{count}} item left before you can continue",
+      "titulo_other": "{{count}} items left before you can continue",
+      "volume": "Check volume {{numero}}",
+      "amostragem": "Confirm the statistical sampling",
+      "fotos": "Add an overall photo and a label photo"
+    },
+    "picking": {
+      "abrirScanner": "Open the barcode reader",
+      "tituloScanner": "Scan the product code",
+      "tituloDivergencia": "Record a quantity discrepancy?",
+      "descricaoDivergencia": "You picked {{coletado}} of {{pedido}} units. Confirming saves the task as a discrepancy.",
+      "confirmarDivergencia": "Record discrepancy",
+      "corrigirQuantidade": "Fix the quantity",
+      "avisoDivergencia": "Different from the requested quantity ({{pedido}}). Confirming will record a discrepancy.",
+      "divergenciaRegistrada": "Discrepancy recorded: {{coletado}} of {{pedido}} units.",
+      "proximaPosicao": "Next location on the route: {{posicao}}",
+      "descricaoScanner": "Point the camera at the product code. Expected: {{esperado}}."
+    },
+    "rascunho": {
+      "titulo": "There is an unsent draft",
+      "descricao": "Saved on this device at {{quando}}.",
+      "retomar": "Resume",
+      "comecarDeNovo": "Start over"
+    },
+    "revisao": {
+      "titulo": "Review before confirming",
+      "legenda": "What was checked compared with what was expected",
+      "campo": "Field",
+      "conferido": "Checked / expected",
+      "delta": "Difference",
+      "quantidade": "Quantity",
+      "peso": "Weight",
+      "embalagem": "Packaging",
+      "volumes": "Volumes checked"
+    }
   }
 }

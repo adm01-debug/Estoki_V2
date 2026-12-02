@@ -247,6 +247,17 @@ export const wmsRoutes = (
           </RouteErrorBoundary>
         }
       />
+      {/* U-014: a execucao da coleta tem URL propria, para recarregar e voltar sem perder a tarefa. */}
+      <Route
+        path="picking/:taskId"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <PickingPage />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
       <Route
         path="putaway"
         element={

@@ -4,8 +4,9 @@ import { RecebimentoCharts } from "@/components/charts/WMSModuleCharts";
 import { SEO } from "@/components/common/SEO";
 import { PageLoader, ErrorState } from "@/components/common/AsyncStates";
 import { EmptyState } from "@/components/common/EmptyState";
-import { useState, useEffect, useMemo } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   Plus,
   Search,
@@ -19,7 +20,10 @@ import {
   XCircle,
   ArrowRightCircle,
   ShieldCheck,
+  History,
 } from "lucide-react";
+import { FiltroRolavel } from "@/components/common/FiltroRolavel";
+import { lerRascunho } from "@/hooks/useDraft";
 import { haptics } from "@/utils/haptics";
 import { useAuth } from "@/contexts/AuthContext";
 import AppLayout from "@/components/layout/AppLayout";
@@ -66,6 +70,9 @@ const statusConfig: Record<
   cancelado: { label: "Cancelado", variant: "destructive", icon: <XCircle className="h-3 w-3" /> },
 };
 
+/** Linha de onde o operador saiu, para o retorno realçar a mesma posição da lista (U-032). */
+const CHAVE_ULTIMO_ABERTO = "estoki:recebimento:ultimoAberto";
+
 // Filtro de status é segmented control: `role="group"` + `aria-pressed` por
 // botão. As classes replicam o `TabsTrigger` que existia aqui (mesmo visual),
 // mas sem o `aria-controls` órfão que o Radix Tabs gerava sem `TabsContent`.
@@ -85,6 +92,8 @@ export default function RecebimentoPage() {
   // a ida para a tela de conferencia, que faz UPDATE em lotes
   // (ConferenciaRecebimento.tsx:177-178).
   const { role } = useAuth();
+  const { t } = useTranslation();
+  const location = useLocation();
   const podeRegistrar = role === "admin" || role === "supervisor";
   const [searchParams, setSearchParams] = useSearchParams();
   const { recebimentos, isLoading, error } = useRecebimentos();
@@ -117,6 +126,54 @@ export default function RecebimentoPage() {
       return matchesSearch && matchesStatus;
     });
   }, [items, searchTerm, statusFilter]);
+
+  // U-140: lote com rascunho local de conferencia (U-128) ganha marca de "em andamento" na
+  // linha, porque o status `em_conferencia` do banco e global e nao diz que a conferencia
+  // parada no meio e deste operador, neste navegador.
+  const idsComRascunho = useMemo(() => {
+    const comRascunho = new Set<string>();
+    for (const item of filteredItems as any[]) {
+      if (lerRascunho(`conferencia:${item.id}`)) comRascunho.add(item.id);
+    }
+    return comRascunho;
+  }, [filteredItems]);
+
+  // U-032: ao voltar da ficha/conferencia, rola ate a linha de origem e a realca por 2s, em vez
+  // de devolver o operador ao topo de uma lista longa.
+  const [idRealcado, setIdRealcado] = useState<string | null>(null);
+  const jaRolou = useRef(false);
+
+  useEffect(() => {
+    if (jaRolou.current || filteredItems.length === 0) return;
+    const doState = (location.state as { fromId?: string } | null)?.fromId;
+    const guardado = (() => {
+      try {
+        return window.sessionStorage.getItem(CHAVE_ULTIMO_ABERTO);
+      } catch {
+        return null;
+      }
+    })();
+    const alvo = doState ?? guardado;
+    if (!alvo) return;
+    jaRolou.current = true;
+    try {
+      window.sessionStorage.removeItem(CHAVE_ULTIMO_ABERTO);
+    } catch {
+      // sessionStorage bloqueado: o realce simplesmente nao persiste entre telas.
+    }
+    document.getElementById(`recebimento-${alvo}`)?.scrollIntoView({ block: "center" });
+    setIdRealcado(alvo);
+    const timer = window.setTimeout(() => setIdRealcado(null), 2000);
+    return () => window.clearTimeout(timer);
+  }, [filteredItems, location.state]);
+
+  const lembrarOrigem = (itemId: string) => {
+    try {
+      window.sessionStorage.setItem(CHAVE_ULTIMO_ABERTO, itemId);
+    } catch {
+      // Sem sessionStorage sobra o `state: { fromId }` da navegacao.
+    }
+  };
 
   const contagens = useMemo(() => {
     const counts = {
@@ -218,7 +275,8 @@ export default function RecebimentoPage() {
             </motion.div>
           )}
 
-          <div
+          {/* U-114: barra rolável com scroll-snap, setas decorativas e foco sempre à vista. */}
+          <FiltroRolavel
             role="group"
             aria-label="Filtrar recebimentos por status"
             className="scrollbar-hide flex h-10 w-full flex-nowrap items-center justify-start gap-1 overflow-x-auto rounded-xl bg-muted/30 p-1"
@@ -304,7 +362,7 @@ export default function RecebimentoPage() {
                 {contagens.divergencia}
               </Badge>
             </button>
-          </div>
+          </FiltroRolavel>
 
           <div className="grid gap-3">
             {filteredItems.length === 0 ? (
@@ -333,6 +391,7 @@ export default function RecebimentoPage() {
                 return (
                   <motion.div
                     key={item.id}
+                    id={`recebimento-${item.id}`}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.1 + Math.min(index, 10) * 0.05 }}
@@ -340,13 +399,15 @@ export default function RecebimentoPage() {
                       podeRegistrar
                         ? () => {
                             haptics.light();
-                            navigate(`/recebimento/${item.id}`);
+                            lembrarOrigem(item.id);
+                            navigate(`/recebimento/${item.id}`, { state: { fromId: item.id } });
                           }
                         : undefined
                     }
                     className={cn(
                       "group rounded-2xl border border-border/50 bg-card p-5 shadow-xs transition-all will-change-transform content-visibility-auto hover:border-primary/30 hover:bg-card/80 hover:shadow-md",
-                      podeRegistrar && "cursor-pointer active:scale-[0.98]"
+                      podeRegistrar && "cursor-pointer active:scale-[0.98]",
+                      idRealcado === item.id && "border-primary ring-2 ring-primary/40"
                     )}
                   >
                     <div className="flex items-start justify-between gap-4">
@@ -376,6 +437,16 @@ export default function RecebimentoPage() {
                           {item.pedido_compra && (
                             <Badge variant="outline" className="text-[10px] font-medium opacity-70">
                               PC: {item.pedido_compra}
+                            </Badge>
+                          )}
+                          {/* U-140: rascunho local desta conferencia, deste navegador. */}
+                          {idsComRascunho.has(item.id) && (
+                            <Badge
+                              variant="outline"
+                              className="gap-1 border-primary/40 text-[10px] font-bold text-primary"
+                            >
+                              <History aria-hidden="true" className="h-3 w-3" />
+                              {t("fluxo.lista.rascunhoLocal")}
                             </Badge>
                           )}
                         </div>
@@ -457,12 +528,17 @@ export default function RecebimentoPage() {
                                   className="h-7 p-1 px-2 text-[9px] font-black uppercase transition-all hover:bg-primary/10 hover:text-primary"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    navigate(`/recebimento/conferencia/${item.id}`);
+                                    lembrarOrigem(item.id);
+                                    navigate(`/recebimento/conferencia/${item.id}`, {
+                                      state: { fromId: item.id },
+                                    });
                                   }}
                                 >
-                                  {item.status === "divergencia"
-                                    ? "Resolver Divergência"
-                                    : "Continuar"}
+                                  {idsComRascunho.has(item.id)
+                                    ? t("fluxo.lista.retomar")
+                                    : item.status === "divergencia"
+                                      ? "Resolver Divergência"
+                                      : "Continuar"}
                                   <ChevronRight className="ml-1 h-3 w-3" />
                                 </Button>
                               )}

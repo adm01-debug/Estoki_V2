@@ -1,5 +1,6 @@
-import { useState, useEffect, useMemo } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,18 +35,35 @@ import { ChecklistCard } from "../components/formulario/ChecklistCard";
 import { ResultadoInspecaoCard } from "../components/formulario/ResultadoInspecaoCard";
 import { checklistItems } from "../components/formulario/constants";
 import { VolumeContagem, VolumeData } from "../components/VolumeContagem";
-import { StepProgress } from "@/components/common/StepProgress";
+import { PersistentStepper } from "@/components/molecules/navigation/PersistentStepper";
 import { LeaveGuard } from "@/components/common/LeaveGuard";
+import { PendenciasEtapa, type Pendencia } from "@/components/common/PendenciasEtapa";
+import { ProximoItemFila } from "@/components/common/ProximoItemFila";
+import { RetomarRascunhoBanner } from "@/components/common/RetomarRascunhoBanner";
+import { useDraft } from "@/hooks/useDraft";
+import {
+  flowFinish,
+  flowStart,
+  flowStep,
+  formatarSegundos,
+  percentisFluxo,
+} from "@/lib/flowTelemetry";
+import { getStatus } from "../components/formulario/triagemHelpers";
 import { VisualDefectTagging } from "../components/formulario/VisualDefectTagging";
 import { RepairControlWorkflow } from "../components/formulario/RepairControlWorkflow";
 import { consertoService } from "../services/consertoService";
 
+const TOTAL_ETAPAS = 5;
+
 export default function FormularioTriagem() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { triagens, isLoading: triagensLoading, updateTriagem } = useTriagens();
 
   const {
+    elapsedSeconds,
     formattedTime,
     isRunning,
     start: iniciarTimer,
@@ -65,7 +83,7 @@ export default function FormularioTriagem() {
   const [triagem, setTriagem] = useState<any>(null);
   const [loadingTriagem, setLoadingTriagem] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [activeStep, setActiveStep] = useState(0);
+  const [concluida, setConcluida] = useState(false);
   const [checklist, setChecklist] = useState<Record<string, boolean>>({});
   const [observacoes, setObservacoes] = useState("");
   const [quantidadeAprovada, setQuantidadeAprovada] = useState(0);
@@ -87,7 +105,29 @@ export default function FormularioTriagem() {
   const [volumes, setVolumes] = useState<VolumeData[]>([]);
   const [missingReported, setMissingReported] = useState(false);
   const [defectCategory, setDefectCategory] = useState<string>("funcional");
-  const [productivity, setProductivity] = useState({ itemsPerHour: 0, efficiency: 100 });
+
+  // U-015: a etapa vive na URL (`?etapa=`), nao em `useState`. Assim recarregar a pagina,
+  // compartilhar o link ou usar o Voltar do navegador mantem o operador na mesma fase.
+  const activeStep = useMemo(() => {
+    const bruto = Number.parseInt(searchParams.get("etapa") ?? "", 10);
+    if (!Number.isFinite(bruto)) return 0;
+    return Math.min(TOTAL_ETAPAS - 1, Math.max(0, bruto));
+  }, [searchParams]);
+
+  const setActiveStep = useCallback(
+    (proxima: number) => {
+      const destino = Math.min(TOTAL_ETAPAS - 1, Math.max(0, proxima));
+      setSearchParams(
+        (atual) => {
+          const params = new URLSearchParams(atual);
+          params.set("etapa", String(destino));
+          return params;
+        },
+        { preventScrollReset: true }
+      );
+    },
+    [setSearchParams]
+  );
 
   const quantidadeTotal =
     (triagem as any)?.lotes?.quantidade_inicial || (triagem as any)?.quantidade_total || 100;
@@ -130,6 +170,58 @@ export default function FormularioTriagem() {
       pararTimer();
     };
   }, [id, triagens]);
+
+  // U-137: proximo item da fila = proxima triagem ainda em andamento, na ordem da lista.
+  const proximaTriagem = useMemo(
+    () =>
+      (triagens as any[]).find(
+        (candidata) => candidata.id !== id && getStatus(candidata) === "em_andamento"
+      ) ?? null,
+    [triagens, id]
+  );
+
+  const irParaProximaTriagem = useCallback(() => {
+    if (proximaTriagem) navigate(`/triagem/${proximaTriagem.id}`, { replace: true });
+  }, [navigate, proximaTriagem]);
+
+  // U-128: rascunho local do laudo. Sem isso os 20+ `useState` desta tela viviam so em memoria
+  // e qualquer saida (F5, troca de tela, sessao caida) jogava o preenchimento fora.
+  const dadosRascunho = useMemo(
+    () => ({
+      checklist,
+      observacoes,
+      quantidadeAprovada,
+      quantidadeReprovada,
+      quantidadeConserto,
+      defectCategory,
+      volumes,
+    }),
+    [
+      checklist,
+      observacoes,
+      quantidadeAprovada,
+      quantidadeReprovada,
+      quantidadeConserto,
+      defectCategory,
+      volumes,
+    ]
+  );
+
+  const rascunho = useDraft(id ? `triagem:${id}` : null, dadosRascunho);
+
+  const aplicarRascunho = useCallback(() => {
+    const dados = rascunho.rascunhoSalvo?.dados;
+    if (!dados) return;
+    setChecklist(dados.checklist ?? {});
+    setObservacoes(dados.observacoes ?? "");
+    setQuantidadeAprovada(dados.quantidadeAprovada ?? 0);
+    setQuantidadeReprovada(dados.quantidadeReprovada ?? 0);
+    setQuantidadeConserto(dados.quantidadeConserto ?? 0);
+    setDefectCategory(dados.defectCategory ?? "funcional");
+    if (Array.isArray(dados.volumes) && dados.volumes.length > 0) setVolumes(dados.volumes);
+    setHasChanges(true);
+    rascunho.ignorarRascunho();
+  }, [rascunho]);
 
   const handleChecklistChange = (itemId: string, checked: boolean) => {
     setHasChanges(true);
@@ -216,6 +308,11 @@ export default function FormularioTriagem() {
         }
       }
 
+      // U-128: o laudo foi gravado, o rascunho local nao serve mais para nada.
+      rascunho.descartar();
+      flowFinish("triagem", id, resultado);
+      setConcluida(true);
+
       if (resultado === "aprovado") {
         setShowCelebration(true);
         // Play success haptics
@@ -225,7 +322,11 @@ export default function FormularioTriagem() {
           description: `Você ganhou +50 XP e Badge de Acuracidade! Tempo: ${formattedTime}`,
           icon: <Trophy className="h-4 w-4 text-yellow-500" />,
         });
-        setTimeout(() => navigate("/triagem"), 3000);
+        // U-137: com fila, quem decide o destino e o operador (botao "Proximo item"); sem fila,
+        // volta sozinho — e com `replace`, para o Voltar nao reabrir o laudo ja finalizado (U-008).
+        if (!proximaTriagem) {
+          setTimeout(() => navigate("/triagem", { replace: true }), 3000);
+        }
       } else {
         haptics.error();
         toast.error("Triagem reprovada", {
@@ -236,7 +337,8 @@ export default function FormularioTriagem() {
               : `Tempo: ${formattedTime}`,
           icon: <XCircle className="h-4 w-4" />,
         });
-        navigate("/triagem");
+        // U-138: reprovar tambem oferece o proximo item; sem fila, volta a lista com `replace`.
+        if (!proximaTriagem) navigate("/triagem", { replace: true });
       }
     } catch {
       toast.error("Erro ao finalizar", {
@@ -273,6 +375,69 @@ export default function FormularioTriagem() {
         return false;
     }
   }, [activeStep, volumes, amostragemConfirmada, checklist, fotos]);
+
+  // U-166: marcacao do fluxo longo (inicio, cada etapa, fim) para medir p50/p90 por etapa.
+  useEffect(() => {
+    if (id) flowStart("triagem", id);
+  }, [id]);
+
+  useEffect(() => {
+    if (!id) return;
+    flowStep("triagem", activeStep, steps[activeStep]?.label ?? String(activeStep));
+    // `steps` e literal reconstruido a cada render; depender dele reemitiria o evento sem troca.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeStep, id]);
+
+  // U-133: o que falta para avancar, item por item, com link para o campo.
+  const pendencias = useMemo<Pendencia[]>(() => {
+    switch (activeStep) {
+      case 0:
+        return volumes
+          .filter((volume) => !volume.conferido)
+          .map((volume) => ({
+            id: `volume-${volume.id}`,
+            rotulo: t("fluxo.pendencias.volume", { numero: volume.numero }),
+            seletor: "#etapa-triagem-0",
+          }));
+      case 1:
+        return amostragemConfirmada
+          ? []
+          : [
+              {
+                id: "amostragem",
+                rotulo: t("fluxo.pendencias.amostragem"),
+                seletor: "#etapa-triagem-1",
+              },
+            ];
+      case 2:
+        return checklistItems
+          .filter((item) => checklist[item.id] !== true)
+          .map((item) => ({
+            id: item.id,
+            rotulo: item.label,
+            seletor: "#etapa-triagem-2",
+          }));
+      case 3:
+        return requisitosAtendidos
+          ? []
+          : [
+              {
+                id: "fotos",
+                rotulo: t("fluxo.pendencias.fotos"),
+                seletor: "#etapa-triagem-3",
+              },
+            ];
+      default:
+        return [];
+    }
+  }, [activeStep, volumes, amostragemConfirmada, checklist, requisitosAtendidos, t]);
+
+  // U-134: takt medido (tempo decorrido / itens inspecionados) e tempo estimado pela mediana das
+  // triagens anteriores desta sessao. Antes eram as constantes "0:42" e "08:15" na etapa 4.
+  const itensInspecionados = quantidadeAprovada + quantidadeReprovada;
+  const taktMedido =
+    itensInspecionados > 0 ? Math.round(elapsedSeconds / itensInspecionados) : null;
+  const estimativaP50 = percentisFluxo("triagem").p50;
 
   if (loadingTriagem || triagensLoading) {
     return (
@@ -317,9 +482,17 @@ export default function FormularioTriagem() {
 
   return (
     <AppLayout title="Formulário de Triagem" showBack>
-      <LeaveGuard hasChanges={hasChanges} />
+      <LeaveGuard hasChanges={hasChanges && !concluida} />
+      {/* U-130: stepper sticky, igual ao da conferencia; o `StepProgress` rolava para fora da tela. */}
+      <PersistentStepper steps={steps} currentStep={currentStep} />
       <div className="mx-auto max-w-4xl space-y-6 p-4">
-        <StepProgress steps={steps} currentStep={currentStep} className="mb-8" />
+        {rascunho.rascunhoSalvo && !concluida && (
+          <RetomarRascunhoBanner
+            salvoEm={rascunho.rascunhoSalvo.salvoEm}
+            onRetomar={aplicarRascunho}
+            onDescartar={rascunho.descartar}
+          />
+        )}
         <TriagemHeaderCard
           id={id}
           loteId={triagem.lote_id}
@@ -329,8 +502,8 @@ export default function FormularioTriagem() {
           isRunning={isRunning}
           onPausar={pausarTimer}
           onIniciar={iniciarTimer}
-          taktTime={activeStep === 4 ? "0:42" : "---"}
-          tempoEstimado={activeStep === 4 ? "08:15" : "---"}
+          taktTime={formatarSegundos(taktMedido) ?? "---"}
+          tempoEstimado={formatarSegundos(estimativaP50) ?? "---"}
         />
 
         {/* Operator HUD - Real-time stats */}
@@ -367,6 +540,7 @@ export default function FormularioTriagem() {
             {activeStep === 0 && (
               <motion.div
                 key="step-0"
+                id="etapa-triagem-0"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
@@ -428,6 +602,7 @@ export default function FormularioTriagem() {
             {activeStep === 1 && (
               <motion.div
                 key="step-1"
+                id="etapa-triagem-1"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
@@ -464,6 +639,7 @@ export default function FormularioTriagem() {
             {activeStep === 2 && (
               <motion.div
                 key="step-2"
+                id="etapa-triagem-2"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
@@ -487,6 +663,7 @@ export default function FormularioTriagem() {
             {activeStep === 3 && (
               <motion.div
                 key="step-3"
+                id="etapa-triagem-3"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
@@ -517,6 +694,7 @@ export default function FormularioTriagem() {
             {activeStep === 4 && (
               <motion.div
                 key="step-4"
+                id="etapa-triagem-4"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
@@ -604,7 +782,7 @@ export default function FormularioTriagem() {
             <Button
               variant="outline"
               className="h-12 rounded-xl border-border/40 px-8 font-bold uppercase"
-              onClick={() => setActiveStep((prev) => prev - 1)}
+              onClick={() => setActiveStep(activeStep - 1)}
             >
               Voltar
             </Button>
@@ -615,7 +793,7 @@ export default function FormularioTriagem() {
               className="glow-button h-12 flex-1 rounded-xl font-black tracking-widest uppercase shadow-xl shadow-primary/20"
               onClick={() => {
                 haptics.medium();
-                if (canGoNext) setActiveStep((prev) => prev + 1);
+                if (canGoNext) setActiveStep(activeStep + 1);
                 else toast.warning("Complete a fase atual para prosseguir.");
               }}
             >
@@ -654,11 +832,20 @@ export default function FormularioTriagem() {
           )}
         </div>
 
-        {!canGoNext && activeStep < 4 && (
-          <p className="flex animate-pulse items-center justify-center gap-1 text-center text-sm text-amber-500">
-            <AlertTriangle className="h-4 w-4" />
-            Complete todos os requisitos da {steps[activeStep].label}
-          </p>
+        {/* U-133: lista as pendencias com link para o campo, em vez do aviso generico. */}
+        {!canGoNext && activeStep < 4 && <PendenciasEtapa pendencias={pendencias} />}
+
+        {/* U-137: reprovada ou sem celebracao, a saida ainda e pelo proximo item da fila. */}
+        {concluida && !showCelebration && (
+          <ProximoItemFila
+            descricaoProximo={
+              proximaTriagem
+                ? (proximaTriagem.produto_nome ?? proximaTriagem.lote_id ?? proximaTriagem.id)
+                : null
+            }
+            onProximo={irParaProximaTriagem}
+            onVoltarLista={() => navigate("/triagem", { replace: true })}
+          />
         )}
       </div>
 
@@ -716,6 +903,18 @@ export default function FormularioTriagem() {
                 <Sparkles className="h-4 w-4 text-yellow-500" />
                 <span>Novo nível em breve!</span>
               </div>
+
+              {/* U-137: encadeia a fila sem passar pela lista. */}
+              <ProximoItemFila
+                className="w-full"
+                descricaoProximo={
+                  proximaTriagem
+                    ? (proximaTriagem.produto_nome ?? proximaTriagem.lote_id ?? proximaTriagem.id)
+                    : null
+                }
+                onProximo={irParaProximaTriagem}
+                onVoltarLista={() => navigate("/triagem", { replace: true })}
+              />
             </motion.div>
           </motion.div>
         )}

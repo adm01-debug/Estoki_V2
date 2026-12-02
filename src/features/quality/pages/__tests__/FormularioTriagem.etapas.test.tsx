@@ -1,0 +1,170 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
+import "@testing-library/jest-dom";
+import i18n from "@/i18n";
+import { chaveRascunho } from "@/hooks/useDraft";
+
+vi.mock("react-router-dom", async () => {
+  const real = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
+  return { ...real, useParams: () => ({ id: "triagem-1" }) };
+});
+
+// As referencias precisam ser ESTAVEIS entre renders: o efeito de carregamento da tela depende
+// de `[id, triagens]`, e um array novo a cada chamada do mock faria o efeito rodar sem parar
+// (no app a estabilidade vem do cache do TanStack Query).
+const { triagens, retornoTimer, retornoFotos } = vi.hoisted(() => {
+  const triagem = {
+    id: "triagem-1",
+    lote_id: "lote-1",
+    produto_id: "prod-1",
+    produto_nome: "Camiseta",
+    produto_sku: "SKU-1",
+    quantidade_total: 100,
+    data_fim: null,
+    resultado: null,
+  };
+  return {
+    triagens: [triagem],
+    retornoTimer: {
+      elapsedSeconds: 120,
+      formattedTime: "02:00",
+      isRunning: true,
+      start: () => undefined,
+      pause: () => undefined,
+      reset: () => undefined,
+      stop: () => 120,
+      startTime: new Date(),
+    },
+    retornoFotos: {
+      fotos: [] as unknown[],
+      uploading: false,
+      addFotoFromFile: () => undefined,
+      removeFoto: () => undefined,
+      requisitosAtendidos: false,
+      salvarFotosTriagem: () => undefined,
+    },
+  };
+});
+
+const updateTriagem = { mutateAsync: vi.fn() };
+
+vi.mock("../../hooks/useTriagens", () => ({
+  useTriagens: () => ({ triagens, isLoading: false, updateTriagem }),
+}));
+
+vi.mock("@/hooks/useTriagemTimer", () => ({ useTriagemTimer: () => retornoTimer }));
+
+vi.mock("@/hooks/useTriagemFotos", () => ({ useTriagemFotos: () => retornoFotos }));
+
+vi.mock("@/components/layout/AppLayout", () => ({
+  AppLayout: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
+}));
+vi.mock("@/components/molecules/navigation/PersistentStepper", () => ({
+  PersistentStepper: ({ currentStep }: { currentStep: number }) => (
+    <div data-testid="stepper">etapa {currentStep}</div>
+  ),
+}));
+vi.mock("@/components/common/LeaveGuard", () => ({ LeaveGuard: () => null }));
+vi.mock("../../components/formulario/TriagemHeaderCard", () => ({
+  TriagemHeaderCard: ({ taktTime, tempoEstimado }: { taktTime: string; tempoEstimado: string }) => (
+    <div>
+      <span data-testid="takt">{taktTime}</span>
+      <span data-testid="estimado">{tempoEstimado}</span>
+    </div>
+  ),
+}));
+vi.mock("../../components/VolumeContagem", () => ({ VolumeContagem: () => null }));
+vi.mock("../../components/AmostragemAutomatica", () => ({ AmostragemAutomatica: () => null }));
+vi.mock("../../components/DefeitoHistorico", () => ({
+  DefeitoHistorico: () => null,
+  derivaHistoricoDefeitos: () => ({ historico: [], totalTriagens: 0 }),
+}));
+vi.mock("../../components/FotosLoteObrigatorias", () => ({ FotosLoteObrigatorias: () => null }));
+vi.mock("../../components/formulario/ChecklistCard", () => ({ ChecklistCard: () => null }));
+vi.mock("../../components/formulario/ResultadoInspecaoCard", () => ({
+  ResultadoInspecaoCard: () => null,
+}));
+vi.mock("../../components/formulario/VisualDefectTagging", () => ({
+  VisualDefectTagging: () => null,
+}));
+vi.mock("../../components/formulario/RepairControlWorkflow", () => ({
+  RepairControlWorkflow: () => null,
+}));
+
+const FormularioTriagem = (await import("../FormularioTriagem")).default;
+
+function renderizar(rota = "/triagem/triagem-1") {
+  return render(
+    <MemoryRouter initialEntries={[rota]}>
+      <FormularioTriagem />
+    </MemoryRouter>
+  );
+}
+
+describe("FormularioTriagem — etapa na URL e rascunho", () => {
+  beforeAll(async () => {
+    await i18n.changeLanguage("pt-BR");
+  });
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    vi.clearAllMocks();
+  });
+
+  it("U-015: sem ?etapa= comeca na fase 1", async () => {
+    renderizar();
+    expect(await screen.findByTestId("stepper")).toHaveTextContent("etapa 0");
+    expect(screen.getByText(/Fase 1: Conferência de Volumes/)).toBeInTheDocument();
+  });
+
+  it("U-015: ?etapa=2 abre direto na fase do checklist", async () => {
+    renderizar("/triagem/triagem-1?etapa=2");
+    expect(await screen.findByTestId("stepper")).toHaveTextContent("etapa 2");
+  });
+
+  it("U-015: etapa fora da faixa e limitada ao ultimo passo", async () => {
+    renderizar("/triagem/triagem-1?etapa=99");
+    expect(await screen.findByTestId("stepper")).toHaveTextContent("etapa 4");
+  });
+
+  it("U-015: o botao Voltar anda a etapa pela URL", async () => {
+    renderizar("/triagem/triagem-1?etapa=3");
+    await userEvent.click(await screen.findByRole("button", { name: "Voltar" }));
+    expect(screen.getByTestId("stepper")).toHaveTextContent("etapa 2");
+  });
+
+  it("U-133: lista a pendencia da etapa em vez do aviso generico", async () => {
+    renderizar("/triagem/triagem-1?etapa=3");
+    expect(await screen.findByText("Adicionar foto geral e foto da etiqueta")).toBeInTheDocument();
+    expect(screen.queryByText(/Complete todos os requisitos/)).not.toBeInTheDocument();
+  });
+
+  it("U-134: takt e tempo estimado nao sao mais constantes", async () => {
+    renderizar("/triagem/triagem-1?etapa=4");
+    // Sem item inspecionado nesta sessao e sem historico local, os campos ficam vazios ("---")
+    // em vez dos antigos "0:42" e "08:15" fixos.
+    expect(await screen.findByTestId("takt")).toHaveTextContent("---");
+    expect(screen.getByTestId("estimado")).toHaveTextContent("---");
+  });
+
+  it("U-129: oferece retomar quando existe rascunho local", async () => {
+    window.localStorage.setItem(
+      chaveRascunho("triagem:triagem-1"),
+      JSON.stringify({
+        dados: { observacoes: "faltou etiqueta" },
+        salvoEm: "2026-12-02T10:00:00.000Z",
+        versao: 1,
+      })
+    );
+
+    renderizar();
+
+    expect(await screen.findByText("Há um preenchimento não enviado")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Começar de novo" })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Retomar" }));
+    expect(screen.queryByText("Há um preenchimento não enviado")).not.toBeInTheDocument();
+  });
+});
