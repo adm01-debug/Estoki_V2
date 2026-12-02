@@ -23,6 +23,15 @@ describe("rowsToCSV", () => {
     const csv = rowsToCSV(["Min", "Max"], [[0, null]]);
     expect(csv).toBe("Min,Max\n0,");
   });
+
+  it("mantem numero negativo somavel: a guarda anti-formula nao prefixa numero", () => {
+    const csv = rowsToCSV(["SKU", "Variação"], [["SKU-1", -2]]);
+    expect(csv).toBe("SKU,Variação\nSKU-1,-2");
+  });
+
+  it("ainda neutraliza texto que comeca por sinal", () => {
+    expect(rowsToCSV(["A"], [["-1+1"]])).toBe("A\n'-1+1");
+  });
 });
 
 describe("objectsToCSV", () => {

@@ -1,0 +1,119 @@
+import { renderHook, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useInventarioCiclico } from "../index";
+
+interface Resposta {
+  data: unknown;
+  error: unknown;
+}
+
+const metodosChamados = vi.hoisted(() => [] as string[]);
+const respostas = vi.hoisted(() => new Map<string, Resposta>());
+const toast = vi.hoisted(() => vi.fn());
+
+vi.mock("@/integrations/supabase/client", () => {
+  const criarChain = (tabela: string): PromiseLike<Resposta> => {
+    const resposta = () => respostas.get(tabela) ?? { data: null, error: null };
+    const chain: PromiseLike<Resposta> = new Proxy({} as PromiseLike<Resposta>, {
+      get(_alvo, prop) {
+        if (prop === "then") {
+          return (onFulfilled: (r: Resposta) => unknown) =>
+            Promise.resolve(resposta()).then(onFulfilled);
+        }
+        metodosChamados.push(`${tabela}.${String(prop)}`);
+        return () => chain;
+      },
+    });
+    return chain;
+  };
+
+  return { supabase: { from: (tabela: string) => criarChain(tabela) } };
+});
+
+vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast }) }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "user-1" } }) }));
+vi.mock("../utils", () => ({
+  mapCiclo: (d: unknown) => d,
+  mapContagem: (d: unknown) => d,
+  updateCicloProgress: vi.fn(),
+}));
+
+async function montar() {
+  const { result } = renderHook(() => useInventarioCiclico());
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  return result;
+}
+
+describe("registrarContagem — contagem fantasma (etapa 133)", () => {
+  beforeEach(() => {
+    metodosChamados.length = 0;
+    respostas.clear();
+    toast.mockReset();
+  });
+
+  it("recusa a contagem quando a posicao nao tem linha no ciclo, sem inserir nada", async () => {
+    respostas.set("inventario_contagens", { data: null, error: null });
+
+    const result = await montar();
+    metodosChamados.length = 0;
+
+    const ok = await result.current.registrarContagem("ciclo-1", "pos-1", 10);
+
+    expect(ok).toBe(false);
+    expect(metodosChamados).not.toContain("inventario_contagens.insert");
+    expect(metodosChamados).not.toContain("inventario_contagens.update");
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ variant: "destructive", description: expect.any(String) })
+    );
+  });
+
+  it("propaga erro do select em vez de fabricar uma linha", async () => {
+    respostas.set("inventario_contagens", {
+      data: null,
+      error: new Error("mais de uma linha para a posicao"),
+    });
+
+    const result = await montar();
+    metodosChamados.length = 0;
+
+    const ok = await result.current.registrarContagem("ciclo-1", "pos-1", 10);
+
+    expect(ok).toBe(false);
+    expect(metodosChamados).not.toContain("inventario_contagens.insert");
+  });
+
+  it("explica o caso de dois lotes em vez de repassar o texto do PostgREST", async () => {
+    respostas.set("inventario_contagens", {
+      data: null,
+      error: { code: "PGRST116", message: "JSON object requested, multiple (or no) rows returned" },
+    });
+
+    const result = await montar();
+
+    const ok = await result.current.registrarContagem("ciclo-1", "pos-1", 10);
+
+    expect(ok).toBe(false);
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variant: "destructive",
+        description: expect.stringContaining("mais de uma contagem"),
+      })
+    );
+  });
+
+  it("atualiza a linha existente do ciclo", async () => {
+    respostas.set("inventario_contagens", {
+      data: { id: "cont-1", quantidade_sistema: 10 },
+      error: null,
+    });
+
+    const result = await montar();
+    metodosChamados.length = 0;
+
+    const ok = await result.current.registrarContagem("ciclo-1", "pos-1", 10);
+
+    expect(ok).toBe(true);
+    expect(metodosChamados).toContain("inventario_contagens.update");
+    expect(metodosChamados).not.toContain("inventario_contagens.insert");
+  });
+});
