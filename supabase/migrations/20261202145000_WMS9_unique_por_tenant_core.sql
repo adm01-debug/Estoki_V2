@@ -54,6 +54,7 @@ DECLARE
   v_conname_antiga text;
   v_lista        text;
   v_col          text;
+  v_nulls        text;
 BEGIN
   FOR r IN
     SELECT *
@@ -115,9 +116,22 @@ BEGIN
       v_lista := v_lista || ', ' || quote_ident(v_col);
     END LOOP;
 
+    -- NULLS NOT DISTINCT so quando TODA coluna da chave (tenant_id incluso) e NOT NULL. Em coluna
+    -- opcional ele proibe duas linhas sem valor no mesmo tenant e o ADD CONSTRAINT ABORTA: medido
+    -- em producao (ookjbflsnoefnsixrspc, 02/12/2026) produtos.barcode tem 20888 linhas com NULL
+    -- num mesmo tenant_id, e reorder_suggestions.product_id tambem e nullable. Com a chave antiga
+    -- (NULLS DISTINCT por padrao) isso era permitido, entao a nova nasce com a mesma semantica e
+    -- fica estritamente mais estreita que a global que substitui -- logo nunca aborta.
+    SELECT CASE WHEN bool_and(a.attnotnull) THEN ' NULLS NOT DISTINCT' ELSE '' END
+      INTO v_nulls
+      FROM pg_attribute a
+     WHERE a.attrelid = v_rel
+       AND NOT a.attisdropped
+       AND (a.attnum = ANY (v_attnums) OR a.attname = 'tenant_id');
+
     EXECUTE format(
-      'ALTER TABLE public.%I ADD CONSTRAINT %I UNIQUE NULLS NOT DISTINCT (%s)',
-      r.tabela, r.nome_novo, v_lista);
+      'ALTER TABLE public.%I ADD CONSTRAINT %I UNIQUE%s (%s)',
+      r.tabela, r.nome_novo, v_nulls, v_lista);
 
     -- Substitui o indice que caiu com a constraint global (busca pela coluna sozinha).
     EXECUTE format(

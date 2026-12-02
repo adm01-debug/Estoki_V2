@@ -37,6 +37,7 @@ DECLARE
   v_rel          oid;
   v_attnums      smallint[];
   v_conname_antiga text;
+  v_nulls        text;
 BEGIN
   FOR r IN
     SELECT *
@@ -91,9 +92,22 @@ BEGIN
       RAISE NOTICE 'etapa 219: public.% sem UNIQUE global em %; so cria a por tenant', r.tabela, r.coluna;
     END IF;
 
+    -- NULLS NOT DISTINCT so quando TODA coluna da chave (tenant_id incluso) e NOT NULL. Em coluna
+    -- opcional ele proibe duas linhas sem valor no mesmo tenant e o ADD CONSTRAINT ABORTA: medido
+    -- em producao (ookjbflsnoefnsixrspc, 02/12/2026) produtos.barcode tem 20888 linhas com NULL
+    -- num mesmo tenant_id, e reorder_suggestions.product_id tambem e nullable. Com a chave antiga
+    -- (NULLS DISTINCT por padrao) isso era permitido, entao a nova nasce com a mesma semantica e
+    -- fica estritamente mais estreita que a global que substitui -- logo nunca aborta.
+    SELECT CASE WHEN bool_and(a.attnotnull) THEN ' NULLS NOT DISTINCT' ELSE '' END
+      INTO v_nulls
+      FROM pg_attribute a
+     WHERE a.attrelid = v_rel
+       AND NOT a.attisdropped
+       AND (a.attnum = ANY (v_attnums) OR a.attname = 'tenant_id');
+
     EXECUTE format(
-      'ALTER TABLE public.%I ADD CONSTRAINT %I UNIQUE NULLS NOT DISTINCT (tenant_id, %I)',
-      r.tabela, r.nome_novo, r.coluna);
+      'ALTER TABLE public.%I ADD CONSTRAINT %I UNIQUE%s (tenant_id, %I)',
+      r.tabela, r.nome_novo, v_nulls, r.coluna);
 
     -- Substitui o indice que caiu com a constraint global: a chave nova comeca em tenant_id e nao
     -- atende busca pela coluna sozinha (ex.: `products.sku`, lido por 8 edge functions).
