@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { Decimal } from "decimal.js";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 export type ClassificacaoABC = "A" | "B" | "C";
 
@@ -45,25 +46,138 @@ export interface EstatisticasABC {
   percentualValorC: number;
 }
 
-async function calcularCurvaABC(): Promise<ProdutoABC[]> {
-  const { data: produtosData, error: prodError } = await supabase.from("produtos").select(`
-      id,
-      nome,
-      sku,
-      curva_abc,
-      giro_mensal,
-      peso_unitario
-    `);
-  if (prodError) throw prodError;
+/** Base para os erros que a pagina pode mostrar literalmente ao usuario. */
+export class ErroCurvaABC extends Error {}
 
-  const { data: lotesData } = await supabase.from("lotes").select("produto_id, quantidade_atual");
+/** O conjunto lido esta incompleto: calcular ate vai, gravar nao. */
+export class ErroCurvaABCTruncada extends ErroCurvaABC {
+  constructor() {
+    super(
+      "A base ficou maior que o limite de leitura: a curva não pode ser gravada pela metade. " +
+        "Chame o suporte."
+    );
+    this.name = "ErroCurvaABCTruncada";
+  }
+}
+
+/** Um dos UPDATEs falhou depois de outros terem sido commitados. */
+export class ErroGravacaoParcialABC extends ErroCurvaABC {
+  constructor(readonly classesGravadas: ClassificacaoABC[]) {
+    super(
+      classesGravadas.length > 0
+        ? `Gravação interrompida: a classe ${classesGravadas.join(", ")} já foi gravada, o resto não. Clique em Atualizar novamente.`
+        : "Não foi possível gravar a curva ABC: nenhuma classe foi alterada."
+    );
+    this.name = "ErroGravacaoParcialABC";
+  }
+}
+
+/** Referencia estavel para o caso "sem dado ainda": evita invalidar os useCallback a cada render. */
+const SEM_PRODUTOS: ProdutoABC[] = [];
+
+export interface ResultadoCurvaABC {
+  produtos: ProdutoABC[];
+  /** Alguma das tres leituras bateu no teto de paginas: o resultado esta incompleto. */
+  truncado: boolean;
+}
+
+/**
+ * Classifica a carteira por giro acumulado, o Pareto 80/15/5 da regra de dominio
+ * (docs/agentes/regras-dominio.md:46-47): ordena por giro decrescente, acumula o percentual de
+ * cada produto sobre o movimento total e corta em 80% (A) e 95% (B); o resto e C.
+ *
+ * Giro total zero mantem todo mundo em C: sem movimento registrado nao existe curva, e forcar
+ * uma reparticao seria inventar dado. Como `produtos` nao tem coluna de preco, as tres
+ * classificacoes do shape (`classificacao_valor`, `classificacao_giro`, `classificacao_final`)
+ * carregam o mesmo resultado por movimento, e `percentual_valor`/`percentual_acumulado` sao
+ * percentuais de giro. Funcao pura (devolve copias) para ser testavel sem o Supabase.
+ */
+export function classificarPorGiroAcumulado(produtos: ProdutoABC[]): ProdutoABC[] {
+  const ordenados = produtos.map((p) => ({ ...p })).sort((a, b) => b.giro_mensal - a.giro_mensal);
+
+  const giroTotal = ordenados.reduce(
+    (acc, p) => acc.plus(new Decimal(p.giro_mensal)),
+    new Decimal(0)
+  );
+
+  let acumuladoDecimal = new Decimal(0);
+  ordenados.forEach((p, indice) => {
+    p.percentual_valor = giroTotal.gt(0)
+      ? new Decimal(p.giro_mensal).div(giroTotal).mul(100).toNumber()
+      : 0;
+    acumuladoDecimal = acumuladoDecimal.plus(new Decimal(p.percentual_valor));
+    p.percentual_acumulado = acumuladoDecimal.toNumber();
+
+    let classe: ClassificacaoABC;
+    if (!giroTotal.gt(0)) {
+      classe = "C";
+    } else if (indice === 0 || p.percentual_acumulado <= 80) {
+      // O produto de maior giro e sempre A quando existe movimento: no corte por acumulado
+      // inclusivo, uma carteira dominada por um unico item ficaria sem nenhuma classe A.
+      classe = "A";
+    } else if (p.percentual_acumulado <= 95) {
+      classe = "B";
+    } else {
+      classe = "C";
+    }
+
+    p.classificacao_valor = classe;
+    p.classificacao_giro = classe;
+    p.classificacao_final = classe;
+
+    if (classe === "A") {
+      p.posicao_recomendada = "Porta-palete próximo à expedição";
+    } else if (classe === "B") {
+      p.posicao_recomendada = "Porta-palete intermediário";
+    } else {
+      p.posicao_recomendada = "Bloco / Box";
+    }
+
+    if (classe === "A" && p.dias_cobertura < 7) {
+      p.acao_sugerida = "Reposição urgente";
+    } else if (classe === "A" && p.dias_cobertura < 15) {
+      p.acao_sugerida = "Reposição programada";
+    } else if (classe === "C" && p.quantidade_estoque > 0) {
+      p.acao_sugerida = "Revisar necessidade de reposição";
+    } else {
+      p.acao_sugerida = undefined;
+    }
+  });
+
+  return ordenados;
+}
+
+async function calcularCurvaABC(): Promise<ResultadoCurvaABC> {
+  // Paginado e ordenado, nao `.limit(500)`: `giroTotal` abaixo e o denominador dos cortes 80/95 e
+  // o resultado e GRAVADO em produtos.curva_abc, que o enderecamento automatico le
+  // (src/pages/EnderecamentoAutomatico.tsx:107). Um subconjunto arbitrario deslocaria toda classe.
+  const produtosPg = await buscarPaginado((de, ate) =>
+    supabase
+      .from("produtos")
+      .select("id, nome, sku, curva_abc, giro_mensal, peso_unitario")
+      .order("id")
+      .range(de, ate)
+  );
+
+  const lotesPg = await buscarPaginado((de, ate) =>
+    supabase.from("lotes").select("produto_id, quantidade_atual").order("id").range(de, ate)
+  );
 
   const trintaDiasAtras = new Date();
   trintaDiasAtras.setDate(trintaDiasAtras.getDate() - 30);
-  const { data: movimentacoes } = await supabase
-    .from("rastreamento_historico")
-    .select("produto_id, quantidade, tipo_evento")
-    .gte("created_at", trintaDiasAtras.toISOString());
+  const movimentacoesPg = await buscarPaginado((de, ate) =>
+    supabase
+      .from("rastreamento_historico")
+      .select("produto_id, quantidade, tipo_evento")
+      .gte("created_at", trintaDiasAtras.toISOString())
+      .order("id")
+      .range(de, ate)
+  );
+
+  const produtosData = produtosPg.linhas;
+  const lotesData = lotesPg.linhas;
+  const movimentacoes = movimentacoesPg.linhas;
+  const truncado = produtosPg.truncado || lotesPg.truncado || movimentacoesPg.truncado;
 
   const girosPorProduto: Record<string, number> = {};
   (movimentacoes || []).forEach((mov) => {
@@ -86,7 +200,9 @@ async function calcularCurvaABC(): Promise<ProdutoABC[]> {
 
   const produtosProcessados: ProdutoABC[] = (produtosData || []).map((p) => {
     const quantidadeEstoque = quantidadePorProduto[p.id] || 0;
-    // Sem coluna de valor no schema: usa peso_unitario como proxy de valor unitário
+    // produtos nao tem coluna de preco (src/integrations/supabase/types.ts:3548-3566): o que
+    // segue chamando "valor" aqui e peso x quantidade, e NAO entra na classificacao, que e por
+    // movimento (ver classificarPorGiroAcumulado).
     const valorUnitario = Number(p.peso_unitario) || 0;
     const valorTotal = quantidadeEstoque * valorUnitario;
     const giroMensal = girosPorProduto[p.id] || p.giro_mensal || 0;
@@ -96,7 +212,9 @@ async function calcularCurvaABC(): Promise<ProdutoABC[]> {
       id: p.id,
       sku: p.sku || "N/A",
       nome: p.nome || "Produto",
-      categoria: p.curva_abc || "C",
+      // NAO coalescer para "C": `categoria` e o valor que ESTA no banco e a mutation compara o
+      // calculo contra ele. NULL virando "C" deixaria todo produto sem curva fora do UPDATE.
+      categoria: p.curva_abc ?? undefined,
       quantidade_estoque: quantidadeEstoque,
       valor_unitario: valorUnitario,
       valor_total: valorTotal,
@@ -112,70 +230,14 @@ async function calcularCurvaABC(): Promise<ProdutoABC[]> {
     };
   });
 
-  produtosProcessados.sort((a, b) => b.valor_total - a.valor_total);
-
-  const valorTotalGeral = produtosProcessados.reduce(
-    (acc, p) => acc.plus(new Decimal(p.valor_total)),
-    new Decimal(0)
-  );
-
-  let acumuladoDecimal = new Decimal(0);
-  produtosProcessados.forEach((p) => {
-    p.percentual_valor = valorTotalGeral.gt(0)
-      ? new Decimal(p.valor_total).div(valorTotalGeral).mul(100).toNumber()
-      : 0;
-    acumuladoDecimal = acumuladoDecimal.plus(new Decimal(p.percentual_valor));
-    p.percentual_acumulado = acumuladoDecimal.toNumber();
-
-    if (p.percentual_acumulado <= 80) {
-      p.classificacao_valor = "A";
-    } else if (p.percentual_acumulado <= 95) {
-      p.classificacao_valor = "B";
-    } else {
-      p.classificacao_valor = "C";
-    }
-
-    if (p.giro_mensal > 100) {
-      p.classificacao_giro = "A";
-    } else if (p.giro_mensal > 30) {
-      p.classificacao_giro = "B";
-    } else {
-      p.classificacao_giro = "C";
-    }
-
-    if (p.classificacao_valor === "A" || p.classificacao_giro === "A") {
-      p.classificacao_final = "A";
-    } else if (p.classificacao_valor === "B" || p.classificacao_giro === "B") {
-      p.classificacao_final = "B";
-    } else {
-      p.classificacao_final = "C";
-    }
-
-    if (p.classificacao_final === "A") {
-      p.posicao_recomendada = "Porta-palete próximo à expedição";
-    } else if (p.classificacao_final === "B") {
-      p.posicao_recomendada = "Porta-palete intermediário";
-    } else {
-      p.posicao_recomendada = "Bloco / Box";
-    }
-
-    if (p.classificacao_final === "A" && p.dias_cobertura < 7) {
-      p.acao_sugerida = "Reposição urgente";
-    } else if (p.classificacao_final === "A" && p.dias_cobertura < 15) {
-      p.acao_sugerida = "Reposição programada";
-    } else if (p.classificacao_final === "C" && p.quantidade_estoque > 0) {
-      p.acao_sugerida = "Revisar necessidade de reposição";
-    }
-  });
-
-  return produtosProcessados;
+  return { produtos: classificarPorGiroAcumulado(produtosProcessados), truncado };
 }
 
 export function useCurvaABC() {
   const queryClient = useQueryClient();
 
   const {
-    data: produtos = [],
+    data,
     isLoading: loading,
     error: queryError,
     refetch,
@@ -186,13 +248,47 @@ export function useCurvaABC() {
     gcTime: 1000 * 60 * 30,
   });
 
+  const produtos = data?.produtos ?? SEM_PRODUTOS;
+  const truncado = data?.truncado ?? false;
+
   const error = queryError ? (queryError instanceof Error ? queryError.message : "Erro") : null;
 
   // A classificacao e calculada no navegador (produtos + lotes + movimentacoes dos ultimos 30
-  // dias): nao existe persistencia em produtos.curva_abc, por isso a acao e "atualizar dados".
+  // dias) e este botao grava o resultado em produtos.curva_abc, que o enderecamento automatico e
+  // os cards de produto leem. Antes de gravar, rele o banco (o cache tem staleTime de 5 min e
+  // persistir calculo sobre dado velho sobrescreveria classe de quem mudou nesse meio-tempo).
+  // Um UPDATE por classe (no maximo 3), so para os produtos cuja classe mudou em relacao ao que
+  // esta no banco (`categoria`, sem coalescer NULL). Devolve quantos mudaram.
   const recalcularMutation = useMutation({
     mutationFn: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["curva-abc"] });
+      const relido = await refetch();
+      if (relido.error) throw relido.error;
+      if (!relido.data) throw new ErroGravacaoParcialABC([]);
+      if (relido.data.truncado) throw new ErroCurvaABCTruncada();
+
+      const mudaram = relido.data.produtos.filter((p) => p.classificacao_final !== p.categoria);
+      // Sem transacao: os 3 UPDATEs sao commitados um a um. Se um falhar, o que ja foi gravado
+      // fica gravado — dai o erro dizer quais classes passaram, para o usuario poder repetir.
+      const gravadas: ClassificacaoABC[] = [];
+
+      for (const classe of ["A", "B", "C"] as ClassificacaoABC[]) {
+        const ids = mudaram.filter((p) => p.classificacao_final === classe).map((p) => p.id);
+        if (ids.length === 0) continue;
+
+        const { error: updateError } = await supabase
+          .from("produtos")
+          .update({ curva_abc: classe })
+          .in("id", ids);
+        if (updateError) throw new ErroGravacaoParcialABC(gravadas);
+        gravadas.push(classe);
+      }
+
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["curva-abc"] }),
+        queryClient.invalidateQueries({ queryKey: ["produtos"] }),
+      ]);
+
+      return mudaram.length;
     },
   });
 
@@ -250,6 +346,7 @@ export function useCurvaABC() {
     produtos,
     loading,
     error,
+    truncado,
     refetch: () => {
       refetch();
     },

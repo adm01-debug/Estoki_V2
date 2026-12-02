@@ -1,6 +1,6 @@
-import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 export interface Operador {
   id: string;
@@ -20,6 +20,12 @@ export interface MetricaOperador {
   nivel: number;
 }
 
+interface TriagemAgregada {
+  data_inicio: string | null;
+  data_fim: string | null;
+  resultado: string | null;
+}
+
 export interface MetricaDiaria {
   data: string;
   triagens: number;
@@ -35,20 +41,20 @@ export function useProdutividade() {
 
   const fetchOperadores = useCallback(async () => {
     try {
-      const { data: profiles, error: profilesError } = await supabase.from("profiles").select(`
-          id,
-          nome,
-          email
-        `);
+      // Paginado, nao `.limit(500)`: `profiles` define a lista de operadores (e os `ids` das tres
+      // agregacoes abaixo). Cortado em 500 sem ordem, operador existente simplesmente desaparece
+      // da tela de produtividade.
+      const profilesPg = await buscarPaginado((de, ate) =>
+        supabase.from("profiles").select("id, nome, email").order("id").range(de, ate)
+      );
 
-      if (profilesError) throw profilesError;
+      const rolesPg = await buscarPaginado((de, ate) =>
+        supabase.from("user_roles").select("user_id, role").order("id").range(de, ate)
+      );
 
-      // Fetch roles separately
-      const { data: roles } = await supabase.from("user_roles").select("user_id, role");
+      const rolesMap = new Map(rolesPg.linhas.map((r) => [r.user_id, r.role]));
 
-      const rolesMap = new Map((roles || []).map((r) => [r.user_id, r.role]));
-
-      const ops = (profiles || []).map((p) => ({
+      const ops = profilesPg.linhas.map((p) => ({
         id: p.id,
         nome: p.nome || p.email || "Sem nome",
         email: p.email || "",
@@ -87,39 +93,79 @@ export function useProdutividade() {
             break;
         }
 
-        const metricasCalculadas: MetricaOperador[] = [];
+        const ids = ops.map((o) => o.id);
 
-        for (const op of ops) {
-          // Buscar eventos de triagem do operador (tabela eventos_triagem)
-          const { data: triagens } = await supabase
-            .from("eventos_triagem")
-            .select("id, data_inicio, data_fim, resultado")
-            .eq("operador_id", op.id)
-            .gte("data_fim", dataInicio.toISOString())
-            .not("data_fim", "is", null);
+        // Sem operador nao ha o que agregar: sair antes evita 3 round-trips com `.in(col, [])`.
+        if (ids.length === 0) {
+          setMetricas([]);
+          return;
+        }
 
-          // Buscar tarefas concluídas
-          const { data: tarefas } = await supabase
-            .from("tarefas")
-            .select("id")
-            .eq("operador_id", op.id)
-            .eq("status", "concluida")
-            .gte("updated_at", dataInicio.toISOString());
+        // Antes eram 3 consultas por operador em serie (3N round-trips). Agora sao 3 consultas
+        // para todos os operadores, em paralelo, agrupadas por id no cliente. Paginado e ordenado
+        // em vez de `.limit(500)`: aqui o resultado e CONTAGEM e media por operador, e um corte
+        // arbitrario em 500 linhas concentraria tudo no primeiro operador e zeraria os demais.
+        const [triagensRes, tarefasRes, gamificacaoRes] = await Promise.all([
+          buscarPaginado((de, ate) =>
+            supabase
+              .from("eventos_triagem")
+              .select("id, operador_id, data_inicio, data_fim, resultado")
+              .in("operador_id", ids)
+              .gte("data_fim", dataInicio.toISOString())
+              .not("data_fim", "is", null)
+              .order("id")
+              .range(de, ate)
+          ),
+          buscarPaginado((de, ate) =>
+            supabase
+              .from("tarefas")
+              .select("id, operador_id")
+              .in("operador_id", ids)
+              .eq("status", "concluida")
+              .gte("updated_at", dataInicio.toISOString())
+              .order("id")
+              .range(de, ate)
+          ),
+          buscarPaginado((de, ate) =>
+            supabase
+              .from("gamificacao_usuarios")
+              .select("user_id, xp_total, nivel")
+              .in("user_id", ids)
+              .order("id")
+              .range(de, ate)
+          ),
+        ]);
 
-          // Buscar dados de gamificação
-          const { data: gamificacao } = await supabase
-            .from("gamificacao_usuarios")
-            .select("xp_total, nivel")
-            .eq("user_id", op.id)
-            .single();
+        const triagensPorOperador = new Map<string, TriagemAgregada[]>();
+        triagensRes.linhas.forEach((t) => {
+          if (!t.operador_id) return;
+          const lista = triagensPorOperador.get(t.operador_id);
+          if (lista) lista.push(t);
+          else triagensPorOperador.set(t.operador_id, [t]);
+        });
+
+        const tarefasPorOperador = new Map<string, number>();
+        tarefasRes.linhas.forEach((t) => {
+          if (!t.operador_id) return;
+          tarefasPorOperador.set(t.operador_id, (tarefasPorOperador.get(t.operador_id) || 0) + 1);
+        });
+
+        // Sem .single(): quem nao tem linha em gamificacao_usuarios simplesmente nao entra no Map
+        // e cai no XP zero / nivel 1 do calculo abaixo. Quem tiver mais de uma linha fica com a
+        // ultima na ordem de `id` — antes o `.single()` devolvia erro e zerava o XP desse usuario.
+        const gamificacaoPorOperador = new Map(gamificacaoRes.linhas.map((g) => [g.user_id, g]));
+
+        const metricasCalculadas: MetricaOperador[] = ops.map((op) => {
+          const triagens = triagensPorOperador.get(op.id) || [];
+          const gamificacao = gamificacaoPorOperador.get(op.id);
 
           // Calcular métricas
-          const triagensRealizadas = triagens?.length || 0;
+          const triagensRealizadas = triagens.length;
 
           let tempoTotal = 0;
           let aprovados = 0;
 
-          (triagens || []).forEach((t) => {
+          triagens.forEach((t) => {
             if (t.data_inicio && t.data_fim) {
               const inicio = new Date(t.data_inicio);
               const fim = new Date(t.data_fim);
@@ -133,18 +179,18 @@ export function useProdutividade() {
           const aprovacaoMedia =
             triagensRealizadas > 0 ? (aprovados / triagensRealizadas) * 100 : 0;
 
-          metricasCalculadas.push({
+          return {
             operadorId: op.id,
             operadorNome: op.nome,
             triagensRealizadas,
             tempoMedioTriagem:
               triagensRealizadas > 0 ? Math.round(tempoTotal / triagensRealizadas) : 0,
             aprovacaoMedia: Math.round(aprovacaoMedia * 10) / 10,
-            tarefasConcluidas: tarefas?.length || 0,
+            tarefasConcluidas: tarefasPorOperador.get(op.id) || 0,
             xpTotal: gamificacao?.xp_total || 0,
             nivel: gamificacao?.nivel || 1,
-          });
-        }
+          };
+        });
 
         // Ordenar por triagens realizadas (decrescente)
         metricasCalculadas.sort((a, b) => b.triagensRealizadas - a.triagensRealizadas);
