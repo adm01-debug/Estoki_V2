@@ -86,6 +86,18 @@ SELECT jsonb_build_object(
     'tamanho_bytes', pg_database_size(current_database())
   ),
 
+  -- Ledger de migrations aplicadas. O resumo ja trazia contagem e versao maxima, e isso NAO
+  -- responde qual migration do repo nunca foi aplicada: em 29/11/2026 o ledger tinha 125 registros
+  -- contra 212 .sql em supabase/migrations/. Com a lista, gerar-banco.mjs casa arquivo x registro
+  -- (o ledger carimba segundos proprios, ex. ledger 20260512154025 x arquivo 20260512154028) e
+  -- publica a lacuna por nome de arquivo.
+  -- `statements` fica FORA de proposito: e texto livre de DDL e pode carregar URL/cabecalho/senha.
+  -- O resto das colunas (version e, quando a CLI gravou, name) e nome de arquivo e carimbo.
+  'ledger', (
+    SELECT coalesce(jsonb_agg(to_jsonb(m) - 'statements' ORDER BY m.version), '[]'::jsonb)
+      FROM supabase_migrations.schema_migrations m
+  ),
+
   -- Nomes (nao so a contagem do resumo): e por aqui que se prova se uma RPC existe no banco real.
   'funcoes', (
     SELECT coalesce(jsonb_agg(p.proname ORDER BY p.proname), '[]'::jsonb)
