@@ -210,3 +210,59 @@ jobs:
           [ "${{ steps.deps.outcome }}"      = "success" ] || fail "dep-audit"
           [ "${{ steps.e2e.outcome }}"       = "success" ] || fail "e2e smoke"
           echo "✅ Quality gate aprovado"
+
+  # Etapa 115 do plano das 300. As 212 migrations deste repo nunca foram reexecutadas
+  # num banco vazio, entao "a pasta reconstroi o schema" era hipotese. Aqui e medido a
+  # cada PR. Hoje 40 das 212 abortam (ordenacao e duplicata sem guarda); limpar as 40 e
+  # a etapa 002 (baseline) e nao cabe num gate. O que este job impede e PIORAR: migration
+  # nova que nao replaya derruba o CI, e arquivo que sai da lista exige atualizar o
+  # baseline — mesmo mecanismo do i18n:hardcoded.
+  migrations:
+    name: Replay das migrations (Postgres descartável)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: ensaio
+          POSTGRES_DB: ensaio
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: ensaio
+      PGDATABASE: ensaio
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "22"
+
+      # Reusa o instalador endurecido que o db-manifesto.yml ja usa: ele ignora os
+      # repositorios de terceiros do runner, que ja derrubaram job por espelho ruim.
+      - name: Cliente psql
+        run: sudo bash scripts/ci/install-postgresql-client.sh
+
+      - name: Replay (falha só em regressão contra o baseline)
+        run: node scripts/ci/migrations-replay.mjs --continuar --check
+
+      - name: Publicar relatório
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: migrations-replay
+          path: .qa-report/migrations-replay.md
+          if-no-files-found: ignore

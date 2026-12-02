@@ -47,6 +47,14 @@
       "triggers": ["manual", "precommit", "prepush", "PR", "pushmain"]
     },
     {
+      "id": "legacy-2d0cbf086c974ae4",
+      "kind": "legacy",
+      "files": ["scripts/ci/migrations-replay.mjs"],
+      "manual": ["node", "scripts/ci/migrations-replay.mjs", "--continuar", "--check"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referencias literais: .github/workflows/qa.yml (job migrations), scripts/ci/pg-bootstrap.sql. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "motor-isolado",
       "kind": "motor",
       "files": [
