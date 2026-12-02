@@ -643,6 +643,24 @@ const PENDENCIAS = [
     dependencias: [],
   },
   {
+    // Entrou na main pela PR #513 SEM entrada aqui, o que fazia o proprio script abortar em
+    // `migration sem entrada em PENDENCIAS` e travava a aplicacao de DDL inteira. A migration so
+    // faz CREATE OR REPLACE de transferir_estoque trocando a chave do ON CONFLICT, entao
+    // `to_regprocedure is not null` passaria antes de aplicar: a prova e o corpo vigente NAO
+    // conter mais a chave de 2 colunas que da 42P10. A prova continua verdadeira depois de
+    // 20261202133000 (que reescreve a mesma funcao sem ON CONFLICT nenhum), de proposito -- prova
+    // amarrada ao texto novo viraria pendente para sempre no dia em que a 133000 entrasse.
+    arquivo: "20261202040000_WMS_transferir_estoque_chave_upsert.sql",
+    nome: "transferir_estoque_chave_upsert",
+    aplicado:
+      "to_regprocedure('public.transferir_estoque(uuid,uuid,uuid,integer,uuid)') is not null and " +
+      "coalesce(pg_get_functiondef(to_regprocedure('public.transferir_estoque(uuid,uuid,uuid,integer,uuid)')), '') " +
+      "not ilike '%on conflict (produto_id, posicao_id)%'",
+    dependencias: [
+      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
+    ],
+  },
+  {
     // `pagamentos` nasceu depois de 20261126180000 e de 20261127090000 e herdou do ALTER DEFAULT
     // PRIVILEGES do projeto o GRANT de escrita para `anon` -- o que fazia as DUAS aparecerem como
     // PENDENTE sem nunca terem deixado de ser aplicadas. Esta migration revoga em loop, fecha a
