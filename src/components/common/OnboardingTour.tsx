@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, memo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { X, ChevronLeft, ChevronRight, Rocket } from "lucide-react";
@@ -65,8 +66,11 @@ export const OnboardingTour = memo(function OnboardingTour() {
   const [step, setStep] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation();
 
   const currentStep = tourSteps[step];
+  // U-118: o passo seguinte troca de rota — avise antes de clicar.
+  const proximaRota = step < tourSteps.length - 1 ? tourSteps[step + 1].route : undefined;
   const progress = ((step + 1) / tourSteps.length) * 100;
 
   // Reset step when reopening
@@ -78,7 +82,7 @@ export const OnboardingTour = memo(function OnboardingTour() {
     if (step < tourSteps.length - 1) {
       const nextStep = tourSteps[step + 1];
       if (nextStep.route && location.pathname !== nextStep.route) {
-        navigate(nextStep.route);
+        navigate(nextStep.route, { replace: true });
       }
       setStep((s) => s + 1);
     } else {
@@ -91,7 +95,7 @@ export const OnboardingTour = memo(function OnboardingTour() {
     if (step > 0) {
       const prevStep = tourSteps[step - 1];
       if (prevStep.route && location.pathname !== prevStep.route) {
-        navigate(prevStep.route);
+        navigate(prevStep.route, { replace: true });
       }
       setStep((s) => s - 1);
     }
@@ -149,6 +153,12 @@ export const OnboardingTour = memo(function OnboardingTour() {
             </p>
 
             <Progress value={progress} className="mb-3 h-1" />
+
+            {proximaRota && (
+              <p className="mb-3 text-xs text-muted-foreground">
+                {t("experiencia.tour.abrira", { rota: proximaRota })}
+              </p>
+            )}
 
             <div className="flex items-center justify-between">
               <span className="text-xs text-muted-foreground">

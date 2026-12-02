@@ -206,5 +206,31 @@
     "notifyEmail": "Correo",
     "notifyPush": "Push",
     "notifyWithoutChannel": "Correo y push se guardan solo como preferencia: todavía no hay envío implementado, así que activarlos no envía nada."
+  },
+  "experiencia": {
+    "desfazer": "Deshacer",
+    "acaoDesfeita": "Acción deshecha",
+    "falhaDesfazer": "No se pudo deshacer",
+    "modoFoco": {
+      "chip": "Modo enfoque · Esc para salir"
+    },
+    "tour": {
+      "abrira": "Esto abrirá {{rota}}"
+    },
+    "naoEncontrado": {
+      "titulo": "Página no encontrada",
+      "descricao": "La dirección que abriste no existe en este sistema.",
+      "quisDizer": "¿Quisiste decir:",
+      "inicio": "Inicio",
+      "dashboard": "Panel",
+      "buscar": "Buscar"
+    },
+    "acessoNegado": {
+      "titulo": "Acceso denegado",
+      "descricao": "No tienes permiso para acceder a esta página.",
+      "papelExigido": "Rol necesario: {{papel}}",
+      "entrar": "Iniciar sesión",
+      "inicio": "Inicio"
+    }
   }
 }

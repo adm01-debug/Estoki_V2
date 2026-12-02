@@ -206,5 +206,31 @@
     "notifyEmail": "Email",
     "notifyPush": "Push",
     "notifyWithoutChannel": "Email and push are stored as preferences only: no delivery is implemented yet, so turning them on sends nothing."
+  },
+  "experiencia": {
+    "desfazer": "Undo",
+    "acaoDesfeita": "Action undone",
+    "falhaDesfazer": "Could not undo",
+    "modoFoco": {
+      "chip": "Focus mode · press Esc to exit"
+    },
+    "tour": {
+      "abrira": "This will open {{rota}}"
+    },
+    "naoEncontrado": {
+      "titulo": "Page not found",
+      "descricao": "The address you opened does not exist in this system.",
+      "quisDizer": "Did you mean:",
+      "inicio": "Home",
+      "dashboard": "Dashboard",
+      "buscar": "Search"
+    },
+    "acessoNegado": {
+      "titulo": "Access denied",
+      "descricao": "You do not have permission to access this page.",
+      "papelExigido": "Required role: {{papel}}",
+      "entrar": "Sign in",
+      "inicio": "Home"
+    }
   }
 }

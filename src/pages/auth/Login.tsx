@@ -19,7 +19,7 @@ const LoginPage = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (!loading && user) navigate("/");
+    if (!loading && user) navigate("/", { replace: true });
   }, [user, loading, navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -44,7 +44,7 @@ const LoginPage = () => {
       toast({ title: "Erro no login", description: msg, variant: "destructive" });
     } else {
       toast({ title: "Login realizado!", description: "Bem-vindo ao sistema" });
-      navigate("/");
+      navigate("/", { replace: true });
     }
     setIsSubmitting(false);
   };
@@ -58,7 +58,7 @@ const LoginPage = () => {
       if (result.error)
         toast({ title: "Erro", description: "Falha ao entrar com Google", variant: "destructive" });
       if (result.redirected) return;
-      navigate("/");
+      navigate("/", { replace: true });
     } catch {
       toast({ title: "Erro", description: "Falha ao entrar com Google", variant: "destructive" });
     } finally {

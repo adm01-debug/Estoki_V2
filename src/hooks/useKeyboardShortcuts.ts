@@ -2,6 +2,14 @@ import { useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
+/**
+ * Com Alt pressionado, `event.key` vira caractere morto em varios layouts
+ * (macOS, ABNT com AltGr), por isso o `event.code` fisico entra como segunda via.
+ */
+function teclaCombina(event: KeyboardEvent, key: string): boolean {
+  return event.key.toLowerCase() === key.toLowerCase() || event.code === `Key${key.toUpperCase()}`;
+}
+
 interface Shortcut {
   key: string;
   ctrl?: boolean;
@@ -18,7 +26,7 @@ export function useKeyboardShortcuts() {
     // Navigation
     {
       key: "h",
-      ctrl: true,
+      alt: true,
       action: () => {
         navigate("/");
         toast.info("Navegando para Início");
@@ -27,7 +35,7 @@ export function useKeyboardShortcuts() {
     },
     {
       key: "d",
-      ctrl: true,
+      alt: true,
       action: () => {
         navigate("/dashboard");
         toast.info("Dashboard Analítico");
@@ -36,7 +44,7 @@ export function useKeyboardShortcuts() {
     },
     {
       key: "r",
-      ctrl: true,
+      alt: true,
       action: () => {
         navigate("/recebimento");
         toast.info("Novo Recebimento");
@@ -45,7 +53,7 @@ export function useKeyboardShortcuts() {
     },
     {
       key: "t",
-      ctrl: true,
+      alt: true,
       action: () => {
         navigate("/triagem");
         toast.info("Triagem de Produtos");
@@ -54,7 +62,7 @@ export function useKeyboardShortcuts() {
     },
     {
       key: "e",
-      ctrl: true,
+      alt: true,
       action: () => {
         navigate("/estoque");
         toast.info("Estoque Central");
@@ -63,7 +71,7 @@ export function useKeyboardShortcuts() {
     },
     {
       key: "l",
-      ctrl: true,
+      alt: true,
       action: () => {
         navigate("/admin/auditoria");
         toast.info("Logs de Auditoria");
@@ -72,8 +80,7 @@ export function useKeyboardShortcuts() {
     },
     {
       key: "s",
-      ctrl: true,
-      shift: true,
+      alt: true,
       action: () => {
         navigate("/scanner");
         toast.info("Modo Scanner Ativado");
@@ -84,7 +91,7 @@ export function useKeyboardShortcuts() {
     // Actions
     {
       key: "f",
-      ctrl: true,
+      alt: true,
       action: () => {
         window.dispatchEvent(new CustomEvent("open-global-search"));
       },
@@ -113,12 +120,7 @@ export function useKeyboardShortcuts() {
         const altMatch = shortcut.alt ? event.altKey : !event.altKey;
         const shiftMatch = shortcut.shift ? event.shiftKey : !event.shiftKey;
 
-        if (
-          event.key.toLowerCase() === shortcut.key.toLowerCase() &&
-          ctrlMatch &&
-          altMatch &&
-          shiftMatch
-        ) {
+        if (teclaCombina(event, shortcut.key) && ctrlMatch && altMatch && shiftMatch) {
           event.preventDefault();
           shortcut.action();
           return;

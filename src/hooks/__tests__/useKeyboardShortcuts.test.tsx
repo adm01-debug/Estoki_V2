@@ -23,34 +23,51 @@ function setup(initial = "/estoque") {
   return screen.getByTestId("path");
 }
 
-/** E-176: atalhos globais não podem sequestrar a digitação nem exigir combinações erradas. */
+/**
+ * E-176: atalhos globais não podem sequestrar a digitação nem exigir combinações erradas.
+ * U-041: a família Ctrl+letra roubava Ctrl+R/Ctrl+F/Ctrl+T do navegador — agora é Alt+letra.
+ */
 describe("useKeyboardShortcuts", () => {
-  it("navega com Ctrl+H quando o foco está fora de campos", () => {
+  it("navega com Alt+H quando o foco está fora de campos", () => {
     const path = setup();
-    fireEvent.keyDown(document.body, { key: "h", ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: "h", altKey: true });
     expect(path).toHaveTextContent("/");
+  });
+
+  it("não captura mais Ctrl+letra, que pertence ao navegador", () => {
+    const path = setup();
+    fireEvent.keyDown(document.body, { key: "r", ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: "t", ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: "f", ctrlKey: true });
+    expect(path).toHaveTextContent("/estoque");
   });
 
   it("não dispara enquanto o usuário digita em input", () => {
     const path = setup();
     const input = screen.getByLabelText("campo de texto");
     input.focus();
-    fireEvent.keyDown(input, { key: "r", ctrlKey: true });
+    fireEvent.keyDown(input, { key: "r", altKey: true });
     expect(path).toHaveTextContent("/estoque");
   });
 
   it("não dispara dentro de área com role=textbox", () => {
     const path = setup();
-    fireEvent.keyDown(screen.getByTestId("caixa-rica"), { key: "d", ctrlKey: true });
+    fireEvent.keyDown(screen.getByTestId("caixa-rica"), { key: "d", altKey: true });
     expect(path).toHaveTextContent("/estoque");
   });
 
-  it("Ctrl+S só abre o scanner com Shift", () => {
+  it("abre o scanner com Alt+S", () => {
     const path = setup();
-    fireEvent.keyDown(document.body, { key: "s", ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: "s" });
     expect(path).toHaveTextContent("/estoque");
 
-    fireEvent.keyDown(document.body, { key: "s", ctrlKey: true, shiftKey: true });
+    fireEvent.keyDown(document.body, { key: "s", altKey: true });
     expect(path).toHaveTextContent("/scanner");
+  });
+
+  it("casa pelo código físico quando o layout muda a tecla com Alt", () => {
+    const path = setup();
+    fireEvent.keyDown(document.body, { key: "∂", code: "KeyD", altKey: true });
+    expect(path).toHaveTextContent("/dashboard");
   });
 });
