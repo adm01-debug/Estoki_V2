@@ -139,6 +139,8 @@ export function SwipeableListItem({
           (containerRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
         if (swipeRef && typeof swipeRef === "function") swipeRef(el);
       }}
+      // U-083: o item já interpreta swipe horizontal — o gesto de voltar do app ignora esta área.
+      data-no-swipe-back=""
       className={cn(
         "relative touch-pan-y overflow-hidden",
         disabled && "pointer-events-none opacity-50",

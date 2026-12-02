@@ -33,7 +33,9 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
   }
 
   if (!user) {
-    return <Navigate to="/auth" replace />;
+    // U-036: preserva o destino para o login devolver o usuário à tela pedida.
+    const destino = encodeURIComponent(`${window.location.pathname}${window.location.search}`);
+    return <Navigate to={`/auth?redirectTo=${destino}`} replace />;
   }
 
   if (allowedRoles && !canAccess(allowedRoles)) {

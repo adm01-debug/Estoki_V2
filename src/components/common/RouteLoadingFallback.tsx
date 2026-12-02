@@ -86,7 +86,8 @@ export const RouteLoadingFallback = memo(
           key={type}
           initial={{ opacity: 0, scale: 0.995 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 1.005 }}
+          // U-065: a saída do skeleton é instantânea para não somar com o fade da página.
+          exit={{ opacity: 0, scale: 1, transition: { duration: 0 } }}
           transition={{
             duration: 0.2,
             ease: "easeOut",
