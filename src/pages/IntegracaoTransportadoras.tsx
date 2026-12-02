@@ -30,6 +30,9 @@ interface Rastreio {
   romaneioCode: string | null;
   status: string;
   eventos: RastreioEvento[];
+  /** `false` quando a transportadora não devolveu evento nenhum. Antes a função inventava
+   * quatro eventos terminando em "Entregue ao destinatário"; hoje ela devolve lista vazia. */
+  temRastreioReal: boolean;
 }
 
 interface RastreioEvento {
@@ -94,9 +97,10 @@ export default function IntegracaoTransportadoras() {
       { tracking_number: string; carrier: string },
       {
         success: boolean;
-        mode: "real" | "simulated";
+        mode: "real" | "indisponivel";
+        motivo?: string;
         tracking_number: string;
-        current_status: string;
+        current_status: string | null;
         events: CarrierTrackEvent[];
       }
     >("carrier-track", { tracking_number: codigo, carrier: "auto" });
@@ -105,12 +109,15 @@ export default function IntegracaoTransportadoras() {
       throw new Error("Falha ao consultar o rastreio");
     }
 
+    const temRastreioReal = data.mode === "real" && (data.events?.length ?? 0) > 0;
+
     return {
       codigo: data.tracking_number || codigo,
       romaneioId: null,
       romaneioCode: null,
-      status: data.current_status || "desconhecido",
+      status: temRastreioReal ? (data.current_status ?? "desconhecido") : "sem_rastreio",
       eventos: converterEventos(data.events || []),
+      temRastreioReal,
     };
   };
 
@@ -123,7 +130,11 @@ export default function IntegracaoTransportadoras() {
     try {
       const novoRastreio = await buscarRastreio(codigoRastreio);
       setRastreios((prev) => [novoRastreio, ...prev.filter((r) => r.codigo !== codigoRastreio)]);
-      toast.success("Rastreio atualizado!");
+      if (novoRastreio.temRastreioReal) {
+        toast.success("Rastreio atualizado!");
+      } else {
+        toast.info("A transportadora não devolveu nenhum evento para este código.");
+      }
     } catch (err) {
       logger.error("Erro ao consultar rastreio:", err);
       toast.error("Não foi possível consultar este código. Tente novamente.");
