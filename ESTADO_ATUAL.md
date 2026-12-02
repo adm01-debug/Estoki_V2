@@ -233,13 +233,30 @@ backend foi escrito contra um modelo de dados que nunca saiu do papel.
 Note a gravidade específica: `users`, `suppliers`, `sales_orders` e `shipments` são entidades
 centrais de um WMS. O backend as pressupõe; o banco tem `profiles`, `orders`, `fornecedor_scores`.
 
-### 🔴 3. Automações agendadas não têm quem as dispare
+### 🟡 3. Parte das automações agendadas não tem quem as dispare
 
-O `pg_cron` tem **exatamente 1 job ativo**: `update-profile-nome-daily-v3` (`0 9 * * *`). O
-repositório contém `cron-daily`, `cron-weekly`, `scheduler-daily-tasks`, `scheduler-reports`,
-`scheduler-sync`, `scheduler-cleanup`, `alert-*` (10 funções), `check-*`, `cleanup-*`. Nenhuma
-delas tem agendamento no banco. São exatamente as features que **falham sem erro visível** e por
-isso nunca viram chamado.
+**Corrigido em 02/12/2026, medido em produção pela Management API.** O texto anterior dizia que o
+`pg_cron` tinha "exatamente 1 job ativo: `update-profile-nome-daily-v3`". Falso nos dois pontos:
+são **6 jobs ativos** e nenhum deles é esse. Medição (`select jobname, schedule, active from
+cron.job`):
+
+| Job                      | Agenda         |
+| ------------------------ | -------------- |
+| `alert-expiration-daily` | `0 7 * * *`    |
+| `dashboard-mv-refresh`   | `20 7 * * *`   |
+| `db-health-check`        | `@hourly`      |
+| `produtos-sync-catalogo` | `*/30 * * * *` |
+| `reorder-check-daily`    | `30 6 * * *`   |
+| `stock-alert-daily`      | `45 6 * * *`   |
+
+`cron.job_run_details` nos últimos 7 dias: **519 execuções, 0 falhas**. `pg_cron` 1.6.4 e `pg_net`
+0.20.4 instalados.
+
+O que **continua** verdadeiro, e por isso o item não foi apagado: `cron-daily`, `cron-weekly`,
+`scheduler-daily-tasks`, `scheduler-reports`, `scheduler-sync`, `scheduler-cleanup`, `check-*` e
+`cleanup-*` seguem sem agendamento no banco. Essas sim falham sem erro visível. A severidade caiu
+de 🔴 para 🟡 porque a cadeia de alertas e o sync de catálogo — o que o dono enxerga — está
+rodando.
 
 ### 🔴 4. O CI está quebrado — nenhum check passa desde antes desta auditoria
 
@@ -423,8 +440,11 @@ pull`) ou reconstrução verificada. É a única correção que devolve reprodut
    e é DDL em produção: não faço sem sua palavra.
 7. **Decidir o destino das 51 funções quebradas**: criar as 43 tabelas ausentes, reescrever contra o
    schema real, ou arquivar. São três custos muito diferentes.
-8. **Agendar as automações** (`cron-daily`, `alert-*`, `scheduler-*`) ou assumir que não existem.
-   Hoje há 1 job para ~15 funções que pressupõem agendamento.
+8. **Agendar as automações que faltam** (`cron-daily`, `cron-weekly`, `scheduler-*`, `check-*`,
+   `cleanup-*`) ou assumir que não existem. Medido em 02/12/2026: são **6 jobs ativos** no
+   `pg_cron`, não 1 — a cadeia de alertas (`alert-expiration-daily`, `stock-alert-daily`,
+   `reorder-check-daily`), o refresh das matviews e o sync de catálogo já rodam, com 519
+   execuções e 0 falhas em 7 dias.
 9. **Concluir ou reverter o refactor `src/features/`.** 14,8% das rotas migradas é o pior dos dois
    mundos: mantém duas arquiteturas vivas e produz código morto silencioso.
 10. **Subir o gate de cobertura e ampliar o escopo medido.** 12% de linhas sobre 3 diretórios não
