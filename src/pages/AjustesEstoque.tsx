@@ -417,6 +417,7 @@ export default function AjustesEstoquePage() {
                                   aria-label="Aprovar ajuste"
                                   variant="ghost"
                                   size="icon"
+                                  disabled={updateStatus.isPending}
                                   className="text-success hover:bg-success/10 hover:text-success"
                                   onClick={() =>
                                     updateStatus.mutate({ id: adj.id, status: "aprovado" })
@@ -428,6 +429,7 @@ export default function AjustesEstoquePage() {
                                   aria-label="Rejeitar ajuste"
                                   variant="ghost"
                                   size="icon"
+                                  disabled={updateStatus.isPending}
                                   className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                                   onClick={() =>
                                     updateStatus.mutate({ id: adj.id, status: "rejeitado" })
