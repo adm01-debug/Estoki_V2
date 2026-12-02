@@ -1,0 +1,158 @@
+import { renderHook, waitFor } from "@testing-library/react";
+import { vi, describe, it, expect, beforeEach } from "vitest";
+import { useProdutividade } from "../useProdutividade";
+
+type Linha = Record<string, unknown>;
+
+const banco = vi.hoisted(() => ({
+  rows: {} as Record<string, Linha[]>,
+  chamadas: [] as string[],
+}));
+
+// Client que aplica de verdade eq/in/gte/not, para que o resultado possa ser comparado entre a
+// versao com laco N+1 e a versao agregada. `banco.chamadas` conta os round-trips por tabela.
+vi.mock("@/integrations/supabase/client", () => {
+  const from = (tabela: string) => {
+    banco.chamadas.push(tabela);
+
+    const filtros: Array<(l: Linha) => boolean> = [];
+    const builder: Record<string, unknown> = {};
+
+    builder.select = () => builder;
+    builder.limit = () => builder;
+    builder.eq = (coluna: string, valor: unknown) => {
+      filtros.push((l) => l[coluna] === valor);
+      return builder;
+    };
+    builder.in = (coluna: string, valores: unknown[]) => {
+      filtros.push((l) => valores.includes(l[coluna]));
+      return builder;
+    };
+    builder.gte = (coluna: string, valor: string) => {
+      filtros.push((l) => String(l[coluna] ?? "") >= valor);
+      return builder;
+    };
+    builder.not = (coluna: string) => {
+      filtros.push((l) => l[coluna] !== null && l[coluna] !== undefined);
+      return builder;
+    };
+
+    const resultado = () => (banco.rows[tabela] || []).filter((l) => filtros.every((f) => f(l)));
+
+    builder.single = () => {
+      const linhas = resultado();
+      return Promise.resolve(
+        linhas.length === 1
+          ? { data: linhas[0], error: null }
+          : { data: null, error: { code: "PGRST116" } }
+      );
+    };
+    builder.then = (resolve: (r: { data: Linha[]; error: null }) => unknown) =>
+      resolve({ data: resultado(), error: null });
+
+    return builder;
+  };
+
+  return { supabase: { from: vi.fn(from) } };
+});
+
+const agora = Date.now();
+const iso = (minutosAtras: number) => new Date(agora - minutosAtras * 60_000).toISOString();
+
+describe("useProdutividade", () => {
+  beforeEach(() => {
+    banco.chamadas = [];
+    banco.rows = {
+      profiles: [
+        { id: "op1", nome: "Ana", email: "ana@estoki.test" },
+        { id: "op2", nome: "Bruno", email: "bruno@estoki.test" },
+      ],
+      user_roles: [
+        { user_id: "op1", role: "operador" },
+        { user_id: "op2", role: "supervisor" },
+      ],
+      eventos_triagem: [
+        // Ana: 10 min aprovado + 20 min reprovado -> tempo medio 15, aprovacao 50%
+        {
+          id: "t1",
+          operador_id: "op1",
+          data_inicio: iso(70),
+          data_fim: iso(60),
+          resultado: "aprovado",
+        },
+        {
+          id: "t2",
+          operador_id: "op1",
+          data_inicio: iso(50),
+          data_fim: iso(30),
+          resultado: "reprovado",
+        },
+        // Bruno: 30 min aprovado -> tempo medio 30, aprovacao 100%
+        {
+          id: "t3",
+          operador_id: "op2",
+          data_inicio: iso(40),
+          data_fim: iso(10),
+          resultado: "aprovado",
+        },
+        // Fora da janela e sem data_fim: nao entram
+        {
+          id: "t4",
+          operador_id: "op1",
+          data_inicio: iso(90000),
+          data_fim: iso(80000),
+          resultado: "aprovado",
+        },
+        { id: "t5", operador_id: "op2", data_inicio: iso(20), data_fim: null, resultado: null },
+      ],
+      tarefas: [
+        { id: "a1", operador_id: "op1", status: "concluida", updated_at: iso(20) },
+        { id: "a2", operador_id: "op1", status: "concluida", updated_at: iso(15) },
+        { id: "a3", operador_id: "op1", status: "pendente", updated_at: iso(10) },
+      ],
+      // Bruno nao tem linha de gamificacao: XP 0 / nivel 1
+      gamificacao_usuarios: [{ user_id: "op1", xp_total: 500, nivel: 3 }],
+    };
+  });
+
+  it("mantem as metricas por operador e nao perde quem nao tem gamificacao", async () => {
+    const { result } = renderHook(() => useProdutividade());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.metricas).toEqual([
+      {
+        operadorId: "op1",
+        operadorNome: "Ana",
+        triagensRealizadas: 2,
+        tempoMedioTriagem: 15,
+        aprovacaoMedia: 50,
+        tarefasConcluidas: 2,
+        xpTotal: 500,
+        nivel: 3,
+      },
+      {
+        operadorId: "op2",
+        operadorNome: "Bruno",
+        triagensRealizadas: 1,
+        tempoMedioTriagem: 30,
+        aprovacaoMedia: 100,
+        tarefasConcluidas: 0,
+        xpTotal: 0,
+        nivel: 1,
+      },
+    ]);
+  });
+
+  it("faz 5 consultas no total, nao 3 por operador", async () => {
+    const { result } = renderHook(() => useProdutividade());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(banco.chamadas).toEqual([
+      "profiles",
+      "user_roles",
+      "eventos_triagem",
+      "tarefas",
+      "gamificacao_usuarios",
+    ]);
+  });
+});

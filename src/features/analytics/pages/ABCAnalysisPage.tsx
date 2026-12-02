@@ -5,6 +5,7 @@ import { PageTransition } from "@/components/layout/PageTransition";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCurvaABC } from "../hooks/useCurvaABC";
+import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { RefreshCw, Loader2 } from "lucide-react";
 import { ABCStatsCards } from "@/components/analytics/abc/ABCStatsCards";
@@ -15,6 +16,11 @@ import { ABCActionsList } from "@/components/analytics/abc/ABCActionsList";
 export default function CurvaABCPage() {
   const { produtos, loading, recalcular, getEstatisticas } = useCurvaABC();
   const estatisticas = getEstatisticas();
+  // produtos.curva_abc so aceita UPDATE de admin/supervisor (policy "Admins and supervisors can
+  // update products", supabase/migrations/20260516140930_*.sql:32-36): sem o papel, o botao fica
+  // desabilitado em vez de o clique falhar calado.
+  const { hasRole } = useAuth();
+  const podeGravar = hasRole("supervisor");
 
   const [tab, setTab] = useState("analise");
   const [recalculando, setRecalculando] = useState(false);
@@ -22,7 +28,12 @@ export default function CurvaABCPage() {
   const handleRecalcular = async () => {
     setRecalculando(true);
     try {
-      await recalcular();
+      const alterados = await recalcular();
+      toast.success(
+        alterados > 0
+          ? `Curva ABC gravada: ${alterados} produto(s) mudaram de classe`
+          : "Curva ABC conferida: nenhum produto mudou de classe"
+      );
     } catch {
       toast.error("Não foi possível atualizar a curva ABC");
     } finally {
@@ -44,11 +55,18 @@ export default function CurvaABCPage() {
               <div>
                 <h2 className="text-lg font-semibold">Análise Curva ABC</h2>
                 <p className="text-sm text-muted-foreground">
-                  Classificação recalculada no navegador por giro de saída e peso unitário (proxy de
-                  valor) — não é gravada em produtos
+                  Classificação por movimento acumulado dos últimos 30 dias: A = 80% das saídas, B =
+                  15%, C = 5%. Atualizar grava o resultado em produtos.curva_abc
                 </p>
               </div>
-              <Button onClick={handleRecalcular} disabled={recalculando} className="gap-2">
+              <Button
+                onClick={handleRecalcular}
+                disabled={recalculando || !podeGravar}
+                title={
+                  podeGravar ? undefined : "Apenas admin ou supervisor pode gravar a curva ABC"
+                }
+                className="gap-2"
+              >
                 {recalculando ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
