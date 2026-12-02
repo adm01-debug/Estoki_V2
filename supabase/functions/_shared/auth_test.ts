@@ -84,6 +84,11 @@ test("sem Authorization nenhum, a guarda recusa com 401", async () => {
 const comoUsuario = (userId: string) => () => Promise.resolve<string | null>(userId);
 const comPapeis = (papeis: Papel[]) => () => Promise.resolve(papeis);
 const leitorQuebrado = () => Promise.reject(new Error("banco fora"));
+// O papel vale POR TENANT, entao a decisao de papel so e alcancavel com um tenant resolvido.
+// Os testes que exercitam 403/503 do PAPEL injetam tambem este terceiro ponto de I/O; sem ele
+// passariam pelo ramo do tenant e deixariam de testar o que o nome diz.
+const noTenant = (tenantId: string | null = "t-1") => () => Promise.resolve(tenantId);
+const tenantQuebrado = () => Promise.reject(new Error("rpc fora"));
 
 test("papelSuficiente: basta um papel do usuario estar entre os exigidos", () => {
   assert.equal(papelSuficiente(["operador", "admin"], ["admin"]), true);
@@ -139,6 +144,7 @@ test("sem sessao a guarda de papel recusa com 401 UNAUTHORIZED", async () => {
 test("operador logado recebe 403 FORBIDDEN dizendo o papel exigido", async () => {
   const recusa = await exigirAdmin(req(), {
     resolverUsuario: comoUsuario("u-1"),
+    resolverTenant: noTenant(),
     lerPapeis: comPapeis(["operador"]),
   });
   assert.ok(recusa instanceof Response);
@@ -151,6 +157,7 @@ test("operador logado recebe 403 FORBIDDEN dizendo o papel exigido", async () =>
 test("admin logado passa e recebe o proprio userId", async () => {
   const aut = await exigirAdmin(req(), {
     resolverUsuario: comoUsuario("u-admin"),
+    resolverTenant: noTenant("t-1"),
     lerPapeis: comPapeis(["admin"]),
   });
   assert.equal(aut instanceof Response, false);
@@ -158,18 +165,21 @@ test("admin logado passa e recebe o proprio userId", async () => {
     assert.equal(aut.userId, "u-admin");
     assert.equal(aut.interno, false);
     assert.deepEqual(aut.papeis, ["admin"]);
+    assert.equal(aut.tenantId, "t-1", "o tenant em que o papel vale volta na autorizacao");
   }
 });
 
 test("exigirSupervisao aceita supervisor e recusa operador", async () => {
   const ok = await exigirSupervisao(req(), {
     resolverUsuario: comoUsuario("u-sup"),
+    resolverTenant: noTenant(),
     lerPapeis: comPapeis(["supervisor"]),
   });
   assert.equal(ok instanceof Response, false);
 
   const recusa = await exigirSupervisao(req(), {
     resolverUsuario: comoUsuario("u-op"),
+    resolverTenant: noTenant(),
     lerPapeis: comPapeis(["operador"]),
   });
   assert.ok(recusa instanceof Response);
@@ -182,9 +192,97 @@ test("exigirSupervisao aceita supervisor e recusa operador", async () => {
 test("falha ao ler o papel NAO libera: devolve 503 DEPENDENCY_ERROR", async () => {
   const recusa = await exigirPapel(req(), ["admin"], {
     resolverUsuario: comoUsuario("u-1"),
+    resolverTenant: noTenant(),
     lerPapeis: leitorQuebrado,
   });
   assert.ok(recusa instanceof Response);
   assert.equal(recusa.status, 503);
   assert.equal((await recusa.json()).code, "DEPENDENCY_ERROR");
+});
+
+// --- Escalada de privilegio entre tenants (defeito introduzido pela PR #487) ----------------
+// `papeisDoUsuario` lia user_roles com service_role (que IGNORA RLS) filtrando so por
+// `user_id`. Quem era admin em QUALQUER tenant passava a guarda de admin em todos -- e, como a
+// funcao chamadora segue agindo com service_role, a RLS tambem nao barrava a escrita depois.
+
+test("o leitor de papel recebe o tenant resolvido, nao so o usuario", async () => {
+  let recebido: { userId?: string; tenantId?: string } = {};
+  await exigirAdmin(req(), {
+    resolverUsuario: comoUsuario("u-admin"),
+    resolverTenant: noTenant("t-alvo"),
+    lerPapeis: (userId, tenantId) => {
+      recebido = { userId, tenantId };
+      return Promise.resolve<Papel[]>(["admin"]);
+    },
+  });
+  assert.equal(recebido.userId, "u-admin");
+  assert.equal(recebido.tenantId, "t-alvo", "sem o tenant o leitor voltaria papel de outro tenant");
+});
+
+test("admin de OUTRO tenant nao passa: o leitor escopado devolve vazio e da 403", async () => {
+  // Leitor fiel ao banco: o usuario e admin em t-A e nada em t-B.
+  const papeisPorTenant: Record<string, Papel[]> = { "t-A": ["admin"], "t-B": [] };
+  const leitor = (_u: string, tenantId: string) =>
+    Promise.resolve(papeisPorTenant[tenantId] ?? []);
+
+  const noProprio = await exigirAdmin(req(), {
+    resolverUsuario: comoUsuario("u-admin-de-A"),
+    resolverTenant: noTenant("t-A"),
+    lerPapeis: leitor,
+  });
+  assert.equal(noProprio instanceof Response, false, "no proprio tenant ele e admin");
+
+  const noOutro = await exigirAdmin(req(), {
+    resolverUsuario: comoUsuario("u-admin-de-A"),
+    resolverTenant: noTenant("t-B"),
+    lerPapeis: leitor,
+  });
+  assert.ok(noOutro instanceof Response, "no tenant alheio NAO pode passar");
+  assert.equal((noOutro as Response).status, 403);
+  assert.equal((await (noOutro as Response).json()).code, "FORBIDDEN");
+});
+
+test("sessao sem tenant resolvido recusa com 403, nao libera", async () => {
+  let consultou = false;
+  const recusa = await exigirAdmin(req(), {
+    resolverUsuario: comoUsuario("u-1"),
+    resolverTenant: noTenant(null),
+    lerPapeis: () => {
+      consultou = true;
+      return Promise.resolve<Papel[]>(["admin"]);
+    },
+  });
+  assert.ok(recusa instanceof Response);
+  assert.equal((recusa as Response).status, 403);
+  assert.equal(consultou, false, "sem tenant nao faz sentido nem consultar papel");
+  const corpo = await (recusa as Response).json();
+  assert.equal(corpo.code, "FORBIDDEN");
+  assert.equal(corpo.error, "Sessão sem tenant resolvido");
+});
+
+test("falha ao RESOLVER o tenant tambem nao libera: 503 DEPENDENCY_ERROR", async () => {
+  const recusa = await exigirPapel(req(), ["admin"], {
+    resolverUsuario: comoUsuario("u-1"),
+    resolverTenant: tenantQuebrado,
+    lerPapeis: comPapeis(["admin"]),
+  });
+  assert.ok(recusa instanceof Response);
+  assert.equal((recusa as Response).status, 503);
+  assert.equal((await (recusa as Response).json()).code, "DEPENDENCY_ERROR");
+});
+
+test("chamada interna segue sem tenant e sem consultar papel", async () => {
+  await comAmbiente("segredo-interno", async () => {
+    let tocou = false;
+    const aut = await exigirAdmin(req({ Authorization: "Bearer segredo-interno" }), {
+      resolverTenant: () => {
+        tocou = true;
+        return Promise.resolve("t-1");
+      },
+      lerPapeis: comPapeis([]),
+    });
+    assert.equal(aut instanceof Response, false);
+    assert.equal(tocou, false, "chamada interna nao resolve tenant: nao ha usuario");
+    if (!(aut instanceof Response)) assert.equal(aut.tenantId, null);
+  });
 });
