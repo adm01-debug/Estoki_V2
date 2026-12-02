@@ -35,10 +35,16 @@ async function loadSentryPlugin(): Promise<PluginOption | null> {
 // https://vitejs.dev/config/
 export default defineConfig(async ({ mode, command }) => {
   // Vite lê as VITE_* de process.env DEPOIS de resolver esta função: preencher aqui basta.
-  Object.assign(
-    process.env,
-    aliasSupabaseEnv({ ...loadEnv(mode, process.cwd(), ""), ...process.env })
-  );
+  //
+  // Precisa assinalar o env CARREGADO, não só os aliases. `aliasSupabaseEnv` devolve, por contrato,
+  // apenas as chaves que FALTAM (src/config/supabaseEnvAlias.ts:18-20: `if (url && !env.VITE_...)`).
+  // Com um .env correto -- que já define VITE_SUPABASE_URL -- ela devolve `{}`, e o Object.assign
+  // antigo era um no-op: nenhuma VITE_* do .env chegava em process.env. Efeito: `npm run build`
+  // falhava no guard abaixo justamente quando o .env estava certo, e o CI nunca via porque o
+  // qa.yml:67-68 exporta as duas variáveis no ambiente do job.
+  // Ordem: o .env preenche, o ambiente real vence sobre ele, e os aliases só tapam o que sobrou.
+  const envCarregado = { ...loadEnv(mode, process.cwd(), ""), ...process.env };
+  Object.assign(process.env, envCarregado, aliasSupabaseEnv(envCarregado));
   // Falha rápido: build sem as envs do Supabase gera bundle quebrado silenciosamente
   // (o throw em src/integrations/supabase/client.ts derruba o grafo e deixa re-exports
   // órfãos tipo "Export 'Activity' is not defined"). Um guard aqui transforma o erro em
