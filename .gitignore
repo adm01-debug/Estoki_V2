@@ -84,3 +84,7 @@ __pycache__/
 
 # lock do Deno gerado por `deno check`/`deno test` local; os imports sao URL pinada
 deno.lock
+
+# Worktrees criados por agente de IA com isolamento (Workflow/EnterWorktree). Sao copias
+# temporarias do repo: nunca devem entrar em commit.
+.claude/worktrees/
