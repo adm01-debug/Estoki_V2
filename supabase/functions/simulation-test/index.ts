@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao } from "../_shared/auth.ts";
+import { erroInterno } from "../_shared/envelope.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -185,9 +186,6 @@ Deno.serve(async (req) => {
     }
   );
   } catch (e) {
-    return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : String(e) }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    return erroInterno(req, e instanceof Error ? e.message : String(e), "simulation-test");
   }
 });

@@ -3,11 +3,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { CarrierWebhookSchema, validateInput } from "../_shared/schemas.ts";
+import { semValidacao, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders(req) });
   }
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
 
   try {
     const supabaseClient = createClient(
@@ -29,10 +31,7 @@ serve(async (req) => {
     const raw = await req.json().catch(() => null);
     const validation = validateInput(CarrierWebhookSchema, raw);
     if (!validation.success) {
-      return new Response(
-        JSON.stringify({ error: validation.error, details: validation.details }),
-        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-      );
+      return semValidacao(req, validation.details ?? {}, "Dados invalidos");
     }
     const result = {
       success: true,
@@ -45,9 +44,6 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, error, "carrier-webhooks");
   }
 });

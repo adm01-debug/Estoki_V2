@@ -3,12 +3,16 @@ import { Helmet } from "react-helmet-async";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Download, ExternalLink, BookOpen } from "lucide-react";
+import openapiDoc from "@/contracts/openapi.json";
 
 const SWAGGER_CSS = "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui.css";
 const SWAGGER_JS = "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui-bundle.js";
 
+const SPEC = openapiDoc as Record<string, unknown>;
+
 export default function ApiPortalPage() {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const specUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!document.querySelector(`link[href="${SWAGGER_CSS}"]`)) {
@@ -18,12 +22,12 @@ export default function ApiPortalPage() {
       document.head.appendChild(link);
     }
 
-    const boot = () => {
+    const boot = (specUrl: string) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const w = window as any;
       if (!w.SwaggerUIBundle || !containerRef.current) return;
       w.SwaggerUIBundle({
-        url: "/openapi.json",
+        url: specUrl,
         domNode: containerRef.current,
         deepLinking: true,
         docExpansion: "list",
@@ -32,23 +36,42 @@ export default function ApiPortalPage() {
       });
     };
 
+    // O contrato vive no bundle (src/contracts), nao em public/: deixa de ser
+    // baixavel por qualquer visitante e o Swagger le daqui como blob.
+    const specUrl = URL.createObjectURL(
+      new Blob([JSON.stringify(SPEC)], { type: "application/json" })
+    );
+    specUrlRef.current = specUrl;
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     if ((window as any).SwaggerUIBundle) {
-      boot();
-      return;
+      boot(specUrl);
+      return () => URL.revokeObjectURL(specUrl);
     }
 
     const existing = document.querySelector<HTMLScriptElement>(`script[src="${SWAGGER_JS}"]`);
     if (existing) {
-      existing.addEventListener("load", boot);
-      return () => existing.removeEventListener("load", boot);
+      existing.addEventListener("load", () => boot(specUrl));
+      return () => URL.revokeObjectURL(specUrl);
     }
     const script = document.createElement("script");
     script.src = SWAGGER_JS;
     script.async = true;
-    script.onload = boot;
+    script.onload = () => boot(specUrl);
     document.body.appendChild(script);
+    return () => URL.revokeObjectURL(specUrl);
   }, []);
+
+  /** Baixa o contrato que esta na tela (nao existe mais URL publica). */
+  const baixar = () => {
+    const blob = new Blob([JSON.stringify(SPEC, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "openapi.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="container mx-auto space-y-6 py-6">
@@ -72,14 +95,17 @@ export default function ApiPortalPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" asChild>
-            <a href="/openapi.json" download>
-              <Download className="mr-2 h-4 w-4" />
-              openapi.json
-            </a>
+          <Button variant="outline" onClick={baixar}>
+            <Download className="mr-2 h-4 w-4" />
+            openapi.json
           </Button>
           <Button variant="outline" asChild>
-            <a href="https://editor.swagger.io/?url=/openapi.json" target="_blank" rel="noreferrer">
+            <a
+              href={`https://editor.swagger.io/`}
+              target="_blank"
+              rel="noreferrer"
+              title="O contrato nao e mais publico: baixe o arquivo e abra no editor."
+            >
               <ExternalLink className="mr-2 h-4 w-4" />
               Abrir no editor
             </a>

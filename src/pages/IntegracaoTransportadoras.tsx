@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
+import { invokeFn } from "@/lib/edge/invoke";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import {
@@ -89,18 +90,19 @@ export default function IntegracaoTransportadoras() {
     });
 
   const buscarRastreio = async (codigo: string): Promise<Rastreio> => {
-    const { data, error } = await supabase.functions.invoke<{
-      success: boolean;
-      mode: "real" | "simulated";
-      tracking_number: string;
-      current_status: string;
-      events: CarrierTrackEvent[];
-    }>("carrier-track", {
-      body: { tracking_number: codigo, carrier: "auto" },
-    });
+    const data = await invokeFn<
+      { tracking_number: string; carrier: string },
+      {
+        success: boolean;
+        mode: "real" | "simulated";
+        tracking_number: string;
+        current_status: string;
+        events: CarrierTrackEvent[];
+      }
+    >("carrier-track", { tracking_number: codigo, carrier: "auto" });
 
-    if (error || !data?.success) {
-      throw new Error(error?.message || "Falha ao consultar o rastreio");
+    if (!data?.success) {
+      throw new Error("Falha ao consultar o rastreio");
     }
 
     return {

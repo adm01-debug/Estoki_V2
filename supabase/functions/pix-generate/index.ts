@@ -5,6 +5,7 @@ import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { rateLimit, rateLimitResponse, RateLimitPresets } from "../_shared/rate-limit.ts";
 import { PixGenerateSchema, validateInput } from "../_shared/schemas.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 function generatePixPayload(
   pixKey: string,
@@ -61,12 +62,7 @@ serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const v = validateInput(PixGenerateSchema, body);
-    if (!v.success) {
-      return new Response(JSON.stringify({ error: v.error, details: v.details }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
+    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const data = v.data;
 
     const txId = crypto.randomUUID().replace(/-/g, "").substring(0, 25);

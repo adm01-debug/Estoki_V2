@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { invokeFn } from "@/lib/edge/invoke";
 import { subDays } from "date-fns";
 import { toast } from "sonner";
 
@@ -170,33 +171,27 @@ export function useDivergencias(diasIniciais: number = 30): UseDivergenciasRetur
       setAlertaLoading(true);
 
       try {
-        const { data, error: fnError } = await supabase.functions.invoke(
+        const data = await invokeFn<Record<string, unknown>, { email?: string; mensagem?: string }>(
           "alerta-divergencia-fornecedor",
           {
-            body: {
-              fornecedor,
-              divergencias: divergenciasDoFornecedor.map((d) => ({
-                lote: d.numero_lote,
-                produto: d.produto_nome,
-                pedido: d.quantidade_pedida,
-                recebido: d.quantidade_recebida,
-                diferenca: d.diferenca,
-                tipo: d.tipo,
-                data: d.data_conferencia,
-              })),
-              metricas: {
-                total: divergenciasDoFornecedor.length,
-                faltas: divergenciasDoFornecedor.filter((d) => d.tipo === "falta").length,
-                sobras: divergenciasDoFornecedor.filter((d) => d.tipo === "sobra").length,
-                valorTotal: divergenciasDoFornecedor.reduce((acc, d) => acc + d.diferenca, 0),
-              },
+            fornecedor,
+            divergencias: divergenciasDoFornecedor.map((d) => ({
+              lote: d.numero_lote,
+              produto: d.produto_nome,
+              pedido: d.quantidade_pedida,
+              recebido: d.quantidade_recebida,
+              diferenca: d.diferenca,
+              tipo: d.tipo,
+              data: d.data_conferencia,
+            })),
+            metricas: {
+              total: divergenciasDoFornecedor.length,
+              faltas: divergenciasDoFornecedor.filter((d) => d.tipo === "falta").length,
+              sobras: divergenciasDoFornecedor.filter((d) => d.tipo === "sobra").length,
+              valorTotal: divergenciasDoFornecedor.reduce((acc, d) => acc + d.diferenca, 0),
             },
           }
         );
-
-        if (fnError) {
-          throw new Error(fnError.message || "Erro ao enviar alerta");
-        }
 
         toast.success(`Alerta enviado para ${fornecedor}`);
 

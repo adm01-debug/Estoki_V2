@@ -2,6 +2,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { exigirSessao } from "../_shared/auth.ts";
+import { erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 
 const jsonResponse = (body: unknown, status = 200, request?: Request) =>
   new Response(JSON.stringify(body), {
@@ -20,7 +21,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
-  if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405, req);
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
 
   try {
     const parsed = EmailAlertSchema.safeParse(await req.json());
@@ -62,7 +63,6 @@ Deno.serve(async (req) => {
     const data = await response.json();
     return jsonResponse({ success: true, id: data.id }, 200, req);
   } catch (error) {
-    console.error("send-email-alert error:", error);
-    return jsonResponse({ error: "Internal server error" }, 500, req);
+    return erroInterno(req, error, "send-email-alert");
   }
 });

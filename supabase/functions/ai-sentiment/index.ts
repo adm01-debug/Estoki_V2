@@ -3,6 +3,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { AiSentimentSchema, validateInput } from "../_shared/schemas.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 interface SentimentResult {
   sentiment: "positive" | "negative" | "neutral";
@@ -61,12 +62,7 @@ serve(async (req) => {
   try {
     const body = await req.json();
     const v = validateInput(AiSentimentSchema, body);
-    if (!v.success) {
-      return new Response(JSON.stringify({ error: v.error, details: v.details }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
+    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const { text, language = "pt" } = v.data;
 
     const textLower = text.toLowerCase();

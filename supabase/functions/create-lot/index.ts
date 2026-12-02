@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { CreateLotSchema, validateInput } from "../_shared/schemas.ts";
+import { erroInterno, naoEncontrado, semValidacao } from "../_shared/envelope.ts";
 
 const json = (req: Request, corpo: unknown, status = 200) =>
   new Response(JSON.stringify(corpo), {
@@ -18,7 +19,7 @@ serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     const v = validateInput(CreateLotSchema, body);
-    if (!v.success) return json(req, v, 400);
+    if (!v.success) return semValidacao(req, v.details, v.error);
 
     // supplierId nao tem coluna em lotes: o lote guarda o nome do fornecedor do produto
     // (mesma origem da tela de recebimento, produtos.fornecedor_principal).
@@ -38,7 +39,7 @@ serve(async (req) => {
       .eq("id", productId)
       .maybeSingle();
     if (erroProduto) throw erroProduto;
-    if (!produto) return json(req, { error: "produto nao encontrado" }, 404);
+    if (!produto) return naoEncontrado(req, "produto nao encontrado");
 
     const { data: lot, error } = await supabase
       .from("lotes")
@@ -63,6 +64,6 @@ serve(async (req) => {
     }
     return json(req, { lot });
   } catch (error) {
-    return json(req, { error: (error as Error).message }, 400);
+    return erroInterno(req, error, "create-lot");
   }
 });

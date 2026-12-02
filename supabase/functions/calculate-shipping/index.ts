@@ -1,7 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { validateInput, ShippingQuoteSchema } from "../_shared/schemas.ts";
+import { ShippingQuoteSchema } from "../_shared/schemas.ts";
+import { erroInterno, semValidacao, corpoValidado } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -10,17 +11,10 @@ serve(async (req) => {
   if (semSessao) return semSessao;
 
   try {
-    const body = await req.json();
-    const validation = validateInput(ShippingQuoteSchema, body);
+    const corpo = await corpoValidado(req, ShippingQuoteSchema);
+    if (!corpo.ok) return corpo.resposta;
 
-    if (!validation.success) {
-      return new Response(
-        JSON.stringify({ error: validation.error, details: validation.details }),
-        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-      );
-    }
-
-    const { carrier, weight, dimensions } = validation.data;
+    const { carrier, weight, dimensions } = corpo.data;
 
     const carriers: Record<string, any> = {
       correios: { baseRate: 15, weightRate: 2.5, volumeRate: 0.01 },
@@ -59,9 +53,6 @@ serve(async (req) => {
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
     );
   } catch (error) {
-    return new Response(
-      JSON.stringify({ error: "Internal Server Error", message: error.message }),
-      { status: 500, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-    );
+    return erroInterno(req, error, "calculate-shipping");
   }
 });
