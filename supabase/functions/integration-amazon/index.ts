@@ -5,6 +5,8 @@ import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { IntegrationActionSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
+import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
+import { resumir } from "../_shared/integration-log.ts";
 
 const AMAZON_SP_API_BASE = "https://sellingpartnerapi-na.amazon.com";
 
@@ -45,7 +47,7 @@ serve(async (req) => {
           `${AMAZON_SP_API_BASE}/orders/v0/orders?MarketplaceIds=${marketplace_id}&CreatedAfter=${data?.created_after || new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()}`,
           { headers }
         );
-        result = await ordersResp.json();
+        result = await readUpstream(ordersResp, "list_orders");
         break;
 
       case "get_order":
@@ -53,7 +55,7 @@ serve(async (req) => {
         const orderResp = await fetch(`${AMAZON_SP_API_BASE}/orders/v0/orders/${data.order_id}`, {
           headers,
         });
-        result = await orderResp.json();
+        result = await readUpstream(orderResp, "get_order");
         break;
 
       case "get_order_items":
@@ -62,7 +64,7 @@ serve(async (req) => {
           `${AMAZON_SP_API_BASE}/orders/v0/orders/${data.order_id}/orderItems`,
           { headers }
         );
-        result = await itemsResp.json();
+        result = await readUpstream(itemsResp, "get_order_items");
         break;
 
       case "update_inventory":
@@ -84,7 +86,7 @@ serve(async (req) => {
           `${AMAZON_SP_API_BASE}/catalog/2022-04-01/items?marketplaceIds=${marketplace_id}&identifiersType=SKU&identifiers=${data?.skus?.join(",")}`,
           { headers }
         );
-        result = await catalogResp.json();
+        result = await readUpstream(catalogResp, "list_catalog_items");
         break;
 
       case "get_pricing":
@@ -93,7 +95,7 @@ serve(async (req) => {
           `${AMAZON_SP_API_BASE}/products/pricing/v0/price?MarketplaceId=${marketplace_id}&Asins=${data.asin}&ItemType=Asin`,
           { headers }
         );
-        result = await pricingResp.json();
+        result = await readUpstream(pricingResp, "get_pricing");
         break;
 
       default:
@@ -106,17 +108,33 @@ serve(async (req) => {
       .insert({
       integration: "amazon",
       action,
-      request: { action, data, marketplace_id },
-      response: result,
+      // Sem `data` e sem o corpo cru: pedido de marketplace carrega PII do comprador.
+      request: { action, marketplace_id },
+      response: resumir(result),
       created_at: new Date().toISOString(),
       });
     } catch { /* best-effort: log nao pode quebrar a integracao */ }
 
 
-    return new Response(JSON.stringify({ success: true, data: result }), {
+    return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
+    if (error instanceof UpstreamError) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          upstream_ok: false,
+          upstream_status: error.status,
+          upstream_body: error.body,
+          error: error.message,
+        }),
+        {
+          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+          status: 502,
+        }
+      );
+    }
     return new Response(JSON.stringify({ success: false, error: String((error as Error)?.message ?? error) }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       status: 400,

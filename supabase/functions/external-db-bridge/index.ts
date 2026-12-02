@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirAdmin } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { ExternalBridgeSchema, validateInput } from "../_shared/schemas.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 
 const SLOW_QUERY_THRESHOLD_MS = 3000;
@@ -146,13 +146,12 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const __raw = await req.json().catch(() => ({}));
-    const __v = validateInput(GenericPayloadSchema, __raw);
+    const __v = validateInput(ExternalBridgeSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
-    const body = __v.data as any;
-    const { action } = body;
+    const body = __v.data;
 
     // Action: emit telemetry
-    if (action === "emit_telemetry") {
+    if (body.action === "emit_telemetry") {
       const validation = validateTelemetryPayload(body.payload);
       if (!validation.valid) {
         return new Response(JSON.stringify({ error: validation.error }), {
@@ -168,7 +167,7 @@ Deno.serve(async (req) => {
     }
 
     // Action: query telemetry
-    if (action === "query_telemetry") {
+    if (body.action === "query_telemetry") {
       const { severity, since, limit: queryLimit = 200 } = body;
       let query = supabase
         .from("query_telemetry")
@@ -192,8 +191,10 @@ Deno.serve(async (req) => {
     }
 
     // Action: cleanup old telemetry
-    if (action === "cleanup_telemetry") {
-      const daysOld = body.days_old || 7;
+    if (body.action === "cleanup_telemetry") {
+      // days_old vem do schema com min(7): negativo (threshold no futuro) ou string
+      // (Invalid Date) nao chega mais aqui.
+      const daysOld = body.days_old;
       const threshold = new Date(Date.now() - daysOld * 24 * 60 * 60 * 1000).toISOString();
 
       const { error, count } = await supabase

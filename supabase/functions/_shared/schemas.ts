@@ -667,6 +667,18 @@ export const IntegrationActionSchema = z.object({
   credentials: z.record(z.unknown()).optional(),
   data: z.record(z.unknown()).optional(),
   marketplace_id: z.string().max(100).optional(),
+  // Sem este campo declarado, z.object DESCARTA `config` e `__v.data.config` fica undefined —
+  // integration-sap/integration-totvs leem a base_url daqui.
+  config: z
+    .object({
+      base_url: z.string().url().max(500),
+      session_id: z.string().max(500).optional(),
+      token: z.string().max(2000).optional(),
+      company_db: z.string().max(200).optional(),
+      username: z.string().max(200).optional(),
+      password: z.string().max(200).optional(),
+    })
+    .optional(),
 });
 
 export const IntegrationCorreiosSchema = z.object({
@@ -775,6 +787,28 @@ export const GenericPayloadSchema = z
   .refine((v) => JSON.stringify(v).length <= 100_000, {
     message: "Payload too large (max 100KB)",
   });
+
+// external-db-bridge: union discriminada por action. `days_old` negativo ou string colocava o
+// threshold do DELETE no futuro / em Invalid Date — o min(7) fecha os dois.
+export const ExternalBridgeEmitSchema = z.object({
+  action: z.literal("emit_telemetry"),
+  payload: z.record(z.unknown()),
+});
+export const ExternalBridgeQuerySchema = z.object({
+  action: z.literal("query_telemetry"),
+  severity: z.enum(["all", "normal", "slow", "very_slow", "error"]).optional(),
+  since: z.string().max(40).optional(),
+  limit: z.number().int().min(1).max(500).optional(),
+});
+export const ExternalBridgeCleanupSchema = z.object({
+  action: z.literal("cleanup_telemetry"),
+  days_old: z.number().int().min(7).max(3650).default(7),
+});
+export const ExternalBridgeSchema = z.discriminatedUnion("action", [
+  ExternalBridgeEmitSchema,
+  ExternalBridgeQuerySchema,
+  ExternalBridgeCleanupSchema,
+]);
 
 export const AuthSessionListSchema = z.object({
   userId: z.string().uuid().optional(),

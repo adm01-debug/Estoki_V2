@@ -8,6 +8,9 @@
  *   - Modo simulação quando credenciais ausentes (útil em DEV/preview).
  *
  * Não persiste dados; quem chama grava em `integration_logs`.
+ *
+ * @deprecated `erpFetch` direto: use `erpGet` para leitura e `erpPost` para escrita — escrita
+ * nasce sem retry (retry em POST duplica documento no ERP).
  */
 
 export class MissingErpCredentialsError extends Error {
@@ -93,6 +96,33 @@ export async function erpFetch(url: string, opts: ErpFetchOptions = {}): Promise
     }
   }
   throw lastErr ?? new Error("erpFetch: falha desconhecida");
+}
+
+/** Leitura: mantém os defaults de erpFetch (retry é seguro em GET). */
+export function erpGet(url: string, opts: ErpFetchOptions = {}): Promise<Response> {
+  return erpFetch(url, { ...opts, method: opts.method ?? "GET" });
+}
+
+export interface ErpPostOptions extends ErpFetchOptions {
+  /** Vai no header `Idempotency-Key`; o ERP usa para descartar reenvio do mesmo documento. */
+  idempotencyKey?: string;
+}
+
+/**
+ * Escrita: `retries: 0` por padrão. Um POST repetido depois de timeout cria o documento duas
+ * vezes no ERP — quem precisa de retry passa `retries` explicitamente.
+ */
+export function erpPost(url: string, opts: ErpPostOptions = {}): Promise<Response> {
+  const { idempotencyKey, headers, ...rest } = opts;
+  const init: ErpFetchOptions = {
+    ...rest,
+    method: rest.method ?? "POST",
+    retries: rest.retries ?? 0,
+    headers: idempotencyKey
+      ? { ...(headers as Record<string, string> | undefined), "Idempotency-Key": idempotencyKey }
+      : headers,
+  };
+  return erpFetch(url, init);
 }
 
 function backoff(attempt: number): number {

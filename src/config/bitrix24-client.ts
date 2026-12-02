@@ -7,8 +7,10 @@ import { logger } from "../utils/logger";
 
 import { envConfig } from "./environment";
 
-// Configuração
-const BITRIX_WEBHOOK_URL = "https://promobrindes.bitrix24.com.br/rest/1/ipkwbb32nhewia33";
+// A URL de webhook de ENTRADA do Bitrix24 (/rest/<user_id>/<codigo>/) É a credencial: quem tem
+// o código lê e escreve no CRM como aquele usuário. Por isso não há mais default aqui — nem em
+// VITE_*, que entra no bundle e fica público. Quem usa o cliente passa a URL que buscou do
+// backend/edge function.
 
 // Tipos
 interface BitrixResponse<T> {
@@ -72,8 +74,9 @@ class Bitrix24Client {
   private requestQueue: Promise<unknown>[];
   private maxConcurrent: number;
 
-  constructor(webhookUrl?: string) {
-    this.baseUrl = (webhookUrl || BITRIX_WEBHOOK_URL).replace(/\/$/, "");
+  constructor(webhookUrl: string) {
+    if (!webhookUrl) throw new Error("Bitrix24: webhookUrl obrigatorio");
+    this.baseUrl = webhookUrl.replace(/\/$/, "");
     this.requestQueue = [];
     this.maxConcurrent = 5;
   }
@@ -102,7 +105,8 @@ class Bitrix24Client {
 
       return data as BitrixResponse<T>;
     } catch (error) {
-      logger.error(`[Bitrix24] Erro ao chamar método ${method}`, error, { method, params });
+      // Sem `params`: o payload leva dado de CRM (contato, telefone) para o Sentry.
+      logger.error(`[Bitrix24] Erro ao chamar método ${method}`, error, { method });
       throw error;
     }
   }
@@ -252,13 +256,12 @@ class Bitrix24Client {
   }
 }
 
-// Instância padrão
-export const bitrix24 = new Bitrix24Client();
+// Sem instância padrão: criar o cliente exige a URL do webhook (a credencial).
 
-// Helpers específicos para SPAs
+// Helpers específicos para SPAs — recebem o cliente de quem tem a credencial.
 export const lalamove = {
-  async listMotoristas(filter?: Record<string, unknown>) {
-    const { items } = await bitrix24.listItems(SPA_CONFIG.LALAMOVE.entityTypeId, {
+  async listMotoristas(client: Bitrix24Client, filter?: Record<string, unknown>) {
+    const { items } = await client.listItems(SPA_CONFIG.LALAMOVE.entityTypeId, {
       select: ["ID", ...Object.values(SPA_CONFIG.LALAMOVE.fields)],
       filter: { stageId: SPA_CONFIG.LALAMOVE.stages.AUTOMATICO, ...filter },
     });
@@ -270,8 +273,8 @@ export const lalamove = {
     }));
   },
 
-  async marcarACaminho(id: string | number) {
-    return bitrix24.moveToStage(
+  async marcarACaminho(client: Bitrix24Client, id: string | number) {
+    return client.moveToStage(
       SPA_CONFIG.LALAMOVE.entityTypeId,
       id,
       SPA_CONFIG.LALAMOVE.stages.AUTOMATICO
@@ -280,8 +283,8 @@ export const lalamove = {
 };
 
 export const expedicao = {
-  async listRecebimentos(filter?: Record<string, unknown>) {
-    const { items } = await bitrix24.listItems(SPA_CONFIG.EXPEDICAO.entityTypeId, {
+  async listRecebimentos(client: Bitrix24Client, filter?: Record<string, unknown>) {
+    const { items } = await client.listItems(SPA_CONFIG.EXPEDICAO.entityTypeId, {
       filter: { stageId: SPA_CONFIG.EXPEDICAO.stages.RECEBIMENTO, ...filter },
     });
     return items;
@@ -289,4 +292,3 @@ export const expedicao = {
 };
 
 export { Bitrix24Client };
-export default bitrix24;

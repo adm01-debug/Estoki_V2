@@ -115,18 +115,31 @@ export default function IntegrationsPage() {
 
     try {
       const data = await invokeFn(def.fn, body);
-      const d = (data ?? {}) as { success?: boolean; error?: string; data?: unknown; ok?: boolean };
-      if (d.success === true || d.ok === true) {
+      const d = (data ?? {}) as {
+        success?: boolean;
+        error?: string;
+        data?: unknown;
+        ok?: boolean;
+        upstream_ok?: boolean;
+        upstream_status?: number;
+        upstream_body?: string;
+      };
+      // `success: true` sozinho só prova que a edge function respondeu; quem diz que o ERP/
+      // marketplace respondeu 2xx é `upstream_ok`.
+      if (d.success === true && d.upstream_ok === true) {
         setResults((r) => ({
           ...r,
           [def.kind]: { ok: true, detail: "Conexão OK — integração respondeu." },
         }));
         toast({ title: `${def.name}`, description: "Integração funcional e respondendo." });
       } else {
-        const msg = d.error ?? JSON.stringify(d);
+        const doTerceiro =
+          d.upstream_status !== undefined
+            ? `HTTP ${d.upstream_status} do serviço externo: ${(d.upstream_body ?? "").slice(0, 200)}`
+            : (d.error ?? JSON.stringify(d));
         setResults((r) => ({
           ...r,
-          [def.kind]: { ok: false, detail: `Integração respondeu mas retornou: ${msg}` },
+          [def.kind]: { ok: false, detail: `Integração respondeu mas retornou: ${doTerceiro}` },
         }));
       }
     } catch (err) {
