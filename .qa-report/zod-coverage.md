@@ -1,8 +1,8 @@
 # Zod Coverage — Edge Functions
 
-- Total de functions: **247**
-- Com leitura de corpo (req.json/text ou corpoValidado/parseBody/parseMultipart): **210**
-- Com Zod: **145**
+- Total de functions: **246**
+- Com leitura de corpo (req.json/text ou corpoValidado/parseBody/parseMultipart): **209**
+- Com Zod: **144**
 - **Schema genérico (GenericPayloadSchema — não valida campo): 65**
 - **Faltando Zod: 0**
 

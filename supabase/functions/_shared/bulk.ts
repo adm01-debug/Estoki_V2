@@ -6,7 +6,7 @@
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import type { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { getCorsHeaders } from "./cors.ts";
-import { exigirSessaoOuCron } from "./auth.ts";
+import { exigirAdmin } from "./auth.ts";
 import { validateInput } from "./schemas.ts";
 import { erroInterno, semValidacao } from "./envelope.ts";
 
@@ -53,10 +53,12 @@ export function createBulkHandler<S extends z.ZodTypeAny>(schema: S, handler: Ha
     const cors = getCorsHeaders(req);
     if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
-    // Escrita em massa com service role: sem a guarda, qualquer portador da chave publica
-    // apagava/alterava linhas de qualquer tabela.
-    const semSessao = await exigirSessaoOuCron(req);
-    if (semSessao) return semSessao;
+    // Escrita em massa com service role (BYPASSRLS): sem a guarda, qualquer portador
+    // da chave publica apagava/alterava linhas de qualquer tabela da allowlist. Guarda
+    // de PAPEL e nao so de sessao, porque bulk-delete apaga ate 500 linhas de uma vez
+    // e sessao de operador nao deveria poder fazer isso.
+    const aut = await exigirAdmin(req);
+    if (aut instanceof Response) return aut;
 
     const headers = { ...cors, "Content-Type": "application/json" };
     try {

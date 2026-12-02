@@ -330,10 +330,45 @@ export const AlertSlaBreachSchema = z.object({
   sla_horas: z.number().int().min(1).max(720).optional(),
 }).passthrough();
 
-export const AuditLogSchema = z.object({
-  action: z.enum(["log", "query"]),
-  data: z.record(z.unknown()),
-});
+/**
+ * Trilha de auditoria. O `data` era `z.record(z.unknown())`, ou seja contrato
+ * nenhum: qualquer chave passava, inclusive `user_id` e `ip_address` forjados
+ * pelo cliente, e o `limit` da consulta vinha sem teto. Agora e uniao
+ * discriminada por `action`, com `.strict()` nas duas pontas — campo a mais
+ * volta 422 em vez de ser ignorado em silencio.
+ *
+ * `user_id`, `ip_address` e `user_agent` saem do payload de escrita de
+ * proposito: quem grava isso e o servidor, a partir do token e dos headers.
+ */
+export const AuditLogEscritaSchema = z
+  .object({
+    action: z.string().min(1).max(100),
+    entity_type: z.string().min(1).max(100),
+    entity_id: z.string().max(200).optional(),
+    entity_label: z.string().max(400).optional(),
+    old_values: z.record(z.unknown()).optional(),
+    new_values: z.record(z.unknown()).optional(),
+    metadata: z.record(z.unknown()).optional(),
+  })
+  .strict();
+
+export const AuditLogConsultaSchema = z
+  .object({
+    user_id: z.string().uuid().optional(),
+    entity_type: z.string().max(100).optional(),
+    entity_id: z.string().max(200).optional(),
+    action: z.string().max(100).optional(),
+    start_date: z.string().optional(),
+    end_date: z.string().optional(),
+    // Teto fechado: antes o cliente mandava `limit` livre sobre `select("*")`.
+    limit: z.number().int().min(1).max(500).default(100),
+  })
+  .strict();
+
+export const AuditLogSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("log"), data: AuditLogEscritaSchema }),
+  z.object({ action: z.literal("query"), data: AuditLogConsultaSchema }),
+]);
 
 export const AnalyticsEventSchema = z.object({
   event: z.string().min(1).max(200),
@@ -439,8 +474,12 @@ export const CarrierWebhookSchema = z.object({
   payload: z.record(z.any()).optional(),
 });
 
+// Sem `.default()` de proposito: a funcao APAGA linhas. Com default, uma chamada
+// com corpo vazio (ou `{}`) apagava 90 dias de alertas_historico e notificacoes
+// sem ninguem ter pedido corte nenhum. Agora `days` e obrigatorio e a chamada
+// sem ele volta 422 em vez de deletar.
 export const CleanupOldDataSchema = z.object({
-  days: z.number().int().min(1).max(3650).default(90),
+  days: z.number().int().min(1).max(3650),
 });
 
 export const CleanupSessionsSchema = z.object({

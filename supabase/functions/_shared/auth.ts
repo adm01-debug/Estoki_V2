@@ -10,6 +10,7 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "./cors.ts";
+import { CODIGOS, erro, semPermissao, semSessao } from "./envelope.ts";
 
 /** Token do header `Authorization: Bearer <token>`, ou `null` quando ausente. */
 export function tokenDoBearer(req: Request): string | null {
@@ -77,4 +78,114 @@ export function veioDoCron(req: Request): boolean {
 export function exigirSessaoOuCron(req: Request): Promise<Response | null> {
   if (veioDoCron(req)) return Promise.resolve(null);
   return exigirSessao(req);
+}
+/* ------------------------------------------------------------------------- *
+ * Guarda de PAPEL
+ *
+ * `exigirSessao` fecha o acesso anônimo, mas não distingue operador de admin:
+ * medido em 02/12/2026, 236 das 247 funções tinham guarda de sessão e **zero**
+ * tinham guarda de papel. Como 198 delas montam o client com `service_role`
+ * (que faz BYPASSRLS), a RLS também não separava — qualquer operador logado
+ * executava rotina administrativa (apagar `alertas_historico`, gravar trilha de
+ * auditoria, chamar ERP com URL arbitrária).
+ *
+ * O papel vem de `public.user_roles.role` (enum `app_role`), lido com
+ * `service_role` porque o `EXECUTE` de `has_role` está revogado de
+ * `authenticated` (migration 20260619201509) e a policy de leitura da própria
+ * `user_roles` depende dele.
+ * ------------------------------------------------------------------------- */
+
+/** Os três papéis do enum `public.app_role`. */
+export type Papel = "operador" | "supervisor" | "admin";
+
+/** Quem está chamando, já autorizado. `userId` é `null` em chamada interna. */
+export interface Autorizacao {
+  userId: string | null;
+  /** `true` para cron (`x-cron-secret`) ou service role: não tem papel a checar. */
+  interno: boolean;
+  papeis: Papel[];
+}
+
+/** Assinatura do leitor de papéis, para o teste trocar sem tocar na rede. */
+export type LeitorDePapeis = (userId: string) => Promise<Papel[]>;
+
+/** Resolvedor do usuário da sessão; mesma razão: testar sem rede. */
+export type ResolvedorDeUsuario = (req: Request) => Promise<string | null>;
+
+/** Costuras de injeção. Produção não passa nenhuma e usa os padrões reais. */
+export interface SeamsAutorizacao {
+  lerPapeis?: LeitorDePapeis;
+  resolverUsuario?: ResolvedorDeUsuario;
+}
+
+/** Papéis do usuário em `user_roles`. Lista vazia quando não tem nenhum. */
+export async function papeisDoUsuario(userId: string): Promise<Papel[]> {
+  const admin = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+  );
+  const { data, error } = await admin.from("user_roles").select("role").eq("user_id", userId);
+  if (error) throw error;
+  return ((data ?? []) as { role: Papel }[]).map((linha) => linha.role);
+}
+
+/** Decisão pura: basta UM papel do usuário estar entre os exigidos. */
+export function papelSuficiente(
+  doUsuario: readonly Papel[],
+  exigidos: readonly Papel[]
+): boolean {
+  return doUsuario.some((papel) => exigidos.includes(papel));
+}
+
+/**
+ * Autoriza por papel. Devolve `Response` quando deve recusar e `Autorizacao`
+ * quando pode seguir — então o chamador também recebe o `userId` sem repetir o
+ * `getUser`:
+ *
+ * ```ts
+ * const aut = await exigirPapel(req, ["admin"]);
+ * if (aut instanceof Response) return aut;
+ * // aut.userId, aut.papeis
+ * ```
+ *
+ * Chamada interna (cron ou service role) passa sem consultar papel: é o próprio
+ * servidor, não há usuário a quem atribuir papel.
+ */
+export async function exigirPapel(
+  req: Request,
+  papeis: readonly Papel[],
+  seams: SeamsAutorizacao = {}
+): Promise<Autorizacao | Response> {
+  if (veioDoCron(req) || veioDoInterno(req)) {
+    return { userId: null, interno: true, papeis: [] };
+  }
+  const resolver = seams.resolverUsuario ?? usuarioDaSessao;
+  const userId = await resolver(req);
+  if (!userId) return semSessao(req);
+  let doUsuario: Papel[];
+  try {
+    doUsuario = await (seams.lerPapeis ?? papeisDoUsuario)(userId);
+  } catch (e) {
+    // Falha de leitura NÃO vira "pode seguir": nega e registra.
+    console.error("[auth] falha ao ler papel do usuario", e);
+    return erro(req, 503, CODIGOS.DEPENDENCY_ERROR, "Não foi possível verificar a permissão");
+  }
+  if (!papelSuficiente(doUsuario, papeis)) return semPermissao(req, papeis);
+  return { userId, interno: false, papeis: doUsuario };
+}
+
+/** Atalho para a guarda mais usada: só `admin`. */
+export function exigirAdmin(
+  req: Request,
+  seams?: SeamsAutorizacao
+): Promise<Autorizacao | Response> {
+  return exigirPapel(req, ["admin"], seams);
+}
+
+/** `admin` ou `supervisor` — quem pode operar o estoque e aprovar. */
+export function exigirSupervisao(
+  req: Request,
+  seams?: SeamsAutorizacao
+): Promise<Autorizacao | Response> {
+  return exigirPapel(req, ["admin", "supervisor"], seams);
 }

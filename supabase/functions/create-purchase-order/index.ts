@@ -1,14 +1,16 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirSupervisao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { CreatePurchaseOrderSchema, validateInput } from "../_shared/schemas.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { erroInterno, semValidacao } from "../_shared/envelope.ts";
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
-  const semSessao = await exigirSessao(req);
-  if (semSessao) return semSessao;
+  // Guarda de PAPEL, nao so de sessao: esta funcao cria pedido de compra com
+  // service_role (BYPASSRLS), entao sessao de operador nao basta.
+  const aut = await exigirSupervisao(req);
+  if (aut instanceof Response) return aut;
   try {
     const body = await req.json().catch(() => ({}));
     const v = validateInput(CreatePurchaseOrderSchema, body);
@@ -38,9 +40,9 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 400,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    // Era 400 com `error.message` cru: exceção de servidor chegava ao cliente como
+    // "você digitou errado" e vazava nome de tabela. `erroInterno` responde 500 do
+    // envelope e manda a mensagem real só para o log.
+    return erroInterno(req, error, "create-purchase-order");
   }
 });

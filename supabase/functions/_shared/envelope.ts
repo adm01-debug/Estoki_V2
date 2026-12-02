@@ -26,6 +26,11 @@ export const CODIGOS = {
   INTERNAL_ERROR: "INTERNAL_ERROR",
   /** Dependência externa (banco, RPC, terceiro) falhou — não é culpa do body. */
   DEPENDENCY_ERROR: "DEPENDENCY_ERROR",
+  /** Sem sessão: o token não é de um usuário real (ou não veio). */
+  UNAUTHORIZED: "UNAUTHORIZED",
+  /** Sessão válida, papel insuficiente. Distinto de UNAUTHORIZED de propósito:
+   *  o front mostra "sem permissão", não manda o usuário logar de novo. */
+  FORBIDDEN: "FORBIDDEN",
 } as const;
 
 export type CodigoErro = (typeof CODIGOS)[keyof typeof CODIGOS];
@@ -68,6 +73,22 @@ export function erro(
       "x-request-id": requestIdFrom(req),
       ...extraHeaders,
     },
+  });
+}
+
+/** 401: não há sessão de usuário nem chamada interna. */
+export function semSessao(req: Request, mensagem = "Sessão obrigatória"): Response {
+  return erro(req, 401, CODIGOS.UNAUTHORIZED, mensagem);
+}
+
+/** 403: a sessão existe, o papel não basta. `details.papeis_exigidos` diz o que falta. */
+export function semPermissao(
+  req: Request,
+  papeisExigidos: readonly string[],
+  mensagem = "Permissão insuficiente",
+): Response {
+  return erro(req, 403, CODIGOS.FORBIDDEN, mensagem, {
+    papeis_exigidos: [...papeisExigidos],
   });
 }
 
