@@ -4,7 +4,7 @@ Ler antes de criar, alterar ou debugar qualquer função em `supabase/functions/
 
 ## Panorama
 
-- `supabase/functions/` tem **248 diretórios**: **246 funções** (as que têm `index.ts`) + `_shared/` +
+- `supabase/functions/` tem **249 diretórios**: **247 funções** (as que têm `index.ts`) + `_shared/` +
   `tests/`, que só guarda três `*_test.ts` e não é função.
 - Maiores grupos por prefixo: `report-*` 14 · `auth-*` 12 · `integration-*` 11 · `inventory-*` 9 ·
   `carrier-*` 9 · `generate-*` 8 · `ai-*` 8 · `picking-*` 7 · `nfe-*` 7 · `create-*` 7 · `alert-*` 7 ·
@@ -56,10 +56,17 @@ Referência mais completa: `supabase/functions/auth-login/index.ts:1-43`. A sequ
 6. Cliente Supabase criado **por request**.
 7. `try/catch` devolvendo `{ error: error.message }`.
 
-**Risco estrutural a respeitar:** autenticação de usuário é a exceção (35/247), enquanto service_role —
-que **bypassa RLS** — é a regra (201/247). Em `supabase/functions/adjust-inventory/index.ts:22-24` a
-checagem de usuário está **comentada** e a função grava em `estoque_posicao`/`ajustes_inventario` com
-service_role. Ao tocar numa função que usa service_role, confira se existe guard de papel/tenant no
+**Risco estrutural a respeitar — medido em 02/12/2026, e o quadro virou:** autenticação de usuário
+deixou de ser exceção e passou a ser a regra — **236/247** chamam `exigirSessao`, `usuarioDaSessao`,
+`auth.getUser` ou `veioDoCron`. As **11** sem guarda direta no `index.ts` são as 5 `auth-*`
+(`auth-login`, `auth-refresh-token`, `auth-reset-password`, `auth-verify-email`,
+`auth-change-password`, públicas por desenho), `health`, `batch-processor` e as 4 `bulk-*` — estas
+últimas guardadas no handler compartilhado (`_shared/bulk.ts:57`, `exigirSessaoOuCron`). O que **falta**
+é guarda de **papel**: não existe `exigirPapel`/`requireRole` em `_shared/`, então sessão de qualquer
+usuário passa em função administrativa. `service_role`, que **bypassa RLS**, segue sendo a regra
+(**198/247**). `adjust-inventory` **já está guardada** (`index.ts:55` `exigirSessao`, `:70`
+`usuarioDaSessao`) — a afirmação anterior, de que a checagem estava comentada, não vale mais.
+Ao tocar numa função que usa service_role, confira se existe guard de papel/tenant no
 corpo; se não existir, não piore — e registre na PR.
 
 `_shared/cors.ts` tem allowlist estática de 5 origens (`cors.ts:9-15`) e, para origem desconhecida,
