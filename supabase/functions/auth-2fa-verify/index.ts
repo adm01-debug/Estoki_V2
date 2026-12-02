@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { TwoFactorVerifySchema, validateInput } from "../_shared/schemas.ts";
 import { rateLimit, rateLimitResponse, RateLimitPresets } from "../_shared/rate-limit.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -33,12 +34,7 @@ serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const v = validateInput(TwoFactorVerifySchema, body);
-    if (!v.success) {
-      return new Response(JSON.stringify({ error: v.error, details: v.details }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
+    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const { factorId, code, action } = v.data;
     console.log("2FA Verify action:", action, "for user:", user.id);
 

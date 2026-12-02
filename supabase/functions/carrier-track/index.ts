@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CarrierTrackSchema, validateInput } from "../_shared/schemas.ts";
+import { CarrierTrackSchema } from "../_shared/schemas.ts";
 import { hasCredentials, track as correiosTrack, MissingCredentialsError } from "../_shared/correios.ts";
 import { exigirSessao } from "../_shared/auth.ts";
+import { erroInterno, corpoValidado } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -12,17 +13,10 @@ serve(async (req) => {
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
   try {
-    const body = await req.json();
-    const validation = validateInput(CarrierTrackSchema, body);
+    const corpo = await corpoValidado(req, CarrierTrackSchema);
+    if (!corpo.ok) return corpo.resposta;
 
-    if (!validation.success) {
-      return new Response(
-        JSON.stringify({ error: validation.error, details: validation.details }),
-        { status: 400, headers }
-      );
-    }
-
-    const { tracking_number, carrier } = validation.data;
+    const { tracking_number, carrier } = corpo.data;
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
@@ -101,6 +95,6 @@ serve(async (req) => {
     );
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
-    return new Response(JSON.stringify({ error: msg }), { status: 500, headers });
+    return erroInterno(req, msg, "carrier-track");
   }
 });

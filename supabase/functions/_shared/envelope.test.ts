@@ -49,7 +49,11 @@ Deno.test("erro interno é 500, nunca 400, e não vaza a mensagem", async () => 
 });
 
 Deno.test("ErroPublico mantém status e mensagem", async () => {
-  const r = erroInterno(req("{}"), new ErroPublico("Produto não encontrado", 404, "NOT_FOUND"), "x");
+  const r = erroInterno(
+    req("{}"),
+    new ErroPublico("Produto não encontrado", 404, "NOT_FOUND"),
+    "x",
+  );
   assertEquals(r.status, 404);
   assertEquals((await corpo(r)).error, "Produto não encontrado");
 });
@@ -88,4 +92,18 @@ Deno.test("erro() carrega CORS na resposta", () => {
   const r = erro(req("{}"), 400, CODIGOS.VALIDATION_ERROR, "y");
   assert(r.headers.get("Access-Control-Allow-Origin"));
   assertEquals(r.headers.get("Content-Type"), "application/json");
+});
+
+Deno.test("erro() devolve x-request-id para correlacionar com o log", () => {
+  const r = erro(req("{}"), 400, CODIGOS.VALIDATION_ERROR, "y");
+  assert(r.headers.get("x-request-id"));
+});
+
+Deno.test("erro() reaproveita o x-request-id que veio do cliente", () => {
+  const inbound = new Request("http://localhost/f", {
+    method: "POST",
+    headers: { "x-request-id": "abc-123" },
+  });
+  const r = erro(inbound, 400, CODIGOS.VALIDATION_ERROR, "y");
+  assertEquals(r.headers.get("x-request-id"), "abc-123");
 });

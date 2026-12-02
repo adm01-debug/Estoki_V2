@@ -5,6 +5,7 @@ import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { BoletoGenerateSchema, validateInput } from "../_shared/schemas.ts";
 import { rateLimit, rateLimitResponse, RateLimitPresets } from "../_shared/rate-limit.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 interface BoletoRequest {
   amount: number;
@@ -53,12 +54,7 @@ serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const v = validateInput(BoletoGenerateSchema, body);
-    if (!v.success) {
-      return new Response(JSON.stringify({ error: v.error, details: v.details }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
+    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const data = v.data;
 
     const boletoId = crypto.randomUUID();

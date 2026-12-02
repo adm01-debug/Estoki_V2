@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { invokeFn } from "@/lib/edge/invoke";
 
 interface PasskeyCredential {
   id: string;
@@ -90,18 +91,19 @@ export function useWebAuthn() {
           throw new Error("Você precisa estar logado para registrar uma passkey");
         }
 
-        const optionsResponse = await supabase.functions.invoke("webauthn-register-options", {
-          body: { deviceName: deviceName || "Dispositivo" },
-        });
-
-        if (optionsResponse.error) {
-          throw new Error(optionsResponse.error.message);
-        }
-
-        const { options } = optionsResponse.data;
+        const { options } = await invokeFn<
+          { deviceName: string },
+          {
+            options: {
+              challenge: string;
+              user: { id: string; name: string; displayName: string; [k: string]: unknown };
+              excludeCredentials?: { id: string; type: string; transports?: string[] }[];
+            } & Record<string, unknown>;
+          }
+        >("webauthn-register-options", { deviceName: deviceName || "Dispositivo" });
 
         // Convert challenge and user.id to ArrayBuffer
-        const publicKeyCredentialCreationOptions: PublicKeyCredentialCreationOptions = {
+        const publicKeyCredentialCreationOptions = {
           ...options,
           challenge: base64urlToBuffer(options.challenge),
           user: {
@@ -109,12 +111,13 @@ export function useWebAuthn() {
             id: base64urlToBuffer(options.user.id),
           },
           excludeCredentials: options.excludeCredentials?.map(
-            (cred: { id: string; type: string; transports?: string[] }) => ({
-              ...cred,
-              id: base64urlToBuffer(cred.id),
-            })
+            (cred: { id: string; type: string; transports?: string[] }) =>
+              ({
+                ...cred,
+                id: base64urlToBuffer(cred.id),
+              }) as PublicKeyCredentialDescriptor
           ),
-        };
+        } as PublicKeyCredentialCreationOptions;
 
         // Create credential
         const credential = (await navigator.credentials.create({
@@ -141,13 +144,10 @@ export function useWebAuthn() {
         };
 
         // Verify registration on server
-        const verifyResponse = await supabase.functions.invoke("webauthn-register-verify", {
-          body: { credential: credentialData, deviceName: deviceName || "Dispositivo" },
+        await invokeFn("webauthn-register-verify", {
+          credential: credentialData,
+          deviceName: deviceName || "Dispositivo",
         });
-
-        if (verifyResponse.error) {
-          throw new Error(verifyResponse.error.message);
-        }
 
         toast.success("Passkey registrada com sucesso!");
         await fetchPasskeys();
@@ -182,15 +182,21 @@ export function useWebAuthn() {
           throw new Error("Você precisa estar logado para usar a passkey");
         }
 
-        const optionsResponse = await supabase.functions.invoke("webauthn-auth-options", {
-          body: { email },
-        });
-
-        if (optionsResponse.error) {
-          throw new Error(optionsResponse.error.message || "Erro ao obter opções de autenticação");
-        }
-
-        const { options, challengeId, userId } = optionsResponse.data;
+        const { options, challengeId, userId } = await invokeFn<
+          { email: string },
+          {
+            // chega como JSON (challenge e ids em base64url), nao como objeto do navegador
+            options: {
+              challenge: string;
+              rpId?: string;
+              allowCredentials?: { id: string; type: string; transports?: string[] }[];
+              timeout?: number;
+              userVerification?: UserVerificationRequirement;
+            };
+            challengeId: string;
+            userId: string;
+          }
+        >("webauthn-auth-options", { email });
 
         if (!options || !challengeId || !userId) {
           throw new Error("Resposta inválida do servidor");
@@ -201,12 +207,13 @@ export function useWebAuthn() {
           ...options,
           challenge: base64urlToBuffer(options.challenge),
           allowCredentials: options.allowCredentials?.map(
-            (cred: { id: string; type: string; transports?: string[] }) => ({
-              ...cred,
-              id: base64urlToBuffer(cred.id),
-            })
+            (cred: { id: string; type: string; transports?: string[] }) =>
+              ({
+                ...cred,
+                id: base64urlToBuffer(cred.id),
+              }) as PublicKeyCredentialDescriptor
           ),
-        };
+        } as PublicKeyCredentialRequestOptions;
 
         // Get credential
         const credential = (await navigator.credentials.get({
@@ -233,20 +240,17 @@ export function useWebAuthn() {
         };
 
         // Verify authentication on server
-        const verifyResponse = await supabase.functions.invoke("webauthn-auth-verify", {
-          body: { credential: credentialData, challengeId, userId },
-        });
+        const verifyResponse = await invokeFn<
+          { credential: unknown; challengeId: string; userId: string },
+          { success: boolean }
+        >("webauthn-auth-verify", { credential: credentialData, challengeId, userId });
 
-        if (verifyResponse.error) {
-          throw new Error(verifyResponse.error.message || "Erro ao verificar autenticação");
-        }
-
-        if (!verifyResponse.data.success) {
+        if (!verifyResponse.success) {
           throw new Error("Autenticação falhou");
         }
 
         toast.success("Passkey verificada com sucesso!");
-        return verifyResponse.data;
+        return verifyResponse;
       } catch (error) {
         if (import.meta.env.DEV) console.error("Error authenticating with passkey:", error);
         const message = error instanceof Error ? error.message : "Erro ao autenticar";

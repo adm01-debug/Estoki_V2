@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
+import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
 
 const BroadcastSchema = z.object({
   channel: z.string().min(1).max(100),
@@ -16,10 +17,7 @@ serve(async (req) => {
   const semSessao = await exigirSessao(req);
   if (semSessao) return semSessao;
   if (req.method !== "POST") {
-    return new Response(JSON.stringify({ error: "Method not allowed" }), {
-      status: 405,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return metodoNaoPermitido(req, ["POST"]);
   }
 
   try {
@@ -27,13 +25,7 @@ serve(async (req) => {
     const parsed = BroadcastSchema.safeParse(body);
 
     if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: "Validation failed", details: parsed.error.flatten().fieldErrors }),
-        {
-          status: 400,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        }
-      );
+      return semValidacao(req, parsed.error.flatten().fieldErrors);
     }
 
     const { channel, event, payload } = parsed.data;
@@ -47,10 +39,6 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    const msg = error instanceof Error ? error.message : "Unknown error";
-    return new Response(JSON.stringify({ error: msg }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, error, "broadcast-event");
   }
 });

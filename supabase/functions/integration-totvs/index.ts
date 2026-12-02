@@ -5,6 +5,7 @@ import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { IntegrationActionSchema, validateInput } from "../_shared/schemas.ts";
 import { erpFetch, ErpCircuitOpenError } from "../_shared/erp.ts";
 import { exigirSessao } from "../_shared/auth.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -21,7 +22,7 @@ serve(async (req) => {
 
     const __raw = await req.json();
     const __v = validateInput(IntegrationActionSchema, __raw);
-    if (!__v.success) return new Response(JSON.stringify(__v), { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
+    if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { action, config, data } = __raw;
 
     if (!action || !config?.base_url || !config?.token) {

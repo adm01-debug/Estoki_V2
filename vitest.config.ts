@@ -17,7 +17,7 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "lcov", "html", "json-summary"],
       reportsDirectory: ".qa-report/coverage",
-      include: ["src/services/**", "src/features/**/services/**", "src/lib/**"],
+      include: ["src/services/**", "src/features/**/services/**", "src/lib/**", "src/hooks/**"],
       exclude: [
         "**/*.d.ts",
         "**/__tests__/**",

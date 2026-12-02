@@ -1,7 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CarrierQuoteRequestSchema, validateInput } from "../_shared/schemas.ts";
+import { CarrierQuoteRequestSchema } from "../_shared/schemas.ts";
+import { erroInterno, corpoValidado } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -11,17 +12,10 @@ serve(async (req) => {
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
   try {
-    const body = await req.json();
-    const validation = validateInput(CarrierQuoteRequestSchema, body);
+    const corpo = await corpoValidado(req, CarrierQuoteRequestSchema);
+    if (!corpo.ok) return corpo.resposta;
 
-    if (!validation.success) {
-      return new Response(
-        JSON.stringify({ error: validation.error, details: validation.details }),
-        { status: 400, headers }
-      );
-    }
-
-    const { origin_cep, destination_cep, weight, dimensions, carriers } = validation.data;
+    const { origin_cep, destination_cep, weight, dimensions, carriers } = corpo.data;
 
     const quotes = carriers
       .map((carrier: string) => {
@@ -46,6 +40,6 @@ serve(async (req) => {
 
     return new Response(JSON.stringify({ success: true, quotes }), { headers });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), { status: 500, headers });
+    return erroInterno(req, error.message, "carrier-quote");
   }
 });

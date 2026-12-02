@@ -35,6 +35,8 @@ jobs:
         env:
           CI: "true"
           VITE_APP_URL: https://estoki-v2.vercel.app
+          # PW_BASE_URL decide contra qual servidor o teste roda (playwright.config.ts).
+          PW_BASE_URL: https://estoki-v2.vercel.app
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://ookjbflsnoefnsixrspc.supabase.co' }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'sb_publishable_lBoxcGwOv0lccSjiahKbng_0XD1m9RO' }}
           E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
