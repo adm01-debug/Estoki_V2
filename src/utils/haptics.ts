@@ -31,6 +31,16 @@ export const haptics = {
   },
 
   /**
+   * Padrao proprio do Voltar: curto-pausa-curto, distinto do toque de avanco
+   * (`light`), para o operador sentir a diferenca entre ir e voltar sem olhar.
+   */
+  back: () => {
+    if (typeof window !== "undefined" && window.navigator.vibrate) {
+      window.navigator.vibrate([5, 10, 5]);
+    }
+  },
+
+  /**
    * Distinct pattern for errors or warnings
    */
   error: () => {

@@ -54,6 +54,9 @@ export const Sidebar = memo(function Sidebar({
   const preloadRoute = useRoutePreload();
   const { favorites } = useSidebarFavorites();
   const isCollapsed = sidebarCollapsed && !isMobile;
+  // O layout monta duas Sidebar ao mesmo tempo (aside desktop + drawer mobile).
+  // Com o mesmo `layoutId` nas duas, o traco de ativo voava de uma para a outra.
+  const indicadorId = isMobile ? "sidebar-indicator-mobile" : "sidebar-indicator-desktop";
   const [searchQuery, setSearchQuery] = useState("");
 
   // Rota fechada por papel (etapa 112) nao aparece no menu: o item levaria a "Acesso Negado".
@@ -113,6 +116,7 @@ export const Sidebar = memo(function Sidebar({
                   <SidebarNavButton
                     key={`search-${item.path}`}
                     item={item}
+                    indicadorId={indicadorId}
                     isActive={pathname === item.path}
                     onClick={() => {
                       onNavigate(item.path, isMobile);
@@ -140,6 +144,7 @@ export const Sidebar = memo(function Sidebar({
                       <SidebarNavButton
                         key={`fav-${item.path}`}
                         item={item}
+                        indicadorId={indicadorId}
                         isActive={pathname === item.path}
                         onClick={() => onNavigate(item.path, isMobile)}
                         collapsed={isCollapsed}
@@ -155,6 +160,7 @@ export const Sidebar = memo(function Sidebar({
                 <SidebarNavButton
                   key={item.path}
                   item={item}
+                  indicadorId={indicadorId}
                   isActive={pathname === item.path}
                   onClick={() => onNavigate(item.path, isMobile)}
                   collapsed={isCollapsed}
@@ -167,6 +173,7 @@ export const Sidebar = memo(function Sidebar({
                 <SidebarAccordionGroup
                   key={group.label}
                   group={group}
+                  indicadorId={indicadorId}
                   collapsed={isCollapsed}
                   pathname={pathname}
                   onNavigate={(path) => onNavigate(path, isMobile)}
@@ -181,6 +188,7 @@ export const Sidebar = memo(function Sidebar({
                     <SidebarNavButton
                       key={item.path}
                       item={item}
+                      indicadorId={indicadorId}
                       isActive={pathname === item.path}
                       onClick={() => onNavigate(item.path, isMobile)}
                       collapsed={isCollapsed}
@@ -195,6 +203,7 @@ export const Sidebar = memo(function Sidebar({
                 <SidebarNavButton
                   key={item.path}
                   item={item}
+                  indicadorId={indicadorId}
                   isActive={pathname === item.path}
                   onClick={() => onNavigate(item.path, isMobile)}
                   collapsed={isCollapsed}

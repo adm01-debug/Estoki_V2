@@ -30,6 +30,9 @@ Exemplo: `fix(estoque): corrige saldo negativo após ajuste parcial`
   consulta genérica. Sem retry em 401/403.
 - Todo texto visível passa por `t()` (i18next; `pt-BR`, `en`, `es` em `src/i18n/locales/`).
 - A11y: `aria-label`, foco visível, alvo de toque ≥ 48px.
+- **Voltar**: ícone sempre `ArrowLeft` (nunca `ChevronLeft`), moldura por `backButtonVariants`
+  (`components/molecules/navigation/BackButton.tsx`) e regra de destino só pelo hook
+  `useBackNavigation` — não recopie a checagem de `window.history.state.idx`.
 - Responsabilidade por pasta (`docs/ARCHITECTURE.md:179-187`): `components/` UI pura · `hooks/`
   orquestração de estado/async · `features/` domínio vertical (hooks + pages + services) · `pages/`
   composição · `services/` acesso a dado e regra de domínio · `lib/` utilitário puro sem efeito colateral

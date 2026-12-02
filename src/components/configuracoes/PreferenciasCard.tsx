@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { User, Palette } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export interface PreferenciasUsuario {
   nome: string;
@@ -19,6 +20,11 @@ export interface PreferenciasUsuario {
   formatoData: string;
   paginacaoPadrao: number;
   exibirValores: boolean;
+  /**
+   * Som curto ao abrir tela pelo menu. Opt-in (ver `lib/navigation/navPrefs`) e
+   * opcional: config salva antes desta preferencia nao tem o campo.
+   */
+  navSound?: boolean;
 }
 
 interface Props {
@@ -29,6 +35,8 @@ interface Props {
 }
 
 export function PreferenciasCard({ preferencias, theme, onChange, onThemeChange }: Props) {
+  const { t } = useTranslation();
+
   return (
     <Card>
       <CardHeader className="pb-3">
@@ -119,6 +127,18 @@ export function PreferenciasCard({ preferencias, theme, onChange, onThemeChange 
             aria-label="Exibir Valores"
             checked={preferencias.exibirValores}
             onCheckedChange={(c) => onChange({ exibirValores: c })}
+          />
+        </div>
+        <Separator />
+        <div className="flex items-center justify-between">
+          <div>
+            <span className="text-sm font-medium">{t("navegacao.somNavegacao")}</span>
+            <p className="text-xs text-muted-foreground">{t("navegacao.somNavegacaoDescricao")}</p>
+          </div>
+          <Switch
+            aria-label={t("navegacao.somNavegacao")}
+            checked={preferencias.navSound ?? false}
+            onCheckedChange={(c) => onChange({ navSound: c })}
           />
         </div>
       </CardContent>

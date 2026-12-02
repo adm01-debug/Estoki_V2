@@ -12,6 +12,8 @@ interface SidebarAccordionGroupProps {
   pathname: string;
   onNavigate: (path: string) => void;
   onHover?: (path: string) => void;
+  /** Repassado ao botao: ver `SidebarNavButtonProps.indicadorId`. */
+  indicadorId?: string;
 }
 
 export const SidebarAccordionGroup = memo(function SidebarAccordionGroup({
@@ -20,6 +22,7 @@ export const SidebarAccordionGroup = memo(function SidebarAccordionGroup({
   pathname,
   onNavigate,
   onHover,
+  indicadorId,
 }: SidebarAccordionGroupProps) {
   const hasActiveChild = group.items.some(
     (item) => pathname === item.path || pathname.startsWith(item.path + "/")
@@ -59,6 +62,7 @@ export const SidebarAccordionGroup = memo(function SidebarAccordionGroup({
             onClick={() => onNavigate(item.path)}
             collapsed={true}
             onHover={onHover}
+            indicadorId={indicadorId}
           />
         ))}
       </>
@@ -113,6 +117,7 @@ export const SidebarAccordionGroup = memo(function SidebarAccordionGroup({
             onClick={() => onNavigate(item.path)}
             collapsed={false}
             onHover={onHover}
+            indicadorId={indicadorId}
           />
         ))}
       </CollapsibleContent>
