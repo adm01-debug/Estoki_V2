@@ -31,6 +31,10 @@ export const CODIGOS = {
   /** Sessão válida, papel insuficiente. Distinto de UNAUTHORIZED de propósito:
    *  o front mostra "sem permissão", não manda o usuário logar de novo. */
   FORBIDDEN: "FORBIDDEN",
+  /** A rota existe e está publicada, mas a capacidade não foi construída. Existe para que um
+   *  endpoint inacabado diga a verdade em vez de responder `success: true` com o eco do corpo —
+   *  que é o que faz o front comemorar uma ação que nunca aconteceu. */
+  NOT_IMPLEMENTED: "NOT_IMPLEMENTED",
 } as const;
 
 export type CodigoErro = (typeof CODIGOS)[keyof typeof CODIGOS];
@@ -79,6 +83,21 @@ export function erro(
 /** 401: não há sessão de usuário nem chamada interna. */
 export function semSessao(req: Request, mensagem = "Sessão obrigatória"): Response {
   return erro(req, 401, CODIGOS.UNAUTHORIZED, mensagem);
+}
+
+/**
+ * 501: a rota está no ar mas a capacidade não existe. Use em endpoint publicado e inacabado, em vez
+ * de devolver `success: true`: um eco com sucesso faz o front dar a ação por feita.
+ * `details.falta` descreve, em uma linha, o que precisa ser construído.
+ */
+export function naoImplementado(req: Request, mensagem: string, falta?: string): Response {
+  return erro(
+    req,
+    501,
+    CODIGOS.NOT_IMPLEMENTED,
+    mensagem,
+    falta ? { falta } : undefined,
+  );
 }
 
 /** 403: a sessão existe, o papel não basta. `details.papeis_exigidos` diz o que falta. */
