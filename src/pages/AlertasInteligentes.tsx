@@ -25,6 +25,7 @@ import { useApplyDefaultSavedFilter } from "@/hooks/useSavedFilters";
 
 export default function AlertasInteligentesPage() {
   const { hasRole, user } = useAuth();
+  const podeTratarAlerta = hasRole("supervisor");
   const queryClient = useQueryClient();
   const [alertsEnabled, setAlertsEnabled] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -123,6 +124,16 @@ export default function AlertasInteligentesPage() {
     status: "reconhecido" | "resolvido",
     extra: Record<string, string | null>
   ) => {
+    // Etapa 290: a leitura de alertas e liberada a qualquer autenticado, mas a escrita
+    // em alertas_historico e de admin/supervisor
+    // (supabase/migrations/20260531125120_59015d9b-23c6-463b-a314-f807c5b7602c.sql:6-11).
+    // Sem esta checagem o clique virava UPDATE barrado pela RLS, com erro cru.
+    if (!podeTratarAlerta) {
+      toast.error(`Marcar o alerta como ${status} é ação de supervisor`, {
+        description: "Seu perfil não tem permissão para tratar alertas.",
+      });
+      return;
+    }
     try {
       const resultado = await supabase
         .from("alertas_historico")

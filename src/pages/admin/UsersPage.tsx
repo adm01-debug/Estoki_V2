@@ -50,6 +50,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
 import { highestRole, type AppRoleValue } from "@/utils/role";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface UserProfile {
   id: string;
@@ -82,6 +83,11 @@ async function fetchUsers(): Promise<UserProfile[]> {
 }
 
 export default function UsersPage() {
+  // F075: trocar o proprio cargo e o caminho mais curto para um admin se rebaixar
+  // e trancar o sistema. A linha do proprio usuario continua visivel; o que se
+  // bloqueia e a edicao do proprio papel.
+  const { user: usuarioLogado } = useAuth();
+  const souEu = (id: string) => id === usuarioLogado?.id;
   const [searchTerm, setSearchTerm] = useState("");
   const [roleUser, setRoleUser] = useState<UserProfile | null>(null);
   const [selectedRole, setSelectedRole] = useState<AppRoleValue>("operador");
@@ -109,6 +115,15 @@ export default function UsersPage() {
 
   const handleAssignRole = async () => {
     if (!roleUser) return;
+    // Guarda de UI nao basta: o dialogo pode ficar aberto quando a lista recarrega.
+    if (souEu(roleUser.id)) {
+      toast({
+        title: "Ação bloqueada",
+        description: "Você não pode alterar o seu próprio cargo. Peça a outro administrador.",
+        variant: "destructive",
+      });
+      return;
+    }
     setSavingRole(true);
     try {
       // F001: "Alterar Cargo" deve SUBSTITUIR, nao acumular.
@@ -265,6 +280,12 @@ export default function UsersPage() {
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 className="gap-2 text-primary"
+                                disabled={souEu(user.id)}
+                                title={
+                                  souEu(user.id)
+                                    ? "Você não pode alterar o seu próprio cargo"
+                                    : undefined
+                                }
                                 onSelect={() => openRoleDialog(user)}
                               >
                                 <Shield className="h-4 w-4" /> Alterar Cargo
@@ -317,7 +338,7 @@ export default function UsersPage() {
               <Button
                 className="w-full"
                 onClick={handleAssignRole}
-                disabled={savingRole || !roleUser}
+                disabled={savingRole || !roleUser || souEu(roleUser.id)}
               >
                 {savingRole ? "Salvando..." : "Salvar Cargo"}
               </Button>

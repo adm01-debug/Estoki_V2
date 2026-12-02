@@ -1,7 +1,8 @@
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 type AppRole = "operador" | "supervisor" | "admin";
 
@@ -11,7 +12,17 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
-  const { user, role, loading, roleLoading, canAccess } = useAuth();
+  const { user, role, loading, roleLoading, canAccess, refreshProfile } = useAuth();
+  const [recarregando, setRecarregando] = useState(false);
+
+  const tentarDeNovo = async () => {
+    setRecarregando(true);
+    try {
+      await refreshProfile();
+    } finally {
+      setRecarregando(false);
+    }
+  };
 
   if (loading || (user && roleLoading)) {
     return (
@@ -26,17 +37,31 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
   }
 
   if (allowedRoles && !canAccess(allowedRoles)) {
+    // Papel nulo nao e so "perfil sem permissao": a leitura de user_roles pode ter
+    // falhado (rede, 500, RLS) e `getRole` e fail-closed. Sem recurso na tela, o
+    // usuario legitimo ficava preso aqui ate recarregar a pagina na mao.
+    const papelIndefinido = !role;
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background p-4">
         <div className="space-y-4 text-center">
           <h1 className="text-2xl font-bold text-destructive">Acesso Negado</h1>
-          <p className="text-muted-foreground">Você não tem permissão para acessar esta página.</p>
+          <p className="text-muted-foreground">
+            {papelIndefinido
+              ? "Não foi possível confirmar seu perfil de acesso."
+              : "Você não tem permissão para acessar esta página."}
+          </p>
           <p className="text-sm text-muted-foreground">
             Seu perfil atual: <strong className="capitalize">{role || "Não definido"}</strong>
           </p>
           <p className="text-sm text-muted-foreground">
             Perfis permitidos: <strong className="capitalize">{allowedRoles?.join(", ")}</strong>
           </p>
+          {papelIndefinido && (
+            <Button variant="outline" onClick={tentarDeNovo} disabled={recarregando}>
+              {recarregando && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Tentar de novo
+            </Button>
+          )}
         </div>
       </div>
     );

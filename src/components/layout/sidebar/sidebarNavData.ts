@@ -39,6 +39,7 @@ import {
   Flag,
   type LucideIcon,
 } from "lucide-react";
+import type { AppRole } from "@/services/authService";
 
 export interface NavItem {
   path: string;
@@ -46,6 +47,12 @@ export interface NavItem {
   label: string;
   tour?: string;
   badge?: number;
+  /**
+   * Papeis que alcancam a rota. Ausente = todo papel autenticado.
+   * Preenchido para as rotas que a etapa 112 fechou por papel, senao o item do menu
+   * levaria o operador a "Acesso Negado" (beco sem saida).
+   */
+  allowedRoles?: AppRole[];
 }
 
 export interface SidebarGroup {
@@ -71,7 +78,13 @@ export const fabActions: NavItem[] = [
 export const sidebarMainItems: NavItem[] = [
   { path: "/", icon: LayoutDashboard, label: "Início", tour: "inicio" },
   { path: "/dashboard", icon: BarChart3, label: "Dashboard", tour: "dashboard" },
-  { path: "/dashboard-realtime", icon: Radio, label: "Tempo Real", tour: "realtime" },
+  {
+    path: "/dashboard-realtime",
+    icon: Radio,
+    label: "Tempo Real",
+    tour: "realtime",
+    allowedRoles: ["admin", "supervisor"],
+  },
   { path: "/monitor", icon: Activity, label: "Monitor Live", tour: "monitor" },
   { path: "/assistente-ia", icon: Sparkles, label: "Assistente IA", tour: "assistente-ia" },
   { path: "/recebimento", icon: Package, label: "Receber", tour: "recebimento" },
@@ -91,10 +104,30 @@ export const sidebarGroups: SidebarGroup[] = [
       { path: "/produtos", icon: Package, label: "Produtos" },
       { path: "/lotes", icon: Layers, label: "Lotes" },
       { path: "/posicoes", icon: Warehouse, label: "Posições" },
-      { path: "/categorias", icon: FolderTree, label: "Categorias" },
-      { path: "/armazens", icon: Building2, label: "Armazéns" },
-      { path: "/dashboard-gerencial", icon: Building2, label: "Dashboard Multi-Filial" },
-      { path: "/clientes", icon: Users, label: "Clientes" },
+      {
+        path: "/categorias",
+        icon: FolderTree,
+        label: "Categorias",
+        allowedRoles: ["admin", "supervisor"],
+      },
+      {
+        path: "/armazens",
+        icon: Building2,
+        label: "Armazéns",
+        allowedRoles: ["admin", "supervisor"],
+      },
+      {
+        path: "/dashboard-gerencial",
+        icon: Building2,
+        label: "Dashboard Multi-Filial",
+        allowedRoles: ["admin", "supervisor"],
+      },
+      {
+        path: "/clientes",
+        icon: Users,
+        label: "Clientes",
+        allowedRoles: ["admin", "supervisor"],
+      },
       { path: "/seriais", icon: QrCode, label: "Seriais" },
       { path: "/etiquetas", icon: Tag, label: "Etiquetas QR" },
     ],
@@ -110,7 +143,12 @@ export const sidebarGroups: SidebarGroup[] = [
       { path: "/ondas", icon: Route, label: "Ondas" },
       { path: "/recebimento", icon: Scan, label: "Conferência" },
       { path: "/expedicao", icon: Truck, label: "Expedição" },
-      { path: "/transportadoras", icon: Truck, label: "Transportadoras" },
+      {
+        path: "/transportadoras",
+        icon: Truck,
+        label: "Transportadoras",
+        allowedRoles: ["admin", "supervisor"],
+      },
       { path: "/enderecamento", icon: MapPin, label: "Endereçamento Auto" },
     ],
   },
@@ -145,13 +183,28 @@ export const sidebarGroups: SidebarGroup[] = [
     label: "Gestão",
     icon: Settings,
     items: [
-      { path: "/inventory", icon: ClipboardList, label: "Inventário Geral" },
+      {
+        path: "/inventory",
+        icon: ClipboardList,
+        label: "Inventário Geral",
+        allowedRoles: ["admin", "supervisor"],
+      },
       { path: "/inventario", icon: Zap, label: "Inventário Cíclico" },
       { path: "/tarefas", icon: ListTodo, label: "Gestão Tarefas" },
       { path: "/alertas", icon: BellRing, label: "Alertas" },
       { path: "/gamificacao", icon: Activity, label: "Gamificação" },
-      { path: "/pedidos", icon: FileText, label: "Pedidos" },
-      { path: "/import-export", icon: FileText, label: "Import/Export" },
+      {
+        path: "/pedidos",
+        icon: FileText,
+        label: "Pedidos",
+        allowedRoles: ["admin", "supervisor"],
+      },
+      {
+        path: "/import-export",
+        icon: FileText,
+        label: "Import/Export",
+        allowedRoles: ["admin", "supervisor"],
+      },
       { path: "/automacoes", icon: Sparkles, label: "Automações" },
       { path: "/seguranca", icon: Shield, label: "Segurança" },
       { path: "/modo-offline", icon: WifiOff, label: "Modo Offline" },
@@ -176,6 +229,27 @@ export const sidebarUtilityItems: NavItem[] = [
   { path: "/notificacoes", icon: Bell, label: "Notificações" },
   { path: "/ajuda", icon: HelpCircle, label: "Ajuda" },
 ];
+
+/**
+ * Esconde do menu o item cuja rota o papel atual nao alcanca. Item sem
+ * `allowedRoles` aparece para qualquer papel; papel ainda desconhecido (null)
+ * nao esconde nada, para nao sumir com o menu durante o carregamento.
+ */
+export function filtrarPorPapel<T extends NavItem>(itens: T[], papel: string | null): T[] {
+  if (!papel) return itens;
+  return itens.filter((item) => !item.allowedRoles || item.allowedRoles.includes(papel as AppRole));
+}
+
+/** Mesmo filtro nos grupos do acordeao; grupo que fica vazio desaparece. */
+export function filtrarGruposPorPapel(
+  grupos: SidebarGroup[],
+  papel: string | null
+): SidebarGroup[] {
+  if (!papel) return grupos;
+  return grupos
+    .map((grupo) => ({ ...grupo, items: filtrarPorPapel(grupo.items, papel) }))
+    .filter((grupo) => grupo.items.length > 0);
+}
 
 export function getAllNavItems(): NavItem[] {
   return [

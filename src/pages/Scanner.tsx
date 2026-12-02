@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useScanner, ScanResult } from "@/hooks/useScanner";
+import { useAuth } from "@/contexts/AuthContext";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -50,6 +51,10 @@ const tipoConfig: Record<string, { label: string; color: string }> = {
 export default function ScannerPage() {
   const navigate = useNavigate();
   const { toast } = useToast();
+  // A tela de conferencia so faz UPDATE em lotes, restrito a admin/supervisor pela RLS
+  // (wmsRoutes.tsx:119-146): quem nao pode conferir vai para a lista, nao para "Acesso Negado".
+  const { role } = useAuth();
+  const podeConferir = role === "admin" || role === "supervisor";
   const [mode, setMode] = useState<"qr" | "ocr">("qr");
   const {
     isScanning,
@@ -82,7 +87,7 @@ export default function ScannerPage() {
   const handleNavigate = (result: ScanResult) => {
     switch (result.tipo) {
       case "recebimento":
-        navigate(`/recebimento/${result.id}`);
+        navigate(podeConferir ? `/recebimento/${result.id}` : "/recebimento");
         break;
       case "triagem":
       case "lote":

@@ -15,6 +15,12 @@ vi.mock("@/hooks/useAuditLog", () => ({
   useAuditLog: () => ({ log: { custom: vi.fn() } }),
 }));
 
+// A pagina passou a ler o papel para esconder as acoes de escrita; sem este mock
+// `useAuth` lanca "useAuth must be used within an AuthProvider".
+vi.mock("@/contexts/AuthContext", () => ({
+  useAuth: () => ({ role: "admin" }),
+}));
+
 vi.mock("@/components/layout/AppLayout", () => ({
   AppLayout: ({ children, title, rightAction }: any) => (
     <div data-testid="app-layout">

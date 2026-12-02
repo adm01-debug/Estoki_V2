@@ -12,6 +12,12 @@ export interface Profile {
   departamento?: string | null;
 }
 
+// Leitura de papel: tentativas e espera entre elas (backoff linear curto).
+const ROLE_TENTATIVAS = 3;
+const ROLE_RETRY_MS = 200;
+
+const esperar = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 export const authService = {
   async signIn(email: string, password: string) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -42,23 +48,31 @@ export const authService = {
     }
   },
 
+  /**
+   * Le o papel do usuario. Continua fail-closed (erro => null, nunca libera),
+   * mas tenta de novo antes de desistir: com as rotas em grupo de papel, um unico
+   * erro transitorio na leitura de user_roles (rede, 500) virava "Acesso Negado"
+   * em toda a aplicacao, sem recurso a nao ser recarregar a pagina.
+   */
   async getRole(userId: string): Promise<AppRole | null> {
     if (!userId) return null;
-    try {
-      const { data, error } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userId);
+    for (let tentativa = 1; tentativa <= ROLE_TENTATIVAS; tentativa++) {
+      try {
+        const { data, error } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", userId);
 
-      if (error) {
-        logger.error("Erro ao buscar permissões do usuário", error, { userId });
-        throw error;
+        if (error) throw error;
+        return (highestRole((data ?? []).map((r) => r.role)) as AppRole) || null;
+      } catch (e) {
+        const ultima = tentativa === ROLE_TENTATIVAS;
+        logger.error("Erro ao buscar permissões do usuário", e, { userId, tentativa, ultima });
+        if (ultima) return null;
+        await esperar(ROLE_RETRY_MS * tentativa);
       }
-      return (highestRole((data ?? []).map((r) => r.role)) as AppRole) || null;
-    } catch (e) {
-      logger.error("Exceção ao buscar role", e);
-      return null;
     }
+    return null;
   },
 
   async getUserData(userId: string) {

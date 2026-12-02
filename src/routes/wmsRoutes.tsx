@@ -3,6 +3,7 @@ import { Route } from "react-router-dom";
 import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
 import { LoadingFallback } from "@/components/common/LoadingFallback";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { RoleRoute } from "@/components/auth/RoleRoute";
 import { RouteErrorBoundary } from "@/components/common/RouteErrorBoundary";
 
 // WMS Operations
@@ -48,118 +49,129 @@ const StockMovementsPage = lazy(() => import("@/pages/inventory/StockMovementsPa
 export const wmsRoutes = (
   <>
     {/* WMS Operations */}
-    <Route
-      path="estoque"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <Estoque />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="triagem"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <Triagem />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="triagem/:id"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="form" />}>
-            <FormularioTriagem />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="recebimento"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <Recebimento />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="movimentacao"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <Movimentacao />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="armazenamento"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <Armazenamento />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="recebimento/:id"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="form" />}>
-            <ConferenciaRecebimento />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="recebimento/conferencia/:id"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="form" />}>
-            <ConferenciaRecebimento />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="scanner"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<LoadingFallback />}>
-            <Scanner />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
+    {/* Operacao de armazem: exige papel (etapa 112) */}
+    <Route element={<RoleRoute allowedRoles={["operador", "supervisor", "admin"]} />}>
+      <Route
+        path="estoque"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <Estoque />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="triagem"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <Triagem />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="triagem/:id"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="form" />}>
+              <FormularioTriagem />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="recebimento"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <Recebimento />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="movimentacao"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <Movimentacao />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="armazenamento"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <Armazenamento />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      {/* As duas rotas carregam ConferenciaRecebimento, cuja unica acao e o UPDATE em lotes
+          (ConferenciaRecebimento.tsx:177-178), restrito a admin/supervisor pela RLS
+          (supabase/migrations/20260516140930_06010ed1-5d32-4d8d-9c17-6c2c9a3a68b6.sql:38-46):
+          sem o guard o operador abria a tela, contava e so era barrado ao salvar. */}
+      <Route
+        path="recebimento/:id"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="form" />}>
+              <ProtectedRoute allowedRoles={["admin", "supervisor"]}>
+                <ConferenciaRecebimento />
+              </ProtectedRoute>
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="recebimento/conferencia/:id"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="form" />}>
+              <ProtectedRoute allowedRoles={["admin", "supervisor"]}>
+                <ConferenciaRecebimento />
+              </ProtectedRoute>
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="scanner"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<LoadingFallback />}>
+              <Scanner />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
 
-    {/* Products & Inventory */}
-    <Route
-      path="produtos"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <Produtos />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="lotes"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <Lotes />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
+      {/* Products & Inventory */}
+      <Route
+        path="produtos"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <Produtos />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="lotes"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <Lotes />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+    </Route>
     <Route
       path="posicoes"
       element={
@@ -208,38 +220,44 @@ export const wmsRoutes = (
         </RouteErrorBoundary>
       }
     />
-    <Route
-      path="ocupacao"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
-            <OcupacaoVisual />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
+    {/* Operacao de armazem: exige papel (etapa 112) */}
+    <Route element={<RoleRoute allowedRoles={["operador", "supervisor", "admin"]} />}>
+      <Route
+        path="ocupacao"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
+              <OcupacaoVisual />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+    </Route>
 
     {/* Picking & Waves */}
-    <Route
-      path="picking"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <PickingPage />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="putaway"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <PutawayPage />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
+    {/* Operacao de armazem: exige papel (etapa 112) */}
+    <Route element={<RoleRoute allowedRoles={["operador", "supervisor", "admin"]} />}>
+      <Route
+        path="picking"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <PickingPage />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="putaway"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <PutawayPage />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+    </Route>
     <Route
       path="ondas"
       element={
@@ -252,16 +270,22 @@ export const wmsRoutes = (
         </RouteErrorBoundary>
       }
     />
-    <Route
-      path="tarefas"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <GestaoTarefas />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
+    {/* Operacao de armazem: exige papel (etapa 112) */}
+    <Route element={<RoleRoute allowedRoles={["operador", "supervisor", "admin"]} />}>
+      <Route
+        path="tarefas"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <GestaoTarefas />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+    </Route>
+    {/* Sem papel de proposito: /ajustes e a unica tela onde o operador SOLICITA ajuste
+        (dialogo em src/pages/AjustesEstoque.tsx). Fechar para admin/supervisor tiraria
+        esse pedido do operador — decisao do dono (etapa 074). */}
     <Route
       path="ajustes"
       element={
@@ -274,58 +298,66 @@ export const wmsRoutes = (
     />
 
     {/* Shipping */}
-    <Route
-      path="romaneios"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <Romaneios />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="expedicao"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <ShippingPage />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="kanban"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
-            <KanbanPipeline />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
+    {/* Operacao de armazem: exige papel (etapa 112) */}
+    <Route element={<RoleRoute allowedRoles={["operador", "supervisor", "admin"]} />}>
+      <Route
+        path="romaneios"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <Romaneios />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="expedicao"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <ShippingPage />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="kanban"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
+              <KanbanPipeline />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+    </Route>
 
     {/* Triagem Detail */}
-    <Route
-      path="triador"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
-            <DashboardTriador />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
-    <Route
-      path="formulario-triagem"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="form" />}>
-            <FormularioTriagem />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
+    {/* Operacao de armazem: exige papel (etapa 112) */}
+    <Route element={<RoleRoute allowedRoles={["operador", "supervisor", "admin"]} />}>
+      <Route
+        path="triador"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
+              <DashboardTriador />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="formulario-triagem"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="form" />}>
+              <FormularioTriagem />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+    </Route>
+    {/* Sem papel: /setor-conserto ficou fora da etapa 112 porque a policy de escrita de
+        recuperacao_materiais nao foi apurada; blindar sem apurar trancaria quem hoje usa. */}
     <Route
       path="setor-conserto"
       element={
@@ -336,22 +368,27 @@ export const wmsRoutes = (
         </RouteErrorBoundary>
       }
     />
-    <Route
-      path="qualidade"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <QualityPage />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
+    {/* Operacao de armazem: exige papel (etapa 112) */}
+    <Route element={<RoleRoute allowedRoles={["operador", "supervisor", "admin"]} />}>
+      <Route
+        path="qualidade"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <QualityPage />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+    </Route>
     <Route
       path="inventory"
       element={
         <RouteErrorBoundary>
           <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
-            <InventoryPage />
+            <ProtectedRoute allowedRoles={["admin", "supervisor"]}>
+              <InventoryPage />
+            </ProtectedRoute>
           </Suspense>
         </RouteErrorBoundary>
       }
@@ -361,7 +398,9 @@ export const wmsRoutes = (
       element={
         <RouteErrorBoundary>
           <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <StockMovementsPage />
+            <ProtectedRoute allowedRoles={["admin", "supervisor"]}>
+              <StockMovementsPage />
+            </ProtectedRoute>
           </Suspense>
         </RouteErrorBoundary>
       }

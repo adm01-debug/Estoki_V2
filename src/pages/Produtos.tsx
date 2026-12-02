@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SEO } from "@/components/common/SEO";
+import { useAuth } from "@/contexts/AuthContext";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +31,13 @@ import { exportRowsToCSV } from "@/lib/export";
 const PAGE_SIZE = 50;
 
 export default function ProdutosPage() {
+  // INSERT e UPDATE em produtos sao de admin/supervisor pela RLS
+  // (supabase/migrations/20260516140930_06010ed1-5d32-4d8d-9c17-6c2c9a3a68b6.sql:27-35);
+  // sem esta checagem o operador preenchia o formulario e so errava no envio. Cobre as DUAS
+  // portas de escrita: os botoes do header (INSERT) e o "Editar produto" do dialogo de
+  // detalhe (UPDATE), que abre o mesmo ProdutoFormDialog pelo grid.
+  const { role } = useAuth();
+  const podeEscrever = role === "admin" || role === "supervisor";
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
   const [isSearching, setIsSearching] = useState(false);
@@ -180,7 +188,7 @@ export default function ProdutosPage() {
         showBack
         rightAction={
           <div className="flex gap-2">
-            <BulkImportDialog />
+            {podeEscrever && <BulkImportDialog />}
             <Button
               size="sm"
               variant="outline"
@@ -192,10 +200,12 @@ export default function ProdutosPage() {
               <Download className="h-4 w-4" />
               <span className="sr-only sm:not-sr-only sm:inline">Exportar</span>
             </Button>
-            <Button size="sm" className="gap-2" onClick={() => setShowAddDialog(true)}>
-              <Plus className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only sm:inline">Novo Produto</span>
-            </Button>
+            {podeEscrever && (
+              <Button size="sm" className="gap-2" onClick={() => setShowAddDialog(true)}>
+                <Plus className="h-4 w-4" />
+                <span className="sr-only sm:not-sr-only sm:inline">Novo Produto</span>
+              </Button>
+            )}
           </div>
         }
       >
@@ -322,10 +332,14 @@ export default function ProdutosPage() {
           produto={selectedProduto}
           onClose={() => setSelectedProduto(null)}
           getCurvaBadge={getCurvaBadge}
-          onEdit={(produto) => {
-            setEditingProduto(produto);
-            setSelectedProduto(null);
-          }}
+          onEdit={
+            podeEscrever
+              ? (produto) => {
+                  setEditingProduto(produto);
+                  setSelectedProduto(null);
+                }
+              : undefined
+          }
         />
       </AppLayout>
     </>

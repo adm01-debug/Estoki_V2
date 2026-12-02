@@ -9,6 +9,8 @@ export {
   sidebarAdminItems,
   sidebarUtilityItems,
   getAllNavItems,
+  filtrarPorPapel,
+  filtrarGruposPorPapel,
   getRoleBadgeColor,
   getRoleLabel,
   type NavItem,
