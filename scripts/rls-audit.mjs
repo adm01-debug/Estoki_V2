@@ -163,15 +163,25 @@ const blocoVTabelas = fase2Sql.match(RE_V_TABELAS);
 const vTabelas = new Set(
   [...(blocoVTabelas?.[1] ?? "").matchAll(/'([a-z0-9_]+)'/gi)].map((m) => m[1].toLowerCase())
 );
-if (!vTabelas.size) {
+// Sem o arquivo da Fase 2 o conjunto isolado por tenant nao existe para ser medido: e o caso de
+// fixture de teste ou de outro repo, e o gate PULA. Se o arquivo esta la e o ARRAY sumiu, alguem
+// quebrou a fonte da verdade e isso segue reprovando -- fail-closed onde importa.
+const fase2Existe = existsSync(join(MIGRATIONS_DIR, FASE2_FILE));
+if (fase2Existe && !vTabelas.size) {
   console.error(
     `[rls-audit] nao achei o ARRAY v_tabelas em ${MIGRATIONS_DIR}/${FASE2_FILE} — o gate de isolamento por tenant nao pode rodar.`
   );
   process.exit(1);
 }
-const semIsolamento = active.filter(
-  (t) => rlsEnabled.has(t) && !vTabelas.has(t) && !(t in ISOLAMENTO_EXCECOES)
-);
+const gateTenantAtivo = fase2Existe && vTabelas.size > 0;
+if (!gateTenantAtivo) {
+  console.log(
+    `[rls-audit] ${MIGRATIONS_DIR}/${FASE2_FILE} ausente — gate de isolamento por tenant pulado.`
+  );
+}
+const semIsolamento = gateTenantAtivo
+  ? active.filter((t) => rlsEnabled.has(t) && !vTabelas.has(t) && !(t in ISOLAMENTO_EXCECOES))
+  : [];
 const pendentes = Object.entries(ISOLAMENTO_EXCECOES)
   .filter(([t, motivo]) => motivo.startsWith("PENDENTE") && active.includes(t))
   .map(([t, motivo]) => `- \`public.${t}\` — ${motivo}`);
@@ -234,32 +244,33 @@ const lines = [
   "",
 ];
 if (missingRls.length) {
-  lines.push("## ❌ Tabelas sem `ENABLE ROW LEVEL SECURITY`");
+  lines.push("## ❌ Tabelas sem `ENABLE ROW LEVEL SECURITY`", "");
   lines.push(...missingRls.map((t) => `- \`public.${t}\``), "");
 }
 if (missingPolicy.length) {
-  lines.push("## ❌ Tabelas sem `CREATE POLICY`");
+  lines.push("## ❌ Tabelas sem `CREATE POLICY`", "");
   lines.push(...missingPolicy.map((t) => `- \`public.${t}\``), "");
 }
 if (semIsolamento.length) {
-  lines.push("## ❌ Tabelas com RLS e sem isolamento por tenant");
+  lines.push("## ❌ Tabelas com RLS e sem isolamento por tenant", "");
   lines.push(
     `Entre na lista \`v_tabelas\` de \`${MIGRATIONS_DIR}/${FASE2_FILE}\` ou nas exceções de \`scripts/rls-audit.mjs\`:`
   );
   lines.push(...semIsolamento.map((t) => `- \`public.${t}\``), "");
 }
 if (pendentes.length) {
-  lines.push("## ⚠️ Dívida declarada: sem isolamento por tenant, não reprova");
+  lines.push("## ⚠️ Dívida declarada: sem isolamento por tenant, não reprova", "");
   lines.push(...pendentes, "");
 }
 if (regTo.length) {
-  lines.push("## ❌ Regressão: policy nova sem cláusula `TO` (vale para `anon`)");
+  lines.push("## ❌ Regressão: policy nova sem cláusula `TO` (vale para `anon`)", "");
   lines.push(...regTo.map((r) => `- \`${r.file}\`: ${r.antes} → ${r.n}`));
   lines.push(...detalhe(semTo, regTo), "");
 }
 if (regCheck.length) {
   lines.push(
-    "## ❌ Regressão: policy nova de escrita sem `WITH CHECK` (`FOR UPDATE`/`FOR ALL`/sem `FOR`)"
+    "## ❌ Regressão: policy nova de escrita sem `WITH CHECK` (`FOR UPDATE`/`FOR ALL`/sem `FOR`)",
+    ""
   );
   lines.push(...regCheck.map((r) => `- \`${r.file}\`: ${r.antes} → ${r.n}`));
   lines.push(...detalhe(semWithCheck, regCheck), "");

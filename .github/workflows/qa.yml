@@ -84,6 +84,11 @@ jobs:
         run: node scripts/audit-zod.mjs
         continue-on-error: true
 
+      - name: Casca nas Edge Functions (anti-regressão)
+        id: edge-stub
+        run: node scripts/edge-stub-audit.mjs
+        continue-on-error: true
+
       - name: i18n parity
         id: i18n
         run: node scripts/i18n-check.mjs
