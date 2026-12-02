@@ -6,7 +6,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ANON_PRE_LOGIN, montarInventario, sondarPublicadas } from "./gerar-banco.mjs";
+import { ANON_PRE_LOGIN, casarLedger, montarInventario, sondarPublicadas } from "./gerar-banco.mjs";
 
 const base = (funcoesAnon) => ({
   medido_em: "2026-11-24T00:00:00Z",
@@ -189,4 +189,85 @@ test("sonda sem chave publica nao afirma nada", async () => {
     if (anteriorChave === undefined) delete process.env.SUPABASE_ANON_KEY; else process.env.SUPABASE_ANON_KEY = anteriorChave;
     if (anteriorPub === undefined) delete process.env.SUPABASE_PUBLISHABLE_KEY; else process.env.SUPABASE_PUBLISHABLE_KEY = anteriorPub;
   }
+});
+
+// --- Lacuna entre supabase/migrations/ e o ledger de producao -------------------------------
+// Em 29/11/2026 o ledger do banco oficial tinha 125 registros contra 212 .sql no repo. A resposta
+// do banco so trazia contagem e versao maxima, entao nao havia como dizer QUAL arquivo faltava --
+// e o ledger carimba segundos proprios (visto: ledger 20260512154025 x arquivo 20260512154028),
+// o que faz o casamento por igualdade exata acusar migration aplicada como pendente.
+const arq = (versao, nome) => ({ arquivo: `${versao}_${nome}.sql`, versao, nome });
+
+test("resposta sem a lista do ledger nao afirma lacuna nenhuma", () => {
+  const r = casarLedger([arq("20260101000000", "a")], undefined);
+  assert.equal(r.medido, false);
+  assert.equal(r.lista, undefined, "lista vazia seria lida como 'nada pendente'");
+});
+
+test("versao igual casa", () => {
+  const r = casarLedger([arq("20260101000000", "a")], [{ version: "20260101000000" }]);
+  assert.deepEqual(r.lista, []);
+  assert.deepEqual(r.ledger_fora_do_repo, []);
+});
+
+test("defasagem de segundos do ledger nao vira falso pendente", () => {
+  const r = casarLedger([arq("20260512154028", "sec_algo")], [{ version: "20260512154025" }]);
+  assert.deepEqual(r.lista, [], "3s de defasagem e o caso real medido em producao");
+});
+
+test("nome igual casa mesmo com carimbo longe da tolerancia", () => {
+  const r = casarLedger([arq("20260512154028", "sec_algo")], [{ version: "20250101000000", name: "sec_algo" }]);
+  assert.deepEqual(r.lista, []);
+});
+
+test("migration do repo sem registro no ledger aparece nomeada", () => {
+  const r = casarLedger(
+    [arq("20260101000000", "aplicada"), arq("20261202030000", "nunca_aplicada")],
+    [{ version: "20260101000000" }],
+  );
+  assert.deepEqual(r.lista, ["20261202030000_nunca_aplicada.sql"]);
+  assert.equal(r.migrations_no_repo, 2);
+  assert.equal(r.ledger_registros, 1);
+});
+
+test("registro do ledger que nenhum arquivo explica aparece em ledger_fora_do_repo", () => {
+  const r = casarLedger([arq("20260101000000", "a")], [{ version: "20260101000000" }, { version: "19990101000000" }]);
+  assert.deepEqual(r.lista, []);
+  assert.deepEqual(r.ledger_fora_do_repo, ["19990101000000"]);
+});
+
+test("casamento e 1-para-1: dois arquivos a 1s nao consomem o mesmo registro", () => {
+  // 20240115000001/2/3 existem no repo com 1s de diferenca: dentro da tolerancia um do outro.
+  const r = casarLedger(
+    [arq("20240115000001", "um"), arq("20240115000002", "dois")],
+    [{ version: "20240115000002" }],
+  );
+  assert.deepEqual(r.lista, ["20240115000001_um.sql"], "a igualdade exata tem de ganhar da proximidade");
+});
+
+test("inventario publica a lacuna e diz quando nao mediu", () => {
+  const semLedger = montarInventario(base(), {}, undefined, { migrations: [], codigo: [] });
+  assert.equal(semLedger.migrations_nao_aplicadas.medido, false);
+  assert.match(semLedger.migrations_nao_aplicadas.criterio, /medido=false/);
+
+  const comLedger = montarInventario(base(), {}, undefined, {
+    migrations: [],
+    codigo: [],
+    nao_aplicadas: casarLedger([arq("20260101000000", "a"), arq("20260102000000", "b")], [{ version: "20260101000000" }]),
+  });
+  assert.equal(comLedger.migrations_nao_aplicadas.medido, true);
+  assert.deepEqual(comLedger.migrations_nao_aplicadas.lista, ["20260102000000_b.sql"]);
+});
+
+test("carimbo impossivel nao casa por proximidade (Date.UTC normalizaria em silencio)", () => {
+  // 20261130139997 tem segundos=97: Date.UTC rolaria para ~1h40 depois e poderia casar com outra
+  // migration distante. Tem de sobrar como registro que nenhum arquivo explica.
+  const r = casarLedger([arq("20261130140000", "a")], [{ version: "20261130139997" }]);
+  assert.deepEqual(r.lista, ["20261130140000_a.sql"]);
+  assert.deepEqual(r.ledger_fora_do_repo, ["20261130139997"]);
+});
+
+test("31 de fevereiro nao casa (dia que o mes nao tem)", () => {
+  const r = casarLedger([arq("20260228120000", "a")], [{ version: "20260231120000" }]);
+  assert.deepEqual(r.lista, ["20260228120000_a.sql"]);
 });

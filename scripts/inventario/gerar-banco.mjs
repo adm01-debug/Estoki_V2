@@ -141,11 +141,31 @@ export function conferirOrigem(dado, tabelasManifesto, versoesRepo = null) {
   }
   const recentes = [...versoesRepo].sort().reverse();
   const limite = recentes[Math.min(LEDGER_TOLERANCIA.versoesRecentes, recentes.length) - 1];
-  const difPct = Math.abs(registros - versoesRepo.length) * 100 / versoesRepo.length;
-  if (String(max) < limite || difPct > LEDGER_TOLERANCIA.registrosPct) {
-    throw new Error(`a resposta nao parece ser do banco oficial: ledger com ${registros} registros e maior versao ${max}; `
+  if (String(max) < limite) {
+    throw new Error(`a resposta nao parece ser do banco oficial: ledger com maior versao ${max}; `
       + `o repo tem ${versoesRepo.length} migrations e a ${LEDGER_TOLERANCIA.versoesRecentes}a mais recente e ${limite}. `
       + 'Confira se o MCP usado aponta para o projeto ookjbflsnoefnsixrspc.');
+  }
+  // Com a lista do ledger (banco.sql atual) a prova e de pertinencia: quase todo registro do ledger
+  // tem de ser explicado por um .sql deste repo. Isso pega o banco irmao -- que trouxe migrations
+  // que este repo nunca teve -- sem depender da diferenca de CONTAGEM, que mede outra coisa: em
+  // 29/11/2026 o banco oficial estava 41% atras do repo (125 registros x 212 arquivos), e a
+  // heuristica de contagem recusava a resposta correta. Sem a lista, cai na contagem antiga.
+  if (Array.isArray(dado.ledger)) {
+    const { ledger_fora_do_repo: estranhos = [] } = casarLedger(versoesRepo.map((v) => ({ arquivo: v, versao: v, nome: '' })), dado.ledger);
+    const explicadoPct = registros ? (registros - estranhos.length) * 100 / registros : 100;
+    if (explicadoPct < 100 - LEDGER_TOLERANCIA.registrosPct) {
+      throw new Error(`a resposta nao parece ser do banco oficial: ${estranhos.length} de ${registros} registros do ledger `
+        + `nao correspondem a nenhuma migration deste repo (${Math.round(explicadoPct)}% explicados). `
+        + 'Confira se o MCP usado aponta para o projeto ookjbflsnoefnsixrspc.');
+    }
+    return { ...origem, ledger_registros: registros, migrations_no_repo: versoesRepo.length, ledger_explicado_pct: Math.round(explicadoPct) };
+  }
+  const difPct = Math.abs(registros - versoesRepo.length) * 100 / versoesRepo.length;
+  if (difPct > LEDGER_TOLERANCIA.registrosPct) {
+    throw new Error(`a resposta nao parece ser do banco oficial: ledger com ${registros} registros contra `
+      + `${versoesRepo.length} migrations no repo, e a resposta nao traz a lista do ledger para conferir uma a uma. `
+      + 'Rode o banco.sql atual (ele publica `ledger`) ou confira se o MCP aponta para ookjbflsnoefnsixrspc.');
   }
   return { ...origem, ledger_registros: registros, migrations_no_repo: versoesRepo.length };
 }
@@ -153,6 +173,87 @@ export function conferirOrigem(dado, tabelasManifesto, versoesRepo = null) {
 /** Versoes (prefixo numerico) dos .sql de supabase/migrations/ (sem _foreign/ e _superseded/). */
 export const versoesDoRepo = (raiz) => fs.readdirSync(path.join(raiz, 'supabase/migrations'))
   .filter((f) => /^\d+_.*\.sql$/.test(f)).map((f) => f.split('_')[0]);
+
+/** Arquivos .sql de supabase/migrations/ com a versao (prefixo) e o nome (sufixo, sem extensao). */
+export const migrationsDoRepo = (raiz) => fs.readdirSync(path.join(raiz, 'supabase/migrations'))
+  .filter((f) => /^\d+_.*\.sql$/.test(f))
+  .map((f) => {
+    const corte = f.indexOf('_');
+    return { arquivo: f, versao: f.slice(0, corte), nome: f.slice(corte + 1).replace(/\.sql$/, '') };
+  })
+  .sort((a, b) => (a.arquivo < b.arquivo ? -1 : a.arquivo > b.arquivo ? 1 : 0));
+
+// O ledger carimba segundos proprios: visto em producao `ledger 20260512154025` para o arquivo
+// `20260512154028_...`. Casar so por igualdade exata acusa migration aplicada como nao aplicada.
+// 120s cobre a defasagem observada sem deixar o casamento ambiguo: quando duas versoes caem na
+// mesma janela, a igualdade exata e o nome resolvem antes (ver ordem das tres passadas abaixo).
+export const LEDGER_SEGUNDOS_TOLERANCIA = 120;
+
+// Carimbo impossivel (ex. `20261130139997`, segundos 97) NAO pode virar data: Date.UTC normaliza
+// o excedente em silencio e joga a versao para outro dia, o que criaria casamento falso entre duas
+// migrations distantes. Fora de faixa devolve NaN e a passada por proximidade simplesmente ignora.
+const emSegundos = (versao) => {
+  const v = String(versao).replace(/\D/g, '').padEnd(14, '0').slice(0, 14);
+  const [ano, mes, dia, hora, min, seg] = [0, 4, 6, 8, 10, 12].map((i, k) => +v.slice(i, [4, 6, 8, 10, 12, 14][k]));
+  if (mes < 1 || mes > 12 || dia < 1 || dia > 31 || hora > 23 || min > 59 || seg > 59) return NaN;
+  const t = Date.UTC(ano, mes - 1, dia, hora, min, seg);
+  if (!Number.isFinite(t) || new Date(t).getUTCDate() !== dia) return NaN;
+  return t / 1000;
+};
+
+const normalizarNome = (valor) => String(valor ?? '')
+  .replace(/\.sql$/i, '').replace(/^\d+[_-]/, '').toLowerCase();
+
+/**
+ * Casa 1-para-1 os .sql de supabase/migrations/ com os registros do ledger de producao
+ * (`dado.ledger`, publicado por banco.sql). Tres passadas, da evidencia mais forte para a mais
+ * fraca: versao igual -> nome igual -> versao mais proxima dentro da tolerancia. Devolve
+ * `{ lista }` com os arquivos SEM registro correspondente (migration que nunca foi aplicada) e
+ * `ledger_fora_do_repo` com os registros que nenhum arquivo explica (migration aplicada a mao ou
+ * vinda de outro repo). Sem `dado.ledger` na resposta devolve `medido: false` e NENHUMA lista:
+ * lista vazia seria lida como "nada pendente", que e justamente o que nao se sabe.
+ */
+export function casarLedger(migracoes, ledger) {
+  if (!Array.isArray(ledger)) return { medido: false };
+  const registros = ledger.map((r) => (r && typeof r === 'object' ? r : { version: r }));
+  const livres = new Set(registros.keys());
+  const casado = new Map();
+
+  const casar = (escolher) => {
+    for (const m of migracoes) {
+      if (casado.has(m.arquivo)) continue;
+      const i = escolher(m);
+      if (i === undefined) continue;
+      casado.set(m.arquivo, i);
+      livres.delete(i);
+    }
+  };
+
+  casar((m) => [...livres].find((i) => String(registros[i].version) === m.versao));
+  casar((m) => [...livres].find((i) => registros[i].name && normalizarNome(registros[i].name) === normalizarNome(m.nome)));
+  casar((m) => {
+    const alvo = emSegundos(m.versao);
+    if (!Number.isFinite(alvo)) return undefined;
+    let melhor;
+    let menor = Infinity;
+    for (const i of livres) {
+      const d = Math.abs(emSegundos(registros[i].version) - alvo);
+      if (d <= LEDGER_SEGUNDOS_TOLERANCIA && d < menor) { menor = d; melhor = i; }
+    }
+    return melhor;
+  });
+
+  return {
+    medido: true,
+    lista: migracoes.filter((m) => !casado.has(m.arquivo)).map((m) => m.arquivo),
+    ledger_fora_do_repo: [...livres].map((i) => String(registros[i].version)).sort(),
+    ledger_registros: registros.length,
+    migrations_no_repo: migracoes.length,
+  };
+}
+
+/** `casarLedger` lendo os arquivos do repo em disco. */
+export const migrationsNaoAplicadas = (raiz, dado) => casarLedger(migrationsDoRepo(raiz), dado?.ledger);
 
 // O manifesto (foto da producao mantida pelo types-sync) pode ainda nao existir no repo: nesse caso
 // a conferencia de origem fica apenas com o ledger de migrations, e isso e dito em voz alta.
@@ -350,6 +451,12 @@ export function montarInventario(dado, uso, edges = compararEdges(null, []), coe
       criterio: 'migration de supabase/migrations/ cuja tabela/funcao nao existe no banco (view fica de fora: o inventario nao guarda nome de view)',
       lista: coerencia.migrations ?? [],
     },
+    migrations_nao_aplicadas: {
+      criterio: '.sql de supabase/migrations/ sem registro correspondente no ledger de producao '
+        + `(casamento por versao igual, nome igual ou versao a menos de ${LEDGER_SEGUNDOS_TOLERANCIA}s, nessa ordem); `
+        + 'medido=false quando a resposta do banco nao traz a lista do ledger -- ai nao se sabe, e lista vazia seria mentira',
+      ...(coerencia.nao_aplicadas ?? { medido: false }),
+    },
     objetos_citados_sem_banco: {
       criterio: 'tabela/RPC citada em src/ ou em edge publicada que o banco nao tem; motivo preenchido = codigo morto conhecido',
       lista: coerencia.codigo ?? [],
@@ -419,6 +526,7 @@ async function main(argv) {
   const coerencia = {
     migrations: migrationsOrfas(RAIZ, dado),
     codigo: citadosSemBanco(RAIZ, { ...dado, edge_functions: edges }),
+    nao_aplicadas: migrationsNaoAplicadas(RAIZ, dado),
   };
   const inventario = montarInventario(dado, uso, edges, coerencia);
   const texto = JSON.stringify(inventario, null, 2) + '\n';
@@ -430,6 +538,7 @@ async function main(argv) {
   const ed = inventario.edge_functions;
   console.log(`banco.json: ${inventario.tabelas.length} tabelas, ${inventario.cron.jobs.length} cron jobs, `
     + `${inventario.tabelas_orfas.lista.length} orfas, ${inventario.migrations_orfas.lista.length} migrations orfas, `
+    + `${inventario.migrations_nao_aplicadas.medido ? `${inventario.migrations_nao_aplicadas.lista.length} migrations nao aplicadas` : 'migrations nao aplicadas nao medidas (resposta sem ledger)'}, `
     + `${inventario.objetos_citados_sem_banco.lista.length} objetos sem banco, ${inventario.alertas.length} alertas, `
     + `edges ${ed.publicadas ? `${ed.publicadas.length} publicadas/${ed.no_repo} no repo` : `${ed.no_repo} no repo (publicadas nao consultadas)`} `
     + `(medido_em ${inventario.medido_em}).`);
