@@ -28,6 +28,7 @@
     "analyze:stats": "ANALYZE=true vite build",
     "size": "size-limit",
     "qa:rls": "node scripts/rls-audit.mjs",
+    "qa:edge-stub": "node scripts/edge-stub-audit.mjs",
     "qa:migrations": "node scripts/ci/migrations-replay.mjs --continuar --check",
     "qa:report": "node scripts/qa-report.mjs",
     "qa:all": "npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run size && npm run qa:rls && npm run audit:deps",
