@@ -4,25 +4,49 @@ Ler quando for confirmar um deploy, mexer em env var de hospedagem, domínio, PW
 
 ## Onde o front roda — estado real (verificado nesta sessão)
 
-| O que                        | Valor                                                                                                                                                                                                                       |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hospedagem declarada no CI   | **Lovable** — `cd.yml:56` e `cd.yml:77` dizem "publish handled by Lovable hosting"                                                                                                                                          |
-| URL de produção no CI        | `https://estoki.lovable.app` (`cd.yml:69` e `cd.yml:80`)                                                                                                                                                                    |
-| URL de staging no CI         | `https://staging.estoki.lovable.app` (`cd.yml:48` e `cd.yml:59`)                                                                                                                                                            |
-| Projeto Vercel               | **`estoki-v2`** — `prj_ieFhclSWA3KUvArgWbzHYBkx2Nd8`, team `juca` (slug `juca1`, `team_QyN41X0q8hrqhW80AwokbFLv`), framework `vite`, Node **24.x**                                                                          |
-| Domínios do projeto Vercel   | `estoki-v2-juca1.vercel.app`, `estoki-v2-git-main-juca1.vercel.app`                                                                                                                                                         |
-| Último deploy na Vercel      | `readyState: BLOCKED`, `target: null` (branch da PR #61); o último com `target: production` é `ERROR` (main @811ae01), mas os dois anteriores estão `READY` e são rollback candidates; o projeto está com **`live: false`** |
-| `homepage` do repo no GitHub | `https://estoki-v2.vercel.app` — **não** consta nos domínios do projeto                                                                                                                                                     |
-| Proteção na Vercel           | `ssoProtection: all_except_custom_domains` (preview exige login no time)                                                                                                                                                    |
+| O que                        | Valor                                                                                                                                                                                                                         |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hospedagem declarada no CI   | **Vercel** — `cd.yml` não cita mais Lovable: `grep -n lovable .github/workflows/cd.yml` não devolve nada (02/12/2026)                                                                                                         |
+| URL de produção no CI        | `https://estoki-v2.vercel.app` (`cd.yml:90`, no `environment: name: production` de `:88-90`; smoke em `:113-115`)                                                                                                             |
+| URL de staging no CI         | a mesma `https://estoki-v2.vercel.app` (`cd.yml:51`, no `environment: name: staging` de `:49-51`; smoke em `:74-79`) — o CI não tem mais host de staging separado                                                             |
+| Projetos Vercel              | **dois** no team `juca1` (`team_QyN41X0q8hrqhW80AwokbFLv`) construindo **toda PR**: `estoki-v2` (`prj_ieFhclSWA3KUvArgWbzHYBkx2Nd8`) e `estoki-main` (`prj_KtmFle4Fzip6JdBYGtiDN8ajAUEg`) — ver pendência abaixo              |
+| Domínios do projeto Vercel   | `estoki-v2-juca1.vercel.app`, `estoki-v2-git-main-juca1.vercel.app`                                                                                                                                                           |
+| Último deploy na Vercel      | Medição antiga (`BLOCKED`/`live: false`, PR #61) **vencida**: em 02/12/2026 os dois projetos entregaram preview `Ready` para a PR #490. Estado por API da Vercel não foi relido nesta sessão (sem token) — **NÃO VERIFICADO** |
+| `homepage` do repo no GitHub | `https://estoki-v2.vercel.app` — **não** consta nos domínios do projeto                                                                                                                                                       |
+| Proteção na Vercel           | `ssoProtection: all_except_custom_domains` (preview exige login no time)                                                                                                                                                      |
 
-**Isto é uma contradição não resolvida: o CI diz Lovable, o repo aponta para a Vercel, e o último deploy
-da Vercel falhou.** Nenhuma das três URLs pôde ser testada por HTTP nesta sessão (a rede do container
-bloqueia `estoki.lovable.app`, `staging.estoki.lovable.app` e `estoki-v2.vercel.app`) — portanto **qual é
-a produção viva hoje é NÃO VERIFICADO**. Antes de dizer "deploy confirmado", abra a URL e cite o que viu.
-Decidir qual hospedagem é a oficial é decisão do dono.
+**A contradição com o Lovable acabou no CI:** `cd.yml` aponta só para `estoki-v2.vercel.app`
+(conferido em 02/12/2026). O que **sobra** é a duplicidade dentro da Vercel — e nenhuma das URLs pôde
+ser testada por HTTP nesta sessão (a rede do container não alcança `*.vercel.app`), então **qual
+endereço está servindo produção hoje continua NÃO VERIFICADO**. Antes de dizer "deploy confirmado",
+abra a URL e cite o que viu. Decidir qual endereço é o oficial é decisão do dono.
 
-Não há `vercel.json` nem `netlify.toml` no repo. `package.json:42` tem um `deploy:preview` que chama
-`netlify deploy` — resíduo, não use.
+### 🔴 Pendência de decisão do dono — dois projetos Vercel construindo o mesmo repo (etapa 300)
+
+Medido em **02/12/2026** no comentário do bot da Vercel na PR #490
+(`gh api repos/adm01-debug/Estoki_V2/issues/490/comments`): **dois** projetos do team `juca1` fazem
+build do mesmo commit, os dois `Ready` às 03:03 UTC.
+
+| Projeto       | ID                                 | Preview do mesmo commit                                                      |
+| ------------- | ---------------------------------- | ---------------------------------------------------------------------------- |
+| `estoki-v2`   | `prj_ieFhclSWA3KUvArgWbzHYBkx2Nd8` | `estoki-v2-git-claude-chore-remove-services-mortos-76f860-juca1.vercel.app`  |
+| `estoki-main` | `prj_KtmFle4Fzip6JdBYGtiDN8ajAUEg` | `estoki-main-git-claude-chore-remove-services-morto-1d4364-juca1.vercel.app` |
+
+Consequência: toda PR constrói duas vezes (custo e tempo dobrados) e cada PR recebe dois pares de
+checks da Vercel, o que faz o agente ler check vermelho de um projeto que talvez nem seja produção.
+**A decisão é do dono:** escolher um dos dois como oficial e remover o outro do team. Enquanto isso não
+for decidido, não trate nenhum dos dois endereços como "a produção" e não remova projeto por conta
+própria. O `cd.yml` já aponta só para `estoki-v2.vercel.app`; se o escolhido for `estoki-main`, é o
+**workflow** que precisa mudar na mesma PR — e mexer em workflow exige aprovação do dono. O CORS
+**não** precisa: `https://estoki-main.vercel.app` já está na allowlist
+(`supabase/functions/_shared/cors.ts:12`); tocar em `cors.ts` só é preciso se o dono quiser
+**remover** o endereço perdedor.
+
+**Há `vercel.json` na raiz** (6 linhas: `framework: vite`, `buildCommand`, `outputDirectory: dist`,
+`installCommand: npm ci` e o rewrite de SPA `/(.*)` → `/index.html`), desde os PRs #92 e #102 — a
+afirmação anterior, de que não existia, não vale mais. Não há `netlify.toml`, e o script
+`deploy:preview` que chamava `netlify deploy` já saiu do `package.json` (`grep -n netlify package.json`
+não devolve nada, 02/12/2026).
 
 ## Como o deploy acontece
 
