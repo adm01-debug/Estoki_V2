@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessaoOuCron } from "../_shared/auth.ts";
+import { exigirAdmin } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
 import { semValidacao } from "../_shared/envelope.ts";
@@ -135,8 +135,10 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
 
-  const semSessao = await exigirSessaoOuCron(req);
-  if (semSessao) return semSessao;
+  // Guarda de PAPEL, nao so de sessao: esta funcao le telemetria com user_id e apaga por idade com
+  // service_role (BYPASSRLS), entao sessao de operador nao basta.
+  const aut = await exigirAdmin(req);
+  if (aut instanceof Response) return aut;
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;

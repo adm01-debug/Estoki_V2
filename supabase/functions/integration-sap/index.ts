@@ -4,15 +4,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { IntegrationActionSchema, validateInput } from "../_shared/schemas.ts";
 import { erpFetch, ErpCircuitOpenError } from "../_shared/erp.ts";
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
+  // Guarda de PAPEL, nao so de sessao: esta funcao chama ERP externo com base_url do corpo com
+  // service_role (BYPASSRLS), entao sessao de operador nao basta.
+  const aut = await exigirAdmin(req);
+  if (aut instanceof Response) return aut;
 
   try {
     const supabase = createClient(

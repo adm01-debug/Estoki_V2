@@ -1,7 +1,7 @@
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirAdmin } from "../_shared/auth.ts";
 import { erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 
 const jsonResponse = (body: unknown, status = 200, request?: Request) =>
@@ -19,8 +19,10 @@ const EmailAlertSchema = z.object({
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
+  // Guarda de PAPEL, nao so de sessao: esta funcao manda e-mail para destinatario arbitrario com
+  // service_role (BYPASSRLS), entao sessao de operador nao basta.
+  const aut = await exigirAdmin(req);
+  if (aut instanceof Response) return aut;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
 
   try {

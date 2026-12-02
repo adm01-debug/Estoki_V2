@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessaoOuCron } from "../_shared/auth.ts";
+import { exigirAdmin } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { CleanupOldDataSchema, validateInput } from "../_shared/schemas.ts";
 import { erroInterno } from "../_shared/envelope.ts";
@@ -10,8 +10,10 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
-  const semSessao = await exigirSessaoOuCron(req);
-  if (semSessao) return semSessao;
+  // Guarda de PAPEL, nao so de sessao: esta funcao apaga linhas de alertas_historico e notificacoes com
+  // service_role (BYPASSRLS), entao sessao de operador nao basta.
+  const aut = await exigirAdmin(req);
+  if (aut instanceof Response) return aut;
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -30,20 +32,21 @@ Deno.serve(async (req) => {
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - days);
 
-    // Limpar logs antigos
-    const { count: logsDeleted } = await supabase
+    // `delete({ count: "exact" })` e a forma suportada no supabase-js v2; o
+    // `.select("*", { count })` que estava aqui nao existe no tipo do builder de
+    // delete e por isso o `deno check` desta funcao estava vermelho.
+    const { count: logsDeleted, error: erroLogs } = await supabase
       .from("alertas_historico")
-      .delete()
-      .lt("created_at", cutoffDate.toISOString())
-      .select("*", { count: "exact", head: true });
+      .delete({ count: "exact" })
+      .lt("created_at", cutoffDate.toISOString());
+    if (erroLogs) throw erroLogs;
 
-    // Limpar notificações lidas antigas
-    const { count: notifsDeleted } = await supabase
+    const { count: notifsDeleted, error: erroNotifs } = await supabase
       .from("notificacoes")
-      .delete()
+      .delete({ count: "exact" })
       .eq("lida", true)
-      .lt("created_at", cutoffDate.toISOString())
-      .select("*", { count: "exact", head: true });
+      .lt("created_at", cutoffDate.toISOString());
+    if (erroNotifs) throw erroNotifs;
 
     return new Response(
       JSON.stringify({
@@ -56,6 +59,6 @@ Deno.serve(async (req) => {
       }
     );
   } catch (error) {
-    return erroInterno(req, error.message, "cleanup-old-data");
+    return erroInterno(req, error, "cleanup-old-data");
   }
 });
