@@ -76,7 +76,7 @@
 - [ ] 061 — Exigir confirmacao e justificativa para recusar troca ou devolucao — onda 1 — Alta
 - [ ] 062 — Dar DEFAULT auth.uid() a trocas_devolucoes.aberto_por — onda 1 — Alta
 - [ ] 063 — Corrigir em AGENTS.md quais edge functions sao publicas e a contagem real — onda 1 — Alta
-- [ ] 064 — Dar precedencia entre os tres documentos canonicos e corrigir os numeros divergentes — onda 1 — Alta
+- [ ] 064 — Dar precedencia entre os tres documentos canonicos e corrigir os numeros divergentes — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: precedência declarada na seção de 02/12/2026 do ESTADO_ATUAL.md, com os thresholds reais 6/8/5/6 (`vitest.config.ts:30-33`) e o `include` atual, e "#139 aberta" trocado por mergeada (REST: `merged_at 2026-11-21T14:24:52Z`). Falta: `docs/pendencias/_linha-de-base.md` continua sem marca de SUPERADO e com os thresholds antigos (6/7/5/5) — o arquivo está fora da lista desta frente, editá-lo é decisão do dono; e revisar `docs/pendencias/_ordem.md`
 - [ ] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta
 - [ ] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta
 - [ ] 067 — Limitar em 500 linhas os selects de stock-alert e reorder-check — onda 1 — Alta
@@ -103,11 +103,11 @@
 - [ ] 088 — Exigir papel admin nas acoes query_telemetry e cleanup_telemetry do external-db-bridge — onda 1 — Alta
 - [ ] 089 — Exigir JWT e rate limit por usuario em scanner-ocr e ai-assistant — onda 1 — Alta
 - [ ] 090 — Restringir a leitura de integration_logs a admin e revogar o GRANT de authenticated — onda 1 — Alta
-- [ ] 091 — Levantar e registrar o estado real de tenant_id, warehouse_id e policies em producao — onda 1 — Alta
+- [ ] 091 — Levantar e registrar o estado real de tenant_id, warehouse_id e policies em producao — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: seção de 02/12/2026 em ESTADO_ATUAL.md com 96 tabelas, 0 sem RLS, 323 policies, 85 funções, Postgres 17.11, 6 crons ativos e nenhuma policy permissiva para `anon`. Falta: contagem de `tenant_id`/`warehouse_id` e da policy `tenant_isolation` — exige `information_schema`/`pg_policies` e esta sessão não teve o MCP `supabase-estoki`
 - [ ] 092 — Restringir UPDATE e DELETE das 10 tabelas operacionais a admin e supervisor — onda 1 — Alta
 - [ ] 093 — Restringir a leitura da tabela clientes a admin e supervisor — onda 1 — Alta
 - [ ] 094 — Fechar reorder-check e stock-alert, hoje abertas sem nenhum token (verify_jwt = false) — onda 1 — Alta
-- [ ] 095 — Corrigir AGENTS.md e docs/agentes/edge-functions.md sobre verify_jwt e has_role — onda 1 — Alta
+- [ ] 095 — Corrigir AGENTS.md e docs/agentes/edge-functions.md sobre verify_jwt e has_role — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: `edge-functions.md` corrigido (248 diretórios / 246 funções, 14 com `verify_jwt = false` em `config.toml:18-58`, tabela de traços remedida, `exigirPapel` já existe em `_shared/auth.ts:197` e é usado em 15 `index.ts`). Falta: AGENTS.md, fora da lista de arquivos desta PR
 - [ ] 096 — Exigir admin nas 6 edge functions integration-* chamadas pela tela de Integrações — onda 1 — Alta
 - [ ] 097 — Apagar as pastas-molde de edge function sem acesso a dado e sem chamador — onda 1 — Alta
 - [ ] 098 — Bloquear na tela de usuários a alteração do próprio cargo — onda 1 — Alta
@@ -159,7 +159,7 @@
 - [ ] 141 — Exigir admin autenticado e rate limit em send-email-alert — onda 2 — Critica
 - [ ] 142 — Criar rota inventario/:id e a tela de contagem do ciclo — onda 2 — Critica
 - [ ] 143 — Ligar a conclusão de picking à RPC concluir_tarefa_picking — onda 2 — Critica
-- [ ] 144 — Registrar em docs/agentes as 72 edge functions reais não deployadas — onda 2 — Critica
+- [x] 144 — Registrar em docs/agentes as 72 edge functions reais não deployadas — onda 2 — Critica — branch `claude/docs-fatos-falsos-261202-0730`: seção nova em docs/agentes/edge-functions.md com as **147** sem deploy (não 72), 100 publicadas e `check-permission` publicada sem código no repo. Fonte: inventário do run 46799626364, `medido_em 2026-12-02T03:09:18Z`
 - [ ] 145 — Fazer as 26 edge functions stub em produção responderem 501 — onda 2 — Critica
 - [ ] 146 — Criar guard de CI que barra edge function stub — onda 2 — Critica
 - [ ] 147 — Remover eventos de rastreio simulados de integration-correios — onda 2 — Critica
@@ -174,7 +174,7 @@
 - [ ] 156 — Registrar em integration_logs o resultado de cada rodada dos crons HTTP — onda 2 — Alta
 - [ ] 157 — Corrigir o insert de tarefa que envia a coluna inexistente descricao — onda 2 — Alta
 - [ ] 158 — Dar passo próprio ao status recebido no workflow de trocas — onda 2 — Alta
-- [ ] 159 — Corrigir no README as afirmações falsas de build, testes e stack — onda 2 — Alta
+- [x] 159 — Corrigir no README as afirmações falsas de build, testes e stack — onda 2 — Alta — branch `claude/docs-fatos-falsos-261202-0730`: as 4 afirmações remedidas em 02/12/2026 (typecheck exit 0; build exit 0 em 58,80s; `npx vitest run` 85 arquivos/462 testes verdes; Vite 6.4.6 / Vitest 5.1.2 / Tailwind 4.3.5 com `@tailwindcss/postcss`). Parágrafo removido dos dois READMEs; estado datado foi para ESTADO_ATUAL.md
 - [ ] 160 — Criar teste que falha se cenario da simulacao apontar para edge function sem acesso ao banco — onda 2 — Alta
 - [ ] 161 — Recontar entregas_realizadas e total_entregas do romaneio ao registrar comprovante — onda 2 — Alta
 - [ ] 162 — Baixar estoque no despacho do romaneio chamando move_stock por item — onda 2 — Alta
@@ -206,7 +206,7 @@
 - [ ] 185 — Exigir header Authorization válido na edge function carrier-track — onda 3 — Critica
 - [ ] 186 — Dar entrada no estoque ao concluir devolução, chamando a RPC move_stock — onda 3 — Critica
 - [ ] 187 — Pedir o substituto da troca e barrar aprovação sem saldo em estoque — onda 3 — Critica
-- [ ] 188 — Registrar em doc quais migrations estão realmente aplicadas em produção — onda 3 — Critica
+- [ ] 188 — Registrar em doc quais migrations estão realmente aplicadas em produção — onda 3 — Critica — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: número unificado em ESTADO_ATUAL.md — **215** arquivos em `supabase/migrations/`, ledger de produção com **125** registros e versão máxima **20261130140000** (02/12/2026). Falta: as três listas (aplicada/não aplicada/sem arquivo) em `docs/agentes/banco.md`, fora da lista de arquivos desta PR, e o ledger do projeto oficial grava segundos diferentes do nome do arquivo, então a comparação 1-a-1 precisa de leitura do schema
 - [ ] 189 — Corrigir o alvo do ON CONFLICT em move_stock para as tres colunas do UNIQUE — onda 3 — Critica
 - [ ] 190 — Reescrever transferir_estoque: upsert sem ON CONFLICT e colunas reais de stock_movements — onda 3 — Critica
 - [ ] 191 — Fazer a edge function inventory-transfer chamar transferir_estoque com service_role — onda 3 — Critica
@@ -301,7 +301,7 @@
 - [ ] 277 — Exigir ponto de pedido maior que zero no filtro do reorder-check — onda 4 — Alta
 - [ ] 278 — Criar pagina, rota e menu de sugestoes de reposicao lendo reorder_suggestions — onda 4 — Alta
 - [ ] 279 — Corrigir acuracidade do inventario ciclico: usar ?? e comparar com undefined — onda 4 — Alta
-- [ ] 280 — Corrigir em AGENTS.md e github-ci.md a lista de gates bloqueantes do qa.yml — onda 4 — Alta
+- [ ] 280 — Corrigir em AGENTS.md e github-ci.md a lista de gates bloqueantes do qa.yml — onda 4 — Alta — NÃO FEITA em branch `claude/docs-fatos-falsos-261202-0730`: os dois arquivos estão fora da lista desta PR — o texto vencido está em `AGENTS.md:159-163` e `docs/agentes/github-ci.md:53-63`. Contagem já medida e registrada em ESTADO_ATUAL.md: **10** bloqueantes em `qa.yml:202-211` (`agents_md`, `lint`, `typecheck`, `test`, `build`, `rls`, `i18n_hard`, `deno`, `deps`, `e2e`) e **5** informativas
 - [ ] 281 — Guardar amostra, metodo e criterio no formulario de triagem e travar o Aprovar quando reprovar — onda 4 — Alta
 - [ ] 282 — Remover a amostragem decorativa com lote fixo de 100 unidades da TriagemPage — onda 4 — Alta
 - [ ] 283 — Persistir amostra, metodo e criterio de aceite no laudo de triagem — onda 4 — Alta
@@ -328,12 +328,12 @@
 ## Onda 7 — Experiência de uso e consistência
 
 - [ ] 297 — Retirar a tela de configuracoes do menu ate existir backend — onda 7 — Critica
-- [ ] 298 — Documentar as 31 funcoes com chamador e decidir por grupo o destino das 216 restantes — onda 7 — Critica
+- [ ] 298 — Documentar as 31 funcoes com chamador e decidir por grupo o destino das 216 restantes — onda 7 — Critica — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: lista das **41** com chamador documentada em `edge-functions.md` (fonte `inventario/estado/edges.json`, 29/11/2026), com deploy e origem de cada chamador. Falta: a decisão por grupo de prefixo das 205 restantes — é do dono
 - [ ] 299 — Propagar falha ao marcar notificacao como lida e reverter o estado otimista — onda 7 — Alta
 
 ## Onda 8 — Higiene: código morto, CI, observabilidade
 
-- [ ] 300 — Escolher o endereco oficial de producao e desligar os outros dois — onda 8 — Critica
+- [ ] 300 — Escolher o endereco oficial de producao e desligar os outros dois — onda 8 — Critica — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: `deploy.md` corrigido (o `cd.yml` não cita mais Lovable; aponta só para `estoki-v2.vercel.app`) e registrada a pendência dos **dois** projetos Vercel que constroem toda PR — `estoki-v2` e `estoki-main` (bot da Vercel na PR #490, 02/12/2026). Escolher e desligar é do dono
 
 ## Achados novos encontrados durante a execução
 

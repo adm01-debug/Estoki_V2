@@ -9,6 +9,81 @@
 
 ---
 
+## 🔄 Atualização 02/12/2026 — medição de produção e dos gates (etapas 091, 188, 159, 280)
+
+> Produção lida pelo workflow `inventario-estado` (run
+> [46799626364](https://github.com/adm01-debug/Estoki_V2/actions/runs/46799626364), somente leitura
+> via Management API), carimbo `medido_em = 2026-12-02T03:09:18Z` no `banco.json` que esse run gerou.
+> **A branch `automation/inventario-estado` recebe force-push a cada run** — citá-la sem commit não
+> deixa rastro: todos os números desta seção foram reconferidos no commit `7561e1d5` dessa branch
+> (`inventario/estado/banco.json`, `medido_em = 2026-12-02T03:56:07Z`) e batem um a um. Repo medido em
+> `main` = `d2449c61`. Esta seção vence as anteriores onde houver divergência.
+
+**Banco de produção `ookjbflsnoefnsixrspc` (02/12/2026 03:09 UTC):**
+
+| Métrica                        | Valor medido              |
+| ------------------------------ | ------------------------- |
+| Postgres                       | **17.11**                 |
+| Tabelas em `public`            | **96**                    |
+| Tabelas sem RLS                | **0**                     |
+| Policies                       | **323**                   |
+| Policies permissivas p/ `anon` | **nenhuma** (lista vazia) |
+| Funções em `public`            | **85**                    |
+| Cron jobs                      | **6**, todos ativos       |
+
+Os 6 crons: `db-health-check` @hourly · `produtos-sync-catalogo` \*/30 · `reorder-check-daily` 06:30 ·
+`stock-alert-daily` 06:45 · `alert-expiration-daily` 07:00 · `dashboard-mv-refresh` 07:20.
+
+**Migrations — número único, para acabar com as três contagens divergentes (163 / 166 / 212):**
+
+- Arquivos em `supabase/migrations/`: **215** (`ls supabase/migrations/*.sql | wc -l`, 02/12/2026).
+- Ledger de produção `supabase_migrations.schema_migrations`: **125 registros**, versão máxima
+  **20261130140000**.
+- **Não conclua daí que 125 dos 215 arquivos estão aplicados.** O ledger do projeto oficial grava
+  `version` com segundos diferentes do nome do arquivo (ver `inventario/estado/README.md`), então a
+  comparação arquivo-por-arquivo não é confiável sem ler o schema. O que está provado é: 215 arquivos
+  no repo e 125 linhas no ledger. Nenhum workflow aplica DDL automaticamente; o único caminho de apply
+  pelo CI é o dispatch manual `.github/workflows/migrations-producao.yml` com `modo = aplicar` e a
+  confirmação `APLICAR` (o padrão é `ler`, somente leitura).
+- **Divergência que sobra:** `docs/agentes/banco.md:39` e `:56` dizem **212 arquivos** (texto que
+  entrou na `main` pelo PR #495). Medi **215** na `main` e nesta branch; `banco.md` está errado e
+  **fora da lista de arquivos desta PR** — até ser corrigido, vale o 215 desta seção.
+
+**Isolamento multi-empresa (etapa 091) — ainda NÃO VERIFICADO.** O inventário **consulta**
+`pg_policies` — é de onde saem as 323 policies (`scripts/inventario/banco.sql:75`), a contagem por
+tabela (`:41`) e a lista vazia de permissivas para `anon` (`:240-249`, a única que grava
+`policyname`). O que ele **não** traz é nome de policy para o resto nem lista de colunas por tabela.
+Por isso as contagens de tabelas com `tenant_id` e `warehouse_id` e a existência da policy
+`tenant_isolation` continuam sem medição: precisam de `information_schema` e de uma consulta nominal a
+`pg_policies`, e esta sessão não teve o MCP `supabase-estoki`. Não confunda com os números acima —
+esses são medidos. O que há de medido no repo continua em `docs/qa/07-PLANO-300-ETAPAS.md`, etapa 091.
+
+**Build, typecheck, lint e testes — executados em 02/12/2026 nesta sessão (Node v22.23.5, npm 10.9.9,
+`main` = `d2449c61` + este diff):**
+
+| Comando             | Resultado real                                                       |
+| ------------------- | -------------------------------------------------------------------- |
+| `npm run typecheck` | **exit 0**, 0 erros                                                  |
+| `npm run build`     | **exit 0**, `✓ built in 58.80s` (com `VITE_SUPABASE_*` de teste)     |
+| `npx vitest run`    | **85 arquivos / 462 testes, 0 falhas**                               |
+| `npm run lint`      | **exit 0** — 0 erros, 1017 avisos                                    |
+| `npm run audit:zod` | 246 functions · 209 leem body · 144 com Zod · **65 schema genérico** |
+
+Isso aposenta o parágrafo que ficava no fim de `README.md`/`README_PT.md` ("36 erros de TypeScript",
+"testes não iniciam", "build falha por Tailwind 4"): nenhuma das quatro afirmações se reproduz. O repo
+está em **Vite 6.4.6**, **Vitest 5.1.2** e **Tailwind 4.3.5** com o plugin atual
+`@tailwindcss/postcss` (`package.json:187,190,191`, `postcss.config.js:3`).
+
+**Gates do `qa.yml` (etapa 280) — contados no arquivo em 02/12/2026:** o bloco "Falhar se qualquer
+verificação crítica quebrou" (`.github/workflows/qa.yml:197`) tem **10** verificações bloqueantes
+(`:202-211`): `agents_md`, `lint`, `typecheck`, `test`, `build`, `rls`, `i18n_hard`, `deno`, `deps` e
+`e2e`. As informativas (com `continue-on-error` e fora do bloco) são **5**: `size` (`:73`), `zod`
+(`:83`), `i18n` (`:88`), `migrations_todo` (`:98`) e `security` (`:133`). Qualquer texto que fale de
+"6+1 gates" está vencido — `AGENTS.md:159-163` e `docs/agentes/github-ci.md:53-63` ainda não foram
+corrigidos (ficaram fora da lista de arquivos desta PR).
+
+---
+
 ## 🔄 Atualização 29/11/2026 — estado real medido (fechamento do backlog)
 
 > Medição desta sessão contra `main` = `f664ad21` e produção `ookjbflsnoefnsixrspc`.
@@ -42,6 +117,10 @@
 > esta seção + [`docs/pendencias/_linha-de-base.md`](docs/pendencias/_linha-de-base.md) +
 > [`docs/pendencias/_ordem.md`](docs/pendencias/_ordem.md). Nada aqui foi escrito à mão: cada
 > afirmação tem comando/medição própria na sessão, registrada nos docs de execução linkados.
+>
+> **Ordem de precedência quando os três divergirem** (regra criada em 02/12/2026, etapa 064):
+> a seção datada mais recente deste arquivo > `docs/pendencias/_ordem.md` >
+> `docs/pendencias/_linha-de-base.md` (congelado em 20/11/2026, marcado SUPERADO no próprio topo).
 
 | #    | Risco (auditoria 16/08)            | Estado real (21/11/2026)                                                                                                                                            | Veredito                                                                      | Prova (doc de execução)                            |
 | ---- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------- |
@@ -65,8 +144,8 @@
 - Backbone EST01: 10 colunas novas em `products`, 3 tabelas novas, 2 RPCs (`get_reorder_point`,
   `get_min_stock_threshold`); **thresholds aplicados em produção** (min_stock 12% piso 5;
   `reorder_point = min_stock + 10` — 21 produtos); roda `reorder-check-daily` @06:30 UTC.
-- PRs: **#137 e #138 mergeadas**; **#139 aberta** (fix + cron EST01, CI 100% verde, **aguardando
-  aprovação regra 8**).
+- PRs: **#137, #138 e #139 mergeadas** (#139 mergeada em 21/11/2026 14:24 UTC — `GET
+/repos/adm01-debug/Estoki_V2/pulls/139` devolve `merged: true`).
 
 **Pendências abertas (decisão humana ou item em aberto da Fase 2):** QUAL-01 (triagem de risco 🟡9),
 QUAL-02 (OpenAPI das functions), SEC-01 (rotacionar token management exposto no chat), SEC-02

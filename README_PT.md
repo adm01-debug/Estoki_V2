@@ -8,7 +8,7 @@
 
 WMS completo para recebimento, triagem de qualidade, armazenagem, separação,
 expedição e devoluções — React 18 + TypeScript sobre backend Supabase
-(PostgreSQL) com 245 Edge Functions, RLS em todas as tabelas e stack de
+(PostgreSQL) com 246 Edge Functions, RLS em todas as tabelas e stack de
 observabilidade pronta para produção.
 
 ## ✨ Funcionalidades
@@ -28,10 +28,11 @@ observabilidade pronta para produção.
 
 ## 🛠️ Tecnologias
 
-- **Frontend** — React 18, TypeScript 5 (strict), Vite 5, Tailwind CSS 3, shadcn/ui, TanStack Query, Framer Motion
-- **Backend** — Supabase: PostgreSQL 15, Auth (JWT + WebAuthn), Storage, Realtime, Edge Functions (Deno)
-- **Validação** — Zod em 212/212 Edge Functions com body, além dos schemas de formulário
-- **Testes** — Vitest 3 + Testing Library, Playwright (E2E + acessibilidade via axe-core), contract tests Deno
+- **Frontend** — React 18, TypeScript 5 (strict), Vite 6, Tailwind CSS 4, shadcn/ui, TanStack Query, Framer Motion
+- **Backend** — Supabase: PostgreSQL 17, Auth (JWT + WebAuthn), Storage, Realtime, Edge Functions (Deno)
+- **Validação** — Zod em 209/209 Edge Functions que leem body (65 delas ainda usam o schema genérico,
+  que não valida campo — `npm run audit:zod`), além dos schemas de formulário
+- **Testes** — Vitest 5 + Testing Library, Playwright (E2E + acessibilidade via axe-core), contract tests Deno
 - **Qualidade** — ESLint, Prettier, orçamentos de bundle (size-limit), auditores próprios de RLS/Zod/i18n/dependências
 - **CI/CD** — GitHub Actions (`ci.yml`, `qa.yml` quality gate, `cd.yml` staging → gate manual de produção)
 - **Mobile** — Capacitor 8 (shells iOS/Android)
@@ -57,7 +58,7 @@ Pré-requisitos: **Node.js 20+**, npm 10+ e um projeto Supabase (ou backend Lova
 | `npm run build`                         | Build de produção (`ANALYZE=true` gera `dist/stats.html`)      |
 | `npm run lint` / `lint:fix`             | ESLint                                                         |
 | `npm run typecheck`                     | TypeScript app + configuração Vite, com projetos explícitos    |
-| `npm test` / `test:coverage`            | Vitest 3 (cobertura v8)                                        |
+| `npm test` / `test:coverage`            | Vitest 5 (cobertura v8)                                        |
 | `npm run test:e2e`                      | Testes E2E (Playwright)                                        |
 | `npm run size`                          | Orçamentos de bundle                                           |
 | `npm run qa:rls`                        | Auditoria de RLS — toda tabela pública precisa de RLS + policy |
@@ -119,5 +120,3 @@ Proprietário — ESTOKI © 2026. Veja [LICENSE](LICENSE).
 ## Automação local sem IA
 
 Veja [docs/AUTOMACAO_LOCAL.md](docs/AUTOMACAO_LOCAL.md) para comandos, gatilhos e limites do pipeline local. `npm run automation:test` executa as suites de automação; a instalação local de hooks e timer é verificada separadamente.
-
-Validação inicial com rede isolada: o app tem 36 erros reais de TypeScript; o projeto node/Vite passou. O lint passou com 0 erros e 1.083 avisos. Os testes de app não iniciam porque Vitest 5 exige uma API ausente no Vite 5; o build falha porque Tailwind 4 está ligado ao plugin legado de PostCSS. Esses bloqueios herdados impedem a autocorreção validada; nenhum gate foi afrouxado para fabricar sucesso.

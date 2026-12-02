@@ -4,8 +4,10 @@ Ler antes de criar, alterar ou debugar qualquer função em `supabase/functions/
 
 ## Panorama
 
-- `supabase/functions/` tem **249 diretórios**: **247 funções** (as que têm `index.ts`) + `_shared/` +
-  `tests/`, que só guarda três `*_test.ts` e não é função.
+- `supabase/functions/` tem **248 diretórios**: **246 funções** (as que têm `index.ts`) + `_shared/` +
+  `tests/`, que só guarda três `*_test.ts` e não é função. Contado em 02/12/2026 com
+  `find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts | wc -l` → 246. Era 247 até
+  `check-permission` sair no PR #487; se o número que você medir for outro, vale o seu.
 - Maiores grupos por prefixo: `report-*` 14 · `auth-*` 12 · `integration-*` 11 · `inventory-*` 9 ·
   `carrier-*` 9 · `generate-*` 8 · `ai-*` 8 · `picking-*` 7 · `nfe-*` 7 · `create-*` 7 · `alert-*` 7 ·
   `wave-*`/`shipping-*`/`receiving-*` 6 cada. **Não existe prefixo `wms-*`.**
@@ -20,30 +22,35 @@ Ler antes de criar, alterar ou debugar qualquer função em `supabase/functions/
 
 ## `config.toml` — tudo que ele declara
 
-```toml
-project_id = "ookjbflsnoefnsixrspc"
+O arquivo tem **58 linhas** e declara `verify_jwt = false` para **14 funções** (`config.toml:18-58`,
+conferido em 02/12/2026 — `grep -B1 'verify_jwt = false' supabase/config.toml | grep -c '^\[functions'`
+devolve 14).
 
-[functions.reorder-check]
-verify_jwt = false
+As 14, na ordem do arquivo — cada uma com seu próprio bloco `[functions.<nome>]` seguido de
+`verify_jwt = false`: `alert-expiration`, `carrier-track`, `nfe-import`, `previsao-demanda`,
+`produtos-sync`, `reorder-check`, `safety-stock`, `scanner-ocr`, `send-email-alert`, `stock-alert`,
+`webauthn-auth-options`, `webauthn-auth-verify`, `webauthn-register-options` e
+`webauthn-register-verify`. O `project_id` é `ookjbflsnoefnsixrspc` (`config.toml:1`).
+**Não copie trecho deste doc para o `config.toml`** — abra o arquivo: perder um bloco liga o JWT da
+plataforma no deploy seguinte e quebra o chamador.
 
-[functions.stock-alert]
-verify_jwt = false
-```
+Logo: **as outras 232 funções herdam `verify_jwt = true`** — e isso **não** significa usuário
+autenticado, porque o gateway aceita a chave publicável que vai no bundle do front. Quem decide é a
+guarda no código (`_shared/auth.ts`). As 14 com `false` são as que rodam antes do login (cerimônia
+WebAuthn) ou são chamadas por cron/webhook sem sessão; as 3 de cron (`reorder-check`, `stock-alert`,
+`alert-expiration`) passaram a exigir credencial na migration
+`20261126090000_SEC_edges-cron-com-credencial.sql`.
 
-Só isso. Logo: **as outras 247 funções herdam `verify_jwt = true`** (qualquer JWT válido entra; a
-plataforma não checa papel). `reorder-check` e `stock-alert` são chamadas por agendamento externo com
-Service Role, por isso desativam a verificação de JWT da plataforma.
+## Padrão canônico (medido sobre os 246 `index.ts` em 02/12/2026)
 
-## Padrão canônico (medido sobre os 247 `index.ts`)
-
-| Traço                                                    | Quantas       |
-| -------------------------------------------------------- | ------------- |
-| importam `../_shared/cors.ts`                            | 239 / 247     |
-| importam `_shared/schemas.ts` ou `_shared/validation.ts` | 207 / 247     |
-| importam Zod direto de `deno.land`/`esm.sh`              | 11            |
-| usam `SUPABASE_SERVICE_ROLE_KEY`                         | **201 / 247** |
-| casam `auth.getUser` ou `Authorization` no texto         | **36 / 247**  |
-| **leem o header `Authorization` da requisição**          | **21 / 247**  |
+| Traço                                                    | Quantas       | Comando (de dentro de `supabase/functions/`)              |
+| -------------------------------------------------------- | ------------- | --------------------------------------------------------- |
+| importam `../_shared/cors.ts`                            | 238 / 246     | `grep -l '_shared/cors.ts' */index.ts \| wc -l`           |
+| importam `_shared/schemas.ts` ou `_shared/validation.ts` | 185 / 246     | `grep -lE '_shared/(schemas\|validation)\.ts' */index.ts` |
+| importam Zod direto de `deno.land`/`esm.sh`              | 32            | `grep -lE 'from .https://(deno.land\|esm.sh)[^"]*zod'`    |
+| usam `SERVICE_ROLE`                                      | **195 / 246** | `grep -l SERVICE_ROLE */index.ts \| wc -l`                |
+| casam `auth.getUser` ou `Authorization` no texto         | **49 / 246**  | `grep -lE 'auth\.getUser\|Authorization' */index.ts`      |
+| **leem o header `Authorization` da requisição**          | **20 / 246**  | `grep -lEi 'headers\.get\(.authorization' */index.ts`     |
 
 Referência mais completa: `supabase/functions/auth-login/index.ts:1-43`. A sequência é:
 
@@ -56,21 +63,28 @@ Referência mais completa: `supabase/functions/auth-login/index.ts:1-43`. A sequ
 6. Cliente Supabase criado **por request**.
 7. `try/catch` devolvendo `{ error: error.message }`.
 
-**Risco estrutural a respeitar — medido em 02/12/2026, e o quadro virou:** autenticação de usuário
-deixou de ser exceção e passou a ser a regra — **236/247** chamam `exigirSessao`, `usuarioDaSessao`,
-`auth.getUser` ou `veioDoCron`. As **11** sem guarda direta no `index.ts` são as 5 `auth-*`
-(`auth-login`, `auth-refresh-token`, `auth-reset-password`, `auth-verify-email`,
-`auth-change-password`, públicas por desenho), `health`, `batch-processor` e as 4 `bulk-*` — estas
-últimas guardadas no handler compartilhado (`_shared/bulk.ts:57`, `exigirSessaoOuCron`). O que **falta**
-é guarda de **papel**: não existe `exigirPapel`/`requireRole` em `_shared/`, então sessão de qualquer
-usuário passa em função administrativa. `service_role`, que **bypassa RLS**, segue sendo a regra
-(**198/247**). `adjust-inventory` **já está guardada** (`index.ts:55` `exigirSessao`, `:70`
-`usuarioDaSessao`) — a afirmação anterior, de que a checagem estava comentada, não vale mais.
+**Risco estrutural a respeitar — remedido em 02/12/2026:** autenticação de usuário é a regra —
+**220/246** `index.ts` casam `exigirSessao`, `usuarioDaSessao`, `auth.getUser` ou `veioDoCron`
+(`grep -lE 'exigirSessao|usuarioDaSessao|auth\.getUser|veioDoCron' */index.ts | wc -l`). As sem guarda
+direta no `index.ts` incluem as `auth-*` públicas por desenho (`auth-login`, `auth-refresh-token`,
+`auth-reset-password`, `auth-verify-email`, `auth-change-password`), `health`, `batch-processor` e as 4
+`bulk-*` — estas últimas guardadas no handler compartilhado (`_shared/bulk.ts:60`, `exigirAdmin`).
+**A guarda de papel já existe** (PR #487): `_shared/auth.ts:197` `exigirPapel`, `:234` `exigirAdmin`,
+`:242` `exigirSupervisao`, sobre `papeisDoUsuario`/`papelSuficiente` — a afirmação anterior, de que
+não existia `exigirPapel`/`requireRole` em `_shared/`, não vale mais. Mas ela ainda é minoria:
+**15** `index.ts` chamam `exigirAdmin` ou `exigirSupervisao`
+(`grep -rn 'await \(exigirAdmin\|exigirSupervisao\)(' supabase/functions --include=index.ts | wc -l`
+→ 15; 19 arquivos de `supabase/functions/` citam esses nomes, somando `_shared/auth.ts`,
+`_shared/bulk.ts` e os dois testes ao lado), então em boa parte das administrativas sessão de
+qualquer usuário ainda passa. `service_role`, que **bypassa RLS**, segue sendo a regra (**195/246**).
+`adjust-inventory` **já está guardada** (`index.ts:55` `exigirSessao`, `:70` `usuarioDaSessao`).
 Ao tocar numa função que usa service_role, confira se existe guard de papel/tenant no
 corpo; se não existir, não piore — e registre na PR.
 
-`_shared/cors.ts` tem allowlist estática de 5 origens (`cors.ts:9-15`) e, para origem desconhecida,
-devolve `ALLOWED_ORIGINS[0]` em vez de recusar (`cors.ts:20`).
+`_shared/cors.ts` tem allowlist estática de **8** origens (`cors.ts:9-18` — `estoki.app`,
+`estoki-v2.vercel.app`, `estoki-main.vercel.app`, três `*.lovable.app` e dois `localhost`),
+sobrescritível pela env `APP_ORIGINS` (`cors.ts:20-26`); para origem desconhecida devolve a primeira
+da lista em vez de recusar (`cors.ts:32`).
 
 ## `_shared/` — 13 módulos + 7 testes (20 arquivos)
 
@@ -148,3 +162,110 @@ um campo obrigatório — schema todo opcional ou `GenericPayloadSchema` aceita 
 
 Medido em 29/11: **150 funções geradas, 150 verdes**; 61 funções não têm schema e são recusadas.
 Rodam em `npm run test:edge` (`deno test`), que é o que o `qa.yml` executa.
+
+## Quais funções estão no ar (medição de 02/12/2026)
+
+Fonte: `inventario/estado/banco.json` gerado pelo workflow `inventario-estado`
+([run 46799626364](https://github.com/adm01-debug/Estoki_V2/actions/runs/46799626364),
+`medido_em = 2026-12-02T03:09:18Z`; sonda HTTP no gateway, onde `404` = não existe e qualquer outro
+código = existe). **Os números mudam a cada deploy manual** — regere o inventário antes de tratar
+esta lista como atual, e nunca planeje supondo que uma função daqui está no ar.
+
+- Funções com `index.ts` no repo: **246**
+- Publicadas em produção: **100**
+- **No repo e sem deploy: 147** (respondem 404)
+- Publicadas sem código no repo: **1** — `check-permission` (saiu do repo no PR #487 e **continua
+  publicada**; despublicar é decisão do dono)
+
+O núcleo operacional está entre as 147 sem deploy: `receiving-confirm`, `packing-confirm`, `inventory-count`, `shipping-label`, `queue-process`, `cron-daily`, `report-daily`.
+
+### As 147 sem deploy (404 em produção, 02/12/2026)
+
+- `agv-dispatch` · `ai-classify` · `ai-completion` · `alert-monitor` · `auth-social-login` · `batch-processor`
+- `bulk-delete` · `bulk-insert` · `bulk-update` · `bulk-upsert` · `cache-invalidate` · `create-shipment`
+- `create-subscription` · `cron-daily` · `cron-weekly` · `cte-import` · `danfe-generate` · `data-migration`
+- `delete-file` · `demand-forecast` · `download-file` · `edi-process` · `expiration-check` · `export-pdf`
+- `export-products` · `external-db-bridge` · `generate-barcode` · `generate-csv` · `generate-excel` · `generate-pdf-report`
+- `generate-putaway-list` · `generate-report` · `generate-sku` · `import-csv` · `import-data` · `import-products`
+- `integration-accounting` · `integration-correios` · `integration-ecommerce` · `integration-erp` · `integration-marketplace` · `inventory-batch-adjust`
+- `inventory-count` · `inventory-reconcile` · `inventory-release` · `inventory-snapshot` · `inventory-sync` · `inventory-transfer`
+- `inventory-valuation` · `invoice-generate` · `kpi-calculator` · `label-print` · `location-utilization` · `merge-pdfs`
+- `metrics` · `nfe-cancel` · `nfe-correct` · `nfe-distribution` · `nfe-manifest` · `nfe-process`
+- `nfe-validate` · `notification-email` · `notification-push` · `notification-sms` · `notification-whatsapp` · `notify-slack`
+- `packing-cancel` · `packing-confirm` · `packing-repack` · `packing-split` · `parse-excel` · `parse-pdf`
+- `payment-create` · `picking-batch` · `picking-cancel` · `picking-skip` · `picking-split` · `pix-generate`
+- `process-queue` · `process-sales-order` · `push-notification` · `quality-inspection` · `queue-add` · `queue-job`
+- `queue-process` · `queue-retry` · `rate-limit` · `rate-limiter` · `receive-purchase-order` · `receiving-cancel`
+- `receiving-confirm` · `receiving-create` · `receiving-inspect` · `receiving-reject` · `register-serial` · `release-stock`
+- `reorder-suggestions` · `report-custom` · `report-daily` · `report-export-excel` · `report-export-pdf` · `report-inventory`
+- `report-inventory-accuracy` · `report-monthly` · `report-picking-performance` · `report-receiving` · `report-shipping` · `report-supplier-performance`
+- `report-turnover` · `report-valuation` · `report-weekly` · `reserve-stock` · `return-order` · `scan-barcode`
+- `schedule-task` · `scheduler-cleanup` · `scheduler-daily-tasks` · `scheduler-reports` · `scheduler-sync` · `search-locations`
+- `search-orders` · `search-products` · `send-email` · `send-push` · `send-sms` · `send-whatsapp`
+- `shipping-cancel` · `shipping-label` · `shipping-pod` · `shipping-rate` · `shipping-track-webhook` · `simulation-test`
+- `stripe-webhook` · `sync-external-api` · `sync-inventory` · `track-shipment` · `upload-file` · `upload-multiple`
+- `validate-data` · `validate-ean` · `warehouse-metrics` · `wave-cancel` · `wave-merge` · `wave-optimize`
+- `wave-split` · `webhook-handler` · `webhook-receiver`
+  Não publique em lote para "resolver": nenhuma dessas tem chamador no front, várias dependem de
+  tabela que nunca foi criada, e publicar troca um 404 honesto por 500 em produção.
+
+## Funções com chamador comprovado — o contrato real do backend
+
+Fonte: `inventario/estado/edges.json` (`node scripts/inventario/gerar-repo.mjs`,
+`gerado_em = 2026-11-29T02:53:49Z`, 247 funções na época — inclui `check-permission`, que já saiu do
+repo). São **41** com algum chamador em `src/`, em migration (cron) ou em outra edge; as outras
+**205** não são chamadas por ninguém. A coluna "deploy" vem da medição de 02/12/2026 acima.
+
+| Função                          | Deploy  | Chamadores (contagem por origem)       |
+| ------------------------------- | ------- | -------------------------------------- |
+| `abc-analysis`                  | sim     | src/ 1 · outras edges 1 · e2e 1 · CI 1 |
+| `ai-assistant`                  | sim     | src/ 1 · CI 1                          |
+| `alert-expiration`              | sim     | migrations 4 · outras edges 1 · CI 3   |
+| `alert-stock-low`               | sim     | outras edges 2                         |
+| `alerta-divergencia-fornecedor` | sim     | src/ 1 · CI 1                          |
+| `analytics`                     | sim     | src/ 2 · CI 1                          |
+| `auth-login`                    | sim     | outras edges 2                         |
+| `auth-logout`                   | sim     | outras edges 1                         |
+| `auth-session-list`             | sim     | outras edges 1                         |
+| `auth-session-revoke`           | sim     | outras edges 1                         |
+| `backend-health`                | sim     | src/ 1 · outras edges 1 · CI 1         |
+| `calculate-kpis`                | sim     | src/ 1 · outras edges 1 · e2e 1 · CI 1 |
+| `carrier-track`                 | sim     | src/ 1 · CI 2                          |
+| `check-reorder`                 | sim     | src/ 1 · outras edges 1 · CI 1         |
+| `dashboard-stats`               | sim     | src/ 2 · outras edges 1 · CI 1         |
+| `export-data`                   | sim     | src/ 1 · outras edges 1 · CI 1         |
+| `gerar-desafios-diarios`        | sim     | src/ 2 · outras edges 1 · CI 1         |
+| `health`                        | sim     | outras edges 1 · CI 1                  |
+| `health-check`                  | sim     | src/ 1 · outras edges 1 · CI 1         |
+| `integration-amazon`            | sim     | src/ 1 · CI 1                          |
+| `integration-ifood`             | sim     | src/ 1 · CI 1                          |
+| `integration-mercado-livre`     | sim     | src/ 1 · CI 1                          |
+| `integration-rappi`             | sim     | src/ 1 · CI 1                          |
+| `integration-sap`               | sim     | src/ 1 · CI 1                          |
+| `integration-totvs`             | sim     | src/ 1 · CI 1                          |
+| `nfe-import`                    | sim     | src/ 1 · outras edges 1 · CI 2         |
+| `notifications`                 | sim     | outras edges 2                         |
+| `picking-assign`                | sim     | outras edges 1                         |
+| `previsao-demanda`              | sim     | src/ 3 · outras edges 1 · CI 2         |
+| `produtos-sync`                 | sim     | migrations 2 · CI 3                    |
+| `reorder-check`                 | sim     | migrations 4 · outras edges 3 · CI 3   |
+| `reports`                       | sim     | outras edges 13                        |
+| `scanner-ocr`                   | sim     | src/ 2 · CI 2                          |
+| `send-email-alert`              | sim     | src/ 1 · outras edges 1 · CI 2         |
+| `stock-alert`                   | sim     | migrations 4 · outras edges 2 · CI 3   |
+| `stock-movement`                | sim     | outras edges 1                         |
+| `webauthn-auth-options`         | sim     | src/ 1 · outras edges 1 · CI 1         |
+| `webauthn-auth-verify`          | sim     | src/ 1 · CI 1                          |
+| `webauthn-register-options`     | sim     | src/ 1 · CI 1                          |
+| `webauthn-register-verify`      | sim     | src/ 1 · CI 1                          |
+| `webhook-handler`               | **não** | outras edges 1                         |
+
+`edges.json` guarda só a contagem por origem, não o arquivo:linha. Para resolver quem chama,
+procure o nome da função em `src/` (os `functions.invoke`) e em `supabase/migrations/` (os crons).
+Três invokes são dinâmicos e não aparecem em busca literal pelo nome: `src/lib/ai-invoke.ts:31`,
+`src/pages/admin/IntegrationsPage.tsx:116` e `src/hooks/useDivergencias.ts:173`.
+
+**Decisão pendente do dono (etapa 298):** o destino das 205 sem chamador, por grupo de prefixo
+(`report-*`, `picking-*`, `receiving-*`, `packing-*`, `wave-*`, `nfe-*`, `integration-*`,
+`queue-*`, `bulk-*`, `scheduler-*`, `notification-*`): manter como roadmap, arquivar ou remover.
+Nenhuma função sai sem essa decisão.
