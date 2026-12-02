@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures/auth";
+import { test, expect, concederPapel } from "./fixtures/auth";
 
 /**
  * Testes de carga e resiliência.
@@ -39,6 +39,9 @@ test.describe("Testes de Carga e Estresse", () => {
   test("estabilidade sob erro de rede (abort das queries)", async ({ authenticatedPage: page }) => {
     await page.route("**/rest/v1/**", (route) => route.abort("failed"));
     await page.route("**/functions/v1/**", (route) => route.abort("failed"));
+    // DEPOIS dos aborts de proposito (prioridade LIFO): o papel resolve, o modulo
+    // renderiza e so entao as queries de dado falham -- que e o que o teste mede.
+    await concederPapel(page);
 
     await page.goto("/estoque", { waitUntil: "domcontentloaded", timeout: 20_000 });
 
