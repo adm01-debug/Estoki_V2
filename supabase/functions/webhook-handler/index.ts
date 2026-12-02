@@ -1,11 +1,23 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { WebhookEventSchema } from "../_shared/schemas.ts";
+import { WebhookEventSchema, validateInput } from "../_shared/schemas.ts";
 import { rateLimit, rateLimitResponse, RateLimitPresets } from "../_shared/rate-limit.ts";
-import { semValidacao, erroInterno, metodoNaoPermitido, corpoValidado } from "../_shared/envelope.ts";
+import {
+  CODIGOS,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+  semValidacao,
+} from "../_shared/envelope.ts";
+import {
+  SegredoAusente,
+  assinaturaRecusada,
+  exigirSegredo,
+  semSegredoConfigurado,
+  verificarHmacSha256,
+} from "../_shared/webhooks.ts";
 
 const jsonResponse = (body: unknown, status = 200, request?: Request) =>
   new Response(JSON.stringify(body), {
@@ -29,18 +41,39 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "Payload too large" }, 413, req);
     }
 
-    // Validate webhook secret
-    const webhookSecret = Deno.env.get("WEBHOOK_SECRET");
-    const providedSecret = req.headers.get("x-webhook-secret");
-
-    if (webhookSecret && providedSecret !== webhookSecret) {
-      return jsonResponse({ error: "Unauthorized" }, 401, req);
+    // Autenticacao do webhook. O codigo anterior era
+    //   if (webhookSecret && providedSecret !== webhookSecret) { 401 }
+    // e tinha dois furos: (1) sem WEBHOOK_SECRET no ambiente a condicao curto-circuitava e NAO
+    // havia autenticacao nenhuma -- o estado mais seguro era o que liberava tudo; (2) `!==` em
+    // string sai no primeiro byte diferente e vaza o segredo por tempo de resposta.
+    // Agora: segredo ausente RECUSA (503), e a assinatura e HMAC sobre `timestamp + corpo bruto`
+    // comparada em tempo constante, com janela anti-replay. Ver _shared/webhooks.ts (etapa E-029).
+    let segredo: string;
+    try {
+      segredo = exigirSegredo("WEBHOOK_SECRET");
+    } catch (e) {
+      if (e instanceof SegredoAusente) return semSegredoConfigurado(req, e);
+      throw e;
     }
 
-    const corpo = await corpoValidado(req, WebhookEventSchema);
-    if (!corpo.ok) return corpo.resposta;
+    // A assinatura e sobre BYTES: o corpo tem de ser lido como texto antes de qualquer parse.
+    // Reserializar o JSON mudaria espacos e ordem de chave e invalidaria assinatura legitima.
+    const corpoBruto = await req.text();
 
-    const { event, data } = corpo.data;
+    const assinatura = await verificarHmacSha256(req, corpoBruto, segredo);
+    if (!assinatura.ok) return assinaturaRecusada(req, assinatura);
+
+    let corpoJson: unknown;
+    try {
+      corpoJson = JSON.parse(corpoBruto);
+    } catch {
+      return erro(req, 400, CODIGOS.INVALID_JSON, "Corpo não é JSON válido");
+    }
+
+    const validado = validateInput(WebhookEventSchema, corpoJson);
+    if (!validado.success) return semValidacao(req, validado.details, "Dados inválidos");
+
+    const { event, data } = validado.data;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
