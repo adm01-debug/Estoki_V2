@@ -1,0 +1,464 @@
+# Hooks, services e componentes não ligados à UI
+
+[← índice](../README.md)
+
+Problemas encontrados varrendo o código (não dependem de documento). 46 vieram da varredura de 20/11 e foram reconferidos no HEAD; 2 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 42.
+
+### V1. 16 de 24 services em src/services sem uso (barrel src/services/index.ts não é importado)
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** Só auditService, authService, inventoryService, movimentacaoService, orderService, productService, qualityService e receivingService são alcançados (importados direto). abc, alert, analytics, backup, barcode, batch, category, customer, gamificacao, location, lot, notificacao, relatorio, stock, supplier e warehouseService só são re-exportados pelo barrel, que não tem importador.
+- **O que falta:**
+  - Apareceu um service novo (fornecedorScoreService, com 3 importadores diretos) que não existia no achado original e está vivo — não afeta os 16 citados
+- **Evidência no HEAD:**
+  - src/services/index.ts continua existindo; grep -rn "from \"@/services\"" e "from '@/services'" em src/ → vazio
+  - Checagem direta (excl. barrel/testes) de abcService, alertService, analyticsService, backupService, barcodeService, batchService, categoryService, customerService, gamificacaoService, locationService, lotService, notificacaoService, relatorioService, stockService, supplierService, warehouseService: todos com 0 importadores diretos — mesmos 16 do achado original
+
+### V2. 32 schemas Zod de entidades em src/lib/schemas sem uso
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** Schemas de user, product, order, warehouse, location, lot, serial, receiving, picking, packing, shipment, wave, cycleCount, quality, transfer, supplier, customer, carrier, adjustment, inventory e formulários (*FormSchema). O barrel src/lib/schemas/index.ts não tem importador e 7 *FormSchema nem estão no barrel. Modelos em inglês (product_id, expected_quantity) não batem com as tabelas PT reais. Também mortos: lib/validations/index.ts (estoque/triagem/recebimento/usuário) e lib/wmsSchemas.ts (só
+- **O que falta:**
+  - Nenhum dos 32 schemas de src/lib/schemas, nem lib/validations/index.ts, nem lib/wmsSchemas.ts ganhou importador
+- **Evidência no HEAD:**
+  - src/lib/schemas/index.ts ainda existe (884 bytes), sem importador externo (grep 'lib/schemas"'/'@/lib/schemas' só retorna arquivos dentro da própria pasta)
+  - src/lib/validations/index.ts (7358 bytes) e src/lib/wmsSchemas.ts (2486 bytes) continuam existindo
+  - src/features/inventory/components/EstoqueToolbar.tsx (único importador de wmsSchemas) continua sem importador próprio — ainda morto
+
+### V3. Curva ABC duplicada em hook e service mortos (useABCAnalysis, abcService)
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** useABCAnalysis e src/services/abcService.ts calculam curva ABC sobre lotes×preco_venda. Nenhum é usado: a rota /curva-abc carrega src/features/analytics/pages/ABCAnalysisPage.tsx, que segue outro caminho. abcService só é re-exportado pelo barrel src/services/index.ts, que não tem importador.
+- **O que falta:**
+  - abcService/useABCAnalysis seguem sem nenhum chamador vivo
+- **Evidência no HEAD:**
+  - src/hooks/useABCAnalysis.ts existe, 0 importadores (grep confirmado)
+  - src/services/abcService.ts existe; único importador é src/services/index.ts (barrel), que por sua vez tem 0 importadores em src/
+  - base_fatos_head.md:39 confirma /curva-abc -> src/features/analytics/pages/ABCAnalysisPage.tsx (caminho vivo é outro, useCurvaABC)
+
+### V4. EstoqueToolbar: filtro salvo com onApplyFilter={() => {}}, mas o componente não é importado por ninguém
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** Aplicar um filtro salvo seria no-op. O componente inteiro é código morto: nenhum arquivo importa EstoqueToolbar.
+- **O que falta:**
+  - Componente continua sem nenhum importador (código morto)
+  - onApplyFilter ainda é no-op mesmo se algum dia for usado
+- **Evidência no HEAD:**
+  - src/features/inventory/components/EstoqueToolbar.tsx:65-69 <SavedFiltersDropdown ... onApplyFilter={() => {}} />
+  - grep -rln EstoqueToolbar src/ --include=_.tsx --include=_.ts => só o próprio arquivo (nenhum importador, nem via src/features/inventory/components/index.ts)
+
+### V5. Fila offline (offlineQueue) nunca é usada
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** src/lib/offlineQueue.ts não é importado por ninguém. Nenhuma operação de recebimento, picking ou movimentação é enfileirada quando o aparelho está offline.
+- **O que falta:**
+  - Nenhuma tela de recebimento/picking/movimentação enfileira operação offline por este mecanismo
+- **Evidência no HEAD:**
+  - src/lib/offlineQueue.ts ainda existe
+  - Grep por 'offlineQueue' em src/: só o próprio arquivo (src/lib/offlineQueue.ts) aparece
+
+### V6. Geolocalização/geofence (useGeofencing, useGeolocation, useWatchPosition, useGeoDistance) sem uso
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** Hooks de geofence por zonas, posição e distância sem importador. O controle geográfico vivo é useGeoWhitelist.
+- **O que falta:**
+  - Os quatro hooks seguem sem nenhum chamador
+- **Evidência no HEAD:**
+  - src/hooks/useGeofencing.ts, useGeolocation.ts, useWatchPosition.ts, useGeoDistance.ts continuam existindo, grep -rln de cada um (excl. definição) → vazio
+  - useGeoWhitelist continua o controle vivo: único importador src/components/security/GeoBlockingManager.tsx
+
+### V7. Header legado (layout/Header) com Search e Bell sem ação, mas o AppLayout usa outro Header
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** Os botões de busca e notificação não têm onClick. O AppLayout importa '@/components/organisms/layout/Header', então este arquivo parece morto.
+- **O que falta:**
+  - Arquivo e seu barrel continuam sem nenhum importador; permanece código morto com botões inertes
+- **Evidência no HEAD:**
+  - src/components/layout/Header.tsx:23 <Button aria-label="Buscar" variant="ghost" size="icon"><Search/></Button> — sem onClick
+  - src/components/layout/Header.tsx:26 <Button aria-label="Notificações" variant="ghost" size="icon"><Bell/></Button> — sem onClick
+  - src/components/layout/AppLayout.tsx:19 import { Header } from "@/components/organisms/layout/Header" (usa o outro Header, não este)
+
+### V8. Importação/exportação genérica (useImportData, useExportData, use-export, use-data-table) sem tela
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** useImportData (189 l: parse→validação→import com status) e useExportData (csv/xlsx/pdf) são importados só por src/components/DataImporter.tsx e src/components/ExportDropdown.tsx, mortos. use-export e use-data-table só por src/components/ui/data-table-advanced.tsx (morto). A rota /import-export usa outro caminho.
+- **O que falta:**
+  - Nenhum dos quatro hooks ganhou chamador vivo
+  - EstoqueToolbar.tsx (que usava DataImporter) continua órfão
+- **Evidência no HEAD:**
+  - src/hooks/useImportData.ts: único importador é src/components/DataImporter.tsx
+  - src/hooks/useExportData.ts: único importador é src/components/ExportDropdown.tsx
+  - src/routes/featureRoutes.tsx:199-207 rota "import-export" carrega src/pages/ImportExport.tsx, que importa src/components/ImportExport/ImportSection.tsx e ExportSection.tsx (não usa useImportData/useExportData/DataImporter/ExportDropdown)
+
+### V9. Impressão de etiquetas, etiqueta de envio e impressora serial (useLabelPrint, useShippingLabel, usePrinter) sem uso
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** Três hooks de impressão construídos e não ligados: useLabelPrint (etiquetas SKU/lote/local em 3 tamanhos), useShippingLabel (etiqueta 4x6 DE/PARA com HTML interpolado sem escape) e usePrinter (impressão via window.print e raw via Web Serial a 9600 baud; lista printers nunca é populada). 0 importadores cada.
+- **O que falta:**
+  - Nenhum dos 3 hooks foi removido nem ligado a alguma tela; continuam 0 importadores
+- **Evidência no HEAD:**
+  - src/hooks/useLabelPrint.ts, src/hooks/useShippingLabel.ts e src/hooks/usePrinter.ts continuam existindo no HEAD atual
+  - grep -rln por cada nome em todo src/ (excluindo o próprio arquivo e **tests**) não encontra nenhum importador — confirmado hoje via comando de grep específico, saída vazia para os 3
+  - Os 3 aparecem na lista de hooks mortos recalculada agora (scratchpad/dead2.txt)
+
+### V10. Kit CRUD genérico (useCRUD, useSoftDelete, useDuplicate, useBulkActions, useFulltextSearch, lib/crud) sem uso
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** useCRUD (233 l: lista paginada, create/update/delete), useSoftDelete (deleted_at em qualquer tabela), useDuplicate (164 l), useBulkActions (233 l: delete/update/duplicate/export/restore/archive em lote), useFulltextSearch e o barrel src/lib/crud/index.ts que os agrega. Importadores são só componentes mortos (BulkActionsBar, DuplicateButton) e o próprio barrel, que não tem importador.
+- **O que falta:**
+  - Nenhuma tela roteada usa o kit CRUD; toda a cadeia (hooks + componentes + barrel) continua sem alcançabilidade real a partir de rota
+- **Evidência no HEAD:**
+  - src/lib/crud/index.ts (barrel) continua com 0 importadores em src/
+  - useCRUD agora também é importado por src/hooks/useStock.ts:1,12 e src/hooks/useOrders.ts:1,13, mas ambos os hooks têm 0 importadores próprios (grep confirmado) — ainda morto, só criou mais uma camada de intermediário morto
+  - useSoftDelete e useFulltextSearch: único importador é o barrel morto lib/crud/index.ts
+
+### V11. Modo offline paralelo morto (useOffline, lib/offlineQueue, useConflictResolution, useIndexedDB, lib/serviceWorker)
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** useOffline enfileira ações em localStorage sem processador de reenvio; lib/offlineQueue.ts (fila singleton, id com Math.random); useConflictResolution (client-wins/server-wins/merge; 'manual' cai em client-wins); useIndexedDB; src/lib/serviceWorker.ts (135 l de SW com estratégias de cache) não é registrado — o SW vivo vem de src/lib/register-sw.ts. Nada disso é importado.
+- **O que falta:**
+  - Nenhum dos cinco artefatos ganhou importador ou foi removido
+- **Evidência no HEAD:**
+  - src/hooks/useOffline.ts, src/lib/offlineQueue.ts, src/hooks/useConflictResolution.ts, src/hooks/useIndexedDB.ts e src/lib/serviceWorker.ts continuam presentes no checkout
+  - grep -rln de cada símbolo em src/ (excl. próprio arquivo) → vazio para todos os cinco
+  - vite.config.ts:74-76 confirma que o SW vivo continua sendo o gerado pelo VitePWA, registrado via src/lib/register-sw.ts (comentário "registro é feito pelo wrapper guardado em src/lib/register-sw.ts")
+
+### V12. Máquinas de estado de status WMS (lib/state-machines.ts) sem nenhum uso
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** Define transições permitidas para lote/recebimento, tarefa, onda, entrega, ciclo de inventário, contagem e alerta (canTransition, getNextStatuses, isTerminal, assertTransition) tipadas pelos enums do banco. Nenhum arquivo importa ou chama essas funções — as telas mudam status sem validar transição no front.
+- **O que falta:**
+  - Nenhuma tela ou service chama canTransition/assertTransition; front continua trocando status sem validar transição via este módulo
+- **Evidência no HEAD:**
+  - src/lib/state-machines.ts existe (5005 bytes, mtime do checkout original)
+  - grep -rn 'state-machines\|canTransition\|assertTransition\|getNextStatuses\|isTerminal' src (fora do próprio arquivo e de **tests**) → vazio
+
+### V13. Otimização de rota de picking e gestão de ondas em memória (usePickingOptimization, useWaveManagement) sem uso
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** usePickingOptimization ordena por zona/endereço, agrupa e faz batch; useWaveManagement cria ondas manuais/automáticas por prioridade e limite de itens — tudo só em useState, sem persistir em ondas_separacao. 0 importadores.
+- **O que falta:**
+  - Continuam só em useState local, sem persistir em ondas_separacao; gestão real de ondas segue em src/pages/Ondas.tsx por outro caminho
+- **Evidência no HEAD:**
+  - src/hooks/usePickingOptimization.ts e src/hooks/useWaveManagement.ts existem no HEAD
+  - grep -rln usePickingOptimization/useWaveManagement em src/ → 0 importadores fora do próprio arquivo
+
+### V14. Permissões finas via RPC get_current_user_permissions não usadas (usePermission, PermissionGuard)
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** src/hooks/usePermission.ts e src/guards/PermissionGuard.tsx chamam a RPC get_current_user_permissions (criada em migration) com mapa de permissões legadas; ambos sem importador vivo. Também mortos: useAuthorization (lê user_roles direto) e useRoles. O controle vivo é src/hooks/usePermissions.ts.
+- **O que falta:**
+  - PermissionGuard.tsx continua sem importador real (só barrel morto + teste estático) e, mesmo se fosse religado, authenticated ainda não tem EXECUTE na RPC
+  - useAuthorization.ts e useRoles.ts (citados na descrição original) também seguem com 0 importadores
+- **Evidência no HEAD:**
+  - src/hooks/usePermission.ts (hook próprio, diferente do export interno de PermissionGuard) foi removido no commit b8e48ff (#268, 'remove duplicatas mortas e barrels sem importador'), que documenta explicitamente: 'duplicatas com gemeo vivo: usePermission (vivo: usePermissions)'
+  - src/guards/PermissionGuard.tsx ainda existe e ainda chama supabase.rpc("get_current_user_permissions") em :58; único 'importador' é src/guards/index.ts (barrel sem importador em src/) e um teste estático (src/features/dashboard/**tests**/status-sistema.test.ts:24, que só lê o arquivo como texto)
+  - supabase/migrations/20260619201509_d5557536-26d7-4286-828b-8e84c1ec773d.sql:4,9 ainda revoga EXECUTE de authenticated/anon/PUBLIC e só concede a service_role; nenhuma migration posterior (checado até 20261124120000) devolve EXECUTE a authenticated
+
+### V15. Plugin registry nunca é montado no shell
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** pluginRegistry não é importado fora de src/plugins. Ninguém chama register, activate ou setContextFactory, e o plugin de exemplo diz 'NÃO é registrado automaticamente'. Sem setContextFactory, dispatch() retorna logo na 1ª linha.
+- **O que falta:**
+  - Nenhum ponto do app chama setContextFactory/register/activate
+- **Evidência no HEAD:**
+  - src/plugins/registry.ts:82 — export pluginRegistry; grep 'pluginRegistry' em src/routes e src/config não retorna nada
+  - src/plugins/registry.ts:19-23 — setContextFactory nunca é chamado fora de src/plugins (nenhum resultado em grep)
+  - src/plugins/registry.ts:62-63 (dispatch) — ainda retorna cedo se !ctxFactory
+
+### V16. Push: toggle 'Notificações Push' não é lido por ninguém; usePushSubscription e NotificacoesGlobais não são usados
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** Configuracoes salva notificacaoPush só no localStorage e nenhum código lê o campo. NotificacoesGlobais (push nativo) não é montado em lugar nenhum. usePushSubscription assina o pushManager mas não persiste a assinatura e não é importado. Do lado servidor, send-push e push-notification são eco. Push não funciona de ponta a ponta.
+- **O que falta:**
+  - Toggle sem efeito: nenhum código lê notificacaoPush
+  - NotificacoesGlobais não montado em layout/rota
+  - Assinatura push não é salva em tabela nem enviada ao servidor
+  - Edges de push são eco; nenhum envio Web Push com VAPID privado
+- **Evidência no HEAD:**
+  - src/components/configuracoes/AlertasConfigCard.tsx:105-114 Switch 'Notificações Push' só chama onChange({ notificacaoPush })
+  - src/pages/Configuracoes.tsx:27 default notificacaoPush:false; :55 lê e :71 grava localStorage 'app-configuracoes'
+  - grep notificacaoPush em src => só AlertasConfigCard.tsx e Configuracoes.tsx (ninguém consome o valor)
+
+### V17. Rastreio de lote/série/validade/nível de estoque em memória (useLotTracking, useSerialTracking, useExpiration, useStockLevel) sem uso
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** Quatro hooks puramente client-side (filtram arrays recebidos por props: vencidos, a vencer em N dias, séries, níveis) sem importador. Não consultam serial_numbers/lotes.
+- **O que falta:**
+  - Nenhum consumidor; continuam client-side puros, sem ligação a serial_numbers/lotes
+- **Evidência no HEAD:**
+  - Os 4 arquivos existem em src/hooks/
+  - grep -rln em src/ para cada nome (excluindo o próprio arquivo) → 0 importadores para todos
+
+### V18. Realtime genérico (useRealtime, useRealtimeToast, lib/realtime) sem uso
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** useRealtime assina postgres_changes de uma tabela e invalida queries; useRealtimeToast mostra toast em INSERT/UPDATE/DELETE; lib/realtime.ts cria/remove canal. Nenhum importado.
+- **O que falta:**
+  - Os três arquivos continuam existindo sem nenhum importador
+- **Evidência no HEAD:**
+  - grep -rln "useRealtime\b" src (excl. definição) → vazio
+  - grep -rln "useRealtimeToast" src (excl. definição) → vazio
+  - grep -rln "lib/realtime\|createRealtimeChannel" src (excl. definição) → vazio
+
+### V19. Rotação de estoque FEFO/LIFO/FIFO (useFEFO, useLIFO, useFIFO) construída e não usada em picking
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** useFEFO consulta lotes com validade ordenados por data_validade (com posição), useLIFO ordena por data_recebimento desc, useFIFO ordena array em memória. Nenhum é importado; a sugestão de lote no picking/expedição não usa esses hooks.
+- **O que falta:**
+  - Nenhum importador: picking/expedição não chama useFEFO/useLIFO/useFIFO em lugar nenhum
+- **Evidência no HEAD:**
+  - src/hooks/useFEFO.ts:8-32 existe e consulta lotes ordenados por data_validade
+  - src/hooks/useLIFO.ts, src/hooks/useFIFO.ts existem
+  - grep -rln "import.*useFEFO\|useLIFO\|useFIFO" src → nenhum resultado (0 importadores em todo src/)
+
+### V20. Scanner por teclado, QR Code e câmera (useBarcodeScanner, useQRCode, useCamera) sem uso; vivo é useScanner
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** useBarcodeScanner (buffer de teclas com janela de 50 ms + Enter), useQRCode (lib qrcode → dataURL) e useCamera (getUserMedia) não são importados. O scanner vivo é src/hooks/useScanner.ts.
+- **O que falta:**
+  - Os três hooks seguem sem nenhum chamador
+- **Evidência no HEAD:**
+  - src/hooks/useBarcodeScanner.ts, src/hooks/useQRCode.ts e src/hooks/useCamera.ts continuam existindo, grep -rln de cada um (excl. definição) → vazio
+  - useScanner continua sendo o vivo: importado por src/features/quality/components/triagem-page/QuickScanner.tsx e src/pages/Scanner.tsx
+
+### V21. Telemetria via log_audit_event (useTelemetry, lib/monitoring) sem uso
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** useTelemetry registra erros globais e trackAction gravando via RPC log_audit_event; src/lib/monitoring.ts (initMonitoring/logError/trackEvent) idem. Nenhum dos dois é importado.
+- **O que falta:**
+  - Nenhum importador real para useTelemetry ou lib/monitoring.ts
+- **Evidência no HEAD:**
+  - src/hooks/useTelemetry.ts e src/lib/monitoring.ts existem no HEAD
+  - grep -rln "useTelemetry" src/ (excl. o próprio) → 0 resultados
+  - grep -rln "from ['\"]@/lib/monitoring" src/ → 0 resultados (as ocorrências de 'logError'/'trackEvent' encontradas por nome genérico pertencem a src/config/error-handler.ts e src/lib/analytics.ts, módulos diferentes e não relacionados)
+
+### V22. Teste do plugin registry cobre código que nada importa
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** src/plugins/**tests**/registry.test.ts testa registry.ts e sdk.ts, mas nenhum arquivo fora de src/plugins importa @/plugins/registry, sdk ou example-plugin. O teste mantém vivo um módulo morto.
+- **Evidência no HEAD:**
+  - src/plugins/**tests**/registry.test.ts continua existindo, testando registry.ts e sdk.ts
+  - grep -rn 'plugins/registry\|plugins/sdk\|plugins/example-plugin\|@/plugins' em src fora de src/plugins/: 0 resultados — nenhum arquivo fora de src/plugins importa esses módulos
+
+### V23. Web push: inscrição criada no navegador nunca é salva nem usada
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** subscribeToPush (register-sw) e usePushSubscription criam PushSubscription mas não gravam em tabela (não existe push_subscriptions) nem são chamados por nenhum componente; VITE_VAPID_PUBLIC_KEY default ''.
+- **O que falta:**
+  - Tabela push_subscriptions não existe
+  - Nenhum componente chama subscribeToPush/usePushSubscription
+  - Sem envio server-side com VAPID
+- **Evidência no HEAD:**
+  - src/lib/register-sw.ts:123 import.meta.env.VITE_VAPID_PUBLIC_KEY \|\| ''
+  - src/hooks/usePushSubscription.ts:1-25 subscribe() só faz pushManager.subscribe e setState, sem persistência
+  - grep -rn 'usePushSubscription\|subscribeToPush' src/ (fora dos próprios arquivos) → vazio, sem chamador
+
+### V24. gamificacaoService (addXP/checkConquistas) sem uso e incompatível com RLS
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** O service só é reexportado em services/index.ts; nenhuma tela o chama. Faz upsert direto em gamificacao_usuarios, hoje sem policy de escrita para authenticated.
+- **O que falta:**
+  - gamificacaoService.addXP/checkConquistas continuam sem nenhum chamador real em telas ou hooks
+  - addXP continua fazendo upsert client-side em gamificacao_usuarios sem política de escrita restaurada para authenticated
+- **Evidência no HEAD:**
+  - src/services/gamificacaoService.ts:22-30 — addXP continua fazendo upsert direto em gamificacao_usuarios pelo client (não via RPC)
+  - src/services/index.ts:11 — export * from './gamificacaoService' continua sendo o único 'uso'; grep por 'gamificacaoService' em src/ (fora de services/index.ts e do próprio arquivo) não retorna chamador em tela/hook
+  - supabase/migrations/20260317223432_ac2332bc-ab5d-4b8c-a333-61865244f08c.sql:3-4 — DROP POLICY das políticas de UPDATE/INSERT de gamificacao_usuarios para usuário comum continua sem substituta em nenhuma migration posterior (grep por 'CREATE POLICY ... ON public.gamificacao_usuarios ... FOR UPDATE/INSERT' após essa migration não encontra recriação)
+
+### V25. gamificacaoService, notificacaoService, alertService, relatorioService, batchService duplicam lógica de hooks vivos
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** gamificacaoService (158 l: gamificacao_usuarios, xp_historico, conquistas, desafios), notificacaoService e alertService (notificacoes), relatorioService (posicoes_estoque, eventos_triagem, rastreamento_historico) e batchService (lotes) não são usados; as telas usam useGamificacao/useConquistas/useNotificacoes etc.
+- **O que falta:**
+  - Nenhum caminho vivo (rota, hook, outro service) chama qualquer um dos 5 services; continuam código morto
+- **Evidência no HEAD:**
+  - src/services/gamificacaoService.ts (existe, 4457 bytes) — zero importadores fora do próprio arquivo e de src/services/index.ts
+  - src/services/notificacaoService.ts, alertService.ts, relatorioService.ts, batchService.ts — idem, zero importadores
+  - grep -rln 'from "@/services"' src → vazio (barrel src/services/index.ts também sem importador)
+
+### V26. src/config/menu.ts + SimpleSidebar.tsx são o menu morto: o layout vivo usa sidebarNavData.ts
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** menuItems só é lido por SimpleSidebar.tsx, que só é re-exportado em components/layout/index.ts — e ninguém importa esse index. AppLayout usa organisms/layout/Sidebar com sidebarNavData.ts. base_fatos listou 'Itens de menu (src/config/menu.ts)' vazio por isso. Qualquer agente que edite menu.ts para 'adicionar ao menu' não muda nada.
+- **O que falta:**
+  - Nenhum importador real; código morto continua integralmente presente
+- **Evidência no HEAD:**
+  - src/config/menu.ts ainda existe e exporta menuItems
+  - src/components/layout/SimpleSidebar.tsx:3 e :24 — ainda consome menuItems
+  - src/components/layout/index.ts:1-3 — ainda reexporta Header, Sidebar(SimpleSidebar), Footer
+
+### V27. src/lib/monitoring.ts: segundo Sentry.init sem remoção de PII, código morto
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** Além de src/lib/sentry.ts (usado em main.tsx), existe initMonitoring com Sentry.init, tracesSampleRate 1.0 e replay, sem beforeSend; nenhum arquivo importa lib/monitoring. Se alguém o ligar, duplica init e desliga a remoção de PII.
+- **O que falta:**
+  - Arquivo inteiro (initMonitoring + logError) continua sem nenhum importador; se ligado, duplicaria o Sentry.init e pularia a remoção de PII
+- **Evidência no HEAD:**
+  - src/lib/monitoring.ts:5-13 Sentry.init({ dsn, tracesSampleRate: 1.0, replayIntegration }) sem beforeSend
+  - src/main.tsx:9 import { initSentry } from "./lib/sentry" (não importa lib/monitoring)
+  - grep -rln 'lib/monitoring' src/ (excluindo o próprio arquivo): sem resultado
+
+### V28. stockService ajusta products.stock_quantity no cliente sem transação
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** stockService.createMovement lê products, calcula newQty no navegador, faz update em products e depois insert em stock_movements — sem RPC/transação. Hoje morto (só via barrel).
+- **O que falta:**
+  - Nenhuma mudança: ainda sem RPC/transação e sem checagem de erro no update de products
+- **Evidência no HEAD:**
+  - src/services/stockService.ts:34-37 lê products.stock_quantity no cliente
+  - src/services/stockService.ts:58 throw "Estoque insuficiente" se newQty<0
+  - src/services/stockService.ts:59 await from("products").update({ stock_quantity: newQty })... SEM capturar/checar o resultado (error) do update
+
+### V29. useCurrentTenant/useUserTenants não são usados por nenhuma tela
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** O hook do tenant atual existe, mas nenhum componente, página ou serviço o importa. Não há seletor de tenant nem exibição do tenant na UI.
+- **O que falta:**
+  - Nenhum componente/página consome os hooks
+  - Não há seletor de tenant nem exibição do tenant atual na UI
+- **Evidência no HEAD:**
+  - src/hooks/useCurrentTenant.ts:17-50 (useUserTenants e useCurrentTenant, definidos mas sem exportar efeito colateral de UI)
+  - grep -rn "useCurrentTenant\|useUserTenants" src: zero ocorrências fora de src/hooks/useCurrentTenant.ts (confirmado no HEAD 37217c6)
+
+### V30. useIndexedDB sem uso e com bug de fechamento
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** Nenhum arquivo importa o hook, e o app não usa IndexedDB para dados offline. Além disso, o cleanup fecha 'db' capturado no closure inicial (sempre null), e get() não trata onerror.
+- **O que falta:**
+  - Hook continua sem consumidor; bug do cleanup fechando 'db' do closure inicial não foi verificado de novo linha a linha nesta rodada (sem chamador, impacto é nulo)
+- **Evidência no HEAD:**
+  - src/hooks/useIndexedDB.ts ainda existe
+  - Grep por 'useIndexedDB' em src/: só o próprio arquivo aparece (nenhum import em outro lugar)
+
+### V31. useOffline sem uso
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** Nenhum arquivo importa o hook. Ele também nunca reidrata 'offline_actions' do localStorage ao montar.
+- **Evidência no HEAD:**
+  - src/hooks/useOffline.ts:10 `export function useOffline()` e :55 `export default useOffline;`
+  - Grep por 'useOffline\b' em src/: só aparece a definição e o export default dentro do próprio arquivo — nenhuma chamada 'useOffline(' em outro lugar
+
+### V32. useOrders/useStock apontam para orders/stock_movements via useCRUD e não são usados
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Problema:** useOrders (tabela orders) e useStock (stock_movements, tipos IN/OUT/TRANSFER/ADJUSTMENT) são wrappers de useCRUD sem importador. stock_movements só é lido por arquivo vivo em AuditoriaCriticaPage.
+- **O que falta:**
+  - src/hooks/useOrders.ts e src/hooks/useStock.ts continuam sem nenhum importador
+  - src/services/stockService.ts também usa stock_movements só via barrel morto (services/index.ts) + teste unitário
+- **Evidência no HEAD:**
+  - src/hooks/useOrders.ts:12 export function useOrders() — grep "useOrders" em src/ só retorna a própria definição
+  - src/hooks/useStock.ts:11 export function useStock() — grep "useStock" em src/ só retorna a própria definição
+  - grep -rln stock_movements src/supabase: único consumo vivo continua src/pages/admin/AuditoriaCriticaPage.tsx, mais edge functions (stock-movement, receiving-putaway, picking-confirm, reports) e migrations — nenhuma referência passa por useOrders/useStock
+
+### V33. ~150 hooks utilitários genéricos de UI/browser sem nenhum importador
+
+- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança media
+- **Problema:** Biblioteca estilo react-use gerada e nunca consumida: useAbortController, useAnimation*, useAria*, useArray, useAsync*, useAudio, useBattery, useBlobUrl, useBroadcast, useChannel, useCheckboxState, useClickAway/Outside, useClipboardAdvanced, useClock, useColorScheme, useCompass, useConfirmation, useContextMenu, useController, useCookie(s), useCopyToClipboard, useCountdown, useCounter, useDarkMode, useDebug*, useDeferredValue, useDevice*, useDevtools, useDocument*, useDoubleClick, useEffectOnce,
+- **O que falta:**
+  - Não foi relida a totalidade dos ~150 hooks nesta sessão (amostragem, como no achado original); dead.txt do scratchpad não foi reexecutado contra o HEAD atual
+- **Evidência no HEAD:**
+  - src/hooks/index.ts (o barrel citado como evidência antiga) FOI REMOVIDO em b8e48ff (#268) — não altera o achado principal, só uma das evidências ficou obsoleta
+  - Amostragem repetida de 8 nomes citados (useAbortController, useBattery, useDarkMode, useClickAway, useOnlineStatus, useDebouncedValue, useMounted, useMediaQuery): useAbortController/useBattery/useDarkMode/useClickAway continuam com 0 importadores; useOnlineStatus(2), useDebouncedValue(2), useMounted(1), useMediaQuery(1) continuam com importador mas igual ao relatado ("têm importador, mas todos mor
+  - src/hooks/useProfiler.ts e useProfiler.tsx continuam coexistindo
+
+### V34. 232 de 285 hooks em src/hooks não são alcançáveis a partir de src/main.tsx
+
+- **Hoje (37217c6):** **PARCIAL** · confiança media
+- **Problema:** Grafo de imports estático (import/export from, import() dinâmico, @/ e relativos, testes excluídos) partindo de src/main.tsx: só 53 arquivos de src/hooks são alcançados (ex.: useAuth, useMovimentacoes, useInventarioCiclico, useTarefas). Os outros 232 não têm importador vivo; os poucos que têm importador são importados apenas por outros arquivos mortos (barrel src/hooks/index.ts, src/lib/crud/index.ts, componentes soltos em src/components/*.tsx). O barrel src/hooks/index.ts não tem nenhum importa
+- **O que falta:**
+  - ~209/271 hooks em src/hooks ainda não têm importador vivo a partir de main.tsx; limpeza foi pontual, não completa
+- **Evidência no HEAD:**
+  - Grafo de imports estático refeito agora (script em /tmp/.../scratchpad/graph2.mjs, partindo de src/main.tsx, mesma metodologia: import/export from, import() dinâmico, @/ e relativos, testes excluídos): hoje há 271 arquivos em src/hooks, 62 alcançáveis, 209 não alcançáveis (lista em scratchpad/dead2.txt)
+  - Antes (commit 1412962): 285 hooks, 53 alcançáveis, 232 mortos
+  - src/hooks/index.ts (o barrel sem importador citado no achado antigo) foi deletado — git log: commit b8e48ff 'chore: remove duplicatas mortas e barrels sem importador (E-190 lote A) (#268)'
+
+### V35. Experimentos A/B com Math.random e tracking só em DEV (useExperiment, useABTest, useTracking, usePageView, useAnalytics) sem uso
+
+- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Problema:** useExperiment/useABTest sorteiam variante com Math.random e guardam em sessionStorage; useTracking só faz logger.debug em DEV (não envia nada). useAnalytics só é importado por src/hoc/withAnalytics.tsx, também morto. Nenhum chega à UI.
+- **O que falta:**
+  - useTracking, usePageView e useAnalytics/withAnalytics permanecem mortos, sem nenhum chamador real
+- **Evidência no HEAD:**
+  - src/hooks/useExperiment.ts e src/hooks/useABTest.ts não existem mais no HEAD (removidos em 9b5b49d, 'remove graficos/hooks orfaos e fim do eixo inventado (E-162) #236')
+  - src/hooks/useTracking.ts, src/hooks/usePageView.ts e src/hooks/useAnalytics.ts ainda existem e seguem com 0 importadores reais em src/ (useAnalytics só é referenciado por src/hoc/withAnalytics.tsx, cujo barrel src/hoc/index.ts também tem 0 importadores)
+
+### V36. Inicialização de app (lib/init.ts initializeApp) nunca chamada
+
+- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Problema:** initializeApp (PWA, notificações, analytics, error tracking, validação de config) não é importada; main.tsx usa outro bootstrap. Também mortos: lib/env.ts (validateEnv), lib/queryClient.ts (outro QueryClient), lib/logger.ts (186 l, duplica src/utils/logger.ts que é o vivo), lib/supabase.ts (re-export).
+- **O que falta:**
+  - lib/init.ts, lib/env.ts, lib/logger.ts e lib/supabase.ts continuam sem importador — só o queryClient.ts duplicado foi removido
+- **Evidência no HEAD:**
+  - src/main.tsx:1-51 — bootstrap real usa prefetch.ts, web-vitals.ts, config/error-handler.ts, sentry.ts, register-sw.ts; nenhuma linha importa lib/init.ts, lib/env.ts, lib/logger.ts ou lib/supabase.ts
+  - grep -rn 'lib/init\|lib/env\|lib/logger"\|lib/supabase"' src (exceto os próprios arquivos) → vazio: init.ts, env.ts, logger.ts, supabase.ts continuam sem importador
+  - src/lib/queryClient.ts foi REMOVIDO no commit 6fe1756 (#263, 24/11/2026): 'src/lib/queryClient.ts: exportava um segundo QueryClient com 0 importadores'; guard src/lib/**tests**/cache-unico.test.ts:26 agora falha se o arquivo voltar a existir
+
+### V37. Inventário cíclico: contagem, finalização e exclusão sem tela
+
+- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Problema:** useInventarioCiclico expõe registrarContagem, finalizarCiclo, getContagensCiclo e deleteCiclo, mas nenhuma tela os chama. Só criar/iniciar/pausar são usados, então inventario_contagens nunca é gravado pela UI e o status 'cancelado' não tem transição.
+- **O que falta:**
+  - deleteCiclo ainda não é chamado por nenhuma tela
+  - status 'cancelado' ainda sem transição visível na UI
+- **Evidência no HEAD:**
+  - src/pages/InventarioCicloDetalhe.tsx:34 const { ciclos, registrarContagem, getContagensCiclo, finalizarCiclo } = useInventarioCiclico()
+  - src/pages/InventarioCicloDetalhe.tsx:48,77,100 chamam getContagensCiclo/registrarContagem/finalizarCiclo de fato
+  - src/routes/wmsRoutes.tsx:187-195 rota 'inventario/:id' renderiza InventarioCicloDetalhe
+
+### V38. Notificações: canais e push fictícios (useNotifications, useNotificationChannel, usePushSubscription) sem uso
+
+- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Problema:** useNotifications mantém notificações só em useState (não lê notificacoes/notifications); useNotificationChannel tem canais Push/Email/SMS hardcoded em estado local; usePushSubscription assina PushManager com vapidKey passado mas não grava a inscrição em lugar nenhum. O fluxo vivo é useNotificacoes/usePushNotifications.
+- **O que falta:**
+  - useNotificationChannel.ts e usePushSubscription.ts continuam mortos — só 1 dos 3 artefatos citados no achado original foi removido
+- **Evidência no HEAD:**
+  - src/hooks/useNotifications.ts (o hook fictício homônimo, useState local) FOI REMOVIDO — `ls` confirma ausência; `git log --diff-filter=D -- src/hooks/useNotifications.ts` → commit b8e48ff "chore: remove duplicatas mortas e barrels sem importador (E-190 lote A) (#268)"
+  - O fluxo vivo continua sendo src/contexts/NotificationContext.tsx:179 export function useNotifications(), consumido por src/components/notifications/NotificationCenter.tsx:20,48,101
+  - src/hooks/useNotificationChannel.ts e src/hooks/usePushSubscription.ts ainda existem e grep confirma zero importadores (excl. definição)
+
+### V39. Utilitários de lib sem uso (api, cache, healthcheck, encryption, websocket, rateLimit, pdf, print, sanitize, security, analytics, backup, webVitals, transitions)
+
+- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Problema:** Sem importador vivo: api.ts (apiGet/Create/Update genéricos por tabela), cache.ts, healthcheck.ts (checkHealth em posicoes_estoque), encryption.ts (encrypt/decryptData), websocket.ts (wsManager), rateLimit.ts/rateLimiter.ts, pdf.ts, print.ts, sanitize.ts, security.ts (validateCPF/CNPJ), analytics.ts, backup.ts, webVitals.ts (o vivo é web-vitals.ts), transitions/index.ts, index.ts (barrel), stubs crypto.ts/errors.ts/queue.ts/schemas.ts (5 linhas cada exportando objeto vazio).
+- **O que falta:**
+  - Dos arquivos apontados, só webVitals.ts e o barrel lib/index.ts foram removidos; os demais 15 continuam mortos
+- **Evidência no HEAD:**
+  - src/lib/webVitals.ts foi REMOVIDO — commit 6fe1756 (#263): 're-export morto de ./web-vitals (usado é o web-vitals.ts)'; src/lib/web-vitals.ts continua vivo e com mtime recente
+  - src/lib/index.ts (barrel) foi REMOVIDO — commit b8e48ff (#268, 24/11/2026): 'barrels sem importador: ... src/lib/index.ts'
+  - api.ts, cache.ts, healthcheck.ts, encryption.ts, websocket.ts, rateLimit.ts, rateLimiter.ts, pdf.ts, print.ts, sanitize.ts, security.ts, analytics.ts, backup.ts, crypto.ts, errors.ts, queue.ts, schemas.ts — todos ainda existem, grep sem importador externo para qualquer um
+
+### V40. barcodeService gera EAN com Math.random; backupService usa bucket 'backups'; analyticsService grava analytics_events — todos mortos
+
+- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Problema:** barcodeService (busca produto por código e gera código aleatório), backupService (lista/baixa do storage bucket backups — não há criação de bucket 'backups' em migrations) e analyticsService (insert em analytics_events com cast para audit_log) sem importador.
+- **O que falta:**
+  - backupService (bucket "backups" não provisionado) e analyticsService (cast de colunas) continuam exatamente como antes
+  - barcodeService ganhou qualidade mas continua código morto (sem chamador fora do barrel)
+- **Evidência no HEAD:**
+  - src/services/barcodeService.ts FOI REESCRITO: agora usa a tabela real "produtos" (não mais aleatório sem checagem), gerarCodigoBarras:10-30 recebe random injetável (default Math.random) e calcula dígito verificador EAN-13; generateBarcode:65-79 faz até 5 tentativas (TENTATIVAS_BARCODE) verificando unicidade via select antes de aceitar o código — git log confirma commit 9b5b49d (#236) "fix: codigos
+  - Apesar do fix de qualidade, barcodeService continua sem importador vivo: grep só retorna src/services/index.ts (barrel morto) e src/services/**tests**/barcodeService.test.ts
+  - src/services/backupService.ts:5,14,21 inalterado — ainda usa supabase.storage.from("backups"); grep em supabase/migrations e supabase/config.toml por "backups" → vazio; supabase/functions/backup-database/index.ts:39 também usa o mesmo bucket não provisionado em código
+
+### V41. initializeApp (config e lib/init) nunca é chamado
+
+- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Problema:** src/lib/init.ts, que chama initConfig, registerServiceWorker e o pedido de permissão de notificação, não é importado por ninguém. debugFeatureFlags, setupGlobalErrorHandler e initPerformanceTracking via config/index.ts:68-88 nunca rodam.
+- **O que falta:**
+  - initPerformanceTracking (src/config/analytics) e debugFeatureFlags (src/config/feature-flags.tsx:240) continuam mortos — só aparecem na própria definição
+  - src/lib/init.ts inteiro continua órfão
+- **Evidência no HEAD:**
+  - src/lib/init.ts:2-6 — ainda importa initConfig, registerServiceWorker, setupGlobalErrorHandler, initPerformanceTracking; grep '@/lib/init\|./lib/init' em src/ não retorna nenhum chamador fora do próprio arquivo
+  - src/main.tsx:7-11,46-51 — continua chamando setupGlobalErrorHandler e registerServiceWorker diretamente, sem passar por lib/init.ts/initializeApp
+  - src/config/index.ts:68-91 — initializeApp() (que chamaria validateConfig, initPerformanceTracking e debugFeatureFlags) permanece sem nenhum chamador em src/ fora de si mesmo/lib/init.ts
+
+### V42. src/constants/routes.ts sem importador e com 5 caminhos que não existem
+
+- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Problema:** Constante ROUTES nunca é importada e declara /inventario-ciclico, /trocas-devolucoes, /404, /error e /maintenance — nenhum é rota real (as reais são /inventario, /trocas, '*'). Fonte de verdade falsa para quem for ler.
+- **O que falta:**
+  - ~17 das ~20 chaves de ROUTES continuam sem nenhum importador no codigo e com paths nao confirmados contra rotas reais; apenas RESET_PASSWORD esta de fato em uso e correto.
+- **Evidência no HEAD:**
+  - src/hooks/usePasswordResetRequests.ts:132 e src/pages/auth/ForgotPassword.tsx:24 — agora importam e usam `ROUTES.RESET_PASSWORD`
+  - src/constants/routes.ts:4 — `RESET_PASSWORD: "/auth/reset-password"` corresponde a rota real: src/routes/publicRoutes.tsx:40 `path="/auth/reset-password"`
+  - commit 24ba8be `fix(auth): link de reset de senha aprovado apontava para rota inexistente (F098) (#206)` introduziu esse uso
