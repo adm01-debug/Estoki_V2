@@ -59,23 +59,59 @@ rodar SQL.** Nenhum dos abaixo é o Estoki:
   | `ledger_versao_max`                | **`20261130140000`** |
   | arquivos em `supabase/migrations/` | **215**              |
 
-  Ou seja: **90 arquivos a mais no repo do que registros no banco**, e a versão máxima aplicada é de
-  30/11 — **nada que entrou na `main` depois disso chegou ao banco**, inclusive
-  `20261202030000_SEC_restaura_execute_has_role.sql`,
+  Ou seja: **90 arquivos a mais no repo do que registros no ledger**. **Isso NÃO são 90 migrations
+  pendentes** — ver a seção seguinte, onde as 90 foram abertas uma a uma: **87 já estão no banco e só
+  não foram carimbadas; 3 estão de fato pendentes.**
+
+  As 3 pendentes são as de segurança de 02/12: `20261202030000_SEC_restaura_execute_has_role.sql`,
   `20261202031000_SEC_policies_legadas_tabela_roles.sql` e
   `20261202032000_SEC_fecha_policies_de_anon_e_denies_restritivos.sql`. Confirmação independente na
   mesma medição: `funcoes_executaveis_anon` ainda lista `has_role`, `is_tenant_admin` e
   `is_tenant_member` — exatamente o que a primeira dessas migrations revoga.
 
-  **A lacuna de 90 não é prova de 90 migrations pendentes.** O ledger carimba segundos próprios (visto:
-  ledger `20260512154025` para o arquivo `20260512154028_...`), então comparar versão por versão dá
-  lixo, e `banco.sql` publicava só os dois escalares acima — não a lista. A PR #494 faz o inventário
-  publicar `ledger` e derivar `migrations_nao_aplicadas` **por nome de arquivo**, casando por versão
-  igual → nome igual → versão a menos de 120s. Depois dela, a resposta definitiva sai do próprio
-  inventário; até então, trate o 90 como ordem de grandeza.
+### As 90 da lacuna, abertas uma a uma (medido 02/12/2026)
 
-  Para medir de novo sem credencial na mão: `workflow_dispatch` em `inventario-estado.yml` (é só
-  leitura) e leia `inventario/estado/banco.json` na branch `automation/inventario-estado`.
+**87 aplicadas-sem-carimbo + 3 pendentes.** O critério: a lista de `migrations_nao_aplicadas.lista`
+(`inventario/estado/banco.json`, `medido: true`) cruzada com os objetos que cada arquivo cria, contra
+as tabelas, funções, triggers e cron jobs que a mesma medição encontrou em produção.
+
+| Faixa                                               | Arquivos | Situação                                                                                                                                                                                                                 |
+| --------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `< 20260512154025` (antes do 1º registro do ledger) | **74**   | aplicadas na era Lovable/Studio, antes de existir ledger — as 96 tabelas de produção são justamente as dessa série. **Não conferido arquivo por arquivo** (são 74); conferido por amostra e pela existência das tabelas. |
+| `20260520` a `20261126`                             | **13**   | **aplicadas, não carimbadas — conferido objeto por objeto** (lista abaixo)                                                                                                                                               |
+| `20261202`                                          | **3**    | **PENDENTES DE VERDADE** (entraram na `main` hoje, pela PR #489)                                                                                                                                                         |
+
+Prova dos 13 do meio — todo objeto que esses arquivos criam já existe em produção:
+
+- `20260520120000_create_cadastros_tables`: `clientes`, `categorias`, `armazens` → existem.
+- `20261121090000_EST01_stock-alert-backbone`: tabelas `stock_alerts`, `reorder_suggestions`,
+  `suppliers` e funções `get_min_stock_threshold`, `get_reorder_point` → existem.
+- `20261121110000_EST01_reorder-check-cron` e `20261126130000_CAT_produtos-sync`: os cron jobs
+  `reorder-check-daily`, `stock-alert-daily` e `produtos-sync-catalogo` estão **ativos** (chave `cron`,
+  6 jobs ativos), e a tabela `produtos_sync_estado` existe com 1 linha.
+- `20261122132000` / `134000` / `141000` / `150000` (WMS9 tenant): funções
+  `attach_user_to_default_tenant`, `default_tenant_id`, `effective_tenant_id`, `current_tenant_id`,
+  `has_role`, `sync_member_role_to_user_roles` → existem; `tenant_members` tem 1 trigger
+  (`trg_sync_member_role`) e `user_roles` tem 6 policies.
+- `20261120185000`, `20261126090000`, `20261126120000`, `20261126140000`, `20261126201000`: não criam
+  objeto nenhum (`GRANT`/`REVOKE`/`ALTER FUNCTION`/config de cron), então não há objeto para conferir —
+  são seguras de reaplicar, mas também não mudam nada se já estiverem aplicadas.
+
+Consequência prática: **não reaplique as 87.** Reaplicar `CREATE TABLE IF NOT EXISTS` é inócuo, mas os
+`INSERT` de backfill e os `DROP POLICY`/`CREATE POLICY` dessa série não são, e várias não são
+idempotentes. O conserto certo para elas é **carimbar o ledger** (`INSERT INTO
+supabase_migrations.schema_migrations`), não rodar o SQL de novo — e carimbar ledger de produção é
+decisão do dono.
+
+**A lacuna de 90 não é prova de 90 migrations pendentes.** O ledger carimba segundos próprios (visto:
+ledger `20260512154025` para o arquivo `20260512154028_...`), então comparar versão por versão dá
+lixo, e `banco.sql` publicava só os dois escalares acima — não a lista. A PR #494 faz o inventário
+publicar `ledger` e derivar `migrations_nao_aplicadas` **por nome de arquivo**, casando por versão
+igual → nome igual → versão a menos de 120s. Depois dela, a resposta definitiva sai do próprio
+inventário; até então, trate o 90 como ordem de grandeza.
+
+Para medir de novo sem credencial na mão: `workflow_dispatch` em `inventario-estado.yml` (é só
+leitura) e leia `inventario/estado/banco.json` na branch `automation/inventario-estado`.
 
 - Há **5 pares** que criam a mesma tabela em arquivos diferentes, e não só no começo da série:
   `20240115000001_notifications` × `20240115_notifications`; `20240115000002_audit_logs` ×

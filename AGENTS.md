@@ -110,9 +110,11 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
   roda `supabase/seed.sql` (10 `INSERT`, cabeçalho diz "para produção") contra o mesmo alvo.
 - DDL = arquivo em `supabase/migrations/` (215 hoje; **nenhum ledger commitado no repo**, mas
   **produção TEM ledger**: `supabase_migrations.schema_migrations` com **125 registros** e versão
-  máxima `20261130140000`, medido em produção 02/12/2026 03:09 UTC — ou seja, **90 arquivos a mais no
-  repo do que registros no banco**, e nada que entrou na `main` depois de 30/11 foi aplicado, nem as
-  migrations de segurança. Ver `docs/agentes/banco.md`), ordem arquivo → PR →
+  máxima `20261130140000`, medido em produção 02/12/2026 — **90 arquivos a mais no repo do que
+  registros no ledger, mas isso NÃO são 90 migrations pendentes**: medido objeto por objeto contra
+  `inventario/estado/banco.json`, **87 já estão aplicadas e só não foram carimbadas** (era
+  Lovable/Studio, antes do ledger começar). **Pendentes de verdade são 3**, as de segurança de
+  02/12: `20261202030000`, `20261202031000` e `20261202032000`. Ver `docs/agentes/banco.md`), ordem arquivo → PR →
   merge → deploy do código → apply. Nenhum workflow aplica DDL: é manual, registre na PR.
 - Todo `CREATE TABLE` em `public` leva, na mesma migration, `GRANT` → `ENABLE ROW LEVEL SECURITY` →
   `CREATE POLICY` por `auth.uid()`/`has_role()`; sem `anon` salvo tabela pública; `SECURITY DEFINER` exige
