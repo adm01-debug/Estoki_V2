@@ -41,7 +41,7 @@ const NotFound = () => {
           <div className="flex items-center gap-3">
             <Compass className="h-10 w-10 text-primary" aria-hidden="true" />
             <div>
-              <p className="text-3xl font-black tracking-tight">404</p>
+              <p className="text-3xl font-black tracking-tight">{t("experiencia.naoEncontrado.codigo")}</p>
               <p className="text-sm text-muted-foreground">
                 <code className="rounded bg-muted px-1">{location.pathname}</code>
               </p>

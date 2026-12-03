@@ -339,6 +339,7 @@
       "abrira": "Esto abrirá {{rota}}"
     },
     "naoEncontrado": {
+      "codigo": "Código del error",
       "titulo": "Página no encontrada",
       "descricao": "La dirección que abriste no existe en este sistema.",
       "quisDizer": "¿Quisiste decir:",
@@ -353,5 +354,10 @@
       "entrar": "Iniciar sesión",
       "inicio": "Inicio"
     }
+  },
+  "atalhosA11y": {
+    "rotulo": "Enlaces de atajo",
+    "conteudoPrincipal": "Ir al contenido principal",
+    "navegacao": "Ir a la navegación"
   }
 }

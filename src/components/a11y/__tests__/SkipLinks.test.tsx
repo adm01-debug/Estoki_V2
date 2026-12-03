@@ -1,9 +1,16 @@
 import { render, screen } from "@testing-library/react";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import "@testing-library/jest-dom";
+import i18n from "@/i18n";
 import { SkipLinks } from "../SkipLinks";
 
 describe("SkipLinks", () => {
+  // Os rotulos padrao passaram a vir do i18n; sem a instancia inicializada o
+  // componente renderiza a chave crua.
+  beforeAll(async () => {
+    await i18n.changeLanguage("pt-BR");
+  });
+
   it("expõe os alvos existentes no AppLayout: #main-content e #main-nav", () => {
     render(<SkipLinks />);
 

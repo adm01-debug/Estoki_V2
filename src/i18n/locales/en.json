@@ -339,6 +339,7 @@
       "abrira": "This will open {{rota}}"
     },
     "naoEncontrado": {
+      "codigo": "Error code",
       "titulo": "Page not found",
       "descricao": "The address you opened does not exist in this system.",
       "quisDizer": "Did you mean:",
@@ -353,5 +354,10 @@
       "entrar": "Sign in",
       "inicio": "Home"
     }
+  },
+  "atalhosA11y": {
+    "rotulo": "Skip links",
+    "conteudoPrincipal": "Skip to main content",
+    "navegacao": "Skip to navigation"
   }
 }

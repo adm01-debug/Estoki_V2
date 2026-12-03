@@ -91,6 +91,8 @@ export const MobileNavigation = memo(function MobileNavigation({
 
       {/* Bottom Navigation (Mobile) */}
       <nav
+        id="main-nav"
+        tabIndex={-1}
         className="fixed right-0 bottom-0 left-0 z-40 px-4 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden"
         aria-label={t("navegacao.navegacaoMobile")}
       >

@@ -32,7 +32,12 @@ test("bottom nav e FAB respeitam o alvo de toque minimo de 48px", async ({ authe
   if (!resp || resp.status() >= 400) test.skip(true, "rota /dashboard indisponivel");
   await expect(page.locator(".initial-loader")).toHaveCount(0, { timeout: 15000 });
 
-  const nav = page.getByRole("navigation", { name: /navega(ç|c)(ã|a)o mobile/i });
+  // O app roda no idioma do navegador (o Pixel 5 do Playwright é en-US), então o
+  // nav acessível chega como "Mobile navigation"; sem o fallback em inglês o teste
+  // só passava em pt-BR.
+  const nav = page.getByRole("navigation", {
+    name: /navega(ç|c)(ã|a)o mobile|mobile navigation/i,
+  });
   await expect(nav).toBeVisible();
 
   const botoes = nav.getByRole("button");
@@ -52,7 +57,7 @@ test("bottom nav e FAB respeitam o alvo de toque minimo de 48px", async ({ authe
 
   // O FAB fica no meio, sobreposto (`-mt-10`): precisa de folga horizontal para
   // o vizinho, senao o toque na borda do FAB acerta o item do nav.
-  const fab = nav.getByRole("button", { name: /a(ç|c)(õ|o)es r(á|a)pidas/i });
+  const fab = nav.getByRole("button", { name: /a(ç|c)(õ|o)es r(á|a)pidas|quick actions/i });
   const caixaFab = await fab.boundingBox();
   expect(caixaFab).not.toBeNull();
 
