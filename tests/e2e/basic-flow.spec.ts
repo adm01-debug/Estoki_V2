@@ -28,7 +28,9 @@ test.describe("E2E: Fluxos Críticos do Sistema WMS", () => {
     // `filter({ visible: true })`: no mobile a sidebar desktop fica montada
     // (`lg:flex` sobre `hidden`) e o `.first()` casava com o item oculto dela,
     // nunca com o drawer/breadcrumb visível.
-    await expect(page.getByText("Estoque", { exact: true }).filter({ visible: true }).first()).toBeVisible({
+    await expect(
+      page.getByText("Estoque", { exact: true }).filter({ visible: true }).first()
+    ).toBeVisible({
       timeout: 10_000,
     });
   });
@@ -73,7 +75,9 @@ test.describe("E2E: Fluxos Críticos do Sistema WMS", () => {
     await expect(page.getByRole("heading").first()).toBeVisible({ timeout: 8000 });
     await expect(page.locator("main code", { hasText: "/rota-inexistente" }).first()).toBeVisible();
     // No desktop a sidebar tambem expoe um link "Home" (logo); escopo no conteudo.
-    const homeLink = page.locator("main").getByRole("link", { name: /^(Home|Início)$/, exact: true });
+    const homeLink = page
+      .locator("main")
+      .getByRole("link", { name: /^(Home|Início)$/, exact: true });
     await expect(homeLink).toBeVisible();
 
     // Link real leva de volta para a home
