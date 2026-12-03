@@ -39,6 +39,7 @@ import { PageTransition } from "@/components/layout/PageTransition";
 import { useNotificacoes, type Notificacao, type TipoNotificacao } from "@/hooks/useNotificacoes";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 type Severidade = "info" | "warning" | "critical";
@@ -90,6 +91,7 @@ function getSeveridade(n: Notificacao): Severidade {
 }
 
 export default function NotificationsPage() {
+  const { t } = useTranslation();
   const { hasRole, loading: carregandoPerfil } = useAuth();
   // Enquanto o perfil carrega o botao continua habilitado, para o admin nao achar que
   // perdeu a permissao; o update ainda e validado pela RLS.
@@ -104,6 +106,7 @@ export default function NotificationsPage() {
     marcarComoLida,
     marcarTodasComoLidas,
     removerNotificacao,
+    reabrirNotificacao,
     limparTodas,
   } = useNotificacoes();
 
@@ -151,11 +154,24 @@ export default function NotificationsPage() {
       toast.error("Não foi possível marcar todas como lidas", { description: ERRO_NAO_PERMITIDO });
   }
 
-  async function handleRemover(id: string) {
-    const ok = await removerNotificacao(id);
-    if (ok) toast.success("Notificação resolvida");
-    else
+  // U-126: arquivar e reversivel — oferece "Desfazer" no proprio toast em vez de
+  // exigir confirmacao antes de uma acao que da para voltar atras.
+  async function handleRemover(notificacao: Notificacao) {
+    const ok = await removerNotificacao(notificacao.id);
+    if (!ok) {
       toast.error("Não foi possível resolver a notificação", { description: ERRO_NAO_PERMITIDO });
+      return;
+    }
+    toast.success("Notificação resolvida", {
+      action: {
+        label: t("experiencia.desfazer"),
+        onClick: async () => {
+          const voltou = await reabrirNotificacao(notificacao);
+          if (voltou) toast.success(t("experiencia.acaoDesfeita"));
+          else toast.error(t("experiencia.falhaDesfazer"));
+        },
+      },
+    });
   }
 
   async function handleLimpar() {
@@ -343,7 +359,7 @@ export default function NotificationsPage() {
                       onToggle={() => setExpandida(expandida === n.id ? null : n.id)}
                       onMarcar={() => handleMarcarComoLida(n.id)}
                       podeReconhecerAlerta={podeReconhecerAlerta}
-                      onRemover={() => handleRemover(n.id)}
+                      onRemover={() => handleRemover(n)}
                     />
                   ))}
                 </AnimatePresence>

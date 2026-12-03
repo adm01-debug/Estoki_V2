@@ -222,12 +222,9 @@ export function initPerformanceTracking(): void {
     }, 0);
   });
 
-  // Track SPA navigation (se usar React Router ou similar)
-  const originalPushState = history.pushState;
-  history.pushState = function (...args) {
-    originalPushState.apply(this, args);
-    analytics.pageView(window.location.pathname, document.title);
-  };
+  // U-164: a navegação de SPA é emitida pelo AppLayout (useRouteSideEffects), com o
+  // pathname do router. O monkey-patch de history.pushState que ficava aqui nunca
+  // rodava (initPerformanceTracking não tem chamador) e perdia navegação por POP.
 }
 
 // Flush eventos antes de fechar página

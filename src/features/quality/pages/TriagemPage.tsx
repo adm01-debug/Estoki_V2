@@ -47,6 +47,9 @@ import { useTriagens } from "../hooks/useTriagens";
 import { BasePageTemplate } from "@/components/templates/BasePageTemplate";
 import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
 import { haptics } from "@/utils/haptics";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useSelecaoPersistida } from "@/hooks/useSelecaoPersistida";
+import { useTranslation } from "react-i18next";
 
 // Modularized Components & Helpers
 import { TriagemStatsCards } from "../components/formulario/TriagemStatsCards";
@@ -59,9 +62,11 @@ type SortOrder = "data" | "resultado";
 
 export default function TriagemPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { triagens, isLoading, error, createTriagem, updateTriagem, refetch } = useTriagens();
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  // U-144: a selecao sobrevive a ida e volta ao detalhe da triagem.
+  const [selectedIds, setSelectedIds] = useSelecaoPersistida("selecao:triagem");
   const toggleSelection = (id: string) => {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
@@ -74,7 +79,8 @@ export default function TriagemPage() {
   const [statusFilter, setStatusFilter] = useState<string>(searchParams.get("status") || "todos");
   const [sortOrder, setSortOrder] = useState<SortOrder>("data");
   const [currentPage, setCurrentPage] = useState(parseInt(searchParams.get("page") || "1"));
-  const [zenMode, setZenMode] = useState(false);
+  // U-142: o modo foco e preferencia do operador — sobrevive ao recarregar.
+  const [zenMode, setZenMode] = useLocalStorage("triagem-modo-foco", false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const {
@@ -91,6 +97,15 @@ export default function TriagemPage() {
       bindPullRefresh(containerRef.current);
     }
   }, [bindPullRefresh]);
+
+  useEffect(() => {
+    if (!zenMode) return;
+    const sair = (evento: KeyboardEvent) => {
+      if (evento.key === "Escape") setZenMode(false);
+    };
+    window.addEventListener("keydown", sair);
+    return () => window.removeEventListener("keydown", sair);
+  }, [zenMode, setZenMode]);
 
   const filteredAndSortedItems = useMemo(() => {
     const filtered = (items as any[]).filter((item) => {
@@ -137,13 +152,28 @@ export default function TriagemPage() {
     return filteredAndSortedItems.slice(start, start + ITEMS_PER_PAGE);
   }, [filteredAndSortedItems, currentPage]);
 
+  // U-143: mudar de pagina e navegacao de verdade (replace: false), para o Voltar
+  // devolver a pagina anterior; digitar filtro continua substituindo a entrada.
+  const paginaAnterior = useRef(currentPage);
   useEffect(() => {
     const params = new URLSearchParams();
     if (searchTerm) params.set("q", searchTerm);
     if (statusFilter && statusFilter !== "todos") params.set("status", statusFilter);
     if (currentPage > 1) params.set("page", currentPage.toString());
-    setSearchParams(params, { replace: true });
-  }, [searchTerm, statusFilter, currentPage, setSearchParams]);
+
+    const paginaMudou = paginaAnterior.current !== currentPage;
+    paginaAnterior.current = currentPage;
+
+    // Sem isso, voltar no historico empilharia a mesma URL de novo.
+    if (params.toString() === searchParams.toString()) return;
+    setSearchParams(params, { replace: !paginaMudou });
+  }, [searchTerm, statusFilter, currentPage, searchParams, setSearchParams]);
+
+  // Voltar/avancar no historico tem de mover a lista junto com a URL.
+  const paginaDaUrl = parseInt(searchParams.get("page") || "1");
+  useEffect(() => {
+    setCurrentPage((atual) => (atual === paginaDaUrl ? atual : paginaDaUrl));
+  }, [paginaDaUrl]);
 
   const stats = useMemo(() => {
     const emAndamento = (items as any[]).filter((i) => !i.data_fim).length;
@@ -283,6 +313,12 @@ export default function TriagemPage() {
         }
       >
         <div ref={containerRef} className="relative space-y-6">
+          {/* U-142: quem liga o modo foco precisa saber como sair dele. */}
+          {zenMode && (
+            <Badge variant="secondary" className="text-[10px] font-bold tracking-wider uppercase">
+              {t("experiencia.modoFoco.chip")}
+            </Badge>
+          )}
           <AnimatePresence>
             {selectedIds.length > 0 && (
               <motion.div

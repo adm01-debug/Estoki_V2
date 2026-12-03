@@ -1,5 +1,5 @@
 import { Suspense, lazy } from "react";
-import { Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
 import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
 import { LoadingFallback } from "@/components/common/LoadingFallback";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
@@ -247,6 +247,17 @@ export const wmsRoutes = (
           </RouteErrorBoundary>
         }
       />
+      {/* U-014: a execucao da coleta tem URL propria, para recarregar e voltar sem perder a tarefa. */}
+      <Route
+        path="picking/:taskId"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <PickingPage />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
       <Route
         path="putaway"
         element={
@@ -345,16 +356,9 @@ export const wmsRoutes = (
           </RouteErrorBoundary>
         }
       />
-      <Route
-        path="formulario-triagem"
-        element={
-          <RouteErrorBoundary>
-            <Suspense fallback={<RouteLoadingFallback type="form" />}>
-              <FormularioTriagem />
-            </Suspense>
-          </RouteErrorBoundary>
-        }
-      />
+      {/* U-146: laudo sem :id nao tem o que mostrar — volta para a lista em vez
+          de abrir uma tela vazia que suja o historico. A entrada real e triagem/:id. */}
+      <Route path="formulario-triagem" element={<Navigate to="/triagem" replace />} />
     </Route>
     {/* Sem papel: /setor-conserto ficou fora da etapa 112 porque a policy de escrita de
         recuperacao_materiais nao foi apurada; blindar sem apurar trancaria quem hoje usa. */}

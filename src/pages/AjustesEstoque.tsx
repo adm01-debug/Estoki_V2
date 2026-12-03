@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { SEO } from "@/components/common/SEO";
+import { LeaveGuard } from "@/components/common/LeaveGuard";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -178,6 +179,15 @@ export default function AjustesEstoquePage() {
         description="Ajustes de estoque com aprovação, motivo e trilha de auditoria."
       />
       <AppLayout title="Ajustes de Estoque" showBack>
+        {/* U-123: ajuste meio preenchido no dialogo nao se perde por F5 ou fechar a aba. */}
+        <LeaveGuard
+          hasChanges={
+            isDialogOpen &&
+            (newAdj.produto_id !== "" ||
+              newAdj.quantidade_nova !== 0 ||
+              newAdj.observacoes.trim() !== "")
+          }
+        />
         <PageTransition>
           <div className="space-y-6 p-4">
             <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">

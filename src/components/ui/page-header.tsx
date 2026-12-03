@@ -1,8 +1,8 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Plus } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Plus } from "lucide-react";
+import { BackButton } from "@/components/molecules/navigation/BackButton";
 
 interface PageHeaderProps {
   title: string;
@@ -23,21 +23,14 @@ export function PageHeader({
   className,
   children,
 }: PageHeaderProps) {
-  const navigate = useNavigate();
   return (
     <div className={cn("flex flex-col gap-4 pb-6", className)}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          {backUrl && (
-            <Button
-              aria-label="Voltar"
-              variant="ghost"
-              size="icon"
-              onClick={() => navigate(backUrl)}
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-          )}
+          {/* U-002: volta pelo historico quando ha de onde voltar (history.state.idx);
+              `backUrl` passa a ser fallback. O `navigate(backUrl)` anterior empilhava
+              uma entrada nova e deixava o botao voltar do navegador em loop. */}
+          {backUrl && <BackButton fallbackPath={backUrl} />}
           <div>
             <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
             {description && <p className="text-muted-foreground">{description}</p>}

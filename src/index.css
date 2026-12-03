@@ -636,3 +636,19 @@
 :focus:not(:focus-visible) {
   outline: none;
 }
+
+/* U-107 — Escala de tipografia (acessibilidade)
+   O atributo `data-font-scale` e escrito no <html> por src/lib/fontScale.ts.
+   Tudo o que o Tailwind mede em `rem` acompanha; medidas em `px` (ainda o caso
+   da largura da sidebar) nao acompanham ate a U-106 converte-las. */
+html {
+  font-size: 16px;
+}
+
+html[data-font-scale="lg"] {
+  font-size: 18px;
+}
+
+html[data-font-scale="xl"] {
+  font-size: 20px;
+}

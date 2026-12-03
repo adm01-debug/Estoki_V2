@@ -206,5 +206,152 @@
     "notifyEmail": "E-mail",
     "notifyPush": "Push",
     "notifyWithoutChannel": "E-mail e push ficam gravados como preferência: ainda não existe envio implementado, então ligá-los não dispara mensagem."
+  },
+  "layout": {
+    "anuncioNavegacao": "Navegou para {{pagina}}",
+    "menuNavegacao": "Menu de navegação",
+    "rotasRecentes": "Rotas recentes",
+    "semRotasRecentes": "Nenhuma rota recente",
+    "expandirSidebar": "Expandir menu lateral",
+    "recolherSidebar": "Recolher menu lateral"
+  },
+  "navegacao": {
+    "voltar": "Voltar",
+    "voltarPara": "Voltar para {{destino}}",
+    "voltarTelaAnterior": "Voltar para tela anterior",
+    "hub": "Hub",
+    "acoesRapidas": "Ações rápidas",
+    "fecharAcoesRapidas": "Fechar ações rápidas",
+    "navegacaoMobile": "Navegação mobile",
+    "trilha": "Trilha de navegação",
+    "paginaInicial": "Página inicial",
+    "detalhes": "Detalhes",
+    "mostrarCaminhoOculto": "Mostrar os caminhos ocultos",
+    "etapas": "Etapas do fluxo",
+    "etapaAtual": "Etapa {{atual}} de {{total}}",
+    "irParaEtapa": "Ir para a etapa {{etapa}}",
+    "somNavegacao": "Som ao navegar",
+    "somNavegacaoDescricao": "Toca um som curto ao abrir uma tela pelo menu",
+    "destinos": {
+      "inicio": "Início",
+      "dashboard": "Dashboard",
+      "recebimento": "Recebimento",
+      "triagem": "Triagem",
+      "estoque": "Estoque",
+      "inventario": "Inventário",
+      "clientes": "Clientes",
+      "armazens": "Armazéns",
+      "pedidos": "Pedidos"
+    }
+  },
+  "acessibilidade": {
+    "atalhos": {
+      "titulo": "Atalhos de teclado",
+      "subtitulo": "Navegue sem sair do teclado",
+      "fechar": "Fechar atalhos",
+      "inicio": "Ir para Início",
+      "dashboard": "Ir para Dashboard",
+      "recebimento": "Ir para Recebimento",
+      "triagem": "Ir para Triagem",
+      "estoque": "Ir para Estoque",
+      "auditoria": "Ir para Auditoria",
+      "scanner": "Abrir Scanner",
+      "buscaRapida": "Busca rápida",
+      "voltar": "Voltar para a tela anterior",
+      "painelAtalhos": "Abrir este painel de atalhos"
+    },
+    "gestos": {
+      "voltar": "Arraste da borda esquerda para a direita para voltar"
+    },
+    "categorias": {
+      "navegacao": "Navegação",
+      "acoes": "Ações",
+      "ajuda": "Ajuda",
+      "gestos": "Gestos"
+    },
+    "etapas": {
+      "atual": "Etapa {{atual}} de {{total}}: {{rotulo}}",
+      "progresso": "Progresso das etapas"
+    },
+    "fonte": {
+      "rotulo": "Tamanho do texto",
+      "descricao": "Aumenta o texto de todo o sistema, sem usar o zoom do navegador.",
+      "confortavel": "Confortável",
+      "grande": "Grande",
+      "muitoGrande": "Muito grande"
+    }
+  },
+  "fluxo": {
+    "fila": {
+      "proximo": "Próximo item: {{item}}",
+      "vazia": "A fila está vazia — nenhum item pendente.",
+      "voltarLista": "Voltar para a lista"
+    },
+    "lista": {
+      "rascunhoLocal": "Rascunho neste aparelho",
+      "retomar": "Retomar"
+    },
+    "pendencias": {
+      "titulo": "Falta {{count}} item para avançar",
+      "titulo_other": "Faltam {{count}} itens para avançar",
+      "volume": "Conferir o volume {{numero}}",
+      "amostragem": "Confirmar a amostragem estatística",
+      "fotos": "Adicionar foto geral e foto da etiqueta"
+    },
+    "picking": {
+      "abrirScanner": "Abrir o leitor de código",
+      "tituloScanner": "Ler o código do produto",
+      "tituloDivergencia": "Registrar divergência de quantidade?",
+      "descricaoDivergencia": "Você coletou {{coletado}} de {{pedido}} unidades. Confirmar grava a tarefa como divergência.",
+      "confirmarDivergencia": "Registrar divergência",
+      "corrigirQuantidade": "Corrigir a quantidade",
+      "avisoDivergencia": "Diferente da quantidade pedida ({{pedido}}). Ao confirmar, será registrada uma divergência.",
+      "divergenciaRegistrada": "Divergência registrada: {{coletado}} de {{pedido}} unidades.",
+      "proximaPosicao": "Próxima posição da rota: {{posicao}}",
+      "descricaoScanner": "Aponte a câmera para o código do produto. Esperado: {{esperado}}."
+    },
+    "rascunho": {
+      "titulo": "Há um preenchimento não enviado",
+      "descricao": "Salvo neste aparelho em {{quando}}.",
+      "retomar": "Retomar",
+      "comecarDeNovo": "Começar de novo"
+    },
+    "revisao": {
+      "titulo": "Revisão antes de confirmar",
+      "legenda": "Comparação entre o que foi conferido e o que era esperado",
+      "campo": "Campo",
+      "conferido": "Conferido / esperado",
+      "delta": "Diferença",
+      "quantidade": "Quantidade",
+      "peso": "Peso",
+      "embalagem": "Embalagem",
+      "volumes": "Volumes conferidos"
+    }
+  },
+  "experiencia": {
+    "desfazer": "Desfazer",
+    "acaoDesfeita": "Ação desfeita",
+    "falhaDesfazer": "Não foi possível desfazer",
+    "modoFoco": {
+      "chip": "Modo foco · Esc para sair"
+    },
+    "tour": {
+      "abrira": "Isso vai abrir {{rota}}"
+    },
+    "naoEncontrado": {
+      "titulo": "Página não encontrada",
+      "descricao": "O endereço que você abriu não existe neste sistema.",
+      "quisDizer": "Você quis dizer:",
+      "inicio": "Início",
+      "dashboard": "Dashboard",
+      "buscar": "Buscar"
+    },
+    "acessoNegado": {
+      "titulo": "Acesso negado",
+      "descricao": "Você não tem permissão para acessar esta página.",
+      "papelExigido": "Papel necessário: {{papel}}",
+      "entrar": "Fazer login",
+      "inicio": "Início"
+    }
   }
 }

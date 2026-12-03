@@ -1,6 +1,7 @@
 import { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { GlobalLoadingBar } from "@/components/common/GlobalLoadingBar";
+import { RestauradorDeScroll } from "@/components/common/RestauradorDeScroll";
 import { AppProviders } from "@/components/common/AppProviders";
 import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
 import AppLayout from "./components/layout/AppLayout";
@@ -21,6 +22,7 @@ const App = () => (
   <AppProviders>
     <BrowserRouter>
       <GlobalLoadingBar />
+      <RestauradorDeScroll />
       <Routes>
         {publicRoutes}
 
@@ -62,7 +64,10 @@ const App = () => (
             path="hub"
             element={
               <RouteErrorBoundary>
-                <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
+                {/* U-063: o Hub nao e um dashboard de KPIs — e um cabecalho + 3 cards
+                    (src/pages/Hub.tsx:143). O skeleton "hub" existe desde
+                    RouteLoadingFallback.tsx:34 e e o que corresponde ao layout real. */}
+                <Suspense fallback={<RouteLoadingFallback type="hub" />}>
                   <Hub />
                 </Suspense>
               </RouteErrorBoundary>

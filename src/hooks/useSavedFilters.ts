@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { t } from "i18next";
 
 export interface SavedFilter {
   id: string;
@@ -105,13 +106,31 @@ export function useSavedFilters(entityType: string) {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
+      // U-126: guarda o filtro antes do delete para poder recriar no "Desfazer".
+      const removido = filters.find((f) => f.id === id);
       const { error } = await (supabase.from("saved_filters" as any) as any).delete().eq("id", id);
 
       if (error) throw error;
+      return removido;
     },
-    onSuccess: () => {
+    onSuccess: (removido) => {
       queryClient.invalidateQueries({ queryKey });
-      toast.success("Filtro removido!");
+      toast.success("Filtro removido!", {
+        action: removido
+          ? {
+              label: t("experiencia.desfazer"),
+              onClick: () =>
+                saveMutation.mutate({
+                  name: removido.name,
+                  filters: removido.filters,
+                  description: removido.description,
+                  icon: removido.icon,
+                  color: removido.color,
+                  is_shared: removido.is_shared,
+                }),
+            }
+          : undefined,
+      });
     },
   });
 

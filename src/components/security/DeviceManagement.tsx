@@ -180,6 +180,7 @@ export const DeviceManagement: React.FC = () => {
                       <span className="text-sm text-muted-foreground">Confiável</span>
                       <Switch
                         aria-label="Marcar dispositivo como confiável"
+                        disabled={toggleTrustMutation.isPending}
                         checked={device.is_trusted || false}
                         onCheckedChange={(checked) =>
                           toggleTrustMutation.mutate({ deviceId: device.id, isTrusted: checked })
@@ -190,6 +191,7 @@ export const DeviceManagement: React.FC = () => {
                       <AlertDialogTrigger asChild>
                         <Button
                           aria-label="Revogar dispositivo"
+                          disabled={removeDeviceMutation.isPending}
                           variant="ghost"
                           size="icon"
                           className="text-destructive hover:text-destructive"
@@ -208,6 +210,7 @@ export const DeviceManagement: React.FC = () => {
                         <AlertDialogFooter>
                           <AlertDialogCancel>Cancelar</AlertDialogCancel>
                           <AlertDialogAction
+                            disabled={removeDeviceMutation.isPending}
                             onClick={() => removeDeviceMutation.mutate(device.id)}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                           >

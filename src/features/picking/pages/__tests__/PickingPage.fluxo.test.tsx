@@ -1,0 +1,199 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
+import "@testing-library/jest-dom";
+import i18n from "@/i18n";
+
+const { estado, navigateMock, startTaskMock, finishTaskMock } = vi.hoisted(() => ({
+  estado: { taskId: undefined as string | undefined },
+  navigateMock: vi.fn(),
+  startTaskMock: vi.fn(),
+  finishTaskMock: vi.fn(),
+}));
+
+vi.mock("react-router-dom", async () => {
+  const real = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
+  return {
+    ...real,
+    useNavigate: () => navigateMock,
+    useParams: () => ({ taskId: estado.taskId }),
+  };
+});
+
+vi.mock("@/components/layout/AppLayout", () => ({
+  AppLayout: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
+}));
+vi.mock("@/components/layout/PageTransition", () => ({
+  PageTransition: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
+}));
+vi.mock("@/components/common/LeaveGuard", () => ({ LeaveGuard: () => null }));
+vi.mock("@/components/scanner/BarcodeScanner", () => ({ BarcodeScanner: () => null }));
+vi.mock("@/hooks/useSpeechRecognition", () => ({
+  useSpeechRecognition: () => ({
+    transcript: "",
+    isListening: false,
+    start: vi.fn(),
+    stop: vi.fn(),
+    isSupported: false,
+  }),
+}));
+
+const tarefas = [
+  {
+    id: "t-corredor-10",
+    tipo: "picking",
+    status: "pendente",
+    prioridade: "media",
+    produto_id: "p-1",
+    produto_nome: "Camiseta",
+    produto_sku: "SKU-1",
+    posicao_origem_id: "pos-1",
+    posicao_origem_codigo: "A-10-01",
+    quantidade: 5,
+    quantidade_executada: 0,
+    zona: "A",
+  },
+  {
+    id: "t-corredor-2",
+    tipo: "picking",
+    status: "pendente",
+    prioridade: "media",
+    produto_id: "p-2",
+    produto_nome: "Caneca",
+    produto_sku: "SKU-2",
+    posicao_origem_id: "pos-2",
+    posicao_origem_codigo: "A-02-01",
+    quantidade: 3,
+    quantidade_executada: 0,
+    zona: "A",
+  },
+  {
+    id: "t-critica",
+    tipo: "picking",
+    status: "pendente",
+    prioridade: "critica",
+    produto_id: "p-3",
+    produto_nome: "Boné",
+    produto_sku: "SKU-3",
+    posicao_origem_id: "pos-3",
+    posicao_origem_codigo: "Z-99-01",
+    quantidade: 1,
+    quantidade_executada: 0,
+    zona: "Z",
+  },
+];
+
+vi.mock("../../hooks/usePicking", () => ({
+  usePicking: () => ({
+    tasks: tarefas,
+    isLoading: false,
+    error: null,
+    refetch: vi.fn(),
+    startTask: startTaskMock,
+    finishTask: finishTaskMock,
+  }),
+}));
+
+const PickingPage = (await import("../PickingPage")).default;
+
+function renderizar() {
+  return render(
+    <MemoryRouter>
+      <PickingPage />
+    </MemoryRouter>
+  );
+}
+
+describe("PickingPage — fluxo de coleta", () => {
+  beforeAll(async () => {
+    await i18n.changeLanguage("pt-BR");
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    estado.taskId = undefined;
+  });
+
+  it("U-148: ordena a fila por prioridade e depois pela rota (corredor numerico)", () => {
+    renderizar();
+    const nomes = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    expect(nomes).toEqual(["Boné", "Caneca", "Camiseta"]);
+  });
+
+  it("U-148: mostra a proxima posicao da rota no card", () => {
+    renderizar();
+    expect(screen.getByText("Próxima posição da rota: A-02-01")).toBeInTheDocument();
+    expect(screen.getByText("Próxima posição da rota: A-10-01")).toBeInTheDocument();
+  });
+
+  it("U-014: iniciar a tarefa navega para a URL da execucao", async () => {
+    startTaskMock.mockResolvedValue(undefined);
+    renderizar();
+
+    await userEvent.click(screen.getAllByRole("button", { name: /Iniciar/ })[0]);
+
+    await waitFor(() => expect(startTaskMock).toHaveBeenCalledWith("t-critica"));
+    expect(navigateMock).toHaveBeenCalledWith("/picking/t-critica");
+  });
+
+  it("U-014: a execucao vem do :taskId da rota, nao de estado local", () => {
+    estado.taskId = "t-corredor-2";
+    renderizar();
+    expect(screen.getByText("TAREFA EM ANDAMENTO")).toBeInTheDocument();
+    expect(screen.getByText("Caneca")).toBeInTheDocument();
+  });
+
+  it("U-007: a execucao nao repete o botao Voltar para lista", () => {
+    estado.taskId = "t-corredor-2";
+    renderizar();
+    expect(screen.queryByRole("button", { name: /Voltar para lista/i })).not.toBeInTheDocument();
+  });
+
+  it("U-135: quantidade diferente da pedida pede confirmacao de divergencia", async () => {
+    estado.taskId = "t-corredor-2";
+    finishTaskMock.mockResolvedValue(undefined);
+    renderizar();
+
+    await userEvent.type(screen.getByLabelText("Validar Produto (Scan)"), "SKU-2");
+    await userEvent.type(screen.getByLabelText("Quantidade Coletada"), "2");
+
+    expect(screen.getByText(/Diferente da quantidade pedida \(3\)/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: /Confirmar Coleta/ }));
+
+    // Nao grava direto: abre o dialogo de divergencia.
+    expect(finishTaskMock).not.toHaveBeenCalled();
+    expect(await screen.findByText(/Registrar divergência de quantidade\?/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Registrar divergência" }));
+    await waitFor(() => expect(finishTaskMock).toHaveBeenCalledWith("t-corredor-2", 2));
+  });
+
+  it("U-135: quantidade igual a pedida grava sem dialogo", async () => {
+    estado.taskId = "t-corredor-2";
+    finishTaskMock.mockResolvedValue(undefined);
+    renderizar();
+
+    await userEvent.type(screen.getByLabelText("Validar Produto (Scan)"), "SKU-2");
+    await userEvent.type(screen.getByLabelText("Quantidade Coletada"), "3");
+    await userEvent.click(screen.getByRole("button", { name: /Confirmar Coleta/ }));
+
+    await waitFor(() => expect(finishTaskMock).toHaveBeenCalledWith("t-corredor-2", 3));
+    expect(screen.queryByText(/Registrar divergência de quantidade\?/)).not.toBeInTheDocument();
+  });
+
+  it("U-138: ao concluir, oferece o proximo item da fila", async () => {
+    estado.taskId = "t-corredor-2";
+    finishTaskMock.mockResolvedValue(undefined);
+    renderizar();
+
+    await userEvent.type(screen.getByLabelText("Validar Produto (Scan)"), "SKU-2");
+    await userEvent.type(screen.getByLabelText("Quantidade Coletada"), "3");
+    await userEvent.click(screen.getByRole("button", { name: /Confirmar Coleta/ }));
+
+    const proximo = await screen.findByRole("button", { name: /Próximo item:/ });
+    await userEvent.click(proximo);
+    expect(navigateMock).toHaveBeenCalledWith("/picking/t-critica", { replace: true });
+  });
+});

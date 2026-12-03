@@ -206,5 +206,152 @@
     "notifyEmail": "Email",
     "notifyPush": "Push",
     "notifyWithoutChannel": "Email and push are stored as preferences only: no delivery is implemented yet, so turning them on sends nothing."
+  },
+  "layout": {
+    "anuncioNavegacao": "Navigated to {{pagina}}",
+    "menuNavegacao": "Navigation menu",
+    "rotasRecentes": "Recent pages",
+    "semRotasRecentes": "No recent pages",
+    "expandirSidebar": "Expand side menu",
+    "recolherSidebar": "Collapse side menu"
+  },
+  "navegacao": {
+    "voltar": "Back",
+    "voltarPara": "Back to {{destino}}",
+    "voltarTelaAnterior": "Back to previous screen",
+    "hub": "Hub",
+    "acoesRapidas": "Quick actions",
+    "fecharAcoesRapidas": "Close quick actions",
+    "navegacaoMobile": "Mobile navigation",
+    "trilha": "Breadcrumb",
+    "paginaInicial": "Home page",
+    "detalhes": "Details",
+    "mostrarCaminhoOculto": "Show hidden path",
+    "etapas": "Flow steps",
+    "etapaAtual": "Step {{atual}} of {{total}}",
+    "irParaEtapa": "Go to step {{etapa}}",
+    "somNavegacao": "Navigation sound",
+    "somNavegacaoDescricao": "Plays a short sound when opening a screen from the menu",
+    "destinos": {
+      "inicio": "Home",
+      "dashboard": "Dashboard",
+      "recebimento": "Receiving",
+      "triagem": "Sorting",
+      "estoque": "Stock",
+      "inventario": "Inventory",
+      "clientes": "Customers",
+      "armazens": "Warehouses",
+      "pedidos": "Orders"
+    }
+  },
+  "acessibilidade": {
+    "atalhos": {
+      "titulo": "Keyboard shortcuts",
+      "subtitulo": "Get around without leaving the keyboard",
+      "fechar": "Close shortcuts",
+      "inicio": "Go to Home",
+      "dashboard": "Go to Dashboard",
+      "recebimento": "Go to Receiving",
+      "triagem": "Go to Sorting",
+      "estoque": "Go to Stock",
+      "auditoria": "Go to Audit log",
+      "scanner": "Open Scanner",
+      "buscaRapida": "Quick search",
+      "voltar": "Back to the previous screen",
+      "painelAtalhos": "Open this shortcuts panel"
+    },
+    "gestos": {
+      "voltar": "Swipe from the left edge to the right to go back"
+    },
+    "categorias": {
+      "navegacao": "Navigation",
+      "acoes": "Actions",
+      "ajuda": "Help",
+      "gestos": "Gestures"
+    },
+    "etapas": {
+      "atual": "Step {{atual}} of {{total}}: {{rotulo}}",
+      "progresso": "Step progress"
+    },
+    "fonte": {
+      "rotulo": "Text size",
+      "descricao": "Enlarges text across the whole system, without browser zoom.",
+      "confortavel": "Comfortable",
+      "grande": "Large",
+      "muitoGrande": "Extra large"
+    }
+  },
+  "fluxo": {
+    "fila": {
+      "proximo": "Next item: {{item}}",
+      "vazia": "The queue is empty — nothing pending.",
+      "voltarLista": "Back to list"
+    },
+    "lista": {
+      "rascunhoLocal": "Draft on this device",
+      "retomar": "Resume"
+    },
+    "pendencias": {
+      "titulo": "{{count}} item left before you can continue",
+      "titulo_other": "{{count}} items left before you can continue",
+      "volume": "Check volume {{numero}}",
+      "amostragem": "Confirm the statistical sampling",
+      "fotos": "Add an overall photo and a label photo"
+    },
+    "picking": {
+      "abrirScanner": "Open the barcode reader",
+      "tituloScanner": "Scan the product code",
+      "tituloDivergencia": "Record a quantity discrepancy?",
+      "descricaoDivergencia": "You picked {{coletado}} of {{pedido}} units. Confirming saves the task as a discrepancy.",
+      "confirmarDivergencia": "Record discrepancy",
+      "corrigirQuantidade": "Fix the quantity",
+      "avisoDivergencia": "Different from the requested quantity ({{pedido}}). Confirming will record a discrepancy.",
+      "divergenciaRegistrada": "Discrepancy recorded: {{coletado}} of {{pedido}} units.",
+      "proximaPosicao": "Next location on the route: {{posicao}}",
+      "descricaoScanner": "Point the camera at the product code. Expected: {{esperado}}."
+    },
+    "rascunho": {
+      "titulo": "There is an unsent draft",
+      "descricao": "Saved on this device at {{quando}}.",
+      "retomar": "Resume",
+      "comecarDeNovo": "Start over"
+    },
+    "revisao": {
+      "titulo": "Review before confirming",
+      "legenda": "What was checked compared with what was expected",
+      "campo": "Field",
+      "conferido": "Checked / expected",
+      "delta": "Difference",
+      "quantidade": "Quantity",
+      "peso": "Weight",
+      "embalagem": "Packaging",
+      "volumes": "Volumes checked"
+    }
+  },
+  "experiencia": {
+    "desfazer": "Undo",
+    "acaoDesfeita": "Action undone",
+    "falhaDesfazer": "Could not undo",
+    "modoFoco": {
+      "chip": "Focus mode · press Esc to exit"
+    },
+    "tour": {
+      "abrira": "This will open {{rota}}"
+    },
+    "naoEncontrado": {
+      "titulo": "Page not found",
+      "descricao": "The address you opened does not exist in this system.",
+      "quisDizer": "Did you mean:",
+      "inicio": "Home",
+      "dashboard": "Dashboard",
+      "buscar": "Search"
+    },
+    "acessoNegado": {
+      "titulo": "Access denied",
+      "descricao": "You do not have permission to access this page.",
+      "papelExigido": "Required role: {{papel}}",
+      "entrar": "Sign in",
+      "inicio": "Home"
+    }
   }
 }

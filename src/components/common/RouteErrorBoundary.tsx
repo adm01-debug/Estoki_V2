@@ -1,9 +1,12 @@
-import React, { useMemo } from "react";
+import React, { useEffect } from "react";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { AlertTriangle, RefreshCw, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useNavigate, useLocation } from "react-router-dom";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { BackButton } from "@/components/molecules/navigation/BackButton";
+import { trackEvent } from "@/lib/analytics";
 
 interface RouteErrorFallbackProps {
   error?: Error;
@@ -12,6 +15,15 @@ interface RouteErrorFallbackProps {
 function RouteErrorFallback({ error }: RouteErrorFallbackProps) {
   const navigate = useNavigate();
   const location = useLocation();
+
+  // U-168: rota que estourou + mensagem, para medir onde a navegacao quebra.
+  useEffect(() => {
+    trackEvent(
+      "navegacao",
+      "nav_route_error",
+      `${location.pathname}: ${error?.message ?? "sem mensagem"}`
+    );
+  }, [location.pathname, error]);
 
   return (
     <div className="flex min-h-[60vh] items-center justify-center p-4">
@@ -35,7 +47,11 @@ function RouteErrorFallback({ error }: RouteErrorFallbackProps) {
             </div>
           )}
 
-          <div className="flex flex-wrap gap-2 pt-2">
+          <div className="flex flex-wrap items-center gap-2 pt-2">
+            {/* U-145: sem "Voltar" o erro de rota era um beco sem saida. */}
+            <TooltipProvider>
+              <BackButton variant="outline" fallbackPath="/" />
+            </TooltipProvider>
             <Button
               onClick={() => window.location.reload()}
               variant="outline"

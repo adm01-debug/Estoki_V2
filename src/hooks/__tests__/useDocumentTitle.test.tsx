@@ -40,8 +40,11 @@ describe("useDocumentTitle", () => {
     const src = readFileSync(join(process.cwd(), "src/components/layout/AppLayout.tsx"), "utf8");
 
     expect(src).toContain('from "@/hooks/useDocumentTitle"');
+    // U-097: o título passou a vir do rótulo da rota (a instância externa nunca recebe `title`),
+    // e só a instância não aninhada publica.
     expect(src).toMatch(
-      /useDocumentTitle\(isNested \? undefined : title \? `\$\{title\} · \$\{APP_NAME\}` : APP_NAME\)/
+      /const tituloDocumento = rotuloRota \? `\$\{rotuloRota\} · \$\{APP_NAME\}` : APP_NAME;/
     );
+    expect(src).toMatch(/useDocumentTitle\(isNested \? undefined : tituloDocumento\)/);
   });
 });

@@ -37,6 +37,14 @@ import {
   Tag,
   Zap,
   Flag,
+  LayoutGrid,
+  HeartPulse,
+  Gauge,
+  CircuitBoard,
+  Code2,
+  FileSearch,
+  SlidersHorizontal,
+  ClipboardCheck,
   type LucideIcon,
 } from "lucide-react";
 import type { AppRole } from "@/services/authService";
@@ -68,6 +76,32 @@ export const mobileNavItems: NavItem[] = [
   { path: "/estoque", icon: Warehouse, label: "Estoque", tour: "estoque" },
 ];
 
+/**
+ * Bottom nav por papel. A lista fixa dava "Dashboard" ao operador, que nao e a
+ * tela dele: quem tria passava o dia abrindo a Triagem pelo FAB, dois toques,
+ * enquanto um slot do nav ia para um painel que ele quase nao usa. Sempre 4
+ * itens — `MobileNavigation` fatia 0-2 e 2-4 em volta do FAB.
+ */
+const MOBILE_POR_PAPEL: Record<AppRole, NavItem[]> = {
+  operador: [
+    { path: "/", icon: LayoutDashboard, label: "Início", tour: "inicio" },
+    { path: "/triagem", icon: Search, label: "Triagem", tour: "triagem" },
+    { path: "/recebimento", icon: Package, label: "Receber", tour: "recebimento" },
+    { path: "/estoque", icon: Warehouse, label: "Estoque", tour: "estoque" },
+  ],
+  supervisor: mobileNavItems,
+  admin: mobileNavItems,
+};
+
+/**
+ * Itens do bottom nav para o papel atual. Papel desconhecido (ainda
+ * carregando) cai na lista padrao, para o nav nao piscar vazio.
+ */
+export function mobileNavItemsParaPapel(papel: string | null): NavItem[] {
+  if (!papel) return mobileNavItems;
+  return MOBILE_POR_PAPEL[papel as AppRole] ?? mobileNavItems;
+}
+
 export const fabActions: NavItem[] = [
   { path: "/scanner", icon: QrCode, label: "Scanner" },
   { path: "/triagem", icon: Search, label: "Triagem" },
@@ -77,6 +111,7 @@ export const fabActions: NavItem[] = [
 
 export const sidebarMainItems: NavItem[] = [
   { path: "/", icon: LayoutDashboard, label: "Início", tour: "inicio" },
+  { path: "/hub", icon: LayoutGrid, label: "Hub de Operações", tour: "hub" },
   { path: "/dashboard", icon: BarChart3, label: "Dashboard", tour: "dashboard" },
   {
     path: "/dashboard-realtime",
@@ -150,6 +185,7 @@ export const sidebarGroups: SidebarGroup[] = [
         allowedRoles: ["admin", "supervisor"],
       },
       { path: "/enderecamento", icon: MapPin, label: "Endereçamento Auto" },
+      { path: "/ajustes", icon: SlidersHorizontal, label: "Ajustes de Estoque" },
     ],
   },
   {
@@ -159,6 +195,12 @@ export const sidebarGroups: SidebarGroup[] = [
       { path: "/qualidade", icon: ClipboardList, label: "Qualidade" },
       { path: "/divergencias", icon: AlertTriangle, label: "Divergências" },
       { path: "/triador", icon: ClipboardList, label: "Painel do Triador" },
+      {
+        path: "/formulario-triagem",
+        icon: ClipboardCheck,
+        label: "Formulário de Triagem",
+        allowedRoles: ["operador", "supervisor", "admin"],
+      },
       { path: "/fornecedores", icon: Building2, label: "Qualidade Fornec." },
       { path: "/fornecedores-avancado", icon: Building2, label: "Fornecedores Score" },
       { path: "/trocas", icon: Undo2, label: "Trocas/Devoluções" },
@@ -191,6 +233,12 @@ export const sidebarGroups: SidebarGroup[] = [
         allowedRoles: ["admin", "supervisor"],
       },
       { path: "/inventario", icon: Zap, label: "Inventário Cíclico" },
+      {
+        path: "/inventory/movements",
+        icon: ArrowLeftRight,
+        label: "Movimentações de Estoque",
+        allowedRoles: ["admin", "supervisor"],
+      },
       { path: "/tarefas", icon: ListTodo, label: "Gestão Tarefas" },
       { path: "/alertas", icon: BellRing, label: "Alertas" },
       { path: "/gamificacao", icon: Activity, label: "Gamificação" },
@@ -223,9 +271,15 @@ export const sidebarAdminItems: NavItem[] = [
   { path: "/admin/simulacao", icon: Zap, label: "Simulador de Stress" },
   { path: "/admin/observabilidade", icon: BarChart3, label: "Observabilidade" },
   { path: "/admin/funcionalidades", icon: Flag, label: "Funcionalidades" },
+  { path: "/admin/saude-backend", icon: HeartPulse, label: "Saúde do Backend" },
+  { path: "/admin/telemetria", icon: Gauge, label: "Telemetria" },
+  { path: "/admin/circuit-breakers", icon: CircuitBoard, label: "Circuit Breakers" },
+  { path: "/admin/api", icon: Code2, label: "Portal de APIs" },
+  { path: "/admin/auditoria-critica", icon: FileSearch, label: "Auditoria Crítica" },
 ];
 
 export const sidebarUtilityItems: NavItem[] = [
+  { path: "/configuracoes", icon: Settings, label: "Configurações" },
   { path: "/perfil", icon: UserCircle, label: "Meu Perfil" },
   { path: "/notificacoes", icon: Bell, label: "Notificações" },
   { path: "/ajuda", icon: HelpCircle, label: "Ajuda" },

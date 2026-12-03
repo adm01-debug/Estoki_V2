@@ -10,7 +10,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { User, Palette } from "lucide-react";
+import { User, Palette, Type } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useFontScale } from "@/hooks/useFontScale";
+import { ESCALAS_FONTE, type EscalaFonte } from "@/lib/fontScale";
 
 export interface PreferenciasUsuario {
   nome: string;
@@ -19,6 +22,11 @@ export interface PreferenciasUsuario {
   formatoData: string;
   paginacaoPadrao: number;
   exibirValores: boolean;
+  /**
+   * Som curto ao abrir tela pelo menu. Opt-in (ver `lib/navigation/navPrefs`) e
+   * opcional: config salva antes desta preferencia nao tem o campo.
+   */
+  navSound?: boolean;
 }
 
 interface Props {
@@ -28,7 +36,17 @@ interface Props {
   onThemeChange: (v: "light" | "dark" | "system") => void;
 }
 
+const ROTULO_ESCALA: Record<EscalaFonte, string> = {
+  md: "acessibilidade.fonte.confortavel",
+  lg: "acessibilidade.fonte.grande",
+  xl: "acessibilidade.fonte.muitoGrande",
+};
+
 export function PreferenciasCard({ preferencias, theme, onChange, onThemeChange }: Props) {
+  const { t } = useTranslation();
+  // U-107: aplica na hora, como o tema — nao depende do "Salvar" da pagina.
+  const { escala, definirEscala } = useFontScale();
+
   return (
     <Card>
       <CardHeader className="pb-3">
@@ -109,6 +127,25 @@ export function PreferenciasCard({ preferencias, theme, onChange, onThemeChange 
             </SelectContent>
           </Select>
         </div>
+        <div className="space-y-2">
+          <Label htmlFor="escala-de-texto" className="flex items-center gap-2 text-sm">
+            <Type className="h-4 w-4" aria-hidden="true" />
+            {t("acessibilidade.fonte.rotulo")}
+          </Label>
+          <Select value={escala} onValueChange={(v: EscalaFonte) => definirEscala(v)}>
+            <SelectTrigger id="escala-de-texto">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {ESCALAS_FONTE.map((valor) => (
+                <SelectItem key={valor} value={valor}>
+                  {t(ROTULO_ESCALA[valor])}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">{t("acessibilidade.fonte.descricao")}</p>
+        </div>
         <Separator />
         <div className="flex items-center justify-between">
           <div>
@@ -119,6 +156,18 @@ export function PreferenciasCard({ preferencias, theme, onChange, onThemeChange 
             aria-label="Exibir Valores"
             checked={preferencias.exibirValores}
             onCheckedChange={(c) => onChange({ exibirValores: c })}
+          />
+        </div>
+        <Separator />
+        <div className="flex items-center justify-between">
+          <div>
+            <span className="text-sm font-medium">{t("navegacao.somNavegacao")}</span>
+            <p className="text-xs text-muted-foreground">{t("navegacao.somNavegacaoDescricao")}</p>
+          </div>
+          <Switch
+            aria-label={t("navegacao.somNavegacao")}
+            checked={preferencias.navSound ?? false}
+            onCheckedChange={(c) => onChange({ navSound: c })}
           />
         </div>
       </CardContent>

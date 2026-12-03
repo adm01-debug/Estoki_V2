@@ -171,7 +171,10 @@ export const adminRoutes = (
       path="admin/automacoes"
       element={
         <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
+          {/* U-063: a pagina abre com grade de KPIs e usa DashboardSkeleton no
+              proprio loading (AutomacoesPage.tsx:255); o fallback "table"
+              mostrava uma tabela antes e trocava por um dashboard depois. */}
+          <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
             <ProtectedRoute allowedRoles={["admin"]}>
               <AutomacoesPage />
             </ProtectedRoute>
