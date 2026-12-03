@@ -44,7 +44,7 @@ jobs:
       RP_ID_ALVO: ${{ inputs.rp_id }}
     steps:
       - name: Checkout sem credenciais persistentes
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Conferir autorizacao
