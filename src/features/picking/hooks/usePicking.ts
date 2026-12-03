@@ -4,11 +4,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { pickingService } from "../services/pickingService";
+import { useFilialAtual } from "@/contexts/TenantContext";
 import type { PickingTask } from "../types";
 export type { PickingTask };
 
 export function usePicking(options?: { enableRealtime?: boolean }) {
   const { user } = useAuth();
+  const filialAtual = useFilialAtual();
   const queryClient = useQueryClient();
   const subscriptionRef = useRef<any>(null);
 
@@ -45,8 +47,9 @@ export function usePicking(options?: { enableRealtime?: boolean }) {
     error,
     refetch,
   } = useQuery({
-    queryKey: ["picking-tasks"],
-    queryFn: pickingService.getTasks,
+    // A filial entra na chave: sem isso a troca serve o cache da filial anterior.
+    queryKey: ["picking-tasks", filialAtual],
+    queryFn: () => pickingService.getTasks(filialAtual),
   });
 
   const updateTaskStatus = useMutation({

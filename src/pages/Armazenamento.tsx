@@ -26,6 +26,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { mapearTarefasArmazenagem, TarefaArmazenagem } from "@/lib/filaArmazenagem";
+import { useFilialAtual } from "@/contexts/TenantContext";
 
 type Rotatividade = "alta" | "media" | "baixa";
 
@@ -138,6 +139,7 @@ const ArmazenamentoPage = () => {
   const [searchParams] = useSearchParams();
   const { posicoes, loading: loadingPosicoes, error: erroPosicoes, refetch } = useEstoque();
   const { registrarEntrada } = useMovimentacoes();
+  const filialAtual = useFilialAtual();
 
   const [posicaoSelecionada, setPosicaoSelecionada] = useState<PosicaoSugerida | null>(null);
   const [confirmando, setConfirmando] = useState(false);
@@ -162,7 +164,8 @@ const ArmazenamentoPage = () => {
   // Fila real de tarefas de armazenagem ainda nao concluidas
   useEffect(() => {
     const carregarFila = async () => {
-      const { data, error } = await supabase
+      // Fila da filial atual. Sem filial resolvida segue sem filtro, como antes.
+      let consulta = supabase
         .from("tarefas")
         .select(
           "id, prioridade, quantidade, produto:produtos(sku, nome), destino:posicoes_estoque!tarefas_posicao_destino_id_fkey(codigo)"
@@ -171,6 +174,8 @@ const ArmazenamentoPage = () => {
         .in("status", ["pendente", "atribuida"])
         .order("prioridade", { ascending: false })
         .limit(5);
+      if (filialAtual) consulta = consulta.eq("warehouse_id", filialAtual);
+      const { data, error } = await consulta;
 
       if (error) {
         toast({
@@ -184,7 +189,7 @@ const ArmazenamentoPage = () => {
       setQueue(mapearTarefasArmazenagem(data));
     };
     carregarFila();
-  }, []);
+  }, [filialAtual]);
 
   // Step 1: Cross-docking Engine
   useEffect(() => {

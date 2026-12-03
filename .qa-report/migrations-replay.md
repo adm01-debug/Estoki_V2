@@ -1,7 +1,7 @@
 # Replay das migrations num Postgres descartavel
 
-- Migrations em `supabase/migrations`: **212**
-- Aplicadas sem erro: **172**
+- Migrations em `supabase/migrations`: **224**
+- Aplicadas sem erro: **184**
 - Abortaram: **40**
 
 ## Onde aborta
@@ -45,6 +45,6 @@
 | `20261127090000_SEC_tenant_isolation_endurecer.sql` | tabela(s) de public ficaram sem policy: inventory_counts import_logs |
 | `20261127200000_WMS_entity_versions.sql` | column "tenant_id" does not exist |
 | `20261127210000_PERF_entity_versions_indice_fk.sql` | FALHA ainda existe FK de public sem indice de suporte |
-| `20261127230000_SEC_policies_so_authenticated.sql` | ainda ha 3 permissiva(s) de anon/public: notifications :: Service role can manage all ;; audit_logs :: Sistema pode inserir logs ;; feature_flags :: Anyone can read feature_flags |
+| `20261127230000_SEC_policies_so_authenticated.sql` | ainda ha 3 permissiva(s) de anon/public: notifications :: Service role can manage all ;; feature_flags :: Anyone can read feature_flags ;; audit_logs :: Sistema pode inserir logs |
 | `20261130090000_FLAGS_feature_flags.sql` | feature_flags: esperava 4 policies, encontrei 5 |
 | `20261130096000_PERF_feature_flags_indice_fk.sql` | column "updated_by" does not exist |

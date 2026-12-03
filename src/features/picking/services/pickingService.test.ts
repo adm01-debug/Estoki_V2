@@ -13,6 +13,7 @@ function chain(overrides: Record<string, any> = {}) {
     update: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockReturnThis(),
     single: vi.fn(),
     ...overrides,
   };
@@ -28,7 +29,7 @@ describe("pickingService", () => {
       { id: "2", tipo: "separacao", produto: { nome: "SKU" }, posicao_origem: { codigo: "A1" } },
     ];
     const mock = chain({
-      order: vi.fn().mockResolvedValue({ data: rows, error: null }),
+      limit: vi.fn().mockResolvedValue({ data: rows, error: null }),
     });
     (supabase.from as any).mockReturnValue(mock);
     const res = await pickingService.getTasks();
@@ -40,10 +41,36 @@ describe("pickingService", () => {
 
   it("getTasks propaga erros do banco", async () => {
     const mock = chain({
-      order: vi.fn().mockResolvedValue({ data: null, error: new Error("boom") }),
+      limit: vi.fn().mockResolvedValue({ data: null, error: new Error("boom") }),
     });
     (supabase.from as any).mockReturnValue(mock);
     await expect(pickingService.getTasks()).rejects.toThrow("boom");
+  });
+
+  // Etapa 108: a fila de picking passou a aceitar a filial. Sem filial o comportamento antigo
+  // (sem filtro) tem de continuar, senao a tela zera enquanto o contexto carrega.
+  // Cadeia que continua encadeavel DEPOIS do `.limit()`, como o builder real: o filtro de filial
+  // entra no fim da cadeia e o resultado so e lido no `await`.
+  const chainEncadeavel = () => {
+    const base = chain({ limit: vi.fn() });
+    base.limit.mockReturnValue(base);
+    base.then = (resolve: (r: unknown) => unknown) =>
+      Promise.resolve({ data: [], error: null }).then(resolve);
+    return base;
+  };
+
+  it("getTasks filtra por warehouse_id quando a filial vem do chamador", async () => {
+    const mock = chainEncadeavel();
+    (supabase.from as any).mockReturnValue(mock);
+    await pickingService.getTasks("arm-02");
+    expect(mock.eq).toHaveBeenCalledWith("warehouse_id", "arm-02");
+  });
+
+  it("getTasks sem filial nao filtra por warehouse_id", async () => {
+    const mock = chainEncadeavel();
+    (supabase.from as any).mockReturnValue(mock);
+    await pickingService.getTasks(null);
+    expect(mock.eq).not.toHaveBeenCalledWith("warehouse_id", expect.anything());
   });
 
   it("updateTaskStatus usa RPC iniciar_tarefa_picking ao iniciar", async () => {

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useRealtimeKPIs } from "./useRealtimeKPIs";
 import { startOfDay } from "@/utils/date";
+import { useFilialAtual } from "@/contexts/TenantContext";
 
 export interface LiveOperationalData {
   // Picking
@@ -46,13 +47,26 @@ const hojeLocal = () => {
   return `${agora.getFullYear()}-${mes}-${dia}`;
 };
 
+/** Status de `public.tarefas`, como os tipos gerados declaram a coluna. */
+type StatusTarefa = "pendente" | "em_andamento" | "concluida";
+
+/** Contagem de tarefas por status, restrita a filial quando ela esta resolvida. */
+const contarTarefas = (status: StatusTarefa, filialId: string | null) => {
+  const consulta = supabase.from("tarefas").select("id", { count: "exact", head: true });
+  return filialId
+    ? consulta.eq("status", status).eq("warehouse_id", filialId)
+    : consulta.eq("status", status);
+};
+
 // Tudo abaixo conta no servidor (head + count): baixar a tabela inteira e contar no
 // cliente truncava silenciosamente em 1000 linhas.
 export function useOperationalLive() {
   const realtimeStatus = useRealtimeKPIs({ showToasts: false });
+  const filialAtual = useFilialAtual();
 
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ["operational-live", hojeLocal()],
+    // A filial entra na chave: sem isso a troca serve o cache da filial anterior.
+    queryKey: ["operational-live", hojeLocal(), filialAtual],
     queryFn: async (): Promise<LiveOperationalData> => {
       const inicioDoDia = startOfDay(new Date()).toISOString();
 
@@ -97,19 +111,12 @@ export function useOperationalLive() {
           .from("lotes")
           .select("id", { count: "exact", head: true })
           .eq("status", "divergencia"),
-        // Tarefas por status
-        supabase
-          .from("tarefas")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "pendente"),
-        supabase
-          .from("tarefas")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "em_andamento"),
-        supabase
-          .from("tarefas")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "concluida"),
+        // Tarefas por status, na filial atual (sem filial resolvida conta todas, como antes).
+        // ATENCAO: so `tarefas` entrou nesta PR. Os contadores de lotes e posicoes_estoque
+        // acima continuam somando todas as filiais (etapas seguintes do mesmo cluster).
+        contarTarefas("pendente", filialAtual),
+        contarTarefas("em_andamento", filialAtual),
+        contarTarefas("concluida", filialAtual),
         // Posicoes
         supabase.from("posicoes_estoque").select("id", { count: "exact", head: true }),
         supabase

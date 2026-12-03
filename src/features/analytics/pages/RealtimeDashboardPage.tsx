@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
+import { useFilialAtual } from "@/contexts/TenantContext";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Activity,
@@ -36,7 +37,11 @@ interface RealtimeKPI {
   tarefasPendentes: number;
 }
 
-async function fetchRealtimeKPIs(): Promise<RealtimeKPI> {
+/**
+ * `filialId` vem do componente. `null` mantem o comportamento antigo (conta todas as filiais).
+ * So `tarefas` entrou nesta PR: os contadores de produtos, posicoes e lotes continuam globais.
+ */
+async function fetchRealtimeKPIs(filialId: string | null): Promise<RealtimeKPI> {
   const hoje = new Date().toISOString().split("T")[0];
   const [produtos, posOcupadas, posTotal, lotes, triagem, picking, alertas, tarefas] =
     await Promise.all([
@@ -62,10 +67,16 @@ async function fetchRealtimeKPIs(): Promise<RealtimeKPI> {
         .from("alertas_historico")
         .select("id", { count: "exact", head: true })
         .eq("status", "ativo"),
-      supabase
-        .from("tarefas")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "pendente"),
+      filialId
+        ? supabase
+            .from("tarefas")
+            .select("id", { count: "exact", head: true })
+            .eq("status", "pendente")
+            .eq("warehouse_id", filialId)
+        : supabase
+            .from("tarefas")
+            .select("id", { count: "exact", head: true })
+            .eq("status", "pendente"),
     ]);
   return {
     totalProdutos: produtos.count || 0,
@@ -101,14 +112,16 @@ const EMPTY_KPI: RealtimeKPI = {
 
 export default function DashboardTempoReal() {
   const queryClient = useQueryClient();
+  const filialAtual = useFilialAtual();
   const {
     data: kpis = EMPTY_KPI,
     isError: erroKpis,
     error: erroKpisObj,
     refetch: recarregarKpis,
   } = useQuery({
-    queryKey: ["realtime-kpis"],
-    queryFn: fetchRealtimeKPIs,
+    // A filial entra na chave: sem isso a troca serve o cache da filial anterior.
+    queryKey: ["realtime-kpis", filialAtual],
+    queryFn: () => fetchRealtimeKPIs(filialAtual),
     staleTime: 1000 * 30,
     gcTime: 1000 * 60 * 5,
   });

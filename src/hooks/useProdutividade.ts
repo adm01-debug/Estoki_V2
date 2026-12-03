@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
+import { useFilialAtual } from "@/contexts/TenantContext";
 
 export interface Operador {
   id: string;
@@ -34,6 +35,7 @@ export interface MetricaDiaria {
 }
 
 export function useProdutividade() {
+  const filialAtual = useFilialAtual();
   const [operadores, setOperadores] = useState<Operador[]>([]);
   const [metricas, setMetricas] = useState<MetricaOperador[]>([]);
   const [loading, setLoading] = useState(true);
@@ -116,16 +118,18 @@ export function useProdutividade() {
               .order("id")
               .range(de, ate)
           ),
-          buscarPaginado((de, ate) =>
-            supabase
+          buscarPaginado((de, ate) => {
+            // Produtividade e da filial atual; sem filial resolvida conta todas, como antes.
+            const consulta = supabase
               .from("tarefas")
               .select("id, operador_id")
               .in("operador_id", ids)
               .eq("status", "concluida")
-              .gte("updated_at", dataInicio.toISOString())
+              .gte("updated_at", dataInicio.toISOString());
+            return (filialAtual ? consulta.eq("warehouse_id", filialAtual) : consulta)
               .order("id")
-              .range(de, ate)
-          ),
+              .range(de, ate);
+          }),
           buscarPaginado((de, ate) =>
             supabase
               .from("gamificacao_usuarios")
@@ -204,7 +208,7 @@ export function useProdutividade() {
         setLoading(false);
       }
     },
-    [fetchOperadores]
+    [fetchOperadores, filialAtual]
   );
 
   useEffect(() => {
@@ -228,12 +232,16 @@ export function useProdutividade() {
         .not("data_fim", "is", null);
 
       // Buscar tarefas
-      const { data: tarefas } = await supabase
+      let consultaTarefas = supabase
         .from("tarefas")
         .select("updated_at")
         .eq("operador_id", operadorId)
         .eq("status", "concluida")
-        .gte("updated_at", dataInicio.toISOString());
+        .gte("updated_at", dataInicio.toISOString())
+        .limit(500);
+      // Sem filial resolvida segue sem filtro, como antes.
+      if (filialAtual) consultaTarefas = consultaTarefas.eq("warehouse_id", filialAtual);
+      const { data: tarefas } = await consultaTarefas;
 
       // Agrupar por dia
       const metricasPorDia: Record<string, MetricaDiaria> = {};

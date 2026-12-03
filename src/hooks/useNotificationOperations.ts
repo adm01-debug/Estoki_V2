@@ -3,8 +3,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
 import { Notification } from "@/types/notifications";
 import { mapSeveridade, getTipoSeveridade } from "@/components/notification/notificationHelpers";
+import { useFilialAtual } from "@/contexts/TenantContext";
 
 export function useNotificationOperations(user: { id: string } | null) {
+  const filialAtual = useFilialAtual();
   const fetchNotifications = useCallback(async () => {
     if (!user) return [];
 
@@ -21,9 +23,14 @@ export function useNotificationOperations(user: { id: string } | null) {
           .in("status", ["ativo", "reconhecido"])
           .order("created_at", { ascending: false })
           .limit(20),
-        supabase
-          .from("tarefas")
-          .select("id, tipo, prioridade, created_at, produto_id")
+        // Fila de tarefas da filial atual. Sem filial resolvida segue sem filtro, como antes.
+        (filialAtual
+          ? supabase
+              .from("tarefas")
+              .select("id, tipo, prioridade, created_at, produto_id")
+              .eq("warehouse_id", filialAtual)
+          : supabase.from("tarefas").select("id, tipo, prioridade, created_at, produto_id")
+        )
           .in("status", ["pendente", "em_andamento"])
           .order("created_at", { ascending: true })
           .limit(5),
@@ -88,7 +95,7 @@ export function useNotificationOperations(user: { id: string } | null) {
       if (import.meta.env.DEV) console.error("Erro ao buscar notificações:", err);
       return [];
     }
-  }, [user]);
+  }, [user, filialAtual]);
 
   const markAsRead = useCallback(
     async (id: string) => {
