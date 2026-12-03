@@ -1,7 +1,7 @@
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useBackNavigation } from "@/hooks/useBackNavigation";
 
 interface PageHeaderProps {
   title: string;
@@ -20,8 +20,9 @@ export function PageHeader({
   showBack = false,
   onBack,
 }: PageHeaderProps) {
-  const navigate = useNavigate();
-  const handleBack = onBack || (() => navigate(-1));
+  // U-020: antes era `navigate(-1)` cru, que em aba nova não saía do lugar.
+  const { voltar } = useBackNavigation();
+  const handleBack = onBack || voltar;
 
   return (
     <div className="mb-6 space-y-4">

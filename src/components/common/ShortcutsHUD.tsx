@@ -1,13 +1,17 @@
 import { useEffect, useState, memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Command, Keyboard, X } from "lucide-react";
-import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+import { Keyboard, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useNavigationShortcuts } from "@/hooks/useNavigationShortcuts";
+import { ShortcutsHUDList } from "@/components/common/ShortcutsHUDList";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 export const ShortcutsHUD = memo(function ShortcutsHUD() {
   const [isOpen, setIsOpen] = useState(false);
-  const { shortcuts } = useKeyboardShortcuts();
+  const { t } = useTranslation();
+  // U-042: lista unica, vinda dos dados de navegacao registrados pelo hook generico.
+  const atalhos = useNavigationShortcuts();
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -42,7 +46,7 @@ export const ShortcutsHUD = memo(function ShortcutsHUD() {
           />
           <motion.div
             role="dialog"
-            aria-label="Atalhos de teclado"
+            aria-label={t("acessibilidade.atalhos.titulo")}
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -53,62 +57,31 @@ export const ShortcutsHUD = memo(function ShortcutsHUD() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="rounded-xl bg-primary/10 p-2">
-                      <Keyboard className="h-5 w-5 text-primary" />
+                      <Keyboard className="h-5 w-5 text-primary" aria-hidden="true" />
                     </div>
                     <div>
                       <CardTitle className="text-lg font-black tracking-tight uppercase">
-                        Atalhos de Elite
+                        {t("acessibilidade.atalhos.titulo")}
                       </CardTitle>
                       <p className="text-[10px] leading-none font-bold tracking-widest text-muted-foreground uppercase">
-                        Aumente sua produtividade
+                        {t("acessibilidade.atalhos.subtitulo")}
                       </p>
                     </div>
                   </div>
                   <Button
-                    aria-label="Fechar atalhos"
+                    aria-label={t("acessibilidade.atalhos.fechar")}
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 rounded-full"
                     onClick={() => setIsOpen(false)}
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 </div>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="custom-scrollbar max-h-[60vh] overflow-y-auto p-4">
-                  <div className="grid grid-cols-1 gap-1">
-                    {shortcuts.map((shortcut, idx) => (
-                      <div
-                        key={idx}
-                        className="group flex items-center justify-between rounded-2xl p-3 transition-colors hover:bg-muted/50"
-                      >
-                        <span className="text-sm font-medium text-foreground/80 transition-colors group-hover:text-foreground">
-                          {shortcut.description}
-                        </span>
-                        <div className="flex gap-1.5">
-                          {shortcut.ctrl && (
-                            <kbd className="flex h-6 min-w-[24px] items-center justify-center rounded border border-border/50 bg-muted px-1.5 font-mono text-[10px] font-black uppercase shadow-xs">
-                              Ctrl
-                            </kbd>
-                          )}
-                          {shortcut.shift && (
-                            <kbd className="flex h-6 min-w-[24px] items-center justify-center rounded border border-border/50 bg-muted px-1.5 font-mono text-[10px] font-black uppercase shadow-xs">
-                              Shift
-                            </kbd>
-                          )}
-                          {shortcut.alt && (
-                            <kbd className="flex h-6 min-w-[24px] items-center justify-center rounded border border-border/50 bg-muted px-1.5 font-mono text-[10px] font-black uppercase shadow-xs">
-                              Alt
-                            </kbd>
-                          )}
-                          <kbd className="flex h-6 min-w-[24px] items-center justify-center rounded border border-primary/20 bg-primary/5 px-1.5 font-mono text-[11px] font-black text-primary uppercase shadow-xs">
-                            {shortcut.key}
-                          </kbd>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  <ShortcutsHUDList atalhos={atalhos} />
                 </div>
                 <div className="flex items-center justify-center border-t border-border/10 bg-muted/20 p-4">
                   <p className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">

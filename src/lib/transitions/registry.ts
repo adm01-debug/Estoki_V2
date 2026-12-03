@@ -8,7 +8,7 @@ export const defaultRouteMap: RouteTransitionMap = {
   "/": "fade",
   "/dashboard": "fade",
   "/monitor": "zoom-in",
-  "/hub": "parallax",
+  "/hub": "fade",
   "/auth": "fade",
   "/wms": "slide-left",
   "/analytics": "slide-up",

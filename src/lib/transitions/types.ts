@@ -8,8 +8,6 @@ export type TransitionName =
   | "slide-down"
   | "zoom-in"
   | "zoom-out"
-  | "flip-x"
-  | "flip-y"
   | "parallax"
   | "none";
 

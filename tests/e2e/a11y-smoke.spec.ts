@@ -57,7 +57,9 @@ authenticatedTest("a11y: skip link foca o conteúdo principal", async ({ authent
 
   await page.keyboard.press("Tab");
 
-  const skipLink = page.getByRole("link", { name: "Pular para conteúdo principal" });
+  const skipLink = page.getByRole("link", {
+    name: /^(Pular para conteúdo principal|Skip to main content)$/,
+  });
   await expect(skipLink).toBeVisible({ timeout: 10_000 });
   await expect(skipLink).toBeFocused();
 

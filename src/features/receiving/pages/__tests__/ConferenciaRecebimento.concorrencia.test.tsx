@@ -3,14 +3,18 @@
 // PostgREST) navegava para /recebimento como se tivesse gravado.
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import "@testing-library/jest-dom";
+// A tela usa `t()` para os textos novos (namespace `fluxo`); sem inicializar o i18next o
+// react-i18next devolve a chave crua e a asserção de texto nao encontraria nada.
+import i18n from "@/i18n";
 
 const { estado, updateMock, upsertMock, navigateMock, toastMock } = vi.hoisted(() => ({
   estado: {
     linhasAfetadas: [] as { id: string }[],
     filtros: [] as [string, unknown][],
+    lotes: [] as Record<string, unknown>[],
   },
   updateMock: vi.fn(),
   upsertMock: vi.fn(),
@@ -45,7 +49,7 @@ const lote = {
 };
 
 vi.mock("../../hooks/useRecebimentos", () => ({
-  useRecebimentos: () => ({ recebimentos: [lote], isLoading: false, error: null }),
+  useRecebimentos: () => ({ recebimentos: estado.lotes, isLoading: false, error: null }),
 }));
 
 vi.mock("@/components/layout/AppLayout", () => ({
@@ -109,10 +113,16 @@ const salvar = async () => {
 };
 
 describe("ConferenciaRecebimento — lock otimista no salvamento", () => {
+  beforeAll(async () => {
+    await i18n.changeLanguage("pt-BR");
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
+    window.localStorage.clear();
     estado.linhasAfetadas = [];
     estado.filtros = [];
+    estado.lotes = [lote];
   });
 
   it("filtra por id e version e navega quando a linha e gravada", async () => {
@@ -120,11 +130,25 @@ describe("ConferenciaRecebimento — lock otimista no salvamento", () => {
 
     await salvar();
 
-    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith("/recebimento"));
+    // U-008: a volta para a lista usa `replace`, para o Voltar do navegador nao reabrir a
+    // conferencia que acabou de ser gravada.
+    await waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith("/recebimento", { replace: true })
+    );
     expect(estado.filtros).toEqual([
       ["id", "lote-1"],
       ["version", 7],
     ]);
+  });
+
+  it("com outro lote na fila, oferece o proximo item em vez de voltar a lista (U-138)", async () => {
+    estado.linhasAfetadas = [{ id: "lote-1" }];
+    estado.lotes = [lote, { ...lote, id: "lote-2", numero_lote: "LOTE-2", status: "recebido" }];
+
+    await salvar();
+
+    await waitFor(() => expect(screen.getByText(/Próximo item: LOTE-2/)).toBeInTheDocument());
+    expect(navigateMock).not.toHaveBeenCalled();
   });
 
   it("nao navega e avisa quando o UPDATE afeta 0 linhas (version divergente ou RLS)", async () => {

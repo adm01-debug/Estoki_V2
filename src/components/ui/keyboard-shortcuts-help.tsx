@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -55,10 +56,30 @@ export function KeyboardShortcutsHelp({
   withTrigger?: boolean;
 }) {
   const [internalOpen, setInternalOpen] = useState(false);
+  const { t } = useTranslation();
   const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
   const setOpen = onOpenChange || setInternalOpen;
 
-  const groupedShortcuts = shortcuts.reduce(
+  // U-044: Alt+seta esquerda (tratado em useAppLayoutState) e o gesto de voltar
+  // (useSwipeBack) existiam no codigo e nao apareciam em nenhum painel.
+  const todosOsAtalhos = useMemo<ShortcutItem[]>(
+    () => [
+      ...shortcuts,
+      {
+        keys: ["Alt", "←"],
+        description: t("acessibilidade.atalhos.voltar"),
+        category: "Navegação",
+      },
+      {
+        keys: [],
+        description: t("acessibilidade.gestos.voltar"),
+        category: t("acessibilidade.categorias.gestos"),
+      },
+    ],
+    [t]
+  );
+
+  const groupedShortcuts = todosOsAtalhos.reduce(
     (acc, item) => {
       const category = item.category || "Outros";
       if (!acc[category]) acc[category] = [];

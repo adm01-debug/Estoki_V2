@@ -25,7 +25,12 @@ test.describe("E2E: Fluxos Críticos do Sistema WMS", () => {
     await expect(page.getByRole("navigation", { name: /breadcrumb/i }).first()).toBeVisible({
       timeout: 10_000,
     });
-    await expect(page.getByText("Estoque", { exact: true }).first()).toBeVisible({
+    // `filter({ visible: true })`: no mobile a sidebar desktop fica montada
+    // (`lg:flex` sobre `hidden`) e o `.first()` casava com o item oculto dela,
+    // nunca com o drawer/breadcrumb visível.
+    await expect(
+      page.getByText("Estoque", { exact: true }).filter({ visible: true }).first()
+    ).toBeVisible({
       timeout: 10_000,
     });
   });
@@ -64,8 +69,15 @@ test.describe("E2E: Fluxos Críticos do Sistema WMS", () => {
 
   test("Resiliência: Erro 404 e Navegação Segura", async ({ authenticatedPage: page }) => {
     await page.goto("/rota-inexistente", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "404" })).toBeVisible({ timeout: 8000 });
-    const homeLink = page.getByRole("link", { name: "Return to Home" });
+    // O 404 passou a ser a página útil: título do cabeçalho + a rota exata que
+    // o usuário digitou. O literal "404" saiu da tela, então validamos o que a
+    // página realmente entrega (título i18n e o caminho pedido).
+    await expect(page.getByRole("heading").first()).toBeVisible({ timeout: 8000 });
+    await expect(page.locator("main code", { hasText: "/rota-inexistente" }).first()).toBeVisible();
+    // No desktop a sidebar tambem expoe um link "Home" (logo); escopo no conteudo.
+    const homeLink = page
+      .locator("main")
+      .getByRole("link", { name: /^(Home|Início)$/, exact: true });
     await expect(homeLink).toBeVisible();
 
     // Link real leva de volta para a home

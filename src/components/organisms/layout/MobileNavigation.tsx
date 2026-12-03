@@ -1,9 +1,17 @@
 import { memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Box, X, ArrowLeft, MoreHorizontal } from "lucide-react";
+import { Box, X, ArrowLeft } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { haptics } from "@/utils/haptics";
 import { cn } from "@/lib/utils";
-import { mobileNavItems, fabActions } from "@/components/layout/sidebar";
+import { useAuth } from "@/contexts/AuthContext";
+import { mobileNavItemsParaPapel, fabActions } from "@/components/layout/sidebar";
+import { backButtonVariants } from "@/components/molecules/navigation/BackButton";
+import {
+  MobileNavItem,
+  MOBILE_NAV_ALVO,
+  MOBILE_NAV_ROTULO,
+} from "@/components/organisms/layout/MobileNavItem";
 
 interface MobileNavigationProps {
   fabOpen: boolean;
@@ -24,6 +32,10 @@ export const MobileNavigation = memo(function MobileNavigation({
   onNavigate,
   onBack,
 }: MobileNavigationProps) {
+  const { t } = useTranslation();
+  const { role } = useAuth();
+  const itens = mobileNavItemsParaPapel(role);
+
   return (
     <>
       {/* FAB Overlay */}
@@ -53,12 +65,13 @@ export const MobileNavigation = memo(function MobileNavigation({
               {fabActions.map((action, i) => (
                 <motion.button
                   key={action.path}
+                  type="button"
                   onClick={() => {
                     haptics.light();
                     setFabOpen(false);
                     onNavigate(action.path);
                   }}
-                  className="flex w-[72px] flex-col items-center gap-2 rounded-2xl py-3 transition-colors hover:bg-primary/10 active:scale-95 sm:w-20"
+                  className="flex w-[72px] flex-col items-center gap-2 rounded-2xl py-3 transition-colors hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden active:scale-95 sm:w-20"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
@@ -78,93 +91,71 @@ export const MobileNavigation = memo(function MobileNavigation({
 
       {/* Bottom Navigation (Mobile) */}
       <nav
+        id="main-nav"
+        tabIndex={-1}
         className="fixed right-0 bottom-0 left-0 z-40 px-4 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden"
-        aria-label="Navegação mobile"
+        aria-label={t("navegacao.navegacaoMobile")}
       >
         <div className="absolute inset-0 border-t border-border/10 bg-background/80 shadow-[0_-8px_30px_rgb(0,0,0,0.12)] backdrop-blur-2xl" />
         <div className="relative mx-auto flex h-16 max-w-md items-center justify-between px-1">
           {/* Contextual Back/Hub Button */}
           {pathname === "/" || pathname === "/dashboard" ? (
             <motion.button
+              type="button"
               onClick={() => {
                 haptics.light();
                 onNavigate("/hub");
               }}
               whileTap={{ scale: 0.85 }}
-              className="flex min-h-[48px] min-w-[64px] flex-col items-center justify-center gap-1 rounded-2xl px-2 text-muted-foreground transition-all hover:text-primary active:bg-primary/10"
-              aria-label="Hub"
+              className={cn(MOBILE_NAV_ALVO, "text-muted-foreground hover:text-primary")}
+              aria-label={t("navegacao.hub")}
             >
               <Box className="h-6 w-6 opacity-70" />
-              <span className="text-[10px] font-extrabold tracking-tighter uppercase">Hub</span>
+              <span className={cn(MOBILE_NAV_ROTULO, "font-extrabold")}>{t("navegacao.hub")}</span>
             </motion.button>
           ) : (
             <motion.button
+              type="button"
               onClick={() => {
-                haptics.light();
+                haptics.back();
                 onBack?.();
               }}
               whileTap={{ scale: 0.85 }}
-              className="flex min-h-[48px] min-w-[64px] flex-col items-center justify-center gap-1 rounded-2xl px-2 text-muted-foreground transition-all hover:text-primary active:bg-primary/10"
-              aria-label="Voltar"
+              className={backButtonVariants({ contexto: "nav" })}
+              aria-label={t("navegacao.voltarTelaAnterior")}
             >
               <ArrowLeft className="h-6 w-6" />
-              <span className="text-[10px] font-extrabold tracking-tighter uppercase">Voltar</span>
+              <span className={cn(MOBILE_NAV_ROTULO, "font-extrabold")}>
+                {t("navegacao.voltar")}
+              </span>
             </motion.button>
           )}
 
-          {mobileNavItems.slice(0, 2).map((item) => {
-            const isActive = pathname === item.path;
-            return (
-              <motion.button
-                key={item.path}
-                onClick={() => {
-                  haptics.light();
-                  onNavigate(item.path);
-                }}
-                whileTap={{ scale: 0.9 }}
-                className={cn(
-                  "relative flex min-h-[48px] min-w-[64px] flex-col items-center justify-center gap-1 rounded-2xl px-2 transition-all duration-200",
-                  isActive ? "bg-primary/5 text-primary" : "text-muted-foreground"
-                )}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="mobile-indicator"
-                    className="absolute -top-2 h-1 w-8 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))]"
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  />
-                )}
-                <item.icon
-                  className={cn(
-                    "h-6 w-6",
-                    isActive && "drop-shadow-[0_0_8px_hsl(var(--primary)/0.5)]"
-                  )}
-                />
-                <span
-                  className={cn(
-                    "text-[10px] tracking-tighter uppercase",
-                    isActive ? "font-black" : "font-bold"
-                  )}
-                >
-                  {item.label}
-                </span>
-              </motion.button>
-            );
-          })}
+          {itens.slice(0, 2).map((item) => (
+            <MobileNavItem
+              key={item.path}
+              item={item}
+              isActive={pathname === item.path}
+              layoutId="mobile-indicator-esquerda"
+              onNavigate={onNavigate}
+            />
+          ))}
 
           {/* FAB Center Action */}
           <div className="relative -mt-10">
             <motion.button
+              type="button"
               onClick={() => {
                 haptics.medium();
                 setFabOpen(!fabOpen);
               }}
               whileTap={{ scale: 0.85 }}
               className={cn(
-                "flex h-16 w-16 items-center justify-center rounded-4xl border-4 border-background shadow-glow-lg transition-all duration-500",
+                "flex h-16 w-16 items-center justify-center rounded-4xl border-4 border-background shadow-glow-lg transition-all duration-500 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden",
                 fabOpen ? "scale-90 rotate-45 bg-destructive" : "bg-primary"
               )}
-              aria-label={fabOpen ? "Fechar ações rápidas" : "Ações rápidas"}
+              aria-label={fabOpen ? t("navegacao.fecharAcoesRapidas") : t("navegacao.acoesRapidas")}
+              aria-expanded={fabOpen}
             >
               <motion.div animate={{ rotate: fabOpen ? 45 : 0 }} transition={{ duration: 0.3 }}>
                 {fabOpen ? (
@@ -176,45 +167,17 @@ export const MobileNavigation = memo(function MobileNavigation({
             </motion.button>
           </div>
 
-          {mobileNavItems.slice(2, 4).map((item) => {
-            const isActive = pathname === item.path;
-            return (
-              <motion.button
-                key={item.path}
-                onClick={() => {
-                  haptics.light();
-                  onNavigate(item.path);
-                }}
-                whileTap={{ scale: 0.9 }}
-                className={cn(
-                  "relative flex min-h-[48px] min-w-[64px] flex-col items-center justify-center gap-1 rounded-2xl px-2 transition-all duration-200",
-                  isActive ? "bg-primary/5 text-primary" : "text-muted-foreground"
-                )}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="mobile-indicator"
-                    className="absolute -top-2 h-1 w-8 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))]"
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  />
-                )}
-                <item.icon
-                  className={cn(
-                    "h-6 w-6",
-                    isActive && "drop-shadow-[0_0_8px_hsl(var(--primary)/0.5)]"
-                  )}
-                />
-                <span
-                  className={cn(
-                    "text-[10px] tracking-tighter uppercase",
-                    isActive ? "font-black" : "font-bold"
-                  )}
-                >
-                  {item.label}
-                </span>
-              </motion.button>
-            );
-          })}
+          {/* Indicador com namespace proprio por metade: as duas metades usavam o
+              mesmo `layoutId` e o traco de ativo atravessava o FAB voando. */}
+          {itens.slice(2, 4).map((item) => (
+            <MobileNavItem
+              key={item.path}
+              item={item}
+              isActive={pathname === item.path}
+              layoutId="mobile-indicator-direita"
+              onNavigate={onNavigate}
+            />
+          ))}
         </div>
       </nav>
     </>

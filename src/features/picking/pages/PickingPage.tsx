@@ -1,4 +1,6 @@
 import { useState, useCallback, useEffect, useMemo } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -15,7 +17,7 @@ import {
   Play,
   ChevronRight,
   Search,
-  ArrowLeft,
+  Navigation2,
   Mic,
   MicOff,
 } from "lucide-react";
@@ -26,14 +28,59 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/common/AsyncStates";
+import { LeaveGuard } from "@/components/common/LeaveGuard";
+import { ProximoItemFila } from "@/components/common/ProximoItemFila";
+import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { BarcodeScanner } from "@/components/scanner/BarcodeScanner";
+import { flowFinish, flowStart } from "@/lib/flowTelemetry";
 import { toast } from "sonner";
 
+/**
+ * Chave de rota de coleta: zona, depois corredor/nivel do codigo de posicao ("A-01-02-03").
+ * Os trechos numericos sao zerados a esquerda para "2" nao vir depois de "10".
+ */
+function chaveRota(tarefa: PickingTask): string {
+  const codigo = tarefa.posicao_origem_codigo ?? "";
+  const partes = codigo.split(/[-._/\s]+/).filter(Boolean);
+  const zona = (tarefa.zona || partes[0] || "zzz").toUpperCase();
+  const trilha = partes
+    .slice(1)
+    .map((parte) => (/^\d+$/.test(parte) ? parte.padStart(6, "0") : parte.toUpperCase()))
+    .join("-");
+  return `${zona}|${trilha}|${codigo.toUpperCase()}`;
+}
+
+const PESO_PRIORIDADE: Record<string, number> = {
+  critica: 0,
+  urgente: 0,
+  alta: 1,
+  media: 2,
+  normal: 2,
+  baixa: 3,
+};
+
+function pesoPrioridade(prioridade: string): number {
+  return PESO_PRIORIDADE[prioridade?.toLowerCase()] ?? 2;
+}
+
 export default function PickingPage() {
+  const navigate = useNavigate();
+  const { taskId } = useParams<{ taskId: string }>();
+  const { t } = useTranslation();
   const { tasks, isLoading, error, refetch, startTask, finishTask } = usePicking();
-  const [activeTask, setActiveTask] = useState<PickingTask | null>(null);
   const [scannedCode, setScannedCode] = useState("");
   const [confirmQty, setConfirmQty] = useState<number | "">("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [concluida, setConcluida] = useState(false);
+  const [scannerAberto, setScannerAberto] = useState(false);
+  const [divergenciaAberta, setDivergenciaAberta] = useState(false);
   const {
     transcript,
     isListening,
@@ -50,18 +97,51 @@ export default function PickingPage() {
     }
   }, [transcript, stopVoice]);
 
-  const filteredTasks = (tasks as PickingTask[]).filter(
-    (t) =>
-      t.status !== "concluida" &&
-      (t.produto_nome?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        t.posicao_origem_codigo?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        t.produto_id?.toLowerCase().includes(searchTerm.toLowerCase()))
+  // Ordena a fila pela rota de coleta (zona, corredor) dentro de cada faixa de prioridade: a
+  // query do servico so ordena `prioridade` em texto descendente
+  // (`pickingService.ts:17`), o que embaralhava a caminhada pelo armazem.
+  const filteredTasks = useMemo(() => {
+    const termo = searchTerm.toLowerCase();
+    return (tasks as PickingTask[])
+      .filter(
+        (tarefa) =>
+          tarefa.status !== "concluida" &&
+          (tarefa.produto_nome?.toLowerCase().includes(termo) ||
+            tarefa.posicao_origem_codigo?.toLowerCase().includes(termo) ||
+            tarefa.produto_id?.toLowerCase().includes(termo))
+      )
+      .sort((a, b) => {
+        const porPrioridade = pesoPrioridade(a.prioridade) - pesoPrioridade(b.prioridade);
+        if (porPrioridade !== 0) return porPrioridade;
+        return chaveRota(a).localeCompare(chaveRota(b));
+      });
+  }, [tasks, searchTerm]);
+
+  // A tela de execucao agora vem da URL (`/picking/:taskId`): antes era estado local, entao
+  // recarregar ou compartilhar o link devolvia a lista e o Voltar do navegador saia do modulo.
+  const activeTask = useMemo(
+    () =>
+      taskId ? ((tasks as PickingTask[]).find((tarefa) => tarefa.id === taskId) ?? null) : null,
+    [tasks, taskId]
   );
+
+  const proximaTarefa = useMemo(
+    () => filteredTasks.find((tarefa) => tarefa.id !== taskId) ?? null,
+    [filteredTasks, taskId]
+  );
+
+  // Zera o formulario ao trocar de tarefa (a tela nao e mais desmontada entre itens).
+  useEffect(() => {
+    setScannedCode("");
+    setConfirmQty("");
+    setConcluida(false);
+    if (taskId) flowStart("picking", taskId);
+  }, [taskId]);
 
   const handleStartTask = async (task: PickingTask) => {
     try {
       await startTask(task.id);
-      setActiveTask(task);
+      navigate(`/picking/${task.id}`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao iniciar tarefa");
     }
@@ -81,6 +161,32 @@ export default function PickingPage() {
     return candidates.includes(code);
   }, [activeTask, scannedCode]);
 
+  const temDivergencia =
+    activeTask != null && confirmQty !== "" && Number(confirmQty) !== activeTask.quantidade;
+
+  const gravarColeta = useCallback(async () => {
+    if (!activeTask) return;
+    const qty = Number(confirmQty);
+    try {
+      await finishTask(activeTask.id, qty);
+      flowFinish(
+        "picking",
+        activeTask.id,
+        qty === activeTask.quantidade ? "completo" : "divergente"
+      );
+      if (qty === activeTask.quantidade) {
+        toast.success("Picking concluído com sucesso!");
+      } else {
+        toast.warning(
+          t("fluxo.picking.divergenciaRegistrada", { coletado: qty, pedido: activeTask.quantidade })
+        );
+      }
+      setConcluida(true);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao concluir picking");
+    }
+  }, [activeTask, confirmQty, finishTask, t]);
+
   const handleConfirm = useCallback(async () => {
     if (!activeTask) return;
 
@@ -95,26 +201,28 @@ export default function PickingPage() {
       return;
     }
 
-    try {
-      await finishTask(activeTask.id, qty);
-      toast.success("Picking concluído com sucesso!");
-      setActiveTask(null);
-      setScannedCode("");
-      setConfirmQty("");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao concluir picking");
+    // Quantidade diferente da pedida nao e mais gravada em silencio: ou o operador corrige,
+    // ou confirma que esta registrando divergencia (`activeTask.quantidade` e o esperado).
+    if (qty !== activeTask.quantidade) {
+      setDivergenciaAberta(true);
+      return;
     }
-  }, [activeTask, confirmQty, finishTask, isScannedCodeFromTask]);
+
+    await gravarColeta();
+  }, [activeTask, confirmQty, gravarColeta, isScannedCodeFromTask]);
+
+  const irParaProxima = useCallback(() => {
+    if (proximaTarefa) navigate(`/picking/${proximaTarefa.id}`, { replace: true });
+  }, [navigate, proximaTarefa]);
 
   if (activeTask) {
     return (
       <AppLayout title="Executando Picking" showBack>
         <PageTransition>
+          {/* U-123: protege o que foi digitado (F5/fechar aba) enquanto a coleta nao e gravada. */}
+          <LeaveGuard hasChanges={!concluida && (scannedCode.trim() !== "" || confirmQty !== "")} />
           <div className="space-y-6 p-4 pb-24">
-            <Button variant="ghost" onClick={() => setActiveTask(null)} className="mb-2">
-              <ArrowLeft className="mr-2 h-4 w-4" /> Voltar para lista
-            </Button>
-
+            {/* U-007: o "Voltar para lista" daqui duplicava o botao do AppLayout (`showBack`). */}
             <Card className="border-primary bg-primary/5">
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between">
@@ -159,18 +267,8 @@ export default function PickingPage() {
                         variant="outline"
                         size="icon"
                         className="h-11 w-11"
-                        aria-label="Escanear código"
-                        onClick={() => {
-                          if (!scannedCode.trim()) {
-                            toast.error("Escaneie ou digite o código do produto");
-                            return;
-                          }
-                          if (isScannedCodeFromTask) {
-                            toast.success("Código confere com o produto da tarefa");
-                          } else {
-                            toast.error("Código não corresponde ao produto desta tarefa");
-                          }
-                        }}
+                        aria-label={t("fluxo.picking.abrirScanner")}
+                        onClick={() => setScannerAberto(true)}
                       >
                         <Scan className="h-4 w-4" />
                       </Button>
@@ -225,21 +323,79 @@ export default function PickingPage() {
                         setConfirmQty(e.target.value === "" ? "" : Number(e.target.value))
                       }
                     />
+                    {temDivergencia && (
+                      <p className="text-xs font-medium text-destructive">
+                        {t("fluxo.picking.avisoDivergencia", {
+                          pedido: activeTask.quantidade,
+                        })}
+                      </p>
+                    )}
                   </div>
                 </div>
               </CardContent>
             </Card>
 
             <div className="fixed right-0 bottom-0 left-0 border-t bg-background p-4">
-              <Button
-                className="h-12 w-full text-lg"
-                onClick={handleConfirm}
-                disabled={!confirmQty || !isScannedCodeFromTask}
-              >
-                <CheckCircle2 className="mr-2 h-5 w-5" /> Confirmar Coleta
-              </Button>
+              {concluida ? (
+                // U-138: sai da coleta direto para o proximo item da fila, sem voltar a lista.
+                <ProximoItemFila
+                  descricaoProximo={
+                    proximaTarefa
+                      ? `${proximaTarefa.posicao_origem_codigo ?? ""} · ${proximaTarefa.produto_nome ?? ""}`.trim()
+                      : null
+                  }
+                  onProximo={irParaProxima}
+                  onVoltarLista={() => navigate("/picking", { replace: true })}
+                />
+              ) : (
+                <Button
+                  className="h-12 w-full text-lg"
+                  onClick={handleConfirm}
+                  disabled={!confirmQty || !isScannedCodeFromTask}
+                >
+                  <CheckCircle2 className="mr-2 h-5 w-5" /> Confirmar Coleta
+                </Button>
+              )}
             </div>
           </div>
+
+          <Dialog open={scannerAberto} onOpenChange={setScannerAberto}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{t("fluxo.picking.tituloScanner")}</DialogTitle>
+                <DialogDescription>
+                  {t("fluxo.picking.descricaoScanner", {
+                    esperado:
+                      activeTask.produto_sku || activeTask.produto_barcode || activeTask.produto_id,
+                  })}
+                </DialogDescription>
+              </DialogHeader>
+              <BarcodeScanner
+                autoStart
+                onScan={(codigo) => {
+                  setScannedCode(codigo);
+                  setScannerAberto(false);
+                }}
+              />
+            </DialogContent>
+          </Dialog>
+
+          <ConfirmationDialog
+            open={divergenciaAberta}
+            onOpenChange={setDivergenciaAberta}
+            variant="warning"
+            title={t("fluxo.picking.tituloDivergencia")}
+            description={t("fluxo.picking.descricaoDivergencia", {
+              coletado: Number(confirmQty),
+              pedido: activeTask.quantidade,
+            })}
+            confirmLabel={t("fluxo.picking.confirmarDivergencia")}
+            cancelLabel={t("fluxo.picking.corrigirQuantidade")}
+            onConfirm={async () => {
+              setDivergenciaAberta(false);
+              await gravarColeta();
+            }}
+          />
         </PageTransition>
       </AppLayout>
     );
@@ -280,7 +436,7 @@ export default function PickingPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              {filteredTasks.map((task: PickingTask) => (
+              {filteredTasks.map((task: PickingTask, indice: number) => (
                 <Card key={task.id} className="transition-colors hover:border-primary/50">
                   <CardContent className="p-4">
                     <div className="mb-3 flex items-start justify-between">
@@ -332,6 +488,16 @@ export default function PickingPage() {
                         Iniciar <Play className="ml-2 h-3 w-3" />
                       </Button>
                     </div>
+
+                    {/* U-148: proxima parada da rota, para o operador encadear a caminhada. */}
+                    {filteredTasks[indice + 1]?.posicao_origem_codigo && (
+                      <p className="mt-3 flex items-center gap-1 border-t pt-2 text-xs text-muted-foreground">
+                        <Navigation2 aria-hidden="true" className="h-3 w-3" />
+                        {t("fluxo.picking.proximaPosicao", {
+                          posicao: filteredTasks[indice + 1].posicao_origem_codigo,
+                        })}
+                      </p>
+                    )}
                   </CardContent>
                 </Card>
               ))}

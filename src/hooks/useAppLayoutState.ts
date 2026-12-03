@@ -3,10 +3,20 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { prefetchCriticalRoutes } from "@/lib/prefetch";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
+import { useBackNavigation } from "@/hooks/useBackNavigation";
+
+/** Retorno visual quando o usuário clica no item da rota em que já está (U-049). */
+function destacarTituloDaPagina(): void {
+  const titulo = document.querySelector<HTMLElement>("#main-content h1");
+  if (!titulo) return;
+  titulo.classList.add("animate-pulse");
+  window.setTimeout(() => titulo.classList.remove("animate-pulse"), 600);
+}
 
 export function useAppLayoutState() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { voltar } = useBackNavigation();
   const { signOut } = useAuth();
   const { permission, isSupported, requestPermission } = usePushNotifications();
 
@@ -24,27 +34,18 @@ export function useAppLayoutState() {
   const isHome = location.pathname === "/";
 
   const handleBack = useCallback(() => {
-    const segments = location.pathname.split("/").filter(Boolean);
-
-    if (window.navigator.vibrate) {
-      window.navigator.vibrate([5, 10, 5]);
-    }
-
-    // Logic for returning: if we have history, use it.
-    // If not, calculate the logical parent or fallback to dashboard
-    if (window.history.state && window.history.state.idx > 0) {
-      navigate(-1);
-    } else {
-      const parentRoute =
-        segments.length > 1 ? "/" + segments.slice(0, -1).join("/") : "/dashboard";
-      navigate(parentRoute);
-    }
-  }, [navigate, location.pathname]);
+    // Decisão de voltar centralizada em useBackNavigation (U-020), que já
+    // dispara o padrão háptico do Voltar (`haptics.back()`, do lote B). O
+    // `navigator.vibrate([5, 10, 5])` que vivia aqui saiu por ser o mesmo
+    // padrão: mantidos os dois, cada clique vibrava duas vezes.
+    voltar();
+  }, [voltar]);
 
   const handleLogout = useCallback(async () => {
     const { error } = await signOut();
     if (!error) {
-      navigate("/auth");
+      // U-010: sem `replace` o Voltar reentrava na área autenticada já deslogado.
+      navigate("/auth", { replace: true });
     }
   }, [signOut, navigate]);
 
@@ -52,6 +53,9 @@ export function useAppLayoutState() {
     (path: string, isMobile = false) => {
       if (location.pathname === path) {
         if (isMobile) setMobileMenuOpen(false);
+        // U-049: clicar na rota atual precisa de algum retorno visual.
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        destacarTituloDaPagina();
         return;
       }
       navigate(path);

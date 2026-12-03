@@ -1,17 +1,71 @@
 import "@testing-library/jest-dom";
 import { vi } from "vitest";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 
-type MotionDivProps = ComponentProps<"div"> & { children?: ReactNode };
 type ChildrenOnlyProps = { children?: ReactNode };
 
-// Mock framer-motion to avoid issues with animations in tests
-vi.mock("framer-motion", () => ({
-  motion: {
-    div: ({ children, ...props }: MotionDivProps) => <div {...props}>{children}</div>,
-  },
-  AnimatePresence: ({ children }: ChildrenOnlyProps) => <>{children}</>,
-}));
+// Mock framer-motion to avoid issues with animations in tests.
+// Proxy em vez de lista de tags: o mock cobria so `motion.div`, e qualquer
+// outro uso vinha `undefined` no teste. Hoje o app usa tambem motion.button,
+// motion.p, motion.span, motion.section e `motion.create(Link)` (sidebar) —
+// com a lista fixa, o teste quebrava em "motion.create is not a function".
+vi.mock("framer-motion", async () => {
+  const { createElement } = await import("react");
+  type QualquerProps = Record<string, unknown> & { children?: ReactNode };
+
+  // Props que so a framer-motion entende; repassadas ao DOM virariam aviso do
+  // React ("Invalid value for prop"), entao somem no passthrough.
+  const PROPS_DE_ANIMACAO = new Set([
+    "initial",
+    "animate",
+    "exit",
+    "transition",
+    "variants",
+    "whileHover",
+    "whileTap",
+    "whileFocus",
+    "whileInView",
+    "whileDrag",
+    "viewport",
+    "layout",
+    "layoutId",
+    "drag",
+    "dragConstraints",
+    "dragElastic",
+    "onDragEnd",
+    "custom",
+  ]);
+
+  const passthrough = (tipo: unknown) => {
+    const Componente = ({ children, ...props }: QualquerProps) => {
+      const limpas: Record<string, unknown> = {};
+      for (const [chave, valor] of Object.entries(props)) {
+        if (!PROPS_DE_ANIMACAO.has(chave)) limpas[chave] = valor;
+      }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return createElement(tipo as any, limpas, children);
+    };
+    Componente.displayName = `motion.${typeof tipo === "string" ? tipo : "create"}`;
+    return Componente;
+  };
+
+  const cache = new Map<string, unknown>();
+  const motion = new Proxy(
+    {},
+    {
+      get: (_alvo, prop: string) => {
+        if (prop === "create") return (componente: unknown) => passthrough(componente);
+        if (!cache.has(prop)) cache.set(prop, passthrough(prop));
+        return cache.get(prop);
+      },
+    }
+  );
+
+  return {
+    motion,
+    AnimatePresence: ({ children }: ChildrenOnlyProps) => <>{children}</>,
+  };
+});
 
 // Mock browser APIs not available in JSDOM
 // ProseMirror/Tiptap chama Range/Text.getClientRects ao rolar o editor;

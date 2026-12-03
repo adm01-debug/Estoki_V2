@@ -2,8 +2,10 @@ import React, { useEffect, useRef } from "react";
 interface FocusTrapProps {
   children: React.ReactNode;
   active?: boolean;
+  /** Classes do wrapper — necessario quando o trap entra num flex/grid. */
+  className?: string;
 }
-export function FocusTrap({ children, active = true }: FocusTrapProps) {
+export function FocusTrap({ children, active = true, className }: FocusTrapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!active) return;
@@ -28,5 +30,9 @@ export function FocusTrap({ children, active = true }: FocusTrapProps) {
     firstElement?.focus();
     return () => container.removeEventListener("keydown", handleKeyDown);
   }, [active]);
-  return <div ref={containerRef}>{children}</div>;
+  return (
+    <div ref={containerRef} className={className}>
+      {children}
+    </div>
+  );
 }

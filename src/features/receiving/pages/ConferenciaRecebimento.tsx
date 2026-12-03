@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Check,
   AlertTriangle,
@@ -30,12 +30,18 @@ import { ConferenciaForm } from "@/components/conferencia/ConferenciaForm";
 import { statusConfig } from "@/components/conferencia/conferenciaHelpers";
 import { PersistentStepper } from "@/components/molecules/navigation/PersistentStepper";
 import { LeaveGuard } from "@/components/common/LeaveGuard";
+import { ProximoItemFila } from "@/components/common/ProximoItemFila";
+import { RetomarRascunhoBanner } from "@/components/common/RetomarRascunhoBanner";
+import { ResumoRevisaoConferencia } from "../components/ResumoRevisaoConferencia";
+import { useDraft } from "@/hooks/useDraft";
+import { flowFinish, flowStart, flowStep } from "@/lib/flowTelemetry";
 import { Recebimento, TipoEmbalagem, VolumeData } from "@/components/conferencia/types";
 import { Mic, MicOff, Printer } from "lucide-react";
 
 export default function ConferenciaRecebimento() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
   const { recebimentos, isLoading } = useRecebimentos();
   const balanca = useBalanca();
@@ -46,12 +52,17 @@ export default function ConferenciaRecebimento() {
   const [tipoEmbalagem, setTipoEmbalagem] = useState<TipoEmbalagem>("original");
   const [observacoes, setObservacoes] = useState("");
   const [salvando, setSalvando] = useState(false);
-  const [itemScanned, setItemScanned] = useState(false);
-  const [locationScanned, setLocationScanned] = useState(false);
+  // U-017: a etapa de validacao vive em `?etapa=`. Antes `itemScanned`/`locationScanned` eram
+  // estado local, entao recarregar a pagina no meio da conferencia devolvia o operador ao scan.
+  const etapaInicial = Number.parseInt(searchParams.get("etapa") ?? "", 10);
+  const validacaoFeita = Number.isFinite(etapaInicial) && etapaInicial >= 1;
+  const [itemScanned, setItemScanned] = useState(validacaoFeita);
+  const [locationScanned, setLocationScanned] = useState(validacaoFeita);
   const [posicaoDestinoId, setPosicaoDestinoId] = useState<string | null>(null);
   const [volumes, setVolumes] = useState<VolumeData[]>([]);
   const [voiceActive, setVoiceActive] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
+  const [concluida, setConcluida] = useState(false);
 
   const quantidadeEsperada = recebimento?.quantidade_pedida || recebimento?.quantidade_inicial || 0;
 
@@ -209,7 +220,13 @@ export default function ConferenciaRecebimento() {
       }
 
       setHasChanges(false);
-      navigate("/recebimento");
+      // U-128: gravado no banco, o rascunho local nao serve mais.
+      rascunho.descartar();
+      flowFinish("conferencia", id, novoStatus);
+      // U-008/U-138: em vez de voltar direto para a lista (sem `replace`, o que deixava o
+      // Voltar do navegador reabrir a conferencia ja salva), oferece o proximo lote da fila.
+      setConcluida(true);
+      if (!proximoRecebimento) navigate("/recebimento", { replace: true });
     } catch (erro) {
       toast({
         title: "Erro ao salvar",
@@ -264,6 +281,62 @@ export default function ConferenciaRecebimento() {
     { id: 4, label: "Finalização", description: "Confirmar dados" },
   ];
 
+  // U-017: espelha a etapa derivada na URL, para o recarregamento cair na mesma fase.
+  useEffect(() => {
+    if (searchParams.get("etapa") === String(currentStep)) return;
+    setSearchParams(
+      (atual) => {
+        const params = new URLSearchParams(atual);
+        params.set("etapa", String(currentStep));
+        return params;
+      },
+      { replace: true, preventScrollReset: true }
+    );
+  }, [currentStep, searchParams, setSearchParams]);
+
+  // U-166: inicio e cada etapa do fluxo de conferencia.
+  useEffect(() => {
+    if (id) flowStart("conferencia", id);
+  }, [id]);
+
+  useEffect(() => {
+    if (!id) return;
+    flowStep("conferencia", currentStep, steps[currentStep]?.label ?? String(currentStep));
+    // `steps` e literal reconstruido a cada render; depender dele reemitiria o evento sem troca.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentStep, id]);
+
+  // U-128: rascunho local da conferencia (quantidade, peso, embalagem, volumes, observacoes).
+  const dadosRascunho = useMemo(
+    () => ({ quantidadeConferida, pesoConferido, tipoEmbalagem, observacoes, volumes }),
+    [quantidadeConferida, pesoConferido, tipoEmbalagem, observacoes, volumes]
+  );
+
+  const rascunho = useDraft(id ? `conferencia:${id}` : null, dadosRascunho);
+
+  const aplicarRascunho = useCallback(() => {
+    const dados = rascunho.rascunhoSalvo?.dados;
+    if (!dados) return;
+    setQuantidadeConferida(dados.quantidadeConferida ?? 0);
+    setPesoConferido(dados.pesoConferido ?? 0);
+    setTipoEmbalagem(dados.tipoEmbalagem ?? "original");
+    setObservacoes(dados.observacoes ?? "");
+    if (Array.isArray(dados.volumes) && dados.volumes.length > 0) setVolumes(dados.volumes);
+    setHasChanges(true);
+    rascunho.ignorarRascunho();
+  }, [rascunho]);
+
+  // U-138: proximo lote da fila = proximo recebimento que ainda pede conferencia.
+  const proximoRecebimento = useMemo(
+    () =>
+      (recebimentos as unknown as Recebimento[] | undefined)?.find(
+        (candidato) =>
+          candidato.id !== id &&
+          ["recebido", "em_conferencia", "divergencia"].includes(candidato.status)
+      ) ?? null,
+    [recebimentos, id]
+  );
+
   if (isLoading) {
     return (
       <AppLayout title="Conferência" showBack>
@@ -290,9 +363,16 @@ export default function ConferenciaRecebimento() {
 
   return (
     <AppLayout title="Conferência de Recebimento" showBack>
-      <LeaveGuard hasChanges={hasChanges} />
+      <LeaveGuard hasChanges={hasChanges && !concluida} />
       <PersistentStepper steps={steps} currentStep={currentStep} />
       <div className="mx-auto mt-4 max-w-4xl space-y-6 p-4">
+        {rascunho.rascunhoSalvo && !concluida && (
+          <RetomarRascunhoBanner
+            salvoEm={rascunho.rascunhoSalvo.salvoEm}
+            onRetomar={aplicarRascunho}
+            onDescartar={rascunho.descartar}
+          />
+        )}
         <div className="flex items-start justify-between">
           <div>
             <h2 className="flex items-center gap-2 text-xl font-bold">
@@ -424,23 +504,52 @@ export default function ConferenciaRecebimento() {
           leituraBalanca={balanca.leitura}
         />
 
-        <div className="flex gap-3 pt-4">
-          <Button variant="outline" onClick={() => navigate("/recebimento")} className="flex-1">
-            Cancelar
-          </Button>
-          <Button
-            onClick={handleSalvar}
-            disabled={salvando || quantidadeConferida === 0}
-            className="flex-1"
-          >
-            {salvando ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Check className="mr-2 h-4 w-4" />
-            )}
-            {temDivergencia ? "Registrar Divergência" : "Confirmar Conferência"}
-          </Button>
-        </div>
+        {/* U-139: recapitula o que vai ser gravado, com o delta contra o esperado, antes do submit. */}
+        {!concluida && (
+          <ResumoRevisaoConferencia
+            quantidadeConferida={quantidadeConferida}
+            quantidadeEsperada={quantidadeEsperada}
+            pesoConferido={pesoConferido}
+            // `lotes` nao guarda peso esperado (ver `Recebimento` em conferencia/types.ts:15-37),
+            // logo o delta de peso fica em branco em vez de comparar com um numero inventado.
+            pesoEsperado={null}
+            tipoEmbalagem={tipoEmbalagem}
+            volumesConferidos={volumes.filter((volume) => volume.conferido).length}
+            volumesTotal={volumes.length}
+          />
+        )}
+
+        {concluida ? (
+          <ProximoItemFila
+            className="pt-4"
+            descricaoProximo={
+              proximoRecebimento ? (proximoRecebimento.numero_lote ?? proximoRecebimento.id) : null
+            }
+            onProximo={() =>
+              proximoRecebimento &&
+              navigate(`/recebimento/conferencia/${proximoRecebimento.id}`, { replace: true })
+            }
+            onVoltarLista={() => navigate("/recebimento", { replace: true })}
+          />
+        ) : (
+          <div className="flex gap-3 pt-4">
+            <Button variant="outline" onClick={() => navigate("/recebimento")} className="flex-1">
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleSalvar}
+              disabled={salvando || quantidadeConferida === 0}
+              className="flex-1"
+            >
+              {salvando ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Check className="mr-2 h-4 w-4" />
+              )}
+              {temDivergencia ? "Registrar Divergência" : "Confirmar Conferência"}
+            </Button>
+          </div>
+        )}
       </div>
     </AppLayout>
   );
