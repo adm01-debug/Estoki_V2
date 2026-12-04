@@ -208,7 +208,8 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 171 — Criar vigia que alerta quando a última rodada de alertas passa de 26 horas — onda 2 — Alta
 - [x] 172 — Vincular tarefas de separação à onda ao iniciar e gravar total_tarefas — onda 2 — Alta
 - [x] 173 — Calcular o progresso da onda a partir das tarefas vinculadas — onda 2 — Alta
-
+- [ ] 172 — Vincular tarefas de separação à onda ao iniciar e gravar total_tarefas — onda 2 — Alta
+- [ ] 173 — Calcular o progresso da onda a partir das tarefas vinculadas — onda 2 — Alta
 ## Onda 3 — Integridade de dados e regras de negócio
 
 - [ ] 174 — Conferir em produção o corpo real de move_stock e transferir_estoque antes de corrigir — onda 3 — Critica
