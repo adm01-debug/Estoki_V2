@@ -11,7 +11,9 @@ describe("mensagemDeErro", () => {
 
   it("explica falta de permissao quando so a mensagem cita RLS", () => {
     const erro = new Error("new row violates row-level security policy for table lotes");
-    expect(mensagemDeErro(erro, "salvar a conferencia")).toContain("permissao para salvar a conferencia");
+    expect(mensagemDeErro(erro, "salvar a conferencia")).toContain(
+      "permissao para salvar a conferencia"
+    );
   });
 
   it("mantem a mensagem do Error quando nao e permissao", () => {
