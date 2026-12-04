@@ -86,14 +86,40 @@ jobs:
           done
           echo "slugs: $(echo "$SLUGS" | wc -w)"
           echo "SLUGS=$SLUGS" >> "$GITHUB_ENV"
+      - name: Reservar slots do plano antes de subir
+        if: env.SEM_TOKEN != '1'
+        run: |
+          set -euo pipefail
+          # O plano free conta FUNCOES PUBLICADAS, nao arquivos no repo. Quando o projeto bate o
+          # teto a API recusa com 402 entitlement_required/function.max_count e o deploy inteiro
+          # aborta — foi assim que 26 commits de correcao ficaram parados entre 29/11 e 04/12.
+          # Aqui a lista e separada antes de subir: publicada pode ser atualizada no lugar (nao
+          # consome slot novo), nao publicada so sobe se houver folga.
+          curl -sS -f -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$REF/functions" -o /tmp/publicadas.json
+          node -e 'const f=require("/tmp/publicadas.json");console.log(f.map(x=>x.slug).join("\n"))' > /tmp/publicadas.txt
+          PUBLICADAS=$(wc -l < /tmp/publicadas.txt)
+          echo "funcoes publicadas hoje: $PUBLICADAS"
+          : > /tmp/atualizar.txt
+          : > /tmp/novas.txt
+          for s in $SLUGS; do
+            if grep -qx "$s" /tmp/publicadas.txt; then echo "$s" >> /tmp/atualizar.txt; else echo "$s" >> /tmp/novas.txt; fi
+          done
+          echo "atualizar no lugar: $(wc -l < /tmp/atualizar.txt) · novas: $(wc -l < /tmp/novas.txt)"
+          if [ -s /tmp/novas.txt ]; then
+            echo "::warning::$(wc -l < /tmp/novas.txt) slug(s) nunca publicados ficam de fora (plano free = $PUBLICADAS publicadas): $(tr '\n' ' ' < /tmp/novas.txt)"
+          fi
+          if [ ! -s /tmp/atualizar.txt ]; then
+            echo "::error::nenhum slug publicado para atualizar — confira a lista de slugs"
+            exit 1
+          fi
+          echo "SLUGS=$(tr '\n' ' ' < /tmp/atualizar.txt)" >> "$GITHUB_ENV"
       - name: Backup dos corpos atuais (rollback)
         if: env.SEM_TOKEN != '1'
         run: |
           set -euo pipefail
           mkdir -p rollback
-          curl -sS -f -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
-            "https://api.supabase.com/v1/projects/$REF/functions" -o rollback/funcoes.json \
-            || echo "::warning::nao foi possivel listar as funcoes do projeto"
+          cp /tmp/publicadas.json rollback/funcoes.json
           for s in $SLUGS; do
             if curl -sS -f -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
               "https://api.supabase.com/v1/projects/$REF/functions/$s/body" -o "rollback/$s.ts"; then
