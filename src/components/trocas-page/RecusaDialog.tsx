@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -23,6 +24,7 @@ interface RecusaDialogProps {
  * ficava sempre nula. Este dialogo exige o motivo antes de confirmar.
  */
 export function RecusaDialog({ open, onOpenChange, onConfirm }: RecusaDialogProps) {
+  const { t } = useTranslation();
   const [justificativa, setJustificativa] = useState("");
 
   const fechar = (aberto: boolean) => {
@@ -42,29 +44,27 @@ export function RecusaDialog({ open, onOpenChange, onConfirm }: RecusaDialogProp
     <AlertDialog open={open} onOpenChange={fechar}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Recusar solicitação</AlertDialogTitle>
-          <AlertDialogDescription>
-            A recusa é definitiva para o cliente. O motivo fica registrado no histórico.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{t("common.rejectTitle")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("common.rejectWarning")}</AlertDialogDescription>
         </AlertDialogHeader>
         <div className="space-y-2">
-          <Label htmlFor="justificativa-recusa">Justificativa</Label>
+          <Label htmlFor="justificativa-recusa">{t("common.justification")}</Label>
           <Textarea
             id="justificativa-recusa"
             value={justificativa}
             onChange={(e) => setJustificativa(e.target.value)}
-            placeholder="Descreva o motivo da recusa"
+            placeholder={t("common.justificationPlaceholder")}
             rows={3}
           />
         </div>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             onClick={confirmar}
             disabled={!justificativa.trim()}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            Recusar
+            {t("common.reject")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
