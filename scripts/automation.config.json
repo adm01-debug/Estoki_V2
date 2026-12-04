@@ -100,14 +100,6 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/contexto.yml. O dispatcher não executa esta operação."
     },
     {
-      "id": "legacy-aad88d6b49a98607",
-      "kind": "legacy",
-      "files": ["scripts/apply_rls_helper.cjs"],
-      "manual": ["node", "scripts/apply_rls_helper.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-fef9410e7da8946c",
       "kind": "legacy",
       "files": ["scripts/audit-zod.mjs"],
