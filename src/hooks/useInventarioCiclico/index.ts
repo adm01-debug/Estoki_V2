@@ -168,24 +168,6 @@ export function useInventarioCiclico() {
     }
   };
 
-  const pausarCiclo = async (id: string): Promise<boolean> => {
-    try {
-      const { error: updateError } = await supabase
-        .from("inventario_ciclos")
-        .update({ status: "agendado" as const })
-        .eq("id", id);
-
-      if (updateError) throw updateError;
-
-      toast({ title: "Ciclo pausado" });
-      return true;
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Erro ao pausar ciclo";
-      toast({ title: "Erro", description: message, variant: "destructive" });
-      return false;
-    }
-  };
-
   const finalizarCiclo = async (id: string): Promise<boolean> => {
     try {
       const { data: atual, error: selectError } = await supabase
@@ -353,7 +335,6 @@ export function useInventarioCiclico() {
     refetch: fetchCiclos,
     criarCiclo,
     iniciarCiclo,
-    pausarCiclo,
     finalizarCiclo,
     deleteCiclo,
     registrarContagem,
