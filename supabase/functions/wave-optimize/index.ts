@@ -5,7 +5,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { validateInput } from "../_shared/schemas.ts";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { optimizeRoute, locationToPoint, routeLength, type Point } from "../_shared/tsp.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { erroInterno, semValidacao } from "../_shared/envelope.ts";
 
 const BodySchema = z.object({
   wave_id: z.string().uuid().optional(),
@@ -109,6 +109,6 @@ serve(async (req) => {
       sequence: sequenced,
     }), { headers });
   } catch (error) {
-    return new Response(JSON.stringify({ error: (error as Error).message }), { status: 400, headers });
+    return erroInterno(req, error, "wave-optimize");
   }
 });

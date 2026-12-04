@@ -5,7 +5,7 @@ import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { validateInput } from "../_shared/schemas.ts";
 import { buildVda5050Order, dispatchOrder, type AgvProtocol } from "../_shared/agv.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { erroInterno, semValidacao } from "../_shared/envelope.ts";
 
 const ActionSchema = z.object({
   actionType: z.string().min(1),
@@ -149,6 +149,6 @@ serve(async (req) => {
       },
     }), { status: dispatch.success ? 200 : 502, headers });
   } catch (error) {
-    return new Response(JSON.stringify({ error: (error as Error).message }), { status: 400, headers });
+    return erroInterno(req, error, "agv-dispatch");
   }
 });

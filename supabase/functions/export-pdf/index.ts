@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { ExportPdfSchema, validateInput } from "../_shared/schemas.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { semValidacao, erroInterno } from "../_shared/envelope.ts";
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
@@ -28,6 +28,6 @@ serve(async (req) => {
       { headers }
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), { status: 400, headers });
+    return erroInterno(req, error, "export-pdf");
   }
 });
