@@ -26,7 +26,7 @@ Reverificado no código atual, etapa por etapa:
 **Abertas nesta sessão (aguardando aprovação do dono, regra 8):**
 
 - `[~] 009`, `[~] 016`, `[~] 017`, `[~] 035` — PR **#535** (migration de DDL em produção + troca de papel transacional e auditada).
-- `[~] 029`, `[~] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador).
+- `[x] 029`, `[x] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador) + PR **#574** (esconde o card de passkey em MFASettings: o componente continua no repo para quando webauthn-auth-verify souber verificar a assertion).
 
 Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 
@@ -60,11 +60,11 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [x] 026 — Fechar auth-register: exigir admin autenticado e allowlist de dominio — onda 1 — Critica
 - [ ] 027 — Medir em produção se o EXECUTE de has_role foi revogado de authenticated — onda 1 — Critica
 - [ ] 028 — Exigir papel admin nas edge functions destrutivas que rodam com service_role — onda 1 — Critica
-- [~] 029 — Esconder o cadastro de passkey e remover o authenticateWithPasskey sem chamador — onda 1 — Critica
+- [x] 029 — Esconder o cadastro de passkey e remover o authenticateWithPasskey sem chamador — onda 1 — Critica
 - [x] 030 — Exigir X-Cron-Key em alert-expiration, reorder-check e stock-alert e alinhar config.toml — onda 1 — Critica
 - [ ] 031 — Gravar tenant_id do chamador nas escritas de alerta-divergencia-fornecedor — onda 1 — Critica
 - [ ] 032 — Rotacionar a senha do papel postgres do projeto ookjbflsnoefnsixrspc — onda 1 — Critica
-- [~] 033 — Remover authenticateWithPasskey do hook useWebAuthn — onda 1 — Critica
+- [x] 033 — Remover authenticateWithPasskey do hook useWebAuthn — onda 1 — Critica
 - [ ] 034 — Trocar o update cego de tarefas pelas RPCs de picking e so mostrar sucesso real — onda 1 — Critica
 - [~] 035 — Fazer a tela Alterar Cargo chamar a RPC de troca de papel — onda 1 — Critica
 - [ ] 036 — Autenticar o simulador com o JWT do admin logado e exigir confirmacao do alvo — onda 1 — Critica
