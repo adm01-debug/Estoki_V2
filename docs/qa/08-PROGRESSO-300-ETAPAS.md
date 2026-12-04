@@ -82,27 +82,29 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 048 — Impedir no banco que o último admin do tenant seja removido ou rebaixado — onda 1 — Alta
 - [ ] 049 — Restaurar o EXECUTE de log_audit_event para authenticated — onda 1 — Alta
 - [ ] 050 — Isolar public.profiles por tenant com policy RESTRICTIVE — onda 1 — Alta
-- [x] 051 — Separar o carregamento do papel do carregamento da sessão no ProtectedRoute — onda 1 — Alta
-- [x] 052 — Confirmar em diálogo e auditar a limpeza de telemetria — onda 1 — Alta
+- [ ] 051 — Separar o carregamento do papel do carregamento da sessão no ProtectedRoute — onda 1 — Alta
+- [ ] 052 — Confirmar em diálogo e auditar a limpeza de telemetria — onda 1 — Alta
 - [ ] 053 — Checar linha afetada e gravar autoria ao reconhecer ou resolver alerta — onda 1 — Alta
 - [ ] 054 — Tornar o cadastro de 2FA acessivel a qualquer papel autenticado — onda 1 — Alta
+- [ ] 055 — Separar roleLoading de loading e mostrar spinner ate o papel chegar — onda 1 — Alta
+- [ ] 056 — Esconder acoes de escrita de /produtos para quem nao e admin ou supervisor — onda 1 — Alta
+- [ ] 057 — Mostrar erro de permissao real no recebimento e na conferencia — onda 1 — Alta
+- [ ] 058 — Proteger o salvamento da conferencia com version e transicao de status — onda 1 — Alta
+- [x] 051 — Separar o carregamento do papel do carregamento da sessão no ProtectedRoute — onda 1 — Alta
+- [x] 052 — Confirmar em diálogo e auditar a limpeza de telemetria — onda 1 — Alta
 - [x] 055 — Separar roleLoading de loading e mostrar spinner ate o papel chegar — onda 1 — Alta
 - [x] 056 — Esconder acoes de escrita de /produtos para quem nao e admin ou supervisor — onda 1 — Alta
 - [~] 057 — Mostrar erro de permissao real no recebimento e na conferencia — onda 1 — Alta
-- [ ] 051 — Separar o carregamento do papel do carregamento da sessão no ProtectedRoute — onda 1 — Alta
-- [ ] 052 — Confirmar em diálogo e auditar a limpeza de telemetria — onda 1 — Alta
-- [ ] 055 — Separar roleLoading de loading e mostrar spinner ate o papel chegar — onda 1 — Alta
-- [ ] 056 — Esconder acoes de escrita de /produtos para quem nao e admin ou supervisor — onda 1 — Alta
-- [ ] 057 — Mostrar erro de permissao real no recebimento e na conferencia — onda 1 — Alta- [ ] 058 — Proteger o salvamento da conferencia com version e transicao de status — onda 1 — Alta
-- [ ] 059 — Parar de reportar sucesso em update de troca que afeta zero linhas — onda 1 — Alta
+- [ ] 057 — Mostrar erro de permissao real no recebimento e na conferencia — onda 1 — Alta- [ ] 058 — Proteger o salvamento da conferencia com version e transicao de status — onda 1 — Alta- [ ] 059 — Parar de reportar sucesso em update de troca que afeta zero linhas — onda 1 — Alta
 - [ ] 060 — Fechar o dialogo de nova troca somente quando a gravacao der certo — onda 1 — Alta
 - [ ] 061 — Exigir confirmacao e justificativa para recusar troca ou devolucao — onda 1 — Alta
 - [ ] 062 — Dar DEFAULT auth.uid() a trocas_devolucoes.aberto_por — onda 1 — Alta
 - [ ] 063 — Corrigir em AGENTS.md quais edge functions sao publicas e a contagem real — onda 1 — Alta
 - [ ] 064 — Dar precedencia entre os tres documentos canonicos e corrigir os numeros divergentes — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: precedência declarada na seção de 02/12/2026 do ESTADO_ATUAL.md, com os thresholds reais 6/8/5/6 (`vitest.config.ts:30-33`) e o `include` atual, e "#139 aberta" trocado por mergeada (REST: `merged_at 2026-11-21T14:24:52Z`). Falta: `docs/pendencias/_linha-de-base.md` continua sem marca de SUPERADO e com os thresholds antigos (6/7/5/5) — o arquivo está fora da lista desta frente, editá-lo é decisão do dono; e revisar `docs/pendencias/_ordem.md`
+- [ ] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta
+- [ ] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta
 - [x] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta
-- [ ] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta- [ ] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta
-- [ ] 067 — Limitar em 500 linhas os selects de stock-alert e reorder-check — onda 1 — Alta
+- [ ] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta- [ ] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta- [ ] 067 — Limitar em 500 linhas os selects de stock-alert e reorder-check — onda 1 — Alta
 - [ ] 068 — Validar leitura real de codigo na conferencia de recebimento — onda 1 — Alta
 - [ ] 069 — Fechar a escalada para admin global no WITH CHECK de user_roles — onda 1 — Alta
 - [ ] 070 — Criar contexto de filial com seletor na UI, sem alterar consulta nenhuma — onda 1 — Alta
@@ -110,9 +112,10 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 072 — Criar Auth Hook custom_access_token que emite tenant_id no JWT — onda 1 — Alta
 - [ ] 073 — Esperar o papel carregar antes de o ProtectedRoute decidir acesso — onda 1 — Alta
 - [ ] 074 — Criar rota-pai com ProtectedRoute e aplicar nas cinco telas de escrita sem papel — onda 1 — Alta
+- [ ] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta
+- [ ] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta
 - [x] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta
-- [ ] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta- [ ] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta
-- [ ] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta
+- [ ] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta- [ ] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta- [ ] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta
 - [ ] 078 — Remover o caminho morto de exclusao de produto em productService e useProdutos — onda 1 — Alta
 - [ ] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta
 - [ ] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta
@@ -149,8 +152,8 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 111 — Parametrizar o tenant do cadastro em vez de prender todo usuario novo ao tenant default — onda 1 — Alta
 - [ ] 112 — Exigir papel nas demais rotas autenticadas sem guard, preservando perfil, ajuda e notificacoes — onda 1 — Alta
 - [ ] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta
-- [ ] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
-- [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
+- [x] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
+- [ ] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta- [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
 - [ ] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta
 - [x] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta
 - [ ] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta- [ ] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta
@@ -210,6 +213,8 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 169 — Remover as duas implementações mortas de ABC que leem coluna inexistente — onda 2 — Alta
 - [ ] 170 — Persistir a classificação ABC calculada na coluna produtos.curva_abc — onda 2 — Alta
 - [ ] 171 — Criar vigia que alerta quando a última rodada de alertas passa de 26 horas — onda 2 — Alta
+- [x] 172 — Vincular tarefas de separação à onda ao iniciar e gravar total_tarefas — onda 2 — Alta
+- [x] 173 — Calcular o progresso da onda a partir das tarefas vinculadas — onda 2 — Alta
 - [ ] 172 — Vincular tarefas de separação à onda ao iniciar e gravar total_tarefas — onda 2 — Alta
 - [ ] 173 — Calcular o progresso da onda a partir das tarefas vinculadas — onda 2 — Alta
 
@@ -284,9 +289,9 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 240 — Substituir o stub de registrarEntrega pela chamada real ao shippingService — onda 3 — Media
 - [ ] 241 — Adicionar cadastro de itens (paradas) no romaneio — onda 3 — Media
 - [ ] 242 — Criar indice unico parcial de lote em romaneio_itens — onda 3 — Media
-- [x] 243 — Remover botao Pausar e badge pausado do ciclo de inventario — onda 3 — Media
-- [x] 244 — Aplicar canTransition e preservar data_inicio nos updates de ciclo — onda 3 — Media — PR #556: canTransition("ciclo") em iniciarCiclo/finalizarCiclo, filtro .eq("status", ...) no UPDATE e data_inicio preservada quando ja preenchida; 4/4 testes em useInventarioCiclico.transicoes.test.ts
-- [ ] 245 — Remover a aba Configuracoes do inventario ciclico — onda 3 — Media
+- [ ] 243 — Remover botao Pausar e badge pausado do ciclo de inventario — onda 3 — Media
+- [ ] 244 — Aplicar canTransition e preservar data_inicio nos updates de ciclo — onda 3 — Media
+- [x] 244 — Aplicar canTransition e preservar data_inicio nos updates de ciclo — onda 3 — Media — PR #556: canTransition("ciclo") em iniciarCiclo/finalizarCiclo, filtro .eq("status", ...) no UPDATE e data_inicio preservada quando ja preenchida; 4/4 testes em useInventarioCiclico.transicoes.test.ts- [ ] 245 — Remover a aba Configuracoes do inventario ciclico — onda 3 — Media
 - [ ] 246 — Proteger a rota /inventory com ProtectedRoute para admin e supervisor — onda 3 — Media
 - [ ] 247 — Somar todas as contagens por SKU em useInventoryCount — onda 3 — Media
 - [ ] 248 — Remover os botoes inertes Exportar e Nova Contagem do Centro de Inventario — onda 3 — Media
