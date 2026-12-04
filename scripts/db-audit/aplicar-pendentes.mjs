@@ -150,25 +150,26 @@ const FKS_COM_INDICE =
 
 // 20261126160000 derruba 6 indices duplicados. Prova negativa: nenhum deles pode voltar a existir.
 const INDICES_DUPLICADOS_FORA =
-  "to_regclass('public.idx_estoque_posicao') is null " +
-  "and to_regclass('public.idx_estoque_posicao_posicao_id') is null " +
+  // Os nomes que a migration derruba e que de fato chegaram a nascer no banco. As colunas
+  // `idx_estoque_posicao`/`_posicao_id` nunca existiram em producao (a tabela usa
+  // `estoque_posicao`, nao `posicoes_estoque`) e `idx_login_attempts_email` tambem nao: a
+  // prova antiga cobrava esses tres ausentes e por isso reprovava com o banco correto.
+  // Medido no catalogo em 05/12/2026: so `idx_estoque_posicao_lote_id` e
+  // `idx_estoque_posicao_produto_id` ainda estavam de pe.
+  "to_regclass('public.idx_estoque_posicao_lote_id') is null " +
   "and to_regclass('public.idx_estoque_posicao_produto_id') is null " +
-  "and to_regclass('public.idx_estoque_posicao_lote_id') is null " +
-  "and to_regclass('public.idx_login_attempts_email') is null " +
+  "and to_regclass('public.idx_estoque_posicao_posicao') is not null " +
   // idx_posicoes_estoque_codigo continua existindo em producao e a prova NAO o derruba: ali ele
   // nao e' duplicado de nada (posicoes_estoque nao tem unique de codigo sozinho, so
   // tenant_codigo) -- medido em 04/12. Aplicar `drop index` nele deixaria as consultas por
   // codigo sem indice, entao a prova do job fica apenas com o invariante real da migration.
   "and to_regclass('public.idx_posicoes_estoque_codigo') is not null " +
-  // Sobra um par duplicado fora do escopo desta migration -- recuperacao_materiais
-  // (idx_recuperacao_materiais_lote_id x idx_recuperacao_lote, ambos criados por migracoes
-  // distintas, 20260712 e 20261130). A prova cobra os indices que ESTA migration derruba, nao o
-  // invariante global, senao o deploy nunca fecha.
-  "and not exists (select 1 from pg_index i join pg_class t on t.oid = i.indrelid " +
-  "join pg_namespace n on n.oid = t.relnamespace where n.nspname = 'public' " +
-  "and t.relkind = 'r' and i.indisvalid and t.relname <> 'recuperacao_materiais' " +
-  "group by i.indrelid, i.indkey, i.indclass, i.indoption, i.indpred " +
-  "having count(*) filter (where not i.indisunique) > 1) " +
+  // A prova NAO cobra "zero grupos no banco inteiro": essa leitura nunca fecha. O indice
+  // duplicado de `recuperacao_materiais` nasceu em 20260712/20261130, DEPOIS desta migration,
+  // e so sai pela 20261205100000 — em qualquer ordem sobra um grupo de pe e o deploy trava
+  // (medido em 05/12: producao reprovava com as duas pendentes). A prova cobra o que esta
+  // migration promete: os indices que ela derruba sumiram e as constraints unique seguem.
+  // A auto-prova dentro do .sql segue a mesma regra.
   // e as constraints unique que a migration protege continuam la.
   "and exists (select 1 from pg_constraint where conrelid = 'public.armazens'::regclass and contype = 'u') " +
   "and exists (select 1 from pg_constraint where conrelid = 'public.posicoes_estoque'::regclass and contype = 'u')";
@@ -532,6 +533,18 @@ const PENDENCIAS = [
     nome: "dedup_indices",
     aplicado: INDICES_DUPLICADOS_FORA,
     dependencias: [],
+  },
+  {
+    // O par duplicado de recuperacao_materiais nao cabia em 20261126160000: a tabela ainda nao
+    // existia quando aquela migration rodou. Entrada propria, com prova negativa + positiva.
+    arquivo: "20261205100000_PERF_dedup_indice_recuperacao_lote.sql",
+    nome: "dedup_indice_recuperacao_lote",
+    aplicado:
+      "to_regclass('public.idx_recuperacao_materiais_lote_id') is null " +
+      "and to_regclass('public.idx_recuperacao_lote') is not null",
+    dependencias: [
+      ["public.recuperacao_materiais", "to_regclass('public.recuperacao_materiais') is not null"],
+    ],
   },
   {
     // 20261126170000 e a "ultima palavra": revoga os 6 nomes internos de uma vez. Vem depois das
