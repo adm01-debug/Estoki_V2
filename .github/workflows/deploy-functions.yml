@@ -150,10 +150,12 @@ jobs:
           echo "== $2"
           # ETXTBSY e aleatorio: o npx regrava o binario do CLI enquanto outro processo o
           # executa. Nao e falha da funcao — tenta de novo antes de desistir.
-          for tentativa in 1 2 3 4; do
-            if npx --yes supabase@3.1.0 functions deploy "$2" --project-ref "$1" --use-api --yes 2>&1 | tee /tmp/out.$2.log; then
+          for tentativa in 1 2 3 4 5 6; do
+            if npx --yes supabase@3.1.0 functions deploy "$2" --project-ref "$1" --use-api --yes > /tmp/out.$2.log 2>&1; then
+              cat /tmp/out.$2.log
               exit 0
             fi
+            cat /tmp/out.$2.log
             if grep -q ETXTBSY /tmp/out.$2.log; then
               echo "::warning::$2: ETXTBSY na tentativa $tentativa, repetindo em 5s"
               sleep 5
@@ -161,7 +163,7 @@ jobs:
             fi
             exit 1
           done
-          echo "::error::$2 falhou apos 4 tentativas"
+          echo "::error::$2 falhou apos 6 tentativas"
           exit 1
           SH
           chmod +x /tmp/deploy.sh
