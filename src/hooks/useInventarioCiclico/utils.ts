@@ -13,7 +13,7 @@ export const mapCiclo = (data: any): Ciclo => ({
   total_posicoes: data.total_posicoes || 0,
   posicoes_contadas: data.posicoes_contadas || 0,
   divergencias_encontradas: data.divergencias_encontradas || 0,
-  acuracidade: data.acuracidade || undefined,
+  acuracidade: data.acuracidade ?? undefined,
   zona_alvo: data.zona_alvo || undefined,
   porta_palete_alvo: data.porta_palete_alvo || undefined,
   responsavel_id: data.responsavel_id || undefined,
