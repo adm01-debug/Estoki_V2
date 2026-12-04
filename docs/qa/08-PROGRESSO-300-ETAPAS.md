@@ -25,7 +25,7 @@ Reverificado no código atual, etapa por etapa:
 
 **Abertas nesta sessão (aguardando aprovação do dono, regra 8):**
 
-- `[~] 009`, `[~] 016`, `[~] 017`, `[~] 035` — PR **#535** (migration de DDL em produção + troca de papel transacional e auditada).
+- `[x] 009`, `[x] 016`, `[x] 017`, `[x] 035` — PR **#535** (migration de DDL em produção + troca de papel transacional e auditada), conferido no banco: RPC `definir_papel_usuario(uuid, app_role)` e trigger `user_roles_auditoria` existem em producao; apply_rls_helper.cjs removido; UsersPage.tsx:134 chama a RPC.
 - `[x] 029`, `[x] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador) + PR **#574** (esconde o card de passkey em MFASettings: o componente continua no repo para quando webauthn-auth-verify souber verificar a assertion).
 
 Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
@@ -40,15 +40,15 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [x] 006 — Fazer os crons de alerta enviarem header X-Cron-Key lido do Vault — onda 1 — Critica
 - [ ] 007 — Criar resolvedor de tenant do chamador em supabase/functions/_shared/tenant.ts — onda 1 — Critica
 - [ ] 008 — Adicionar guarda de tenant e de filial no corpo da RPC move_stock — onda 1 — Critica
-- [~] 009 — Apagar scripts/apply_rls_helper.cjs e remover seu registro de automation.config.json — onda 1 — Critica
+- [x] 009 — Apagar scripts/apply_rls_helper.cjs e remover seu registro de automation.config.json — onda 1 — Critica
 - [x] 010 — Fazer webauthn-auth-verify recusar o login por passkey em vez de assinar access_token — onda 1 — Critica
 - [ ] 011 — Bloquear chamada anonima em webauthn-auth-options respondendo 501 — onda 1 — Critica
 - [ ] 012 — Criar RPCs iniciar_tarefa_picking e concluir_tarefa_picking com guarda de operador — onda 1 — Critica
 - [ ] 013 — Exigir admin em cleanup-old-data e remover o default de 90 dias do corte — onda 1 — Critica
 - [ ] 014 — Exigir admin em audit-log, derivar user_id do token e fechar o schema — onda 1 — Critica
 - [ ] 015 — Exigir segredo de cron em reorder-check e stock-alert e religar o verify_jwt — onda 1 — Critica
-- [~] 016 — Criar RPC definir_papel_usuario que troca o papel em vez de so inserir — onda 1 — Critica
-- [~] 017 — Criar trigger de auditoria em user_roles gravando role_grant e role_revoke — onda 1 — Critica
+- [x] 016 — Criar RPC definir_papel_usuario que troca o papel em vez de so inserir — onda 1 — Critica
+- [x] 017 — Criar trigger de auditoria em user_roles gravando role_grant e role_revoke — onda 1 — Critica
 - [ ] 018 — Reconceder EXECUTE de log_audit_event ao papel authenticated — onda 1 — Critica
 - [ ] 019 — Remover do simulador os cenarios que escrevem em producao e baixar o teto — onda 1 — Critica
 - [ ] 020 — Reconceder EXECUTE em has_role e funcoes de papel ao role authenticated — onda 1 — Critica
@@ -66,7 +66,7 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 032 — Rotacionar a senha do papel postgres do projeto ookjbflsnoefnsixrspc — onda 1 — Critica
 - [x] 033 — Remover authenticateWithPasskey do hook useWebAuthn — onda 1 — Critica
 - [ ] 034 — Trocar o update cego de tarefas pelas RPCs de picking e so mostrar sucesso real — onda 1 — Critica
-- [~] 035 — Fazer a tela Alterar Cargo chamar a RPC de troca de papel — onda 1 — Critica
+- [x] 035 — Fazer a tela Alterar Cargo chamar a RPC de troca de papel — onda 1 — Critica
 - [ ] 036 — Autenticar o simulador com o JWT do admin logado e exigir confirmacao do alvo — onda 1 — Critica
 - [ ] 037 — Exigir admin autenticado no handler compartilhado das functions bulk-* — onda 1 — Critica
 - [ ] 038 — Validar base_url e exigir admin em integration-sap — onda 1 — Critica
