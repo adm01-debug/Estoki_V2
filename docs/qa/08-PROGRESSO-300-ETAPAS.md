@@ -130,7 +130,7 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 097 — Apagar as pastas-molde de edge function sem acesso a dado e sem chamador — onda 1 — Alta
 - [ ] 098 — Bloquear na tela de usuários a alteração do próprio cargo — onda 1 — Alta
 - [ ] 099 — Parar de prometer IP e user-agent na trilha de auditoria — onda 1 — Alta
-- [ ] 100 — Exigir verificacao 2FA no login redirecionando para /2fa — onda 1 — Alta
+- [x] 100 — Exigir verificacao 2FA no login redirecionando para /2fa — onda 1 — Alta
 - [ ] 101 — Distinguir erro de leitura de papel de ausencia de papel e repetir a busca — onda 1 — Alta
 - [ ] 102 — Esconder acoes de registrar e importar recebimento de quem nao tem permissao — onda 1 — Alta
 - [ ] 103 — Gravar analisado_por ao mover a troca para analise, aprovado ou recusado — onda 1 — Alta
