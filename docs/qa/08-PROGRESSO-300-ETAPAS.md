@@ -16,6 +16,7 @@
 Reverificado no código atual, etapa por etapa:
 
 **Já resolvidas antes desta sessão** (evidência no código, nenhuma ação necessária):
+
 - `[x] 004` / `[x] 023` — `supabase/functions/_shared/auth.ts` existe e exporta `usuarioDaSessao` e `veioDoInterno`.
 - `[x] 005` / `[x] 010` — `webauthn-auth-verify/index.ts:17-23` exige sessão via `usuarioDaSessao` antes de qualquer escrita; não emite mais JWT próprio.
 - `[x] 006` / `[x] 030` — migrations `20261126090000_SEC_edges-cron-com-credencial.sql` e `20261126120000_SEC_cron-header-x-cron-secret.sql` fecham `reorder-check`, `stock-alert` e `alert-expiration`; `supabase/config.toml:10-16` documenta.
@@ -23,11 +24,11 @@ Reverificado no código atual, etapa por etapa:
 - `[x] 026` — `auth-register/index.ts:28-42` exige sessão e papel admin antes de criar conta.
 
 **Abertas nesta sessão (aguardando aprovação do dono, regra 8):**
+
 - `[~] 009`, `[~] 016`, `[~] 017`, `[~] 035` — PR **#535** (migration de DDL em produção + troca de papel transacional e auditada).
 - `[~] 029`, `[~] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador).
 
 Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
-
 
 ## Onda 1 — Segurança e risco de perda de dado
 
@@ -155,7 +156,7 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 122 — Exigir JWT em create-payment-intent e escopar o rate limit por usuario — onda 1 — Alta
 - [ ] 123 — Substituir GenericPayloadSchema por schema por acao no external-db-bridge — onda 1 — Alta
 - [ ] 124 — Limitar a imagem a 4MB, converter base64 em blocos e pôr timeout no scanner-ocr — onda 1 — Alta
-- [ ] 125 — Fechar o schema de context do ai-assistant e tira-lo do system prompt livre — onda 1 — Alta
+- [x] 125 — Fechar o schema de context do ai-assistant e tira-lo do system prompt livre — onda 1 — Alta
 - [ ] 126 — Gravar apenas metadados em integration_logs nas 6 integracoes — onda 1 — Alta
 - [ ] 127 — Criar expurgo diario de integration_logs acima de 90 dias — onda 1 — Alta
 - [ ] 128 — Aplicar isolamento por filial nas 4 tabelas que receberam warehouse_id — onda 1 — Alta
