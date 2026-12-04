@@ -11,6 +11,7 @@ import {
   prepostagem as correiosPrepostagem,
   MissingCredentialsError,
 } from "../_shared/correios.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -28,7 +29,7 @@ serve(async (req) => {
     switch (action) {
       case "cep": {
         // Consulta CEP via ViaCEP (gratuito)
-        const response = await fetch(`https://viacep.com.br/ws/${params.cep}/json/`);
+        const response = await fetchExterno(`https://viacep.com.br/ws/${params.cep}/json/`, { servico: "viacep", timeoutMs: 15000 });
         const data = await response.json();
         if (data.erro) throw new Error("CEP não encontrado");
         result = {
@@ -157,7 +158,7 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       status: 400,
     });

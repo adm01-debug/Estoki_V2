@@ -3,6 +3,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 const jsonResponse = (body: unknown, status = 200, request?: Request) =>
   new Response(JSON.stringify(body), {
@@ -42,7 +43,7 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "Email service not configured" }, 503, req);
     }
 
-    const response = await fetch("https://api.resend.com/emails", {
+    const response = await fetchExterno("https://api.resend.com/emails", { servico: "resend", timeoutMs: 15000, falharEmErroHttp: false,
       method: "POST",
       headers: {
         "Content-Type": "application/json",

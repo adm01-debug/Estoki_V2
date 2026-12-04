@@ -4,6 +4,7 @@ import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { erroInterno } from "../_shared/envelope.ts";
 import { withLogging } from "../_shared/logger.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 /**
  * Rotina diária orquestrada.
@@ -20,7 +21,7 @@ const FUNCOES = ["alert-stock-low", "reorder-check"] as const;
 const base = Deno.env.get("SUPABASE_URL") ?? "";
 
 async function chamarFuncao(nome: string, corpo: Record<string, unknown>) {
-  const resposta = await fetch(`${base}/functions/v1/${nome}`, {
+  const resposta = await fetchExterno(`${base}/functions/v1/${nome}`, { servico: "interno", timeoutMs: 15000, falharEmErroHttp: false,
     method: "POST",
     headers: {
       "Content-Type": "application/json",

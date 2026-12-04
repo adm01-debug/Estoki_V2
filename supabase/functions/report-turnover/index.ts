@@ -5,6 +5,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { corpoValidado, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 import { exigirSessao } from "../_shared/auth.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 const RelatorioPeriodoSchema = z.object({
   start_date: z.string().max(40).optional(),
@@ -26,7 +27,7 @@ serve(async (req) => {
 
     // Contrato do relatorio ja existe na funcao `reports` (action stock_movement_history);
     // esta funcao so o expoe com nome proprio. Nenhuma regra duplicada.
-    const resposta = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/reports`, {
+    const resposta = await fetchExterno(`${Deno.env.get("SUPABASE_URL")}/functions/v1/reports`, { servico: "reports", timeoutMs: 15000, falharEmErroHttp: false,
       method: "POST",
       headers: {
         "Content-Type": "application/json",

@@ -7,6 +7,7 @@ import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
 import { resumir } from "../_shared/integration-log.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 const ML_API_BASE = "https://api.mercadolibre.com";
 
@@ -49,26 +50,26 @@ serve(async (req) => {
 
     switch (action) {
       case "get_user":
-        const userResp = await fetch(`${ML_API_BASE}/users/me`, { headers });
+        const userResp = await fetchExterno(`${ML_API_BASE}/users/me`, { servico: "mercadolivre", timeoutMs: 20000, falharEmErroHttp: false, headers });
         result = await readUpstream(userResp, "get_user");
         break;
 
       case "list_orders":
-        const ordersResp = await fetch(
+        const ordersResp = await fetchExterno(
           `${ML_API_BASE}/orders/search?seller=${credentials.user_id}&sort=date_desc`,
-          { headers }
+          { servico: "mercadolivre", timeoutMs: 20000, falharEmErroHttp: false, headers }
         );
         result = await readUpstream(ordersResp, "list_orders");
         break;
 
       case "get_order":
         if (!data?.order_id) throw new Error("order_id é obrigatório");
-        const orderResp = await fetch(`${ML_API_BASE}/orders/${data.order_id}`, { headers });
+        const orderResp = await fetchExterno(`${ML_API_BASE}/orders/${data.order_id}`, { servico: "mercadolivre", timeoutMs: 20000, falharEmErroHttp: false, headers });
         result = await readUpstream(orderResp, "get_order");
         break;
 
       case "list_items":
-        const itemsResp = await fetch(`${ML_API_BASE}/users/${credentials.user_id}/items/search`, {
+        const itemsResp = await fetchExterno(`${ML_API_BASE}/users/${credentials.user_id}/items/search`, { servico: "mercadolivre", timeoutMs: 20000, falharEmErroHttp: false,
           headers,
         });
         result = await readUpstream(itemsResp, "list_items");
@@ -78,7 +79,7 @@ serve(async (req) => {
         if (!data?.item_id || data?.available_quantity === undefined) {
           throw new Error("item_id e available_quantity são obrigatórios");
         }
-        const stockResp = await fetch(`${ML_API_BASE}/items/${data.item_id}`, {
+        const stockResp = await fetchExterno(`${ML_API_BASE}/items/${data.item_id}`, { servico: "mercadolivre", timeoutMs: 20000, falharEmErroHttp: false,
           method: "PUT",
           headers,
           body: JSON.stringify({ available_quantity: data.available_quantity }),
@@ -88,7 +89,7 @@ serve(async (req) => {
 
       case "get_shipment":
         if (!data?.shipment_id) throw new Error("shipment_id é obrigatório");
-        const shipResp = await fetch(`${ML_API_BASE}/shipments/${data.shipment_id}`, { headers });
+        const shipResp = await fetchExterno(`${ML_API_BASE}/shipments/${data.shipment_id}`, { servico: "mercadolivre", timeoutMs: 20000, falharEmErroHttp: false, headers });
         result = await readUpstream(shipResp, "get_shipment");
         break;
 
@@ -102,7 +103,7 @@ serve(async (req) => {
         const syncResults = [];
         for (const product of localProducts || []) {
           if (product.ml_item_id) {
-            const syncResp = await fetch(`${ML_API_BASE}/items/${product.ml_item_id}`, {
+            const syncResp = await fetchExterno(`${ML_API_BASE}/items/${product.ml_item_id}`, { servico: "mercadolivre", timeoutMs: 20000, falharEmErroHttp: false,
               method: "PUT",
               headers,
               body: JSON.stringify({ available_quantity: product.stock_quantity }),

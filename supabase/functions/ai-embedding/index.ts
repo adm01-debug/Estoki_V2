@@ -3,6 +3,7 @@ import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { AiEmbeddingSchema } from "../_shared/schemas.ts";
 import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
@@ -12,7 +13,7 @@ serve(async (req) => {
     const corpo = await corpoValidado(req, AiEmbeddingSchema);
     if (!corpo.ok) return corpo.resposta;
     const { text, model = "text-embedding-ada-002" } = corpo.data;
-    const response = await fetch("https://api.openai.com/v1/embeddings", {
+    const response = await fetchExterno("https://api.openai.com/v1/embeddings", { servico: "openai", timeoutMs: 15000,
       method: "POST",
       headers: {
         Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}`,

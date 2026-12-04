@@ -4,6 +4,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 import { exigirSessao } from "../_shared/auth.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 /**
  * Aviso no Slack via webhook.
@@ -45,7 +46,7 @@ serve(async (req) => {
       );
     }
 
-    const resposta = await fetch(webhook, {
+    const resposta = await fetchExterno(webhook, { servico: "slack", timeoutMs: 15000, falharEmErroHttp: false,
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

@@ -3,6 +3,7 @@ import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { AiCompletionSchema } from "../_shared/schemas.ts";
 import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
@@ -12,7 +13,7 @@ serve(async (req) => {
     const corpo = await corpoValidado(req, AiCompletionSchema);
     if (!corpo.ok) return corpo.resposta;
     const { prompt, model = "gpt-3.5-turbo", maxTokens = 1000 } = corpo.data;
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    const response = await fetchExterno("https://api.openai.com/v1/chat/completions", { servico: "openai", timeoutMs: 15000,
       method: "POST",
       headers: {
         Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}`,

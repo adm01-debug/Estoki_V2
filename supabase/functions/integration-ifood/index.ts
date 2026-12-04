@@ -7,6 +7,7 @@ import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
 import { resumir } from "../_shared/integration-log.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 const IFOOD_API_BASE = "https://merchant-api.ifood.com.br";
 
@@ -43,19 +44,19 @@ serve(async (req) => {
 
     switch (action) {
       case "get_merchants":
-        const merchantsResp = await fetch(`${IFOOD_API_BASE}/merchant/v1.0/merchants`, { headers });
+        const merchantsResp = await fetchExterno(`${IFOOD_API_BASE}/merchant/v1.0/merchants`, { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false, headers });
         result = await readUpstream(merchantsResp, "get_merchants");
         break;
 
       case "get_orders":
         if (!data?.merchant_id) throw new Error("merchant_id é obrigatório");
-        const ordersResp = await fetch(`${IFOOD_API_BASE}/order/v1.0/events:polling`, { headers });
+        const ordersResp = await fetchExterno(`${IFOOD_API_BASE}/order/v1.0/events:polling`, { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false, headers });
         result = await readUpstream(ordersResp, "get_orders");
         break;
 
       case "get_order_details":
         if (!data?.order_id) throw new Error("order_id é obrigatório");
-        const orderResp = await fetch(`${IFOOD_API_BASE}/order/v1.0/orders/${data.order_id}`, {
+        const orderResp = await fetchExterno(`${IFOOD_API_BASE}/order/v1.0/orders/${data.order_id}`, { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false,
           headers,
         });
         result = await readUpstream(orderResp, "get_order_details");
@@ -63,9 +64,9 @@ serve(async (req) => {
 
       case "confirm_order":
         if (!data?.order_id) throw new Error("order_id é obrigatório");
-        const confirmResp = await fetch(
+        const confirmResp = await fetchExterno(
           `${IFOOD_API_BASE}/order/v1.0/orders/${data.order_id}/confirm`,
-          { method: "POST", headers }
+          { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false, method: "POST", headers }
         );
         await readUpstream(confirmResp, "confirm_order");
         result = { confirmed: true };
@@ -73,9 +74,9 @@ serve(async (req) => {
 
       case "dispatch_order":
         if (!data?.order_id) throw new Error("order_id é obrigatório");
-        const dispatchResp = await fetch(
+        const dispatchResp = await fetchExterno(
           `${IFOOD_API_BASE}/order/v1.0/orders/${data.order_id}/dispatch`,
-          { method: "POST", headers }
+          { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false, method: "POST", headers }
         );
         await readUpstream(dispatchResp, "dispatch_order");
         result = { dispatched: true };
@@ -85,9 +86,9 @@ serve(async (req) => {
         if (!data?.merchant_id || !data?.item_id || data?.available === undefined) {
           throw new Error("merchant_id, item_id e available são obrigatórios");
         }
-        const availResp = await fetch(
+        const availResp = await fetchExterno(
           `${IFOOD_API_BASE}/catalog/v2.0/merchants/${data.merchant_id}/items/${data.item_id}/status`,
-          {
+          { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false,
             method: "PATCH",
             headers,
             body: JSON.stringify({ available: data.available }),
