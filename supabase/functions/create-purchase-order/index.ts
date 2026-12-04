@@ -4,6 +4,11 @@ import { exigirSupervisao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { CreatePurchaseOrderSchema, validateInput } from "../_shared/schemas.ts";
 import { erroInterno, semValidacao } from "../_shared/envelope.ts";
+import {
+  chaveIdempotencia,
+  ehViolacaoDeUnicidade,
+  numeroIdempotente,
+} from "../_shared/idempotencia.ts";
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
@@ -20,7 +25,11 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
-    const orderNumber = `PO-${Date.now()}`;
+    // F185: com `Idempotency-Key` o numero do pedido e derivado da chave, entao o retry do
+    // cliente reaproveita o UNIQUE de `order_number` e nao cria um segundo pedido. Sem o header
+    // (chamador antigo) continua `PO-<epoch>`, que e o comportamento de antes.
+    const chave = chaveIdempotencia(req);
+    const orderNumber = numeroIdempotente("PO", chave) ?? `PO-${Date.now()}`;
     const total = items.reduce((sum: number, i: any) => sum + i.quantity * i.unitPrice, 0);
     const { data: order, error } = await supabase
       .from("purchase_orders")
@@ -35,7 +44,27 @@ serve(async (req) => {
       })
       .select()
       .single();
-    if (error) throw error;
+    if (error) {
+      // Replay: o pedido com este numero ja existe. Devolve o original em vez de estourar.
+      if (chave !== null && ehViolacaoDeUnicidade(error)) {
+        const { data: existente, error: erroBusca } = await supabase
+          .from("purchase_orders")
+          .select()
+          .eq("order_number", orderNumber)
+          .maybeSingle();
+        if (erroBusca) throw erroBusca;
+        if (existente) {
+          return new Response(JSON.stringify({ order: existente, replay: true }), {
+            headers: {
+              ...getCorsHeaders(req),
+              "Content-Type": "application/json",
+              "Idempotent-Replayed": "true",
+            },
+          });
+        }
+      }
+      throw error;
+    }
     return new Response(JSON.stringify({ order }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
