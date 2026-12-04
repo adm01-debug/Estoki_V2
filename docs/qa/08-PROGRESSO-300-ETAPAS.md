@@ -97,7 +97,7 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [~] 057 — Mostrar erro de permissao real no recebimento e na conferencia — onda 1 — Alta
 - [ ] 057 — Mostrar erro de permissao real no recebimento e na conferencia — onda 1 — Alta- [ ] 058 — Proteger o salvamento da conferencia com version e transicao de status — onda 1 — Alta- [ ] 059 — Parar de reportar sucesso em update de troca que afeta zero linhas — onda 1 — Alta
 - [ ] 060 — Fechar o dialogo de nova troca somente quando a gravacao der certo — onda 1 — Alta
-- [ ] 061 — Exigir confirmacao e justificativa para recusar troca ou devolucao — onda 1 — Alta
+- [x] 061 — Exigir confirmacao e justificativa para recusar troca ou devolucao — onda 1 — Alta
 - [ ] 062 — Dar DEFAULT auth.uid() a trocas_devolucoes.aberto_por — onda 1 — Alta
 - [ ] 063 — Corrigir em AGENTS.md quais edge functions sao publicas e a contagem real — onda 1 — Alta
 - [ ] 064 — Dar precedencia entre os tres documentos canonicos e corrigir os numeros divergentes — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: precedência declarada na seção de 02/12/2026 do ESTADO_ATUAL.md, com os thresholds reais 6/8/5/6 (`vitest.config.ts:30-33`) e o `include` atual, e "#139 aberta" trocado por mergeada (REST: `merged_at 2026-11-21T14:24:52Z`). Falta: `docs/pendencias/_linha-de-base.md` continua sem marca de SUPERADO e com os thresholds antigos (6/7/5/5) — o arquivo está fora da lista desta frente, editá-lo é decisão do dono; e revisar `docs/pendencias/_ordem.md`
