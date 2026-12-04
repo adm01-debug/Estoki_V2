@@ -20,7 +20,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { useMFA } from "@/hooks/useMFA";
 import { MFAEnroll } from "@/components/MFAEnroll";
 import { toast } from "sonner";
-import PasskeySettings from "./PasskeySettings";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export const MFASettings: React.FC = () => {
@@ -95,8 +94,11 @@ export const MFASettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Passkeys / Biometric Login */}
-      <PasskeySettings />
+      {/*
+        Etapa 029: o card de passkeys fica oculto enquanto o login por passkey nao existir.
+        O componente continua em PasskeySettings.tsx; basta devolver a linha abaixo quando
+        webauthn-auth-verify souber verificar a assertion.
+      */}
 
       {/* MFA Status Card */}
       <Card

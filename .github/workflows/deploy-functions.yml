@@ -86,14 +86,40 @@ jobs:
           done
           echo "slugs: $(echo "$SLUGS" | wc -w)"
           echo "SLUGS=$SLUGS" >> "$GITHUB_ENV"
+      - name: Reservar slots do plano antes de subir
+        if: env.SEM_TOKEN != '1'
+        run: |
+          set -euo pipefail
+          # O plano free conta FUNCOES PUBLICADAS, nao arquivos no repo. Quando o projeto bate o
+          # teto a API recusa com 402 entitlement_required/function.max_count e o deploy inteiro
+          # aborta — foi assim que 26 commits de correcao ficaram parados entre 29/11 e 04/12.
+          # Aqui a lista e separada antes de subir: publicada pode ser atualizada no lugar (nao
+          # consome slot novo), nao publicada so sobe se houver folga.
+          curl -sS -f -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$REF/functions" -o /tmp/publicadas.json
+          node -e 'const f=require("/tmp/publicadas.json");console.log(f.map(x=>x.slug).join("\n"))' > /tmp/publicadas.txt
+          PUBLICADAS=$(wc -l < /tmp/publicadas.txt)
+          echo "funcoes publicadas hoje: $PUBLICADAS"
+          : > /tmp/atualizar.txt
+          : > /tmp/novas.txt
+          for s in $SLUGS; do
+            if grep -qx "$s" /tmp/publicadas.txt; then echo "$s" >> /tmp/atualizar.txt; else echo "$s" >> /tmp/novas.txt; fi
+          done
+          echo "atualizar no lugar: $(wc -l < /tmp/atualizar.txt) · novas: $(wc -l < /tmp/novas.txt)"
+          if [ -s /tmp/novas.txt ]; then
+            echo "::warning::$(wc -l < /tmp/novas.txt) slug(s) nunca publicados ficam de fora (plano free = $PUBLICADAS publicadas): $(tr '\n' ' ' < /tmp/novas.txt)"
+          fi
+          if [ ! -s /tmp/atualizar.txt ]; then
+            echo "::error::nenhum slug publicado para atualizar — confira a lista de slugs"
+            exit 1
+          fi
+          echo "SLUGS=$(tr '\n' ' ' < /tmp/atualizar.txt)" >> "$GITHUB_ENV"
       - name: Backup dos corpos atuais (rollback)
         if: env.SEM_TOKEN != '1'
         run: |
           set -euo pipefail
           mkdir -p rollback
-          curl -sS -f -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
-            "https://api.supabase.com/v1/projects/$REF/functions" -o rollback/funcoes.json \
-            || echo "::warning::nao foi possivel listar as funcoes do projeto"
+          cp /tmp/publicadas.json rollback/funcoes.json
           for s in $SLUGS; do
             if curl -sS -f -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
               "https://api.supabase.com/v1/projects/$REF/functions/$s/body" -o "rollback/$s.ts"; then
@@ -120,9 +146,25 @@ jobs:
           printf '%s\n' "${LISTA[@]}" > /tmp/slugs.txt
           cat > /tmp/deploy.sh <<'SH'
           #!/usr/bin/env bash
-          set -euo pipefail
+          set -uo pipefail
           echo "== $2"
-          npx --yes supabase@3.1.0 functions deploy "$2" --project-ref "$1" --use-api --yes
+          # ETXTBSY e aleatorio: o npx regrava o binario do CLI enquanto outro processo o
+          # executa. Nao e falha da funcao — tenta de novo antes de desistir.
+          for tentativa in 1 2 3 4 5 6; do
+            if npx --yes supabase@3.1.0 functions deploy "$2" --project-ref "$1" --use-api --yes > /tmp/out.$2.log 2>&1; then
+              cat /tmp/out.$2.log
+              exit 0
+            fi
+            cat /tmp/out.$2.log
+            if grep -q ETXTBSY /tmp/out.$2.log; then
+              echo "::warning::$2: ETXTBSY na tentativa $tentativa, repetindo em 5s"
+              sleep 5
+              continue
+            fi
+            exit 1
+          done
+          echo "::error::$2 falhou apos 6 tentativas"
+          exit 1
           SH
           chmod +x /tmp/deploy.sh
           xargs -P 6 -n 1 /tmp/deploy.sh "$REF" < /tmp/slugs.txt
@@ -139,8 +181,16 @@ jobs:
           codigo=$(curl -sS -o "$corpo" -w "%{http_code}" -X POST "$ALVO_URL/functions/v1/$1" \
             -H "apikey: $CHAVE_PUBLICA" -H "Authorization: Bearer $CHAVE_PUBLICA" \
             -H "Content-Type: application/json" -d '{}')
-          if { [ "$codigo" = "401" ] || [ "$codigo" = "403" ]; } && grep -qiE "sessao obrigatoria|invalid session" "$corpo"; then
+          # A guarda tem varias redacoes legitimas — "sessao obrigatoria" (_shared/auth.ts),
+          # "Sessão obrigatória"/UNAUTHORIZED (envelope 422 de #484), "Unauthorized" (auth-* que
+          # responde o erro do GoTrue) e "Invalid session" (backend-health). A prova tem de aceitar
+          # todas, senao reprova funcao protegida so porque o texto nao e o do arquivo compartilhado.
+          if { [ "$codigo" = "401" ] || [ "$codigo" = "403" ]; } \
+            && grep -qiE "sessao obrigat|unauthorized|invalid session|nao autenticado" "$corpo"; then
             echo "ok: $1 -> $codigo guarda"
+          elif [ "$codigo" = "422" ]; then
+            # 422 e o envelope de validacao de #484: recusou o corpo vazio antes de qualquer efeito.
+            echo "ok: $1 -> 422 validacao"
           elif [ "$codigo" = "400" ] && grep -q "Validation failed" "$corpo"; then
             # Endpoint publico por desenho (ex. auth-register): nao recusa a chave publica,
             # mas tambem nao executa nada com corpo vazio — recusa na validacao do schema.
