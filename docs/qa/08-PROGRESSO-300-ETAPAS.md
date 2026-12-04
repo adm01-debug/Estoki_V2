@@ -217,6 +217,7 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [x] 173 — Calcular o progresso da onda a partir das tarefas vinculadas — onda 2 — Alta
 - [ ] 172 — Vincular tarefas de separação à onda ao iniciar e gravar total_tarefas — onda 2 — Alta
 - [ ] 173 — Calcular o progresso da onda a partir das tarefas vinculadas — onda 2 — Alta
+
 ## Onda 3 — Integridade de dados e regras de negócio
 
 - [ ] 174 — Conferir em produção o corpo real de move_stock e transferir_estoque antes de corrigir — onda 3 — Critica
@@ -295,15 +296,15 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 247 — Somar todas as contagens por SKU em useInventoryCount — onda 3 — Media
 - [ ] 248 — Remover os botoes inertes Exportar e Nova Contagem do Centro de Inventario — onda 3 — Media
 - [ ] 249 — Guardar aprovacao de ajuste por status pendente e avisar erro na tela — onda 3 — Media
-- [ ] 250 — Filtrar status no update de conclusao de picking e evitar evento duplicado — onda 3 — Media
-- [ ] 251 — Desabilitar Confirmar Coleta enquanto a mutation de picking esta pendente — onda 3 — Media
+- [x] 250 — Filtrar status no update de conclusao de picking e evitar evento duplicado — onda 3 — Media
+- [x] 251 — Desabilitar Confirmar Coleta enquanto a mutation de picking esta pendente — onda 3 — Media
 - [ ] 252 — Fazer atualizarStatus do romaneio confirmar a gravacao e avisar o erro na tela — onda 3 — Media
 - [ ] 253 — Aplicar ajuste de estoque como delta e estornar quando a aprovacao e revertida — onda 3 — Media
 - [ ] 254 — Trocar ON DELETE CASCADE por RESTRICT na FK lotes.produto_id — onda 3 — Media
-- [ ] 255 — Remover o caminho morto de exclusao fisica de produto — onda 3 — Media
-- [ ] 256 — Encerrar o carregamento do formulario de triagem quando a URL nao traz id — onda 3 — Media
-- [ ] 257 — Corrigir as rotas de triagem e conferencia para receber o :id que as telas exigem — onda 3 — Media
-- [ ] 258 — Corrigir o rotulo do menu de conferencia e dar entrada no menu ao painel do triador — onda 3 — Media
+- [x] 255 — Remover o caminho morto de exclusao fisica de produto — onda 3 — Media
+- [x] 256 — Encerrar o carregamento do formulario de triagem quando a URL nao traz id — onda 3 — Media
+- [x] 257 — Corrigir as rotas de triagem e conferencia para receber o :id que as telas exigem — onda 3 — Media
+- [x] 258 — Corrigir o rotulo do menu de conferencia e dar entrada no menu ao painel do triador — onda 3 — Media
 - [ ] 259 — Restringir a admin e supervisor a escrita em suppliers, reorder_suggestions e stock_alerts — onda 3 — Media
 - [ ] 260 — Declarar o GRANT de escrita das três tabelas do EST01 e fixar a policy como camada de controle — onda 3 — Media
 - [ ] 261 — Fazer o rls-audit falhar em CREATE POLICY sem cláusula TO, com baseline das existentes — onda 3 — Media
@@ -312,9 +313,9 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 264 — Corrigir o UPDATE irrestrito de recebimentos e triagens com guarda de existência da tabela — onda 3 — Media
 - [ ] 265 — Fazer o rls-audit falhar em policy FOR UPDATE sem WITH CHECK, com baseline das existentes — onda 3 — Media
 - [ ] 266 — Trocar o EXISTS inline em user_roles por has_role() nas 12 policies de cadastros — onda 3 — Media
-- [ ] 267 — Apagar os quatro services que consultam tabelas inexistentes e sem consumidor — onda 3 — Baixa
-- [ ] 268 — Remover de stockService a transferencia que consulta a tabela inexistente location_stock — onda 3 — Baixa
-- [ ] 269 — Apagar os services mortos analyticsService, stockService e locationService — onda 3 — Baixa
+- [x] 267 — Apagar os quatro services que consultam tabelas inexistentes e sem consumidor — onda 3 — Baixa
+- [x] 268 — Remover de stockService a transferencia que consulta a tabela inexistente location_stock — onda 3 — Baixa
+- [x] 269 — Apagar os services mortos analyticsService, stockService e locationService — onda 3 — Baixa
 - [ ] 270 — Alinhar policies e GRANT de shipments: policy de DELETE para admin e WITH CHECK por papel — onda 3 — Baixa
 
 ## Onda 4 — Funcionalidades incompletas
@@ -324,39 +325,39 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 273 — Gravar tenant_id explicito nos alertas criados pela function stock-alert — onda 4 — Critica
 - [ ] 274 — Remover `tenant_id IS NULL` do WITH CHECK da policy de user_roles — onda 4 — Critica
 - [ ] 275 — Gravar tenant_id explicito nas sugestoes criadas pelo reorder-check — onda 4 — Critica
-- [ ] 276 — Corrigir o criterio de rejeicao da amostragem e extrair a decisao para amostragemUtils — onda 4 — Alta
+- [x] 276 — Corrigir o criterio de rejeicao da amostragem e extrair a decisao para amostragemUtils — onda 4 — Alta
 - [ ] 277 — Exigir ponto de pedido maior que zero no filtro do reorder-check — onda 4 — Alta
 - [ ] 278 — Criar pagina, rota e menu de sugestoes de reposicao lendo reorder_suggestions — onda 4 — Alta
-- [ ] 279 — Corrigir acuracidade do inventario ciclico: usar ?? e comparar com undefined — onda 4 — Alta
+- [x] 279 — Corrigir acuracidade do inventario ciclico: usar ?? e comparar com undefined — onda 4 — Alta
 - [ ] 280 — Corrigir em AGENTS.md e github-ci.md a lista de gates bloqueantes do qa.yml — onda 4 — Alta — NÃO FEITA em branch `claude/docs-fatos-falsos-261202-0730`: os dois arquivos estão fora da lista desta PR — o texto vencido está em `AGENTS.md:159-163` e `docs/agentes/github-ci.md:53-63`. Contagem já medida e registrada em ESTADO_ATUAL.md: **10** bloqueantes em `qa.yml:202-211` (`agents_md`, `lint`, `typecheck`, `test`, `build`, `rls`, `i18n_hard`, `deno`, `deps`, `e2e`) e **5** informativas
 - [ ] 281 — Guardar amostra, metodo e criterio no formulario de triagem e travar o Aprovar quando reprovar — onda 4 — Alta
-- [ ] 282 — Remover a amostragem decorativa com lote fixo de 100 unidades da TriagemPage — onda 4 — Alta
+- [x] 282 — Remover a amostragem decorativa com lote fixo de 100 unidades da TriagemPage — onda 4 — Alta
 - [ ] 283 — Persistir amostra, metodo e criterio de aceite no laudo de triagem — onda 4 — Alta
 - [ ] 284 — Trocar a fonte do reorder-check da tabela products para produtos — onda 4 — Alta
 - [ ] 285 — Habilitar aprovacao de sugestao de reposicao com GRANT UPDATE e acao na tela — onda 4 — Alta
 - [ ] 286 — Filtrar user_roles pelo tenant efetivo antes de calcular o papel — onda 4 — Media
 - [ ] 287 — Desagendar o cron reorder-check-daily e fechar o endpoint publico da funcao — onda 4 — Media
 - [ ] 288 — Corrigir reorder-check: checar erro das consultas, filtrar ponto de pedido e remover quantidades inventadas — onda 4 — Media
-- [ ] 289 — Parar de engolir o erro ao reconhecer alerta e mostrar a falha ao operador — onda 4 — Media
-- [ ] 290 — Esconder a acao de reconhecer alerta de quem nao tem papel para executa-la — onda 4 — Media
+- [x] 289 — Parar de engolir o erro ao reconhecer alerta e mostrar a falha ao operador — onda 4 — Media
+- [x] 290 — Esconder a acao de reconhecer alerta de quem nao tem papel para executa-la — onda 4 — Media
 
 ## Onda 5 — Robustez: erros, estados, concorrência
 
-- [ ] 291 — Resolver o codigo da posicao para UUID em registrarEntrada — onda 5 — Critica
+- [x] 291 — Resolver o codigo da posicao para UUID em registrarEntrada — onda 5 — Critica
 - [ ] 292 — Impedir devolucao duplicada do mesmo item com indice unico parcial — onda 5 — Critica
-- [ ] 293 — Fazer cron-daily e cron-weekly reportarem falha de verdade — onda 5 — Critica
+- [x] 293 — Fazer cron-daily e cron-weekly reportarem falha de verdade — onda 5 — Critica
 - [ ] 294 — Checar o erro das escritas nas 4 edge functions de maior risco — onda 5 — Critica
 
 ## Onda 6 — Performance
 
-- [ ] 295 — Bloquear a confirmacao de armazenamento quando nao houver produto e lote — onda 6 — Critica
-- [ ] 296 — Registrar as cinco rotas de detalhe que a navegacao usa — onda 6 — Critica
+- [x] 295 — Bloquear a confirmacao de armazenamento quando nao houver produto e lote — onda 6 — Critica
+- [x] 296 — Registrar as cinco rotas de detalhe que a navegacao usa — onda 6 — Critica
 
 ## Onda 7 — Experiência de uso e consistência
 
 - [ ] 297 — Retirar a tela de configuracoes do menu ate existir backend — onda 7 — Critica
 - [ ] 298 — Documentar as 31 funcoes com chamador e decidir por grupo o destino das 216 restantes — onda 7 — Critica — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: lista das **41** com chamador documentada em `edge-functions.md` (fonte `inventario/estado/edges.json`, 29/11/2026), com deploy e origem de cada chamador. Falta: a decisão por grupo de prefixo das 205 restantes — é do dono
-- [ ] 299 — Propagar falha ao marcar notificacao como lida e reverter o estado otimista — onda 7 — Alta
+- [x] 299 — Propagar falha ao marcar notificacao como lida e reverter o estado otimista — onda 7 — Alta
 
 ## Onda 8 — Higiene: código morto, CI, observabilidade
 
