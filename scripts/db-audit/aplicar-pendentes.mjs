@@ -1042,6 +1042,77 @@ const PENDENCIAS = [
       ["public.has_role", EXISTE_HAS_ROLE],
     ],
   },
+  {
+    // 20261203090000 (etapas 009/016/017/035): troca de papel transacional. A tela Alterar
+    // Cargo passou a chamar a RPC; sem esta entrada o DELETE/INSERT antigo continuaria e
+    // nenhuma trilha de auditoria seria gravada.
+    arquivo: "20261203090000_SEC_definir_papel_usuario_e_auditoria.sql",
+    nome: "sec_definir_papel_usuario",
+    aplicado:
+      "to_regprocedure('public.definir_papel_usuario(uuid, public.app_role)') is not null " +
+      "and exists (select 1 from pg_trigger where tgname = 'user_roles_auditoria')",
+    dependencias: [
+      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
+      ["public.audit_log", "to_regclass('public.audit_log') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
+      ["enum app_role", "to_regtype('public.app_role') is not null"],
+    ],
+  },
+  {
+    // 20261203100000 (etapa 043): devolve ao operador o UPDATE da propria triagem em aberto.
+    // Sem ela qualityService.update/finalize responde 42501 e o operador nao fecha a triagem.
+    arquivo: "20261203100000_QUAL_operador_update_triagem.sql",
+    nome: "qual_operador_update_triagem",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'eventos_triagem' and policyname = 'Operators can update own open triage' " +
+      "and cmd = 'UPDATE')",
+    dependencias: [["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"]],
+  },
+  {
+    // 20261203101000 (etapa 048): o tenant nunca fica sem admin. Sem esta entrada um admin
+    // pode se rebaixar e o tenant fica sem ninguem que gerencie papeis.
+    arquivo: "20261203101000_SEC_user_roles_exige_admin.sql",
+    nome: "sec_user_roles_exige_admin",
+    aplicado: "exists (select 1 from pg_trigger where tgname = 'user_roles_exige_admin')",
+    dependencias: [["public.user_roles", "to_regclass('public.user_roles') is not null"]],
+  },
+  {
+    // 20261203102000 (etapa 049): devolve EXECUTE de log_audit_event a authenticated.
+    // A funcao e SECURITY INVOKER e a policy de INSERT ja exige user_id = auth.uid().
+    arquivo: "20261203102000_SEC_log_audit_event_authenticated.sql",
+    nome: "sec_log_audit_event_authenticated",
+    aplicado:
+      "has_function_privilege('authenticated', " +
+      "to_regprocedure('public.log_audit_event(text, text, text, text, jsonb, jsonb, jsonb)'), 'EXECUTE')",
+    dependencias: [
+      ["public.log_audit_event", "to_regprocedure('public.log_audit_event(text, text, text, text, jsonb, jsonb, jsonb)') is not null"],
+    ],
+  },
+  {
+    // 20261204090000 (etapa 253): o trigger aplica DELTA no saldo do lote, com estorno.
+    // A prova e o corpo da funcao vigente: a versao antiga gravava saldo absoluto e nao tinha
+    // caminho de volta, entao a existencia da funcao nao prova nada.
+    arquivo: "20261204090000_ajuste_estoque_delta_e_estorno.sql",
+    nome: "ajuste_estoque_delta_e_estorno",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.aplicar_ajuste_estoque()')), '') " +
+      "ilike '%quantidade_atual + new.diferenca%'",
+    dependencias: [
+      ["public.ajustes_estoque", "to_regclass('public.ajustes_estoque') is not null"],
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+    ],
+  },
+  {
+    // 20261204090100 (etapa 254): a FK lotes.produto_id deixa de apagar historico em cascata.
+    // Sem ela apagar um produto apaga todos os lotes dele em silencio.
+    arquivo: "20261204090100_lotes_produto_fk_restrict.sql",
+    nome: "lotes_produto_fk_restrict",
+    aplicado:
+      "exists (select 1 from pg_constraint where conname = 'lotes_produto_id_fkey' " +
+      "and conrelid = to_regclass('public.lotes') and confdeltype = 'r')",
+    dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"]],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
