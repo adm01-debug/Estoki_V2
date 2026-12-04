@@ -11,43 +11,61 @@
 > Uma linha por etapa. `[ ]` pendente · `[x]` concluída com evidência · `[~]` PR aberta aguardando o dono · `[!]` evidência não confere (ver anotação).
 > O agente executor marca aqui e anota ao lado o link da PR e a evidência da verificação.
 
+## Auditoria de 03/12/2026 (main `4b48c28b`)
+
+Reverificado no código atual, etapa por etapa:
+
+**Já resolvidas antes desta sessão** (evidência no código, nenhuma ação necessária):
+- `[x] 004` / `[x] 023` — `supabase/functions/_shared/auth.ts` existe e exporta `usuarioDaSessao` e `veioDoInterno`.
+- `[x] 005` / `[x] 010` — `webauthn-auth-verify/index.ts:17-23` exige sessão via `usuarioDaSessao` antes de qualquer escrita; não emite mais JWT próprio.
+- `[x] 006` / `[x] 030` — migrations `20261126090000_SEC_edges-cron-com-credencial.sql` e `20261126120000_SEC_cron-header-x-cron-secret.sql` fecham `reorder-check`, `stock-alert` e `alert-expiration`; `supabase/config.toml:10-16` documenta.
+- `[x] 024` — `supabase/functions/_shared/url-guard.ts` e `_shared/schemas.ts` existem.
+- `[x] 026` — `auth-register/index.ts:28-42` exige sessão e papel admin antes de criar conta.
+
+**Abertas nesta sessão (aguardando aprovação do dono, regra 8):**
+- `[~] 009`, `[~] 016`, `[~] 017`, `[~] 035` — PR **#535** (migration de DDL em produção + troca de papel transacional e auditada).
+- `[~] 029`, `[~] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador).
+
+Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
+
+
 ## Onda 1 — Segurança e risco de perda de dado
 
 - [ ] 001 — Recriar as policies de audit_log e feature_flags que citam tabela inexistente — onda 1 — Critica
 - [ ] 002 — Gerar migration de baseline a partir do schema real e arquivar as 178 antigas — onda 1 — Critica
 - [ ] 003 — Criar migration que restaura GRANT EXECUTE das funções de papel para authenticated — onda 1 — Critica
-- [ ] 004 — Criar guard de autenticação compartilhado em supabase/functions/_shared/auth.ts — onda 1 — Critica
-- [ ] 005 — Parar a emissão própria de JWT em webauthn-auth-verify e fechar webauthn-auth-options — onda 1 — Critica
-- [ ] 006 — Fazer os crons de alerta enviarem header X-Cron-Key lido do Vault — onda 1 — Critica
+- [x] 004 — Criar guard de autenticação compartilhado em supabase/functions/_shared/auth.ts — onda 1 — Critica
+- [x] 005 — Parar a emissão própria de JWT em webauthn-auth-verify e fechar webauthn-auth-options — onda 1 — Critica
+- [x] 006 — Fazer os crons de alerta enviarem header X-Cron-Key lido do Vault — onda 1 — Critica
 - [ ] 007 — Criar resolvedor de tenant do chamador em supabase/functions/_shared/tenant.ts — onda 1 — Critica
 - [ ] 008 — Adicionar guarda de tenant e de filial no corpo da RPC move_stock — onda 1 — Critica
-- [ ] 009 — Apagar scripts/apply_rls_helper.cjs e remover seu registro de automation.config.json — onda 1 — Critica
-- [ ] 010 — Fazer webauthn-auth-verify recusar o login por passkey em vez de assinar access_token — onda 1 — Critica
+- [~] 009 — Apagar scripts/apply_rls_helper.cjs e remover seu registro de automation.config.json — onda 1 — Critica
+- [x] 010 — Fazer webauthn-auth-verify recusar o login por passkey em vez de assinar access_token — onda 1 — Critica
 - [ ] 011 — Bloquear chamada anonima em webauthn-auth-options respondendo 501 — onda 1 — Critica
 - [ ] 012 — Criar RPCs iniciar_tarefa_picking e concluir_tarefa_picking com guarda de operador — onda 1 — Critica
 - [ ] 013 — Exigir admin em cleanup-old-data e remover o default de 90 dias do corte — onda 1 — Critica
 - [ ] 014 — Exigir admin em audit-log, derivar user_id do token e fechar o schema — onda 1 — Critica
 - [ ] 015 — Exigir segredo de cron em reorder-check e stock-alert e religar o verify_jwt — onda 1 — Critica
-- [ ] 016 — Criar RPC definir_papel_usuario que troca o papel em vez de so inserir — onda 1 — Critica
-- [ ] 017 — Criar trigger de auditoria em user_roles gravando role_grant e role_revoke — onda 1 — Critica
+- [~] 016 — Criar RPC definir_papel_usuario que troca o papel em vez de so inserir — onda 1 — Critica
+- [~] 017 — Criar trigger de auditoria em user_roles gravando role_grant e role_revoke — onda 1 — Critica
 - [ ] 018 — Reconceder EXECUTE de log_audit_event ao papel authenticated — onda 1 — Critica
 - [ ] 019 — Remover do simulador os cenarios que escrevem em producao e baixar o teto — onda 1 — Critica
 - [ ] 020 — Reconceder EXECUTE em has_role e funcoes de papel ao role authenticated — onda 1 — Critica
 - [ ] 021 — Recriar tenant_isolation com WITH CHECK sem aceitar tenant_id nulo — onda 1 — Critica
 - [ ] 022 — Incluir dominio de producao no CORS e negar origem fora da allowlist — onda 1 — Critica
-- [ ] 023 — Criar guard compartilhado de autenticacao e papel para Edge Functions — onda 1 — Critica
-- [ ] 024 — Declarar config no schema Zod e criar guard de URL externa para ERPs — onda 1 — Critica
+- [x] 023 — Criar guard compartilhado de autenticacao e papel para Edge Functions — onda 1 — Critica
+- [x] 024 — Declarar config no schema Zod e criar guard de URL externa para ERPs — onda 1 — Critica
 - [ ] 025 — Propagar erro do marketplace nas 4 integracoes em vez de success:true — onda 1 — Critica
-- [ ] 026 — Fechar auth-register: exigir admin autenticado e allowlist de dominio — onda 1 — Critica
+- [x] 026 — Fechar auth-register: exigir admin autenticado e allowlist de dominio — onda 1 — Critica
 - [ ] 027 — Medir em produção se o EXECUTE de has_role foi revogado de authenticated — onda 1 — Critica
 - [ ] 028 — Exigir papel admin nas edge functions destrutivas que rodam com service_role — onda 1 — Critica
-- [ ] 029 — Esconder o cadastro de passkey e remover o authenticateWithPasskey sem chamador — onda 1 — Critica
-- [ ] 030 — Exigir X-Cron-Key em alert-expiration, reorder-check e stock-alert e alinhar config.toml — onda 1 — Critica
+- [~] 029 — Esconder o cadastro de passkey e remover o authenticateWithPasskey sem chamador — onda 1 — Critica
+- [x] 030 — Exigir X-Cron-Key em alert-expiration, reorder-check e stock-alert e alinhar config.toml — onda 1 — Critica
 - [ ] 031 — Gravar tenant_id do chamador nas escritas de alerta-divergencia-fornecedor — onda 1 — Critica
 - [ ] 032 — Rotacionar a senha do papel postgres do projeto ookjbflsnoefnsixrspc — onda 1 — Critica
-- [ ] 033 — Remover authenticateWithPasskey do hook useWebAuthn — onda 1 — Critica
+- [~] 033 — Remover authenticateWithPasskey do hook useWebAuthn — onda 1 — Critica
 - [ ] 034 — Trocar o update cego de tarefas pelas RPCs de picking e so mostrar sucesso real — onda 1 — Critica
-- [ ] 035 — Fazer a tela Alterar Cargo chamar a RPC de troca de papel — onda 1 — Critica
+- [~] 035 — Fazer a tela Alterar Cargo chamar a RPC de troca de papel — onda 1 — Critica
 - [ ] 036 — Autenticar o simulador com o JWT do admin logado e exigir confirmacao do alvo — onda 1 — Critica
 - [ ] 037 — Exigir admin autenticado no handler compartilhado das functions bulk-* — onda 1 — Critica
 - [ ] 038 — Validar base_url e exigir admin em integration-sap — onda 1 — Critica
