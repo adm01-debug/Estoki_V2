@@ -73,15 +73,15 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 039 — Validar base_url e exigir admin em integration-totvs — onda 1 — Critica
 - [ ] 040 — Propagar erro do ERP em integration-sap e integration-totvs — onda 1 — Critica
 - [ ] 041 — Pintar Ativo na tela de integracoes apenas com upstream_ok confirmado — onda 1 — Critica
-- [ ] 042 — Gravar responsavel_id no insert de criarRomaneio para a policy de SELECT funcionar — onda 1 — Alta
-- [ ] 043 — Criar policy de UPDATE em eventos_triagem para o operador concluir a própria triagem — onda 1 — Alta
+- [~] 042 — Gravar responsavel_id no insert de criarRomaneio para a policy de SELECT funcionar — onda 1 — Alta
+- [~] 043 — Criar policy de UPDATE em eventos_triagem para o operador concluir a própria triagem — onda 1 — Alta
 - [ ] 044 — Criar helper de autorização compartilhado em supabase/functions/_shared/auth.ts — onda 1 — Alta
-- [ ] 045 — Exigir admin autenticado nas 5 edge functions deployadas que escrevem sem consumidor — onda 1 — Alta
-- [ ] 046 — Remover a edge function check-permission, oráculo público de permissões — onda 1 — Alta
-- [ ] 047 — Mover a confirmação de armazenamento de /enderecamento para RPC no banco — onda 1 — Alta
-- [ ] 048 — Impedir no banco que o último admin do tenant seja removido ou rebaixado — onda 1 — Alta
+- [x] 045 — Exigir admin autenticado nas 5 edge functions deployadas que escrevem sem consumidor — onda 1 — Alta
+- [x] 046 — Remover a edge function check-permission, oráculo público de permissões — onda 1 — Alta
+- [x] 047 — Mover a confirmação de armazenamento de /enderecamento para RPC no banco — onda 1 — Alta
+- [~] 048 — Impedir no banco que o último admin do tenant seja removido ou rebaixado — onda 1 — Alta
 - [ ] 049 — Restaurar o EXECUTE de log_audit_event para authenticated — onda 1 — Alta
-- [ ] 050 — Isolar public.profiles por tenant com policy RESTRICTIVE — onda 1 — Alta
+- [x] 050 — Isolar public.profiles por tenant com policy RESTRICTIVE — onda 1 — Alta
 - [ ] 051 — Separar o carregamento do papel do carregamento da sessão no ProtectedRoute — onda 1 — Alta
 - [ ] 052 — Confirmar em diálogo e auditar a limpeza de telemetria — onda 1 — Alta
 - [ ] 053 — Checar linha afetada e gravar autoria ao reconhecer ou resolver alerta — onda 1 — Alta
