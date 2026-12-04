@@ -165,8 +165,16 @@ jobs:
           codigo=$(curl -sS -o "$corpo" -w "%{http_code}" -X POST "$ALVO_URL/functions/v1/$1" \
             -H "apikey: $CHAVE_PUBLICA" -H "Authorization: Bearer $CHAVE_PUBLICA" \
             -H "Content-Type: application/json" -d '{}')
-          if { [ "$codigo" = "401" ] || [ "$codigo" = "403" ]; } && grep -qiE "sessao obrigatoria|invalid session" "$corpo"; then
+          # A guarda tem varias redacoes legitimas — "sessao obrigatoria" (_shared/auth.ts),
+          # "Sessão obrigatória"/UNAUTHORIZED (envelope 422 de #484), "Unauthorized" (auth-* que
+          # responde o erro do GoTrue) e "Invalid session" (backend-health). A prova tem de aceitar
+          # todas, senao reprova funcao protegida so porque o texto nao e o do arquivo compartilhado.
+          if { [ "$codigo" = "401" ] || [ "$codigo" = "403" ]; } \
+            && grep -qiE "sessao obrigat|unauthorized|invalid session|nao autenticado" "$corpo"; then
             echo "ok: $1 -> $codigo guarda"
+          elif [ "$codigo" = "422" ]; then
+            # 422 e o envelope de validacao de #484: recusou o corpo vazio antes de qualquer efeito.
+            echo "ok: $1 -> 422 validacao"
           elif [ "$codigo" = "400" ] && grep -q "Validation failed" "$corpo"; then
             # Endpoint publico por desenho (ex. auth-register): nao recusa a chave publica,
             # mas tambem nao executa nada com corpo vazio — recusa na validacao do schema.
