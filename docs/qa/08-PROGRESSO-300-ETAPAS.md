@@ -28,7 +28,7 @@ Reverificado no código atual, etapa por etapa:
 - `[x] 009`, `[x] 016`, `[x] 017`, `[x] 035` — PR **#535** (migration de DDL em produção + troca de papel transacional e auditada), conferido no banco: RPC `definir_papel_usuario(uuid, app_role)` e trigger `user_roles_auditoria` existem em producao; apply_rls_helper.cjs removido; UsersPage.tsx:134 chama a RPC.
 - `[x] 029`, `[x] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador) + PR **#574** (esconde o card de passkey em MFASettings: o componente continua no repo para quando webauthn-auth-verify souber verificar a assertion).
 
-Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
+Saldo: **0 em PR · 0 parciais · 244 pendentes** (as 4 etapas antes marcadas `[~]` — 042, 043, 048, 057 — foram conferidas em producao: policy `Operators can update own open triage`, trigger `user_roles_exige_admin`, `responsavel_id` gravado em criarRomaneio e `src/lib/erroPermissao.ts` publicados), contra 298 pendentes antes da auditoria.
 
 ## Onda 1 — Segurança e risco de perda de dado
 
@@ -73,13 +73,13 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 039 — Validar base_url e exigir admin em integration-totvs — onda 1 — Critica
 - [ ] 040 — Propagar erro do ERP em integration-sap e integration-totvs — onda 1 — Critica
 - [ ] 041 — Pintar Ativo na tela de integracoes apenas com upstream_ok confirmado — onda 1 — Critica
-- [~] 042 — Gravar responsavel_id no insert de criarRomaneio para a policy de SELECT funcionar — onda 1 — Alta
-- [~] 043 — Criar policy de UPDATE em eventos_triagem para o operador concluir a própria triagem — onda 1 — Alta
+- [x] 042 — Gravar responsavel_id no insert de criarRomaneio para a policy de SELECT funcionar — onda 1 — Alta
+- [x] 043 — Criar policy de UPDATE em eventos_triagem para o operador concluir a própria triagem — onda 1 — Alta
 - [ ] 044 — Criar helper de autorização compartilhado em supabase/functions/_shared/auth.ts — onda 1 — Alta
 - [x] 045 — Exigir admin autenticado nas 5 edge functions deployadas que escrevem sem consumidor — onda 1 — Alta
 - [x] 046 — Remover a edge function check-permission, oráculo público de permissões — onda 1 — Alta
 - [x] 047 — Mover a confirmação de armazenamento de /enderecamento para RPC no banco — onda 1 — Alta
-- [~] 048 — Impedir no banco que o último admin do tenant seja removido ou rebaixado — onda 1 — Alta
+- [x] 048 — Impedir no banco que o último admin do tenant seja removido ou rebaixado — onda 1 — Alta
 - [x] 049 — Restaurar o EXECUTE de log_audit_event para authenticated — onda 1 — Alta
 - [x] 050 — Isolar public.profiles por tenant com policy RESTRICTIVE — onda 1 — Alta
 - [ ] 051 — Separar o carregamento do papel do carregamento da sessão no ProtectedRoute — onda 1 — Alta
@@ -94,7 +94,7 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [x] 052 — Confirmar em diálogo e auditar a limpeza de telemetria — onda 1 — Alta
 - [x] 055 — Separar roleLoading de loading e mostrar spinner ate o papel chegar — onda 1 — Alta
 - [x] 056 — Esconder acoes de escrita de /produtos para quem nao e admin ou supervisor — onda 1 — Alta
-- [~] 057 — Mostrar erro de permissao real no recebimento e na conferencia — onda 1 — Alta
+- [x] 057 — Mostrar erro de permissao real no recebimento e na conferencia — onda 1 — Alta
 - [ ] 057 — Mostrar erro de permissao real no recebimento e na conferencia — onda 1 — Alta- [ ] 058 — Proteger o salvamento da conferencia com version e transicao de status — onda 1 — Alta- [ ] 059 — Parar de reportar sucesso em update de troca que afeta zero linhas — onda 1 — Alta
 - [ ] 060 — Fechar o dialogo de nova troca somente quando a gravacao der certo — onda 1 — Alta
 - [x] 061 — Exigir confirmacao e justificativa para recusar troca ou devolucao — onda 1 — Alta
