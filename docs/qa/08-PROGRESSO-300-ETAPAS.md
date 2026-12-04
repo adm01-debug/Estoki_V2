@@ -80,7 +80,7 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [x] 046 — Remover a edge function check-permission, oráculo público de permissões — onda 1 — Alta
 - [x] 047 — Mover a confirmação de armazenamento de /enderecamento para RPC no banco — onda 1 — Alta
 - [~] 048 — Impedir no banco que o último admin do tenant seja removido ou rebaixado — onda 1 — Alta
-- [ ] 049 — Restaurar o EXECUTE de log_audit_event para authenticated — onda 1 — Alta
+- [x] 049 — Restaurar o EXECUTE de log_audit_event para authenticated — onda 1 — Alta
 - [x] 050 — Isolar public.profiles por tenant com policy RESTRICTIVE — onda 1 — Alta
 - [ ] 051 — Separar o carregamento do papel do carregamento da sessão no ProtectedRoute — onda 1 — Alta
 - [ ] 052 — Confirmar em diálogo e auditar a limpeza de telemetria — onda 1 — Alta

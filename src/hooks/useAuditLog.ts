@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import type { Json } from "@/integrations/supabase/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { auditService } from "@/services/auditService";
@@ -30,6 +31,13 @@ export function useAuditLog(filters: AuditFilter = { pageSize: 200 }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["audit-logs"] });
+    },
+    // Sem isto, uma falha de auditoria (RLS, permissao, rede) some em silencio
+    // e a trilha fica com buraco sem ninguem perceber.
+    onError: (error: unknown) => {
+      toast.error(
+        `Falha ao registrar auditoria: ${error instanceof Error ? error.message : String(error)}`
+      );
     },
   });
 
