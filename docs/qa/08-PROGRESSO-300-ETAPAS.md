@@ -110,8 +110,8 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 072 — Criar Auth Hook custom_access_token que emite tenant_id no JWT — onda 1 — Alta
 - [ ] 073 — Esperar o papel carregar antes de o ProtectedRoute decidir acesso — onda 1 — Alta
 - [ ] 074 — Criar rota-pai com ProtectedRoute e aplicar nas cinco telas de escrita sem papel — onda 1 — Alta
-- [ ] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta
-- [ ] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta
+- [x] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta
+- [ ] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta- [ ] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta
 - [ ] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta
 - [ ] 078 — Remover o caminho morto de exclusao de produto em productService e useProdutos — onda 1 — Alta
 - [ ] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta
