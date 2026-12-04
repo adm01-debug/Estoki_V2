@@ -22,20 +22,10 @@ interface EnvironmentConfig {
     errorTracking: boolean;
     debugMode: boolean;
   };
-  integrations: {
-    bitrix24: {
-      enabled: boolean;
-      webhookUrl?: string;
-    };
-    correios: {
-      enabled: boolean;
-      apiKey?: string;
-    };
-    nfe: {
-      enabled: boolean;
-      certificatePath?: string;
-    };
-  };
+  // Os slots de integracao (bitrix24/correios/nfe) foram removidos daqui: liam
+  // VITE_BITRIX24_WEBHOOK_URL, VITE_CORREIOS_API_KEY e VITE_NFE_CERTIFICATE_PATH,
+  // e VITE_* entra no bundle e fica publico. Segredo de integracao vive no
+  // servidor (edge function/secret do projeto), nunca no cliente.
   limits: {
     maxUploadSize: number; // bytes
     maxBatchSize: number;
@@ -62,20 +52,6 @@ function loadEnvConfig(): EnvironmentConfig {
       analytics: !!import.meta.env.VITE_GA_TRACKING_ID,
       errorTracking: !!import.meta.env.VITE_SENTRY_DSN,
       debugMode: env === "development",
-    },
-    integrations: {
-      bitrix24: {
-        enabled: !!import.meta.env.VITE_BITRIX24_WEBHOOK_URL,
-        webhookUrl: import.meta.env.VITE_BITRIX24_WEBHOOK_URL,
-      },
-      correios: {
-        enabled: !!import.meta.env.VITE_CORREIOS_API_KEY,
-        apiKey: import.meta.env.VITE_CORREIOS_API_KEY,
-      },
-      nfe: {
-        enabled: !!import.meta.env.VITE_NFE_CERTIFICATE_PATH,
-        certificatePath: import.meta.env.VITE_NFE_CERTIFICATE_PATH,
-      },
     },
     limits: {
       maxUploadSize: 10 * 1024 * 1024, // 10MB
