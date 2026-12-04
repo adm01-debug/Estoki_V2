@@ -285,7 +285,7 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 241 — Adicionar cadastro de itens (paradas) no romaneio — onda 3 — Media
 - [ ] 242 — Criar indice unico parcial de lote em romaneio_itens — onda 3 — Media
 - [ ] 243 — Remover botao Pausar e badge pausado do ciclo de inventario — onda 3 — Media
-- [ ] 244 — Aplicar canTransition e preservar data_inicio nos updates de ciclo — onda 3 — Media
+- [x] 244 — Aplicar canTransition e preservar data_inicio nos updates de ciclo — onda 3 — Media — PR #556: canTransition("ciclo") em iniciarCiclo/finalizarCiclo, filtro .eq("status", ...) no UPDATE e data_inicio preservada quando ja preenchida; 4/4 testes em useInventarioCiclico.transicoes.test.ts
 - [ ] 245 — Remover a aba Configuracoes do inventario ciclico — onda 3 — Media
 - [ ] 246 — Proteger a rota /inventory com ProtectedRoute para admin e supervisor — onda 3 — Media
 - [ ] 247 — Somar todas as contagens por SKU em useInventoryCount — onda 3 — Media
