@@ -60,7 +60,33 @@ async function fetchOndas() {
     .select("*")
     .order("data_criacao", { ascending: false });
   if (error) throw error;
-  return data || [];
+
+  // progresso vem das tarefas vinculadas (onda_id): a verdade esta em tarefas.status,
+  // nao nos contadores desnormalizados de ondas_separacao
+  const { data: tarefas, error: tarefasError } = await supabase
+    .from("tarefas")
+    .select("onda_id, status")
+    .not("onda_id", "is", null)
+    .limit(500);
+  if (tarefasError) throw tarefasError;
+
+  const porOnda = new Map<string, { total: number; concluidas: number }>();
+  for (const t of tarefas ?? []) {
+    if (!t.onda_id) continue;
+    const acc = porOnda.get(t.onda_id) ?? { total: 0, concluidas: 0 };
+    acc.total += 1;
+    if (t.status === "concluida") acc.concluidas += 1;
+    porOnda.set(t.onda_id, acc);
+  }
+
+  return (data || []).map((o) => {
+    const acc = porOnda.get(o.id);
+    return {
+      ...o,
+      total_tarefas: acc?.total ?? o.total_tarefas ?? 0,
+      tarefas_concluidas: acc?.concluidas ?? o.tarefas_concluidas ?? 0,
+    };
+  });
 }
 
 export default function OndasPage() {
@@ -130,12 +156,37 @@ export default function OndasPage() {
 
   const handleIniciar = async (id: string) => {
     try {
+      const onda = ondas.find((o) => o.id === id);
+      let totalTarefas = 0;
+
+      if (onda) {
+        // vincula as tarefas de separacao pendentes da zona da onda antes de fecha-las na onda
+        let tarefasQuery = supabase
+          .from("tarefas")
+          .update({ onda_id: id, rota: onda.rota })
+          .is("onda_id", null)
+          .eq("tipo", "separacao")
+          .eq("status", "pendente");
+        if (onda.zona_alvo) tarefasQuery = tarefasQuery.eq("zona", onda.zona_alvo);
+        const { data: vinculadas, error: tarefasError } = await tarefasQuery.select("id");
+        if (tarefasError) throw tarefasError;
+        totalTarefas = vinculadas?.length ?? 0;
+      }
+
       const { error } = await supabase
         .from("ondas_separacao")
-        .update({ status: "em_andamento", data_inicio: new Date().toISOString() })
+        .update({
+          status: "em_andamento",
+          data_inicio: new Date().toISOString(),
+          total_tarefas: totalTarefas,
+        })
         .eq("id", id);
       if (error) throw error;
-      toast.success("Onda iniciada!");
+      toast.success(
+        totalTarefas > 0
+          ? `Onda iniciada com ${totalTarefas} tarefa(s) de separação`
+          : "Onda iniciada sem tarefas de separação pendentes"
+      );
       reloadOndas();
     } catch {
       toast.error("Erro ao iniciar onda");
