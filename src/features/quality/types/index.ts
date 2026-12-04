@@ -6,6 +6,9 @@ export type TriagemUpdate = Database["public"]["Tables"]["eventos_triagem"]["Upd
 
 export type StatusTriagem = "em_andamento" | "aprovado" | "reprovado" | "ressalva" | "pendente";
 
+/** Vocabulario fechado de eventos_triagem.resultado (etapa 203). */
+export type ResultadoTriagem = "aprovado" | "reprovado" | "ressalva";
+
 export interface TriagemStats {
   emAndamento: number;
   aprovados: number;
