@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { mensagemDeErro } from "@/lib/erroPermissao";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
@@ -230,7 +231,7 @@ export default function ConferenciaRecebimento() {
     } catch (erro) {
       toast({
         title: "Erro ao salvar",
-        description: erro instanceof Error ? erro.message : "Nao foi possivel salvar a conferencia",
+        description: mensagemDeErro(erro, "salvar a conferencia"),
         variant: "destructive",
       });
     } finally {

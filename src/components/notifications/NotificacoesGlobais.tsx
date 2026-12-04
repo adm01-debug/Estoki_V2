@@ -18,6 +18,12 @@ export function NotificacoesGlobais({
   // Reconhecer alerta e escrita de admin/supervisor em alertas_historico: oferecer a
   // acao a quem nao pode so produzia erro de RLS no clique.
   const podeReconhecerAlerta = carregandoPerfil || hasRole("supervisor");
+
+  // A acao do toast descartava o resultado: recusa de RLS passava em silencio.
+  const reconhecer = async (id: string) => {
+    const r = await marcarComoLida(id);
+    if (!r.ok) toast.error("Não foi possível marcar como lida", { description: r.motivo });
+  };
   const { permission, isSupported, requestPermission, showNotification } = usePushNotifications();
   const notificadasRef = useRef<Set<string>>(new Set());
   const pushNotificadasRef = useRef<Set<string>>(new Set());
@@ -62,7 +68,7 @@ export function NotificacoesGlobais({
       const tipo = getTipoToast(notif.severidade);
       const podeAgir = notif.tipo !== "alerta" || podeReconhecerAlerta;
       const acaoMarcar = podeAgir
-        ? { label: "Marcar como lida", onClick: () => marcarComoLida(notif.id) }
+        ? { label: "Marcar como lida", onClick: () => void reconhecer(notif.id) }
         : undefined;
 
       if (tipo === "error") {
@@ -86,19 +92,11 @@ export function NotificacoesGlobais({
         toast.info(notif.titulo, {
           description: notif.mensagem,
           duration: 5000,
-          action: podeAgir ? { label: "Ver", onClick: () => marcarComoLida(notif.id) } : undefined,
+          action: podeAgir ? { label: "Ver", onClick: () => void reconhecer(notif.id) } : undefined,
         });
       }
     });
-  }, [
-    notificacoes,
-    enabled,
-    enablePush,
-    permission,
-    marcarComoLida,
-    showNotification,
-    podeReconhecerAlerta,
-  ]);
+  }, [notificacoes, enabled, enablePush, permission, showNotification, podeReconhecerAlerta]);
 
   return null;
 }

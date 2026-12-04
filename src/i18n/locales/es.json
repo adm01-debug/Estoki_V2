@@ -29,7 +29,12 @@
     "success": "Éxito",
     "warning": "Advertencia",
     "info": "Información",
-    "taskBoard": "Tablero de tareas"
+    "taskBoard": "Tablero de tareas",
+    "rejectTitle": "Rechazar solicitud",
+    "rejectWarning": "El rechazo es definitivo para el cliente. El motivo queda registrado en el historial.",
+    "justification": "Justificación",
+    "justificationPlaceholder": "Describa el motivo del rechazo",
+    "reject": "Rechazar"
   },
   "nav": {
     "dashboard": "Panel",

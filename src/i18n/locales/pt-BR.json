@@ -29,7 +29,12 @@
     "success": "Sucesso",
     "warning": "Atenção",
     "info": "Informação",
-    "taskBoard": "Quadro de tarefas"
+    "taskBoard": "Quadro de tarefas",
+    "rejectTitle": "Recusar solicitação",
+    "rejectWarning": "A recusa é definitiva para o cliente. O motivo fica registrado no histórico.",
+    "justification": "Justificativa",
+    "justificationPlaceholder": "Descreva o motivo da recusa",
+    "reject": "Recusar"
   },
   "nav": {
     "dashboard": "Painel",

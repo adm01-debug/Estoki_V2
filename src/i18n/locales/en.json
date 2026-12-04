@@ -29,7 +29,12 @@
     "success": "Success",
     "warning": "Warning",
     "info": "Information",
-    "taskBoard": "Task board"
+    "taskBoard": "Task board",
+    "rejectTitle": "Reject request",
+    "rejectWarning": "The rejection is final for the customer. The reason is recorded in the history.",
+    "justification": "Justification",
+    "justificationPlaceholder": "Describe the reason for the rejection",
+    "reject": "Reject"
   },
   "nav": {
     "dashboard": "Dashboard",

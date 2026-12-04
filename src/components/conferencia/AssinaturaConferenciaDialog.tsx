@@ -52,10 +52,18 @@ export function AssinaturaConferenciaDialog({
         throw uploadError;
       }
 
-      // Obter URL pública
-      const { data: urlData } = supabase.storage.from("triagem-fotos").getPublicUrl(fileName);
+      // URL assinada, nao publica: a assinatura e dado pessoal do destinatario e
+      // uma URL publica fica legivel por qualquer um que a obtenha, para sempre.
+      // 7 dias e o mesmo prazo usado em useTriagemFotos.
+      const { data: urlData, error: urlError } = await supabase.storage
+        .from("triagem-fotos")
+        .createSignedUrl(fileName, 60 * 60 * 24 * 7);
 
-      const assinaturaUrl = urlData.publicUrl;
+      if (urlError || !urlData?.signedUrl) {
+        throw urlError ?? new Error("Nao foi possivel gerar a URL da assinatura");
+      }
+
+      const assinaturaUrl = urlData.signedUrl;
 
       // Atualizar o registro com a URL da assinatura
       // Como a coluna assinatura_url está em comprovantes_entrega, verificamos se existe relação
