@@ -138,8 +138,8 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 097 — Apagar as pastas-molde de edge function sem acesso a dado e sem chamador — onda 1 — Alta
 - [ ] 098 — Bloquear na tela de usuários a alteração do próprio cargo — onda 1 — Alta
 - [ ] 099 — Parar de prometer IP e user-agent na trilha de auditoria — onda 1 — Alta
-- [ ] 100 — Exigir verificacao 2FA no login redirecionando para /2fa — onda 1 — Alta
-- [ ] 101 — Distinguir erro de leitura de papel de ausencia de papel e repetir a busca — onda 1 — Alta
+- [x] 100 — Exigir verificacao 2FA no login redirecionando para /2fa — onda 1 — Alta
+- [ ] 100 — Exigir verificacao 2FA no login redirecionando para /2fa — onda 1 — Alta- [ ] 101 — Distinguir erro de leitura de papel de ausencia de papel e repetir a busca — onda 1 — Alta
 - [ ] 102 — Esconder acoes de registrar e importar recebimento de quem nao tem permissao — onda 1 — Alta
 - [ ] 103 — Gravar analisado_por ao mover a troca para analise, aprovado ou recusado — onda 1 — Alta
 - [ ] 104 — Trocar o embed user:profiles por consulta explicita no action query de audit-log — onda 1 — Alta
@@ -152,19 +152,19 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 111 — Parametrizar o tenant do cadastro em vez de prender todo usuario novo ao tenant default — onda 1 — Alta
 - [ ] 112 — Exigir papel nas demais rotas autenticadas sem guard, preservando perfil, ajuda e notificacoes — onda 1 — Alta
 - [ ] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta
-- [ ] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
-- [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
+- [x] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
+- [ ] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta- [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
 - [ ] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta
-- [ ] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta
-- [ ] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta
+- [x] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta
+- [ ] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta- [ ] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta
 - [ ] 119 — Converter a exclusao de produto em inativacao logica no productService — onda 1 — Alta
 - [ ] 120 — Apagar os tres slots VITE_* de segredo de integracao em environment.ts — onda 1 — Alta
 - [ ] 121 — Exigir JWT e fixar successUrl e cancelUrl no servidor em create-subscription — onda 1 — Alta
-- [ ] 122 — Exigir JWT em create-payment-intent e escopar o rate limit por usuario — onda 1 — Alta
-- [ ] 123 — Substituir GenericPayloadSchema por schema por acao no external-db-bridge — onda 1 — Alta
+- [x] 122 — Exigir JWT em create-payment-intent e escopar o rate limit por usuario — onda 1 — Alta
+- [ ] 122 — Exigir JWT em create-payment-intent e escopar o rate limit por usuario — onda 1 — Alta- [ ] 123 — Substituir GenericPayloadSchema por schema por acao no external-db-bridge — onda 1 — Alta
 - [ ] 124 — Limitar a imagem a 4MB, converter base64 em blocos e pôr timeout no scanner-ocr — onda 1 — Alta
-- [ ] 125 — Fechar o schema de context do ai-assistant e tira-lo do system prompt livre — onda 1 — Alta
-- [ ] 126 — Gravar apenas metadados em integration_logs nas 6 integracoes — onda 1 — Alta
+- [x] 125 — Fechar o schema de context do ai-assistant e tira-lo do system prompt livre — onda 1 — Alta
+- [ ] 125 — Fechar o schema de context do ai-assistant e tira-lo do system prompt livre — onda 1 — Alta- [ ] 126 — Gravar apenas metadados em integration_logs nas 6 integracoes — onda 1 — Alta
 - [ ] 127 — Criar expurgo diario de integration_logs acima de 90 dias — onda 1 — Alta
 - [ ] 128 — Aplicar isolamento por filial nas 4 tabelas que receberam warehouse_id — onda 1 — Alta
 - [ ] 129 — Tornar stock_movements e lot_movements append-only, sem DELETE para ninguem — onda 1 — Alta
@@ -204,8 +204,8 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 160 — Criar teste que falha se cenario da simulacao apontar para edge function sem acesso ao banco — onda 2 — Alta
 - [ ] 161 — Recontar entregas_realizadas e total_entregas do romaneio ao registrar comprovante — onda 2 — Alta
 - [ ] 162 — Baixar estoque no despacho do romaneio chamando move_stock por item — onda 2 — Alta
-- [ ] 163 — Ler o parametro posicao da URL na tela de estoque para filtrar a posicao escaneada — onda 2 — Alta
-- [ ] 164 — Redirecionar cross-docking de Armazenamento para a rota de pedido existente — onda 2 — Alta
+- [x] 163 — Ler o parametro posicao da URL na tela de estoque para filtrar a posicao escaneada — onda 2 — Alta
+- [ ] 163 — Ler o parametro posicao da URL na tela de estoque para filtrar a posicao escaneada — onda 2 — Alta- [ ] 164 — Redirecionar cross-docking de Armazenamento para a rota de pedido existente — onda 2 — Alta
 - [ ] 165 — Criar rota e pagina de detalhe do ciclo de inventario usada pelo CicloCard — onda 2 — Alta
 - [ ] 166 — Derivar o status de entrega do item a partir de comprovantes_entrega — onda 2 — Alta
 - [ ] 167 — Transformar a aba Configurações do inventário em formulário que realmente salva — onda 2 — Alta
@@ -213,6 +213,8 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 169 — Remover as duas implementações mortas de ABC que leem coluna inexistente — onda 2 — Alta
 - [ ] 170 — Persistir a classificação ABC calculada na coluna produtos.curva_abc — onda 2 — Alta
 - [ ] 171 — Criar vigia que alerta quando a última rodada de alertas passa de 26 horas — onda 2 — Alta
+- [x] 172 — Vincular tarefas de separação à onda ao iniciar e gravar total_tarefas — onda 2 — Alta
+- [x] 173 — Calcular o progresso da onda a partir das tarefas vinculadas — onda 2 — Alta
 - [ ] 172 — Vincular tarefas de separação à onda ao iniciar e gravar total_tarefas — onda 2 — Alta
 - [ ] 173 — Calcular o progresso da onda a partir das tarefas vinculadas — onda 2 — Alta
 
@@ -247,8 +249,8 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 200 — Adicionar CHECK de saldo nao negativo em lotes, estoque_posicao e contagens — onda 3 — Alta
 - [ ] 201 — Restringir status e motivo de ajustes_estoque a vocabulario fechado por CHECK — onda 3 — Alta
 - [ ] 202 — Rebaselinar supabase/migrations para que o schema volte a ser replicavel — onda 3 — Alta
-- [x] 203 — Tipar o vocabulario de resultado da triagem no servico de qualidade — onda 3 — Alta
-- [ ] 203 — Tipar o vocabulario de resultado da triagem no servico de qualidade — onda 3 — Alta- [ ] 204 — Criar indices de status e updated_at em lotes para o Kanban e a atividade recente — onda 3 — Alta
+- [ ] 203 — Tipar o vocabulario de resultado da triagem no servico de qualidade — onda 3 — Alta
+- [ ] 204 — Criar indices de status e updated_at em lotes para o Kanban e a atividade recente — onda 3 — Alta
 - [ ] 205 — Separar erpFetch em erpGet (com retry) e erpPost (sem retry) no cliente ERP compartilhado — onda 3 — Alta
 - [ ] 206 — Reescopar por tenant as chaves únicas de produtos, posicoes_estoque, lotes, romaneios e orders — onda 3 — Alta
 - [ ] 207 — Mover a importação de NF-e para RPC transacional idempotente por access_key — onda 3 — Alta
@@ -270,10 +272,10 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 223 — Proteger a rota /inventory com ProtectedRoute admin/supervisor — onda 3 — Media
 - [ ] 224 — Agregar contagens por SKU somando todas as posicoes em useInventoryCount — onda 3 — Media
 - [ ] 225 — Ligar o botao Exportar e remover o Nova Contagem sem acao — onda 3 — Media
-- [ ] 226 — Guardar o update de aprovacao por status pendente e tratar erro na tela — onda 3 — Media
-- [ ] 227 — Apagar scripts/rls-fix-users.sql e rls-fix-profile-update.sql e corrigir a mencao em docs — onda 3 — Media
+- [x] 226 — Guardar o update de aprovacao por status pendente e tratar erro na tela — ja resolvida no main antes desta sessao: `.eq("status", "pendente")` + `exigirLinhaAfetada` em src/hooks/useAdjustments.ts:80-104, com onError — onda 3 — Media
+- [x] 227 — Apagar scripts/rls-fix-users.sql e rls-fix-profile-update.sql e corrigir a mencao em docs — PR #557: arquivos removidos e secao 3 de docs/agentes/banco.md reescrita — onda 3 — Media
 - [ ] 228 — Remover em producao as policies USING (true) de profiles e user_roles, se existirem — onda 3 — Media
-- [ ] 229 — Renomear os alvos db:* para uso local com guarda de host e corrigir as instrucoes impressas — onda 3 — Media
+- [x] 229 — Renomear os alvos db:* para uso local com guarda de host e corrigir as instrucoes impressas — PR #557: `db:migrate:local`/`db:seed:local`/`db:reset:local` via scripts/db-local.mjs, que aborta (exit 1) sem SUPABASE_DB_URL e com host ookjbflsnoefnsixrspc — onda 3 — Media
 - [ ] 230 — Declarar a CLI supabase em devDependencies com versao fixa — onda 3 — Media
 - [ ] 231 — Validar com Zod o payload de criação de romaneio no shippingService — onda 3 — Media
 - [ ] 232 — Aplicar o mesmo Zod em qualityService.update e receivingService.createRecebimento — onda 3 — Media
@@ -287,7 +289,7 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 240 — Substituir o stub de registrarEntrega pela chamada real ao shippingService — onda 3 — Media
 - [ ] 241 — Adicionar cadastro de itens (paradas) no romaneio — onda 3 — Media
 - [ ] 242 — Criar indice unico parcial de lote em romaneio_itens — onda 3 — Media
-- [ ] 243 — Remover botao Pausar e badge pausado do ciclo de inventario — onda 3 — Media
+- [x] 243 — Remover botao Pausar e badge pausado do ciclo de inventario — onda 3 — Media
 - [ ] 244 — Aplicar canTransition e preservar data_inicio nos updates de ciclo — onda 3 — Media
 - [x] 244 — Aplicar canTransition e preservar data_inicio nos updates de ciclo — onda 3 — Media — PR #556: canTransition("ciclo") em iniciarCiclo/finalizarCiclo, filtro .eq("status", ...) no UPDATE e data_inicio preservada quando ja preenchida; 4/4 testes em useInventarioCiclico.transicoes.test.ts- [ ] 245 — Remover a aba Configuracoes do inventario ciclico — onda 3 — Media
 - [ ] 246 — Proteger a rota /inventory com ProtectedRoute para admin e supervisor — onda 3 — Media

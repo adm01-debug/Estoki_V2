@@ -94,7 +94,7 @@ export default function ScannerPage() {
         navigate(`/triagem/${result.id}`);
         break;
       case "posicao":
-        navigate(`/estoque?posicao=${result.localizacao}`);
+        navigate(`/estoque?posicao=${encodeURIComponent(result.localizacao ?? "")}`);
         break;
       default:
         toast({
