@@ -177,6 +177,12 @@ um campo obrigatório — schema todo opcional ou `GenericPayloadSchema` aceita 
 Medido em 29/11: **150 funções geradas, 150 verdes**; 61 funções não têm schema e são recusadas.
 Rodam em `npm run test:edge` (`deno test`), que é o que o `qa.yml` executa.
 
+> **Atualização de 04/12/2026:** o deploy ficou 5 dias parado por `402 function.max_count`
+> (o teto do plano free conta funções **publicadas**, não arquivos no repo) e o workflow
+> abortava inteiro no primeiro 402. A PR #574 corrigiu a seleção de slugs, o retry de
+> `ETXTBSY` e a prova de guarda; as 99 funções publicadas com código anterior a 29/11
+> foram republicadas e conferidas por HTTP. Só `check-permission` segue órfã.
+
 ## Quais funções estão no ar (medição de 02/12/2026)
 
 Fonte: `inventario/estado/banco.json` gerado pelo workflow `inventario-estado`
