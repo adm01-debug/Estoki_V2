@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
+import type { ResultadoTriagem } from "@/features/quality/types";
 
 export const qualityService = {
   async getAll(): Promise<any[]> {
@@ -53,7 +54,7 @@ export const qualityService = {
     return data;
   },
 
-  async finalize(id: string, result: { resultado: string; observacoes?: string }) {
+  async finalize(id: string, result: { resultado: ResultadoTriagem; observacoes?: string }) {
     return this.update(id, {
       ...result,
       data_fim: new Date().toISOString(),
