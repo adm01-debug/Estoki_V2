@@ -81,13 +81,13 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 048 — Impedir no banco que o último admin do tenant seja removido ou rebaixado — onda 1 — Alta
 - [ ] 049 — Restaurar o EXECUTE de log_audit_event para authenticated — onda 1 — Alta
 - [ ] 050 — Isolar public.profiles por tenant com policy RESTRICTIVE — onda 1 — Alta
-- [ ] 051 — Separar o carregamento do papel do carregamento da sessão no ProtectedRoute — onda 1 — Alta
-- [ ] 052 — Confirmar em diálogo e auditar a limpeza de telemetria — onda 1 — Alta
+- [x] 051 — Separar o carregamento do papel do carregamento da sessão no ProtectedRoute — onda 1 — Alta
+- [x] 052 — Confirmar em diálogo e auditar a limpeza de telemetria — onda 1 — Alta
 - [ ] 053 — Checar linha afetada e gravar autoria ao reconhecer ou resolver alerta — onda 1 — Alta
 - [ ] 054 — Tornar o cadastro de 2FA acessivel a qualquer papel autenticado — onda 1 — Alta
-- [ ] 055 — Separar roleLoading de loading e mostrar spinner ate o papel chegar — onda 1 — Alta
-- [ ] 056 — Esconder acoes de escrita de /produtos para quem nao e admin ou supervisor — onda 1 — Alta
-- [ ] 057 — Mostrar erro de permissao real no recebimento e na conferencia — onda 1 — Alta
+- [x] 055 — Separar roleLoading de loading e mostrar spinner ate o papel chegar — onda 1 — Alta
+- [x] 056 — Esconder acoes de escrita de /produtos para quem nao e admin ou supervisor — onda 1 — Alta
+- [~] 057 — Mostrar erro de permissao real no recebimento e na conferencia — onda 1 — Alta
 - [ ] 058 — Proteger o salvamento da conferencia com version e transicao de status — onda 1 — Alta
 - [ ] 059 — Parar de reportar sucesso em update de troca que afeta zero linhas — onda 1 — Alta
 - [ ] 060 — Fechar o dialogo de nova troca somente quando a gravacao der certo — onda 1 — Alta
@@ -95,7 +95,7 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 062 — Dar DEFAULT auth.uid() a trocas_devolucoes.aberto_por — onda 1 — Alta
 - [ ] 063 — Corrigir em AGENTS.md quais edge functions sao publicas e a contagem real — onda 1 — Alta
 - [ ] 064 — Dar precedencia entre os tres documentos canonicos e corrigir os numeros divergentes — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: precedência declarada na seção de 02/12/2026 do ESTADO_ATUAL.md, com os thresholds reais 6/8/5/6 (`vitest.config.ts:30-33`) e o `include` atual, e "#139 aberta" trocado por mergeada (REST: `merged_at 2026-11-21T14:24:52Z`). Falta: `docs/pendencias/_linha-de-base.md` continua sem marca de SUPERADO e com os thresholds antigos (6/7/5/5) — o arquivo está fora da lista desta frente, editá-lo é decisão do dono; e revisar `docs/pendencias/_ordem.md`
-- [ ] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta
+- [x] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta
 - [ ] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta
 - [ ] 067 — Limitar em 500 linhas os selects de stock-alert e reorder-check — onda 1 — Alta
 - [ ] 068 — Validar leitura real de codigo na conferencia de recebimento — onda 1 — Alta

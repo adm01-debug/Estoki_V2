@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { receivingService } from "@/services/receivingService";
+import { mensagemDeErro } from "@/lib/erroPermissao";
 
 export const useRecebimentos = (options?: { enableRealtime?: boolean }) => {
   const queryClient = useQueryClient();
@@ -61,8 +62,12 @@ export const useRecebimentos = (options?: { enableRealtime?: boolean }) => {
       queryClient.invalidateQueries({ queryKey: ["recebimentos"] });
       toast({ title: "Sucesso", description: "Recebimento registrado!" });
     },
-    onError: () => {
-      toast({ title: "Erro", description: "Falha ao registrar", variant: "destructive" });
+    onError: (err) => {
+      toast({
+        title: "Erro ao registrar recebimento",
+        description: mensagemDeErro(err, "registrar recebimento"),
+        variant: "destructive",
+      });
     },
   });
 
