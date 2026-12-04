@@ -9,7 +9,7 @@ Ler quando for confirmar um deploy, mexer em env var de hospedagem, domínio, PW
 | Hospedagem declarada no CI   | **Vercel** — `cd.yml` não cita mais Lovable: `grep -n lovable .github/workflows/cd.yml` não devolve nada (02/12/2026)                                                                                                         |
 | URL de produção no CI        | `https://estoki-v2.vercel.app` (`cd.yml:90`, no `environment: name: production` de `:88-90`; smoke em `:113-115`)                                                                                                             |
 | URL de staging no CI         | a mesma `https://estoki-v2.vercel.app` (`cd.yml:51`, no `environment: name: staging` de `:49-51`; smoke em `:74-79`) — o CI não tem mais host de staging separado                                                             |
-| Projetos Vercel              | **dois** no team `juca1` (`team_QyN41X0q8hrqhW80AwokbFLv`) construindo **toda PR**: `estoki-v2` (`prj_ieFhclSWA3KUvArgWbzHYBkx2Nd8`) e `estoki-main` (`prj_KtmFle4Fzip6JdBYGtiDN8ajAUEg`) — ver pendência abaixo              |
+| Projetos Vercel              | **um** no team `juca1` (`team_QyN41X0q8hrqhW80AwokbFLv`): `estoki-v2` (`prj_ieFhclSWA3KUvArgWbzHYBkx2Nd8`). O `estoki-main` foi escolhido para sair pelo dono em 04/12/2026 — ver decisão abaixo                              |
 | Domínios do projeto Vercel   | `estoki-v2-juca1.vercel.app`, `estoki-v2-git-main-juca1.vercel.app`                                                                                                                                                           |
 | Último deploy na Vercel      | Medição antiga (`BLOCKED`/`live: false`, PR #61) **vencida**: em 02/12/2026 os dois projetos entregaram preview `Ready` para a PR #490. Estado por API da Vercel não foi relido nesta sessão (sem token) — **NÃO VERIFICADO** |
 | `homepage` do repo no GitHub | `https://estoki-v2.vercel.app` — **não** consta nos domínios do projeto                                                                                                                                                       |
@@ -21,26 +21,19 @@ ser testada por HTTP nesta sessão (a rede do container não alcança `*.vercel.
 endereço está servindo produção hoje continua NÃO VERIFICADO**. Antes de dizer "deploy confirmado",
 abra a URL e cite o que viu. Decidir qual endereço é o oficial é decisão do dono.
 
-### 🔴 Pendência de decisão do dono — dois projetos Vercel construindo o mesmo repo (etapa 300)
+### ✅ Decidido (04/12/2026) — um projeto Vercel só: `estoki-v2`
 
-Medido em **02/12/2026** no comentário do bot da Vercel na PR #490
-(`gh api repos/adm01-debug/Estoki_V2/issues/490/comments`): **dois** projetos do team `juca1` fazem
-build do mesmo commit, os dois `Ready` às 03:03 UTC.
+Até 04/12/2026 **dois** projetos do team `juca1` faziam build de todo commit (medido na PR #490 e pela
+API da Vercel): `estoki-v2` (`prj_ieFhclSWA3KUvArgWbzHYBkx2Nd8`, 34 envs, o único citado no `cd.yml`)
+e `estoki-main` (`prj_KtmFle4Fzip6JdBYGtiDN8ajAUEg`, 2 envs, sem domínio próprio). Toda PR construía
+duas vezes e recebia dois pares de checks da Vercel.
 
-| Projeto       | ID                                 | Preview do mesmo commit                                                      |
-| ------------- | ---------------------------------- | ---------------------------------------------------------------------------- |
-| `estoki-v2`   | `prj_ieFhclSWA3KUvArgWbzHYBkx2Nd8` | `estoki-v2-git-claude-chore-remove-services-mortos-76f860-juca1.vercel.app`  |
-| `estoki-main` | `prj_KtmFle4Fzip6JdBYGtiDN8ajAUEg` | `estoki-main-git-claude-chore-remove-services-morto-1d4364-juca1.vercel.app` |
-
-Consequência: toda PR constrói duas vezes (custo e tempo dobrados) e cada PR recebe dois pares de
-checks da Vercel, o que faz o agente ler check vermelho de um projeto que talvez nem seja produção.
-**A decisão é do dono:** escolher um dos dois como oficial e remover o outro do team. Enquanto isso não
-for decidido, não trate nenhum dos dois endereços como "a produção" e não remova projeto por conta
-própria. O `cd.yml` já aponta só para `estoki-v2.vercel.app`; se o escolhido for `estoki-main`, é o
-**workflow** que precisa mudar na mesma PR — e mexer em workflow exige aprovação do dono. O CORS
-**não** precisa: `https://estoki-main.vercel.app` já está na allowlist
-(`supabase/functions/_shared/cors.ts:12`); tocar em `cors.ts` só é preciso se o dono quiser
-**remover** o endereço perdedor.
+**O dono escolheu `estoki-v2` como oficial** e aprovou apagar o `estoki-main`. A cópia da configuração
+do projeto apagado está fora do repo (`~/projetos/_docs/vercel/arquivo-20261204/` na máquina do dono).
+`https://estoki-main.vercel.app` saiu da allowlist de CORS (`supabase/functions/_shared/cors.ts`) e
+`cors_test.ts` trava a volta: depois de apagado, o subdomínio `*.vercel.app` fica livre para qualquer
+conta da Vercel e não pode seguir como origem confiável. Se aparecer um segundo projeto Vercel ligado a
+este repo, é duplicidade de novo — avise o dono, não trate como produção.
 
 **Há `vercel.json` na raiz** (6 linhas: `framework: vite`, `buildCommand`, `outputDirectory: dist`,
 `installCommand: npm ci` e o rewrite de SPA `/(.*)` → `/index.html`), desde os PRs #92 e #102 — a

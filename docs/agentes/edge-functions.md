@@ -81,10 +81,11 @@ qualquer usuário ainda passa. `service_role`, que **bypassa RLS**, segue sendo 
 Ao tocar numa função que usa service_role, confira se existe guard de papel/tenant no
 corpo; se não existir, não piore — e registre na PR.
 
-`_shared/cors.ts` tem allowlist estática de **8** origens (`cors.ts:9-18` — `estoki.app`,
-`estoki-v2.vercel.app`, `estoki-main.vercel.app`, três `*.lovable.app` e dois `localhost`),
-sobrescritível pela env `APP_ORIGINS` (`cors.ts:20-26`); para origem desconhecida devolve a primeira
-da lista em vez de recusar (`cors.ts:32`).
+`_shared/cors.ts` tem allowlist estática de **7** origens (`cors.ts:9-17` — `estoki.app`,
+`estoki-v2.vercel.app`, três `*.lovable.app` e dois `localhost`; `estoki-main.vercel.app` saiu em
+04/12/2026 junto com o projeto Vercel),
+sobrescritível pela env `APP_ORIGINS` (`cors.ts:19-25`); para origem desconhecida devolve a primeira
+da lista em vez de recusar (`cors.ts:31`).
 
 ## `_shared/` — 13 módulos + 7 testes (20 arquivos)
 
