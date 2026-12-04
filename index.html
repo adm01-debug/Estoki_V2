@@ -32,23 +32,12 @@
 
     <meta name="twitter:image" content="https://estoki.app/icon-512.png" />
 
-    <!-- Security Headers -->
-    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-    <meta
-      http-equiv="Permissions-Policy"
-      content="camera=(), microphone=(), geolocation=(self), payment=()"
-    />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.supabase.co https://cdn.gpteng.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://*.supabase.co https://*.lovable.app https://*.r2.dev; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.lovable.app https://cdn.gpteng.co; font-src 'self' data: https://fonts.gstatic.com https://cdn.gpteng.co;"
-    />
-    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
-    <meta
-      http-equiv="Strict-Transport-Security"
-      content="max-age=31536000; includeSubDomains; preload"
-    />
-    <meta http-equiv="X-DNS-Prefetch-Control" content="on" />
-
+    <!--
+      Headers de seguranca NAO se declaram por meta http-equiv: X-Content-Type-Options,
+      Permissions-Policy, Strict-Transport-Security e X-DNS-Prefetch-Control sao ignorados
+      nessa forma, e o CSP em meta tambem nao vale (so o header CSP conta). A declaracao
+      real fica em vercel.json.
+    -->
     <!-- Theme Color for Mobile Browsers -->
     <meta name="theme-color" content="#0f172a" />
     <meta name="mobile-web-app-capable" content="yes" />
