@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { Suspense, lazy, memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, Box } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,9 @@ import { UserMenu } from "@/components/layout/header/UserMenu";
 import { BackButton } from "@/components/molecules/navigation/BackButton";
 import { cn } from "@/lib/utils";
 import { WMSStatusBadge } from "@/components/common/WMSStatusBadge";
-import { PresenceAvatars } from "@/components/common/PresenceAvatars";
+const PresenceAvatars = lazy(() =>
+  import("@/components/common/PresenceAvatars").then((m) => ({ default: m.PresenceAvatars }))
+);
 
 interface HeaderProps {
   mainPadding: string;
@@ -100,7 +102,9 @@ export const Header = memo(function Header({
 
         <div className="flex items-center gap-0.5">
           <div className="mr-2 hidden items-center gap-2 sm:flex">
-            <PresenceAvatars />
+            <Suspense fallback={null}>
+              <PresenceAvatars />
+            </Suspense>
             <div className="mx-1 hidden h-4 w-px bg-border/40 md:block" />
             <div className="hidden md:block">
               <WMSStatusBadge />

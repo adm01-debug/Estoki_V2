@@ -35,8 +35,15 @@ import { MobileMenuDrawer } from "./MobileMenuDrawer";
 import { Header } from "@/components/organisms/layout/Header";
 import { Sidebar } from "@/components/organisms/layout/Sidebar";
 import { MobileNavigation } from "@/components/organisms/layout/MobileNavigation";
-import { ShortcutsHUD } from "@/components/common/ShortcutsHUD";
-import { PerformanceHUD } from "../telemetry/PerformanceHUD";
+// Overlays de desenvolvimento/atalhos: nao sao necessarios no primeiro render
+// (o OnboardingTour abaixo segue o mesmo padrao). Tirá-los do chunk de entrada
+// libera espaco no orcamento de bundle do `size-limit`.
+const ShortcutsHUD = lazy(() =>
+  import("@/components/common/ShortcutsHUD").then((m) => ({ default: m.ShortcutsHUD }))
+);
+const PerformanceHUD = lazy(() =>
+  import("../telemetry/PerformanceHUD").then((m) => ({ default: m.PerformanceHUD }))
+);
 
 interface AppLayoutContextValue {
   /** `true` dentro do layout externo: a instância aninhada só repassa children. */
@@ -214,8 +221,10 @@ export function AppLayout({ children, title, showBack = false, rightAction }: Ap
           <Suspense fallback={null}>
             <OnboardingTour />
           </Suspense>
-          <ShortcutsHUD />
-          <PerformanceHUD />
+          <Suspense fallback={null}>
+            <ShortcutsHUD />
+            <PerformanceHUD />
+          </Suspense>
         </div>
       </TooltipProvider>
     </AppLayoutContext.Provider>
