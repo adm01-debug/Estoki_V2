@@ -5519,6 +5519,13 @@ export type Database = {
       }
       current_tenant_id: { Args: never; Returns: string }
       default_tenant_id: { Args: never; Returns: string }
+      definir_papel_usuario: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: Json
+      }
       descontar_pontos: {
         Args: { p_user_id: string; p_valor: number }
         Returns: undefined
