@@ -542,8 +542,8 @@ export const CreatePurchaseOrderSchema = z.object({
 export const CreateSubscriptionSchema = z.object({
   customerId: z.string().min(1).max(200),
   priceId: z.string().min(1).max(200),
-  successUrl: z.string().url().max(2048),
-  cancelUrl: z.string().url().max(2048),
+  // successUrl/cancelUrl foram removidas: o destino do redirect e fixado no
+  // servidor. Zod ignora chave desconhecida, entao cliente antigo nao quebra.
 });
 
 // ── Export / Generate / Delete file schemas ───────────────
