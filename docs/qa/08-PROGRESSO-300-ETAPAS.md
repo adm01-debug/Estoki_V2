@@ -153,7 +153,7 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 119 — Converter a exclusao de produto em inativacao logica no productService — onda 1 — Alta
 - [ ] 120 — Apagar os tres slots VITE_* de segredo de integracao em environment.ts — onda 1 — Alta
 - [x] 121 — Exigir JWT e fixar successUrl e cancelUrl no servidor em create-subscription — onda 1 — Alta
-- [ ] 122 — Exigir JWT em create-payment-intent e escopar o rate limit por usuario — onda 1 — Alta
+- [ ] 121 — Exigir JWT e fixar successUrl e cancelUrl no servidor em create-subscription — onda 1 — Alta- [ ] 122 — Exigir JWT em create-payment-intent e escopar o rate limit por usuario — onda 1 — Alta
 - [ ] 123 — Substituir GenericPayloadSchema por schema por acao no external-db-bridge — onda 1 — Alta
 - [ ] 124 — Limitar a imagem a 4MB, converter base64 em blocos e pôr timeout no scanner-ocr — onda 1 — Alta
 - [ ] 125 — Fechar o schema de context do ai-assistant e tira-lo do system prompt livre — onda 1 — Alta
