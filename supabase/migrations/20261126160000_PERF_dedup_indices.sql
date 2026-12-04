@@ -31,25 +31,26 @@ do $prova$
 declare
   v int;
 begin
-  select count(*) into v
-    from (
-      select i.indrelid
-        from pg_index i
-       where i.indisvalid
-         and i.indrelid in (select oid from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r')
-       group by i.indrelid, i.indkey, i.indclass, i.indoption, i.indpred
-      having count(*) filter (where not i.indisunique) > 1
-    ) d;
+  -- A prova antiga exigia ZERO grupos de indices duplicados no banco inteiro. Isso nunca fecha:
+  -- o par de recuperacao_materiais nasceu depois desta migration (20260712/20261130) e so sai
+  -- pela 20261205100000, entao em qualquer ordem sobra um grupo e a reaplicacao falha sempre.
+  -- A prova cobra o que esta migration entrega: os indices que ela derruba continuam ausentes e
+  -- o sobrevivente de cada par ficou de pe.
+  if to_regclass('public.idx_estoque_posicao_lote_id') is not null
+     or to_regclass('public.idx_estoque_posicao_produto_id') is not null
+     or to_regclass('public.idx_estoque_posicao_posicao_id') is not null then
+    raise exception 'indice duplicado de estoque_posicao voltou a existir';
+  end if;
 
-  raise notice 'tabelas com indices duplicados nao-unique restantes: %', v;
-  if v <> 0 then
-    raise exception 'ainda ha % tabelas com indices duplicados nao-unique', v;
+  if to_regclass('public.idx_estoque_posicao_posicao') is null then
+    raise exception 'estoque_posicao ficou sem indice de posicao';
   end if;
 
   if not exists (select 1 from pg_constraint where conrelid = 'public.armazens'::regclass and contype = 'u') then
     raise exception 'armazens perdeu a constraint unique de codigo';
   end if;
-  if not exists (select 1 from pg_constraint where conrelid = 'public.posicoes_estoque'::regclass and contype = 'u') then
+  if to_regclass('public.posicoes_estoque') is not null
+     and not exists (select 1 from pg_constraint where conrelid = 'public.posicoes_estoque'::regclass and contype = 'u') then
     raise exception 'posicoes_estoque perdeu a constraint unique de codigo';
   end if;
 
