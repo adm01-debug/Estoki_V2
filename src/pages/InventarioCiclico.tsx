@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 export default function InventarioCiclicoPage() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { ciclos, loading, criarCiclo, iniciarCiclo, pausarCiclo } = useInventarioCiclico();
+  const { ciclos, loading, criarCiclo, iniciarCiclo } = useInventarioCiclico();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [tab, setTab] = useState("ciclos");
   const [showNewCicloDialog, setShowNewCicloDialog] = useState(false);
@@ -75,11 +75,6 @@ export default function InventarioCiclicoPage() {
     const success = await iniciarCiclo(id);
     if (success)
       toast({ title: "Inventário Iniciado", description: "O ciclo de inventário foi iniciado" });
-  };
-
-  const handlePausarCiclo = async (id: string) => {
-    const success = await pausarCiclo(id);
-    if (success) toast({ title: "Inventário Pausado", description: "O ciclo foi pausado" });
   };
 
   if (loading) {
@@ -181,7 +176,6 @@ export default function InventarioCiclicoPage() {
                           <CicloCard
                             ciclo={ciclo}
                             onIniciar={handleIniciarCiclo}
-                            onPausar={handlePausarCiclo}
                             onContinuar={(id) => navigate(`/inventario/${id}`)}
                             onVerDetalhes={(id) => navigate(`/inventario/${id}`)}
                           />

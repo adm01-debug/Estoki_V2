@@ -16,6 +16,7 @@
 Reverificado no código atual, etapa por etapa:
 
 **Já resolvidas antes desta sessão** (evidência no código, nenhuma ação necessária):
+
 - `[x] 004` / `[x] 023` — `supabase/functions/_shared/auth.ts` existe e exporta `usuarioDaSessao` e `veioDoInterno`.
 - `[x] 005` / `[x] 010` — `webauthn-auth-verify/index.ts:17-23` exige sessão via `usuarioDaSessao` antes de qualquer escrita; não emite mais JWT próprio.
 - `[x] 006` / `[x] 030` — migrations `20261126090000_SEC_edges-cron-com-credencial.sql` e `20261126120000_SEC_cron-header-x-cron-secret.sql` fecham `reorder-check`, `stock-alert` e `alert-expiration`; `supabase/config.toml:10-16` documenta.
@@ -23,11 +24,11 @@ Reverificado no código atual, etapa por etapa:
 - `[x] 026` — `auth-register/index.ts:28-42` exige sessão e papel admin antes de criar conta.
 
 **Abertas nesta sessão (aguardando aprovação do dono, regra 8):**
+
 - `[~] 009`, `[~] 016`, `[~] 017`, `[~] 035` — PR **#535** (migration de DDL em produção + troca de papel transacional e auditada).
 - `[~] 029`, `[~] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador).
 
 Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
-
 
 ## Onda 1 — Segurança e risco de perda de dado
 
@@ -279,7 +280,7 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 240 — Substituir o stub de registrarEntrega pela chamada real ao shippingService — onda 3 — Media
 - [ ] 241 — Adicionar cadastro de itens (paradas) no romaneio — onda 3 — Media
 - [ ] 242 — Criar indice unico parcial de lote em romaneio_itens — onda 3 — Media
-- [ ] 243 — Remover botao Pausar e badge pausado do ciclo de inventario — onda 3 — Media
+- [x] 243 — Remover botao Pausar e badge pausado do ciclo de inventario — onda 3 — Media
 - [ ] 244 — Aplicar canTransition e preservar data_inicio nos updates de ciclo — onda 3 — Media
 - [ ] 245 — Remover a aba Configuracoes do inventario ciclico — onda 3 — Media
 - [ ] 246 — Proteger a rota /inventory com ProtectedRoute para admin e supervisor — onda 3 — Media
