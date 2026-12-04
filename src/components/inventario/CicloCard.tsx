@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Ciclo, TipoCiclo } from "@/hooks/useInventarioCiclico";
-import { Calendar as CalendarIcon, Play, CheckCircle, Pause, XCircle } from "lucide-react";
+import { Calendar as CalendarIcon, Play, CheckCircle, XCircle } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -18,11 +18,7 @@ const statusConfig = {
     color: "bg-amber-500/10 text-amber-600 border-amber-500/20",
     icon: <Play className="h-4 w-4" />,
   },
-  pausado: {
-    label: "Pausado",
-    color: "bg-gray-500/10 text-gray-600 border-gray-500/20",
-    icon: <Pause className="h-4 w-4" />,
-  },
+
   concluido: {
     label: "Concluído",
     color: "bg-green-500/10 text-green-600 border-green-500/20",
@@ -48,18 +44,11 @@ const tipoLabels: Record<TipoCiclo, string> = {
 interface CicloCardProps {
   ciclo: Ciclo;
   onIniciar: (id: string) => void;
-  onPausar: (id: string) => void;
   onContinuar: (id: string) => void;
   onVerDetalhes: (id: string) => void;
 }
 
-export function CicloCard({
-  ciclo,
-  onIniciar,
-  onPausar,
-  onContinuar,
-  onVerDetalhes,
-}: CicloCardProps) {
+export function CicloCard({ ciclo, onIniciar, onContinuar, onVerDetalhes }: CicloCardProps) {
   const progress =
     ciclo.total_posicoes > 0 ? (ciclo.posicoes_contadas / ciclo.total_posicoes) * 100 : 0;
   const status = statusConfig[ciclo.status as keyof typeof statusConfig] || statusConfig.agendado;
@@ -138,9 +127,6 @@ export function CicloCard({
               <>
                 <Button size="sm" variant="outline" onClick={() => onContinuar(ciclo.id)}>
                   Continuar
-                </Button>
-                <Button size="sm" variant="ghost" onClick={() => onPausar(ciclo.id)}>
-                  <Pause className="h-4 w-4" />
                 </Button>
               </>
             )}

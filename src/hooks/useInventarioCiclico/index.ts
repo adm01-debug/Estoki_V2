@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Ciclo, TipoCiclo, StatusCiclo, Contagem, StatusContagem } from "./types";
 import { mapCiclo, mapContagem, updateCicloProgress } from "./utils";
 import { INVENTARIO_CONFIG_PADRAO, divergenciaExcedeTolerancia } from "@/hooks/useInventarioConfig";
+import { canTransition } from "@/lib/state-machines";
 
 export function useInventarioCiclico() {
   const [ciclos, setCiclos] = useState<Ciclo[]>([]);
@@ -111,15 +112,48 @@ export function useInventarioCiclico() {
 
   const iniciarCiclo = async (id: string): Promise<boolean> => {
     try {
-      const { error: updateError } = await supabase
+      const { data: atual, error: selectError } = await supabase
         .from("inventario_ciclos")
-        .update({
-          status: "em_andamento" as const,
-          data_inicio: new Date().toISOString(),
-        })
-        .eq("id", id);
+        .select("status, data_inicio")
+        .eq("id", id)
+        .maybeSingle();
+
+      if (selectError) throw selectError;
+      if (!atual) {
+        toast({ title: "Erro", description: "Ciclo não encontrado", variant: "destructive" });
+        return false;
+      }
+
+      if (!canTransition("ciclo", atual.status, "em_andamento")) {
+        toast({
+          title: "Transição inválida",
+          description: `Não é possível iniciar um ciclo com status "${atual.status}"`,
+          variant: "destructive",
+        });
+        return false;
+      }
+
+      const payload: { status: "em_andamento"; data_inicio?: string } = {
+        status: "em_andamento" as const,
+      };
+      if (!atual.data_inicio) payload.data_inicio = new Date().toISOString();
+
+      const { data: updated, error: updateError } = await supabase
+        .from("inventario_ciclos")
+        .update(payload)
+        .eq("id", id)
+        .eq("status", "agendado")
+        .select("id");
 
       if (updateError) throw updateError;
+      if (!updated || updated.length === 0) {
+        toast({
+          title: "Transição inválida",
+          description: "O ciclo foi alterado por outro usuário. Recarregue a lista.",
+          variant: "destructive",
+        });
+        return false;
+      }
 
       toast({
         title: "Ciclo iniciado",
@@ -134,35 +168,48 @@ export function useInventarioCiclico() {
     }
   };
 
-  const pausarCiclo = async (id: string): Promise<boolean> => {
-    try {
-      const { error: updateError } = await supabase
-        .from("inventario_ciclos")
-        .update({ status: "agendado" as const })
-        .eq("id", id);
-
-      if (updateError) throw updateError;
-
-      toast({ title: "Ciclo pausado" });
-      return true;
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Erro ao pausar ciclo";
-      toast({ title: "Erro", description: message, variant: "destructive" });
-      return false;
-    }
-  };
-
   const finalizarCiclo = async (id: string): Promise<boolean> => {
     try {
-      const { error: updateError } = await supabase
+      const { data: atual, error: selectError } = await supabase
+        .from("inventario_ciclos")
+        .select("status")
+        .eq("id", id)
+        .maybeSingle();
+
+      if (selectError) throw selectError;
+      if (!atual) {
+        toast({ title: "Erro", description: "Ciclo não encontrado", variant: "destructive" });
+        return false;
+      }
+
+      if (!canTransition("ciclo", atual.status, "concluido")) {
+        toast({
+          title: "Transição inválida",
+          description: `Não é possível finalizar um ciclo com status "${atual.status}"`,
+          variant: "destructive",
+        });
+        return false;
+      }
+
+      const { data: updated, error: updateError } = await supabase
         .from("inventario_ciclos")
         .update({
           status: "concluido" as const,
           data_fim: new Date().toISOString(),
         })
-        .eq("id", id);
+        .eq("id", id)
+        .eq("status", "em_andamento")
+        .select("id");
 
       if (updateError) throw updateError;
+      if (!updated || updated.length === 0) {
+        toast({
+          title: "Transição inválida",
+          description: "O ciclo foi alterado por outro usuário. Recarregue a lista.",
+          variant: "destructive",
+        });
+        return false;
+      }
 
       toast({
         title: "Ciclo finalizado",
@@ -288,7 +335,6 @@ export function useInventarioCiclico() {
     refetch: fetchCiclos,
     criarCiclo,
     iniciarCiclo,
-    pausarCiclo,
     finalizarCiclo,
     deleteCiclo,
     registrarContagem,

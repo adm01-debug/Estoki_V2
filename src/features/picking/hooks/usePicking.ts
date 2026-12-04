@@ -78,6 +78,7 @@ export function usePicking(options?: { enableRealtime?: boolean }) {
     isLoading,
     error,
     refetch,
+    isUpdating: updateTaskStatus.isPending,
     startTask: async (taskId: string) =>
       updateTaskStatus.mutateAsync({ taskId, status: "em_andamento" }),
     finishTask: async (taskId: string, qty: number) =>

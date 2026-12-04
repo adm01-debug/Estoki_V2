@@ -11,43 +11,62 @@
 > Uma linha por etapa. `[ ]` pendente · `[x]` concluída com evidência · `[~]` PR aberta aguardando o dono · `[!]` evidência não confere (ver anotação).
 > O agente executor marca aqui e anota ao lado o link da PR e a evidência da verificação.
 
+## Auditoria de 03/12/2026 (main `4b48c28b`)
+
+Reverificado no código atual, etapa por etapa:
+
+**Já resolvidas antes desta sessão** (evidência no código, nenhuma ação necessária):
+
+- `[x] 004` / `[x] 023` — `supabase/functions/_shared/auth.ts` existe e exporta `usuarioDaSessao` e `veioDoInterno`.
+- `[x] 005` / `[x] 010` — `webauthn-auth-verify/index.ts:17-23` exige sessão via `usuarioDaSessao` antes de qualquer escrita; não emite mais JWT próprio.
+- `[x] 006` / `[x] 030` — migrations `20261126090000_SEC_edges-cron-com-credencial.sql` e `20261126120000_SEC_cron-header-x-cron-secret.sql` fecham `reorder-check`, `stock-alert` e `alert-expiration`; `supabase/config.toml:10-16` documenta.
+- `[x] 024` — `supabase/functions/_shared/url-guard.ts` e `_shared/schemas.ts` existem.
+- `[x] 026` — `auth-register/index.ts:28-42` exige sessão e papel admin antes de criar conta.
+
+**Abertas nesta sessão (aguardando aprovação do dono, regra 8):**
+
+- `[~] 009`, `[~] 016`, `[~] 017`, `[~] 035` — PR **#535** (migration de DDL em produção + troca de papel transacional e auditada).
+- `[~] 029`, `[~] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador).
+
+Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
+
 ## Onda 1 — Segurança e risco de perda de dado
 
 - [ ] 001 — Recriar as policies de audit_log e feature_flags que citam tabela inexistente — onda 1 — Critica
 - [ ] 002 — Gerar migration de baseline a partir do schema real e arquivar as 178 antigas — onda 1 — Critica
 - [ ] 003 — Criar migration que restaura GRANT EXECUTE das funções de papel para authenticated — onda 1 — Critica
-- [ ] 004 — Criar guard de autenticação compartilhado em supabase/functions/_shared/auth.ts — onda 1 — Critica
-- [ ] 005 — Parar a emissão própria de JWT em webauthn-auth-verify e fechar webauthn-auth-options — onda 1 — Critica
-- [ ] 006 — Fazer os crons de alerta enviarem header X-Cron-Key lido do Vault — onda 1 — Critica
+- [x] 004 — Criar guard de autenticação compartilhado em supabase/functions/_shared/auth.ts — onda 1 — Critica
+- [x] 005 — Parar a emissão própria de JWT em webauthn-auth-verify e fechar webauthn-auth-options — onda 1 — Critica
+- [x] 006 — Fazer os crons de alerta enviarem header X-Cron-Key lido do Vault — onda 1 — Critica
 - [ ] 007 — Criar resolvedor de tenant do chamador em supabase/functions/_shared/tenant.ts — onda 1 — Critica
 - [ ] 008 — Adicionar guarda de tenant e de filial no corpo da RPC move_stock — onda 1 — Critica
-- [ ] 009 — Apagar scripts/apply_rls_helper.cjs e remover seu registro de automation.config.json — onda 1 — Critica
-- [ ] 010 — Fazer webauthn-auth-verify recusar o login por passkey em vez de assinar access_token — onda 1 — Critica
+- [~] 009 — Apagar scripts/apply_rls_helper.cjs e remover seu registro de automation.config.json — onda 1 — Critica
+- [x] 010 — Fazer webauthn-auth-verify recusar o login por passkey em vez de assinar access_token — onda 1 — Critica
 - [ ] 011 — Bloquear chamada anonima em webauthn-auth-options respondendo 501 — onda 1 — Critica
 - [ ] 012 — Criar RPCs iniciar_tarefa_picking e concluir_tarefa_picking com guarda de operador — onda 1 — Critica
 - [ ] 013 — Exigir admin em cleanup-old-data e remover o default de 90 dias do corte — onda 1 — Critica
 - [ ] 014 — Exigir admin em audit-log, derivar user_id do token e fechar o schema — onda 1 — Critica
 - [ ] 015 — Exigir segredo de cron em reorder-check e stock-alert e religar o verify_jwt — onda 1 — Critica
-- [ ] 016 — Criar RPC definir_papel_usuario que troca o papel em vez de so inserir — onda 1 — Critica
-- [ ] 017 — Criar trigger de auditoria em user_roles gravando role_grant e role_revoke — onda 1 — Critica
+- [~] 016 — Criar RPC definir_papel_usuario que troca o papel em vez de so inserir — onda 1 — Critica
+- [~] 017 — Criar trigger de auditoria em user_roles gravando role_grant e role_revoke — onda 1 — Critica
 - [ ] 018 — Reconceder EXECUTE de log_audit_event ao papel authenticated — onda 1 — Critica
 - [ ] 019 — Remover do simulador os cenarios que escrevem em producao e baixar o teto — onda 1 — Critica
 - [ ] 020 — Reconceder EXECUTE em has_role e funcoes de papel ao role authenticated — onda 1 — Critica
 - [ ] 021 — Recriar tenant_isolation com WITH CHECK sem aceitar tenant_id nulo — onda 1 — Critica
 - [ ] 022 — Incluir dominio de producao no CORS e negar origem fora da allowlist — onda 1 — Critica
-- [ ] 023 — Criar guard compartilhado de autenticacao e papel para Edge Functions — onda 1 — Critica
-- [ ] 024 — Declarar config no schema Zod e criar guard de URL externa para ERPs — onda 1 — Critica
+- [x] 023 — Criar guard compartilhado de autenticacao e papel para Edge Functions — onda 1 — Critica
+- [x] 024 — Declarar config no schema Zod e criar guard de URL externa para ERPs — onda 1 — Critica
 - [ ] 025 — Propagar erro do marketplace nas 4 integracoes em vez de success:true — onda 1 — Critica
-- [ ] 026 — Fechar auth-register: exigir admin autenticado e allowlist de dominio — onda 1 — Critica
+- [x] 026 — Fechar auth-register: exigir admin autenticado e allowlist de dominio — onda 1 — Critica
 - [ ] 027 — Medir em produção se o EXECUTE de has_role foi revogado de authenticated — onda 1 — Critica
 - [ ] 028 — Exigir papel admin nas edge functions destrutivas que rodam com service_role — onda 1 — Critica
-- [ ] 029 — Esconder o cadastro de passkey e remover o authenticateWithPasskey sem chamador — onda 1 — Critica
-- [ ] 030 — Exigir X-Cron-Key em alert-expiration, reorder-check e stock-alert e alinhar config.toml — onda 1 — Critica
+- [~] 029 — Esconder o cadastro de passkey e remover o authenticateWithPasskey sem chamador — onda 1 — Critica
+- [x] 030 — Exigir X-Cron-Key em alert-expiration, reorder-check e stock-alert e alinhar config.toml — onda 1 — Critica
 - [ ] 031 — Gravar tenant_id do chamador nas escritas de alerta-divergencia-fornecedor — onda 1 — Critica
 - [ ] 032 — Rotacionar a senha do papel postgres do projeto ookjbflsnoefnsixrspc — onda 1 — Critica
-- [ ] 033 — Remover authenticateWithPasskey do hook useWebAuthn — onda 1 — Critica
+- [~] 033 — Remover authenticateWithPasskey do hook useWebAuthn — onda 1 — Critica
 - [ ] 034 — Trocar o update cego de tarefas pelas RPCs de picking e so mostrar sucesso real — onda 1 — Critica
-- [ ] 035 — Fazer a tela Alterar Cargo chamar a RPC de troca de papel — onda 1 — Critica
+- [~] 035 — Fazer a tela Alterar Cargo chamar a RPC de troca de papel — onda 1 — Critica
 - [ ] 036 — Autenticar o simulador com o JWT do admin logado e exigir confirmacao do alvo — onda 1 — Critica
 - [ ] 037 — Exigir admin autenticado no handler compartilhado das functions bulk-* — onda 1 — Critica
 - [ ] 038 — Validar base_url e exigir admin em integration-sap — onda 1 — Critica
@@ -71,15 +90,21 @@
 - [ ] 056 — Esconder acoes de escrita de /produtos para quem nao e admin ou supervisor — onda 1 — Alta
 - [ ] 057 — Mostrar erro de permissao real no recebimento e na conferencia — onda 1 — Alta
 - [ ] 058 — Proteger o salvamento da conferencia com version e transicao de status — onda 1 — Alta
-- [ ] 059 — Parar de reportar sucesso em update de troca que afeta zero linhas — onda 1 — Alta
+- [x] 051 — Separar o carregamento do papel do carregamento da sessão no ProtectedRoute — onda 1 — Alta
+- [x] 052 — Confirmar em diálogo e auditar a limpeza de telemetria — onda 1 — Alta
+- [x] 055 — Separar roleLoading de loading e mostrar spinner ate o papel chegar — onda 1 — Alta
+- [x] 056 — Esconder acoes de escrita de /produtos para quem nao e admin ou supervisor — onda 1 — Alta
+- [~] 057 — Mostrar erro de permissao real no recebimento e na conferencia — onda 1 — Alta
+- [ ] 057 — Mostrar erro de permissao real no recebimento e na conferencia — onda 1 — Alta- [ ] 058 — Proteger o salvamento da conferencia com version e transicao de status — onda 1 — Alta- [ ] 059 — Parar de reportar sucesso em update de troca que afeta zero linhas — onda 1 — Alta
 - [ ] 060 — Fechar o dialogo de nova troca somente quando a gravacao der certo — onda 1 — Alta
-- [ ] 061 — Exigir confirmacao e justificativa para recusar troca ou devolucao — onda 1 — Alta
+- [x] 061 — Exigir confirmacao e justificativa para recusar troca ou devolucao — onda 1 — Alta
 - [ ] 062 — Dar DEFAULT auth.uid() a trocas_devolucoes.aberto_por — onda 1 — Alta
 - [ ] 063 — Corrigir em AGENTS.md quais edge functions sao publicas e a contagem real — onda 1 — Alta
 - [ ] 064 — Dar precedencia entre os tres documentos canonicos e corrigir os numeros divergentes — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: precedência declarada na seção de 02/12/2026 do ESTADO_ATUAL.md, com os thresholds reais 6/8/5/6 (`vitest.config.ts:30-33`) e o `include` atual, e "#139 aberta" trocado por mergeada (REST: `merged_at 2026-11-21T14:24:52Z`). Falta: `docs/pendencias/_linha-de-base.md` continua sem marca de SUPERADO e com os thresholds antigos (6/7/5/5) — o arquivo está fora da lista desta frente, editá-lo é decisão do dono; e revisar `docs/pendencias/_ordem.md`
 - [ ] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta
 - [ ] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta
-- [ ] 067 — Limitar em 500 linhas os selects de stock-alert e reorder-check — onda 1 — Alta
+- [x] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta
+- [ ] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta- [ ] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta- [ ] 067 — Limitar em 500 linhas os selects de stock-alert e reorder-check — onda 1 — Alta
 - [ ] 068 — Validar leitura real de codigo na conferencia de recebimento — onda 1 — Alta
 - [ ] 069 — Fechar a escalada para admin global no WITH CHECK de user_roles — onda 1 — Alta
 - [ ] 070 — Criar contexto de filial com seletor na UI, sem alterar consulta nenhuma — onda 1 — Alta
@@ -89,7 +114,8 @@
 - [ ] 074 — Criar rota-pai com ProtectedRoute e aplicar nas cinco telas de escrita sem papel — onda 1 — Alta
 - [ ] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta
 - [ ] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta
-- [ ] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta
+- [x] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta
+- [ ] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta- [ ] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta- [ ] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta
 - [ ] 078 — Remover o caminho morto de exclusao de produto em productService e useProdutos — onda 1 — Alta
 - [ ] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta
 - [ ] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta
@@ -112,8 +138,8 @@
 - [ ] 097 — Apagar as pastas-molde de edge function sem acesso a dado e sem chamador — onda 1 — Alta
 - [ ] 098 — Bloquear na tela de usuários a alteração do próprio cargo — onda 1 — Alta
 - [ ] 099 — Parar de prometer IP e user-agent na trilha de auditoria — onda 1 — Alta
-- [ ] 100 — Exigir verificacao 2FA no login redirecionando para /2fa — onda 1 — Alta
-- [ ] 101 — Distinguir erro de leitura de papel de ausencia de papel e repetir a busca — onda 1 — Alta
+- [x] 100 — Exigir verificacao 2FA no login redirecionando para /2fa — onda 1 — Alta
+- [ ] 100 — Exigir verificacao 2FA no login redirecionando para /2fa — onda 1 — Alta- [ ] 101 — Distinguir erro de leitura de papel de ausencia de papel e repetir a busca — onda 1 — Alta
 - [ ] 102 — Esconder acoes de registrar e importar recebimento de quem nao tem permissao — onda 1 — Alta
 - [ ] 103 — Gravar analisado_por ao mover a troca para analise, aprovado ou recusado — onda 1 — Alta
 - [ ] 104 — Trocar o embed user:profiles por consulta explicita no action query de audit-log — onda 1 — Alta
@@ -126,19 +152,19 @@
 - [ ] 111 — Parametrizar o tenant do cadastro em vez de prender todo usuario novo ao tenant default — onda 1 — Alta
 - [ ] 112 — Exigir papel nas demais rotas autenticadas sem guard, preservando perfil, ajuda e notificacoes — onda 1 — Alta
 - [ ] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta
-- [ ] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
-- [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
+- [x] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
+- [ ] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta- [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
 - [ ] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta
-- [ ] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta
-- [ ] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta
+- [x] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta
+- [ ] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta- [ ] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta
 - [ ] 119 — Converter a exclusao de produto em inativacao logica no productService — onda 1 — Alta
 - [ ] 120 — Apagar os tres slots VITE_* de segredo de integracao em environment.ts — onda 1 — Alta
-- [ ] 121 — Exigir JWT e fixar successUrl e cancelUrl no servidor em create-subscription — onda 1 — Alta
-- [ ] 122 — Exigir JWT em create-payment-intent e escopar o rate limit por usuario — onda 1 — Alta
-- [ ] 123 — Substituir GenericPayloadSchema por schema por acao no external-db-bridge — onda 1 — Alta
+- [x] 121 — Exigir JWT e fixar successUrl e cancelUrl no servidor em create-subscription — onda 1 — Alta
+- [x] 122 — Exigir JWT em create-payment-intent e escopar o rate limit por usuario — onda 1 — Alta
+- [ ] 122 — Exigir JWT em create-payment-intent e escopar o rate limit por usuario — onda 1 — Alta- [ ] 123 — Substituir GenericPayloadSchema por schema por acao no external-db-bridge — onda 1 — Alta
 - [ ] 124 — Limitar a imagem a 4MB, converter base64 em blocos e pôr timeout no scanner-ocr — onda 1 — Alta
-- [ ] 125 — Fechar o schema de context do ai-assistant e tira-lo do system prompt livre — onda 1 — Alta
-- [ ] 126 — Gravar apenas metadados em integration_logs nas 6 integracoes — onda 1 — Alta
+- [x] 125 — Fechar o schema de context do ai-assistant e tira-lo do system prompt livre — onda 1 — Alta
+- [ ] 125 — Fechar o schema de context do ai-assistant e tira-lo do system prompt livre — onda 1 — Alta- [ ] 126 — Gravar apenas metadados em integration_logs nas 6 integracoes — onda 1 — Alta
 - [ ] 127 — Criar expurgo diario de integration_logs acima de 90 dias — onda 1 — Alta
 - [ ] 128 — Aplicar isolamento por filial nas 4 tabelas que receberam warehouse_id — onda 1 — Alta
 - [ ] 129 — Tornar stock_movements e lot_movements append-only, sem DELETE para ninguem — onda 1 — Alta
@@ -178,8 +204,8 @@
 - [ ] 160 — Criar teste que falha se cenario da simulacao apontar para edge function sem acesso ao banco — onda 2 — Alta
 - [ ] 161 — Recontar entregas_realizadas e total_entregas do romaneio ao registrar comprovante — onda 2 — Alta
 - [ ] 162 — Baixar estoque no despacho do romaneio chamando move_stock por item — onda 2 — Alta
-- [ ] 163 — Ler o parametro posicao da URL na tela de estoque para filtrar a posicao escaneada — onda 2 — Alta
-- [ ] 164 — Redirecionar cross-docking de Armazenamento para a rota de pedido existente — onda 2 — Alta
+- [x] 163 — Ler o parametro posicao da URL na tela de estoque para filtrar a posicao escaneada — onda 2 — Alta
+- [ ] 163 — Ler o parametro posicao da URL na tela de estoque para filtrar a posicao escaneada — onda 2 — Alta- [ ] 164 — Redirecionar cross-docking de Armazenamento para a rota de pedido existente — onda 2 — Alta
 - [ ] 165 — Criar rota e pagina de detalhe do ciclo de inventario usada pelo CicloCard — onda 2 — Alta
 - [ ] 166 — Derivar o status de entrega do item a partir de comprovantes_entrega — onda 2 — Alta
 - [ ] 167 — Transformar a aba Configurações do inventário em formulário que realmente salva — onda 2 — Alta
@@ -187,6 +213,8 @@
 - [ ] 169 — Remover as duas implementações mortas de ABC que leem coluna inexistente — onda 2 — Alta
 - [ ] 170 — Persistir a classificação ABC calculada na coluna produtos.curva_abc — onda 2 — Alta
 - [ ] 171 — Criar vigia que alerta quando a última rodada de alertas passa de 26 horas — onda 2 — Alta
+- [x] 172 — Vincular tarefas de separação à onda ao iniciar e gravar total_tarefas — onda 2 — Alta
+- [x] 173 — Calcular o progresso da onda a partir das tarefas vinculadas — onda 2 — Alta
 - [ ] 172 — Vincular tarefas de separação à onda ao iniciar e gravar total_tarefas — onda 2 — Alta
 - [ ] 173 — Calcular o progresso da onda a partir das tarefas vinculadas — onda 2 — Alta
 
@@ -244,10 +272,10 @@
 - [ ] 223 — Proteger a rota /inventory com ProtectedRoute admin/supervisor — onda 3 — Media
 - [ ] 224 — Agregar contagens por SKU somando todas as posicoes em useInventoryCount — onda 3 — Media
 - [ ] 225 — Ligar o botao Exportar e remover o Nova Contagem sem acao — onda 3 — Media
-- [ ] 226 — Guardar o update de aprovacao por status pendente e tratar erro na tela — onda 3 — Media
-- [ ] 227 — Apagar scripts/rls-fix-users.sql e rls-fix-profile-update.sql e corrigir a mencao em docs — onda 3 — Media
+- [x] 226 — Guardar o update de aprovacao por status pendente e tratar erro na tela — ja resolvida no main antes desta sessao: `.eq("status", "pendente")` + `exigirLinhaAfetada` em src/hooks/useAdjustments.ts:80-104, com onError — onda 3 — Media
+- [x] 227 — Apagar scripts/rls-fix-users.sql e rls-fix-profile-update.sql e corrigir a mencao em docs — PR #557: arquivos removidos e secao 3 de docs/agentes/banco.md reescrita — onda 3 — Media
 - [ ] 228 — Remover em producao as policies USING (true) de profiles e user_roles, se existirem — onda 3 — Media
-- [ ] 229 — Renomear os alvos db:* para uso local com guarda de host e corrigir as instrucoes impressas — onda 3 — Media
+- [x] 229 — Renomear os alvos db:* para uso local com guarda de host e corrigir as instrucoes impressas — PR #557: `db:migrate:local`/`db:seed:local`/`db:reset:local` via scripts/db-local.mjs, que aborta (exit 1) sem SUPABASE_DB_URL e com host ookjbflsnoefnsixrspc — onda 3 — Media
 - [ ] 230 — Declarar a CLI supabase em devDependencies com versao fixa — onda 3 — Media
 - [ ] 231 — Validar com Zod o payload de criação de romaneio no shippingService — onda 3 — Media
 - [ ] 232 — Aplicar o mesmo Zod em qualityService.update e receivingService.createRecebimento — onda 3 — Media
@@ -261,22 +289,22 @@
 - [ ] 240 — Substituir o stub de registrarEntrega pela chamada real ao shippingService — onda 3 — Media
 - [ ] 241 — Adicionar cadastro de itens (paradas) no romaneio — onda 3 — Media
 - [ ] 242 — Criar indice unico parcial de lote em romaneio_itens — onda 3 — Media
-- [ ] 243 — Remover botao Pausar e badge pausado do ciclo de inventario — onda 3 — Media
+- [x] 243 — Remover botao Pausar e badge pausado do ciclo de inventario — onda 3 — Media
 - [ ] 244 — Aplicar canTransition e preservar data_inicio nos updates de ciclo — onda 3 — Media
-- [ ] 245 — Remover a aba Configuracoes do inventario ciclico — onda 3 — Media
+- [x] 244 — Aplicar canTransition e preservar data_inicio nos updates de ciclo — onda 3 — Media — PR #556: canTransition("ciclo") em iniciarCiclo/finalizarCiclo, filtro .eq("status", ...) no UPDATE e data_inicio preservada quando ja preenchida; 4/4 testes em useInventarioCiclico.transicoes.test.ts- [ ] 245 — Remover a aba Configuracoes do inventario ciclico — onda 3 — Media
 - [ ] 246 — Proteger a rota /inventory com ProtectedRoute para admin e supervisor — onda 3 — Media
 - [ ] 247 — Somar todas as contagens por SKU em useInventoryCount — onda 3 — Media
 - [ ] 248 — Remover os botoes inertes Exportar e Nova Contagem do Centro de Inventario — onda 3 — Media
 - [ ] 249 — Guardar aprovacao de ajuste por status pendente e avisar erro na tela — onda 3 — Media
-- [ ] 250 — Filtrar status no update de conclusao de picking e evitar evento duplicado — onda 3 — Media
-- [ ] 251 — Desabilitar Confirmar Coleta enquanto a mutation de picking esta pendente — onda 3 — Media
+- [x] 250 — Filtrar status no update de conclusao de picking e evitar evento duplicado — onda 3 — Media
+- [x] 251 — Desabilitar Confirmar Coleta enquanto a mutation de picking esta pendente — onda 3 — Media
 - [ ] 252 — Fazer atualizarStatus do romaneio confirmar a gravacao e avisar o erro na tela — onda 3 — Media
 - [ ] 253 — Aplicar ajuste de estoque como delta e estornar quando a aprovacao e revertida — onda 3 — Media
 - [ ] 254 — Trocar ON DELETE CASCADE por RESTRICT na FK lotes.produto_id — onda 3 — Media
-- [ ] 255 — Remover o caminho morto de exclusao fisica de produto — onda 3 — Media
-- [ ] 256 — Encerrar o carregamento do formulario de triagem quando a URL nao traz id — onda 3 — Media
-- [ ] 257 — Corrigir as rotas de triagem e conferencia para receber o :id que as telas exigem — onda 3 — Media
-- [ ] 258 — Corrigir o rotulo do menu de conferencia e dar entrada no menu ao painel do triador — onda 3 — Media
+- [x] 255 — Remover o caminho morto de exclusao fisica de produto — onda 3 — Media
+- [x] 256 — Encerrar o carregamento do formulario de triagem quando a URL nao traz id — onda 3 — Media
+- [x] 257 — Corrigir as rotas de triagem e conferencia para receber o :id que as telas exigem — onda 3 — Media
+- [x] 258 — Corrigir o rotulo do menu de conferencia e dar entrada no menu ao painel do triador — onda 3 — Media
 - [ ] 259 — Restringir a admin e supervisor a escrita em suppliers, reorder_suggestions e stock_alerts — onda 3 — Media
 - [ ] 260 — Declarar o GRANT de escrita das três tabelas do EST01 e fixar a policy como camada de controle — onda 3 — Media
 - [ ] 261 — Fazer o rls-audit falhar em CREATE POLICY sem cláusula TO, com baseline das existentes — onda 3 — Media
@@ -285,9 +313,9 @@
 - [ ] 264 — Corrigir o UPDATE irrestrito de recebimentos e triagens com guarda de existência da tabela — onda 3 — Media
 - [ ] 265 — Fazer o rls-audit falhar em policy FOR UPDATE sem WITH CHECK, com baseline das existentes — onda 3 — Media
 - [ ] 266 — Trocar o EXISTS inline em user_roles por has_role() nas 12 policies de cadastros — onda 3 — Media
-- [ ] 267 — Apagar os quatro services que consultam tabelas inexistentes e sem consumidor — onda 3 — Baixa
-- [ ] 268 — Remover de stockService a transferencia que consulta a tabela inexistente location_stock — onda 3 — Baixa
-- [ ] 269 — Apagar os services mortos analyticsService, stockService e locationService — onda 3 — Baixa
+- [x] 267 — Apagar os quatro services que consultam tabelas inexistentes e sem consumidor — onda 3 — Baixa
+- [x] 268 — Remover de stockService a transferencia que consulta a tabela inexistente location_stock — onda 3 — Baixa
+- [x] 269 — Apagar os services mortos analyticsService, stockService e locationService — onda 3 — Baixa
 - [ ] 270 — Alinhar policies e GRANT de shipments: policy de DELETE para admin e WITH CHECK por papel — onda 3 — Baixa
 
 ## Onda 4 — Funcionalidades incompletas
@@ -297,39 +325,39 @@
 - [ ] 273 — Gravar tenant_id explicito nos alertas criados pela function stock-alert — onda 4 — Critica
 - [ ] 274 — Remover `tenant_id IS NULL` do WITH CHECK da policy de user_roles — onda 4 — Critica
 - [ ] 275 — Gravar tenant_id explicito nas sugestoes criadas pelo reorder-check — onda 4 — Critica
-- [ ] 276 — Corrigir o criterio de rejeicao da amostragem e extrair a decisao para amostragemUtils — onda 4 — Alta
+- [x] 276 — Corrigir o criterio de rejeicao da amostragem e extrair a decisao para amostragemUtils — onda 4 — Alta
 - [ ] 277 — Exigir ponto de pedido maior que zero no filtro do reorder-check — onda 4 — Alta
 - [ ] 278 — Criar pagina, rota e menu de sugestoes de reposicao lendo reorder_suggestions — onda 4 — Alta
-- [ ] 279 — Corrigir acuracidade do inventario ciclico: usar ?? e comparar com undefined — onda 4 — Alta
+- [x] 279 — Corrigir acuracidade do inventario ciclico: usar ?? e comparar com undefined — onda 4 — Alta
 - [ ] 280 — Corrigir em AGENTS.md e github-ci.md a lista de gates bloqueantes do qa.yml — onda 4 — Alta — NÃO FEITA em branch `claude/docs-fatos-falsos-261202-0730`: os dois arquivos estão fora da lista desta PR — o texto vencido está em `AGENTS.md:159-163` e `docs/agentes/github-ci.md:53-63`. Contagem já medida e registrada em ESTADO_ATUAL.md: **10** bloqueantes em `qa.yml:202-211` (`agents_md`, `lint`, `typecheck`, `test`, `build`, `rls`, `i18n_hard`, `deno`, `deps`, `e2e`) e **5** informativas
 - [ ] 281 — Guardar amostra, metodo e criterio no formulario de triagem e travar o Aprovar quando reprovar — onda 4 — Alta
-- [ ] 282 — Remover a amostragem decorativa com lote fixo de 100 unidades da TriagemPage — onda 4 — Alta
+- [x] 282 — Remover a amostragem decorativa com lote fixo de 100 unidades da TriagemPage — onda 4 — Alta
 - [ ] 283 — Persistir amostra, metodo e criterio de aceite no laudo de triagem — onda 4 — Alta
 - [ ] 284 — Trocar a fonte do reorder-check da tabela products para produtos — onda 4 — Alta
 - [ ] 285 — Habilitar aprovacao de sugestao de reposicao com GRANT UPDATE e acao na tela — onda 4 — Alta
 - [ ] 286 — Filtrar user_roles pelo tenant efetivo antes de calcular o papel — onda 4 — Media
 - [ ] 287 — Desagendar o cron reorder-check-daily e fechar o endpoint publico da funcao — onda 4 — Media
 - [ ] 288 — Corrigir reorder-check: checar erro das consultas, filtrar ponto de pedido e remover quantidades inventadas — onda 4 — Media
-- [ ] 289 — Parar de engolir o erro ao reconhecer alerta e mostrar a falha ao operador — onda 4 — Media
-- [ ] 290 — Esconder a acao de reconhecer alerta de quem nao tem papel para executa-la — onda 4 — Media
+- [x] 289 — Parar de engolir o erro ao reconhecer alerta e mostrar a falha ao operador — onda 4 — Media
+- [x] 290 — Esconder a acao de reconhecer alerta de quem nao tem papel para executa-la — onda 4 — Media
 
 ## Onda 5 — Robustez: erros, estados, concorrência
 
-- [ ] 291 — Resolver o codigo da posicao para UUID em registrarEntrada — onda 5 — Critica
+- [x] 291 — Resolver o codigo da posicao para UUID em registrarEntrada — onda 5 — Critica
 - [ ] 292 — Impedir devolucao duplicada do mesmo item com indice unico parcial — onda 5 — Critica
-- [ ] 293 — Fazer cron-daily e cron-weekly reportarem falha de verdade — onda 5 — Critica
+- [x] 293 — Fazer cron-daily e cron-weekly reportarem falha de verdade — onda 5 — Critica
 - [ ] 294 — Checar o erro das escritas nas 4 edge functions de maior risco — onda 5 — Critica
 
 ## Onda 6 — Performance
 
-- [ ] 295 — Bloquear a confirmacao de armazenamento quando nao houver produto e lote — onda 6 — Critica
-- [ ] 296 — Registrar as cinco rotas de detalhe que a navegacao usa — onda 6 — Critica
+- [x] 295 — Bloquear a confirmacao de armazenamento quando nao houver produto e lote — onda 6 — Critica
+- [x] 296 — Registrar as cinco rotas de detalhe que a navegacao usa — onda 6 — Critica
 
 ## Onda 7 — Experiência de uso e consistência
 
 - [ ] 297 — Retirar a tela de configuracoes do menu ate existir backend — onda 7 — Critica
 - [ ] 298 — Documentar as 31 funcoes com chamador e decidir por grupo o destino das 216 restantes — onda 7 — Critica — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: lista das **41** com chamador documentada em `edge-functions.md` (fonte `inventario/estado/edges.json`, 29/11/2026), com deploy e origem de cada chamador. Falta: a decisão por grupo de prefixo das 205 restantes — é do dono
-- [ ] 299 — Propagar falha ao marcar notificacao como lida e reverter o estado otimista — onda 7 — Alta
+- [x] 299 — Propagar falha ao marcar notificacao como lida e reverter o estado otimista — onda 7 — Alta
 
 ## Onda 8 — Higiene: código morto, CI, observabilidade
 

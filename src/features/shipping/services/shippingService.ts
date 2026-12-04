@@ -122,6 +122,12 @@ export const shippingService = {
     const totalVolumes = itens.reduce((acc, item) => acc + (item.quantidade || 0), 0);
     const totalPeso = itens.reduce((acc, item) => acc + (item.peso_kg || 0), 0);
 
+    // A policy de SELECT de romaneios filtra por responsavel_id. Sem gravar o
+    // criador no insert, o romaneio nascia invisivel para quem o criou.
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
     const { data, error } = await supabase
       .from("romaneios")
       .insert({
@@ -133,6 +139,7 @@ export const shippingService = {
         rota: input.rota,
         observacoes: input.observacoes,
         status: "rascunho",
+        responsavel_id: user?.id ?? null,
         total_entregas: itens.length,
         total_volumes: totalVolumes,
         total_peso_kg: totalPeso,
