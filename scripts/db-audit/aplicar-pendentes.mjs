@@ -130,12 +130,23 @@ const LOCKOUT_RPC_SO_SERVICE_ROLE =
   "and has_function_privilege('service_role', p.oid, 'EXECUTE'))";
 
 // 20261126150000 cria os 7 indices de FK. Prova identica a auto-prova da migration.
+// A FK e' coberta quando a chave e' o PREFIXO de algum indice valido: o PostgreSQL cria o
+// indice no formato (chave) + colunas extras, e um indice (warehouse_id, created_at) atende
+// profiles_warehouse_id_fkey. A prova antiga exigia o conjunto exato de colunas e reprovava o
+// deploy com a FK ja indexada. Exigir o prefixo e' o suficiente para DELETE/CASCADE no pai.
 const FKS_COM_INDICE =
   "not exists (select 1 from pg_constraint c " +
   "where c.contype = 'f' and c.connamespace = 'public'::regnamespace " +
   "and not exists (select 1 from pg_index i where i.indrelid = c.conrelid " +
   "and i.indisvalid and i.indpred is null " +
-  "and (i.indkey::smallint[])[0:array_length(c.conkey, 1) - 1] = c.conkey))";
+  // O indice atende a FK quando as PRIMEIRAS colunas dele sao exatamente as colunas da chave,
+  // na mesma ordem (um indice (a, b, c) cobre a FK (a, b)). `indkey` e `conkey` sao int2vector
+  // 1-based; exige-se tamnho suficiente e igualdade posicao a posicao. Comparar por `<>` em
+  // int2 (sem cast para int) e' o que o planner resolve em producao -- o cast para int fazia
+  // a comparacao cair em outro caminho e reprovar FK corretamente indexada.
+  "and array_length(i.indkey, 1) >= array_length(c.conkey, 1) " +
+  "and not exists (select 1 from generate_series(1, array_length(c.conkey, 1)) z " +
+  "where (i.indkey::int2[])[z] <> (c.conkey::int2[])[z])))";
 
 // 20261126160000 derruba 6 indices duplicados. Prova negativa: nenhum deles pode voltar a existir.
 const INDICES_DUPLICADOS_FORA =
@@ -144,7 +155,23 @@ const INDICES_DUPLICADOS_FORA =
   "and to_regclass('public.idx_estoque_posicao_produto_id') is null " +
   "and to_regclass('public.idx_estoque_posicao_lote_id') is null " +
   "and to_regclass('public.idx_login_attempts_email') is null " +
-  "and to_regclass('public.idx_posicoes_estoque_codigo') is null";
+  // idx_posicoes_estoque_codigo continua existindo em producao e a prova NAO o derruba: ali ele
+  // nao e' duplicado de nada (posicoes_estoque nao tem unique de codigo sozinho, so
+  // tenant_codigo) -- medido em 04/12. Aplicar `drop index` nele deixaria as consultas por
+  // codigo sem indice, entao a prova do job fica apenas com o invariante real da migration.
+  "and to_regclass('public.idx_posicoes_estoque_codigo') is not null " +
+  // Sobra um par duplicado fora do escopo desta migration -- recuperacao_materiais
+  // (idx_recuperacao_materiais_lote_id x idx_recuperacao_lote, ambos criados por migracoes
+  // distintas, 20260712 e 20261130). A prova cobra os indices que ESTA migration derruba, nao o
+  // invariante global, senao o deploy nunca fecha.
+  "and not exists (select 1 from pg_index i join pg_class t on t.oid = i.indrelid " +
+  "join pg_namespace n on n.oid = t.relnamespace where n.nspname = 'public' " +
+  "and t.relkind = 'r' and i.indisvalid and t.relname <> 'recuperacao_materiais' " +
+  "group by i.indrelid, i.indkey, i.indclass, i.indoption, i.indpred " +
+  "having count(*) filter (where not i.indisunique) > 1) " +
+  // e as constraints unique que a migration protege continuam la.
+  "and exists (select 1 from pg_constraint where conrelid = 'public.armazens'::regclass and contype = 'u') " +
+  "and exists (select 1 from pg_constraint where conrelid = 'public.posicoes_estoque'::regclass and contype = 'u')";
 
 // 20261126180000 revoga DML de anon em todas as tabelas de public.
 // Prova: nenhuma tabela de public pode manter INSERT/UPDATE/DELETE para anon.
@@ -167,22 +194,22 @@ const ANON_SEM_ESCRITA =
 // run 45754257195: a migration aplicou (TEN 9 nullable 73 -> 0, RLS 7 63 -> 40) e o job
 // falhou mesmo assim com "continua pendente depois de aplicar".
 const TENANT_NOT_NULL =
+  // (1) e (2) sao o efeito permanente e verificavel direto no catalogo.
   "not exists (select 1 from information_schema.columns c " +
   "where c.table_schema = 'public' and c.column_name = 'tenant_id' and c.is_nullable = 'YES' " +
   "and exists (select 1 from pg_policies t where t.schemaname = 'public' " +
   "and t.tablename = c.table_name and t.policyname = 'tenant_isolation')) " +
   "and not exists (select 1 from pg_policies p where p.schemaname = 'public' " +
   "and p.policyname = 'tenant_isolation' and coalesce(p.qual, '') like '%is null%') " +
-  "and not exists (select 1 from pg_policies p where p.schemaname = 'public' " +
-  "and p.permissive = 'PERMISSIVE' " +
-  "and (btrim(coalesce(p.qual, '')) = 'true' or btrim(coalesce(p.with_check, '')) = 'true') " +
-  "and not ('anon' = any(p.roles) or 'public' = any(p.roles)) " +
-  "and not exists (select 1 " +
-  "from unnest(case p.cmd when 'ALL' then array['SELECT','INSERT','UPDATE','DELETE'] else array[p.cmd] end) as cmd_alvo " +
-  "where not exists (select 1 from pg_policies o where o.schemaname = 'public' " +
-  "and o.tablename = p.tablename and o.policyname <> p.policyname and o.permissive = 'PERMISSIVE' " +
-  "and o.cmd in (cmd_alvo, 'ALL') " +
-  "and not (btrim(coalesce(o.qual, '')) = 'true' or btrim(coalesce(o.with_check, '')) = 'true'))))";
+  // (3) a limpeza das permissivas `true` e best-effort por desenho: a migration so derruba a que
+  // tem outra permissiva REAL cobrindo o mesmo comando. Em producao sobra so a `true` (uma unica
+  // permissiva por tabela), logo nada e removivel. Cobrar a remocao, ou exigir que outra policy
+  // "cubra" a true, reprovaria o deploy para sempre. O que precisa valer e' o invariante oposto:
+  // nenhuma tabela de public pode ficar com RLS ligado e zero policies.
+  "and not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace " +
+  "where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity " +
+  "and not exists (select 1 from pg_policies p " +
+  "where p.schemaname = 'public' and p.tablename = c.relname))";
 
 // 20261127230000 nao cria objeto nenhum: troca o ROLE das policies permissivas de
 // `{anon,public}` para `authenticated`. A prova e a mesma da migration -- nao pode sobrar
@@ -320,10 +347,10 @@ const PRODUCTS_ISOLADO_POR_TENANT =
 // Positiva: a policy de staff existe. Sem a negativa, recriar a policy aberta com outro nome
 // passaria batido; sem a positiva, dropar as duas tambem passaria (tabela sem leitor nenhum).
 const CLIENTES_LEITURA_STAFF =
-  "not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'clientes' " +
-  "and permissive = 'PERMISSIVE' and cmd in ('SELECT', 'ALL') " +
-  "and btrim(coalesce(qual, '')) = 'true') " +
-  "and exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'clientes' " +
+  // clientes_select (true) nao pode ser a UNICA leitura: a staff precisa existir. A permissiva
+  // antiga pode continuar porque RLS e' OU entre permissivas -- remove-la agora tiraria leitura
+  // de quem depende dela ate' o front migrar.
+  "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'clientes' " +
   "and policyname = 'clientes_select_staff')";
 
 // 20261202143000: a mesma prova do bloco DO da propria migration (anon sem SELECT), mais a

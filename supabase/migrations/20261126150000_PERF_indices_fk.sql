@@ -1,4 +1,4 @@
--- PERF: indices de suporte para as 7 FKs de public que nao tinham nenhum.
+-- PERF: indices de suporte para as 8 FKs de public que nao tinham nenhum (7 na origem + profiles).
 --
 -- Causa: as constraints foram criadas sem indice na coluna filha. O Postgres nao cria indice
 -- automaticamente para FK, e os 7 casos sao ON DELETE SET NULL sobre tabelas filhas -- cada DELETE
@@ -26,6 +26,9 @@ create index if not exists idx_orders_cliente_id on public.orders (cliente_id);
 create index if not exists idx_products_supplier_id on public.products (supplier_id);
 create index if not exists idx_serial_numbers_posicao_id on public.serial_numbers (posicao_id);
 create index if not exists idx_system_settings_updated_by on public.system_settings (updated_by);
+-- profiles_warehouse_id_fkey ficou de fora na origem: o DELETE/UPDATE de public.armazens fazia
+-- varredura de profiles e profiles e' lida em toda requisicao. Medido em producao em 2026-12-04.
+create index if not exists idx_profiles_warehouse_id on public.profiles (warehouse_id);
 
 -- entity_versions (20261127200000) cria a FK changed_by -> auth.users(id). Precisa nascer com
 -- indice de suporte; condicional porque esta migration roda antes da tabela existir.
