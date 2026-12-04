@@ -150,7 +150,7 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta
 - [ ] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta
 - [ ] 119 — Converter a exclusao de produto em inativacao logica no productService — onda 1 — Alta
-- [ ] 120 — Apagar os tres slots VITE_* de segredo de integracao em environment.ts — onda 1 — Alta
+- [x] 120 — Apagar os tres slots VITE_* de segredo de integracao em environment.ts — onda 1 — Alta
 - [ ] 121 — Exigir JWT e fixar successUrl e cancelUrl no servidor em create-subscription — onda 1 — Alta
 - [ ] 122 — Exigir JWT em create-payment-intent e escopar o rate limit por usuario — onda 1 — Alta
 - [ ] 123 — Substituir GenericPayloadSchema por schema por acao no external-db-bridge — onda 1 — Alta
