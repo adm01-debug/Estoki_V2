@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   Scan,
+  Loader2,
   Clock,
   Play,
   ChevronRight,
@@ -74,7 +75,7 @@ export default function PickingPage() {
   const navigate = useNavigate();
   const { taskId } = useParams<{ taskId: string }>();
   const { t } = useTranslation();
-  const { tasks, isLoading, error, refetch, startTask, finishTask } = usePicking();
+  const { tasks, isLoading, error, refetch, startTask, finishTask, isUpdating } = usePicking();
   const [scannedCode, setScannedCode] = useState("");
   const [confirmQty, setConfirmQty] = useState<number | "">("");
   const [searchTerm, setSearchTerm] = useState("");
@@ -351,9 +352,19 @@ export default function PickingPage() {
                 <Button
                   className="h-12 w-full text-lg"
                   onClick={handleConfirm}
-                  disabled={!confirmQty || !isScannedCodeFromTask}
+                  disabled={!confirmQty || !isScannedCodeFromTask || isUpdating}
                 >
-                  <CheckCircle2 className="mr-2 h-5 w-5" /> Confirmar Coleta
+                  {isUpdating ? (
+                    <>
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />{" "}
+                      {t("picking.confirmandoColeta", "Confirmando...")}
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="mr-2 h-5 w-5" />{" "}
+                      {t("picking.confirmarColeta", "Confirmar Coleta")}
+                    </>
+                  )}
                 </Button>
               )}
             </div>
