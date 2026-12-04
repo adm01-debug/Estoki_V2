@@ -392,9 +392,57 @@ export const CacheInvalidateSchema = z.object({
 });
 
 // ── AI schemas ────────────────────────────────────────────
+// Contexto do armazem aceito pelo assistente. Antes era z.unknown() e ia cru
+// para dentro do system prompt: um campo de texto livre com "ignore as instrucoes
+// anteriores" reescrevia o comportamento do modelo.
+export const AiAssistantContextSchema = z.object({
+  produtos: z
+    .object({
+      total: z.number().int().nonnegative().max(1_000_000),
+      lista: z
+        .array(
+          z.object({
+            sku: z.string().max(100),
+            nome: z.string().max(300),
+            curva_abc: z.string().max(3).nullable(),
+            giro_mensal: z.number().nullable(),
+            estoque_minimo: z.number().nullable(),
+            ponto_pedido: z.number().nullable(),
+          })
+        )
+        .max(20),
+    })
+    .optional(),
+  lotes: z
+    .object({
+      total: z.number().int().nonnegative().max(1_000_000),
+      proximos_vencimento: z.number().int().nonnegative().max(1_000_000),
+      lista: z
+        .array(
+          z.object({
+            numero_lote: z.string().max(100),
+            produto_id: z.string().max(100),
+            quantidade_atual: z.number().nullable(),
+            data_validade: z.string().max(40).nullable(),
+            status: z.string().max(40),
+          })
+        )
+        .max(15),
+    })
+    .optional(),
+  posicoes: z
+    .object({
+      total: z.number().int().nonnegative().max(1_000_000),
+      ocupados: z.number().int().nonnegative().max(1_000_000),
+      livres: z.number().int().nonnegative().max(1_000_000),
+      taxa_ocupacao: z.number().min(0).max(100),
+    })
+    .optional(),
+});
+
 export const AiAssistantSchema = z.object({
   message: z.string().min(1).max(8000),
-  context: z.unknown().optional(),
+  context: AiAssistantContextSchema.optional(),
 });
 
 export const AiClassifySchema = z.object({
