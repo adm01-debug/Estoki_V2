@@ -33,7 +33,7 @@ Deno.test("cors: estoki-main (projeto Vercel apagado) nao e refletido", () => {
   // O projeto foi removido do team em 04/12/2026; o subdominio *.vercel.app fica livre para
   // qualquer conta da Vercel, entao nao pode continuar na lista de origens confiaveis.
   comAppOrigins(null);
-  assert(!origensPermitidas().includes("https://estoki-main.vercel.app"));
+  assert(!origensPermitidas().some((origem) => origem === "https://estoki-main.vercel.app"));
   assert(
     getCorsHeaders(pedido("https://estoki-main.vercel.app"))["Access-Control-Allow-Origin"] !==
       "https://estoki-main.vercel.app",
