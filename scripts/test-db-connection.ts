@@ -100,8 +100,10 @@ async function testConnection() {
     console.log("⚠️  Algumas tabelas não foram encontradas.");
     console.log("   Isso pode significar que as migrações não foram executadas.");
     console.log("\n💡 Soluções possíveis:");
-    console.log("   1. Execute as migrações: npx supabase db push");
-    console.log("   2. Ou execute o seed: npx supabase db seed");
+    console.log(
+      "   1. Aplique as migrações em um Postgres descartável: SUPABASE_DB_URL=<url-local> npm run db:migrate:local"
+    );
+    console.log("      (os alvos db:*:local exigem SUPABASE_DB_URL e recusam o host de produção)");
     console.log("   3. Verifique se o banco está acessível");
   } else {
     console.log("✅ Conexão com banco de dados OK!");
