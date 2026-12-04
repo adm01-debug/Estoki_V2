@@ -460,6 +460,14 @@
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-6ec3da56a1698a68",
+      "kind": "legacy",
+      "files": ["scripts/db-local.mjs"],
+      "manual": ["node", "scripts/db-local.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-73cd1966835f3f7b",
       "kind": "legacy",
       "files": ["scripts/probe-cols.cjs"],
