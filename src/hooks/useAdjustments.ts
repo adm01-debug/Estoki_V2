@@ -59,13 +59,13 @@ export function useAdjustments() {
       newAdj: Omit<Adjustment, "id" | "created_at" | "status" | "operador_id" | "diferenca">
     ) => {
       if (!user) throw new Error("Usuário não autenticado");
-      const { data, error } = await supabase
+      // Sem `.select()`: o operador tem INSERT em ajustes_estoque mas nao tem SELECT
+      // (a policy de leitura e de admin/supervisor). Pedir a linha de volta fazia o
+      // insert ACEITO voltar vazio, `.single()` estourar e a tela mostrar erro falso.
+      const { error } = await supabase
         .from("ajustes_estoque")
-        .insert([{ ...newAdj, operador_id: user.id }])
-        .select()
-        .single();
+        .insert([{ ...newAdj, operador_id: user.id }]);
       if (error) throw error;
-      return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["adjustments"] });
