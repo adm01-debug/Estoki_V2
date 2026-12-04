@@ -520,6 +520,14 @@ const PENDENCIAS = [
     dependencias: [],
   },
   {
+    // A 8a FK (profiles.warehouse_id) nao cabe na prova de 20261126150000: aquela migration ja
+    // foi aplicada em producao e nao cria este indice. Entrada propria, com a prova objetiva.
+    arquivo: "20261205090000_PERF_indice_fk_profiles_warehouse.sql",
+    nome: "indice_fk_profiles_warehouse",
+    aplicado: "to_regclass('public.idx_profiles_warehouse_id') is not null",
+    dependencias: [["public.profiles", "to_regclass('public.profiles') is not null"]],
+  },
+  {
     arquivo: "20261126160000_PERF_dedup_indices.sql",
     nome: "dedup_indices",
     aplicado: INDICES_DUPLICADOS_FORA,
