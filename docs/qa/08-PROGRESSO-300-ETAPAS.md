@@ -263,10 +263,10 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 223 — Proteger a rota /inventory com ProtectedRoute admin/supervisor — onda 3 — Media
 - [ ] 224 — Agregar contagens por SKU somando todas as posicoes em useInventoryCount — onda 3 — Media
 - [ ] 225 — Ligar o botao Exportar e remover o Nova Contagem sem acao — onda 3 — Media
-- [ ] 226 — Guardar o update de aprovacao por status pendente e tratar erro na tela — onda 3 — Media
-- [ ] 227 — Apagar scripts/rls-fix-users.sql e rls-fix-profile-update.sql e corrigir a mencao em docs — onda 3 — Media
+- [x] 226 — Guardar o update de aprovacao por status pendente e tratar erro na tela — ja resolvida no main antes desta sessao: `.eq("status", "pendente")` + `exigirLinhaAfetada` em src/hooks/useAdjustments.ts:80-104, com onError — onda 3 — Media
+- [x] 227 — Apagar scripts/rls-fix-users.sql e rls-fix-profile-update.sql e corrigir a mencao em docs — PR #557: arquivos removidos e secao 3 de docs/agentes/banco.md reescrita — onda 3 — Media
 - [ ] 228 — Remover em producao as policies USING (true) de profiles e user_roles, se existirem — onda 3 — Media
-- [ ] 229 — Renomear os alvos db:* para uso local com guarda de host e corrigir as instrucoes impressas — onda 3 — Media
+- [x] 229 — Renomear os alvos db:* para uso local com guarda de host e corrigir as instrucoes impressas — PR #557: `db:migrate:local`/`db:seed:local`/`db:reset:local` via scripts/db-local.mjs, que aborta (exit 1) sem SUPABASE_DB_URL e com host ookjbflsnoefnsixrspc — onda 3 — Media
 - [ ] 230 — Declarar a CLI supabase em devDependencies com versao fixa — onda 3 — Media
 - [ ] 231 — Validar com Zod o payload de criação de romaneio no shippingService — onda 3 — Media
 - [ ] 232 — Aplicar o mesmo Zod em qualityService.update e receivingService.createRecebimento — onda 3 — Media
