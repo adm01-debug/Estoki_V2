@@ -3,7 +3,7 @@ import { SEO } from "@/components/common/SEO";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { useAuditLog } from "@/hooks/useAuditLog";
 import { GeradorEtiquetas } from "@/components/etiquetas/GeradorEtiquetas";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   QrCode,
@@ -109,11 +109,12 @@ export default function EstoquePage() {
     return { ruas: Array.from(ruasSet).sort(), niveis: Array.from(niveisSet).sort() };
   }, [safePositions]);
 
+  const [searchParams] = useSearchParams();
   const [filters, setFilters] = useState<Filters>({
     status: ["livre", "ocupado", "reservado", "bloqueado"],
     ruas: [],
     niveis: [],
-    search: "",
+    search: searchParams.get("posicao") ?? "",
   });
 
   // Initialize filters when streets/levels are loaded

@@ -16,6 +16,7 @@
 Reverificado no código atual, etapa por etapa:
 
 **Já resolvidas antes desta sessão** (evidência no código, nenhuma ação necessária):
+
 - `[x] 004` / `[x] 023` — `supabase/functions/_shared/auth.ts` existe e exporta `usuarioDaSessao` e `veioDoInterno`.
 - `[x] 005` / `[x] 010` — `webauthn-auth-verify/index.ts:17-23` exige sessão via `usuarioDaSessao` antes de qualquer escrita; não emite mais JWT próprio.
 - `[x] 006` / `[x] 030` — migrations `20261126090000_SEC_edges-cron-com-credencial.sql` e `20261126120000_SEC_cron-header-x-cron-secret.sql` fecham `reorder-check`, `stock-alert` e `alert-expiration`; `supabase/config.toml:10-16` documenta.
@@ -23,11 +24,11 @@ Reverificado no código atual, etapa por etapa:
 - `[x] 026` — `auth-register/index.ts:28-42` exige sessão e papel admin antes de criar conta.
 
 **Abertas nesta sessão (aguardando aprovação do dono, regra 8):**
+
 - `[~] 009`, `[~] 016`, `[~] 017`, `[~] 035` — PR **#535** (migration de DDL em produção + troca de papel transacional e auditada).
 - `[~] 029`, `[~] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador).
 
 Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
-
 
 ## Onda 1 — Segurança e risco de perda de dado
 
@@ -196,7 +197,7 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 160 — Criar teste que falha se cenario da simulacao apontar para edge function sem acesso ao banco — onda 2 — Alta
 - [ ] 161 — Recontar entregas_realizadas e total_entregas do romaneio ao registrar comprovante — onda 2 — Alta
 - [ ] 162 — Baixar estoque no despacho do romaneio chamando move_stock por item — onda 2 — Alta
-- [ ] 163 — Ler o parametro posicao da URL na tela de estoque para filtrar a posicao escaneada — onda 2 — Alta
+- [x] 163 — Ler o parametro posicao da URL na tela de estoque para filtrar a posicao escaneada — onda 2 — Alta
 - [ ] 164 — Redirecionar cross-docking de Armazenamento para a rota de pedido existente — onda 2 — Alta
 - [ ] 165 — Criar rota e pagina de detalhe do ciclo de inventario usada pelo CicloCard — onda 2 — Alta
 - [ ] 166 — Derivar o status de entrega do item a partir de comprovantes_entrega — onda 2 — Alta
