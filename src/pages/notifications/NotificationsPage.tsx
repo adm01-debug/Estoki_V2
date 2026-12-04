@@ -136,30 +136,43 @@ export default function NotificationsPage() {
     lidas: notificacoes.length - unreadCount,
   };
 
-  // Os tres handlers ignoravam o `false`: a acao falhava e a tela nao dizia nada.
-  const ERRO_NAO_PERMITIDO =
-    "Sem permissão para esta ação, ou o registro não existe mais. Atualize a página.";
+  // Os handlers usavam um texto fixo. Agora a causa vem do banco e e traduzida: a policy de
+  // alertas_historico exige admin/supervisor, a de notificacoes aceita qualquer autenticado.
+  function descreverFalha(motivo: string): string {
+    if (/row-level security|permission denied|new row violates/i.test(motivo)) {
+      return "Sem permissão para esta ação. Reconhecer alerta é restrito a supervisor e admin.";
+    }
+    if (/PGRST116|no rows|0 rows/i.test(motivo)) {
+      return "O registro não existe mais. Atualize a página.";
+    }
+    return motivo;
+  }
 
   async function handleMarcarComoLida(id: string) {
-    const ok = await marcarComoLida(id);
-    if (ok) toast.success("Marcada como lida");
-    else toast.error("Não foi possível marcar como lida", { description: ERRO_NAO_PERMITIDO });
+    const r = await marcarComoLida(id);
+    if (r.ok) toast.success("Marcada como lida");
+    else
+      toast.error("Não foi possível marcar como lida", { description: descreverFalha(r.motivo) });
   }
 
   async function handleMarcarTodas() {
     if (unreadCount === 0) return;
-    const ok = await marcarTodasComoLidas();
-    if (ok) toast.success(`${unreadCount} notificações marcadas como lidas`);
+    const r = await marcarTodasComoLidas();
+    if (r.ok) toast.success(`${unreadCount} notificações marcadas como lidas`);
     else
-      toast.error("Não foi possível marcar todas como lidas", { description: ERRO_NAO_PERMITIDO });
+      toast.error("Não foi possível marcar todas como lidas", {
+        description: descreverFalha(r.motivo),
+      });
   }
 
   // U-126: arquivar e reversivel — oferece "Desfazer" no proprio toast em vez de
   // exigir confirmacao antes de uma acao que da para voltar atras.
   async function handleRemover(notificacao: Notificacao) {
-    const ok = await removerNotificacao(notificacao.id);
-    if (!ok) {
-      toast.error("Não foi possível resolver a notificação", { description: ERRO_NAO_PERMITIDO });
+    const r = await removerNotificacao(notificacao.id);
+    if (!r.ok) {
+      toast.error("Não foi possível resolver a notificação", {
+        description: descreverFalha(r.motivo),
+      });
       return;
     }
     toast.success("Notificação resolvida", {
@@ -167,7 +180,7 @@ export default function NotificationsPage() {
         label: t("experiencia.desfazer"),
         onClick: async () => {
           const voltou = await reabrirNotificacao(notificacao);
-          if (voltou) toast.success(t("experiencia.acaoDesfeita"));
+          if (voltou.ok) toast.success(t("experiencia.acaoDesfeita"));
           else toast.error(t("experiencia.falhaDesfazer"));
         },
       },
@@ -175,8 +188,12 @@ export default function NotificationsPage() {
   }
 
   async function handleLimpar() {
-    const ok = await limparTodas();
-    if (ok) toast.success("Todas resolvidas");
+    const r = await limparTodas();
+    if (r.ok) toast.success("Todas resolvidas");
+    else
+      toast.error("Não foi possível limpar as notificações", {
+        description: descreverFalha(r.motivo),
+      });
   }
 
   return (

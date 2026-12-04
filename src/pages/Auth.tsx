@@ -9,6 +9,7 @@ import { lovable } from "@/integrations/lovable/index";
 import { loginSchema } from "@/components/auth/authSchema";
 import { BrandingContent } from "@/components/auth/BrandingContent";
 import { LoginForm } from "@/components/auth/LoginForm";
+import { exigeSegundoFator } from "@/lib/exigeSegundoFator";
 
 const AuthPage = () => {
   const navigate = useNavigate();
@@ -50,6 +51,11 @@ const AuthPage = () => {
         msg = "Confirme seu email antes de fazer login";
       toast({ title: "Erro no login", description: msg, variant: "destructive" });
     } else {
+      if (await exigeSegundoFator()) {
+        navigate("/2fa", { replace: true });
+        setIsSubmitting(false);
+        return;
+      }
       toast({ title: "Login realizado!", description: "Bem-vindo ao sistema" });
       navigate("/", { replace: true });
     }

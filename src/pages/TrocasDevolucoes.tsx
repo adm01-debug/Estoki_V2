@@ -88,8 +88,8 @@ export default function TrocasDevolucoes() {
       setSaving(false);
     }
   };
-  const handleStatusChange = async (id: string, newStatus: StatusRegistro) => {
-    await atualizarStatus(id, newStatus);
+  const handleStatusChange = async (id: string, newStatus: StatusRegistro, resolucao?: string) => {
+    await atualizarStatus(id, newStatus, resolucao);
     setRegistroSelecionado(null);
   };
 

@@ -2,6 +2,18 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { getTipoSeveridade, mapSeveridade } from "@/components/notification/notificationHelpers";
+import { logger } from "@/utils/logger";
+
+/**
+ * Resultado das acoes de escrita. `motivo` carrega a mensagem do PostgREST para a tela
+ * distinguir falta de permissao de registro inexistente, em vez de um texto generico.
+ */
+export type ResultadoAcao = { ok: true } | { ok: false; motivo: string };
+
+const falhou = (err: unknown): ResultadoAcao => ({
+  ok: false,
+  motivo: err instanceof Error ? err.message : String(err ?? "Erro desconhecido"),
+});
 
 export type TipoNotificacao =
   | "estoque_baixo"
@@ -141,7 +153,7 @@ export function useNotificacoes() {
     }
   }, [user, fetchNotificacoes]);
 
-  const marcarComoLida = async (id: string): Promise<boolean> => {
+  const marcarComoLida = async (id: string): Promise<ResultadoAcao> => {
     try {
       // Verificar se é notificação ou alerta
       const notif = notificacoes.find((n) => n.id === id);
@@ -171,14 +183,14 @@ export function useNotificacoes() {
 
       setNotificacoes((prev) => prev.map((n) => (n.id === id ? { ...n, lida: true } : n)));
 
-      return true;
+      return { ok: true };
     } catch (err) {
-      if (import.meta.env.DEV) console.error("Erro ao marcar como lida:", err);
-      return false;
+      logger.error("Falha ao marcar como lida", err);
+      return falhou(err);
     }
   };
 
-  const marcarTodasComoLidas = async (): Promise<boolean> => {
+  const marcarTodasComoLidas = async (): Promise<ResultadoAcao> => {
     try {
       const naoLidas = notificacoes.filter((n) => !n.lida);
 
@@ -212,14 +224,14 @@ export function useNotificacoes() {
 
       setNotificacoes((prev) => prev.map((n) => ({ ...n, lida: true })));
 
-      return true;
+      return { ok: true };
     } catch (err) {
-      if (import.meta.env.DEV) console.error("Erro ao marcar todas como lidas:", err);
-      return false;
+      logger.error("Falha ao marcar todas como lidas", err);
+      return falhou(err);
     }
   };
 
-  const removerNotificacao = async (id: string): Promise<boolean> => {
+  const removerNotificacao = async (id: string): Promise<ResultadoAcao> => {
     try {
       const notif = notificacoes.find((n) => n.id === id);
 
@@ -239,10 +251,10 @@ export function useNotificacoes() {
 
       setNotificacoes((prev) => prev.filter((n) => n.id !== id));
 
-      return true;
+      return { ok: true };
     } catch (err) {
-      if (import.meta.env.DEV) console.error("Erro ao remover notificação:", err);
-      return false;
+      logger.error("Falha ao remover notificacao", err);
+      return falhou(err);
     }
   };
 
@@ -250,7 +262,7 @@ export function useNotificacoes() {
    * U-126: desfazer o arquivamento. Alerta volta ao status anterior no banco;
    * notificacao comum nunca foi apagada (so saiu da lista), entao basta recarregar.
    */
-  const reabrirNotificacao = async (notificacao: Notificacao): Promise<boolean> => {
+  const reabrirNotificacao = async (notificacao: Notificacao): Promise<ResultadoAcao> => {
     try {
       if (notificacao.tipo === "alerta") {
         const { error } = await supabase
@@ -266,20 +278,20 @@ export function useNotificacoes() {
       }
 
       await fetchNotificacoes();
-      return true;
+      return { ok: true };
     } catch (err) {
-      if (import.meta.env.DEV) console.error("Erro ao reabrir notificação:", err);
-      return false;
+      logger.error("Falha ao reabrir notificacao", err);
+      return falhou(err);
     }
   };
 
-  const limparTodas = async (): Promise<boolean> => {
+  const limparTodas = async (): Promise<ResultadoAcao> => {
     try {
       setNotificacoes([]);
-      return true;
+      return { ok: true };
     } catch (err) {
-      if (import.meta.env.DEV) console.error("Erro ao limpar notificações:", err);
-      return false;
+      logger.error("Falha ao limpar notificacoes", err);
+      return falhou(err);
     }
   };
 

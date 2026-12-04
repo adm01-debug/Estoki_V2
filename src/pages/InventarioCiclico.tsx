@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 export default function InventarioCiclicoPage() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { ciclos, loading, criarCiclo, iniciarCiclo, pausarCiclo } = useInventarioCiclico();
+  const { ciclos, loading, criarCiclo, iniciarCiclo } = useInventarioCiclico();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [tab, setTab] = useState("ciclos");
   const [showNewCicloDialog, setShowNewCicloDialog] = useState(false);
@@ -63,7 +63,11 @@ export default function InventarioCiclicoPage() {
     const agendados = ciclos.filter((c) => c.status === "agendado").length;
     const emAndamento = ciclos.filter((c) => c.status === "em_andamento").length;
     const concluidos = ciclos.filter((c) => c.status === "concluido").length;
-    const concludedCiclos = ciclos.filter((c) => c.acuracidade !== null);
+    // `acuracidade` sai do mapper como `undefined` quando o ciclo ainda nao foi avaliado
+    // (utils.ts); comparar com `null` deixava todo ciclo entrar na media como 0.
+    const concludedCiclos = ciclos.filter(
+      (c) => c.acuracidade !== undefined && c.acuracidade !== null
+    );
     const acuracidadeMedia =
       concludedCiclos.length > 0
         ? concludedCiclos.reduce((acc, c) => acc + (c.acuracidade || 0), 0) / concludedCiclos.length
@@ -75,11 +79,6 @@ export default function InventarioCiclicoPage() {
     const success = await iniciarCiclo(id);
     if (success)
       toast({ title: "Inventário Iniciado", description: "O ciclo de inventário foi iniciado" });
-  };
-
-  const handlePausarCiclo = async (id: string) => {
-    const success = await pausarCiclo(id);
-    if (success) toast({ title: "Inventário Pausado", description: "O ciclo foi pausado" });
   };
 
   if (loading) {
@@ -181,7 +180,6 @@ export default function InventarioCiclicoPage() {
                           <CicloCard
                             ciclo={ciclo}
                             onIniciar={handleIniciarCiclo}
-                            onPausar={handlePausarCiclo}
                             onContinuar={(id) => navigate(`/inventario/${id}`)}
                             onVerDetalhes={(id) => navigate(`/inventario/${id}`)}
                           />

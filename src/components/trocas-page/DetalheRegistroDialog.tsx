@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { RecusaDialog } from "./RecusaDialog";
 import { AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -19,7 +21,7 @@ interface DetalheRegistroDialogProps {
   registro: TrocaDevolucao | null;
   open: boolean;
   onClose: () => void;
-  onStatusChange: (id: string, newStatus: StatusRegistro) => void;
+  onStatusChange: (id: string, newStatus: StatusRegistro, resolucao?: string) => void;
 }
 
 export function DetalheRegistroDialog({
@@ -28,6 +30,8 @@ export function DetalheRegistroDialog({
   onClose,
   onStatusChange,
 }: DetalheRegistroDialogProps) {
+  const [recusaAberta, setRecusaAberta] = useState(false);
+
   if (!registro) return null;
 
   const uiStatus = mapStatusToUI(registro.status);
@@ -207,7 +211,7 @@ export function DetalheRegistroDialog({
               <Button onClick={() => onStatusChange(registro.id, mapUIStatusToDB(nextUIStatus))}>
                 Avançar para {statusConfig[nextUIStatus].label}
               </Button>
-              <Button variant="destructive" onClick={() => onStatusChange(registro.id, "recusado")}>
+              <Button variant="destructive" onClick={() => setRecusaAberta(true)}>
                 Recusar
               </Button>
             </div>
@@ -216,6 +220,15 @@ export function DetalheRegistroDialog({
             Fechar
           </Button>
         </div>
+
+        <RecusaDialog
+          open={recusaAberta}
+          onOpenChange={setRecusaAberta}
+          onConfirm={(justificativa) => {
+            onStatusChange(registro.id, "recusado", justificativa);
+            setRecusaAberta(false);
+          }}
+        />
       </DialogContent>
     </Dialog>
   );
