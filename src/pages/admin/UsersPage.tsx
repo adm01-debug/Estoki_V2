@@ -126,33 +126,17 @@ export default function UsersPage() {
     }
     setSavingRole(true);
     try {
-      // F001: "Alterar Cargo" deve SUBSTITUIR, nao acumular.
-      // Ordem segura: garante o novo papel ANTES de remover os antigos. Sem
-      // transacao no client, remover primeiro deixaria o usuario sem papel algum
-      // caso o insert falhasse.
-      const { data: papeisAtuais, error: papeisError } = await supabase
-        .from("user_roles")
-        .select("id, role")
-        .eq("user_id", roleUser.id);
+      // F001/035: a troca de papel e transacional e auditada no banco.
+      // A RPC definir_papel_usuario substitui o papel numa unica transacao,
+      // exige admin ativo e grava role_grant/role_revoke em audit_log. O
+      // caminho antigo (select -> insert -> delete pelo cliente) deixava o
+      // usuario sem papel entre as chamadas e nao gerava trilha.
+      const { error: rpcError } = await supabase.rpc("definir_papel_usuario", {
+        _user_id: roleUser.id,
+        _role: selectedRole,
+      });
 
-      if (papeisError) throw papeisError;
-
-      const jaTemPapel = (papeisAtuais ?? []).some((r) => r.role === selectedRole);
-      if (!jaTemPapel) {
-        const { error: insertError } = await supabase.from("user_roles").insert({
-          user_id: roleUser.id,
-          role: selectedRole,
-        });
-        if (insertError) throw insertError;
-      }
-
-      const { error: deleteError } = await supabase
-        .from("user_roles")
-        .delete()
-        .eq("user_id", roleUser.id)
-        .neq("role", selectedRole);
-
-      if (deleteError) throw deleteError;
+      if (rpcError) throw rpcError;
 
       toast({ title: "Cargo alterado", description: `Papel atualizado para ${selectedRole}.` });
       await queryClient.invalidateQueries({ queryKey: ["users-list"] });
