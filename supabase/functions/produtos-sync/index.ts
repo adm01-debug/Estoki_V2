@@ -25,6 +25,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { ProdutosSyncSchema, validateInput } from "../_shared/schemas.ts";
 import { erroInterno } from "../_shared/envelope.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 const PAGINA_ORIGEM = 500;
 const LOTE_DESTINO = 200;
@@ -191,8 +192,11 @@ async function limparBarcodesEmConflito(
 async function buscarFornecedores(
   origem: { url: string; chave: string }
 ): Promise<Map<string, string>> {
-  const resposta = await fetch(`${origem.url}/rest/v1/suppliers?select=id,name&limit=1000`, {
+  const resposta = await fetchExterno(`${origem.url}/rest/v1/suppliers?select=id,name&limit=1000`, {
+    servico: "interno",
+    timeoutMs: 15000,
     headers: { apikey: origem.chave, Authorization: `Bearer ${origem.chave}` },
+    falharEmErroHttp: false,
   });
   if (!resposta.ok) return new Map();
   const linhas = (await resposta.json()) as { id: string; name: string | null }[];
@@ -216,7 +220,7 @@ async function buscarPagina(
     const sku = encodeURIComponent(cursor.sku);
     partes.push(`or=(updated_at.gt.${data},and(updated_at.eq.${data},sku.gt.${sku}))`);
   }
-  const resposta = await fetch(`${origem.url}/rest/v1/product_variants?${partes.join("&")}`, {
+  const resposta = await fetchExterno(`${origem.url}/rest/v1/product_variants?${partes.join("&")}`, { servico: "interno", timeoutMs: 15000,
     headers: { apikey: origem.chave, Authorization: `Bearer ${origem.chave}` },
   });
   if (!resposta.ok) {

@@ -4,6 +4,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 import { exigirSessao } from "../_shared/auth.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 /** Envio de e-mail transacional pelo Resend, reaproveitando RESEND_API_KEY. */
 const NotificationEmailSchema = z.object({
@@ -37,7 +38,7 @@ serve(async (req) => {
         ? `<h2>${dados.titulo ?? "ESTOKI WMS"}</h2><p>${dados.mensagem}</p>`
         : "<p>Notificação do ESTOKI WMS</p>");
 
-    const resposta = await fetch("https://api.resend.com/emails", {
+    const resposta = await fetchExterno("https://api.resend.com/emails", { servico: "resend", timeoutMs: 15000, falharEmErroHttp: false,
       method: "POST",
       headers: {
         "Content-Type": "application/json",

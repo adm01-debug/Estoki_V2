@@ -6,6 +6,7 @@ import { SCANNER_OCR_PROMPT } from "../_shared/prompts.ts";
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
 import { erroInterno, semValidacao } from "../_shared/envelope.ts";
 import { RateLimitPresets, rateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -62,7 +63,7 @@ serve(async (req) => {
     );
 
     // Usar Gemini Vision para OCR
-    const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const aiResponse = await fetchExterno("https://ai.gateway.lovable.dev/v1/chat/completions", { servico: "ocr", timeoutMs: 15000,
       method: "POST",
       headers: {
         Authorization: `Bearer ${lovableApiKey}`,

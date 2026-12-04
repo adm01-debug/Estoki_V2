@@ -7,6 +7,7 @@ import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
 import { resumir } from "../_shared/integration-log.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 const AMAZON_SP_API_BASE = "https://sellingpartnerapi-na.amazon.com";
 
@@ -43,16 +44,16 @@ serve(async (req) => {
 
     switch (action) {
       case "list_orders":
-        const ordersResp = await fetch(
+        const ordersResp = await fetchExterno(
           `${AMAZON_SP_API_BASE}/orders/v0/orders?MarketplaceIds=${marketplace_id}&CreatedAfter=${data?.created_after || new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()}`,
-          { headers }
+          { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers }
         );
         result = await readUpstream(ordersResp, "list_orders");
         break;
 
       case "get_order":
         if (!data?.order_id) throw new Error("order_id é obrigatório");
-        const orderResp = await fetch(`${AMAZON_SP_API_BASE}/orders/v0/orders/${data.order_id}`, {
+        const orderResp = await fetchExterno(`${AMAZON_SP_API_BASE}/orders/v0/orders/${data.order_id}`, { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false,
           headers,
         });
         result = await readUpstream(orderResp, "get_order");
@@ -60,9 +61,9 @@ serve(async (req) => {
 
       case "get_order_items":
         if (!data?.order_id) throw new Error("order_id é obrigatório");
-        const itemsResp = await fetch(
+        const itemsResp = await fetchExterno(
           `${AMAZON_SP_API_BASE}/orders/v0/orders/${data.order_id}/orderItems`,
-          { headers }
+          { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers }
         );
         result = await readUpstream(itemsResp, "get_order_items");
         break;
@@ -82,18 +83,18 @@ serve(async (req) => {
         break;
 
       case "list_catalog_items":
-        const catalogResp = await fetch(
+        const catalogResp = await fetchExterno(
           `${AMAZON_SP_API_BASE}/catalog/2022-04-01/items?marketplaceIds=${marketplace_id}&identifiersType=SKU&identifiers=${data?.skus?.join(",")}`,
-          { headers }
+          { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers }
         );
         result = await readUpstream(catalogResp, "list_catalog_items");
         break;
 
       case "get_pricing":
         if (!data?.asin) throw new Error("asin é obrigatório");
-        const pricingResp = await fetch(
+        const pricingResp = await fetchExterno(
           `${AMAZON_SP_API_BASE}/products/pricing/v0/price?MarketplaceId=${marketplace_id}&Asins=${data.asin}&ItemType=Asin`,
-          { headers }
+          { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers }
         );
         result = await readUpstream(pricingResp, "get_pricing");
         break;

@@ -5,6 +5,7 @@ import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { PrevisaoDemandaSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 interface PrevisaoDemanda {
   produto_id: string;
@@ -121,7 +122,7 @@ serve(async (req) => {
     });
 
     // Chamar Lovable AI para análise
-    const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const aiResponse = await fetchExterno("https://ai.gateway.lovable.dev/v1/chat/completions", { servico: "openai", timeoutMs: 15000,
       method: "POST",
       headers: {
         Authorization: `Bearer ${lovableApiKey}`,

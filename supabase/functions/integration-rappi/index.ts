@@ -7,6 +7,7 @@ import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
 import { resumir } from "../_shared/integration-log.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 const RAPPI_API_BASE = "https://services.rappi.com.br";
 
@@ -43,22 +44,22 @@ serve(async (req) => {
 
     switch (action) {
       case "get_stores":
-        const storesResp = await fetch(`${RAPPI_API_BASE}/api/v1/stores`, { headers });
+        const storesResp = await fetchExterno(`${RAPPI_API_BASE}/api/v1/stores`, { servico: "rappi", timeoutMs: 20000, falharEmErroHttp: false, headers });
         result = await readUpstream(storesResp, "get_stores");
         break;
 
       case "get_orders":
         if (!data?.store_id) throw new Error("store_id é obrigatório");
-        const ordersResp = await fetch(
+        const ordersResp = await fetchExterno(
           `${RAPPI_API_BASE}/api/v1/stores/${data.store_id}/orders?status=${data?.status || "pending"}`,
-          { headers }
+          { servico: "rappi", timeoutMs: 20000, falharEmErroHttp: false, headers }
         );
         result = await readUpstream(ordersResp, "get_orders");
         break;
 
       case "get_order":
         if (!data?.order_id) throw new Error("order_id é obrigatório");
-        const orderResp = await fetch(`${RAPPI_API_BASE}/api/v1/orders/${data.order_id}`, {
+        const orderResp = await fetchExterno(`${RAPPI_API_BASE}/api/v1/orders/${data.order_id}`, { servico: "rappi", timeoutMs: 20000, falharEmErroHttp: false,
           headers,
         });
         result = await readUpstream(orderResp, "get_order");
@@ -66,7 +67,7 @@ serve(async (req) => {
 
       case "accept_order":
         if (!data?.order_id) throw new Error("order_id é obrigatório");
-        const acceptResp = await fetch(`${RAPPI_API_BASE}/api/v1/orders/${data.order_id}/accept`, {
+        const acceptResp = await fetchExterno(`${RAPPI_API_BASE}/api/v1/orders/${data.order_id}/accept`, { servico: "rappi", timeoutMs: 20000, falharEmErroHttp: false,
           method: "POST",
           headers,
         });
@@ -76,7 +77,7 @@ serve(async (req) => {
 
       case "reject_order":
         if (!data?.order_id || !data?.reason) throw new Error("order_id e reason são obrigatórios");
-        const rejectResp = await fetch(`${RAPPI_API_BASE}/api/v1/orders/${data.order_id}/reject`, {
+        const rejectResp = await fetchExterno(`${RAPPI_API_BASE}/api/v1/orders/${data.order_id}/reject`, { servico: "rappi", timeoutMs: 20000, falharEmErroHttp: false,
           method: "POST",
           headers,
           body: JSON.stringify({ reason: data.reason }),
@@ -87,7 +88,7 @@ serve(async (req) => {
 
       case "update_menu":
         if (!data?.store_id || !data?.items) throw new Error("store_id e items são obrigatórios");
-        const menuResp = await fetch(`${RAPPI_API_BASE}/api/v1/stores/${data.store_id}/menu`, {
+        const menuResp = await fetchExterno(`${RAPPI_API_BASE}/api/v1/stores/${data.store_id}/menu`, { servico: "rappi", timeoutMs: 20000, falharEmErroHttp: false,
           method: "PUT",
           headers,
           body: JSON.stringify({ items: data.items }),
@@ -99,9 +100,9 @@ serve(async (req) => {
         if (!data?.store_id || !data?.item_id || data?.available === undefined) {
           throw new Error("store_id, item_id e available são obrigatórios");
         }
-        const availResp = await fetch(
+        const availResp = await fetchExterno(
           `${RAPPI_API_BASE}/api/v1/stores/${data.store_id}/items/${data.item_id}/availability`,
-          {
+          { servico: "rappi", timeoutMs: 20000, falharEmErroHttp: false,
             method: "PATCH",
             headers,
             body: JSON.stringify({ available: data.available }),

@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { erroInterno } from "../_shared/envelope.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -58,7 +59,7 @@ function makeTraceparent(): string {
 async function runOne(s: Scenario): Promise<CallResult> {
   const start = performance.now();
   try {
-    const res = await fetch(`${SUPABASE_URL}/functions/v1/${s.fn}`, {
+    const res = await fetchExterno(`${SUPABASE_URL}/functions/v1/${s.fn}`, { servico: "simulacao", timeoutMs: 15000,
       method: s.method ?? "POST",
       headers: {
         "Content-Type": "application/json",
