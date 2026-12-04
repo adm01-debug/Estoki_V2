@@ -144,7 +144,7 @@ Saldo: **6 em PR · 284 pendentes**, contra 298 pendentes antes da auditoria.
 - [ ] 111 — Parametrizar o tenant do cadastro em vez de prender todo usuario novo ao tenant default — onda 1 — Alta
 - [ ] 112 — Exigir papel nas demais rotas autenticadas sem guard, preservando perfil, ajuda e notificacoes — onda 1 — Alta
 - [ ] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta
-- [ ] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
+- [x] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
 - [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
 - [ ] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta
 - [ ] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta
