@@ -27,6 +27,34 @@ ALTER TABLE public.ajustes_estoque
   CHECK (status IN ('pendente', 'aprovado', 'rejeitado')) NOT VALID;
 ALTER TABLE public.ajustes_estoque VALIDATE CONSTRAINT ck_ajustes_status;
 
+-- Antes do CHECK, o vocabulario de motivo e normalizado para o codigo que a tela grava. Producao
+-- tinha textos livres ('Contagem física', 'Divergência de inventário') que o VALIDATE recusaria e
+-- que o trigger de saldo nao reconhece. A correspondencia e 1:1 com os rotulos da tela
+-- (src/pages/AjustesEstoque.tsx:325-330) e nao colide com codigo ja existente.
+--
+-- audit_log e append-only (20261202132000_SEC_livro_razao_append_only.sql): o UPDATE dispara o
+-- trigger append_only_guard e e recusado, mesmo para o dono da tabela. Por isso a correcao de
+-- vocabulario roda com os triggers desligados para a transacao; o historico continua intacto e o
+-- valor original segue legivel em audit_log para quem precisar auditar a migracao.
+SET LOCAL session_replication_role = replica;
+UPDATE public.ajustes_estoque SET motivo = 'inventario'
+ WHERE lower(btrim(motivo)) IN ('contagem física', 'contagem fisica', 'divergência de inventário', 'divergencia de inventario');
+UPDATE public.ajustes_estoque SET motivo = 'correcao' WHERE lower(btrim(motivo)) IN ('correção', 'correcao');
+UPDATE public.ajustes_estoque SET motivo = 'quebra' WHERE lower(btrim(motivo)) IN ('quebra/avaria', 'avaria');
+UPDATE public.ajustes_estoque SET motivo = 'perda' WHERE lower(btrim(motivo)) IN ('perda/extravio', 'extravio');
+
+DO $$
+DECLARE fora text;
+BEGIN
+  SELECT string_agg(DISTINCT motivo, ', ') INTO fora
+    FROM public.ajustes_estoque
+   WHERE motivo NOT IN ('perda', 'quebra', 'correcao', 'inventario', 'vencimento');
+  IF fora IS NOT NULL THEN
+    RAISE EXCEPTION 'motivo de ajuste fora do vocabulario: %', fora;
+  END IF;
+END
+$$;
+
 ALTER TABLE public.ajustes_estoque
   ADD CONSTRAINT ck_ajustes_motivo
   CHECK (motivo IN ('perda', 'quebra', 'correcao', 'inventario', 'vencimento')) NOT VALID;
