@@ -65,7 +65,9 @@ export default function InventarioCiclicoPage() {
     const concluidos = ciclos.filter((c) => c.status === "concluido").length;
     // `acuracidade` sai do mapper como `undefined` quando o ciclo ainda nao foi avaliado
     // (utils.ts); comparar com `null` deixava todo ciclo entrar na media como 0.
-    const concludedCiclos = ciclos.filter((c) => c.acuracidade !== undefined && c.acuracidade !== null);
+    const concludedCiclos = ciclos.filter(
+      (c) => c.acuracidade !== undefined && c.acuracidade !== null
+    );
     const acuracidadeMedia =
       concludedCiclos.length > 0
         ? concludedCiclos.reduce((acc, c) => acc + (c.acuracidade || 0), 0) / concludedCiclos.length
