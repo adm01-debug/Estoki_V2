@@ -1,16 +1,16 @@
 import { toast } from "sonner";
 import { logger } from "@/utils/logger";
+import { mensagemDeErro } from "@/lib/erroPermissao";
 
 /**
  * Standardized error handler for the Receiving module.
  * Logs the error and shows a user-friendly toast notification.
  */
 export const handleReceivingError = (error: any, context: string) => {
-  const message = error?.message || "Ocorreu um erro inesperado";
   logger.error(`[Receiving - ${context}]`, error);
 
   toast.error("Erro na Operação", {
-    description: `${context}: ${message}`,
+    description: mensagemDeErro(error, context),
   });
 
   return error;
