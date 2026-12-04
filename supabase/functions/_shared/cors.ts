@@ -9,7 +9,6 @@
 const ORIGENS_CONHECIDAS = [
   "https://estoki.app",
   "https://estoki-v2.vercel.app",
-  "https://estoki-main.vercel.app",
   "https://estoki.lovable.app",
   "https://id-preview--0b6dd81f-1d9c-4b9d-85ea-f3b4f874dadd.lovable.app",
   "https://compra-vibe-connect.lovable.app",
