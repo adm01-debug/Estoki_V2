@@ -138,10 +138,12 @@ leitura) e leia `inventario/estado/banco.json` na branch `automation/inventario-
    `scripts/migrations-todo-check.mjs:5`; **nenhum guard impede editar um `.sql` já aplicado**. O que o
    script faz é falhar se um `.sql` contiver
    `TODO|FIXME|XXX|HACK|PENDING` (allowlist de 2 arquivos em `scripts/migrations-todo-check.mjs:19-22`).
-6. `npm run db:migrate` é `supabase db push` **sem `--local`** (`package.json:39`) → mira o projeto
-   linkado, isto é, produção. `npm run db:reset` (`package.json:41`) é destrutivo no alvo linkado.
-   **Não rode nenhum dos dois para "testar".** Só `db:generate` usa `--local` (`package.json:38`) — o que
-   significa que regenerar tipos a partir do script oficial lê o stack **local**, não a produção.
+6. Os alvos `db:*` crus saíram do `package.json` (etapa 229/F254). Agora existem só `db:migrate:local`,
+   `db:seed:local` e `db:reset:local`, que passam por `scripts/db-local.mjs`: o wrapper exige
+   `SUPABASE_DB_URL` e **aborta** se o host contiver `ookjbflsnoefnsixrspc` (produção). Sem a variável,
+   nada roda. **Não improvise `supabase db push` com o projeto linkado para "testar".** Só `db:generate`
+   usa `--local` (`package.json:39`) — o que significa que regenerar tipos a partir do script oficial lê o
+   stack **local**, não a produção.
 
 ## RLS e guardas de banco
 
@@ -188,18 +190,25 @@ leitura) e leia `inventario/estado/banco.json` na branch `automation/inventario-
    `20260520120000_create_cadastros_tables.sql` — `categorias`, `armazens`, `clientes`,
    `serial_numbers` — mas **sem `ENABLE ROW LEVEL SECURITY`, sem as 16 policies e sem os 4 triggers de
    `updated_at`**; aplicá-lo no lugar da migration deixa 4 tabelas abertas),
-   `scripts/create_cadastros_rls.sql` (aplicado pelo `apply_rls_helper.cjs`), `scripts/rls-fix-users.sql`
-   (policies `USING (true)` para `authenticated`) e `scripts/rls-fix-profile-update.sql`. Nenhum deles é
-   fonte de verdade; não os trate como migration.
+   `scripts/create_cadastros_rls.sql` (aplicado pelo `apply_rls_helper.cjs`). Nenhum deles é
+   fonte de verdade; não os trate como migration. Os antigos `scripts/rls-fix-users.sql` (policies
+   `USING (true)` para `authenticated` em `profiles` e `user_roles`) e `scripts/rls-fix-profile-update.sql`
+   (`profiles_update_self`) foram **removidos** do repositório: alteração de policy entra por migration em
+   `supabase/migrations/`, nunca por `.sql` solto em `scripts/`. Removê-los do repo não desfaz nada no banco —
+   se foram aplicados, as policies continuam em produção e precisam ser procuradas em `pg_policies`
+   (`profiles_select_authenticated`, `user_roles_select_authenticated`) antes de contar com as policies
+   restritivas de `20260712222818_625661f5`. O `profiles_update_self` é redundante com
+   `"Users can update their own profile"` (`20260522141942_17dd4f70`).
 4. **`supabase/seed.sql` existe** (6.677 B, 10 `INSERT INTO`, cabeçalho "popula o banco com dados
-   iniciais para produção") e é o que `npm run db:seed` e `supabase db reset` executam contra o **alvo
-   linkado**. Ele insere em `categories`, `units_of_measure` e afins — tabelas que `ESTADO_ATUAL.md:82-88`
-   lista como nunca declaradas em migration, então provavelmente falha. Não rode.
+   iniciais para produção"). Hoje só roda por `db:seed:local`/`db:reset:local` (que recusam o host de
+   produção) ou por `db push --include-seed` manual. Ele insere em `categories`, `units_of_measure` e afins
+   — tabelas que `ESTADO_ATUAL.md:82-88` lista como nunca declaradas em migration, então provavelmente
+   falha. Não rode.
 
 ## O que estes docs não respondem (saiba antes de prometer)
 
 - **Qual é o caminho sancionado para aplicar uma migration.** O fluxo é `arquivo → PR → merge → deploy do
-código → apply`, mas nenhum workflow aplica DDL e `db:migrate` está proibido. O último passo depende do
+código → apply`, mas nenhum workflow aplica DDL e `db:migrate:local` está proibido contra produção. O último passo depende do
   dono definir o meio (MCP, painel ou `db push` com `--db-url` próprio). Não improvise.
 - **Como regenerar `src/integrations/supabase/types.ts` sem stack local.** `db:generate` usa `--local`
   (`package.json:38`). Sem instrução alternativa, mudar schema deixa os 142 KB de tipos desalinhados.
