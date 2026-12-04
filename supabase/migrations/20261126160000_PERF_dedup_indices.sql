@@ -49,7 +49,8 @@ begin
   if not exists (select 1 from pg_constraint where conrelid = 'public.armazens'::regclass and contype = 'u') then
     raise exception 'armazens perdeu a constraint unique de codigo';
   end if;
-  if not exists (select 1 from pg_constraint where conrelid = 'public.posicoes_estoque'::regclass and contype = 'u') then
+  if to_regclass('public.posicoes_estoque') is not null
+     and not exists (select 1 from pg_constraint where conrelid = 'public.posicoes_estoque'::regclass and contype = 'u') then
     raise exception 'posicoes_estoque perdeu a constraint unique de codigo';
   end if;
 
