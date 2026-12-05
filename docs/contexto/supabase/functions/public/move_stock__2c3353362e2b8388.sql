@@ -1,0 +1,137 @@
+CREATE OR REPLACE FUNCTION public.move_stock(p_lote_id uuid, p_from_posicao_id uuid, p_to_posicao_id uuid, p_quantidade numeric, p_operador_id uuid, p_tipo_evento text, p_descricao text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+    v_produto_id UUID;
+    v_auth_user UUID := auth.uid();
+    v_tenant UUID := public.effective_tenant_id();
+    v_lote_tenant UUID;
+    v_from_tenant UUID;
+    v_to_tenant UUID;
+    v_from_warehouse UUID;
+    v_to_warehouse UUID;
+BEGIN
+    IF v_auth_user IS NULL THEN
+        RAISE EXCEPTION 'Usuário autenticado obrigatório';
+    END IF;
+
+    IF p_operador_id IS DISTINCT FROM v_auth_user
+       AND NOT (public.has_role(v_auth_user, 'admin') OR public.has_role(v_auth_user, 'supervisor')) THEN
+        RAISE EXCEPTION 'Operador inválido para a sessão atual';
+    END IF;
+
+    IF p_quantidade IS NULL OR p_quantidade <= 0 THEN
+        RAISE EXCEPTION 'Quantidade deve ser maior que zero';
+    END IF;
+
+    IF p_from_posicao_id IS NULL AND p_to_posicao_id IS NULL THEN
+        RAISE EXCEPTION 'Informe posição de origem ou destino';
+    END IF;
+
+    -- Guarda de tenant e de filial. IS DISTINCT FROM, nunca <>: compara com NULL sem virar NULL.
+    SELECT tenant_id INTO v_lote_tenant FROM public.lotes WHERE id = p_lote_id;
+    IF v_lote_tenant IS NOT NULL AND v_lote_tenant IS DISTINCT FROM v_tenant THEN
+        RAISE EXCEPTION 'Lote de outro tenant';
+    END IF;
+
+    IF p_from_posicao_id IS NOT NULL THEN
+        SELECT tenant_id, warehouse_id INTO v_from_tenant, v_from_warehouse
+        FROM public.posicoes_estoque WHERE id = p_from_posicao_id;
+        IF v_from_tenant IS NOT NULL AND v_from_tenant IS DISTINCT FROM v_tenant THEN
+            RAISE EXCEPTION 'Posição de origem de outro tenant';
+        END IF;
+    END IF;
+
+    IF p_to_posicao_id IS NOT NULL THEN
+        SELECT tenant_id, warehouse_id INTO v_to_tenant, v_to_warehouse
+        FROM public.posicoes_estoque WHERE id = p_to_posicao_id;
+        IF v_to_tenant IS NOT NULL AND v_to_tenant IS DISTINCT FROM v_tenant THEN
+            RAISE EXCEPTION 'Posição de destino de outro tenant';
+        END IF;
+    END IF;
+
+    IF p_from_posicao_id IS NOT NULL AND p_to_posicao_id IS NOT NULL
+       AND v_from_warehouse IS NOT NULL AND v_to_warehouse IS NOT NULL
+       AND v_from_warehouse IS DISTINCT FROM v_to_warehouse THEN
+        RAISE EXCEPTION 'Origem e destino em filiais diferentes';
+    END IF;
+
+    SELECT produto_id INTO v_produto_id
+    FROM public.lotes
+    WHERE id = p_lote_id
+    FOR UPDATE;
+
+    IF v_produto_id IS NULL THEN
+        RAISE EXCEPTION 'Lote não encontrado';
+    END IF;
+
+    IF p_from_posicao_id IS NOT NULL THEN
+        UPDATE public.estoque_posicao
+        SET quantidade = quantidade - p_quantidade,
+            updated_at = now()
+        WHERE lote_id = p_lote_id
+          AND posicao_id = p_from_posicao_id
+          AND quantidade >= p_quantidade;
+
+        IF NOT FOUND THEN
+            RAISE EXCEPTION 'Saldo insuficiente na posição de origem';
+        END IF;
+
+        DELETE FROM public.estoque_posicao
+        WHERE lote_id = p_lote_id AND posicao_id = p_from_posicao_id AND quantidade <= 0;
+
+        IF NOT EXISTS (SELECT 1 FROM public.estoque_posicao WHERE posicao_id = p_from_posicao_id) THEN
+            UPDATE public.posicoes_estoque SET status = 'livre', updated_at = now() WHERE id = p_from_posicao_id;
+        END IF;
+    END IF;
+
+    IF p_to_posicao_id IS NOT NULL THEN
+        INSERT INTO public.estoque_posicao (posicao_id, produto_id, lote_id, quantidade, data_entrada)
+        VALUES (p_to_posicao_id, v_produto_id, p_lote_id, p_quantidade, now())
+        ON CONFLICT (posicao_id, produto_id, lote_id)
+        DO UPDATE SET quantidade = estoque_posicao.quantidade + p_quantidade,
+                      updated_at = now();
+
+        UPDATE public.posicoes_estoque SET status = 'ocupado', updated_at = now() WHERE id = p_to_posicao_id;
+    END IF;
+
+    IF p_tipo_evento IN ('saida_transporte', 'separacao') THEN
+        UPDATE public.lotes
+        SET quantidade_atual = quantidade_atual - p_quantidade,
+            updated_at = now()
+        WHERE id = p_lote_id AND quantidade_atual >= p_quantidade;
+
+        IF NOT FOUND THEN
+            RAISE EXCEPTION 'Saldo insuficiente no lote';
+        END IF;
+    ELSIF p_tipo_evento IN ('recebimento_nf') THEN
+        UPDATE public.lotes
+        SET quantidade_atual = quantidade_atual + p_quantidade,
+            updated_at = now()
+        WHERE id = p_lote_id;
+    END IF;
+
+    INSERT INTO public.rastreamento_historico (
+        tipo_evento,
+        produto_id,
+        lote_id,
+        quantidade,
+        localizacao,
+        descricao,
+        operador_id,
+        created_at
+    ) VALUES (
+        p_tipo_evento::public.tipo_evento_rastreamento,
+        v_produto_id,
+        p_lote_id,
+        p_quantidade,
+        (SELECT codigo FROM public.posicoes_estoque WHERE id = COALESCE(p_to_posicao_id, p_from_posicao_id)),
+        p_descricao,
+        p_operador_id,
+        now()
+    );
+END;
+$function$

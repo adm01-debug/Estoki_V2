@@ -1,0 +1,96 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (76)",
+   "src/features (14)",
+   "src/components (2)"
+  ],
+  "componentes": [
+   "src/components (465)",
+   "src/pages (76)",
+   "src/features (69)"
+  ],
+  "hooks": [
+   "src/hooks (277)",
+   "src/features (17)",
+   "src/components (8)"
+  ],
+  "servicos_logica": [
+   "src/lib (122)",
+   "src/services (17)",
+   "src/utils (15)"
+  ],
+  "testes": [
+   "co-localizado (__tests__) (129)",
+   "co-localizado (*.test) (47)",
+   "outro (17)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/db-audit (12)",
+   "scripts/ci (9)",
+   "scripts/diag (6)"
+  ],
+  "docs": [
+   "docs (11)",
+   "(raiz) (7)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (87%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (95%)",
+  "edge_functions": "kebab-case (97%)",
+  "tabelas": "snake_case (78%)"
+ },
+ "barrels_index": 27,
+ "extensao_componentes": [
+  ".tsx (628)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "@/components/": "src/components/",
+   "@/hooks/": "src/hooks/",
+   "@/lib/": "src/lib/",
+   "@/services/": "src/services/",
+   "@/types/": "src/types/",
+   "@/utils/": "src/utils/",
+   "@/contexts/": "src/contexts/",
+   "@/guards/": "src/guards/",
+   "@/hoc/": "src/hoc/",
+   "@/workers/": "src/workers/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "conventional commits (observado)",
+  "exemplos": [
+   "fix(db): policy de DELETE de produtos e baseline das tabelas de login (F471, F466) (#606)",
+   "fix(tenant): cadastro e isolamento sem fallback silencioso para o tenant default (#578)",
+   "infra(deploy): deixa subir slug novo quando o plano tem folga (#591)",
+   "chore(scripts): repoe o aplicador manual de SQL que o inventario ja referencia (#604)",
+   "docs(estado): fecha a auditoria de todas as branches locais (#603)"
+  ]
+ },
+ "pr_template": null,
+ "codeowners": null,
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json",
+   "tsconfig.paths.json"
+  ]
+ }
+}

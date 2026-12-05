@@ -1,0 +1,1382 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "git": {
+  "commit": "a486f1046283fce3da643e143f325a8e0c33b560",
+  "branch": "main",
+  "data_commit": "2026-12-05T08:51:20-03:00",
+  "remote": "https://github.com/adm01-debug/Estoki_V2",
+  "ultimos_commits": [
+   {
+    "sha": "a486f10",
+    "data": "2026-12-05",
+    "assunto": "fix(db): policy de DELETE de produtos e baseline das tabelas de login (F471, F466) (#606)"
+   },
+   {
+    "sha": "631a2b2",
+    "data": "2026-12-05",
+    "assunto": "fix(tenant): cadastro e isolamento sem fallback silencioso para o tenant default (#578)"
+   },
+   {
+    "sha": "e8c0670",
+    "data": "2026-12-05",
+    "assunto": "infra(deploy): deixa subir slug novo quando o plano tem folga (#591)"
+   },
+   {
+    "sha": "122e78f",
+    "data": "2026-12-05",
+    "assunto": "chore(scripts): repoe o aplicador manual de SQL que o inventario ja referencia (#604)"
+   },
+   {
+    "sha": "9f5b514",
+    "data": "2026-12-05",
+    "assunto": "docs(estado): fecha a auditoria de todas as branches locais (#603)"
+   },
+   {
+    "sha": "a70e321",
+    "data": "2026-12-05",
+    "assunto": "chore(deploy): reaplica vercel.json da branch contexto (#602)"
+   },
+   {
+    "sha": "1fff627",
+    "data": "2026-12-05",
+    "assunto": "fix(F470): login_logs, job_queue e feature_flags deixam de aceitar escrita forjada (#600)"
+   },
+   {
+    "sha": "a8d71f2",
+    "data": "2026-12-05",
+    "assunto": "feat(F670): liga picking-skip, picking-cancel, wave-cancel, return-order e receiving-inspect no banco (#597)"
+   },
+   {
+    "sha": "491abd9",
+    "data": "2026-12-05",
+    "assunto": "docs(qa): marca como resolvidos F060, F467, F666 e F668 no backlog de achados (#599)"
+   },
+   {
+    "sha": "ea013b2",
+    "data": "2026-12-05",
+    "assunto": "feat(infra): function-slots informa quantas edges estao publicadas e quantas ainda cabem (#598)"
+   },
+   {
+    "sha": "f39e3ef",
+    "data": "2026-12-05",
+    "assunto": "fix(F668): alerta de divergência avisa o fornecedor por e-mail (#594)"
+   },
+   {
+    "sha": "64f0192",
+    "data": "2026-12-05",
+    "assunto": "fix(F666): update_inventory publica feed real na Amazon SP-API (#595)"
+   },
+   {
+    "sha": "31c58d8",
+    "data": "2026-12-05",
+    "assunto": "fix(F467): audit_log deixa de aceitar INSERT de usuario autenticado (#596)"
+   },
+   {
+    "sha": "938d2f5",
+    "data": "2026-12-05",
+    "assunto": "fix(migrations): registra as migrations da PR 578 no aplicador (#593)"
+   },
+   {
+    "sha": "d0ac9f8",
+    "data": "2026-12-05",
+    "assunto": "fix(migrations): registra as migrations F667 e V11 no aplicador (#592)"
+   },
+   {
+    "sha": "32006ee",
+    "data": "2026-12-05",
+    "assunto": "chore(edges): arquiva batch-import fora de supabase/functions (#590)"
+   },
+   {
+    "sha": "934965c",
+    "data": "2026-12-05",
+    "assunto": "fix(backup): falha alto em backup parcial e cria o bucket backups (#588)"
+   },
+   {
+    "sha": "5d8fff9",
+    "data": "2026-12-05",
+    "assunto": "chore(edges): remove batch-import, edge morta que nunca foi publicada (#589)"
+   },
+   {
+    "sha": "d1c1757",
+    "data": "2026-12-04",
+    "assunto": "feat(relatorios): envia os relatorios agendados de verdade (#585)"
+   },
+   {
+    "sha": "5a8edf7",
+    "data": "2026-12-04",
+    "assunto": "docs(qa): marca F128, F129, F141, F185 e F665 como resolvidos no backlog (#584)"
+   },
+   {
+    "sha": "6bbfd23",
+    "data": "2026-12-04",
+    "assunto": "fix: import/export de estoque na tela real e fim do insert em tabela inexistente (F129) (#583)"
+   },
+   {
+    "sha": "f90074b",
+    "data": "2026-12-04",
+    "assunto": "fix: parser CSV da importacao em massa respeita aspas, CRLF e BOM (F128) (#581)"
+   },
+   {
+    "sha": "c00b237",
+    "data": "2026-12-04",
+    "assunto": "fix: webhooks de entrada exigem assinatura HMAC (F665) (#582)"
+   },
+   {
+    "sha": "f5f1202",
+    "data": "2026-12-04",
+    "assunto": "fix(trocas): UPDATE de status com guarda de concorrencia (F141) (#580)"
+   },
+   {
+    "sha": "e07df45",
+    "data": "2026-12-04",
+    "assunto": "feat(compras): idempotencia no pedido de compra (F185) (#579)"
+   }
+  ],
+  "arquivos_mudados_7d": 877,
+  "pastas_mais_mudadas_30d": [
+   {
+    "pasta": "src/components/ui",
+    "mudancas": 170
+   },
+   {
+    "pasta": "docs/estado/auditoria-funcionalidades",
+    "mudancas": 126
+   },
+   {
+    "pasta": "src/components/common",
+    "mudancas": 99
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 96
+   },
+   {
+    "pasta": "src/components/forms",
+    "mudancas": 87
+   },
+   {
+    "pasta": "src/components/layout",
+    "mudancas": 79
+   },
+   {
+    "pasta": "src/features/inventory",
+    "mudancas": 62
+   },
+   {
+    "pasta": "src/features/quality",
+    "mudancas": 62
+   },
+   {
+    "pasta": "src/pages/admin",
+    "mudancas": 55
+   },
+   {
+    "pasta": "scripts/db-audit/aplicar-pendentes.mjs",
+    "mudancas": 42
+   },
+   {
+    "pasta": "src/components/data",
+    "mudancas": 40
+   },
+   {
+    "pasta": "src/features/analytics",
+    "mudancas": 39
+   },
+   {
+    "pasta": "src/features/receiving",
+    "mudancas": 34
+   },
+   {
+    "pasta": "src/lib/schemas",
+    "mudancas": 34
+   },
+   {
+    "pasta": ".i18n-hardcoded-baseline.json",
+    "mudancas": 31
+   }
+  ],
+  "arquivos_mais_mudados_90d": [
+   {
+    "arquivo": "scripts/db-audit/aplicar-pendentes.mjs",
+    "mudancas": 42
+   },
+   {
+    "arquivo": "docs/qa/08-PROGRESSO-300-ETAPAS.md",
+    "mudancas": 22
+   },
+   {
+    "arquivo": "inventario/estado/edges.json",
+    "mudancas": 16
+   },
+   {
+    "arquivo": "inventario/estado/banco.json",
+    "mudancas": 15
+   },
+   {
+    "arquivo": "package.json",
+    "mudancas": 15
+   },
+   {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 15
+   },
+   {
+    "arquivo": "supabase/functions/_shared/schemas.ts",
+    "mudancas": 14
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 13
+   },
+   {
+    "arquivo": "scripts/diag/probe-db.sh",
+    "mudancas": 11
+   },
+   {
+    "arquivo": ".github/workflows/deploy-functions.yml",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "scripts/inventario/gerar-banco.mjs",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/pages/AjustesEstoque.tsx",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "docs/agentes/edge-functions.md",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "docs/qa/03-ACHADOS.md",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "scripts/edge-functions/decisao-edges.json",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/features/picking/pages/PickingPage.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/pages/notifications/NotificationsPage.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "scripts/inventario/banco.sql",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/components/layout/AppLayout.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/features/quality/pages/TriagemPage.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/pages/Posicoes.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/pages/RelatoriosAgendados.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/pages/admin/UsersPage.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": ".github/workflows/qa.yml",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "AGENTS.md",
+    "mudancas": 7
+   }
+  ],
+  "autores_30d": [
+   {
+    "autor": "adm01-debug",
+    "commits": 276
+   },
+   {
+    "autor": "github-actions[bot]",
+    "commits": 15
+   },
+   {
+    "autor": "dependabot[bot]",
+    "commits": 6
+   },
+   {
+    "autor": "Copilot",
+    "commits": 2
+   },
+   {
+    "autor": "Copilot App",
+    "commits": 1
+   }
+  ]
+ },
+ "contagens": {
+  "arquivos_total": 2398,
+  "arquivos_codigo": 1794,
+  "linhas_codigo": 196941,
+  "rotas": 95,
+  "rotas_http_backend": 11,
+  "vistas_por_id": 0,
+  "itens_menu": 83,
+  "modulos": 120,
+  "componentes": 628,
+  "hooks": 318,
+  "edge_functions": 248,
+  "tabelas": 110,
+  "migrations": 250,
+  "cron_jobs": 7,
+  "testes": 206,
+  "workflows": 19,
+  "scripts": 91,
+  "docs_md": 244
+ },
+ "por_pasta": {
+  "capacitor.config.ts": {
+   "arquivos": 1,
+   "linhas": 20
+  },
+  "eslint.config.js": {
+   "arquivos": 1,
+   "linhas": 74
+  },
+  "playwright.config.ts": {
+   "arquivos": 1,
+   "linhas": 84
+  },
+  "postcss.config.js": {
+   "arquivos": 1,
+   "linhas": 6
+  },
+  "refs/edges-arquivadas": {
+   "arquivos": 1,
+   "linhas": 349
+  },
+  "scripts/ai-context": {
+   "arquivos": 3,
+   "linhas": 1458
+  },
+  "scripts/apply_rls_helper.cjs": {
+   "arquivos": 1,
+   "linhas": 22
+  },
+  "scripts/audit-zod.mjs": {
+   "arquivos": 1,
+   "linhas": 116
+  },
+  "scripts/automation.mjs": {
+   "arquivos": 1,
+   "linhas": 992
+  },
+  "scripts/automation.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 603
+  },
+  "scripts/check-agents-integrity.mjs": {
+   "arquivos": 1,
+   "linhas": 205
+  },
+  "scripts/check-eventos-triagem.cjs": {
+   "arquivos": 1,
+   "linhas": 17
+  },
+  "scripts/ci": {
+   "arquivos": 12,
+   "linhas": 2148
+  },
+  "scripts/codemod-422.mjs": {
+   "arquivos": 1,
+   "linhas": 155
+  },
+  "scripts/db-audit": {
+   "arquivos": 16,
+   "linhas": 3456
+  },
+  "scripts/db-local.mjs": {
+   "arquivos": 1,
+   "linhas": 65
+  },
+  "scripts/dep-audit.mjs": {
+   "arquivos": 1,
+   "linhas": 136
+  },
+  "scripts/edge-functions": {
+   "arquivos": 2,
+   "linhas": 327
+  },
+  "scripts/edge-stub-audit.mjs": {
+   "arquivos": 1,
+   "linhas": 122
+  },
+  "scripts/gen-contract-test.mjs": {
+   "arquivos": 1,
+   "linhas": 435
+  },
+  "scripts/gen-openapi.mjs": {
+   "arquivos": 1,
+   "linhas": 134
+  },
+  "scripts/gen-openapi.test.mjs": {
+   "arquivos": 1,
+   "linhas": 50
+  },
+  "scripts/graphify-local.mjs": {
+   "arquivos": 1,
+   "linhas": 1076
+  },
+  "scripts/graphify-local.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 463
+  },
+  "scripts/i18n-check.mjs": {
+   "arquivos": 1,
+   "linhas": 50
+  },
+  "scripts/i18n-hardcoded-check.mjs": {
+   "arquivos": 1,
+   "linhas": 102
+  },
+  "scripts/inventario": {
+   "arquivos": 7,
+   "linhas": 1551
+  },
+  "scripts/lib": {
+   "arquivos": 2,
+   "linhas": 223
+  },
+  "scripts/maintenance": {
+   "arquivos": 4,
+   "linhas": 2477
+  },
+  "scripts/migrations-todo-check.mjs": {
+   "arquivos": 1,
+   "linhas": 48
+  },
+  "scripts/probe-all.cjs": {
+   "arquivos": 1,
+   "linhas": 42
+  },
+  "scripts/probe-cols.cjs": {
+   "arquivos": 1,
+   "linhas": 59
+  },
+  "scripts/probe-empty.cjs": {
+   "arquivos": 1,
+   "linhas": 41
+  },
+  "scripts/probe-full.cjs": {
+   "arquivos": 1,
+   "linhas": 41
+  },
+  "scripts/probe-full2.cjs": {
+   "arquivos": 1,
+   "linhas": 42
+  },
+  "scripts/probe-triagem.cjs": {
+   "arquivos": 1,
+   "linhas": 20
+  },
+  "scripts/qa-report.mjs": {
+   "arquivos": 1,
+   "linhas": 56
+  },
+  "scripts/regras_negocio": {
+   "arquivos": 3,
+   "linhas": 2539
+  },
+  "scripts/rls-audit.mjs": {
+   "arquivos": 1,
+   "linhas": 315
+  },
+  "scripts/rls-audit.test.mjs": {
+   "arquivos": 1,
+   "linhas": 159
+  },
+  "scripts/seed-app-tables.cjs": {
+   "arquivos": 1,
+   "linhas": 377
+  },
+  "scripts/seed-aprovacoes.cjs": {
+   "arquivos": 1,
+   "linhas": 105
+  },
+  "scripts/seed-cadastros.cjs": {
+   "arquivos": 1,
+   "linhas": 196
+  },
+  "scripts/seed-conferencia.cjs": {
+   "arquivos": 1,
+   "linhas": 87
+  },
+  "scripts/seed-curva-abc.cjs": {
+   "arquivos": 1,
+   "linhas": 87
+  },
+  "scripts/seed-db-service.cjs": {
+   "arquivos": 1,
+   "linhas": 392
+  },
+  "scripts/seed-db.cjs": {
+   "arquivos": 1,
+   "linhas": 286
+  },
+  "scripts/seed-expedicao.cjs": {
+   "arquivos": 1,
+   "linhas": 100
+  },
+  "scripts/seed-inventario-geral.cjs": {
+   "arquivos": 1,
+   "linhas": 71
+  },
+  "scripts/seed-kpis.cjs": {
+   "arquivos": 1,
+   "linhas": 136
+  },
+  "scripts/seed-others-v2.cjs": {
+   "arquivos": 1,
+   "linhas": 723
+  },
+  "scripts/seed-others-v3.cjs": {
+   "arquivos": 1,
+   "linhas": 815
+  },
+  "scripts/seed-others.cjs": {
+   "arquivos": 1,
+   "linhas": 679
+  },
+  "scripts/seed-putaway.cjs": {
+   "arquivos": 1,
+   "linhas": 124
+  },
+  "scripts/seed-qualidade.cjs": {
+   "arquivos": 1,
+   "linhas": 73
+  },
+  "scripts/seed-triagens.cjs": {
+   "arquivos": 1,
+   "linhas": 128
+  },
+  "scripts/seed-trocas.cjs": {
+   "arquivos": 1,
+   "linhas": 145
+  },
+  "scripts/supabase_snapshot": {
+   "arquivos": 2,
+   "linhas": 2669
+  },
+  "scripts/test-db-connection.ts": {
+   "arquivos": 1,
+   "linhas": 114
+  },
+  "src/App.tsx": {
+   "arquivos": 1,
+   "linhas": 85
+  },
+  "src/components": {
+   "arquivos": 557,
+   "linhas": 51393
+  },
+  "src/config": {
+   "arquivos": 10,
+   "linhas": 1576
+  },
+  "src/constants": {
+   "arquivos": 5,
+   "linhas": 369
+  },
+  "src/contexts": {
+   "arquivos": 9,
+   "linhas": 901
+  },
+  "src/features": {
+   "arquivos": 123,
+   "linhas": 21060
+  },
+  "src/guards": {
+   "arquivos": 4,
+   "linhas": 239
+  },
+  "src/hoc": {
+   "arquivos": 5,
+   "linhas": 223
+  },
+  "src/hooks": {
+   "arquivos": 295,
+   "linhas": 17253
+  },
+  "src/i18n": {
+   "arquivos": 2,
+   "linhas": 77
+  },
+  "src/integrations": {
+   "arquivos": 3,
+   "linhas": 6097
+  },
+  "src/lib": {
+   "arquivos": 142,
+   "linhas": 7791
+  },
+  "src/main.tsx": {
+   "arquivos": 1,
+   "linhas": 57
+  },
+  "src/middleware": {
+   "arquivos": 1,
+   "linhas": 24
+  },
+  "src/pages": {
+   "arquivos": 98,
+   "linhas": 24707
+  },
+  "src/plugins": {
+   "arquivos": 4,
+   "linhas": 287
+  },
+  "src/routes": {
+   "arquivos": 5,
+   "linhas": 1207
+  },
+  "src/services": {
+   "arquivos": 25,
+   "linhas": 2684
+  },
+  "src/stores": {
+   "arquivos": 1,
+   "linhas": 32
+  },
+  "src/test": {
+   "arquivos": 1,
+   "linhas": 114
+  },
+  "src/types": {
+   "arquivos": 26,
+   "linhas": 1980
+  },
+  "src/utils": {
+   "arquivos": 18,
+   "linhas": 1933
+  },
+  "supabase/functions": {
+   "arquivos": 342,
+   "linhas": 27675
+  },
+  "tests/e2e": {
+   "arquivos": 13,
+   "linhas": 1338
+  },
+  "vite.config.ts": {
+   "arquivos": 1,
+   "linhas": 203
+  },
+  "vitest.config.ts": {
+   "arquivos": 1,
+   "linhas": 51
+  }
+ },
+ "maiores_arquivos": [
+  {
+   "arquivo": "src/integrations/supabase/types.ts",
+   "linhas": 6034
+  },
+  {
+   "arquivo": "scripts/regras_negocio/generate.py",
+   "linhas": 2138
+  },
+  {
+   "arquivo": "scripts/supabase_snapshot/snapshot.py",
+   "linhas": 1791
+  },
+  {
+   "arquivo": "scripts/db-audit/aplicar-pendentes.mjs",
+   "linhas": 1397
+  },
+  {
+   "arquivo": "supabase/functions/_shared/schemas.ts",
+   "linhas": 1169
+  },
+  {
+   "arquivo": "scripts/graphify-local.mjs",
+   "linhas": 1076
+  },
+  {
+   "arquivo": "scripts/automation.mjs",
+   "linhas": 992
+  },
+  {
+   "arquivo": "src/features/quality/pages/FormularioTriagem.tsx",
+   "linhas": 925
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linhas": 924
+  },
+  {
+   "arquivo": "scripts/seed-others-v3.cjs",
+   "linhas": 815
+  },
+  {
+   "arquivo": "scripts/maintenance/lib.mjs",
+   "linhas": 783
+  },
+  {
+   "arquivo": "supabase/functions/reports/index.ts",
+   "linhas": 750
+  },
+  {
+   "arquivo": "src/components/ui/sidebar.tsx",
+   "linhas": 735
+  },
+  {
+   "arquivo": "scripts/seed-others-v2.cjs",
+   "linhas": 723
+  },
+  {
+   "arquivo": "scripts/maintenance/run.mjs",
+   "linhas": 720
+  },
+  {
+   "arquivo": "src/features/quality/pages/TriagemPage.tsx",
+   "linhas": 712
+  },
+  {
+   "arquivo": "src/pages/Romaneios.tsx",
+   "linhas": 683
+  },
+  {
+   "arquivo": "scripts/seed-others.cjs",
+   "linhas": 679
+  },
+  {
+   "arquivo": "src/features/inventory/pages/EstoquePage.tsx",
+   "linhas": 668
+  },
+  {
+   "arquivo": "src/features/quality/pages/DashboardTriador.tsx",
+   "linhas": 662
+  },
+  {
+   "arquivo": "src/pages/Relatorios.tsx",
+   "linhas": 650
+  },
+  {
+   "arquivo": "src/pages/admin/AutomacoesPage.tsx",
+   "linhas": 619
+  },
+  {
+   "arquivo": "src/features/receiving/pages/RecebimentoPage.tsx",
+   "linhas": 594
+  },
+  {
+   "arquivo": "src/pages/admin/AuditoriaCriticaPage.tsx",
+   "linhas": 572
+  },
+  {
+   "arquivo": "src/pages/Armazenamento.tsx",
+   "linhas": 565
+  }
+ ],
+ "qualidade": {
+  "any": 419,
+  "console_log": 371,
+  "ts_ignore": 0,
+  "eslint_disable": 1,
+  "todos": 7,
+  "arquivos_acima_500_linhas": 31
+ },
+ "todos": [
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linha": 188,
+   "tipo": "TODO",
+   "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(line); if (m) todos.push({ linha: ln, tipo: m[1], text"
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linha": 222,
+   "tipo": "TODO",
+   "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(l); return m ? { linha: i + 1, tipo: m[1], texto: m[2]"
+  },
+  {
+   "arquivo": "scripts/migrations-todo-check.mjs",
+   "linha": 6,
+   "tipo": "TODO",
+   "texto": "/FIXME/XXX/HACK/PENDING) em"
+  },
+  {
+   "arquivo": "scripts/migrations-todo-check.mjs",
+   "linha": 9,
+   "tipo": "TODO",
+   "texto": "in ...\") são"
+  },
+  {
+   "arquivo": "scripts/migrations-todo-check.mjs",
+   "linha": 17,
+   "tipo": "TODO",
+   "texto": "|FIXME|XXX|HACK|PENDING)\\b/;"
+  },
+  {
+   "arquivo": "scripts/migrations-todo-check.mjs",
+   "linha": 47,
+   "tipo": "TODO",
+   "texto": "residual acionável.`);"
+  },
+  {
+   "arquivo": "scripts/regras_negocio/generate.py",
+   "linha": 570,
+   "tipo": "TODO",
+   "texto": "\", \"http\", \"import\")) and \"://\" not in c:"
+  }
+ ],
+ "alertas": {
+  "rotas_sem_arquivo": [],
+  "componentes_ambiguos": [],
+  "menu_sem_destino": [],
+  "edges_orfas": [
+   "abc-analysis",
+   "adjust-inventory",
+   "agv-dispatch",
+   "ai-assistant",
+   "ai-classification",
+   "ai-classify",
+   "ai-completion",
+   "ai-embedding",
+   "ai-sentiment",
+   "ai-summarize",
+   "ai-translate",
+   "alert-monitor",
+   "alert-pending-orders",
+   "alert-productivity",
+   "alert-quality",
+   "alert-sla-breach",
+   "alert-stock-low",
+   "alerta-divergencia-fornecedor",
+   "analytics",
+   "audit-log",
+   "auth-2fa-setup",
+   "auth-2fa-verify",
+   "auth-change-password",
+   "auth-login",
+   "auth-logout",
+   "auth-refresh-token",
+   "auth-register",
+   "auth-reset-password",
+   "auth-session-list",
+   "auth-session-revoke",
+   "auth-social-login",
+   "auth-verify-email",
+   "backend-health",
+   "backup-database",
+   "batch-processor",
+   "boleto-generate",
+   "broadcast-event",
+   "bulk-delete",
+   "bulk-insert",
+   "bulk-update",
+   "bulk-upsert",
+   "cache",
+   "cache-invalidate",
+   "calculate-kpis",
+   "calculate-shipping",
+   "cancel-order",
+   "carrier-book",
+   "carrier-cancel",
+   "carrier-label",
+   "carrier-quote",
+   "carrier-quote-correios",
+   "carrier-quote-jadlog",
+   "carrier-rates-cache",
+   "carrier-webhooks",
+   "check-reorder",
+   "cleanup-old-data",
+   "cleanup-sessions",
+   "complete-job",
+   "create-customer",
+   "create-lot",
+   "create-payment-intent",
+   "create-purchase-order",
+   "create-sales-order",
+   "create-shipment",
+   "create-subscription",
+   "cron-daily",
+   "cron-weekly",
+   "cte-import",
+   "cycle-count",
+   "danfe-generate",
+   "dashboard-stats",
+   "data-migration",
+   "db-alert-monitor",
+   "delete-file",
+   "demand-forecast",
+   "download-file",
+   "edi-process",
+   "expiration-check",
+   "export-data",
+   "export-pdf",
+   "export-products",
+   "external-db-bridge",
+   "function-slots",
+   "generate-barcode",
+   "generate-csv",
+   "generate-excel",
+   "generate-pdf-report",
+   "generate-pick-list",
+   "generate-putaway-list",
+   "generate-report",
+   "generate-sku",
+   "gerar-desafios-diarios",
+   "get-permissions",
+   "health",
+   "health-check",
+   "import-csv",
+   "import-data",
+   "import-products",
+   "integration-accounting",
+   "integration-amazon",
+   "integration-correios",
+   "integration-ecommerce",
+   "integration-erp",
+   "integration-ifood",
+   "integration-marketplace",
+   "integration-mercado-livre",
+   "integration-rappi",
+   "integration-sap",
+   "integration-totvs",
+   "inventory-batch-adjust",
+   "inventory-count",
+   "inventory-reconcile",
+   "inventory-release",
+   "inventory-reserve",
+   "inventory-snapshot",
+   "inventory-sync",
+   "inventory-transfer",
+   "inventory-valuation",
+   "invoice-generate",
+   "kpi-calculator",
+   "label-print",
+   "location-utilization",
+   "lot-tracking",
+   "merge-pdfs",
+   "metrics",
+   "nfe-cancel",
+   "nfe-correct",
+   "nfe-distribution",
+   "nfe-manifest",
+   "nfe-process",
+   "nfe-validate",
+   "notification-email",
+   "notification-push",
+   "notification-sms",
+   "notification-whatsapp",
+   "notifications",
+   "notify-slack",
+   "notify-user",
+   "packing-cancel",
+   "packing-confirm",
+   "packing-repack",
+   "packing-split",
+   "packing-start",
+   "parse-excel",
+   "parse-pdf",
+   "payment-create",
+   "picking-assign",
+   "picking-batch",
+   "picking-cancel",
+   "picking-confirm",
+   "picking-optimize",
+   "picking-skip",
+   "picking-split",
+   "pix-generate",
+   "print-label",
+   "process-queue",
+   "process-sales-order",
+   "push-notification",
+   "quality-inspection",
+   "queue-add",
+   "queue-job",
+   "queue-process",
+   "queue-retry",
+   "rate-limit",
+   "rate-limiter",
+   "receive-purchase-order",
+   "receiving-cancel",
+   "receiving-confirm",
+   "receiving-create",
+   "receiving-inspect",
+   "receiving-putaway",
+   "receiving-reject",
+   "register-serial",
+   "release-stock",
+   "reorder-suggestions",
+   "report-custom",
+   "report-daily",
+   "report-export-excel",
+   "report-export-pdf",
+   "report-inventory",
+   "report-inventory-accuracy",
+   "report-monthly",
+   "report-picking-performance",
+   "report-receiving",
+   "report-shipping",
+   "report-supplier-performance",
+   "report-turnover",
+   "report-valuation",
+   "report-weekly",
+   "reserve-stock",
+   "return-order",
+   "scan-barcode",
+   "schedule-task",
+   "scheduler-cleanup",
+   "scheduler-daily-tasks",
+   "scheduler-reports",
+   "scheduler-sync",
+   "search-locations",
+   "search-orders",
+   "search-products",
+   "send-email",
+   "send-push",
+   "send-sms",
+   "send-whatsapp",
+   "shipping-cancel",
+   "shipping-label",
+   "shipping-manifest",
+   "shipping-pod",
+   "shipping-rate",
+   "shipping-track-webhook",
+   "simulation-test",
+   "stock-movement",
+   "stripe-webhook",
+   "sync-external-api",
+   "sync-inventory",
+   "tests",
+   "track-shipment",
+   "transfer-stock",
+   "upload-file",
+   "upload-image",
+   "upload-multiple",
+   "validate-data",
+   "validate-ean",
+   "warehouse-metrics",
+   "wave-cancel",
+   "wave-merge",
+   "wave-optimize",
+   "wave-planning",
+   "wave-release",
+   "wave-split",
+   "webhook-handler",
+   "webhook-receiver"
+  ],
+  "edges_chamadas_sem_pasta": [
+   "contrato"
+  ],
+  "tabelas_sem_rls": [],
+  "tabelas_usadas_sem_definicao": [
+   "backups"
+  ],
+  "tabelas_com_drift_migration_vs_types": [
+   "agv_devices",
+   "agv_missions",
+   "ajustes_estoque",
+   "alertas_config",
+   "alertas_historico",
+   "aprovacoes_movimentacao",
+   "armazens",
+   "audit_log",
+   "categorias",
+   "checkpoints_zona",
+   "clientes",
+   "comprovantes_entrega",
+   "conquistas_definicoes",
+   "conquistas_usuarios",
+   "custodia_transferencias",
+   "desafios_diarios",
+   "desafios_usuarios",
+   "entity_versions",
+   "estoque_posicao",
+   "eventos_picking",
+   "eventos_triagem",
+   "feature_flags",
+   "fornecedor_scores",
+   "gamificacao_loja",
+   "gamificacao_transacoes",
+   "gamificacao_usuarios",
+   "inspecoes_qualidade",
+   "integration_logs",
+   "inventario_ciclos",
+   "inventario_config",
+   "inventario_contagens",
+   "inventory_lots",
+   "locations",
+   "lot_movements",
+   "lotes",
+   "metas_kpi",
+   "metricas_dashboard",
+   "metricas_operacionais",
+   "nfe_documents",
+   "nfe_items",
+   "notificacoes",
+   "ocorrencias_perda",
+   "ondas_separacao",
+   "order_items",
+   "orders",
+   "pick_orders",
+   "posicao_status_log",
+   "posicoes_estoque",
+   "products",
+   "produtividade_operador",
+   "produtos",
+   "profiles",
+   "purchase_orders",
+   "putaway_orders",
+   "quality_inspections",
+   "rastreamento_historico",
+   "receiving_items",
+   "receivings",
+   "recuperacao_materiais",
+   "regras_ponto_pedido",
+   "relatorios_agendados",
+   "reorder_suggestions",
+   "romaneio_itens",
+   "romaneios",
+   "saved_filters",
+   "serial_numbers",
+   "setores_checkpoint",
+   "shipments",
+   "stock_alerts",
+   "stock_movements",
+   "streaks_historico",
+   "streaks_usuarios",
+   "suppliers",
+   "system_settings",
+   "tarefas",
+   "trocas_devolucoes",
+   "xp_historico"
+  ],
+  "rpcs_sem_definicao": [],
+  "componentes_orfaos": [
+   "src/components/a11y/FocusScope.tsx",
+   "src/components/a11y/LiveRegion.tsx",
+   "src/components/a11y/VisuallyHidden.tsx",
+   "src/components/armazenamento/PosicaoStatusBadge.tsx",
+   "src/components/auth/PasswordStrengthMeter.tsx",
+   "src/components/charts/Funnel.tsx",
+   "src/components/charts/Gauge.tsx",
+   "src/components/charts/Heatmap.tsx",
+   "src/components/charts/Radar.tsx",
+   "src/components/charts/RadialBar.tsx",
+   "src/components/charts/Sankey.tsx",
+   "src/components/charts/Sparkline.tsx",
+   "src/components/charts/Treemap.tsx",
+   "src/components/common/ErrorFallback.tsx",
+   "src/components/common/LoadingSpinner.tsx",
+   "src/components/common/OnlineIndicator.tsx",
+   "src/components/common/SavedFiltersManager.tsx",
+   "src/components/common/SearchInput.tsx",
+   "src/components/common/SkeletonLoader.tsx",
+   "src/components/common/UnsavedChangesDialog.tsx",
+   "src/components/conferencia/AssinaturaConferenciaDialog.tsx",
+   "src/components/dashboard/QuickActionButton.tsx",
+   "src/components/data/BulkActionsBar.tsx",
+   "src/components/data/CalendarFull.tsx",
+   "src/components/data/DataGrid.tsx",
+   "src/components/data/DataImporter.tsx",
+   "src/components/data/DataTable.tsx",
+   "src/components/data/EditableTable.tsx",
+   "src/components/data/ExportDropdown.tsx",
+   "src/components/data/Gallery.tsx",
+   "src/components/data/ImageZoom.tsx",
+   "src/components/data/InfiniteScroll.tsx",
+   "src/components/data/InfoItem.tsx",
+   "src/components/data/Lightbox.tsx",
+   "src/components/data/PivotTable.tsx",
+   "src/components/data/Timeline.tsx",
+   "src/components/data/TreeTable.tsx",
+   "src/components/data/TreeView.tsx",
+   "src/components/data/VirtualGrid.tsx",
+   "src/components/data/VirtualList.tsx",
+   "src/components/display/AvatarGroup.tsx",
+   "src/components/display/Blockquote.tsx",
+   "src/components/display/Clock.tsx",
+   "src/components/display/CodeBlock.tsx",
+   "src/components/display/CompanyCard.tsx",
+   "src/components/display/Counter.tsx",
+   "src/components/display/Highlight.tsx",
+   "src/components/display/Kbd.tsx",
+   "src/components/display/QRCode.tsx",
+   "src/components/display/Stat.tsx",
+   "src/components/display/StatCard.tsx",
+   "src/components/display/Timeline.tsx",
+   "src/components/display/UserCard.tsx",
+   "src/components/dnd/Draggable.tsx",
+   "src/components/dnd/DragHandle.tsx",
+   "src/components/dnd/Droppable.tsx",
+   "src/components/dnd/KanbanBoard.tsx",
+   "src/components/ExportDropdown.tsx",
+   "src/components/feedback/Banner.tsx",
+   "src/components/feedback/Celebration.tsx",
+   "src/components/feedback/EmptyState.tsx",
+   "src/components/feedback/LoadingOverlay.tsx",
+   "src/components/feedback/Message.tsx",
+   "src/components/filters/FilterBar.tsx",
+   "src/components/gamificacao/ConquistaNotificacoes.tsx",
+   "src/components/gamificacao/StreakIndicator.tsx",
+   "src/components/ia/PrevisaoDemandaIA.tsx",
+   "src/components/InfiniteScrollList.tsx",
+   "src/components/inventario/StatusCicloCard.tsx",
+   "src/components/kanban/KanbanCard.tsx",
+   "src/components/kpis/AlertIndicator.tsx",
+   "src/components/kpis/KPITrendIndicator.tsx",
+   "src/components/layout/AspectRatio.tsx",
+   "src/components/layout/Breadcrumbs.tsx",
+   "src/components/layout/Divider.tsx",
+   "src/components/layout/Flex.tsx",
+   "src/components/layout/header/Header.tsx",
+   "src/components/layout/Masonry.tsx",
+   "src/components/layout/MobileNavigation.tsx",
+   "src/components/layout/PageContainer.tsx",
+   "src/components/layout/PageHeader.tsx",
+   "src/components/layout/ResizablePanel.tsx",
+   "src/components/layout/ScrollAreaCustom.tsx",
+   "src/components/layout/SidebarContent.tsx",
+   "src/components/layout/Space.tsx",
+   "src/components/layout/SplitPane.tsx",
+   "src/components/layout/Stack.tsx",
+   "src/components/movimentacao/MovimentacaoDetalhesForm.tsx",
+   "src/components/movimentacao/MovimentacaoHistorico.tsx",
+   "src/components/movimentacao/MovimentacaoTipoSelector.tsx",
+   "src/components/navigation/ContextMenu.tsx",
+   "src/components/navigation/Navbar.tsx",
+   "src/components/navigation/Spotlight.tsx",
+   "src/components/navigation/Stepper.tsx",
+   "src/components/navigation/Steps.tsx",
+   "src/components/navigation/Wizard.tsx",
+   "src/components/NavLink.tsx",
+   "src/components/onboarding/OnboardingTour.tsx",
+   "src/components/produtos/ProductCardAvancado.tsx",
+   "src/components/produtos/ProdutosList.tsx",
+   "src/components/rastreabilidade/RastreabilidadeKPIs.tsx",
+   "src/components/relatorios/ReportFilters.tsx",
+   "src/components/security/PasskeySettings.tsx",
+   "src/components/ui/accordion-custom.tsx",
+   "src/components/ui/avatar-group.tsx",
+   "src/components/ui/breadcrumb.tsx",
+   "src/components/ui/carousel.tsx",
+   "src/components/ui/chart.tsx",
+   "src/components/ui/context-menu.tsx",
+   "src/components/ui/countdown.tsx",
+   "src/components/ui/data-table-advanced.tsx",
+   "src/components/ui/data-table.tsx",
+   "src/components/ui/date-range-picker.tsx",
+   "src/components/ui/date-time-picker.tsx",
+   "src/components/ui/drawer.tsx",
+   "src/components/ui/editor/RichTextEditor.tsx",
+   "src/components/ui/file-upload.tsx",
+   "src/components/ui/filter-panel.tsx",
+   "src/components/ui/hover-card.tsx",
+   "src/components/ui/input-otp.tsx",
+   "src/components/ui/loading-patterns.tsx",
+   "src/components/ui/loading-spinner.tsx",
+   "src/components/ui/menubar.tsx",
+   "src/components/ui/modal.tsx",
+   "src/components/ui/navigation-menu.tsx",
+   "src/components/ui/pagination.tsx",
+   "src/components/ui/progress-steps.tsx",
+   "src/components/ui/search-input.tsx",
+   "src/components/ui/sidebar.tsx",
+   "src/components/ui/stats-card.tsx",
+   "src/components/ui/tabs-custom.tsx",
+   "src/components/ui/timeline.tsx",
+   "src/components/ui/toggle-group.tsx",
+   "src/components/ui/tooltip-icon.tsx",
+   "src/components/wms/BarcodeDisplay.tsx",
+   "src/components/wms/BatchInfo.tsx",
+   "src/components/wms/BinGrid.tsx",
+   "src/components/wms/CarrierLogo.tsx",
+   "src/components/wms/CycleCountCard.tsx",
+   "src/components/wms/InventoryCard.tsx",
+   "src/components/wms/LocationPicker.tsx",
+   "src/components/wms/PackingSlip.tsx",
+   "src/components/wms/PickList.tsx",
+   "src/components/wms/ProductCard.tsx",
+   "src/components/wms/PutawayList.tsx",
+   "src/components/wms/QualityStatus.tsx",
+   "src/components/wms/ReorderAlert.tsx",
+   "src/components/wms/SerialNumber.tsx",
+   "src/components/wms/ShipmentTracker.tsx",
+   "src/components/wms/StockLevelIndicator.tsx",
+   "src/components/wms/WarehouseMap.tsx",
+   "src/features/inventory/components/EstoqueToolbar.tsx",
+   "src/features/inventory/components/WarehouseMap.tsx",
+   "src/features/quality/components/TriagemTimer.tsx",
+   "src/hooks/useFormContext.tsx"
+  ],
+  "componentes_com_nome_duplicado": [
+   "Alert",
+   "AvatarGroup",
+   "Breadcrumbs",
+   "BulkActionsBar",
+   "CardSkeleton",
+   "ContextMenu",
+   "DashboardSkeleton",
+   "DataImporter",
+   "DataTable",
+   "DateRangePicker",
+   "DateTimePicker",
+   "EmptyState",
+   "ErrorState",
+   "ExportButton",
+   "ExportDropdown",
+   "FileUpload",
+   "FormField",
+   "FormSkeleton",
+   "Header",
+   "InventoryStats",
+   "KPICard",
+   "KanbanBoard",
+   "KanbanColumn",
+   "ListSkeleton",
+   "LoadingSpinner",
+   "MobileNavigation",
+   "PageHeader",
+   "PrevisaoDemandaIA",
+   "RadioGroup",
+   "RichTextEditor",
+   "SavedFiltersDropdown",
+   "ScrollArea",
+   "SearchInput",
+   "Sidebar",
+   "SidebarContent",
+   "SidebarHeader",
+   "Skeleton",
+   "Sparkline",
+   "StatCard",
+   "StatusBadge",
+   "TableSkeleton",
+   "Timeline",
+   "UserMenu",
+   "VersionHistory",
+   "WarehouseMap"
+  ],
+  "scripts_orfaos": [],
+  "env_usadas_nao_declaradas": [
+   "DEV",
+   "MODE",
+   "PROD",
+   "VITE_PUBLIC_SITE_URL"
+  ],
+  "ciclos_de_import": 2,
+  "possiveis_segredos_no_codigo": [
+   "supabase/functions/health-check/index.test.ts:10"
+  ]
+ },
+ "erros_do_gerador": []
+}
