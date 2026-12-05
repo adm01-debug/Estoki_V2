@@ -11,6 +11,14 @@ import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 const AMAZON_SP_API_BASE = "https://sellingpartnerapi-na.amazon.com";
 
+function escapeXml(v: string): string {
+  return v
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
@@ -68,19 +76,88 @@ serve(async (req) => {
         result = await readUpstream(itemsResp, "get_order_items");
         break;
 
-      case "update_inventory":
+      case "update_inventory": {
         if (!data?.sku || data?.quantity === undefined) {
-          throw new Error("sku e quantity são obrigatórios");
+          throw new Error("sku e quantity sao obrigatorios");
         }
-        // Amazon usa feeds para atualização de inventário
-        const feedContent = `sku\tquantity\n${data.sku}\t${data.quantity}`;
+        // Amazon SP-API so aceita estoque por feed: createFeedDocument -> PUT do conteudo -> createFeed.
+        // Antes esta acao devolvia um objeto inventado ("status: queued") sem falar com a Amazon.
+        const feedType = "POST_INVENTORY_AVAILABILITY_DATA";
+        const xml =
+          '<?xml version="1.0" encoding="utf-8"?>\n' +
+          '<AmazonEnvelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="amzn-envelope.xsd">' +
+          "<Header><DocumentVersion>1.01</DocumentVersion><MerchantIdentifier>" +
+          escapeXml(String(data.seller_id ?? credentials.seller_id ?? "")) +
+          "</MerchantIdentifier></Header>" +
+          "<MessageType>Inventory</MessageType><Message>" +
+          "<MessageID>1</MessageID><OperationType>Update</OperationType>" +
+          `<Inventory><SKU>${escapeXml(String(data.sku))}</SKU><Quantity>${Number(data.quantity)}</Quantity></Inventory>` +
+          "</Message></AmazonEnvelope>";
+
+        const docResp = await fetchExterno(`${AMAZON_SP_API_BASE}/feeds/2021-06-30/documents`, {
+          servico: "amazon",
+          timeoutMs: 20000,
+          falharEmErroHttp: false,
+          method: "POST",
+          headers,
+          body: JSON.stringify({ contentType: "text/xml; charset=UTF-8" }),
+        });
+        const doc = (await readUpstream(docResp, "create_feed_document")) as {
+          feedDocumentId?: string;
+          url?: string;
+        };
+        if (!doc?.feedDocumentId || !doc?.url) {
+          throw new Error("Amazon nao devolveu feedDocumentId/url para o feed de estoque");
+        }
+
+        const upload = await fetchExterno(doc.url, {
+          servico: "amazon-s3",
+          timeoutMs: 30000,
+          falharEmErroHttp: false,
+          method: "PUT",
+          headers: { "Content-Type": "text/xml; charset=UTF-8" },
+          body: xml,
+        });
+        if (!upload.ok) {
+          throw new UpstreamError(
+            upload.status,
+            await upload.text().catch(() => ""),
+            "upload_feed_document"
+          );
+        }
+
+        const feedResp = await fetchExterno(`${AMAZON_SP_API_BASE}/feeds/2021-06-30/feeds`, {
+          servico: "amazon",
+          timeoutMs: 20000,
+          falharEmErroHttp: false,
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            feedType,
+            marketplaceIds: [marketplace_id],
+            inputFeedDocumentId: doc.feedDocumentId,
+          }),
+        });
+        const feed = (await readUpstream(feedResp, "create_feed")) as { feedId?: string };
+        if (!feed?.feedId) throw new Error("Amazon nao devolveu feedId ao criar o feed de estoque");
         result = {
-          feed_type: "POST_INVENTORY_AVAILABILITY_DATA",
-          content: feedContent,
-          status: "queued",
-          message: "Feed queued for processing",
+          feed_id: feed.feedId,
+          feed_type: feedType,
+          sku: data.sku,
+          quantity: Number(data.quantity),
         };
         break;
+      }
+
+      case "get_feed": {
+        if (!data?.feed_id) throw new Error("feed_id e obrigatorio");
+        const feedStatusResp = await fetchExterno(
+          `${AMAZON_SP_API_BASE}/feeds/2021-06-30/feeds/${encodeURIComponent(String(data.feed_id))}`,
+          { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers }
+        );
+        result = await readUpstream(feedStatusResp, "get_feed");
+        break;
+      }
 
       case "list_catalog_items":
         const catalogResp = await fetchExterno(
