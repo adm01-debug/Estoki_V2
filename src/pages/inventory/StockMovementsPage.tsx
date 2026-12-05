@@ -42,8 +42,10 @@ import {
 } from "@/components/ui/select";
 import { exportRowsToCSV } from "@/lib/export";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 export default function StockMovementsPage() {
+  const { t } = useTranslation();
   const { movimentacoes, loading } = useMovimentacoes();
   const [searchTerm, setSearchTerm] = useState("");
   // F231: filtro, exportacao, alternancia de visao e "ver detalhes" eram botoes sem handler.
@@ -118,14 +120,14 @@ export default function StockMovementsPage() {
               </div>
               <Select value={filtroTipo} onValueChange={setFiltroTipo}>
                 <SelectTrigger
-                  aria-label="Filtrar por tipo"
+                  aria-label={t("movimentacoes.filtrarPorTipo")}
                   className="h-10 w-44 rounded-xl border-border/40"
                 >
                   <Filter className="mr-2 h-4 w-4 shrink-0" />
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="todos">Todos os tipos</SelectItem>
+                  <SelectItem value="todos">{t("movimentacoes.todosTipos")}</SelectItem>
                   {tiposDisponiveis.map((tipo) => (
                     <SelectItem key={tipo} value={tipo}>
                       {tipo.replace(/_/g, " ")}
@@ -353,27 +355,39 @@ export default function StockMovementsPage() {
           {detalhe && (
             <dl className="space-y-4 px-4 pb-6 text-sm">
               <div>
-                <dt className="text-xs font-bold text-muted-foreground uppercase">Tipo</dt>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("movimentacoes.tipo")}
+                </dt>
                 <dd className="capitalize">{detalhe.tipo.replace(/_/g, " ")}</dd>
               </div>
               <div>
-                <dt className="text-xs font-bold text-muted-foreground uppercase">Quantidade</dt>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("movimentacoes.quantidade")}
+                </dt>
                 <dd>{detalhe.quantidade} unidades</dd>
               </div>
               <div>
-                <dt className="text-xs font-bold text-muted-foreground uppercase">Lote</dt>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("movimentacoes.lote")}
+                </dt>
                 <dd>{detalhe.lote_numero || "Sem lote"}</dd>
               </div>
               <div>
-                <dt className="text-xs font-bold text-muted-foreground uppercase">Posi??o</dt>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("movimentacoes.posicao")}
+                </dt>
                 <dd>{detalhe.localizacao || "Sem posi??o"}</dd>
               </div>
               <div>
-                <dt className="text-xs font-bold text-muted-foreground uppercase">Operador</dt>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("movimentacoes.operador")}
+                </dt>
                 <dd>{detalhe.operador_nome || "Sistema Automatizado"}</dd>
               </div>
               <div>
-                <dt className="text-xs font-bold text-muted-foreground uppercase">Descri??o</dt>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("movimentacoes.descricao")}
+                </dt>
                 <dd className="whitespace-pre-wrap">{detalhe.descricao || "Sem descri??o"}</dd>
               </div>
             </dl>

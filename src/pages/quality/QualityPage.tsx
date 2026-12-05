@@ -38,8 +38,10 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 export default function QualityPage() {
+  const { t } = useTranslation();
   const { inspections, isLoading, isError, refetch, submitInspection } = useQualityControl();
   const [searchTerm, setSearchTerm] = useState("");
   // F231: "Nova Inspecao" e "Ver Detalhes" eram botoes sem handler.
@@ -146,15 +148,15 @@ export default function QualityPage() {
   };
 
   return (
-    <AppLayout title="Controle de Qualidade" showBack>
+    <AppLayout title={t("qualidade.titulo")} showBack>
       <PageTransition>
         <div className="space-y-6 p-4 md:p-6">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
             <div className="relative max-w-md flex-1">
               <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                aria-label="Buscar por lote ou produto"
-                placeholder="Buscar por lote ou produto..."
+                aria-label={t("qualidade.buscarPorLoteOuProduto")}
+                placeholder={t("qualidade.buscarPorLoteOuProdutoPlaceholder")}
                 className="pl-9"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -168,7 +170,9 @@ export default function QualityPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Inspeções</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  {t("qualidade.totalInspecoes")}
+                </CardTitle>
                 <ClipboardCheck className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
@@ -178,7 +182,9 @@ export default function QualityPage() {
             </Card>
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Taxa de Aprovação</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  {t("qualidade.taxaAprovacao")}
+                </CardTitle>
                 <CheckCircle2 className="h-4 w-4 text-success" />
               </CardHeader>
               <CardContent>
@@ -192,7 +198,7 @@ export default function QualityPage() {
                     : 0}
                   %
                 </div>
-                <p className="text-xs text-muted-foreground">Geral do sistema</p>
+                <p className="text-xs text-muted-foreground">{t("qualidade.geralDoSistema")}</p>
               </CardContent>
             </Card>
             <Card>
@@ -211,7 +217,7 @@ export default function QualityPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Histórico de Inspeções</CardTitle>
+              <CardTitle>{t("qualidade.historicoInspecoes")}</CardTitle>
             </CardHeader>
             <CardContent>
               {isError ? (
@@ -272,20 +278,20 @@ export default function QualityPage() {
       >
         <DialogContent aria-describedby={undefined} className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Nova inspe??o de qualidade</DialogTitle>
+            <DialogTitle>{t("qualidade.novaInspecao")}</DialogTitle>
             <DialogDescription>
               Um lote reprovado passa automaticamente para o status de diverg?ncia.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCriarInspecao} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="ins-produto">Produto *</Label>
+              <Label htmlFor="ins-produto">{t("qualidade.produtoObrigatorio")}</Label>
               <Select
                 value={nova.produto_id}
                 onValueChange={(v) => setNova({ ...nova, produto_id: v, lote_id: "" })}
               >
                 <SelectTrigger id="ins-produto">
-                  <SelectValue placeholder="Selecione o produto..." />
+                  <SelectValue placeholder={t("qualidade.selecioneProduto")} />
                 </SelectTrigger>
                 <SelectContent>
                   {produtos.map((p) => (
@@ -297,7 +303,7 @@ export default function QualityPage() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ins-lote">Lote *</Label>
+              <Label htmlFor="ins-lote">{t("qualidade.loteObrigatorio")}</Label>
               <Select
                 value={nova.lote_id}
                 disabled={!nova.produto_id || lotesDoProduto.length === 0}
@@ -307,10 +313,10 @@ export default function QualityPage() {
                   <SelectValue
                     placeholder={
                       !nova.produto_id
-                        ? "Escolha o produto primeiro"
+                        ? t("qualidade.escolhaProdutoPrimeiro")
                         : lotesDoProduto.length === 0
-                          ? "Produto sem lote cadastrado"
-                          : "Selecione o lote..."
+                          ? t("qualidade.produtoSemLote")
+                          : t("qualidade.selecioneLote")
                     }
                   />
                 </SelectTrigger>
@@ -326,7 +332,7 @@ export default function QualityPage() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="ins-resultado">Resultado</Label>
+                <Label htmlFor="ins-resultado">{t("qualidade.resultado")}</Label>
                 <Select
                   value={nova.resultado}
                   onValueChange={(v) => setNova({ ...nova, resultado: v as typeof nova.resultado })}
@@ -335,14 +341,14 @@ export default function QualityPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="aprovado">Aprovado</SelectItem>
-                    <SelectItem value="condicional">Condicional</SelectItem>
-                    <SelectItem value="rejeitado">Rejeitado</SelectItem>
+                    <SelectItem value="aprovado">{t("qualidade.aprovado")}</SelectItem>
+                    <SelectItem value="condicional">{t("qualidade.condicional")}</SelectItem>
+                    <SelectItem value="rejeitado">{t("qualidade.rejeitado")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="ins-pontuacao">Pontua??o (0-100)</Label>
+                <Label htmlFor="ins-pontuacao">{t("qualidade.pontuacao")}</Label>
                 <Input
                   id="ins-pontuacao"
                   type="number"
@@ -355,7 +361,7 @@ export default function QualityPage() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ins-obs">Observa??es</Label>
+              <Label htmlFor="ins-obs">{t("qualidade.observacoes")}</Label>
               <Textarea
                 id="ins-obs"
                 value={nova.observacoes}
@@ -386,25 +392,35 @@ export default function QualityPage() {
           {detalhe && (
             <dl className="space-y-4 px-4 pb-6 text-sm">
               <div>
-                <dt className="text-xs font-bold text-muted-foreground uppercase">Produto</dt>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("qualidade.produto")}
+                </dt>
                 <dd>{detalhe.lote?.produto?.nome ?? "Produto desconhecido"}</dd>
               </div>
               <div>
-                <dt className="text-xs font-bold text-muted-foreground uppercase">Resultado</dt>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("qualidade.resultado")}
+                </dt>
                 <dd className="mt-1">{getStatusBadge(detalhe.resultado)}</dd>
               </div>
               <div>
-                <dt className="text-xs font-bold text-muted-foreground uppercase">Pontua??o</dt>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("qualidade.pontuacaoCurta")}
+                </dt>
                 <dd>{detalhe.pontuacao ?? 0}/100</dd>
               </div>
               <div>
-                <dt className="text-xs font-bold text-muted-foreground uppercase">Observa??es</dt>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("qualidade.observacoes")}
+                </dt>
                 <dd className="whitespace-pre-wrap">
                   {detalhe.observacoes?.trim() || "Nenhuma observa??o registrada."}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-bold text-muted-foreground uppercase">Fotos</dt>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("qualidade.fotos")}
+                </dt>
                 <dd>
                   {detalhe.fotos && detalhe.fotos.length > 0
                     ? `${detalhe.fotos.length} foto(s) anexada(s)`

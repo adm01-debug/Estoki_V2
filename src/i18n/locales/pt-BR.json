@@ -364,5 +364,45 @@
     "rotulo": "Links de atalho",
     "conteudoPrincipal": "Pular para conteúdo principal",
     "navegacao": "Pular para navegação"
+  },
+  "movimentacoes": {
+    "filtrarPorTipo": "Filtrar por tipo",
+    "todosTipos": "Todos os tipos",
+    "tipo": "Tipo",
+    "quantidade": "Quantidade",
+    "lote": "Lote",
+    "posicao": "Posição",
+    "operador": "Operador",
+    "descricao": "Descrição"
+  },
+  "perfil": {
+    "alterarSenha": "Alterar senha",
+    "novaSenha": "Nova senha",
+    "confirmarNovaSenha": "Confirmar nova senha"
+  },
+  "qualidade": {
+    "produtoObrigatorio": "Produto *",
+    "selecioneProduto": "Selecione o produto...",
+    "loteObrigatorio": "Lote *",
+    "escolhaProdutoPrimeiro": "Escolha o produto primeiro",
+    "produtoSemLote": "Produto sem lote cadastrado",
+    "selecioneLote": "Selecione o lote...",
+    "resultado": "Resultado",
+    "aprovado": "Aprovado",
+    "condicional": "Condicional",
+    "rejeitado": "Rejeitado",
+    "produto": "Produto",
+    "pontuacaoCurta": "Pontuação",
+    "observacoes": "Observações",
+    "fotos": "Fotos",
+    "titulo": "Controle de Qualidade",
+    "buscarPorLoteOuProduto": "Buscar por lote ou produto",
+    "buscarPorLoteOuProdutoPlaceholder": "Buscar por lote ou produto...",
+    "totalInspecoes": "Total Inspeções",
+    "taxaAprovacao": "Taxa de Aprovação",
+    "geralDoSistema": "Geral do sistema",
+    "historicoInspecoes": "Histórico de Inspeções",
+    "novaInspecao": "Nova inspeção de qualidade",
+    "pontuacao": "Pontuação (0-100)"
   }
 }

@@ -31,9 +31,11 @@ import {
   Calendar,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 export default function ProfilePage() {
+  const { t } = useTranslation();
   const { profile, role, user, signOut, updateProfile } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [nome, setNome] = useState(profile?.nome || "");
@@ -440,14 +442,14 @@ export default function ProfilePage() {
       >
         <DialogContent aria-describedby={undefined} className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Alterar senha</DialogTitle>
+            <DialogTitle>{t("perfil.alterarSenha")}</DialogTitle>
             <DialogDescription>
               A nova senha passa a valer imediatamente em todos os dispositivos.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAlterarSenha} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="nova-senha">Nova senha</Label>
+              <Label htmlFor="nova-senha">{t("perfil.novaSenha")}</Label>
               <Input
                 id="nova-senha"
                 type="password"
@@ -459,7 +461,7 @@ export default function ProfilePage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirmar-senha">Confirmar nova senha</Label>
+              <Label htmlFor="confirmar-senha">{t("perfil.confirmarNovaSenha")}</Label>
               <Input
                 id="confirmar-senha"
                 type="password"
