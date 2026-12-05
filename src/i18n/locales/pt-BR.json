@@ -158,7 +158,10 @@
     "pending": "Pendente",
     "inProgress": "Em Andamento",
     "completed": "Concluído",
-    "rejected": "Rejeitado"
+    "rejected": "Rejeitado",
+    "manualLabel": "Leitor USB ou digitação manual",
+    "manualPlaceholder": "Bipe ou digite o código",
+    "manualSubmit": "Ler código"
   },
   "sorting": {
     "title": "Triagem",

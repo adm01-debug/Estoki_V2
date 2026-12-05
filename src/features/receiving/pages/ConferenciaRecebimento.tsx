@@ -38,6 +38,15 @@ import { useDraft } from "@/hooks/useDraft";
 import { flowFinish, flowStart, flowStep } from "@/lib/flowTelemetry";
 import { Recebimento, TipoEmbalagem, VolumeData } from "@/components/conferencia/types";
 import { Mic, MicOff, Printer } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { BarcodeScanner } from "@/components/scanner/BarcodeScanner";
+import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 
 export default function ConferenciaRecebimento() {
   const { id } = useParams<{ id: string }>();
@@ -61,7 +70,11 @@ export default function ConferenciaRecebimento() {
   const [locationScanned, setLocationScanned] = useState(validacaoFeita);
   const [posicaoDestinoId, setPosicaoDestinoId] = useState<string | null>(null);
   const [volumes, setVolumes] = useState<VolumeData[]>([]);
-  const [voiceActive, setVoiceActive] = useState(false);
+  // F344: o botao de scan so virava um booleano. Agora abre o leitor real e o codigo lido
+  // e comparado com o SKU/EAN do produto do lote e com o codigo da posicao.
+  const [scannerAlvo, setScannerAlvo] = useState<"produto" | "posicao" | null>(null);
+  const [codigoProdutoLido, setCodigoProdutoLido] = useState<string | null>(null);
+  const [codigoPosicaoLido, setCodigoPosicaoLido] = useState<string | null>(null);
   const [hasChanges, setHasChanges] = useState(false);
   const [concluida, setConcluida] = useState(false);
 
@@ -141,26 +154,101 @@ export default function ConferenciaRecebimento() {
     }
   }, [id, recebimentos]);
 
-  const handleScanItem = () => {
-    setItemScanned(true);
-    toast({ title: "Item Validado", description: "Código do produto conferido com sucesso." });
-  };
+  const confirmarCodigoProduto = useCallback(
+    async (codigo: string) => {
+      const lido = codigo.trim();
+      if (!lido || !recebimento?.produto_id) {
+        toast({
+          title: "Não foi possível validar",
+          description: "Lote sem produto vinculado para conferência.",
+          variant: "destructive",
+        });
+        return;
+      }
 
-  const handleScanLocation = async () => {
-    try {
-      const { data } = await supabase
-        .from("posicoes_estoque")
-        .select("id")
-        .eq("status", "livre")
-        .limit(1)
+      const { data: produto, error } = await supabase
+        .from("produtos")
+        .select("sku, barcode")
+        .eq("id", recebimento.produto_id)
         .maybeSingle();
-      if (data?.id) setPosicaoDestinoId(data.id);
-    } catch {
-      // posicaoDestinoId remains null; estoque_posicao upsert will be skipped
-    }
-    setLocationScanned(true);
-    toast({ title: "Local Validado", description: "Posicao de destino confirmada." });
-  };
+
+      if (error || !produto) {
+        toast({
+          title: "Não foi possível validar",
+          description: "Produto do lote não encontrado. Verifique a conexão e tente de novo.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const esperados = [produto.sku, produto.barcode]
+        .filter((v): v is string => Boolean(v))
+        .map((v) => v.trim().toUpperCase());
+      if (!esperados.length) {
+        setCodigoProdutoLido(lido);
+        setItemScanned(true);
+        toast({
+          title: "Item Validado",
+          description: "Produto sem SKU/EAN cadastrado: código registrado na conferência.",
+        });
+        return;
+      }
+
+      if (!esperados.includes(lido.toUpperCase())) {
+        toast({
+          title: "Código não corresponde ao produto",
+          description: `Lido "${lido}", esperado ${esperados.join(" ou ")}.`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      setCodigoProdutoLido(lido);
+      setItemScanned(true);
+      toast({ title: "Item Validado", description: "Código do produto conferido com sucesso." });
+    },
+    [recebimento?.produto_id, toast]
+  );
+
+  const confirmarCodigoPosicao = useCallback(
+    async (codigo: string) => {
+      const lido = codigo.trim();
+      if (!lido) return;
+
+      const { data: posicao, error } = await supabase
+        .from("posicoes_estoque")
+        .select("id, codigo, status")
+        .eq("codigo", lido)
+        .maybeSingle();
+
+      if (error || !posicao) {
+        toast({
+          title: "Posição não encontrada",
+          description: `Nenhuma posição com o código "${lido}".`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (posicao.status !== "livre" && posicao.status !== "ocupado") {
+        toast({
+          title: "Posição indisponível",
+          description: `A posição ${posicao.codigo} está ${posicao.status}.`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      setCodigoPosicaoLido(lido);
+      setPosicaoDestinoId(posicao.id);
+      setLocationScanned(true);
+      toast({
+        title: "Local Validado",
+        description: `Posição de destino ${posicao.codigo} confirmada.`,
+      });
+    },
+    [toast]
+  );
 
   const handleSalvar = async () => {
     if (!recebimento || !id) return;
@@ -192,7 +280,14 @@ export default function ConferenciaRecebimento() {
         .from("lotes")
         .update({
           quantidade_atual: quantidadeConferida,
-          observacoes_conferencia: observacoes,
+          // Prova de que o produto e a posicao foram lidos de verdade, nao apenas sinalizados.
+          observacoes_conferencia: [
+            observacoes,
+            codigoProdutoLido && `Scan produto: ${codigoProdutoLido}`,
+            codigoPosicaoLido && `Scan posicao: ${codigoPosicaoLido}`,
+          ]
+            .filter(Boolean)
+            .join(" | "),
           status: novoStatus,
           data_conferencia: new Date().toISOString(),
         })
@@ -239,19 +334,89 @@ export default function ConferenciaRecebimento() {
     }
   };
 
+  const {
+    transcript,
+    isListening,
+    start: iniciarVoz,
+    stop: pararVoz,
+    isSupported: vozSuportada,
+  } = useSpeechRecognition();
+
+  // F344: o "reconhecimento" era um setTimeout que inventava "50 unidades". Agora usa a Web
+  // Speech API de verdade: a quantidade dita (numero ou palavra) preenche o proximo volume
+  // pendente. Sem suporte no navegador o botao nao aparece.
+  const numeroDitado = useMemo(() => {
+    const texto = transcript
+      .toLowerCase()
+      .replace(/\b(adicionar|somar|contar|conferir|volume|caixa|unidades?)\b/g, " ")
+      .trim();
+    const digitos = texto.match(/\d+/);
+    if (digitos) return Number(digitos[0]);
+    const palavras: Record<string, number> = {
+      zero: 0,
+      um: 1,
+      uma: 1,
+      dois: 2,
+      duas: 2,
+      tres: 3,
+      quatro: 4,
+      cinco: 5,
+      seis: 6,
+      sete: 7,
+      oito: 8,
+      nove: 9,
+      dez: 10,
+      onze: 11,
+      doze: 12,
+      treze: 13,
+      quatorze: 14,
+      catorze: 14,
+      quinze: 15,
+      dezesseis: 16,
+      dezessete: 17,
+      dezoito: 18,
+      dezenove: 19,
+      vinte: 20,
+      trinta: 30,
+      quarenta: 40,
+      cinquenta: 50,
+      sessenta: 60,
+      setenta: 70,
+      oitenta: 80,
+      noventa: 90,
+      cem: 100,
+      cento: 100,
+    };
+    const achado = texto.split(/\s+/).find((t) => palavras[t] !== undefined);
+    return achado ? palavras[achado] : null;
+  }, [transcript]);
+
+  useEffect(() => {
+    if (!isListening || numeroDitado === null) return;
+    const alvo = volumes.find((v) => !v.conferido);
+    if (!alvo) {
+      pararVoz();
+      return;
+    }
+    pararVoz();
+    handleVolumeChange(alvo.id, numeroDitado);
+    toast({
+      title: "Quantidade reconhecida",
+      description: `Volume ${alvo.numero}: ${numeroDitado} unidade(s).`,
+    });
+    // handleVolumeChange e estavel o bastante: volumes e lidos a cada render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [transcript, isListening, numeroDitado, pararVoz]);
+
   const toggleVoice = () => {
-    if (!voiceActive) {
+    if (!isListening) {
+      iniciarVoz();
       toast({
         title: "Comando de Voz Ativado",
         description: "Diga a quantidade do volume (ex: 'Dez')",
       });
-      setVoiceActive(true);
-      // Simulando reconhecimento de voz
-      setTimeout(() => {
-        toast({ title: "Voz Detectada", description: "Identificado: 50 unidades" });
-      }, 2000);
     } else {
-      setVoiceActive(false);
+      pararVoz();
     }
   };
 
@@ -383,15 +548,17 @@ export default function ConferenciaRecebimento() {
             <p className="text-muted-foreground">{recebimento.fornecedor}</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button
-              aria-label={voiceActive ? "Desativar comando de voz" : "Ativar comando de voz"}
-              variant={voiceActive ? "default" : "outline"}
-              size="icon"
-              onClick={toggleVoice}
-              className={voiceActive ? "animate-pulse" : ""}
-            >
-              {voiceActive ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
-            </Button>
+            {vozSuportada && (
+              <Button
+                aria-label={isListening ? "Desativar comando de voz" : "Ativar comando de voz"}
+                variant={isListening ? "default" : "outline"}
+                size="icon"
+                onClick={toggleVoice}
+                className={isListening ? "animate-pulse" : ""}
+              >
+                {isListening ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+              </Button>
+            )}
             <Badge className={statusConfig[recebimento.status]?.color || "bg-muted"}>
               {statusConfig[recebimento.status]?.label || recebimento.status}
             </Badge>
@@ -415,7 +582,7 @@ export default function ConferenciaRecebimento() {
                     "h-12 justify-between px-4 transition-all",
                     itemScanned && "border-success/40 bg-success/20 text-success"
                   )}
-                  onClick={handleScanItem}
+                  onClick={() => setScannerAlvo("produto")}
                 >
                   <div className="flex items-center gap-2">
                     <QrCode className="h-5 w-5" />
@@ -429,7 +596,7 @@ export default function ConferenciaRecebimento() {
                     "h-12 justify-between px-4 transition-all",
                     locationScanned && "border-success/40 bg-success/20 text-success"
                   )}
-                  onClick={handleScanLocation}
+                  onClick={() => setScannerAlvo("posicao")}
                 >
                   <div className="flex items-center gap-2">
                     <QrCode className="h-5 w-5" />
@@ -519,6 +686,41 @@ export default function ConferenciaRecebimento() {
             volumesTotal={volumes.length}
           />
         )}
+
+        <Dialog
+          open={scannerAlvo !== null}
+          onOpenChange={(aberto) => !aberto && setScannerAlvo(null)}
+        >
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>
+                {scannerAlvo === "produto" ? "Escanear Produto" : "Escanear Posição"}
+              </DialogTitle>
+              <DialogDescription>
+                {scannerAlvo === "produto"
+                  ? "Aponte para o código SKU/EAN do produto do lote."
+                  : "Aponte para a etiqueta da posição de destino."}
+              </DialogDescription>
+            </DialogHeader>
+            {scannerAlvo === "produto" ? (
+              <BarcodeScanner
+                autoStart
+                onScan={(codigo) => {
+                  setScannerAlvo(null);
+                  void confirmarCodigoProduto(codigo);
+                }}
+              />
+            ) : (
+              <BarcodeScanner
+                autoStart
+                onScan={(codigo) => {
+                  setScannerAlvo(null);
+                  void confirmarCodigoPosicao(codigo);
+                }}
+              />
+            )}
+          </DialogContent>
+        </Dialog>
 
         {concluida ? (
           <ProximoItemFila
