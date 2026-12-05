@@ -47,7 +47,8 @@ jobs:
     runs-on: ubuntu-latest
     # Sem teto, um E2E travado prendia a fila por ate 6h (default do GitHub) e
     # bloqueava os runs seguintes. O normal medido e 21-26 min por run completo.
-    timeout-minutes: 30
+    # Com o routes-smoke (82 rotas) o run passou a ~30 min: teto subiu para 40.
+    timeout-minutes: 40
     needs: validate
     strategy:
       fail-fast: false
@@ -72,9 +73,10 @@ jobs:
 
       - name: Run Playwright tests (production build)
         run: npm run test:e2e:build
-        # 380 testes, 1 worker: a suíte sozinha já leva ~20 min (PR #480: "320 passed (19.8m)").
-        # Com 20 o step estourava no teste 377/380 (run 46632969787). O teto do job (30) continua.
-        timeout-minutes: 25
+        # Baseline historico (PR #480): '320 passed (19.8m)'. O routes-smoke somou
+        # 82 rotas e o total passou de ~380 para ~650 testes: o step estourava o
+        # teto de 25 min no teste 655 (run 47544058658). Teto do step: 35 (job: 40).
+        timeout-minutes: 35
         env:
           CI: "true"
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://ookjbflsnoefnsixrspc.supabase.co' }}
