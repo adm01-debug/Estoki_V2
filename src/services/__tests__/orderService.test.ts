@@ -78,3 +78,29 @@ describe("orderService.create", () => {
     expect(supabase.from).toHaveBeenCalledTimes(4);
   });
 });
+
+describe("orderService.getAll", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("F396: pede a contagem ao PostgREST e devolve total/totalPages reais", async () => {
+    const q = chain({ data: [{ id: "ped-1" }], error: null, count: 137 });
+    vi.mocked(supabase.from).mockReturnValue(q as never);
+
+    const resultado = await orderService.getAll({ page: 3, pageSize: 25 });
+
+    expect(q.select).toHaveBeenCalledWith(expect.any(String), { count: "planned" });
+    expect(resultado.total).toBe(137);
+    expect(resultado.totalPages).toBe(6);
+    expect(resultado.page).toBe(3);
+  });
+
+  it("F396: sem contagem devolvida pelo servidor, total cai para 0 em vez de NaN", async () => {
+    vi.mocked(supabase.from).mockReturnValue(
+      chain({ data: [], error: null, count: null }) as never
+    );
+
+    const resultado = await orderService.getAll();
+
+    expect(resultado).toMatchObject({ total: 0, totalPages: 0, page: 1, pageSize: 20 });
+  });
+});
