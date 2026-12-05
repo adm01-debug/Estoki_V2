@@ -11,7 +11,10 @@ import { NotificationProvider } from "@/contexts/NotificationContext";
 import { TransitionProvider } from "@/contexts/TransitionContext";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { KeyboardShortcuts } from "./KeyboardShortcuts";
+// F355: este arquivo foi apagado no U-041 (a lista de atalhos virou dado em
+// useNavigationShortcuts) e o import ficou apontando para o vazio — o `?` e o
+// Alt+/ nunca abriam nada. O painel e renderizado pelo AppLayout (lazy), entao
+// aqui so sobra o import morto.
 
 // Widgets não críticos para o primeiro paint — carregados sob demanda para
 // tirar o peso do bundle inicial (PWA prompts, telemetria).
@@ -56,7 +59,6 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
                 <TenantProvider>
                   <AppProvider>
                     <NotificationProvider>
-                      <KeyboardShortcuts />
                       <Sonner />
                       <Suspense fallback={null}>
                         <InstallPrompt />
