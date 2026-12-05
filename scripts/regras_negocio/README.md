@@ -18,7 +18,6 @@ O que **não** é daqui (cada fato tem um dono): schema real → snapshot do ban
 
 - `generate.py` — gerador (stdlib, ~0,3 s). `--profile regras` escreve só 07/10/11; `--schema-snapshot` faz o 06 apontar para o snapshot em vez de reconstruir.
 - `indice.py` — monta `00-INDEX.md` lendo o `manifest.json` de cada fonte (`--fonte "NOME=CAMINHO[@BRANCH]"`); fonte que vive em outra branch entra como "como ler" (git show / raw), sem inventar conteúdo.
-- `publish.sh` — publicação genérica (push / PR / branch derivada) para uso standalone em outros repos; **neste repo não é usado**: o job `publicar` do `contexto.yml` monta a branch `contexto` e o índice.
 - Workflow: job `regras` (+ `publicar`, que monta o índice) em `.github/workflows/contexto.yml`.
 
 O índice distingue `ok`, `parcial` (falha de coleta ou reaproveitamento), `não verificável` (manifest/relatório ilegível), `desatualizado` e fonte ausente.
