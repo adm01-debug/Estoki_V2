@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { QRScanner } from "@/components/scanner/QRScanner";
+import { lazy, Suspense, useState } from "react";
+const QRScanner = lazy(() =>
+  import("@/components/scanner/QRScanner").then((m) => ({ default: m.QRScanner }))
+);
 import {
   Dialog,
   DialogContent,
@@ -74,7 +76,9 @@ export function QuickScanner() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
               >
-                <QRScanner onScan={handleScan} className="w-full" />
+                <Suspense fallback={null}>
+                  <QRScanner onScan={handleScan} className="w-full" />
+                </Suspense>
               </motion.div>
             ) : (
               <motion.div

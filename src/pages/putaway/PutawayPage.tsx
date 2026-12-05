@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,7 +17,9 @@ import {
   Box,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { QRScanner } from "@/components/scanner/QRScanner";
+const QRScanner = lazy(() =>
+  import("@/components/scanner/QRScanner").then((m) => ({ default: m.QRScanner }))
+);
 import { usePutaway, PutawayTask } from "@/hooks/usePutaway";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -167,12 +169,14 @@ export default function PutawayPage() {
                   <DialogHeader>
                     <DialogTitle>Escanear Local de Destino</DialogTitle>
                   </DialogHeader>
-                  <QRScanner
-                    onScan={(data) => {
-                      setScannedLocation(data.trim());
-                      setScanOpen(false);
-                    }}
-                  />
+                  <Suspense fallback={null}>
+                    <QRScanner
+                      onScan={(data) => {
+                        setScannedLocation(data.trim());
+                        setScanOpen(false);
+                      }}
+                    />
+                  </Suspense>
                 </DialogContent>
               </Dialog>
 
