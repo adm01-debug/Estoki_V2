@@ -1161,6 +1161,22 @@ const PENDENCIAS = [
       "and conrelid = to_regclass('public.lotes') and confdeltype = 'r')",
     dependencias: [["public.lotes", "to_regclass('public.lotes') is not null"]],
   },
+  {
+    // 20261205120000 (F667): cron horario que chama a edge relatorios-agendados-enviar.
+    // Prova: o job existe em cron.job com o nome que a migration cria.
+    arquivo: "20261205120000_F667_relatorios-agendados-cron.sql",
+    nome: "relatorios_agendados_cron",
+    aplicado:
+      "exists (select 1 from cron.job where jobname = 'relatorios-agendados-enviar-hourly')",
+    dependencias: [],
+  },
+  {
+    // 20261205130000 (V11): cria o bucket backups, sem o qual o backup-database falha no upload.
+    arquivo: "20261205130000_V11_bucket_backups.sql",
+    nome: "bucket_backups",
+    aplicado: "exists (select 1 from storage.buckets where id = 'backups')",
+    dependencias: [],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
