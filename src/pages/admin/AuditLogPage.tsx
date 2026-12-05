@@ -1,5 +1,5 @@
 import { AuditoriaEnterpriseViewer } from "@/components/admin/AuditoriaEnterpriseViewer";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -50,8 +50,28 @@ import { VirtualizedTable } from "@/components/data/VirtualizedTable";
 import { ErrorState } from "@/components/common/AsyncStates";
 
 export default function AuditLogPage() {
-  const [filters, setFilters] = useState({ page: 1, pageSize: 100 });
-  const { logs, isLoading, isError, refetch, getStats } = useAuditLog(filters);
+  // F077: a tela ficava presa nos 100 eventos mais recentes. A busca por texto agora roda no
+  // servidor (debounce) e o rodape pagina sobre TODO o audit_log, nao sobre a pagina carregada.
+  const [page, setPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [termoBusca, setTermoBusca] = useState("");
+  const pageSize = 100;
+
+  useEffect(() => {
+    const timer = setTimeout(() => setTermoBusca(searchTerm.trim()), 400);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [termoBusca]);
+
+  const filters = useMemo(
+    () => ({ page, pageSize, user_email: termoBusca || undefined }),
+    [page, termoBusca]
+  );
+  const { logs, isLoading, isError, refetch, getStats, count } = useAuditLog(filters);
+  const totalPaginas = Math.max(1, Math.ceil(count / pageSize));
 
   const { exportData, isExporting } = useTableExport<AuditLogEntry>({
     table: "audit_log",
@@ -69,7 +89,6 @@ export default function AuditLogPage() {
     ],
   });
 
-  const [searchTerm, setSearchTerm] = useState("");
   const stats = getStats();
 
   const filteredLogs = Array.isArray(logs)
@@ -324,6 +343,35 @@ export default function AuditLogPage() {
               {filteredLogs.length === 0 && !isLoading && !isError && (
                 <div className="flex h-32 flex-col items-center justify-center text-muted-foreground">
                   <p>Nenhum registro encontrado com os filtros atuais.</p>
+                </div>
+              )}
+              {!isError && count > 0 && (
+                <div className="flex flex-col items-center justify-between gap-2 border-t pt-3 sm:flex-row">
+                  <p className="text-sm text-muted-foreground">
+                    Mostrando {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, count)} de{" "}
+                    {count} eventos
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      disabled={page <= 1}
+                    >
+                      Anterior
+                    </Button>
+                    <span className="text-sm text-muted-foreground">
+                      Página {page} de {totalPaginas}
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage((p) => Math.min(totalPaginas, p + 1))}
+                      disabled={page >= totalPaginas}
+                    >
+                      Próxima
+                    </Button>
+                  </div>
                 </div>
               )}
             </CardContent>
