@@ -1177,6 +1177,26 @@ const PENDENCIAS = [
     aplicado: "exists (select 1 from storage.buckets where id = 'backups')",
     dependencias: [],
   },
+  {
+    // 20261205110000 (F469): effective_tenant_id nao cai mais em tenant default.
+    // Prova: o corpo da funcao vigente nao menciona ''default''.
+    arquivo: "20261205110000_SEC_effective_tenant_sem_fallback_F469.sql",
+    nome: "effective_tenant_sem_fallback",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.effective_tenant_id()')), '') " +
+      "not ilike '%''default''%'",
+    dependencias: [["public.tenant_members", "to_regclass('public.tenant_members') is not null"]],
+  },
+  {
+    // 20261205111000: handle_new_user passa a criar o vinculo em tenant_members.
+    // Prova: o corpo cita tenant_members e nao sobra user_roles orfao.
+    arquivo: "20261205111000_FIX_handle_new_user_tenant_id.sql",
+    nome: "handle_new_user_com_tenant",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.handle_new_user()')), '') " +
+      "ilike '%tenant_members%' and not exists (select 1 from public.user_roles where tenant_id is null)",
+    dependencias: [["public.tenant_members", "to_regclass('public.tenant_members') is not null"]],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
