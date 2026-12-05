@@ -109,8 +109,28 @@ export default function AjustesEstoquePage() {
     },
   });
 
+  // F016: o trigger so altera estoque quando o ajuste aponta para um alvo (lote ou
+  // posicao); antes, ajuste sem lote era aprovado e o saldo ficava intacto.
+  const { data: posicoesDoProduto = [] } = useQuery({
+    queryKey: ["posicoes-select", newAdj.produto_id],
+    enabled: Boolean(newAdj.produto_id),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("estoque_posicao")
+        .select("posicao_id, quantidade, posicoes:posicoes_estoque(codigo)")
+        .eq("produto_id", newAdj.produto_id)
+        .order("quantidade", { ascending: false });
+      if (error) throw error;
+      return data as unknown as {
+        posicao_id: string;
+        quantidade: number;
+        posicoes: { codigo: string } | null;
+      }[];
+    },
+  });
+
   const handleCreate = async () => {
-    if (!newAdj.produto_id || !newAdj.lote_id) {
+    if (!newAdj.produto_id || (!newAdj.lote_id && !newAdj.posicao_id)) {
       return;
     }
     if (isNaN(newAdj.quantidade_anterior) || isNaN(newAdj.quantidade_nova)) {
@@ -229,6 +249,7 @@ export default function AjustesEstoquePage() {
                               ...newAdj,
                               produto_id: v,
                               lote_id: null,
+                              posicao_id: null,
                               quantidade_anterior: 0,
                             })
                           }
@@ -246,17 +267,38 @@ export default function AjustesEstoquePage() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="lote">Lote *</Label>
+                        <Label htmlFor="lote">Lote ou posição *</Label>
                         <Select
-                          value={newAdj.lote_id ?? ""}
-                          disabled={!newAdj.produto_id || lotesDoProduto.length === 0}
+                          value={
+                            newAdj.lote_id
+                              ? `lote:${newAdj.lote_id}`
+                              : newAdj.posicao_id
+                                ? `pos:${newAdj.posicao_id}`
+                                : ""
+                          }
+                          disabled={
+                            !newAdj.produto_id ||
+                            (lotesDoProduto.length === 0 && posicoesDoProduto.length === 0)
+                          }
                           onValueChange={(v) => {
-                            const lote = lotesDoProduto.find((l) => l.id === v);
-                            setNewAdj({
-                              ...newAdj,
-                              lote_id: v,
-                              quantidade_anterior: lote?.quantidade_atual ?? 0,
-                            });
+                            const [tipo, id] = v.split(":");
+                            if (tipo === "lote") {
+                              const lote = lotesDoProduto.find((l) => l.id === id);
+                              setNewAdj({
+                                ...newAdj,
+                                lote_id: id,
+                                posicao_id: null,
+                                quantidade_anterior: lote?.quantidade_atual ?? 0,
+                              });
+                            } else {
+                              const pos = posicoesDoProduto.find((p) => p.posicao_id === id);
+                              setNewAdj({
+                                ...newAdj,
+                                lote_id: null,
+                                posicao_id: id,
+                                quantidade_anterior: pos?.quantidade ?? 0,
+                              });
+                            }
                           }}
                         >
                           <SelectTrigger id="lote">
@@ -264,26 +306,35 @@ export default function AjustesEstoquePage() {
                               placeholder={
                                 !newAdj.produto_id
                                   ? "Escolha o produto primeiro"
-                                  : lotesDoProduto.length === 0
-                                    ? "Produto sem lote em estoque"
-                                    : "Selecione o lote..."
+                                  : lotesDoProduto.length === 0 && posicoesDoProduto.length === 0
+                                    ? "Produto sem saldo em lote ou posição"
+                                    : "Selecione o lote ou a posição..."
                               }
                             />
                           </SelectTrigger>
                           <SelectContent>
                             {lotesDoProduto.map((l) => (
-                              <SelectItem key={l.id} value={l.id}>
-                                {l.numero_lote}
+                              <SelectItem key={l.id} value={`lote:${l.id}`}>
+                                Lote {l.numero_lote}
                                 <span className="text-muted-foreground">
                                   {" "}
                                   · saldo {l.quantidade_atual}
                                 </span>
                               </SelectItem>
                             ))}
+                            {posicoesDoProduto.map((p) => (
+                              <SelectItem key={p.posicao_id} value={`pos:${p.posicao_id}`}>
+                                Posição {p.posicoes?.codigo ?? p.posicao_id.slice(0, 8)}
+                                <span className="text-muted-foreground">
+                                  {" "}
+                                  · saldo {p.quantidade}
+                                </span>
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                         <p className="text-xs text-muted-foreground">
-                          O ajuste aprovado altera o saldo deste lote.
+                          O ajuste aprovado altera o saldo do lote ou da posição escolhida.
                         </p>
                       </div>
                       <div className="grid grid-cols-2 gap-4">
@@ -351,7 +402,9 @@ export default function AjustesEstoquePage() {
                       <Button
                         type="submit"
                         disabled={
-                          createAdjustment.isPending || !newAdj.produto_id || !newAdj.lote_id
+                          createAdjustment.isPending ||
+                          !newAdj.produto_id ||
+                          (!newAdj.lote_id && !newAdj.posicao_id)
                         }
                       >
                         Enviar para Aprovação
