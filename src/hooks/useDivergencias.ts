@@ -171,27 +171,27 @@ export function useDivergencias(diasIniciais: number = 30): UseDivergenciasRetur
       setAlertaLoading(true);
 
       try {
-        const data = await invokeFn<Record<string, unknown>, { email?: string; mensagem?: string }>(
-          "alerta-divergencia-fornecedor",
-          {
-            fornecedor,
-            divergencias: divergenciasDoFornecedor.map((d) => ({
-              lote: d.numero_lote,
-              produto: d.produto_nome,
-              pedido: d.quantidade_pedida,
-              recebido: d.quantidade_recebida,
-              diferenca: d.diferenca,
-              tipo: d.tipo,
-              data: d.data_conferencia,
-            })),
-            metricas: {
-              total: divergenciasDoFornecedor.length,
-              faltas: divergenciasDoFornecedor.filter((d) => d.tipo === "falta").length,
-              sobras: divergenciasDoFornecedor.filter((d) => d.tipo === "sobra").length,
-              valorTotal: divergenciasDoFornecedor.reduce((acc, d) => acc + d.diferenca, 0),
-            },
-          }
-        );
+        const data = await invokeFn<
+          Record<string, unknown>,
+          { email?: string; mensagem?: string; emailsEnviados?: string[]; falhasEmail?: unknown }
+        >("alerta-divergencia-fornecedor", {
+          fornecedor,
+          divergencias: divergenciasDoFornecedor.map((d) => ({
+            lote: d.numero_lote,
+            produto: d.produto_nome,
+            pedido: d.quantidade_pedida,
+            recebido: d.quantidade_recebida,
+            diferenca: d.diferenca,
+            tipo: d.tipo,
+            data: d.data_conferencia,
+          })),
+          metricas: {
+            total: divergenciasDoFornecedor.length,
+            faltas: divergenciasDoFornecedor.filter((d) => d.tipo === "falta").length,
+            sobras: divergenciasDoFornecedor.filter((d) => d.tipo === "sobra").length,
+            valorTotal: divergenciasDoFornecedor.reduce((acc, d) => acc + d.diferenca, 0),
+          },
+        });
 
         // A function responde sucesso da ANALISE; o e-mail so saiu se o fornecedor aparece em
         // emailsEnviados. Antes a UI dizia "enviado" sem nada ter sido enviado.
