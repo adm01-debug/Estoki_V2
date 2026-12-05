@@ -23,7 +23,6 @@ const WMS_ROUTES = [
   { path: "/estoque", label: "estoque" },
   { path: "/picking", label: "picking" },
   { path: "/romaneios", label: "romaneios" },
-  { path: "/expedicao", label: "expedi" },
   { path: "/kanban", label: "kanban|pipeline" },
 ] as const;
 
@@ -147,10 +146,11 @@ test("WMS: fluxo picking → expedição (navegação sequencial)", async ({
   await expect(bc).toBeVisible({ timeout: 15_000 });
   await expect(bc.getByText("Picking", { exact: true })).toBeVisible();
 
-  await page.goto("/expedicao", { waitUntil: "domcontentloaded", timeout: 20_000 });
+  // F346: /expedicao foi consolidada em /romaneios (tela unica).
+  await page.goto("/romaneios", { waitUntil: "domcontentloaded", timeout: 20_000 });
   const bc2 = page.getByRole("navigation", { name: /breadcrumb/i }).first();
   await expect(bc2).toBeVisible({ timeout: 15_000 });
-  await expect(bc2.getByText("Expedição", { exact: true })).toBeVisible();
+  await expect(bc2.getByText("Romaneios", { exact: true })).toBeVisible();
 
   // Volta pela navegação do browser — valida transições
   await page.goBack({ waitUntil: "domcontentloaded" });

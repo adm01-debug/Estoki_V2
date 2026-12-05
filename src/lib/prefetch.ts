@@ -25,7 +25,6 @@ const routeImports: Record<string, () => Promise<unknown>> = {
   "/tarefas": () => import("../pages/GestaoTarefas"),
   "/relatorios": () => import("../pages/Relatorios"),
   "/kpis-operacionais": () => import("../features/analytics/pages/KPIsPage"),
-  "/expedicao": () => import("../features/shipping/pages/ShippingPage"),
   "/curva-abc": () => import("../features/analytics/pages/ABCAnalysisPage"),
 
   // Rotas que o hover da sidebar alcanca e que nao tinham loader: o

@@ -36,7 +36,6 @@ export const routeLabels: Record<string, string> = {
   "/ondas": "Ondas",
   "/qualidade": "Qualidade",
   "/conferencia": "Conferência",
-  "/expedicao": "Expedição",
   "/inventario": "Inventário Cíclico",
   "/curva-abc": "Curva ABC",
   "/tarefas": "Gestão Tarefas",

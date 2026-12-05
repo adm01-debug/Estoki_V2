@@ -32,7 +32,7 @@ const AUDITORIA_CONTENT = `# RELATÓRIO DE AUDITORIA ENTERPRISE - INVENTÁRIO DE
  | | Scanner Integrado | Implementado | \`src/pages/Scanner.tsx\` | Agilidade operacional via dispositivos móveis. |
  | **Logística** | Picking & Packing | Implementado | \`src/features/picking/pages/PickingPage.tsx\` | Fluxo de saída e separação de pedidos. |
  | | Ondas de Separação | Implementado | \`src/pages/Ondas.tsx\` | Otimização de rotas de coleta. |
- | | Expedição | Implementado | \`src/features/shipping/pages/ShippingPage.tsx\` | Gestão de romaneios e transportadoras. |
+ | | Expedição | Implementado | \`src/pages/Romaneios.tsx\` | Gestão de romaneios e transportadoras. |
  | | Kanban de Pipeline | Implementado | \`src/pages/KanbanPipeline.tsx\` | Visualização ágil do fluxo operacional. |
  | **Analytics** | KPIs Operacionais | Implementado | \`src/features/analytics/pages/KPIsPage.tsx\` | Monitoramento de performance em tempo real. |
  | | Curva ABC | Implementado | \`src/features/analytics/pages/ABCAnalysisPage.tsx\` | Análise de giro e importância de estoque. |

@@ -50,7 +50,6 @@ const PRIVATE_ROUTES = [
   // telas de operacao mais usadas e nunca passaram por axe-core.
   "/triagem",
   "/recebimento/conferencia/00000000-0000-0000-0000-000000000000",
-  "/expedicao",
   "/picking",
   "/tarefas",
   "/ondas",
