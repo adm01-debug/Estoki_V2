@@ -38,7 +38,8 @@ import { DetalheRegistroDialog } from "@/components/trocas-page/DetalheRegistroD
 
 export default function TrocasDevolucoes() {
   const navigate = useNavigate();
-  const { registros, loading, error, criarRegistro, atualizarStatus } = useTrocasDevolucoes();
+  const { registros, loading, error, criarRegistro, atualizarStatus, gerarCredito } =
+    useTrocasDevolucoes();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filtroTipo, setFiltroTipo] = useState<"troca" | "devolucao" | "todos">("todos");
@@ -310,6 +311,7 @@ export default function TrocasDevolucoes() {
           open={!!registroSelecionado}
           onClose={() => setRegistroSelecionado(null)}
           onStatusChange={handleStatusChange}
+          onGerarCredito={gerarCredito}
         />
       </AppLayout>
     </>
