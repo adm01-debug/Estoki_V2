@@ -1190,6 +1190,21 @@ const PENDENCIAS = [
     dependencias: [["public.audit_log", "to_regclass('public.audit_log') is not null"]],
   },
   {
+    // 20261205150000 (F670): RPCs que faltavam para picking-cancel, picking-skip, wave-cancel,
+    // return-order e receiving-inspect. Prova: as cinco funcoes existem em public.
+    arquivo: "20261205150000_F670_rpcs_picking_onda_devolucao.sql",
+    nome: "rpcs_picking_onda_devolucao",
+    aplicado:
+      "(select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname in ('pular_item_picking','cancelar_tarefa_picking'," +
+      "'cancelar_onda_separacao','registrar_devolucao','inspecionar_recebimento')) = 5",
+    dependencias: [
+      ["public.tarefas", "to_regclass('public.tarefas') is not null"],
+      ["public.trocas_devolucoes", "to_regclass('public.trocas_devolucoes') is not null"],
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+    ],
+  },
+  {
     // 20261205110000 (F469): effective_tenant_id nao cai mais em tenant default.
     // Prova: o corpo da funcao vigente nao menciona ''default''.
     arquivo: "20261205110000_SEC_effective_tenant_sem_fallback_F469.sql",
