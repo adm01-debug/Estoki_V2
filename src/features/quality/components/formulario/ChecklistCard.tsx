@@ -39,7 +39,7 @@ export function ChecklistCard({ checklist, onChecklistChange }: ChecklistCardPro
               <label htmlFor={item.id} className="flex-1 cursor-pointer text-sm">
                 {item.label}
               </label>
-              {checklist[item.id] && <CheckCircle2 className="h-4 w-4 text-green-500" />}
+              {checklist[item.id] && <CheckCircle2 className="h-4 w-4 text-success" />}
             </div>
           ))}
         </div>

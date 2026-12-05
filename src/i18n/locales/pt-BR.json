@@ -25,6 +25,8 @@
     "description": "Descrição",
     "observations": "Observações",
     "noData": "Nenhum dado encontrado",
+    "label": "Etiqueta",
+    "selectPositionForLabel": "Selecione uma posição no mapa para gerar a etiqueta",
     "error": "Erro",
     "success": "Sucesso",
     "warning": "Atenção",
@@ -158,7 +160,10 @@
     "pending": "Pendente",
     "inProgress": "Em Andamento",
     "completed": "Concluído",
-    "rejected": "Rejeitado"
+    "rejected": "Rejeitado",
+    "manualLabel": "Leitor USB ou digitação manual",
+    "manualPlaceholder": "Bipe ou digite o código",
+    "manualSubmit": "Ler código"
   },
   "sorting": {
     "title": "Triagem",

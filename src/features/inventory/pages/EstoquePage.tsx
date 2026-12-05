@@ -50,7 +50,7 @@ import { DataImporter } from "@/components/DataImporter";
 import { produtoEstoqueSchema } from "@/lib/wmsSchemas";
 import { exportRowsToCSV } from "@/lib/export";
 import { supabase } from "@/integrations/supabase/client";
-import { Download, Upload } from "lucide-react";
+import { Download, Tag, Upload } from "lucide-react";
 
 interface Filters {
   status: StatusPosicao[];
@@ -394,6 +394,20 @@ export default function EstoquePage() {
                 <span className="sr-only sm:not-sr-only sm:inline">Nova Posição</span>
               </Button>
             </NovaPosicaoDialog>
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-10 gap-2 rounded-xl border-border/40"
+              onClick={() => {
+                haptics.light();
+                setShowEtiquetas(true);
+              }}
+              disabled={!etiquetaData}
+              title={etiquetaData ? undefined : t("estoque.selectPositionForLabel")}
+            >
+              <Tag className="h-4 w-4" />
+              <span className="sr-only sm:not-sr-only sm:inline">{t("estoque.label")}</span>
+            </Button>
             <Button
               size="sm"
               variant="outline"

@@ -91,7 +91,7 @@ export const StreakResumo: React.FC = () => {
 
           <div className="text-right">
             {bonusAtual && (
-              <Badge className={`bg-background/50`}>{bonusAtual.multiplicador}x XP</Badge>
+              <Badge className={`bg-background/50`}>+{bonusAtual.xpBonus} XP/dia</Badge>
             )}
           </div>
         </div>
@@ -247,7 +247,7 @@ export const StreakCompleto: React.FC = () => {
                     <div>
                       <div className="text-sm font-medium">{bonus.titulo}</div>
                       <div className="text-xs text-muted-foreground">
-                        {bonus.dias} dias • {bonus.multiplicador}x XP • +{bonus.xpBonus} XP bônus
+                        {bonus.dias} dias • +{bonus.xpBonus} XP bônus
                       </div>
                     </div>
                   </div>
