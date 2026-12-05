@@ -167,6 +167,11 @@ const SUPABASE_AUTH_KEY = (() => {
 })();
 
 test.describe("Smoke: todas as rotas montam no preview/build", () => {
+  // 85 rotas x 5 projetos = 425 testes, o que sozinho estourava o teto de 25 min
+  // do job de E2E (run 47544058658). O que se valida aqui e o mapeamento
+  // rota -> componente -> montagem, que nao varia por engine.
+  test.skip(({ browserName }) => browserName !== "chromium", "smoke de rotas roda 1x");
+
   test.beforeEach(async ({ page }) => {
     await semearSessaoFake(page);
 

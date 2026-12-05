@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import DOMPurify from "dompurify";
+import { sanitizeHTML } from "@/lib/sanitize";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Eye, Edit } from "lucide-react";
@@ -9,7 +9,7 @@ interface MarkdownEditorProps {
   onChange?: (value: string) => void;
 }
 
-const parseMarkdown = (md: string): string => {
+export const parseMarkdown = (md: string): string => {
   const raw = md
     .replace(/^### (.*$)/gm, "<h3>$1</h3>")
     .replace(/^## (.*$)/gm, "<h2>$1</h2>")
@@ -19,10 +19,7 @@ const parseMarkdown = (md: string): string => {
     .replace(/`(.*?)`/g, "<code>$1</code>")
     .replace(/\n/g, "<br/>");
 
-  return DOMPurify.sanitize(raw, {
-    ALLOWED_TAGS: ["h1", "h2", "h3", "strong", "em", "code", "br", "p", "ul", "ol", "li", "a"],
-    ALLOWED_ATTR: ["href", "target", "rel"],
-  });
+  return sanitizeHTML(raw);
 };
 
 export function MarkdownEditor({ value = "", onChange }: MarkdownEditorProps) {
