@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { erroInterno } from "../_shared/envelope.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 interface DivergenciaFornecedor {
   fornecedor: string;
@@ -155,12 +156,68 @@ serve(async (req) => {
       });
     }
 
+    // Envia o alerta por e-mail para o fornecedor (suppliers.email). Sem isso a UI dizia
+    // "Alerta enviado" e nenhum fornecedor era avisado.
+    const emailsEnviados: string[] = [];
+    const falhasEmail: Array<{ fornecedor: string; motivo: string }> = [];
+    const resendKey = Deno.env.get("RESEND_API_KEY");
+
+    for (const fornecedor of fornecedoresCriticos) {
+      const { data: cadastro } = await supabase
+        .from("suppliers")
+        .select("email")
+        .eq("name", fornecedor.fornecedor)
+        .maybeSingle();
+
+      const email = (cadastro?.email || "").trim();
+      if (!email) {
+        falhasEmail.push({ fornecedor: fornecedor.fornecedor, motivo: "fornecedor sem e-mail cadastrado" });
+        continue;
+      }
+      if (!resendKey) {
+        falhasEmail.push({ fornecedor: fornecedor.fornecedor, motivo: "RESEND_API_KEY ausente" });
+        continue;
+      }
+
+      const taxaPercentual = (fornecedor.taxaDivergencia * 100).toFixed(1);
+      try {
+        const resp = await fetchExterno(
+          `${supabaseUrl}/functions/v1/send-email-alert`,
+          {
+            servico: "send-email-alert",
+            timeoutMs: 15000,
+            falharEmErroHttp: false,
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${supabaseKey}` },
+            body: JSON.stringify({
+              to: email,
+              subject: `[ESTOKI] Divergências de recebimento - ${fornecedor.fornecedor}`,
+              tipo: "divergencia_fornecedor",
+              html: `<h2>Divergência de recebimento</h2><p>O fornecedor <strong>${fornecedor.fornecedor}</strong> apresenta taxa de divergência de ${taxaPercentual}% nos últimos 30 dias (${fornecedor.lotesComDivergencia}/${fornecedor.totalLotes} lotes).</p>`,
+            }),
+          },
+        );
+        if (!resp.ok) {
+          falhasEmail.push({ fornecedor: fornecedor.fornecedor, motivo: `send-email-alert ${resp.status}` });
+        } else {
+          emailsEnviados.push(fornecedor.fornecedor);
+        }
+      } catch (err) {
+        falhasEmail.push({
+          fornecedor: fornecedor.fornecedor,
+          motivo: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
+
     const response = {
       success: true,
       analisados: lotes?.length || 0,
       fornecedoresAnalisados: Object.keys(fornecedorMetricas).length,
       fornecedoresCriticos: fornecedoresCriticos.length,
       alertasCriados: alertasCriados.length,
+      emailsEnviados,
+      falhasEmail,
       detalhes: fornecedoresCriticos,
     };
 
