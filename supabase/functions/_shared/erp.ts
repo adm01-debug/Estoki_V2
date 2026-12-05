@@ -33,7 +33,11 @@ const BREAKER_THRESHOLD = 5;
 const BREAKER_COOLDOWN_MS = 30_000;
 
 function hostOf(url: string): string {
-  try { return new URL(url).host; } catch { return url; }
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
 }
 
 function checkBreaker(host: string) {
@@ -82,6 +86,10 @@ export async function erpFetch(url: string, opts: ErpFetchOptions = {}): Promise
       const res = await fetch(url, { ...init, signal: ctrl.signal });
       clearTimeout(timer);
       if (retryOn.includes(res.status) && attempt < retries) {
+        // F338: o `continue` pulava recordFailure, entao uma sequencia de 503
+        // nao contava como falha e o breaker so abria pelo caminho de excecao
+        // (timeout) — cada chamada ficava presa ~14s a espera do retry.
+        recordFailure(host);
         await sleep(backoff(attempt));
         continue;
       }
@@ -129,7 +137,9 @@ function backoff(attempt: number): number {
   const base = Math.min(2_000 * 2 ** attempt, 8_000);
   return base + Math.floor(Math.random() * 250);
 }
-function sleep(ms: number) { return new Promise((r) => setTimeout(r, ms)); }
+function sleep(ms: number) {
+  return new Promise((r) => setTimeout(r, ms));
+}
 
 // ---------- SAP Business One (Service Layer) ----------
 
@@ -141,9 +151,13 @@ export interface SapConfig {
   session_id?: string;
 }
 
-export async function sapLogin(cfg: SapConfig): Promise<{ SessionId: string; SessionTimeout?: number }> {
+export async function sapLogin(
+  cfg: SapConfig,
+): Promise<{ SessionId: string; SessionTimeout?: number }> {
   if (!cfg.base_url || !cfg.company_db || !cfg.username || !cfg.password) {
-    throw new MissingErpCredentialsError("SAP: base_url, company_db, username e password obrigatórios");
+    throw new MissingErpCredentialsError(
+      "SAP: base_url, company_db, username e password obrigatórios",
+    );
   }
   const res = await erpFetch(`${cfg.base_url.replace(/\/$/, "")}/b1s/v1/Login`, {
     method: "POST",
