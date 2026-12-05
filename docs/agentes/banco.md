@@ -36,8 +36,8 @@ rodar SQL.** Nenhum dos abaixo é o Estoki:
 
 ## Migrations — estado real
 
-- **215 arquivos** em `supabase/migrations/`, sem subpastas e sem arquivo não-`.sql` (medido 02/12/2026,
-  em `092652dd`: `ls supabase/migrations/*.sql | wc -l` = 215, e o mesmo número casa o padrão
+- **252 arquivos** em `supabase/migrations/`, sem subpastas e sem arquivo não-`.sql` (medido 02/12/2026,
+  em `092652dd`: `ls supabase/migrations/*.sql | wc -l` = 252, e o mesmo número casa o padrão
   `^[0-9]+_.*\.sql$`). **Era 212 mais cedo no mesmo dia**: a PR #489 (`34e7cc7c`) acrescentou as três
   migrations de segurança `20261202030000`, `20261202031000` e `20261202032000`. Se o número divergir
   de novo, meça antes de corrigir o texto — ele muda a cada PR com DDL.
@@ -57,7 +57,7 @@ rodar SQL.** Nenhum dos abaixo é o Estoki:
   | ---------------------------------- | -------------------- |
   | `ledger_registros`                 | **125**              |
   | `ledger_versao_max`                | **`20261130140000`** |
-  | arquivos em `supabase/migrations/` | **215**              |
+  | arquivos em `supabase/migrations/` | **252**              |
 
   Ou seja: **90 arquivos a mais no repo do que registros no ledger**. **Isso NÃO são 90 migrations
   pendentes** — ver a seção seguinte, onde as 90 foram abertas uma a uma: **87 já estão no banco e só

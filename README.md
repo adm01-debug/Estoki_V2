@@ -8,7 +8,7 @@
 
 Full-featured WMS for inbound, quality triage, storage, picking, shipping and
 returns — built on React 18 + TypeScript and a Supabase (PostgreSQL) backend
-with 246 Edge Functions, row-level security on every table and an
+with 247 Edge Functions, row-level security on every table and an
 observability stack ready for production.
 
 ## ✨ Features
