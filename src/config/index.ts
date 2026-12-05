@@ -46,16 +46,12 @@ export {
 // Bitrix24
 export { Bitrix24Client, lalamove, expedicao, SPA_CONFIG } from "./bitrix24-client";
 
-// Feature Flags
-export {
-  getFeatureFlags,
-  isFeatureEnabled,
-  useFeatureFlag,
-  setUserContext,
-  withFeatureFlag,
-  debugFeatureFlags,
-  type FeatureFlags,
-} from "./feature-flags";
+// Feature Flags (F360): a fonte unica e a tabela `feature_flags`, lida por
+// `@/lib/featureFlags` e consumida por `@/hooks/useFeatureFlag`. O conjunto por
+// ambiente que morava em `./feature-flags` foi aposentado — ele nunca era
+// alcancado por nenhuma tela e devolvia o conjunto de `development` em producao.
+export { featureFlags } from "@/lib/featureFlags";
+export { useFeatureFlag, useFeatureFlagsLigadas } from "@/hooks/useFeatureFlag";
 
 // App Config
 export const APP_CONFIG = {
@@ -70,20 +66,17 @@ export function initializeApp(): void {
     ({ validateConfig: validate, isProduction: isProd, envConfig: env }) => {
       import("./error-handler").then(({ setupGlobalErrorHandler: setupErrors }) => {
         import("./analytics").then(({ initPerformanceTracking: initPerf }) => {
-          import("./feature-flags").then(({ debugFeatureFlags: debugFlags }) => {
-            const { valid, errors } = validate();
-            if (!valid) {
-              logger.warn("[CONFIG] Validation warnings", { errors });
-            }
+          const { valid, errors } = validate();
+          if (!valid) {
+            logger.warn("[CONFIG] Validation warnings", { errors });
+          }
 
-            setupErrors();
-            initPerf();
+          setupErrors();
+          initPerf();
 
-            if (!isProd()) {
-              logger.info("[APP] Initialized", { mode: env.name });
-              debugFlags();
-            }
-          });
+          if (!isProd()) {
+            logger.info("[APP] Initialized", { mode: env.name });
+          }
         });
       });
     }
