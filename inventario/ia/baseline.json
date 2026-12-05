@@ -534,10 +534,6 @@
    "arquivos": 2,
    "linhas": 2669
   },
-  "scripts/test-db-connection.ts": {
-   "arquivos": 1,
-   "linhas": 112
-  },
   "src/App.tsx": {
    "arquivos": 1,
    "linhas": 80

@@ -41,17 +41,6 @@
    "orfao": false
   },
   {
-   "arquivo": "scripts/apply_rls_helper.cjs",
-   "descricao": null,
-   "linhas": 22,
-   "env": [
-    "DATABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
    "arquivo": "scripts/audit-zod.mjs",
    "descricao": "* Audit Zod — varre supabase/functions/*//*index.ts e lista quais Edge",
    "linhas": 65,
@@ -99,18 +88,6 @@
    "workflows": [
     "qa.yml"
    ],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/check-eventos-triagem.cjs",
-   "descricao": "Verificar schema",
-   "linhas": 17,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
    "orfao": false
   },
   {
@@ -626,78 +603,6 @@
    "orfao": false
   },
   {
-   "arquivo": "scripts/probe-all.cjs",
-   "descricao": "descobrir schema real via tentativa de insert e observação do erro ou via select com limit",
-   "linhas": 42,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/probe-cols.cjs",
-   "descricao": "descobrir schema via erros de insert",
-   "linhas": 59,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/probe-empty.cjs",
-   "descricao": "descobrir via query no information_schema (funciona via PostgREST em alguns casos) alternativa: tentar insert {} e ver se funciona",
-   "linhas": 41,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/probe-full.cjs",
-   "descricao": null,
-   "linhas": 41,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/probe-full2.cjs",
-   "descricao": "pegar primeiros profiles pra usar como FK",
-   "linhas": 42,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/probe-triagem.cjs",
-   "descricao": null,
-   "linhas": 20,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
    "arquivo": "scripts/qa-report.mjs",
    "descricao": "* QA Report — agrega os resultados dos jobs (lint/typecheck/test/build/",
    "linhas": 56,
@@ -783,210 +688,6 @@
    "orfao": false
   },
   {
-   "arquivo": "scripts/seed-app-tables.cjs",
-   "descricao": null,
-   "linhas": 377,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/seed-aprovacoes.cjs",
-   "descricao": null,
-   "linhas": 105,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/seed-cadastros.cjs",
-   "descricao": null,
-   "linhas": 196,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/seed-conferencia.cjs",
-   "descricao": null,
-   "linhas": 87,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/seed-curva-abc.cjs",
-   "descricao": "Distribuição ABC:   A: top 20% — giro alto (>100), alto valor",
-   "linhas": 87,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/seed-db-service.cjs",
-   "descricao": "* Script de Seed - Versão com Service Role",
-   "linhas": 392,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/seed-db.cjs",
-   "descricao": "* Script de Seed - Popula o banco com dados fictícios para teste",
-   "linhas": 285,
-   "env": [
-    "VITE_SUPABASE_ANON_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/seed-expedicao.cjs",
-   "descricao": null,
-   "linhas": 100,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/seed-inventario-geral.cjs",
-   "descricao": null,
-   "linhas": 71,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/seed-kpis.cjs",
-   "descricao": null,
-   "linhas": 136,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/seed-others-v2.cjs",
-   "descricao": null,
-   "linhas": 723,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/seed-others-v3.cjs",
-   "descricao": null,
-   "linhas": 815,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/seed-others.cjs",
-   "descricao": null,
-   "linhas": 679,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/seed-putaway.cjs",
-   "descricao": "Reset putaway-related rows so we don't pile duplicates on re-runs",
-   "linhas": 124,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/seed-qualidade.cjs",
-   "descricao": null,
-   "linhas": 73,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/seed-triagens.cjs",
-   "descricao": null,
-   "linhas": 128,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/seed-trocas.cjs",
-   "descricao": null,
-   "linhas": 145,
-   "env": [
-    "SERVICE_ROLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
    "descricao": "Somente leitura no banco (sessão read-only, statement_timeout, lock_timeout). Nunca grava linhas de tabelas, valores de segredos, chaves, senhas ou DSN.",
    "linhas": 1791,
@@ -997,18 +698,6 @@
    "workflows": [
     "contexto.yml"
    ],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/test-db-connection.ts",
-   "descricao": "* Script de teste de conexão com banco de dados",
-   "linhas": 112,
-   "env": [
-    "VITE_SUPABASE_ANON_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
    "orfao": false
   }
  ]

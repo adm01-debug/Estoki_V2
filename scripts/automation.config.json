@@ -100,14 +100,6 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/contexto.yml. O dispatcher não executa esta operação."
     },
     {
-      "id": "legacy-aad88d6b49a98607",
-      "kind": "legacy",
-      "files": ["scripts/apply_rls_helper.cjs"],
-      "manual": ["node", "scripts/apply_rls_helper.cjs"],
-      "triggers": ["manual"],
-      "reason": "Aplicador manual de SQL no banco (usa DATABASE_URL do .env via `supabase db query`). Sem chamador automatico; o dispatcher nao executa esta operacao."
-    },
-    {
       "id": "legacy-fef9410e7da8946c",
       "kind": "legacy",
       "files": ["scripts/audit-zod.mjs"],
@@ -146,14 +138,6 @@
       "manual": ["node", "scripts/gen-contract-test.mjs"],
       "triggers": ["manual"],
       "reason": "Gerador de contract test; uso manual por funcao e documentado em docs/agentes/edge-functions.md. O dispatcher nao executa esta operacao."
-    },
-    {
-      "id": "legacy-1a99e6dc5a08297b",
-      "kind": "legacy",
-      "files": ["scripts/check-eventos-triagem.cjs"],
-      "manual": ["node", "scripts/check-eventos-triagem.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-61819edfe724919c",
@@ -452,58 +436,10 @@
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/qa.yml. O dispatcher não executa esta operação."
     },
     {
-      "id": "legacy-8dfb453d1ee599e4",
-      "kind": "legacy",
-      "files": ["scripts/probe-all.cjs"],
-      "manual": ["node", "scripts/probe-all.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-6ec3da56a1698a68",
       "kind": "legacy",
       "files": ["scripts/db-local.mjs"],
       "manual": ["node", "scripts/db-local.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-73cd1966835f3f7b",
-      "kind": "legacy",
-      "files": ["scripts/probe-cols.cjs"],
-      "manual": ["node", "scripts/probe-cols.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-faaaac8299aaceb6",
-      "kind": "legacy",
-      "files": ["scripts/probe-empty.cjs"],
-      "manual": ["node", "scripts/probe-empty.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-2772a7d3fe60b9db",
-      "kind": "legacy",
-      "files": ["scripts/probe-full.cjs"],
-      "manual": ["node", "scripts/probe-full.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-67041926472ddf00",
-      "kind": "legacy",
-      "files": ["scripts/probe-full2.cjs"],
-      "manual": ["node", "scripts/probe-full2.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-dfff88567e772522",
-      "kind": "legacy",
-      "files": ["scripts/probe-triagem.cjs"],
-      "manual": ["node", "scripts/probe-triagem.cjs"],
       "triggers": ["manual"],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
@@ -556,142 +492,6 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/qa.yml. O dispatcher não executa esta operação."
     },
     {
-      "id": "legacy-1e028f6b165ba230",
-      "kind": "legacy",
-      "files": ["scripts/seed-app-tables.cjs"],
-      "manual": ["node", "scripts/seed-app-tables.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-b558547354fa1e5e",
-      "kind": "legacy",
-      "files": ["scripts/seed-aprovacoes.cjs"],
-      "manual": ["node", "scripts/seed-aprovacoes.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-7b422a26bffd333d",
-      "kind": "legacy",
-      "files": ["scripts/seed-cadastros.cjs"],
-      "manual": ["node", "scripts/seed-cadastros.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-bd0575f4a1e5ea14",
-      "kind": "legacy",
-      "files": ["scripts/seed-conferencia.cjs"],
-      "manual": ["node", "scripts/seed-conferencia.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-e9fb970ee0ff33b6",
-      "kind": "legacy",
-      "files": ["scripts/seed-curva-abc.cjs"],
-      "manual": ["node", "scripts/seed-curva-abc.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-f4bbb0b5602506bf",
-      "kind": "legacy",
-      "files": ["scripts/seed-db-service.cjs"],
-      "manual": ["node", "scripts/seed-db-service.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-3315ed750d06728e",
-      "kind": "legacy",
-      "files": ["scripts/seed-db.cjs"],
-      "manual": ["node", "scripts/seed-db.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-926f481464a7df4e",
-      "kind": "legacy",
-      "files": ["scripts/seed-expedicao.cjs"],
-      "manual": ["node", "scripts/seed-expedicao.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-b603bbe63c704746",
-      "kind": "legacy",
-      "files": ["scripts/seed-inventario-geral.cjs"],
-      "manual": ["node", "scripts/seed-inventario-geral.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-68e3784319cc0cfc",
-      "kind": "legacy",
-      "files": ["scripts/seed-kpis.cjs"],
-      "manual": ["node", "scripts/seed-kpis.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-96ee8272de22fbda",
-      "kind": "legacy",
-      "files": ["scripts/seed-others-v2.cjs"],
-      "manual": ["node", "scripts/seed-others-v2.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-a454d8802aeeb317",
-      "kind": "legacy",
-      "files": ["scripts/seed-others-v3.cjs"],
-      "manual": ["node", "scripts/seed-others-v3.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-4f4cb932db83f94e",
-      "kind": "legacy",
-      "files": ["scripts/seed-others.cjs"],
-      "manual": ["node", "scripts/seed-others.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-744dc983f0fcbf54",
-      "kind": "legacy",
-      "files": ["scripts/seed-putaway.cjs"],
-      "manual": ["node", "scripts/seed-putaway.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-c2b7a2b780265258",
-      "kind": "legacy",
-      "files": ["scripts/seed-qualidade.cjs"],
-      "manual": ["node", "scripts/seed-qualidade.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-c9b3def8db6edc09",
-      "kind": "legacy",
-      "files": ["scripts/seed-triagens.cjs"],
-      "manual": ["node", "scripts/seed-triagens.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-3bcb61e3cedafb6c",
-      "kind": "legacy",
-      "files": ["scripts/seed-trocas.cjs"],
-      "manual": ["node", "scripts/seed-trocas.cjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-fe3157cf160e24f3",
       "kind": "legacy",
       "files": ["scripts/supabase_snapshot/snapshot.py"],
@@ -706,14 +506,6 @@
       "manual": ["python3", "scripts/supabase_snapshot/test_snapshot.py"],
       "triggers": ["manual"],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-7a0690fef2f35eef",
-      "kind": "legacy",
-      "files": ["scripts/test-db-connection.ts"],
-      "manual": ["node", "scripts/automation.mjs", "doctor", "--static"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação. Arquivo TypeScript de apoio: a invocação manual verifica somente o inventário; execução operacional usa o chamador original e seu runtime."
     },
     {
       "id": "legacy-158bfb803799545f",
