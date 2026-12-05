@@ -182,7 +182,7 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 - `scripts/dep-audit.mjs` é o gate real de supply chain (`npm audit` dá 404 no mirror); exceção só em
   `.dep-audit-allowlist.json` com justificativa em `docs/SECURITY.md`. **Sem rede o script sai 0** — não
   confunda com "sem advisory".
-- `i18n:hardcoded` falha em regressão contra o baseline congelado de 739 ocorrências
+- `i18n:hardcoded` falha em regressão contra o baseline congelado (o `total` de `.i18n-hardcoded-baseline.json`, não repetido aqui)
   (`.i18n-hardcoded-baseline.json`).
 - Cobertura mede só `src/services/**`, `src/features/**/services/**`, `src/lib/**`
   (`vitest.config.ts:20`), thresholds `12/55/25/12`: `components/`, `pages/` e `hooks/` ficam fora —

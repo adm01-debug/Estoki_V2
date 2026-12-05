@@ -87,7 +87,7 @@ corpo; se não existir, não piore — e registre na PR.
 sobrescritível pela env `APP_ORIGINS` (`cors.ts:19-25`); para origem desconhecida devolve a primeira
 da lista em vez de recusar (`cors.ts:31`).
 
-## `_shared/` — 13 módulos + 7 testes (20 arquivos)
+## `_shared/` — 54 arquivos
 
 | Arquivo               | Exporta                                                                                                                                                |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
