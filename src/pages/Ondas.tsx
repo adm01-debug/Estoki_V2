@@ -31,6 +31,8 @@ import {
   Filter,
   Play,
   CheckCircle2,
+  RefreshCw,
+  Ban,
   Clock,
   X,
   ListChecks,
@@ -156,32 +158,14 @@ export default function OndasPage() {
 
   const handleIniciar = async (id: string) => {
     try {
-      const onda = ondas.find((o) => o.id === id);
-      let totalTarefas = 0;
-
-      if (onda) {
-        // vincula as tarefas de separacao pendentes da zona da onda antes de fecha-las na onda
-        let tarefasQuery = supabase
-          .from("tarefas")
-          .update({ onda_id: id, rota: onda.rota })
-          .is("onda_id", null)
-          .eq("tipo", "separacao")
-          .eq("status", "pendente");
-        if (onda.zona_alvo) tarefasQuery = tarefasQuery.eq("zona", onda.zona_alvo);
-        const { data: vinculadas, error: tarefasError } = await tarefasQuery.select("id");
-        if (tarefasError) throw tarefasError;
-        totalTarefas = vinculadas?.length ?? 0;
-      }
-
-      const { error } = await supabase
-        .from("ondas_separacao")
-        .update({
-          status: "em_andamento",
-          data_inicio: new Date().toISOString(),
-          total_tarefas: totalTarefas,
-        })
-        .eq("id", id);
-      if (error) throw error;
+      // F351: o vinculo das tarefas e a abertura da onda rodam numa unica
+      // transacao no banco (iniciar_onda_separacao), que devolve quantas
+      // tarefas de separacao pendentes entraram na onda.
+      const { data, error: rpcError } = await (supabase.rpc as any)("iniciar_onda_separacao", {
+        p_onda_id: id,
+      });
+      if (rpcError) throw rpcError;
+      const totalTarefas = (data as number | null) ?? 0;
       toast.success(
         totalTarefas > 0
           ? `Onda iniciada com ${totalTarefas} tarefa(s) de separação`
@@ -190,6 +174,56 @@ export default function OndasPage() {
       reloadOndas();
     } catch {
       toast.error("Erro ao iniciar onda");
+    }
+  };
+
+  const sincronizarOnda = async (id: string) => {
+    const { data, error: rpcError } = await (supabase.rpc as any)("sincronizar_onda_separacao", {
+      p_onda_id: id,
+    });
+    if (rpcError) throw rpcError;
+    return data as string;
+  };
+
+  const handleSincronizar = async (id: string) => {
+    try {
+      const status = await sincronizarOnda(id);
+      toast.success(
+        status === "concluida"
+          ? "Onda concluída: todas as tarefas foram finalizadas"
+          : "Progresso da onda atualizado"
+      );
+      reloadOndas();
+    } catch {
+      toast.error("Erro ao atualizar a onda");
+    }
+  };
+
+  const handleConcluir = async (id: string) => {
+    try {
+      const status = await sincronizarOnda(id);
+      if (status !== "concluida") {
+        toast.error("Ainda há tarefas abertas nesta onda");
+        reloadOndas();
+        return;
+      }
+      toast.success("Onda concluída!");
+      reloadOndas();
+    } catch {
+      toast.error("Erro ao concluir onda");
+    }
+  };
+
+  const handleCancelar = async (id: string) => {
+    try {
+      const { error: rpcError } = await (supabase.rpc as any)("cancelar_onda_separacao", {
+        p_onda_id: id,
+      });
+      if (rpcError) throw rpcError;
+      toast.success("Onda cancelada");
+      reloadOndas();
+    } catch {
+      toast.error("Erro ao cancelar onda");
     }
   };
 
@@ -405,16 +439,49 @@ export default function OndasPage() {
                                   </span>
                                 </div>
                               </div>
-                              {onda.status === "pendente" && (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="gap-1"
-                                  onClick={() => handleIniciar(onda.id)}
-                                >
-                                  <Play className="h-3 w-3" /> Iniciar
-                                </Button>
-                              )}
+                              <div className="flex flex-wrap gap-2">
+                                {onda.status === "pendente" && (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="gap-1"
+                                    onClick={() => handleIniciar(onda.id)}
+                                  >
+                                    <Play className="h-3 w-3" /> Iniciar
+                                  </Button>
+                                )}
+                                {onda.status === "em_andamento" && (
+                                  <>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      className="gap-1"
+                                      onClick={() => handleSincronizar(onda.id)}
+                                    >
+                                      <RefreshCw className="h-3 w-3" /> Atualizar
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      className="gap-1"
+                                      onClick={() => handleConcluir(onda.id)}
+                                      disabled={(onda.total_tarefas ?? 0) === 0}
+                                    >
+                                      <CheckCircle2 className="h-3 w-3" /> Concluir
+                                    </Button>
+                                  </>
+                                )}
+                                {(onda.status === "pendente" || onda.status === "em_andamento") && (
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="gap-1 text-destructive hover:text-destructive"
+                                    onClick={() => handleCancelar(onda.id)}
+                                  >
+                                    <Ban className="h-3 w-3" /> Cancelar
+                                  </Button>
+                                )}
+                              </div>
                             </div>
                             {(onda.total_tarefas ?? 0) > 0 && (
                               <div className="space-y-1">
