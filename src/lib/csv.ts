@@ -28,7 +28,9 @@ function detectarDelimitador(cabecalho: string): string {
  */
 export function parseCsv(texto: string): string[][] {
   const limpo = texto.replace(/^\uFEFF/, "");
-  const delimitador = detectarDelimitador(limpo.slice(0, limpo.search(/\r?\n/) + 1 || limpo.length));
+  const delimitador = detectarDelimitador(
+    limpo.slice(0, limpo.search(/\r?\n/) + 1 || limpo.length)
+  );
 
   const linhas: string[][] = [];
   let campos: string[] = [];
