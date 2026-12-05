@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { SEO } from "@/components/common/SEO";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { ScannerOCR } from "@/components/scanner/ScannerOCR";
 import {
   Package,
@@ -14,7 +14,9 @@ import {
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
-import { QRScanner } from "@/components/scanner/QRScanner";
+const QRScanner = lazy(() =>
+  import("@/components/scanner/QRScanner").then((m) => ({ default: m.QRScanner }))
+);
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -166,16 +168,18 @@ export default function ScannerPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="mx-auto max-w-md">
-                      <QRScanner
-                        onScan={handleScanSuccess}
-                        onError={(err) => {
-                          toast({
-                            title: "Erro no scanner",
-                            description: err,
-                            variant: "destructive",
-                          });
-                        }}
-                      />
+                      <Suspense fallback={null}>
+                        <QRScanner
+                          onScan={handleScanSuccess}
+                          onError={(err) => {
+                            toast({
+                              title: "Erro no scanner",
+                              description: err,
+                              variant: "destructive",
+                            });
+                          }}
+                        />
+                      </Suspense>
                       <p className="mt-4 text-center text-sm text-muted-foreground">
                         Aponte a câmera para o QR Code do produto, lote ou posição
                       </p>
