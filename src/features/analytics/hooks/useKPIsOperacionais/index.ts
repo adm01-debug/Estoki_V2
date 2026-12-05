@@ -28,7 +28,8 @@ export function useKPIsOperacionais(diasIniciais: number = 30): UseKPIsOperacion
         .from("metricas_operacionais")
         .select("*")
         .gte("data", dataInicio.toISOString().split("T")[0])
-        .order("data", { ascending: false });
+        .order("data", { ascending: false })
+        .limit(500);
 
       if (error) throw error;
       return (data || []) as MetricaOperacional[];
@@ -48,7 +49,8 @@ export function useKPIsOperacionais(diasIniciais: number = 30): UseKPIsOperacion
         .from("metas_kpi")
         .select("*")
         .eq("ativo", true)
-        .order("nome");
+        .order("nome")
+        .limit(500);
 
       if (error) throw error;
       return (data || []) as MetaKPI[];
