@@ -28,25 +28,48 @@ export default function GamificacaoPage() {
     error: erroGamificacao,
     refetch: refetchGamificacao,
   } = useGamificacao();
-  const { conquistas, loading: loadingConquistas, desbloqueados } = useConquistas();
+  const {
+    conquistas,
+    loading: loadingConquistas,
+    desbloqueados,
+    error: erroConquistas,
+    refetch: refetchConquistas,
+  } = useConquistas();
   const {
     desafios,
     loading: loadingDesafios,
     desafiosConcluidos: numConcluidos,
     totalDesafios: numTotal,
+    error: erroDesafios,
+    refetch: refetchDesafios,
   } = useDesafiosDiarios();
-  const { streak, loading: loadingStreaks, streakAtual } = useStreaks();
+  const {
+    streak,
+    loading: loadingStreaks,
+    streakAtual,
+    error: erroStreaks,
+    refetch: refetchStreaks,
+  } = useStreaks();
   const [tab, setTab] = useState("visao-geral");
 
   const loading = loadingGamificacao || loadingConquistas || loadingDesafios || loadingStreaks;
 
-  if (erroGamificacao) {
+  // Antes so a gamificacao principal tinha branch de erro; falha em conquistas/desafios/streak
+  // caia no conteudo como "0 XP · 0 conquistas · 0/0 desafios" (F341).
+  const erroSecundario = erroConquistas || erroDesafios || erroStreaks;
+
+  if (erroGamificacao || erroSecundario) {
     return (
       <AppLayout title="Gamificação" showBack>
         <PageTransition>
           <ErrorState
             message="Não foi possível carregar sua gamificação."
-            onRetry={() => refetchGamificacao()}
+            onRetry={() => {
+              if (erroGamificacao) refetchGamificacao();
+              if (erroConquistas) refetchConquistas();
+              if (erroDesafios) refetchDesafios();
+              if (erroStreaks) refetchStreaks();
+            }}
           />
         </PageTransition>
       </AppLayout>

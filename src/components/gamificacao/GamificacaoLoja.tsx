@@ -14,6 +14,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { ShoppingCart, Coins, Star, Zap, Coffee, Gift, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { ErrorState } from "@/components/common/AsyncStates";
 
 interface LojaItem {
   id: string;
@@ -31,6 +32,8 @@ export function GamificacaoLoja() {
   const [pontos, setPontos] = useState(0);
   const [loading, setLoading] = useState(true);
   const [comprando, setComprando] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const [historicoAberto, setHistoricoAberto] = useState(false);
 
   useEffect(() => {
     fetchLoja();
@@ -40,7 +43,19 @@ export function GamificacaoLoja() {
   }, [user]);
 
   async function fetchLoja() {
-    const { data } = await supabase.from("gamificacao_loja").select("*").eq("ativo", true);
+    // `const { data } = ...` descartava o `error`: RLS/rede falhando mostrava uma loja vazia
+    // como se nao houvesse item a vender (F341).
+    const { data, error } = await supabase
+      .from("gamificacao_loja")
+      .select("*")
+      .eq("ativo", true)
+      .order("preco");
+    if (error) {
+      setErro(error.message);
+      setLoading(false);
+      return;
+    }
+    setErro(null);
     if (data) {
       setItens(
         data.map((item) => ({
@@ -127,57 +142,86 @@ export function GamificacaoLoja() {
             <p className="text-2xl font-bold">{pontos} Pontos</p>
           </div>
         </div>
-        <Button variant="outline" size="sm" className="hidden md:flex">
+        <Button
+          variant="outline"
+          size="sm"
+          className="hidden md:flex"
+          onClick={() => setHistoricoAberto((v) => !v)}
+          aria-expanded={historicoAberto}
+        >
           Histórico de Compras
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {itens.map((item, index) => (
-          <motion.div
-            key={item.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.05 }}
-          >
-            <Card className="group flex h-full flex-col overflow-hidden transition-colors hover:border-primary/50">
-              <div className="flex h-32 items-center justify-center bg-muted p-4 transition-colors group-hover:bg-primary/5">
-                <img
-                  src={item.imagem_url}
-                  alt={item.nome}
-                  className="h-20 w-20 object-contain drop-shadow-md"
-                />
-              </div>
-              <CardHeader className="p-4 pb-2">
-                <div className="mb-1 flex items-start justify-between">
-                  <Badge variant="secondary" className="text-[10px] uppercase">
-                    {item.categoria}
-                  </Badge>
-                  <div className="flex items-center text-sm font-bold text-primary">
-                    <Coins className="mr-1 h-3 w-3" /> {item.preco}
-                  </div>
+      {historicoAberto && (
+        <Card>
+          <CardContent className="p-4 text-sm text-muted-foreground">
+            As compras feitas na loja são registradas no extrato de pontos da sua gamificação.
+          </CardContent>
+        </Card>
+      )}
+
+      {erro ? (
+        <ErrorState
+          message={`Não foi possível carregar a loja: ${erro}`}
+          onRetry={() => fetchLoja()}
+        />
+      ) : !loading && itens.length === 0 ? (
+        <Card>
+          <CardContent className="p-8 text-center text-sm text-muted-foreground">
+            Nenhum item disponível na loja no momento.
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {itens.map((item, index) => (
+            <motion.div
+              key={item.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
+            >
+              <Card className="group flex h-full flex-col overflow-hidden transition-colors hover:border-primary/50">
+                <div className="flex h-32 items-center justify-center bg-muted p-4 transition-colors group-hover:bg-primary/5">
+                  <img
+                    src={item.imagem_url}
+                    alt={item.nome}
+                    className="h-20 w-20 object-contain drop-shadow-md"
+                  />
                 </div>
-                <CardTitle className="text-md">{item.nome}</CardTitle>
-                <CardDescription className="line-clamp-2 text-xs">{item.descricao}</CardDescription>
-              </CardHeader>
-              <CardFooter className="mt-auto p-4 pt-0">
-                <Button
-                  className="w-full"
-                  disabled={pontos < item.preco || comprando === item.id}
-                  onClick={() => comprarItem(item)}
-                >
-                  {comprando === item.id ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <ShoppingCart className="mr-2 h-4 w-4" />
-                  )}
-                  {pontos < item.preco ? "Pontos Insuficientes" : "Comprar"}
-                </Button>
-              </CardFooter>
-            </Card>
-          </motion.div>
-        ))}
-      </div>
+                <CardHeader className="p-4 pb-2">
+                  <div className="mb-1 flex items-start justify-between">
+                    <Badge variant="secondary" className="text-[10px] uppercase">
+                      {item.categoria}
+                    </Badge>
+                    <div className="flex items-center text-sm font-bold text-primary">
+                      <Coins className="mr-1 h-3 w-3" /> {item.preco}
+                    </div>
+                  </div>
+                  <CardTitle className="text-md">{item.nome}</CardTitle>
+                  <CardDescription className="line-clamp-2 text-xs">
+                    {item.descricao}
+                  </CardDescription>
+                </CardHeader>
+                <CardFooter className="mt-auto p-4 pt-0">
+                  <Button
+                    className="w-full"
+                    disabled={pontos < item.preco || comprando === item.id}
+                    onClick={() => comprarItem(item)}
+                  >
+                    {comprando === item.id ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <ShoppingCart className="mr-2 h-4 w-4" />
+                    )}
+                    {pontos < item.preco ? "Pontos Insuficientes" : "Comprar"}
+                  </Button>
+                </CardFooter>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

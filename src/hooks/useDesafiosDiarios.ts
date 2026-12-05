@@ -64,6 +64,7 @@ export function useDesafiosDiarios() {
   const [desafios, setDesafios] = useState<DesafioDB[]>([]);
   const [desafiosUsuario, setDesafiosUsuario] = useState<DesafioUsuario[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const hoje = new Date().toISOString().split("T")[0];
 
@@ -96,6 +97,9 @@ export function useDesafiosDiarios() {
       }
     } catch (error) {
       if (import.meta.env.DEV) console.error("Erro ao carregar desafios:", error);
+      // Antes o erro morria aqui e a tela mostrava "0 de N desafios" como se fosse o estado
+      // real do operador (F341).
+      setError(error instanceof Error ? error.message : "Falha ao carregar desafios");
     } finally {
       setLoading(false);
     }
@@ -211,6 +215,7 @@ export function useDesafiosDiarios() {
   return {
     desafios: desafiosCompletos,
     loading,
+    error,
     refetch: fetchDesafios,
     atualizarProgresso,
     coletarRecompensa,
