@@ -11,9 +11,11 @@ declare global {
   }
 }
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Camera, X, Flashlight } from "lucide-react";
+import { Camera, X, Flashlight, Keyboard } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 export interface BarcodeScannerProps {
   onScan: (code: string, format?: string) => void;
@@ -38,7 +40,10 @@ export function BarcodeScanner({
   const [isScanning, setIsScanning] = useState(autoStart);
   const [hasFlash, setHasFlash] = useState(false);
   const [flashOn, setFlashOn] = useState(false);
+  const { t } = useTranslation();
   const [error, setError] = useState<string | null>(null);
+  // Leitor USB (teclado) e digitacao manual: sem isso o componente so servia onde havia camera.
+  const [codigoManual, setCodigoManual] = useState("");
   const streamRef = useRef<MediaStream | null>(null);
   const detectorRef = useRef<any>(null); // keeping any temporarily for the dynamic detector, but will use logger
   const animationRef = useRef<number | null>(null);
@@ -217,11 +222,41 @@ export function BarcodeScanner({
           </div>
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center p-8">
-          <Camera className="mb-4 h-12 w-12 text-muted-foreground" />
+        <div className="flex flex-col items-center justify-center gap-3 p-8">
+          <Camera className="h-12 w-12 text-muted-foreground" />
           <Button onClick={startCamera}>Iniciar Scanner</Button>
         </div>
       )}
+
+      <div className="space-y-2 border-t p-4">
+        <label
+          htmlFor="scanner-codigo-manual"
+          className="flex items-center gap-2 text-xs font-medium text-muted-foreground"
+        >
+          <Keyboard className="h-4 w-4" />
+          {t("receiving.manualLabel")}
+        </label>
+        <form
+          className="flex gap-2"
+          onSubmit={(evento) => {
+            evento.preventDefault();
+            const lido = codigoManual.trim();
+            if (!lido) return;
+            onScan(lido, "manual");
+          }}
+        >
+          <Input
+            id="scanner-codigo-manual"
+            autoFocus
+            value={codigoManual}
+            onChange={(evento) => setCodigoManual(evento.target.value)}
+            placeholder={t("receiving.manualPlaceholder")}
+          />
+          <Button type="submit" disabled={!codigoManual.trim()}>
+            {t("receiving.manualSubmit")}
+          </Button>
+        </form>
+      </div>
     </Card>
   );
 }

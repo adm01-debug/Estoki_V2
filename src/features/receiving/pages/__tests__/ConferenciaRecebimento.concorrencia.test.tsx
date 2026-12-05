@@ -74,13 +74,30 @@ vi.mock("@/integrations/supabase/client", () => {
   return {
     supabase: {
       from: (tabela: string) => {
-        if (tabela === "posicoes_estoque") {
+        if (tabela === "produtos") {
+          // F344: o botao de produto agora confere o codigo lido contra SKU/EAN.
           return {
             select: () => ({
               eq: () => ({
-                limit: () => ({
-                  maybeSingle: () => Promise.resolve({ data: { id: "pos-1" }, error: null }),
-                }),
+                maybeSingle: () =>
+                  Promise.resolve({
+                    data: { sku: "SKU-1", barcode: "7890000000011" },
+                    error: null,
+                  }),
+              }),
+            }),
+          };
+        }
+        if (tabela === "posicoes_estoque") {
+          // F344: a posicao agora e lida pelo codigo bipado (`.eq("codigo", ...)`).
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: () =>
+                  Promise.resolve({
+                    data: { id: "pos-1", codigo: "P-01", status: "livre" },
+                    error: null,
+                  }),
               }),
             }),
           };
@@ -105,8 +122,15 @@ const salvar = async () => {
       <ConferenciaRecebimento />
     </MemoryRouter>
   );
-  await usuario.click(screen.getByRole("button", { name: /Escanear Produto/i }));
-  await usuario.click(screen.getByRole("button", { name: /Escanear Endere/i }));
+  // F344: cada botao abre o leitor de codigo; o valor lido e o que libera a trava.
+  const lerCodigo = async (botao: RegExp, codigo: string) => {
+    await usuario.click(screen.getByRole("button", { name: botao }));
+    await usuario.type(screen.getByLabelText(/Leitor USB/i), codigo);
+    await usuario.click(screen.getByRole("button", { name: /Ler c[oó]digo/i }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  };
+  await lerCodigo(/Escanear Produto/i, "SKU-1");
+  await lerCodigo(/Escanear Endere/i, "P-01");
   const confirmar = screen.getByRole("button", { name: /Confirmar Confer/i });
   await waitFor(() => expect(confirmar).toBeEnabled());
   await usuario.click(confirmar);
