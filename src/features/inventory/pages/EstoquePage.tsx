@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect, useCallback } from "react";
 import { useAuditLog } from "@/hooks/useAuditLog";
 import { GeradorEtiquetas } from "@/components/etiquetas/GeradorEtiquetas";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   QrCode,
@@ -59,6 +60,7 @@ interface Filters {
 }
 
 export default function EstoquePage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { posicoes, loading, error, getEstatisticas, refetch, updatePosicao } = useEstoque({
     enableRealtime: true,
@@ -366,10 +368,9 @@ export default function EstoquePage() {
                   size="sm"
                   variant="outline"
                   className="h-10 gap-2 rounded-xl border-border/40"
-                  title="Importar produtos por planilha"
                 >
                   <Upload className="h-4 w-4" />
-                  <span className="sr-only sm:not-sr-only sm:inline">Importar</span>
+                  <span className="sr-only sm:not-sr-only sm:inline">{t("common.import")}</span>
                 </Button>
               }
             />
@@ -379,10 +380,9 @@ export default function EstoquePage() {
               className="h-10 gap-2 rounded-xl border-border/40"
               onClick={handleExport}
               disabled={safePositions.length === 0}
-              title="Exportar posicoes e saldos em CSV"
             >
               <Download className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only sm:inline">Exportar</span>
+              <span className="sr-only sm:not-sr-only sm:inline">{t("common.export")}</span>
             </Button>
             <NovaPosicaoDialog onSuccess={handleRefresh}>
               <Button
