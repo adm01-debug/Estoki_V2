@@ -15,9 +15,19 @@
 
 begin;
 
+-- O replay em Postgres descartavel nao tem as tres tabelas (login_logs foi
+-- dropada por uma migration posterior e nunca e' recriada no replay): sem o
+-- guarda o arquivo aborta o replay inteiro e vira regressao do gate do CI.
+
 -- login_logs: leitura por dono/admin continua; escrita so da service role.
-drop policy if exists "System and users can insert login logs" on public.login_logs;
-revoke insert, update, delete, truncate on public.login_logs from anon, authenticated;
+do $$
+begin
+  if to_regclass('public.login_logs') is not null then
+    drop policy if exists "System and users can insert login logs" on public.login_logs;
+    revoke insert, update, delete, truncate on public.login_logs from anon, authenticated;
+  end if;
+end
+$$;
 
 -- job_queue: "Service role manages job_queue" (ALL) ja cobre a fila.
 drop policy if exists "Admins can enqueue jobs" on public.job_queue;
