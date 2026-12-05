@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { Plus, ArrowLeftRight, Undo2, Loader2 } from "lucide-react";
 import type { TrocaDevolucao, TrocaDevolucaoInput, MotivoTD } from "@/hooks/useTrocasDevolucoes";
+import { toast } from "sonner";
 
 const motivosDefeito: { value: MotivoTD; label: string }[] = [
   { value: "defeito", label: "Defeito de fabricação" },
@@ -48,14 +49,22 @@ export function NovoRegistroDialog({ onSave, saving }: NovoRegistroDialogProps) 
   const [motivo, setMotivo] = useState<MotivoTD>("defeito");
   const [descricaoProblema, setDescricaoProblema] = useState("");
 
+  // F140: "10" no type=number e "" quando o campo fica invalido ("1e5", "0.4", "-3"); parseInt virava
+  // NaN, 0 ou truncava a fracao sem aviso e a linha ia para o banco com quantidade errada.
+  const quantidadeInteira = Number(quantidade);
+
   const handleSave = async () => {
+    if (!Number.isInteger(quantidadeInteira) || quantidadeInteira < 1) {
+      toast.error("Quantidade deve ser um numero inteiro maior que zero");
+      return;
+    }
     const salvo = await onSave({
       tipo,
       pedido,
       cliente,
       produto,
       sku: sku || undefined,
-      quantidade: parseInt(quantidade),
+      quantidade: quantidadeInteira,
       fornecedor: fornecedor || undefined,
       motivo,
       descricao_problema: descricaoProblema || undefined,
@@ -164,6 +173,8 @@ export function NovoRegistroDialog({ onSave, saving }: NovoRegistroDialogProps) 
                   id="quantidade"
                   type="number"
                   placeholder="0"
+                  min={1}
+                  step={1}
                   value={quantidade}
                   onChange={(e) => setQuantidade(e.target.value)}
                 />
