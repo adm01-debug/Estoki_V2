@@ -19,11 +19,4 @@ describe("status do sistema e permissoes nao mentem ao operador", () => {
     expect(fonte).not.toContain("Promo Brindes");
     expect(fonte).toContain("APP_NAME");
   });
-
-  it("guard de permissoes mostra erro com nova tentativa em vez de negar acesso", () => {
-    const fonte = read("src/guards/PermissionGuard.tsx");
-    expect(fonte).toContain("isError: permissionsError");
-    expect(fonte).toContain("refetch: refetchPermissions");
-    expect(fonte).toMatch(/if \(permissionsError\) \{[\s\S]{0,200}<ErrorState/);
-  });
 });

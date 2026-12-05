@@ -162,6 +162,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user]
   );
 
+  // GUARD: hasRole e hierarquico ("supervisor ou acima") e serve so para a UI;
+  // canAccess e inclusao exata e e a unica regra de acesso a rota (ProtectedRoute).
+  // Nao trocar um pelo outro: ["supervisor"] via hierarquia barraria o admin, e
+  // ["admin","supervisor"] via inclusao nunca abriu para operador.
   const hasRole = (requiredRole: AppRole): boolean => {
     if (!role) return false;
     const hierarchy: Record<AppRole, number> = { operador: 1, supervisor: 2, admin: 3 };
