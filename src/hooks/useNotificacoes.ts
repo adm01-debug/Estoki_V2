@@ -1,163 +1,39 @@
-import { useState, useEffect, useCallback } from "react";
+import { useCallback, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { getTipoSeveridade, mapSeveridade } from "@/components/notification/notificationHelpers";
+import { useNotifications } from "@/contexts/NotificationContext";
 import { logger } from "@/utils/logger";
+import type { Notificacao, ResultadoAcao } from "@/types/notifications";
+
+export type { Notificacao, ResultadoAcao, TipoNotificacao } from "@/types/notifications";
 
 /**
- * Resultado das acoes de escrita. `motivo` carrega a mensagem do PostgREST para a tela
- * distinguir falta de permissao de registro inexistente, em vez de um texto generico.
+ * F352: esta camada existia em paralelo ao NotificationContext — mantinha o proprio
+ * setInterval de 60s e o proprio par de canais realtime sobre `notificacoes` e
+ * `alertas_historico`. Com a tela aberta, o app fazia o dobro de consultas e mantinha
+ * 4 assinaturas para 2 tabelas, podendo mostrar contagens diferentes de nao lidas.
+ *
+ * Agora ela e apenas tradutor: le a lista do NotificationContext (fonte unica do poll e
+ * do realtime) e concentra as escritas em `alertas_historico`/`notificacoes`, que o
+ * contexto nao cobre (status, data de leitura, reconhecimento).
  */
-export type ResultadoAcao = { ok: true } | { ok: false; motivo: string };
-
 const falhou = (err: unknown): ResultadoAcao => ({
   ok: false,
   motivo: err instanceof Error ? err.message : String(err ?? "Erro desconhecido"),
 });
 
-export type TipoNotificacao =
-  | "estoque_baixo"
-  | "triagem_pendente"
-  | "recebimento"
-  | "recebimento_chegou"
-  | "recebimento_divergencia"
-  | "recebimento_conferido"
-  | "alerta"
-  | "info"
-  | "success"
-  | "warning";
-
-export interface Notificacao {
-  id: string;
-  tipo: TipoNotificacao;
-  titulo: string;
-  mensagem: string;
-  lida: boolean;
-  created_at: string;
-  dados?: Record<string, unknown>;
-  severidade?: "info" | "warning" | "critical";
-  referencia_tipo?: string;
-  referencia_id?: string;
-}
-
 export function useNotificacoes() {
-  const [notificacoes, setNotificacoes] = useState<Notificacao[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<unknown>(null);
+  const { notificacoes, unreadCount, isError, refetch } = useNotifications();
   const { user } = useAuth();
+  // Ocultos nesta sessao (acao "Resolver"): a notificacao comum continua no banco,
+  // apenas sai da lista, como antes. Aviso local: o contexto e a fonte da lista.
+  const [ocultas, setOcultas] = useState<Set<string>>(() => new Set());
 
-  const fetchNotificacoes = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      // Buscar notificações da tabela notificacoes
-      const { data: notifs, error: notifsError } = await supabase
-        .from("notificacoes")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(50);
-
-      if (notifsError) {
-        if (import.meta.env.DEV) console.error("Erro ao buscar notificações:", notifsError);
-      }
-
-      // Buscar alertas ativos do sistema
-      const { data: alertas, error: alertasError } = await supabase
-        .from("alertas_historico")
-        .select("id, titulo, mensagem, status, created_at, dados_contexto, severidade")
-        .in("status", ["ativo", "reconhecido"])
-        .order("created_at", { ascending: false })
-        .limit(20);
-
-      if (alertasError) {
-        if (import.meta.env.DEV) console.error("Erro ao buscar alertas:", alertasError);
-      }
-
-      const allNotifs: Notificacao[] = [];
-
-      // Notificações da tabela notificacoes
-      (notifs || []).forEach((notif) => {
-        allNotifs.push({
-          id: notif.id,
-          tipo: notif.tipo as TipoNotificacao,
-          titulo: notif.titulo,
-          mensagem: notif.mensagem,
-          lida: notif.lida,
-          created_at: notif.created_at,
-          severidade: getTipoSeveridade(notif.tipo),
-          referencia_tipo: notif.referencia_tipo || undefined,
-          referencia_id: notif.referencia_id || undefined,
-        });
-      });
-
-      // Alertas do sistema
-      (alertas || []).forEach((alerta) => {
-        const dadosContexto = alerta.dados_contexto;
-        const dados: Record<string, unknown> =
-          typeof dadosContexto === "object" && dadosContexto !== null
-            ? (dadosContexto as Record<string, unknown>)
-            : {};
-
-        allNotifs.push({
-          id: alerta.id,
-          tipo: "alerta",
-          titulo: alerta.titulo,
-          mensagem: alerta.mensagem,
-          lida: alerta.status === "reconhecido",
-          created_at: alerta.created_at,
-          dados,
-          severidade: mapSeveridade(alerta.severidade),
-        });
-      });
-
-      // Ordenar por data
-      allNotifs.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-
-      setNotificacoes(allNotifs);
-    } catch (err) {
-      setError(err);
-      if (import.meta.env.DEV) console.error("Erro ao buscar notificações:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (user) {
-      fetchNotificacoes();
-
-      const interval = setInterval(fetchNotificacoes, 60000);
-
-      // Realtime para notificações
-      const notifChannel = supabase
-        .channel(`notificacoes_changes-${Math.random().toString(36).slice(2)}`)
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "notificacoes" }, () =>
-          fetchNotificacoes()
-        )
-        .subscribe();
-
-      // Realtime para alertas
-      const alertaChannel = supabase
-        .channel(`alertas_changes-${Math.random().toString(36).slice(2)}`)
-        .on("postgres_changes", { event: "*", schema: "public", table: "alertas_historico" }, () =>
-          fetchNotificacoes()
-        )
-        .subscribe();
-
-      return () => {
-        clearInterval(interval);
-        supabase.removeChannel(notifChannel);
-        supabase.removeChannel(alertaChannel);
-      };
-    }
-  }, [user, fetchNotificacoes]);
+  const visiveis = notificacoes.filter((n) => !ocultas.has(n.id));
 
   const marcarComoLida = async (id: string): Promise<ResultadoAcao> => {
     try {
-      // Verificar se é notificação ou alerta
       const notif = notificacoes.find((n) => n.id === id);
-
       if (notif?.tipo === "alerta") {
         const { error } = await supabase
           .from("alertas_historico")
@@ -167,22 +43,16 @@ export function useNotificacoes() {
             reconhecido_por: user?.id,
           })
           .eq("id", id);
-
         if (error) throw error;
       } else {
         const { error } = await supabase
           .from("notificacoes")
-          .update({
-            lida: true,
-            data_leitura: new Date().toISOString(),
-          })
+          .update({ lida: true, data_leitura: new Date().toISOString() })
           .eq("id", id);
-
         if (error) throw error;
       }
 
-      setNotificacoes((prev) => prev.map((n) => (n.id === id ? { ...n, lida: true } : n)));
-
+      await refetch();
       return { ok: true };
     } catch (err) {
       logger.error("Falha ao marcar como lida", err);
@@ -193,7 +63,6 @@ export function useNotificacoes() {
   const marcarTodasComoLidas = async (): Promise<ResultadoAcao> => {
     try {
       const naoLidas = notificacoes.filter((n) => !n.lida);
-
       const alertaIds = naoLidas.filter((n) => n.tipo === "alerta").map((n) => n.id);
       const notifIds = naoLidas.filter((n) => n.tipo !== "alerta").map((n) => n.id);
 
@@ -206,24 +75,18 @@ export function useNotificacoes() {
             reconhecido_por: user?.id,
           })
           .in("id", alertaIds);
-
         if (error) throw error;
       }
 
       if (notifIds.length > 0) {
         const { error } = await supabase
           .from("notificacoes")
-          .update({
-            lida: true,
-            data_leitura: new Date().toISOString(),
-          })
+          .update({ lida: true, data_leitura: new Date().toISOString() })
           .in("id", notifIds);
-
         if (error) throw error;
       }
 
-      setNotificacoes((prev) => prev.map((n) => ({ ...n, lida: true })));
-
+      await refetch();
       return { ok: true };
     } catch (err) {
       logger.error("Falha ao marcar todas como lidas", err);
@@ -244,12 +107,12 @@ export function useNotificacoes() {
             resolvido_por: user?.id,
           })
           .eq("id", id);
-
         if (error) throw error;
+        await refetch();
+      } else {
+        // Notificacoes regulares nao sao apagadas, apenas saem da lista.
+        setOcultas((prev) => new Set(prev).add(id));
       }
-      // Notificações regulares não são deletadas, apenas marcadas como lidas
-
-      setNotificacoes((prev) => prev.filter((n) => n.id !== id));
 
       return { ok: true };
     } catch (err) {
@@ -273,11 +136,16 @@ export function useNotificacoes() {
             resolvido_por: null,
           })
           .eq("id", notificacao.id);
-
         if (error) throw error;
+      } else {
+        setOcultas((prev) => {
+          const proximo = new Set(prev);
+          proximo.delete(notificacao.id);
+          return proximo;
+        });
       }
 
-      await fetchNotificacoes();
+      await refetch();
       return { ok: true };
     } catch (err) {
       logger.error("Falha ao reabrir notificacao", err);
@@ -285,24 +153,17 @@ export function useNotificacoes() {
     }
   };
 
-  const limparTodas = async (): Promise<ResultadoAcao> => {
-    try {
-      setNotificacoes([]);
-      return { ok: true };
-    } catch (err) {
-      logger.error("Falha ao limpar notificacoes", err);
-      return falhou(err);
-    }
-  };
-
-  const unreadCount = notificacoes.filter((n) => !n.lida).length;
+  const limparTodas = useCallback(async (): Promise<ResultadoAcao> => {
+    setOcultas(new Set(notificacoes.map((n) => n.id)));
+    return { ok: true };
+  }, [notificacoes]);
 
   return {
-    notificacoes,
-    loading,
-    isError: !!error,
+    notificacoes: visiveis,
+    loading: false,
+    isError,
     unreadCount,
-    refetch: fetchNotificacoes,
+    refetch,
     marcarComoLida,
     marcarTodasComoLidas,
     removerNotificacao,
