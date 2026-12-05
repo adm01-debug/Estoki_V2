@@ -9,28 +9,35 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Keyboard } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { GLOBAL_SHORTCUTS } from "@/hooks/use-keyboard-shortcuts";
+import { ATALHOS_NAVEGACAO } from "@/hooks/useNavigationShortcuts";
 
 interface ShortcutItem {
   keys: string[];
-  description: string;
-  category?: string;
+  descricaoKey: string;
+  categoriaKey: string;
 }
 
-const shortcuts: ShortcutItem[] = [
-  { keys: ["⌘", "K"], description: "Abrir busca global", category: "Navegação" },
-  { keys: ["⌘", "N"], description: "Criar novo item", category: "Ações" },
-  { keys: ["⌘", "S"], description: "Salvar", category: "Ações" },
-  { keys: ["Esc"], description: "Cancelar / Fechar", category: "Ações" },
-  { keys: ["⌘", "⇧", "H"], description: "Ir para Home", category: "Navegação" },
-  { keys: ["⌘", "⇧", "I"], description: "Ir para Inventário", category: "Navegação" },
-  { keys: ["⌘", "⇧", "E"], description: "Ir para Recebimento", category: "Navegação" },
-  { keys: ["⌘", "⇧", "X"], description: "Ir para Expedição", category: "Navegação" },
-  { keys: ["⌘", "R"], description: "Atualizar dados", category: "Ações" },
-  { keys: ["?"], description: "Mostrar ajuda de atalhos", category: "Ajuda" },
-  { keys: ["Alt", "/"], description: "Painel rápido de atalhos", category: "Ajuda" },
-];
+const ROTULO_MODIFICADOR: Record<string, string> = {
+  alt: "Alt",
+  ctrl: "Ctrl",
+  meta: "Cmd",
+  shift: "Shift",
+};
+
+// F355: o painel exibia uma lista propria, presa no Ctrl de antes do U-041
+// (Ctrl+Shift+X para /expedicao, rota que nao existe mais). Agora a lista vem
+// de ATALHOS_NAVEGACAO — a mesma que registra os listeners.
+const shortcuts: ShortcutItem[] = ATALHOS_NAVEGACAO.map((atalho) => ({
+  // Gesto nao tem tecla: `swipe-direita` vira descricao sem kbd.
+  keys: atalho.key.startsWith("swipe")
+    ? []
+    : [
+        ...atalho.modifiers.map((m) => ROTULO_MODIFICADOR[m] ?? m),
+        atalho.teclaVisivel ?? atalho.key,
+      ],
+  descricaoKey: atalho.descricaoKey,
+  categoriaKey: `acessibilidade.categorias.${atalho.categoria}`,
+}));
 
 function KeyboardKey({ children }: { children: React.ReactNode }) {
   return (
@@ -60,28 +67,21 @@ export function KeyboardShortcutsHelp({
   const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
   const setOpen = onOpenChange || setInternalOpen;
 
-  // U-044: Alt+seta esquerda (tratado em useAppLayoutState) e o gesto de voltar
-  // (useSwipeBack) existiam no codigo e nao apareciam em nenhum painel.
+  // U-044: Alt+seta e o gesto de voltar nao tem atalho registrado aqui; entram
+  // pela propria lista de dados. Aqui so aplicamos a traducao e o agrupamento.
   const todosOsAtalhos = useMemo<ShortcutItem[]>(
-    () => [
-      ...shortcuts,
-      {
-        keys: ["Alt", "←"],
-        description: t("acessibilidade.atalhos.voltar"),
-        category: "Navegação",
-      },
-      {
-        keys: [],
-        description: t("acessibilidade.gestos.voltar"),
-        category: t("acessibilidade.categorias.gestos"),
-      },
-    ],
+    () =>
+      shortcuts.map((item) => ({
+        ...item,
+        description: t(item.descricaoKey),
+        category: t(item.categoriaKey),
+      })),
     [t]
   );
 
   const groupedShortcuts = todosOsAtalhos.reduce(
     (acc, item) => {
-      const category = item.category || "Outros";
+      const category = item.categoriaKey || t("acessibilidade.categorias.outros");
       if (!acc[category]) acc[category] = [];
       acc[category].push(item);
       return acc;
@@ -114,7 +114,7 @@ export function KeyboardShortcutsHelp({
               <div className="space-y-2">
                 {items.map((item, index) => (
                   <div key={index} className="flex items-center justify-between py-1">
-                    <span className="text-sm">{item.description}</span>
+                    <span className="text-sm">{item.descricaoKey}</span>
                     <div className="flex items-center gap-1">
                       {item.keys.map((key, i) => (
                         <React.Fragment key={i}>
