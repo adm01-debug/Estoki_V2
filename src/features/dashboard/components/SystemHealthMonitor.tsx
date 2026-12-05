@@ -51,9 +51,9 @@ export function SystemHealthMonitor() {
       label: "Sync",
       value: isError ? "-" : integrates ? "Ativo" : "Sem histórico",
       icon: Wifi,
-      color: "text-blue-500",
+      color: "text-info",
     },
-    { label: "Integridade", value: `${integridade}%`, icon: Database, color: "text-indigo-500" },
+    { label: "Integridade", value: `${integridade}%`, icon: Database, color: "text-info" },
   ];
 
   return (

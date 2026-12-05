@@ -397,7 +397,7 @@ export default function TriagemPage() {
                     variant="outline"
                     className="border-primary/20 bg-primary/5 text-[9px] font-bold text-primary uppercase"
                   >
-                    <Star className="mr-1 h-3 w-3 fill-yellow-500 text-yellow-500" /> Nível 14
+                    <Star className="mr-1 h-3 w-3 fill-warning text-warning" /> Nível 14
                   </Badge>
                 </div>
                 <div>
@@ -416,12 +416,12 @@ export default function TriagemPage() {
                 className="flex flex-col justify-between rounded-2xl border border-border/40 bg-background p-4 shadow-xs transition-all hover:shadow-md"
               >
                 <div className="mb-4 flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-500/20 bg-indigo-500/10">
-                    <Target className="h-5 w-5 text-indigo-600" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-info/20 bg-info/10">
+                    <Target className="h-5 w-5 text-info" />
                   </div>
                   <Badge
                     variant="outline"
-                    className="border-indigo-200 text-[9px] font-bold text-indigo-600 uppercase"
+                    className="border-info/40 text-[9px] font-bold text-info uppercase"
                   >
                     Crítico
                   </Badge>
@@ -439,12 +439,12 @@ export default function TriagemPage() {
                 className="flex flex-col justify-between rounded-2xl border border-border/40 bg-background p-4 shadow-xs transition-all hover:shadow-md"
               >
                 <div className="mb-4 flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-orange-500/20 bg-orange-500/10">
-                    <Hammer className="h-5 w-5 text-orange-600" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-warning/20 bg-warning/10">
+                    <Hammer className="h-5 w-5 text-warning" />
                   </div>
                   <Badge
                     variant="outline"
-                    className="border-orange-200 text-[9px] font-bold text-orange-600 uppercase"
+                    className="border-warning/40 text-[9px] font-bold text-warning uppercase"
                   >
                     Produção
                   </Badge>
@@ -469,7 +469,7 @@ export default function TriagemPage() {
                     variant="outline"
                     className="border-success-200 bg-success/5 text-[9px] font-bold text-success uppercase"
                   >
-                    <Zap className="mr-1 h-3 w-3 fill-yellow-500 text-yellow-500" /> Fast-Track
+                    <Zap className="mr-1 h-3 w-3 fill-warning text-warning" /> Fast-Track
                   </Badge>
                 </div>
                 <div>
@@ -494,8 +494,8 @@ export default function TriagemPage() {
               </div>
 
               <div className="mb-6 flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-yellow-500/20 bg-yellow-500/10">
-                  <Trophy className="h-6 w-6 text-yellow-600" />
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-warning/20 bg-warning/10">
+                  <Trophy className="h-6 w-6 text-warning" />
                 </div>
                 <div>
                   <h3 className="text-lg font-black tracking-tight text-foreground uppercase italic">
@@ -514,21 +514,21 @@ export default function TriagemPage() {
                     accuracy: "99.9%",
                     items: 1240,
                     rank: 1,
-                    color: "text-yellow-500",
+                    color: "text-warning",
                   },
                   {
                     name: "Carlos Oliveira",
                     accuracy: "99.5%",
                     items: 980,
                     rank: 2,
-                    color: "text-gray-400",
+                    color: "text-muted-foreground",
                   },
                   {
                     name: "Juliana Mendes",
                     accuracy: "99.2%",
                     items: 850,
                     rank: 3,
-                    color: "text-orange-400",
+                    color: "text-primary",
                   },
                 ].map((op, idx) => (
                   <div
@@ -555,9 +555,7 @@ export default function TriagemPage() {
                     <Star
                       className={cn(
                         "h-4 w-4",
-                        op.rank === 1
-                          ? "fill-yellow-500 text-yellow-500"
-                          : "text-muted-foreground/30"
+                        op.rank === 1 ? "fill-warning text-warning" : "text-muted-foreground/30"
                       )}
                     />
                   </div>

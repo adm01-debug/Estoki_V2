@@ -296,7 +296,7 @@ export default function PickingPage() {
                       <p
                         className={
                           isScannedCodeFromTask
-                            ? "text-xs font-medium text-green-600"
+                            ? "text-xs font-medium text-success"
                             : "text-xs font-medium text-destructive"
                         }
                       >
@@ -458,7 +458,7 @@ export default function PickingPage() {
                               task.prioridade === "critica"
                                 ? "bg-destructive"
                                 : task.prioridade === "alta"
-                                  ? "bg-orange-500"
+                                  ? "bg-warning"
                                   : "bg-primary"
                             }
                           >

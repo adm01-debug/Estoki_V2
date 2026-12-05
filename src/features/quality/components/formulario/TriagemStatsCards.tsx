@@ -54,32 +54,32 @@ export const TriagemStatsCards = memo(function TriagemStatsCards({
         </CardContent>
       </Card>
 
-      <Card className="group glass-card border-amber-500/20 bg-amber-500/5 transition-all duration-300 hover:border-amber-500/40">
+      <Card className="group glass-card border-warning/20 bg-warning/5 transition-all duration-300 hover:border-warning/40">
         <CardContent className="flex items-center gap-4 p-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/20 bg-amber-500/10 transition-transform group-hover:rotate-12">
-            <Wrench className="h-6 w-6 text-amber-600" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-warning/20 bg-warning/10 transition-transform group-hover:rotate-12">
+            <Wrench className="h-6 w-6 text-warning" />
           </div>
           <div>
-            <p className="text-[10px] font-bold tracking-widest text-amber-600/60 uppercase">
+            <p className="text-[10px] font-bold tracking-widest text-warning/60 uppercase">
               Conserto (Retidos)
             </p>
-            <p className="text-2xl font-black tracking-tight text-amber-600">
+            <p className="text-2xl font-black tracking-tight text-warning">
               {stats.retidosConserto}
             </p>
           </div>
         </CardContent>
       </Card>
 
-      <Card className="group glass-card border-purple-500/20 bg-purple-500/5 transition-all duration-300 hover:border-purple-500/40">
+      <Card className="group glass-card border-info/20 bg-info/5 transition-all duration-300 hover:border-info/40">
         <CardContent className="flex items-center gap-4 p-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-purple-500/20 bg-purple-500/10 transition-transform group-hover:rotate-12">
-            <PackageSearch className="h-6 w-6 text-purple-600" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-info/20 bg-info/10 transition-transform group-hover:rotate-12">
+            <PackageSearch className="h-6 w-6 text-info" />
           </div>
           <div>
-            <p className="text-[10px] font-bold tracking-widest text-purple-600/60 uppercase">
+            <p className="text-[10px] font-bold tracking-widest text-info/60 uppercase">
               Divergências Vol.
             </p>
-            <p className="text-2xl font-black tracking-tight text-purple-600">
+            <p className="text-2xl font-black tracking-tight text-info">
               {stats.divergenciasVolume || 0}
             </p>
           </div>

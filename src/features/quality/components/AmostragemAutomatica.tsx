@@ -69,7 +69,7 @@ export function AmostragemAutomatica({
           setMetodoSelecionado("aql_reduzido");
           toast("Amostragem Inteligente Ativada", {
             description: "Histórico impecável detectado. Sugerimos inspeção reduzida.",
-            icon: <Sparkles className="h-4 w-4 text-yellow-500" />,
+            icon: <Sparkles className="h-4 w-4 text-warning" />,
           });
         } else {
           // Se tem defeito recorrente (algum com > 50% de ocorrência), sugere Rigoroso

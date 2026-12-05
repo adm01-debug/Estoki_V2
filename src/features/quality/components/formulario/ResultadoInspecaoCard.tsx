@@ -109,7 +109,7 @@ export function ResultadoInspecaoCard({
             className={cn(
               "flex items-center justify-between rounded-xl border p-3",
               discrepancia > 0
-                ? "border-amber-500/20 bg-amber-500/10 text-amber-700"
+                ? "border-warning/20 bg-warning/10 text-warning"
                 : "border-destructive/20 bg-destructive/10 text-destructive"
             )}
           >

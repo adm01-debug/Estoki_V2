@@ -352,7 +352,7 @@ export default function ConferenciaRecebimento() {
     return (
       <AppLayout title="Conferência" showBack>
         <div className="p-4 text-center">
-          <AlertTriangle className="mx-auto mb-4 h-12 w-12 text-amber-500" />
+          <AlertTriangle className="mx-auto mb-4 h-12 w-12 text-warning" />
           <h2 className="text-xl font-bold">Recebimento não encontrado</h2>
           <Button onClick={() => navigate("/recebimento")} className="mt-4">
             Voltar

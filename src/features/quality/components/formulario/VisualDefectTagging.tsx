@@ -40,9 +40,9 @@ export function VisualDefectTagging() {
   };
 
   const defectTypes = [
-    { id: "risco", label: "Risco/Arranhão", color: "bg-red-500" },
-    { id: "amassado", label: "Amassado", color: "bg-orange-500" },
-    { id: "mancha", label: "Mancha", color: "bg-yellow-500" },
+    { id: "risco", label: "Risco/Arranhão", color: "bg-destructive" },
+    { id: "amassado", label: "Amassado", color: "bg-warning" },
+    { id: "mancha", label: "Mancha", color: "bg-warning/60" },
     { id: "quebrado", label: "Quebrado", color: "bg-destructive" },
   ];
 

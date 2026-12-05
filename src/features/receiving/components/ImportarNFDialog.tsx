@@ -244,7 +244,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
                             {nfeData.dataEmissao.toLocaleDateString("pt-BR")}
                           </p>
                         </div>
-                        <Badge variant="outline" className="border-green-600 text-green-600">
+                        <Badge variant="outline" className="border-success text-success">
                           <Check className="mr-1 h-3 w-3" />
                           XML Válido
                         </Badge>
