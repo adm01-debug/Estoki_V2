@@ -76,7 +76,9 @@ serve(async (req) => {
         });
         break;
       case "receiving":
-        result = await importarRecebimento(supabase, data as Record<string, unknown>, { skipErrors });
+        result = await importarRecebimento(supabase, data as Record<string, unknown>, {
+          skipErrors,
+        });
         break;
       case "locations":
         result = await importarPosicoes(supabase, data as Record<string, unknown>[], {
@@ -260,7 +262,10 @@ async function importarPosicoes(
 
       if (existente) {
         if (!options.updateExisting) throw new Error(`Endereco ${codigo} ja existe`);
-        const { error } = await supabase.from("posicoes_estoque").update(dados).eq("id", existente.id);
+        const { error } = await supabase
+          .from("posicoes_estoque")
+          .update(dados)
+          .eq("id", existente.id);
         if (error) throw error;
       } else {
         const { error } = await supabase.from("posicoes_estoque").insert(dados);
@@ -316,7 +321,8 @@ async function importarAjusteEstoque(
         .eq("posicao_id", posicao.id);
       if (erroSaldo) throw erroSaldo;
       const saldoAtual = (saldos ?? []).reduce(
-        (soma: number, s: { quantidade: number | string | null }) => soma + Number(s.quantidade ?? 0),
+        (soma: number, s: { quantidade: number | string | null }) =>
+          soma + Number(s.quantidade ?? 0),
         0
       );
       const saldoNovo = saldoAtual + quantidade;
