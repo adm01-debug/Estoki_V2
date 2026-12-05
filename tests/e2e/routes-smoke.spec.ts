@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 /**
  * Smoke test: monta o app e valida que todas as rotas registradas em <Routes>
@@ -99,28 +99,76 @@ const ROUTES: string[] = [
   "/triagem",
 ];
 
+// Injeta sessao fake no localStorage antes de qualquer render do app (ProtectedRoute).
+// Sem isso o app redireciona para /auth e o 404 nunca aparece.
+//
+// O access_token precisa ser um JWT bem formado (header.payload.assinatura, base64url):
+// o supabase-js le o `sub`/`exp` para montar a sessao e so entao considera o usuario
+// "logado". Sem access_token (ou com um valor nao-JWT) a sessao e descartada e o
+// ProtectedRoute devolve para /auth. A assinatura falsa faz o backend responder 401 nas
+// queries de perfil/permissao, o que o app tolera (o usuario continua logado) - as
+// respostas 401 fazem parte do cenario de teste e nao derrubam a rota.
+function jwtFake(sub: string, ttlSeconds = 3600) {
+  const b64url = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const header = b64url({ alg: "HS256", typ: "JWT" });
+  const payload = b64url({
+    sub,
+    role: "authenticated",
+    aud: "authenticated",
+    email: `${sub}@test.local`,
+    exp: Math.floor(Date.now() / 1000) + ttlSeconds,
+  });
+  return `${header}.${payload}.smoke-signature`;
+}
+
+async function semearSessaoFake(page: Page) {
+  if (!SUPABASE_AUTH_KEY) return;
+  const expiresAt = Math.floor(Date.now() / 1000) + 3600;
+  const sessao = JSON.stringify({
+    access_token: jwtFake("smoke-user"),
+    refresh_token: "smoke-refresh",
+    expires_at: expiresAt,
+    expires_in: 3600,
+    token_type: "bearer",
+    user: {
+      id: "smoke-user",
+      aud: "authenticated",
+      role: "authenticated",
+      email: "smoke-user@test.local",
+      app_metadata: {},
+      user_metadata: {},
+      created_at: new Date(0).toISOString(),
+    },
+  });
+  const chave = SUPABASE_AUTH_KEY;
+  // addInitScript precisa ser registrado antes da primeira navegacao: a pagina inicial do
+  // contexto e `about:blank`, cujo localStorage e inacessivel (SecurityError) e que faria
+  // qualquer page.evaluate() antes do goto() disparar a navegacao "real" cedo demais.
+  await page.addInitScript(
+    ([key, value]) => {
+      window.localStorage.setItem(key as string, value as string);
+      // i18n detecta o idioma do navegador: no CI (en-US) o 404 sai em ingles e qualquer
+      // assercao em pt-BR quebra. Fixa pt-BR para o smoke ser deterministico.
+      window.localStorage.setItem("i18nextLng", "pt-BR");
+    },
+    [chave, sessao] as [string, string]
+  );
+}
+
+// Projeto Supabase oficial do Estoki. Fallback do nome da chave de auth no localStorage:
+// as variaveis VITE_* sao injetadas no dev server pelo Vite, mas nao chegam ao processo do
+// runner (quando nao exportadas no shell) e o helper de sessao era silenciosamente pulado.
+const SUPABASE_PROJECT_REF_FALLBACK = "ookjbflsnoefnsixrspc";
+
 const SUPABASE_AUTH_KEY = (() => {
   const url = process.env.VITE_SUPABASE_URL ?? "";
   const projectRef = url ? new URL(url).hostname.split(".")[0] : "";
-  return projectRef ? `sb-${projectRef}-auth-token` : "";
+  return `sb-${projectRef || SUPABASE_PROJECT_REF_FALLBACK}-auth-token`;
 })();
 
 test.describe("Smoke: todas as rotas montam no preview/build", () => {
   test.beforeEach(async ({ page }) => {
-    // Sessão fake apenas para passar pelo ProtectedRoute no client
-    await page.goto("/");
-    await page.evaluate((key) => {
-      window.localStorage.setItem(
-        key,
-        JSON.stringify({
-          access_token: "smoke-token",
-          refresh_token: "smoke-refresh",
-          expires_at: Math.floor(Date.now() / 1000) + 3600,
-          token_type: "bearer",
-          user: { id: "smoke-user", email: "smoke@test.local" },
-        })
-      );
-    }, SUPABASE_AUTH_KEY);
+    await semearSessaoFake(page);
 
     // Captura erros de runtime — qualquer exceção fail-fast, exceto ruído
     // esperado do ambiente: o supabase-js usa navigator.locks (sync de tabs) e
@@ -159,16 +207,24 @@ test.describe("Smoke: todas as rotas montam no preview/build", () => {
 
 test.describe("Smoke: rota inexistente mostra a pagina 404, nao tela em branco", () => {
   test("rota fantasma renderiza o 404 com o caminho tentado", async ({ page }) => {
+    // Sem sessao o ProtectedRoute manda para /auth e o 404 nunca e renderizado.
+    await semearSessaoFake(page);
     const response = await page.goto("/smoke-rota-que-nao-existe-123", {
       waitUntil: "domcontentloaded",
     });
     expect(response?.status() ?? 200).toBeLessThan(500);
-    await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+    // #root nasce com o initial-loader do index.html, entao not.toBeEmpty() passava com o app
+    // ainda carregando (falso verde). Espera o 404 de fato renderizar.
     // Antes o smoke so checava erro de runtime: uma rota removida do router caia no 404
     // e passava verde porque a pagina 404 monta sem excecao.
-    await expect(page.getByText("smoke-rota-que-nao-existe-123").first()).toBeVisible({
+    // Heading do 404 (pt-BR "Pagina nao encontrada" / en "Page not found"). Sem ele a rota
+    // fantasma cairia em tela em branco e o teste passava verde.
+    // getByText casa por substring ("123" dentro do titulo), entao mira o <code> exato.
+    await expect(
+      page.getByRole("heading", { name: /not found|n.o encontrada/i }).first()
+    ).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("code", { hasText: "smoke-rota-que-nao-existe-123" })).toBeVisible({
       timeout: 15_000,
     });
-    await expect(page.getByText(/P.gina n.o encontrada/i).first()).toBeVisible({ timeout: 15_000 });
   });
 });
