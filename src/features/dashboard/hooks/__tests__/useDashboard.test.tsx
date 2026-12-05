@@ -32,6 +32,19 @@ vi.mock("@/integrations/supabase/client", () => ({
       ) => Promise.resolve(result).then(onFulfilled, onRejected);
       return builder;
     }),
+    // F343: ocupacao e estoque parado vem da RPC dashboard_agregados.
+    rpc: vi.fn(() =>
+      Promise.resolve({
+        data: {
+          ocupacao_porta_palete: [{ nome: "PP-1", total: 10, ocupado: 6, percentual: 60 }],
+          distribuicao_status: [{ name: "ocupado", value: 6 }],
+          itens_parados_total: 120,
+          valor_parado_total: 1800,
+          itens_parados: [],
+        },
+        error: null,
+      })
+    ),
   },
 }));
 
@@ -94,5 +107,34 @@ describe("useDashboard hook", () => {
       column: "data_conferencia",
       value: esperadoISO,
     });
+  });
+
+  it("usa o total exato da RPC em itensParados30dias em vez do tamanho da lista (F343)", async () => {
+    const { result } = renderHook(() => useDashboard(), { wrapper });
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    // A RPC devolve 120 itens parados e uma pagina de 0 linhas; o KPI antigo lia
+    // `itensParados.length` e reportaria 0.
+    expect(result.current.kpis?.itensParados30dias).toBe(120);
+    expect(result.current.kpis?.valorParado).toBe(1800);
+    expect(result.current.ocupacaoPP).toEqual([
+      { nome: "PP-1", total: 10, ocupado: 6, percentual: 60 },
+    ]);
+  });
+
+  it("nao pagina posicoes_estoque nem estoque_posicao no cliente (F343)", async () => {
+    const { result } = renderHook(() => useDashboard(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    const tabelas = vi.mocked(supabase.from).mock.calls.map(([tabela]) => tabela);
+    // posicoes_estoque continua sendo consultada, mas so para o COUNT (`head: true`);
+    // estoque_posicao sai do caminho de calculo por completo.
+    expect(tabelas).not.toContain("estoque_posicao");
+    expect(tabelas.filter((t) => t === "posicoes_estoque")).toHaveLength(2);
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "dashboard_agregados",
+      expect.objectContaining({ p_limite_porta_palete: 50 })
+    );
   });
 });
