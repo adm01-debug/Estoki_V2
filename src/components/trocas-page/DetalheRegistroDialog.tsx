@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -40,6 +41,7 @@ export function DetalheRegistroDialog({
   const [creditoAberto, setCreditoAberto] = useState(false);
   const [valorCredito, setValorCredito] = useState("");
   const [gerandoCredito, setGerandoCredito] = useState(false);
+  const { t } = useTranslation();
 
   if (!registro) return null;
 
@@ -57,7 +59,7 @@ export function DetalheRegistroDialog({
     if (!onGerarCredito) return;
     const valor = Number(valorCredito.replace(",", "."));
     if (!Number.isFinite(valor) || valor <= 0) {
-      toast.error("Informe um valor de crédito maior que zero.");
+      toast.error(t("trocas.valorCreditoInvalido"));
       return;
     }
     setGerandoCredito(true);
@@ -246,7 +248,7 @@ export function DetalheRegistroDialog({
               </Button>
               {onGerarCredito && !registro.credito_gerado && (
                 <Button variant="secondary" onClick={abrirCredito}>
-                  Gerar crédito
+                  {t("trocas.gerarCredito")}
                 </Button>
               )}
             </div>
@@ -259,10 +261,10 @@ export function DetalheRegistroDialog({
         <Dialog open={creditoAberto} onOpenChange={setCreditoAberto}>
           <DialogContent aria-describedby={undefined} className="max-w-sm">
             <DialogHeader>
-              <DialogTitle>Gerar crédito</DialogTitle>
+              <DialogTitle>{t("trocas.gerarCredito")}</DialogTitle>
             </DialogHeader>
             <div className="space-y-2 py-2">
-              <Label htmlFor="valor-credito">Valor do crédito (R$)</Label>
+              <Label htmlFor="valor-credito">{t("trocas.valorCredito")}</Label>
               <Input
                 id="valor-credito"
                 type="number"
@@ -273,16 +275,16 @@ export function DetalheRegistroDialog({
                 onChange={(e) => setValorCredito(e.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                Valor padrão: valor total do registro ({valorSugeridoCredito.toFixed(2)}).
+                {t("trocas.valorCreditoPadrao", { valor: valorSugeridoCredito.toFixed(2) })}
               </p>
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setCreditoAberto(false)}>
-                Cancelar
+                {t("common.cancel")}
               </Button>
               <Button onClick={confirmarCredito} disabled={gerandoCredito}>
                 {gerandoCredito ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Confirmar
+                {t("common.confirm")}
               </Button>
             </div>
           </DialogContent>

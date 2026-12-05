@@ -404,5 +404,12 @@
     "historicoInspecoes": "Inspection History",
     "novaInspecao": "New quality inspection",
     "pontuacao": "Score (0-100)"
+  },
+  "trocas": {
+    "gerarCredito": "Generate credit",
+    "valorCredito": "Credit amount (BRL)",
+    "valorCreditoPadrao": "Default: record total amount ({{valor}}).",
+    "valorCreditoInvalido": "Enter a credit amount greater than zero.",
+    "valorUnitario": "Unit price (BRL)"
   }
 }

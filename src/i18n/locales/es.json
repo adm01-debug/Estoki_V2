@@ -404,5 +404,12 @@
     "historicoInspecoes": "Historial de Inspecciones",
     "novaInspecao": "Nueva inspección de calidad",
     "pontuacao": "Puntuación (0-100)"
+  },
+  "trocas": {
+    "gerarCredito": "Generar crédito",
+    "valorCredito": "Valor del crédito (BRL)",
+    "valorCreditoPadrao": "Valor predeterminado: valor total del registro ({{valor}}).",
+    "valorCreditoInvalido": "Ingrese un valor de crédito mayor que cero.",
+    "valorUnitario": "Valor unitario (BRL)"
   }
 }

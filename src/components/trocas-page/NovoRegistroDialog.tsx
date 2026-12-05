@@ -20,6 +20,7 @@ import {
 import { Plus, ArrowLeftRight, Undo2, Loader2 } from "lucide-react";
 import type { TrocaDevolucao, TrocaDevolucaoInput, MotivoTD } from "@/hooks/useTrocasDevolucoes";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 const motivosDefeito: { value: MotivoTD; label: string }[] = [
   { value: "defeito", label: "Defeito de fabricação" },
@@ -38,6 +39,7 @@ interface NovoRegistroDialogProps {
 }
 
 export function NovoRegistroDialog({ onSave, saving }: NovoRegistroDialogProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [tipo, setTipo] = useState<"troca" | "devolucao">("troca");
   const [pedido, setPedido] = useState("");
@@ -193,7 +195,7 @@ export function NovoRegistroDialog({ onSave, saving }: NovoRegistroDialogProps) 
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="valor-unitario">Valor unitário (R$)</Label>
+              <Label htmlFor="valor-unitario">{t("trocas.valorUnitario")}</Label>
               <Input
                 id="valor-unitario"
                 type="number"
