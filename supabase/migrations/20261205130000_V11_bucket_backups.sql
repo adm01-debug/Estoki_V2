@@ -6,12 +6,9 @@
 -- upload, e antes o erro era engolido e a funcao respondia `success: true`.
 --
 -- Bucket privado: o conteudo tem tabela inteira, nao pode ser lido pela chave publica.
--- Idempotente.
+-- Mesmas colunas do INSERT que ja existe em 20251220143942: o replay descartavel do CI
+-- so tem o stub minimo de storage.buckets (id, name, public). Idempotente.
 
-do $bucket$
-begin
-  insert into storage.buckets (id, name, public, file_size_limit)
-  values ('backups', 'backups', false, 52428800)
-  on conflict (id) do nothing;
-end;
-$bucket$;
+insert into storage.buckets (id, name, public)
+values ('backups', 'backups', false)
+on conflict (id) do nothing;
