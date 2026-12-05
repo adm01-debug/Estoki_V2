@@ -45,6 +45,11 @@ Deno.serve(async (req) => {
       });
     if (erroUpload) throw erroUpload;
 
+    if (falhas.length > 0) {
+      // Backup parcial nao e backup: o job precisa falhar para alguem ver.
+      return erroInterno(req, new Error(+""+	abelas sem copia: +""+), "backup-database");
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
