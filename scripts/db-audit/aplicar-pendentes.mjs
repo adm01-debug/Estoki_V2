@@ -1178,6 +1178,18 @@ const PENDENCIAS = [
     dependencias: [],
   },
   {
+    // 20261205140000 (F467): audit_log deixa de aceitar INSERT de usuario autenticado.
+    // Prova: nao ha policy de INSERT/ALL para anon/authenticated e o grant de INSERT sumiu.
+    arquivo: "20261205140000_F467_audit_log_insert_sem_public.sql",
+    nome: "audit_log_insert_sem_public",
+    aplicado:
+      "not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'audit_log' " +
+      "and cmd in ('INSERT','ALL') and ('public' = any(roles) or 'authenticated' = any(roles) or 'anon' = any(roles))) " +
+      "and not exists (select 1 from information_schema.role_table_grants where table_schema = 'public' " +
+      "and table_name = 'audit_log' and privilege_type = 'INSERT' and grantee in ('anon','authenticated'))",
+    dependencias: [["public.audit_log", "to_regclass('public.audit_log') is not null"]],
+  },
+  {
     // 20261205110000 (F469): effective_tenant_id nao cai mais em tenant default.
     // Prova: o corpo da funcao vigente nao menciona ''default''.
     arquivo: "20261205110000_SEC_effective_tenant_sem_fallback_F469.sql",
