@@ -144,14 +144,24 @@ jobs:
           # Em paralelo: 139 funcoes em serie estouram o timeout do job.
           read -r -a LISTA <<< "$SLUGS"
           printf '%s\n' "${LISTA[@]}" > /tmp/slugs.txt
+          # Instala o CLI UMA vez, em paralelo com nada. Antes era `npx --yes supabase@3.1.0`
+          # dentro de cada worker do xargs -P 6: seis npx extraindo o mesmo pacote no mesmo
+          # ~/.npm/_npx ao mesmo tempo corrompiam o cache (`TAR_ENTRY_ERROR ENOENT`,
+          # `ENOTEMPTY`) e os workers morriam com `spawn ETXTBSY` sem nem tentar de novo --
+          # o job terminava 123 com 21 slugs ainda na fila (run 47440600056).
+          npm install --no-save --prefix /tmp/sbcli supabase@3.1.0 > /tmp/npmcli.log 2>&1 || {
+            cat /tmp/npmcli.log
+            echo "::error::nao foi possivel instalar o CLI do Supabase"
+            exit 1
+          }
           cat > /tmp/deploy.sh <<'SH'
           #!/usr/bin/env bash
           set -uo pipefail
           echo "== $2"
-          # ETXTBSY e aleatorio: o npx regrava o binario do CLI enquanto outro processo o
-          # executa. Nao e falha da funcao — tenta de novo antes de desistir.
+          # ETXTBSY ainda pode aparecer se outro job do runner mexer no binario; a retentativa
+          # fica, agora sem reinstalar nada.
           for tentativa in 1 2 3 4 5 6; do
-            if npx --yes supabase@3.1.0 functions deploy "$2" --project-ref "$1" --use-api --yes > /tmp/out.$2.log 2>&1; then
+            if node /tmp/sbcli/node_modules/supabase/bin/supabase.js functions deploy "$2" --project-ref "$1" --use-api --yes > /tmp/out.$2.log 2>&1; then
               cat /tmp/out.$2.log
               exit 0
             fi
