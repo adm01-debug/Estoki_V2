@@ -1,3 +1,29 @@
+// Validadores e formatadores de documentos brasileiros.
+//
+// F363: a validacao de CPF/CNPJ vivia em QUATRO copias, e a unica que rodava
+// era a de dentro de `components/forms/CPFInput.tsx` / `CNPJInput.tsx` —
+// justamente a que nenhum teste cobria. A regra do digito verificador passa a
+// morar aqui, com teste, e os componentes importam daqui.
+
+/** CPF mascarado progressivamente (000.000.000-00). */
+export function formatCPF(valor: string): string {
+  const d = valor.replace(/\D/g, "").slice(0, 11);
+  if (d.length <= 3) return d;
+  if (d.length <= 6) return `${d.slice(0, 3)}.${d.slice(3)}`;
+  if (d.length <= 9) return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6)}`;
+  return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
+}
+
+/** CNPJ mascarado progressivamente (00.000.000/0000-00). */
+export function formatCNPJ(valor: string): string {
+  const d = valor.replace(/\D/g, "").slice(0, 14);
+  if (d.length <= 2) return d;
+  if (d.length <= 5) return `${d.slice(0, 2)}.${d.slice(2)}`;
+  if (d.length <= 8) return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5)}`;
+  if (d.length <= 12) return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8)}`;
+  return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}`;
+}
+
 // Validadores para o Brasil
 export function isValidCPF(cpf: string): boolean {
   const cleaned = cpf.replace(/\D/g, "");
