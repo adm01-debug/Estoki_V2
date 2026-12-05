@@ -57,7 +57,7 @@ serve(async (req) => {
 
     // Atualizar cada item
     const updatePromises = items.map(async (item) => {
-      const { error } = await supabase
+      const { data: atualizados, error } = await supabase
         .from("receiving_items")
         .update({
           received_quantity: item.received_quantity,
@@ -68,9 +68,19 @@ serve(async (req) => {
           status: "received",
           received_at: new Date().toISOString(),
         })
-        .eq("id", item.item_id);
+        .eq("id", item.item_id)
+        // F336: o recebimento e validado nas linhas acima mas nao filtrava a
+        // escrita, entao um item_id de OUTRA carga era aceito e marcado como
+        // recebido, misturando duas conferencias sem erro nenhum.
+        .eq("receiving_id", receiving_id)
+        .select("id");
 
       if (error) throw error;
+      // Sem isso, um item_id de outro recebimento (ou inexistente) fazia o
+      // update casar zero linhas e ainda assim responder 200 "success".
+      if (!atualizados?.length) {
+        throw new Error(`item ${item.item_id} nao pertence ao recebimento ${receiving_id}`);
+      }
       return item;
     });
 
