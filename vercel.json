@@ -1,1 +1,1 @@
-{"ignoreCommand":"exit 0","git":{"deploymentEnabled":{"contexto":false}}}
+{ "ignoreCommand": "exit 0", "git": { "deploymentEnabled": { "contexto": false } } }
