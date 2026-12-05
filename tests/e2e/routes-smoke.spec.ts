@@ -43,6 +43,60 @@ const ROUTES: string[] = [
   "/admin/telemetria",
   "/seguranca",
   "/governanca",
+  // F261: rotas que ja existiam no router e ficavam fora do smoke (o teste cobria 29 de 85)
+  "/admin/api",
+  "/admin/automacoes",
+  "/admin/circuit-breakers",
+  "/admin/funcionalidades",
+  "/admin/observabilidade",
+  "/admin/saude-backend",
+  "/ajuda",
+  "/ajustes",
+  "/aprovacoes",
+  "/armazenamento",
+  "/armazens",
+  "/assistente-ia",
+  "/automacoes",
+  "/categorias",
+  "/clientes",
+  "/configuracoes",
+  "/curva-abc",
+  "/dashboard-gerencial",
+  "/dashboard-realtime",
+  "/enderecamento",
+  "/estoque",
+  "/etiquetas",
+  "/formulario-triagem",
+  "/fornecedores-avancado",
+  "/gamificacao",
+  "/import-export",
+  "/inventario",
+  "/inventory",
+  "/inventory/movements",
+  "/kanban",
+  "/lotes",
+  "/modo-offline",
+  "/movimentacao",
+  "/notificacoes",
+  "/ocupacao",
+  "/ondas",
+  "/pedidos",
+  "/perfil",
+  "/picking",
+  "/posicoes",
+  "/previsao-demanda",
+  "/produtos",
+  "/putaway",
+  "/recebimento",
+  "/relatorios-agendados",
+  "/romaneios",
+  "/scanner",
+  "/seriais",
+  "/setor-conserto",
+  "/tarefas",
+  "/transportadoras",
+  "/triador",
+  "/triagem",
 ];
 
 const SUPABASE_AUTH_KEY = (() => {
@@ -101,4 +155,20 @@ test.describe("Smoke: todas as rotas montam no preview/build", () => {
       await expect(errorBoundary).toHaveCount(0);
     });
   }
+});
+
+test.describe("Smoke: rota inexistente mostra a pagina 404, nao tela em branco", () => {
+  test("rota fantasma renderiza o 404 com o caminho tentado", async ({ page }) => {
+    const response = await page.goto("/smoke-rota-que-nao-existe-123", {
+      waitUntil: "domcontentloaded",
+    });
+    expect(response?.status() ?? 200).toBeLessThan(500);
+    await expect(page.locator("#root")).not.toBeEmpty({ timeout: 15_000 });
+    // Antes o smoke so checava erro de runtime: uma rota removida do router caia no 404
+    // e passava verde porque a pagina 404 monta sem excecao.
+    await expect(page.getByText("smoke-rota-que-nao-existe-123").first()).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText(/P.gina n.o encontrada/i).first()).toBeVisible({ timeout: 15_000 });
+  });
 });
