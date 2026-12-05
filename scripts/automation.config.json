@@ -100,6 +100,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/contexto.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-aad88d6b49a98607",
+      "kind": "legacy",
+      "files": ["scripts/apply_rls_helper.cjs"],
+      "manual": ["node", "scripts/apply_rls_helper.cjs"],
+      "triggers": ["manual"],
+      "reason": "Aplicador manual de SQL no banco (usa DATABASE_URL do .env via `supabase db query`). Sem chamador automatico; o dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-fef9410e7da8946c",
       "kind": "legacy",
       "files": ["scripts/audit-zod.mjs"],
