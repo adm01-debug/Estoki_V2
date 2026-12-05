@@ -109,11 +109,11 @@ jobs:
           if [ -s /tmp/novas.txt ]; then
             echo "::warning::$(wc -l < /tmp/novas.txt) slug(s) nunca publicados ficam de fora (plano free = $PUBLICADAS publicadas): $(tr '\n' ' ' < /tmp/novas.txt)"
           fi
-          if [ ! -s /tmp/atualizar.txt ]; then
-            echo "::error::nenhum slug publicado para atualizar — confira a lista de slugs"
+          if [ ! -s /tmp/atualizar.txt ] && [ ! -s /tmp/novas.txt ]; then
+            echo "::error::nenhum slug publicado para atualizar e nenhum novo com folga no plano — confira a lista de slugs"
             exit 1
           fi
-          echo "SLUGS=$(tr '\n' ' ' < /tmp/atualizar.txt)" >> "$GITHUB_ENV"
+          echo "SLUGS=$(cat /tmp/atualizar.txt /tmp/novas.txt | tr '\n' ' ')" >> "$GITHUB_ENV"
       - name: Backup dos corpos atuais (rollback)
         if: env.SEM_TOKEN != '1'
         run: |
