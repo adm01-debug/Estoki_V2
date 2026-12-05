@@ -26,8 +26,11 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const lastNotificationIds = useRef<Set<string>>(new Set());
 
-  const { permission: pushPermission, requestPermission: requestPushPermission } =
-    usePushNotifications();
+  const {
+    permission: pushPermission,
+    requestPermission: requestPushPermission,
+    showNotification,
+  } = usePushNotifications();
 
   const [soundEnabled, setSoundEnabled] = useState(() => {
     const saved = localStorage.getItem("notification-sound-enabled");
@@ -81,15 +84,18 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         type: notification.type,
       });
 
-      if (pushPermission === "granted" && "Notification" in window) {
-        new window.Notification(notification.title, {
-          body: notification.message,
-          icon: "/favicon.ico",
-          tag: notification.id,
-        });
-      }
+      // F354: o construtor cru lanca TypeError em WebView/Chrome Android
+      // ("Illegal constructor"). Como este callback roda dentro da assinatura
+      // realtime, a excecao interrompia som/toast/estado do evento. showNotification
+      // ja valida suporte+permissao e trata o erro.
+      showNotification({
+        title: notification.title,
+        body: notification.message,
+        icon: "/favicon.ico",
+        tag: notification.id,
+      });
     },
-    [soundEnabled, pushPermission]
+    [soundEnabled, showNotification]
   );
 
   useNotificationRealtime(user, handleNewNotification, loadNotifications);
@@ -122,14 +128,13 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         type: notification.type,
       });
 
-      if (pushPermission === "granted" && "Notification" in window) {
-        new window.Notification(notification.title, {
-          body: notification.message,
-          icon: "/favicon.ico",
-        });
-      }
+      showNotification({
+        title: notification.title,
+        body: notification.message,
+        icon: "/favicon.ico",
+      });
     },
-    [pushPermission, soundEnabled]
+    [showNotification, soundEnabled]
   );
 
   // O estado otimista so e aplicado DEPOIS da gravacao confirmada. Antes, qualquer
