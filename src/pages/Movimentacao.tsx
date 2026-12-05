@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { SavedFiltersDropdown } from "@/components/filters/SavedFiltersDropdown";
 import { useApplyDefaultSavedFilter } from "@/hooks/useSavedFilters";
@@ -13,24 +14,6 @@ import { Package, ArrowRight, Clock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import type { TipoMovimentacao } from "@/types/movimentacao";
-
-const TIPO_LABELS: Record<string, string> = {
-  recebimento_nf: "Entrada (NF)",
-  conferencia: "Conferência",
-  triagem_inicio: "Triagem",
-  triagem_fim: "Triagem Finalizada",
-  armazenamento: "Alocação",
-  transferencia: "Remanejamento",
-  reserva: "Reserva",
-  separacao: "Separação",
-  conferencia_expedicao: "Conf. Expedição",
-  carregamento: "Carregamento",
-  saida_transporte: "Saída (Transporte)",
-  entrega: "Entrega",
-  devolucao: "Devolução",
-  ajuste_estoque: "Ajuste",
-};
 
 const TIPO_ICONS: Record<string, string> = {
   recebimento_nf: "📥",
@@ -49,15 +32,14 @@ const TIPO_ICONS: Record<string, string> = {
   ajuste_estoque: "⚖️",
 };
 
-function tipoLabel(tipo: string) {
-  return TIPO_LABELS[tipo] || tipo || "?";
-}
-
 function tipoIcon(tipo: string) {
   return TIPO_ICONS[tipo] || "📦";
 }
 
 export default function MovimentacaoPage() {
+  const { t } = useTranslation();
+  const tipoLabel = (tipo: string) =>
+    t(`movimentacao.types.${tipo}`, { defaultValue: tipo || "?" });
   const [activeTab, setActiveTab] = useState("historico");
   const [searchTerm, setSearchTerm] = useState("");
   const [periodoFiltro, setPeriodoFiltro] = useState("todos");
@@ -147,21 +129,25 @@ export default function MovimentacaoPage() {
   }, [movimentacoes]);
 
   return (
-    <AppLayout title="Movimentação" showBack>
+    <AppLayout title={t("movimentacao.title")} showBack>
       <div className="space-y-4 p-4">
         {/* Stats row */}
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-xl border bg-card p-4 text-center">
-            <div className="mb-1 text-xs font-medium text-muted-foreground uppercase">Entradas</div>
+            <div className="mb-1 text-xs font-medium text-muted-foreground uppercase">
+              {t("movimentacao.inbound")}
+            </div>
             <div className="text-2xl font-bold text-green-600">{stats.entradas}</div>
           </div>
           <div className="rounded-xl border bg-card p-4 text-center">
-            <div className="mb-1 text-xs font-medium text-muted-foreground uppercase">Saídas</div>
+            <div className="mb-1 text-xs font-medium text-muted-foreground uppercase">
+              {t("movimentacao.outbound")}
+            </div>
             <div className="text-2xl font-bold text-red-600">{stats.saidas}</div>
           </div>
           <div className="rounded-xl border bg-card p-4 text-center">
             <div className="mb-1 text-xs font-medium text-muted-foreground uppercase">
-              Remanejamentos
+              {t("movimentacao.transfers")}
             </div>
             <div className="text-2xl font-bold text-blue-600">{stats.remanejamentos}</div>
           </div>
@@ -171,7 +157,7 @@ export default function MovimentacaoPage() {
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="historico" className="gap-2">
               <Clock className="h-4 w-4" />
-              Histórico
+              {t("movimentacao.history")}
               {movimentacoes.length > 0 && (
                 <span className="ml-1 rounded-full bg-primary/20 px-1.5 text-xs">
                   {movimentacoes.length}
@@ -184,8 +170,8 @@ export default function MovimentacaoPage() {
             {/* Filters */}
             <div className="flex gap-2">
               <Input
-                aria-label="Buscar movimentação"
-                placeholder="Buscar movimentação..."
+                aria-label={t("movimentacao.searchLabel")}
+                placeholder={t("movimentacao.searchPlaceholder")}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="flex-1"
@@ -195,10 +181,10 @@ export default function MovimentacaoPage() {
                 onChange={(e) => setPeriodoFiltro(e.target.value)}
                 className="rounded-md border border-border bg-background px-3 py-2 text-sm"
               >
-                <option value="todos">Todos</option>
-                <option value="hoje">Hoje</option>
-                <option value="semana">Esta semana</option>
-                <option value="mes">Este mês</option>
+                <option value="todos">{t("movimentacao.periodAll")}</option>
+                <option value="hoje">{t("movimentacao.periodToday")}</option>
+                <option value="semana">{t("movimentacao.periodWeek")}</option>
+                <option value="mes">{t("movimentacao.periodMonth")}</option>
               </select>
               <SavedFiltersDropdown
                 entityType="movimentacao"
@@ -209,10 +195,7 @@ export default function MovimentacaoPage() {
 
             {/* List */}
             {isError ? (
-              <ErrorState
-                message="Não foi possível carregar as movimentações."
-                onRetry={() => refetch()}
-              />
+              <ErrorState message={t("movimentacao.loadError")} onRetry={() => refetch()} />
             ) : isLoading ? (
               <div className="space-y-3">
                 {[1, 2, 3, 4, 5].map((i) => (
