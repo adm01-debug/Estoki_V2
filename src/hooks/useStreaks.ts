@@ -19,17 +19,20 @@ interface StreakHistorico {
 
 interface StreakBonus {
   dias: number;
-  multiplicador: number;
   xpBonus: number;
   titulo: string;
 }
 
+// Espelha exatamente o CASE de public.registrar_checkin_diario (o XP de verdade e creditado
+// por essa RPC). A versao anterior prometia 50/100/200/500/1500 XP e um multiplicador
+// inexistente: a tela anunciava ate 15x o que o banco pagava (F342).
+
 export const STREAK_BONUSES: StreakBonus[] = [
-  { dias: 3, multiplicador: 1.1, xpBonus: 50, titulo: "Iniciante Dedicado" },
-  { dias: 5, multiplicador: 1.15, xpBonus: 100, titulo: "Trabalhador Consistente" },
-  { dias: 7, multiplicador: 1.2, xpBonus: 200, titulo: "Semana Perfeita" },
-  { dias: 14, multiplicador: 1.3, xpBonus: 500, titulo: "Quinzena de Ouro" },
-  { dias: 30, multiplicador: 1.5, xpBonus: 1500, titulo: "Mestre da Consistência" },
+  { dias: 3, xpBonus: 10, titulo: "Iniciante Dedicado" },
+  { dias: 5, xpBonus: 10, titulo: "Trabalhador Consistente" },
+  { dias: 7, xpBonus: 25, titulo: "Semana Perfeita" },
+  { dias: 14, xpBonus: 50, titulo: "Quinzena de Ouro" },
+  { dias: 30, xpBonus: 100, titulo: "Mestre da Consistência" },
 ];
 
 export function useStreaks() {
