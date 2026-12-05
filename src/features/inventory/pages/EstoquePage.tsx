@@ -45,6 +45,11 @@ import { BasePageTemplate } from "@/components/templates/BasePageTemplate";
 import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
 import { EmptyState, emptyStates } from "@/components/common/EmptyState";
 import { haptics } from "@/utils/haptics";
+import { DataImporter } from "@/components/DataImporter";
+import { produtoEstoqueSchema } from "@/lib/wmsSchemas";
+import { exportRowsToCSV } from "@/lib/export";
+import { supabase } from "@/integrations/supabase/client";
+import { Download, Upload } from "lucide-react";
 
 interface Filters {
   status: StatusPosicao[];
@@ -65,6 +70,78 @@ export default function EstoquePage() {
   const toggleSelection = (id: string) =>
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   const clearSelection = () => setSelectedIds([]);
+
+  // F129: import e export em massa vinham do `EstoqueToolbar`, que ninguem importava e cujo
+  // insert apontava para a tabela `produtos_estoque` (inexistente). Aqui a importacao grava em
+  // `produtos`, que e a tabela real de cadastro.
+  const handleImport = async (importados: unknown[]) => {
+    const linhas = importados.map((linha) => {
+      const l = linha as Record<string, unknown>;
+      return {
+        nome: l.nome,
+        sku: l.codigo ?? l.sku,
+        descricao: l.descricao ?? null,
+        unidade: l.unidade ?? "UN",
+        estoque_minimo: 0,
+      };
+    });
+    const { error: erroImport } = await supabase.from("produtos").insert(linhas as never);
+    if (erroImport) throw erroImport;
+    toast.success(`${linhas.length} produtos importados!`);
+    handleRefresh();
+  };
+
+  const handleExport = () => {
+    if (safePositions.length === 0) {
+      toast.warning("Nenhuma posicao para exportar");
+      return;
+    }
+    const headers = [
+      "Codigo",
+      "Rua",
+      "Nivel",
+      "Box",
+      "Tipo",
+      "Status",
+      "Produto",
+      "SKU",
+      "Lote",
+      "Qtd",
+    ];
+    const rows = safePositions.flatMap((p: PosicaoEstoque) => {
+      const saldos = p.saldos ?? [];
+      // Posicao vazia ainda precisa aparecer: sem saldo, uma linha em branco.
+      if (saldos.length === 0) {
+        return [
+          [
+            p.codigo,
+            p.porta_palete ?? "",
+            p.nivel ?? "",
+            p.box ?? "",
+            p.tipo,
+            p.status,
+            "",
+            "",
+            "",
+            0,
+          ],
+        ];
+      }
+      return saldos.map((s) => [
+        p.codigo,
+        p.porta_palete ?? "",
+        p.nivel ?? "",
+        p.box ?? "",
+        p.tipo,
+        p.status,
+        s.produto?.nome ?? "",
+        s.produto?.sku ?? "",
+        s.lote?.numero_lote ?? "",
+        s.quantidade,
+      ]);
+    });
+    exportRowsToCSV(headers, rows, `estoque_${new Date().toISOString().split("T")[0]}`);
+  };
 
   const handleBulkUpdate = async (status: StatusPosicao) => {
     if (updatePosicao.isPending || selectedIds.length === 0) return;
@@ -280,6 +357,33 @@ export default function EstoquePage() {
         description="Visão geral e gestão física do armazém, ruas e posições."
         headerActions={
           <div className="flex gap-2">
+            <DataImporter
+              schema={produtoEstoqueSchema}
+              onImport={handleImport}
+              entityName="Produtos"
+              trigger={
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-10 gap-2 rounded-xl border-border/40"
+                  title="Importar produtos por planilha"
+                >
+                  <Upload className="h-4 w-4" />
+                  <span className="sr-only sm:not-sr-only sm:inline">Importar</span>
+                </Button>
+              }
+            />
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-10 gap-2 rounded-xl border-border/40"
+              onClick={handleExport}
+              disabled={safePositions.length === 0}
+              title="Exportar posicoes e saldos em CSV"
+            >
+              <Download className="h-4 w-4" />
+              <span className="sr-only sm:not-sr-only sm:inline">Exportar</span>
+            </Button>
             <NovaPosicaoDialog onSuccess={handleRefresh}>
               <Button
                 size="sm"

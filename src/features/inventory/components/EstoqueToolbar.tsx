@@ -5,7 +5,7 @@ import { SearchInput } from "@/components/SearchInput";
 import { SavedFiltersDropdown } from "@/components/SavedFiltersDropdown";
 import { DataImporter } from "@/components/DataImporter";
 import { produtoEstoqueSchema } from "@/lib/wmsSchemas";
-import { downloadExcel } from "@/lib/excelImporter";
+import { exportRowsToCSV } from "@/lib/export";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -20,6 +20,13 @@ interface EstoqueToolbarProps {
   data?: Record<string, unknown>[];
 }
 
+/**
+ * Toolbar de estoque.
+ *
+ * F129: a versao anterior importava em `produtos_estoque`, tabela que nao existe em producao,
+ * entao "importar" sempre falhava. Agora grava em `produtos`, a tabela real de cadastro, com o
+ * mesmo mapeamento usado em `EstoquePage.handleImport`.
+ */
 export const EstoqueToolbar = memo(function EstoqueToolbar({
   onSearch,
   onRefresh,
@@ -31,9 +38,19 @@ export const EstoqueToolbar = memo(function EstoqueToolbar({
   data = [],
 }: EstoqueToolbarProps) {
   const handleImport = async (produtos: unknown[]) => {
-    const { error } = await (supabase.from("produtos_estoque" as any) as any).insert(produtos);
+    const linhas = produtos.map((linha) => {
+      const l = linha as Record<string, unknown>;
+      return {
+        nome: l.nome,
+        sku: l.codigo ?? l.sku,
+        descricao: l.descricao ?? null,
+        unidade: l.unidade ?? "UN",
+        estoque_minimo: 0,
+      };
+    });
+    const { error } = await supabase.from("produtos").insert(linhas as never);
     if (error) throw error;
-    toast.success(`${produtos.length} produtos importados!`);
+    toast.success(`${linhas.length} produtos importados!`);
     onRefresh();
   };
 
@@ -42,7 +59,9 @@ export const EstoqueToolbar = memo(function EstoqueToolbar({
       toast.warning("Nenhum dado");
       return;
     }
-    downloadExcel(data, "estoque", "Estoque");
+    const headers = Object.keys(data[0]);
+    const rows = data.map((linha) => headers.map((h) => linha[h] ?? ""));
+    exportRowsToCSV(headers, rows, `estoque_${new Date().toISOString().split("T")[0]}`);
     toast.success("Exportado!");
   };
 
