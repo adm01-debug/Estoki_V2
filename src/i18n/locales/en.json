@@ -364,5 +364,45 @@
     "rotulo": "Skip links",
     "conteudoPrincipal": "Skip to main content",
     "navegacao": "Skip to navigation"
+  },
+  "movimentacoes": {
+    "filtrarPorTipo": "Filter by type",
+    "todosTipos": "All types",
+    "tipo": "Type",
+    "quantidade": "Quantity",
+    "lote": "Batch",
+    "posicao": "Location",
+    "operador": "Operator",
+    "descricao": "Description"
+  },
+  "perfil": {
+    "alterarSenha": "Change password",
+    "novaSenha": "New password",
+    "confirmarNovaSenha": "Confirm new password"
+  },
+  "qualidade": {
+    "produtoObrigatorio": "Product *",
+    "selecioneProduto": "Select the product...",
+    "loteObrigatorio": "Batch *",
+    "escolhaProdutoPrimeiro": "Choose the product first",
+    "produtoSemLote": "Product has no batch",
+    "selecioneLote": "Select the batch...",
+    "resultado": "Result",
+    "aprovado": "Approved",
+    "condicional": "Conditional",
+    "rejeitado": "Rejected",
+    "produto": "Product",
+    "pontuacaoCurta": "Score",
+    "observacoes": "Notes",
+    "fotos": "Photos",
+    "titulo": "Quality Control",
+    "buscarPorLoteOuProduto": "Search by batch or product",
+    "buscarPorLoteOuProdutoPlaceholder": "Search by batch or product...",
+    "totalInspecoes": "Total Inspections",
+    "taxaAprovacao": "Approval Rate",
+    "geralDoSistema": "System-wide",
+    "historicoInspecoes": "Inspection History",
+    "novaInspecao": "New quality inspection",
+    "pontuacao": "Score (0-100)"
   }
 }

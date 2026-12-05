@@ -9,6 +9,15 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { supabase } from "@/integrations/supabase/client";
+import {
   User,
   Mail,
   Shield,
@@ -22,13 +31,21 @@ import {
   Calendar,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 export default function ProfilePage() {
+  const { t } = useTranslation();
   const { profile, role, user, signOut, updateProfile } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [nome, setNome] = useState(profile?.nome || "");
   const [saving, setSaving] = useState(false);
+  // F231: "Alterar Senha" e "Encerrar todas as outras sessoes" eram botoes sem handler.
+  const [senhaAberta, setSenhaAberta] = useState(false);
+  const [novaSenha, setNovaSenha] = useState("");
+  const [confirmarSenha, setConfirmarSenha] = useState("");
+  const [trocaSenha, setTrocaSenha] = useState(false);
+  const [encerrandoSessoes, setEncerrandoSessoes] = useState(false);
 
   useEffect(() => {
     if (!isEditing) {
@@ -71,6 +88,40 @@ export default function ProfilePage() {
     }
     toast.success("Perfil atualizado com sucesso!");
     setIsEditing(false);
+  };
+
+  const handleAlterarSenha = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (novaSenha.length < 8) {
+      toast.error("A senha precisa ter pelo menos 8 caracteres");
+      return;
+    }
+    if (novaSenha !== confirmarSenha) {
+      toast.error("As senhas n?o conferem");
+      return;
+    }
+    setTrocaSenha(true);
+    const { error } = await supabase.auth.updateUser({ password: novaSenha });
+    setTrocaSenha(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Senha alterada");
+    setSenhaAberta(false);
+    setNovaSenha("");
+    setConfirmarSenha("");
+  };
+
+  const handleEncerrarOutrasSessoes = async () => {
+    setEncerrandoSessoes(true);
+    const { error } = await supabase.auth.signOut({ scope: "others" });
+    setEncerrandoSessoes(false);
+    if (error) {
+      toast.error("N?o foi poss?vel encerrar as outras sess?es: " + error.message);
+      return;
+    }
+    toast.success("Todas as outras sess?es foram encerradas");
   };
 
   const initials =
@@ -217,6 +268,7 @@ export default function ProfilePage() {
                       variant="outline"
                       size="sm"
                       className="h-9 rounded-xl border-border/40 font-bold hover:bg-primary/5"
+                      onClick={() => setSenhaAberta(true)}
                     >
                       Alterar
                     </Button>
@@ -312,8 +364,10 @@ export default function ProfilePage() {
                     <Button
                       variant="link"
                       className="w-full text-[10px] font-black tracking-widest text-primary uppercase"
+                      onClick={handleEncerrarOutrasSessoes}
+                      disabled={encerrandoSessoes}
                     >
-                      Encerrar todas as outras sessões
+                      {encerrandoSessoes ? "Encerrando..." : "Encerrar todas as outras sessões"}
                     </Button>
                   </div>
                 </CardContent>
@@ -375,6 +429,60 @@ export default function ProfilePage() {
           </div>
         </div>
       </PageTransition>
+
+      <Dialog
+        open={senhaAberta}
+        onOpenChange={(v) => {
+          setSenhaAberta(v);
+          if (!v) {
+            setNovaSenha("");
+            setConfirmarSenha("");
+          }
+        }}
+      >
+        <DialogContent aria-describedby={undefined} className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{t("perfil.alterarSenha")}</DialogTitle>
+            <DialogDescription>
+              A nova senha passa a valer imediatamente em todos os dispositivos.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleAlterarSenha} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="nova-senha">{t("perfil.novaSenha")}</Label>
+              <Input
+                id="nova-senha"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                required
+                value={novaSenha}
+                onChange={(e) => setNovaSenha(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="confirmar-senha">{t("perfil.confirmarNovaSenha")}</Label>
+              <Input
+                id="confirmar-senha"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                required
+                value={confirmarSenha}
+                onChange={(e) => setConfirmarSenha(e.target.value)}
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setSenhaAberta(false)}>
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={trocaSenha}>
+                {trocaSenha ? "Salvando..." : "Salvar senha"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </AppLayout>
   );
 }

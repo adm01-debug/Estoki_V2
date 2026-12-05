@@ -26,17 +26,63 @@ import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { exportRowsToCSV } from "@/lib/export";
+import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 export default function StockMovementsPage() {
+  const { t } = useTranslation();
   const { movimentacoes, loading } = useMovimentacoes();
   const [searchTerm, setSearchTerm] = useState("");
+  // F231: filtro, exportacao, alternancia de visao e "ver detalhes" eram botoes sem handler.
+  const [filtroTipo, setFiltroTipo] = useState("todos");
+  const [visao, setVisao] = useState<"lista" | "grade">("lista");
+  const [detalhe, setDetalhe] = useState<(typeof movimentacoes)[number] | null>(null);
+
+  const tiposDisponiveis = Array.from(new Set(movimentacoes.map((m) => m.tipo))).sort();
 
   const filteredMovements = movimentacoes.filter(
     (mov) =>
-      mov.produto_nome?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      mov.lote_numero?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      mov.descricao?.toLowerCase().includes(searchTerm.toLowerCase())
+      (filtroTipo === "todos" || mov.tipo === filtroTipo) &&
+      (mov.produto_nome?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        mov.lote_numero?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        mov.descricao?.toLowerCase().includes(searchTerm.toLowerCase()))
   );
+
+  const handleExport = () => {
+    if (filteredMovements.length === 0) {
+      toast.error("Nada para exportar com os filtros atuais");
+      return;
+    }
+    exportRowsToCSV(
+      ["Data", "Tipo", "Produto", "Lote", "Posicao", "Quantidade", "Operador", "Descricao"],
+      filteredMovements.map((m) => [
+        format(new Date(m.created_at), "dd/MM/yyyy HH:mm"),
+        m.tipo.replace(/_/g, " "),
+        m.produto_nome || "",
+        m.lote_numero || "",
+        m.localizacao || "",
+        String(m.quantidade),
+        m.operador_nome || "Sistema",
+        m.descricao || "",
+      ]),
+      `movimentacoes_estoki_${new Date().toISOString().split("T")[0]}`
+    );
+  };
 
   const getMovementIcon = (tipo: string) => {
     if (tipo.includes("entrada") || tipo.includes("recebimento"))
@@ -72,19 +118,29 @@ export default function StockMovementsPage() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
-              <Button
-                aria-label="Filtrar"
-                variant="outline"
-                size="icon"
-                className="h-10 w-10 rounded-xl border-border/40"
-              >
-                <Filter className="h-4 w-4" />
-              </Button>
+              <Select value={filtroTipo} onValueChange={setFiltroTipo}>
+                <SelectTrigger
+                  aria-label={t("movimentacoes.filtrarPorTipo")}
+                  className="h-10 w-44 rounded-xl border-border/40"
+                >
+                  <Filter className="mr-2 h-4 w-4 shrink-0" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">{t("movimentacoes.todosTipos")}</SelectItem>
+                  {tiposDisponiveis.map((tipo) => (
+                    <SelectItem key={tipo} value={tipo}>
+                      {tipo.replace(/_/g, " ")}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <Button
                 aria-label="Exportar"
                 variant="outline"
                 size="icon"
                 className="h-10 w-10 rounded-xl border-border/40"
+                onClick={handleExport}
               >
                 <Download className="h-4 w-4" />
               </Button>
@@ -105,7 +161,13 @@ export default function StockMovementsPage() {
                     aria-label="Ver em lista"
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 rounded-md bg-background text-primary shadow-xs"
+                    onClick={() => setVisao("lista")}
+                    className={cn(
+                      "h-7 w-7 rounded-md",
+                      visao === "lista"
+                        ? "bg-background text-primary shadow-xs"
+                        : "text-muted-foreground"
+                    )}
                   >
                     <List className="h-4 w-4" />
                   </Button>
@@ -113,7 +175,13 @@ export default function StockMovementsPage() {
                     aria-label="Ver em grade"
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 rounded-md text-muted-foreground"
+                    onClick={() => setVisao("grade")}
+                    className={cn(
+                      "h-7 w-7 rounded-md",
+                      visao === "grade"
+                        ? "bg-background text-primary shadow-xs"
+                        : "text-muted-foreground"
+                    )}
                   >
                     <LayoutGrid className="h-4 w-4" />
                   </Button>
@@ -146,7 +214,12 @@ export default function StockMovementsPage() {
                   </p>
                 </div>
               ) : (
-                <div className="relative space-y-4 before:absolute before:inset-0 before:ml-5.5 before:h-full before:w-0.5 before:-translate-x-px before:bg-linear-to-b before:from-border/10 before:via-border/60 before:to-border/10">
+                <div
+                  className={cn(
+                    "relative before:absolute before:inset-0 before:ml-5.5 before:h-full before:w-0.5 before:-translate-x-px before:bg-linear-to-b before:from-border/10 before:via-border/60 before:to-border/10",
+                    visao === "grade" ? "grid gap-4 md:grid-cols-2 xl:grid-cols-3" : "space-y-4"
+                  )}
+                >
                   <AnimatePresence mode="popLayout">
                     {filteredMovements.map((mov, idx) => (
                       <motion.div
@@ -255,6 +328,7 @@ export default function StockMovementsPage() {
                             aria-label="Ver detalhes"
                             variant="ghost"
                             size="icon"
+                            onClick={() => setDetalhe(mov)}
                             className="h-8 w-8 rounded-full opacity-0 transition-opacity group-hover/item:opacity-100"
                           >
                             <ArrowRight className="h-4 w-4" />
@@ -269,6 +343,57 @@ export default function StockMovementsPage() {
           </Card>
         </div>
       </PageTransition>
+
+      <Sheet open={Boolean(detalhe)} onOpenChange={(v) => !v && setDetalhe(null)}>
+        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader>
+            <SheetTitle>{detalhe?.produto_nome || "Movimenta??o"}</SheetTitle>
+            <SheetDescription>
+              {detalhe ? format(new Date(detalhe.created_at), "dd/MM/yyyy 'as' HH:mm") : ""}
+            </SheetDescription>
+          </SheetHeader>
+          {detalhe && (
+            <dl className="space-y-4 px-4 pb-6 text-sm">
+              <div>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("movimentacoes.tipo")}
+                </dt>
+                <dd className="capitalize">{detalhe.tipo.replace(/_/g, " ")}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("movimentacoes.quantidade")}
+                </dt>
+                <dd>{detalhe.quantidade} unidades</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("movimentacoes.lote")}
+                </dt>
+                <dd>{detalhe.lote_numero || "Sem lote"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("movimentacoes.posicao")}
+                </dt>
+                <dd>{detalhe.localizacao || "Sem posi??o"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("movimentacoes.operador")}
+                </dt>
+                <dd>{detalhe.operador_nome || "Sistema Automatizado"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-bold text-muted-foreground uppercase">
+                  {t("movimentacoes.descricao")}
+                </dt>
+                <dd className="whitespace-pre-wrap">{detalhe.descricao || "Sem descri??o"}</dd>
+              </div>
+            </dl>
+          )}
+        </SheetContent>
+      </Sheet>
     </AppLayout>
   );
 }
