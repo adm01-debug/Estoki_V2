@@ -18,27 +18,25 @@ export function useMovimentacoes(options?: {
   const { toast } = useToast();
   const { user } = useAuth();
   const subscriptionRef = useRef<any>(null);
-  const abortControllerRef = useRef<AbortController | null>(null);
+
+  const requestIdRef = useRef(0);
 
   const fetchMovimentacoes = useCallback(
     async (page = 1, pageSize = pageSizeConfig ?? 50) => {
+      const requestId = ++requestIdRef.current;
       try {
-        if (abortControllerRef.current) {
-          abortControllerRef.current.abort();
-        }
-        abortControllerRef.current = new AbortController();
-
         setLoading(true);
         setError(null);
 
         const result = await movimentacaoService.getAll({ page, pageSize, dataInicio, dataFim });
+        if (requestId !== requestIdRef.current) return;
         setMovimentacoes(result.data);
       } catch (err) {
-        if ((err as any).name === "AbortError") return;
+        if (requestId !== requestIdRef.current) return;
         const message = err instanceof Error ? err.message : "Erro ao buscar movimentações";
         setError(message);
       } finally {
-        setLoading(false);
+        if (requestId === requestIdRef.current) setLoading(false);
       }
     },
     [pageSizeConfig, dataInicio, dataFim]
