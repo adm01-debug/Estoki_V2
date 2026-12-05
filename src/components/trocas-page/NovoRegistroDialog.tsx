@@ -45,6 +45,8 @@ export function NovoRegistroDialog({ onSave, saving }: NovoRegistroDialogProps) 
   const [produto, setProduto] = useState("");
   const [sku, setSku] = useState("");
   const [quantidade, setQuantidade] = useState("");
+  // F148: sem valor unitario o valor_total nunca era calculado e os KPIs de valor ficavam em R$ 0,00.
+  const [valorUnitario, setValorUnitario] = useState("");
   const [fornecedor, setFornecedor] = useState("");
   const [motivo, setMotivo] = useState<MotivoTD>("defeito");
   const [descricaoProblema, setDescricaoProblema] = useState("");
@@ -79,6 +81,7 @@ export function NovoRegistroDialog({ onSave, saving }: NovoRegistroDialogProps) 
     setProduto("");
     setSku("");
     setQuantidade("");
+    setValorUnitario("");
     setFornecedor("");
     setMotivo("defeito");
     setDescricaoProblema("");
@@ -188,6 +191,18 @@ export function NovoRegistroDialog({ onSave, saving }: NovoRegistroDialogProps) 
                   onChange={(e) => setFornecedor(e.target.value)}
                 />
               </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="valor-unitario">Valor unitário (R$)</Label>
+              <Input
+                id="valor-unitario"
+                type="number"
+                min={0}
+                step="0.01"
+                placeholder="0,00"
+                value={valorUnitario}
+                onChange={(e) => setValorUnitario(e.target.value)}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="motivo">Motivo *</Label>
