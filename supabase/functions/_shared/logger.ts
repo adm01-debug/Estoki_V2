@@ -55,8 +55,8 @@ export class Logger {
 export function requestIdFrom(req: Request): string {
   return (
     req.headers.get("x-request-id") ??
-    req.headers.get("x-correlation-id") ??
-    crypto.randomUUID()
+      req.headers.get("x-correlation-id") ??
+      crypto.randomUUID()
   );
 }
 
@@ -90,7 +90,13 @@ export function withLogging(
         duration_ms: durationMs,
         error: err instanceof Error ? err.message : String(err),
       });
-      throw err;
+      // F339: relancar fazia a excecao escapar do Deno.serve e sair como 500
+      // sem CORS nem JSON — o navegador via erro de CORS e nenhum cliente
+      // conseguia ler o erro. O envelope padrao responde 500 com CORS e JSON.
+      // Import dinamico porque envelope.ts ja importa requestIdFrom deste
+      // modulo: estatico criaria ciclo e um dos dois ficaria indefinido.
+      const { erroInterno } = await import("./envelope.ts");
+      return erroInterno(req, err, fn);
     }
   };
 }
