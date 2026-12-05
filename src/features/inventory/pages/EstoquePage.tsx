@@ -262,6 +262,18 @@ export default function EstoquePage() {
     });
   }, [ppPositions, filters]);
 
+  // F384: o filtro de ocupadas rodava duas vezes por render e devolvia array com
+  // identidade nova — o virtualizador remedia a lista a cada render do pai.
+  const posicoesOcupadas = useMemo(
+    () => filteredPositions.filter((p: PosicaoEstoque) => p.status === "ocupado"),
+    [filteredPositions]
+  );
+
+  const selecionarPosicao = useCallback((p: PosicaoEstoque) => {
+    haptics.light();
+    setSelectedPosition(p);
+  }, []);
+
   const activeFiltersCount =
     4 -
     filters.status.length +
@@ -638,8 +650,7 @@ export default function EstoquePage() {
               </TabsContent>
 
               <TabsContent value="lista" className="min-h-0 flex-1 focus-visible:outline-hidden">
-                {filteredPositions.filter((p: PosicaoEstoque) => p.status === "ocupado").length ===
-                0 ? (
+                {posicoesOcupadas.length === 0 ? (
                   <EmptyState
                     variant="compact"
                     icon={Package}
@@ -649,14 +660,9 @@ export default function EstoquePage() {
                   />
                 ) : (
                   <EstoqueVirtualList
-                    positions={filteredPositions.filter(
-                      (p: PosicaoEstoque) => p.status === "ocupado"
-                    )}
+                    positions={posicoesOcupadas}
                     className="min-h-[400px]"
-                    onSelect={(p) => {
-                      haptics.light();
-                      setSelectedPosition(p);
-                    }}
+                    onSelect={selecionarPosicao}
                   />
                 )}
               </TabsContent>
