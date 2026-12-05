@@ -6,11 +6,12 @@ import {
   ReactNode,
   useCallback,
   useRef,
+  useMemo,
 } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
-import { Notification, NotificationContextType } from "@/types/notifications";
+import { Notification, NotificationContextType, Notificacao } from "@/types/notifications";
 import { useNotificationOperations } from "@/hooks/useNotificationOperations";
 import { useNotificationRealtime } from "@/hooks/useNotificationRealtime";
 import {
@@ -23,6 +24,7 @@ const NotificationContext = createContext<NotificationContextType | undefined>(u
 
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [isError, setIsError] = useState(false);
   const { user } = useAuth();
   const lastNotificationIds = useRef<Set<string>>(new Set());
 
@@ -45,9 +47,16 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   }, [soundEnabled]);
 
   const loadNotifications = useCallback(async () => {
-    const data = await fetchNotifications();
-    setNotifications(data);
-    lastNotificationIds.current = new Set(data.map((n) => n.id));
+    try {
+      const data = await fetchNotifications();
+      setNotifications(data);
+      lastNotificationIds.current = new Set(data.map((n) => n.id));
+      setIsError(false);
+    } catch (erro) {
+      // F352: a tela precisa saber que a carga falhou; antes o erro morria aqui.
+      setIsError(true);
+      throw erro;
+    }
   }, [fetchNotifications]);
 
   const handleNewNotification = useCallback(
@@ -174,6 +183,29 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
+  // F352: mesma fonte de dados em formato de tela, para a pagina de notificacoes
+  // consumir o poll/realtime do contexto em vez de abrir um segundo.
+  const notificacoes = useMemo<Notificacao[]>(
+    () =>
+      notifications.map((n) => ({
+        id: n.id,
+        tipo: n.type,
+        titulo: n.title,
+        mensagem: n.message,
+        lida: n.read,
+        created_at: n.createdAt.toISOString(),
+        dados: n.data,
+        severidade: n.severity,
+        referencia_tipo: n.referencia_tipo,
+        referencia_id: n.referencia_id,
+      })),
+    [notifications]
+  );
+
+  const refetch = useCallback(async () => {
+    await loadNotifications();
+  }, [loadNotifications]);
+
   return (
     <NotificationContext.Provider
       value={{
@@ -188,6 +220,9 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         requestPushPermission,
         soundEnabled,
         setSoundEnabled,
+        notificacoes,
+        isError,
+        refetch,
       }}
     >
       {children}
