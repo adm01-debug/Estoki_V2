@@ -19,6 +19,11 @@ class FeatureFlagsService {
   private refreshInterval: number;
   private intervalId: ReturnType<typeof setInterval> | null = null;
   private listeners: Set<(flags: Map<string, FeatureFlag>) => void> = new Set();
+  /** Versao do estado, para `useSyncExternalStore` (F360). */
+  private versao = 0;
+  private defaults = new Map<string, boolean>();
+  /** Chaves que vieram do banco na ultima leitura (para reverter as ocultadas). */
+  private chavesRemotas = new Set<string>();
 
   constructor(config: FeatureFlagsConfig = {}) {
     this.refreshInterval = config.refreshInterval || 5 * 60 * 1000; // 5 minutes default
@@ -26,6 +31,7 @@ class FeatureFlagsService {
     // Set default flags
     if (config.defaultFlags) {
       Object.entries(config.defaultFlags).forEach(([key, enabled]) => {
+        this.defaults.set(key, enabled);
         this.flags.set(key, { key, enabled });
       });
     }
@@ -64,6 +70,15 @@ class FeatureFlagsService {
       }
 
       if (data) {
+        // `active=false` e "oculta": o cadastro fica no admin, mas o app deixa de
+        // ler a flag e volta ao default. O select ja filtra `active=true`, entao
+        // basta devolver ao padrao as chaves remotas que sumiram da resposta.
+        for (const chave of this.chavesRemotas) {
+          if (!data.some((f: { key: string }) => f.key === chave)) {
+            this.flags.set(chave, { key: chave, enabled: this.defaults.get(chave) ?? false });
+          }
+        }
+        this.chavesRemotas = new Set(data.map((f: { key: string }) => f.key));
         data.forEach(
           (flag: {
             key: string;
@@ -123,7 +138,13 @@ class FeatureFlagsService {
     return () => this.listeners.delete(listener);
   }
 
+  /** Versao do estado; muda a cada notificacao. */
+  getVersion(): number {
+    return this.versao;
+  }
+
   private notifyListeners(): void {
+    this.versao += 1;
     this.listeners.forEach((listener) => listener(this.getAll()));
   }
 

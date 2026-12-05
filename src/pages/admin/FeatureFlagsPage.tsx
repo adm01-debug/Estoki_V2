@@ -7,6 +7,7 @@ import { Eye, EyeOff, Flag, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { featureFlags } from "@/lib/featureFlags";
+import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -33,6 +34,10 @@ export default function FeatureFlagsPage() {
   const queryClient = useQueryClient();
   const [novaChave, setNovaChave] = useState("");
   const [novaDescricao, setNovaDescricao] = useState("");
+  // Prova viva de que a flag percorre o caminho inteiro: tabela -> servico ->
+  // hook -> tela. Desligar `ui.beta_badge` em Admin remove este selo no proximo
+  // recarregamento, sem deploy.
+  const seloBeta = useFeatureFlag("ui.beta_badge", false);
 
   const flagsQuery = useQuery({
     queryKey: ["feature-flags-admin"],
@@ -134,6 +139,7 @@ export default function FeatureFlagsPage() {
             <h1 className="flex items-center gap-2 text-3xl font-bold">
               <Flag className="h-8 w-8 text-primary" />
               Funcionalidades
+              {seloBeta && <Badge variant="secondary">Beta</Badge>}
             </h1>
             <p className="mt-1 text-muted-foreground">
               Liga e desliga recursos do sistema sem novo deploy. A mudança vale para todos os

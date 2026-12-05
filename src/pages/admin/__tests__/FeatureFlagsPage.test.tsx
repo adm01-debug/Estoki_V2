@@ -62,7 +62,15 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 
 vi.mock("@/lib/featureFlags", () => ({
-  featureFlags: { reload: reloadMock, setFlag: vi.fn() },
+  // F360: o hook passou a ler daqui via useSyncExternalStore; o mock precisa do
+  // mesmo contrato (getVersion + subscribe + isEnabled).
+  featureFlags: {
+    reload: reloadMock,
+    setFlag: vi.fn(),
+    getVersion: () => 0,
+    subscribe: () => () => {},
+    isEnabled: (_chave: string, padrao = false) => padrao,
+  },
 }));
 
 const renderPagina = () => {
