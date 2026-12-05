@@ -35,7 +35,6 @@ const AjustesEstoque = lazy(() => import("@/pages/AjustesEstoque"));
 
 // Shipping
 const Romaneios = lazy(() => import("@/pages/Romaneios"));
-const ShippingPage = lazy(() => import("@/features/shipping/pages/ShippingPage"));
 const KanbanPipeline = lazy(() => import("@/pages/KanbanPipeline"));
 
 // Triagem Detail
@@ -317,16 +316,6 @@ export const wmsRoutes = (
           <RouteErrorBoundary>
             <Suspense fallback={<RouteLoadingFallback type="table" />}>
               <Romaneios />
-            </Suspense>
-          </RouteErrorBoundary>
-        }
-      />
-      <Route
-        path="expedicao"
-        element={
-          <RouteErrorBoundary>
-            <Suspense fallback={<RouteLoadingFallback type="table" />}>
-              <ShippingPage />
             </Suspense>
           </RouteErrorBoundary>
         }

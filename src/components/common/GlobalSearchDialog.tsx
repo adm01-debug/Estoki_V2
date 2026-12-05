@@ -301,7 +301,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: GlobalSearchDialogPro
             Estoque Central
           </CommandItem>
           <CommandItem
-            onSelect={() => onSelect("/expedicao")}
+            onSelect={() => onSelect("/romaneios")}
             keywords={["saída", "romaneio", "transporte", "shipping", "outbound"]}
             className="mx-2 my-0.5 cursor-pointer rounded-xl"
           >

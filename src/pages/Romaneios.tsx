@@ -56,6 +56,8 @@ import {
   type RomaneioItemDraft,
 } from "@/components/romaneios/NovoRomaneioDialog";
 import { RomaneioDetalhesDialog } from "@/components/romaneios/RomaneioDetalhesDialog";
+import { ExpedicaoTimeline } from "@/features/shipping/components/ExpedicaoTimeline";
+import { VolumeChecklist } from "@/features/shipping/components/VolumeChecklist";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   DropdownMenu,
@@ -303,6 +305,15 @@ export default function RomaneiosPage() {
               <Plus className="mr-2 h-4 w-4" />
               Novo Romaneio
             </Button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <VolumeChecklist romaneios={romaneios} />
+          </div>
+          <div className="lg:col-span-1">
+            <ExpedicaoTimeline romaneios={romaneios} />
           </div>
         </div>
 

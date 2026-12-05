@@ -177,7 +177,6 @@ export const sidebarGroups: SidebarGroup[] = [
       { path: "/putaway", icon: Package, label: "Putaway" },
       { path: "/ondas", icon: Route, label: "Ondas" },
       { path: "/recebimento", icon: Scan, label: "Recebimento e Conferência" },
-      { path: "/expedicao", icon: Truck, label: "Expedição" },
       {
         path: "/transportadoras",
         icon: Truck,
