@@ -1,9 +1,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirAdmin } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { ExternalBridgeSchema, validateInput } from "../_shared/schemas.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SLOW_QUERY_THRESHOLD_MS = 3000;
 const VERY_SLOW_QUERY_THRESHOLD_MS = 8000;
@@ -68,25 +70,26 @@ export function validateTelemetryPayload(payload: unknown): {
  * Emit structured telemetry log and persist to query_telemetry table.
  * Uses fire-and-forget pattern: persistence NEVER blocks the response.
  */
+// `createClient` sem generics tipa `insert` como `never[]`, entao o cliente e tratado como
+// `SupabaseClient<any, any>` aqui (F340).
+// deno-lint-ignore no-explicit-any
 export function emitTelemetry(
-  supabase: ReturnType<typeof createClient>,
-  payload: TelemetryPayload
+  supabase: SupabaseClient<any, any, any>,
+  payload: TelemetryPayload,
 ): { severity: string; persisted: boolean } {
   const severity = classifySeverity(payload.duration_ms, payload.error_message);
 
   // Structured console logging
-  const icon =
-    severity === "very_slow"
-      ? "🔴"
-      : severity === "slow"
-        ? "🟡"
-        : severity === "error"
-          ? "❌"
-          : "✅";
+  const icon = severity === "very_slow"
+    ? "🔴"
+    : severity === "slow"
+    ? "🟡"
+    : severity === "error"
+    ? "❌"
+    : "✅";
 
   const target = payload.rpc_name || payload.table_name || "unknown";
-  const line =
-    `${icon} [telemetry] ${payload.operation}:${target} ${payload.duration_ms}ms` +
+  const line = `${icon} [telemetry] ${payload.operation}:${target} ${payload.duration_ms}ms` +
     ` | records=${payload.record_count ?? "-"}` +
     ` limit=${payload.query_limit ?? "-"}` +
     ` offset=${payload.query_offset ?? "-"}` +
@@ -146,7 +149,7 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const __raw = await req.json().catch(() => ({}));
-    const __v = validateInput(ExternalBridgeSchema, __raw);
+    const __v = validateInput<z.infer<typeof ExternalBridgeSchema>>(ExternalBridgeSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const body = __v.data;
 
@@ -194,7 +197,7 @@ Deno.serve(async (req) => {
     if (body.action === "cleanup_telemetry") {
       // days_old vem do schema com min(7): negativo (threshold no futuro) ou string
       // (Invalid Date) nao chega mais aqui.
-      const daysOld = body.days_old;
+      const daysOld = body.days_old ?? 30;
       const threshold = new Date(Date.now() - daysOld * 24 * 60 * 60 * 1000).toISOString();
 
       const { error, count } = await supabase
@@ -213,8 +216,8 @@ Deno.serve(async (req) => {
       status: 400,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
-  } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+  } catch (error: unknown) {
+    return new Response(JSON.stringify({ error: mensagemDeErro(error) }), {
       status: 500,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });

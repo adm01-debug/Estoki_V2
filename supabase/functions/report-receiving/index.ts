@@ -27,7 +27,10 @@ serve(async (req) => {
 
     // Contrato do relatorio ja existe na funcao `reports` (action receiving_performance);
     // esta funcao so o expoe com nome proprio. Nenhuma regra duplicada.
-    const resposta = await fetchExterno(`${Deno.env.get("SUPABASE_URL")}/functions/v1/reports`, { servico: "reports", timeoutMs: 15000, falharEmErroHttp: false,
+    const resposta = await fetchExterno(`${Deno.env.get("SUPABASE_URL")}/functions/v1/reports`, {
+      servico: "reports",
+      timeoutMs: 15000,
+      falharEmErroHttp: false,
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -44,7 +47,7 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({ success: true, function: "report-receiving", data: corpo.data }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "report-receiving");

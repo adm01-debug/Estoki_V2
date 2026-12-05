@@ -3,7 +3,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { corpoValidado, erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
+import {
+  corpoValidado,
+  erroInterno,
+  metodoNaoPermitido,
+  semValidacao,
+} from "../_shared/envelope.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 
 /** Cortes da curva: A ate 80% do valor acumulado, B ate 95%, C o resto. */
@@ -31,11 +36,13 @@ serve(async (req) => {
   try {
     const parsed = await corpoValidado(req, CortesSchema);
     if (!parsed.ok) return parsed.resposta;
-    if (parsed.data.b <= parsed.data.a) return semValidacao(req, { b: [MENSAGEM_CORTE] }, MENSAGEM_CORTE);
+    if (parsed.data.b <= parsed.data.a) {
+      return semValidacao(req, { b: [MENSAGEM_CORTE] }, MENSAGEM_CORTE);
+    }
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     const consultar = (colunaDeValor: string) =>
@@ -49,20 +56,25 @@ serve(async (req) => {
     let data: unknown[] | null = null;
     let error: { message: string } | null = null;
     for (const coluna of ["valor_unitario", "preco_venda", "preco_unitario"]) {
-      ({ data, error } = (await consultar(coluna)) as { data: unknown[] | null; error: { message: string } | null });
+      ({ data, error } = (await consultar(coluna)) as {
+        data: unknown[] | null;
+        error: { message: string } | null;
+      });
       if (!error) break;
     }
     if (error) throw error;
 
-    const porProduto = new Map<string, { id: string; nome: string; sku: string; valor: number; quantidade: number }>();
+    const porProduto = new Map<
+      string,
+      { id: string; nome: string; sku: string; valor: number; quantidade: number }
+    >();
     for (const lote of (data ?? []) as unknown as ProdutoDoLote[]) {
       const produto = lote.produto;
       if (!produto) continue;
-      const valor =
-        ((produto as unknown as Record<string, number | null>).valor_unitario ??
-          (produto as unknown as Record<string, number | null>).preco_venda ??
-          (produto as unknown as Record<string, number | null>).preco_unitario ??
-          0) * lote.quantidade_atual;
+      const valor = ((produto as unknown as Record<string, number | null>).valor_unitario ??
+        (produto as unknown as Record<string, number | null>).preco_venda ??
+        (produto as unknown as Record<string, number | null>).preco_unitario ??
+        0) * lote.quantidade_atual;
       const atual = porProduto.get(produto.id);
       if (atual) {
         atual.valor += valor;
@@ -85,8 +97,11 @@ serve(async (req) => {
     const itens = ordenados.map((p) => {
       acumulado += p.valor;
       const percentualAcumulado = totalValor > 0 ? (acumulado / totalValor) * 100 : 0;
-      const classe =
-        percentualAcumulado <= parsed.data.a ? "A" : percentualAcumulado <= parsed.data.b ? "B" : "C";
+      const classe = percentualAcumulado <= parsed.data.a
+        ? "A"
+        : percentualAcumulado <= parsed.data.b
+        ? "B"
+        : "C";
       return {
         produto_id: p.id,
         sku: p.sku,
@@ -119,7 +134,7 @@ serve(async (req) => {
         produtos: itens,
         timestamp: new Date().toISOString(),
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "abc-analysis");

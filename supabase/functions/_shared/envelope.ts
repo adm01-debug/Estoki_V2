@@ -216,3 +216,12 @@ export function consultaValidada<T extends z.ZodTypeAny>(
   }
   return { ok: true, data: parsed.data as z.infer<T> };
 }
+
+/**
+ * Mensagem legivel de um `catch`. Os handlers rodam com `useUnknownInCatchVariables`
+ * do Deno, entao `error.message` direto nao compila (TS18046) — 49 funcoes tinham
+ * esse erro e nunca eram typechecadas (F340).
+ */
+export function mensagemDeErro(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}

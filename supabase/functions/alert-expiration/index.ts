@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -21,7 +22,7 @@ serve(async (req) => {
     );
 
     const raw = await req.json().catch(() => ({}));
-    const v = validateInput(AlertExpirationSchema, raw);
+    const v = validateInput<z.infer<typeof AlertExpirationSchema>>(AlertExpirationSchema, raw);
     if (!v.success) {
       return new Response(
         JSON.stringify({ error: v.error, details: v.details }),
@@ -133,6 +134,6 @@ serve(async (req) => {
     );
   } catch (error) {
     const msg = error instanceof Error ? error.message : "Unknown error";
-    return semValidacao(req, {}, msg);;
+    return semValidacao(req, {}, msg);
   }
 });

@@ -17,7 +17,7 @@ serve(async (req) => {
   const semSessao = await exigirSessao(req);
   if (semSessao) return semSessao;
   if (req.method !== "POST") {
-    return metodoNaoPermitido(req, ["POST"]);;
+    return metodoNaoPermitido(req, ["POST"]);
   }
 
   try {
@@ -30,7 +30,7 @@ serve(async (req) => {
         {
           status: 400,
           headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        }
+        },
       );
     }
 
@@ -43,6 +43,6 @@ serve(async (req) => {
     });
   } catch (error) {
     const msg = error instanceof Error ? error.message : "Unknown error";
-    return semValidacao(req, {}, msg);;
+    return semValidacao(req, {}, msg);
   }
 });

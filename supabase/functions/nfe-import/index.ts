@@ -4,7 +4,7 @@ import { XMLParser } from "https://esm.sh/fast-xml-parser@4.3.2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { NfeImportSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirSessao } from "../_shared/auth.ts";
-import { erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { erroInterno, mensagemDeErro, metodoNaoPermitido } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -14,7 +14,7 @@ serve(async (req) => {
 
   try {
     if (req.method !== "POST") {
-      return metodoNaoPermitido(req, ["POST"]);;
+      return metodoNaoPermitido(req, ["POST"]);
     }
 
     const body = await req.json();
@@ -22,14 +22,14 @@ serve(async (req) => {
     if (!validation.success) {
       return new Response(
         JSON.stringify({ error: validation.error, details: validation.details }),
-        { status: 400, headers }
+        { status: 400, headers },
       );
     }
 
     const { xml_content, access_key } = validation.data;
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     let nfeData: any = {};
@@ -87,7 +87,7 @@ serve(async (req) => {
           xml_content: xml_content ?? null,
           imported_at: new Date().toISOString(),
         },
-        { onConflict: "access_key" }
+        { onConflict: "access_key" },
       )
       .select()
       .single();
@@ -118,10 +118,10 @@ serve(async (req) => {
         access_key: nfeData.access_key,
         items_imported: nfeData.items.length,
       }),
-      { headers }
+      { headers },
     );
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("NFE Import error:", error);
-    return erroInterno(req, error.message, "nfe-import");
+    return erroInterno(req, mensagemDeErro(error), "nfe-import");
   }
 });

@@ -3,8 +3,8 @@ import Stripe from "https://esm.sh/stripe@13.0.0?target=deno";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { CreateSubscriptionSchema, validateInput } from "../_shared/schemas.ts";
-import { semValidacao } from "../_shared/envelope.ts";
-import { rateLimit, rateLimitResponse, RateLimitPresets } from "../_shared/rate-limit.ts";
+import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
+import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
 
 // success_url/cancel_url vem do SERVIDOR, nunca do corpo: com URL definida pelo
 // cliente qualquer um montava uma sessao de Checkout com a marca da empresa e
@@ -33,8 +33,8 @@ serve(async (req) => {
     return new Response(JSON.stringify({ sessionId: session.id, url: session.url }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
-  } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+  } catch (error: unknown) {
+    return new Response(JSON.stringify({ error: mensagemDeErro(error) }), {
       status: 400,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });

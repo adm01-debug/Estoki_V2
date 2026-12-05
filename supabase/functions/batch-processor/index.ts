@@ -7,5 +7,5 @@ Deno.serve(
     function: "batch-processor",
     timestamp: new Date().toISOString(),
     ...body,
-  }))
+  })),
 );

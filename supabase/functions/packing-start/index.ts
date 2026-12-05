@@ -3,7 +3,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import {
+  CODIGOS,
+  corpoValidado,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+} from "../_shared/envelope.ts";
 import { PackingStartSchema } from "../_shared/schemas.ts";
 
 /**
@@ -38,7 +44,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const autor = (await usuarioDaSessao(req)) ?? packer_id ?? null;
 
@@ -49,11 +55,24 @@ serve(async (req) => {
       .maybeSingle();
     if (erroPedido) throw erroPedido;
     if (!pedido) return erro(req, 404, CODIGOS.NOT_FOUND, `Pedido ${order_id} não encontrado.`);
-    if (pedido.status === "embalagem" || pedido.status === "aguardando_transporte" || pedido.status === "enviado") {
-      return erro(req, 422, CODIGOS.VALIDATION_ERROR, `Pedido ${pedido.codigo} já está em ${pedido.status}.`);
+    if (
+      pedido.status === "embalagem" || pedido.status === "aguardando_transporte" ||
+      pedido.status === "enviado"
+    ) {
+      return erro(
+        req,
+        422,
+        CODIGOS.VALIDATION_ERROR,
+        `Pedido ${pedido.codigo} já está em ${pedido.status}.`,
+      );
     }
     if (!STATUS_PERMITIDOS.includes(pedido.status)) {
-      return erro(req, 422, CODIGOS.VALIDATION_ERROR, `Pedido ${pedido.codigo} está ${pedido.status}; só dá para embalar após a separação.`);
+      return erro(
+        req,
+        422,
+        CODIGOS.VALIDATION_ERROR,
+        `Pedido ${pedido.codigo} está ${pedido.status}; só dá para embalar após a separação.`,
+      );
     }
 
     const { data: itens, error: erroItens } = await supabase
@@ -64,15 +83,24 @@ serve(async (req) => {
 
     const separado = (itens ?? []).reduce(
       (acc: number, i: Cliente) => acc + Number(i.quantidade_atendida ?? 0),
-      0
+      0,
     );
-    const pedido_total = (itens ?? []).reduce((acc: number, i: Cliente) => acc + Number(i.quantidade ?? 0), 0);
+    const pedido_total = (itens ?? []).reduce(
+      (acc: number, i: Cliente) => acc + Number(i.quantidade ?? 0),
+      0,
+    );
 
     if (pedido_total > 0 && separado < pedido_total) {
-      return erro(req, 422, CODIGOS.VALIDATION_ERROR, "Pedido ainda não está totalmente separado.", {
-        separado,
-        solicitado: pedido_total,
-      });
+      return erro(
+        req,
+        422,
+        CODIGOS.VALIDATION_ERROR,
+        "Pedido ainda não está totalmente separado.",
+        {
+          separado,
+          solicitado: pedido_total,
+        },
+      );
     }
 
     const agora = new Date().toISOString();
@@ -82,7 +110,9 @@ serve(async (req) => {
       .eq("id", order_id);
     if (erroUpdate) throw erroUpdate;
 
-    const codigoEmbalagem = `PCK-${pedido.codigo ?? order_id.slice(0, 8)}-${Date.now().toString().slice(-6)}`;
+    const codigoEmbalagem = `PCK-${pedido.codigo ?? order_id.slice(0, 8)}-${
+      Date.now().toString().slice(-6)
+    }`;
 
     await supabase.from("audit_log").insert({
       action: "packing_started",
@@ -90,7 +120,11 @@ serve(async (req) => {
       entity_id: order_id,
       entity_label: pedido.codigo,
       user_id: autor,
-      new_values: { status: "embalagem", codigo_embalagem: codigoEmbalagem, estacao: station_id ?? null },
+      new_values: {
+        status: "embalagem",
+        codigo_embalagem: codigoEmbalagem,
+        estacao: station_id ?? null,
+      },
     });
 
     return new Response(
@@ -102,7 +136,7 @@ serve(async (req) => {
         itens: (itens ?? []).length,
         quantidade_separada: separado,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "packing-start");

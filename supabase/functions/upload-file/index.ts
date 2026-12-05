@@ -17,7 +17,7 @@ serve(async (req) => {
     const folder = (formData.get("folder") as string) || "uploads";
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
     const fileName = `${folder}/${Date.now()}-${file.name}`;
     const { data, error } = await supabase.storage
@@ -29,6 +29,6 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    return semValidacao(req, {}, error instanceof Error ? error.message : String(error));;
+    return semValidacao(req, {}, error instanceof Error ? error.message : String(error));
   }
 });

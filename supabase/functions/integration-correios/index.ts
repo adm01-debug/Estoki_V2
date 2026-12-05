@@ -6,10 +6,10 @@ import { IntegrationCorreiosSchema, validateInput } from "../_shared/schemas.ts"
 import { semValidacao } from "../_shared/envelope.ts";
 import {
   hasCredentials,
+  MissingCredentialsError,
+  prepostagem as correiosPrepostagem,
   quote as correiosQuote,
   track as correiosTrack,
-  prepostagem as correiosPrepostagem,
-  MissingCredentialsError,
 } from "../_shared/correios.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
@@ -29,7 +29,10 @@ serve(async (req) => {
     switch (action) {
       case "cep": {
         // Consulta CEP via ViaCEP (gratuito)
-        const response = await fetchExterno(`https://viacep.com.br/ws/${params.cep}/json/`, { servico: "viacep", timeoutMs: 15000 });
+        const response = await fetchExterno(`https://viacep.com.br/ws/${params.cep}/json/`, {
+          servico: "viacep",
+          timeoutMs: 15000,
+        });
         const data = await response.json();
         if (data.erro) throw new Error("CEP não encontrado");
         result = {
@@ -136,7 +139,9 @@ serve(async (req) => {
 
       case "prepostagem": {
         if (!hasCredentials()) {
-          throw new Error("Credenciais Correios ausentes: configure CORREIOS_USER, CORREIOS_TOKEN e CORREIOS_CARTAO");
+          throw new Error(
+            "Credenciais Correios ausentes: configure CORREIOS_USER, CORREIOS_TOKEN e CORREIOS_CARTAO",
+          );
         }
         const prep = await correiosPrepostagem({
           remetente: params.remetente,
@@ -158,9 +163,12 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
-    });
+    return new Response(
+      JSON.stringify({ error: error instanceof Error ? error.message : String(error) }),
+      {
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        status: 400,
+      },
+    );
   }
 });

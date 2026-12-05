@@ -88,8 +88,7 @@ function juntarPdfs(arquivos: Uint8Array[]): Uint8Array {
   for (let i = 0; i < offsets.length; i++) {
     xref += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
   }
-  const trailer =
-    `trailer\n<< /Size ${total} /Root ${catalogoId} 0 R >>\n` +
+  const trailer = `trailer\n<< /Size ${total} /Root ${catalogoId} 0 R >>\n` +
     `startxref\n${inicioXref}\n%%EOF\n`;
   const final = partes.concat([xref, trailer]).join("");
   return new TextEncoder().encode(final);
@@ -106,7 +105,7 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const formData = await req.formData();
@@ -115,11 +114,10 @@ serve(async (req) => {
       if (key.startsWith("file") && value instanceof File) files.push(value);
     }
     if (files.length < 2) {
-      return semValidacao(req, {}, "Pelo menos 2 arquivos PDF sao necessarios");;
+      return semValidacao(req, {}, "Pelo menos 2 arquivos PDF sao necessarios");
     }
 
-    const outputFilename =
-      (formData.get("output_name") as string) || `merged_${Date.now()}.pdf`;
+    const outputFilename = (formData.get("output_name") as string) || `merged_${Date.now()}.pdf`;
     const buffers: Uint8Array[] = [];
     for (const file of files) {
       if (file.size > 20 * 1024 * 1024) throw new Error(`${file.name} passa de 20MB`);
@@ -149,9 +147,9 @@ serve(async (req) => {
         download_url: assinada?.signedUrl ?? null,
         expires_in: 3600,
       }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error) {
-    return semValidacao(req, {}, error instanceof Error ? error.message : String(error));;
+    return semValidacao(req, {}, error instanceof Error ? error.message : String(error));
   }
 });

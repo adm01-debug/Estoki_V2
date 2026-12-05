@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { NfeActionSchema, validateInput } from "../_shared/schemas.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -13,28 +13,30 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const __raw = await req.json();
     const __v = validateInput(NfeActionSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { nfe_id, format = "pdf" } = __raw;
-    if (!nfe_id)
+    if (!nfe_id) {
       return new Response(JSON.stringify({ error: "nfe_id required" }), {
         status: 400,
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
+    }
 
     const { data: nfe } = await supabase
       .from("nfe_documents")
       .select("*, items:nfe_items(*)")
       .eq("id", nfe_id)
       .single();
-    if (!nfe)
+    if (!nfe) {
       return new Response(JSON.stringify({ error: "NF-e not found" }), {
         status: 404,
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
+    }
 
     // Gerar estrutura DANFE (em produção geraria PDF real)
     const danfe = {
@@ -92,8 +94,8 @@ serve(async (req) => {
     return new Response(JSON.stringify({ success: true, danfe, file_name: fileName, format }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
-  } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+  } catch (error: unknown) {
+    return new Response(JSON.stringify({ error: mensagemDeErro(error) }), {
       status: 500,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });

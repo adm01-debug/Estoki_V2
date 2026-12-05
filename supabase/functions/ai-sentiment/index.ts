@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { AiSentimentSchema, validateInput } from "../_shared/schemas.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
 
 interface SentimentResult {
   sentiment: "positive" | "negative" | "neutral";
@@ -61,7 +62,7 @@ serve(async (req) => {
 
   try {
     const body = await req.json();
-    const v = validateInput(AiSentimentSchema, body);
+    const v = validateInput<z.infer<typeof AiSentimentSchema>>(AiSentimentSchema, body);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const { text, language = "pt" } = v.data;
 
@@ -117,8 +118,8 @@ serve(async (req) => {
     return new Response(JSON.stringify(result), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
-  } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+  } catch (error: unknown) {
+    return new Response(JSON.stringify({ error: mensagemDeErro(error) }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       status: 400,
     });

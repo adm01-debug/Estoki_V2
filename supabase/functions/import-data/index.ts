@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
       return jsonResponse(
         { error: "Validation failed", details: parsed.error.flatten().fieldErrors },
         400,
-        req
+        req,
       );
     }
 
@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     const results = { inserted: 0, updated: 0, errors: 0, errorDetails: [] as string[] };

@@ -51,7 +51,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const [{ data: produtos, error: erroProdutos }, estoque] = await Promise.all([
@@ -81,8 +81,7 @@ serve(async (req) => {
         product_id: produto.id,
         type: "stock_low",
         severity: atual === 0 ? "critical" : "warning",
-        message:
-          `${produto.sku} — ${produto.nome}: ${atual} em estoque, ` +
+        message: `${produto.sku} — ${produto.nome}: ${atual} em estoque, ` +
           `ponto de pedido ${ponto}, mínimo ${produto.estoque_minimo ?? 0}`,
         status: "active",
       }));
@@ -99,7 +98,7 @@ serve(async (req) => {
         alertas_criados: alertas.length,
         criticos: alertas.filter((a) => a.severity === "critical").length,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "alert-stock-low");

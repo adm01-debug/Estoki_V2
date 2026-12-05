@@ -3,7 +3,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import {
+  CODIGOS,
+  corpoValidado,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+} from "../_shared/envelope.ts";
 import { ShippingManifestSchema } from "../_shared/schemas.ts";
 
 /**
@@ -38,7 +44,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const { data: envios, error: erroEnvios } = await supabase
@@ -46,12 +52,16 @@ serve(async (req) => {
       .select("id, tracking_number, carrier, current_status, tracking_events")
       .in("id", shipment_ids);
     if (erroEnvios) throw erroEnvios;
-    if (!envios?.length) return erro(req, 404, CODIGOS.NOT_FOUND, "Nenhum envio encontrado para os IDs informados.");
+    if (!envios?.length) {
+      return erro(req, 404, CODIGOS.NOT_FOUND, "Nenhum envio encontrado para os IDs informados.");
+    }
 
-    const manifestNumber = `MAN-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${Math.random()
-      .toString(36)
-      .slice(2, 8)
-      .toUpperCase()}`;
+    const manifestNumber = `MAN-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${
+      Math.random()
+        .toString(36)
+        .slice(2, 8)
+        .toUpperCase()
+    }`;
     const agora = new Date().toISOString();
     const dataManifesto = manifest_date ?? agora;
 
@@ -79,7 +89,11 @@ serve(async (req) => {
         .eq("id", envio.id);
       if (erroUpdate) throw erroUpdate;
 
-      atualizados.push({ id: envio.id, tracking_number: envio.tracking_number, status_anterior: envio.current_status });
+      atualizados.push({
+        id: envio.id,
+        tracking_number: envio.tracking_number,
+        status_anterior: envio.current_status,
+      });
     }
 
     return new Response(
@@ -92,7 +106,7 @@ serve(async (req) => {
         shipments: atualizados,
         total: atualizados.length,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "shipping-manifest");

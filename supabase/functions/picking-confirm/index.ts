@@ -3,7 +3,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import {
+  CODIGOS,
+  corpoValidado,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+} from "../_shared/envelope.ts";
 import { PickingConfirmSchema } from "../_shared/schemas.ts";
 
 /**
@@ -33,12 +39,17 @@ serve(async (req) => {
     const { pick_list_id, picker_id, items } = parsed.data as {
       pick_list_id: string;
       picker_id: string;
-      items: { pick_item_id: string; picked_quantity: number; location_id?: string; lot_number?: string }[];
+      items: {
+        pick_item_id: string;
+        picked_quantity: number;
+        location_id?: string;
+        lot_number?: string;
+      }[];
     };
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const autor = (await usuarioDaSessao(req)) ?? picker_id;
 
@@ -109,8 +120,8 @@ serve(async (req) => {
         .from("order_items")
         .update({
           quantidade_atendida: Math.min(
-            (itemPedido.quantidade as number),
-            ((itemPedido.quantidade_atendida as number | null) ?? 0) + quantidade
+            itemPedido.quantidade as number,
+            ((itemPedido.quantidade_atendida as number | null) ?? 0) + quantidade,
           ),
         })
         .eq("id", itemPedido.id);
@@ -154,7 +165,7 @@ serve(async (req) => {
       .eq("order_id", pick_list_id);
     const pedidoCompleto = (restantes ?? []).every(
       (linha: { quantidade: number; quantidade_atendida: number | null }) =>
-        ((linha.quantidade_atendida as number | null) ?? 0) >= (linha.quantidade as number)
+        ((linha.quantidade_atendida as number | null) ?? 0) >= (linha.quantidade as number),
     );
 
     if (pedidoCompleto && (restantes ?? []).length) {
@@ -180,7 +191,7 @@ serve(async (req) => {
         falhas,
         pedido_completo: pedidoCompleto,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "picking-confirm");

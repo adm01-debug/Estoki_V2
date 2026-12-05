@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSupervisao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
@@ -18,12 +19,15 @@ serve(async (req) => {
   if (aut instanceof Response) return aut;
   try {
     const body = await req.json().catch(() => ({}));
-    const v = validateInput(CreatePurchaseOrderSchema, body);
+    const v = validateInput<z.infer<typeof CreatePurchaseOrderSchema>>(
+      CreatePurchaseOrderSchema,
+      body,
+    );
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const { supplierId, items, expectedDelivery, notes } = v.data;
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
     // F185: com `Idempotency-Key` o numero do pedido e derivado da chave, entao o retry do
     // cliente reaproveita o UNIQUE de `order_number` e nao cria um segundo pedido. Sem o header

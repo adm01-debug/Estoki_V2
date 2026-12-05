@@ -8,7 +8,9 @@ serve(async (req) => {
     return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
-  if (req.method !== "GET" && req.method !== "POST") return metodoNaoPermitido(req, ["GET", "POST"]);
+  if (req.method !== "GET" && req.method !== "POST") {
+    return metodoNaoPermitido(req, ["GET", "POST"]);
+  }
 
   const health = {
     status: "healthy",

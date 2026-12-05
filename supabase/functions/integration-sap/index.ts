@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { IntegrationActionSchema, validateInput } from "../_shared/schemas.ts";
-import { erpFetch, erpGet, erpPost, ErpCircuitOpenError } from "../_shared/erp.ts";
+import { ErpCircuitOpenError, erpFetch, erpGet, erpPost } from "../_shared/erp.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { assertExternalHttpsUrl } from "../_shared/url-guard.ts";
@@ -22,11 +23,14 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const __raw = await req.json();
-    const __v = validateInput(IntegrationActionSchema, __raw);
+    const __v = validateInput<z.infer<typeof IntegrationActionSchema>>(
+      IntegrationActionSchema,
+      __raw,
+    );
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { action, config, data } = __v.data;
 
@@ -61,8 +65,10 @@ serve(async (req) => {
 
       case "get_items":
         const itemsResp = await erpGet(
-          `${baseUrl}/b1s/v1/Items?$select=ItemCode,ItemName,QuantityOnStock,AvgStdPrice&$top=${data?.limit || 100}`,
-          { headers }
+          `${baseUrl}/b1s/v1/Items?$select=ItemCode,ItemName,QuantityOnStock,AvgStdPrice&$top=${
+            data?.limit || 100
+          }`,
+          { headers },
         );
         result = await readUpstream(itemsResp, "get_items");
         break;
@@ -98,8 +104,10 @@ serve(async (req) => {
 
       case "get_orders":
         const ordersResp = await erpGet(
-          `${baseUrl}/b1s/v1/Orders?$select=DocEntry,DocNum,CardCode,DocTotal,DocDate&$orderby=DocDate desc&$top=${data?.limit || 50}`,
-          { headers }
+          `${baseUrl}/b1s/v1/Orders?$select=DocEntry,DocNum,CardCode,DocTotal,DocDate&$orderby=DocDate desc&$top=${
+            data?.limit || 50
+          }`,
+          { headers },
         );
         result = await readUpstream(ordersResp, "get_orders");
         break;
@@ -123,8 +131,10 @@ serve(async (req) => {
 
       case "get_business_partners":
         const bpResp = await erpGet(
-          `${baseUrl}/b1s/v1/BusinessPartners?$select=CardCode,CardName,CardType,Phone1,EmailAddress&$top=${data?.limit || 100}`,
-          { headers }
+          `${baseUrl}/b1s/v1/BusinessPartners?$select=CardCode,CardName,CardType,Phone1,EmailAddress&$top=${
+            data?.limit || 100
+          }`,
+          { headers },
         );
         result = await readUpstream(bpResp, "get_business_partners");
         break;
@@ -135,17 +145,16 @@ serve(async (req) => {
 
     try {
       await supabase
-      .from("integration_logs")
-      .insert({
-      integration: "sap_b1",
-      action,
-      // Sem `data` e sem o corpo cru: o payload do ERP carrega dado de parceiro de negócio.
-      request: { action, idempotency_key: idem },
-      response: resumir(result),
-      created_at: new Date().toISOString(),
-      });
+        .from("integration_logs")
+        .insert({
+          integration: "sap_b1",
+          action,
+          // Sem `data` e sem o corpo cru: o payload do ERP carrega dado de parceiro de negócio.
+          request: { action, idempotency_key: idem },
+          response: resumir(result),
+          created_at: new Date().toISOString(),
+        });
     } catch { /* best-effort: log nao pode quebrar a integracao */ }
-
 
     return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
@@ -163,13 +172,16 @@ serve(async (req) => {
         {
           headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
           status: 502,
-        }
+        },
       );
     }
     const isBreaker = error instanceof ErpCircuitOpenError;
-    return new Response(JSON.stringify({ success: false, error: (error as Error).message, circuit_open: isBreaker }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: isBreaker ? 503 : 400,
-    });
+    return new Response(
+      JSON.stringify({ success: false, error: (error as Error).message, circuit_open: isBreaker }),
+      {
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        status: isBreaker ? 503 : 400,
+      },
+    );
   }
 });

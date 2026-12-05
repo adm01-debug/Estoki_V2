@@ -3,7 +3,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import {
+  CODIGOS,
+  corpoValidado,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+} from "../_shared/envelope.ts";
 import { CarrierLabelSchema } from "../_shared/schemas.ts";
 
 /**
@@ -38,7 +44,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const { data: envio, error: erroEnvio } = await supabase
@@ -49,7 +55,8 @@ serve(async (req) => {
     if (erroEnvio) throw erroEnvio;
     if (!envio) return erro(req, 404, CODIGOS.NOT_FOUND, `Envio ${shipment_id} não encontrado.`);
 
-    const trackingCode = envio.tracking_number || `${carrier.toUpperCase().substring(0, 2)}${Date.now()}BR`;
+    const trackingCode = envio.tracking_number ||
+      `${carrier.toUpperCase().substring(0, 2)}${Date.now()}BR`;
     const agora = new Date().toISOString();
     const eventos = Array.isArray(envio.tracking_events) ? envio.tracking_events : [];
 
@@ -58,7 +65,9 @@ serve(async (req) => {
       .update({
         carrier,
         tracking_number: trackingCode,
-        current_status: envio.current_status === "delivered" ? envio.current_status : "label_generated",
+        current_status: envio.current_status === "delivered"
+          ? envio.current_status
+          : "label_generated",
         last_tracking_update: agora,
         updated_at: agora,
         tracking_events: [
@@ -86,7 +95,7 @@ serve(async (req) => {
         packages: packages.length,
         status: "label_generated",
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "carrier-label");

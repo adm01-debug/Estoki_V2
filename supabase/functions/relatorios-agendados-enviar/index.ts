@@ -4,11 +4,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
-import {
-  montarHtmlRelatorio,
-  proximoEnvio,
-  relatorioDoTipo,
-} from "../_shared/relatorios.ts";
+import { montarHtmlRelatorio, proximoEnvio, relatorioDoTipo } from "../_shared/relatorios.ts";
 
 /**
  * Envio dos relatorios agendados (F667).
@@ -54,7 +50,7 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     let consulta = supabase.from("relatorios_agendados").select("*").eq("ativo", true);
@@ -97,7 +93,7 @@ Deno.serve(async (req) => {
               Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
             },
             body: JSON.stringify({ report: relatorio, params: {} }),
-          }
+          },
         );
         const corpoRelatorio = await resRelatorio.json().catch(() => null);
         if (!resRelatorio.ok || !corpoRelatorio?.success) {
@@ -123,7 +119,7 @@ Deno.serve(async (req) => {
               html: montarHtmlRelatorio(rel.nome, rel.tipo, corpoRelatorio.data),
               tipo: "relatorio_agendado",
             }),
-          }
+          },
         );
 
         if (!resEmail.ok) {
@@ -164,7 +160,7 @@ Deno.serve(async (req) => {
         falhas,
         total: relatorios.length,
       }),
-      { status: falhas.length > 0 && enviados.length === 0 ? 500 : 200, headers }
+      { status: falhas.length > 0 && enviados.length === 0 ? 500 : 200, headers },
     );
   } catch (error) {
     return erroInterno(req, error, "relatorios-agendados-enviar");

@@ -40,7 +40,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const autor = await usuarioDaSessao(req);
 
@@ -59,8 +59,13 @@ serve(async (req) => {
 
     if (!tarefas?.length) {
       return new Response(
-        JSON.stringify({ success: true, ondas_criadas: 0, ondas: [], mensagem: "Nenhuma tarefa pendente." }),
-        { headers }
+        JSON.stringify({
+          success: true,
+          ondas_criadas: 0,
+          ondas: [],
+          mensagem: "Nenhuma tarefa pendente.",
+        }),
+        { headers },
       );
     }
 
@@ -96,11 +101,15 @@ serve(async (req) => {
         .update({ onda_id: onda.id, updated_at: new Date().toISOString() })
         .in(
           "id",
-          lote.map((t) => t.id)
+          lote.map((t) => t.id),
         );
       if (erroVinculo) throw erroVinculo;
 
-      ondas.push({ ...onda, tarefas: lote.length, produtos: [...new Set(lote.map((t) => t.produto_id))].length });
+      ondas.push({
+        ...onda,
+        tarefas: lote.length,
+        produtos: [...new Set(lote.map((t) => t.produto_id))].length,
+      });
     }
 
     return new Response(
@@ -110,7 +119,7 @@ serve(async (req) => {
         tarefas_alocadas: tarefas.length,
         ondas,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "wave-planning");

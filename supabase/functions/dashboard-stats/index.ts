@@ -25,7 +25,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     const { data, error } = await supabase.rpc("get_dashboard_metrics", {
@@ -53,7 +53,7 @@ serve(async (req) => {
         generated_at: metricas.generated_at ?? new Date().toISOString(),
         timestamp: new Date().toISOString(),
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "dashboard-stats");

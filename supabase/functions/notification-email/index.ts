@@ -32,13 +32,15 @@ serve(async (req) => {
       return erro(req, 503, "INTERNAL_ERROR", "Serviço de e-mail não configurado");
     }
 
-    const html =
-      dados.html ??
+    const html = dados.html ??
       (dados.mensagem
         ? `<h2>${dados.titulo ?? "ESTOKI WMS"}</h2><p>${dados.mensagem}</p>`
         : "<p>Notificação do ESTOKI WMS</p>");
 
-    const resposta = await fetchExterno("https://api.resend.com/emails", { servico: "resend", timeoutMs: 15000, falharEmErroHttp: false,
+    const resposta = await fetchExterno("https://api.resend.com/emails", {
+      servico: "resend",
+      timeoutMs: 15000,
+      falharEmErroHttp: false,
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -54,14 +56,16 @@ serve(async (req) => {
     });
 
     if (!resposta.ok) {
-      console.error(`[notification-email] Resend ${resposta.status}: ${(await resposta.text()).slice(0, 300)}`);
+      console.error(
+        `[notification-email] Resend ${resposta.status}: ${(await resposta.text()).slice(0, 300)}`,
+      );
       return erro(req, 502, "INTERNAL_ERROR", "O serviço de e-mail recusou o envio");
     }
 
     const enviado = await resposta.json();
     return new Response(
       JSON.stringify({ success: true, function: "notification-email", id: enviado.id }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error) {
     return erroInterno(req, error, "notification-email");

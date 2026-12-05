@@ -4,7 +4,7 @@ import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { AiAssistantSchema } from "../_shared/schemas.ts";
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
 import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
-import { RateLimitPresets, rateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
+import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {

@@ -14,14 +14,19 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     // Buscar produtos abaixo do ponto de reposição
     const { data: suppliers } = await supabase
       .from("suppliers")
       .select("id, name, email, lead_time_days");
-    type Fornecedor = { id: string; name: string; email: string | null; lead_time_days: number | null };
+    type Fornecedor = {
+      id: string;
+      name: string;
+      email: string | null;
+      lead_time_days: number | null;
+    };
     const supplierMap = (suppliers || []).reduce<Record<string, Fornecedor>>((m, s) => {
       m[s.id] = s as Fornecedor;
       return m;
@@ -32,7 +37,7 @@ serve(async (req) => {
       .select("*");
 
     const belowReorder = (products || []).filter(
-      (p) => (p.current_stock ?? 0) <= (p.reorder_point ?? 0)
+      (p) => (p.current_stock ?? 0) <= (p.reorder_point ?? 0),
     );
 
     const suggestions = belowReorder.map((p) => {
@@ -62,7 +67,7 @@ serve(async (req) => {
         // Chave por tenant (etapa 219). REDEPLOY SO DEPOIS do apply de
         // supabase/migrations/20261202146000_WMS9_unique_por_tenant_en.sql, que troca
         // uq_reorder_product por uq_reorder_tenant_product: antes disso o upsert nao acha a chave.
-        { onConflict: "tenant_id,product_id" }
+        { onConflict: "tenant_id,product_id" },
       );
     }
 

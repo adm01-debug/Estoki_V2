@@ -33,8 +33,7 @@ const LIMITE_PADRAO = 5000;
 const LIMITE_MAXIMO = 20000;
 const NOME_MAXIMO = 300;
 
-const SELECAO =
-  "sku,updated_at,color_name,size_code,last_sync_supplier_id," +
+const SELECAO = "sku,updated_at,color_name,size_code,last_sync_supplier_id," +
   "products(name,description,ean,gtin,deleted_at," +
   "product_physical(weight_g,length_cm,width_cm,height_cm,box_volume_cm3))";
 
@@ -88,11 +87,12 @@ type AdminDoWms = ReturnType<typeof criarAdmin>;
 function criarAdmin() {
   return createClient(
     Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
 }
 
-function configuracaoDaOrigem(): { url: string; chave: string } {  const url = (Deno.env.get("SRC_SUPABASE_URL") ?? "").replace(/\/+$/, "");
+function configuracaoDaOrigem(): { url: string; chave: string } {
+  const url = (Deno.env.get("SRC_SUPABASE_URL") ?? "").replace(/\/+$/, "");
   const chave = Deno.env.get("SRC_SERVICE_KEY") ?? "";
   if (!url || !chave) {
     throw new Error("SRC_SUPABASE_URL e SRC_SERVICE_KEY precisam existir no ambiente da funcao");
@@ -160,7 +160,7 @@ function montarLinha(variante: Variante, fornecedores: Map<string, string>): Lin
  */
 async function limparBarcodesEmConflito(
   admin: AdminDoWms,
-  lote: LinhaProduto[]
+  lote: LinhaProduto[],
 ): Promise<number> {
   const codigos = lote.map((l) => l.barcode).filter((b): b is string => !!b);
   if (codigos.length === 0) return 0;
@@ -190,7 +190,7 @@ async function limparBarcodesEmConflito(
 }
 
 async function buscarFornecedores(
-  origem: { url: string; chave: string }
+  origem: { url: string; chave: string },
 ): Promise<Map<string, string>> {
   const resposta = await fetchExterno(`${origem.url}/rest/v1/suppliers?select=id,name&limit=1000`, {
     servico: "interno",
@@ -206,7 +206,7 @@ async function buscarFornecedores(
 async function buscarPagina(
   origem: { url: string; chave: string },
   cursor: Cursor,
-  tamanho: number
+  tamanho: number,
 ): Promise<Variante[]> {
   const partes = [
     `select=${SELECAO}`,
@@ -220,9 +220,14 @@ async function buscarPagina(
     const sku = encodeURIComponent(cursor.sku);
     partes.push(`or=(updated_at.gt.${data},and(updated_at.eq.${data},sku.gt.${sku}))`);
   }
-  const resposta = await fetchExterno(`${origem.url}/rest/v1/product_variants?${partes.join("&")}`, { servico: "interno", timeoutMs: 15000,
-    headers: { apikey: origem.chave, Authorization: `Bearer ${origem.chave}` },
-  });
+  const resposta = await fetchExterno(
+    `${origem.url}/rest/v1/product_variants?${partes.join("&")}`,
+    {
+      servico: "interno",
+      timeoutMs: 15000,
+      headers: { apikey: origem.chave, Authorization: `Bearer ${origem.chave}` },
+    },
+  );
   if (!resposta.ok) {
     const detalhe = (await resposta.text()).slice(0, 300);
     throw new Error(`origem respondeu ${resposta.status}: ${detalhe}`);
@@ -263,7 +268,7 @@ serve(async (req) => {
 
     if (erroEstado) {
       throw new Error(
-        `produtos_sync_estado indisponivel (migration 20261126130000_CAT_produtos-sync.sql): ${erroEstado.message}`
+        `produtos_sync_estado indisponivel (migration 20261126130000_CAT_produtos-sync.sql): ${erroEstado.message}`,
       );
     }
 
@@ -333,7 +338,7 @@ serve(async (req) => {
         ultima_duracao_ms: duracao,
         ultimo_resultado: resultado,
       },
-      { onConflict: "id" }
+      { onConflict: "id" },
     );
 
     if (erroCursor) {

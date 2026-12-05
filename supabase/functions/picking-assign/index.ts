@@ -3,7 +3,14 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
+import {
+  CODIGOS,
+  corpoValidado,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+  semValidacao,
+} from "../_shared/envelope.ts";
 import { PickingAssignSchema } from "../_shared/schemas.ts";
 
 /**
@@ -31,7 +38,9 @@ async function cargaAtual(supabase: Cliente): Promise<Map<string, number>> {
   return carga;
 }
 
-async function operadoresDisponiveis(supabase: Cliente): Promise<{ id: string; nome: string | null }[]> {
+async function operadoresDisponiveis(
+  supabase: Cliente,
+): Promise<{ id: string; nome: string | null }[]> {
   const { data: papeis, error: erroPapeis } = await supabase
     .from("user_roles")
     .select("user_id, role")
@@ -65,19 +74,18 @@ serve(async (req) => {
     const parsed = await corpoValidado(req, PickingAssignSchema);
     if (!parsed.ok) return parsed.resposta;
     const corpo = parsed.data as Record<string, unknown>;
-    const operadorInformado =
-      typeof corpo.picker_id === "string"
-        ? corpo.picker_id
-        : typeof corpo.operador_id === "string"
-          ? corpo.operador_id
-          : null;
+    const operadorInformado = typeof corpo.picker_id === "string"
+      ? corpo.picker_id
+      : typeof corpo.operador_id === "string"
+      ? corpo.operador_id
+      : null;
     const tarefaId = typeof corpo.tarefa_id === "string" ? corpo.tarefa_id : null;
     const auto = corpo.auto_assign === true || !operadorInformado;
     const limite = Math.min(Math.max(Number(corpo.limite) || 5, 1), 50);
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const autor = await usuarioDaSessao(req);
 
@@ -85,9 +93,15 @@ serve(async (req) => {
     if (!operadorId) {
       const operadores = await operadoresDisponiveis(supabase);
       if (!operadores.length) {
-        return erro(req, 422, CODIGOS.VALIDATION_ERROR, "Nenhum operador disponível em `user_roles`.", {
-          papeis_aceitos: PAPEIS_OPERADOR,
-        });
+        return erro(
+          req,
+          422,
+          CODIGOS.VALIDATION_ERROR,
+          "Nenhum operador disponível em `user_roles`.",
+          {
+            papeis_aceitos: PAPEIS_OPERADOR,
+          },
+        );
       }
       const carga = await cargaAtual(supabase);
       operadores.sort((a, b) => (carga.get(a.id) ?? 0) - (carga.get(b.id) ?? 0));
@@ -104,9 +118,15 @@ serve(async (req) => {
       if (erroTarefa) throw erroTarefa;
       if (!tarefa) return erro(req, 404, CODIGOS.NOT_FOUND, `Tarefa ${tarefaId} não encontrada.`);
       if (!["pendente", "atribuida"].includes(tarefa.status as string)) {
-        return erro(req, 422, CODIGOS.VALIDATION_ERROR, `Tarefa está "${tarefa.status}" e não aceita atribuição.`, {
-          status_atual: tarefa.status,
-        });
+        return erro(
+          req,
+          422,
+          CODIGOS.VALIDATION_ERROR,
+          `Tarefa está "${tarefa.status}" e não aceita atribuição.`,
+          {
+            status_atual: tarefa.status,
+          },
+        );
       }
       selecionadas = [{ id: tarefa.id as string }];
     } else {
@@ -124,8 +144,13 @@ serve(async (req) => {
 
     if (!selecionadas.length) {
       return new Response(
-        JSON.stringify({ success: true, atribuidas: 0, operador_id: operadorId, mensagem: "Sem tarefas pendentes." }),
-        { headers }
+        JSON.stringify({
+          success: true,
+          atribuidas: 0,
+          operador_id: operadorId,
+          mensagem: "Sem tarefas pendentes.",
+        }),
+        { headers },
       );
     }
 
@@ -135,7 +160,7 @@ serve(async (req) => {
       .update({ operador_id: operadorId, status: "atribuida", data_atribuicao: agora })
       .in(
         "id",
-        selecionadas.map((tarefa) => tarefa.id)
+        selecionadas.map((tarefa) => tarefa.id),
       )
       .select("id, tipo, status, operador_id, data_atribuicao");
     if (erroUpdate) throw erroUpdate;
@@ -157,7 +182,7 @@ serve(async (req) => {
         atribuidas: (atualizadas ?? []).length,
         tarefas: atualizadas,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "picking-assign");

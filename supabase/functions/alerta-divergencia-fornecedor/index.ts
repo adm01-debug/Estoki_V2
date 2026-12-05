@@ -65,8 +65,7 @@ serve(async (req) => {
       fornecedorMetricas[fornecedor].totalLotes++;
 
       // Verificar se há divergência
-      const temDivergencia =
-        lote.status === "divergencia" ||
+      const temDivergencia = lote.status === "divergencia" ||
         (lote.quantidade_pedida && lote.quantidade_atual !== lote.quantidade_pedida);
 
       if (temDivergencia) {
@@ -88,8 +87,9 @@ serve(async (req) => {
 
     for (const fornecedor in fornecedorMetricas) {
       const metricas = fornecedorMetricas[fornecedor];
-      metricas.taxaDivergencia =
-        metricas.totalLotes > 0 ? metricas.lotesComDivergencia / metricas.totalLotes : 0;
+      metricas.taxaDivergencia = metricas.totalLotes > 0
+        ? metricas.lotesComDivergencia / metricas.totalLotes
+        : 0;
 
       if (
         metricas.taxaDivergencia >= THRESHOLD_TAXA_DIVERGENCIA &&
@@ -121,7 +121,8 @@ serve(async (req) => {
           tipo: "divergencia_inventario",
           severidade: fornecedor.taxaDivergencia >= 0.3 ? "critico" : "aviso",
           titulo: `Alta taxa de divergência: ${fornecedor.fornecedor}`,
-          mensagem: `O fornecedor ${fornecedor.fornecedor} apresenta taxa de divergência de ${taxaPercentual}% nos últimos 30 dias (${fornecedor.lotesComDivergencia}/${fornecedor.totalLotes} lotes).`,
+          mensagem:
+            `O fornecedor ${fornecedor.fornecedor} apresenta taxa de divergência de ${taxaPercentual}% nos últimos 30 dias (${fornecedor.lotesComDivergencia}/${fornecedor.totalLotes} lotes).`,
           status: "ativo",
           dados_contexto: {
             fornecedor: fornecedor.fornecedor,
@@ -151,7 +152,8 @@ serve(async (req) => {
       await supabase.from("notificacoes").insert({
         tipo: "alerta_fornecedor",
         titulo: "⚠️ Alerta de Fornecedor",
-        mensagem: `${fornecedor.fornecedor} tem ${taxaPercentual}% de divergência nos últimos 30 dias`,
+        mensagem:
+          `${fornecedor.fornecedor} tem ${taxaPercentual}% de divergência nos últimos 30 dias`,
         referencia_tipo: "fornecedor",
       });
     }
@@ -171,7 +173,10 @@ serve(async (req) => {
 
       const email = (cadastro?.email || "").trim();
       if (!email) {
-        falhasEmail.push({ fornecedor: fornecedor.fornecedor, motivo: "fornecedor sem e-mail cadastrado" });
+        falhasEmail.push({
+          fornecedor: fornecedor.fornecedor,
+          motivo: "fornecedor sem e-mail cadastrado",
+        });
         continue;
       }
       if (!resendKey) {
@@ -193,12 +198,16 @@ serve(async (req) => {
               to: email,
               subject: `[ESTOKI] Divergências de recebimento - ${fornecedor.fornecedor}`,
               tipo: "divergencia_fornecedor",
-              html: `<h2>Divergência de recebimento</h2><p>O fornecedor <strong>${fornecedor.fornecedor}</strong> apresenta taxa de divergência de ${taxaPercentual}% nos últimos 30 dias (${fornecedor.lotesComDivergencia}/${fornecedor.totalLotes} lotes).</p>`,
+              html:
+                `<h2>Divergência de recebimento</h2><p>O fornecedor <strong>${fornecedor.fornecedor}</strong> apresenta taxa de divergência de ${taxaPercentual}% nos últimos 30 dias (${fornecedor.lotesComDivergencia}/${fornecedor.totalLotes} lotes).</p>`,
             }),
           },
         );
         if (!resp.ok) {
-          falhasEmail.push({ fornecedor: fornecedor.fornecedor, motivo: `send-email-alert ${resp.status}` });
+          falhasEmail.push({
+            fornecedor: fornecedor.fornecedor,
+            motivo: `send-email-alert ${resp.status}`,
+          });
         } else {
           emailsEnviados.push(fornecedor.fornecedor);
         }
