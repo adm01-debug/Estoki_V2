@@ -1178,6 +1178,26 @@ const PENDENCIAS = [
     dependencias: [],
   },
   {
+    // 20261205160000 (F470): login_logs, job_queue e feature_flags deixam de aceitar escrita forjada.
+    // Prova: login_logs/job_queue sem policy de escrita para authenticated e sem grant de escrita;
+    // feature_flags exige is_tenant_admin no lugar do role global.
+    arquivo: "20261205160000_F470_escrita_forjada_login_logs_job_queue_flags.sql",
+    nome: "escrita_forjada_login_logs_job_queue_flags",
+    aplicado:
+      "not exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename in ('login_logs','job_queue') and cmd in ('INSERT','UPDATE','DELETE','ALL') " +
+      "and ('public' = any(roles) or 'authenticated' = any(roles) or 'anon' = any(roles))) " +
+      "and not exists (select 1 from information_schema.role_table_grants where table_schema = 'public' " +
+      "and table_name in ('login_logs','job_queue') and privilege_type in ('INSERT','UPDATE','DELETE') " +
+      "and grantee in ('anon','authenticated')) " +
+      "and exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'feature_flags' " +
+      "and cmd = 'INSERT' and with_check like '%is_tenant_admin%')",
+    dependencias: [
+      ["public.login_logs", "to_regclass('public.login_logs') is not null"],
+      ["public.job_queue", "to_regclass('public.job_queue') is not null"],
+      ["public.feature_flags", "to_regclass('public.feature_flags') is not null"],
+    ],
+  },  {
     // 20261205140000 (F467): audit_log deixa de aceitar INSERT de usuario autenticado.
     // Prova: nao ha policy de INSERT/ALL para anon/authenticated e o grant de INSERT sumiu.
     arquivo: "20261205140000_F467_audit_log_insert_sem_public.sql",
