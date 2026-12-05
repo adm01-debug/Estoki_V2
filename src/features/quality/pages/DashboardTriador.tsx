@@ -184,7 +184,7 @@ export default function DashboardTriadorPage() {
                     </h2>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <Badge variant="outline" className="gap-1">
-                        <Star className="h-3 w-3 text-yellow-500" />
+                        <Star className="h-3 w-3 text-warning" />
                         Nível {gamificacao?.nivel || 1}
                       </Badge>
                       <Badge variant="outline" className="gap-1">
@@ -201,7 +201,7 @@ export default function DashboardTriadorPage() {
                       {streakAtual > 0 && (
                         <Badge
                           variant="outline"
-                          className="gap-1 border-orange-500/30 bg-orange-500/10 text-orange-600"
+                          className="gap-1 border-warning/30 bg-warning/10 text-warning"
                         >
                           <Flame className="h-3 w-3" />
                           {streakAtual} dias
@@ -289,8 +289,8 @@ export default function DashboardTriadorPage() {
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="rounded-lg bg-green-500/10 p-2">
-                  <CheckCircle className="h-5 w-5 text-green-500" />
+                <div className="rounded-lg bg-success/10 p-2">
+                  <CheckCircle className="h-5 w-5 text-success" />
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Aprovação</p>
@@ -305,8 +305,8 @@ export default function DashboardTriadorPage() {
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="rounded-lg bg-blue-500/10 p-2">
-                  <Clock className="h-5 w-5 text-blue-500" />
+                <div className="rounded-lg bg-info/10 p-2">
+                  <Clock className="h-5 w-5 text-info" />
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Tempo Médio</p>
@@ -322,8 +322,8 @@ export default function DashboardTriadorPage() {
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="rounded-lg bg-amber-500/10 p-2">
-                  <Target className="h-5 w-5 text-amber-500" />
+                <div className="rounded-lg bg-warning/10 p-2">
+                  <Target className="h-5 w-5 text-warning" />
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Tarefas</p>
@@ -402,10 +402,10 @@ export default function DashboardTriadorPage() {
                             <div
                               className={`rounded-full p-1.5 ${
                                 item.resultado === "aprovado"
-                                  ? "bg-green-500/10 text-green-600"
+                                  ? "bg-success/10 text-success"
                                   : item.resultado === "rejeitado"
-                                    ? "bg-red-500/10 text-red-600"
-                                    : "bg-blue-500/10 text-blue-600"
+                                    ? "bg-destructive/10 text-destructive"
+                                    : "bg-info/10 text-info"
                               }`}
                             >
                               <CheckCircle className="h-4 w-4" />
@@ -433,12 +433,12 @@ export default function DashboardTriadorPage() {
             </div>
 
             {streakAtual > 0 && (
-              <Card className="border-orange-500/30 bg-orange-500/5">
+              <Card className="border-warning/30 bg-warning/5">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-orange-500/20">
-                        <Flame className="h-6 w-6 text-orange-500" />
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-warning/20">
+                        <Flame className="h-6 w-6 text-warning" />
                       </div>
                       <div>
                         <h3 className="font-semibold">Streak Ativo!</h3>
@@ -447,7 +447,7 @@ export default function DashboardTriadorPage() {
                         </p>
                       </div>
                     </div>
-                    <p className="text-2xl font-bold text-orange-500">{streakAtual}</p>
+                    <p className="text-2xl font-bold text-warning">{streakAtual}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -464,7 +464,7 @@ export default function DashboardTriadorPage() {
                 <div className="flex gap-2">
                   <Badge
                     variant="outline"
-                    className="gap-1 border-yellow-500/20 bg-yellow-500/10 text-[10px] font-black text-yellow-600 uppercase"
+                    className="gap-1 border-warning/20 bg-warning/10 text-[10px] font-black text-warning uppercase"
                   >
                     <Star className="h-3 w-3 fill-current" /> Platinum
                   </Badge>
@@ -482,7 +482,7 @@ export default function DashboardTriadorPage() {
                     {/* Badge de Acuracidade - Gamification Phase 7 */}
                     <motion.div
                       whileHover={{ scale: 1.05 }}
-                      className="group relative overflow-hidden rounded-2xl border-2 border-primary/30 bg-linear-to-br from-indigo-500/10 to-primary/5 p-4"
+                      className="group relative overflow-hidden rounded-2xl border-2 border-primary/30 bg-linear-to-br from-info/10 to-primary/5 p-4"
                     >
                       <div className="absolute -top-2 -right-2 opacity-10 transition-opacity group-hover:opacity-20">
                         <ShieldCheck className="h-16 w-16" />
@@ -500,7 +500,7 @@ export default function DashboardTriadorPage() {
                         <Badge variant="secondary" className="text-[9px] font-bold">
                           +500 XP
                         </Badge>
-                        <Star className="h-3 w-3 fill-current text-yellow-500" />
+                        <Star className="h-3 w-3 fill-current text-warning" />
                       </div>
                     </motion.div>
 
@@ -550,11 +550,11 @@ export default function DashboardTriadorPage() {
                         <div
                           className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${
                             index === 0
-                              ? "bg-yellow-500 text-white"
+                              ? "bg-warning text-warning-foreground"
                               : index === 1
-                                ? "bg-slate-300 text-slate-700"
+                                ? "bg-muted text-muted-foreground"
                                 : index === 2
-                                  ? "bg-amber-600 text-white"
+                                  ? "bg-primary text-primary-foreground"
                                   : "bg-secondary text-secondary-foreground"
                           }`}
                         >
@@ -606,12 +606,12 @@ export default function DashboardTriadorPage() {
                       return (
                         <div
                           key={d.id}
-                          className={`rounded-lg border p-4 ${ok ? "border-green-500/30 bg-green-500/10" : ""}`}
+                          className={`rounded-lg border p-4 ${ok ? "border-success/30 bg-success/10" : ""}`}
                         >
                           <div className="mb-2 flex items-start justify-between">
                             <div className="flex-1">
                               <h4 className="flex items-center gap-2 font-semibold">
-                                {ok && <CheckCircle className="h-4 w-4 text-green-500" />}
+                                {ok && <CheckCircle className="h-4 w-4 text-success" />}
                                 {d.titulo}
                               </h4>
                               <p className="text-sm text-muted-foreground">{d.descricao}</p>

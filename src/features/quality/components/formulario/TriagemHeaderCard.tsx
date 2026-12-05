@@ -76,7 +76,7 @@ export function TriagemHeaderCard({
             </Badge>
             <Badge
               variant="outline"
-              className="flex h-10 items-center gap-2 rounded-xl border-indigo-200 bg-indigo-50/50 px-4 font-black text-indigo-600 shadow-xs"
+              className="flex h-10 items-center gap-2 rounded-xl border-info/30 bg-info/10 px-4 font-black text-info shadow-xs"
             >
               <Truck className="h-4 w-4" /> ORIGEM: LOGÍSTICA
             </Badge>
@@ -105,7 +105,7 @@ export function TriagemHeaderCard({
                       aria-label="Pausar triagem"
                       size="icon"
                       variant="ghost"
-                      className="h-8 w-8 rounded-lg text-amber-600 hover:bg-amber-100"
+                      className="h-8 w-8 rounded-lg text-warning hover:bg-warning/10"
                       onClick={onPausar}
                     >
                       <PauseCircle className="h-5 w-5" />
@@ -148,7 +148,7 @@ export function TriagemHeaderCard({
 
             <div className="hidden space-y-1 lg:block">
               <p className="flex items-center gap-1 text-[10px] font-black tracking-widest text-muted-foreground uppercase">
-                <Zap className="h-3 w-3 text-yellow-500" /> Takt Time
+                <Zap className="h-3 w-3 text-warning" /> Takt Time
               </p>
               <div className="flex items-center gap-2">
                 <span className="text-xl font-black tracking-tight text-foreground">

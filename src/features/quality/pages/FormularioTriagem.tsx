@@ -320,7 +320,7 @@ export default function FormularioTriagem() {
 
         toast.success("Excelente! Triagem aprovada.", {
           description: `Você ganhou +50 XP e Badge de Acuracidade! Tempo: ${formattedTime}`,
-          icon: <Trophy className="h-4 w-4 text-yellow-500" />,
+          icon: <Trophy className="h-4 w-4 text-warning" />,
         });
         // U-137: com fila, quem decide o destino e o operador (botao "Proximo item"); sem fila,
         // volta sozinho — e com `replace`, para o Voltar nao reabrir o laudo ja finalizado (U-008).
@@ -453,7 +453,7 @@ export default function FormularioTriagem() {
     return (
       <AppLayout title="Triagem" showBack>
         <div className="p-4 text-center">
-          <AlertTriangle className="mx-auto mb-4 h-12 w-12 text-amber-500" />
+          <AlertTriangle className="mx-auto mb-4 h-12 w-12 text-warning" />
           <h2 className="text-xl font-bold">Nenhuma triagem selecionada</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Abra uma triagem pela lista de triagens para preencher o laudo.
@@ -470,7 +470,7 @@ export default function FormularioTriagem() {
     return (
       <AppLayout title="Triagem" showBack>
         <div className="p-4 text-center">
-          <AlertTriangle className="mx-auto mb-4 h-12 w-12 text-amber-500" />
+          <AlertTriangle className="mx-auto mb-4 h-12 w-12 text-warning" />
           <h2 className="text-xl font-bold">Triagem não encontrada</h2>
           <Button onClick={() => navigate("/triagem")} className="mt-4">
             Voltar
@@ -514,7 +514,7 @@ export default function FormularioTriagem() {
         >
           <div className="w-48 space-y-3 rounded-2xl border border-primary/20 bg-background/80 p-4 shadow-xl backdrop-blur-md">
             <div className="flex items-center gap-2">
-              <div className="h-2 w-2 animate-pulse rounded-full bg-green-500" />
+              <div className="h-2 w-2 animate-pulse rounded-full bg-success" />
               <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
                 Sessão Ativa
               </span>
@@ -874,7 +874,7 @@ export default function FormularioTriagem() {
                 <motion.div
                   animate={{ scale: [1, 1.2, 1] }}
                   transition={{ duration: 2, repeat: Infinity }}
-                  className="absolute -top-2 -right-2 rounded-full bg-yellow-500 p-2 text-white shadow-lg"
+                  className="absolute -top-2 -right-2 rounded-full bg-warning p-2 text-warning-foreground shadow-lg"
                 >
                   <Star className="h-4 w-4 fill-current" />
                 </motion.div>
@@ -900,7 +900,7 @@ export default function FormularioTriagem() {
               </div>
 
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Sparkles className="h-4 w-4 text-yellow-500" />
+                <Sparkles className="h-4 w-4 text-warning" />
                 <span>Novo nível em breve!</span>
               </div>
 

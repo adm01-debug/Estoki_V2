@@ -180,7 +180,7 @@ export default function KPIsOperacionais() {
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <div
-                    className={`h-2 w-2 rounded-full ${isUpdating ? "animate-pulse bg-emerald-500" : "bg-muted"}`}
+                    className={`h-2 w-2 rounded-full ${isUpdating ? "animate-pulse bg-success" : "bg-muted"}`}
                   />
                   <Wifi className="h-4 w-4" />
                   <span>Atualizado: {format(lastUpdate, "HH:mm:ss", { locale: ptBR })}</span>
@@ -285,7 +285,7 @@ export default function KPIsOperacionais() {
                   </div>
                   {variacaoRecebimento.tipo !== "stable" && (
                     <div
-                      className={`mt-2 flex items-center gap-1 text-sm ${variacaoRecebimento.tipo === "up" ? "text-emerald-500" : "text-destructive"}`}
+                      className={`mt-2 flex items-center gap-1 text-sm ${variacaoRecebimento.tipo === "up" ? "text-success" : "text-destructive"}`}
                     >
                       {variacaoRecebimento.tipo === "up" ? (
                         <ArrowUp className="h-4 w-4" />
@@ -334,7 +334,7 @@ export default function KPIsOperacionais() {
                     <CardContent className="pt-6">
                       <div className="text-center">
                         <p className="text-sm text-muted-foreground">Total Aprovados</p>
-                        <p className="text-3xl font-bold text-emerald-500">
+                        <p className="text-3xl font-bold text-success">
                           {kpisConsolidados.itensAprovados}
                         </p>
                       </div>

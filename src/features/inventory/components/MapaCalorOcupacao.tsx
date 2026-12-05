@@ -16,7 +16,7 @@ export function MapaCalorOcupacao() {
       <CardHeader className="border-b border-border/10 pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-sm font-bold">
-            <Flame className="h-4 w-4 text-orange-500" />
+            <Flame className="h-4 w-4 text-warning" />
             Zonas de Pressão (Calor)
           </CardTitle>
           <TrendingUp className="h-4 w-4 text-success" />
