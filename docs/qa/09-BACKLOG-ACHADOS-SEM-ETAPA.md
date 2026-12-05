@@ -381,5 +381,15 @@ A auditoria mediu `524a79b` (22–23/11/2026). Desde então, estes achados foram
 | F666           | `integration-amazon` publica feed real na SP-API (`/feeds/2021-06-30/documents` → `PUT` → `/feeds`), com ação `get_feed`                                                 | `supabase/functions/integration-amazon/index.ts`; teste em produção devolve erro real da Amazon (403 com token inválido) em vez de `{status:"queued"}` |
 | F668           | `alerta-divergencia-fornecedor` envia e-mail ao fornecedor via `send-email-alert` e devolve `emailsEnviados`/`falhasEmail`; o toast da tela só confirma envio real       | `supabase/functions/alerta-divergencia-fornecedor/index.ts`, `src/hooks/useDivergencias.ts`                                                            |
 | F181 (parte)   | As 5 edges de picking/onda/devolução/inspeção deixaram de devolver o próprio payload: agora chamam RPCs transacionais que validam o que recebem                          | RPCs em `20261205150000_F670_rpcs_picking_onda_devolucao.sql`                                                                                          |
+| F316 | Contagens dos documentos alinhadas ao repositorio real (247 edges, 252 migrations, 97 paginas, 134 testes, 54 arquivos em `_shared/`); baseline i18n passou a apontar para o JSON | `AGENTS.md`, `README.md`, `docs/agentes/*.md` |
+| F336 | `receiving-confirm` amarra o update ao `receiving_id` validado e falha quando nenhuma linha e afetada | `supabase/functions/receiving-confirm/index.ts` |
+| F337 | `queue-process` devolve 501 e nao consome mais a fila sem lock atomico | `supabase/functions/queue-process/index.ts` |
+| F338 | `erpFetch` registra `recordFailure` tambem no retry, entao o circuit breaker abre | `supabase/functions/_shared/erp.ts` + `erp_test.ts` |
+| F339 | `withLogging` devolve `erroInterno` (500 com CORS e JSON) em vez de relancar sem catch | `supabase/functions/_shared/logger.ts` + `logger_test.ts` |
+| F340 | `deno check` nas 247 edges: 247 OK / 0 BAD; guarda novo no job `validate` do CI | `.github/workflows/ci.yml`, `supabase/functions/**` |
+| F345 | Web Vitals produz dado: `performanceService.init()` roda em producao e `logger.info` alimenta buffer + Sentry breadcrumb | `src/utils/logger.ts`, `src/features/analytics/services/performanceService.ts` |
+| F349 | As 4 listas sem teto ganharam `.limit(500)` | `DemandForecastPage.tsx`, `useKPIsOperacionais/index.ts`, `NovoRecebimentoDialog.tsx` |
+| F356 | `movimentacoes` descarta resposta obsoleta em fetch concorrente | `src/features/movimentacoes` |
+| F383 | 4 dependencias sem nenhum import removidas | `package.json` |
 
 > Novo achado aberto no lugar: o projeto está no teto de 100 Edge Functions do plano free. Slug novo recebe `402 Max number of functions reached`, e o workflow `Deploy edge functions em producao` fica vermelho quando o único slug pedido ainda não existe (ele só atualiza publicadas). Fechar esse teto (limpar funções obsoletas ou subir de plano) destrava o deploy de todo lote futuro.
