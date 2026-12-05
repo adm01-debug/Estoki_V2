@@ -53,7 +53,8 @@ export function NovoRecebimentoDialog({ trigger, onSuccess }: NovoRecebimentoDia
       const { data, error } = await supabase
         .from("produtos")
         .select("id, nome, sku, fornecedor_principal")
-        .order("nome");
+        .order("nome")
+        .limit(500);
 
       if (!error && data) {
         setProdutos(

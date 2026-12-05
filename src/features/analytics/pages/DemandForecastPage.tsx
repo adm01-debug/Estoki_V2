@@ -64,7 +64,10 @@ interface Previsao {
 async function fetchProdutosPrevisao(): Promise<Produto[]> {
   const { data, error } = await supabase
     .from("produtos")
-    .select("id, nome, sku, giro_mensal, estoque_minimo, ponto_pedido");
+    .select("id, nome, sku, giro_mensal, estoque_minimo, ponto_pedido")
+    // F349: a consulta baixava o catalogo inteiro a cada visita.
+    .order("nome")
+    .limit(500);
   if (error) throw error;
   return (data as Produto[]) || [];
 }
