@@ -10,6 +10,9 @@ export const movimentacaoService = {
     dataFim?: Date | string;
   }) {
     const { page = 1, pageSize = 50, dataInicio, dataFim } = options || {};
+    // F377: o total vem de count("planned"), que usa o plano estimado do Postgres
+    // em vez de varrer a tabela a cada troca de pagina. Em tabela append-only
+    // (rastreamento_historico) a estimativa fica proxima do real.
     const from = (page - 1) * pageSize;
     const to = from + pageSize - 1;
 
@@ -20,7 +23,7 @@ export const movimentacaoService = {
         lotes (numero_lote),
         profiles:operador_id (nome)
       `,
-      { count: "exact" }
+      { count: "planned" }
     );
 
     if (dataInicio) query = query.gte("created_at", new Date(dataInicio).toISOString());
