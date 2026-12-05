@@ -1,9 +1,13 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { RecusaDialog } from "./RecusaDialog";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { TrocaDevolucao, StatusRegistro } from "@/hooks/useTrocasDevolucoes";
@@ -22,6 +26,8 @@ interface DetalheRegistroDialogProps {
   open: boolean;
   onClose: () => void;
   onStatusChange: (id: string, newStatus: StatusRegistro, resolucao?: string) => void;
+  // F148: gerarCredito existia no hook sem nenhum consumidor — o credito nunca era emitido.
+  onGerarCredito?: (id: string, valor: number) => Promise<boolean>;
 }
 
 export function DetalheRegistroDialog({
@@ -29,8 +35,13 @@ export function DetalheRegistroDialog({
   open,
   onClose,
   onStatusChange,
+  onGerarCredito,
 }: DetalheRegistroDialogProps) {
   const [recusaAberta, setRecusaAberta] = useState(false);
+  const [creditoAberto, setCreditoAberto] = useState(false);
+  const [valorCredito, setValorCredito] = useState("");
+  const [gerandoCredito, setGerandoCredito] = useState(false);
+  const { t } = useTranslation();
 
   if (!registro) return null;
 
@@ -38,6 +49,27 @@ export function DetalheRegistroDialog({
   const currentIndex = statusWorkflow.indexOf(uiStatus);
   const nextUIStatus =
     currentIndex < statusWorkflow.length - 1 ? statusWorkflow[currentIndex + 1] : null;
+
+  const valorSugeridoCredito = registro.valor_total ?? registro.valor_unitario ?? 0;
+  const abrirCredito = () => {
+    setValorCredito(valorSugeridoCredito > 0 ? valorSugeridoCredito.toFixed(2) : "");
+    setCreditoAberto(true);
+  };
+  const confirmarCredito = async () => {
+    if (!onGerarCredito) return;
+    const valor = Number(valorCredito.replace(",", "."));
+    if (!Number.isFinite(valor) || valor <= 0) {
+      toast.error(t("trocas.valorCreditoInvalido"));
+      return;
+    }
+    setGerandoCredito(true);
+    const ok = await onGerarCredito(registro.id, valor);
+    setGerandoCredito(false);
+    if (ok) {
+      setCreditoAberto(false);
+      onClose();
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -214,12 +246,49 @@ export function DetalheRegistroDialog({
               <Button variant="destructive" onClick={() => setRecusaAberta(true)}>
                 Recusar
               </Button>
+              {onGerarCredito && !registro.credito_gerado && (
+                <Button variant="secondary" onClick={abrirCredito}>
+                  {t("trocas.gerarCredito")}
+                </Button>
+              )}
             </div>
           )}
           <Button variant="outline" onClick={onClose}>
             Fechar
           </Button>
         </div>
+
+        <Dialog open={creditoAberto} onOpenChange={setCreditoAberto}>
+          <DialogContent aria-describedby={undefined} className="max-w-sm">
+            <DialogHeader>
+              <DialogTitle>{t("trocas.gerarCredito")}</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-2 py-2">
+              <Label htmlFor="valor-credito">{t("trocas.valorCredito")}</Label>
+              <Input
+                id="valor-credito"
+                type="number"
+                min={0}
+                step="0.01"
+                placeholder="0,00"
+                value={valorCredito}
+                onChange={(e) => setValorCredito(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                {t("trocas.valorCreditoPadrao", { valor: valorSugeridoCredito.toFixed(2) })}
+              </p>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setCreditoAberto(false)}>
+                {t("common.cancel")}
+              </Button>
+              <Button onClick={confirmarCredito} disabled={gerandoCredito}>
+                {gerandoCredito ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                {t("common.confirm")}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         <RecusaDialog
           open={recusaAberta}
