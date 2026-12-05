@@ -50,6 +50,10 @@ export function useRomaneios(options?: { enableRealtime?: boolean }) {
   } = useQuery({
     queryKey: ["romaneios"],
     queryFn: shippingService.getRomaneios,
+    // F358: fila operacional — sem realtime ligado na tela, so estes gatilhos
+    // mostram o romaneio criado por outra pessoa.
+    refetchOnWindowFocus: true,
+    refetchInterval: 30_000,
   });
 
   const createRomaneioMutation = useMutation({
