@@ -5,7 +5,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
-import { Save, RotateCcw, AlertTriangle } from "lucide-react";
+import { Save, RotateCcw } from "lucide-react";
 import { LeaveGuard } from "@/components/common/LeaveGuard";
 import {
   AlertasConfigCard,
@@ -16,6 +16,15 @@ import {
   ConfiguracaoEstoque,
 } from "@/components/configuracoes/EstoqueConfigCard";
 import { PreferenciasCard, PreferenciasUsuario } from "@/components/configuracoes/PreferenciasCard";
+import {
+  carregarConfiguracoes,
+  salvarConfiguracoes,
+  gravarCacheLocal,
+  lerCacheLocal,
+} from "@/lib/configuracoesOperador";
+
+/** Chave da linha em `system_settings` (uma por tenant). */
+const CHAVE_BANCO = "operador";
 
 const configPadrao = {
   alertas: {
@@ -51,33 +60,64 @@ const ConfiguracoesPage = () => {
   const [preferencias, setPreferencias] = useState<PreferenciasUsuario>(configPadrao.preferencias);
   const [salvando, setSalvando] = useState(false);
   const [alterado, setAlterado] = useState(false);
+  const [origem, setOrigem] = useState<"banco" | "cache" | "padrao" | null>(null);
 
   useEffect(() => {
-    const savedConfig = localStorage.getItem("app-configuracoes");
-    if (savedConfig) {
-      try {
-        const config = JSON.parse(savedConfig);
-        if (config.alertas) setAlertas(config.alertas);
-        if (config.estoque) setEstoque(config.estoque);
-        if (config.preferencias) setPreferencias(config.preferencias);
-      } catch (e) {
-        if (import.meta.env.DEV) console.error("Erro ao carregar configurações:", e);
-      }
-    }
+    let cancelado = false;
+    // O cache local pinta a tela na hora; o banco sobrepoe quando responde.
+    const cache = lerCacheLocal<Record<string, unknown>>();
+    const local = cache?.[CHAVE_BANCO] as
+      | {
+          alertas?: ConfiguracaoAlertas;
+          estoque?: ConfiguracaoEstoque;
+          preferencias?: PreferenciasUsuario;
+        }
+      | undefined;
+    if (local?.alertas) setAlertas(local.alertas);
+    if (local?.estoque) setEstoque(local.estoque);
+    if (local?.preferencias) setPreferencias(local.preferencias);
+
+    void carregarConfiguracoes(CHAVE_BANCO, {
+      alertas: configPadrao.alertas,
+      estoque: configPadrao.estoque,
+      preferencias: configPadrao.preferencias,
+    }).then(({ config, origem: de }) => {
+      if (cancelado) return;
+      setAlertas(config.alertas);
+      setEstoque(config.estoque);
+      setPreferencias(config.preferencias);
+      setOrigem(de);
+    });
+    return () => {
+      cancelado = true;
+    };
   }, []);
 
-  const handleSalvar = () => {
+  const handleSalvar = async () => {
     setSalvando(true);
-    const config = { alertas, estoque, preferencias };
-    localStorage.setItem("app-configuracoes", JSON.stringify(config));
-    setTimeout(() => {
-      setSalvando(false);
+    try {
+      await salvarConfiguracoes(CHAVE_BANCO, { alertas, estoque, preferencias });
       setAlterado(false);
+      setOrigem("banco");
       toast({
         title: "Configurações salvas!",
-        description: "Suas preferências foram atualizadas com sucesso.",
+        description: "Valem para todos os dispositivos e usuários desta unidade.",
       });
-    }, 500);
+    } catch (e) {
+      // Sem acesso de admin a RLS impede gravar: guarda localmente e avisa.
+      gravarCacheLocal({ [CHAVE_BANCO]: { alertas, estoque, preferencias } });
+      setAlterado(false);
+      setOrigem("cache");
+      toast({
+        title: "Salvo apenas neste dispositivo",
+        description:
+          "Sem permissão para gravar na unidade. As preferências valem só neste navegador.",
+        variant: "destructive",
+      });
+      if (import.meta.env.DEV) console.error("Erro ao salvar configurações:", e);
+    } finally {
+      setSalvando(false);
+    }
   };
 
   const handleResetar = () => {
@@ -130,8 +170,16 @@ const ConfiguracoesPage = () => {
                 <span className="font-medium">1.0.0</span>
               </div>
               <div className="mt-2 flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Última Sincronização</span>
-                <span className="font-medium">{new Date().toLocaleString("pt-BR")}</span>
+                <span className="text-muted-foreground">Origem das configurações</span>
+                <span className="font-medium">
+                  {origem === "banco"
+                    ? "Unidade (sincronizado)"
+                    : origem === "cache"
+                      ? "Apenas este dispositivo"
+                      : origem === "padrao"
+                        ? "Valores padrão"
+                        : "Carregando..."}
+                </span>
               </div>
             </CardContent>
           </Card>
