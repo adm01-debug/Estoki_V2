@@ -43,7 +43,10 @@ serve(async (req) => {
     }
     const { credential, deviceName } = __raw;
 
-    if (!credential?.id || !credential?.response?.clientDataJSON || !credential?.response?.attestationObject) {
+    if (
+      !credential?.id || !credential?.response?.clientDataJSON ||
+      !credential?.response?.attestationObject
+    ) {
       return new Response(JSON.stringify({ error: "Invalid credential data" }), {
         status: 400,
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
@@ -123,7 +126,7 @@ serve(async (req) => {
         credentialId: verified.credentialId,
         message: "Passkey registered successfully",
       }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error: unknown) {
     console.error("Error verifying registration:", error);

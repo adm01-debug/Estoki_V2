@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirAdmin } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
@@ -21,11 +22,14 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const raw = await req.json().catch(() => ({}));
-    const validation = validateInput(CleanupOldDataSchema, raw);
+    const validation = validateInput<z.infer<typeof CleanupOldDataSchema>>(
+      CleanupOldDataSchema,
+      raw,
+    );
     if (!validation.success) {
       return new Response(
         JSON.stringify({ error: validation.error, details: validation.details }),
-        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
       );
     }
     const { days } = validation.data;
@@ -56,7 +60,7 @@ Deno.serve(async (req) => {
       }),
       {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      }
+      },
     );
   } catch (error) {
     return erroInterno(req, error, "cleanup-old-data");

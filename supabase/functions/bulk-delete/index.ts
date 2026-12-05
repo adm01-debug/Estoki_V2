@@ -10,5 +10,5 @@ Deno.serve(
       .in("id", ids);
     if (error) throw error;
     return { deleted: count };
-  })
+  }),
 );

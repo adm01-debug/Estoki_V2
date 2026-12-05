@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { rateLimit, rateLimitResponse, RateLimitPresets } from "../_shared/rate-limit.ts";
+import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { PixGenerateSchema, validateInput } from "../_shared/schemas.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 
@@ -12,7 +13,7 @@ function generatePixPayload(
   amount: number,
   merchantName: string,
   description: string,
-  txId: string
+  txId: string,
 ): string {
   const formatField = (id: string, value: string) =>
     `${id}${String(value.length).padStart(2, "0")}${value}`;
@@ -57,11 +58,11 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const body = await req.json().catch(() => ({}));
-    const v = validateInput(PixGenerateSchema, body);
+    const v = validateInput<z.infer<typeof PixGenerateSchema>>(PixGenerateSchema, body);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const data = v.data;
 
@@ -77,7 +78,7 @@ serve(async (req) => {
       data.amount,
       merchantName,
       data.description || "Pagamento",
-      txId
+      txId,
     );
 
     const { data: pix, error } = await supabase
@@ -103,18 +104,23 @@ serve(async (req) => {
         success: true,
         pix: {
           ...pix,
-          qr_code_url: `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(payload)}`,
+          qr_code_url: `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${
+            encodeURIComponent(payload)
+          }`,
           copy_paste: payload,
         },
       }),
       {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      }
+      },
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
-    });
+    return new Response(
+      JSON.stringify({ error: error instanceof Error ? error.message : String(error) }),
+      {
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        status: 400,
+      },
+    );
   }
 });

@@ -3,11 +3,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
-import { semValidacao, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
 import {
-  SegredoAusente,
   assinaturaRecusada,
   exigirSegredo,
+  SegredoAusente,
   semSegredoConfigurado,
   verificarHmacSha256,
 } from "../_shared/webhooks.ts";
@@ -44,7 +44,7 @@ serve(async (req) => {
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
     return new Response(
       JSON.stringify({
@@ -53,7 +53,7 @@ serve(async (req) => {
         timestamp: new Date().toISOString(),
         ...v.data,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "shipping-track-webhook");

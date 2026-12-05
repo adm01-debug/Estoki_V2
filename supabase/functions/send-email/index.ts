@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
     const { to, subject } = parsed.data;
 
     console.log(
-      `Email queued → to: ${Array.isArray(to) ? to.join(", ") : to}, subject: ${subject}`
+      `Email queued → to: ${Array.isArray(to) ? to.join(", ") : to}, subject: ${subject}`,
     );
 
     return jsonResponse({ success: true, message: "Email queued" }, 200, req);

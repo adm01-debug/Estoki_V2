@@ -3,7 +3,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import {
+  CODIGOS,
+  corpoValidado,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+} from "../_shared/envelope.ts";
 import { CleanupSessionsSchema } from "../_shared/schemas.ts";
 
 /**
@@ -32,14 +38,16 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const corte = new Date(Date.now() - max_age_hours * 60 * 60 * 1000).toISOString();
     const resultado: Record<string, unknown> = { corte, dry_run };
 
     const contar = async (tabela: string, filtro: (q: Cliente) => Cliente) => {
-      const { count, error } = await filtro(supabase.from(tabela).select("id", { count: "exact", head: true }));
+      const { count, error } = await filtro(
+        supabase.from(tabela).select("id", { count: "exact", head: true }),
+      );
       if (error) throw error;
       return count ?? 0;
     };

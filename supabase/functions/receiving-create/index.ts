@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
-import { erroInterno } from "../_shared/envelope.ts";
+import { erroInterno, mensagemDeErro } from "../_shared/envelope.ts";
 
 interface ReceivingItem {
   product_id: string;
@@ -34,7 +34,7 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const {
@@ -50,12 +50,14 @@ serve(async (req) => {
     if (!supplier_id || !warehouse_id || !items?.length) {
       return new Response(
         JSON.stringify({ error: "supplier_id, warehouse_id and items are required" }),
-        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
       );
     }
 
     // Gerar número do recebimento
-    const receiptNumber = `REC-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
+    const receiptNumber = `REC-${Date.now()}-${
+      Math.random().toString(36).substr(2, 6).toUpperCase()
+    }`;
 
     // Criar recebimento
     const { data: receiving, error: receivingError } = await supabase
@@ -101,9 +103,9 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({ success: true, receiving, receipt_number: receiptNumber }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
-  } catch (error) {
-    return erroInterno(req, error.message, "receiving-create");
+  } catch (error: unknown) {
+    return erroInterno(req, mensagemDeErro(error), "receiving-create");
   }
 });

@@ -33,6 +33,23 @@ jobs:
       - name: Type Check (TypeScript)
         run: npm run typecheck
 
+      # As 247 Edge Functions nunca eram typechecadas: o ESLint ignora supabase/functions/**
+      # e o tsconfig.app.json so cobre src/. Sem este step, 51 funcoes passaram meses com
+      # erro de tipo (catch unknown, validateInput, supabase.sql inexistente) — F340.
+      - name: Type Check (Edge Functions / deno check)
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type Check Edge Functions (deno check)
+        run: |
+          set -e
+          fail=0
+          for f in supabase/functions/*/index.ts; do
+            deno check --no-lock "$f" || { echo "::error file=$f::deno check falhou"; fail=1; }
+          done
+          exit $fail
+
       - name: Run Unit Tests (Vitest)
         run: npm run test
 

@@ -28,7 +28,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const limite = new Date(Date.now() - hours_threshold * 60 * 60 * 1000).toISOString();
@@ -52,8 +52,7 @@ serve(async (req) => {
         product_id: null,
         type: "pending_order",
         severity: horas > 48 ? "critical" : "warning",
-        message:
-          `Pedido ${pedido.codigo ?? pedido.id.slice(0, 8)} de ` +
+        message: `Pedido ${pedido.codigo ?? pedido.id.slice(0, 8)} de ` +
           `${pedido.cliente_nome ?? "cliente não identificado"} aguarda há ${horas}h ` +
           `(status ${pedido.status})`,
         status: "active",
@@ -72,7 +71,7 @@ serve(async (req) => {
         horas_limite: hours_threshold,
         alertas_criados: alertas.length,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "alert-pending-orders");

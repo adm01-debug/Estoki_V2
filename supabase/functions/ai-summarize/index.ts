@@ -13,8 +13,11 @@ serve(async (req) => {
     const corpo = await corpoValidado(req, AiSummarizeSchema);
     if (!corpo.ok) return corpo.resposta;
     const { text, maxLength = 100 } = corpo.data;
-    const prompt = `Resuma o seguinte texto em no máximo ${maxLength} palavras:\n\n"${text}"\n\nResponda apenas com o resumo.`;
-    const response = await fetchExterno("https://api.openai.com/v1/chat/completions", { servico: "openai", timeoutMs: 15000,
+    const prompt =
+      `Resuma o seguinte texto em no máximo ${maxLength} palavras:\n\n"${text}"\n\nResponda apenas com o resumo.`;
+    const response = await fetchExterno("https://api.openai.com/v1/chat/completions", {
+      servico: "openai",
+      timeoutMs: 15000,
       method: "POST",
       headers: {
         Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}`,

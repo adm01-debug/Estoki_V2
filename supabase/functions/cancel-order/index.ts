@@ -35,7 +35,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const { data: pedido, error: erroBusca } = await supabase
@@ -54,7 +54,7 @@ serve(async (req) => {
           status_atual: statusAtual,
           status_permitidos: ["pendente", "em_separacao", "embalagem", "aguardando_transporte"],
         },
-        `Pedido ${pedido.codigo ?? orderId} está "${statusAtual}" e não pode mais ser cancelado.`
+        `Pedido ${pedido.codigo ?? orderId} está "${statusAtual}" e não pode mais ser cancelado.`,
       );
     }
 
@@ -81,7 +81,7 @@ serve(async (req) => {
         status_atual: "cancelado",
         cancelado_por: autor,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "cancel-order");

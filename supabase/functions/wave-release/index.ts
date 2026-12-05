@@ -3,7 +3,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import {
+  CODIGOS,
+  corpoValidado,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+} from "../_shared/envelope.ts";
 import { WaveReleaseSchema } from "../_shared/schemas.ts";
 
 /**
@@ -31,7 +37,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const autor = (await usuarioDaSessao(req)) ?? released_by ?? null;
 
@@ -43,7 +49,12 @@ serve(async (req) => {
     if (erroOnda) throw erroOnda;
     if (!onda) return erro(req, 404, CODIGOS.NOT_FOUND, `Onda ${wave_id} não encontrada.`);
     if (onda.status === "concluida" || onda.status === "cancelada") {
-      return erro(req, 422, CODIGOS.VALIDATION_ERROR, `Onda ${onda.codigo} já está ${onda.status}.`);
+      return erro(
+        req,
+        422,
+        CODIGOS.VALIDATION_ERROR,
+        `Onda ${onda.codigo} já está ${onda.status}.`,
+      );
     }
 
     const { data: tarefas, error: erroTarefas } = await supabase
@@ -52,7 +63,9 @@ serve(async (req) => {
       .eq("onda_id", wave_id);
     if (erroTarefas) throw erroTarefas;
 
-    const liberaveis = (tarefas ?? []).filter((t: Cliente) => t.status !== "concluida" && t.status !== "cancelada");
+    const liberaveis = (tarefas ?? []).filter((t: Cliente) =>
+      t.status !== "concluida" && t.status !== "cancelada"
+    );
     if (!liberaveis.length) {
       return erro(req, 422, CODIGOS.VALIDATION_ERROR, "Onda sem tarefas para liberar.", {
         total_tarefas: (tarefas ?? []).length,
@@ -64,7 +77,7 @@ serve(async (req) => {
       .update({ status: "pendente", updated_at: new Date().toISOString() })
       .in(
         "id",
-        liberaveis.map((t: Cliente) => t.id)
+        liberaveis.map((t: Cliente) => t.id),
       )
       .neq("status", "em_andamento");
     if (erroUpdate) throw erroUpdate;
@@ -87,7 +100,7 @@ serve(async (req) => {
         onda: { id: onda.id, codigo: onda.codigo, status: "em_andamento" },
         tarefas_liberadas: liberaveis.length,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "wave-release");

@@ -210,7 +210,7 @@ Deno.serve(async (req) => {
           message: `Já existem ${existentes.length} desafios para hoje`,
           desafios: existentes.length,
         }),
-        { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+        { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
       );
     }
 
@@ -258,7 +258,7 @@ Deno.serve(async (req) => {
         message: `${inserted?.length || 0} desafios criados para ${hoje}`,
         desafios: inserted,
       }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";

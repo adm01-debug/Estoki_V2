@@ -3,7 +3,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import {
+  CODIGOS,
+  corpoValidado,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+} from "../_shared/envelope.ts";
 import { ReceivingPutawaySchema } from "../_shared/schemas.ts";
 
 /**
@@ -38,7 +44,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const autor = (await usuarioDaSessao(req)) ?? putaway_by ?? null;
 
@@ -48,7 +54,9 @@ serve(async (req) => {
       .eq("id", receiving_id)
       .maybeSingle();
     if (erroRecebimento) throw erroRecebimento;
-    if (!recebimento) return erro(req, 404, CODIGOS.NOT_FOUND, `Recebimento ${receiving_id} não encontrado.`);
+    if (!recebimento) {
+      return erro(req, 404, CODIGOS.NOT_FOUND, `Recebimento ${receiving_id} não encontrado.`);
+    }
 
     const armazenados: Record<string, unknown>[] = [];
     const falhas: Record<string, unknown>[] = [];
@@ -61,7 +69,10 @@ serve(async (req) => {
         .maybeSingle();
       if (erroItem) throw erroItem;
       if (!itemRecebimento || itemRecebimento.receiving_id !== receiving_id) {
-        falhas.push({ receiving_item_id: item.receiving_item_id, motivo: "item não pertence a este recebimento" });
+        falhas.push({
+          receiving_item_id: item.receiving_item_id,
+          motivo: "item não pertence a este recebimento",
+        });
         continue;
       }
 
@@ -71,7 +82,10 @@ serve(async (req) => {
         .eq("id", item.location_id)
         .maybeSingle();
       if (!posicao) {
-        falhas.push({ receiving_item_id: item.receiving_item_id, motivo: "posição de destino não existe" });
+        falhas.push({
+          receiving_item_id: item.receiving_item_id,
+          motivo: "posição de destino não existe",
+        });
         continue;
       }
       if (posicao.status && posicao.status !== "livre") {
@@ -146,7 +160,9 @@ serve(async (req) => {
     }
 
     if (!armazenados.length) {
-      return erro(req, 422, CODIGOS.VALIDATION_ERROR, "Nenhum item pôde ser armazenado.", { falhas });
+      return erro(req, 422, CODIGOS.VALIDATION_ERROR, "Nenhum item pôde ser armazenado.", {
+        falhas,
+      });
     }
 
     const { data: pendentes } = await supabase
@@ -158,7 +174,11 @@ serve(async (req) => {
     if (tudoArmazenado) {
       await supabase
         .from("receivings")
-        .update({ status: "completed", confirmed_at: new Date().toISOString(), confirmed_by: autor })
+        .update({
+          status: "completed",
+          confirmed_at: new Date().toISOString(),
+          confirmed_by: autor,
+        })
         .eq("id", receiving_id);
     }
 
@@ -179,7 +199,7 @@ serve(async (req) => {
         falhas,
         recebimento_concluido: tudoArmazenado,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "receiving-putaway");

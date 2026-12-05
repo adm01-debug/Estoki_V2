@@ -31,7 +31,7 @@ serve(async (req) => {
     const { channel, event, payload } = parsed.data;
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
     await supabase.channel(channel).send({ type: "broadcast", event, payload });
 

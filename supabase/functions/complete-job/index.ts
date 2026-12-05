@@ -18,7 +18,7 @@ serve(async (req) => {
     const { jobId, status, result, error: jobError } = v.data;
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
     const updateData: any = { status, completed_at: new Date().toISOString() };
     if (result) updateData.result = result;

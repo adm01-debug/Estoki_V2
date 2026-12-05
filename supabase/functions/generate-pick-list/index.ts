@@ -3,7 +3,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import {
+  CODIGOS,
+  corpoValidado,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+} from "../_shared/envelope.ts";
 import { GeneratePickListSchema } from "../_shared/schemas.ts";
 
 /**
@@ -51,7 +57,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const autor = await usuarioDaSessao(req);
 
@@ -62,7 +68,7 @@ serve(async (req) => {
       const { data: saldos, error: erroSaldos } = await supabase
         .from("estoque_posicao")
         .select(
-          "id, posicao_id, lote_id, quantidade, created_at, posicoes_estoque(codigo, zona, nivel, box, secao), lotes(numero_lote, data_validade)"
+          "id, posicao_id, lote_id, quantidade, created_at, posicoes_estoque(codigo, zona, nivel, box, secao), lotes(numero_lote, data_validade)",
         )
         .eq("produto_id", item.productId)
         .gt("quantidade", 0)
@@ -117,8 +123,7 @@ serve(async (req) => {
       produto_id: linha.produto_id,
       quantidade: linha.quantidade_separar,
       posicao_origem_id: linha.posicao_id,
-      instrucoes:
-        `Pedido ${pedido.codigo ?? orderId} — ${linha.quantidade_separar} un ` +
+      instrucoes: `Pedido ${pedido.codigo ?? orderId} — ${linha.quantidade_separar} un ` +
         `em ${linha.posicao_codigo ?? "posição sem código"}` +
         (linha.lote_numero ? ` (lote ${linha.lote_numero})` : ""),
       observacoes: autor ? `Lista gerada por ${autor} (${strategy})` : `Lista gerada (${strategy})`,
@@ -126,11 +131,14 @@ serve(async (req) => {
 
     let tarefasCriadas: Record<string, unknown>[] = [];
     if (tarefas.length) {
-      const { data: criadas, error: erroTarefas } = await supabase.from("tarefas").insert(tarefas).select("id, produto_id, quantidade");
+      const { data: criadas, error: erroTarefas } = await supabase.from("tarefas").insert(tarefas)
+        .select("id, produto_id, quantidade");
       if (erroTarefas) throw erroTarefas;
       tarefasCriadas = (criadas ?? []) as Record<string, unknown>[];
 
-      await supabase.from("pick_orders").insert({ order_id: orderId, status: "pendente" }).select("id");
+      await supabase.from("pick_orders").insert({ order_id: orderId, status: "pendente" }).select(
+        "id",
+      );
     }
 
     return new Response(
@@ -144,7 +152,7 @@ serve(async (req) => {
         faltantes,
         completo: faltantes.length === 0,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "generate-pick-list");

@@ -9,5 +9,5 @@ Deno.serve(
       .select();
     if (error) throw error;
     return { upserted: data.length, data };
-  })
+  }),
 );

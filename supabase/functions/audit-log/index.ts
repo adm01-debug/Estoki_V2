@@ -1,5 +1,6 @@
 const startTime = performance.now();
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirAdmin } from "../_shared/auth.ts";
@@ -17,12 +18,12 @@ serve(async (req) => {
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
   );
 
   try {
     const raw = await req.json().catch(() => ({}));
-    const v = validateInput(AuditLogSchema, raw);
+    const v = validateInput<z.infer<typeof AuditLogSchema>>(AuditLogSchema, raw);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const payload = v.data;
 
@@ -104,7 +105,7 @@ serve(async (req) => {
             console.warn(`[audit-log] perfis nao resolvidos: ${erroPerfis.message}`);
           } else {
             perfilPorId = new Map(
-              (perfis ?? []).map((p) => [p.id, { full_name: p.full_name, email: p.email }])
+              (perfis ?? []).map((p) => [p.id, { full_name: p.full_name, email: p.email }]),
             );
           }
         }

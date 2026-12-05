@@ -7,7 +7,7 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { PROM_CONTENT_TYPE, PrometheusRegistry } from "../_shared/prometheus.ts";
-import { withLogging, type Logger } from "../_shared/logger.ts";
+import { type Logger, withLogging } from "../_shared/logger.ts";
 import { CODIGOS, erro, metodoNaoPermitido } from "../_shared/envelope.ts";
 
 const corsHeaders = {
@@ -18,8 +18,8 @@ const corsHeaders = {
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const SUPABASE_ANON_KEY =
-  Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
+const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ??
+  Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
 const METRICS_TOKEN = Deno.env.get("METRICS_TOKEN") ?? "";
 
 // One client per isolate (see _shared/bulk.ts rationale).
@@ -131,12 +131,28 @@ async function buildMetrics(log: Logger): Promise<string> {
     const h = dbHealth as Record<string, unknown>;
     const numeric = (v: unknown) => (typeof v === "number" ? v : Number(v ?? 0));
     const map: Array<[string, unknown, string]> = [
-      ["estoki_db_connections_active", h.active_connections ?? h.connections_active, "Conexões ativas no Postgres"],
-      ["estoki_db_connections_total", h.total_connections ?? h.connections_total, "Conexões totais no Postgres"],
+      [
+        "estoki_db_connections_active",
+        h.active_connections ?? h.connections_active,
+        "Conexões ativas no Postgres",
+      ],
+      [
+        "estoki_db_connections_total",
+        h.total_connections ?? h.connections_total,
+        "Conexões totais no Postgres",
+      ],
       ["estoki_db_cache_hit_ratio", h.cache_hit_ratio, "Cache hit ratio do buffer pool (0-1)"],
       ["estoki_db_locks_waiting", h.waiting_locks ?? h.locks_waiting, "Locks em espera"],
-      ["estoki_db_slow_queries", h.slow_queries_count ?? h.slow_queries, "Queries lentas detectadas"],
-      ["estoki_db_size_bytes", h.database_size_bytes ?? h.db_size_bytes, "Tamanho do banco em bytes"],
+      [
+        "estoki_db_slow_queries",
+        h.slow_queries_count ?? h.slow_queries,
+        "Queries lentas detectadas",
+      ],
+      [
+        "estoki_db_size_bytes",
+        h.database_size_bytes ?? h.db_size_bytes,
+        "Tamanho do banco em bytes",
+      ],
     ];
     for (const [name, value, help] of map) {
       if (value === undefined || value === null) continue;
@@ -177,7 +193,10 @@ async function buildMetrics(log: Logger): Promise<string> {
     help: "Tempo de coleta deste scrape em milissegundos",
     type: "gauge",
   });
-  reg.add("estoki_metrics_up", 1, { help: "1 quando o endpoint respondeu com sucesso", type: "gauge" });
+  reg.add("estoki_metrics_up", 1, {
+    help: "1 quando o endpoint respondeu com sucesso",
+    type: "gauge",
+  });
 
   return reg.render();
 }

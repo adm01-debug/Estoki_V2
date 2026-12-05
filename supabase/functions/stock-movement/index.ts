@@ -33,9 +33,13 @@ const TIPOS = ["entrada", "saida", "transferencia", "ajuste"] as const;
 function corpoValido(corpo: unknown):
   | { ok: true; action: string; data: Record<string, unknown> }
   | { ok: false; mensagem: string } {
-  if (!corpo || typeof corpo !== "object") return { ok: false, mensagem: "Corpo deve ser um objeto JSON." };
+  if (!corpo || typeof corpo !== "object") {
+    return { ok: false, mensagem: "Corpo deve ser um objeto JSON." };
+  }
   const { action, data } = corpo as { action?: unknown; data?: unknown };
-  if (typeof action !== "string" || !action) return { ok: false, mensagem: "Campo `action` é obrigatório." };
+  if (typeof action !== "string" || !action) {
+    return { ok: false, mensagem: "Campo `action` é obrigatório." };
+  }
   if (data !== undefined && (typeof data !== "object" || data === null)) {
     return { ok: false, mensagem: "Campo `data` deve ser um objeto." };
   }
@@ -51,7 +55,9 @@ async function exigirNumero(valor: unknown, campo: string): Promise<number> {
 }
 
 async function exigirTexto(valor: unknown, campo: string): Promise<string> {
-  if (typeof valor !== "string" || !valor.trim()) throw new Error(`Campo \`${campo}\` é obrigatório.`);
+  if (typeof valor !== "string" || !valor.trim()) {
+    throw new Error(`Campo \`${campo}\` é obrigatório.`);
+  }
   return valor.trim();
 }
 
@@ -63,7 +69,7 @@ async function saldoDoProduto(supabase: Cliente, produtoId: string): Promise<num
   if (error) throw error;
   return ((data ?? []) as { quantidade: number | null }[]).reduce(
     (soma, linha) => soma + (linha.quantidade ?? 0),
-    0
+    0,
   );
 }
 
@@ -72,7 +78,7 @@ async function aplicarDelta(
   produtoId: string,
   posicaoId: string,
   loteId: string | null,
-  delta: number
+  delta: number,
 ): Promise<void> {
   if (loteId) {
     const { error } = await supabase.rpc("move_stock", {
@@ -100,7 +106,9 @@ async function aplicarDelta(
   const quantidadeAtual = (atual?.quantidade as number | null) ?? 0;
   const novoSaldo = quantidadeAtual + delta;
   if (novoSaldo < 0) {
-    throw new Error(`Saldo insuficiente na posição: disponível ${quantidadeAtual}, pedido ${Math.abs(delta)}.`);
+    throw new Error(
+      `Saldo insuficiente na posição: disponível ${quantidadeAtual}, pedido ${Math.abs(delta)}.`,
+    );
   }
 
   if (atual?.id) {
@@ -131,7 +139,7 @@ async function registrarTrilha(
     quantidade: number;
     descricao: string | null;
     operador_id: string | null;
-  }
+  },
 ): Promise<void> {
   const { error } = await supabase.from("rastreamento_historico").insert(dados);
   if (error) throw error;
@@ -153,8 +161,7 @@ async function alertarSeBaixo(supabase: Cliente, produtoId: string): Promise<boo
     product_id: produtoId,
     type: "stock_low",
     severity: total === 0 ? "critical" : "warning",
-    message:
-      `${produto.sku} — ${produto.nome}: ${total} em estoque após movimentação, ` +
+    message: `${produto.sku} — ${produto.nome}: ${total} em estoque após movimentação, ` +
       `ponto de pedido ${produto.ponto_pedido}`,
     status: "active",
   });
@@ -176,7 +183,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const autor = await usuarioDaSessao(req);
     const { action } = parsed.data;
@@ -187,7 +194,11 @@ serve(async (req) => {
         const produtoId = await exigirTexto(data.produto_id, "produto_id");
         const tipo = String(data.type ?? "").trim();
         if (!TIPOS.includes(tipo as (typeof TIPOS)[number])) {
-          return semValidacao(req, { tipo: data.type ?? null }, `Campo \`type\` deve ser um de: ${TIPOS.join(", ")}.`);
+          return semValidacao(
+            req,
+            { tipo: data.type ?? null },
+            `Campo \`type\` deve ser um de: ${TIPOS.join(", ")}.`,
+          );
         }
         const quantidade = await exigirNumero(data.quantity, "quantity");
         const origem = typeof data.from_posicao_id === "string" ? data.from_posicao_id : null;
@@ -199,7 +210,11 @@ serve(async (req) => {
           return semValidacao(req, {}, "Transferência exige `from_posicao_id` e `to_posicao_id`.");
         }
         if (tipo !== "transferencia" && !origem && !destino) {
-          return semValidacao(req, {}, "Informe `to_posicao_id` (entrada) ou `from_posicao_id` (saída).");
+          return semValidacao(
+            req,
+            {},
+            "Informe `to_posicao_id` (entrada) ou `from_posicao_id` (saída).",
+          );
         }
 
         const valor = Math.abs(quantidade);
@@ -237,7 +252,7 @@ serve(async (req) => {
             saldo_total: saldo,
             alerta_estoque_baixo: alertaGerado,
           }),
-          { headers }
+          { headers },
         );
       }
 
@@ -248,7 +263,7 @@ serve(async (req) => {
         let query = supabase
           .from("estoque_posicao")
           .select(
-            "id, produto_id, posicao_id, lote_id, quantidade, data_entrada, updated_at, posicoes_estoque(codigo), lotes(numero_lote, data_validade)"
+            "id, produto_id, posicao_id, lote_id, quantidade, data_entrada, updated_at, posicoes_estoque(codigo), lotes(numero_lote, data_validade)",
           )
           .order("updated_at", { ascending: false })
           .limit(1000);
@@ -266,7 +281,7 @@ serve(async (req) => {
             total_quantidade: linhas.reduce((soma, linha) => soma + (linha.quantidade ?? 0), 0),
             total_linhas: linhas.length,
           }),
-          { headers }
+          { headers },
         );
       }
 
@@ -275,7 +290,7 @@ serve(async (req) => {
         let query = supabase
           .from("rastreamento_historico")
           .select(
-            "id, produto_id, posicao_id, lote_id, tipo_evento, quantidade, descricao, operador_id, created_at, produtos(nome, sku), lotes(numero_lote)"
+            "id, produto_id, posicao_id, lote_id, tipo_evento, quantidade, descricao, operador_id, created_at, produtos(nome, sku), lotes(numero_lote)",
           )
           .order("created_at", { ascending: false })
           .limit(limit);
@@ -295,11 +310,13 @@ serve(async (req) => {
         return semValidacao(
           req,
           { acoes: ["create_movement", "get_balance", "get_movements"] },
-          `Ação desconhecida: ${action}.`
+          `Ação desconhecida: ${action}.`,
         );
     }
   } catch (error) {
-    if (error instanceof Error && /insuficiente|obrigatório|diferente de zero/i.test(error.message)) {
+    if (
+      error instanceof Error && /insuficiente|obrigatório|diferente de zero/i.test(error.message)
+    ) {
       return erro(req, 422, CODIGOS.VALIDATION_ERROR, error.message);
     }
     return erroInterno(req, error, "stock-movement");

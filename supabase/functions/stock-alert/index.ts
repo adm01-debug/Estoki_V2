@@ -15,7 +15,7 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     // Estoque real: produtos (PT) + soma das quantidades em estoque_posicao
@@ -25,7 +25,7 @@ serve(async (req) => {
     const { data: produtos, error } = await supabase
       .from("produtos")
       .select(
-        "id, tenant_id, sku, nome, estoque_minimo, estoque_maximo, ponto_pedido, estoque:estoque_posicao(quantidade)"
+        "id, tenant_id, sku, nome, estoque_minimo, estoque_maximo, ponto_pedido, estoque:estoque_posicao(quantidade)",
       )
       .limit(500);
     if (error) throw error;
@@ -62,7 +62,7 @@ serve(async (req) => {
     // fora: alerta orfao nasceria no tenant de `effective_tenant_id()` do service role e
     // ficaria visivel no tenant errado (ou invisivel a todos).
     const toInsert = alerts.filter(
-      (a) => a.tenant_id != null && lastOpen.get(`${a.produto_id}|${a.tipo}`) == null
+      (a) => a.tenant_id != null && lastOpen.get(`${a.produto_id}|${a.tipo}`) == null,
     );
 
     if (toInsert.length > 0) {
@@ -80,10 +80,10 @@ serve(async (req) => {
         sem_tenant: alerts.filter((a) => a.tenant_id == null).length,
         regras_desativadas: (config || []).filter((c) => c.ativo === false).map((c) => c.tipo),
       }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error) {
     const msg = error instanceof Error ? error.message : "Unknown error";
-    return semValidacao(req, {}, msg);;
+    return semValidacao(req, {}, msg);
   }
 });

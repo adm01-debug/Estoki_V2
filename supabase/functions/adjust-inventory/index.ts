@@ -28,7 +28,7 @@ async function saldoDoSistema(
   supabase: Cliente,
   produtoId: string,
   posicaoId: string,
-  loteId: string | null
+  loteId: string | null,
 ): Promise<number> {
   if (loteId) {
     const { data, error } = await supabase
@@ -65,7 +65,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const autor = await usuarioDaSessao(req);
 
@@ -81,7 +81,7 @@ serve(async (req) => {
         422,
         CODIGOS.VALIDATION_ERROR,
         "Este produto tem lote: informe `lote_id`, senão a aprovação do ajuste não altera o estoque.",
-        { lotes_do_produto: lotesDoProduto }
+        { lotes_do_produto: lotesDoProduto },
       );
     }
 
@@ -100,9 +100,13 @@ serve(async (req) => {
         motivo,
         status: "pendente",
         operador_id: autor,
-        observacoes: autor ? `Aberto por ${autor} via adjust-inventory` : "Aberto via adjust-inventory",
+        observacoes: autor
+          ? `Aberto por ${autor} via adjust-inventory`
+          : "Aberto via adjust-inventory",
       })
-      .select("id, produto_id, posicao_id, lote_id, quantidade_anterior, quantidade_nova, diferenca, status")
+      .select(
+        "id, produto_id, posicao_id, lote_id, quantidade_anterior, quantidade_nova, diferenca, status",
+      )
       .single();
     if (error) throw error;
 
@@ -113,7 +117,7 @@ serve(async (req) => {
         origem_do_saldo: lote_id ? "lotes.quantidade_atual" : "estoque_posicao.quantidade",
         observacao: "O saldo muda quando o ajuste for aprovado (trigger aplicar_ajuste_estoque).",
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "adjust-inventory");

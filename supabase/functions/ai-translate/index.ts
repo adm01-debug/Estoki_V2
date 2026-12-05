@@ -13,8 +13,11 @@ serve(async (req) => {
     const corpo = await corpoValidado(req, AiTranslateSchema);
     if (!corpo.ok) return corpo.resposta;
     const { text, targetLang = "en" } = corpo.data;
-    const prompt = `Traduza o seguinte texto para ${targetLang}:\n\n"${text}"\n\nResponda apenas com a tradução.`;
-    const response = await fetchExterno("https://api.openai.com/v1/chat/completions", { servico: "openai", timeoutMs: 15000,
+    const prompt =
+      `Traduza o seguinte texto para ${targetLang}:\n\n"${text}"\n\nResponda apenas com a tradução.`;
+    const response = await fetchExterno("https://api.openai.com/v1/chat/completions", {
+      servico: "openai",
+      timeoutMs: 15000,
       method: "POST",
       headers: {
         Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}`,
@@ -29,7 +32,7 @@ serve(async (req) => {
     const data = await response.json();
     return new Response(
       JSON.stringify({ translation: data.choices?.[0]?.message?.content?.trim(), targetLang }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error) {
     return erroInterno(req, error, "ai-translate");

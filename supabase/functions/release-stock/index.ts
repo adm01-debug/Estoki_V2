@@ -17,7 +17,7 @@ serve(async (req) => {
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
     return new Response(
       JSON.stringify({
@@ -26,7 +26,7 @@ serve(async (req) => {
         timestamp: new Date().toISOString(),
         ...v.data,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "release-stock");

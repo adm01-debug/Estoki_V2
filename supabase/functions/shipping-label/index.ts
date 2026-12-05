@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -13,28 +13,30 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const __raw = await req.json();
     const __v = validateInput(GenericPayloadSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { order_id, carrier_id, service_type } = __raw;
-    if (!order_id || !carrier_id)
+    if (!order_id || !carrier_id) {
       return new Response(JSON.stringify({ error: "order_id and carrier_id required" }), {
         status: 400,
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
+    }
 
     const { data: order } = await supabase
       .from("orders")
       .select("*, customer:customers(*), packing:packings(*)")
       .eq("id", order_id)
       .single();
-    if (!order)
+    if (!order) {
       return new Response(JSON.stringify({ error: "Order not found" }), {
         status: 404,
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
+    }
 
     const trackingNumber = `${carrier_id.substring(0, 3).toUpperCase()}${Date.now()}BR`;
     const labelData = {
@@ -83,10 +85,10 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({ success: true, tracking_number: trackingNumber, label: labelData }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
-  } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+  } catch (error: unknown) {
+    return new Response(JSON.stringify({ error: mensagemDeErro(error) }), {
       status: 500,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });

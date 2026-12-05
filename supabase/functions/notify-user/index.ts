@@ -36,7 +36,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     const { data: notification, error } = await supabase
@@ -56,7 +56,7 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({ success: true, function: "notify-user", notification }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "notify-user");

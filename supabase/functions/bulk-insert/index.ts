@@ -6,5 +6,5 @@ Deno.serve(
     const { data, error } = await supabase.from(table).insert(records).select();
     if (error) throw error;
     return { inserted: data.length, data };
-  })
+  }),
 );
