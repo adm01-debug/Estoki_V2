@@ -52,6 +52,7 @@ export default function RelatoriosAgendados() {
   const [form, setForm] = useState({ nome: "", tipo: "estoque", frequencia: "diario", email: "" });
   const [relatorioParaExcluir, setRelatorioParaExcluir] = useState<RelatorioAgendado | null>(null);
   const queryClient = useQueryClient();
+  const [enviandoId, setEnviandoId] = useState<string | null>(null);
 
   const { data: relatorios = [], isLoading: loading } = useQuery({
     queryKey: ["relatorios-agendados"],
@@ -102,10 +103,14 @@ export default function RelatoriosAgendados() {
   };
 
   const toggleAtivo = async (id: string, ativo: boolean) => {
-    await supabase
+    const { error } = await supabase
       .from("relatorios_agendados")
       .update({ ativo: !ativo } as any)
       .eq("id", id);
+    if (error) {
+      toast.error("Não foi possível alterar o agendamento");
+      return;
+    }
     reload();
   };
 
@@ -120,22 +125,27 @@ export default function RelatoriosAgendados() {
     reload();
   };
 
+  // F667: o envio roda na edge `relatorios-agendados-enviar`, que gera o relatorio em `reports`
+  // e manda o e-mail com o schema certo. Antes ia direto para `send-email-alert` com
+  // `reportType/recipients`, o schema recusava com 400 e a UI dizia "enviado".
   const handleEnviarAgora = async (rel: RelatorioAgendado) => {
+    setEnviandoId(rel.id);
     try {
-      await invokeFn("send-email-alert", {
-        type: "scheduled_report",
-        reportType: rel.tipo,
-        recipients: rel.destinatarios,
-        reportName: rel.nome,
-      });
-      await supabase
-        .from("relatorios_agendados")
-        .update({ ultimo_envio: new Date().toISOString() } as any)
-        .eq("id", rel.id);
-      toast.success(`Relatório "${rel.nome}" enviado!`);
+      const resposta = await invokeFn<
+        { id: string },
+        { success: boolean; falhas?: { motivo: string }[] }
+      >("relatorios-agendados-enviar", { id: rel.id });
+      const falha = resposta?.falhas?.[0]?.motivo;
+      if (falha) {
+        toast.error(`Nao foi possivel enviar: ${falha}`);
+        return;
+      }
+      toast.success(`Relatorio "${rel.nome}" enviado!`);
       reload();
     } catch {
-      toast.error("Erro ao enviar relatório");
+      toast.error("Erro ao enviar relatorio");
+    } finally {
+      setEnviandoId(null);
     }
   };
 
@@ -298,9 +308,14 @@ export default function RelatoriosAgendados() {
                     )}
                   </div>
                   <div className="flex gap-2">
-                    <Button size="sm" variant="outline" onClick={() => handleEnviarAgora(rel)}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleEnviarAgora(rel)}
+                      disabled={enviandoId === rel.id}
+                    >
                       <Send className="mr-1 h-3 w-3" />
-                      Enviar Agora
+                      {enviandoId === rel.id ? "Enviando..." : "Enviar Agora"}
                     </Button>
                     <Button
                       size="sm"
