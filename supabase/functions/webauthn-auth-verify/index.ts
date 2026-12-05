@@ -120,7 +120,7 @@ serve(async (req) => {
         userVerified: verified.userVerified,
         newCounter: verified.newCounter,
       }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";

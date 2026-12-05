@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { erroInterno } from "../_shared/envelope.ts";
+import { erroInterno, mensagemDeErro } from "../_shared/envelope.ts";
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
@@ -11,12 +11,12 @@ serve(async (req) => {
   try {
     const sb = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
     return new Response(JSON.stringify({ ok: true, fn: "notification-push" }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
-  } catch (e) {
-    return erroInterno(req, e.message, "notification-push");
+  } catch (e: unknown) {
+    return erroInterno(req, mensagemDeErro(e), "notification-push");
   }
 });

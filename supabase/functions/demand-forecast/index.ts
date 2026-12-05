@@ -2,9 +2,9 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { z } from "https://esm.sh/zod@3.23.8";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { validateInput } from "../_shared/schemas.ts";
-import { autoForecast, bucketDaily, runModel, type ForecastModel } from "../_shared/forecast.ts";
+import { autoForecast, bucketDaily, type ForecastModel, runModel } from "../_shared/forecast.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 
 /**
@@ -35,7 +35,8 @@ serve(async (req) => {
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
   try {
     const raw = await req.json().catch(() => ({}));
-    const v = validateInput(RequestSchema, raw);
+    type DemandBody = z.infer<typeof RequestSchema>;
+    const v = validateInput<DemandBody>(RequestSchema, raw);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const { produto_id, horizon_days, history_days, holdout_days, model } = v.data;
 
@@ -75,13 +76,20 @@ serve(async (req) => {
       const total = values.reduce((a, b) => a + b, 0);
       if (total === 0) continue;
 
-      const result = model === "auto"
-        ? autoForecast(values, horizon_days, holdout_days)
-        : { ...runModel(values, model as ForecastModel, horizon_days), accuracy: null, candidates: [] as unknown[] };
+      const result = model === "auto" ? autoForecast(values, horizon_days, holdout_days) : {
+        ...runModel(values, model as ForecastModel, horizon_days),
+        accuracy: null,
+        candidates: [] as unknown[],
+      };
 
       forecasts.push({
         produto_id: pid,
-        history: { first_date: dates[0], last_date: dates[dates.length - 1], total, days: values.length },
+        history: {
+          first_date: dates[0],
+          last_date: dates[dates.length - 1],
+          total,
+          days: values.length,
+        },
         model_used: result.model,
         horizon_days,
         forecast: result.forecast.map((v, i) => ({

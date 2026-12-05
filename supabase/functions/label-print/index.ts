@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -14,7 +14,7 @@ serve(async (req) => {
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
   );
 
   try {
@@ -61,7 +61,7 @@ serve(async (req) => {
               barcode: location.code,
             },
           }),
-          { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+          { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
         );
       }
       case "shipping_label": {
@@ -83,14 +83,14 @@ serve(async (req) => {
               carrier: shipment.carrier,
             },
           }),
-          { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+          { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
         );
       }
       default:
         throw new Error("Tipo de etiqueta desconhecido");
     }
-  } catch (error) {
-    return new Response(JSON.stringify({ success: false, error: error.message }), {
+  } catch (error: unknown) {
+    return new Response(JSON.stringify({ success: false, error: mensagemDeErro(error) }), {
       status: 400,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });

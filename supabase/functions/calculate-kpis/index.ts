@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { exigirSessao } from "../_shared/auth.ts";
-import { erroInterno } from "../_shared/envelope.ts";
+import { erroInterno, mensagemDeErro } from "../_shared/envelope.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify(kpis), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
-  } catch (error) {
-    return erroInterno(req, error.message, "calculate-kpis");
+  } catch (error: unknown) {
+    return erroInterno(req, mensagemDeErro(error), "calculate-kpis");
   }
 });

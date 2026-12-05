@@ -1,10 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { z } from "https://esm.sh/zod@3.23.8";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { validateInput } from "../_shared/schemas.ts";
-import { buildVda5050Order, dispatchOrder, type AgvProtocol } from "../_shared/agv.ts";
+import { type AgvProtocol, buildVda5050Order, dispatchOrder } from "../_shared/agv.ts";
 import { erroInterno, semValidacao } from "../_shared/envelope.ts";
 
 const ActionSchema = z.object({
@@ -19,7 +19,7 @@ const ActionSchema = z.object({
 });
 
 const BodySchema = z.object({
-  device_id: z.string().uuid().optional(),   // se ausente, aloca AGV idle mais próximo
+  device_id: z.string().uuid().optional(), // se ausente, aloca AGV idle mais próximo
   mission_type: z.enum(["pickup", "dropoff", "transfer", "charge", "custom"]),
   origem: z.string().max(64).optional(),
   destino: z.string().min(1).max(64),
@@ -27,6 +27,16 @@ const BodySchema = z.object({
   prioridade: z.number().int().min(1).max(10).optional(),
   actions: z.array(ActionSchema).max(20).optional(),
 });
+
+type AgvDevice = {
+  id: string;
+  serial_number: string;
+  manufacturer: string;
+  protocol: AgvProtocol;
+  endpoint: string | null;
+  battery_pct: number | null;
+  status: string;
+};
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -37,7 +47,8 @@ serve(async (req) => {
 
   try {
     const raw = await req.json().catch(() => ({}));
-    const v = validateInput(BodySchema, raw);
+    type AgvBody = z.infer<typeof BodySchema>;
+    const v = validateInput<AgvBody>(BodySchema, raw);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
 
     // JWT do usuário
@@ -49,27 +60,28 @@ serve(async (req) => {
     );
     const { data: userData } = jwt ? await supabase.auth.getUser(jwt) : { data: { user: null } };
     const userId = userData?.user?.id ?? null;
-    if (!userId) return new Response(JSON.stringify({ error: "Autenticação obrigatória" }), { status: 401, headers });
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "Autenticação obrigatória" }), {
+        status: 401,
+        headers,
+      });
+    }
 
     // Aloca AGV
     let deviceId = v.data.device_id ?? null;
-    let device: {
-      id: string; serial_number: string; manufacturer: string;
-      protocol: AgvProtocol; endpoint: string | null;
-      battery_pct: number | null; status: string;
-    } | null = null;
+    let device: AgvDevice | null = null;
 
     if (deviceId) {
       const { data } = await supabase.from("agv_devices")
         .select("id, serial_number, manufacturer, protocol, endpoint, battery_pct, status")
         .eq("id", deviceId).eq("ativo", true).maybeSingle();
-      device = data as typeof device;
+      device = data as AgvDevice;
     } else {
       const { data } = await supabase.from("agv_devices")
         .select("id, serial_number, manufacturer, protocol, endpoint, battery_pct, status")
         .eq("ativo", true).eq("status", "idle")
         .order("battery_pct", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
-      device = data as typeof device;
+      device = data as AgvDevice;
       deviceId = device?.id ?? null;
     }
 
@@ -86,10 +98,15 @@ serve(async (req) => {
         requested_by: userId,
       }).select().single();
       if (error) throw error;
-      return new Response(JSON.stringify({
-        success: true, queued: true, mission: queued,
-        message: "Nenhum AGV disponível — missão enfileirada",
-      }), { headers });
+      return new Response(
+        JSON.stringify({
+          success: true,
+          queued: true,
+          mission: queued,
+          message: "Nenhum AGV disponível — missão enfileirada",
+        }),
+        { headers },
+      );
     }
 
     // Cria missão persistida
@@ -137,17 +154,20 @@ serve(async (req) => {
         .eq("id", mission.id);
     }
 
-    return new Response(JSON.stringify({
-      success: dispatch.success,
-      simulated: dispatch.simulated,
-      mission_id: mission.id,
-      device: { id: device.id, serial: device.serial_number, protocol: device.protocol },
-      vda5050_order_id: order.orderId,
-      dispatch: {
-        http_status: dispatch.http_status ?? null,
-        error: dispatch.error ?? null,
-      },
-    }), { status: dispatch.success ? 200 : 502, headers });
+    return new Response(
+      JSON.stringify({
+        success: dispatch.success,
+        simulated: dispatch.simulated,
+        mission_id: mission.id,
+        device: { id: device.id, serial: device.serial_number, protocol: device.protocol },
+        vda5050_order_id: order.orderId,
+        dispatch: {
+          http_status: dispatch.http_status ?? null,
+          error: dispatch.error ?? null,
+        },
+      }),
+      { status: dispatch.success ? 200 : 502, headers },
+    );
   } catch (error) {
     return erroInterno(req, error, "agv-dispatch");
   }

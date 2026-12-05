@@ -4,7 +4,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { CarrierTrackSchema } from "../_shared/schemas.ts";
 import { hasCredentials, track as correiosTrack } from "../_shared/correios.ts";
 import { exigirSessao } from "../_shared/auth.ts";
-import { erroInterno, corpoValidado } from "../_shared/envelope.ts";
+import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
 import { podePersistir, resolverRastreio } from "../_shared/rastreio.ts";
 
 serve(async (req) => {
@@ -20,7 +20,7 @@ serve(async (req) => {
     const { tracking_number, carrier } = corpo.data;
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const rastreio = await resolverRastreio(tracking_number, carrier, {
@@ -60,7 +60,8 @@ serve(async (req) => {
       } else if (!alvos || alvos.length === 0) {
         persistenciaErro = "nenhum embarque com este codigo de rastreio";
       } else if (alvos.length > 1) {
-        persistenciaErro = "mais de um embarque com este codigo; gravacao recusada para nao escrever no embarque errado";
+        persistenciaErro =
+          "mais de um embarque com este codigo; gravacao recusada para nao escrever no embarque errado";
       } else {
         const { data: gravados, error: erroUpdate } = await supabase
           .from("shipments")
@@ -98,7 +99,7 @@ serve(async (req) => {
         persistido,
         persistencia_erro: persistenciaErro,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);

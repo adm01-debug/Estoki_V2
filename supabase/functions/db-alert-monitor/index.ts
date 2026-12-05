@@ -9,14 +9,14 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
-import { withLogging, type Logger } from "../_shared/logger.ts";
+import { type Logger, withLogging } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { erroInterno } from "../_shared/envelope.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const SUPABASE_ANON_KEY =
-  Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
+const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ??
+  Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
 const METRICS_TOKEN = Deno.env.get("METRICS_TOKEN") ?? "";
 
 /** Lazy: criar no topo quebra o import do módulo (e os contract tests) sem env. */
@@ -58,7 +58,10 @@ async function authorize(req: Request): Promise<boolean> {
   });
   const { data, error } = await userClient.auth.getUser();
   if (error || !data?.user) return false;
-  const { data: roles } = await adminClient().from("user_roles").select("role").eq("user_id", data.user.id);
+  const { data: roles } = await adminClient().from("user_roles").select("role").eq(
+    "user_id",
+    data.user.id,
+  );
   return (roles ?? []).some((r: { role: string }) => r.role === "admin");
 }
 

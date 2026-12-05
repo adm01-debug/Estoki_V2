@@ -1,3 +1,4 @@
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -5,14 +6,6 @@ import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { EdiProcessSchema, validateInput } from "../_shared/schemas.ts";
 import { semValidacao } from "../_shared/envelope.ts";
-
-interface EDIDocument {
-  type: "ORDERS" | "DESADV" | "INVOIC" | "RECADV" | "INVRPT";
-  content: string;
-  format?: "EDIFACT" | "X12" | "FLATFILE";
-  sender_id?: string;
-  receiver_id?: string;
-}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -25,12 +18,15 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    const v = validateInput(EdiProcessSchema, await req.json().catch(() => ({})));
+    const v = validateInput<z.infer<typeof EdiProcessSchema>>(
+      EdiProcessSchema,
+      await req.json().catch(() => ({})),
+    );
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
-    const edi: EDIDocument = v.data;
+    const edi = v.data;
 
     if (!edi.type || !edi.content) {
       throw new Error("type e content são obrigatórios");
@@ -96,12 +92,15 @@ serve(async (req) => {
       }),
       {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      }
+      },
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
-    });
+    return new Response(
+      JSON.stringify({ error: error instanceof Error ? error.message : String(error) }),
+      {
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        status: 400,
+      },
+    );
   }
 });

@@ -3,8 +3,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { usuarioDaSessao, veioDoInterno } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { RegisterSchema } from "../_shared/schemas.ts";
-import { rateLimit, rateLimitResponse, RateLimitPresets } from "../_shared/rate-limit.ts";
-import { metodoNaoPermitido, semValidacao, corpoValidado } from "../_shared/envelope.ts";
+import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
+import {
+  corpoValidado,
+  mensagemDeErro,
+  metodoNaoPermitido,
+  semValidacao,
+} from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: getCorsHeaders(req) });
@@ -14,12 +19,12 @@ serve(async (req) => {
 
   try {
     if (req.method !== "POST") {
-      return metodoNaoPermitido(req, ["POST"]);;
+      return metodoNaoPermitido(req, ["POST"]);
     }
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
     // Criar conta e ato de admin: sem esta guarda qualquer visitante com a chave publica do
     // site criava usuario, que o trigger handle_new_user promove a operador. Vem antes do
@@ -27,14 +32,20 @@ serve(async (req) => {
     if (!veioDoInterno(req)) {
       const usuarioId = await usuarioDaSessao(req);
       if (!usuarioId) {
-        return new Response(JSON.stringify({ error: "sessao obrigatoria" }), { status: 401, headers });
+        return new Response(JSON.stringify({ error: "sessao obrigatoria" }), {
+          status: 401,
+          headers,
+        });
       }
       const { data: papeis, error: erroPapel } = await supabase
         .from("user_roles")
         .select("role")
         .eq("user_id", usuarioId);
       if (erroPapel || !(papeis ?? []).some((p: { role: string }) => p.role === "admin")) {
-        return new Response(JSON.stringify({ error: "apenas admin cria contas" }), { status: 403, headers });
+        return new Response(JSON.stringify({ error: "apenas admin cria contas" }), {
+          status: 403,
+          headers,
+        });
       }
     }
 
@@ -55,7 +66,7 @@ serve(async (req) => {
     if (error) throw error;
 
     return new Response(JSON.stringify({ user: data.user }), { headers });
-  } catch (error) {
-    return semValidacao(req, {}, error.message);;
+  } catch (error: unknown) {
+    return semValidacao(req, {}, mensagemDeErro(error));
   }
 });

@@ -3,7 +3,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import {
+  CODIGOS,
+  corpoValidado,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+} from "../_shared/envelope.ts";
 import { InventoryReserveSchema } from "../_shared/schemas.ts";
 
 /**
@@ -38,7 +44,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const { data: saldos, error: erroSaldos } = await supabase
@@ -50,7 +56,10 @@ serve(async (req) => {
 
     const porPosicao = new Map<string, number>();
     for (const saldo of (saldos ?? []) as Cliente[]) {
-      porPosicao.set(saldo.posicao_id, (porPosicao.get(saldo.posicao_id) ?? 0) + Number(saldo.quantidade));
+      porPosicao.set(
+        saldo.posicao_id,
+        (porPosicao.get(saldo.posicao_id) ?? 0) + Number(saldo.quantidade),
+      );
     }
     const disponivel = [...porPosicao.values()].reduce((acc, v) => acc + v, 0);
 
@@ -106,7 +115,7 @@ serve(async (req) => {
         tarefa_id: tarefaId,
         alocacao,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "inventory-reserve");

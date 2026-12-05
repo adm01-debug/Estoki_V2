@@ -45,7 +45,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     const { data: produtos, error: erroProdutos } = await supabase
@@ -69,13 +69,13 @@ serve(async (req) => {
     const itens = ((produtos ?? []) as Produto[]).map((produto) => {
       const giro = produto.giro_mensal ?? 0;
       const seguroCalculado = Math.ceil((giro / 30) * fator_seguranca * 30);
-      const seguro =
-        produto.estoque_minimo && produto.estoque_minimo > 0
-          ? produto.estoque_minimo
-          : seguroCalculado;
+      const seguro = produto.estoque_minimo && produto.estoque_minimo > 0
+        ? produto.estoque_minimo
+        : seguroCalculado;
       const pontoCalculado = Math.ceil(seguro + (giro / 30) * lead_time_dias);
-      const ponto =
-        produto.ponto_pedido && produto.ponto_pedido > 0 ? produto.ponto_pedido : pontoCalculado;
+      const ponto = produto.ponto_pedido && produto.ponto_pedido > 0
+        ? produto.ponto_pedido
+        : pontoCalculado;
       const saldo = disponivel.get(produto.id) ?? 0;
 
       return {
@@ -89,10 +89,9 @@ serve(async (req) => {
         estoque_maximo: produto.estoque_maximo,
         abaixo_do_seguro: saldo < seguro,
         abaixo_do_ponto: saldo < ponto,
-        quantidade_sugerida:
-          saldo < ponto
-            ? Math.max(ponto - saldo, (produto.estoque_maximo ?? ponto) - saldo)
-            : 0,
+        quantidade_sugerida: saldo < ponto
+          ? Math.max(ponto - saldo, (produto.estoque_maximo ?? ponto) - saldo)
+          : 0,
       };
     });
 
@@ -109,7 +108,7 @@ serve(async (req) => {
         produtos: filtrados,
         timestamp: new Date().toISOString(),
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "safety-stock");

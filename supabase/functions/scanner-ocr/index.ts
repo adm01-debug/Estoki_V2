@@ -5,7 +5,7 @@ import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { SCANNER_OCR_PROMPT } from "../_shared/prompts.ts";
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
 import { erroInterno, semValidacao } from "../_shared/envelope.ts";
-import { RateLimitPresets, rateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
+import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 serve(async (req) => {
@@ -47,10 +47,12 @@ serve(async (req) => {
         req,
         {
           image: [
-            `Imagem de ${(imageFile.size / 1024 / 1024).toFixed(1)} MB excede o limite de ${LIMITE_BYTES / 1024 / 1024} MB`,
+            `Imagem de ${(imageFile.size / 1024 / 1024).toFixed(1)} MB excede o limite de ${
+              LIMITE_BYTES / 1024 / 1024
+            } MB`,
           ],
         },
-        "Imagem muito grande"
+        "Imagem muito grande",
       );
     }
 
@@ -59,11 +61,13 @@ serve(async (req) => {
     // Converter imagem para base64
     const arrayBuffer = await imageFile.arrayBuffer();
     const base64Image = btoa(
-      new Uint8Array(arrayBuffer).reduce((data, byte) => data + String.fromCharCode(byte), "")
+      new Uint8Array(arrayBuffer).reduce((data, byte) => data + String.fromCharCode(byte), ""),
     );
 
     // Usar Gemini Vision para OCR
-    const aiResponse = await fetchExterno("https://ai.gateway.lovable.dev/v1/chat/completions", { servico: "ocr", timeoutMs: 15000,
+    const aiResponse = await fetchExterno("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      servico: "ocr",
+      timeoutMs: 15000,
       method: "POST",
       headers: {
         Authorization: `Bearer ${lovableApiKey}`,
@@ -133,7 +137,7 @@ serve(async (req) => {
       }),
       {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      }
+      },
     );
   } catch (error: unknown) {
     return erroInterno(req, error, "scanner-ocr");

@@ -2,8 +2,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { WebhookEventSchema, validateInput } from "../_shared/schemas.ts";
-import { rateLimit, rateLimitResponse, RateLimitPresets } from "../_shared/rate-limit.ts";
+import { validateInput, WebhookEventSchema } from "../_shared/schemas.ts";
+import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
 import {
   CODIGOS,
   erro,
@@ -12,9 +12,9 @@ import {
   semValidacao,
 } from "../_shared/envelope.ts";
 import {
-  SegredoAusente,
   assinaturaRecusada,
   exigirSegredo,
+  SegredoAusente,
   semSegredoConfigurado,
   verificarHmacSha256,
 } from "../_shared/webhooks.ts";
@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     // Using service role to ensure system logging works even without session
@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
       return jsonResponse(
         { success: false, error: "Logging failed", details: insertError.message },
         500,
-        req
+        req,
       );
     }
 

@@ -32,7 +32,7 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const { receiving_id, items, confirmed_by }: ConfirmReceivingRequest = await req.json();
@@ -86,8 +86,11 @@ serve(async (req) => {
 
     if (erroItens) {
       return new Response(
-        JSON.stringify({ error: "Falha ao reler os itens do recebimento", detalhe: erroItens.message }),
-        { status: 500, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+        JSON.stringify({
+          error: "Falha ao reler os itens do recebimento",
+          detalhe: erroItens.message,
+        }),
+        { status: 500, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
       );
     }
 
@@ -106,8 +109,11 @@ serve(async (req) => {
 
     if (erroStatus) {
       return new Response(
-        JSON.stringify({ error: "Falha ao gravar o status do recebimento", detalhe: erroStatus.message }),
-        { status: 500, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+        JSON.stringify({
+          error: "Falha ao gravar o status do recebimento",
+          detalhe: erroStatus.message,
+        }),
+        { status: 500, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
       );
     }
 
@@ -136,7 +142,7 @@ serve(async (req) => {
         items_confirmed: items.length,
         auditoria_registrada: !erroAuditoria,
       }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error) {
     return erroInterno(req, error, "receiving-confirm");

@@ -42,11 +42,14 @@ serve(async (req) => {
         req,
         503,
         "INTERNAL_ERROR",
-        "Slack nao configurado: defina SLACK_WEBHOOK_URL ou envie `webhook` com o service role"
+        "Slack nao configurado: defina SLACK_WEBHOOK_URL ou envie `webhook` com o service role",
       );
     }
 
-    const resposta = await fetchExterno(webhook, { servico: "slack", timeoutMs: 15000, falharEmErroHttp: false,
+    const resposta = await fetchExterno(webhook, {
+      servico: "slack",
+      timeoutMs: 15000,
+      falharEmErroHttp: false,
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -58,13 +61,15 @@ serve(async (req) => {
 
     if (!resposta.ok) {
       const detalhe = await resposta.text();
-      console.error(`[notify-slack] webhook respondeu ${resposta.status}: ${detalhe.slice(0, 300)}`);
+      console.error(
+        `[notify-slack] webhook respondeu ${resposta.status}: ${detalhe.slice(0, 300)}`,
+      );
       return erro(req, 502, "INTERNAL_ERROR", "O Slack recusou o aviso");
     }
 
     return new Response(
       JSON.stringify({ success: true, function: "notify-slack", enviado: true }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error) {
     return erroInterno(req, error, "notify-slack");

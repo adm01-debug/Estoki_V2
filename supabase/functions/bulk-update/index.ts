@@ -13,5 +13,5 @@ Deno.serve(
       return !error;
     });
     return { updated: outcomes.filter(Boolean).length };
-  })
+  }),
 );

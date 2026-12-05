@@ -68,7 +68,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const autor = await usuarioDaSessao(req);
 
@@ -88,7 +88,7 @@ serve(async (req) => {
           422,
           CODIGOS.VALIDATION_ERROR,
           "Nenhum ciclo de inventário em andamento: informe `cycleId`.",
-          { ciclos_em_andamento: 0 }
+          { ciclos_em_andamento: 0 },
         );
       }
       cicloId = cicloAberto.id as string;
@@ -144,7 +144,7 @@ serve(async (req) => {
       for (const saldo of (saldos ?? []) as { produto_id: string; quantidade: number | null }[]) {
         sistemaPorProduto.set(
           saldo.produto_id,
-          (sistemaPorProduto.get(saldo.produto_id) ?? 0) + (saldo.quantidade ?? 0)
+          (sistemaPorProduto.get(saldo.produto_id) ?? 0) + (saldo.quantidade ?? 0),
         );
       }
 
@@ -163,7 +163,9 @@ serve(async (req) => {
           recontagem_necessaria: temDivergencia,
           contado_por: autor,
           data_contagem: agora,
-          observacoes: autor ? `Contagem via edge cycle-count (${autor})` : "Contagem via edge cycle-count",
+          observacoes: autor
+            ? `Contagem via edge cycle-count (${autor})`
+            : "Contagem via edge cycle-count",
           produtoId,
           sistema,
           contado,
@@ -173,8 +175,14 @@ serve(async (req) => {
 
       const { data: gravadas, error: erroInsert } = await supabase
         .from("inventario_contagens")
-        .insert(registros.map(({ produtoId: _p, sistema: _s, contado: _c, temDivergencia: _t, ...resto }) => resto))
-        .select("id, produto_id, quantidade_sistema, quantidade_contada, status, recontagem_necessaria");
+        .insert(
+          registros.map((
+            { produtoId: _p, sistema: _s, contado: _c, temDivergencia: _t, ...resto },
+          ) => resto),
+        )
+        .select(
+          "id, produto_id, quantidade_sistema, quantidade_contada, status, recontagem_necessaria",
+        );
       if (erroInsert) throw erroInsert;
 
       for (const gravada of gravadas ?? []) {
@@ -193,7 +201,7 @@ serve(async (req) => {
         nao_encontrados: naoEncontrados,
         contagens: resultado,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "cycle-count");

@@ -36,7 +36,7 @@ serve(async (req) => {
 
     console.log(
       "Iniciando previsão de demanda...",
-      produto_id ? `Produto: ${produto_id}` : "Todos os produtos"
+      produto_id ? `Produto: ${produto_id}` : "Todos os produtos",
     );
 
     // Buscar dados históricos de movimentações
@@ -56,7 +56,7 @@ serve(async (req) => {
         JSON.stringify({ previsoes: [], mensagem: "Nenhum produto encontrado" }),
         {
           headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        }
+        },
       );
     }
 
@@ -102,27 +102,31 @@ serve(async (req) => {
         const mov = metricas[p.id]?.total || 0;
         const giro = p.giro_mensal || 0;
         const base = mov > 0 ? Math.round(mov / 3) : giro;
-        const tendencia: "alta" | "estavel" | "baixa" =
-          p.curva_abc === "A" ? "alta" : p.curva_abc === "C" ? "baixa" : "estavel";
+        const tendencia: "alta" | "estavel" | "baixa" = p.curva_abc === "A"
+          ? "alta"
+          : p.curva_abc === "C"
+          ? "baixa"
+          : "estavel";
         return {
           produto_id: p.id,
           produto_nome: p.nome,
           demanda_prevista: base,
           tendencia,
           confianca: mov > 0 ? 70 : 45,
-          recomendacao:
-            base > giro * 1.2
-              ? "Aumentar estoque de segurança"
-              : base < giro * 0.8
-              ? "Reduzir compras no próximo ciclo"
-              : "Manter níveis atuais",
+          recomendacao: base > giro * 1.2
+            ? "Aumentar estoque de segurança"
+            : base < giro * 0.8
+            ? "Reduzir compras no próximo ciclo"
+            : "Manter níveis atuais",
         } as PrevisaoDemanda;
       }),
       resumo: "Previsão heurística baseada em histórico e curva ABC (IA indisponível).",
     });
 
     // Chamar Lovable AI para análise
-    const aiResponse = await fetchExterno("https://ai.gateway.lovable.dev/v1/chat/completions", { servico: "openai", timeoutMs: 15000,
+    const aiResponse = await fetchExterno("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      servico: "openai",
+      timeoutMs: 15000,
       method: "POST",
       headers: {
         Authorization: `Bearer ${lovableApiKey}`,
@@ -151,7 +155,8 @@ Responda SEMPRE em formato JSON válido com a estrutura:
           },
           {
             role: "user",
-            content: `Analise a demanda dos seguintes produtos dos últimos 3 meses e preveja a demanda para o próximo mês:
+            content:
+              `Analise a demanda dos seguintes produtos dos últimos 3 meses e preveja a demanda para o próximo mês:
 
 ${JSON.stringify(produtosContext, null, 2)}
 
@@ -181,7 +186,7 @@ Forneça previsões e recomendações práticas.`,
           resumo: fb.resumo,
           periodo: { inicio: dataInicio.toISOString(), fim: new Date().toISOString() },
         }),
-        { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+        { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
       );
     }
 
@@ -239,7 +244,7 @@ Forneça previsões e recomendações práticas.`,
       }),
       {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      }
+      },
     );
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Erro desconhecido";
@@ -252,7 +257,7 @@ Forneça previsões e recomendações práticas.`,
       {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
         status: 500,
-      }
+      },
     );
   }
 });

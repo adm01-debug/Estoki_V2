@@ -32,14 +32,18 @@ serve(async (req) => {
 
   try {
     const formulario = await req.formData().catch(() => null);
-    if (!formulario) return semValidacao(req, { campo: "file" }, "Envie multipart/form-data com o campo `file`.");
+    if (!formulario) {
+      return semValidacao(req, { campo: "file" }, "Envie multipart/form-data com o campo `file`.");
+    }
     const arquivo = formulario.get("file");
-    if (!(arquivo instanceof File)) return semValidacao(req, { campo: "file" }, "Campo `file` ausente ou inválido.");
+    if (!(arquivo instanceof File)) {
+      return semValidacao(req, { campo: "file" }, "Campo `file` ausente ou inválido.");
+    }
     if (!TIPOS.has(arquivo.type)) {
       return semValidacao(
         req,
         { tipos_aceitos: [...TIPOS] },
-        `Tipo não aceito: ${arquivo.type || "desconhecido"}.`
+        `Tipo não aceito: ${arquivo.type || "desconhecido"}.`,
       );
     }
     if (arquivo.size > MAX_BYTES) {
@@ -53,13 +57,16 @@ serve(async (req) => {
 
     const pastaInformada = String(formulario.get("folder") ?? "").replace(/[^a-zA-Z0-9/_-]/g, "");
     const autor = (await usuarioDaSessao(req)) ?? "anonimo";
-    const caminho = [pastaInformada.replace(/^\/+|\/+$/g, "") || autor, `${Date.now()}-${limparNome(arquivo.name)}`]
+    const caminho = [
+      pastaInformada.replace(/^\/+|\/+$/g, "") || autor,
+      `${Date.now()}-${limparNome(arquivo.name)}`,
+    ]
       .filter(Boolean)
       .join("/");
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const { error: erroUpload } = await supabase.storage
@@ -78,7 +85,7 @@ serve(async (req) => {
         tamanho_bytes: arquivo.size,
         tipo: arquivo.type,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "upload-image");

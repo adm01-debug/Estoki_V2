@@ -9,8 +9,8 @@ const corsHeaders = {
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const SUPABASE_ANON_KEY =
-  Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
+const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ??
+  Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
 
 const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
@@ -29,7 +29,9 @@ function pct(sorted: number[], q: number) {
   return Math.round(sorted[Math.floor(sorted.length * q)] ?? 0);
 }
 
-async function requireAdmin(req: Request): Promise<{ ok: boolean; userId?: string; error?: string }> {
+async function requireAdmin(
+  req: Request,
+): Promise<{ ok: boolean; userId?: string; error?: string }> {
   const authHeader = req.headers.get("Authorization") ?? "";
   const token = authHeader.replace(/^Bearer\s+/i, "");
   if (!token) return { ok: false, error: "Missing bearer token" };
@@ -80,12 +82,11 @@ Deno.serve(async (req) => {
       .map((r) => r.duration_ms ?? 0)
       .filter((d) => d > 0)
       .sort((a, b) => a - b);
-    const avg =
-      durations.length > 0
-        ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length)
-        : 0;
+    const avg = durations.length > 0
+      ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length)
+      : 0;
     const errorRows = rows.filter(
-      (r) => r.severity === "error" || r.severity === "critical" || !!r.error_message
+      (r) => r.severity === "error" || r.severity === "critical" || !!r.error_message,
     );
 
     const perOperation: Record<
@@ -102,7 +103,9 @@ Deno.serve(async (req) => {
         durations: [],
       });
       bucket.count += 1;
-      if (r.severity === "error" || r.severity === "critical" || r.error_message) bucket.errors += 1;
+      if (r.severity === "error" || r.severity === "critical" || r.error_message) {
+        bucket.errors += 1;
+      }
       if ((r.duration_ms ?? 0) > 0) bucket.durations.push(r.duration_ms ?? 0);
     }
     const topOperations = Object.entries(perOperation)
@@ -182,7 +185,7 @@ Deno.serve(async (req) => {
         },
         recentErrors,
       }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (e) {
     return erroInterno(req, e instanceof Error ? e.message : String(e), "backend-health");

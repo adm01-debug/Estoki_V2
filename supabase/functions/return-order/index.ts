@@ -14,12 +14,18 @@ serve(async (req) => {
     const raw = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
     const { tipo, pedido, produto, quantidade, motivo, descricao, sku, cliente, fornecedor } =
       (raw ?? {}) as Record<string, unknown>;
     if (!tipo || !pedido || !produto || !quantidade || !motivo) {
-      return semValidacao(req, { tipo: "obrigatorio", pedido: "obrigatorio", produto: "obrigatorio", quantidade: "obrigatorio", motivo: "obrigatorio" }, "Dados invalidos");
+      return semValidacao(req, {
+        tipo: "obrigatorio",
+        pedido: "obrigatorio",
+        produto: "obrigatorio",
+        quantidade: "obrigatorio",
+        motivo: "obrigatorio",
+      }, "Dados invalidos");
     }
     const { data: id, error } = await supabase.rpc("registrar_devolucao", {
       p_tipo: tipo,
@@ -33,7 +39,9 @@ serve(async (req) => {
       p_fornecedor: fornecedor ?? null,
     });
     if (error) return erroInterno(req, error, "return-order");
-    return new Response(JSON.stringify({ success: true, function: "return-order", id }), { headers });
+    return new Response(JSON.stringify({ success: true, function: "return-order", id }), {
+      headers,
+    });
   } catch (error) {
     return erroInterno(req, error, "return-order");
   }

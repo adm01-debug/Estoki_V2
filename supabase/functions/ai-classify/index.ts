@@ -13,8 +13,12 @@ serve(async (req) => {
     const corpo = await corpoValidado(req, AiClassifySchema);
     if (!corpo.ok) return corpo.resposta;
     const { text, categories } = corpo.data;
-    const prompt = `Classifique o seguinte texto em uma das categorias: ${categories.join(", ")}.\n\nTexto: "${text}"\n\nResponda apenas com o nome da categoria.`;
-    const response = await fetchExterno("https://api.openai.com/v1/chat/completions", { servico: "openai", timeoutMs: 15000,
+    const prompt = `Classifique o seguinte texto em uma das categorias: ${
+      categories.join(", ")
+    }.\n\nTexto: "${text}"\n\nResponda apenas com o nome da categoria.`;
+    const response = await fetchExterno("https://api.openai.com/v1/chat/completions", {
+      servico: "openai",
+      timeoutMs: 15000,
       method: "POST",
       headers: {
         Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}`,
@@ -30,7 +34,7 @@ serve(async (req) => {
     const category = data.choices?.[0]?.message?.content?.trim();
     return new Response(
       JSON.stringify({ category, confidence: categories.includes(category) ? 1 : 0 }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error) {
     return erroInterno(req, error, "ai-classify");

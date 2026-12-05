@@ -13,7 +13,9 @@ serve(async (req) => {
     const corpo = await corpoValidado(req, AiEmbeddingSchema);
     if (!corpo.ok) return corpo.resposta;
     const { text, model = "text-embedding-ada-002" } = corpo.data;
-    const response = await fetchExterno("https://api.openai.com/v1/embeddings", { servico: "openai", timeoutMs: 15000,
+    const response = await fetchExterno("https://api.openai.com/v1/embeddings", {
+      servico: "openai",
+      timeoutMs: 15000,
       method: "POST",
       headers: {
         Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}`,
@@ -27,7 +29,7 @@ serve(async (req) => {
         embedding: data.data?.[0]?.embedding,
         dimensions: data.data?.[0]?.embedding?.length,
       }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error) {
     return erroInterno(req, error, "ai-embedding");

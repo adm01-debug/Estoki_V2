@@ -15,7 +15,7 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
     const __raw = await req.json();
     const __v = validateInput(NfeProcessSchema, __raw);
@@ -30,10 +30,12 @@ serve(async (req) => {
       case "validate": {
         const errors = [];
         if (!nfe_data.emitente?.cnpj) errors.push("CNPJ do emitente obrigatório");
-        if (!nfe_data.destinatario?.cnpj && !nfe_data.destinatario?.cpf)
+        if (!nfe_data.destinatario?.cnpj && !nfe_data.destinatario?.cpf) {
           errors.push("CPF/CNPJ do destinatário obrigatório");
-        if (!nfe_data.itens || nfe_data.itens.length === 0)
+        }
+        if (!nfe_data.itens || nfe_data.itens.length === 0) {
           errors.push("Pelo menos 1 item obrigatório");
+        }
 
         result = { valid: errors.length === 0, errors };
         break;
@@ -66,7 +68,9 @@ serve(async (req) => {
 
       case "generate": {
         const nfeId = crypto.randomUUID();
-        const chaveAcesso = `35${new Date().toISOString().slice(0, 7).replace("-", "")}${nfe_data.emitente?.cnpj || "00000000000000"}55001${String(nfeId).substring(0, 9)}1${String(Math.random()).substring(2, 11)}`;
+        const chaveAcesso = `35${new Date().toISOString().slice(0, 7).replace("-", "")}${
+          nfe_data.emitente?.cnpj || "00000000000000"
+        }55001${String(nfeId).substring(0, 9)}1${String(Math.random()).substring(2, 11)}`;
 
         const { data: nfe, error } = await supabase
           // Nao existe tabela `nfe`: o documento autorizado vira registro em
@@ -107,9 +111,12 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
-    });
+    return new Response(
+      JSON.stringify({ error: error instanceof Error ? error.message : String(error) }),
+      {
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        status: 400,
+      },
+    );
   }
 });
