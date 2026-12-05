@@ -45,6 +45,15 @@ Deno.serve(async (req) => {
       });
     if (erroUpload) throw erroUpload;
 
+    if (falhas.length > 0) {
+      // Backup parcial nao e backup: o job precisa falhar para alguem ver.
+      return erroInterno(
+        req,
+        new Error("tabelas sem copia: " + falhas.join("; ")),
+        "backup-database",
+      );
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
@@ -56,9 +65,13 @@ Deno.serve(async (req) => {
       }),
       {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      }
+      },
     );
   } catch (error) {
-    return erroInterno(req, error instanceof Error ? error.message : String(error), "backup-database");
+    return erroInterno(
+      req,
+      error instanceof Error ? error.message : String(error),
+      "backup-database",
+    );
   }
 });
