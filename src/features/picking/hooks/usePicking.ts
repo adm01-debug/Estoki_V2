@@ -50,6 +50,11 @@ export function usePicking(options?: { enableRealtime?: boolean }) {
     // A filial entra na chave: sem isso a troca serve o cache da filial anterior.
     queryKey: ["picking-tasks", filialAtual],
     queryFn: () => pickingService.getTasks(filialAtual),
+    // F358: fila operacional. O realtime so liga com `enableRealtime` (a tela de
+    // picking nao liga), entao sem estes dois gatilhos a fila ficava congelada
+    // nos 5 min de `staleTime` global e duas pessoas pegavam a mesma tarefa.
+    refetchOnWindowFocus: true,
+    refetchInterval: 30_000,
   });
 
   const updateTaskStatus = useMutation({
