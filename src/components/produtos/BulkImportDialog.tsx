@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Upload, Download, FileText, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useProdutos } from "@/hooks/useProdutos";
+import { csvParaObjetos, type ProdutoImportado } from "@/lib/csv";
 
 export function BulkImportDialog() {
   const [file, setFile] = useState<File | null>(null);
@@ -48,26 +49,15 @@ export function BulkImportDialog() {
 
     try {
       const text = await file.text();
-      const lines = text.split("\n");
-      const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
-
-      const data = lines
-        .slice(1)
-        .filter((l) => l.trim())
-        .map((line) => {
-          const values = line.split(",");
-          const obj: any = {};
-          headers.forEach((header, index) => {
-            let val: any = values[index]?.trim();
-            if (
-              ["estoque_minimo", "estoque_maximo", "ponto_pedido", "peso_unitario"].includes(header)
-            ) {
-              val = val ? parseFloat(val) : 0;
-            }
-            obj[header] = val;
-          });
-          return obj;
-        });
+      // F128: `split(",")` trocava coluna em nome com virgula e perdia linha com CRLF/BOM.
+      // O parser respeita aspas, CRLF, BOM e `;` do Excel pt-BR.
+      const numericas = ["estoque_minimo", "estoque_maximo", "ponto_pedido", "peso_unitario"];
+      const data = csvParaObjetos<ProdutoImportado>(text, (coluna, valor) => {
+        if (!numericas.includes(coluna)) return valor;
+        // Virgula decimal do Excel pt-BR vira ponto so nas colunas numericas.
+        const numero = parseFloat(valor.replace(",", "."));
+        return Number.isFinite(numero) ? numero : 0;
+      });
 
       if (data.length === 0) throw new Error("Arquivo vazio ou sem dados válidos.");
 
