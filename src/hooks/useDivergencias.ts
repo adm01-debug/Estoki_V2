@@ -171,35 +171,55 @@ export function useDivergencias(diasIniciais: number = 30): UseDivergenciasRetur
       setAlertaLoading(true);
 
       try {
-        const data = await invokeFn<Record<string, unknown>, { email?: string; mensagem?: string }>(
-          "alerta-divergencia-fornecedor",
-          {
-            fornecedor,
-            divergencias: divergenciasDoFornecedor.map((d) => ({
-              lote: d.numero_lote,
-              produto: d.produto_nome,
-              pedido: d.quantidade_pedida,
-              recebido: d.quantidade_recebida,
-              diferenca: d.diferenca,
-              tipo: d.tipo,
-              data: d.data_conferencia,
-            })),
-            metricas: {
-              total: divergenciasDoFornecedor.length,
-              faltas: divergenciasDoFornecedor.filter((d) => d.tipo === "falta").length,
-              sobras: divergenciasDoFornecedor.filter((d) => d.tipo === "sobra").length,
-              valorTotal: divergenciasDoFornecedor.reduce((acc, d) => acc + d.diferenca, 0),
-            },
-          }
-        );
+        const data = await invokeFn<
+          Record<string, unknown>,
+          { email?: string; mensagem?: string; emailsEnviados?: string[]; falhasEmail?: unknown }
+        >("alerta-divergencia-fornecedor", {
+          fornecedor,
+          divergencias: divergenciasDoFornecedor.map((d) => ({
+            lote: d.numero_lote,
+            produto: d.produto_nome,
+            pedido: d.quantidade_pedida,
+            recebido: d.quantidade_recebida,
+            diferenca: d.diferenca,
+            tipo: d.tipo,
+            data: d.data_conferencia,
+          })),
+          metricas: {
+            total: divergenciasDoFornecedor.length,
+            faltas: divergenciasDoFornecedor.filter((d) => d.tipo === "falta").length,
+            sobras: divergenciasDoFornecedor.filter((d) => d.tipo === "sobra").length,
+            valorTotal: divergenciasDoFornecedor.reduce((acc, d) => acc + d.diferenca, 0),
+          },
+        });
 
-        toast.success(`Alerta enviado para ${fornecedor}`);
+        // A function responde sucesso da ANALISE; o e-mail so saiu se o fornecedor aparece em
+        // emailsEnviados. Antes a UI dizia "enviado" sem nada ter sido enviado.
+        const enviados = Array.isArray(data?.emailsEnviados)
+          ? (data.emailsEnviados as string[])
+          : [];
+        const falhas = Array.isArray(data?.falhasEmail)
+          ? (data.falhasEmail as Array<{ fornecedor: string; motivo: string }>)
+          : [];
+        const saiu = enviados.includes(fornecedor);
+        const falha = falhas.find((f) => f.fornecedor === fornecedor);
+
+        if (saiu) {
+          toast.success(`Alerta enviado por e-mail para ${fornecedor}`);
+        } else {
+          toast.warning(
+            falha
+              ? `Alerta registrado, mas nenhum e-mail saiu para ${fornecedor}: ${falha.motivo}`
+              : `Alerta registrado. Nenhum e-mail enviado para ${fornecedor}.`
+          );
+        }
 
         return {
-          enviado: true,
+          enviado: saiu,
           fornecedor,
-          email: data?.email,
-          mensagem: data?.mensagem || "Alerta enviado com sucesso",
+          mensagem: saiu
+            ? "Alerta enviado por e-mail com sucesso"
+            : falha?.motivo || "Alerta registrado no sistema, sem envio de e-mail",
         };
       } catch (err) {
         const mensagem = err instanceof Error ? err.message : "Erro ao enviar alerta";
