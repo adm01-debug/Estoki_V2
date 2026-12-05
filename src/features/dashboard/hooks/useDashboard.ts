@@ -99,8 +99,6 @@ export const useDashboard = () => {
           triagensPendentes,
           entradasHoje,
           saidasHoje,
-          posicoesData,
-          itensParadosData,
           giroData,
         ] = await Promise.all([
           getCount(supabase.from("posicoes_estoque").select("id", { count: "exact", head: true })),
@@ -136,14 +134,6 @@ export const useDashboard = () => {
               .eq("status", "conferido")
               .gte("data_conferencia", inicioDoDiaISO)
           ),
-          supabase.from("posicoes_estoque").select("porta_palete, status").limit(2000),
-          supabase
-            .from("estoque_posicao")
-            .select(
-              "id, quantidade, data_entrada, posicoes_estoque(codigo), produtos(sku, nome, peso_unitario)"
-            )
-            .order("data_entrada", { ascending: true })
-            .limit(50),
           supabase
             .from("rastreamento_historico")
             .select("id")
@@ -154,31 +144,34 @@ export const useDashboard = () => {
         const taxaOcupacao =
           totalPosicoes > 0 ? Math.round((posicoesOcupadas / totalPosicoes) * 100) : 0;
 
-        const ppMap = new Map<string, { total: number; ocupado: number }>();
-        if (posicoesData.data) {
-          for (const pos of posicoesData.data) {
-            const pp = pos.porta_palete || "Sem PP";
-            if (!ppMap.has(pp)) ppMap.set(pp, { total: 0, ocupado: 0 });
-            const entry = ppMap.get(pp)!;
-            entry.total++;
-            if (pos.status === "ocupado") entry.ocupado++;
-          }
-        }
-        const ocupacaoPP: OcupacaoPP[] = Array.from(ppMap.entries()).map(
-          ([nome, { total, ocupado }]) => ({
-            nome,
-            total,
-            ocupado,
-            percentual: total > 0 ? Math.round((ocupado / total) * 100) : 0,
-          })
+        // F343: os graficos e o estoque parado vinham de paginas de dados (`.limit(2000)` sem
+        // ORDER BY e `.limit(50)`), entao divergiam do KPI por COUNT e "Itens Parados" saturava
+        // em 50. A agregacao agora e feita no banco por public.dashboard_agregados.
+        const { data: agregadosBrutos, error: erroAgregados } = await supabase.rpc(
+          "dashboard_agregados" as never,
+          { p_limite_porta_palete: 50, p_limite_itens_parados: 500 } as never
         );
+        if (erroAgregados) throw erroAgregados;
+        const agregados = (agregadosBrutos ?? {}) as {
+          ocupacao_porta_palete?: Array<{
+            nome: string;
+            total: number;
+            ocupado: number;
+            percentual: number;
+          }>;
+          distribuicao_status?: Array<{ name: string; value: number }>;
+          itens_parados_total?: number;
+          valor_parado_total?: number;
+          itens_parados?: ItemParado[];
+        };
 
-        const statusCount: Record<string, number> = {};
-        if (posicoesData.data) {
-          for (const pos of posicoesData.data) {
-            statusCount[pos.status] = (statusCount[pos.status] || 0) + 1;
-          }
-        }
+        const ocupacaoPP: OcupacaoPP[] = (agregados.ocupacao_porta_palete ?? []).map((pp) => ({
+          nome: pp.nome,
+          total: Number(pp.total),
+          ocupado: Number(pp.ocupado),
+          percentual: Number(pp.percentual),
+        }));
+
         const statusColors: Record<string, string> = {
           livre: "#22c55e",
           ocupado: "#3b82f6",
@@ -186,11 +179,11 @@ export const useDashboard = () => {
           reservado: "#f59e0b",
           manutencao: "#8b5cf6",
         };
-        const distribuicaoStatus: DistribuicaoStatus[] = Object.entries(statusCount).map(
-          ([name, value]) => ({
-            name: name.charAt(0).toUpperCase() + name.slice(1),
-            value,
-            color: statusColors[name] || "#6b7280",
+        const distribuicaoStatus: DistribuicaoStatus[] = (agregados.distribuicao_status ?? []).map(
+          (d) => ({
+            name: d.name.charAt(0).toUpperCase() + d.name.slice(1),
+            value: Number(d.value),
+            color: statusColors[d.name] || "#6b7280",
           })
         );
 
@@ -219,30 +212,7 @@ export const useDashboard = () => {
           movimentacoes7dias.push({ dia: diaLabel, entradas, saidas });
         }
 
-        const itensParados: ItemParado[] = [];
-        const trintaDiasAtras = new Date();
-        trintaDiasAtras.setDate(trintaDiasAtras.getDate() - 30);
-        if (itensParadosData.data) {
-          for (const item of itensParadosData.data) {
-            const dataEntrada = new Date(item.data_entrada);
-            if (dataEntrada < trintaDiasAtras) {
-              const diasParado = Math.floor(
-                (Date.now() - dataEntrada.getTime()) / (1000 * 60 * 60 * 24)
-              );
-              const prod = item.produtos as Record<string, unknown> | null;
-              const pos = item.posicoes_estoque as Record<string, unknown> | null;
-              itensParados.push({
-                id: item.id,
-                sku: (prod?.sku as string) || "N/A",
-                descricao: (prod?.nome as string) || "Sem descrição",
-                posicao: (pos?.codigo as string) || "N/A",
-                diasParado,
-                quantidade: item.quantidade,
-                valor: (item.quantidade || 0) * ((prod?.peso_unitario as number) || 0),
-              });
-            }
-          }
-        }
+        const itensParados: ItemParado[] = agregados.itens_parados ?? [];
 
         const totalMovimentacoes = giroData.data?.length || 0;
         const giroMedio =
@@ -252,8 +222,9 @@ export const useDashboard = () => {
           totalPosicoes,
           posicoesOcupadas,
           taxaOcupacao,
-          itensParados30dias: itensParados.length,
-          valorParado: itensParados.reduce((acc, i) => acc + i.valor, 0),
+          // Total exato vindo do banco: `itensParados` e so a primeira pagina da lista.
+          itensParados30dias: Number(agregados.itens_parados_total ?? 0),
+          valorParado: Number(agregados.valor_parado_total ?? 0),
           giroMedio,
           entradasHoje,
           saidasHoje,
