@@ -13,7 +13,7 @@ import { NovoCicloDialog } from "@/components/inventario/NovoCicloDialog";
 import { CicloCard } from "@/components/inventario/CicloCard";
 import { InventarioDashboardTab } from "@/components/inventario/InventarioDashboardTab";
 import { InventarioConfigTab } from "@/components/inventario/InventarioConfigTab";
-import { InventoryStats } from "@/features/inventory/components/cyclic/InventoryStats";
+import { CyclicInventoryStats } from "@/features/inventory/components/cyclic/CyclicInventoryStats";
 import { SelectionToolbar } from "@/features/inventory/components/cyclic/SelectionToolbar";
 import { InventoryFilters } from "@/features/inventory/components/cyclic/InventoryFilters";
 import { cn } from "@/lib/utils";
@@ -128,7 +128,7 @@ export default function InventarioCiclicoPage() {
               }
             />
 
-            <InventoryStats
+            <CyclicInventoryStats
               agendados={stats.agendados}
               emAndamento={stats.emAndamento}
               concluidos={stats.concluidos}

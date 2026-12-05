@@ -21,7 +21,7 @@ const Scanner = lazy(() => import("@/pages/Scanner"));
 const Produtos = lazy(() => import("@/pages/Produtos"));
 const Lotes = lazy(() => import("@/pages/Lotes"));
 const Posicoes = lazy(() => import("@/pages/Posicoes"));
-const InventarioCiclico = lazy(() => import("@/pages/InventarioCiclico"));
+const InventarioCiclico = lazy(() => import("@/features/inventory/pages/InventarioCiclico"));
 const InventarioCicloDetalhe = lazy(() => import("@/pages/InventarioCicloDetalhe"));
 const CurvaABC = lazy(() => import("@/features/analytics/pages/ABCAnalysisPage"));
 const OcupacaoVisual = lazy(() => import("@/pages/OcupacaoVisual"));
@@ -42,7 +42,7 @@ const DashboardTriador = lazy(() => import("@/features/quality/pages/DashboardTr
 const FormularioTriagem = lazy(() => import("@/features/quality/pages/FormularioTriagem"));
 const SetorConserto = lazy(() => import("@/pages/SetorConserto"));
 const QualityPage = lazy(() => import("@/pages/quality/QualityPage"));
-const InventoryPage = lazy(() => import("@/pages/inventory/InventoryPage"));
+const InventoryPage = lazy(() => import("@/features/inventory/pages/InventoryPage"));
 const StockMovementsPage = lazy(() => import("@/pages/inventory/StockMovementsPage"));
 
 export const wmsRoutes = (

@@ -1,19 +1,19 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar as CalendarIcon, Play, CheckCircle, Target } from "lucide-react";
 
-interface InventoryStatsProps {
+interface CyclicInventoryStatsProps {
   agendados: number;
   emAndamento: number;
   concluidos: number;
   acuracidadeMedia: number;
 }
 
-export function InventoryStats({
+export function CyclicInventoryStats({
   agendados,
   emAndamento,
   concluidos,
   acuracidadeMedia,
-}: InventoryStatsProps) {
+}: CyclicInventoryStatsProps) {
   const statCards = [
     {
       icon: CalendarIcon,
