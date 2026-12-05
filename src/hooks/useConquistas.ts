@@ -110,6 +110,7 @@ export function useConquistas() {
   const [definicoes, setDefinicoes] = useState<ConquistaDefinicao[]>([]);
   const [conquistasUsuario, setConquistasUsuario] = useState<ConquistaUsuario[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchConquistas = useCallback(async () => {
     try {
@@ -139,6 +140,9 @@ export function useConquistas() {
       }
     } catch (error) {
       if (import.meta.env.DEV) console.error("Erro ao carregar conquistas:", error);
+      // Erro engolido deixava a tela dizendo "0 conquistas", como se o operador nunca
+      // tivesse ganhado nenhuma (F341).
+      setError(error instanceof Error ? error.message : "Falha ao carregar conquistas");
     } finally {
       setLoading(false);
     }
@@ -170,6 +174,7 @@ export function useConquistas() {
   return {
     conquistas,
     loading,
+    error,
     refetch: fetchConquistas,
     desbloqueados,
     pontosTotal,

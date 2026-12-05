@@ -37,6 +37,7 @@ export function useStreaks() {
   const [streak, setStreak] = useState<StreakUsuario | null>(null);
   const [historico, setHistorico] = useState<StreakHistorico[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchStreak = useCallback(async () => {
     if (!user?.id) {
@@ -65,6 +66,9 @@ export function useStreaks() {
       setHistorico(historicoData || []);
     } catch (error) {
       if (import.meta.env.DEV) console.error("Erro ao carregar streak:", error);
+      // Sem isso uma falha de RLS/rede aparecia como streak zerado, como se o operador
+      // tivesse perdido a sequencia (F341).
+      setError(error instanceof Error ? error.message : "Falha ao carregar streak");
     } finally {
       setLoading(false);
     }
@@ -124,6 +128,7 @@ export function useStreaks() {
     streak,
     historico,
     loading,
+    error,
     registrarCheckin,
     refetch: fetchStreak,
     streakAtual: streak?.streak_atual || 0,
