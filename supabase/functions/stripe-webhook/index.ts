@@ -1,19 +1,44 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
 import { semValidacao, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import {
+  SegredoAusente,
+  assinaturaRecusada,
+  exigirSegredo,
+  semSegredoConfigurado,
+  verificarHmacSha256,
+} from "../_shared/webhooks.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
 
-  const semSessao = await exigirSessao(req);
-  if (semSessao) return semSessao;
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
   try {
-    const raw = await req.json().catch(() => ({}));
+    // F665: webhook de entrada nao pode depender de sessao de usuario -- quem chama e a Stripe.
+    // A autenticacao e a assinatura HMAC sobre `timestamp + corpo bruto`, com segredo proprio.
+    let segredo: string;
+    try {
+      segredo = exigirSegredo("STRIPE_WEBHOOK_SECRET");
+    } catch (e) {
+      if (e instanceof SegredoAusente) return semSegredoConfigurado(req, e);
+      throw e;
+    }
+
+    // Ler como texto antes do parse: reserializar o JSON invalida a assinatura legitima.
+    const corpoBruto = await req.text();
+    const assinatura = await verificarHmacSha256(req, corpoBruto, segredo);
+    if (!assinatura.ok) return assinaturaRecusada(req, assinatura);
+
+    const raw = (() => {
+      try {
+        return JSON.parse(corpoBruto);
+      } catch {
+        return {};
+      }
+    })();
     const v = validateInput(GenericPayloadSchema, raw);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const supabase = createClient(
