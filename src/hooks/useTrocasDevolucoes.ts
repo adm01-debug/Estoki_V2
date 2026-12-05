@@ -160,13 +160,24 @@ export function useTrocasDevolucoes() {
       // `.select("id")` + exigirLinhaAfetada: UPDATE barrado pela RLS afeta 0 linhas e
       // volta sem erro, e o codigo seguia reescrevendo o estado local e disparando
       // "Status atualizado" sem ter gravado nada.
-      const resultado = await supabase
+      // F141: guarda de concorrencia. Sem o filtro de `status`, dois analistas que abrissem o
+      // mesmo card e decidissem ao mesmo tempo se sobrescreviam -- o segundo "vencia" calado e
+      // a resolucao do primeiro sumia. Agora o UPDATE so pega linha que ainda esta no estado
+      // que o usuario viu, e `exigirLinhaAfetada` transforma "0 linhas" em erro visivel.
+      const statusAnterior = registros.find((r) => r.id === id)?.status;
+      let consulta = supabase
         .from("trocas_devolucoes")
         .update(updates as TablesUpdate<"trocas_devolucoes">)
-        .eq("id", id)
-        .select("id");
+        .eq("id", id);
+      if (statusAnterior) consulta = consulta.eq("status", statusAnterior);
+      const resultado = await consulta.select("id");
 
-      exigirLinhaAfetada(resultado, `mudar o status para ${status}`);
+      exigirLinhaAfetada(
+        resultado,
+        statusAnterior
+          ? `mudar o status de ${statusAnterior} para ${status} (alguem ja moveu este registro)`
+          : `mudar o status para ${status}`
+      );
 
       setRegistros((prev) =>
         prev.map((r) =>
