@@ -106,7 +106,7 @@ export const fabActions: NavItem[] = [
   { path: "/scanner", icon: QrCode, label: "Scanner" },
   { path: "/triagem", icon: Search, label: "Triagem" },
   { path: "/picking", icon: ListTodo, label: "Picking" },
-  { path: "/movimentacao", icon: ArrowLeftRight, label: "Movimentar" },
+  { path: "/inventory/movements", icon: ArrowLeftRight, label: "Movimentar" },
 ];
 
 export const sidebarMainItems: NavItem[] = [
@@ -171,7 +171,12 @@ export const sidebarGroups: SidebarGroup[] = [
     label: "Movimentação",
     icon: ArrowLeftRight,
     items: [
-      { path: "/movimentacao", icon: ArrowLeftRight, label: "Movimentação" },
+      {
+        path: "/inventory/movements",
+        icon: ArrowLeftRight,
+        label: "Movimentação",
+        allowedRoles: ["admin", "supervisor"],
+      },
       { path: "/armazenamento", icon: Building2, label: "Armazenamento" },
       { path: "/picking", icon: ListTodo, label: "Picking" },
       { path: "/putaway", icon: Package, label: "Putaway" },
