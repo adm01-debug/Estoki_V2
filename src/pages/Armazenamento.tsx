@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { SEO } from "@/components/common/SEO";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -29,10 +29,28 @@ import { ArmazenamentoItemCard } from "@/components/armazenamento/ArmazenamentoI
 import { SugestaoCard } from "@/components/armazenamento/SugestaoCard";
 import { WarehouseVisualMap } from "@/components/armazenamento/WarehouseVisualMap";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { mapearTarefasArmazenagem, TarefaArmazenagem } from "@/lib/filaArmazenagem";
 import { useFilialAtual } from "@/contexts/TenantContext";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+const QRScanner = lazy(() =>
+  import("@/components/scanner/QRScanner").then((m) => ({ default: m.QRScanner }))
+);
+
+const formatarTempo = (ms: number) => {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = String(Math.floor(total / 3600)).padStart(2, "0");
+  const m = String(Math.floor((total % 3600) / 60)).padStart(2, "0");
+  const s = String(total % 60).padStart(2, "0");
+  return `${h}:${m}:${s}`;
+};
 
 const ArmazenamentoPage = () => {
   const navigate = useNavigate();
@@ -49,7 +67,15 @@ const ArmazenamentoPage = () => {
   } | null>(null);
   const [blindMode, setBlindMode] = useState(false);
   const [startTime] = useState(Date.now());
+  const [agora, setAgora] = useState(Date.now());
+  const [scannerAberto, setScannerAberto] = useState(false);
   const [queue, setQueue] = useState<TarefaArmazenagem[]>([]);
+
+  // Cronometro honesto: so avanca enquanto a pagina esta aberta.
+  useEffect(() => {
+    const id = setInterval(() => setAgora(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   const [item, setItem] = useState<ItemArmazenar>({
     id: searchParams.get("itemId") || "",
@@ -143,6 +169,21 @@ const ArmazenamentoPage = () => {
   }, [sugestoes]);
 
   const ruasDisponiveis = Object.keys(posicoesAgrupadas).sort();
+
+  // Saldos reais da posicao escolhida, para a auditoria de capacidade.
+  const lotesNaPosicao = useMemo(() => {
+    if (!posicaoSelecionada) return [];
+    const posicao = (Array.isArray(posicoes) ? posicoes : []).find(
+      (p) => p.id === posicaoSelecionada.id
+    );
+    return posicao?.saldos ?? [];
+  }, [posicoes, posicaoSelecionada]);
+
+  const capacidadeExcedida = useMemo(() => {
+    const capacidade = posicaoSelecionada?.capacidade_kg;
+    if (!capacidade || capacidade <= 0) return false;
+    return item.peso * item.quantidade > capacidade;
+  }, [posicaoSelecionada, item.peso, item.quantidade]);
 
   const handleConfirmarArmazenamento = async () => {
     if (!posicaoSelecionada) return;
@@ -241,7 +282,7 @@ const ArmazenamentoPage = () => {
               <p className="text-[10px] font-bold text-muted-foreground uppercase">
                 Tempo Decorrido
               </p>
-              <p className="font-mono text-lg font-bold">00:04:12</p>
+              <p className="font-mono text-lg font-bold">{formatarTempo(agora - startTime)}</p>
             </div>
             <div className="px-4 text-center">
               <p className="text-[10px] font-bold text-muted-foreground uppercase">Itens na Fila</p>
@@ -301,29 +342,53 @@ const ArmazenamentoPage = () => {
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center gap-2 text-sm font-bold">
                     <PackageCheck className="h-4 w-4 text-blue-600" /> Auditoria de Capacidade
-                    (Real-time)
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4 pt-2">
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase">
-                      <span>Volume (m³)</span>
-                      <span className="text-blue-600">Disponível: 1.45m³</span>
-                    </div>
-                    <Progress value={15} className="h-2 bg-blue-100" />
+                <CardContent className="space-y-3 pt-2">
+                  <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase">
+                    <span>Lotes já armazenados</span>
+                    <span className="text-blue-600">{lotesNaPosicao.length}</span>
                   </div>
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase">
-                      <span>Resistência de Piso (kg)</span>
-                      <span className="text-green-600">Seguro</span>
+                  {lotesNaPosicao.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">Posição livre, sem estoque.</p>
+                  ) : (
+                    <div className="space-y-1">
+                      {lotesNaPosicao.map((saldo) => (
+                        <div key={saldo.id} className="flex justify-between gap-2 text-xs">
+                          <span className="truncate">
+                            {saldo.produto?.nome ?? saldo.produto_id}
+                          </span>
+                          <span className="shrink-0 font-mono font-bold">
+                            {saldo.quantidade} un
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                    <Progress value={21} className="h-2 bg-green-100" />
+                  )}
+                  <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase">
+                    <span>Capacidade (kg)</span>
+                    <span className={capacidadeExcedida ? "text-destructive" : "text-green-600"}>
+                      {posicaoSelecionada.capacidade_kg
+                        ? `${posicaoSelecionada.capacidade_kg} kg`
+                        : "não cadastrada"}
+                    </span>
                   </div>
+                  {capacidadeExcedida && (
+                    <div className="flex gap-2 rounded border border-destructive/40 bg-destructive/10 p-2 text-[10px] text-destructive">
+                      <AlertTriangle className="h-3 w-3 shrink-0" />
+                      <span>
+                        O peso estimado do item ({item.peso} kg × {item.quantidade} un ={" "}
+                        {(item.peso * item.quantidade).toFixed(1)} kg) passa da capacidade desta
+                        posição.
+                      </span>
+                    </div>
+                  )}
                   <div className="mt-2 flex gap-2 rounded border bg-slate-50 p-2 text-[10px] text-muted-foreground">
                     <Info className="h-3 w-3 shrink-0 text-primary" />
                     <span>
-                      Esta posição é dedicada para a família: <b>{item.descricao.split(" ")[0]}</b>.
-                      Compatibilidade 100%.
+                      Posição <b>{posicaoSelecionada.codigo}</b> · tipo{" "}
+                      <b>{posicaoSelecionada.tipo}</b>
+                      {posicaoSelecionada.zona ? ` · zona ${posicaoSelecionada.zona}` : ""}
                     </span>
                   </div>
                 </CardContent>
@@ -424,16 +489,7 @@ const ArmazenamentoPage = () => {
                   variant="outline"
                   size="lg"
                   className={`h-14 flex-1 border-2 text-lg font-bold transition-all md:w-56 ${scannedPosicao === posicaoSelecionada.codigo ? "border-green-600 bg-green-500 text-white shadow-lg shadow-green-200" : "hover:border-primary/50"}`}
-                  onClick={() => {
-                    toast({ title: "Scanner Ativado" });
-                    setTimeout(() => {
-                      setScannedPosicao(posicaoSelecionada.codigo);
-                      toast({
-                        title: "Check-in Realizado! ✅",
-                        description: "O endereço confere com a sugestão do WMS.",
-                      });
-                    }, 800);
-                  }}
+                  onClick={() => setScannerAberto(true)}
                 >
                   <QrCode className="mr-2 h-6 w-6" />
                   {scannedPosicao === posicaoSelecionada.codigo ? "Validado" : "Scanear Bin"}
@@ -459,6 +515,47 @@ const ArmazenamentoPage = () => {
           </div>
         </div>
       </div>
+
+      <Dialog open={scannerAberto} onOpenChange={setScannerAberto}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Conferir endereço</DialogTitle>
+            <DialogDescription>
+              Aponte a câmera para a etiqueta da posição {posicaoSelecionada?.codigo}.
+            </DialogDescription>
+          </DialogHeader>
+          <Suspense
+            fallback={
+              <div className="flex justify-center py-8">
+                <Loader2 className="h-6 w-6 animate-spin" />
+              </div>
+            }
+          >
+            <QRScanner
+              onScan={(texto) => {
+                const codigo = texto.trim();
+                setScannedPosicao(codigo);
+                setScannerAberto(false);
+                const confere = codigo === posicaoSelecionada?.codigo;
+                toast({
+                  title: confere ? "Endereço conferido" : "Endereço diferente",
+                  description: confere
+                    ? `${codigo} confere com a sugestão do WMS.`
+                    : `Você está em ${codigo}, a sugestão era ${posicaoSelecionada?.codigo}.`,
+                  variant: confere ? undefined : "destructive",
+                });
+              }}
+              onError={(mensagem) =>
+                toast({
+                  title: "Falha no leitor",
+                  description: mensagem,
+                  variant: "destructive",
+                })
+              }
+            />
+          </Suspense>
+        </DialogContent>
+      </Dialog>
     </AppLayout>
   );
 };
