@@ -236,7 +236,7 @@ export const sidebarGroups: SidebarGroup[] = [
         label: "Inventário Geral",
         allowedRoles: ["admin", "supervisor"],
       },
-      { path: "/inventario", icon: Zap, label: "Inventário Cíclico" },
+      { path: "/inventory", icon: Zap, label: "Inventário Cíclico" },
       {
         path: "/inventory/movements",
         icon: ArrowLeftRight,
