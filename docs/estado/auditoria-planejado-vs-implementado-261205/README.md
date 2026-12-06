@@ -6,19 +6,19 @@ A auditoria só leu: nada foi alterado no código, no banco ou no deploy. O esta
 
 ## Como ler
 
-| Arquivo | Escopo | Itens |
-|---|---|---|
-| `A1-plano300-onda1.md` | Plano 300 etapas, onda 1 (segurança e perda de dado), etapas 001–131 | 131 |
-| `A2-plano300-ondas2a8.md` | Plano 300 etapas, ondas 2–8 (132–300) e "Achados novos" | 169 |
-| `B1-plano190.md` | Plano 190 etapas (front-end e contratos das edges) | 190 |
-| `B2-plano200.md` | Plano 200 etapas (UX e navegação) | 200 |
-| `C1-backlog-F.md` | Backlog de achados sem etapa (F###, `docs/qa/09`) e F670 | 338 |
-| `C2-pendencias-auditorias.md` | `docs/pendencias/*`, auditorias pontuais, AUD28, `.lovable`, `.qa-report` | 481 |
-| `D1-modulos-negocio.md` | 24 módulos de negócio e regras de negócio transversais | 486 |
-| `D2-transversais.md` | Plataforma, segurança, qualidade, observabilidade, governança e afirmações do AGENTS.md | 633 |
-| `E-varredura-codigo.md` | Varredura reversa do código: rotas, telas, botões, edges, crons, stubs | 458 |
-| `F-banco-producao.md` | Banco de produção × repositório (tabelas, colunas, RLS, funções, triggers, crons, extensões, lints, ledger) | 14 |
-| `verificacao-achados-criticos.md` | Verificação adversarial dos 16 achados mais graves | 16 |
+| Arquivo                           | Escopo                                                                                                      | Itens |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----- |
+| `A1-plano300-onda1.md`            | Plano 300 etapas, onda 1 (segurança e perda de dado), etapas 001–131                                        | 131   |
+| `A2-plano300-ondas2a8.md`         | Plano 300 etapas, ondas 2–8 (132–300) e "Achados novos"                                                     | 169   |
+| `B1-plano190.md`                  | Plano 190 etapas (front-end e contratos das edges)                                                          | 190   |
+| `B2-plano200.md`                  | Plano 200 etapas (UX e navegação)                                                                           | 200   |
+| `C1-backlog-F.md`                 | Backlog de achados sem etapa (F###, `docs/qa/09`) e F670                                                    | 338   |
+| `C2-pendencias-auditorias.md`     | `docs/pendencias/*`, auditorias pontuais, AUD28, `.lovable`, `.qa-report`                                   | 481   |
+| `D1-modulos-negocio.md`           | 24 módulos de negócio e regras de negócio transversais                                                      | 486   |
+| `D2-transversais.md`              | Plataforma, segurança, qualidade, observabilidade, governança e afirmações do AGENTS.md                     | 633   |
+| `E-varredura-codigo.md`           | Varredura reversa do código: rotas, telas, botões, edges, crons, stubs                                      | 458   |
+| `F-banco-producao.md`             | Banco de produção × repositório (tabelas, colunas, RLS, funções, triggers, crons, extensões, lints, ledger) | 14    |
+| `verificacao-achados-criticos.md` | Verificação adversarial dos 16 achados mais graves                                                          | 16    |
 
 Vocabulário de status: `NAO_IMPLEMENTADO` · `INICIADO` · `PARCIAL` · `COM_FALHA` · `IMPLEMENTADO` · `OBSOLETO` · `NAO_VERIFICAVEL`. Cada linha cita evidência `arquivo:linha` no HEAD.
 
@@ -28,26 +28,26 @@ Vocabulário de status: `NAO_IMPLEMENTADO` · `INICIADO` · `PARCIAL` · `COM_FA
 
 **3.100 vereditos** em 10 frentes. Há sobreposição entre fontes: o mesmo defeito pode aparecer no plano 300, no backlog F e na varredura. Por isso estes números medem cobertura dos planos, não contam defeitos únicos.
 
-| Frente | Impl. | Parcial | Não impl. | Iniciado | Com falha | Não verif. | Obsoleto | Total |
-|---|---|---|---|---|---|---|---|---|
-| A1 plano 300 onda 1 | 65 | 39 | 15 | 0 | 7 | 3 | 2 | 131 |
-| A2 plano 300 ondas 2–8 | 97 | 20 | 42 | 0 | 1 | 2 | 7 | 169 |
-| B1 plano 190 | 40 | 79 | 65 | 0 | 3 | 0 | 3 | 190 |
-| B2 plano 200 | 108 | 29 | 52 | 0 | 6 | 0 | 5 | 200 |
-| C1 backlog F | 84 | 78 | 2 | 0 | 165 | 5 | 4 | 338 |
-| C2 pendências | 42 | 106 | 132 | 0 | 7 | 48 | 146 | 481 |
-| D1 módulos | 115 | 215 | 69 | 29 | 23 | 15 | 20 | 486 |
-| D2 transversais | 28 | 331 | 123 | 0 | 41 | 59 | 51 | 633 |
-| E varredura | 61 | 173 | 124 | 27 | 63 | 6 | 4 | 458 |
-| F banco | 0 | 5 | 2 | 1 | 2 | 4 | 0 | 14 |
-| **Total** | **640** | **1.075** | **626** | **57** | **318** | **142** | **242** | **3.100** |
+| Frente                 | Impl.   | Parcial   | Não impl. | Iniciado | Com falha | Não verif. | Obsoleto | Total     |
+| ---------------------- | ------- | --------- | --------- | -------- | --------- | ---------- | -------- | --------- |
+| A1 plano 300 onda 1    | 65      | 39        | 15        | 0        | 7         | 3          | 2        | 131       |
+| A2 plano 300 ondas 2–8 | 97      | 20        | 42        | 0        | 1         | 2          | 7        | 169       |
+| B1 plano 190           | 40      | 79        | 65        | 0        | 3         | 0          | 3        | 190       |
+| B2 plano 200           | 108     | 29        | 52        | 0        | 6         | 0          | 5        | 200       |
+| C1 backlog F           | 84      | 78        | 2         | 0        | 165       | 5          | 4        | 338       |
+| C2 pendências          | 42      | 106       | 132       | 0        | 7         | 48         | 146      | 481       |
+| D1 módulos             | 115     | 215       | 69        | 29       | 23        | 15         | 20       | 486       |
+| D2 transversais        | 28      | 331       | 123       | 0        | 41        | 59         | 51       | 633       |
+| E varredura            | 61      | 173       | 124       | 27       | 63        | 6          | 4        | 458       |
+| F banco                | 0       | 5         | 2         | 1        | 2         | 4          | 0        | 14        |
+| **Total**              | **640** | **1.075** | **626**   | **57**   | **318**   | **142**    | **242**  | **3.100** |
 
 **Abertos** (tudo menos implementado e obsoleto): **2.218**.
 
 **% concluído por módulo de negócio** (fonte D1, conta também o que já estava implementado em 29/11):
 
-| ≥ 60% | 40–59% | < 40% |
-|---|---|---|
+| ≥ 60%                                                                                                                 | 40–59%                                                                                                                                              | < 40%                                                                                                                                                                               |
+| --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | multi-tenant 96% · gamificação 74% · trocas/devoluções 71% · pagamentos 67% · estoque/armazenamento 65% · alertas 60% | PWA/offline 51% · scanner/etiquetas 50% · inventário cíclico 47% · dashboard/KPIs 46% · picking 45% · expedição/romaneio 44% · recebimento NF-e 43% | triagem 39% · arquivos 38% · API pública 37% · relatórios 31% · ondas 29% · transportadoras/frete 26% · IA 21% · ERP/marketplace 14% · plugins/SDK 10% · mapas/geo 0% · realtime 0% |
 
 ## O que impede o sistema de funcionar como planejado (verificado)
@@ -56,29 +56,29 @@ Lista deduplicada. A coluna "Verif." indica o resultado em `verificacao-achados-
 
 ### P0 — exposição e segurança (decisão do dono)
 
-| # | Lacuna | Evidência | Verif. | Fontes |
-|---|---|---|---|---|
-| 1 | O repo é **público** e a senha `postgres` de produção continua no histórico do git; a rotação não está confirmada | AGENTS.md (SEC-01/SEC-02) | — | A1-032, C2 AUD28-1, D2 AG-1/AG-2 |
-| 2 | `.mcp.json:4` versiona a URL do gateway MCP do banco com um segmento de 40 caracteres hex com cara de token. O gateway aceita SQL arbitrário, e `.claude/settings.json` habilita o servidor em qualquer clone. Valor não reproduzido aqui | `.mcp.json:4` | C | C2 AUD28-1b |
-| 3 | Senhas literais de usuários em `scripts/seed-db.cjs:34-49` e `scripts/seed-db-service.cjs:53-71` (o segundo ainda as imprime em `:381`). `scripts/apply_rls_helper.cjs` voltou no #604 | arquivos citados, commit `122e78f` | C | C1 F694/F251, A1-009 |
-| 4 | `vercel.json` (#602) = `ignoreCommand: "exit 0"`, sem rewrites e sem build: a Vercel não publica nada, nem da `main`. Não há CSP/HSTS em lugar nenhum, embora `index.html:34-39` diga o contrário. Qual é a produção viva (Vercel × Lovable) é **não verificado** | `vercel.json:1` | C | A1-084, B1 E-187, D2 AG-8/AG-25 |
+| #   | Lacuna                                                                                                                                                                                                                                                            | Evidência                          | Verif. | Fontes                           |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------ | -------------------------------- |
+| 1   | O repo é **público** e a senha `postgres` de produção continua no histórico do git; a rotação não está confirmada                                                                                                                                                 | AGENTS.md (SEC-01/SEC-02)          | —      | A1-032, C2 AUD28-1, D2 AG-1/AG-2 |
+| 2   | `.mcp.json:4` versiona a URL do gateway MCP do banco com um segmento de 40 caracteres hex com cara de token. O gateway aceita SQL arbitrário, e `.claude/settings.json` habilita o servidor em qualquer clone. Valor não reproduzido aqui                         | `.mcp.json:4`                      | C      | C2 AUD28-1b                      |
+| 3   | Senhas literais de usuários em `scripts/seed-db.cjs:34-49` e `scripts/seed-db-service.cjs:53-71` (o segundo ainda as imprime em `:381`). `scripts/apply_rls_helper.cjs` voltou no #604                                                                            | arquivos citados, commit `122e78f` | C      | C1 F694/F251, A1-009             |
+| 4   | `vercel.json` (#602) = `ignoreCommand: "exit 0"`, sem rewrites e sem build: a Vercel não publica nada, nem da `main`. Não há CSP/HSTS em lugar nenhum, embora `index.html:34-39` diga o contrário. Qual é a produção viva (Vercel × Lovable) é **não verificado** | `vercel.json:1`                    | C      | A1-084, B1 E-187, D2 AG-8/AG-25  |
 
 ### P1 — quebrado em produção hoje
 
-| # | Lacuna | Evidência | Verif. |
-|---|---|---|---|
-| 5 | **A trilha de auditoria do navegador parou de gravar.** F467 (`20261205140000`) **já está aplicada** (consta no ledger e `grants.md` mostra `audit_log`/authenticated sem INSERT), e `log_audit_event` é SECURITY INVOKER: `auditService.ts:83`, `useTelemetry.ts:32` e `monitoring.ts:22` falham | snapshot 05/12 + migrations | C |
-| 6 | **Conferência de recebimento simulada:** o scan não compara nada e o destino é a 1ª posição `livre`. A entrada vai para essa posição arbitrária sem registrar movimentação, e sem posição livre é pulada em silêncio | `ConferenciaRecebimento.tsx:144-162,205-220` | P |
-| 7 | **Entrada sem lote sobrescreve o saldo** em vez de somar (upsert com `NULLS NOT DISTINCT`) | `movimentacaoService.ts:83-95` | C |
-| 8 | **Aprovar movimentação não altera o estoque:** só troca o status | `AprovacaoMovimentacoes.tsx:57-66` | C |
-| 9 | **Inventário cíclico pela tela não registra contagem:** criar ciclo não gera `inventario_contagens`. Só a edge `cycle-count` gera, e ela não tem chamador | `useInventarioCiclico/index.ts:78-96,256-263` | P |
-| 10 | **As 5 edges do F670** (picking-skip/cancel, wave-cancel, return-order, receiving-inspect) **sempre falham:** usam cliente service_role e a RPC aborta em `auth.uid() IS NULL`. Hoje nenhuma tela as chama | `picking-skip/index.ts:15-19`; migration `20261205150000:24,66,110,175,222` | C |
-| 11 | **KPIs diários não são gravados** (insert em colunas inexistentes, erro ignorado), e a ocupação sai sempre 0 (`"ocupada"` × enum `ocupado`) | `calculate-kpis/index.ts:30,41-45` | P |
-| 12 | **E-mails só chegam ao dono da conta Resend:** o remetente é fixo em `onboarding@resend.dev`, e relatórios agendados (F667) e e-mail a fornecedor (F668) passam por aí | `send-email-alert/index.ts:53`, `notification-email/index.ts:48` | C |
-| 13 | **`/admin/saude-backend` dá 500:** a edge chama `get_backend_health` com service_role, e a função exige `has_role(auth.uid(),'admin')` | `backend-health/index.ts:15,67` | C |
-| 14 | **Webhooks:** `stripe-webhook` recusaria todo evento real (lê `x-webhook-signature`, não `Stripe-Signature`) e só ecoa o payload. `carrier-webhooks` exige JWT de usuário e também só ecoa. Não existe `webhook_events` para deduplicar | `stripe-webhook/index.ts:32`, `_shared/webhooks.ts:30-32` | C |
-| 15 | **O lockout de login nunca é usado:** as RPCs existem e ninguém as chama. A edge de troca de senha não pede a senha atual (F327) | `Auth.tsx:46`, `Login.tsx:39`, `auth-change-password/index.ts:15-22` | P |
-| 16 | **Telas com dado fabricado:** mapa de calor, alertas de perda e "Sugestão IA" em `/estoque`, "88%" em Romaneios e contadores fixos em Relatórios e Hub | B1 E-138/139/140, E V-ui-nova-5, C2 INV#233 | não verificado adversarialmente |
+| #   | Lacuna                                                                                                                                                                                                                                                                                            | Evidência                                                                   | Verif.                          |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------- |
+| 5   | **A trilha de auditoria do navegador parou de gravar.** F467 (`20261205140000`) **já está aplicada** (consta no ledger e `grants.md` mostra `audit_log`/authenticated sem INSERT), e `log_audit_event` é SECURITY INVOKER: `auditService.ts:83`, `useTelemetry.ts:32` e `monitoring.ts:22` falham | snapshot 05/12 + migrations                                                 | C                               |
+| 6   | **Conferência de recebimento simulada:** o scan não compara nada e o destino é a 1ª posição `livre`. A entrada vai para essa posição arbitrária sem registrar movimentação, e sem posição livre é pulada em silêncio                                                                              | `ConferenciaRecebimento.tsx:144-162,205-220`                                | P                               |
+| 7   | **Entrada sem lote sobrescreve o saldo** em vez de somar (upsert com `NULLS NOT DISTINCT`)                                                                                                                                                                                                        | `movimentacaoService.ts:83-95`                                              | C                               |
+| 8   | **Aprovar movimentação não altera o estoque:** só troca o status                                                                                                                                                                                                                                  | `AprovacaoMovimentacoes.tsx:57-66`                                          | C                               |
+| 9   | **Inventário cíclico pela tela não registra contagem:** criar ciclo não gera `inventario_contagens`. Só a edge `cycle-count` gera, e ela não tem chamador                                                                                                                                         | `useInventarioCiclico/index.ts:78-96,256-263`                               | P                               |
+| 10  | **As 5 edges do F670** (picking-skip/cancel, wave-cancel, return-order, receiving-inspect) **sempre falham:** usam cliente service_role e a RPC aborta em `auth.uid() IS NULL`. Hoje nenhuma tela as chama                                                                                        | `picking-skip/index.ts:15-19`; migration `20261205150000:24,66,110,175,222` | C                               |
+| 11  | **KPIs diários não são gravados** (insert em colunas inexistentes, erro ignorado), e a ocupação sai sempre 0 (`"ocupada"` × enum `ocupado`)                                                                                                                                                       | `calculate-kpis/index.ts:30,41-45`                                          | P                               |
+| 12  | **E-mails só chegam ao dono da conta Resend:** o remetente é fixo em `onboarding@resend.dev`, e relatórios agendados (F667) e e-mail a fornecedor (F668) passam por aí                                                                                                                            | `send-email-alert/index.ts:53`, `notification-email/index.ts:48`            | C                               |
+| 13  | **`/admin/saude-backend` dá 500:** a edge chama `get_backend_health` com service_role, e a função exige `has_role(auth.uid(),'admin')`                                                                                                                                                            | `backend-health/index.ts:15,67`                                             | C                               |
+| 14  | **Webhooks:** `stripe-webhook` recusaria todo evento real (lê `x-webhook-signature`, não `Stripe-Signature`) e só ecoa o payload. `carrier-webhooks` exige JWT de usuário e também só ecoa. Não existe `webhook_events` para deduplicar                                                           | `stripe-webhook/index.ts:32`, `_shared/webhooks.ts:30-32`                   | C                               |
+| 15  | **O lockout de login nunca é usado:** as RPCs existem e ninguém as chama. A edge de troca de senha não pede a senha atual (F327)                                                                                                                                                                  | `Auth.tsx:46`, `Login.tsx:39`, `auth-change-password/index.ts:15-22`        | P                               |
+| 16  | **Telas com dado fabricado:** mapa de calor, alertas de perda e "Sugestão IA" em `/estoque`, "88%" em Romaneios e contadores fixos em Relatórios e Hub                                                                                                                                            | B1 E-138/139/140, E V-ui-nova-5, C2 INV#233                                 | não verificado adversarialmente |
 
 ### P2 — fluxos de negócio incompletos (sem dado real fluindo)
 
@@ -105,6 +105,7 @@ Lista deduplicada. A coluna "Verif." indica o resultado em `verificacao-achados-
 Às 08:35 UTC de 05/12, estes são os arquivos posteriores a 30/11 que **não têm linha no ledger**: `20261202031000` (efeito presente), `20261202143000` (a tabela `inventory_counts` nem existe), `20261203102000` (GRANT de `log_audit_event`), **`20261205110000` (F469, pendente)**, **`20261205111000` (`handle_new_user`, pendente)**, `20261205150000` (F670, as RPCs existem), **`20261205170000` (F471, policy ausente)** e `20261205171000` (F466, tabelas presentes).
 
 Além do ledger:
+
 - 2 policies com escape por `tenant_id IS NULL`: `pagamentos_escrita_gestor` e `user_roles_tenant_isolation` (DB-06).
 - Escrita `WITH CHECK (true)` para authenticated em `reorder_suggestions`, `stock_alerts`, `suppliers` e `shipments` (DB-07).
 - 6 RPCs executáveis por `anon` (DB-08).
