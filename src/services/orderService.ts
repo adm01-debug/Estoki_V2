@@ -15,6 +15,10 @@ export const orderService = {
   async getAll(filters?: OrderFilters & { page?: number; pageSize?: number }) {
     const { page = 1, pageSize = 20 } = filters || {};
     try {
+      // F396: count "planned" devolve o total pela estimativa do planner do
+      // PostgREST. "exact" faz COUNT(*) sobre orders + o join de order_items/
+      // produtos a cada pagina, o que derrubava o timeout com o Kanban pedindo
+      // 500. O numero so alimenta o rotulo "Mostrando X de Y".
       let query = supabase
         .from("orders")
         .select(
@@ -25,7 +29,7 @@ export const orderService = {
             produto:produtos(nome, sku)
           )
         `,
-          { count: "exact" }
+          { count: "planned" }
         )
         .order("created_at", { ascending: false });
 
