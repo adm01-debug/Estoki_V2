@@ -4605,6 +4605,7 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Impacto no negócio:** O XP total do usuário sobe (o upsert da linha 22 é tipado e funciona) mas nenhuma linha de histórico é gravada, então não há como auditar de onde veio o ponto nem reverter uma pontuação indevida. E o service reporta sucesso, então o problema é invisível.
 - **Correção sugerida:** Trocar por `supabase.from("xp_historico").insert({ user_id: userId, quantidade: amount, descricao: reason, tipo: "xp" })` sem o cast, e verificar o erro antes de `return true` — o mesmo tratamento já aplicado ao upsert nas linhas 32-35.
 - **Armadilha:** O upsert em gamificacao_usuarios (linhas 22-30) está correto e tipado; não o altere. Existe também o RPC `adicionar_xp` nos tipos (types.ts:4267) — pode ser o caminho certo, mas confira o corpo dele antes de trocar, porque a lógica de nível (linha 20) ficaria duplicada.
+- **Status:** Resolvido na PR #661 — INSERT tipado sem `as any`, com `descricao: reason` no lugar de `motivo`, e erro verificado. Falha do histórico é logada mas **não** vira `false`: o saldo em `gamificacao_usuarios` já foi persistido antes, então devolver false faria o chamador reaplicar o XP e duplicar o ganho. Testes novos em `gamificacaoService.test.ts`.
 
 ## F400 — supplierService escreve numa tabela onde authenticated só tem GRANT de SELECT
 

@@ -34,12 +34,20 @@ export const gamificacaoService = {
         return false;
       }
 
-      await (supabase.from("xp_historico") as any).insert({
+      // F399: a coluna e `descricao` (NOT NULL); `motivo` nao existe. Sem o cast
+      // `as any` o typecheck pega qualquer divergencia futura com o schema.
+      const { error: historicoError } = await supabase.from("xp_historico").insert({
         user_id: userId,
         quantidade: amount,
-        motivo: reason,
+        descricao: reason,
         tipo: "xp",
       });
+
+      if (historicoError) {
+        // O saldo ja foi persistido: devolver false faria o chamador reaplicar o
+        // XP e duplicar o ganho. Registra o furo da trilha e segue.
+        logger.error("Erro ao gravar historico de XP", historicoError, { userId, amount });
+      }
 
       return true;
     } catch (error) {
