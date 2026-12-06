@@ -14,6 +14,8 @@ type StatusRecebimento = Database["public"]["Enums"]["status_recebimento"];
  */
 export type BatchStatus = StatusRecebimento | "esgotado";
 
+const TENTATIVAS_CONFLITO = 3;
+
 export interface Batch {
   id: string;
   codigo: string;
@@ -78,26 +80,36 @@ export const batchService = {
   },
 
   async updateQuantity(id: string, delta: number): Promise<void> {
-    const { data: batchData, error: erroLeitura } = await supabase
-      .from("lotes")
-      .select("quantidade_atual, status")
-      .eq("id", id)
-      .single();
+    // F401: leitura-modificacao-escrita em 3 round-trips perde baixa quando dois
+    // operadores mexem no mesmo lote. `lotes.version` + gatilho `increment_version`
+    // fazem a trava otimista: quem chegar com a versao velha nao altera nada.
+    for (let tentativa = 0; tentativa < TENTATIVAS_CONFLITO; tentativa++) {
+      const { data: batchData, error: erroLeitura } = await supabase
+        .from("lotes")
+        .select("quantidade_atual, version, status")
+        .eq("id", id)
+        .single();
 
-    if (erroLeitura) throw erroLeitura;
-    if (!batchData) throw new Error("Batch not found");
+      if (erroLeitura) throw erroLeitura;
+      if (!batchData) throw new Error("Batch not found");
 
-    const newQty = (batchData.quantidade_atual || 0) + delta;
-    if (newQty < 0) {
-      throw new Error("Quantidade do lote nao pode ficar negativa");
+      const newQty = (batchData.quantidade_atual || 0) + delta;
+      if (newQty < 0) {
+        throw new Error("Quantidade do lote nao pode ficar negativa");
+      }
+
+      const { data: afetadas, error } = await supabase
+        .from("lotes")
+        .update({ quantidade_atual: newQty, status: statusPersistido(newQty) } as LoteUpdate)
+        .eq("id", id)
+        .eq("version", batchData.version)
+        .select("id");
+
+      if (error) throw error;
+      if (afetadas && afetadas.length > 0) return;
+      // zero linhas = outra operacao gravou no meio; rele e reaplica
     }
-    const status = statusPersistido(newQty);
 
-    const { error } = await supabase
-      .from("lotes")
-      .update({ quantidade_atual: newQty, status } as LoteUpdate)
-      .eq("id", id);
-
-    if (error) throw error;
+    throw new Error("Conflito ao atualizar o lote: tente novamente");
   },
 };

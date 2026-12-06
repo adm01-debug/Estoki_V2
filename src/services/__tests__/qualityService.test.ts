@@ -34,6 +34,9 @@ describe("qualityService", () => {
     (supabase.from as any).mockReturnValue(mock);
     const rows = await qualityService.getAll();
     expect(rows).toHaveLength(1);
+
+    // F402: trava o nome da tabela, nao so a aritmetica do service
+    expect(supabase.from).toHaveBeenCalledWith("eventos_triagem");
   });
 
   it("getAll lança erro do banco", async () => {
