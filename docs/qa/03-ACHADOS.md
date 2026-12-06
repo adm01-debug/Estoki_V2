@@ -5188,6 +5188,7 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Status:** resolvido — PR `claude/fix-f410-picking-status-261207-0045`. A fila passou a usar um conjunto explícito de status vivos (`pendente`, `atribuida`, `em_andamento`, `atrasada`); `bloqueada`, `cancelada` e `concluida` saíram da lista do separador. O badge do card passou a mostrar o status real (chave `fluxo.picking.status.*` nos três idiomas) em vez do texto fixo "Pendente", e o destaque vermelho comparava `critica` — valor que não existe no enum — e agora compara `urgente`. O contador do cabeçalho também deixou de dizer "Tarefas Pendentes" quando lista tarefas em andamento. Testes em `PickingPage.fluxo.test.tsx` (fixtures corrigidas para `urgente` + 3 casos novos).
 
 ## F411
+
 ## F411 — Debounce da busca é decorativo: o filtro usa o termo imediato
 
 - **Camada:** Produtos e estoque · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** EXECUTADO
@@ -5275,6 +5276,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Impacto no negócio:** Baixo hoje, porque o hook não é usado por nenhuma tela (0 referências fora de src/hooks). Se alguém o adotar para cache offline do coletor, a conexão IndexedDB fica aberta a cada troca de banco/store e o navegador passa a bloquear upgrades de versão.
 - **Correção sugerida:** Guardar a conexão em `useRef` e fechar a ref no cleanup (`dbRef.current?.close()`), setando `dbRef.current` no `onsuccess`. Ou simplesmente apagar o hook junto com os outros 204 não usados (achado 13).
 - **Armadilha:** Não adicionar `db` ao array de dependências: isso reabriria o banco a cada conexão bem-sucedida, criando um laço.
+
+- **Status:** resolvido — PR `claude/fix-f418-indexeddb-cleanup-261207-0155`. A conexão vive num `useRef` e o cleanup fecha a que foi realmente aberta (inclui fechar na hora quando o cleanup roda antes do `onsuccess`). O hook foi mantido e completado, não apagado: ganhou `error` de abertura, resultado booleano em `set`/`remove` e `onerror` em todas as operações (antes a Promise ficava pendurada ou o erro era engolido), além de não recriar object store já existente. Testes em `src/hooks/__tests__/useIndexedDB.test.tsx` (4 casos) — falham no hook antigo.
 
 ## F419 — Cronômetro da triagem conta por tick de 1s e atrasa quando a aba vai para segundo plano
 
