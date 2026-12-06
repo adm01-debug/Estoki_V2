@@ -5188,6 +5188,7 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Status:** resolvido — PR `claude/fix-f410-picking-status-261207-0045`. A fila passou a usar um conjunto explícito de status vivos (`pendente`, `atribuida`, `em_andamento`, `atrasada`); `bloqueada`, `cancelada` e `concluida` saíram da lista do separador. O badge do card passou a mostrar o status real (chave `fluxo.picking.status.*` nos três idiomas) em vez do texto fixo "Pendente", e o destaque vermelho comparava `critica` — valor que não existe no enum — e agora compara `urgente`. O contador do cabeçalho também deixou de dizer "Tarefas Pendentes" quando lista tarefas em andamento. Testes em `PickingPage.fluxo.test.tsx` (fixtures corrigidas para `urgente` + 3 casos novos).
 
 ## F411
+
 ## F411 — Debounce da busca é decorativo: o filtro usa o termo imediato
 
 - **Camada:** Produtos e estoque · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** EXECUTADO
@@ -5288,6 +5289,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Impacto no negócio:** O tempo de triagem mostrado ao operador fica menor que o real se ele trocar de aba ou bloquear a tela durante a conferência. Como o número não vai para o banco, afeta só a informação na tela e o texto do toast de XP — não contamina métrica de produtividade.
 - **Correção sugerida:** Calcular a partir do relógio: manter o `startTime` e, no tick, fazer `setElapsedSeconds(Math.floor((Date.now() - startTime.getTime()) / 1000))`, descontando o tempo pausado. O tick passa a ser só para redesenhar.
 - **Armadilha:** `pause`/`reset` (:53-66) precisam acumular o tempo já corrido antes de zerar o `startTime`, senão a pausa passa a ser ignorada no novo cálculo.
+
+- **Status:** resolvido — PR `claude/fix-f419-cronometro-triagem-261207-0240`. O tempo passou a ser calculado do relógio (`acumulado + agora - inicioDoTrecho`); o `setInterval` ficou só para redesenhar, com um tick imediato ao voltar (`visibilitychange`/`focus`). `pause` fecha o trecho corrente antes de parar e `reset` zera o acumulado — a armadilha apontada no achado está coberta. `stop()` também fecha o trecho, então devolve o tempo real mesmo sem tick recente. Testes em `src/hooks/__tests__/useTriagemTimer.test.ts` (5 casos); o caso de aba em segundo plano falha no hook antigo (marcaria 2s para 61s reais) e passa no corrigido.
 
 ## F420 — src/constants/app.ts define papeis de usuario que nao existem no banco
 
