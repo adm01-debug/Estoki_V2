@@ -12,6 +12,7 @@ interface PosicaoSugerida {
   rua: string;
   nivelNumero: number;
   coluna: number;
+  capacidade_kg: number | null;
 }
 
 const getScoreColor = (score: number) =>

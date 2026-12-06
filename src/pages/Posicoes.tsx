@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { SEO } from "@/components/common/SEO";
 import { exportRowsToCSV } from "@/lib/export";
+import { gerarEtiquetasPosicao } from "@/lib/etiquetasPosicao";
 
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
@@ -76,6 +77,18 @@ export default function PosicoesPage() {
       clearSelection();
     } catch {
       toast.error("Não foi possível atualizar as posições selecionadas");
+    }
+  };
+
+  const handleExportEtiquetas = async () => {
+    if (selectedIds.length === 0) return;
+    const alvo = filtered.filter((p) => selectedIds.includes(p.id));
+    try {
+      const total = await gerarEtiquetasPosicao(alvo);
+      toast.success(`${total} etiqueta(s) gerada(s)`);
+      clearSelection();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Falha ao gerar as etiquetas");
     }
   };
 
@@ -189,7 +202,7 @@ export default function PosicoesPage() {
                   size="sm"
                   variant="outline"
                   className="gap-1"
-                  onClick={() => toast.info(`Imprimindo ${selectedIds.length} etiquetas...`)}
+                  onClick={handleExportEtiquetas}
                 >
                   <Printer className="h-3 w-3" />
                   Etiquetas

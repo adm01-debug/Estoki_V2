@@ -34,6 +34,8 @@ export interface PosicaoSugerida {
   rua: string;
   nivelNumero: number;
   coluna: number;
+  /** Capacidade da posicao; null quando o cadastro nao informou. */
+  capacidade_kg: number | null;
 }
 
 type CodigoPosicao = { rua: string; nivel: number; coluna: number };
@@ -115,6 +117,7 @@ export const calcularSugestoes = (
         rua: parsed.rua,
         nivelNumero: parsed.nivel,
         coluna: parsed.coluna,
+        capacidade_kg: p.capacidade_kg ?? null,
       } as PosicaoSugerida;
     })
     .sort((a, b) => b.score - a.score);
