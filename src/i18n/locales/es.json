@@ -313,7 +313,17 @@
       "avisoDivergencia": "Distinta de la cantidad pedida ({{pedido}}). Al confirmar se registrará una diferencia.",
       "divergenciaRegistrada": "Diferencia registrada: {{coletado}} de {{pedido}} unidades.",
       "proximaPosicao": "Siguiente ubicación de la ruta: {{posicao}}",
-      "descricaoScanner": "Apunte la cámara al código del producto. Esperado: {{esperado}}."
+      "descricaoScanner": "Apunte la cámara al código del producto. Esperado: {{esperado}}.",
+      "tarefasVivas": "{{total}} tareas en cola",
+      "status": {
+        "pendente": "Pendiente",
+        "atribuida": "Asignada",
+        "em_andamento": "En curso",
+        "concluida": "Completada",
+        "bloqueada": "Bloqueada",
+        "cancelada": "Cancelada",
+        "atrasada": "Retrasada"
+      }
     },
     "rascunho": {
       "titulo": "Hay un formulario sin enviar",

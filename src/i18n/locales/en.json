@@ -313,7 +313,17 @@
       "avisoDivergencia": "Different from the requested quantity ({{pedido}}). Confirming will record a discrepancy.",
       "divergenciaRegistrada": "Discrepancy recorded: {{coletado}} of {{pedido}} units.",
       "proximaPosicao": "Next location on the route: {{posicao}}",
-      "descricaoScanner": "Point the camera at the product code. Expected: {{esperado}}."
+      "descricaoScanner": "Point the camera at the product code. Expected: {{esperado}}.",
+      "tarefasVivas": "{{total}} tasks queued",
+      "status": {
+        "pendente": "Pending",
+        "atribuida": "Assigned",
+        "em_andamento": "In progress",
+        "concluida": "Completed",
+        "bloqueada": "Blocked",
+        "cancelada": "Cancelled",
+        "atrasada": "Overdue"
+      }
     },
     "rascunho": {
       "titulo": "There is an unsent draft",

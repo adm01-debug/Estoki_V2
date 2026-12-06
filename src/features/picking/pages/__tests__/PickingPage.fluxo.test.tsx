@@ -69,10 +69,10 @@ const tarefas = [
     zona: "A",
   },
   {
-    id: "t-critica",
+    id: "t-urgente",
     tipo: "picking",
     status: "pendente",
-    prioridade: "critica",
+    prioridade: "urgente",
     produto_id: "p-3",
     produto_nome: "Boné",
     produto_sku: "SKU-3",
@@ -84,9 +84,19 @@ const tarefas = [
   },
 ];
 
+// F410: tarefas que ja sairam da fila nao podem aparecer como pendentes.
+const tarefasForaDaFila = [
+  { ...tarefas[0], id: "t-cancelada", status: "cancelada", produto_nome: "Cancelada" },
+  { ...tarefas[0], id: "t-bloqueada", status: "bloqueada", produto_nome: "Bloqueada" },
+  { ...tarefas[0], id: "t-concluida", status: "concluida", produto_nome: "Concluida" },
+  { ...tarefas[0], id: "t-atrasada", status: "atrasada", produto_nome: "Atrasada" },
+];
+
+let filaAtual = tarefas;
+
 vi.mock("../../hooks/usePicking", () => ({
   usePicking: () => ({
-    tasks: tarefas,
+    tasks: filaAtual,
     isLoading: false,
     error: null,
     refetch: vi.fn(),
@@ -113,6 +123,7 @@ describe("PickingPage — fluxo de coleta", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     estado.taskId = undefined;
+    filaAtual = tarefas;
   });
 
   it("U-148: ordena a fila por prioridade e depois pela rota (corredor numerico)", () => {
@@ -133,8 +144,8 @@ describe("PickingPage — fluxo de coleta", () => {
 
     await userEvent.click(screen.getAllByRole("button", { name: /Iniciar/ })[0]);
 
-    await waitFor(() => expect(startTaskMock).toHaveBeenCalledWith("t-critica"));
-    expect(navigateMock).toHaveBeenCalledWith("/picking/t-critica");
+    await waitFor(() => expect(startTaskMock).toHaveBeenCalledWith("t-urgente"));
+    expect(navigateMock).toHaveBeenCalledWith("/picking/t-urgente");
   });
 
   it("U-014: a execucao vem do :taskId da rota, nao de estado local", () => {
@@ -194,6 +205,31 @@ describe("PickingPage — fluxo de coleta", () => {
 
     const proximo = await screen.findByRole("button", { name: /Próximo item:/ });
     await userEvent.click(proximo);
-    expect(navigateMock).toHaveBeenCalledWith("/picking/t-critica", { replace: true });
+    expect(navigateMock).toHaveBeenCalledWith("/picking/t-urgente", { replace: true });
+  });
+
+  it("F410: tarefa cancelada, bloqueada ou concluida sai da fila do separador", () => {
+    filaAtual = tarefasForaDaFila;
+    renderizar();
+
+    expect(screen.queryByText("Cancelada")).not.toBeInTheDocument();
+    expect(screen.queryByText("Bloqueada")).not.toBeInTheDocument();
+    expect(screen.queryByText("Concluida")).not.toBeInTheDocument();
+    // atrasada ainda precisa ser coletada
+    expect(screen.getAllByText("Atrasada").length).toBeGreaterThan(0);
+  });
+
+  it("F410: o badge mostra o status real da tarefa", () => {
+    filaAtual = tarefasForaDaFila;
+    renderizar();
+
+    expect(screen.getAllByText("Atrasada", { selector: "span" }).length).toBeGreaterThan(0);
+  });
+
+  it("F410: prioridade urgente ganha o destaque de risco", () => {
+    renderizar();
+    const badgeUrgente = screen.getByText("URGENTE");
+    expect(badgeUrgente.className).toContain("bg-destructive");
+    expect(screen.getAllByText("MEDIA")[0]).not.toHaveClass("bg-destructive");
   });
 });
