@@ -1,3 +1,5 @@
+import { imprimirElemento } from "@/lib/print";
+
 const BOM = "\ufeff";
 
 export function objectsToCSV<T extends Record<string, unknown>>(data: T[]): string {
@@ -49,14 +51,5 @@ function downloadFile(content: string, filename: string, type: string): void {
   URL.revokeObjectURL(url);
 }
 
-export function printContent(elementId: string): void {
-  const content = document.getElementById(elementId);
-  if (!content) return;
-  const printWindow = window.open("", "_blank");
-  if (!printWindow) return;
-  printWindow.document.write("<html><head><title>Print</title></head><body>");
-  printWindow.document.write(content.innerHTML);
-  printWindow.document.write("</body></html>");
-  printWindow.document.close();
-  printWindow.print();
-}
+/** @deprecated Use `imprimirElemento` de `@/lib/print` (F362: fonte unica). */
+export const printContent = imprimirElemento;

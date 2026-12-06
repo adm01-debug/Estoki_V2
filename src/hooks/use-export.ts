@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { logger } from "@/utils/logger";
 import { trackEvent, EventCategory, EventAction } from "@/config/analytics";
+import { imprimirElemento } from "@/lib/print";
 
 export type ExportFormat = "pdf" | "excel" | "csv" | "json" | "print";
 
@@ -251,15 +252,7 @@ export function useExport(): UseExportReturn {
   );
 
   const print = useCallback((elementId: string) => {
-    const element = document.getElementById(elementId);
-    if (!element) return;
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) return;
-    printWindow.document.write(
-      `<!DOCTYPE html><html><head><title>Imprimir</title><style>body{font-family:Arial,sans-serif;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:8px;text-align:left}th{background-color:#f5f5f5}@media print{body{padding:0}}</style></head><body>${element.innerHTML}</body></html>`
-    );
-    printWindow.document.close();
-    printWindow.print();
+    imprimirElemento(elementId);
   }, []);
 
   const exportData = useCallback(
