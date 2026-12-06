@@ -5188,6 +5188,7 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Status:** resolvido — PR `claude/fix-f410-picking-status-261207-0045`. A fila passou a usar um conjunto explícito de status vivos (`pendente`, `atribuida`, `em_andamento`, `atrasada`); `bloqueada`, `cancelada` e `concluida` saíram da lista do separador. O badge do card passou a mostrar o status real (chave `fluxo.picking.status.*` nos três idiomas) em vez do texto fixo "Pendente", e o destaque vermelho comparava `critica` — valor que não existe no enum — e agora compara `urgente`. O contador do cabeçalho também deixou de dizer "Tarefas Pendentes" quando lista tarefas em andamento. Testes em `PickingPage.fluxo.test.tsx` (fixtures corrigidas para `urgente` + 3 casos novos).
 
 ## F411
+
 ## F411 — Debounce da busca é decorativo: o filtro usa o termo imediato
 
 - **Camada:** Produtos e estoque · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** EXECUTADO
@@ -5328,6 +5329,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Impacto no negócio:** Exportar qualquer tabela com mais de 5.000 linhas entrega um arquivo silenciosamente incompleto e sem critério de corte — o usuário recebe 5.000 registros quaisquer e não tem como saber que faltou dado. Para relatório ou conferência, isso é pior que falhar: é dado errado com aparência de certo.
 - **Correção sugerida:** Em ExportSection.tsx, chamar o `fetchData` paginado de src/hooks/useExport.ts em vez do `.limit(5000)` solto, e acrescentar um `.order()` explícito para o corte ser determinístico. Mínimo aceitável enquanto não refatorar: avisar na UI quando `data.length === 5000` que o resultado está truncado.
 - **Armadilha:** `src/hooks/useExport.ts` e `src/hooks/use-export.ts` são arquivos diferentes com o mesmo nome de hook exportado; o barrel src/hooks/index.ts:18 reexporta o segundo. Ao mexer, confirme qual arquivo a tela carrega — é o mesmo risco de página morta que AGENTS.md aponta para `src/pages/` × `src/features/`.
+
+- **Status:** resolvido — PR `claude/fix-f423-export-paginado-261207-0430`. `ExportSection` deixou de fazer `.select("*").limit(5000)` e passou a ler em páginas de 500 com `.order("created_at", { ascending: false }).range(...)` até a última linha, com teto de segurança de 20.000 registros (`LIMITE_MAXIMO_EXPORT`); ao atingir o teto o toast é de **aviso** dizendo que há mais linhas na tabela, em vez de sucesso silenciosamente incompleto. Testes em `ExportSection.paginacao.test.tsx` (3 casos: 1.200 linhas em 3 páginas sem corte, aviso no teto, ordenação). O `useExport`/`use-export` duplicados não foram mesclados aqui — os contratos diferem e isso é trabalho próprio.
 
 ## F424 — framer-motion eager em 99 arquivos, incluindo o AppLayout: 43 KB gzip no primeiro load de toda rota
 
