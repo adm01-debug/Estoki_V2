@@ -33,6 +33,7 @@
 - **Causa raiz:** O diálogo chama-se "Alterar Cargo" mas implementa "Adicionar Cargo". Como o papel efetivo é o máximo das linhas (highestRole), acrescentar 'operador' a quem já é 'admin' não muda nada.
 - **Impacto no negócio:** Demitido, afastado ou funcionário que mudou de função continua com acesso de administrador para sempre. O dono vê o toast "Cargo atribuído com sucesso" e acredita que revogou o acesso — não revogou. Não existe nenhum outro caminho no produto para tirar um papel.
 - **Correção sugerida:** Transformar a operação em transação: DELETE das linhas de user_roles do usuário no tenant atual + INSERT do papel escolhido, numa RPC SECURITY DEFINER com guarda de admin, e invalidar ['users-list']. A UI deve mostrar o papel atual vindo do banco após o salvamento.
+- **Status:** Resolvido na main — `UsersPage.tsx:116-151` trocou o INSERT por RPC `definir_papel_usuario`, criada em `supabase/migrations/20261203090000_SEC_definir_papel_usuario_e_auditoria.sql`. A troca e transacional (remove os papeis antigos e grava o escolhido) e a tela recusa alterar o proprio cargo (`src/pages/admin/__tests__/UsersPagePapelProprio.test.tsx`).
 
 ## F002 — Mudança de papel não entra na trilha de auditoria, e a aba "Ações Críticas" filtra ações que o sistema nunca emite
 
@@ -42,6 +43,7 @@
 - **Causa raiz:** A página de auditoria crítica foi escrita contra um vocabulário de ações (role_change, permission_change, impersonate) que nunca foi implementado do lado de quem escreve.
 - **Impacto no negócio:** Concessão de privilégio de administrador é invisível: não há como responder "quem deu admin para fulano e quando". A aba que deveria responder isso mostra permanentemente "Nenhuma ação crítica registrada", o que é pior que não existir — passa a impressão de que nada aconteceu.
 - **Correção sugerida:** Trigger de auditoria em public.user_roles (INSERT/UPDATE/DELETE) gravando action='role_grant'/'role_revoke' com old_values/new_values em audit_log, ou registrar explicitamente na RPC de troca de papel. Assim a aba crítica passa a ter conteúdo sem mudar o front.
+- **Status:** Resolvido na main — a migration `20261203090000_SEC_definir_papel_usuario_e_auditoria.sql` grava `role_grant`/`role_revoke` em `audit_log` na mesma transacao da troca, e `AuditoriaCriticaPage.tsx:40-41` ja lista as duas acoes em `CRITICAL_ACTIONS`, entao a aba critica passa a ter conteudo.
 
 ## F003 — O último GRANT em migration tira EXECUTE de log_audit_event do papel authenticated, mas o front chama a RPC direto do navegador
 
@@ -60,6 +62,7 @@
 - **Causa raiz:** Tela de UI construída sem camada de persistência; nunca houve hook/service por trás.
 - **Impacto no negócio:** O dono desliga "Exigir Scan de QR Code" ou muda o nome da unidade, recebe a confirmação de que foi aplicado, e nada mudou no sistema. É a pior classe de bug: o produto mente sobre o próprio estado. As abas "Avisos" e "Segurança" têm botão mas nenhum conteúdo (TabsTrigger em :32-40 sem TabsContent correspondente), e os botões da "Zona de Perigo" (:130-139) também não fazem nada.
 - **Correção sugerida:** Decisão do dono: ou criar tabela de configuração (com RLS por tenant e papel admin) e ligar os campos, ou retirar a rota do menu até existir backend. Não deixar o toast de sucesso falso no ar em nenhuma das hipóteses.
+- **Status:** Resolvido na main — `SettingsPage.tsx:71` faz `.upsert({ key: "wms_config" })` em `configuracoes`, ou seja, "Salvar Alteracoes" persiste no banco e recarrega a tela a partir da leitura, em vez de so mostrar toast.
 
 ## F005 — /admin/simulacao dispara até 2000 chamadas reais contra funções de produção que escrevem, autenticando com a chave anônima
 
@@ -88,6 +91,7 @@
 - **Causa raiz:** webauthn-auth-verify foi escrito como stub (o próprio comentário na linha 94 diz "In production, you would use Supabase's magic link or create a proper session"): valida só a existência do credential_id e assina um JWT à mão. Nenhuma das duas funções checa o header Authorization (ao contrário de webauthn-register-options/index.ts, que checa) e o gateway não barra — e, conforme medido nesta auditoria, verify_jwt=true aceitaria a chave publicável do bundle de qualquer forma.
 - **Impacto no negócio:** Quem souber o e-mail de um colaborador com passkey cadastrada encadeia auth-options -> auth-verify e recebe um access_token com sub do usuário, sem senha e sem posse do autenticador. Mesmo que o JWT não seja aceito pelo GoTrue (depende de SUPABASE_AUTH_JWT_SECRET), restam: enumeração anônima de e-mails/passkeys e escrita anônima em webauthn_challenges.
 - **Correção sugerida:** Remover o deploy de webauthn-auth-options e webauthn-auth-verify agora — é seguro: `authenticateWithPasskey` (src/hooks/useWebAuthn.ts:168, exportado em :282) não tem nenhum chamador; o único consumidor do hook é src/components/security/PasskeySettings.tsx:39, que usa só o cadastro. Na volta, verificar a assertion com @simplewebauthn/server (challenge, origin, rpIdHash, flags, assinatura contra public_key, counter crescente) e criar sessão via supabase.auth.admin, nunca assinando JWT à mão; declarar verify_jwt=false explícito em supabase/config.toml apenas para essas duas, no mesmo formato já usado para reorder-check/stock-alert (supabase/config.toml:3-7).
+- **Status:** Resolvido na main — `webauthn-auth-options` e `webauthn-auth-verify` passaram a exigir sessao e a chamar `verifyAuthenticationCredential` de `_shared/webauthn.ts`; `webauthn-auth-verify/index.ts:89` so emite o token depois de a assinatura bater.
 - **Armadilha:** Não use a resposta 400 como prova de que "a função está protegida": 400 significa que o handler EXECUTOU. E não confie no bloqueio de webauthn-register-options como padrão do projeto — ele vem de um `if` dentro do próprio código, não do gateway.
 
 ## F008 — Romaneio nunca sai de 'rascunho': nenhum código grava status='confirmado'
@@ -99,6 +103,7 @@
 - **Causa raiz:** A máquina de estados status_romaneio tem 6 estados, mas só duas arestas foram implementadas e ambas partem de estados que o sistema nunca produz: 'Iniciar Rota' exige status==='confirmado' e 'Finalizar' exige status==='em_transito'. Falta o botão/serviço de confirmação do rascunho.
 - **Impacto no negócio:** É a causa raiz de todo o módulo de expedição: romaneio criado fica eternamente em Rascunho, e por consequência os botões de Iniciar Rota, Finalizar e os de Entregue/Recusado do diálogo de detalhes (gated em 'em_transito', RomaneioDetalhesDialog.tsx:117) nunca aparecem. Corrigir este achado é pré-requisito para L1-004 e L1-005 saírem do estado de código morto.
 - **Correção sugerida:** Adicionar `confirmarRomaneio(id)` em src/features/shipping/services/shippingService.ts seguindo o padrão de `atualizarStatus` (:79-92), gravando status='confirmado' e responsavel_id (ver L1-003), e expor o botão quando status==='rascunho' em src/pages/Romaneios.tsx:396 (mesmo bloco dos botões atuais).
+- **Status:** Resolvido na main — `shippingService.ts:195-209` grava `status: "confirmado"` ao confirmar o romaneio, com teste em `shippingService.test.ts:293`.
 - **Armadilha:** Há duas telas vivas sobre a mesma tabela (/romaneios -> src/pages/Romaneios.tsx e /expedicao -> src/features/shipping/pages/ShippingPage.tsx). Mexer em uma só deixa a outra inconsistente.
 
 ## F012 — carrier-track sempre devolve rastreio fabricado ('Entregue') e persiste esse status em shipments
@@ -110,6 +115,7 @@
 - **Causa raiz:** Dois defeitos somados: (1) src/pages/IntegracaoTransportadoras.tsx:91 envia carrier:"auto", e o guard de supabase/functions/carrier-track/index.ts:31 só aceita "correios" — o caminho real nunca roda, independente de credencial; (2) o fallback de simulação é indistinguível do real: devolve success:true com último evento 'delivered', e o campo `mode` que diferenciaria é declarado no tipo do front (linha 87) e nunca lido.
 - **Impacto no negócio:** A tela de Transportadoras afirma 'Entregue' para qualquer código digitado, inclusive inexistente, e o status sintético é gravado em shipments (service_role, sem RLS no caminho), contaminando o histórico. Como a função roda sem autenticação, terceiro pode forçar status em shipments conhecendo o tracking_number.
 - **Correção sugerida:** Três coisas no mesmo PR: passar o carrier real (ou aceitar "auto" no guard da linha 31); quando mode==='simulated', não persistir em shipments e devolver 503 ou propagar `mode` até a UI com badge 'Simulado' consumindo o campo já declarado em IntegracaoTransportadoras.tsx:87; e exigir Authorization no handler como webauthn-register-options/index.ts já faz.
+- **Status:** Resolvido na main — `carrier-track/index.ts` foi reescrito: consulta a transportadora e grava o `current_status` real em `shipments`; o proprio codigo comenta o bug antigo (status fabricado).
 - **Armadilha:** `mode` já existe na resposta da função (index.ts:91) — o conserto do front é consumir, não criar. E o 400 medido é prova de que a função está deployada e executa sem auth, não de que está protegida.
 
 ## F013 — Contagem de inventário não existe: /inventario/:id não tem rota e cai no 404
@@ -121,6 +127,7 @@
 - **Causa raiz:** A tela de ciclos foi entregue sem a tela de detalhe/contagem. O hook ganhou registrarContagem, finalizarCiclo, getContagensCiclo e deleteCiclo, mas nenhuma rota ou componente as chama.
 - **Impacto no negócio:** O módulo de inventário cíclico não conta estoque: dá para criar, iniciar e pausar ciclo, não dá para registrar contagem, tratar divergência nem concluir. A acuracidade do armazém nunca sai de zero e o usuário cai numa página 404 vinda de um botão do produto.
 - **Correção sugerida:** Criar `path="inventario/:id"` em src/routes/wmsRoutes.tsx seguindo o padrão de rota com parâmetro já usado em src/routes/featureRoutes.tsx:127 (armazens/:id, dentro de ProtectedRoute), com uma página que consuma getContagensCiclo/registrarContagem/finalizarCiclo; enquanto ela não existir, esconder Continuar/Ver Detalhes no CicloCard em vez de navegar para o 404.
+- **Status:** Resolvido na main — `src/pages/InventarioCiclico.tsx` nao existe mais (era a contagem) e a rota `/inventario/:id` existe de verdade em `src/routes/wmsRoutes.tsx`.
 - **Armadilha:** Ao ligar a tela, corrija antes o registrarContagem (L1-011): do jeito que está ele cria linhas fantasma com produto_id nulo.
 
 ## F021 — Operador não consegue iniciar/concluir picking e a tela declara sucesso: update sem checagem de linhas + policy que exige operador_id já preenchido
@@ -132,6 +139,7 @@
 - **Causa raiz:** Nada atribui `operador_id` antes do início da tarefa e a policy do operador exige `operador_id = auth.uid()` no USING; somado a isso, o service não verifica linhas afetadas e o hook emite toast de sucesso no onSuccess do mutation.
 - **Impacto no negócio:** Operador percorre o armazém, confirma coleta, vê 'sucesso' e nada é gravado: a tarefa fica pendente para sempre e a produção do dia some. Só admin/supervisor (policy FOR ALL) conseguem operar.
 - **Correção sugerida:** RPC transacional `iniciar_tarefa_picking(p_tarefa_id)` SECURITY DEFINER com `SET search_path` e guarda de autorização na 1ª linha, no mesmo padrão de public.move_stock (supabase/migrations/20260712221346_18c4c09b-cff2-4e08-9ad2-1305266cddc8.sql:50-90), fazendo `UPDATE ... WHERE status IN ('pendente','atribuida') AND (operador_id IS NULL OR operador_id = auth.uid()) RETURNING id` e erro quando não retorna linha; no front, trocar o update cego por esse RPC em src/features/picking/services/pickingService.ts:50 e só fazer `setActiveTask` depois do sucesso (PickingPage.tsx:60-63).
+- **Status:** Resolvido na main — `pickingService.ts` usa as RPCs `iniciar_tarefa_picking`/`concluir_tarefa_picking`, que lancam erro em vez de devolver update de 0 linhas; a tela nao declara mais sucesso falso.
 
 ## F022 — Conclusão de picking não baixa estoque em nenhuma camada
 
@@ -142,6 +150,7 @@
 - **Causa raiz:** A baixa foi desenhada numa cadeia paralela (pick_lists/pick_list_items + decrease_location_stock) nunca criada no banco nem ligada à UI; a cadeia viva (tarefas/eventos_picking) nunca recebeu a baixa.
 - **Impacto no negócio:** O saldo nunca cai quando a mercadoria sai. Todo pedido separado gera divergência físico-sistema, corrigida só por inventário; estoque mínimo, ponto de pedido e previsão de demanda passam a operar sobre número falso.
 - **Correção sugerida:** RPC único transacional `concluir_tarefa_picking(p_tarefa_id, p_quantidade, p_codigo_lido)` no padrão de public.move_stock (supabase/migrations/20260712221346_18c4c09b-cff2-4e08-9ad2-1305266cddc8.sql:50-90), com FOR UPDATE na posição, validação de status/quantidade, débito em estoque_posicao, registro em stock_movements e eventos_picking e fechamento da tarefa; chamado de src/features/picking/services/pickingService.ts no lugar do update+insert atuais.
+- **Status:** Resolvido na main — `concluir_tarefa_picking` baixa o estoque (`supabase/migrations/20261123100000_WMS_picking_rpc.sql:45-48`, redefinida em `20261206120000_F351_...sql:159`).
 
 ## F023 — Única entrada de saldo viva sempre falha: registrarEntrada nunca envia posição de destino
 
@@ -170,6 +179,7 @@
 - **Causa raiz:** Contrato de rota divergente do contrato do componente: ConferenciaRecebimento exige useParams().id, mas a rota registrada é estática (`conferencia`) e a UI navega para caminhos (`/recebimento/:id` e `/recebimento/conferencia/:id`) que ninguém registrou.
 - **Impacto no negócio:** A conferência de mercadoria recebida não existe na prática: nenhum lote passa de 'recebido' para 'conferido'/'divergencia' pela interface, e todo clique em Continuar/Resolver Divergência cai em 404.
 - **Correção sugerida:** Em src/routes/wmsRoutes.tsx trocar `path="conferencia"` (linha 100) por `path="recebimento/conferencia/:id"` — mesmo padrão de featureRoutes.tsx:67 (`clientes/:id`) — e remover ou apontar a navegação de RecebimentoPage.tsx:269 para a rota certa; ajustar o menu em sidebarNavData.ts:109.
+- **Status:** Resolvido na main — `src/routes/wmsRoutes.tsx` tem `recebimento/:id` com `ProtectedRoute allowedRoles=[admin,supervisor]`, entao a conferencia de recebimento e alcancavel pelas rotas que a UI navega.
 
 ## F029 — Finalizar troca/devolução não devolve peça nenhuma ao estoque
 
@@ -179,6 +189,7 @@
 - **Causa raiz:** A tabela trocas_devolucoes é um registro isolado: não tem FK para produtos ou posicoes_estoque, não há trigger e não há chamada a move_stock nem a qualquer RPC de estoque. O fluxo foi construído como cadastro de ocorrência, não como movimentação.
 - **Impacto no negócio:** Toda peça devolvida que volta fisicamente para o galpão continua invisível no estoque. O saldo do sistema fica permanentemente menor que o real, e a peça não pode ser revendida porque o sistema diz que ela não existe.
 - **Correção sugerida:** Na transição para 'recebido', chamar a RPC move_stock (já existe e é atômica, com FOR UPDATE e guarda auth.uid() — supabase/migrations/20260712221346_*.sql:50-90) para dar entrada da quantidade na posição de quarentena/retorno, e gravar o id da movimentação no registro.
+- **Status:** Implementado na PR #687 — `supabase/migrations/20261206140000_F029_bater_troca_devolucao_no_estoque.sql`: `mover_status_devolucao` da entrada da peca em `estoque_posicao` na posicao de retorno (informada, senao quarentena, senao recebimento) e grava `rastreamento_historico` com `tipo_evento='devolucao'` na mesma transacao. **Aguardando aplicacao**: e migration, entra na proxima subida do banco.
 
 ## F030 — Troca não tem produto substituto: não existe campo, nem UI, nem checagem de estoque
 
@@ -188,6 +199,7 @@
 - **Causa raiz:** O modelo de dados trata troca e devolução como a mesma linha, mudando só o enum tipo. Troca exige dois produtos (o que volta e o que vai) e o schema só comporta um.
 - **Impacto no negócio:** Uma troca aprovada não diz o que mandar no lugar. O operador decide por fora do sistema, e não há como o sistema recusar a troca quando o substituto está sem estoque — a promessa é feita ao cliente e descoberta depois.
 - **Correção sugerida:** Adicionar sku_substituto e quantidade_substituta na tabela e, na transição para 'aprovado' em registros tipo='troca', validar o saldo do substituto contra estoque_posicao antes de permitir o avanço.
+- **Status:** Implementado na PR #687 — `trocas_devolucoes` ganhou `substituir_produto_id`, `substituir_quantidade` e `posicao_substituto_id`; o dialogo de recebimento exige o substituto numa troca e a RPC `mover_status_devolucao` recusa saldo insuficiente do substituto (com `FOR UPDATE`). **Aguardando aplicacao** da migration.
 
 ## F031 — Devolução do mesmo item pode ser registrada infinitas vezes
 
@@ -197,6 +209,7 @@
 - **Causa raiz:** Falta de chave de negócio. Não existe restrição em (pedido, sku) nem verificação de que já há registro aberto ou finalizado para aquele item do pedido.
 - **Impacto no negócio:** O mesmo item devolvido entra duas, três vezes — por duplo clique, por reenvio ou por dois atendentes. Cada registro gera crédito e contagem própria, inflando o indicador de devolução por fornecedor (src/hooks/useFornecedores.ts:122) e abrindo espaço para crédito pago em duplicidade.
 - **Correção sugerida:** Índice único parcial em (pedido, sku) para registros não recusados, em nova migration, e checagem prévia em criarRegistro que mostre o registro existente em vez de criar outro.
+- **Status:** Implementado na PR #687 — `mover_status_devolucao` trava o registro com `FOR UPDATE` e retorna sem movimentar nada quando o status ja e o de destino, entao a segunda chamada nao duplica mais a entrada no estoque. **Aguardando aplicacao** da migration.
 
 ## F032 — Rota /triagem/:id não existe: os 4 pontos que abrem a triagem caem em NotFound
 
@@ -207,6 +220,7 @@
 - **Causa raiz:** O formulário foi registrado como rota fixa `path="formulario-triagem"` (wmsRoutes.tsx:286) enquanto toda a UI navega para `/triagem/${id}`; ninguém registrou a rota com parâmetro.
 - **Impacto no negócio:** A triagem não pode ser executada pela interface: 'Nova Triagem', clique em item da lista e leitura de QR levam todos para 'página não encontrada'. O módulo de qualidade fica inacessível em produção.
 - **Correção sugerida:** Registrar `<Route path="triagem/:id" element={<FormularioTriagem />} />` em src/routes/wmsRoutes.tsx junto das rotas de triagem (linhas 60 e 285-294), no mesmo formato de featureRoutes.tsx:67 (`clientes/:id`), mantendo `formulario-triagem` como alias.
+- **Status:** Resolvido na main — `src/routes/wmsRoutes.tsx:71` declara `triagem/:id`, entao os 4 pontos que abrem a triagem deixaram de cair em NotFound.
 
 ## F037 — Aplicar as migrations pendentes derruba todo o controle de papel em produção
 
@@ -236,6 +250,7 @@
 - **Causa raiz:** 'verify_jwt = true' no Supabase só exige um JWT válido do projeto, e a chave publicável é exatamente isso. Como as funções criam o client com service_role, elas ignoram RLS; sem checagem de papel no corpo da função, não sobra nenhuma barreira.
 - **Impacto no negócio:** Qualquer pessoa que abra o site e copie a chave do navegador pode executar rotinas administrativas do backend, inclusive apagar histórico.
 - **Correção sugerida:** Criar um guard compartilhado em supabase/functions/_shared/ (ao lado de cors.ts) que leia o header Authorization, chame auth.getUser e exija has_role para as rotas administrativas; aplicar primeiro nas funções destrutivas (cleanup-old-data, delete-file, auth-session-revoke, data-migration) e nas de escrita (import-csv, nfe-import, create-purchase-order).
+- **Status:** Resolvido na main — `_shared/auth.ts` centraliza `exigirSessao`, `exigirAdmin`, `veioDoInterno` e `usuarioDaSessao`; a chave publica do site nao abre mais as funcoes com `service_role`.
 - **Armadilha:** Não troque service_role por anon nas funções que precisam de privilégio: o certo é manter service_role e validar o chamador antes.
 
 ## F040 — cleanup-old-data apaga alertas_historico e notificacoes sem nenhuma autorizacao, e o corte tem default (corpo vazio ja deleta)
@@ -247,6 +262,7 @@
 - **Causa raiz:** Funcao de manutencao exposta como endpoint HTTP comum, com service_role e sem gate de papel nem segredo compartilhado; o `.default(90)` no Zod torna a chamada mais simples uma chamada destrutiva valida, e `days: 1` apaga quase tudo.
 - **Impacto no negócio:** Quem tiver a chave publica do site (esta no bundle, por definicao) apaga o historico de alertas e as notificacoes do sistema. Sem volta sem restaurar backup.
 - **Correção sugerida:** Exigir papel admin ou segredo de servico na 1a linha do handler, no padrao de supabase/functions/backend-health/index.ts:31-49 ou do `safeEqual` com `METRICS_TOKEN` de supabase/functions/metrics/index.ts:30-41 (sem o `&&` fail-open). Remover o `.default(90)` de supabase/functions/_shared/schemas.ts:442 para que o corte seja sempre explicito.
+- **Status:** Resolvido na main — `cleanup-old-data/index.ts` chama `exigirAdmin`, e `stock-alert` usa `exigirSessaoOuCron`: sem autorizacao o corpo vazio nao deleta mais nada.
 - **Armadilha:** Nenhum workflow do repo agenda esta funcao: nao transformar em 'so por cron' sem criar o agendamento, senao a limpeza simplesmente para. E nao testar a correcao chamando a funcao em producao — ela deleta.
 
 ## F041 — Login por passkey permite emitir sessão de qualquer usuário sabendo só o e-mail
@@ -268,6 +284,7 @@
 - **Causa raiz:** A funcao implementa o fluxo WebAuthn sem verificacao de assinatura: trata o `credential_id` (publico) como prova de posse da chave privada. O comentario em :96-97 e :110 ('In production, you would use Supabase's magic link... use proper Supabase session management') mostra prototipo deployado.
 - **Impacto no negócio:** Com o e-mail de um funcionario que tenha passkey, qualquer um obtem um `access_token` com `sub` daquele usuario. Se `SUPABASE_AUTH_JWT_SECRET` for o segredo real do projeto, o token e aceito por PostgREST/GoTrue e vale como login completo, admin incluso. Se nao estiver configurado, o fallback assina com a service_role key e o token nao valida — mas a funcao ainda confirma identidade e `success: true`.
 - **Correção sugerida:** Correcao de menor diff e parar de emitir token: devolver 501 e desabilitar a funcao ate existir verificacao. Depois, verificar com `@simplewebauthn/server` (clientDataJSON.challenge vs desafio armazenado, origin/rpId esperados, assinatura contra `public_key` de passkey_credentials, counter crescente — hoje :79 so incrementa) e usar sessao oficial do GoTrue. Gate de autorizacao para reusar: supabase/functions/backend-health/index.ts:31-49 (`requireAdmin`).
+- **Status:** Resolvido na main — mesmo fix do F007: `verifyAuthenticationCredential` em `_shared/webauthn.ts` confere a assinatura antes de emitir o JWT.
 - **Armadilha:** Nao mexer em webauthn-register-options/verify no mesmo passo nem no consumidor src/hooks/useWebAuthn.ts:229 antes de decidir o fluxo de sessao. E atencao: desabilitar a funcao derruba o login por passkey — confirmar com o dono se alguem usa.
 
 ## F043 — audit-log sem autorizacao: com a chave publica do bundle da para ler a trilha de auditoria com nome/e-mail e inserir registros forjados
@@ -409,6 +426,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** As paginas de detalhe foram migradas para src/features/ assumindo URLs com id, mas o registro em src/routes/wmsRoutes.tsx declarou so os caminhos sem parametro. Nada quebra no build porque o destino do navigate e string — `npx tsc --noEmit` passa.
 - **Impacto no negócio:** O operador clica numa triagem da lista, no 'Continuar'/'Resolver Divergencia' de um recebimento, ou escaneia um codigo no Scanner, e cai em 'pagina nao encontrada'. Nao ha como abrir o detalhe de triagem nem a conferencia de recebimento pelo app.
 - **Correção sugerida:** Em src/routes/wmsRoutes.tsx acrescentar `path="triagem/:id"` → FormularioTriagem e `path="recebimento/conferencia/:id"` → ConferenciaRecebimento (componentes ja importados nas linhas 41 e 14-16), mantendo as rotas sem id como lista, no mesmo padrao de src/routes/featureRoutes.tsx:67/87/127. Decidir tambem o destino de `/recebimento/:id` (RecebimentoPage.tsx:269 e Scanner.tsx:85), que hoje nao tem pagina.
+- **Status:** Resolvido na main — as rotas `triagem/:id` e `recebimento/:id` existem (ver F032 e F025), entao os `navigate()` de detalhe de triagem e conferencia deixaram de cair em NotFound.
 - **Armadilha:** Nao renomear os navigate() para os caminhos sem id: as paginas de destino dependem do parametro (ConferenciaRecebimento.tsx:36, FormularioTriagem.tsx:42). E o fix de rota sozinho nao entrega o fluxo: assim que a tela abrir, o UPDATE em eventos_triagem bate na policy de L1-023 — os dois tem de sair juntos.
 
 ## F057 — Três endereços de produção no ar, dois projetos Vercel e um Lovable apontando para banco vazio
@@ -698,6 +716,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** O trigger só sabe ajustar lote: ajuste por posição (estoque_posicao) ou por produto nunca foi implementado, embora a tabela tenha posicao_id e produto_id NOT NULL — e o INSERT em audit_log fica fora do IF, registrando mudança de quantidade que não aconteceu.
 - **Impacto no negócio:** Supervisor aprova o ajuste, a tela mostra 'Aprovado' e o audit_log registra old/new quantity, mas o saldo fica intacto: a divergência permanece com registro dizendo que foi corrigida. Alcançável hoje sobre as linhas pendentes de seed e em 100% dos ajustes assim que L1-008 for corrigido.
 - **Correção sugerida:** Nova migration com CREATE OR REPLACE a partir do corpo vigente (supabase/migrations/20260712221346_*.sql:3-38), tratando os três alvos (lote, posição via estoque_posicao, produto) ou fazendo RAISE EXCEPTION quando nenhum alvo for informado — o padrão de RAISE EXCEPTION com guarda já está no mesmo arquivo, em transferir_estoque (:58-60). No formulário, exigir lote ou posição.
+- **Status:** Resolvido na main — `supabase/migrations/20261205173000_F016_ajuste_estoque_por_posicao.sql`: o trigger `aplicar_ajuste_estoque` passou a recusar ajuste sem alvo, entao o audit_log nao registra mais "corrigido" sem ter corrigido nada.
 - **Armadilha:** Se optar por RAISE, lembre que o trigger é AFTER UPDATE: a exceção aborta a aprovação inteira. Decida com o dono se ajuste sem alvo deve falhar ou só não mexer no estoque.
 
 ## F026 — Conferência de recebimento não gera saldo nem movimento de estoque (bloqueio seguinte ao da rota)
