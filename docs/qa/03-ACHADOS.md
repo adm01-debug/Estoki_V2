@@ -5300,6 +5300,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Correção sugerida:** Calcular a partir do relógio: manter o `startTime` e, no tick, fazer `setElapsedSeconds(Math.floor((Date.now() - startTime.getTime()) / 1000))`, descontando o tempo pausado. O tick passa a ser só para redesenhar.
 - **Armadilha:** `pause`/`reset` (:53-66) precisam acumular o tempo já corrido antes de zerar o `startTime`, senão a pausa passa a ser ignorada no novo cálculo.
 
+- **Status:** resolvido — PR `claude/fix-f419-cronometro-triagem-261207-0240`. O tempo passou a ser calculado do relógio (`acumulado + agora - inicioDoTrecho`); o `setInterval` ficou só para redesenhar, com um tick imediato ao voltar (`visibilitychange`/`focus`). `pause` fecha o trecho corrente antes de parar e `reset` zera o acumulado — a armadilha apontada no achado está coberta. `stop()` também fecha o trecho, então devolve o tempo real mesmo sem tick recente. Testes em `src/hooks/__tests__/useTriagemTimer.test.ts` (5 casos); o caso de aba em segundo plano falha no hook antigo (marcaria 2s para 61s reais) e passa no corrigido.
+
 ## F420 — src/constants/app.ts define papeis de usuario que nao existem no banco
 
 - **Camada:** modulos-nao-cobertos · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** RASTREADO
