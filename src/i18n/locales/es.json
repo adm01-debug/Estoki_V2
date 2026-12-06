@@ -411,5 +411,36 @@
     "valorCreditoPadrao": "Valor predeterminado: valor total del registro ({{valor}}).",
     "valorCreditoInvalido": "Ingrese un valor de crédito mayor que cero.",
     "valorUnitario": "Valor unitario (BRL)"
+  },
+  "movimentacao": {
+    "title": "Movimientos",
+    "inbound": "Entradas",
+    "outbound": "Salidas",
+    "transfers": "Reubicaciones",
+    "history": "Historial",
+    "searchLabel": "Buscar movimiento",
+    "searchPlaceholder": "Buscar movimiento...",
+    "period": "Periodo",
+    "periodAll": "Todos",
+    "periodToday": "Hoy",
+    "periodWeek": "Esta semana",
+    "periodMonth": "Este mes",
+    "loadError": "No fue posible cargar los movimientos.",
+    "types": {
+      "recebimento_nf": "Entrada (factura)",
+      "conferencia": "Conferencia",
+      "triagem_inicio": "Triaje",
+      "triagem_fim": "Triaje finalizado",
+      "armazenamento": "Almacenamiento",
+      "transferencia": "Reubicación",
+      "reserva": "Reserva",
+      "separacao": "Separación",
+      "conferencia_expedicao": "Conf. expedición",
+      "carregamento": "Carga",
+      "saida_transporte": "Salida (transporte)",
+      "entrega": "Entrega",
+      "devolucao": "Devolución",
+      "ajuste_estoque": "Ajuste"
+    }
   }
 }
