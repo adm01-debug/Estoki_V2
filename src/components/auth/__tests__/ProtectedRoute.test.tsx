@@ -28,7 +28,7 @@ function renderGuard(allowedRoles?: ("operador" | "supervisor" | "admin")[]) {
           path="/interna"
           element={
             <ProtectedRoute allowedRoles={allowedRoles}>
-              <div>Conteudo protegido</div>
+              <div>CONTEUDO_PROTEGIDO</div>
             </ProtectedRoute>
           }
         />
@@ -54,6 +54,6 @@ describe("ProtectedRoute", () => {
   it("manda para o login com o destino quando nao ha usuario", () => {
     Object.assign(authMock, { user: null, role: null, loading: false });
     renderGuard(["admin"]);
-    expect(screen.getByText("Tela de login")).toBeTruthy();
+    expect(screen.getByText("LOGIN_STUB")).toBeTruthy();
   });
 });
