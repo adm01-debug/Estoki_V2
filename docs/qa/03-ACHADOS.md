@@ -5188,6 +5188,7 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Status:** resolvido — PR `claude/fix-f410-picking-status-261207-0045`. A fila passou a usar um conjunto explícito de status vivos (`pendente`, `atribuida`, `em_andamento`, `atrasada`); `bloqueada`, `cancelada` e `concluida` saíram da lista do separador. O badge do card passou a mostrar o status real (chave `fluxo.picking.status.*` nos três idiomas) em vez do texto fixo "Pendente", e o destaque vermelho comparava `critica` — valor que não existe no enum — e agora compara `urgente`. O contador do cabeçalho também deixou de dizer "Tarefas Pendentes" quando lista tarefas em andamento. Testes em `PickingPage.fluxo.test.tsx` (fixtures corrigidas para `urgente` + 3 casos novos).
 
 ## F411
+
 ## F411 — Debounce da busca é decorativo: o filtro usa o termo imediato
 
 - **Camada:** Produtos e estoque · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** EXECUTADO
@@ -5258,6 +5259,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Impacto no negócio:** A mesma ação pode avisar o operador em dois cantos diferentes da tela com estilos diferentes, e o aviso do sistema antigo pode ser suprimido (limite de 1 por vez) quando duas operações terminam juntas — por exemplo, erro de gravação de triagem engolido pelo toast de sucesso anterior.
 - **Correção sugerida:** Padronizar em sonner (é o majoritário, 90 arquivos) — trocar os 39 usos de `useToast` por `toast.success/error` e remover `<Toaster />` de AppProviders.tsx:56 junto com src/hooks/use-toast.ts e src/components/ui/toaster.tsx. Pode ser feito por módulo, sem PR gigante.
 - **Armadilha:** src/components/ui/toast.tsx exporta um `ToastProvider` do Radix usado por toaster.tsx — não confundir com o `ToastProvider` morto de src/contexts/ToastContext.tsx; e `src/components/notification/notificationHelpers.ts:1` já usa sonner, então a NotificationContext não precisa de mudança.
+
+- **Status:** já corrigido na main. `src/hooks/use-toast.ts` virou um adaptador sobre o sonner (`useToast()` devolve `{ toast, dismiss }` que chamam `sonnerToast`), então os 42 arquivos que ainda importam `use-toast` renderizam no mesmo lugar — não há mais dois renderizadores nem toast suprimido. `AppProviders.tsx` monta só `<Toaster />` de `@/components/ui/sonner`; `src/components/ui/toaster.tsx` não existe mais. Nenhuma alteração necessária.
 
 ## F418 — useIndexedDB nunca fecha a conexão: o cleanup usa a referência do primeiro render, que é sempre null
 
