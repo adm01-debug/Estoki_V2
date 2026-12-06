@@ -5182,6 +5182,7 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Status:** resolvido — PR `claude/fix-f410-picking-status-261207-0045`. A fila passou a usar um conjunto explícito de status vivos (`pendente`, `atribuida`, `em_andamento`, `atrasada`); `bloqueada`, `cancelada` e `concluida` saíram da lista do separador. O badge do card passou a mostrar o status real (chave `fluxo.picking.status.*` nos três idiomas) em vez do texto fixo "Pendente", e o destaque vermelho comparava `critica` — valor que não existe no enum — e agora compara `urgente`. O contador do cabeçalho também deixou de dizer "Tarefas Pendentes" quando lista tarefas em andamento. Testes em `PickingPage.fluxo.test.tsx` (fixtures corrigidas para `urgente` + 3 casos novos).
 
 ## F411
+
 ## F411 — Debounce da busca é decorativo: o filtro usa o termo imediato
 
 - **Camada:** Produtos e estoque · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** EXECUTADO
