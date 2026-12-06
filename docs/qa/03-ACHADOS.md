@@ -5188,6 +5188,7 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Status:** resolvido — PR `claude/fix-f410-picking-status-261207-0045`. A fila passou a usar um conjunto explícito de status vivos (`pendente`, `atribuida`, `em_andamento`, `atrasada`); `bloqueada`, `cancelada` e `concluida` saíram da lista do separador. O badge do card passou a mostrar o status real (chave `fluxo.picking.status.*` nos três idiomas) em vez do texto fixo "Pendente", e o destaque vermelho comparava `critica` — valor que não existe no enum — e agora compara `urgente`. O contador do cabeçalho também deixou de dizer "Tarefas Pendentes" quando lista tarefas em andamento. Testes em `PickingPage.fluxo.test.tsx` (fixtures corrigidas para `urgente` + 3 casos novos).
 
 ## F411
+
 ## F411 — Debounce da busca é decorativo: o filtro usa o termo imediato
 
 - **Camada:** Produtos e estoque · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** EXECUTADO
@@ -5368,6 +5369,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Impacto no negócio:** Nenhum efeito hoje. Risco de desperdicio: quem comecar a usar ROUTES.INVENTARIO ou ROUTES.TROCAS vai produzir link quebrado que cai no 404, e o erro so aparece em producao.
 - **Correção sugerida:** Apagar src/constants/routes.ts (zero importadores) ou regera-lo a partir dos arquivos de rota. Nao vale manter como esta.
 - **Armadilha:** ROUTES.UNAUTHORIZED aponta para uma rota que existe (/unauthorized, src/routes/publicRoutes.tsx:63) mas que nenhum guard vivo usa — ProtectedRoute renderiza a negacao na propria tela (ProtectedRoute.tsx:28-43); corrigir o arquivo nao resolve esse destino orfao.
+
+- **Status:** resolvido — PR `claude/chore-f427-routes-mortas-261207-0340`. O achado dizia "nenhum importador", mas dois existem (`ForgotPassword.tsx:24` e `usePasswordResetRequests.ts:132`), ambos usando só `ROUTES.RESET_PASSWORD` — que é o caminho real do roteador (`publicRoutes.tsx:40`). Portanto não foi apagar o arquivo: `src/constants/routes.ts` ficou só com `RESET_PASSWORD`, e as 18 chaves mortas saíram — entre elas as que apontavam para caminhos inexistentes (`INVENTARIO: /inventario-ciclico`, `TROCAS: /trocas-devolucoes`, `NOT_FOUND: /404`), que gerariam link quebrado se alguém começasse a usá-las. A fonte de verdade dos caminhos é `src/routes/*`.
 
 ## F428 — O prefetch de rota por hover cobre 18 dos 72 destinos do menu
 
