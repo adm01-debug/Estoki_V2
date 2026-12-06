@@ -257,7 +257,7 @@ export default function LotesPage() {
                 </button>
               )}
             </div>
-            <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
+            <Select value={sortBy} onValueChange={(v: "recent" | "expiry" | "qty") => setSortBy(v)}>
               <SelectTrigger aria-label="Ordenar por" className="w-[140px]">
                 <SelectValue placeholder="Ordenar por" />
               </SelectTrigger>

@@ -144,7 +144,9 @@ const ArmazenamentoPage = () => {
   const [posicaoSelecionada, setPosicaoSelecionada] = useState<PosicaoSugerida | null>(null);
   const [confirmando, setConfirmando] = useState(false);
   const [scannedPosicao, setScannedPosicao] = useState<string | null>(null);
-  const [crossDockingOrder, setCrossDockingOrder] = useState<any>(null);
+  const [crossDockingOrder, setCrossDockingOrder] = useState<{
+    orders?: { id?: string } | null;
+  } | null>(null);
   const [blindMode, setBlindMode] = useState(false);
   const [startTime] = useState(Date.now());
   const [queue, setQueue] = useState<TarefaArmazenagem[]>([]);
@@ -372,7 +374,7 @@ const ArmazenamentoPage = () => {
                     OPORTUNIDADE CRÍTICA DE CROSS-DOCKING
                   </h3>
                   <p className="text-sm text-orange-800">
-                    Pedido #{crossDockingOrder.orders?.id.slice(0, 8)} requer este item com
+                    Pedido #{crossDockingOrder.orders?.id?.slice(0, 8)} requer este item com
                     urgência.
                   </p>
                 </div>

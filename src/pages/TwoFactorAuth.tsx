@@ -10,7 +10,7 @@ export default function TwoFactorAuth() {
   const [factorId, setFactorId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const returnTo = (location.state as any)?.returnTo || "/dashboard";
+  const returnTo = (location.state as { returnTo?: string } | null)?.returnTo || "/dashboard";
 
   useEffect(() => {
     checkMFAStatus();

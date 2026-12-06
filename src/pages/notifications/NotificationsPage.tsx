@@ -50,7 +50,10 @@ type FiltroStatus = "todas" | "nao_lidas" | "lidas";
 // Sem isto o operador clicava e levava erro cru de RLS.
 const MOTIVO_SEM_PAPEL = "Reconhecer alerta é ação de supervisor";
 
-const SEVERIDADE_CONFIG: Record<Severidade, { label: string; className: string; icon: any }> = {
+const SEVERIDADE_CONFIG: Record<
+  Severidade,
+  { label: string; className: string; icon: LucideIcon }
+> = {
   info: {
     label: "Informativo",
     className: "bg-blue-500/10 text-blue-500 border-blue-500/20",

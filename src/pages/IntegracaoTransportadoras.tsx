@@ -43,7 +43,15 @@ interface RastreioEvento {
   status: string;
 }
 
-async function fetchRomaneiosEmTransito(): Promise<any[]> {
+interface RomaneioEmTransito {
+  id: string;
+  codigo: string;
+  motorista: string | null;
+  status: string;
+  data_saida: string | null;
+}
+
+async function fetchRomaneiosEmTransito(): Promise<RomaneioEmTransito[]> {
   const { data, error } = await supabase
     .from("romaneios")
     .select("id, codigo, motorista, status, data_saida")
@@ -51,7 +59,7 @@ async function fetchRomaneiosEmTransito(): Promise<any[]> {
     .order("data_saida", { ascending: false })
     .limit(20);
   if (error) throw error;
-  return data || [];
+  return (data as RomaneioEmTransito[] | null) || [];
 }
 
 export default function IntegracaoTransportadoras() {

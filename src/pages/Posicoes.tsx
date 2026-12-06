@@ -82,7 +82,7 @@ export default function PosicoesPage() {
   const handleExport = () => {
     toast.info("Exportando dados...");
     const headers = ["Codigo", "Tipo", "Status", "Zona", "Secao", "Nivel"];
-    const rows = filtered.map((p: any) => [
+    const rows = filtered.map((p) => [
       p.codigo,
       p.tipo,
       p.status,
@@ -100,7 +100,7 @@ export default function PosicoesPage() {
   const [selectedPosicao, setSelectedPosicao] = useState<PosicaoEstoque | null>(null);
 
   const filtered = useMemo(() => {
-    return (Array.isArray(posicoes) ? posicoes : []).filter((p: any) => {
+    return (Array.isArray(posicoes) ? posicoes : []).filter((p) => {
       const matchSearch = !search || p.codigo.toLowerCase().includes(search.toLowerCase());
       const matchStatus = statusFilter === "todos" || p.status === statusFilter;
       const matchTipo = tipoFilter === "todos" || p.tipo === tipoFilter;
@@ -339,7 +339,7 @@ export default function PosicoesPage() {
                 </Card>
               ) : (
                 <AnimatePresence>
-                  {filtered.map((pos: any, index: number) => {
+                  {filtered.map((pos, index) => {
                     const cfg = statusLabels[pos.status as keyof typeof statusLabels];
                     return (
                       <motion.div
