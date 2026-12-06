@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { SavedFiltersDropdown } from "@/components/filters/SavedFiltersDropdown";
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Package, ArrowRight, Clock, Loader2 } from "lucide-react";
+import { Package, ArrowRight, ChevronLeft, ChevronRight, Clock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -36,6 +36,14 @@ function tipoIcon(tipo: string) {
   return TIPO_ICONS[tipo] || "📦";
 }
 
+const PAGE_SIZE = 50;
+
+const PERIODOS: Record<string, number | null> = {
+  hoje: 1,
+  semana: 7,
+  mes: 30,
+};
+
 export default function MovimentacaoPage() {
   const { t } = useTranslation();
   const tipoLabel = (tipo: string) =>
@@ -43,6 +51,11 @@ export default function MovimentacaoPage() {
   const [activeTab, setActiveTab] = useState("historico");
   const [searchTerm, setSearchTerm] = useState("");
   const [periodoFiltro, setPeriodoFiltro] = useState("todos");
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchTerm, periodoFiltro]);
 
   const filtrosAtuais = useMemo(
     () => ({ search: searchTerm, periodo: periodoFiltro }),
@@ -56,65 +69,68 @@ export default function MovimentacaoPage() {
 
   useApplyDefaultSavedFilter("movimentacao", aplicarFiltros);
 
+  const desde = useMemo(() => {
+    const dias = PERIODOS[periodoFiltro];
+    if (!dias) return null;
+    const d = new Date();
+    d.setDate(d.getDate() - dias);
+    d.setHours(0, 0, 0, 0);
+    return d.toISOString();
+  }, [periodoFiltro]);
+
   const {
-    data: movimentacoes = [],
+    data: resultado,
     isLoading,
     isError,
+    isFetching,
     refetch,
   } = useQuery({
-    queryKey: ["rastreamento_historico"],
+    queryKey: ["rastreamento_historico", { page, searchTerm, desde }],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("rastreamento_historico")
-        .select(`*, produtos(nome), lotes(numero_lote), profiles:operador_id(nome)`)
+        .select(`*, produtos(nome), lotes(numero_lote), profiles:operador_id(nome)`, {
+          count: "exact",
+        });
+
+      if (desde) query = query.gte("created_at", desde);
+      if (searchTerm) {
+        const term = searchTerm.replace(/[(),]/g, " ").trim();
+        if (term) {
+          query = query.or(
+            `descricao.ilike.%${term}%,localizacao.ilike.%${term}%,documento_referencia.ilike.%${term}%`
+          );
+        }
+      }
+
+      const from = (page - 1) * PAGE_SIZE;
+      const { data, error, count } = await query
         .order("created_at", { ascending: false })
-        .limit(200);
+        .range(from, from + PAGE_SIZE - 1);
 
       if (error) throw error;
-      return (data || []).map((m: any) => ({
-        id: m.id,
-        tipo: m.tipo_evento,
-        produto_nome: m.produtos?.nome || m.descricao || "?",
-        lote_numero: m.lotes?.numero_lote,
-        quantidade: m.quantidade || 0,
-        localizacao: m.localizacao,
-        descricao: m.descricao || "",
-        operador_nome: m.profiles?.nome,
-        created_at: m.created_at,
-      }));
+      return {
+        itens: (data || []).map((m: any) => ({
+          id: m.id,
+          tipo: m.tipo_evento,
+          produto_nome: m.produtos?.nome || m.descricao || "?",
+          lote_numero: m.lotes?.numero_lote,
+          quantidade: m.quantidade || 0,
+          localizacao: m.localizacao,
+          descricao: m.descricao || "",
+          operador_nome: m.profiles?.nome,
+          created_at: m.created_at,
+        })),
+        total: count || 0,
+      };
     },
   });
 
-  const filteredMovimentacoes = useMemo(() => {
-    let list = movimentacoes;
-    if (searchTerm) {
-      const term = searchTerm.toLowerCase();
-      list = list.filter(
-        (m) =>
-          (m.descricao || "").toLowerCase().includes(term) ||
-          (m.produto_nome || "").toLowerCase().includes(term) ||
-          (m.lote_numero || "").toLowerCase().includes(term) ||
-          (m.localizacao || "").toLowerCase().includes(term)
-      );
-    }
-    if (periodoFiltro !== "todos") {
-      const now = new Date();
-      const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const weekStart = new Date(dayStart);
-      weekStart.setDate(weekStart.getDate() - weekStart.getDay());
-      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-      list = list.filter((m) => {
-        const d = new Date(m.created_at);
-        if (periodoFiltro === "hoje") return d >= dayStart;
-        if (periodoFiltro === "semana") return d >= weekStart;
-        if (periodoFiltro === "mes") return d >= monthStart;
-        return true;
-      });
-    }
-    return list;
-  }, [movimentacoes, searchTerm, periodoFiltro]);
+  const movimentacoes = useMemo(() => resultado?.itens ?? [], [resultado]);
+  const total = resultado?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  // Stats
+  // Stats da pagina atual
   const stats = useMemo(() => {
     const entradas = movimentacoes.filter((m) =>
       ["recebimento_nf", "entrada_devolucao"].includes(m.tipo as string)
@@ -158,10 +174,8 @@ export default function MovimentacaoPage() {
             <TabsTrigger value="historico" className="gap-2">
               <Clock className="h-4 w-4" />
               {t("movimentacao.history")}
-              {movimentacoes.length > 0 && (
-                <span className="ml-1 rounded-full bg-primary/20 px-1.5 text-xs">
-                  {movimentacoes.length}
-                </span>
+              {total > 0 && (
+                <span className="ml-1 rounded-full bg-primary/20 px-1.5 text-xs">{total}</span>
               )}
             </TabsTrigger>
           </TabsList>
@@ -206,18 +220,18 @@ export default function MovimentacaoPage() {
                   </div>
                 ))}
               </div>
-            ) : filteredMovimentacoes.length === 0 ? (
+            ) : movimentacoes.length === 0 ? (
               <div className="rounded-xl bg-muted/50 p-8 text-center">
                 <Package className="mx-auto mb-3 h-12 w-12 text-muted-foreground/50" />
                 <p className="text-muted-foreground">
-                  {searchTerm
-                    ? "Nenhuma movimentação encontrada"
+                  {searchTerm || periodoFiltro !== "todos"
+                    ? "Nenhuma movimentação encontrada nesse filtro"
                     : "Nenhuma movimentação registrada"}
                 </p>
               </div>
             ) : (
               <div className="space-y-3">
-                {filteredMovimentacoes.map((mov) => (
+                {movimentacoes.map((mov) => (
                   <div
                     key={mov.id}
                     className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/30"
@@ -245,6 +259,34 @@ export default function MovimentacaoPage() {
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={page <= 1 || isFetching}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  <ChevronLeft className="mr-1 h-4 w-4" />
+                  Anterior
+                </Button>
+                <span className="text-xs text-muted-foreground">
+                  Página {page} de {totalPages}
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={page >= totalPages || isFetching}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                >
+                  Próxima
+                  <ChevronRight className="ml-1 h-4 w-4" />
+                </Button>
               </div>
             )}
           </TabsContent>
