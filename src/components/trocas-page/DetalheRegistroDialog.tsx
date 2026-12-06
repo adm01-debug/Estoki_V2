@@ -160,7 +160,7 @@ export function DetalheRegistroDialog({
           {registro.fotos && registro.fotos.length > 0 && (
             <div>
               <h4 className="mb-2 font-medium">Fotos</h4>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {registro.fotos.map((foto, idx) => (
                   <div key={idx} className="aspect-square overflow-hidden rounded-lg bg-muted">
                     <img

@@ -59,7 +59,7 @@ export function InventoryCard({
         </div>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-3 gap-2 text-center">
+        <div className="grid grid-cols-3 gap-1 text-center sm:gap-2">
           <div>
             <p className="text-2xl font-bold text-green-600">{available}</p>
             <p className="text-xs text-muted-foreground">Disponível</p>

@@ -155,7 +155,7 @@ export function ProdutoFormDialog({ open, onOpenChange, initialData, saving, onS
               )}
             />
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <FormField
                 control={form.control}
                 name="estoque_minimo"
