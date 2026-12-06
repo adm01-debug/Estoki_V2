@@ -58,6 +58,9 @@ function chaveRota(tarefa: PickingTask): string {
   return `${zona}|${trilha}|${codigo.toUpperCase()}`;
 }
 
+/** Status em que a tarefa ainda precisa ser executada; o resto sai da fila do separador. */
+const STATUS_VIVOS = new Set(["pendente", "atribuida", "em_andamento", "atrasada"]);
+
 const PESO_PRIORIDADE: Record<string, number> = {
   critica: 0,
   urgente: 0,
@@ -106,7 +109,7 @@ export default function PickingPage() {
     return (tasks as PickingTask[])
       .filter(
         (tarefa) =>
-          tarefa.status !== "concluida" &&
+          STATUS_VIVOS.has(tarefa.status) &&
           (tarefa.produto_nome?.toLowerCase().includes(termo) ||
             tarefa.posicao_origem_codigo?.toLowerCase().includes(termo) ||
             tarefa.produto_id?.toLowerCase().includes(termo))
@@ -429,7 +432,7 @@ export default function PickingPage() {
             </div>
             <div className="flex w-full gap-2 md:w-auto">
               <Badge variant="secondary" className="px-3 py-1">
-                {filteredTasks.length} Tarefas Pendentes
+                {t("fluxo.picking.tarefasVivas", { total: filteredTasks.length })}
               </Badge>
             </div>
           </div>
@@ -455,7 +458,7 @@ export default function PickingPage() {
                         <div className="flex items-center gap-2">
                           <Badge
                             className={
-                              task.prioridade === "critica"
+                              task.prioridade === "urgente"
                                 ? "bg-destructive"
                                 : task.prioridade === "alta"
                                   ? "bg-warning"
@@ -465,7 +468,10 @@ export default function PickingPage() {
                             {task.prioridade.toUpperCase()}
                           </Badge>
                           <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                            <Clock className="h-3 w-3" /> Pendente
+                            <Clock className="h-3 w-3" />
+                            {t(`fluxo.picking.status.${task.status}`, {
+                              defaultValue: task.status,
+                            })}
                           </span>
                         </div>
                         <h3 className="text-lg font-bold">{task.produto_nome}</h3>

@@ -318,7 +318,17 @@
       "avisoDivergencia": "Diferente da quantidade pedida ({{pedido}}). Ao confirmar, será registrada uma divergência.",
       "divergenciaRegistrada": "Divergência registrada: {{coletado}} de {{pedido}} unidades.",
       "proximaPosicao": "Próxima posição da rota: {{posicao}}",
-      "descricaoScanner": "Aponte a câmera para o código do produto. Esperado: {{esperado}}."
+      "descricaoScanner": "Aponte a câmera para o código do produto. Esperado: {{esperado}}.",
+      "tarefasVivas": "{{total}} tarefas na fila",
+      "status": {
+        "pendente": "Pendente",
+        "atribuida": "Atribuída",
+        "em_andamento": "Em andamento",
+        "concluida": "Concluída",
+        "bloqueada": "Bloqueada",
+        "cancelada": "Cancelada",
+        "atrasada": "Atrasada"
+      }
     },
     "rascunho": {
       "titulo": "Há um preenchimento não enviado",
