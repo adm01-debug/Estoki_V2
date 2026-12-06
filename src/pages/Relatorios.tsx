@@ -11,6 +11,9 @@ import {
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { exportToExcel } from "@/utils/exportExcel";
+import { exportToCSV } from "@/lib/export";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import {
   AreaChart,
   Area,
@@ -321,6 +324,67 @@ export default function RelatoriosPage() {
     }
   }, [dadosFiltrados]);
 
+  // F231: o botao "Exportar CSV" e os dois botoes da tabela da aba Estoque
+  // estavam sem handler (exportToPDF/Excel eram `() => {}`).
+  const handleExportCSV = useCallback(() => {
+    if (dadosFiltrados.length === 0) {
+      toast.error("Nenhuma movimentação no período para exportar");
+      return;
+    }
+    const dados = dadosFiltrados.map((m) => ({
+      "Data/Hora": format(new Date(m.created_at), "dd/MM/yyyy HH:mm"),
+      Tipo: tipoLabels[m.tipo] || m.tipo,
+      Descrição: m.descricao || "",
+      Quantidade: m.quantidade || 0,
+      Localização: m.localizacao || "",
+      Responsável: m.operador_nome || "",
+    }));
+    exportToCSV(dados, `relatorio-movimentacoes-${format(new Date(), "yyyy-MM-dd")}`);
+    toast.success("CSV exportado com sucesso!");
+  }, [dadosFiltrados, tipoLabels]);
+
+  // F235: os tres KPIs da aba Estoque eram numeros fixos (12 / 8 / 4.2x)
+  // exibidos como se fossem dado de producao. Agora vem do banco.
+  const { data: kpisEstoque } = useQuery({
+    queryKey: ["relatorios", "kpis-estoque"],
+    queryFn: async () => {
+      const em30dias = new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0];
+      const [produtosRes, posicoesRes, fefoRes] = await Promise.all([
+        supabase.from("produtos").select("id, estoque_minimo"),
+        supabase.from("estoque_posicao").select("produto_id, quantidade"),
+        supabase
+          .from("lotes")
+          .select("id", { count: "exact", head: true })
+          .gt("quantidade_atual", 0)
+          .not("data_validade", "is", null)
+          .lte("data_validade", em30dias),
+      ]);
+      if (produtosRes.error) throw produtosRes.error;
+      if (posicoesRes.error) throw posicoesRes.error;
+      if (fefoRes.error) throw fefoRes.error;
+      const saldoPorProduto = new Map<string, number>();
+      for (const p of (posicoesRes.data ?? []) as Array<{
+        produto_id: string;
+        quantidade: number | null;
+      }>) {
+        saldoPorProduto.set(
+          p.produto_id,
+          (saldoPorProduto.get(p.produto_id) ?? 0) + (p.quantidade ?? 0)
+        );
+      }
+      const produtos = (produtosRes.data ?? []) as Array<{
+        id: string;
+        estoque_minimo: number | null;
+      }>;
+      const monitorados = produtos.filter((p) => (p.estoque_minimo ?? 0) > 0);
+      const rupturas = monitorados.filter(
+        (p) => (saldoPorProduto.get(p.id) ?? 0) < (p.estoque_minimo ?? 0)
+      ).length;
+      return { rupturas, totalProdutos: monitorados.length, fefo: fefoRes.count ?? 0 };
+    },
+    staleTime: 60_000,
+  });
+
   if (loading) {
     return (
       <AppLayout title="Relatórios" showBack>
@@ -593,7 +657,7 @@ export default function RelatoriosPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">12</div>
+                  <div className="text-2xl font-bold">{kpisEstoque?.rupturas ?? "—"}</div>
                   <p className="text-xs text-muted-foreground">Produtos abaixo do estoque mínimo</p>
                 </CardContent>
               </Card>
@@ -605,7 +669,7 @@ export default function RelatoriosPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">8</div>
+                  <div className="text-2xl font-bold">{kpisEstoque?.fefo ?? "—"}</div>
                   <p className="text-xs text-muted-foreground">Lotes com vencimento em 30 dias</p>
                 </CardContent>
               </Card>
@@ -613,12 +677,12 @@ export default function RelatoriosPage() {
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center gap-2 text-sm font-medium">
                     <PackageSearch className="h-4 w-4 text-primary" />
-                    Giro de Estoque
+                    Produtos Monitorados
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">4.2x</div>
-                  <p className="text-xs text-muted-foreground">Média de rotatividade mensal</p>
+                  <div className="text-2xl font-bold">{kpisEstoque?.totalProdutos ?? "—"}</div>
+                  <p className="text-xs text-muted-foreground">SKUs com estoque mínimo definido</p>
                 </CardContent>
               </Card>
             </div>
@@ -627,7 +691,7 @@ export default function RelatoriosPage() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base">Top SKUs (Movimentação)</CardTitle>
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline" size="sm" onClick={handleExportCSV}>
                     <Download className="mr-2 h-4 w-4" /> Exportar CSV
                   </Button>
                 </div>
@@ -635,9 +699,9 @@ export default function RelatoriosPage() {
               <CardContent className="p-0">
                 <RelatorioTable
                   dados={dadosFiltrados.slice(0, 10)}
-                  exportando={false}
-                  onExportPDF={() => {}}
-                  onExportExcel={() => {}}
+                  exportando={exportando}
+                  onExportPDF={handleExportPDF}
+                  onExportExcel={handleExportExcel}
                 />
               </CardContent>
             </Card>
