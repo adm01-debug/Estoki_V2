@@ -58,7 +58,11 @@ export const gamificacaoService = {
 
   async checkConquistas(userId: string): Promise<string[]> {
     try {
-      const { data: definicoes } = await supabase.from("conquistas_definicoes").select("*");
+      const { data: definicoes } = await supabase
+        .from("conquistas_definicoes")
+        .select("*")
+        .eq("ativo", true)
+        .limit(500);
 
       const { data: obtidas } = await supabase
         .from("conquistas_usuarios")
@@ -74,6 +78,8 @@ export const gamificacaoService = {
         .eq("user_id", userId)
         .single();
 
+      const desbloqueadas: { id: string; nome: string }[] = [];
+
       for (const def of definicoes || []) {
         if (conquistasObtidas.has(def.id)) continue;
 
@@ -85,13 +91,16 @@ export const gamificacaoService = {
           conquistou = true;
         }
 
-        if (conquistou) {
-          await supabase.from("conquistas_usuarios").insert({
-            user_id: userId,
-            conquista_id: def.id,
-          });
-          novasConquistas.push(def.nome);
-        }
+        if (conquistou) desbloqueadas.push({ id: def.id, nome: def.nome });
+      }
+
+      if (desbloqueadas.length > 0) {
+        // F431: um insert em lote, nao um round-trip por conquista.
+        const { error } = await supabase
+          .from("conquistas_usuarios")
+          .insert(desbloqueadas.map(({ id }) => ({ user_id: userId, conquista_id: id })));
+        if (error) throw error;
+        novasConquistas.push(...desbloqueadas.map(({ nome }) => nome));
       }
 
       return novasConquistas;

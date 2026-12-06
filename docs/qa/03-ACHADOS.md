@@ -5424,6 +5424,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Correção sugerida:** Acumular as conquistas num array e fazer um único `insert(novas)` depois do laço, como inventoryService.ts:123-129 já faz; e filtrar a consulta da linha 53 com `.eq("ativo", true).limit(500)`.
 - **Armadilha:** Não transforme o laço em `Promise.all` de inserts individuais: continuaria sendo N requisições. O ganho está no insert em array.
 
+- **Status:** resolvido — PR `claude/fix-f431-conquistas-lote-261207-0145`. As conquistas desbloqueadas são acumuladas e gravadas num único `insert` em array (com o erro verificado) em vez de um round-trip por conquista; a consulta de definições passou a filtrar `ativo = true` e a limitar em 500. Testes em `src/services/__tests__/gamificacaoService.test.ts` (3 casos novos).
+
 ## F549 — shipments: GRANT DELETE concedido a authenticated sem nenhuma policy de DELETE, e INSERT/UPDATE com WITH CHECK (true)
 
 - **Camada:** migrations-rls · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** RASTREADO
