@@ -113,6 +113,21 @@ export const inventoryService = {
       updates.reservado_em = null;
     }
 
+    // F404: sem o status anterior o log nao permite reconstruir a mudanca.
+    const { data: anteriores, error: erroLeitura } = await supabase
+      .from("posicoes_estoque")
+      .select("id, status")
+      .in("id", ids);
+
+    if (erroLeitura) {
+      logger.error("Erro ao ler status anterior das posições", erroLeitura, { ids });
+      throw erroLeitura;
+    }
+
+    const statusAnterior = new Map(
+      (anteriores || []).map((p: { id: string; status: string | null }) => [p.id, p.status])
+    );
+
     const { error } = await supabase.from("posicoes_estoque").update(updates).in("id", ids);
 
     if (error) {
@@ -120,14 +135,18 @@ export const inventoryService = {
       throw error;
     }
 
-    if (operadorId) {
-      const logs = ids.map((posId) => ({
-        posicao_id: posId,
-        status_novo: status,
-        operador_id: operadorId,
-        motivo: motivo || "Alteração manual via painel",
-      }));
-      await supabase.from("posicao_status_log").insert(logs);
+    const logs = ids.map((posId) => ({
+      posicao_id: posId,
+      status_anterior: statusAnterior.get(posId) ?? null,
+      status_novo: status,
+      // operador_id nulo = mudanca feita por processo automatico, nao por pessoa
+      operador_id: operadorId ?? null,
+      motivo: motivo || "Alteração manual via painel",
+    }));
+    const { error: erroLog } = await supabase.from("posicao_status_log").insert(logs);
+    if (erroLog) {
+      logger.error("Erro ao gravar log de status da posição", erroLog, { ids, status });
+      throw erroLog;
     }
   },
 

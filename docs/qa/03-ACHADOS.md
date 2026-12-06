@@ -4662,6 +4662,7 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Causa raiz:** O log foi tratado como efeito colateral opcional e não como parte da operação; por não ser transacional com o UPDATE, ele pode falhar sozinho sem ninguém saber.
 - **Impacto no negócio:** Bloquear ou reservar uma posição de estoque pode acontecer sem deixar rastro: se o log falhar (ou se a chamada vier sem operador), não há como saber depois quem bloqueou a posição nem por quê. E como o status anterior nunca é gravado, nem o log que funciona permite reconstruir a mudança.
 - **Correção sugerida:** Ler o status atual das posições antes do UPDATE (um único select por `.in("id", ids)`), preencher `status_anterior` no payload, e desestruturar o erro do insert para logar com logger.error — mesmo padrão das linhas 117-120 do próprio arquivo.
+- **Status:** resolvido — PR claude/fix-f404-posicao-status-log. `inventoryService.updateStatus` lê o status atual num único select `.in("id", ids)`, grava `status_anterior` no payload, passa a gravar o log **sempre** (`operador_id` nulo quando não há operador) e verifica o erro do insert, logando e propagando. Testes em `src/services/__tests__/inventoryService.test.ts`.
 - **Armadilha:** O UPDATE em lote de posicoes_estoque (linha 115) e o insert em array (linha 129) já estão corretos — não transforme em loop por id, isso criaria o N+1 que o código hoje evita.
 
 ## F405 — O gate de cobertura mede 6% de um recorte formado em boa parte por código morto

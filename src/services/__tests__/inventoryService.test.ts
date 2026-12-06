@@ -1,0 +1,75 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { inventoryService } from "../inventoryService";
+import { supabase } from "@/integrations/supabase/client";
+
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: { from: vi.fn() },
+}));
+
+vi.mock("@/utils/logger", () => ({
+  logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn(), debug: vi.fn() },
+}));
+
+function cadeia(resultado: unknown) {
+  const c: any = {};
+  for (const m of ["select", "update", "in", "eq"]) c[m] = vi.fn().mockReturnValue(c);
+  c.then = (ok: any, falha: any) => Promise.resolve(resultado).then(ok, falha);
+  return c;
+}
+
+function montar({ status, erroUpdate = null, erroLog = null }: any) {
+  const linhas = Object.entries(status).map(([id, valor]) => ({ id, status: valor }));
+  const leitura = cadeia({ data: linhas, error: null });
+  const update = cadeia({ error: erroUpdate });
+  const log = { insert: vi.fn().mockResolvedValue({ error: erroLog }) };
+
+  let leu = false;
+  (supabase.from as any).mockImplementation((tabela: string) => {
+    if (tabela === "posicao_status_log") return log;
+    if (!leu) {
+      leu = true;
+      return leitura;
+    }
+    return update;
+  });
+  return { linhas, leitura, update, log };
+}
+
+describe("inventoryService.updateStatus", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("grava status_anterior e o operador no log (F404)", async () => {
+    const { log } = montar({ status: { p1: "livre", p2: "ocupado" } });
+
+    await inventoryService.updateStatus(["p1", "p2"], "bloqueado", "inventario", "op-1");
+
+    expect(log.insert).toHaveBeenCalledTimes(1);
+    const linhas = log.insert.mock.calls[0][0];
+    expect(linhas).toHaveLength(2);
+    expect(linhas[0]).toMatchObject({
+      posicao_id: "p1",
+      status_anterior: "livre",
+      status_novo: "bloqueado",
+      operador_id: "op-1",
+    });
+    expect(linhas[1]).toMatchObject({ posicao_id: "p2", status_anterior: "ocupado" });
+  });
+
+  it("grava o log mesmo sem operador (operador_id nulo)", async () => {
+    const { log } = montar({ status: { p1: "livre" } });
+
+    await inventoryService.updateStatus(["p1"], "reservado");
+
+    expect(log.insert).toHaveBeenCalledWith([
+      expect.objectContaining({ posicao_id: "p1", operador_id: null, status_anterior: "livre" }),
+    ]);
+  });
+
+  it("propaga falha do log em vez de engolir", async () => {
+    montar({ status: { p1: "livre" }, erroLog: new Error("rls") });
+
+    await expect(
+      inventoryService.updateStatus(["p1"], "bloqueado", undefined, "op-1")
+    ).rejects.toThrow(/rls/);
+  });
+});
