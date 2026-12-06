@@ -5167,6 +5167,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Impacto no negócio:** Baixo direto, alto indireto: quem for corrigir a expedição tem três candidatos errados e pode ligar o mock de Correios achando que é a integração.
 - **Correção sugerida:** Apagar useCarrierIntegration.ts e components/charts/RomaneiosCharts.tsx; ligar registrarEntrega ao hook (ver achado do comprovante) em vez de removê-lo.
 
+- **Status:** resolvido — verificado em `origin/main` (`f28f519c`). Os três artefatos não existem mais ou estão ligados: `src/hooks/useCarrierIntegration.ts` foi removido; `src/components/charts/RomaneiosCharts.tsx` **não é morto** — é reexportado por `components/charts/WMSModuleCharts.tsx:9` e usado em `src/pages/Romaneios.tsx:376`, então foi preservado; e `shippingService.registrarEntrega` é chamado em produção por `useRomaneios.ts:139` ← `Romaneios.tsx:688` (`onFinalizarEntrega`), com teste em `shippingService.test.ts:106,148`. Nada a apagar.
+
 ## F409 — Query de romaneios sem .limit(): a tela carrega a tabela inteira com os itens aninhados
 
 - **Camada:** Expedicao · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** RASTREADO
@@ -5389,6 +5391,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Impacto no negócio:** Em 54 dos 72 itens do menu o usuario ainda ve o spinner ao navegar, apesar de a funcionalidade existir — a promessa de "eliminate loading spinners" do cabecalho do arquivo vale so para um quarto do menu. Impacto de percepcao de lentidao, nao de correcao.
 - **Correção sugerida:** Derivar o prefetch da mesma fonte das rotas em vez de manter a terceira lista: expor em cada arquivo de src/routes/ o par caminho -> import() que o lazy ja usa e alimentar prefetchRoute com ele, ou ao menos completar routeImports para os destinos de maior trafego do menu.
 - **Armadilha:** Nao fazer o prefetch disparar para qualquer caminho sem lista branca: em telas administrativas isso baixaria o chunk para quem nunca podera abrir a tela, aumentando a carga sem beneficio.
+
+- **Status:** resolvido — o mapa de `src/lib/prefetch.ts` foi completado em lote anterior (73 entradas) e cobre todos os destinos da sidebar menos dois, que na verdade **redirecionam**: `/inventario` → `/inventory` (`wmsRoutes.tsx:179`) e `/qualidade` → `/triagem` (`wmsRoutes.tsx:350`). O único defeito real que sobrou era o item "Inventário Geral" e o item "Inventário Cíclico" apontarem os dois para `/inventory` em `sidebarNavData.ts:234,239` — o menu tinha dois itens com a mesma tela. O segundo passou a apontar para `/inventario`, que resolve por redirect e agora dispara o prefetch de `/inventory`.
 
 ## F429 — As 7 rotas publicas nao tem RouteErrorBoundary; so o catch-all global aparece
 
