@@ -11,6 +11,8 @@
 -- ---------------------------------------------------------------- estado do cursor
 create table if not exists public.mestres_sync_estado (
   tema text primary key,
+  tenant_id uuid default public.effective_tenant_id()
+    references public.tenants(id) on delete restrict,
   origem text not null,
   origem_atualizada_ate timestamptz,
   origem_id text,
@@ -25,13 +27,20 @@ comment on table public.mestres_sync_estado is
   'Cursor da sincronizacao dos cadastros-mestre para o WMS (edge mestres-sync).';
 
 alter table public.mestres_sync_estado enable row level security;
+
+drop policy if exists tenant_isolation on public.mestres_sync_estado;
+create policy tenant_isolation on public.mestres_sync_estado as restrictive for all to authenticated
+  using (tenant_id is null or tenant_id = public.effective_tenant_id())
+  with check (tenant_id is null or tenant_id = public.effective_tenant_id());
+
 revoke all on public.mestres_sync_estado from anon, authenticated;
 grant all on public.mestres_sync_estado to service_role;
 
 -- ---------------------------------------------------------------- parceiros
 create table if not exists public.cadastros_parceiros (
   id uuid primary key default gen_random_uuid(),
-  tenant_id uuid,
+  tenant_id uuid default public.effective_tenant_id()
+    references public.tenants(id) on delete restrict,
   origem text not null check (origem in ('singu')),
   origem_id uuid not null,
   origem_atualizada_em timestamptz,
@@ -74,6 +83,8 @@ grant all on public.cadastros_parceiros to service_role;
 -- ---------------------------------------------------------------- contatos
 create table if not exists public.cadastros_contatos (
   id uuid primary key default gen_random_uuid(),
+  tenant_id uuid default public.effective_tenant_id()
+    references public.tenants(id) on delete restrict,
   origem text not null check (origem in ('singu')),
   origem_id uuid not null,
   origem_atualizada_em timestamptz,
