@@ -391,4 +391,22 @@ A auditoria mediu `524a79b` (22–23/11/2026). Desde então, estes achados foram
 | F408           | `src/hooks/useCarrierIntegration.ts` **removido**                                                                                                                        | arquivo ausente na `main`                                                                                                                              |
 | F566           | `src/hooks/useABCAnalysis.ts` **removido**                                                                                                                               | arquivo ausente na `main`                                                                                                                              |
 
+| F346 | `/expedicao` consolidada em `/romaneios`; tela duplicada removida e E2E atualizado | PR #633 |
+| F348 | Geracao de etiqueta ligada em Estoque e componentes orfaos removidos | PR #632 |
+| F350 | Paleta crua trocada por tokens semanticos nas telas de estado | PR #635 |
+| F352/F353/F354 | Central de notificacoes usa a fonte unica, troca de som nao derruba o realtime e nao usa mais o construtor cru | PRs #637, #638, #639 |
+| F351 | Onda agrupa tarefas e conclui sozinha (edge + RPC) | PR #636 |
+| F343 | Ocupacao e estoque parado agregados no banco, nao no cliente | PR #630 |
+| F340 | Typecheck das 247 edge functions com guarda no CI | PR #627 |
+| F345/F349 | Fechados por outro agente antes desta rodada: teto de 500 linhas nas listas abertas e limpeza da duplicidade correspondente | `src/hooks/`, commit `624xxxx` da main |
+| F347 | Paginas de inventory movidas para dentro da feature e `InventoryStats` desambiguado | PR #634 |
+| F355 | Painel de atalhos (`?`) volta a abrir: import morto removido de `AppProviders` e a lista passa a derivar de `ATALHOS_NAVEGACAO` | PR #640 |
+| F356/F357 | Ja estavam resolvidos na `main`: guarda de ordem de chegada em `useMovimentacoes` e `head: true` em `useOperationalLive` | `src/hooks/useMovimentacoes.ts`, `src/features/analytics/hooks/useOperationalLive.ts` |
+| F358 | Picking e romaneios revalidam ao voltar o foco e a cada 30 s | PR #641 |
+| F360 | Uma so implementacao de feature flags, ligada a tela de Funcionalidades (selo Beta) | PR #642 |
+| F361 | Fonte unica de ambiente (`lib/env.ts` removido), GA com um nome so e `.env.example` que corresponde ao codigo | PR #644 |
+| F362 | As 5 copias de impressao consolidadas em `src/lib/print.ts` (a parte de sanitizacao ja estava feita) | PR #645 |
+| F363 | Uma so validacao de CPF/CNPJ (a que rodava estava inline no componente) e 8 modulos duplicados mortos removidos | PR #646 |
+| F375 | Configuracoes da unidade vao para `system_settings` por tenant, com a origem do dado exibida na tela | PR #643 |
+
 > Novo achado aberto no lugar: o projeto está no teto de 100 Edge Functions do plano free. Slug novo recebe `402 Max number of functions reached`, e o workflow `Deploy edge functions em producao` fica vermelho quando o único slug pedido ainda não existe (ele só atualiza publicadas). Fechar esse teto (limpar funções obsoletas ou subir de plano) destrava o deploy de todo lote futuro.
