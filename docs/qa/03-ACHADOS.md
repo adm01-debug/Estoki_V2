@@ -5188,6 +5188,7 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Status:** resolvido — PR `claude/fix-f410-picking-status-261207-0045`. A fila passou a usar um conjunto explícito de status vivos (`pendente`, `atribuida`, `em_andamento`, `atrasada`); `bloqueada`, `cancelada` e `concluida` saíram da lista do separador. O badge do card passou a mostrar o status real (chave `fluxo.picking.status.*` nos três idiomas) em vez do texto fixo "Pendente", e o destaque vermelho comparava `critica` — valor que não existe no enum — e agora compara `urgente`. O contador do cabeçalho também deixou de dizer "Tarefas Pendentes" quando lista tarefas em andamento. Testes em `PickingPage.fluxo.test.tsx` (fixtures corrigidas para `urgente` + 3 casos novos).
 
 ## F411
+
 ## F411 — Debounce da busca é decorativo: o filtro usa o termo imediato
 
 - **Camada:** Produtos e estoque · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** EXECUTADO
@@ -5358,6 +5359,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Impacto no negócio:** Marginal isolado. Entra na lista porque é um único arquivo compartilhado por 31 telas de gráfico — a correção é de 4 linhas e beneficia todas de uma vez.
 - **Correção sugerida:** `const ctxValue = useMemo(() => ({ config }), [config]);` em chart.tsx:34-45 e envolver ChartStyle em React.memo (ou memoizar a string CSS com useMemo sobre [id, config]). Diff mínimo, sem mudança de API.
 - **Armadilha:** chart.tsx é componente shadcn/ui gerado; a convenção do repo (skill estoki-v2) limita componente a 150 linhas e este já tem 327 — não aproveitar a PR para quebrá-lo em pedaços, isso é churn fora do pedido.
+
+- **Status:** resolvido — PR `claude/perf-f426-chart-memo-261207-0410`. O `value` do `ChartContext.Provider` virou `useMemo` sobre `config` e a string CSS do `ChartStyle` foi para dentro de um `useMemo` com deps `[id, config]`; o `<style>` só é montado quando há cor configurada. Ganho em todas as 31 telas de gráfico de uma vez.
 
 ## F427 — src/constants/routes.ts e um registro de rotas morto e com caminhos que nao existem
 
