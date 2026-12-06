@@ -8,6 +8,47 @@ import { IMPORT_TEMPLATES } from "./types";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
+/** Tamanho da pagina na leitura para exportacao. */
+const TAMANHO_PAGINA_EXPORT = 500;
+/** Teto de seguranca: acima disso o arquivo deixa de ser util para conferencia. */
+export const LIMITE_MAXIMO_EXPORT = 20000;
+
+/**
+ * Le a tabela inteira em paginas ordenadas por `created_at`.
+ *
+ * F423: antes era `.select("*").limit(5000)` sem `order` — acima de 5.000 linhas
+ * o usuario recebia um recorte arbitrario, sem saber que faltava dado.
+ */
+async function lerTodasAsLinhas(
+  tabela: string
+): Promise<{ linhas: Record<string, unknown>[]; truncado: boolean }> {
+  const linhas: Record<string, unknown>[] = [];
+  let pagina = 0;
+  let truncado = false;
+
+  for (;;) {
+    const { data, error } = await (supabase as any)
+      .from(tabela)
+      .select("*")
+      .order("created_at", { ascending: false })
+      .range(pagina * TAMANHO_PAGINA_EXPORT, (pagina + 1) * TAMANHO_PAGINA_EXPORT - 1);
+
+    if (error) throw error;
+
+    const lote = (data ?? []) as Record<string, unknown>[];
+    linhas.push(...lote);
+
+    if (lote.length < TAMANHO_PAGINA_EXPORT) break;
+    if (linhas.length >= LIMITE_MAXIMO_EXPORT) {
+      truncado = true;
+      break;
+    }
+    pagina++;
+  }
+
+  return { linhas, truncado };
+}
+
 export function ExportSection() {
   const [exporting, setExporting] = useState<string | null>(null);
 
@@ -17,11 +58,9 @@ export function ExportSection() {
 
     setExporting(templateId);
     try {
-      const { data, error } = await (supabase as any).from(template.table).select("*").limit(5000);
+      const { linhas: data, truncado } = await lerTodasAsLinhas(template.table);
 
-      if (error) throw error;
-
-      if (!data || data.length === 0) {
+      if (data.length === 0) {
         toast.info(`Nenhum dado encontrado na tabela ${template.label}`);
         return;
       }
@@ -35,7 +74,13 @@ export function ExportSection() {
       link.download = `export_${templateId}_${new Date().toISOString().split("T")[0]}.csv`;
       link.click();
       URL.revokeObjectURL(url);
-      toast.success(`${data.length} registros exportados!`);
+      if (truncado) {
+        toast.warning(
+          `${data.length} registros exportados — o limite de ${LIMITE_MAXIMO_EXPORT} foi atingido e há mais linhas na tabela.`
+        );
+      } else {
+        toast.success(`${data.length} registros exportados!`);
+      }
     } catch (err) {
       const error = err as Error;
       logger.error("Erro na exportação", error);
