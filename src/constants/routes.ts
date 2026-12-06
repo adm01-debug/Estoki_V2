@@ -16,6 +16,5 @@ export const ROUTES = {
   ROMANEIOS: "/romaneios",
   NOT_FOUND: "/404",
   ERROR: "/error",
-  UNAUTHORIZED: "/unauthorized",
   MAINTENANCE: "/maintenance",
 } as const;

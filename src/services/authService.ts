@@ -19,15 +19,6 @@ const ROLE_RETRY_MS = 200;
 const esperar = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export const authService = {
-  async signIn(email: string, password: string) {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) {
-      logger.error("Erro ao autenticar usuário", error, { email });
-      throw error;
-    }
-    return data;
-  },
-
   async getProfile(userId: string): Promise<Profile | null> {
     if (!userId) return null;
     try {
