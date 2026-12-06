@@ -5384,6 +5384,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Correção sugerida:** Apagar src/constants/routes.ts (zero importadores) ou regera-lo a partir dos arquivos de rota. Nao vale manter como esta.
 - **Armadilha:** ROUTES.UNAUTHORIZED aponta para uma rota que existe (/unauthorized, src/routes/publicRoutes.tsx:63) mas que nenhum guard vivo usa — ProtectedRoute renderiza a negacao na propria tela (ProtectedRoute.tsx:28-43); corrigir o arquivo nao resolve esse destino orfao.
 
+- **Status:** resolvido — PR `claude/chore-f427-routes-mortas-261207-0340`. O achado dizia "nenhum importador", mas dois existem (`ForgotPassword.tsx:24` e `usePasswordResetRequests.ts:132`), ambos usando só `ROUTES.RESET_PASSWORD` — que é o caminho real do roteador (`publicRoutes.tsx:40`). Portanto não foi apagar o arquivo: `src/constants/routes.ts` ficou só com `RESET_PASSWORD`, e as 18 chaves mortas saíram — entre elas as que apontavam para caminhos inexistentes (`INVENTARIO: /inventario-ciclico`, `TROCAS: /trocas-devolucoes`, `NOT_FOUND: /404`), que gerariam link quebrado se alguém começasse a usá-las. A fonte de verdade dos caminhos é `src/routes/*`.
+
 ## F428 — O prefetch de rota por hover cobre 18 dos 72 destinos do menu
 
 - **Camada:** rotas-guards · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** EXECUTADO
