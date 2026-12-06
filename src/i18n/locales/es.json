@@ -794,7 +794,15 @@
     "valorCredito": "Valor del crédito (BRL)",
     "valorCreditoPadrao": "Valor predeterminado: valor total del registro ({{valor}}).",
     "valorCreditoInvalido": "Ingrese un valor de crédito mayor que cero.",
-    "valorUnitario": "Valor unitario (BRL)"
+    "valorUnitario": "Valor unitario (BRL)",
+    "receberMercadoria": "Recibir mercancía",
+    "posicaoRetorno": "Ubicación de retorno",
+    "posicaoAutomatica": "Automática (cuarentena/recepción)",
+    "produtoSubstituto": "Producto sustituto",
+    "selecioneProduto": "Seleccione el producto",
+    "quantidadeSubstituto": "Cantidad del sustituto",
+    "substitutoObrigatorio": "Informe el producto sustituto del cambio",
+    "quantidadeInvalida": "Informe una cantidad válida"
   },
   "distribuicaoTarefas": {
     "operador": "Operador",
