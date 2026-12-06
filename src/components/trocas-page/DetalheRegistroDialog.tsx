@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -10,7 +11,7 @@ import { AlertTriangle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import type { TrocaDevolucao, StatusRegistro } from "@/hooks/useTrocasDevolucoes";
+import type { TrocaDevolucao, StatusRegistro, RecebimentoTroca } from "@/hooks/useTrocasDevolucoes";
 import {
   StatusBadge,
   TipoBadge,
@@ -25,7 +26,12 @@ interface DetalheRegistroDialogProps {
   registro: TrocaDevolucao | null;
   open: boolean;
   onClose: () => void;
-  onStatusChange: (id: string, newStatus: StatusRegistro, resolucao?: string) => void;
+  onStatusChange: (
+    id: string,
+    newStatus: StatusRegistro,
+    resolucao?: string,
+    recebimento?: RecebimentoTroca
+  ) => void;
   // F148: gerarCredito existia no hook sem nenhum consumidor — o credito nunca era emitido.
   onGerarCredito?: (id: string, valor: number) => Promise<boolean>;
 }
@@ -41,7 +47,30 @@ export function DetalheRegistroDialog({
   const [creditoAberto, setCreditoAberto] = useState(false);
   const [valorCredito, setValorCredito] = useState("");
   const [gerandoCredito, setGerandoCredito] = useState(false);
+  // F029/F030: ao receber, a peca tem que ir para uma posicao e, na troca, o
+  // substituto tem que sair do saldo. Sem estes campos o recebimento voltava a
+  // ser so troca de status, que era exatamente o bug.
+  const [recebimentoAberto, setRecebimentoAberto] = useState(false);
+  const [posicoes, setPosicoes] = useState<{ id: string; codigo: string }[]>([]);
+  const [produtos, setProdutos] = useState<{ id: string; nome: string; sku: string }[]>([]);
+  const [posicaoRetorno, setPosicaoRetorno] = useState("");
+  const [substitutoId, setSubstitutoId] = useState("");
+  const [substitutoQtd, setSubstitutoQtd] = useState("1");
   const { t } = useTranslation();
+
+  useEffect(() => {
+    if (!open) return;
+    void supabase
+      .from("posicoes_estoque")
+      .select("id, codigo")
+      .order("codigo")
+      .then(({ data }) => setPosicoes(data ?? []));
+    void supabase
+      .from("produtos")
+      .select("id, nome, sku")
+      .order("nome")
+      .then(({ data }) => setProdutos(data ?? []));
+  }, [open]);
 
   if (!registro) return null;
 
@@ -49,6 +78,32 @@ export function DetalheRegistroDialog({
   const currentIndex = statusWorkflow.indexOf(uiStatus);
   const nextUIStatus =
     currentIndex < statusWorkflow.length - 1 ? statusWorkflow[currentIndex + 1] : null;
+
+  const abrirRecebimento = () => {
+    setPosicaoRetorno(registro.posicao_retorno_id ?? "");
+    setSubstitutoId(registro.substituir_produto_id ?? "");
+    setSubstitutoQtd(String(registro.substituir_quantidade ?? registro.quantidade));
+    setRecebimentoAberto(true);
+  };
+
+  const confirmarRecebimento = () => {
+    const precisaSubstituto = registro.tipo === "troca";
+    if (precisaSubstituto && !substitutoId) {
+      toast.error(t("trocas.substitutoObrigatorio"));
+      return;
+    }
+    const qtd = Number(substitutoQtd);
+    if (precisaSubstituto && (!Number.isFinite(qtd) || qtd <= 0)) {
+      toast.error(t("trocas.quantidadeInvalida"));
+      return;
+    }
+    onStatusChange(registro.id, "recebido", undefined, {
+      posicao_retorno_id: posicaoRetorno || null,
+      substituir_produto_id: precisaSubstituto ? substitutoId : null,
+      substituir_quantidade: precisaSubstituto ? qtd : null,
+    });
+    setRecebimentoAberto(false);
+  };
 
   const valorSugeridoCredito = registro.valor_total ?? registro.valor_unitario ?? 0;
   const abrirCredito = () => {
@@ -240,7 +295,13 @@ export function DetalheRegistroDialog({
         <div className="flex items-center justify-between border-t pt-4">
           {uiStatus !== "concluido" && uiStatus !== "recusado" && nextUIStatus && (
             <div className="flex gap-2">
-              <Button onClick={() => onStatusChange(registro.id, mapUIStatusToDB(nextUIStatus))}>
+              <Button
+                onClick={() =>
+                  nextUIStatus === "recebido"
+                    ? abrirRecebimento()
+                    : onStatusChange(registro.id, mapUIStatusToDB(nextUIStatus))
+                }
+              >
                 Avançar para {statusConfig[nextUIStatus].label}
               </Button>
               <Button variant="destructive" onClick={() => setRecusaAberta(true)}>
@@ -257,6 +318,68 @@ export function DetalheRegistroDialog({
             Fechar
           </Button>
         </div>
+
+        <Dialog open={recebimentoAberto} onOpenChange={setRecebimentoAberto}>
+          <DialogContent aria-describedby={undefined} className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>{t("trocas.receberMercadoria")}</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3 py-2">
+              <div className="space-y-2">
+                <Label htmlFor="posicao-retorno">{t("trocas.posicaoRetorno")}</Label>
+                <select
+                  id="posicao-retorno"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  value={posicaoRetorno}
+                  onChange={(e) => setPosicaoRetorno(e.target.value)}
+                >
+                  <option value="">{t("trocas.posicaoAutomatica")}</option>
+                  {posicoes.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.codigo}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {registro.tipo === "troca" && (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="substituto">{t("trocas.produtoSubstituto")}</Label>
+                    <select
+                      id="substituto"
+                      className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                      value={substitutoId}
+                      onChange={(e) => setSubstitutoId(e.target.value)}
+                    >
+                      <option value="">{t("trocas.selecioneProduto")}</option>
+                      {produtos.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.sku} - {p.nome}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="substituto-qtd">{t("trocas.quantidadeSubstituto")}</Label>
+                    <Input
+                      id="substituto-qtd"
+                      type="number"
+                      min={1}
+                      value={substitutoQtd}
+                      onChange={(e) => setSubstitutoQtd(e.target.value)}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setRecebimentoAberto(false)}>
+                {t("common.cancel")}
+              </Button>
+              <Button onClick={confirmarRecebimento}>{t("common.confirm")}</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         <Dialog open={creditoAberto} onOpenChange={setCreditoAberto}>
           <DialogContent aria-describedby={undefined} className="max-w-sm">

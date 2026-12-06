@@ -425,7 +425,15 @@
     "valorCredito": "Valor do crédito (R$)",
     "valorCreditoPadrao": "Valor padrão: valor total do registro ({{valor}}).",
     "valorCreditoInvalido": "Informe um valor de crédito maior que zero.",
-    "valorUnitario": "Valor unitário (R$)"
+    "valorUnitario": "Valor unitário (R$)",
+    "receberMercadoria": "Receber mercadoria",
+    "posicaoRetorno": "Posição de retorno",
+    "posicaoAutomatica": "Automática (quarentena/recebimento)",
+    "produtoSubstituto": "Produto substituto",
+    "selecioneProduto": "Selecione o produto",
+    "quantidadeSubstituto": "Quantidade do substituto",
+    "substitutoObrigatorio": "Informe o produto substituto da troca",
+    "quantidadeInvalida": "Informe uma quantidade válida"
   },
   "movimentacao": {
     "title": "Movimentação",

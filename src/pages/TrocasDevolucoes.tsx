@@ -30,6 +30,7 @@ import {
   useTrocasDevolucoes,
   type TrocaDevolucao,
   type TrocaDevolucaoInput,
+  type RecebimentoTroca,
   type StatusRegistro,
 } from "@/hooks/useTrocasDevolucoes";
 import { RegistroCard, motivoLabels, mapStatusToUI } from "@/components/trocas";
@@ -89,8 +90,13 @@ export default function TrocasDevolucoes() {
       setSaving(false);
     }
   };
-  const handleStatusChange = async (id: string, newStatus: StatusRegistro, resolucao?: string) => {
-    await atualizarStatus(id, newStatus, resolucao);
+  const handleStatusChange = async (
+    id: string,
+    newStatus: StatusRegistro,
+    resolucao?: string,
+    recebimento?: RecebimentoTroca
+  ) => {
+    await atualizarStatus(id, newStatus, resolucao, recebimento);
     setRegistroSelecionado(null);
   };
 
