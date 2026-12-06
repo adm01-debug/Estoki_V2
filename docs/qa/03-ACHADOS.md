@@ -5188,6 +5188,7 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Status:** resolvido — PR `claude/fix-f410-picking-status-261207-0045`. A fila passou a usar um conjunto explícito de status vivos (`pendente`, `atribuida`, `em_andamento`, `atrasada`); `bloqueada`, `cancelada` e `concluida` saíram da lista do separador. O badge do card passou a mostrar o status real (chave `fluxo.picking.status.*` nos três idiomas) em vez do texto fixo "Pendente", e o destaque vermelho comparava `critica` — valor que não existe no enum — e agora compara `urgente`. O contador do cabeçalho também deixou de dizer "Tarefas Pendentes" quando lista tarefas em andamento. Testes em `PickingPage.fluxo.test.tsx` (fixtures corrigidas para `urgente` + 3 casos novos).
 
 ## F411
+
 ## F411 — Debounce da busca é decorativo: o filtro usa o termo imediato
 
 - **Camada:** Produtos e estoque · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** EXECUTADO
@@ -5214,6 +5215,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Causa raiz:** Grid escrito direto na largura de desktop. A skill manda mobile-first, mas nada verifica largura mínima: não há teste de viewport estreito nos 9 specs de tests/e2e/ (os projetos Mobile Chrome/Mobile Safari do playwright.config.ts rodam os mesmos specs, que não checam layout), e o `overflow-x-hidden` do <main> mascara o sintoma — em vez de aparecer scroll horizontal, o conteúdo simplesmente é cortado e ninguém percebe.
 - **Impacto no negócio:** Em celular a 360px, número de 3 colunas em card de inventário e campo de formulário de produto dentro de diálogo tendem a truncar ou cortar — o operador lê quantidade parcial ou não consegue preencher. Severidade baixa porque o efeito é por tela e depende do conteúdo, mas acumula com o restante dos problemas mobile deste relatório.
 - **Correção sugerida:** Não vale tocar nos 42 de uma vez. Medir primeiro: rodar `npm run dev` (http://localhost:8080) com viewport de 360px e percorrer as 5 telas de maior uso mobile (triagem, picking, ajustes de estoque, posições, produtos), anotando quais grids realmente estouram, e corrigir só esses para `grid-cols-1 sm:grid-cols-2 md:grid-cols-3`. Prioridade de inspeção: ProdutoFormDialog.tsx:158 e DetalheRegistroDialog.tsx:124 (diálogo é o pior caso de largura). Se for criado um teste de viewport estreito em tests/e2e/, ele detecta regressão futura melhor que o grep.
+
+- **Status:** parcialmente resolvido — PR `claude/fix-f413-grids-responsivos-261207-0310`. Corrigidos os grids de diálogo (pior caso, largura fixa em 360px) e o card de inventário: `ProdutoFormDialog` (`grid-cols-1 sm:grid-cols-3`), `NovoRomaneioDialog` (`grid-cols-1 sm:grid-cols-3`), `PortaPaleteForm` (`grid-cols-1 sm:grid-cols-3`), `DetalheRegistroDialog` (`grid-cols-2 sm:grid-cols-3`, foto em 2 colunas cabe em 360px) e `InventoryCard` (3 colunas mantidas, gap reduzido no mobile, pois são três números curtos). Restam **38** ocorrências do padrão em telas de desktop (relatórios, admin, gamificação, analytics) — não tocadas porque o achado pede medir antes de mexer e o custo/risco de regressão visual em 38 telas sem teste de viewport não se paga. O teste de viewport sugerido no achado continua como trabalho novo.
 
 ## F414 — Zero chamadas do frontend para function inexistente — a direção inversa está limpa
 
