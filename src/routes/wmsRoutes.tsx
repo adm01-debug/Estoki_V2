@@ -40,6 +40,7 @@ const DashboardTriador = lazy(() => import("@/features/quality/pages/DashboardTr
 const FormularioTriagem = lazy(() => import("@/features/quality/pages/FormularioTriagem"));
 const SetorConserto = lazy(() => import("@/pages/SetorConserto"));
 const InventoryPage = lazy(() => import("@/features/inventory/pages/InventoryPage"));
+const InventarioCiclico = lazy(() => import("@/features/inventory/pages/InventarioCiclico"));
 const StockMovementsPage = lazy(() => import("@/pages/inventory/StockMovementsPage"));
 
 export const wmsRoutes = (
@@ -174,9 +175,22 @@ export const wmsRoutes = (
         </RouteErrorBoundary>
       }
     />
-    {/* F376: a lista de ciclos de inventario e uma so (Centro de Inventario em
-        /inventory). /inventario/:id continua valido: e o detalhe do ciclo. */}
-    <Route path="inventario" element={<Navigate to="/inventory" replace />} />
+    {/* F376: /inventory e o Centro de Inventario (contagem avulsa); /inventario
+        e a lista de ciclos ciclicos, onde o ciclo e criado e iniciado. O item
+        "Inventario Ciclico" do menu abria um redirect para /inventory e a tela
+        de ciclos ficava inacessivel por link. */}
+    <Route
+      path="inventario"
+      element={
+        <RouteErrorBoundary>
+          <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
+            <ProtectedRoute allowedRoles={["admin", "supervisor"]}>
+              <InventarioCiclico />
+            </ProtectedRoute>
+          </Suspense>
+        </RouteErrorBoundary>
+      }
+    />
     <Route
       path="inventario/:id"
       element={
