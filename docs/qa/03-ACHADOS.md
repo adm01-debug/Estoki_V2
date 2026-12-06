@@ -4634,6 +4634,7 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Impacto no negócio:** A suíte verde dá confiança falsa: todos os achados de tabela e coluna deste relatório convivem com 26 testes passando. Quem for mexer nesses services vai confiar nos testes e enviar código que quebra em produção.
 - **Correção sugerida:** Nos testes que já existem, acrescentar o assert que falta — `expect(supabase.from).toHaveBeenCalledWith("stock_movements")` — para o mock ao menos travar o nome da tabela. Para pegar coluna errada só um teste de integração contra um Postgres descartável resolve, e isso é decisão de custo do dono (a regra do repo proíbe apontar db:migrate/db:reset para produção).
 - **Armadilha:** Os testes de authService e pickingService verificam comportamento legítimo; não os apague. O problema é a ausência de assert sobre tabela/coluna, não a existência do mock.
+- **Status (parcial):** Assert de tabela acrescentado em PR #663 — `authService` (`user_roles`), `receivingService` (`lotes`) e `qualityService` (`eventos_triagem`) passaram a verificar para onde o service consulta, não só o retorno. **Correção de evidência:** `src/services/__tests__/stockService.test.ts` **não existe** no repo e `src/services/stockService.ts` também não — o achado citou arquivo inexistente (mesmo vício do F397 com `abcService.ts`). **Aberto:** teste de integração contra Postgres descartável para pegar coluna errada — é decisão de custo do dono.
 
 ## F403 — Serviços devolvem formatos e políticas de erro incompatíveis entre si
 

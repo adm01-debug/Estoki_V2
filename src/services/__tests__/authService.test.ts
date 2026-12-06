@@ -56,5 +56,7 @@ describe("authService.getRole fail-closed", () => {
     });
     (supabase.from as any).mockReturnValue(mock);
     await expect(authService.getRole("user-1")).resolves.toBe("admin");
+    // F402: trava a tabela consultada, nao so o retorno
+    expect(supabase.from).toHaveBeenCalledWith("user_roles");
   });
 });

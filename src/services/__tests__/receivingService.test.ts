@@ -35,6 +35,8 @@ describe("receivingService", () => {
     const rows = await receivingService.getRecebimentos();
     expect(rows).toHaveLength(1);
     expect(mock.order).toHaveBeenCalledWith("created_at", { ascending: false });
+    // F402: trava a tabela consultada, nao so o formato da resposta
+    expect(supabase.from).toHaveBeenCalledWith("lotes");
   });
 
   it("getRecebimentos propaga erro via handleReceivingError", async () => {
