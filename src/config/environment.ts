@@ -34,9 +34,25 @@ interface EnvironmentConfig {
   };
 }
 
+/**
+ * Ambiente efetivo. `VITE_APP_ENV` e opcional: quando nao vem (caso da Vercel,
+ * que so define o modo do build), caimos no modo do Vite — `.env` vale
+ * "development" e o build de producao vale "production". Antes o padrao era
+ * sempre "development", o que deixava `debugMode` ligado em producao.
+ */
+function resolverAmbiente(): Environment {
+  const explicito = import.meta.env.VITE_APP_ENV as Environment | undefined;
+  if (explicito === "development" || explicito === "staging" || explicito === "production") {
+    return explicito;
+  }
+  if (import.meta.env.PROD) return "production";
+  if (import.meta.env.DEV) return "development";
+  return "staging";
+}
+
 // Carregar configuração do ambiente
 function loadEnvConfig(): EnvironmentConfig {
-  const env = (import.meta.env.VITE_APP_ENV || "development") as Environment;
+  const env = resolverAmbiente();
 
   const baseConfig: EnvironmentConfig = {
     name: env,
@@ -44,12 +60,12 @@ function loadEnvConfig(): EnvironmentConfig {
     supabaseUrl: import.meta.env.VITE_SUPABASE_URL || "",
     supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY || "",
     sentryDsn: import.meta.env.VITE_SENTRY_DSN,
-    gaTrackingId: import.meta.env.VITE_GA_TRACKING_ID,
+    gaTrackingId: import.meta.env.VITE_GA_ID,
     features: {
       gamification: import.meta.env.VITE_ENABLE_GAMIFICATION === "true",
       pwa: import.meta.env.VITE_ENABLE_PWA === "true",
       offlineMode: import.meta.env.VITE_ENABLE_OFFLINE_MODE === "true",
-      analytics: !!import.meta.env.VITE_GA_TRACKING_ID,
+      analytics: !!import.meta.env.VITE_GA_ID,
       errorTracking: !!import.meta.env.VITE_SENTRY_DSN,
       debugMode: env === "development",
     },
@@ -90,10 +106,13 @@ export function validateConfig(): { valid: boolean; errors: string[] } {
     errors.push("VITE_SUPABASE_ANON_KEY não está configurado");
   }
 
-  if (isProduction()) {
-    if (!envConfig.sentryDsn) {
-      errors.push("VITE_SENTRY_DSN recomendado para produção");
-    }
+  // Fora da guarda de producao de proposito: era por estar dentro de
+  // `isProduction()` que o aviso nunca aparecia (o ambiente se dizia development).
+  if (!envConfig.sentryDsn) {
+    errors.push("VITE_SENTRY_DSN recomendado para produção");
+  }
+  if (!envConfig.gaTrackingId) {
+    errors.push("VITE_GA_ID ausente: analytics e rastreamento de eventos ficam desligados");
   }
 
   return {
