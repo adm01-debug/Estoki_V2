@@ -4586,6 +4586,7 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Impacto no negócio:** Cadastrar um lote já vencido falha com erro técnico do banco. E um lote que acabou fica marcado como "cancelado", que no resto do sistema significa recebimento abortado — relatório de recebimento e auditoria passam a contar lote consumido como lote cancelado.
 - **Correção sugerida:** Decidir com o dono se "vencido"/"esgotado" são estados de recebimento (então migration `ALTER TYPE public.status_recebimento ADD VALUE`) ou estados derivados (então calcular na leitura a partir de data_validade e quantidade_atual, sem persistir). Enquanto isso, remover os três literais de BatchStatus para o typecheck voltar a reclamar.
 - **Armadilha:** batchService não tem nenhum consumidor hoje (grep em src: só o barrel src/services/index.ts) — isso é bug latente, não quebra em produção. Não priorize acima dos dois achados críticos.
+- **Status:** Resolvido na PR #660 — opção "estado derivado": `BatchStatus` perdeu `ativo`/`vencido`/`esgotado` e virou `status_recebimento | "esgotado"`, com `esgotado` calculado na leitura (`quantidade_atual = 0`). `statusPersistido()` só devolve valor do enum: `recebido` com saldo, `conferido` quando zera (nunca `cancelado`, que significa recebimento abortado). `updateQuantity` passou a tratar erro da leitura e a recusar saldo negativo. `getByProduct` ganhou `.limit(500)`. Nenhuma migration.
 
 ## F399 — gamificacaoService.addXP insere coluna inexistente e ignora o erro: histórico de XP nunca é gravado
 
