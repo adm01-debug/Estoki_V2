@@ -1,0 +1,553 @@
+/**
+ * Replica os cadastros-mestre de terceiros para o WMS.
+ *
+ * Cada tema tem UM dono, fora do Estoki. O WMS nao edita, so espelha:
+ *
+ *   tema           origem                          tabela destino
+ *   fornecedores   Singu_V2 (pgxfvjmuubtbowutlide) cadastros_parceiros (papel=fornecedor)
+ *   clientes       Singu_V2                        cadastros_parceiros (papel=cliente)
+ *   transportadoras Singu_V2                       cadastros_parceiros (papel=transportadora)
+ *   colaboradores  Departamento_Pessoal_V3         colaboradores_espelho
+ *
+ * Por que espelhar em vez de ler a origem a cada consulta: o WMS precisa de FK
+ * (lotes.fornecedor_id, movimentacoes, recebimentos), de busca por nome e de
+ * funcionar mesmo se a origem estiver fora. A origem continua sendo a unica
+ * verdade de cadastro; o espelho carrega `origem_id` + `origem_atualizada_em`
+ * para saber o que ainda esta sincronizado.
+ *
+ * Regras:
+ * - escrita so nas colunas de cadastro; nada de estoque/operacao do WMS;
+ * - idempotente: upsert por (origem, origem_id);
+ * - paginacao por keyset (updated_at, id) com cursor em `mestres_sync_estado`:
+ *   cada execucao e limitada e retoma de onde parou;
+ * - registros removidos na origem sao marcados `ativo=false` (soft delete),
+ *   nunca apagados, para nao quebrar historico de lotes/movimentacoes.
+ *
+ * Chamada: cron (header `x-cron-secret`) ou usuario admin logado.
+ * Corpo: {"tema":"fornecedores"|"clientes"|"transportadoras"|"colaboradores"|"todos",
+ *         "modo":"incremental"|"completo","limite":5000}
+ */
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { exigirSessaoOuCron } from "../_shared/auth.ts";
+import { MestresSyncSchema, validateInput } from "../_shared/schemas.ts";
+import { erroInterno } from "../_shared/envelope.ts";
+import { fetchExterno, fetchExternoJson } from "../_shared/fetch-resiliente.ts";
+
+const PAGINA_ORIGEM = 500;
+const LOTE_DESTINO = 200;
+const LIMITE_PADRAO = 5000;
+const LIMITE_MAXIMO = 20000;
+
+type Tema = "fornecedores" | "clientes" | "transportadoras" | "colaboradores";
+type Papel = "fornecedor" | "cliente" | "transportadora";
+
+const TEMAS_SINGU: Record<Exclude<Tema, "colaboradores">, Papel> = {
+  fornecedores: "fornecedor",
+  clientes: "cliente",
+  transportadoras: "transportadora",
+};
+
+type Cursor = { atualizadoAte: string; id: string } | null;
+
+type EmpresaSingu = {
+  id: string;
+  nome_crm: string | null;
+  razao_social: string | null;
+  nome_fantasia: string | null;
+  cnpj: string | null;
+  inscricao_estadual: string | null;
+  situacao_rf: string | null;
+  logo_url: string | null;
+  deleted_at: string | null;
+  // updated_at nao existe em companies: o Singu marca a data em nome_crm_atualizado_em
+  nome_crm_atualizado_em: string | null;
+  created_at: string | null;
+};
+
+type ContatoSingu = {
+  id: string;
+  company_id: string | null;
+  full_name: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  email: string | null;
+  phone: string | null;
+  whatsapp: string | null;
+  cargo: string | null;
+  role_title: string | null;
+  deleted_at: string | null;
+  updated_at: string | null;
+};
+
+type ColaboradorDp = {
+  id: string;
+  empresa_id: string;
+  matricula: string | null;
+  nome: string;
+  nome_social: string | null;
+  cpf: string | null;
+  email: string | null;
+  email_pessoal: string | null;
+  telefone: string | null;
+  celular: string | null;
+  data_admissao: string;
+  data_demissao: string | null;
+  tipo_contrato: string | null;
+  cargo_id: string | null;
+  departamento_id: string | null;
+  updated_at: string | null;
+};
+
+type CargoDp = { id: string; nome: string | null };
+type DepartamentoDp = { id: string; nome: string | null };
+
+function criarAdmin() {
+  return createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+  );
+}
+
+function configuracaoDaOrigem(prefixo: string): { url: string; chave: string } {
+  const url = (Deno.env.get(`${prefixo}_SUPABASE_URL`) ?? "").replace(/\/+$/, "");
+  const chave = Deno.env.get(`${prefixo}_SERVICE_KEY`) ?? "";
+  if (!url || !chave) {
+    throw new Error(`${prefixo}_SUPABASE_URL e ${prefixo}_SERVICE_KEY precisam existir no ambiente`);
+  }
+  return { url, chave };
+}
+
+function limpar(valor: string | null | undefined): string | null {
+  const texto = (valor ?? "").trim();
+  return texto === "" ? null : texto;
+}
+
+/** companies nao tem updated_at; nome_crm_atualizado_em e o mais proximo. */
+function atualizadoEm(empresa: EmpresaSingu): string {
+  return empresa.nome_crm_atualizado_em ?? empresa.created_at ?? new Date(0).toISOString();
+}
+
+function nomeDaEmpresa(empresa: EmpresaSingu): string {
+  return (
+    limpar(empresa.nome_crm) ??
+    limpar(empresa.nome_fantasia) ??
+    limpar(empresa.razao_social) ??
+    empresa.id
+  );
+}
+
+function cnpjNormalizado(cnpj: string | null): string | null {
+  const digitos = (cnpj ?? "").replace(/\D/g, "");
+  return digitos.length === 14 ? digitos : null;
+}
+
+type LinhaParceiro = {
+  origem: string;
+  origem_id: string;
+  origem_atualizada_em: string;
+  papel: Papel;
+  nome: string;
+  razao_social: string | null;
+  nome_fantasia: string | null;
+  documento: string | null;
+  inscricao_estadual: string | null;
+  situacao_cadastral: string | null;
+  logo_url: string | null;
+  ativo: boolean;
+};
+
+type LinhaContato = {
+  origem: string;
+  origem_id: string;
+  origem_atualizada_em: string;
+  empresa_origem_id: string;
+  nome: string;
+  cargo: string | null;
+  email: string | null;
+  telefone: string | null;
+  celular: string | null;
+  ativo: boolean;
+};
+
+function montarParceiro(empresa: EmpresaSingu, papel: Papel): LinhaParceiro {
+  return {
+    origem: "singu",
+    origem_id: empresa.id,
+    origem_atualizada_em: atualizadoEm(empresa),
+    papel,
+    nome: nomeDaEmpresa(empresa),
+    razao_social: limpar(empresa.razao_social),
+    nome_fantasia: limpar(empresa.nome_fantasia),
+    documento: cnpjNormalizado(empresa.cnpj),
+    inscricao_estadual: limpar(empresa.inscricao_estadual),
+    situacao_cadastral: limpar(empresa.situacao_rf),
+    logo_url: limpar(empresa.logo_url),
+    ativo: !empresa.deleted_at,
+  };
+}
+
+function montarContato(contato: ContatoSingu): LinhaContato | null {
+  if (!contato.company_id) return null;
+  const nome = limpar(
+    contato.full_name ??
+      [contato.first_name, contato.last_name].filter(Boolean).join(" ")
+  );
+  if (!nome) return null;
+  return {
+    origem: "singu",
+    origem_id: contato.id,
+    origem_atualizada_em: contato.updated_at ?? new Date(0).toISOString(),
+    empresa_origem_id: contato.company_id,
+    nome,
+    cargo: limpar(contato.cargo) ?? limpar(contato.role_title),
+    email: limpar(contato.email),
+    telefone: limpar(contato.phone),
+    celular: limpar(contato.whatsapp),
+    ativo: !contato.deleted_at,
+  };
+}
+
+function cabecalhosOrigem(origem: { chave: string }) {
+  return { apikey: origem.chave, Authorization: `Bearer ${origem.chave}` };
+}
+
+async function buscarEmpresas(
+  origem: { url: string; chave: string },
+  flag: "is_supplier" | "is_customer" | "is_carrier",
+  cursor: Cursor,
+  tamanho: number
+): Promise<EmpresaSingu[]> {
+  const partes = [
+    "select=id,nome_crm,razao_social,nome_fantasia,cnpj,inscricao_estadual,situacao_rf,logo_url,deleted_at,nome_crm_atualizado_em,created_at",
+    `${flag}=is.true`,
+    "order=created_at.asc,id.asc",
+    `limit=${tamanho}`,
+  ];
+  if (cursor) {
+    const data = encodeURIComponent(`"${cursor.atualizadoAte}"`);
+    const id = encodeURIComponent(cursor.id);
+    partes.push(`or=(created_at.gt.${data},and(created_at.eq.${data},id.gt.${id}))`);
+  }
+  return fetchExternoJson<EmpresaSingu[]>(
+    `${origem.url}/rest/v1/companies?${partes.join("&")}`,
+    { servico: "singu", timeoutMs: 15000, headers: cabecalhosOrigem(origem) }
+  );
+}
+
+async function buscarContatos(
+  origem: { url: string; chave: string },
+  empresasIds: string[]
+): Promise<LinhaContato[]> {
+  if (empresasIds.length === 0) return [];
+  const resposta = await fetchExterno(
+    `${origem.url}/rest/v1/contacts?select=id,company_id,full_name,first_name,last_name,email,phone,whatsapp,cargo,role_title,deleted_at,updated_at&company_id=in.(${empresasIds.join(",")})&limit=1000`,
+    { servico: "singu", timeoutMs: 15000, headers: cabecalhosOrigem(origem), falharEmErroHttp: false }
+  );
+  if (!resposta.ok) return [];
+  const linhas = (await resposta.json()) as ContatoSingu[];
+  return linhas.map(montarContato).filter((c): c is LinhaContato => c !== null);
+}
+
+/** Mapa id->nome de uma tabela pequena da origem (cargos, departamentos). */
+async function nomearPorId(
+  origem: { url: string; chave: string },
+  tabela: string
+): Promise<Map<string, string>> {
+  const resposta = await fetchExterno(`${origem.url}/rest/v1/${tabela}?select=id,nome&limit=5000`, {
+    servico: "dp",
+    timeoutMs: 15000,
+    headers: cabecalhosOrigem(origem),
+    falharEmErroHttp: false,
+  });
+  if (!resposta.ok) return new Map();
+  const linhas = (await resposta.json()) as CargoDp[];
+  return new Map(
+    linhas.filter((l) => limpar(l.nome)).map((l) => [l.id, l.nome as string])
+  );
+}
+
+async function buscarColaboradores(
+  origem: { url: string; chave: string },
+  cursor: Cursor,
+  tamanho: number
+): Promise<ColaboradorDp[]> {
+  const selecao =
+    "id,empresa_id,matricula,nome,nome_social,cpf,email,email_pessoal,telefone,celular," +
+    "data_admissao,data_demissao,tipo_contrato,cargo_id,departamento_id,updated_at";
+  const partes = [
+    `select=${selecao}`,
+    "order=updated_at.asc,id.asc",
+    `limit=${tamanho}`,
+  ];
+  if (cursor) {
+    const data = encodeURIComponent(`"${cursor.atualizadoAte}"`);
+    const id = encodeURIComponent(cursor.id);
+    partes.push(`or=(updated_at.gt.${data},and(updated_at.eq.${data},id.gt.${id}))`);
+  }
+  return fetchExternoJson<ColaboradorDp[]>(
+    `${origem.url}/rest/v1/colaboradores?${partes.join("&")}`,
+    { servico: "dp", timeoutMs: 15000, headers: cabecalhosOrigem(origem) }
+  );
+}
+
+function cursorAvancou(novo: Cursor, antigo: Cursor): boolean {
+  if (!novo) return false;
+  if (!antigo) return true;
+  if (novo.atualizadoAte !== antigo.atualizadoAte) return novo.atualizadoAte > antigo.atualizadoAte;
+  return novo.id > antigo.id;
+}
+
+type Resultado = {
+  tema: Tema;
+  paginas: number;
+  processados: number;
+  replicados: number;
+  contatos: number;
+  duracao_ms: number;
+};
+
+async function lerCursor(
+  admin: ReturnType<typeof criarAdmin>,
+  tema: Tema
+): Promise<{ cursor: Cursor; erro: string | null }> {
+  const { data, error } = await admin
+    .from("mestres_sync_estado")
+    .select("origem_atualizada_ate,origem_id")
+    .eq("tema", tema)
+    .maybeSingle();
+  if (error) return { cursor: null, erro: error.message };
+  return {
+    cursor: data?.origem_atualizada_ate
+      ? { atualizadoAte: data.origem_atualizada_ate as string, id: (data.origem_id as string) ?? "" }
+      : null,
+    erro: null,
+  };
+}
+
+async function gravarCursor(
+  admin: ReturnType<typeof criarAdmin>,
+  tema: Tema,
+  origem: string,
+  cursor: Cursor,
+  resultado: Resultado
+) {
+  const { error } = await admin.from("mestres_sync_estado").upsert(
+    {
+      tema,
+      origem,
+      origem_atualizada_ate: cursor?.atualizadoAte ?? null,
+      origem_id: cursor?.id ?? null,
+      ultima_execucao: new Date().toISOString(),
+      ultima_duracao_ms: resultado.duracao_ms,
+      ultimo_resultado: resultado,
+    },
+    { onConflict: "tema" }
+  );
+  if (error) throw new Error(`nao gravou o cursor de ${tema}: ${error.message}`);
+}
+
+async function sincronizarParceiros(
+  admin: ReturnType<typeof criarAdmin>,
+  tema: Exclude<Tema, "colaboradores">,
+  modo: "incremental" | "completo",
+  limite: number
+): Promise<Resultado> {
+  const inicio = Date.now();
+  const papel = TEMAS_SINGU[tema];
+  const flag =
+    papel === "fornecedor" ? "is_supplier" : papel === "cliente" ? "is_customer" : "is_carrier";
+  const origem = configuracaoDaOrigem("SINGU");
+
+  const { cursor: guardado, erro } = await lerCursor(admin, tema);
+  if (erro) {
+    throw new Error(
+      `mestres_sync_estado indisponivel (migration da sincronizacao mestres): ${erro}`
+    );
+  }
+
+  let cursor: Cursor = modo === "completo" ? null : guardado;
+  let ultimoCursor: Cursor = cursor;
+  let processados = 0;
+  let replicados = 0;
+  let contatosGravados = 0;
+  let paginas = 0;
+
+  while (processados < limite) {
+    const tamanho = Math.min(PAGINA_ORIGEM, limite - processados);
+    const empresas = await buscarEmpresas(origem, flag, cursor, tamanho);
+    paginas += 1;
+    if (empresas.length === 0) break;
+
+    const idsSincronizados: string[] = [];
+    const linhas: LinhaParceiro[] = [];
+    for (const empresa of empresas) {
+      processados += 1;
+      idsSincronizados.push(empresa.id);
+      linhas.push(montarParceiro(empresa, papel));
+      ultimoCursor = { atualizadoAte: atualizadoEm(empresa), id: empresa.id };
+    }
+
+    for (let i = 0; i < linhas.length; i += LOTE_DESTINO) {
+      const lote = linhas.slice(i, i + LOTE_DESTINO);
+      const { error: erroUpsert } = await admin
+        .from("cadastros_parceiros")
+        .upsert(lote, { onConflict: "origem,origem_id,papel" });
+      if (erroUpsert) throw new Error(`upsert em cadastros_parceiros falhou: ${erroUpsert.message}`);
+      replicados += lote.length;
+    }
+
+    const contatos = await buscarContatos(origem, idsSincronizados);
+    if (contatos.length > 0) {
+      const { error: erroContatos } = await admin
+        .from("cadastros_contatos")
+        .upsert(contatos, { onConflict: "origem,origem_id" });
+      if (erroContatos) throw new Error(`upsert em cadastros_contatos falhou: ${erroContatos.message}`);
+      contatosGravados += contatos.length;
+    }
+
+    cursor = ultimoCursor;
+    if (empresas.length < tamanho) break;
+  }
+
+  const resultado: Resultado = {
+    tema,
+    paginas,
+    processados,
+    replicados,
+    contatos: contatosGravados,
+    duracao_ms: Date.now() - inicio,
+  };
+  const cursorSalvo = cursorAvancou(ultimoCursor, guardado) ? ultimoCursor : guardado;
+  await gravarCursor(admin, tema, "singu", cursorSalvo, resultado);
+  return resultado;
+}
+
+async function sincronizarColaboradores(
+  admin: ReturnType<typeof criarAdmin>,
+  modo: "incremental" | "completo",
+  limite: number
+): Promise<Resultado> {
+  const inicio = Date.now();
+  const origem = configuracaoDaOrigem("DP");
+
+  const { cursor: guardado, erro } = await lerCursor(admin, "colaboradores");
+  if (erro) {
+    throw new Error(
+      `mestres_sync_estado indisponivel (migration da sincronizacao mestres): ${erro}`
+    );
+  }
+
+  const [cargos, departamentos] = await Promise.all([
+    nomearPorId(origem, "cargos"),
+    nomearPorId(origem, "departamentos"),
+  ]);
+
+  let cursor: Cursor = modo === "completo" ? null : guardado;
+  let ultimoCursor: Cursor = cursor;
+  let processados = 0;
+  let replicados = 0;
+  let paginas = 0;
+
+  while (processados < limite) {
+    const tamanho = Math.min(PAGINA_ORIGEM, limite - processados);
+    const colaboradores = await buscarColaboradores(origem, cursor, tamanho);
+    paginas += 1;
+    if (colaboradores.length === 0) break;
+
+    const linhas = colaboradores.map((c) => ({
+      origem: "dp",
+      origem_id: c.id,
+      origem_atualizada_em: c.updated_at ?? new Date(0).toISOString(),
+      empresa_origem_id: c.empresa_id,
+      matricula: limpar(c.matricula),
+      nome: limpar(c.nome_social) ?? c.nome,
+      nome_social: limpar(c.nome_social),
+      cpf: (c.cpf ?? "").replace(/\D/g, "") || null,
+      email: limpar(c.email) ?? limpar(c.email_pessoal),
+      telefone: limpar(c.celular) ?? limpar(c.telefone),
+      cargo: c.cargo_id ? cargos.get(c.cargo_id) ?? null : null,
+      departamento: c.departamento_id ? departamentos.get(c.departamento_id) ?? null : null,
+      data_admissao: c.data_admissao,
+      data_demissao: c.data_demissao,
+      tipo_contrato: limpar(c.tipo_contrato),
+      ativo: !c.data_demissao,
+    }));
+
+    for (const colaborador of colaboradores) {
+      processados += 1;
+      ultimoCursor = { atualizadoAte: colaborador.updated_at ?? new Date(0).toISOString(), id: colaborador.id };
+    }
+
+    for (let i = 0; i < linhas.length; i += LOTE_DESTINO) {
+      const lote = linhas.slice(i, i + LOTE_DESTINO);
+      const { error: erroUpsert } = await admin
+        .from("colaboradores_espelho")
+        .upsert(lote, { onConflict: "origem,origem_id" });
+      if (erroUpsert) throw new Error(`upsert em colaboradores_espelho falhou: ${erroUpsert.message}`);
+      replicados += lote.length;
+    }
+
+    cursor = ultimoCursor;
+    if (colaboradores.length < tamanho) break;
+  }
+
+  const resultado: Resultado = {
+    tema: "colaboradores",
+    paginas,
+    processados,
+    replicados,
+    contatos: 0,
+    duracao_ms: Date.now() - inicio,
+  };
+  const cursorSalvo = cursorAvancou(ultimoCursor, guardado) ? ultimoCursor : guardado;
+  await gravarCursor(admin, "colaboradores", "dp", cursorSalvo, resultado);
+  return resultado;
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+
+  const recusa = await exigirSessaoOuCron(req);
+  if (recusa) return recusa;
+
+  const admin = criarAdmin();
+
+  try {
+    const bruto = await req.json().catch(() => ({}));
+    const validado = validateInput(MestresSyncSchema, bruto);
+    if (!validado.success) {
+      return new Response(JSON.stringify(validado), {
+        status: 400,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+    const corpo = validado.data;
+    const modo = corpo.modo === "completo" ? "completo" : "incremental";
+    const limite = Math.min(Math.max(Number(corpo.limite) || LIMITE_PADRAO, 1), LIMITE_MAXIMO);
+    const tema = corpo.tema ?? "todos";
+
+    const temas: Tema[] =
+      tema === "todos"
+        ? ["fornecedores", "clientes", "transportadoras", "colaboradores"]
+        : [tema];
+
+    const resultados: Resultado[] = [];
+    for (const atual of temas) {
+      resultados.push(
+        atual === "colaboradores"
+          ? await sincronizarColaboradores(admin, modo, limite)
+          : await sincronizarParceiros(admin, atual, modo, limite)
+      );
+    }
+
+    return new Response(JSON.stringify({ ok: true, modo, resultados }), {
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+    });
+  } catch (erro) {
+    const mensagem = erro instanceof Error ? erro.message : String(erro);
+    return erroInterno(req, mensagem, "mestres-sync");
+  }
+});

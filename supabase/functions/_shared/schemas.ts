@@ -1137,6 +1137,15 @@ export const ProdutosSyncSchema = z.object({
   limite: z.coerce.number().int().min(1).max(20000).optional(),
 });
 
+// ── Sincronização dos cadastros-mestre (Singu + Departamento Pessoal) ──
+export const MestresSyncSchema = z.object({
+  tema: z
+    .enum(["fornecedores", "clientes", "transportadoras", "colaboradores", "todos"])
+    .optional(),
+  modo: z.enum(["incremental", "completo"]).optional(),
+  limite: z.coerce.number().int().min(1).max(20000).optional(),
+});
+
 // ── Previsão de demanda ───────────────────────────────────
 // Corpo vazio = prever todos os produtos ativos; com produto_id = só aquele SKU.
 export const PrevisaoDemandaSchema = z.object({
