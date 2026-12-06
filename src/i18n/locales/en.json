@@ -388,7 +388,16 @@
   "perfil": {
     "alterarSenha": "Change password",
     "novaSenha": "New password",
-    "confirmarNovaSenha": "Confirm new password"
+    "confirmarNovaSenha": "Confirm new password",
+    "mfaTitulo": "Enable two-factor authentication",
+    "mfaDescricao": "Scan the QR code with Google Authenticator, 1Password or similar and enter the 6-digit code generated.",
+    "mfaChaveManual": "Manual key",
+    "mfaCodigo": "Verification code",
+    "mfaQrAlt": "Authenticator QR code",
+    "confirmar": "Confirm",
+    "ativar": "Enable",
+    "desativar": "Disable",
+    "cancelar": "Cancel"
   },
   "qualidade": {
     "produtoObrigatorio": "Product *",
