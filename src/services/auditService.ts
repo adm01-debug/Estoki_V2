@@ -57,11 +57,13 @@ export const auditService = {
       pageSize = 50,
     } = filters;
 
-    let query = supabase.from("audit_log").select("*", { count: "exact" });
+    // F377: count("planned") — o COUNT exato varria audit_log inteira a cada pagina.
+    let query = supabase.from("audit_log").select("*", { count: "planned" });
 
     if (action) query = query.eq("action", action);
     if (entity_type) query = query.eq("entity_type", entity_type);
-    if (user_email) query = query.ilike("user_email", `%${user_email}%`);
+    // Prefixo (nao `%texto%`) para usar o indice audit_log(user_email).
+    if (user_email) query = query.ilike("user_email", `${user_email}%`);
     if (startDate) query = query.gte("created_at", startDate);
     if (endDate) query = query.lte("created_at", endDate);
 

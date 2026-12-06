@@ -411,5 +411,36 @@
     "valorCreditoPadrao": "Default: record total amount ({{valor}}).",
     "valorCreditoInvalido": "Enter a credit amount greater than zero.",
     "valorUnitario": "Unit price (BRL)"
+  },
+  "movimentacao": {
+    "title": "Movements",
+    "inbound": "Inbound",
+    "outbound": "Outbound",
+    "transfers": "Transfers",
+    "history": "History",
+    "searchLabel": "Search movement",
+    "searchPlaceholder": "Search movement...",
+    "period": "Period",
+    "periodAll": "All",
+    "periodToday": "Today",
+    "periodWeek": "This week",
+    "periodMonth": "This month",
+    "loadError": "Could not load the movements.",
+    "types": {
+      "recebimento_nf": "Inbound (invoice)",
+      "conferencia": "Checking",
+      "triagem_inicio": "Sorting",
+      "triagem_fim": "Sorting completed",
+      "armazenamento": "Putaway",
+      "transferencia": "Transfer",
+      "reserva": "Reservation",
+      "separacao": "Picking",
+      "conferencia_expedicao": "Shipping check",
+      "carregamento": "Loading",
+      "saida_transporte": "Outbound (carrier)",
+      "entrega": "Delivery",
+      "devolucao": "Return",
+      "ajuste_estoque": "Adjustment"
+    }
   }
 }

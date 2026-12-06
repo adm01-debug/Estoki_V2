@@ -743,15 +743,6 @@
    "orfao": false
   },
   {
-   "arquivo": "scripts/regras_negocio/publish.sh",
-   "descricao": "Publica docs/ai-context gerados: commit + push na branch padrão, ou PR quando a branch é protegida. Variáveis:",
-   "linhas": 195,
-   "env": [],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
    "arquivo": "scripts/rls-audit.mjs",
    "descricao": "* RLS Audit — varre supabase/migrations/*.sql e falha se alguma tabela",
    "linhas": 80,

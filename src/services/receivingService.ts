@@ -10,7 +10,10 @@ export const receivingService = {
       const { data, error } = await supabase
         .from("lotes")
         .select("*, produto:produtos(nome, sku)")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        // F397: teto de 500 do repo; sem isso o PostgREST traz a tabela inteira
+        // e a tela de recebimento/dashboard passa a demorar segundos.
+        .limit(500);
 
       if (error) throw error;
       performanceService.track("getRecebimentos", performance.now() - startTime);

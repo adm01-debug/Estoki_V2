@@ -2,10 +2,19 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const relatorioService = {
   async getOcupacaoEstoque() {
-    const { data, error } = await supabase.from("posicoes_estoque").select("status");
-    if (error) throw error;
-    const total = data?.length || 0;
-    const ocupados = data?.filter((p: { status?: string }) => p.status === "ocupado").length || 0;
+    // F397: a contagem sai do PostgREST (count + head), nao da lista de linhas:
+    // posicoes_estoque cresce com o armazem e antes vinha inteira so para somar.
+    const [totalRes, ocupadosRes] = await Promise.all([
+      supabase.from("posicoes_estoque").select("*", { count: "planned", head: true }),
+      supabase
+        .from("posicoes_estoque")
+        .select("*", { count: "planned", head: true })
+        .eq("status", "ocupado"),
+    ]);
+    if (totalRes.error) throw totalRes.error;
+    if (ocupadosRes.error) throw ocupadosRes.error;
+    const total = totalRes.count || 0;
+    const ocupados = ocupadosRes.count || 0;
     return {
       total,
       ocupados,

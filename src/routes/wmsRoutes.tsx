@@ -10,7 +10,6 @@ import { RouteErrorBoundary } from "@/components/common/RouteErrorBoundary";
 const Estoque = lazy(() => import("@/features/inventory/pages/EstoquePage"));
 const Triagem = lazy(() => import("@/features/quality/pages/TriagemPage"));
 const Recebimento = lazy(() => import("@/features/receiving/pages/RecebimentoPage"));
-const Movimentacao = lazy(() => import("@/pages/Movimentacao"));
 const Armazenamento = lazy(() => import("@/pages/Armazenamento"));
 const ConferenciaRecebimento = lazy(
   () => import("@/features/receiving/pages/ConferenciaRecebimento")
@@ -21,7 +20,6 @@ const Scanner = lazy(() => import("@/pages/Scanner"));
 const Produtos = lazy(() => import("@/pages/Produtos"));
 const Lotes = lazy(() => import("@/pages/Lotes"));
 const Posicoes = lazy(() => import("@/pages/Posicoes"));
-const InventarioCiclico = lazy(() => import("@/features/inventory/pages/InventarioCiclico"));
 const InventarioCicloDetalhe = lazy(() => import("@/pages/InventarioCicloDetalhe"));
 const CurvaABC = lazy(() => import("@/features/analytics/pages/ABCAnalysisPage"));
 const OcupacaoVisual = lazy(() => import("@/pages/OcupacaoVisual"));
@@ -41,7 +39,6 @@ const KanbanPipeline = lazy(() => import("@/pages/KanbanPipeline"));
 const DashboardTriador = lazy(() => import("@/features/quality/pages/DashboardTriador"));
 const FormularioTriagem = lazy(() => import("@/features/quality/pages/FormularioTriagem"));
 const SetorConserto = lazy(() => import("@/pages/SetorConserto"));
-const QualityPage = lazy(() => import("@/pages/quality/QualityPage"));
 const InventoryPage = lazy(() => import("@/features/inventory/pages/InventoryPage"));
 const StockMovementsPage = lazy(() => import("@/pages/inventory/StockMovementsPage"));
 
@@ -90,16 +87,10 @@ export const wmsRoutes = (
           </RouteErrorBoundary>
         }
       />
-      <Route
-        path="movimentacao"
-        element={
-          <RouteErrorBoundary>
-            <Suspense fallback={<RouteLoadingFallback type="table" />}>
-              <Movimentacao />
-            </Suspense>
-          </RouteErrorBoundary>
-        }
-      />
+      {/* F376: /movimentacao e /inventory/movements mostravam o mesmo dado com
+          numeros diferentes (200 fixos vs paginacao real). A oficial e
+          /inventory/movements; esta rota vira redirect para nao quebrar link. */}
+      <Route path="movimentacao" element={<Navigate to="/inventory/movements" replace />} />
       <Route
         path="armazenamento"
         element={
@@ -183,18 +174,9 @@ export const wmsRoutes = (
         </RouteErrorBoundary>
       }
     />
-    <Route
-      path="inventario"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <ProtectedRoute allowedRoles={["admin", "supervisor"]}>
-              <InventarioCiclico />
-            </ProtectedRoute>
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
+    {/* F376: a lista de ciclos de inventario e uma so (Centro de Inventario em
+        /inventory). /inventario/:id continua valido: e o detalhe do ciclo. */}
+    <Route path="inventario" element={<Navigate to="/inventory" replace />} />
     <Route
       path="inventario/:id"
       element={
@@ -363,16 +345,9 @@ export const wmsRoutes = (
     />
     {/* Operacao de armazem: exige papel (etapa 112) */}
     <Route element={<RoleRoute allowedRoles={["operador", "supervisor", "admin"]} />}>
-      <Route
-        path="qualidade"
-        element={
-          <RouteErrorBoundary>
-            <Suspense fallback={<RouteLoadingFallback type="table" />}>
-              <QualityPage />
-            </Suspense>
-          </RouteErrorBoundary>
-        }
-      />
+      {/* F376: /qualidade e /triagem eram dois caminhos para "controle de
+          qualidade"; a triagem e o fluxo vivo. Redirect preservando o papel. */}
+      <Route path="qualidade" element={<Navigate to="/triagem" replace />} />
     </Route>
     <Route
       path="inventory"

@@ -102,7 +102,7 @@ export default function InventarioCicloDetalhe() {
     try {
       await finalizarCiclo(id);
       toast({ title: "Ciclo finalizado", description: "Inventario concluido com sucesso." });
-      navigate("/inventario");
+      navigate("/inventory");
     } catch (err) {
       toast({
         title: "Erro ao finalizar",
@@ -127,7 +127,7 @@ export default function InventarioCicloDetalhe() {
             aria-label="Voltar"
             variant="ghost"
             size="icon"
-            onClick={() => navigate("/inventario")}
+            onClick={() => navigate("/inventory")}
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>

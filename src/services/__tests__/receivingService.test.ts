@@ -18,6 +18,7 @@ function chain(overrides: Record<string, any> = {}) {
     update: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockReturnThis(),
     single: vi.fn(),
     ...overrides,
   };
@@ -29,7 +30,7 @@ describe("receivingService", () => {
 
   it("getRecebimentos retorna lista ordenada", async () => {
     const mock = chain({
-      order: vi.fn().mockResolvedValue({ data: [{ id: "r1" }], error: null }),
+      limit: vi.fn().mockResolvedValue({ data: [{ id: "r1" }], error: null }),
     });
     (supabase.from as any).mockReturnValue(mock);
     const rows = await receivingService.getRecebimentos();
@@ -41,7 +42,7 @@ describe("receivingService", () => {
 
   it("getRecebimentos propaga erro via handleReceivingError", async () => {
     const mock = chain({
-      order: vi.fn().mockResolvedValue({ data: null, error: new Error("db-fail") }),
+      limit: vi.fn().mockResolvedValue({ data: null, error: new Error("db-fail") }),
     });
     (supabase.from as any).mockReturnValue(mock);
     await expect(receivingService.getRecebimentos()).rejects.toThrow(/db-fail/);
@@ -78,5 +79,14 @@ describe("receivingService", () => {
     expect(out.status).toBe("conferido");
     expect(mock.update).toHaveBeenCalledWith({ status: "conferido" });
     expect(mock.eq).toHaveBeenCalledWith("id", "r3");
+  });
+
+  it("getRecebimentos limita a consulta a 500 linhas", async () => {
+    const mock = chain({
+      limit: vi.fn().mockResolvedValue({ data: [], error: null }),
+    });
+    (supabase.from as any).mockReturnValue(mock);
+    await receivingService.getRecebimentos();
+    expect(mock.limit).toHaveBeenCalledWith(500);
   });
 });

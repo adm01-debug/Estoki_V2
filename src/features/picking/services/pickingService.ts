@@ -18,6 +18,9 @@ export const pickingService = {
       `
       )
       .eq("tipo", "separacao")
+      // F397: o Kanban de picking so opera tarefa viva; sem o filtro de status a
+      // consulta trazia toda separacao ja concluida e enchia o teto de 500.
+      .in("status", ["pendente", "em_andamento"])
       .order("prioridade", { ascending: false })
       .limit(500);
     if (filialId) consulta = consulta.eq("warehouse_id", filialId);
