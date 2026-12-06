@@ -23,7 +23,7 @@ function renderGuard(allowedRoles?: ("operador" | "supervisor" | "admin")[]) {
   return render(
     <MemoryRouter initialEntries={["/interna"]}>
       <Routes>
-        <Route path="/auth" element={<div>Tela de login</div>} />
+        <Route path="/auth" element={<div>LOGIN_STUB</div>} />
         <Route
           path="/interna"
           element={
@@ -41,14 +41,14 @@ describe("ProtectedRoute", () => {
   it("libera o conteudo quando o papel esta na lista permitida", () => {
     Object.assign(authMock, { user: { id: "u1" }, role: "operador", loading: false });
     renderGuard(["operador"]);
-    expect(screen.getByText("Conteudo protegido")).toBeTruthy();
+    expect(screen.getByText("CONTEUDO_PROTEGIDO")).toBeTruthy();
   });
 
   it("nega com 'Acesso Negado' quando o papel nao esta na lista", () => {
     Object.assign(authMock, { user: { id: "u1" }, role: "operador", loading: false });
     renderGuard(["admin", "supervisor"]);
     expect(screen.getByText("Acesso Negado")).toBeTruthy();
-    expect(screen.queryByText("Conteudo protegido")).toBeNull();
+    expect(screen.queryByText("CONTEUDO_PROTEGIDO")).toBeNull();
   });
 
   it("manda para o login com o destino quando nao ha usuario", () => {
