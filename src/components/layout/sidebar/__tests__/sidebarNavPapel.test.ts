@@ -16,6 +16,7 @@ const FECHADAS = [
   "/dashboard-gerencial",
   "/dashboard-realtime",
   "/import-export",
+  "/inventario",
   "/inventory",
   "/pedidos",
   "/transportadoras",
