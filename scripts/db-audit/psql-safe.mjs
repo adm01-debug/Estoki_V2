@@ -33,10 +33,16 @@ const args = process.argv.slice(2);
 // stderr, que pode conter a URI da conexao.
 const EXIT_FALHA_CONEXAO = 2;
 
+// F394: o job "Ler o banco (somente leitura)" do db-manifesto.yml confiava so no
+// conteudo dos .sql. PGOPTIONS comeca com '-' e o libpq aplica antes de qualquer
+// statement, entao o proprio psql recusa escrita mesmo se um .sql mudar depois.
+// O ' -- ' isola o valor do libpq ("options starting with - start a new word").
+const PGOPTIONS_LEITURA = '-c default_transaction_read_only=on --';
+
 let result;
 try {
   result = withPsqlEnvironment(url, env => {
-    const r = spawnSync(PSQL_BIN, args, { stdio: 'inherit', env });
+    const r = spawnSync(PSQL_BIN, args, { stdio: 'inherit', env: { ...env, PGOPTIONS: PGOPTIONS_LEITURA } });
     if (r.status === EXIT_FALHA_CONEXAO) {
       throw Object.assign(new Error('psql: falha de conexao (exit 2)'), { transporte: true });
     }

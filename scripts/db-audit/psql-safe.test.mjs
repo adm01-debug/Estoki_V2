@@ -22,7 +22,7 @@ function writeStub(tmp) {
   fs.writeFileSync(stubPath, `#!/usr/bin/env node
 import fs from 'node:fs';
 const keys = ['PGHOST', 'PGPORT', 'PGUSER', 'PGDATABASE', 'PGPASSFILE', 'PGCONNECT_TIMEOUT',
-  'PGSSLMODE', 'PGSSLROOTCERT', 'DESTINO_URL'];
+  'PGSSLMODE', 'PGSSLROOTCERT', 'PGOPTIONS', 'DESTINO_URL'];
 fs.writeFileSync(${JSON.stringify(argvPath)}, JSON.stringify(process.argv.slice(2)));
 fs.writeFileSync(${JSON.stringify(envPath)}, JSON.stringify(Object.fromEntries(keys.map(k => [k, process.env[k]]))));
 let input = '';
@@ -118,4 +118,25 @@ test('exits 2 with a sanitized error for an invalid DESTINO_URL', () => {
   const result = run(stubPath, { args: ['-X'], input: '', env: { DESTINO_URL: 'not-a-postgres-url' } });
   assert.equal(result.status, 2);
   assert.match(result.stderr, /Invalid or unsupported PostgreSQL connection parameters/);
+});
+
+test('F394: forca default_transaction_read_only=on no filho psql', () => {
+  const tmp = tmpDir();
+  const { stubPath, envPath } = writeStub(tmp);
+  const result = run(stubPath, { args: ['-X', '-At', '-f', 'scripts/db-audit/manifest.sql'] });
+  assert.equal(result.status, 0);
+  const env = JSON.parse(fs.readFileSync(envPath, 'utf8'));
+  assert.equal(env.PGOPTIONS, '-c default_transaction_read_only=on --');
+});
+
+test('F394: PGOPTIONS herdado do runner nao sobrescreve o read-only', () => {
+  const tmp = tmpDir();
+  const { stubPath, envPath } = writeStub(tmp);
+  const result = run(stubPath, {
+    args: ['-At', '-f', 'scripts/db-audit/catalog.sql'],
+    env: { PGOPTIONS: '-c statement_timeout=0' },
+  });
+  assert.equal(result.status, 0);
+  const env = JSON.parse(fs.readFileSync(envPath, 'utf8'));
+  assert.equal(env.PGOPTIONS, '-c default_transaction_read_only=on --');
 });
