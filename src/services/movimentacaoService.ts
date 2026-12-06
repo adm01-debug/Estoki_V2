@@ -130,7 +130,8 @@ export const movimentacaoService = {
       `
       )
       .eq("produto_id", produtoId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(500);
 
     if (error) {
       logger.error("Erro ao buscar movimentações por produto", error, { produtoId });
@@ -165,7 +166,8 @@ export const movimentacaoService = {
       `
       )
       .eq("lote_id", loteId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(500);
 
     if (error) {
       logger.error("Erro ao buscar movimentações por lote", error, { loteId });
