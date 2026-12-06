@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
       return jsonResponse(
         { error: "Validation failed", details: parsed.error.flatten().fieldErrors },
         400,
-        req
+        req,
       );
     }
 
@@ -43,7 +43,10 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "Email service not configured" }, 503, req);
     }
 
-    const response = await fetchExterno("https://api.resend.com/emails", { servico: "resend", timeoutMs: 15000, falharEmErroHttp: false,
+    const response = await fetchExterno("https://api.resend.com/emails", {
+      servico: "resend",
+      timeoutMs: 15000,
+      falharEmErroHttp: false,
       method: "POST",
       headers: {
         "Content-Type": "application/json",

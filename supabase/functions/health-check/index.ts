@@ -4,6 +4,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 
+import { mensagemDeErro } from "../_shared/envelope.ts";
+
 interface HealthStatus {
   status: "healthy" | "degraded" | "unhealthy";
   timestamp: string;
@@ -38,7 +40,7 @@ serve(async (req) => {
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
   );
 
   const checks: HealthStatus["checks"] = {
@@ -52,16 +54,17 @@ serve(async (req) => {
   const dbStart = Date.now();
   try {
     // Ping barato em tabela real (profiles existe sempre).
-    const { error } = await supabase.from("profiles").select("id", { head: true, count: "exact" }).limit(1);
+    const { error } = await supabase.from("profiles").select("id", { head: true, count: "exact" })
+      .limit(1);
     checks.database.latency_ms = Date.now() - dbStart;
     if (error) {
       checks.database.status = "fail";
-      checks.database.message = error.message;
+      checks.database.message = mensagemDeErro(error);
     }
-  } catch (e) {
+  } catch (e: unknown) {
     checks.database.status = "fail";
     checks.database.latency_ms = Date.now() - dbStart;
-    checks.database.message = e instanceof Error ? e.message : String(e);
+    checks.database.message = e instanceof Error ? mensagemDeErro(e) : mensagemDeErro(e);
   }
 
   // Check Storage
@@ -71,12 +74,12 @@ serve(async (req) => {
     checks.storage.latency_ms = Date.now() - storageStart;
     if (error) {
       checks.storage.status = "warn";
-      checks.storage.message = error.message;
+      checks.storage.message = mensagemDeErro(error);
     }
-  } catch (e) {
+  } catch (e: unknown) {
     checks.storage.status = "fail";
     checks.storage.latency_ms = Date.now() - storageStart;
-    checks.storage.message = e.message;
+    checks.storage.message = mensagemDeErro(e);
   }
 
   // Check Auth
@@ -86,12 +89,12 @@ serve(async (req) => {
     checks.auth.latency_ms = Date.now() - authStart;
     if (error) {
       checks.auth.status = "warn";
-      checks.auth.message = error.message;
+      checks.auth.message = mensagemDeErro(error);
     }
-  } catch (e) {
+  } catch (e: unknown) {
     checks.auth.status = "fail";
     checks.auth.latency_ms = Date.now() - authStart;
-    checks.auth.message = e.message;
+    checks.auth.message = mensagemDeErro(e);
   }
 
   // Determine overall status
@@ -101,8 +104,8 @@ serve(async (req) => {
   const overallStatus: HealthStatus["status"] = hasFailure
     ? "unhealthy"
     : hasWarning
-      ? "degraded"
-      : "healthy";
+    ? "degraded"
+    : "healthy";
 
   const health: HealthStatus = {
     status: overallStatus,

@@ -1,8 +1,9 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { CarrierQuoteSchema, validateInput } from "../_shared/schemas.ts";
-import { erroInterno } from "../_shared/envelope.ts";
+import { erroInterno, mensagemDeErro } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -11,11 +12,11 @@ serve(async (req) => {
   if (semSessao) return semSessao;
   try {
     const raw = await req.json().catch(() => null);
-    const validation = validateInput(CarrierQuoteSchema, raw);
+    const validation = validateInput<z.infer<typeof CarrierQuoteSchema>>(CarrierQuoteSchema, raw);
     if (!validation.success) {
       return new Response(
         JSON.stringify({ error: validation.error, details: validation.details }),
-        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
       );
     }
     const {
@@ -31,10 +32,9 @@ serve(async (req) => {
       const weightPrice = weight * (service === "EXPRESSO" ? 2.8 : 2.0);
       const adValorem = (value || 0) * 0.003;
       const price = basePrice + weightPrice + adValorem;
-      const days =
-        service === "EXPRESSO"
-          ? Math.floor(Math.random() * 2) + 1
-          : Math.floor(Math.random() * 4) + 3;
+      const days = service === "EXPRESSO"
+        ? Math.floor(Math.random() * 2) + 1
+        : Math.floor(Math.random() * 4) + 3;
       return {
         service,
         code: service === "EXPRESSO" ? "6" : "5",
@@ -47,9 +47,9 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({ success: true, origin_zip, destination_zip, weight, quotes }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
-  } catch (error) {
-    return erroInterno(req, error.message, "carrier-quote-jadlog");
+  } catch (error: unknown) {
+    return erroInterno(req, mensagemDeErro(error), "carrier-quote-jadlog");
   }
 });

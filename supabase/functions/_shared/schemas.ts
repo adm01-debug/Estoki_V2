@@ -161,7 +161,7 @@ export const PickingConfirmSchema = z.object({
         picked_quantity: z.number().min(0, "Quantidade não pode ser negativa"),
         location_id: z.string().uuid().optional(),
         lot_number: z.string().optional(),
-      })
+      }),
     )
     .min(1, "É necessário ao menos um item"),
 });
@@ -207,7 +207,7 @@ export const CreateSalesOrderSchema = z.object({
         sku: z.string().min(1).max(64).optional(),
         quantity: z.number().positive(),
         unitPrice: z.number().nonnegative(),
-      })
+      }),
     )
     .min(1, "Ao menos um item é obrigatório")
     .max(500),
@@ -408,7 +408,7 @@ export const AiAssistantContextSchema = z.object({
             giro_mensal: z.number().nullable(),
             estoque_minimo: z.number().nullable(),
             ponto_pedido: z.number().nullable(),
-          })
+          }),
         )
         .max(20),
     })
@@ -425,7 +425,7 @@ export const AiAssistantContextSchema = z.object({
             quantidade_atual: z.number().nullable(),
             data_validade: z.string().max(40).nullable(),
             status: z.string().max(40),
-          })
+          }),
         )
         .max(15),
     })
@@ -579,7 +579,7 @@ export const CreatePurchaseOrderSchema = z.object({
         sku: z.string().max(80).optional(),
         quantity: z.number().positive().max(1_000_000),
         unitPrice: z.number().nonnegative().max(1_000_000),
-      })
+      }),
     )
     .min(1)
     .max(500),
@@ -658,7 +658,7 @@ export const GeneratePickListSchema = z.object({
       z.object({
         productId: z.string().uuid(),
         quantity: z.number().positive().max(1_000_000),
-      })
+      }),
     )
     .min(1)
     .max(500),
@@ -674,7 +674,7 @@ export const GeneratePutawayListSchema = z.object({
         sku: z.string().max(100).optional(),
         quantity: z.number().positive().max(1_000_000),
         preferredZone: z.string().max(20).optional(),
-      })
+      }),
     )
     .min(1)
     .max(500),
@@ -703,7 +703,7 @@ export const ImportProductsSchema = z.object({
         price: z.number().nonnegative().max(1e9).optional(),
         categoria: z.string().max(100).optional(),
         unidade: z.string().max(20).optional(),
-      })
+      }),
     )
     .min(1)
     .max(10_000),
@@ -773,7 +773,7 @@ export const InventoryBatchAdjustSchema = z.object({
         locationId: z.string().uuid().optional(),
         quantity: z.number().finite(),
         reason: z.string().max(500).optional(),
-      })
+      }),
     )
     .min(1)
     .max(5_000),
@@ -789,7 +789,7 @@ export const InventoryCountSchema = z.object({
         productId: z.string().uuid().optional(),
         sku: z.string().max(100).optional(),
         counted: z.number().nonnegative().max(1e9),
-      })
+      }),
     )
     .min(1)
     .max(10_000),
@@ -916,12 +916,21 @@ export const ReportRangeSchema = z.object({
  * devolve a `Response` 422 no envelope único. Mantido apenas para compatibilidade
  * com as funções ainda não migradas.
  */
-export function validateInput<T>(
-  schema: z.ZodSchema<T>,
-  data: unknown
-):
-  | { success: true; data: T }
-  | { success: false; error: string; details: Record<string, string[]> } {
+// Dois ajustes para o typecheck das 247 edges passar (F340):
+//   1. `schema: z.ZodTypeAny` no lugar de `z.ZodSchema<T>`: o alias `ZodSchema<T>` e invariante em
+//      `z.ZodType<T, ZodTypeDef, T>`, entao schema com `.default()` (input != output) ou `.refine()`
+//      (vira `ZodEffects`) nao casava e estourava TS2589/TS2345.
+//   2. `T` tem default `Record<string, unknown>`, e nao `unknown` derivado: quem chama sem o
+//      argumento de tipo (`validateInput(Schema, raw)`) continua podendo acessar `v.data.campo`.
+// Quando o schema nao for resolvido sozinho, a funcao chama `validateInput<z.infer<typeof X>>(...)`.
+export function validateInput<T = Record<string, unknown>>(
+  schema: z.ZodTypeAny,
+  data: unknown,
+): { success: true; data: T } | {
+  success: false;
+  error: string;
+  details: Record<string, string[]>;
+} {
   const result = schema.safeParse(data);
   if (result.success) {
     return { success: true, data: result.data };
@@ -961,7 +970,16 @@ export const StockMovementActionSchema = z.object({
       location_id: z.string().uuid().optional(),
       lote_id: z.string().uuid().nullish(),
       quantity: z.number().finite().optional(),
-      type: z.enum(["entrada", "saida", "transferencia", "ajuste", "in", "out", "transfer", "adjustment"]).optional(),
+      type: z.enum([
+        "entrada",
+        "saida",
+        "transferencia",
+        "ajuste",
+        "in",
+        "out",
+        "transfer",
+        "adjustment",
+      ]).optional(),
       descricao: z.string().max(500).nullish(),
       start_date: z.string().datetime({ offset: true }).optional(),
       end_date: z.string().datetime({ offset: true }).optional(),
@@ -1035,7 +1053,7 @@ export const ReceivingPutawaySchema = z.object({
         receiving_item_id: z.string().uuid("Item do recebimento inválido"),
         location_id: z.string().uuid("Posição de destino inválida"),
         quantity: z.number().positive().max(1_000_000),
-      })
+      }),
     )
     .min(1)
     .max(500),
@@ -1072,12 +1090,12 @@ export const InvoiceGenerateSchema = z.object({
         quantity: z.number().positive(),
         unit_price: z.number().nonnegative(),
         total: z.number().nonnegative(),
-        due_date: z.string().max(40).optional(),
-        notes: z.string().max(2000).optional(),
-      })
+      }),
     )
     .min(1)
     .max(500),
+  due_date: z.string().max(40).optional(),
+  notes: z.string().max(2000).optional(),
 });
 
 export const EdiProcessSchema = z.object({
@@ -1119,7 +1137,7 @@ export const SalesOrderSchema = z.object({
       z.object({
         produto_id: z.string().uuid("Produto inválido"),
         quantidade: z.number().positive().max(1_000_000),
-      })
+      }),
     )
     .min(1, "Pedido precisa de ao menos um item")
     .max(500),

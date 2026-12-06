@@ -87,7 +87,12 @@ serve(async (req) => {
 
     const { data: challengeData, error: challengeError } = await supabase
       .from("webauthn_challenges")
-      .insert({ user_id: userId, challenge: options.challenge, type: "authentication", expires_at: expiresAt })
+      .insert({
+        user_id: userId,
+        challenge: options.challenge,
+        type: "authentication",
+        expires_at: expiresAt,
+      })
       .select("id")
       .single();
 
@@ -100,7 +105,7 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({ options, challengeId: challengeData.id, userId }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";

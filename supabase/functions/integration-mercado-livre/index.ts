@@ -29,7 +29,7 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const __raw = await req.json();
@@ -50,28 +50,39 @@ serve(async (req) => {
 
     switch (action) {
       case "get_user":
-        const userResp = await fetchExterno(`${ML_API_BASE}/users/me`, { servico: "mercadolivre", timeoutMs: 20000, falharEmErroHttp: false, headers });
+        const userResp = await fetchExterno(`${ML_API_BASE}/users/me`, {
+          servico: "mercadolivre",
+          timeoutMs: 20000,
+          falharEmErroHttp: false,
+          headers,
+        });
         result = await readUpstream(userResp, "get_user");
         break;
 
       case "list_orders":
         const ordersResp = await fetchExterno(
           `${ML_API_BASE}/orders/search?seller=${credentials.user_id}&sort=date_desc`,
-          { servico: "mercadolivre", timeoutMs: 20000, falharEmErroHttp: false, headers }
+          { servico: "mercadolivre", timeoutMs: 20000, falharEmErroHttp: false, headers },
         );
         result = await readUpstream(ordersResp, "list_orders");
         break;
 
       case "get_order":
         if (!data?.order_id) throw new Error("order_id é obrigatório");
-        const orderResp = await fetchExterno(`${ML_API_BASE}/orders/${data.order_id}`, { servico: "mercadolivre", timeoutMs: 20000, falharEmErroHttp: false, headers });
+        const orderResp = await fetchExterno(`${ML_API_BASE}/orders/${data.order_id}`, {
+          servico: "mercadolivre",
+          timeoutMs: 20000,
+          falharEmErroHttp: false,
+          headers,
+        });
         result = await readUpstream(orderResp, "get_order");
         break;
 
       case "list_items":
-        const itemsResp = await fetchExterno(`${ML_API_BASE}/users/${credentials.user_id}/items/search`, { servico: "mercadolivre", timeoutMs: 20000, falharEmErroHttp: false,
-          headers,
-        });
+        const itemsResp = await fetchExterno(
+          `${ML_API_BASE}/users/${credentials.user_id}/items/search`,
+          { servico: "mercadolivre", timeoutMs: 20000, falharEmErroHttp: false, headers },
+        );
         result = await readUpstream(itemsResp, "list_items");
         break;
 
@@ -79,7 +90,10 @@ serve(async (req) => {
         if (!data?.item_id || data?.available_quantity === undefined) {
           throw new Error("item_id e available_quantity são obrigatórios");
         }
-        const stockResp = await fetchExterno(`${ML_API_BASE}/items/${data.item_id}`, { servico: "mercadolivre", timeoutMs: 20000, falharEmErroHttp: false,
+        const stockResp = await fetchExterno(`${ML_API_BASE}/items/${data.item_id}`, {
+          servico: "mercadolivre",
+          timeoutMs: 20000,
+          falharEmErroHttp: false,
           method: "PUT",
           headers,
           body: JSON.stringify({ available_quantity: data.available_quantity }),
@@ -89,7 +103,12 @@ serve(async (req) => {
 
       case "get_shipment":
         if (!data?.shipment_id) throw new Error("shipment_id é obrigatório");
-        const shipResp = await fetchExterno(`${ML_API_BASE}/shipments/${data.shipment_id}`, { servico: "mercadolivre", timeoutMs: 20000, falharEmErroHttp: false, headers });
+        const shipResp = await fetchExterno(`${ML_API_BASE}/shipments/${data.shipment_id}`, {
+          servico: "mercadolivre",
+          timeoutMs: 20000,
+          falharEmErroHttp: false,
+          headers,
+        });
         result = await readUpstream(shipResp, "get_shipment");
         break;
 
@@ -103,7 +122,10 @@ serve(async (req) => {
         const syncResults = [];
         for (const product of localProducts || []) {
           if (product.ml_item_id) {
-            const syncResp = await fetchExterno(`${ML_API_BASE}/items/${product.ml_item_id}`, { servico: "mercadolivre", timeoutMs: 20000, falharEmErroHttp: false,
+            const syncResp = await fetchExterno(`${ML_API_BASE}/items/${product.ml_item_id}`, {
+              servico: "mercadolivre",
+              timeoutMs: 20000,
+              falharEmErroHttp: false,
               method: "PUT",
               headers,
               body: JSON.stringify({ available_quantity: product.stock_quantity }),
@@ -126,17 +148,16 @@ serve(async (req) => {
     // Log da integração
     try {
       await supabase
-      .from("integration_logs")
-      .insert({
-      integration: "mercado_livre",
-      action,
-      // Sem `data` e sem o corpo cru: pedido de marketplace carrega PII do comprador.
-      request: { action },
-      response: resumir(result),
-      created_at: new Date().toISOString(),
-      });
+        .from("integration_logs")
+        .insert({
+          integration: "mercado_livre",
+          action,
+          // Sem `data` e sem o corpo cru: pedido de marketplace carrega PII do comprador.
+          request: { action },
+          response: resumir(result),
+          created_at: new Date().toISOString(),
+        });
     } catch { /* best-effort: log nao pode quebrar a integracao */ }
-
 
     return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
@@ -154,12 +175,15 @@ serve(async (req) => {
         {
           headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
           status: 502,
-        }
+        },
       );
     }
-    return new Response(JSON.stringify({ success: false, error: String((error as Error)?.message ?? error) }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
-    });
+    return new Response(
+      JSON.stringify({ success: false, error: String((error as Error)?.message ?? error) }),
+      {
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        status: 400,
+      },
+    );
   }
 });

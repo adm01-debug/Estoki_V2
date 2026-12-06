@@ -21,7 +21,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY")!
+      Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY")!,
     );
     const { data, error } = await supabase.auth.verifyOtp({
       token_hash: parsed.data.token,
@@ -37,13 +37,17 @@ serve(async (req) => {
           error: "Token de confirmação inválido ou expirado",
           code: "VALIDATION_ERROR",
         }),
-        { status: 422, headers }
+        { status: 422, headers },
       );
     }
 
     return new Response(
-      JSON.stringify({ success: true, verified: true, user: { id: data.user?.id, email: data.user?.email } }),
-      { headers }
+      JSON.stringify({
+        success: true,
+        verified: true,
+        user: { id: data.user?.id, email: data.user?.email },
+      }),
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "auth-verify-email");

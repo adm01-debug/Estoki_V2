@@ -3,9 +3,15 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import {
+  CODIGOS,
+  corpoValidado,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+} from "../_shared/envelope.ts";
 import { PickingOptimizeSchema } from "../_shared/schemas.ts";
-import { locationToPoint, optimizeRoute, routeLength, type Point } from "../_shared/tsp.ts";
+import { locationToPoint, optimizeRoute, type Point, routeLength } from "../_shared/tsp.ts";
 
 /**
  * Ordena a coleta de um lote de pedidos pelo caminho mais curto no armazém.
@@ -31,11 +37,14 @@ serve(async (req) => {
   try {
     const parsed = await corpoValidado(req, PickingOptimizeSchema);
     if (!parsed.ok) return parsed.resposta;
-    const { order_ids, strategy = "zone" } = parsed.data as { order_ids: string[]; strategy?: string };
+    const { order_ids, strategy = "zone" } = parsed.data as {
+      order_ids: string[];
+      strategy?: string;
+    };
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const { data: itens, error: erroItens } = await supabase
@@ -43,11 +52,16 @@ serve(async (req) => {
       .select("id, order_id, produto_id, quantidade")
       .in("order_id", order_ids);
     if (erroItens) throw erroItens;
-    if (!itens?.length) return erro(req, 404, CODIGOS.NOT_FOUND, "Nenhum item encontrado nos pedidos informados.");
+    if (!itens?.length) {
+      return erro(req, 404, CODIGOS.NOT_FOUND, "Nenhum item encontrado nos pedidos informados.");
+    }
 
     const produtoIds = [...new Set((itens as Cliente[]).map((i) => i.produto_id))];
 
-    const { data: produtos } = await supabase.from("produtos").select("id, sku, nome").in("id", produtoIds);
+    const { data: produtos } = await supabase.from("produtos").select("id, sku, nome").in(
+      "id",
+      produtoIds,
+    );
     const produtoPorId = new Map((produtos ?? []).map((p: Cliente) => [p.id, p]));
 
     const { data: saldos, error: erroSaldos } = await supabase
@@ -85,12 +99,20 @@ serve(async (req) => {
     }
 
     if (!porPosicao.size) {
-      return erro(req, 422, CODIGOS.VALIDATION_ERROR, "Nenhum item tem saldo em posição de estoque.", {
-        sem_endereco: semEndereco,
-      });
+      return erro(
+        req,
+        422,
+        CODIGOS.VALIDATION_ERROR,
+        "Nenhum item tem saldo em posição de estoque.",
+        {
+          sem_endereco: semEndereco,
+        },
+      );
     }
 
-    const pontos: Point[] = [...porPosicao.entries()].map(([id, grupo]) => locationToPoint(id, grupo.codigo));
+    const pontos: Point[] = [...porPosicao.entries()].map(([id, grupo]) =>
+      locationToPoint(id, grupo.codigo)
+    );
     const baseline = [...pontos].sort((a, b) => (a.label ?? "").localeCompare(b.label ?? ""));
     const baselineLen = routeLength(baseline);
 
@@ -115,7 +137,9 @@ serve(async (req) => {
       })
     );
 
-    const melhoria = baselineLen > 0 ? Math.max(0, ((baselineLen - otimizadoLen) / baselineLen) * 100) : 0;
+    const melhoria = baselineLen > 0
+      ? Math.max(0, ((baselineLen - otimizadoLen) / baselineLen) * 100)
+      : 0;
 
     return new Response(
       JSON.stringify({
@@ -133,7 +157,7 @@ serve(async (req) => {
         lista_separacao: pickingList,
         sem_endereco: semEndereco,
       }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error) {
     return erroInterno(req, error, "picking-optimize");

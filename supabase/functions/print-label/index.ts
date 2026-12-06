@@ -3,7 +3,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { corpoValidado, ErroPublico, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import {
+  corpoValidado,
+  erroInterno,
+  ErroPublico,
+  metodoNaoPermitido,
+} from "../_shared/envelope.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 
 /**
@@ -56,7 +61,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     if (pedido.type === "posicao") {
@@ -81,7 +86,7 @@ serve(async (req) => {
             barcode: p.codigo,
           },
         }),
-        { headers }
+        { headers },
       );
     }
 
@@ -104,8 +109,8 @@ serve(async (req) => {
     }));
 
     return new Response(
-      JSON.stringify({ success: true, function: "print-label", labels }), 
-      { headers }
+      JSON.stringify({ success: true, function: "print-label", labels }),
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "print-label");

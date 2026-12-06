@@ -3,7 +3,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import {
+  CODIGOS,
+  corpoValidado,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+} from "../_shared/envelope.ts";
 import { SalesOrderSchema } from "../_shared/schemas.ts";
 
 /**
@@ -28,18 +34,19 @@ serve(async (req) => {
   try {
     const parsed = await corpoValidado(req, SalesOrderSchema);
     if (!parsed.ok) return parsed.resposta;
-    const { cliente_id, cliente_nome, data_prometida, prioridade, observacoes, itens } = parsed.data as {
-      cliente_id?: string;
-      cliente_nome: string;
-      data_prometida?: string;
-      prioridade?: number;
-      observacoes?: string;
-      itens: { produto_id: string; quantidade: number }[];
-    };
+    const { cliente_id, cliente_nome, data_prometida, prioridade, observacoes, itens } = parsed
+      .data as {
+        cliente_id?: string;
+        cliente_nome: string;
+        data_prometida?: string;
+        prioridade?: number;
+        observacoes?: string;
+        itens: { produto_id: string; quantidade: number }[];
+      };
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const ids = itens.map((i) => i.produto_id);
@@ -52,7 +59,9 @@ serve(async (req) => {
     const encontrados = new Set((produtos ?? []).map((p: Cliente) => p.id));
     const ausentes = ids.filter((id) => !encontrados.has(id));
     if (ausentes.length) {
-      return erro(req, 422, CODIGOS.VALIDATION_ERROR, "Produto(s) inexistente(s) no catálogo.", { produtos: ausentes });
+      return erro(req, 422, CODIGOS.VALIDATION_ERROR, "Produto(s) inexistente(s) no catálogo.", {
+        produtos: ausentes,
+      });
     }
 
     const codigo = `PED-${Date.now().toString().slice(-10)}`;
@@ -77,7 +86,7 @@ serve(async (req) => {
         produto_id: item.produto_id,
         quantidade: item.quantidade,
         quantidade_atendida: 0,
-      }))
+      })),
     );
 
     if (erroItens) {
@@ -94,7 +103,7 @@ serve(async (req) => {
         itens: itens.length,
         produtos: (produtos ?? []).map((p: Cliente) => ({ id: p.id, sku: p.sku, nome: p.nome })),
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "create-sales-order");

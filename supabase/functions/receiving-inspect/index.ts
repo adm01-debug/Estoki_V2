@@ -14,7 +14,7 @@ serve(async (req) => {
     const raw = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
     const { data: resultado, error } = await supabase.rpc("inspecionar_recebimento", {
       p_lote_id: raw?.lote_id ?? null,
@@ -22,7 +22,10 @@ serve(async (req) => {
       p_aprovar: raw?.aprovar ?? null,
     });
     if (error) return erroInterno(req, error, "receiving-inspect");
-    return new Response(JSON.stringify({ success: true, function: "receiving-inspect", resultado }), { headers });
+    return new Response(
+      JSON.stringify({ success: true, function: "receiving-inspect", resultado }),
+      { headers },
+    );
   } catch (error) {
     return erroInterno(req, error, "receiving-inspect");
   }

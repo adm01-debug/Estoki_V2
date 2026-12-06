@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { CarrierQuoteRequestSchema } from "../_shared/schemas.ts";
-import { erroInterno, corpoValidado } from "../_shared/envelope.ts";
+import { corpoValidado, erroInterno, mensagemDeErro } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -19,8 +19,8 @@ serve(async (req) => {
 
     const quotes = carriers
       .map((carrier: string) => {
-        const basePrice =
-          weight * 0.8 + (dimensions.length * dimensions.width * dimensions.height) / 5000;
+        const basePrice = weight * 0.8 +
+          (dimensions.length * dimensions.width * dimensions.height) / 5000;
         const multipliers: Record<string, number> = {
           correios: 1,
           jadlog: 0.9,
@@ -39,7 +39,7 @@ serve(async (req) => {
       .sort((a: any, b: any) => parseFloat(a.price) - parseFloat(b.price));
 
     return new Response(JSON.stringify({ success: true, quotes }), { headers });
-  } catch (error) {
-    return erroInterno(req, error.message, "carrier-quote");
+  } catch (error: unknown) {
+    return erroInterno(req, mensagemDeErro(error), "carrier-quote");
   }
 });

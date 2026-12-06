@@ -1,10 +1,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { BoletoGenerateSchema, validateInput } from "../_shared/schemas.ts";
-import { rateLimit, rateLimitResponse, RateLimitPresets } from "../_shared/rate-limit.ts";
+import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 
 interface BoletoRequest {
@@ -19,7 +20,7 @@ function generateBarcode(amount: number, dueDate: string): string {
   const bank = "237"; // Bradesco
   const currency = "9";
   const dueFactor = Math.floor(
-    (new Date(dueDate).getTime() - new Date("1997-10-07").getTime()) / 86400000
+    (new Date(dueDate).getTime() - new Date("1997-10-07").getTime()) / 86400000,
   );
   const value = String(Math.floor(amount * 100)).padStart(10, "0");
   return `${bank}${currency}${dueFactor}${value}${Date.now().toString().slice(-15)}`;
@@ -49,11 +50,11 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const body = await req.json().catch(() => ({}));
-    const v = validateInput(BoletoGenerateSchema, body);
+    const v = validateInput<z.infer<typeof BoletoGenerateSchema>>(BoletoGenerateSchema, body);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const data = v.data;
 
@@ -97,12 +98,15 @@ serve(async (req) => {
       }),
       {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      }
+      },
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
-    });
+    return new Response(
+      JSON.stringify({ error: error instanceof Error ? error.message : String(error) }),
+      {
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        status: 400,
+      },
+    );
   }
 });

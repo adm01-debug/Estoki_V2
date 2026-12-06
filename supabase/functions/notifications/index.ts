@@ -3,7 +3,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao, usuarioDaSessao, veioDoInterno } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { corpoValidado, erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
+import {
+  corpoValidado,
+  erroInterno,
+  metodoNaoPermitido,
+  semValidacao,
+} from "../_shared/envelope.ts";
 import { NotificationsSchema } from "../_shared/schemas.ts";
 
 /**
@@ -51,7 +56,7 @@ serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const autor = await usuarioDaSessao(req);
     const interno = veioDoInterno(req);
@@ -132,7 +137,9 @@ serve(async (req) => {
       case "mark_read": {
         const alvo = texto(corpo.notification_id) ?? texto(corpo.id);
         const dono = texto(corpo.user_id) ?? autor;
-        if (!dono && !interno) return semValidacao(req, {}, "Sessão sem usuário: informe `user_id`.");
+        if (!dono && !interno) {
+          return semValidacao(req, {}, "Sessão sem usuário: informe `user_id`.");
+        }
         if (!interno && dono !== autor) {
           return semValidacao(req, {}, "Sem permissão para marcar notificação de outro usuário.");
         }
@@ -149,7 +156,7 @@ serve(async (req) => {
 
         return new Response(
           JSON.stringify({ success: true, updated: ((atualizadas ?? []) as unknown[]).length }),
-          { headers }
+          { headers },
         );
       }
 
@@ -169,7 +176,7 @@ serve(async (req) => {
 
         return new Response(
           JSON.stringify({ success: true, removed: ((removidas ?? []) as unknown[]).length, dias }),
-          { headers }
+          { headers },
         );
       }
 
@@ -177,7 +184,7 @@ serve(async (req) => {
         return semValidacao(
           req,
           { acoes: ["create", "broadcast", "mark_read", "cleanup"] },
-          `Ação desconhecida: ${action}.`
+          `Ação desconhecida: ${action}.`,
         );
     }
   } catch (error) {

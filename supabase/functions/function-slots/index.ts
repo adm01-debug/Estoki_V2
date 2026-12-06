@@ -40,7 +40,7 @@ serve(async (req) => {
         livre: Math.max(0, LIMITE - publicadas),
         noTeto: publicadas >= LIMITE,
       }),
-      { headers }
+      { headers },
     );
   } catch (error) {
     return erroInterno(req, error, "function-slots");

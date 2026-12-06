@@ -13,7 +13,9 @@ serve(async (req) => {
     const corpo = await corpoValidado(req, AiCompletionSchema);
     if (!corpo.ok) return corpo.resposta;
     const { prompt, model = "gpt-3.5-turbo", maxTokens = 1000 } = corpo.data;
-    const response = await fetchExterno("https://api.openai.com/v1/chat/completions", { servico: "openai", timeoutMs: 15000,
+    const response = await fetchExterno("https://api.openai.com/v1/chat/completions", {
+      servico: "openai",
+      timeoutMs: 15000,
       method: "POST",
       headers: {
         Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}`,
@@ -28,7 +30,7 @@ serve(async (req) => {
     const data = await response.json();
     return new Response(
       JSON.stringify({ response: data.choices?.[0]?.message?.content, usage: data.usage }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error) {
     return erroInterno(req, error, "ai-completion");

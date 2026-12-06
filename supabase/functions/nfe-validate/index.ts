@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { NfeActionSchema, validateInput } from "../_shared/schemas.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -13,17 +13,18 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const __raw = await req.json();
     const __v = validateInput(NfeActionSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { access_key, nfe_id } = __raw;
-    if (!access_key && !nfe_id)
+    if (!access_key && !nfe_id) {
       return new Response(JSON.stringify({ error: "access_key or nfe_id required" }), {
         status: 400,
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
+    }
 
     const validations = [];
     // Validar chave de acesso (44 dígitos)
@@ -37,8 +38,49 @@ serve(async (req) => {
       // Validar dígito verificador
       const digits = access_key.split("").map(Number);
       const weights = [
-        4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2, 9, 8, 7, 6,
-        5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2,
+        4,
+        3,
+        2,
+        9,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        9,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        9,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        9,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        9,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
       ];
       let sum = 0;
       for (let i = 0; i < 43; i++) sum += digits[i] * weights[i];
@@ -75,7 +117,7 @@ serve(async (req) => {
     }
 
     const isValid = validations.every((v) => v.valid);
-    if (nfe_id)
+    if (nfe_id) {
       await supabase
         .from("nfe_documents")
         .update({
@@ -83,12 +125,13 @@ serve(async (req) => {
           validated_at: new Date().toISOString(),
         })
         .eq("id", nfe_id);
+    }
 
     return new Response(JSON.stringify({ success: true, is_valid: isValid, validations }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
-  } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+  } catch (error: unknown) {
+    return new Response(JSON.stringify({ error: mensagemDeErro(error) }), {
       status: 500,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });

@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao } from "../_shared/auth.ts";
@@ -24,11 +25,14 @@ serve(async (req) => {
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_ANON_KEY") ?? "",
-      { global: { headers: { Authorization: req.headers.get("Authorization")! } } }
+      { global: { headers: { Authorization: req.headers.get("Authorization")! } } },
     );
 
     const body = await req.json();
-    const validation = validateInput(AiClassificationSchema, body);
+    const validation = validateInput<z.infer<typeof AiClassificationSchema>>(
+      AiClassificationSchema,
+      body,
+    );
 
     if (!validation.success) {
       return new Response(
@@ -36,7 +40,7 @@ serve(async (req) => {
         {
           status: 400,
           headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        }
+        },
       );
     }
 
@@ -122,6 +126,6 @@ serve(async (req) => {
       status: 200,
     });
   } catch (error) {
-    return semValidacao(req, {}, error instanceof Error ? error.message : String(error));;
+    return semValidacao(req, {}, error instanceof Error ? error.message : String(error));
   }
 });

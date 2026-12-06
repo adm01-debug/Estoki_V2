@@ -14,14 +14,16 @@ serve(async (req) => {
     const raw = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
     const { data: resultado, error } = await supabase.rpc("cancelar_onda_separacao", {
       p_onda_id: raw?.onda_id ?? null,
       p_motivo: raw?.motivo ?? null,
     });
     if (error) return erroInterno(req, error, "wave-cancel");
-    return new Response(JSON.stringify({ success: true, function: "wave-cancel", resultado }), { headers });
+    return new Response(JSON.stringify({ success: true, function: "wave-cancel", resultado }), {
+      headers,
+    });
   } catch (error) {
     return erroInterno(req, error, "wave-cancel");
   }

@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { InventoryTransferSchema } from "../_shared/schemas.ts";
-import { erroInterno, semValidacao, corpoValidado } from "../_shared/envelope.ts";
+import { corpoValidado, erroInterno, mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: getCorsHeaders(req) });
@@ -21,7 +21,7 @@ serve(async (req) => {
         global: {
           headers: { Authorization: req.headers.get("Authorization")! },
         },
-      }
+      },
     );
 
     const corpo = await corpoValidado(req, InventoryTransferSchema);
@@ -41,7 +41,7 @@ serve(async (req) => {
     if (error) throw error;
 
     if (!data.success) {
-      return semValidacao(req, {}, data.error);;
+      return semValidacao(req, {}, data.error);
     }
 
     return new Response(
@@ -50,10 +50,10 @@ serve(async (req) => {
         message: data.message,
         data: { produto_id, quantidade, origem_id, destino_id },
       }),
-      { headers }
+      { headers },
     );
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("Inventory Transfer error:", error);
-    return erroInterno(req, error.message, "inventory-transfer");
+    return erroInterno(req, mensagemDeErro(error), "inventory-transfer");
   }
 });

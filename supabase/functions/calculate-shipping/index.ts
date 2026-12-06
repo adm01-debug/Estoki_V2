@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { ShippingQuoteSchema } from "../_shared/schemas.ts";
-import { erroInterno, semValidacao, corpoValidado } from "../_shared/envelope.ts";
+import { corpoValidado, erroInterno, semValidacao } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -33,14 +33,13 @@ serve(async (req) => {
     const chargeableWeight = Math.max(weight, volume);
 
     const price = config.baseRate + chargeableWeight * config.weightRate;
-    const deliveryDays =
-      {
-        azul: 2,
-        jadlog: 4,
-        correios: 7,
-        fedex: 3,
-        dhl: 1,
-      }[carrier as string] || 5;
+    const deliveryDays = {
+      azul: 2,
+      jadlog: 4,
+      correios: 7,
+      fedex: 3,
+      dhl: 1,
+    }[carrier as string] || 5;
 
     return new Response(
       JSON.stringify({
@@ -50,7 +49,7 @@ serve(async (req) => {
         chargeableWeight,
         timestamp: new Date().toISOString(),
       }),
-      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error) {
     return erroInterno(req, error, "calculate-shipping");

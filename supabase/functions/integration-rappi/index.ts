@@ -23,7 +23,7 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const __raw = await req.json();
@@ -44,22 +44,32 @@ serve(async (req) => {
 
     switch (action) {
       case "get_stores":
-        const storesResp = await fetchExterno(`${RAPPI_API_BASE}/api/v1/stores`, { servico: "rappi", timeoutMs: 20000, falharEmErroHttp: false, headers });
+        const storesResp = await fetchExterno(`${RAPPI_API_BASE}/api/v1/stores`, {
+          servico: "rappi",
+          timeoutMs: 20000,
+          falharEmErroHttp: false,
+          headers,
+        });
         result = await readUpstream(storesResp, "get_stores");
         break;
 
       case "get_orders":
         if (!data?.store_id) throw new Error("store_id é obrigatório");
         const ordersResp = await fetchExterno(
-          `${RAPPI_API_BASE}/api/v1/stores/${data.store_id}/orders?status=${data?.status || "pending"}`,
-          { servico: "rappi", timeoutMs: 20000, falharEmErroHttp: false, headers }
+          `${RAPPI_API_BASE}/api/v1/stores/${data.store_id}/orders?status=${
+            data?.status || "pending"
+          }`,
+          { servico: "rappi", timeoutMs: 20000, falharEmErroHttp: false, headers },
         );
         result = await readUpstream(ordersResp, "get_orders");
         break;
 
       case "get_order":
         if (!data?.order_id) throw new Error("order_id é obrigatório");
-        const orderResp = await fetchExterno(`${RAPPI_API_BASE}/api/v1/orders/${data.order_id}`, { servico: "rappi", timeoutMs: 20000, falharEmErroHttp: false,
+        const orderResp = await fetchExterno(`${RAPPI_API_BASE}/api/v1/orders/${data.order_id}`, {
+          servico: "rappi",
+          timeoutMs: 20000,
+          falharEmErroHttp: false,
           headers,
         });
         result = await readUpstream(orderResp, "get_order");
@@ -67,32 +77,44 @@ serve(async (req) => {
 
       case "accept_order":
         if (!data?.order_id) throw new Error("order_id é obrigatório");
-        const acceptResp = await fetchExterno(`${RAPPI_API_BASE}/api/v1/orders/${data.order_id}/accept`, { servico: "rappi", timeoutMs: 20000, falharEmErroHttp: false,
-          method: "POST",
-          headers,
-        });
+        const acceptResp = await fetchExterno(
+          `${RAPPI_API_BASE}/api/v1/orders/${data.order_id}/accept`,
+          { servico: "rappi", timeoutMs: 20000, falharEmErroHttp: false, method: "POST", headers },
+        );
         await readUpstream(acceptResp, "accept_order");
         result = { accepted: true };
         break;
 
       case "reject_order":
         if (!data?.order_id || !data?.reason) throw new Error("order_id e reason são obrigatórios");
-        const rejectResp = await fetchExterno(`${RAPPI_API_BASE}/api/v1/orders/${data.order_id}/reject`, { servico: "rappi", timeoutMs: 20000, falharEmErroHttp: false,
-          method: "POST",
-          headers,
-          body: JSON.stringify({ reason: data.reason }),
-        });
+        const rejectResp = await fetchExterno(
+          `${RAPPI_API_BASE}/api/v1/orders/${data.order_id}/reject`,
+          {
+            servico: "rappi",
+            timeoutMs: 20000,
+            falharEmErroHttp: false,
+            method: "POST",
+            headers,
+            body: JSON.stringify({ reason: data.reason }),
+          },
+        );
         await readUpstream(rejectResp, "reject_order");
         result = { rejected: true };
         break;
 
       case "update_menu":
         if (!data?.store_id || !data?.items) throw new Error("store_id e items são obrigatórios");
-        const menuResp = await fetchExterno(`${RAPPI_API_BASE}/api/v1/stores/${data.store_id}/menu`, { servico: "rappi", timeoutMs: 20000, falharEmErroHttp: false,
-          method: "PUT",
-          headers,
-          body: JSON.stringify({ items: data.items }),
-        });
+        const menuResp = await fetchExterno(
+          `${RAPPI_API_BASE}/api/v1/stores/${data.store_id}/menu`,
+          {
+            servico: "rappi",
+            timeoutMs: 20000,
+            falharEmErroHttp: false,
+            method: "PUT",
+            headers,
+            body: JSON.stringify({ items: data.items }),
+          },
+        );
         result = await readUpstream(menuResp, "update_menu");
         break;
 
@@ -102,11 +124,14 @@ serve(async (req) => {
         }
         const availResp = await fetchExterno(
           `${RAPPI_API_BASE}/api/v1/stores/${data.store_id}/items/${data.item_id}/availability`,
-          { servico: "rappi", timeoutMs: 20000, falharEmErroHttp: false,
+          {
+            servico: "rappi",
+            timeoutMs: 20000,
+            falharEmErroHttp: false,
             method: "PATCH",
             headers,
             body: JSON.stringify({ available: data.available }),
-          }
+          },
         );
         await readUpstream(availResp, "update_availability");
         result = { updated: true };
@@ -118,17 +143,16 @@ serve(async (req) => {
 
     try {
       await supabase
-      .from("integration_logs")
-      .insert({
-      integration: "rappi",
-      action,
-      // Sem `data` e sem o corpo cru: pedido de Rappi carrega nome, telefone e endereco.
-      request: { action },
-      response: resumir(result),
-      created_at: new Date().toISOString(),
-      });
+        .from("integration_logs")
+        .insert({
+          integration: "rappi",
+          action,
+          // Sem `data` e sem o corpo cru: pedido de Rappi carrega nome, telefone e endereco.
+          request: { action },
+          response: resumir(result),
+          created_at: new Date().toISOString(),
+        });
     } catch { /* best-effort: log nao pode quebrar a integracao */ }
-
 
     return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
@@ -146,12 +170,15 @@ serve(async (req) => {
         {
           headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
           status: 502,
-        }
+        },
       );
     }
-    return new Response(JSON.stringify({ success: false, error: String((error as Error)?.message ?? error) }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
-    });
+    return new Response(
+      JSON.stringify({ success: false, error: String((error as Error)?.message ?? error) }),
+      {
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        status: 400,
+      },
+    );
   }
 });

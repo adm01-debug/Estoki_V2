@@ -23,7 +23,7 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const __raw = await req.json();
@@ -44,21 +44,32 @@ serve(async (req) => {
 
     switch (action) {
       case "get_merchants":
-        const merchantsResp = await fetchExterno(`${IFOOD_API_BASE}/merchant/v1.0/merchants`, { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false, headers });
+        const merchantsResp = await fetchExterno(`${IFOOD_API_BASE}/merchant/v1.0/merchants`, {
+          servico: "ifood",
+          timeoutMs: 20000,
+          falharEmErroHttp: false,
+          headers,
+        });
         result = await readUpstream(merchantsResp, "get_merchants");
         break;
 
       case "get_orders":
         if (!data?.merchant_id) throw new Error("merchant_id é obrigatório");
-        const ordersResp = await fetchExterno(`${IFOOD_API_BASE}/order/v1.0/events:polling`, { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false, headers });
+        const ordersResp = await fetchExterno(`${IFOOD_API_BASE}/order/v1.0/events:polling`, {
+          servico: "ifood",
+          timeoutMs: 20000,
+          falharEmErroHttp: false,
+          headers,
+        });
         result = await readUpstream(ordersResp, "get_orders");
         break;
 
       case "get_order_details":
         if (!data?.order_id) throw new Error("order_id é obrigatório");
-        const orderResp = await fetchExterno(`${IFOOD_API_BASE}/order/v1.0/orders/${data.order_id}`, { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false,
-          headers,
-        });
+        const orderResp = await fetchExterno(
+          `${IFOOD_API_BASE}/order/v1.0/orders/${data.order_id}`,
+          { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false, headers },
+        );
         result = await readUpstream(orderResp, "get_order_details");
         break;
 
@@ -66,7 +77,7 @@ serve(async (req) => {
         if (!data?.order_id) throw new Error("order_id é obrigatório");
         const confirmResp = await fetchExterno(
           `${IFOOD_API_BASE}/order/v1.0/orders/${data.order_id}/confirm`,
-          { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false, method: "POST", headers }
+          { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false, method: "POST", headers },
         );
         await readUpstream(confirmResp, "confirm_order");
         result = { confirmed: true };
@@ -76,7 +87,7 @@ serve(async (req) => {
         if (!data?.order_id) throw new Error("order_id é obrigatório");
         const dispatchResp = await fetchExterno(
           `${IFOOD_API_BASE}/order/v1.0/orders/${data.order_id}/dispatch`,
-          { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false, method: "POST", headers }
+          { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false, method: "POST", headers },
         );
         await readUpstream(dispatchResp, "dispatch_order");
         result = { dispatched: true };
@@ -88,11 +99,14 @@ serve(async (req) => {
         }
         const availResp = await fetchExterno(
           `${IFOOD_API_BASE}/catalog/v2.0/merchants/${data.merchant_id}/items/${data.item_id}/status`,
-          { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false,
+          {
+            servico: "ifood",
+            timeoutMs: 20000,
+            falharEmErroHttp: false,
             method: "PATCH",
             headers,
             body: JSON.stringify({ available: data.available }),
-          }
+          },
         );
         await readUpstream(availResp, "update_item_availability");
         result = { updated: true };
@@ -104,17 +118,16 @@ serve(async (req) => {
 
     try {
       await supabase
-      .from("integration_logs")
-      .insert({
-      integration: "ifood",
-      action,
-      // Sem `data` e sem o corpo cru: pedido de iFood carrega nome, telefone e endereco.
-      request: { action },
-      response: resumir(result),
-      created_at: new Date().toISOString(),
-      });
+        .from("integration_logs")
+        .insert({
+          integration: "ifood",
+          action,
+          // Sem `data` e sem o corpo cru: pedido de iFood carrega nome, telefone e endereco.
+          request: { action },
+          response: resumir(result),
+          created_at: new Date().toISOString(),
+        });
     } catch { /* best-effort: log nao pode quebrar a integracao */ }
-
 
     return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
@@ -132,12 +145,15 @@ serve(async (req) => {
         {
           headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
           status: 502,
-        }
+        },
       );
     }
-    return new Response(JSON.stringify({ success: false, error: String((error as Error)?.message ?? error) }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
-    });
+    return new Response(
+      JSON.stringify({ success: false, error: String((error as Error)?.message ?? error) }),
+      {
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        status: 400,
+      },
+    );
   }
 });

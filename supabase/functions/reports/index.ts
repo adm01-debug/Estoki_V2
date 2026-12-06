@@ -6,8 +6,8 @@ import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   corpoValidado,
-  ErroPublico,
   erroInterno,
+  ErroPublico,
   metodoNaoPermitido,
 } from "../_shared/envelope.ts";
 
@@ -62,7 +62,7 @@ serve(async (req) => {
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
   );
 
   try {
@@ -113,7 +113,7 @@ serve(async (req) => {
     }
 
     console.log(
-      `[reports] ${report} ok em ${Math.round(performance.now() - inicio)}ms`
+      `[reports] ${report} ok em ${Math.round(performance.now() - inicio)}ms`,
     );
     return new Response(JSON.stringify({ success: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
@@ -125,7 +125,7 @@ serve(async (req) => {
         {
           status: error.status,
           headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        }
+        },
       );
     }
     return erroInterno(req, error, "reports");
@@ -135,7 +135,9 @@ serve(async (req) => {
 /** Levanta em uma consulta o estoque por produto (tabelas `estoque_posicao` + `lotes`). */
 async function estoquePorProduto(supabase: Cliente): Promise<Map<string, number>> {
   const { data, error } = await supabase.from("estoque_posicao").select("produto_id, quantidade");
-  if (error) throw new ErroPublico("Falha ao ler o estoque: " + error.message, 502, "DEPENDENCY_ERROR");
+  if (error) {
+    throw new ErroPublico("Falha ao ler o estoque: " + error.message, 502, "DEPENDENCY_ERROR");
+  }
   const mapa = new Map<string, number>();
   for (const linha of (data ?? []) as { produto_id: string | null; quantidade: number | null }[]) {
     if (!linha.produto_id) continue;
@@ -168,7 +170,11 @@ async function inventorySummary(supabase: Cliente, _params: Parametros) {
     precosPorProduto(supabase),
   ]);
   if (produtos.error) {
-    throw new ErroPublico("Falha ao ler produtos: " + produtos.error.message, 502, "DEPENDENCY_ERROR");
+    throw new ErroPublico(
+      "Falha ao ler produtos: " + produtos.error.message,
+      502,
+      "DEPENDENCY_ERROR",
+    );
   }
 
   const lista = (produtos.data ?? []) as {
@@ -223,7 +229,7 @@ async function stockMovementHistory(supabase: Cliente, params: Parametros) {
 
   if (params.start_date) query = query.gte("created_at", params.start_date);
   if (params.end_date) query = query.lte("created_at", params.end_date);
-    if (params.type) query = query.eq("type", params.type);
+  if (params.type) query = query.eq("type", params.type);
 
   const { data, error } = await query;
   if (error) {
@@ -253,7 +259,11 @@ async function lowStockReport(supabase: Cliente, params: Parametros) {
     estoquePorProduto(supabase),
   ]);
   if (produtos.error) {
-    throw new ErroPublico("Falha ao ler produtos: " + produtos.error.message, 502, "DEPENDENCY_ERROR");
+    throw new ErroPublico(
+      "Falha ao ler produtos: " + produtos.error.message,
+      502,
+      "DEPENDENCY_ERROR",
+    );
   }
 
   const lista = (produtos.data ?? []) as {
@@ -296,7 +306,9 @@ async function lowStockReport(supabase: Cliente, params: Parametros) {
 async function receivingPerformance(supabase: Cliente, params: Parametros) {
   let query = supabase
     .from("receivings")
-    .select("id, status, created_at, confirmed_at, receiving_items(expected_quantity, received_quantity)")
+    .select(
+      "id, status, created_at, confirmed_at, receiving_items(expected_quantity, received_quantity)",
+    )
     .order("created_at", { ascending: false })
     .limit(5000);
 
@@ -416,9 +428,7 @@ async function locationUtilization(supabase: Cliente, params: Parametros) {
     total_posicoes: posicoes.length,
     ocupadas,
     livres: posicoes.length - ocupadas,
-    ocupacao_percent: posicoes.length
-      ? Math.round((ocupadas / posicoes.length) * 10000) / 100
-      : 0,
+    ocupacao_percent: posicoes.length ? Math.round((ocupadas / posicoes.length) * 10000) / 100 : 0,
     por_zona: porZona,
   };
 }
@@ -451,7 +461,7 @@ async function productABCAnalysis(supabase: Cliente, params: Parametros) {
     .select("id, sku, nome")
     .in("id", [...porProduto.keys()].slice(0, 1000));
   const nomes = new Map(
-    ((produtos ?? []) as { id: string; sku: string; nome: string }[]).map((p) => [p.id, p])
+    ((produtos ?? []) as { id: string; sku: string; nome: string }[]).map((p) => [p.id, p]),
   );
 
   const ordenado = [...porProduto.entries()]
@@ -468,8 +478,7 @@ async function productABCAnalysis(supabase: Cliente, params: Parametros) {
   const classificados = ordenado.map((p) => {
     acumulado += p.quantidade;
     const percentualAcumulado = total > 0 ? (acumulado / total) * 100 : 0;
-    const classificacao =
-      percentualAcumulado <= 80 ? "A" : percentualAcumulado <= 95 ? "B" : "C";
+    const classificacao = percentualAcumulado <= 80 ? "A" : percentualAcumulado <= 95 ? "B" : "C";
     return {
       ...p,
       classification: classificacao,
@@ -497,7 +506,7 @@ async function expiryReport(supabase: Cliente, params: Parametros) {
   const { data, error } = await supabase
     .from("lotes")
     .select(
-      "id, numero_lote, data_validade, quantidade_atual, produto_id, fornecedor, status"
+      "id, numero_lote, data_validade, quantidade_atual, produto_id, fornecedor, status",
     )
     .not("data_validade", "is", null)
     .gt("quantidade_atual", 0)
@@ -522,7 +531,7 @@ async function expiryReport(supabase: Cliente, params: Parametros) {
     ? await supabase.from("produtos").select("id, sku, nome").in("id", ids)
     : { data: [] };
   const nomes = new Map(
-    ((produtos ?? []) as { id: string; sku: string; nome: string }[]).map((p) => [p.id, p])
+    ((produtos ?? []) as { id: string; sku: string; nome: string }[]).map((p) => [p.id, p]),
   );
 
   const enriquecidos = lotes.map((lote) => ({
@@ -552,7 +561,11 @@ async function inventoryValuation(supabase: Cliente, params: Parametros) {
     precosPorProduto(supabase),
   ]);
   if (produtos.error) {
-    throw new ErroPublico("Falha ao ler produtos: " + produtos.error.message, 502, "DEPENDENCY_ERROR");
+    throw new ErroPublico(
+      "Falha ao ler produtos: " + produtos.error.message,
+      502,
+      "DEPENDENCY_ERROR",
+    );
   }
 
   let totalItens = 0;
@@ -560,10 +573,12 @@ async function inventoryValuation(supabase: Cliente, params: Parametros) {
   let semPreco = 0;
   const porCurva: Record<string, { itens: number; valor: number }> = {};
 
-  for (const produto of (produtos.data ?? []) as {
-    id: string;
-    curva_abc: string | null;
-  }[]) {
+  for (
+    const produto of (produtos.data ?? []) as {
+      id: string;
+      curva_abc: string | null;
+    }[]
+  ) {
     const quantidade = estoque.get(produto.id) ?? 0;
     if (quantidade <= 0) continue;
     const preco = precos.get(produto.id) ?? 0;
@@ -591,13 +606,19 @@ async function kpiDashboard(supabase: Cliente, params: Parametros) {
   const inicioDoDia = new Date(
     agora.getFullYear(),
     agora.getMonth(),
-    agora.getDate()
+    agora.getDate(),
   ).toISOString();
   const inicioDoMes = new Date(agora.getFullYear(), agora.getMonth(), 1).toISOString();
 
   const [recebimentos, expedicoes, produtos, movimentos] = await Promise.all([
-    supabase.from("receivings").select("id", { count: "exact", head: true }).gte("created_at", inicioDoDia),
-    supabase.from("shipments").select("id", { count: "exact", head: true }).gte("created_at", inicioDoDia),
+    supabase.from("receivings").select("id", { count: "exact", head: true }).gte(
+      "created_at",
+      inicioDoDia,
+    ),
+    supabase.from("shipments").select("id", { count: "exact", head: true }).gte(
+      "created_at",
+      inicioDoDia,
+    ),
     supabase.from("produtos").select("id", { count: "exact", head: true }).gt("estoque_minimo", 0),
     supabase.from("stock_movements").select("type").gte("created_at", inicioDoMes).limit(20000),
   ]);
@@ -622,7 +643,9 @@ async function pickingPerformance(supabase: Cliente, params: Parametros) {
   const limite = params.limit ?? 5000;
   let query = supabase
     .from("tarefas")
-    .select("id, status, tipo, prioridade, tempo_real_minutos, created_at, data_inicio, data_conclusao")
+    .select(
+      "id, status, tipo, prioridade, tempo_real_minutos, created_at, data_inicio, data_conclusao",
+    )
     .order("created_at", { ascending: false })
     .limit(limite);
 
@@ -660,8 +683,8 @@ async function pickingPerformance(supabase: Cliente, params: Parametros) {
       comTempo++;
     } else if (tarefa.data_conclusao) {
       const inicio = tarefa.data_inicio ?? tarefa.created_at;
-      const minutos =
-        (new Date(tarefa.data_conclusao).getTime() - new Date(inicio).getTime()) / 60_000;
+      const minutos = (new Date(tarefa.data_conclusao).getTime() - new Date(inicio).getTime()) /
+        60_000;
       if (Number.isFinite(minutos) && minutos >= 0) {
         somaMinutos += minutos;
         comTempo++;
@@ -685,7 +708,7 @@ async function supplierPerformance(supabase: Cliente, params: Parametros) {
   const { data, error } = await supabase
     .from("fornecedor_scores")
     .select(
-      "fornecedor, score, total_entregas, entregas_conformes, entregas_divergentes, lead_time_medio_dias, ultima_entrega"
+      "fornecedor, score, total_entregas, entregas_conformes, entregas_divergentes, lead_time_medio_dias, ultima_entrega",
     )
     .order("score", { ascending: false })
     .limit(1000);
@@ -709,9 +732,7 @@ async function supplierPerformance(supabase: Cliente, params: Parametros) {
   return {
     fornecedores,
     total: fornecedores.length,
-    score_medio: comEntrega.length
-      ? Math.round((somaScore / comEntrega.length) * 100) / 100
-      : 0,
+    score_medio: comEntrega.length ? Math.round((somaScore / comEntrega.length) * 100) / 100 : 0,
     criticos: fornecedores.filter((f) => (f.score ?? 0) > 0 && (f.score ?? 0) < 70).length,
   };
 }

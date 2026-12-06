@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { CreateShipmentSchema } from "../_shared/schemas.ts";
-import { erroInterno, corpoValidado } from "../_shared/envelope.ts";
+import { corpoValidado, erroInterno, mensagemDeErro } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -19,7 +19,7 @@ serve(async (req) => {
     const { orderId, carrier, trackingNumber } = corpo.data;
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     const { data: shipment, error } = await supabase
@@ -45,7 +45,7 @@ serve(async (req) => {
       .eq("id", orderId);
 
     return new Response(JSON.stringify({ shipment }), { headers });
-  } catch (error) {
-    return erroInterno(req, error.message, "create-shipment");
+  } catch (error: unknown) {
+    return erroInterno(req, mensagemDeErro(error), "create-shipment");
   }
 });

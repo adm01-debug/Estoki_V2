@@ -1,10 +1,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { TwoFactorVerifySchema, validateInput } from "../_shared/schemas.ts";
-import { rateLimit, rateLimitResponse, RateLimitPresets } from "../_shared/rate-limit.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
+import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -17,7 +18,7 @@ serve(async (req) => {
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_ANON_KEY") ?? "",
-      { global: { headers: { Authorization: req.headers.get("Authorization")! } } }
+      { global: { headers: { Authorization: req.headers.get("Authorization")! } } },
     );
 
     const {
@@ -33,15 +34,15 @@ serve(async (req) => {
     }
 
     const body = await req.json().catch(() => ({}));
-    const v = validateInput(TwoFactorVerifySchema, body);
+    const v = validateInput<z.infer<typeof TwoFactorVerifySchema>>(TwoFactorVerifySchema, body);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const { factorId, code, action } = v.data;
     console.log("2FA Verify action:", action, "for user:", user.id);
 
     if (action === "verify-enrollment") {
       // Create a challenge and verify it to complete enrollment
-      const { data: challengeData, error: challengeError } =
-        await supabaseClient.auth.mfa.challenge({
+      const { data: challengeData, error: challengeError } = await supabaseClient.auth.mfa
+        .challenge({
           factorId,
         });
 
@@ -66,7 +67,7 @@ serve(async (req) => {
           {
             status: 400,
             headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-          }
+          },
         );
       }
 
@@ -79,14 +80,14 @@ serve(async (req) => {
         }),
         {
           headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        }
+        },
       );
     }
 
     if (action === "verify-login") {
       // Verify TOTP code during login
-      const { data: challengeData, error: challengeError } =
-        await supabaseClient.auth.mfa.challenge({
+      const { data: challengeData, error: challengeError } = await supabaseClient.auth.mfa
+        .challenge({
           factorId,
         });
 
@@ -121,7 +122,7 @@ serve(async (req) => {
         }),
         {
           headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        }
+        },
       );
     }
 
@@ -129,9 +130,9 @@ serve(async (req) => {
       status: 400,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("2FA Verify error:", error);
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: mensagemDeErro(error) }), {
       status: 500,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });

@@ -31,7 +31,7 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const __raw = await req.json();
@@ -53,17 +53,20 @@ serve(async (req) => {
     switch (action) {
       case "list_orders":
         const ordersResp = await fetchExterno(
-          `${AMAZON_SP_API_BASE}/orders/v0/orders?MarketplaceIds=${marketplace_id}&CreatedAfter=${data?.created_after || new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()}`,
-          { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers }
+          `${AMAZON_SP_API_BASE}/orders/v0/orders?MarketplaceIds=${marketplace_id}&CreatedAfter=${
+            data?.created_after || new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
+          }`,
+          { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers },
         );
         result = await readUpstream(ordersResp, "list_orders");
         break;
 
       case "get_order":
         if (!data?.order_id) throw new Error("order_id é obrigatório");
-        const orderResp = await fetchExterno(`${AMAZON_SP_API_BASE}/orders/v0/orders/${data.order_id}`, { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false,
-          headers,
-        });
+        const orderResp = await fetchExterno(
+          `${AMAZON_SP_API_BASE}/orders/v0/orders/${data.order_id}`,
+          { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers },
+        );
         result = await readUpstream(orderResp, "get_order");
         break;
 
@@ -71,7 +74,7 @@ serve(async (req) => {
         if (!data?.order_id) throw new Error("order_id é obrigatório");
         const itemsResp = await fetchExterno(
           `${AMAZON_SP_API_BASE}/orders/v0/orders/${data.order_id}/orderItems`,
-          { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers }
+          { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers },
         );
         result = await readUpstream(itemsResp, "get_order_items");
         break;
@@ -83,15 +86,16 @@ serve(async (req) => {
         // Amazon SP-API so aceita estoque por feed: createFeedDocument -> PUT do conteudo -> createFeed.
         // Antes esta acao devolvia um objeto inventado ("status: queued") sem falar com a Amazon.
         const feedType = "POST_INVENTORY_AVAILABILITY_DATA";
-        const xml =
-          '<?xml version="1.0" encoding="utf-8"?>\n' +
+        const xml = '<?xml version="1.0" encoding="utf-8"?>\n' +
           '<AmazonEnvelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="amzn-envelope.xsd">' +
           "<Header><DocumentVersion>1.01</DocumentVersion><MerchantIdentifier>" +
           escapeXml(String(data.seller_id ?? credentials.seller_id ?? "")) +
           "</MerchantIdentifier></Header>" +
           "<MessageType>Inventory</MessageType><Message>" +
           "<MessageID>1</MessageID><OperationType>Update</OperationType>" +
-          `<Inventory><SKU>${escapeXml(String(data.sku))}</SKU><Quantity>${Number(data.quantity)}</Quantity></Inventory>` +
+          `<Inventory><SKU>${escapeXml(String(data.sku))}</SKU><Quantity>${
+            Number(data.quantity)
+          }</Quantity></Inventory>` +
           "</Message></AmazonEnvelope>";
 
         const docResp = await fetchExterno(`${AMAZON_SP_API_BASE}/feeds/2021-06-30/documents`, {
@@ -122,7 +126,7 @@ serve(async (req) => {
           throw new UpstreamError(
             upload.status,
             await upload.text().catch(() => ""),
-            "upload_feed_document"
+            "upload_feed_document",
           );
         }
 
@@ -152,8 +156,10 @@ serve(async (req) => {
       case "get_feed": {
         if (!data?.feed_id) throw new Error("feed_id e obrigatorio");
         const feedStatusResp = await fetchExterno(
-          `${AMAZON_SP_API_BASE}/feeds/2021-06-30/feeds/${encodeURIComponent(String(data.feed_id))}`,
-          { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers }
+          `${AMAZON_SP_API_BASE}/feeds/2021-06-30/feeds/${
+            encodeURIComponent(String(data.feed_id))
+          }`,
+          { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers },
         );
         result = await readUpstream(feedStatusResp, "get_feed");
         break;
@@ -161,8 +167,10 @@ serve(async (req) => {
 
       case "list_catalog_items":
         const catalogResp = await fetchExterno(
-          `${AMAZON_SP_API_BASE}/catalog/2022-04-01/items?marketplaceIds=${marketplace_id}&identifiersType=SKU&identifiers=${data?.skus?.join(",")}`,
-          { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers }
+          `${AMAZON_SP_API_BASE}/catalog/2022-04-01/items?marketplaceIds=${marketplace_id}&identifiersType=SKU&identifiers=${
+            data?.skus?.join(",")
+          }`,
+          { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers },
         );
         result = await readUpstream(catalogResp, "list_catalog_items");
         break;
@@ -171,7 +179,7 @@ serve(async (req) => {
         if (!data?.asin) throw new Error("asin é obrigatório");
         const pricingResp = await fetchExterno(
           `${AMAZON_SP_API_BASE}/products/pricing/v0/price?MarketplaceId=${marketplace_id}&Asins=${data.asin}&ItemType=Asin`,
-          { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers }
+          { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers },
         );
         result = await readUpstream(pricingResp, "get_pricing");
         break;
@@ -182,17 +190,16 @@ serve(async (req) => {
 
     try {
       await supabase
-      .from("integration_logs")
-      .insert({
-      integration: "amazon",
-      action,
-      // Sem `data` e sem o corpo cru: pedido de marketplace carrega PII do comprador.
-      request: { action, marketplace_id },
-      response: resumir(result),
-      created_at: new Date().toISOString(),
-      });
+        .from("integration_logs")
+        .insert({
+          integration: "amazon",
+          action,
+          // Sem `data` e sem o corpo cru: pedido de marketplace carrega PII do comprador.
+          request: { action, marketplace_id },
+          response: resumir(result),
+          created_at: new Date().toISOString(),
+        });
     } catch { /* best-effort: log nao pode quebrar a integracao */ }
-
 
     return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
@@ -210,12 +217,15 @@ serve(async (req) => {
         {
           headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
           status: 502,
-        }
+        },
       );
     }
-    return new Response(JSON.stringify({ success: false, error: String((error as Error)?.message ?? error) }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
-    });
+    return new Response(
+      JSON.stringify({ success: false, error: String((error as Error)?.message ?? error) }),
+      {
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        status: 400,
+      },
+    );
   }
 });
