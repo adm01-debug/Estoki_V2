@@ -13,8 +13,22 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import semver from "semver";
 
-const REGISTRY = process.env.NPM_ADVISORY_REGISTRY ?? "https://registry.npmjs.org";
-const BULK = `${REGISTRY}/-/npm/v1/security/advisories/bulk`;
+// F392: o endpoint so muda para hosts de uma allowlist curta. Antes, qualquer
+// variavel de ambiente no runner redirecionava a auditoria para outro host.
+const REGISTRY_PADRAO = "https://registry.npmjs.org";
+const REGISTRY_PERMITIDOS = new Set([REGISTRY_PADRAO]);
+// DEP_AUDIT_ENDPOINT e de teste (smoke de falha fechada); producao nunca a define.
+const registryPedido = process.env.NPM_ADVISORY_REGISTRY?.replace(/\/+$/, "");
+if (registryPedido && !REGISTRY_PERMITIDOS.has(registryPedido)) {
+  console.error(
+    `[dep-audit] NPM_ADVISORY_REGISTRY="${registryPedido}" nao esta na allowlist; usando ${REGISTRY_PADRAO}.`
+  );
+}
+const REGISTRY =
+  registryPedido && REGISTRY_PERMITIDOS.has(registryPedido) ? registryPedido : REGISTRY_PADRAO;
+const BULK =
+  process.env.DEP_AUDIT_ENDPOINT?.replace(/\/+$/, "") ||
+  `${REGISTRY}/-/npm/v1/security/advisories/bulk`;
 const ORDER = ["info", "low", "moderate", "high", "critical"];
 const args = process.argv.slice(2);
 const level = (args.find((a) => a.startsWith("--level="))?.split("=")[1] ?? "high").toLowerCase();
@@ -50,18 +64,51 @@ for (const [path, info] of Object.entries(lock.packages ?? {})) {
 }
 
 const payload = Object.fromEntries(Object.entries(versions).map(([k, v]) => [k, [...v]]));
-let advisories = {};
-try {
+/** Uma consulta com timeout; devolve o JSON ou lanca. */
+async function consultar() {
   const res = await fetch(BULK, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(30_000),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  advisories = await res.json();
-} catch (err) {
-  console.error(`[dep-audit] Não foi possível consultar ${BULK}: ${err.message}`);
-  process.exit(0); // sem rede: não bloqueia o build
+  return res.json();
+}
+
+// F392: este script e check bloqueante no qa.yml. Falhar aberto (exit 0) sem
+// rede transformava instabilidade do runner em "auditoria aprovada" — o verde
+// nao distinguia "sem advisory" de "nao consegui perguntar". Agora a falha fica
+// registrada no relatorio e o processo sai com 3.
+let advisories = null;
+let falhaConsulta = null;
+for (let tentativa = 1; tentativa <= 3 && !advisories; tentativa++) {
+  try {
+    advisories = await consultar();
+  } catch (err) {
+    falhaConsulta = err;
+    console.error(`[dep-audit] tentativa ${tentativa}/3 falhou: ${err.message}`);
+    if (tentativa < 3) await new Promise((r) => setTimeout(r, 2_000 * tentativa));
+  }
+}
+if (!advisories) {
+  mkdirSync(REPORT_DIR, { recursive: true });
+  writeFileSync(
+    REPORT_FILE,
+    [
+      "# Auditoria de Dependências — NÃO REALIZADA",
+      "",
+      `- Endpoint: \`${BULK}\``,
+      `- Erro: ${falhaConsulta.message}`,
+      "",
+      "A consulta de advisories falhou nas 3 tentativas. Este relatório **não**",
+      "é aprovação: nenhuma vulnerabilidade foi descartada, a verificação não",
+      "aconteceu. Reprocesse o job.",
+      "",
+    ].join("\n")
+  );
+  console.error(`[dep-audit] auditoria NAO realizada: ${falhaConsulta.message}`);
+  process.exit(3);
 }
 
 const threshold = ORDER.indexOf(level);
