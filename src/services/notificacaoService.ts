@@ -6,7 +6,8 @@ export const notificacaoService = {
       .from("notificacoes")
       .select("*")
       .eq("user_id", userId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(500);
     if (unreadOnly) query = query.eq("lida", false);
     const { data, error } = await query;
     if (error) throw error;

@@ -7,7 +7,7 @@ type PosicaoInsert = Database["public"]["Tables"]["posicoes_estoque"]["Insert"];
 type PosicaoUpdate = Database["public"]["Tables"]["posicoes_estoque"]["Update"];
 
 export const inventoryService = {
-  async getAll(limit = 1000): Promise<PosicaoEstoque[]> {
+  async getAll(limit = 500): Promise<PosicaoEstoque[]> {
     const { data, error } = await supabase
       .from("posicoes_estoque")
       .select(
@@ -52,7 +52,8 @@ export const inventoryService = {
       `
       )
       .eq("status", "ocupado")
-      .order("updated_at", { ascending: false });
+      .order("updated_at", { ascending: false })
+      .limit(500);
 
     if (error) {
       logger.error("Erro ao buscar posições ocupadas", error);

@@ -16,7 +16,8 @@ export const qualityService = {
         )
       `
       )
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(500);
 
     if (error) {
       logger.error("Erro ao buscar triagens", error);

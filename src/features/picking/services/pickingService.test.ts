@@ -12,6 +12,7 @@ function chain(overrides: Record<string, any> = {}) {
     insert: vi.fn().mockReturnThis(),
     update: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
+    in: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
     limit: vi.fn().mockReturnThis(),
     single: vi.fn(),
@@ -100,5 +101,13 @@ describe("pickingService", () => {
     await expect(pickingService.updateTaskStatus("t1", "em_andamento", "user-1")).rejects.toThrow(
       "rpc-fail"
     );
+  });
+
+  it("getTasks so traz tarefas vivas (pendente/em_andamento)", async () => {
+    const mock = chain({ limit: vi.fn().mockResolvedValue({ data: [], error: null }) });
+    (supabase.from as any).mockReturnValue(mock);
+    await pickingService.getTasks();
+    expect(mock.in).toHaveBeenCalledWith("status", ["pendente", "em_andamento"]);
+    expect(mock.limit).toHaveBeenCalledWith(500);
   });
 });
