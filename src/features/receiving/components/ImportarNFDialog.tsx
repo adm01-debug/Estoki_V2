@@ -77,6 +77,26 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
 
     setLoading(true);
     try {
+      // F028: a nota era gravada item a item e, se um SKU nao existisse em produtos,
+      // useRecebimentos lancava no meio do laco com o documento e metade dos itens ja
+      // gravados. A retentativa entao colidia com access_key UNIQUE (23505) e o usuario
+      // ficava sem saida. Agora nenhum SKU desconhecido passa daqui.
+      const codigos = nfeData.produtos.flatMap((p) => [p.codigo, p.ean]).filter(Boolean);
+      const { data: existentes, error: skuError } = await supabase
+        .from("produtos")
+        .select("sku")
+        .in("sku", codigos);
+      if (skuError) throw skuError;
+      const skusConhecidos = new Set((existentes ?? []).map((p) => p.sku));
+      const desconhecidos = nfeData.produtos
+        .filter((p) => !skusConhecidos.has(p.codigo) && !skusConhecidos.has(p.ean))
+        .map((p) => p.codigo);
+      if (desconhecidos.length > 0) {
+        throw new Error(
+          `Cadastre os produtos antes de importar. SKUs sem cadastro: ${desconhecidos.join(", ")}`
+        );
+      }
+
       // 1. Salvar documento NF-e (usando nomes de colunas em inglês conforme o schema existente)
       const { data: doc, error: docError } = await supabase
         .from("nfe_documents")
