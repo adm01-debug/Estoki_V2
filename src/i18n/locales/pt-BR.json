@@ -393,7 +393,16 @@
   "perfil": {
     "alterarSenha": "Alterar senha",
     "novaSenha": "Nova senha",
-    "confirmarNovaSenha": "Confirmar nova senha"
+    "confirmarNovaSenha": "Confirmar nova senha",
+    "mfaTitulo": "Ativar autenticação em duas etapas",
+    "mfaDescricao": "Escaneie o QR Code com o Google Authenticator, 1Password ou similar e informe o código de 6 dígitos gerado.",
+    "mfaChaveManual": "Chave manual",
+    "mfaCodigo": "Código de verificação",
+    "mfaQrAlt": "QR Code do autenticador",
+    "confirmar": "Confirmar",
+    "ativar": "Ativar",
+    "desativar": "Desativar",
+    "cancelar": "Cancelar"
   },
   "qualidade": {
     "produtoObrigatorio": "Produto *",

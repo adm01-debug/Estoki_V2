@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -23,7 +23,6 @@ import {
   Shield,
   Save,
   Key,
-  Clock,
   LogOut,
   Settings,
   Laptop,
@@ -33,6 +32,41 @@ import {
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+
+type ActiveSession = {
+  device: string;
+  location: string;
+  lastActive: string;
+  isCurrent: boolean;
+};
+
+function getDeviceLabel(): string {
+  if (typeof navigator === "undefined") return "Dispositivo desconhecido";
+  const ua = navigator.userAgent;
+  const navegador = /Edg\//.test(ua)
+    ? "Edge"
+    : /OPR\//.test(ua)
+      ? "Opera"
+      : /Firefox\//.test(ua)
+        ? "Firefox"
+        : /Chrome\//.test(ua)
+          ? "Chrome"
+          : /Safari\//.test(ua)
+            ? "Safari"
+            : "Navegador";
+  const so = /Windows/.test(ua)
+    ? "Windows"
+    : /Android/.test(ua)
+      ? "Android"
+      : /iPhone|iPad|iOS/.test(ua)
+        ? "iOS"
+        : /Mac OS X/.test(ua)
+          ? "macOS"
+          : /Linux/.test(ua)
+            ? "Linux"
+            : "Sistema";
+  return `${so} - ${navegador}`;
+}
 
 export default function ProfilePage() {
   const { t } = useTranslation();
@@ -53,22 +87,21 @@ export default function ProfilePage() {
     }
   }, [profile?.nome, isEditing]);
 
-  const activeSessions = [
-    {
-      device: "MacBook Pro - Chrome",
-      location: "São Paulo, BR",
-      lastActive: "Agora",
-      ip: "189.122.XX.XX",
-      isCurrent: true,
-    },
-    {
-      device: "iPhone 15 - Safari",
-      location: "São Paulo, BR",
-      lastActive: "2 horas atrás",
-      ip: "177.34.XX.XX",
-      isCurrent: false,
-    },
-  ];
+  // F231: a lista de "Sessoes ativas" era mock hardcoded (MacBook Pro - Chrome,
+  // iPhone 15 - Safari, IPs inventados) exibida como se fosse dado real.
+  // O Supabase nao expoe a lista de sessoes do usuario via client JS, entao
+  // mostramos a sessao atual (real) + a acao de encerrar as demais.
+  const activeSessions = useMemo<ActiveSession[]>(
+    () => [
+      {
+        device: getDeviceLabel(),
+        location: "Esta sessão",
+        lastActive: "Agora",
+        isCurrent: true,
+      },
+    ],
+    []
+  );
 
   const handleSave = async () => {
     if (!nome.trim()) {
@@ -111,6 +144,92 @@ export default function ProfilePage() {
     setSenhaAberta(false);
     setNovaSenha("");
     setConfirmarSenha("");
+  };
+
+  // F231: o bloco "Autenticacao em Duas Etapas" mostrava badge "Ativo"
+  // fixo sem nenhum MFA configurado. Agora reflete os fatores reais do
+  // usuario no Supabase Auth e permite ativar (TOTP) e desativar.
+  const [fatorMfa, setFatorMfa] = useState<{ id: string } | null>(null);
+  const [mfaAberto, setMfaAberto] = useState(false);
+  const [mfaFatorId, setMfaFatorId] = useState<string | null>(null);
+  const [mfaQr, setMfaQr] = useState<string | null>(null);
+  const [mfaSecret, setMfaSecret] = useState<string | null>(null);
+  const [mfaCodigo, setMfaCodigo] = useState("");
+  const [mfaOcupado, setMfaOcupado] = useState(false);
+
+  const recarregarMfa = useCallback(async () => {
+    const { data, error } = await supabase.auth.mfa.listFactors();
+    if (error) return;
+    const totp = (data?.totp ?? []).find((f) => f.status === "verified");
+    setFatorMfa(totp ? { id: totp.id } : null);
+  }, []);
+
+  useEffect(() => {
+    void recarregarMfa();
+  }, [recarregarMfa]);
+
+  const handleAtivar2FA = async () => {
+    setMfaOcupado(true);
+    const { data, error } = await supabase.auth.mfa.enroll({
+      factorType: "totp",
+      friendlyName: `Estoki ${new Date().toISOString().slice(0, 10)}`,
+    });
+    setMfaOcupado(false);
+    if (error || !data) {
+      toast.error("Não foi possível iniciar a ativação: " + (error?.message ?? ""));
+      return;
+    }
+    setMfaFatorId(data.id);
+    setMfaQr(data.totp.qr_code);
+    setMfaSecret(data.totp.secret);
+    setMfaCodigo("");
+    setMfaAberto(true);
+  };
+
+  const handleConfirmar2FA = async () => {
+    if (!mfaFatorId) return;
+    if (!/^\d{6}$/.test(mfaCodigo.trim())) {
+      toast.error("Informe o código de 6 dígitos do aplicativo autenticador");
+      return;
+    }
+    setMfaOcupado(true);
+    const { data: ch, error: erroCh } = await supabase.auth.mfa.challenge({
+      factorId: mfaFatorId,
+    });
+    if (erroCh || !ch) {
+      setMfaOcupado(false);
+      toast.error("Não foi possível gerar o desafio: " + (erroCh?.message ?? ""));
+      return;
+    }
+    const { error: erroVer } = await supabase.auth.mfa.verify({
+      factorId: mfaFatorId,
+      challengeId: ch.id,
+      code: mfaCodigo.trim(),
+    });
+    setMfaOcupado(false);
+    if (erroVer) {
+      toast.error("Código inválido: " + erroVer.message);
+      return;
+    }
+    toast.success("Autenticação em duas etapas ativada");
+    setMfaAberto(false);
+    setMfaFatorId(null);
+    setMfaQr(null);
+    setMfaSecret(null);
+    await recarregarMfa();
+  };
+
+  const handleDesativar2FA = async () => {
+    if (!fatorMfa) return;
+    setMfaOcupado(true);
+    const { error } = await supabase.auth.mfa.unenroll({ factorId: fatorMfa.id });
+    setMfaOcupado(false);
+    if (error) {
+      toast.error("Não foi possível desativar: " + error.message);
+      return;
+    }
+    toast.success("Autenticação em duas etapas desativada");
+    await recarregarMfa();
   };
 
   const handleEncerrarOutrasSessoes = async () => {
@@ -285,19 +404,37 @@ export default function ProfilePage() {
                         </p>
                         <Badge
                           variant="outline"
-                          className="mt-1 border-success/20 bg-success/10 text-[9px] font-black tracking-widest text-success uppercase"
+                          className={cn(
+                            "mt-1 text-[9px] font-black tracking-widest uppercase",
+                            fatorMfa
+                              ? "border-success/20 bg-success/10 text-success"
+                              : "border-border/40 bg-muted/40 text-muted-foreground"
+                          )}
                         >
-                          Ativo
+                          {fatorMfa ? "Ativo" : "Inativo"}
                         </Badge>
                       </div>
                     </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-9 rounded-xl border-border/40 font-bold hover:bg-destructive/5 hover:text-destructive"
-                    >
-                      Desativar
-                    </Button>
+                    {fatorMfa ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={mfaOcupado}
+                        onClick={handleDesativar2FA}
+                        className="h-9 rounded-xl border-border/40 font-bold hover:bg-destructive/5 hover:text-destructive"
+                      >
+                        Desativar
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        disabled={mfaOcupado}
+                        onClick={handleAtivar2FA}
+                        className="h-9 rounded-xl font-bold"
+                      >
+                        Ativar
+                      </Button>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -352,6 +489,8 @@ export default function ProfilePage() {
                           <Button
                             variant="ghost"
                             size="sm"
+                            disabled={encerrandoSessoes}
+                            onClick={handleEncerrarOutrasSessoes}
                             className="rounded-xl text-[10px] font-bold text-destructive uppercase opacity-0 transition-all group-hover:opacity-100"
                           >
                             Encerrar
@@ -481,6 +620,59 @@ export default function ProfilePage() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={mfaAberto} onOpenChange={setMfaAberto}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("perfil.mfaTitulo")}</DialogTitle>
+            <DialogDescription>{t("perfil.mfaDescricao")}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            {mfaQr && (
+              <div className="flex justify-center rounded-xl bg-white p-4">
+                <img src={mfaQr} alt={t("perfil.mfaQrAlt")} className="h-48 w-48" />
+              </div>
+            )}
+            {mfaSecret && (
+              <div className="space-y-1">
+                <Label>{t("perfil.mfaChaveManual")}</Label>
+                <code className="block rounded-lg bg-muted px-3 py-2 text-xs break-all">
+                  {mfaSecret}
+                </code>
+              </div>
+            )}
+            <div className="space-y-1">
+              <Label htmlFor="mfa-codigo">{t("perfil.mfaCodigo")}</Label>
+              <Input
+                id="mfa-codigo"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="000000"
+                value={mfaCodigo}
+                onChange={(e) => setMfaCodigo(e.target.value.replace(/\D/g, ""))}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setMfaAberto(false);
+                if (mfaFatorId) void supabase.auth.mfa.unenroll({ factorId: mfaFatorId });
+                setMfaFatorId(null);
+                setMfaQr(null);
+                setMfaSecret(null);
+              }}
+            >
+              Cancelar
+            </Button>
+            <Button type="button" disabled={mfaOcupado} onClick={handleConfirmar2FA}>
+              {mfaOcupado ? "Validando..." : "Confirmar"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </AppLayout>
