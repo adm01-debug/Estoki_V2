@@ -88,7 +88,7 @@ export default function RelatoriosAgendados() {
         frequencia: form.frequencia,
         destinatarios: emails,
         proximo_envio: proximo.toISOString(),
-      } as any);
+      });
       if (error) {
         toast.error("Erro ao criar relatório");
         return;

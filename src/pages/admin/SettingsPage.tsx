@@ -46,11 +46,11 @@ export default function AdminSettingsPage() {
     const loadSettings = async () => {
       try {
         const { data, error } = await supabase
-          .from("system_settings" as any)
+          .from("system_settings")
           .select("value")
           .eq("key", "wms_config")
           .maybeSingle();
-        const row = data as any;
+        const row = data as { value?: Partial<SystemSettings> | null } | null;
         if (!error && row?.value) {
           setSettings({ ...DEFAULTS, ...(row.value as Partial<SystemSettings>) });
         }
@@ -67,8 +67,8 @@ export default function AdminSettingsPage() {
     setSaving(true);
     try {
       const { error } = await supabase
-        .from("system_settings" as any)
-        .upsert({ key: "wms_config", value: settings as any }, { onConflict: "tenant_id,key" });
+        .from("system_settings")
+        .upsert({ key: "wms_config", value: settings } as never, { onConflict: "tenant_id,key" });
 
       if (error) throw error;
       toast({ title: "Configurações salvas", description: "As alterações foram aplicadas." });

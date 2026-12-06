@@ -74,8 +74,8 @@ export default function EndereçamentoAutomatico() {
       setErro((erroProdutos ?? erroPosicoes)?.message ?? "Falha ao carregar produtos e posições");
       return;
     }
-    setProdutos((prods as any[]) || []);
-    setPosicoes((poss as any[]) || []);
+    setProdutos((prods as Produto[] | null) || []);
+    setPosicoes((poss as Posicao[] | null) || []);
   }, []);
 
   useEffect(() => {

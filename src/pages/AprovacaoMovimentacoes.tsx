@@ -62,7 +62,7 @@ export default function AprovacaoMovimentacoes() {
         aprovador_id: user?.id,
         data_decisao: new Date().toISOString(),
         observacao_aprovador: observacao[id] || null,
-      } as any)
+      })
       .eq("id", id);
 
     if (error) {

@@ -80,7 +80,7 @@ export default function ModoOffline() {
 
   const updateTableCount = useCallback(
     (key: string) => {
-      const cached = getCachedData<any[]>(key);
+      const cached = getCachedData<unknown[]>(key);
       return cached?.length || 0;
     },
     [getCachedData]

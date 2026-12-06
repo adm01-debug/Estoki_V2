@@ -85,7 +85,7 @@ export default function SerialsPage() {
         <p className="text-muted-foreground">Carregando...</p>
       ) : (
         <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filtered.map((s: any) => {
+          {filtered.map((s) => {
             const cfg = STATUS_LABELS[s.status] || { label: s.status, variant: "outline" as const };
             return (
               <Card key={s.id}>
