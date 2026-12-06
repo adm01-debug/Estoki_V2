@@ -3089,6 +3089,10 @@ O checkbox é focável, mas `onChange={() => {}}` não faz nada: Espaço/Enter n
 - **Correção sugerida:** Em vite.config.ts:114-121 acrescentar `globIgnores` para os chunks de feature sob demanda (exceljs*, jspdf*, html2canvas*, vendor-recharts*, useScanner*, index.es-*), deixando que o runtimeCaching CacheFirst de /assets/ ja existente (vite.config.ts:133-141) os guarde no primeiro uso real. Validar reconferindo a linha `precache N entries (X KiB)` na saida do build.
 - **Armadilha:** Nao tocar no runtimeCaching de navegacao NetworkFirst (vite.config.ts:124-131): e o que evita servir HTML velho. `skipWaiting: false` (vite.config.ts:119) deve continuar false.
 
+- **Status:** resolvido — PR `copilot/perf-f243-precache-261207-0550`. `vite.config.ts` ganhou `globIgnores` para os 8 chunks de biblioteca que só carregam por `import()` dinâmico: `html2canvas*`, `index.es*` (canvg/core-js), `exceljs*`, `jspdf*`, `papaparse*`, `purify.es*`, `vendor-recharts*` e `useScanner*`. Eles continuam sendo baixados no primeiro uso real e ficam no `CacheFirst` de `/assets/` que já existia. Medido no build: `precache 265 entries (6295.89 KiB)` → **`256 entries (4004.69 KiB)`**, −2,24 MB no precache e os 9 arquivos fora do `sw.js` (conferido por `grep -c` no artefato: 0 ocorrência de cada). O `runtimeCaching` de navegação (NetworkFirst) e o `skipWaiting: false` não foram tocados.
+
+  O resto do achado não tem ação sem decisão do dono: 118 das 265 entradas são chunks de tela (uma por rota) e as ~110 restantes são módulos compartilhados de 3-25 KB. Tirar os chunks de tela do precache trocaria offline real por menos bytes — quem abre o sistema pela primeira vez em coletor sem sinal perderia as telas que não abriu antes. Ficou como está.
+
 ## F244 — Kanban de lotes re-renderiza ate 500 cards com animacao layout do framer-motion a cada 30 s, sem memo (o gatilho realtime citado nao existe: `lotes` nao esta na publicacao)
 
 - **Camada:** performance-front · **Severidade:** Media · **Confiança:** confirmado · **Verificação:** RASTREADO · **✔ 2ª leitura: AJUSTADO**

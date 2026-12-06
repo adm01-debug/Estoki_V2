@@ -89,6 +89,20 @@ export default defineConfig(async ({ mode, command }) => {
           workbox: {
             maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
             globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+            // F243: o precache e eager. Os chunks de biblioteca e de tela inteira sao
+            // baixados no primeiro import() dinamico e ficam no CacheFirst de
+            // /assets/ (runtimeCaching abaixo), entao nao precisam entrar na instalacao
+            // do service worker — era ~6 MB por dispositivo a cada troca de versao.
+            globIgnores: [
+              "**/assets/html2canvas*",
+              "**/assets/index.es*",
+              "**/assets/exceljs*",
+              "**/assets/jspdf*",
+              "**/assets/papaparse*",
+              "**/assets/purify.es*",
+              "**/assets/vendor-recharts*",
+              "**/assets/useScanner*",
+            ],
             cleanupOutdatedCaches: true,
             clientsClaim: true,
             skipWaiting: false,
