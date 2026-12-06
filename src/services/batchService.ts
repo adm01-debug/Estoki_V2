@@ -9,6 +9,14 @@ type LoteUpdate = Database["public"]["Tables"]["lotes"]["Update"];
 export type BatchStatus =
   Database["public"]["Enums"]["status_recebimento"] | "ativo" | "vencido" | "esgotado";
 
+const TENTATIVAS_CONFLITO = 3;
+
+/** Lote zerado = consumido, nao cancelado: `cancelado` no resto do sistema
+ * significa recebimento abortado (F398). */
+function statusPersistido(qtde: number): Database["public"]["Enums"]["status_recebimento"] {
+  return qtde > 0 ? "recebido" : "conferido";
+}
+
 export interface Batch {
   id: string;
   codigo: string;
@@ -75,26 +83,36 @@ export const batchService = {
   },
 
   async updateQuantity(id: string, delta: number): Promise<void> {
-    const { data: batchData } = await supabase
-      .from("lotes")
-      .select("quantidade_atual")
-      .eq("id", id)
-      .single();
+    // F401: leitura-modificacao-escrita em 3 round-trips perde baixa quando dois
+    // operadores mexem no mesmo lote. `lotes.version` + gatilho `increment_version`
+    // fazem a trava otimista: quem chegar com a versao velha nao altera nada.
+    for (let tentativa = 0; tentativa < TENTATIVAS_CONFLITO; tentativa++) {
+      const { data: batchData, error: erroLeitura } = await supabase
+        .from("lotes")
+        .select("quantidade_atual, version, status")
+        .eq("id", id)
+        .single();
 
-    if (!batchData) throw new Error("Batch not found");
+      if (erroLeitura) throw erroLeitura;
+      if (!batchData) throw new Error("Batch not found");
 
-    const newQty = (batchData.quantidade_atual || 0) + delta;
-    // Note: 'esgotado' e 'ativo' podem não estar no Enum status_recebimento.
-    // Usando 'armazenado' como fallback seguro se o enum for restrito, ou mantendo lógica de negócio se o banco aceitar.
-    const status = (
-      newQty <= 0 ? "cancelado" : "recebido"
-    ) as Database["public"]["Enums"]["status_recebimento"];
+      const newQty = (batchData.quantidade_atual || 0) + delta;
+      if (newQty < 0) {
+        throw new Error("Quantidade do lote nao pode ficar negativa");
+      }
 
-    const { error } = await supabase
-      .from("lotes")
-      .update({ quantidade_atual: newQty, status } as LoteUpdate)
-      .eq("id", id);
+      const { data: afetadas, error } = await supabase
+        .from("lotes")
+        .update({ quantidade_atual: newQty, status: statusPersistido(newQty) } as LoteUpdate)
+        .eq("id", id)
+        .eq("version", batchData.version)
+        .select("id");
 
-    if (error) throw error;
+      if (error) throw error;
+      if (afetadas && afetadas.length > 0) return;
+      // zero linhas = outra operacao gravou no meio; rele e reaplica
+    }
+
+    throw new Error("Conflito ao atualizar o lote: tente novamente");
   },
 };
