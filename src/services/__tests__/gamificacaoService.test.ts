@@ -58,3 +58,73 @@ describe("gamificacaoService.addXP", () => {
     await expect(gamificacaoService.addXP("u1", 5, "teste")).resolves.toBe(true);
   });
 });
+
+describe("gamificacaoService.checkConquistas", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  function montar(definicoes: unknown[], obtidas: unknown[], usuario: unknown) {
+    const defs: any = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue({ data: definicoes, error: null }),
+    };
+    const obt: any = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockResolvedValue({ data: obtidas, error: null }),
+    };
+    const gam: any = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      single: vi.fn().mockResolvedValue({ data: usuario, error: null }),
+    };
+    const insert = vi.fn().mockResolvedValue({ error: null });
+
+    (supabase.from as any).mockImplementation((tabela: string) => {
+      if (tabela === "conquistas_definicoes") return defs;
+      if (tabela === "conquistas_usuarios") return { ...obt, insert };
+      return gam;
+    });
+    return { defs, insert };
+  }
+
+  it("grava as conquistas desbloqueadas num unico insert (F431)", async () => {
+    const { insert } = montar(
+      [
+        { id: "c1", nome: "Primeiro XP", criterio: "xp", meta: 10 },
+        { id: "c2", nome: "Nivel 2", criterio: "nivel", meta: 2 },
+        { id: "c3", nome: "Longe", criterio: "xp", meta: 999 },
+      ],
+      [],
+      { xp_total: 50, nivel: 3 }
+    );
+
+    const novas = await gamificacaoService.checkConquistas("u1");
+
+    expect(insert).toHaveBeenCalledTimes(1);
+    expect(insert).toHaveBeenCalledWith([
+      { user_id: "u1", conquista_id: "c1" },
+      { user_id: "u1", conquista_id: "c2" },
+    ]);
+    expect(novas).toEqual(["Primeiro XP", "Nivel 2"]);
+  });
+
+  it("so consulta conquistas ativas e limita a consulta", async () => {
+    const { defs, insert } = montar([], [], { xp_total: 0, nivel: 1 });
+
+    await gamificacaoService.checkConquistas("u1");
+
+    expect(defs.eq).toHaveBeenCalledWith("ativo", true);
+    expect(defs.limit).toHaveBeenCalledWith(500);
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("devolve lista vazia quando o insert falha", async () => {
+    const { insert } = montar([{ id: "c1", nome: "X", criterio: "xp", meta: 1 }], [], {
+      xp_total: 5,
+      nivel: 1,
+    });
+    insert.mockResolvedValue({ error: new Error("rls") });
+
+    expect(await gamificacaoService.checkConquistas("u1")).toEqual([]);
+  });
+});
