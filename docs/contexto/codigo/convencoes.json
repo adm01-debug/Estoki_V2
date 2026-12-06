@@ -1,0 +1,96 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (72)",
+   "src/features (14)",
+   "src/components (2)"
+  ],
+  "componentes": [
+   "src/components (464)",
+   "src/pages (74)",
+   "src/features (68)"
+  ],
+  "hooks": [
+   "src/hooks (277)",
+   "src/features (17)",
+   "src/components (8)"
+  ],
+  "servicos_logica": [
+   "src/lib (117)",
+   "src/services (17)",
+   "src/utils (12)"
+  ],
+  "testes": [
+   "co-localizado (__tests__) (146)",
+   "co-localizado (*.test) (47)",
+   "outro (17)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/db-audit (12)",
+   "scripts/ci (9)",
+   "scripts/diag (6)"
+  ],
+  "docs": [
+   "docs (11)",
+   "(raiz) (7)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (87%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (95%)",
+  "edge_functions": "kebab-case (97%)",
+  "tabelas": "snake_case (78%)"
+ },
+ "barrels_index": 25,
+ "extensao_componentes": [
+  ".tsx (619)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "@/components/": "src/components/",
+   "@/hooks/": "src/hooks/",
+   "@/lib/": "src/lib/",
+   "@/services/": "src/services/",
+   "@/types/": "src/types/",
+   "@/utils/": "src/utils/",
+   "@/contexts/": "src/contexts/",
+   "@/guards/": "src/guards/",
+   "@/hoc/": "src/hoc/",
+   "@/workers/": "src/workers/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "conventional commits (observado)",
+  "exemplos": [
+   "fix(edge): nfe-import volta a passar no deno check do CI (F340) (#682)",
+   "fix(receiving): importacao de NF-e recusa SKU sem cadastro antes de gravar (F028) (#689)",
+   "perf(pwa): tira os chunks de biblioteca sob demanda do precache do service worker (F243) (#686)",
+   "docs(qa): registra o status de 18 achados criticos/altos ja verificados na main (#688)",
+   "refactor(inventory): extrai o motor de enderecamento da pagina de armazenamento (F421) (#685)"
+  ]
+ },
+ "pr_template": null,
+ "codeowners": null,
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json",
+   "tsconfig.paths.json"
+  ]
+ }
+}
