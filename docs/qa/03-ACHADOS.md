@@ -5197,6 +5197,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Impacto no negócio:** Pequeno: a lista filtra na hora enquanto um skeleton pisca por 200 ms em cima do resultado já correto — parece lentidão onde não há. Vira problema de verdade se a busca for movida para o servidor sem corrigir isto, porque disparará um request por tecla.
 - **Correção sugerida:** Usar debouncedSearch no useMemo do filtro (Produtos.tsx:61-70) — ou remover o debounce e o skeleton enquanto a busca for local.
 
+- **Status:** já corrigido antes deste trabalho — verificado na `main`: `src/pages/Produtos.tsx:73` passa `search: debouncedSearch` para `useProdutos`, então o filtro usa o termo debounced. O número de linha do achado está desatualizado.
+
 ## F412 — Export CSV monta linhas com join(',') sem escaping
 
 - **Camada:** Produtos e estoque · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** RASTREADO
@@ -5205,6 +5207,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Causa raiz:** Serialização CSV manual sem tratar o separador dentro do valor.
 - **Impacto no negócio:** Um produto chamado 'Caneta, azul' quebra a coluna no arquivo exportado; o dono abre no Excel e vê fornecedor na coluna de peso. O ciclo exportar-editar-reimportar amplifica: o arquivo volta corrompido e é aceito pela importação.
 - **Correção sugerida:** Reutilizar o utilitário já existente (src/lib/excelImporter / downloadExcel) ou envolver cada campo em aspas duplas com escape de aspas internas.
+
+- **Status:** já corrigido antes deste trabalho — verificado na `main`: `src/pages/Produtos.tsx:148` usa `exportRowsToCSV`, e `src/lib/export.ts` escapa aspas/vírgulas/quebras via `csvCell` (também protege contra injeção de fórmula) e adiciona BOM. O import (`BulkImportDialog`) usa `csvParaObjetos`, que respeita aspas e CRLF.
 
 ## F413 — 42 grids de 3 a 8 colunas sem breakpoint responsivo — estouro provável em 360px
 
@@ -5388,6 +5392,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Impacto no negócio:** Uma falha na tela de login ou de redefinicao de senha derruba a aplicacao inteira em vez de mostrar erro contido naquela tela — e e justamente onde o usuario nao tem como navegar para outro lugar. Afeta o unico caminho de entrada no sistema.
 - **Correção sugerida:** Envolver os sete elements de src/routes/publicRoutes.tsx em `<RouteErrorBoundary>` exatamente como em src/routes/adminRoutes.tsx:26-32 — diff mecanico, sem mudanca de comportamento quando nao ha erro.
 - **Armadilha:** Nao trocar o LoadingFallback dessas rotas pelo RouteLoadingFallback por simetria: as telas publicas nao tem o esqueleto de tabela/dashboard que ele desenha.
+
+- **Status:** resolvido — PR `claude/fix-f429-rotas-publicas-261207-0125`. As sete rotas de `src/routes/publicRoutes.tsx` (Auth, Login, ForgotPassword, ResetPassword, VerifyEmail, TwoFactorAuth, Unauthorized) passaram a ser embrulhadas em `<RouteErrorBoundary>`, igual às rotas autenticadas; o `LoadingFallback` foi mantido de propósito (a armadilha estava certa). Teste novo em `src/routes/__tests__/publicRoutes.test.tsx` força um erro de render numa rota pública e exige o boundary.
 
 ## F430 — Os 26 scripts .cjs dependem de dotenv, que nao esta declarado em dependencies nem devDependencies
 

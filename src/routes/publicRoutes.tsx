@@ -1,6 +1,7 @@
 import { Suspense, lazy } from "react";
 import { Route } from "react-router-dom";
 import { LoadingFallback } from "@/components/common/LoadingFallback";
+import { RouteErrorBoundary } from "@/components/common/RouteErrorBoundary";
 
 const Auth = lazy(() => import("@/pages/Auth"));
 const Login = lazy(() => import("@/pages/auth/Login"));
@@ -15,57 +16,71 @@ export const publicRoutes = (
     <Route
       path="/auth"
       element={
-        <Suspense fallback={<LoadingFallback />}>
-          <Auth />
-        </Suspense>
+        <RouteErrorBoundary>
+          <Suspense fallback={<LoadingFallback />}>
+            <Auth />
+          </Suspense>
+        </RouteErrorBoundary>
       }
     />
     <Route
       path="/auth/login"
       element={
-        <Suspense fallback={<LoadingFallback />}>
-          <Login />
-        </Suspense>
+        <RouteErrorBoundary>
+          <Suspense fallback={<LoadingFallback />}>
+            <Login />
+          </Suspense>
+        </RouteErrorBoundary>
       }
     />
     <Route
       path="/auth/forgot-password"
       element={
-        <Suspense fallback={<LoadingFallback />}>
-          <ForgotPassword />
-        </Suspense>
+        <RouteErrorBoundary>
+          <Suspense fallback={<LoadingFallback />}>
+            <ForgotPassword />
+          </Suspense>
+        </RouteErrorBoundary>
       }
     />
     <Route
       path="/auth/reset-password"
       element={
-        <Suspense fallback={<LoadingFallback />}>
-          <ResetPassword />
-        </Suspense>
+        <RouteErrorBoundary>
+          <Suspense fallback={<LoadingFallback />}>
+            <ResetPassword />
+          </Suspense>
+        </RouteErrorBoundary>
       }
     />
     <Route
       path="/auth/verify-email"
       element={
-        <Suspense fallback={<LoadingFallback />}>
-          <VerifyEmail />
-        </Suspense>
+        <RouteErrorBoundary>
+          <Suspense fallback={<LoadingFallback />}>
+            <VerifyEmail />
+          </Suspense>
+        </RouteErrorBoundary>
       }
     />
     <Route
       path="/2fa"
       element={
-        <Suspense fallback={<LoadingFallback />}>
-          <TwoFactorAuth />
-        </Suspense>
+        <RouteErrorBoundary>
+          <Suspense fallback={<LoadingFallback />}>
+            <TwoFactorAuth />
+          </Suspense>
+        </RouteErrorBoundary>
       }
     />
     <Route
       path="/unauthorized"
       element={
-        <Suspense fallback={<LoadingFallback />}>
-          <Unauthorized />
-        </Suspense>
+        <RouteErrorBoundary>
+          <Suspense fallback={<LoadingFallback />}>
+            <Unauthorized />
+          </Suspense>
+        </RouteErrorBoundary>
       }
     />
   </>
