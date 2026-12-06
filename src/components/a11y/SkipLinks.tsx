@@ -39,6 +39,10 @@ export function SkipLinks({ links, className }: SkipLinksProps) {
     requestAnimationFrame(() => {
       if (document.activeElement !== target) target.focus();
     });
+    // WebKit as vezes devolve o foco ao link no frame seguinte ao rAF.
+    setTimeout(() => {
+      if (document.activeElement !== target) target.focus();
+    }, 50);
   };
 
   return (
@@ -48,7 +52,10 @@ export function SkipLinks({ links, className }: SkipLinksProps) {
           key={link.id}
           href={`#${link.id}`}
           onClick={(event) => handleClick(event, link.id)}
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:shadow-lg focus:ring-2 focus:ring-primary"
+          // `sr-only` deixa o link com 1px e o WebKit nao o considera focavel via
+          // Tab (o teste E2E de skip link falhava so nesse motor). Fora da tela
+          // por posicionamento absoluto o link segue focavel em todos os motores.
+          className="absolute -top-20 left-4 z-100 rounded-md bg-background px-4 py-2 shadow-lg ring-2 ring-primary transition-none focus:top-4"
         >
           {isDefault ? t(`atalhosA11y.${link.label}`) : link.label}
         </a>
