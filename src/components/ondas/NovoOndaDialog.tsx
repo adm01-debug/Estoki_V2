@@ -56,6 +56,31 @@ export function NovoOndaDialog({ onSuccess }: { onSuccess: () => void }) {
     return (data ?? []).length > 0;
   };
 
+  const vincularTarefasDoEscopo = async (
+    ondaId: string,
+    escopo: { zona_alvo: string; rota: string }
+  ) => {
+    let query = supabase
+      .from("tarefas")
+      .update({ onda_id: ondaId })
+      .is("onda_id", null)
+      .eq("tipo", "separacao")
+      .eq("status", "pendente");
+    const zona = escopo.zona_alvo.trim();
+    const rota = escopo.rota.trim();
+    if (zona) query = query.eq("zona", zona);
+    if (rota) query = query.or(`rota.is.null,rota.eq.${rota}`);
+
+    const { data, error } = await query.select("id");
+    if (error) throw error;
+    const total = data?.length ?? 0;
+
+    if (total > 0) {
+      await supabase.from("ondas_separacao").update({ total_tarefas: total }).eq("id", ondaId);
+    }
+    return total;
+  };
+
   const handleSave = async () => {
     setSaving(true);
     try {
@@ -66,20 +91,42 @@ export function NovoOndaDialog({ onSuccess }: { onSuccess: () => void }) {
         codigo = gerarCodigoOnda();
       }
 
-      const { error } = await supabase.from("ondas_separacao").insert([
-        {
-          ...formData,
-          codigo,
-          status: "pendente",
-          data_criacao: new Date().toISOString(),
-          total_tarefas: 0,
-          tarefas_concluidas: 0,
-        },
-      ]);
+      // F351: a onda nasce ja com as tarefas do escopo vinculadas. Antes ela era
+      // criada vazia e nenhum codigo gravava tarefas.onda_id, entao o progresso
+      // ficava 0/0 e a onda nunca saia de 'pendente'.
+      const { data: criada, error } = await supabase
+        .from("ondas_separacao")
+        .insert([
+          {
+            ...formData,
+            codigo,
+            status: "pendente",
+            data_criacao: new Date().toISOString(),
+            total_tarefas: 0,
+            tarefas_concluidas: 0,
+          },
+        ])
+        .select("id")
+        .single();
 
       if (error) throw error;
 
-      toast.success("Onda de separação criada!");
+      let vinculadas = 0;
+      if (criada?.id) {
+        try {
+          vinculadas = await vincularTarefasDoEscopo(criada.id, formData);
+        } catch (erroVinculo) {
+          // A onda ja existe: falhar o vinculo aqui nao deve desfazer a criacao,
+          // mas o usuario precisa saber que ela esta vazia.
+          toast.warning("Onda criada, mas não foi possível vincular as tarefas pendentes.");
+        }
+      }
+
+      toast.success(
+        vinculadas > 0
+          ? `Onda de separação criada com ${vinculadas} tarefa(s)!`
+          : "Onda de separação criada sem tarefas pendentes no escopo"
+      );
       setOpen(false);
       onSuccess();
     } catch (err) {
