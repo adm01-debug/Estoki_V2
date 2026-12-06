@@ -5283,6 +5283,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Correção sugerida:** Guardar a conexão em `useRef` e fechar a ref no cleanup (`dbRef.current?.close()`), setando `dbRef.current` no `onsuccess`. Ou simplesmente apagar o hook junto com os outros 204 não usados (achado 13).
 - **Armadilha:** Não adicionar `db` ao array de dependências: isso reabriria o banco a cada conexão bem-sucedida, criando um laço.
 
+- **Status:** resolvido — PR `claude/fix-f418-indexeddb-cleanup-261207-0155`. A conexão vive num `useRef` e o cleanup fecha a que foi realmente aberta (inclui fechar na hora quando o cleanup roda antes do `onsuccess`). O hook foi mantido e completado, não apagado: ganhou `error` de abertura, resultado booleano em `set`/`remove` e `onerror` em todas as operações (antes a Promise ficava pendurada ou o erro era engolido), além de não recriar object store já existente. Testes em `src/hooks/__tests__/useIndexedDB.test.tsx` (4 casos) — falham no hook antigo.
+
 ## F419 — Cronômetro da triagem conta por tick de 1s e atrasa quando a aba vai para segundo plano
 
 - **Camada:** hooks-estado · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** RASTREADO
