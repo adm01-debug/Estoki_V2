@@ -5176,6 +5176,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Impacto no negócio:** Com o histórico crescendo, a tela de Romaneios fica lenta e passa a mostrar um recorte arbitrário do passado em vez dos romaneios atuais, sem avisar que truncou.
 - **Correção sugerida:** Adicionar .limit(500) e um filtro de período padrão (últimos 30 dias) na listagem.
 
+- **Status:** já corrigido na main — `src/features/shipping/services/shippingService.ts` lista romaneios com `.order("created_at", { ascending: false }).limit(500)`, coberto por `shippingService.getRomaneios.test.ts`. Nenhuma alteração necessária.
+
 ## F410 — Lista mostra tarefas canceladas/bloqueadas como pendentes e nao destaca prioridade urgente
 
 - **Camada:** Picking · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** RASTREADO
@@ -5188,6 +5190,7 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Status:** resolvido — PR `claude/fix-f410-picking-status-261207-0045`. A fila passou a usar um conjunto explícito de status vivos (`pendente`, `atribuida`, `em_andamento`, `atrasada`); `bloqueada`, `cancelada` e `concluida` saíram da lista do separador. O badge do card passou a mostrar o status real (chave `fluxo.picking.status.*` nos três idiomas) em vez do texto fixo "Pendente", e o destaque vermelho comparava `critica` — valor que não existe no enum — e agora compara `urgente`. O contador do cabeçalho também deixou de dizer "Tarefas Pendentes" quando lista tarefas em andamento. Testes em `PickingPage.fluxo.test.tsx` (fixtures corrigidas para `urgente` + 3 casos novos).
 
 ## F411
+
 ## F411 — Debounce da busca é decorativo: o filtro usa o termo imediato
 
 - **Camada:** Produtos e estoque · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** EXECUTADO
@@ -5404,6 +5407,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Impacto no negócio:** Baixo enquanto esses scripts sao codigo morto, e o problema desaparece se eles forem apagados. Se forem mantidos, qualquer bump que remova o pacote que arrasta o dotenv quebra os 26 de uma vez, com erro de modulo nao encontrado que nao aponta para a causa.
 - **Correção sugerida:** Resolver junto com a remocao dos legados: se os scripts sairem, nada a fazer; se algum ficar, declarar dotenv em devDependencies com versao fixa.
 - **Armadilha:** require.resolve funcionar hoje nao prova que a dependencia existe - a flag dev: true no lock mostra que ela e transitiva.
+
+- **Status:** resolvido — os 26 scripts `.cjs` que faziam `require("dotenv")` foram removidos da main; não há mais `require("dotenv")` no repositório. O único vestígio era o bloco comentado deste achado em `playwright.config.ts`, que foi apagado (o Playwright não usa dotenv). Nada a declarar em `devDependencies`.
 
 ## F431 — gamificacaoService.checkConquistas faz um INSERT por conquista dentro do laço (N+1 de escrita)
 
