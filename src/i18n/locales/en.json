@@ -429,7 +429,15 @@
     "valorCredito": "Credit amount (BRL)",
     "valorCreditoPadrao": "Default: record total amount ({{valor}}).",
     "valorCreditoInvalido": "Enter a credit amount greater than zero.",
-    "valorUnitario": "Unit price (BRL)"
+    "valorUnitario": "Unit price (BRL)",
+    "receberMercadoria": "Receive goods",
+    "posicaoRetorno": "Return location",
+    "posicaoAutomatica": "Automatic (quarantine/receiving)",
+    "produtoSubstituto": "Replacement product",
+    "selecioneProduto": "Select the product",
+    "quantidadeSubstituto": "Replacement quantity",
+    "substitutoObrigatorio": "Inform the replacement product for the exchange",
+    "quantidadeInvalida": "Inform a valid quantity"
   },
   "movimentacao": {
     "title": "Movements",
