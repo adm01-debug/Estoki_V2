@@ -36,7 +36,9 @@ serve(async (req) => {
 
     if (xml_content) {
       const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_" });
-      const xmlObj = parser.parse(xml_content);
+      // `validation.data` é tipado pelo genérico de `validateInput`, que não infere o
+      // schema: sem o cast o `deno check` vê `{}` e recusa `parser.parse`.
+      const xmlObj = parser.parse(xml_content as string);
 
       const infNFe = xmlObj.nfeProc?.NFe?.infNFe || xmlObj.NFe?.infNFe;
       if (!infNFe) {
@@ -122,6 +124,6 @@ serve(async (req) => {
     );
   } catch (error) {
     console.error("NFE Import error:", error);
-    return erroInterno(req, error.message, "nfe-import");
+    return erroInterno(req, error, "nfe-import");
   }
 });
