@@ -5,7 +5,13 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
-import { useEstoque, PosicaoEstoque } from "@/features/inventory/hooks/useEstoque";
+import { useEstoque } from "@/features/inventory/hooks/useEstoque";
+import {
+  calcularSugestoes,
+  type ItemArmazenar,
+  type PosicaoSugerida,
+  type Rotatividade,
+} from "@/features/inventory/enderecamento";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { useMovimentacoes } from "@/hooks/useMovimentacoes";
 import {
@@ -27,112 +33,6 @@ import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { mapearTarefasArmazenagem, TarefaArmazenagem } from "@/lib/filaArmazenagem";
 import { useFilialAtual } from "@/contexts/TenantContext";
-
-type Rotatividade = "alta" | "media" | "baixa";
-
-interface PosicaoSugerida {
-  id: string;
-  codigo: string;
-  zona?: string;
-  tipo: string;
-  status: string;
-  score: number;
-  motivos: string[];
-  rua: string;
-  nivelNumero: number;
-  coluna: number;
-}
-
-interface ItemArmazenar {
-  id: string;
-  sku: string;
-  descricao: string;
-  peso: number;
-  rotatividade: Rotatividade;
-  quantidade: number;
-  volumes: number;
-  produtoId?: string;
-  loteId?: string;
-  dimensoes?: { c: number; l: number; a: number };
-}
-
-const parsePosicaoCodigo = (codigo: string) => {
-  const match = codigo.match(/([A-Z]+)(\d)(\d{2})/);
-  if (match) return { rua: match[1], nivel: parseInt(match[2]), coluna: parseInt(match[3]) };
-  const ppMatch = codigo.match(/PP(\d)-S(\d+)-N(\d)/);
-  if (ppMatch)
-    return { rua: `PP${ppMatch[1]}`, nivel: parseInt(ppMatch[3]), coluna: parseInt(ppMatch[2]) };
-  return { rua: "A", nivel: 1, coluna: 1 };
-};
-
-const calcularSugestoes = (posicoes: PosicaoEstoque[], item: ItemArmazenar): PosicaoSugerida[] => {
-  const { peso, rotatividade } = item;
-  const faixaPeso = peso <= 10 ? "leve" : peso <= 30 ? "medio" : "pesado";
-
-  return posicoes
-    .filter((p) => p.status === "livre")
-    .map((p) => {
-      const parsed = parsePosicaoCodigo(p.codigo);
-      let score = 100;
-      const motivos: string[] = [];
-
-      // Lógica de Peso/Nível
-      if (faixaPeso === "pesado") {
-        if (parsed.nivel === 1) {
-          score += 60;
-          motivos.push("Nível 1 é ideal para itens pesados (Segurança)");
-        } else if (parsed.nivel === 2) {
-          score += 30;
-          motivos.push("Nível ergonômico aceitável");
-        } else {
-          score -= 50;
-          motivos.push("Risco: Item pesado em nível alto");
-        }
-      } else if (faixaPeso === "leve") {
-        if (parsed.nivel >= 3) {
-          score += 40;
-          motivos.push("Aproveitamento de espaço vertical para itens leves");
-        }
-      }
-
-      // Lógica de Rotatividade (Layout Golden Zone)
-      if (rotatividade === "alta") {
-        if (parsed.rua === "A" || parsed.rua.includes("1")) {
-          score += 50;
-          motivos.push("Próximo à expedição (Cross-docking natural)");
-        }
-        if (parsed.coluna <= 5) {
-          score += 20;
-          motivos.push("Início de corredor para acesso rápido");
-        }
-      } else if (rotatividade === "baixa") {
-        if (parsed.rua === "D" || parsed.rua === "E") {
-          score += 30;
-          motivos.push("Fundo do armazém ideal para itens lentos");
-        }
-      }
-
-      // Ergonometria (Zona de Ouro)
-      if (parsed.nivel === 2 || parsed.nivel === 3) {
-        score += 20;
-        motivos.push("Zona ergonômica (sem necessidade de escada ou agachamento)");
-      }
-
-      return {
-        id: p.id,
-        codigo: p.codigo,
-        tipo: p.tipo,
-        status: p.status,
-        zona: p.zona,
-        score,
-        motivos,
-        rua: parsed.rua,
-        nivelNumero: parsed.nivel,
-        coluna: parsed.coluna,
-      } as PosicaoSugerida;
-    })
-    .sort((a, b) => b.score - a.score);
-};
 
 const ArmazenamentoPage = () => {
   const navigate = useNavigate();

@@ -5324,6 +5324,10 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Correção sugerida:** Extrair `parsePosicaoCodigo` e `calcularSugestoes` para src/features/inventory (ou src/lib) com teste unitário — a cobertura só mede src/services, src/features/*/services e src/lib, então mover para lá também passa a contar. Seguir o padrão de src/hooks/useGestaoTarefasPage.ts, que já concentra o estado e as regras fora da página (src/pages/GestaoTarefas.tsx:43-63).
 - **Armadilha:** Extração é refatoração: fazer em PR próprio, nunca junto com a correção dos bugs críticos desta mesma tela, para não misturar diff de comportamento com diff de movimentação de código.
 
+- **Status:** resolvido na parte de endereçamento — PR `copilot/refactor-f421-enderecamento-261207-0530`. `parsePosicaoCodigo` e `calcularSugestoes` saíram de `src/pages/Armazenamento.tsx` para `src/features/inventory/enderecamento.ts`, junto dos tipos `Rotatividade`, `ItemArmazenar` e `PosicaoSugerida`; a página caiu de 564 para 464 linhas e passou a só chamar o motor. Nenhuma regra mudou (mesmos escores, mesmos motivos, mesmo `sort`): é movimentação de código com teste novo. `src/features/inventory/__tests__/enderecamento.test.ts` cobre o parsing nos 3 formatos (rua/nível/coluna, porta-palete e o fallback), o filtro de posição livre, peso pesado em nível alto perdendo score, item leve aproveitando altura, zona ergonômica e o desempate giro alto → rua A / giro baixo → fundo.
+
+  Ficam como trabalho novo os outros pontos do achado: as 49 páginas acima de 150 linhas (Relatorios 631, AuditarCriticaPage 551, Romaneios 521, Etiquetas 509) precisam da mesma extração, uma tela por PR com teste, e não há cobertura dessas páginas para garantir que a extração não muda comportamento — é decisão de sequência do dono, não uma correção isolada.
+
 ## F422 — Uso de `any` nas páginas desliga a checagem de tipos exatamente nos pontos de gravação
 
 - **Camada:** paginas-ui · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** EXECUTADO
