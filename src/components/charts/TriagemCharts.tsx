@@ -28,9 +28,17 @@ interface TriagemChartsProps {
     data_fim?: string | null;
     created_at: string;
   }[];
+  onFiltrar?: () => void;
+  onExportar?: () => void;
+  onOtimizar?: () => void;
 }
 
-export const TriagemCharts = memo(function TriagemCharts({ items }: TriagemChartsProps) {
+export const TriagemCharts = memo(function TriagemCharts({
+  items,
+  onFiltrar,
+  onExportar,
+  onOtimizar,
+}: TriagemChartsProps) {
   const resultadoData = useMemo(
     () =>
       [
@@ -163,6 +171,7 @@ export const TriagemCharts = memo(function TriagemCharts({ items }: TriagemChart
           <Button
             variant="ghost"
             size="sm"
+            onClick={onFiltrar}
             className="h-9 gap-2 rounded-xl text-[10px] font-bold uppercase hover:bg-primary/5"
           >
             <Filter className="h-3 w-3" /> Filtros Estratégicos
@@ -170,6 +179,7 @@ export const TriagemCharts = memo(function TriagemCharts({ items }: TriagemChart
           <Button
             variant="outline"
             size="sm"
+            onClick={onExportar}
             className="h-9 rounded-xl border-primary/20 bg-primary/5 text-[10px] font-bold text-primary uppercase"
           >
             Exportar BI
@@ -362,7 +372,10 @@ export const TriagemCharts = memo(function TriagemCharts({ items }: TriagemChart
               para reduzir o Takt-Time médio em 15%.
             </p>
           </div>
-          <Button className="glow-button mt-4 ml-auto h-12 rounded-xl px-8 text-xs font-black tracking-widest uppercase md:mt-0">
+          <Button
+            onClick={onOtimizar}
+            className="glow-button mt-4 ml-auto h-12 rounded-xl px-8 text-xs font-black tracking-widest uppercase md:mt-0"
+          >
             Aplicar Otimização
           </Button>
         </div>

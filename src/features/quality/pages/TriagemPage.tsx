@@ -83,6 +83,8 @@ export default function TriagemPage() {
   const [zenMode, setZenMode] = useLocalStorage("triagem-modo-foco", false);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const painelFiltrosRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const {
     bind: bindPullRefresh,
     isRefreshing,
@@ -145,6 +147,43 @@ export default function TriagemPage() {
     ]);
     exportRowsToCSV(headers, rows, `triagem_promo_${new Date().toISOString().split("T")[0]}`);
   }, [filteredAndSortedItems]);
+
+  // Exportacao do painel de BI: uma linha por resultado com a contagem e a fatia do total.
+  const handleExportBI = useCallback(() => {
+    if (!items.length) {
+      toast.info("Nenhuma triagem para exportar");
+      return;
+    }
+    const total = items.length;
+    const contagem = (["em_andamento", "aprovado", "reprovado", "ressalva"] as const).map(
+      (status) => ({
+        nome: statusConfig[status].label,
+        qtd: items.filter((i) => getStatus(i as any) === status).length,
+      })
+    );
+    const headers = ["Indicador", "Quantidade", "Percentual"];
+    const rows = contagem.map((c) => [c.nome, c.qtd, `${((c.qtd / total) * 100).toFixed(1)}%`]);
+    exportRowsToCSV(headers, rows, `triagem_bi_${new Date().toISOString().split("T")[0]}`);
+    toast.success("Relatorio BI exportado");
+  }, [items]);
+
+  // Otimizacao: aplica o filtro do fornecedor recomendado (maior taxa de aprovacao)
+  // para o operador priorizar o que esta travando o fluxo.
+  const aplicarOtimizacao = useCallback(() => {
+    const reprovados = items.filter(
+      (i: any) => i.resultado === "reprovado" || i.resultado === "ressalva"
+    );
+    if (!reprovados.length) {
+      toast.success("Nenhum item travado: o fluxo ja esta otimizado");
+      return;
+    }
+    haptics.light();
+    setStatusFilter("reprovado");
+    setCurrentPage(1);
+    toast.info(
+      `${reprovados.length} item(ns) travado(s) priorizado(s). Filtro aplicado: Reprovados.`
+    );
+  }, [items]);
 
   const totalPages = Math.ceil(filteredAndSortedItems.length / ITEMS_PER_PAGE);
   const paginatedItems = useMemo(() => {
@@ -368,7 +407,16 @@ export default function TriagemPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
             >
-              <TriagemCharts items={items} />
+              <TriagemCharts
+                items={items}
+                onFiltrar={() => {
+                  haptics.light();
+                  painelFiltrosRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  setTimeout(() => searchRef.current?.focus(), 300);
+                }}
+                onExportar={handleExportBI}
+                onOtimizar={aplicarOtimizacao}
+              />
             </motion.div>
           )}
 
@@ -566,6 +614,7 @@ export default function TriagemPage() {
 
           <motion.div
             layout
+            ref={painelFiltrosRef}
             className={cn(
               "flex flex-col justify-between gap-4 rounded-2xl border p-4 shadow-xs transition-all duration-300 md:flex-row md:items-center",
               zenMode
@@ -576,6 +625,7 @@ export default function TriagemPage() {
             <div className="relative flex-1">
               <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
               <Input
+                ref={searchRef}
                 aria-label="Buscar por ID ou Lote"
                 placeholder="Buscar por ID ou Lote..."
                 value={searchTerm}

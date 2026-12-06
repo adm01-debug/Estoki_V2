@@ -34,6 +34,7 @@ import { LeaveGuard } from "@/components/common/LeaveGuard";
 import { ProximoItemFila } from "@/components/common/ProximoItemFila";
 import { RetomarRascunhoBanner } from "@/components/common/RetomarRascunhoBanner";
 import { ResumoRevisaoConferencia } from "../components/ResumoRevisaoConferencia";
+import { AssinaturaConferenciaDialog } from "@/components/conferencia/AssinaturaConferenciaDialog";
 import { useDraft } from "@/hooks/useDraft";
 import { flowFinish, flowStart, flowStep } from "@/lib/flowTelemetry";
 import { Recebimento, TipoEmbalagem, VolumeData } from "@/components/conferencia/types";
@@ -739,6 +740,7 @@ export default function ConferenciaRecebimento() {
             <Button variant="outline" onClick={() => navigate("/recebimento")} className="flex-1">
               Cancelar
             </Button>
+            <AssinaturaConferenciaDialog recebimentoId={id ?? ""} />
             <Button
               onClick={handleSalvar}
               disabled={salvando || quantidadeConferida === 0}

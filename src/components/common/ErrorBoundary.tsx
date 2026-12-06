@@ -64,6 +64,12 @@ export class ErrorBoundary extends Component<Props, State> {
     window.location.href = "/";
   };
 
+  // A tela de erro nao consegue montar rotas do React (a arvore caiu), entao a
+  // navegacao e por URL. Leva ao canal de ajuda que ja existe em /ajuda.
+  private handleSupport = () => {
+    window.location.href = "/ajuda";
+  };
+
   private toggleExpanded = () => {
     this.setState((prev) => ({ isExpanded: !prev.isExpanded }));
   };
@@ -206,6 +212,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   variant="ghost"
                   size="sm"
                   className="h-8 rounded-lg text-primary hover:bg-primary/5 hover:text-primary/80"
+                  onClick={this.handleSupport}
                 >
                   <MessageSquare className="mr-2 h-3.5 w-3.5" />
                   Suporte
