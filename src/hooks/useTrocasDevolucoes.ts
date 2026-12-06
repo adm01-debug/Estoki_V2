@@ -40,8 +40,25 @@ export interface TrocaDevolucao {
   resolucao?: string;
   credito_gerado?: boolean;
   valor_credito?: number;
+  /** F029: produto do catalogo por tras do texto livre de `produto`. */
+  produto_id?: string | null;
+  posicao_retorno_id?: string | null;
+  produto_substituto_nome?: string | null;
+  substituir_produto_id?: string | null;
+  substituir_quantidade?: number | null;
+  posicao_substituto_id?: string | null;
+  recebido_em?: string | null;
+  estoque_reposto?: boolean;
   created_at: string;
   updated_at: string;
+}
+
+/** F030: dados que a tela informa quando o registro e marcado como recebido. */
+export interface RecebimentoTroca {
+  posicao_retorno_id?: string | null;
+  substituir_produto_id?: string | null;
+  substituir_quantidade?: number | null;
+  posicao_substituto_id?: string | null;
 }
 
 export interface TrocaDevolucaoInput {
@@ -93,6 +110,18 @@ export function useTrocasDevolucoes() {
     const valorTotal = input.valor_unitario ? input.valor_unitario * input.quantidade : undefined;
 
     try {
+      // F030: o registro guardava so o SKU em texto livre e a RPC de recebimento
+      // nao achava o produto para dar entrada no estoque. Resolve o id na origem.
+      let produtoId: string | null = null;
+      if (input.sku) {
+        const { data: produto } = await supabase
+          .from("produtos")
+          .select("id")
+          .eq("sku", input.sku)
+          .maybeSingle();
+        produtoId = produto?.id ?? null;
+      }
+
       const { data, error: insertError } = await supabase
         .from("trocas_devolucoes")
         .insert({
@@ -102,6 +131,7 @@ export function useTrocasDevolucoes() {
           fornecedor: input.fornecedor,
           produto: input.produto,
           sku: input.sku,
+          produto_id: produtoId,
           quantidade: input.quantidade,
           valor_unitario: input.valor_unitario,
           valor_total: valorTotal,
@@ -137,9 +167,34 @@ export function useTrocasDevolucoes() {
   const atualizarStatus = async (
     id: string,
     status: StatusRegistro,
-    resolucao?: string
+    resolucao?: string,
+    recebimento?: RecebimentoTroca
   ): Promise<boolean> => {
     try {
+      if (status === "recebido") {
+        // F029/F030/F031: entrar em 'recebido' move estoque, entao tem que ser a RPC
+        // transacional. Ela bate a peca na posicao de retorno e, na troca, tira o
+        // substituto do saldo -- e recusa a segunda chamada (registro ja recebido),
+        // que era o furo do F031 (mesma devolucao registrada infinitas vezes).
+        const { error: rpcError } = await supabase.rpc("mover_status_devolucao", {
+          p_id: id,
+          p_status: status,
+          p_resolucao: resolucao ?? undefined,
+          p_posicao_retorno_id: recebimento?.posicao_retorno_id ?? undefined,
+          p_substituir_produto_id: recebimento?.substituir_produto_id ?? undefined,
+          p_substituir_quantidade: recebimento?.substituir_quantidade ?? undefined,
+          p_posicao_substituto_id: recebimento?.posicao_substituto_id ?? undefined,
+        });
+        if (rpcError) throw rpcError;
+
+        await fetchRegistros();
+        toast({
+          title: "Devolução recebida",
+          description: "A peça foi lançada no estoque.",
+        });
+        return true;
+      }
+
       const updates: Record<string, any> = { status };
 
       if (status === "em_analise") {
