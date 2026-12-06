@@ -5374,6 +5374,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Correção sugerida:** `const ctxValue = useMemo(() => ({ config }), [config]);` em chart.tsx:34-45 e envolver ChartStyle em React.memo (ou memoizar a string CSS com useMemo sobre [id, config]). Diff mínimo, sem mudança de API.
 - **Armadilha:** chart.tsx é componente shadcn/ui gerado; a convenção do repo (skill estoki-v2) limita componente a 150 linhas e este já tem 327 — não aproveitar a PR para quebrá-lo em pedaços, isso é churn fora do pedido.
 
+- **Status:** resolvido — PR `claude/perf-f426-chart-memo-261207-0410`. O `value` do `ChartContext.Provider` virou `useMemo` sobre `config` e a string CSS do `ChartStyle` foi para dentro de um `useMemo` com deps `[id, config]`; o `<style>` só é montado quando há cor configurada. Ganho em todas as 31 telas de gráfico de uma vez.
+
 ## F427 — src/constants/routes.ts e um registro de rotas morto e com caminhos que nao existem
 
 - **Camada:** rotas-guards · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** EXECUTADO
