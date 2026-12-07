@@ -27,6 +27,9 @@ const App = () => (
         {publicRoutes}
 
         <Route path="/" element={<AppLayout />}>
+          {/* Sem papel de proposito (etapa 112): index, dashboard, monitor e hub sao
+              as telas de entrada de todo papel — barra-las deixaria o usuario sem
+              porta de entrada depois do login. */}
           <Route
             index
             element={
