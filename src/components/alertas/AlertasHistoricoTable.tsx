@@ -12,6 +12,7 @@ import {
 import { Bell, AlertTriangle, XCircle, Filter, Loader2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { LinkPedidoAlerta } from "./LinkPedidoAlerta";
 
 export interface AlertaHistorico {
   id: string;
@@ -141,7 +142,8 @@ export function AlertasHistoricoTable({
                         <TableCell>
                           <Badge variant={stConfig.variant}>{stConfig.label}</Badge>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="space-y-1">
+                          <LinkPedidoAlerta contexto={alerta.dados_contexto} />
                           {alerta.status === "ativo" && (
                             <div className="flex gap-1">
                               <Button
