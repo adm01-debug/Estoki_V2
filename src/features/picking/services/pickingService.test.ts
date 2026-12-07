@@ -110,4 +110,43 @@ describe("pickingService", () => {
     expect(mock.in).toHaveBeenCalledWith("status", ["pendente", "em_andamento"]);
     expect(mock.limit).toHaveBeenCalledWith(500);
   });
+
+  it("cancelarTarefa chama a RPC cancelar_tarefa_picking com o motivo aparado", async () => {
+    (supabase.rpc as any).mockResolvedValue({ error: null });
+    await pickingService.cancelarTarefa("t1", "  produto avariado ");
+    expect(supabase.rpc).toHaveBeenCalledWith("cancelar_tarefa_picking", {
+      p_tarefa_id: "t1",
+      p_motivo: "produto avariado",
+    });
+  });
+
+  it("cancelarTarefa sem motivo manda null e propaga o erro da RPC", async () => {
+    (supabase.rpc as any).mockResolvedValue({ error: new Error("Tarefa nao encontrada") });
+    await expect(pickingService.cancelarTarefa("t1")).rejects.toThrow("Tarefa nao encontrada");
+    expect(supabase.rpc).toHaveBeenCalledWith("cancelar_tarefa_picking", {
+      p_tarefa_id: "t1",
+      p_motivo: null,
+    });
+  });
+
+  it("updateTaskStatus('cancelada') passa pela RPC e nao por UPDATE direto", async () => {
+    (supabase.rpc as any).mockResolvedValue({ error: null });
+    await pickingService.updateTaskStatus("t1", "cancelada");
+    expect(supabase.rpc).toHaveBeenCalledWith("cancelar_tarefa_picking", {
+      p_tarefa_id: "t1",
+      p_motivo: null,
+    });
+    expect(supabase.from).not.toHaveBeenCalled();
+  });
+
+  it("pularItem chama a RPC pular_item_picking e propaga o erro", async () => {
+    (supabase.rpc as any).mockResolvedValueOnce({ error: null });
+    await pickingService.pularItem("t1", " falta no estoque ");
+    expect(supabase.rpc).toHaveBeenCalledWith("pular_item_picking", {
+      p_tarefa_id: "t1",
+      p_motivo: "falta no estoque",
+    });
+    (supabase.rpc as any).mockResolvedValueOnce({ error: new Error("sem permissao") });
+    await expect(pickingService.pularItem("t1", "avaria")).rejects.toThrow("sem permissao");
+  });
 });

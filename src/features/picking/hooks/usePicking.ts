@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import i18n from "@/i18n";
 import { pickingService } from "../services/pickingService";
 import { useFilialAtual } from "@/contexts/TenantContext";
 import type { PickingTask } from "../types";
@@ -78,17 +79,40 @@ export function usePicking(options?: { enableRealtime?: boolean }) {
     },
   });
 
+  const aoSair = (chave: string) => () => {
+    queryClient.invalidateQueries({ queryKey: ["picking-tasks"] });
+    toast.success(i18n.t(chave));
+  };
+
+  const cancelarTarefa = useMutation({
+    mutationFn: ({ taskId, motivo }: { taskId: string; motivo?: string }) =>
+      pickingService.cancelarTarefa(taskId, motivo),
+    onSuccess: aoSair("fluxo.picking.excecao.toastCancelada"),
+    onError: (err: Error) =>
+      toast.error(i18n.t("fluxo.picking.excecao.erroCancelar", { mensagem: err.message })),
+  });
+
+  const pularItem = useMutation({
+    mutationFn: ({ taskId, motivo }: { taskId: string; motivo: string }) =>
+      pickingService.pularItem(taskId, motivo),
+    onSuccess: aoSair("fluxo.picking.excecao.toastPulada"),
+    onError: (err: Error) =>
+      toast.error(i18n.t("fluxo.picking.excecao.erroPular", { mensagem: err.message })),
+  });
+
   return {
     tasks,
     isLoading,
     error,
     refetch,
     isUpdating: updateTaskStatus.isPending,
+    isExcecao: cancelarTarefa.isPending || pularItem.isPending,
     startTask: async (taskId: string) =>
       updateTaskStatus.mutateAsync({ taskId, status: "em_andamento" }),
     finishTask: async (taskId: string, qty: number) =>
       updateTaskStatus.mutateAsync({ taskId, status: "concluida", qty }),
-    cancelTask: async (taskId: string) =>
-      updateTaskStatus.mutateAsync({ taskId, status: "cancelada" }),
+    cancelTask: async (taskId: string, motivo?: string) =>
+      cancelarTarefa.mutateAsync({ taskId, motivo }),
+    skipTask: async (taskId: string, motivo: string) => pularItem.mutateAsync({ taskId, motivo }),
   };
 }

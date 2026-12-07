@@ -75,12 +75,51 @@ export const pickingService = {
       return;
     }
 
-    // Demais transicoes (cancelar, etc.) continuam via UPDATE simples
+    if (status === "cancelada") {
+      return pickingService.cancelarTarefa(taskId);
+    }
+
+    // Demais transicoes continuam via UPDATE simples
     const updates: any = { status, updated_at: new Date().toISOString() };
     const { error } = await supabase.from("tarefas").update(updates).eq("id", taskId);
 
     if (error) {
       logger.error("Erro ao atualizar status da tarefa", error, { taskId, status });
+      throw error;
+    }
+  },
+
+  /**
+   * Cancela pela RPC (e nao por UPDATE direto): ela grava o motivo em `observacoes` e confere
+   * que quem cancela e o dono da tarefa, supervisor ou admin.
+   */
+  async cancelarTarefa(taskId: string, motivo?: string): Promise<void> {
+    const { error } = await supabase.rpc(
+      "cancelar_tarefa_picking" as never,
+      {
+        p_tarefa_id: taskId,
+        p_motivo: motivo?.trim() || null,
+      } as never
+    );
+
+    if (error) {
+      logger.error("Erro ao cancelar tarefa de picking", error, { taskId });
+      throw error;
+    }
+  },
+
+  /** Item que nao da para separar (falta, avaria): a tarefa vai para `bloqueada` com o motivo. */
+  async pularItem(taskId: string, motivo: string): Promise<void> {
+    const { error } = await supabase.rpc(
+      "pular_item_picking" as never,
+      {
+        p_tarefa_id: taskId,
+        p_motivo: motivo.trim(),
+      } as never
+    );
+
+    if (error) {
+      logger.error("Erro ao pular item de picking", error, { taskId });
       throw error;
     }
   },
