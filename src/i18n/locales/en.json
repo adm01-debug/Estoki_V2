@@ -329,6 +329,22 @@
         "bloqueada": "Blocked",
         "cancelada": "Cancelled",
         "atrasada": "Overdue"
+      },
+      "rota": {
+        "abrir": "Pick route",
+        "titulo": "Optimized pick route",
+        "descricao": "Select the orders in the batch and see the shortest picking order in the warehouse.",
+        "vazio": "No pending or picking orders.",
+        "calcular": "Calculate route ({{n}})",
+        "fechar": "Close",
+        "erro": "Could not calculate the route: {{mensagem}}",
+        "resumo": "{{itens}} items in {{posicoes}} locations. Distance {{base}} → {{otimizada}} ({{pct}}% shorter).",
+        "semEndereco": "{{n}} item(s) with no stock in a location were left out of the route.",
+        "colSeq": "#",
+        "colPosicao": "Location",
+        "colProduto": "Product",
+        "colQtd": "Qty",
+        "colPedido": "Order"
       }
     },
     "rascunho": {
