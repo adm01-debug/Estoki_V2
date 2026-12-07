@@ -106,7 +106,7 @@ export function TarefaCard({
             {atribuicao && <div className="mt-3">{atribuicao}</div>}
           </div>
           <div className="flex gap-2">
-            {tarefa.status === "pendente" && (
+            {(tarefa.status === "pendente" || tarefa.status === "atribuida") && (
               <Button size="sm" onClick={() => onIniciar(tarefa.id)}>
                 <Play className="h-4 w-4" />
               </Button>

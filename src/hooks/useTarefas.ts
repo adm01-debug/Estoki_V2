@@ -50,11 +50,27 @@ export const useTarefas = () => {
     },
   });
 
+  const iniciarTarefa = useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await supabase
+        .from("tarefas")
+        .update({ status: "em_andamento", data_inicio: new Date().toISOString() })
+        .eq("id", id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tarefas"] });
+    },
+  });
+
   const completarTarefa = useMutation({
     mutationFn: async (id: string) => {
       const { data, error } = await supabase
         .from("tarefas")
-        .update({ status: "concluida" })
+        .update({ status: "concluida", data_conclusao: new Date().toISOString() })
         .eq("id", id)
         .select()
         .single();
@@ -67,5 +83,5 @@ export const useTarefas = () => {
     },
   });
 
-  return { tarefas, isLoading, error, refetch, createTarefa, completarTarefa };
+  return { tarefas, isLoading, error, refetch, createTarefa, iniciarTarefa, completarTarefa };
 };
