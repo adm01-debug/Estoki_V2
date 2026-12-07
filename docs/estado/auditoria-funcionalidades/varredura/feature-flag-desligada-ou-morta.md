@@ -2,11 +2,12 @@
 
 [← índice](../README.md)
 
-Problemas encontrados varrendo o código (não dependem de documento). 9 vieram da varredura de 20/11 e foram reconferidos no HEAD; 0 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 9.
+Problemas encontrados varrendo o código (não dependem de documento). 9 vieram da varredura de 20/11 e foram reconferidos no HEAD; 0 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 9 — 1 aberto (V6, depende de workflow), 6 fechados/obsoletos e 2 que nao sao defeito.
 
 ### V1. /seguranca: MFA por e-mail e códigos de recuperação marcados 'Em breve'
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Desfecho:** fechado na PR #755: MFA por e-mail passou a mostrar o motivo real (sem SMTP transacional o projeto nao envia) e os codigos de recuperacao foram implementados (gerar, gravar hash e consumir uma vez em `auth.mfa_factors`). Aguarda aprovacao do dono.
 - **Problema:** Dois métodos têm comingSoon: true e renderizam um botão sempre desabilitado com o texto 'Em breve'.
 - **O que falta:**
   - MFA por e-mail e códigos de recuperação continuam sem implementação, apenas UI desabilitada
@@ -18,6 +19,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 9 vieram 
 ### V2. Flag remota 'feature.multi_tenant' declarada e nunca lida
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Desfecho:** nao e defeito: `feature.multi_tenant` fica declarada e semeada como false ate existir multi-unidade. Sem consumidor de proposito.
 - **Problema:** A flag está no seed da tabela e nos defaults do serviço, mas nenhum código chama isEnabled('feature.multi_tenant').
 - **O que falta:**
   - Nenhum componente ou serviço consulta isEnabled('feature.multi_tenant')
@@ -29,6 +31,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 9 vieram 
 ### V3. Override por env desliga gamification/pwa/offlineMode quando a VITE_ não está definida
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Desfecho:** obsoleto: `src/config/feature-flags.tsx`, dono do override por `envConfig.features`, foi removido na F360. Restou `src/lib/featureFlags.ts`, que le so a tabela `feature_flags`. O padrao das `VITE_ENABLE_*` virou `!== "false"` nesta PR: env ausente nao desliga mais o recurso.
 - **Problema:** envConfig.features.gamification, pwa e offlineMode valem 'VITE_ENABLE_*' === 'true', ou seja, false quando a variável não existe. getFeatureFlags aplica esses valores como override final e, em produção sem a env, sobrescreve os defaults true. Hoje não há efeito porque ninguém lê as flags, mas se alguém passar a ler, a gamificação some em produção.
 - **O que falta:**
   - Sem efeito em runtime hoje porque ninguém lê getFeatureFlags()/isFeatureEnabled() (idx 341); valores reais de VITE_ENABLE_* em produção seguem NÃO VERIFICADOS (sem acesso a banco/produção)
@@ -40,6 +43,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 9 vieram 
 ### V4. Overrides por papel e percentual nunca se aplicam
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Desfecho:** obsoleto: `flagOverrides`/`setUserContext` existiam so em `src/config/feature-flags.tsx`, removido na F360.
 - **Problema:** flagOverrides (betaUI para admin, aiClassification para 10% dos usuários) depende de setUserContext, que ninguém chama. currentUserContext fica sempre vazio e checkOverride sempre retorna false.
 - **O que falta:**
   - currentUserContext nunca é preenchido, então checkOverride (linhas 161-176) sempre cai em false para os overrides de betaUI/aiClassification
@@ -50,6 +54,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 9 vieram 
 ### V5. envConfig.integrations (bitrix24/correios/nfe) declarado e nunca lido
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Desfecho:** obsoleto: o bloco `integrations` saiu de `environment.ts` — os segredos eram lidos de `VITE_*`, que entra no bundle publico, e foram para secret de servidor.
 - **Problema:** environment.ts define flags enabled/apiKey/certificatePath por integração, mas nenhum código lê envConfig.integrations.*.
 - **O que falta:**
   - Remover o bloco morto ou efetivamente ligá-lo a bitrix24-client/integration-correios/nfe-*
@@ -60,6 +65,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 9 vieram 
 ### V6. inventario:rotas:check existe mas nenhum workflow o usa como gate
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Desfecho:** aberto de proposito: virar gate de PR exige mexer em `.github/workflows/` (regra 8 do dono). Hoje o inventario e conferido por PR semanal automatica.
 - **Problema:** O script de checagem do inventário de rotas (--check) não é chamado em PR. O inventario-estado.yml só gera o inventário semanalmente e abre PR, então rota nova ou removida não é detectada na PR que a introduz.
 - **Evidência no HEAD:**
   - package.json:52 "inventario:rotas:check": "node scripts/inventario/gerar-rotas.mjs --check"
@@ -69,6 +75,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 9 vieram 
 ### V7. src/config/feature-flags.tsx: nenhuma flag é lida em lugar algum
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Desfecho:** obsoleto: `src/config/feature-flags.tsx` e `src/lib/init.ts` nao existem mais; a unica cadeia de flags e `useFeatureFlag` -> `featureFlags` (tabela).
 - **Problema:** isFeatureEnabled, useFeatureFlag, withFeatureFlag, getFeatureFlags e setUserContext só são reexportados por src/config/index.ts; nenhuma tela ou componente os chama. As 21 flags declaradas não controlam nada. Exemplos: voiceCommands, betaUI, aiClassification, realTimeSync, lalamoveIntegration, packing e waving só aparecem no próprio arquivo.
 - **O que falta:**
   - Nenhuma das 21 flags controla qualquer comportamento de tela/componente
@@ -81,6 +88,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 9 vieram 
 ### V8. voiceCommands declarada e nunca lida
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Desfecho:** nao e defeito: `feature.voice_picking` continua false na tabela e sem consumidor (picking por voz nao foi construido).
 - **Problema:** A flag voiceCommands tem valor por ambiente (dev true, staging e prod false), mas nenhum código a consulta. O mesmo vale para 'feature.voice_picking' no serviço remoto.
 - **O que falta:**
   - Nenhum código lê voiceCommands (config) nem 'feature.voice_picking' (serviço remoto) para habilitar qualquer recurso
@@ -92,6 +100,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 9 vieram 
 ### V9. Feature flags remotas (tabela feature_flags) sem consumidor; useFeatureFlag usa objeto vazio
 
 - **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Desfecho:** resolvido: `useFeatureFlag` passou a ler o singleton da tabela (`src/hooks/useFeatureFlag.ts:39`) e a tela `/admin/funcionalidades` le/escreve `feature_flags`. /gamificacao e /modo-offline agora respondem a flag de ambiente nesta PR.
 - **Problema:** src/lib/featureFlags.ts (FeatureFlagsService singleton) carrega flags ativas da tabela feature_flags; não é importado. src/hooks/useFeatureFlag.ts lê de um objeto local vazio (sempre defaultValue). src/config/feature-flags.tsx também é morto. Nenhum arquivo vivo referencia feature_flags.
 - **O que falta:**
   - O gate de feature por código (useFeatureFlag) continua hardcoded/morto; só a tela admin de CRUD das flags está ligada ponta a ponta

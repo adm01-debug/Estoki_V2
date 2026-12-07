@@ -51,6 +51,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { AppRole } from "@/services/authService";
+import { envConfig } from "@/config/environment";
 
 export interface NavItem {
   path: string;
@@ -64,7 +65,15 @@ export interface NavItem {
    * levaria o operador a "Acesso Negado" (beco sem saida).
    */
   allowedRoles?: AppRole[];
+  /**
+   * Flag de ambiente que precisa estar ligada. Ausente = sempre aparece.
+   * Sem isso o item levava a uma tela que o ambiente desligou.
+   */
+  feature?: FeatureDeAmbiente;
 }
+
+/** Chaves de `envConfig.features` que podem esconder item de menu. */
+export type FeatureDeAmbiente = "gamification" | "offlineMode";
 
 export interface SidebarGroup {
   label: string;
@@ -271,7 +280,7 @@ export const sidebarGroups: SidebarGroup[] = [
       },
       { path: "/tarefas", icon: ListTodo, label: "Gestão Tarefas" },
       { path: "/alertas", icon: BellRing, label: "Alertas" },
-      { path: "/gamificacao", icon: Activity, label: "Gamificação" },
+      { path: "/gamificacao", icon: Activity, label: "Gamificação", feature: "gamification" },
       {
         path: "/pedidos",
         icon: FileText,
@@ -286,7 +295,7 @@ export const sidebarGroups: SidebarGroup[] = [
       },
       { path: "/automacoes", icon: Sparkles, label: "Automações" },
       { path: "/seguranca", icon: Shield, label: "Segurança" },
-      { path: "/modo-offline", icon: WifiOff, label: "Modo Offline" },
+      { path: "/modo-offline", icon: WifiOff, label: "Modo Offline", feature: "offlineMode" },
     ],
   },
 ];
@@ -337,6 +346,14 @@ export function filtrarGruposPorPapel(
   return grupos
     .map((grupo) => ({ ...grupo, items: filtrarPorPapel(grupo.items, papel) }))
     .filter((grupo) => grupo.items.length > 0);
+}
+
+/**
+ * Esconde o item cuja flag de ambiente esta desligada — a tela dele tambem
+ * redireciona (ver `featureRoutes`), mas o menu nao deve oferecer o caminho.
+ */
+export function filtrarPorFeature<T extends NavItem>(itens: T[]): T[] {
+  return itens.filter((item) => !item.feature || envConfig.features[item.feature]);
 }
 
 export function getAllNavItems(): NavItem[] {

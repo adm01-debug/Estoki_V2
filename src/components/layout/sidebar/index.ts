@@ -11,6 +11,7 @@ export {
   sidebarUtilityItems,
   getAllNavItems,
   filtrarPorPapel,
+  filtrarPorFeature,
   filtrarGruposPorPapel,
   getRoleBadgeColor,
   getRoleLabel,
