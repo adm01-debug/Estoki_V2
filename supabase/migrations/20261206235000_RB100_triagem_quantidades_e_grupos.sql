@@ -125,6 +125,13 @@ CREATE POLICY tenant_isolation ON public.triagem_reprovacoes AS RESTRICTIVE FOR 
   USING (tenant_id IS NULL OR tenant_id = public.effective_tenant_id())
   WITH CHECK (tenant_id IS NULL OR tenant_id = public.effective_tenant_id());
 
+-- 2b. Colunas que o gancho le de `lotes` ------------------------------------------
+-- `pedido_compra` nasceu em 20251220131737, migration que aborta no replay do CI (baseline
+-- de falhas conhecidas), entao a coluna nao existe no Postgres descartavel. Garantir aqui
+-- deixa a migration replayavel sem depender daquela falha pre-existente; em producao, onde
+-- a coluna ja existe, o IF NOT EXISTS nao faz nada.
+ALTER TABLE public.lotes ADD COLUMN IF NOT EXISTS pedido_compra TEXT;
+
 -- 3. Gancho do evento triagem.ok -----------------------------------------------
 -- Devolve NULL enquanto a triagem esta aberta ou se nada foi liberado.
 CREATE OR REPLACE FUNCTION public.triagem_evento_ok(p_triagem_id uuid)
