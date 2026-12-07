@@ -309,6 +309,38 @@
       "amostragem": "Confirm the statistical sampling",
       "fotos": "Add an overall photo and a label photo"
     },
+    "listaSeparacao": {
+      "botao": "Generate pick list",
+      "titulo": "Generate pick list",
+      "descricao": "Creates one picking task per stock position for order {{codigo}}. Once generated, the list cannot be redone while the order has an open task.",
+      "estrategia": "How to choose stock",
+      "estrategias": {
+        "FIFO": "FIFO: oldest stock first",
+        "FEFO": "FEFO: first to expire first",
+        "LOCATION": "By location: follows position order"
+      },
+      "resumo": "{{produtos}} product(s) and {{unidades}} unit(s) to pick.",
+      "semItens": "This order has no items left to pick.",
+      "gerar": "Generate list",
+      "gerando": "Generating...",
+      "fechar": "Close",
+      "erro": "Could not generate the list: {{mensagem}}",
+      "completo": "Stock complete",
+      "parcial": "Insufficient stock",
+      "tarefasCriadas": "{{count}} picking task created",
+      "tarefasCriadas_other": "{{count}} picking tasks created",
+      "verPicking": "View picking tasks",
+      "semEstoqueTitulo": "No stock available",
+      "semEstoque": "None of the order items has stock in a position. No task was created.",
+      "faltantesTitulo": "Items with insufficient stock",
+      "faltante": "Short by {{quantidade}} units of {{produto}}",
+      "colProduto": "Product",
+      "colPosicao": "Position",
+      "colLote": "Lot",
+      "colValidade": "Expiry",
+      "colQuantidade": "Quantity",
+      "semPosicao": "No position"
+    },
     "picking": {
       "abrirScanner": "Open the barcode reader",
       "tituloScanner": "Scan the product code",

@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+import { exigirSupervisao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   CODIGOS,
@@ -22,6 +22,11 @@ import { GeneratePickListSchema } from "../_shared/schemas.ts";
  *   - endereço vem de `posicoes_estoque` (codigo, zona, nivel, box, secao)
  *   - a lista é materializada em `tarefas` (tipo `separacao`), que é o que a
  *     tela de picking consome, e sobra quantidade volta como `faltante`
+ *
+ * Guarda de PAPEL (admin/supervisor), não só de sessão: a função escreve com
+ * `service_role`, então toda leitura/escrita é filtrada pelo `tenant_id` da
+ * sessão e `tarefas.tenant_id` é gravado explicitamente. A tabela legada
+ * `pick_orders` deixou de ser gravada (0 linhas, nenhum leitor).
  */
 type Cliente = any;
 
@@ -35,9 +40,13 @@ function chaveOrdenacao(estrategia: string): string {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
+  const aut = await exigirSupervisao(req);
+  if (aut instanceof Response) return aut;
+  if (!aut.userId || !aut.tenantId) {
+    return erro(req, 403, CODIGOS.FORBIDDEN, "Gerar lista de separação exige um usuário com tenant.");
+  }
+  const tenantId = aut.tenantId;
 
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
@@ -59,7 +68,37 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
-    const autor = await usuarioDaSessao(req);
+    const autor = aut.userId;
+
+    const { data: pedido, error: erroPedido } = await supabase
+      .from("orders")
+      .select("id, codigo, status")
+      .eq("id", orderId)
+      .eq("tenant_id", tenantId)
+      .maybeSingle();
+    if (erroPedido) throw erroPedido;
+    if (!pedido) return erro(req, 404, CODIGOS.NOT_FOUND, `Pedido ${orderId} não encontrado.`);
+
+    // `tarefas` não tem coluna de pedido: o vínculo é o código no texto de `instrucoes`.
+    // Evita lista em duplicidade enquanto ainda há tarefa aberta desse pedido.
+    const prefixo = `Pedido ${pedido.codigo ?? orderId} — `;
+    const { count: abertas, error: erroAbertas } = await supabase
+      .from("tarefas")
+      .select("id", { count: "exact", head: true })
+      .eq("tenant_id", tenantId)
+      .eq("tipo", "separacao")
+      .in("status", ["pendente", "atribuida", "em_andamento", "bloqueada"])
+      .like("instrucoes", `${prefixo.replace(/[\\%_]/g, "\\$&")}%`);
+    if (erroAbertas) throw erroAbertas;
+    if ((abertas ?? 0) > 0) {
+      return erro(
+        req,
+        409,
+        CODIGOS.VALIDATION_ERROR,
+        `O pedido ${pedido.codigo ?? orderId} já tem ${abertas} tarefa(s) de separação em aberto.`,
+        { tarefas_abertas: abertas },
+      );
+    }
 
     const lista: Record<string, unknown>[] = [];
     const faltantes: Record<string, unknown>[] = [];
@@ -71,6 +110,7 @@ serve(async (req) => {
           "id, posicao_id, lote_id, quantidade, created_at, posicoes_estoque(codigo, zona, nivel, box, secao), lotes(numero_lote, data_validade)",
         )
         .eq("produto_id", item.productId)
+        .eq("tenant_id", tenantId)
         .gt("quantidade", 0)
         .order(chaveOrdenacao(strategy), { ascending: true });
       if (erroSaldos) throw erroSaldos;
@@ -108,18 +148,13 @@ serve(async (req) => {
       return Number(a.nivel ?? 0) - Number(b.nivel ?? 0);
     });
 
-    const { data: pedido, error: erroPedido } = await supabase
-      .from("orders")
-      .select("id, codigo, status")
-      .eq("id", orderId)
-      .maybeSingle();
-    if (erroPedido) throw erroPedido;
-    if (!pedido) return erro(req, 404, CODIGOS.NOT_FOUND, `Pedido ${orderId} não encontrado.`);
-
-    const tarefas = lista.map((linha, indice) => ({
+    const tarefas = lista.map((linha) => ({
+      tenant_id: tenantId,
       tipo: "separacao",
       status: "pendente",
-      prioridade: lista.length - indice,
+      // `tarefas.prioridade` é enum (baixa/media/alta/urgente): o número que ia aqui
+      // fazia o INSERT falhar com "invalid input value for enum" sempre que havia saldo.
+      prioridade: "media",
       produto_id: linha.produto_id,
       quantidade: linha.quantidade_separar,
       posicao_origem_id: linha.posicao_id,
@@ -135,10 +170,6 @@ serve(async (req) => {
         .select("id, produto_id, quantidade");
       if (erroTarefas) throw erroTarefas;
       tarefasCriadas = (criadas ?? []) as Record<string, unknown>[];
-
-      await supabase.from("pick_orders").insert({ order_id: orderId, status: "pendente" }).select(
-        "id",
-      );
     }
 
     return new Response(
