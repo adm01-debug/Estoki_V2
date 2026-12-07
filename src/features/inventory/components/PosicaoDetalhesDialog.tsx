@@ -152,7 +152,7 @@ export function PosicaoDetalhesDialog({ position, onClose }: PosicaoDetalhesDial
               </div>
             </div>
 
-            <PosicaoActions position={position} />
+            <PosicaoActions position={position} onNavegar={onClose} />
           </div>
         </motion.div>
       </motion.div>

@@ -67,5 +67,28 @@ export const useTarefas = () => {
     },
   });
 
-  return { tarefas, isLoading, error, refetch, createTarefa, completarTarefa };
+  // Mover no kanban grava o novo status; `concluida` continua sendo o caminho do "Concluir".
+  const atualizarStatus = useMutation({
+    mutationFn: async ({
+      id,
+      status,
+    }: {
+      id: string;
+      status: "pendente" | "atribuida" | "em_andamento" | "concluida";
+    }) => {
+      const { data, error } = await supabase
+        .from("tarefas")
+        .update({ status })
+        .eq("id", id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tarefas"] });
+    },
+  });
+
+  return { tarefas, isLoading, error, refetch, createTarefa, completarTarefa, atualizarStatus };
 };

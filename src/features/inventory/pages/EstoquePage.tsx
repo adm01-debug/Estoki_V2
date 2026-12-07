@@ -194,7 +194,7 @@ export default function EstoquePage() {
     status: ["livre", "ocupado", "reservado", "bloqueado"],
     ruas: [],
     niveis: [],
-    search: searchParams.get("posicao") ?? "",
+    search: searchParams.get("posicao") ?? searchParams.get("sku") ?? "",
   });
 
   // Initialize filters when streets/levels are loaded

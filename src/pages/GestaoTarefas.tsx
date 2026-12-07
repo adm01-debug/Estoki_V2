@@ -79,6 +79,7 @@ export default function GestaoTarefasPage() {
     handleCriarTarefa,
     handleIniciar,
     handleConcluir,
+    handleMover,
   } = useGestaoTarefasPage();
 
   const [tab, setTab] = useState("kanban");
@@ -190,6 +191,7 @@ export default function GestaoTarefasPage() {
                   { id: "em_andamento", title: "Em Andamento", color: "bg-blue-500" },
                   { id: "concluida", title: "Concluídas", color: "bg-success" },
                 ]}
+                onMoveItem={handleMover}
                 items={tarefasFiltradas.map((t: Tarefa) => ({
                   id: t.id,
                   columnId: t.status,
