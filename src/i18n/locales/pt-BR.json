@@ -38,6 +38,20 @@
     "justificationPlaceholder": "Descreva o motivo da recusa",
     "reject": "Recusar"
   },
+  "inventarioCiclico": {
+    "aceitar": {
+      "titulo": "Aceitar contagem",
+      "descricao": "Sistema: {{sistema}} · Contado: {{contado}}. O saldo da posição passa a ser {{contado}} ({{produto}}). A correção fica registrada em Ajustes de Estoque e na auditoria.",
+      "justificativa": "Justificativa *",
+      "placeholder": "Ex.: conferido fisicamente com o supervisor",
+      "aviso": "Mínimo de {{minimo}} caracteres. Esta ação altera o estoque e não pode ser repetida.",
+      "confirmar": "Aceitar e ajustar estoque",
+      "botao": "Aceitar contagem",
+      "ajustado": "Ajustado",
+      "sucesso": "Estoque ajustado",
+      "sucessoDesc": "O saldo foi corrigido para a quantidade contada."
+    }
+  },
   "nav": {
     "dashboard": "Painel",
     "stock": "Estoque",

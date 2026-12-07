@@ -315,6 +315,26 @@ export function useInventarioCiclico() {
     }
   };
 
+  // F721: aceita a contagem divergente como saldo correto (RPC grava ajuste, saldo e auditoria).
+  const aceitarContagem = async (contagemId: string, justificativa: string): Promise<boolean> => {
+    try {
+      const { error: rpcError } = await supabase.rpc(
+        "aceitar_contagem_ciclica" as never,
+        { p_contagem_id: contagemId, p_justificativa: justificativa } as never
+      );
+      if (rpcError) throw rpcError;
+      return true;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : (err as { message?: string })?.message;
+      toast({
+        title: "Erro",
+        description: message ?? "Erro ao aceitar contagem",
+        variant: "destructive",
+      });
+      return false;
+    }
+  };
+
   const deleteCiclo = async (id: string): Promise<boolean> => {
     try {
       const { error: deleteError } = await supabase.from("inventario_ciclos").delete().eq("id", id);
@@ -339,5 +359,6 @@ export function useInventarioCiclico() {
     deleteCiclo,
     registrarContagem,
     getContagensCiclo,
+    aceitarContagem,
   };
 }
