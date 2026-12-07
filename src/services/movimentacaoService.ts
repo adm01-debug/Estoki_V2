@@ -90,14 +90,17 @@ export const movimentacaoService = {
       // deixava 10 — e ignorava o `tipo`, fazendo saida tambem sobrescrever.
       // `src/integrations/supabase/types.ts` e gerado e ainda nao conhece esta RPC
       // (regeneracao esta em PR aberta de outra sessao), por isso o cast no nome.
-      const { error: rpcError } = await supabase.rpc("registrar_movimentacao_produto" as never, {
-        p_produto_id: input.produto_id,
-        p_quantidade: input.quantidade,
-        p_tipo: input.tipo,
-        p_descricao: input.descricao,
-        p_posicao_destino: toPosicaoId,
-        p_posicao_origem: input.from_posicao_id || null,
-      } as never);
+      const { error: rpcError } = await supabase.rpc(
+        "registrar_movimentacao_produto" as never,
+        {
+          p_produto_id: input.produto_id,
+          p_quantidade: input.quantidade,
+          p_tipo: input.tipo,
+          p_descricao: input.descricao,
+          p_posicao_destino: toPosicaoId,
+          p_posicao_origem: input.from_posicao_id || null,
+        } as never
+      );
       if (rpcError) {
         logger.error("Erro ao registrar movimentação sem lote", rpcError, { input });
         throw rpcError;
