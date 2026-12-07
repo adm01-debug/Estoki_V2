@@ -329,6 +329,28 @@
         "bloqueada": "Blocked",
         "cancelada": "Cancelled",
         "atrasada": "Overdue"
+      },
+      "excecao": {
+        "cancelar": {
+          "titulo": "Cancel picking task",
+          "descricao": "The task for {{produto}} leaves the queue and will not come back on its own.",
+          "confirmar": "Cancel task"
+        },
+        "pular": {
+          "titulo": "Skip item",
+          "descricao": "{{produto}} could not be picked. The task stays blocked until a supervisor resolves it.",
+          "confirmar": "Skip item"
+        },
+        "motivoObrigatorio": "Reason (required)",
+        "motivoOpcional": "Reason (optional)",
+        "motivoCurto": "Enter at least {{min}} characters.",
+        "voltar": "Back",
+        "botaoPular": "Skip item",
+        "botaoCancelar": "Cancel task",
+        "toastCancelada": "Task cancelled.",
+        "toastPulada": "Item skipped. The task is now blocked for the supervisor.",
+        "erroCancelar": "Error cancelling task: {{mensagem}}",
+        "erroPular": "Error skipping item: {{mensagem}}"
       }
     },
     "rascunho": {
