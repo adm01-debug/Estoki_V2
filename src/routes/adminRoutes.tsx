@@ -21,6 +21,7 @@ const CircuitBreakersPage = lazy(() => import("@/pages/admin/CircuitBreakersPage
 const ApiPortalPage = lazy(() => import("@/pages/admin/ApiPortalPage"));
 const ObservabilidadePage = lazy(() => import("@/pages/admin/ObservabilidadePage"));
 const FeatureFlagsPage = lazy(() => import("@/pages/admin/FeatureFlagsPage"));
+const CobrancasPage = lazy(() => import("@/pages/admin/CobrancasPage"));
 
 export const adminRoutes = (
   <>
@@ -175,6 +176,18 @@ export const adminRoutes = (
           <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
             <ProtectedRoute allowedRoles={["admin"]}>
               <FeatureFlagsPage />
+            </ProtectedRoute>
+          </Suspense>
+        </RouteErrorBoundary>
+      }
+    />
+    <Route
+      path="admin/cobrancas"
+      element={
+        <RouteErrorBoundary>
+          <Suspense fallback={<RouteLoadingFallback type="table" />}>
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <CobrancasPage />
             </ProtectedRoute>
           </Suspense>
         </RouteErrorBoundary>

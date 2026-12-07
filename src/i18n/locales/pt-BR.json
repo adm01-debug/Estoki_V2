@@ -293,6 +293,80 @@
     "pedidosParadosErro": "Não foi possível verificar os pedidos parados",
     "verPedido": "Ver pedido"
   },
+  "cobrancas": {
+    "titulo": "Cobranças",
+    "descricao": "Consulta das cobranças registradas pelo sistema. Somente leitura.",
+    "aviso": {
+      "titulo": "Somente consulta",
+      "texto": "Estes registros vêm das funções de pagamento, de fatura e da NF-e. Os códigos de PIX e de boleto são gerados sem banco ou gateway e não são pagáveis."
+    },
+    "busca": "Buscar por pagador ou referência",
+    "todos": "Todos",
+    "filtros": {
+      "status": "Status",
+      "metodo": "Método",
+      "origem": "Origem"
+    },
+    "status": {
+      "pendente": "Pendente",
+      "processando": "Processando",
+      "pago": "Pago",
+      "expirado": "Expirado",
+      "cancelado": "Cancelado",
+      "falhou": "Falhou"
+    },
+    "metodo": {
+      "pix": "PIX",
+      "boleto": "Boleto",
+      "cartao": "Cartão",
+      "transferencia": "Transferência"
+    },
+    "origem": {
+      "edge": "Cobrança avulsa",
+      "fatura": "Fatura",
+      "nfe": "NF-e"
+    },
+    "colunas": {
+      "criadaEm": "Criada em",
+      "pagador": "Pagador",
+      "referencia": "Referência",
+      "metodo": "Método",
+      "origem": "Origem",
+      "valor": "Valor",
+      "vencimento": "Vencimento",
+      "status": "Status",
+      "acoes": "Ações"
+    },
+    "verDetalhes": "Ver detalhes",
+    "vazio": {
+      "titulo": "Nenhuma cobrança registrada",
+      "descricao": "Nenhuma função de pagamento gravou cobranças até agora."
+    },
+    "vazioFiltro": {
+      "titulo": "Nenhuma cobrança com esses filtros",
+      "descricao": "Ajuste a busca ou limpe os filtros."
+    },
+    "erro": "Não foi possível carregar as cobranças.",
+    "limite": "Mostrando as {{count}} cobranças mais recentes. Refine os filtros para ver as demais.",
+    "detalhe": {
+      "titulo": "Detalhe da cobrança",
+      "descricao": "Dados completos da cobrança selecionada, sem edição.",
+      "id": "ID",
+      "descricaoCampo": "Descrição",
+      "pagador": "Pagador",
+      "documento": "Documento",
+      "email": "E-mail",
+      "referencia": "Referência externa",
+      "pedido": "Pedido",
+      "vencimento": "Vencimento",
+      "criadaEm": "Criada em",
+      "atualizadaEm": "Atualizada em",
+      "codigo": "Código de pagamento",
+      "linhaDigitavel": "Linha digitável",
+      "dados": "Dados adicionais",
+      "dadosVazio": "Sem dados adicionais."
+    }
+  },
   "layout": {
     "anuncioNavegacao": "Navegou para {{pagina}}",
     "menuNavegacao": "Menu de navegação",
