@@ -199,6 +199,27 @@
     "lightMode": "Light Mode",
     "system": "System"
   },
+  "backups": {
+    "titulo": "Backups",
+    "descricao": "Generate and download JSON copies of the operational tables.",
+    "gerar": "Generate backup now",
+    "gerando": "Generating...",
+    "avisoTitulo": "This is not a full database backup",
+    "avisoTexto": "The copy covers only 5 tables (stock positions, sorting events, receivings, batches and tasks). It contains operational data: download only if needed and store it securely. The download link is valid for 60 seconds.",
+    "parcialTitulo": "Partial backup: does not count as a complete backup",
+    "falhaGerarTitulo": "Could not generate the backup",
+    "sucessoGerado": "Backup generated successfully",
+    "colArquivo": "File",
+    "colData": "Created at",
+    "colTamanho": "Size",
+    "colAcoes": "Actions",
+    "baixar": "Download",
+    "baixarArquivo": "Download {{nome}}",
+    "falhaBaixar": "Could not download the backup: {{motivo}}",
+    "erroCarregar": "Error loading backups: {{motivo}}",
+    "vazioTitulo": "No backups generated",
+    "vazioDescricao": "Use the \"Generate backup now\" button to create the first one."
+  },
   "auth": {
     "login": "Login",
     "register": "Register",

@@ -15,6 +15,7 @@ const Seguranca = lazy(() => import("@/pages/Seguranca"));
 const Governanca = lazy(() => import("@/pages/Governanca"));
 const SimulationPage = lazy(() => import("@/pages/admin/SimulationPage"));
 const BackendHealthPage = lazy(() => import("@/pages/admin/BackendHealthPage"));
+const BackupsPage = lazy(() => import("@/pages/admin/BackupsPage"));
 const AuditoriaCriticaPage = lazy(() => import("@/pages/admin/AuditoriaCriticaPage"));
 const CircuitBreakersPage = lazy(() => import("@/pages/admin/CircuitBreakersPage"));
 const ApiPortalPage = lazy(() => import("@/pages/admin/ApiPortalPage"));
@@ -30,6 +31,18 @@ export const adminRoutes = (
           <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
             <ProtectedRoute allowedRoles={["admin"]}>
               <BackendHealthPage />
+            </ProtectedRoute>
+          </Suspense>
+        </RouteErrorBoundary>
+      }
+    />
+    <Route
+      path="admin/backups"
+      element={
+        <RouteErrorBoundary>
+          <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <BackupsPage />
             </ProtectedRoute>
           </Suspense>
         </RouteErrorBoundary>

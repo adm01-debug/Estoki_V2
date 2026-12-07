@@ -38,6 +38,7 @@ const routeImports: Record<string, () => Promise<unknown>> = {
   "/admin/auditoria": () => import("../pages/admin/AuditLogPage"),
   "/admin/auditoria-critica": () => import("../pages/admin/AuditoriaCriticaPage"),
   "/admin/automacoes": () => import("../pages/admin/AutomacoesPage"),
+  "/admin/backups": () => import("../pages/admin/BackupsPage"),
   "/admin/circuit-breakers": () => import("../pages/admin/CircuitBreakersPage"),
   "/admin/configuracoes": () => import("../pages/admin/SettingsPage"),
   "/admin/funcionalidades": () => import("../pages/admin/FeatureFlagsPage"),

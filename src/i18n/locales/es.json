@@ -199,6 +199,27 @@
     "lightMode": "Modo Claro",
     "system": "Sistema"
   },
+  "backups": {
+    "titulo": "Copias de seguridad",
+    "descricao": "Genere y descargue copias JSON de las tablas operativas.",
+    "gerar": "Generar copia ahora",
+    "gerando": "Generando...",
+    "avisoTitulo": "No es una copia de seguridad de toda la base",
+    "avisoTexto": "La copia cubre solo 5 tablas (posiciones de stock, eventos de clasificación, recepciones, lotes y tareas). Contiene datos operativos: descárguela solo si es necesario y guárdela de forma segura. El enlace de descarga vale 60 segundos.",
+    "parcialTitulo": "Copia parcial: no cuenta como copia completa",
+    "falhaGerarTitulo": "No se pudo generar la copia",
+    "sucessoGerado": "Copia generada con éxito",
+    "colArquivo": "Archivo",
+    "colData": "Creado el",
+    "colTamanho": "Tamaño",
+    "colAcoes": "Acciones",
+    "baixar": "Descargar",
+    "baixarArquivo": "Descargar {{nome}}",
+    "falhaBaixar": "No se pudo descargar la copia: {{motivo}}",
+    "erroCarregar": "Error al cargar las copias: {{motivo}}",
+    "vazioTitulo": "Ninguna copia generada",
+    "vazioDescricao": "Use el botón \"Generar copia ahora\" para crear la primera."
+  },
   "auth": {
     "login": "Iniciar sesión",
     "register": "Registrarse",
