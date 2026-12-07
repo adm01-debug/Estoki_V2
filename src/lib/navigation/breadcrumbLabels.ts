@@ -79,6 +79,7 @@ export const routeLabels: Record<string, string> = {
   "/admin/observabilidade": "Observabilidade",
   "/admin/automacoes": "Automações",
   "/admin/cobrancas": "Cobranças",
+  "/admin/acesso-ip": "Acesso por IP",
 };
 
 export const sectionLabels: Record<string, string> = {

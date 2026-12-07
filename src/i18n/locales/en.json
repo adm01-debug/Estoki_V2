@@ -367,6 +367,51 @@
       "dadosVazio": "No additional data."
     }
   },
+  "acessoIp": {
+    "titulo": "IP access",
+    "descricao": "List of IP addresses (or CIDR ranges) registered as allowed.",
+    "aviso": {
+      "titulo": "Registry only",
+      "texto": "This list does not block sign-in yet: no authentication step reads it. It only records the allowed addresses."
+    },
+    "form": {
+      "ip": "IP address or range",
+      "ipInvalido": "Enter a valid IPv4/IPv6 address or CIDR range (e.g. 203.0.113.0/24).",
+      "descricao": "Description",
+      "expira": "Expires on",
+      "adicionar": "Add"
+    },
+    "colunas": {
+      "ip": "IP",
+      "descricao": "Description",
+      "criadoEm": "Created at",
+      "expiraEm": "Expires at",
+      "ativo": "Active",
+      "acoes": "Actions"
+    },
+    "semExpiracao": "No expiration",
+    "expirado": "Expired",
+    "alternar": "Enable or disable {{ip}}",
+    "excluir": {
+      "acao": "Delete {{ip}}",
+      "titulo": "Delete this IP?",
+      "descricao": "The address {{ip}} will be removed from the list.",
+      "cancelar": "Cancel",
+      "confirmar": "Delete"
+    },
+    "vazio": {
+      "titulo": "No IP registered",
+      "descricao": "Add the first allowed address above."
+    },
+    "erro": "Could not load the IP list.",
+    "limite": "Showing the {{count}} most recent IPs.",
+    "toast": {
+      "criado": "IP added",
+      "atualizado": "IP updated",
+      "excluido": "IP deleted",
+      "erro": "Could not complete the operation (duplicate or invalid IP?)"
+    }
+  },
   "layout": {
     "anuncioNavegacao": "Navigated to {{pagina}}",
     "menuNavegacao": "Navigation menu",

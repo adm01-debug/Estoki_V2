@@ -22,6 +22,7 @@ const ApiPortalPage = lazy(() => import("@/pages/admin/ApiPortalPage"));
 const ObservabilidadePage = lazy(() => import("@/pages/admin/ObservabilidadePage"));
 const FeatureFlagsPage = lazy(() => import("@/pages/admin/FeatureFlagsPage"));
 const CobrancasPage = lazy(() => import("@/pages/admin/CobrancasPage"));
+const AcessoIpPage = lazy(() => import("@/pages/admin/AcessoIpPage"));
 
 export const adminRoutes = (
   <>
@@ -188,6 +189,18 @@ export const adminRoutes = (
           <Suspense fallback={<RouteLoadingFallback type="table" />}>
             <ProtectedRoute allowedRoles={["admin"]}>
               <CobrancasPage />
+            </ProtectedRoute>
+          </Suspense>
+        </RouteErrorBoundary>
+      }
+    />
+    <Route
+      path="admin/acesso-ip"
+      element={
+        <RouteErrorBoundary>
+          <Suspense fallback={<RouteLoadingFallback type="table" />}>
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <AcessoIpPage />
             </ProtectedRoute>
           </Suspense>
         </RouteErrorBoundary>
