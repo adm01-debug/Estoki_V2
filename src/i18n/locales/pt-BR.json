@@ -996,5 +996,26 @@
   },
   "curvaAbc": {
     "resolver": "Resolver"
+  },
+  "lotes": {
+    "novoLote": "Novo Lote",
+    "numeroLote": "Número do lote",
+    "numeroLotePlaceholder": "Ex.: L-2026-001",
+    "produto": "Produto",
+    "selecioneProduto": "Selecione o produto",
+    "quantidade": "Quantidade",
+    "fabricacao": "Fabricação",
+    "validade": "Validade",
+    "cancelar": "Cancelar",
+    "criando": "Criando...",
+    "criarLote": "Criar lote",
+    "descricaoNovoLote": "O lote entra com status \"Aguardando\" e pode ser conferido no recebimento.",
+    "acoesLote": "Ações do lote",
+    "liberarQuarentena": "Liberar da quarentena",
+    "bloquearQuarentena": "Bloquear / Quarentena",
+    "confirmarQuarentenaTitulo": "Enviar lote para quarentena?",
+    "confirmarQuarentenaTexto": "O lote fica bloqueado para separação e expedição até ser liberado. O saldo não é alterado.",
+    "enviarQuarentena": "Enviar para quarentena",
+    "quarentena": "Quarentena"
   }
 }

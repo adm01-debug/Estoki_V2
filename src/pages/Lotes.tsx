@@ -3,7 +3,7 @@ import { useApplyDefaultSavedFilter } from "@/hooks/useSavedFilters";
 import { LotesCharts } from "@/components/charts/WMSModuleCharts";
 import { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { SEO } from "@/components/common/SEO";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -21,6 +21,16 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -35,10 +45,25 @@ import {
   X,
   Eye,
   Copy,
+  MoreHorizontal,
+  ShieldAlert,
+  ShieldCheck,
+  Lock,
 } from "lucide-react";
 import { CopyButton } from "@/components/ui/copy-button";
+import { NovoLoteDialog } from "@/features/inventory/components/NovoLoteDialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import { format, differenceInDays } from "date-fns";
+import { useTranslation } from "react-i18next";
 import { ptBR } from "date-fns/locale";
 
 const statusConfig: Record<
@@ -51,6 +76,7 @@ const statusConfig: Record<
   em_conferencia: { label: "Em Conferência", variant: "default" },
   conferido: { label: "Conferido", variant: "default" },
   divergencia: { label: "Divergência", variant: "destructive" },
+  quarentena: { label: "lotes.quarentena", variant: "destructive" },
   cancelado: { label: "Cancelado", variant: "destructive" },
 };
 
@@ -64,6 +90,7 @@ async function fetchLotes() {
 }
 
 export default function LotesPage() {
+  const { t } = useTranslation();
   // O scanner le um lote e chega em /lotes?lote=<id>; sem ler o parametro a busca vinha vazia.
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState(searchParams.get("lote") ?? "");
@@ -92,6 +119,31 @@ export default function LotesPage() {
   });
 
   if (error) toast.error("Erro ao carregar lotes");
+
+  const queryClient = useQueryClient();
+  const { role } = useAuth();
+  const podeAlterar = role === "admin" || role === "supervisor";
+  const [confirmando, setConfirmando] = useState<{ lote: string; status: string } | null>(null);
+
+  // V056: a tela era somente leitura. Bloquear e quarentenar usam o enum
+  // status_recebimento (que ja tem 'quarentena'); a RLS de lotes decide quem pode.
+  const alterarStatus = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: "quarentena" | "conferido" }) => {
+      const { error: erroUpdate } = await supabase
+        .from("lotes")
+        .update({ status })
+        .eq("id", id);
+      if (erroUpdate) throw erroUpdate;
+    },
+    onSuccess: (_d, v) => {
+      toast.success(
+        v.status === "quarentena" ? "Lote enviado para quarentena" : "Lote liberado da quarentena"
+      );
+      queryClient.invalidateQueries({ queryKey: ["lotes-list"] });
+      setConfirmando(null);
+    },
+    onError: (e: Error) => toast.error(`Não foi possível alterar o lote: ${e.message}`),
+  });
 
   const filtered = useMemo(() => {
     const result = lotes.filter((l) => {
@@ -290,6 +342,7 @@ export default function LotesPage() {
               currentFilters={filtrosAtuais}
               onApplyFilter={aplicarFiltros}
             />
+            {podeAlterar && <NovoLoteDialog onSuccess={() => refetch()} />}
           </div>
 
           {/* Lotes List */}
@@ -365,6 +418,45 @@ export default function LotesPage() {
                                 </span>
                               </div>
                             </div>
+                            {podeAlterar && (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={`Ações do lote ${lote.numero_lote}`}
+                                    className="h-8 w-8 shrink-0"
+                                  >
+                                    <MoreHorizontal className="h-4 w-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuLabel>{t("lotes.acoesLote")}</DropdownMenuLabel>
+                                  <DropdownMenuSeparator />
+                                  {lote.status === "quarentena" ? (
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        alterarStatus.mutate({ id: lote.id, status: "conferido" })
+                                      }
+                                      disabled={alterarStatus.isPending}
+                                    >
+                                      <ShieldCheck className="mr-2 h-4 w-4" />
+                                      {t("lotes.liberarQuarentena")}
+                                    </DropdownMenuItem>
+                                  ) : (
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        setConfirmando({ lote: lote.id, status: "quarentena" })
+                                      }
+                                      disabled={alterarStatus.isPending}
+                                    >
+                                      <Lock className="mr-2 h-4 w-4" />
+                                      {t("lotes.bloquearQuarentena")}
+                                    </DropdownMenuItem>
+                                  )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            )}
                           </div>
                         </CardContent>
                       </Card>
@@ -375,6 +467,35 @@ export default function LotesPage() {
             )}
           </div>
         </div>
+
+        <AlertDialog
+          open={!!confirmando}
+          onOpenChange={(v) => !v && setConfirmando(null)}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("lotes.confirmarQuarentenaTitulo")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("lotes.confirmarQuarentenaTexto")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("lotes.cancelar")}</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() =>
+                  confirmando &&
+                  alterarStatus.mutate({
+                    id: confirmando.lote,
+                    status: "quarentena" as const,
+                  })
+                }
+              >
+                <ShieldAlert className="mr-2 h-4 w-4" />
+                {t("lotes.enviarQuarentena")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </PageTransition>
     </AppLayout>
   );
