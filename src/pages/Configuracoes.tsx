@@ -99,6 +99,8 @@ const ConfiguracoesPage = () => {
       await salvarConfiguracoes(CHAVE_BANCO, { alertas, estoque, preferencias });
       setAlterado(false);
       setOrigem("banco");
+      // Avisa quem depende da preferencia (notificacao do navegador) sem exigir reload.
+      window.dispatchEvent(new Event("configuracoes:alteradas"));
       toast({
         title: "Configurações salvas!",
         description: "Valem para todos os dispositivos e usuários desta unidade.",
@@ -108,6 +110,7 @@ const ConfiguracoesPage = () => {
       gravarCacheLocal({ [CHAVE_BANCO]: { alertas, estoque, preferencias } });
       setAlterado(false);
       setOrigem("cache");
+      window.dispatchEvent(new Event("configuracoes:alteradas"));
       toast({
         title: "Salvo apenas neste dispositivo",
         description:
