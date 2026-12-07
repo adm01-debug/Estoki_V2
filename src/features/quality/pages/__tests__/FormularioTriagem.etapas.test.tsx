@@ -50,6 +50,9 @@ const { triagens, retornoTimer, retornoFotos } = vi.hoisted(() => {
 
 const updateTriagem = { mutateAsync: vi.fn() };
 
+vi.mock("@/contexts/AuthContext", () => ({
+  useAuth: () => ({ user: { id: "user-teste" }, role: "operador" }),
+}));
 vi.mock("../../hooks/useTriagens", () => ({
   useTriagens: () => ({ triagens, isLoading: false, updateTriagem }),
 }));

@@ -24,6 +24,7 @@ interface TriagemHeaderCardProps {
   onPausar: () => void;
   onIniciar: () => void;
   onValidarParcial?: () => void;
+  onSalvarRascunho?: () => void;
   taktTime?: string;
   tempoEstimado?: string;
 }
@@ -38,6 +39,7 @@ export function TriagemHeaderCard({
   onPausar,
   onIniciar,
   onValidarParcial,
+  onSalvarRascunho,
   taktTime = "00:45",
   tempoEstimado = "12:30",
 }: TriagemHeaderCardProps) {
@@ -177,6 +179,8 @@ export function TriagemHeaderCard({
             <Button
               variant="outline"
               className="h-11 flex-1 gap-2 rounded-xl border-border/40 text-[10px] font-bold tracking-wider uppercase md:flex-none"
+              onClick={onSalvarRascunho}
+              disabled={!onSalvarRascunho}
             >
               Salvar Rascunho
             </Button>
