@@ -300,13 +300,16 @@ export default function FormularioTriagem() {
     setHasChanges(true);
   }, [checklist, dadosRascunho, id, rascunho]);
 
-  const handleSubmit = async (resultado: "aprovado" | "reprovado") => {
+  // "Parcial" do regras-dominio grava como `ressalva`: e o valor do vocabulario fechado de
+  // eventos_triagem.resultado (src/features/quality/types/index.ts:10).
+  const handleSubmit = async (decisao: "aprovado" | "reprovado" | "parcial") => {
+    const resultado = decisao === "parcial" ? "ressalva" : decisao;
     if (!id || !triagem) return;
 
     // A amostragem definia aceite/rejeite e o resultado era ignorado: dava para aprovar um
     // lote que a propria amostra reprovou. Os tres argumentos de onConfirmarAmostra eram
     // descartados em :423.
-    if (resultado === "aprovado" && amostragem) {
+    if (decisao === "aprovado" && amostragem) {
       const selo = avaliarAmostragem(
         quantidadeAprovada + quantidadeReprovada,
         amostragem.tamanhoAmostra,
@@ -336,17 +339,31 @@ export default function FormularioTriagem() {
         await salvarFotosTriagem(id);
       }
 
-      await updateTriagem.mutateAsync({
+      // F724: quantidade, checklist e amostragem passam a ser gravados com o laudo.
+      const payload = {
         id,
         resultado,
         observacoes,
         data_fim: new Date().toISOString(),
-      });
+        quantidade_aprovada: quantidadeAprovada,
+        quantidade_reprovada: quantidadeReprovada,
+        quantidade_conserto: quantidadeConserto,
+        checklist,
+        amostragem: amostragem
+          ? {
+              tamanho: amostragem.tamanhoAmostra,
+              metodo: amostragem.metodo,
+              criterios: amostragem.criterios,
+              confirmada: amostragemConfirmada,
+            }
+          : null,
+      } as unknown as Parameters<typeof updateTriagem.mutateAsync>[0];
+      await updateTriagem.mutateAsync(payload);
       setHasChanges(false);
 
       // Conserto: o plano configurado no workflow vira registro no setor de conserto.
       let consertoFalhou: string | null = null;
-      if (resultado === "reprovado" && quantidadeConserto > 0) {
+      if (decisao === "reprovado" && quantidadeConserto > 0) {
         const defeito = planoConserto
           ? `Ações: ${planoConserto.selectedActions.join(", ")} · prioridade ${planoConserto.priority}`
           : `Defeito ${defectCategory} (plano não detalhado)`;
@@ -891,6 +908,14 @@ export default function FormularioTriagem() {
                   <XCircle className="mr-2 h-5 w-5" />
                 )}
                 Reprovar
+              </Button>
+              <Button
+                variant="outline"
+                className="h-12 flex-1 rounded-xl border-amber-500/30 font-black tracking-widest text-amber-600 uppercase hover:bg-amber-500/5"
+                onClick={() => handleSubmit("parcial")}
+                disabled={submitting}
+              >
+                {t("qualidade.aprovarComRessalva")}
               </Button>
               <Button
                 variant="default"
