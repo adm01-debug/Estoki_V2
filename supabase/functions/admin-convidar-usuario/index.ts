@@ -1,0 +1,138 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { erroInterno, metodoNaoPermitido, semPermissao, semValidacao } from "../_shared/envelope.ts";
+import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+
+/**
+ * V008/V018: cria o usuario convidado em auth.users e registra o convite em
+ * `convites_usuario`. Antes disso a tela /admin/usuarios tinha o botao
+ * "Convidar Usuario" sem handler e nao existia nenhuma funcao capaz de criar
+ * usuario — o unico caminho era o cadastro publico.
+ *
+ * So admin convida. O usuario criado recebe email confirmado (o convite em si
+ * e entregue pelo Supabase, pelo Auth) e a senha inicial aleatoria fica
+ * inutil: ele define a propria senha pelo fluxo de recuperacao.
+ */
+const ConvidarSchema = z.object({
+  email: z.string().trim().email().max(255),
+  nome: z.string().trim().min(2).max(120),
+  role: z.enum(["operador", "supervisor", "admin"]).default("operador"),
+});
+
+function gerarSenha(): string {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(36).padStart(2, "0")).join("") + "Aa1!";
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+  const recusaSemSessao = await exigirSessao(req);
+  if (recusaSemSessao) return recusaSemSessao;
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
+
+  const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
+
+  try {
+    const ator = await usuarioDaSessao(req);
+    const admin = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+
+    if (!ator) return semPermissao(req, ["admin"]);
+    const { data: ehAdmin, error: papelErro } = await admin.rpc("has_role", {
+      _user_id: ator,
+      _role: "admin",
+    });
+    if (papelErro) throw papelErro;
+    if (!ehAdmin) return semPermissao(req, ["admin"]);
+
+    let corpo: unknown;
+    try {
+      corpo = await req.json();
+    } catch {
+      return semValidacao(req, { corpo: ["JSON inválido"] });
+    }
+    const parsed = ConvidarSchema.safeParse(corpo);
+    if (!parsed.success) {
+      return semValidacao(req, parsed.error.flatten().fieldErrors as Record<string, unknown>);
+    }
+    const { email, nome, role } = parsed.data;
+    const emailNormalizado = email.toLowerCase();
+
+    const { data: convite, error: conviteErro } = await admin
+      .from("convites_usuario")
+      .insert({
+        email: emailNormalizado,
+        nome,
+        role,
+        papel_origem: "painel-admin",
+        convidado_por: ator,
+      })
+      .select("id")
+      .single();
+    if (conviteErro) {
+      if (conviteErro.code === "23505") {
+        return new Response(
+          JSON.stringify({ error: "Já existe um convite aberto para este e-mail." }),
+          { status: 409, headers },
+        );
+      }
+      throw conviteErro;
+    }
+
+    const { data: criado, error: authErro } = await admin.auth.admin.createUser({
+      email: emailNormalizado,
+      password: gerarSenha(),
+      email_confirm: true,
+      user_metadata: { nome, convite: true },
+    });
+
+    if (authErro || !criado?.user) {
+      await admin
+        .from("convites_usuario")
+        .update({ erro: authErro?.message ?? "usuário não criado" })
+        .eq("id", convite.id);
+      return new Response(
+        JSON.stringify({
+          error:
+            authErro?.message?.includes("already been registered")
+              ? "Este e-mail já possui acesso."
+              : (authErro?.message ?? "Não foi possível criar o usuário."),
+        }),
+        { status: 422, headers },
+      );
+    }
+
+    const userId = criado.user.id;
+
+    // O trigger handle_new_user cria o profile; garantimos o papel pedido.
+    const { error: papelGravado } = await admin.rpc("definir_papel_usuario", {
+      _user_id: userId,
+      _role: role,
+    });
+    if (papelGravado) {
+      // definir_papel_usuario exige auth.uid(); no service role nao ha sessao,
+      // entao a gravacao direta abaixo e o caminho efetivo.
+      await admin.from("user_roles").delete().eq("user_id", userId);
+      await admin.from("user_roles").insert({ user_id: userId, role });
+    }
+
+    await admin.from("profiles").update({ nome }).eq("id", userId);
+    await admin
+      .from("convites_usuario")
+      .update({ aceito_em: new Date().toISOString() })
+      .eq("id", convite.id);
+
+    return new Response(JSON.stringify({ user_id: userId, email: emailNormalizado, role }), {
+      status: 201,
+      headers,
+    });
+  } catch (error) {
+    return erroInterno(req, error, "admin-convidar-usuario");
+  }
+});

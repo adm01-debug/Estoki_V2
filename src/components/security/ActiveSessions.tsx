@@ -56,7 +56,19 @@ export const ActiveSessions: React.FC = () => {
   };
 
   const handleRevokeAll = async () => {
-    toast.info("Funcionalidade de revogar sessões será implementada em breve");
+    // V006: antes era so um toast "sera implementada em breve". Revogar todas as
+    // sessoes e `signOut({ scope: "global" })`: invalida os refresh tokens de
+    // todos os dispositivos, inclusive deste. Depois a sessao local e limpa.
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "global" });
+      if (error) throw error;
+      toast.success("Todas as sessões foram encerradas. Entre novamente.");
+      const { error: localError } = await supabase.auth.signOut({ scope: "local" });
+      if (localError) throw localError;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Erro ao encerrar as sessões.";
+      toast.error(message);
+    }
   };
 
   if (isLoading) {

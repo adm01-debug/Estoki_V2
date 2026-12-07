@@ -893,6 +893,45 @@ export type Database = {
           },
         ]
       }
+      convites_usuario: {
+        Row: {
+          aceito_em: string | null
+          cancelado_em: string | null
+          convidado_por: string | null
+          criado_em: string
+          email: string
+          erro: string | null
+          id: string
+          nome: string | null
+          papel_origem: string | null
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        Insert: {
+          aceito_em?: string | null
+          cancelado_em?: string | null
+          convidado_por?: string | null
+          criado_em?: string
+          email: string
+          erro?: string | null
+          id?: string
+          nome?: string | null
+          papel_origem?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+        }
+        Update: {
+          aceito_em?: string | null
+          cancelado_em?: string | null
+          convidado_por?: string | null
+          criado_em?: string
+          email?: string
+          erro?: string | null
+          id?: string
+          nome?: string | null
+          papel_origem?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+        }
+        Relationships: []
+      }
       conquistas_definicoes: {
         Row: {
           ativo: boolean
@@ -3717,79 +3756,69 @@ export type Database = {
           avatar_url: string | null
           created_at: string
           departamento: string | null
+          desativado_em: string | null
           email: string | null
           id: string
           nome: string | null
           updated_at: string
+          warehouse_id: string | null
         }
         Insert: {
           avatar_url?: string | null
           created_at?: string
           departamento?: string | null
+          desativado_em?: string | null
           email?: string | null
           id: string
           nome?: string | null
           updated_at?: string
+          warehouse_id?: string | null
         }
         Update: {
           avatar_url?: string | null
           created_at?: string
           departamento?: string | null
+          desativado_em?: string | null
           email?: string | null
           id?: string
           nome?: string | null
           updated_at?: string
+          warehouse_id?: string | null
         }
         Relationships: []
       }
       purchase_orders: {
         Row: {
           created_at: string | null
-          expected_delivery: string | null
           id: string
           items: Json | null
-          notes: string | null
           order_number: string
           status: string | null
           supplier_id: string | null
           tenant_id: string
-          total: number
           updated_at: string | null
         }
         Insert: {
           created_at?: string | null
-          expected_delivery?: string | null
           id?: string
           items?: Json | null
-          notes?: string | null
           order_number: string
           status?: string | null
           supplier_id?: string | null
           tenant_id?: string
-          total?: number
           updated_at?: string | null
         }
         Update: {
           created_at?: string | null
-          expected_delivery?: string | null
           id?: string
           items?: Json | null
-          notes?: string | null
           order_number?: string
           status?: string | null
           supplier_id?: string | null
           tenant_id?: string
-          total?: number
           updated_at?: string | null
         }
         Relationships: [
-          {
-            foreignKeyName: "purchase_orders_supplier_id_fkey"
-            columns: ["supplier_id"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "purchase_orders_tenant_id_fkey"
             columns: ["tenant_id"]
@@ -5624,6 +5653,19 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: Json
+      }
+      editar_usuario: {
+        Args: {
+          _email?: string | null
+          _nome: string
+          _user_id: string
+          _warehouse_id?: string | null
+        }
+        Returns: Json
+      }
+      definir_status_usuario: {
+        Args: { _ativo: boolean; _user_id: string }
         Returns: Json
       }
       descontar_pontos: {
