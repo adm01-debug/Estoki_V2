@@ -163,6 +163,7 @@ export default function EstoquePage() {
   const [selectedPosition, setSelectedPosition] = useState<PosicaoEstoque | null>(null);
   const [zoom, setZoom] = useState(1);
   const [showFilters, setShowFilters] = useState(false);
+  const [novaPosicaoAberta, setNovaPosicaoAberta] = useState(false);
   const [showEtiquetas, setShowEtiquetas] = useState(false);
 
   const etiquetaData = selectedPosition
@@ -351,14 +352,19 @@ export default function EstoquePage() {
               action={{
                 label: "Cadastrar Posições",
                 onClick: () => {
-                  haptics.medium(); /* O dialog é aberto pelo wrapper */
+                  haptics.medium();
+                  setNovaPosicaoAberta(true);
                 },
                 icon: Plus,
               }}
             >
-              <NovaPosicaoDialog onSuccess={handleRefresh}>
-                <Button className="hidden" />
-              </NovaPosicaoDialog>
+              {/* V003: o dialog era aberto so pelo trigger oculto do wrapper, entao
+                  o botao visivel nao tinha efeito. Agora o dialogo e controlado. */}
+              <NovaPosicaoDialog
+                open={novaPosicaoAberta}
+                onOpenChange={setNovaPosicaoAberta}
+                onSuccess={handleRefresh}
+              />
             </EmptyState>
           </div>
         </BasePageTemplate>
