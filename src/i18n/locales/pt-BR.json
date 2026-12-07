@@ -1,11 +1,5 @@
 {
   "common": {
-    "produtoBusca": {
-      "placeholder": "Selecione o produto...",
-      "buscar": "Buscar por nome ou SKU...",
-      "vazio": "Nenhum produto encontrado",
-      "erro": "Erro ao buscar produtos"
-    },
     "loading": "Carregando...",
     "save": "Salvar",
     "cancel": "Cancelar",
@@ -42,20 +36,12 @@
     "rejectWarning": "A recusa é definitiva para o cliente. O motivo fica registrado no histórico.",
     "justification": "Justificativa",
     "justificationPlaceholder": "Descreva o motivo da recusa",
-    "reject": "Recusar"
-  },
-  "inventarioCiclico": {
-    "aceitar": {
-      "titulo": "Aceitar contagem",
-      "descricao": "Sistema: {{sistema}} · Contado: {{contado}}. O saldo da posição passa a ser {{contado}} ({{produto}}). A correção fica registrada em Ajustes de Estoque e na auditoria.",
-      "justificativa": "Justificativa *",
-      "placeholder": "Ex.: conferido fisicamente com o supervisor",
-      "aviso": "Mínimo de {{minimo}} caracteres. Esta ação altera o estoque e não pode ser repetida.",
-      "confirmar": "Aceitar e ajustar estoque",
-      "botao": "Aceitar contagem",
-      "ajustado": "Ajustado",
-      "sucesso": "Estoque ajustado",
-      "sucessoDesc": "O saldo foi corrigido para a quantidade contada."
+    "reject": "Recusar",
+    "produtoBusca": {
+      "placeholder": "Selecione o produto...",
+      "buscar": "Buscar por nome ou SKU...",
+      "vazio": "Nenhum produto encontrado",
+      "erro": "Erro ao buscar produtos"
     }
   },
   "nav": {
@@ -169,31 +155,6 @@
     "maxStock": "Estoque Máximo",
     "reorderPoint": "Ponto de Pedido"
   },
-  "estoqueSeguranca": {
-    "titulo": "Estoque de Segurança",
-    "descricao": "Estoque de segurança e ponto de pedido por produto, com a quantidade sugerida de reposição.",
-    "parametros": "Parâmetros do cálculo",
-    "somenteLeitura": "Mostra só os produtos abaixo do ponto de pedido. Leitura: o ponto de pedido é editado no cadastro do produto.",
-    "fatorLabel": "Fator de segurança (1 a 3)",
-    "leadTimeLabel": "Lead time (dias, 0 a 365)",
-    "recalcular": "Recalcular",
-    "parametrosInvalidos": "Informe fator entre 1 e 3 e lead time inteiro entre 0 e 365.",
-    "avisoSemGiro": "{{count}} de {{total}} produtos não têm giro mensal cadastrado: para eles a fórmula não recomenda reposição. Cadastre o giro mensal no produto para melhorar a recomendação.",
-    "statProdutos": "Produtos avaliados",
-    "statAbaixoSeguro": "Abaixo do estoque de segurança",
-    "statAbaixoPonto": "Abaixo do ponto de pedido",
-    "colSku": "SKU",
-    "colProduto": "Produto",
-    "colSaldo": "Saldo",
-    "colSeguranca": "Segurança",
-    "colPonto": "Ponto de pedido",
-    "colSugerida": "Qtd. sugerida",
-    "abaixoSeguro": "Abaixo da segurança",
-    "vazioTitulo": "Nenhum produto abaixo do ponto de pedido",
-    "vazioDescricao": "Nenhum produto precisa de reposição com estes parâmetros.",
-    "erroToast": "Não foi possível calcular o estoque de segurança: {{motivo}}",
-    "pagina": "Página {{atual}} de {{total}}"
-  },
   "receiving": {
     "title": "Recebimento",
     "invoice": "Nota Fiscal",
@@ -242,27 +203,6 @@
     "darkMode": "Modo Escuro",
     "lightMode": "Modo Claro",
     "system": "Sistema"
-  },
-  "backups": {
-    "titulo": "Backups",
-    "descricao": "Gere e baixe cópias em JSON das tabelas operacionais.",
-    "gerar": "Gerar backup agora",
-    "gerando": "Gerando...",
-    "avisoTitulo": "Não é um backup do banco inteiro",
-    "avisoTexto": "A cópia cobre só 5 tabelas (posições de estoque, eventos de triagem, recebimentos, lotes e tarefas). Contém dados operacionais: baixe só se precisar e guarde com segurança. O link de download vale 60 segundos.",
-    "parcialTitulo": "Backup parcial: não conta como backup completo",
-    "falhaGerarTitulo": "Não foi possível gerar o backup",
-    "sucessoGerado": "Backup gerado com sucesso",
-    "colArquivo": "Arquivo",
-    "colData": "Criado em",
-    "colTamanho": "Tamanho",
-    "colAcoes": "Ações",
-    "baixar": "Baixar",
-    "baixarArquivo": "Baixar {{nome}}",
-    "falhaBaixar": "Não foi possível baixar o backup: {{motivo}}",
-    "erroCarregar": "Erro ao carregar os backups: {{motivo}}",
-    "vazioTitulo": "Nenhum backup gerado",
-    "vazioDescricao": "Use o botão \"Gerar backup agora\" para criar o primeiro."
   },
   "auth": {
     "login": "Entrar",
@@ -386,38 +326,6 @@
       "amostragem": "Confirmar a amostragem estatística",
       "fotos": "Adicionar foto geral e foto da etiqueta"
     },
-    "listaSeparacao": {
-      "botao": "Gerar lista de separação",
-      "titulo": "Gerar lista de separação",
-      "descricao": "Cria uma tarefa de separação por posição de estoque para o pedido {{codigo}}. Depois de gerada, a lista não pode ser refeita enquanto houver tarefa aberta do pedido.",
-      "estrategia": "Como escolher o saldo",
-      "estrategias": {
-        "FIFO": "FIFO: o saldo mais antigo primeiro",
-        "FEFO": "FEFO: o que vence primeiro",
-        "LOCATION": "Por endereço: segue a ordem das posições"
-      },
-      "resumo": "{{produtos}} produto(s) e {{unidades}} unidade(s) a separar.",
-      "semItens": "Este pedido não tem itens pendentes de separação.",
-      "gerar": "Gerar lista",
-      "gerando": "Gerando...",
-      "fechar": "Fechar",
-      "erro": "Não foi possível gerar a lista: {{mensagem}}",
-      "completo": "Estoque completo",
-      "parcial": "Estoque insuficiente",
-      "tarefasCriadas": "{{count}} tarefa de separação criada",
-      "tarefasCriadas_other": "{{count}} tarefas de separação criadas",
-      "verPicking": "Ver tarefas de picking",
-      "semEstoqueTitulo": "Sem estoque disponível",
-      "semEstoque": "Nenhum item do pedido tem saldo em posição. Nenhuma tarefa foi criada.",
-      "faltantesTitulo": "Itens com saldo insuficiente",
-      "faltante": "Faltam {{quantidade}} un. de {{produto}}",
-      "colProduto": "Produto",
-      "colPosicao": "Posição",
-      "colLote": "Lote",
-      "colValidade": "Validade",
-      "colQuantidade": "Quantidade",
-      "semPosicao": "Sem posição"
-    },
     "picking": {
       "abrirScanner": "Abrir o leitor de código",
       "tituloScanner": "Ler o código do produto",
@@ -494,6 +402,38 @@
       "peso": "Peso",
       "embalagem": "Embalagem",
       "volumes": "Volumes conferidos"
+    },
+    "listaSeparacao": {
+      "botao": "Gerar lista de separação",
+      "titulo": "Gerar lista de separação",
+      "descricao": "Cria uma tarefa de separação por posição de estoque para o pedido {{codigo}}. Depois de gerada, a lista não pode ser refeita enquanto houver tarefa aberta do pedido.",
+      "estrategia": "Como escolher o saldo",
+      "estrategias": {
+        "FIFO": "FIFO: o saldo mais antigo primeiro",
+        "FEFO": "FEFO: o que vence primeiro",
+        "LOCATION": "Por endereço: segue a ordem das posições"
+      },
+      "resumo": "{{produtos}} produto(s) e {{unidades}} unidade(s) a separar.",
+      "semItens": "Este pedido não tem itens pendentes de separação.",
+      "gerar": "Gerar lista",
+      "gerando": "Gerando...",
+      "fechar": "Fechar",
+      "erro": "Não foi possível gerar a lista: {{mensagem}}",
+      "completo": "Estoque completo",
+      "parcial": "Estoque insuficiente",
+      "tarefasCriadas": "{{count}} tarefa de separação criada",
+      "tarefasCriadas_other": "{{count}} tarefas de separação criadas",
+      "verPicking": "Ver tarefas de picking",
+      "semEstoqueTitulo": "Sem estoque disponível",
+      "semEstoque": "Nenhum item do pedido tem saldo em posição. Nenhuma tarefa foi criada.",
+      "faltantesTitulo": "Itens com saldo insuficiente",
+      "faltante": "Faltam {{quantidade}} un. de {{produto}}",
+      "colProduto": "Produto",
+      "colPosicao": "Posição",
+      "colLote": "Lote",
+      "colValidade": "Validade",
+      "colQuantidade": "Quantidade",
+      "semPosicao": "Sem posição"
     },
     "cotacaoFrete": {
       "aba": "Cotar frete",
@@ -614,6 +554,97 @@
     "valorCreditoInvalido": "Informe um valor de crédito maior que zero.",
     "valorUnitario": "Valor unitário (R$)"
   },
+  "movimentacao": {
+    "title": "Movimentação",
+    "inbound": "Entradas",
+    "outbound": "Saídas",
+    "transfers": "Remanejamentos",
+    "history": "Histórico",
+    "searchLabel": "Buscar movimentação",
+    "searchPlaceholder": "Buscar movimentação...",
+    "period": "Período",
+    "periodAll": "Todos",
+    "periodToday": "Hoje",
+    "periodWeek": "Esta semana",
+    "periodMonth": "Este mês",
+    "loadError": "Não foi possível carregar as movimentações.",
+    "types": {
+      "recebimento_nf": "Entrada (NF)",
+      "conferencia": "Conferência",
+      "triagem_inicio": "Triagem",
+      "triagem_fim": "Triagem Finalizada",
+      "armazenamento": "Alocação",
+      "transferencia": "Remanejamento",
+      "reserva": "Reserva",
+      "separacao": "Separação",
+      "conferencia_expedicao": "Conf. Expedição",
+      "carregamento": "Carregamento",
+      "saida_transporte": "Saída (Transporte)",
+      "entrega": "Entrega",
+      "devolucao": "Devolução",
+      "ajuste_estoque": "Ajuste"
+    }
+  },
+  "inventarioCiclico": {
+    "aceitar": {
+      "titulo": "Aceitar contagem",
+      "descricao": "Sistema: {{sistema}} · Contado: {{contado}}. O saldo da posição passa a ser {{contado}} ({{produto}}). A correção fica registrada em Ajustes de Estoque e na auditoria.",
+      "justificativa": "Justificativa *",
+      "placeholder": "Ex.: conferido fisicamente com o supervisor",
+      "aviso": "Mínimo de {{minimo}} caracteres. Esta ação altera o estoque e não pode ser repetida.",
+      "confirmar": "Aceitar e ajustar estoque",
+      "botao": "Aceitar contagem",
+      "ajustado": "Ajustado",
+      "sucesso": "Estoque ajustado",
+      "sucessoDesc": "O saldo foi corrigido para a quantidade contada."
+    }
+  },
+  "estoqueSeguranca": {
+    "titulo": "Estoque de Segurança",
+    "descricao": "Estoque de segurança e ponto de pedido por produto, com a quantidade sugerida de reposição.",
+    "parametros": "Parâmetros do cálculo",
+    "somenteLeitura": "Mostra só os produtos abaixo do ponto de pedido. Leitura: o ponto de pedido é editado no cadastro do produto.",
+    "fatorLabel": "Fator de segurança (1 a 3)",
+    "leadTimeLabel": "Lead time (dias, 0 a 365)",
+    "recalcular": "Recalcular",
+    "parametrosInvalidos": "Informe fator entre 1 e 3 e lead time inteiro entre 0 e 365.",
+    "avisoSemGiro": "{{count}} de {{total}} produtos não têm giro mensal cadastrado: para eles a fórmula não recomenda reposição. Cadastre o giro mensal no produto para melhorar a recomendação.",
+    "statProdutos": "Produtos avaliados",
+    "statAbaixoSeguro": "Abaixo do estoque de segurança",
+    "statAbaixoPonto": "Abaixo do ponto de pedido",
+    "colSku": "SKU",
+    "colProduto": "Produto",
+    "colSaldo": "Saldo",
+    "colSeguranca": "Segurança",
+    "colPonto": "Ponto de pedido",
+    "colSugerida": "Qtd. sugerida",
+    "abaixoSeguro": "Abaixo da segurança",
+    "vazioTitulo": "Nenhum produto abaixo do ponto de pedido",
+    "vazioDescricao": "Nenhum produto precisa de reposição com estes parâmetros.",
+    "erroToast": "Não foi possível calcular o estoque de segurança: {{motivo}}",
+    "pagina": "Página {{atual}} de {{total}}"
+  },
+  "backups": {
+    "titulo": "Backups",
+    "descricao": "Gere e baixe cópias em JSON das tabelas operacionais.",
+    "gerar": "Gerar backup agora",
+    "gerando": "Gerando...",
+    "avisoTitulo": "Não é um backup do banco inteiro",
+    "avisoTexto": "A cópia cobre só 5 tabelas (posições de estoque, eventos de triagem, recebimentos, lotes e tarefas). Contém dados operacionais: baixe só se precisar e guarde com segurança. O link de download vale 60 segundos.",
+    "parcialTitulo": "Backup parcial: não conta como backup completo",
+    "falhaGerarTitulo": "Não foi possível gerar o backup",
+    "sucessoGerado": "Backup gerado com sucesso",
+    "colArquivo": "Arquivo",
+    "colData": "Criado em",
+    "colTamanho": "Tamanho",
+    "colAcoes": "Ações",
+    "baixar": "Baixar",
+    "baixarArquivo": "Baixar {{nome}}",
+    "falhaBaixar": "Não foi possível baixar o backup: {{motivo}}",
+    "erroCarregar": "Erro ao carregar os backups: {{motivo}}",
+    "vazioTitulo": "Nenhum backup gerado",
+    "vazioDescricao": "Use o botão \"Gerar backup agora\" para criar o primeiro."
+  },
   "distribuicaoTarefas": {
     "operador": "Operador",
     "responsavel": "Responsável",
@@ -652,37 +683,6 @@
       "naoEncontrada": "A tarefa não existe mais. Atualize a lista.",
       "naoAceita": "A tarefa já foi iniciada ou concluída, ou não há operador disponível.",
       "generico": "Não foi possível distribuir as tarefas. Tente novamente."
-    }
-  },
-  "movimentacao": {
-    "title": "Movimentação",
-    "inbound": "Entradas",
-    "outbound": "Saídas",
-    "transfers": "Remanejamentos",
-    "history": "Histórico",
-    "searchLabel": "Buscar movimentação",
-    "searchPlaceholder": "Buscar movimentação...",
-    "period": "Período",
-    "periodAll": "Todos",
-    "periodToday": "Hoje",
-    "periodWeek": "Esta semana",
-    "periodMonth": "Este mês",
-    "loadError": "Não foi possível carregar as movimentações.",
-    "types": {
-      "recebimento_nf": "Entrada (NF)",
-      "conferencia": "Conferência",
-      "triagem_inicio": "Triagem",
-      "triagem_fim": "Triagem Finalizada",
-      "armazenamento": "Alocação",
-      "transferencia": "Remanejamento",
-      "reserva": "Reserva",
-      "separacao": "Separação",
-      "conferencia_expedicao": "Conf. Expedição",
-      "carregamento": "Carregamento",
-      "saida_transporte": "Saída (Transporte)",
-      "entrega": "Entrega",
-      "devolucao": "Devolução",
-      "ajuste_estoque": "Ajuste"
     }
   },
   "automacoes": {
@@ -774,5 +774,80 @@
       "fornecedorExcluido": "Fornecedor excluído",
       "fornecedorExcluirErro": "Não foi possível excluir o fornecedor"
     }
+  },
+  "triagemConclusao": {
+    "grupos": {
+      "titulo": "Grupos de reprovação",
+      "descricao": "Até {{max}} grupos, cada um com quantidade, motivo, foto e destino.",
+      "adicionar": "Adicionar grupo",
+      "remover": "Remover grupo {{grupo}}",
+      "grupo": "Grupo {{grupo}}",
+      "quantidade": "Quantidade",
+      "motivo": "Motivo",
+      "destino": "Destino",
+      "foto": "Foto",
+      "semFoto": "Sem foto",
+      "vazio": "Nenhuma peça reprovada."
+    },
+    "motivos": {
+      "risco": "Risco",
+      "mancha": "Mancha",
+      "amassado": "Amassado",
+      "quebrado": "Quebrado",
+      "faltando_pecas": "Faltando peças",
+      "cor_diferente": "Cor diferente",
+      "tamanho_incorreto": "Tamanho incorreto",
+      "rachadura": "Rachadura",
+      "rasgado_perfurado": "Rasgado ou perfurado",
+      "modelo_diferente": "Modelo diferente",
+      "ziper": "Zíper",
+      "embalagem": "Embalagem",
+      "outro": "Outro"
+    },
+    "destinos": {
+      "troca": "Troca com o fornecedor",
+      "conserto": "Conserto interno"
+    },
+    "filas": {
+      "urgente": "Urgente",
+      "evento": "Evento",
+      "diaria": "Diária",
+      "programada": "Programada"
+    },
+    "aprovadas": "Aprovadas",
+    "reprovadas": "Reprovadas (soma dos grupos)",
+    "liberadas": "Liberadas para personalização",
+    "testeFuncional": {
+      "titulo": "Teste funcional",
+      "ok": "O produto passou no teste funcional",
+      "obs": "Como foi testado"
+    },
+    "relatorio": {
+      "titulo": "Relatório final",
+      "aprovadas": "Aprovadas",
+      "reprovadas": "Reprovadas",
+      "troca": "Para troca",
+      "conserto": "Para conserto",
+      "liberadas": "Liberadas",
+      "naoTriadas": "Não triadas"
+    },
+    "concluir": {
+      "aprovado": "Aprovar e liberar {{qtd}}",
+      "aprovado_parcial": "Aprovar parcial e liberar {{qtd}}",
+      "reprovado": "Reprovar",
+      "falhou": "Não foi possível concluir a triagem"
+    },
+    "erros": {
+      "maxGrupos": "No máximo {{max}} grupos de reprovação.",
+      "aprovadaInvalida": "Quantidade aprovada inválida.",
+      "grupoSemQuantidade": "Informe a quantidade do grupo {{grupo}}.",
+      "nadaInformado": "Informe as peças aprovadas ou um grupo de reprovação.",
+      "liberadaAcimaAprovada": "Liberadas ({{liberada}}) passam das aprovadas ({{aprovada}}).",
+      "acimaRecebida": "Aprovadas + reprovadas ({{total}}) passam do recebido ({{recebida}})."
+    },
+    "repescar": "Repescar ({{n}}/{{max}})",
+    "repescagem": "Repescagem {{n}}",
+    "repescagemAberta": "Repescagem aberta",
+    "repescagemFalhou": "Não foi possível repescar"
   }
 }

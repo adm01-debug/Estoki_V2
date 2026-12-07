@@ -3,7 +3,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CheckSquare, User, Clock, ChevronRight, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 import { getStatus, statusConfig, formatDate } from "../formulario/triagemHelpers";
+import { RepescarTriagemButton } from "./RepescarTriagemButton";
 
 interface TriagemListItemProps {
   item: any;
@@ -20,6 +22,7 @@ export function TriagemListItem({
   onToggleSelection,
   onNavigate,
 }: TriagemListItemProps) {
+  const { t } = useTranslation();
   const status = getStatus(item);
 
   return (
@@ -76,6 +79,17 @@ export function TriagemListItem({
               {statusConfig[status].icon}
               <span className="ml-1">{statusConfig[status].label}</span>
             </Badge>
+            {/* RB-100: fila e repescagem da triagem. */}
+            {item.fila && (
+              <Badge variant="secondary" className="rounded-full text-[9px] font-black uppercase">
+                {t(`triagemConclusao.filas.${item.fila}`)}
+              </Badge>
+            )}
+            {item.repescagem > 0 && (
+              <Badge variant="outline" className="rounded-full text-[9px] font-black uppercase">
+                {t("triagemConclusao.repescagem", { n: item.repescagem })}
+              </Badge>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -156,6 +170,7 @@ export function TriagemListItem({
               </>
             )}
           </Button>
+          <RepescarTriagemButton item={item} onAberta={onNavigate} />
           {item.data_fim && (
             <p className="mt-2 text-[9px] font-bold text-muted-foreground/60 uppercase">
               Fim: {formatDate(item.data_fim)}

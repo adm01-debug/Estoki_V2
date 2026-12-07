@@ -34,6 +34,14 @@ de **gamificação** (`src/types/gamificacao.ts:19`). Edge functions existentes 
 `quality-inspection` e `alert-quality`. **Não existem** `triage-start`, `triage-complete` nem
 `quality-control`.
 
+Triagem desde o RB-100: o resultado gravado é `aprovado`, `aprovado_parcial` ou `reprovado`,
+derivado das quantidades por `concluir_triagem()`. `eventos_triagem` grava fila
+(`programada|urgente|diaria|evento`), quantidades recebida/aprovada/reprovada/**liberada para
+personalização** (≤ aprovada), repescagem 0..4 (`repescar_triagem()`) e teste funcional; a
+reprovação fica em até 4 grupos em `triagem_reprovacoes` (quantidade, motivo, foto, destino
+`troca|conserto`). `triagem_evento_ok()` monta o evento `triagem.ok` com a quantidade liberada;
+quem publica na outbox é o RB-101.
+
 ## Rastreabilidade (cadeia de custódia)
 
 `recebimento_nf → conferencia → triagem_inicio → triagem_fim → armazenamento → reserva → separacao →

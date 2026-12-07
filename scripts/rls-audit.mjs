@@ -68,6 +68,8 @@ const ISOLAMENTO_EXCECOES = {
   // Nasceram depois da Fase 2 já com tenant_id na própria migration.
   entity_versions: "isolada na própria migration (20261127200000:40, índice por tenant_id)",
   pagamentos: "isolada na própria migration (20261130140000:27, coluna tenant_id)",
+  triagem_reprovacoes:
+    "isolada na própria migration (20261206235000: coluna tenant_id + policy tenant_isolation RESTRICTIVE)",
   // PENDENTE: sem tenant_id em nenhuma migration mergeada hoje (02/12/2026).
   audit_logs: "PENDENTE — tabela legada duplicada de audit_log (20240115000002); decidir se sai",
   products: "PENDENTE — isolamento está em PR aberta (#517), não na main",

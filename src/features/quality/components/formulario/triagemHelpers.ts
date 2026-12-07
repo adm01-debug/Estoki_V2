@@ -35,7 +35,9 @@ export const getStatus = (triagem: {
   if (!triagem.data_fim) return "em_andamento";
   if (triagem.resultado === "aprovado") return "aprovado";
   if (triagem.resultado === "reprovado") return "reprovado";
-  if (triagem.resultado === "ressalva") return "ressalva";
+  // RB-100: aprovado parcial (parte liberada, parte reprovada) cai no balde "ressalva".
+  if (triagem.resultado === "ressalva" || triagem.resultado === "aprovado_parcial")
+    return "ressalva";
   return "aprovado";
 };
 

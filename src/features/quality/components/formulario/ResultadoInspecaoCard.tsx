@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Hammer, CheckCircle2, XCircle, AlertTriangle } from "lucide-react";
+import { PackageCheck, CheckCircle2, XCircle, AlertTriangle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -9,10 +10,11 @@ interface ResultadoInspecaoCardProps {
   quantidadeTotal: number;
   quantidadeAprovada: number;
   setQuantidadeAprovada: (val: number) => void;
+  /** RB-100: soma dos grupos de reprovacao (somente leitura aqui). */
   quantidadeReprovada: number;
-  setQuantidadeReprovada: (val: number) => void;
-  quantidadeConserto: number;
-  setQuantidadeConserto: (val: number) => void;
+  /** RB-100: pecas liberadas para personalizacao (ate o aprovado). */
+  quantidadeLiberada: number;
+  setQuantidadeLiberada: (val: number) => void;
   observacoes: string;
   setObservacoes: (val: string) => void;
 }
@@ -22,13 +24,13 @@ export function ResultadoInspecaoCard({
   quantidadeAprovada,
   setQuantidadeAprovada,
   quantidadeReprovada,
-  setQuantidadeReprovada,
-  quantidadeConserto,
-  setQuantidadeConserto,
+  quantidadeLiberada,
+  setQuantidadeLiberada,
   observacoes,
   setObservacoes,
 }: ResultadoInspecaoCardProps) {
-  const totalInformado = quantidadeAprovada + quantidadeReprovada + (quantidadeConserto || 0);
+  const { t } = useTranslation();
+  const totalInformado = quantidadeAprovada + quantidadeReprovada;
   const discrepancia = totalInformado - quantidadeTotal;
 
   return (
@@ -64,20 +66,21 @@ export function ResultadoInspecaoCard({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label
-                htmlFor="para-conserto"
-                className="text-[10px] font-black tracking-wider text-warning uppercase"
+                htmlFor="liberadas"
+                className="text-[10px] font-black tracking-wider text-primary uppercase"
               >
-                Para Conserto
+                {t("triagemConclusao.liberadas")}
               </label>
-              <Hammer className="h-3 w-3 text-warning" />
+              <PackageCheck className="h-3 w-3 text-primary" />
             </div>
             <Input
-              id="para-conserto"
+              id="liberadas"
               type="number"
-              value={quantidadeConserto}
-              onChange={(e) => setQuantidadeConserto(Number(e.target.value))}
-              className="h-12 border-warning/20 bg-warning/5 text-center text-xl font-black focus:ring-warning/20"
+              value={quantidadeLiberada}
+              onChange={(e) => setQuantidadeLiberada(Number(e.target.value))}
+              className="h-12 border-primary/20 bg-primary/5 text-center text-xl font-black focus:ring-primary/20"
               min={0}
+              max={quantidadeAprovada}
             />
           </div>
 
@@ -87,7 +90,7 @@ export function ResultadoInspecaoCard({
                 htmlFor="reprovados"
                 className="text-[10px] font-black tracking-wider text-destructive uppercase"
               >
-                Reprovados
+                {t("triagemConclusao.reprovadas")}
               </label>
               <XCircle className="h-3 w-3 text-destructive" />
             </div>
@@ -95,7 +98,7 @@ export function ResultadoInspecaoCard({
               id="reprovados"
               type="number"
               value={quantidadeReprovada}
-              onChange={(e) => setQuantidadeReprovada(Number(e.target.value))}
+              readOnly
               className="h-12 border-destructive/20 bg-destructive/5 text-center text-xl font-black focus:ring-destructive/20"
               min={0}
             />

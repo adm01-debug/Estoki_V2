@@ -1,11 +1,5 @@
 {
   "common": {
-    "produtoBusca": {
-      "placeholder": "Select product...",
-      "buscar": "Search by name or SKU...",
-      "vazio": "No product found",
-      "erro": "Error searching products"
-    },
     "loading": "Loading...",
     "save": "Save",
     "cancel": "Cancel",
@@ -41,22 +35,14 @@
     "justification": "Justification",
     "justificationPlaceholder": "Describe the reason for the rejection",
     "reject": "Reject",
+    "produtoBusca": {
+      "placeholder": "Select product...",
+      "buscar": "Search by name or SKU...",
+      "vazio": "No product found",
+      "erro": "Error searching products"
+    },
     "label": "Label",
     "selectPositionForLabel": "Select a position on the map to generate the label"
-  },
-  "inventarioCiclico": {
-    "aceitar": {
-      "titulo": "Accept count",
-      "descricao": "System: {{sistema}} · Counted: {{contado}}. The position balance becomes {{contado}} ({{produto}}). The correction is recorded in Stock Adjustments and in the audit trail.",
-      "justificativa": "Justification *",
-      "placeholder": "E.g.: physically verified with the supervisor",
-      "aviso": "Minimum {{minimo}} characters. This changes stock and cannot be repeated.",
-      "confirmar": "Accept and adjust stock",
-      "botao": "Accept count",
-      "ajustado": "Adjusted",
-      "sucesso": "Stock adjusted",
-      "sucessoDesc": "The balance was corrected to the counted quantity."
-    }
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -169,31 +155,6 @@
     "maxStock": "Max Stock",
     "reorderPoint": "Reorder Point"
   },
-  "estoqueSeguranca": {
-    "titulo": "Safety Stock",
-    "descricao": "Safety stock and reorder point per product, with the suggested replenishment quantity.",
-    "parametros": "Calculation parameters",
-    "somenteLeitura": "Shows only products below the reorder point. Read-only: the reorder point is edited in the product record.",
-    "fatorLabel": "Safety factor (1 to 3)",
-    "leadTimeLabel": "Lead time (days, 0 to 365)",
-    "recalcular": "Recalculate",
-    "parametrosInvalidos": "Enter a factor between 1 and 3 and a whole lead time between 0 and 365.",
-    "avisoSemGiro": "{{count}} of {{total}} products have no monthly turnover set: the formula recommends no replenishment for them. Set the monthly turnover on the product to improve the recommendation.",
-    "statProdutos": "Products evaluated",
-    "statAbaixoSeguro": "Below safety stock",
-    "statAbaixoPonto": "Below reorder point",
-    "colSku": "SKU",
-    "colProduto": "Product",
-    "colSaldo": "On hand",
-    "colSeguranca": "Safety",
-    "colPonto": "Reorder point",
-    "colSugerida": "Suggested qty",
-    "abaixoSeguro": "Below safety",
-    "vazioTitulo": "No products below the reorder point",
-    "vazioDescricao": "No product needs replenishment with these parameters.",
-    "erroToast": "Could not calculate safety stock: {{motivo}}",
-    "pagina": "Page {{atual}} of {{total}}"
-  },
   "receiving": {
     "title": "Receiving",
     "invoice": "Invoice",
@@ -242,27 +203,6 @@
     "darkMode": "Dark Mode",
     "lightMode": "Light Mode",
     "system": "System"
-  },
-  "backups": {
-    "titulo": "Backups",
-    "descricao": "Generate and download JSON copies of the operational tables.",
-    "gerar": "Generate backup now",
-    "gerando": "Generating...",
-    "avisoTitulo": "This is not a full database backup",
-    "avisoTexto": "The copy covers only 5 tables (stock positions, sorting events, receivings, batches and tasks). It contains operational data: download only if needed and store it securely. The download link is valid for 60 seconds.",
-    "parcialTitulo": "Partial backup: does not count as a complete backup",
-    "falhaGerarTitulo": "Could not generate the backup",
-    "sucessoGerado": "Backup generated successfully",
-    "colArquivo": "File",
-    "colData": "Created at",
-    "colTamanho": "Size",
-    "colAcoes": "Actions",
-    "baixar": "Download",
-    "baixarArquivo": "Download {{nome}}",
-    "falhaBaixar": "Could not download the backup: {{motivo}}",
-    "erroCarregar": "Error loading backups: {{motivo}}",
-    "vazioTitulo": "No backups generated",
-    "vazioDescricao": "Use the \"Generate backup now\" button to create the first one."
   },
   "auth": {
     "login": "Login",
@@ -386,38 +326,6 @@
       "amostragem": "Confirm the statistical sampling",
       "fotos": "Add an overall photo and a label photo"
     },
-    "listaSeparacao": {
-      "botao": "Generate pick list",
-      "titulo": "Generate pick list",
-      "descricao": "Creates one picking task per stock position for order {{codigo}}. Once generated, the list cannot be redone while the order has an open task.",
-      "estrategia": "How to choose stock",
-      "estrategias": {
-        "FIFO": "FIFO: oldest stock first",
-        "FEFO": "FEFO: first to expire first",
-        "LOCATION": "By location: follows position order"
-      },
-      "resumo": "{{produtos}} product(s) and {{unidades}} unit(s) to pick.",
-      "semItens": "This order has no items left to pick.",
-      "gerar": "Generate list",
-      "gerando": "Generating...",
-      "fechar": "Close",
-      "erro": "Could not generate the list: {{mensagem}}",
-      "completo": "Stock complete",
-      "parcial": "Insufficient stock",
-      "tarefasCriadas": "{{count}} picking task created",
-      "tarefasCriadas_other": "{{count}} picking tasks created",
-      "verPicking": "View picking tasks",
-      "semEstoqueTitulo": "No stock available",
-      "semEstoque": "None of the order items has stock in a position. No task was created.",
-      "faltantesTitulo": "Items with insufficient stock",
-      "faltante": "Short by {{quantidade}} units of {{produto}}",
-      "colProduto": "Product",
-      "colPosicao": "Position",
-      "colLote": "Lot",
-      "colValidade": "Expiry",
-      "colQuantidade": "Quantity",
-      "semPosicao": "No position"
-    },
     "picking": {
       "abrirScanner": "Open the barcode reader",
       "tituloScanner": "Scan the product code",
@@ -494,6 +402,38 @@
       "peso": "Weight",
       "embalagem": "Packaging",
       "volumes": "Volumes checked"
+    },
+    "listaSeparacao": {
+      "botao": "Generate pick list",
+      "titulo": "Generate pick list",
+      "descricao": "Creates one picking task per stock position for order {{codigo}}. Once generated, the list cannot be redone while the order has an open task.",
+      "estrategia": "How to choose stock",
+      "estrategias": {
+        "FIFO": "FIFO: oldest stock first",
+        "FEFO": "FEFO: first to expire first",
+        "LOCATION": "By location: follows position order"
+      },
+      "resumo": "{{produtos}} product(s) and {{unidades}} unit(s) to pick.",
+      "semItens": "This order has no items left to pick.",
+      "gerar": "Generate list",
+      "gerando": "Generating...",
+      "fechar": "Close",
+      "erro": "Could not generate the list: {{mensagem}}",
+      "completo": "Stock complete",
+      "parcial": "Insufficient stock",
+      "tarefasCriadas": "{{count}} picking task created",
+      "tarefasCriadas_other": "{{count}} picking tasks created",
+      "verPicking": "View picking tasks",
+      "semEstoqueTitulo": "No stock available",
+      "semEstoque": "None of the order items has stock in a position. No task was created.",
+      "faltantesTitulo": "Items with insufficient stock",
+      "faltante": "Short by {{quantidade}} units of {{produto}}",
+      "colProduto": "Product",
+      "colPosicao": "Position",
+      "colLote": "Lot",
+      "colValidade": "Expiry",
+      "colQuantidade": "Quantity",
+      "semPosicao": "No position"
     },
     "cotacaoFrete": {
       "aba": "Quote freight",
@@ -614,6 +554,97 @@
     "valorCreditoInvalido": "Enter a credit amount greater than zero.",
     "valorUnitario": "Unit price (BRL)"
   },
+  "movimentacao": {
+    "title": "Movements",
+    "inbound": "Inbound",
+    "outbound": "Outbound",
+    "transfers": "Transfers",
+    "history": "History",
+    "searchLabel": "Search movement",
+    "searchPlaceholder": "Search movement...",
+    "period": "Period",
+    "periodAll": "All",
+    "periodToday": "Today",
+    "periodWeek": "This week",
+    "periodMonth": "This month",
+    "loadError": "Could not load the movements.",
+    "types": {
+      "recebimento_nf": "Inbound (invoice)",
+      "conferencia": "Checking",
+      "triagem_inicio": "Sorting",
+      "triagem_fim": "Sorting completed",
+      "armazenamento": "Putaway",
+      "transferencia": "Transfer",
+      "reserva": "Reservation",
+      "separacao": "Picking",
+      "conferencia_expedicao": "Shipping check",
+      "carregamento": "Loading",
+      "saida_transporte": "Outbound (carrier)",
+      "entrega": "Delivery",
+      "devolucao": "Return",
+      "ajuste_estoque": "Adjustment"
+    }
+  },
+  "inventarioCiclico": {
+    "aceitar": {
+      "titulo": "Accept count",
+      "descricao": "System: {{sistema}} · Counted: {{contado}}. The position balance becomes {{contado}} ({{produto}}). The correction is recorded in Stock Adjustments and in the audit trail.",
+      "justificativa": "Justification *",
+      "placeholder": "E.g.: physically verified with the supervisor",
+      "aviso": "Minimum {{minimo}} characters. This changes stock and cannot be repeated.",
+      "confirmar": "Accept and adjust stock",
+      "botao": "Accept count",
+      "ajustado": "Adjusted",
+      "sucesso": "Stock adjusted",
+      "sucessoDesc": "The balance was corrected to the counted quantity."
+    }
+  },
+  "estoqueSeguranca": {
+    "titulo": "Safety Stock",
+    "descricao": "Safety stock and reorder point per product, with the suggested replenishment quantity.",
+    "parametros": "Calculation parameters",
+    "somenteLeitura": "Shows only products below the reorder point. Read-only: the reorder point is edited in the product record.",
+    "fatorLabel": "Safety factor (1 to 3)",
+    "leadTimeLabel": "Lead time (days, 0 to 365)",
+    "recalcular": "Recalculate",
+    "parametrosInvalidos": "Enter a factor between 1 and 3 and a whole lead time between 0 and 365.",
+    "avisoSemGiro": "{{count}} of {{total}} products have no monthly turnover set: the formula recommends no replenishment for them. Set the monthly turnover on the product to improve the recommendation.",
+    "statProdutos": "Products evaluated",
+    "statAbaixoSeguro": "Below safety stock",
+    "statAbaixoPonto": "Below reorder point",
+    "colSku": "SKU",
+    "colProduto": "Product",
+    "colSaldo": "On hand",
+    "colSeguranca": "Safety",
+    "colPonto": "Reorder point",
+    "colSugerida": "Suggested qty",
+    "abaixoSeguro": "Below safety",
+    "vazioTitulo": "No products below the reorder point",
+    "vazioDescricao": "No product needs replenishment with these parameters.",
+    "erroToast": "Could not calculate safety stock: {{motivo}}",
+    "pagina": "Page {{atual}} of {{total}}"
+  },
+  "backups": {
+    "titulo": "Backups",
+    "descricao": "Generate and download JSON copies of the operational tables.",
+    "gerar": "Generate backup now",
+    "gerando": "Generating...",
+    "avisoTitulo": "This is not a full database backup",
+    "avisoTexto": "The copy covers only 5 tables (stock positions, sorting events, receivings, batches and tasks). It contains operational data: download only if needed and store it securely. The download link is valid for 60 seconds.",
+    "parcialTitulo": "Partial backup: does not count as a complete backup",
+    "falhaGerarTitulo": "Could not generate the backup",
+    "sucessoGerado": "Backup generated successfully",
+    "colArquivo": "File",
+    "colData": "Created at",
+    "colTamanho": "Size",
+    "colAcoes": "Actions",
+    "baixar": "Download",
+    "baixarArquivo": "Download {{nome}}",
+    "falhaBaixar": "Could not download the backup: {{motivo}}",
+    "erroCarregar": "Error loading backups: {{motivo}}",
+    "vazioTitulo": "No backups generated",
+    "vazioDescricao": "Use the \"Generate backup now\" button to create the first one."
+  },
   "distribuicaoTarefas": {
     "operador": "Operator",
     "responsavel": "Assignee",
@@ -652,37 +683,6 @@
       "naoEncontrada": "The task no longer exists. Refresh the list.",
       "naoAceita": "The task was already started or finished, or no operator is available.",
       "generico": "Could not distribute the tasks. Try again."
-    }
-  },
-  "movimentacao": {
-    "title": "Movements",
-    "inbound": "Inbound",
-    "outbound": "Outbound",
-    "transfers": "Transfers",
-    "history": "History",
-    "searchLabel": "Search movement",
-    "searchPlaceholder": "Search movement...",
-    "period": "Period",
-    "periodAll": "All",
-    "periodToday": "Today",
-    "periodWeek": "This week",
-    "periodMonth": "This month",
-    "loadError": "Could not load the movements.",
-    "types": {
-      "recebimento_nf": "Inbound (invoice)",
-      "conferencia": "Checking",
-      "triagem_inicio": "Sorting",
-      "triagem_fim": "Sorting completed",
-      "armazenamento": "Putaway",
-      "transferencia": "Transfer",
-      "reserva": "Reservation",
-      "separacao": "Picking",
-      "conferencia_expedicao": "Shipping check",
-      "carregamento": "Loading",
-      "saida_transporte": "Outbound (carrier)",
-      "entrega": "Delivery",
-      "devolucao": "Return",
-      "ajuste_estoque": "Adjustment"
     }
   },
   "automacoes": {
@@ -774,5 +774,80 @@
       "fornecedorExcluido": "Supplier deleted",
       "fornecedorExcluirErro": "Could not delete the supplier"
     }
+  },
+  "triagemConclusao": {
+    "grupos": {
+      "titulo": "Rejection groups",
+      "descricao": "Up to {{max}} groups, each with quantity, reason, photo and destination.",
+      "adicionar": "Add group",
+      "remover": "Remove group {{grupo}}",
+      "grupo": "Group {{grupo}}",
+      "quantidade": "Quantity",
+      "motivo": "Reason",
+      "destino": "Destination",
+      "foto": "Photo",
+      "semFoto": "No photo",
+      "vazio": "No rejected pieces."
+    },
+    "motivos": {
+      "risco": "Scratch",
+      "mancha": "Stain",
+      "amassado": "Dent",
+      "quebrado": "Broken",
+      "faltando_pecas": "Missing parts",
+      "cor_diferente": "Wrong color",
+      "tamanho_incorreto": "Wrong size",
+      "rachadura": "Crack",
+      "rasgado_perfurado": "Torn or punctured",
+      "modelo_diferente": "Wrong model",
+      "ziper": "Zipper",
+      "embalagem": "Packaging",
+      "outro": "Other"
+    },
+    "destinos": {
+      "troca": "Exchange with supplier",
+      "conserto": "In-house repair"
+    },
+    "filas": {
+      "urgente": "Urgent",
+      "evento": "Event",
+      "diaria": "Daily",
+      "programada": "Scheduled"
+    },
+    "aprovadas": "Approved",
+    "reprovadas": "Rejected (sum of groups)",
+    "liberadas": "Released for customization",
+    "testeFuncional": {
+      "titulo": "Functional test",
+      "ok": "The product passed the functional test",
+      "obs": "How it was tested"
+    },
+    "relatorio": {
+      "titulo": "Final report",
+      "aprovadas": "Approved",
+      "reprovadas": "Rejected",
+      "troca": "For exchange",
+      "conserto": "For repair",
+      "liberadas": "Released",
+      "naoTriadas": "Not inspected"
+    },
+    "concluir": {
+      "aprovado": "Approve and release {{qtd}}",
+      "aprovado_parcial": "Partially approve and release {{qtd}}",
+      "reprovado": "Reject",
+      "falhou": "Could not finish the inspection"
+    },
+    "erros": {
+      "maxGrupos": "At most {{max}} rejection groups.",
+      "aprovadaInvalida": "Invalid approved quantity.",
+      "grupoSemQuantidade": "Enter the quantity of group {{grupo}}.",
+      "nadaInformado": "Enter approved pieces or a rejection group.",
+      "liberadaAcimaAprovada": "Released ({{liberada}}) exceeds approved ({{aprovada}}).",
+      "acimaRecebida": "Approved + rejected ({{total}}) exceeds received ({{recebida}})."
+    },
+    "repescar": "Re-inspect ({{n}}/{{max}})",
+    "repescagem": "Re-inspection {{n}}",
+    "repescagemAberta": "Re-inspection opened",
+    "repescagemFalhou": "Could not open the re-inspection"
   }
 }
