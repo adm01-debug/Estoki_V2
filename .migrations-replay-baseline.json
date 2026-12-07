@@ -1,5 +1,5 @@
 {
-  "total": 212,
+  "total": 270,
   "falhas": [
     "20240115000002_audit_logs.sql",
     "20240115000003_inventory_counts.sql",
@@ -33,7 +33,6 @@
     "20260712221844_1c79c221-9294-4335-8f50-b4681a2570d2.sql",
     "20260713102242_1ebdfcbc-00e4-4985-9d07-2623fca0aa82.sql",
     "20261126150000_PERF_indices_fk.sql",
-    "20261126180000_SEC_revoke_anon_dml.sql",
     "20261127090000_SEC_tenant_isolation_endurecer.sql",
     "20261127200000_WMS_entity_versions.sql",
     "20261127210000_PERF_entity_versions_indice_fk.sql",
