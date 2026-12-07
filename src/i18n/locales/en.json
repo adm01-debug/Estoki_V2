@@ -216,7 +216,17 @@
     "notifyColumn": "Notify",
     "notifyEmail": "Email",
     "notifyPush": "Push",
-    "notifyWithoutChannel": "Email and push are stored as preferences only: no delivery is implemented yet, so turning them on sends nothing."
+    "notifyWithoutChannel": "Email and push are stored as preferences only: no delivery is implemented yet, so turning them on sends nothing.",
+    "pedidosParadosNome": "Stalled orders alert",
+    "pedidosParadosDescricao": "Creates an alert for each order that has been pending, open or being picked for longer than the hour limit",
+    "pedidosParadosHoras": "Limit (hours)",
+    "pedidosParadosHorasInvalidas": "Enter a whole number of hours between 1 and 720",
+    "pedidosParadosNenhum": "No orders stalled for more than {{horas}}h",
+    "pedidosParadosJaAlertados": "The {{count}} stalled orders already had an open alert",
+    "pedidosParadosCriados": "{{count}} stalled order alerts created",
+    "pedidosParadosCriadosDescricao": "Orders over {{horas}}h: {{parados}} · Already alerted: {{jaAlertados}}",
+    "pedidosParadosErro": "Could not check stalled orders",
+    "verPedido": "View order"
   },
   "layout": {
     "anuncioNavegacao": "Navigated to {{pagina}}",

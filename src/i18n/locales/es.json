@@ -216,7 +216,17 @@
     "notifyColumn": "Notificar",
     "notifyEmail": "Correo",
     "notifyPush": "Push",
-    "notifyWithoutChannel": "Correo y push se guardan solo como preferencia: todavía no hay envío implementado, así que activarlos no envía nada."
+    "notifyWithoutChannel": "Correo y push se guardan solo como preferencia: todavía no hay envío implementado, así que activarlos no envía nada.",
+    "pedidosParadosNome": "Alerta de pedidos detenidos",
+    "pedidosParadosDescricao": "Genera una alerta por cada pedido pendiente, abierto o en preparación desde hace más tiempo que el límite de horas",
+    "pedidosParadosHoras": "Límite (horas)",
+    "pedidosParadosHorasInvalidas": "Indique un número entero de horas entre 1 y 720",
+    "pedidosParadosNenhum": "Ningún pedido detenido hace más de {{horas}}h",
+    "pedidosParadosJaAlertados": "Los {{count}} pedidos detenidos ya tenían una alerta abierta",
+    "pedidosParadosCriados": "{{count}} alertas de pedido detenido creadas",
+    "pedidosParadosCriadosDescricao": "Pedidos de más de {{horas}}h: {{parados}} · Ya alertados: {{jaAlertados}}",
+    "pedidosParadosErro": "No se pudo verificar los pedidos detenidos",
+    "verPedido": "Ver pedido"
   },
   "layout": {
     "anuncioNavegacao": "Navegó a {{pagina}}",

@@ -22,12 +22,22 @@ import { PageHeader } from "@/components/ui/page-header";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
+import { HorasLimiteInput } from "@/components/automacoes/HorasLimiteInput";
+import { useVerificarPedidosParados } from "@/hooks/useVerificarPedidosParados";
+import { HORAS_PADRAO, horasValidas } from "@/services/pedidosParadosService";
+import { mensagemParaUsuario } from "@/lib/edge/invoke";
 
 interface Workflow {
   id: string;
   nome: string;
   descricao: string;
-  tipo: "auto_block_vencido" | "alerta_estoque_baixo" | "aprovacao_movimentacao" | "resumo_diario";
+  tipo:
+    | "auto_block_vencido"
+    | "alerta_estoque_baixo"
+    | "aprovacao_movimentacao"
+    | "resumo_diario"
+    | "pedidos_parados";
   ativo: boolean;
   ultimaExecucao: string | null;
   config: Record<string, string | number | boolean | null>;
@@ -70,17 +80,35 @@ const defaultWorkflows: Workflow[] = [
     ultimaExecucao: null,
     config: { horario: "18:00" },
   },
+  {
+    // nome/descricao vêm de t("alerts.pedidosParados*") na renderização (textoDoWorkflow)
+    id: "pedidos-parados",
+    nome: "",
+    descricao: "",
+    tipo: "pedidos_parados",
+    ativo: true,
+    ultimaExecucao: null,
+    config: { horas_limite: HORAS_PADRAO },
+  },
 ];
 
 export default function Automacoes() {
   const { role, user, hasRole } = useAuth();
+  const { t } = useTranslation();
+  const verificarPedidosParados = useVerificarPedidosParados();
+  const [horasLimite, setHorasLimite] = useState(String(HORAS_PADRAO));
   const [workflows, setWorkflows] = useState<Workflow[]>(defaultWorkflows);
   const [executing, setExecuting] = useState<string | null>(null);
+
+  const textoDoWorkflow = (wf: Workflow) =>
+    wf.tipo === "pedidos_parados"
+      ? { nome: t("alerts.pedidosParadosNome"), descricao: t("alerts.pedidosParadosDescricao") }
+      : { nome: wf.nome, descricao: wf.descricao };
 
   const toggleWorkflow = (id: string) => {
     setWorkflows((prev) => prev.map((w) => (w.id === id ? { ...w, ativo: !w.ativo } : w)));
     const wf = workflows.find((w) => w.id === id);
-    toast.success(`${wf?.nome} ${wf?.ativo ? "desativado" : "ativado"}`);
+    toast.success(`${wf ? textoDoWorkflow(wf).nome : ""} ${wf?.ativo ? "desativado" : "ativado"}`);
   };
 
   const executeWorkflow = async (id: string) => {
@@ -153,6 +181,36 @@ export default function Automacoes() {
           break;
         }
 
+        case "pedidos_parados": {
+          const horas = Number(horasLimite);
+          if (!horasValidas(horas)) {
+            toast.error(t("alerts.pedidosParadosHorasInvalidas"));
+            return;
+          }
+          try {
+            const r = await verificarPedidosParados.mutateAsync(horas);
+            if (r.pedidos_parados === 0) {
+              toast.info(t("alerts.pedidosParadosNenhum", { horas }));
+            } else if (r.alertas_criados === 0) {
+              toast.info(t("alerts.pedidosParadosJaAlertados", { count: r.ja_alertados }));
+            } else {
+              toast.success(t("alerts.pedidosParadosCriados", { count: r.alertas_criados }), {
+                description: t("alerts.pedidosParadosCriadosDescricao", {
+                  horas,
+                  parados: r.pedidos_parados,
+                  jaAlertados: r.ja_alertados,
+                }),
+              });
+            }
+          } catch (erro) {
+            toast.error(t("alerts.pedidosParadosErro"), {
+              description: mensagemParaUsuario(erro),
+            });
+            return;
+          }
+          break;
+        }
+
         default:
           toast.info("Workflow configurado. Será executado conforme programado.");
       }
@@ -183,6 +241,8 @@ export default function Automacoes() {
         return Shield;
       case "resumo_diario":
         return Clock;
+      case "pedidos_parados":
+        return AlertTriangle;
       default:
         return Settings;
     }
@@ -198,6 +258,7 @@ export default function Automacoes() {
       <div className="space-y-4">
         {workflows.map((wf, index) => {
           const TypeIcon = getTypeIcon(wf.tipo);
+          const texto = textoDoWorkflow(wf);
           return (
             <motion.div
               key={wf.id}
@@ -220,7 +281,7 @@ export default function Automacoes() {
 
                     <div className="min-w-0 flex-1">
                       <div className="mb-1 flex items-center gap-2">
-                        <h3 className="font-bold text-foreground">{wf.nome}</h3>
+                        <h3 className="font-bold text-foreground">{texto.nome}</h3>
                         {getStatusIcon(wf)}
                         <Badge
                           variant="outline"
@@ -233,7 +294,16 @@ export default function Automacoes() {
                           {wf.ativo ? "Ativo" : "Inativo"}
                         </Badge>
                       </div>
-                      <p className="mb-3 text-sm text-muted-foreground">{wf.descricao}</p>
+                      <p className="mb-3 text-sm text-muted-foreground">{texto.descricao}</p>
+
+                      {wf.tipo === "pedidos_parados" && (
+                        <HorasLimiteInput
+                          id={`horas-${wf.id}`}
+                          valor={horasLimite}
+                          onChange={setHorasLimite}
+                          disabled={executing === wf.id}
+                        />
+                      )}
 
                       {wf.ultimaExecucao && (
                         <p className="text-xs text-muted-foreground/60">
@@ -258,7 +328,7 @@ export default function Automacoes() {
                         Executar
                       </Button>
                       <Switch
-                        aria-label={wf.nome}
+                        aria-label={texto.nome}
                         checked={wf.ativo}
                         onCheckedChange={() => toggleWorkflow(wf.id)}
                       />
