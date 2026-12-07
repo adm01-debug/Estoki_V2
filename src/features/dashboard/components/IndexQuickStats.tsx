@@ -28,6 +28,12 @@ export const IndexQuickStats = memo(function IndexQuickStats({
   totalTriagens,
   divergencias,
 }: Props) {
+  // Antes era o literal 98.4% com tooltip dizendo que vinha do tempo de triagem.
+  // O numero real que os dados da tela sustentam: triagens do dia sem divergencia.
+  const triagensComDivergencia = Math.min(divergencias, totalTriagens);
+  const eficiencia =
+    totalTriagens > 0 ? ((totalTriagens - triagensComDivergencia) / totalTriagens) * 100 : null;
+
   const stats = [
     {
       icon: CheckCircle2,
@@ -81,7 +87,9 @@ export const IndexQuickStats = memo(function IndexQuickStats({
                     <p className="text-[10px] font-bold tracking-wider text-primary uppercase">
                       Eficiência Operacional
                     </p>
-                    <p className="text-sm font-black text-foreground">98.4%</p>
+                    <p className="text-sm font-black text-foreground">
+                      {eficiencia === null ? "—" : `${eficiencia.toFixed(1)}%`}
+                    </p>
                   </div>
                 </div>
                 <div className="flex -space-x-2">
@@ -95,7 +103,11 @@ export const IndexQuickStats = memo(function IndexQuickStats({
               </div>
             </TooltipTrigger>
             <TooltipContent>
-              <p className="text-xs">Baseado no tempo médio de triagem e recebimento hoje.</p>
+              <p className="text-xs">
+                {eficiencia === null
+                  ? "Nenhuma triagem hoje: sem base para calcular."
+                  : `${totalTriagens - triagensComDivergencia} de ${totalTriagens} triagens do dia sem divergência.`}
+              </p>
             </TooltipContent>
           </Tooltip>
         )}

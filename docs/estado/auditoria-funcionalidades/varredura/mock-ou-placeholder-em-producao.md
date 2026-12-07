@@ -18,6 +18,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 46 vieram
 ### V2. AuditoriaEnterpriseViewer (UI admin) lista como 'Implementado' 9 arquivos que são wrappers mortos
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Desfecho:** resolvido antes desta PR: a tabela de `src/components/admin/AuditoriaEnterpriseViewer.tsx` ja aponta para os arquivos vivos (`EstoquePage.tsx`, `TriagemPage.tsx`, `RecebimentoPage.tsx`, `PickingPage.tsx`, `KPIsPage.tsx`, `ABCAnalysisPage.tsx`, `DemandForecastPage.tsx`) e o texto avisa que `Implementado` significa so que existe rota carregando o arquivo.
 - **Problema:** Tabela embutida no componente aponta para src/pages/Estoque.tsx, Triagem.tsx, Recebimento.tsx, ConferenciaRecebimento.tsx, picking/PickingPage.tsx, shipping/ShippingPage.tsx, KPIsOperacionais.tsx, CurvaABC.tsx, PrevisaoDemandaIA.tsx como implementação — todos re-exports de 2 linhas que nenhuma rota carrega. Relatório exibido ao dono induz manutenção no arquivo errado.
 - **O que falta:**
   - Tabela estática em AuditoriaEnterpriseViewer.tsx e em REPORTE_AUDITORIA_ENTERPRISE.md precisa ser corrigida ou removida para não citar 9 arquivos deletados como 'Implementado'
@@ -29,6 +30,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 46 vieram
 ### V3. Comando de voz da conferência é fake (setTimeout com '50 unidades')
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Desfecho:** resolvido antes desta PR: `ConferenciaRecebimento` usa `useSpeechRecognition` (hook real, linha 50) e o botao de microfone so aparece quando `vozSuportada`; o numero ditado vai para `handleVolumeChange`.
 - **Problema:** toggleVoice não usa reconhecimento de voz: dispara setTimeout de 2s com toast fixo 'Identificado: 50 unidades' e não altera nenhuma quantidade.
 - **O que falta:**
   - toggleVoice continua 100% fake, sem reconhecimento de voz real e sem alterar quantidadeConferida/volumes
@@ -39,6 +41,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 46 vieram
 ### V4. Dashboard inicial: 'Eficiência Operacional 98.4%' fixa com tooltip dizendo ser calculada
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Desfecho:** fechado nesta PR: `IndexQuickStats` calcula `(triagens - divergencias) / triagens` das contagens reais da tela, mostra `---` quando nao ha triagem no dia e o tooltip passou a dizer de onde vem o numero.
 - **Problema:** IndexQuickStats exibe literal 98.4% e o tooltip afirma 'Baseado no tempo médio de triagem e recebimento hoje'.
 - **O que falta:**
   - Calcular eficiência a partir de tempos reais de triagem/recebimento do dia ou remover o card e o tooltip enganoso
