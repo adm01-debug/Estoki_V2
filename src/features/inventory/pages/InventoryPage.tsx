@@ -8,11 +8,15 @@ import { Plus, Download, Clock } from "lucide-react";
 import { exportRowsToCSV } from "@/lib/export";
 import { InventoryStats } from "@/features/inventory/components/inventory-page/InventoryStats";
 import { InventoryActionCards } from "@/features/inventory/components/inventory-page/InventoryActionCards";
-import { InventorySessionList } from "@/features/inventory/components/inventory-page/InventorySessionList";
+import {
+  InventorySessionList,
+  type FiltroDivergencia,
+} from "@/features/inventory/components/inventory-page/InventorySessionList";
 
 export default function InventoryPage() {
   const { items, getAccuracy, getTotalVariance } = useInventoryCount();
   const [query, setQuery] = useState("");
+  const [filtro, setFiltro] = useState<FiltroDivergencia>("todos");
   const navigate = useNavigate();
 
   const accuracy = getAccuracy();
@@ -66,7 +70,13 @@ export default function InventoryPage() {
 
           <InventoryActionCards />
 
-          <InventorySessionList items={items} query={query} onQueryChange={setQuery} />
+          <InventorySessionList
+            items={items}
+            query={query}
+            onQueryChange={setQuery}
+            filtro={filtro}
+            onFiltroChange={setFiltro}
+          />
         </div>
       </PageTransition>
     </AppLayout>
