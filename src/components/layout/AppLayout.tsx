@@ -192,7 +192,7 @@ export function AppLayout({ children, title, showBack = false, rightAction }: Ap
             ref={mainRef}
             tabIndex={-1}
             className={cn(
-              "relative z-10 flex-1 scroll-mt-28 overflow-x-hidden transition-all duration-300 ease-in-out focus:outline-hidden",
+              "relative z-10 flex-1 scroll-mt-28 overflow-x-clip transition-all duration-300 ease-in-out focus:outline-hidden",
               mainPadding
             )}
             aria-label="Conteúdo principal"
