@@ -2,7 +2,7 @@
 
 [← índice](../README.md)
 
-Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **14 já foram resolvidos** (V2, V6, V8, V15, V16, V17, V18, V19, V22, V38, V39, V40, V44, V49) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **50**.
+Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **17 já foram resolvidos** (V2, V6, V8, V15, V16, V17, V18, V19, V22, V34, V35, V38, V39, V40, V44, V49, V58) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **47**.
 
 ### V1. 'Enviar agora' dos relatórios agendados manda um corpo que send-email-alert rejeita e mesmo assim marca como enviado
 
@@ -361,7 +361,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V34. /qualidade é só leitura: 'Nova Inspeção' e 'Ver Detalhes' sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — já estava resolvido no HEAD (F231); a varredura estava desatualizada e só os caracteres corrompidos foram corrigidos.
+- **Resolvido em:** src/pages/quality/QualityPage.tsx
 - **Problema:** useQualityControl expõe submitInspection, mas QualityPage usa só inspections; os botões não têm onClick. inspecoes_qualidade só recebe dados por scripts/seed-qualidade.cjs.
 - **O que falta:**
   - Botão 'Nova Inspeção' continua sem onClick e sem formulário
@@ -374,7 +375,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V35. /qualidade: 'Nova Inspeção' e 'Ver Detalhes' sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — já estava resolvido no HEAD (F231); a varredura estava desatualizada e só os caracteres corrompidos foram corrigidos.
+- **Resolvido em:** src/pages/quality/QualityPage.tsx
 - **Problema:** Os botões não têm onClick. O usuário espera registrar uma inspeção e ver o detalhe dela.
 - **O que falta:**
   - Não é possível registrar uma nova inspeção pela UI
@@ -624,7 +626,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V58. Qualidade: 'Nova Inspeção' e 'Ver Detalhes' sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — já estava resolvido no HEAD (F231); a varredura estava desatualizada e só os caracteres corrompidos foram corrigidos.
+- **Resolvido em:** src/pages/quality/QualityPage.tsx
 - **Problema:** O arquivo não tem nenhum onClick. Criar inspeção e abrir detalhe são inertes.
 - **O que falta:**
   - Botão 'Nova Inspeção' continua sem handler/dialog de criação
