@@ -287,8 +287,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V27. /formulario-triagem: 'Reportar ausente' só gera toast; HUD de precisão e XP fixos
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** onReportMissing só seta missingReported, que nunca é lido, e mostra o toast 'Alerta de Extravio Emitido': nenhum alerta é persistido. A barra 'Precisão' tem width 98% fixo. '+50 XP' e 'Combo x1.2' são literais, e o arquivo não concede XP.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — 'Reportar ausente' grava uma ocorrência de perda em `ocorrencias_perda`; a barra de Precisão é a fração real de volumes conferidos; o bônus de XP vem da RPC `adicionar_xp` e o Combo é derivado dessa precisão.
+- **Resolvido em:** src/features/quality/pages/FormularioTriagem.tsx
+- **Problema (histórico):** onReportMissing só seta missingReported, que nunca é lido, e mostra o toast 'Alerta de Extravio Emitido': nenhum alerta é persistido. A barra 'Precisão' tem width 98% fixo. '+50 XP' e 'Combo x1.2' são literais, e o arquivo não concede XP.
 - **O que falta:**
   - 'Reportar ausente' continua só emitindo toast, sem registrar alerta de extravio em tabela
   - Barra de precisão continua com largura fixa (98%), não calculada
@@ -300,8 +301,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V28. /formulario-triagem: 'Salvar Rascunho' inerte e 'Validar Parcial' sempre desabilitado
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** 'Salvar Rascunho' não tem onClick. 'Validar Parcial' tem disabled={!onValidarParcial}, e FormularioTriagem não passa onValidarParcial, então o botão fica sempre desabilitado. Takt time '0:42' e estimativa '08:15' são literais.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — 'Salvar Rascunho' grava o rascunho local (o autosave ficava só no debounce) e 'Validar Parcial' grava o rascunho e informa quantos itens do checklist estão conferidos sem fechar o laudo.
+- **Resolvido em:** src/features/quality/pages/FormularioTriagem.tsx, src/features/quality/components/formulario/TriagemHeaderCard.tsx
+- **Problema (histórico):** 'Salvar Rascunho' não tem onClick. 'Validar Parcial' tem disabled={!onValidarParcial}, e FormularioTriagem não passa onValidarParcial, então o botão fica sempre desabilitado. Takt time '0:42' e estimativa '08:15' são literais.
 - **O que falta:**
   - Nenhum caller passa onValidarParcial — botão permanece sempre desabilitado
   - Botão 'Salvar Rascunho' continua sem onClick
