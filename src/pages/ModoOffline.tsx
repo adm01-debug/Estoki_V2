@@ -173,7 +173,7 @@ export default function ModoOffline() {
       <SEO
         title="Modo Offline"
         description="Gerencie dados para uso sem internet."
-        path="/offline"
+        path="/modo-offline"
       />
       <BasePageTemplate
         title="Modo Offline"

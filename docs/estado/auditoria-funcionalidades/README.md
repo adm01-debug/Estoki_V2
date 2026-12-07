@@ -172,12 +172,12 @@ Desde 20/11, **181 itens foram resolvidos** e **40 regrediram**. A lista está e
 | [Edge Functions que acessam tabela inexistente](varredura/edge-function-tabela-inexistente.md)                | 56        | 14                      |
 | [Hooks, services e componentes não ligados à UI](varredura/hook-ou-service-sem-uso.md)                        | 42        | 6                       |
 | [Mock ou placeholder em código de produção](varredura/mock-ou-placeholder-em-producao.md)                     | 31        | 16                      |
-| [Páginas órfãs (nenhuma rota carrega)](varredura/pagina-orfa.md)                                              | 7         | 26                      |
+| [Páginas órfãs (nenhuma rota carrega)](varredura/pagina-orfa.md)                                              | 5         | 26                      |
 | [Edge Functions stub (só ecoam a entrada)](varredura/edge-function-stub-ou-eco.md)                            | 32        | 0                       |
 | [Integrações simuladas sem modo real](varredura/integracao-simulada-sem-modo-real.md)                         | 21        | 5                       |
 | [Automações sem agendamento ou com cron quebrado](varredura/automacao-sem-agendamento.md)                     | 17        | 4                       |
 | [Dados simulados apresentados como reais](varredura/dado-simulado-math-random.md)                             | 9         | 9                       |
-| [Rotas quebradas ou sem destino](varredura/rota-sem-destino-ou-quebrada.md)                                   | 7         | 11                      |
+| [Rotas quebradas ou sem destino](varredura/rota-sem-destino-ou-quebrada.md)                                   | 1         | 11                      |
 | [Páginas em src/features não roteadas](varredura/feature-nao-roteada.md)                                      | 14        | 0                       |
 | [Edge Functions sem chamador esperadas pela UI](varredura/edge-function-sem-chamador-mas-esperada-pela-ui.md) | 11        | 0                       |
 | [Tabelas sem consumidor](varredura/tabela-sem-consumidor.md)                                                  | 8         | 3                       |

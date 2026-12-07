@@ -367,7 +367,7 @@ function TaskBar({ label, value, color }: { label: string; value: number; color:
     <>
       <SEO
         title="Dashboard Operacional"
-        path="/operacional"
+        path="/monitor"
         description="Visão executiva das operações do armazém com KPIs em tempo real."
       />
       <div className="flex items-center gap-3">

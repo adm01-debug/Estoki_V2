@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,8 @@ const SPEC = openapiDoc as Record<string, unknown>;
 export default function ApiPortalPage() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const specUrlRef = useRef<string | null>(null);
+  // Sem isto, CDN bloqueado/offline deixava o card vazio sem nenhuma explicacao.
+  const [erroCdn, setErroCdn] = useState(false);
 
   useEffect(() => {
     if (!document.querySelector(`link[href="${SWAGGER_CSS}"]`)) {
@@ -58,6 +60,7 @@ export default function ApiPortalPage() {
     script.src = SWAGGER_JS;
     script.async = true;
     script.onload = () => boot(specUrl);
+    script.onerror = () => setErroCdn(true);
     document.body.appendChild(script);
     return () => URL.revokeObjectURL(specUrl);
   }, []);
@@ -118,7 +121,16 @@ export default function ApiPortalPage() {
           <CardTitle>Referência interativa</CardTitle>
         </CardHeader>
         <CardContent>
-          <div ref={containerRef} className="swagger-ui-host rounded bg-background" />
+          {erroCdn ? (
+            <div role="alert" className="rounded border border-destructive/40 bg-destructive/5 p-4 text-sm">
+              <p className="font-semibold">Não foi possível carregar o Swagger UI (CDN indisponível).</p>
+              <p className="mt-1 text-muted-foreground">
+                Use "openapi.json" acima para baixar o contrato e abri-lo no editor.
+              </p>
+            </div>
+          ) : (
+            <div ref={containerRef} className="swagger-ui-host rounded bg-background" />
+          )}
         </CardContent>
       </Card>
     </div>

@@ -7,6 +7,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 33 vieram
 ### V1. Pasta src/components/ia: PrevisaoDemandaIA duplicada e morta
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Desfecho:** ENCERRADO em 07/12: `src/components/ia/PrevisaoDemandaIA.tsx` removido (zero importadores, confirmado por grep). A previsao por IA continua viva na rota: `DemandForecastPage.tsx:76` usa `useDemandForecast()`, que chama a edge `previsao-demanda` com os dados de entrada — o componente morto era subconjunto dela.
 - **Problema:** src/components/ia/PrevisaoDemandaIA.tsx (203 l) chama aiInvoke('previsao-demanda'), mas a rota /previsao-demanda carrega src/features/analytics/pages/DemandForecastPage.tsx (cuja função também se chama PrevisaoDemandaIA). O componente da pasta ia não é importado.
 - **O que falta:**
   - components/ia/PrevisaoDemandaIA.tsx continua sem nenhum importador
@@ -18,6 +19,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 33 vieram
 ### V2. Pasta src/components/movimentacao não usada pela tela /movimentacao
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Desfecho:** PRESERVADO. `src/pages/Movimentacao.tsx` (roteada) cobre o fluxo inteiro inline; os 4 componentes sao implementacao alternativa sem consumidor. Nao foram ligados porque isso exigiria reescrever a pagina (churn alto, risco de regressao) e nao foram apagados porque sao trabalho de outro agente sem equivalente byte a byte.
 - **Problema:** MovimentacaoDetalhesForm, MovimentacaoHistorico, MovimentacaoTipoSelector e movimentacaoHelpers não são importados; src/pages/Movimentacao.tsx (241 l) implementa tudo inline e não importa nenhum deles.
 - **O que falta:**
   - Os 4 arquivos de components/movimentacao continuam sem nenhum importador
@@ -29,6 +31,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 33 vieram
 ### V3. Pasta src/components/onboarding: tour duplicado e morto
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Desfecho:** PRESERVADO. `components/common/OnboardingTour` executa o tour via AppLayout; `components/onboarding/OnboardingTour.tsx` e a variante com Provider/contexto (`useOnboardingTour`), sem consumidor. Mantida.
 - **Problema:** src/components/onboarding/OnboardingTour.tsx (201 l, OnboardingTourProvider/useOnboardingTour) não é importado; o AppLayout carrega src/components/common/OnboardingTour.
 - **O que falta:**
   - components/onboarding/OnboardingTour.tsx (OnboardingTourProvider/useOnboardingTour) continua sem importador
@@ -39,6 +42,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 33 vieram
 ### V4. Pasta src/components/wms (18 componentes WMS) não usada por nenhuma página roteada
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Desfecho:** PRESERVADO - biblioteca de apresentacao (componentes por props). Ligar os 18 exigiria criar telas novas (escopo de feature, nao de correcao) e apaga-los perderia trabalho de outro agente.
 - **Problema:** BarcodeDisplay, BatchInfo, BinGrid, CarrierLogo, CycleCountCard, ExpirationWarning, InventoryCard, LocationPicker, PackingSlip, PickList, ProductCard, PutawayList, QualityStatus, ReorderAlert, SerialNumber, ShipmentTracker, StockLevelIndicator, WarehouseMap — 0 de 18 alcançados a partir de main.tsx. São componentes de apresentação por props (ex.: WarehouseMapProps), sem acesso a dados.
 - **O que falta:**
   - 0 de 18 componentes de components/wms alcançados a partir de qualquer rota
@@ -49,6 +53,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 33 vieram
 ### V5. /admin/api sem item de menu
 
 - **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Desfecho:** ENCERRADO (ja estava na main antes desta rodada): `src/components/layout/sidebar/sidebarNavData.ts:308` tem `{ path: "/admin/api", icon: Code2, label: "Portal de APIs" }`. O documento estava desatualizado.
 - **Problema:** A rota existe (admin only), mas nenhum menu ou link do app aponta para /admin/api.
 - **O que falta:**
   - Nenhuma entrada de menu/link leva a /admin/api
@@ -59,6 +64,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 33 vieram
 ### V6. Pastas de UI genérica inteiras sem uso: display, feedback, navigation, a11y; data 19/20 e forms 45/46 mortos
 
 - **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Desfecho:** PRESERVADO - biblioteca de UI. `a11y/SkipLinks` ja esta ligado em `AppLayout`; `display`, `feedback` e `navigation` seguem sem consumidor por falta de tela, nao por defeito.
 - **Problema:** display (14: StatCard, Timeline, QRCode...), feedback (11: Alert, Banner, Confetti, EmptyState, ErrorState...), navigation (6: Wizard, Stepper, Spotlight, Navbar...), a11y (6: SkipLinks, FocusTrap, LiveRegion...) com 0 alcançáveis. Em data só VirtualizedTable é usado (DataGrid, PivotTable, TreeTable, EditableTable, DataImporter, BulkActionsBar... mortos); em forms só OTPInput (CPFInput, CNPJInput, CEPInput, CurrencyInput, SignaturePad, RichTextEditor... mortos). Em ui, 46 de 83 arquivos não são
 - **O que falta:**
   - display, feedback, navigation seguem sem consumidor realmente alcançável a partir de rota; só a11y (via SkipLinks/AppLayout) corrigiu um dos quatro
@@ -70,6 +76,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 33 vieram
 ### V7. Pastas de componentes inteiras sem página roteada: maps, print, dnd, versioning, filters, export, search, camera, kpi, user
 
 - **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Desfecho:** PRESERVADO - biblioteca. `dnd/Sortable` (Relatorios), `versioning/VersionHistory` (ProdutoDetailDialog) e `filters/SavedFiltersDropdown` (6 paginas) ja estao ligados a rotas; `maps`, `print`, `export`, `search`, `camera`, `kpi`, `user` seguem sem tela que os use.
 - **Problema:** 0 arquivos alcançados em: maps (MapCluster/Container/Marker/Popup/Route), print (PrintButton/Footer/Header/Layout/Preview), dnd (Draggable/Droppable/KanbanBoard/Sortable/DragHandle — /kanban usa outro), versioning (VersionHistory), filters (FilterBar, SavedFiltersDropdown), export (ExportButton), search (AdvancedSearch), camera (PhotoCapture), kpi (KPICard/KPIGrid), user (UserMenu).
 - **O que falta:**
   - maps, print, export, search, camera, kpi, user continuam 100% mortos

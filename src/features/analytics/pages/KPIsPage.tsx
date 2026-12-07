@@ -160,7 +160,7 @@ export default function KPIsOperacionais() {
     <>
       <SEO
         title="KPIs Operacionais"
-        path="/kpis"
+        path="/kpis-operacionais"
         description="Indicadores operacionais em tempo real: ocupação, precisão e produtividade."
       />
       <AppLayout>

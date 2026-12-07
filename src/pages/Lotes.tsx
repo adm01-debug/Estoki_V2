@@ -2,6 +2,7 @@ import { SavedFiltersDropdown } from "@/components/filters/SavedFiltersDropdown"
 import { useApplyDefaultSavedFilter } from "@/hooks/useSavedFilters";
 import { LotesCharts } from "@/components/charts/WMSModuleCharts";
 import { useCallback, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { SEO } from "@/components/common/SEO";
@@ -63,7 +64,9 @@ async function fetchLotes() {
 }
 
 export default function LotesPage() {
-  const [search, setSearch] = useState("");
+  // O scanner le um lote e chega em /lotes?lote=<id>; sem ler o parametro a busca vinha vazia.
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get("lote") ?? "");
   const [statusFilter, setStatusFilter] = useState("todos");
 
   const filtrosAtuais = useMemo(() => ({ search, status: statusFilter }), [search, statusFilter]);
@@ -94,6 +97,7 @@ export default function LotesPage() {
     const result = lotes.filter((l) => {
       const matchSearch =
         !search ||
+        l.id === search ||
         l.numero_lote.toLowerCase().includes(search.toLowerCase()) ||
         l.produtos?.nome?.toLowerCase().includes(search.toLowerCase()) ||
         l.fornecedor?.toLowerCase().includes(search.toLowerCase());

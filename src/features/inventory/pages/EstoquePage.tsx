@@ -189,12 +189,19 @@ export default function EstoquePage() {
   }, [safePositions]);
 
   const [searchParams] = useSearchParams();
+  const posicaoParam = searchParams.get("posicao") ?? "";
   const [filters, setFilters] = useState<Filters>({
     status: ["livre", "ocupado", "reservado", "bloqueado"],
     ruas: [],
     niveis: [],
-    search: searchParams.get("posicao") ?? "",
+    search: posicaoParam,
   });
+
+  // Scanner -> /estoque?posicao=X com a pagina ja montada mantinha o filtro antigo.
+  useEffect(() => {
+    if (!posicaoParam) return;
+    setFilters((prev) => (prev.search === posicaoParam ? prev : { ...prev, search: posicaoParam }));
+  }, [posicaoParam]);
 
   // Initialize filters when streets/levels are loaded
   const [initialized, setInitialized] = useState(false);
