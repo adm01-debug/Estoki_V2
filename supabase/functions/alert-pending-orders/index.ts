@@ -6,6 +6,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
 import {
   FONTE_PEDIDO_PARADO,
+  lerCorpoOpcional,
   montarAlertasPedidosParados,
   type PedidoParado,
 } from "../_shared/pedidosParados.ts";
@@ -36,8 +37,10 @@ serve(async (req) => {
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
   try {
-    // Cron chama sem corpo: corpo vazio vale o default (24h).
-    const raw = await req.json().catch(() => ({}));
+    // Cron chama sem corpo: só corpo VAZIO vale o default (24h); JSON malformado é 422.
+    const corpo = lerCorpoOpcional(await req.text());
+    if (!corpo.ok) return semValidacao(req, { body: ["JSON inválido"] }, "Dados inválidos");
+    const raw = corpo.valor;
     const parsed = AlertPendingOrdersSchema.safeParse(raw);
     if (!parsed.success) {
       return semValidacao(req, parsed.error.flatten().fieldErrors, "Dados inválidos");
@@ -54,6 +57,8 @@ serve(async (req) => {
       .from("orders")
       .select("id, codigo, cliente_nome, status, created_at, data_prometida, tenant_id")
       .in("status", STATUS_PARADOS)
+      // Sem tenant o alerta nasceria invisível (RESTRICTIVE tenant_isolation em alertas_historico).
+      .not("tenant_id", "is", null)
       .lt("created_at", limite)
       .order("created_at", { ascending: true })
       .limit(LIMITE_PEDIDOS);

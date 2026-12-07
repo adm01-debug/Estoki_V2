@@ -31,6 +31,19 @@ export interface AlertaPedidoParado {
   dados_contexto: Record<string, unknown>;
 }
 
+/**
+ * Lê o corpo opcional do POST: vazio (cron) vale `{}`; JSON malformado NÃO vira default
+ * silencioso — `ok: false` para o chamador responder 422.
+ */
+export function lerCorpoOpcional(texto: string): { ok: true; valor: unknown } | { ok: false } {
+  if (texto.trim() === "") return { ok: true, valor: {} };
+  try {
+    return { ok: true, valor: JSON.parse(texto) };
+  } catch {
+    return { ok: false };
+  }
+}
+
 export function horasParado(criadoEm: string, agora: number = Date.now()): number {
   return Math.floor((agora - new Date(criadoEm).getTime()) / 3_600_000);
 }

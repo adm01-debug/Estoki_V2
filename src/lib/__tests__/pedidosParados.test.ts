@@ -3,6 +3,7 @@ import {
   FONTE_PEDIDO_PARADO,
   HORAS_CRITICO,
   horasParado,
+  lerCorpoOpcional,
   montarAlertasPedidosParados,
   severidadeDoPedido,
   type PedidoParado,
@@ -84,5 +85,24 @@ describe("regra de pedidos parados (alert-pending-orders)", () => {
       alertas: [],
       jaAlertados: 0,
     });
+  });
+});
+
+describe("lerCorpoOpcional (corpo do POST de alert-pending-orders)", () => {
+  it("corpo vazio ou só espaços vale {} (chamada do cron)", () => {
+    expect(lerCorpoOpcional("")).toEqual({ ok: true, valor: {} });
+    expect(lerCorpoOpcional("  \n")).toEqual({ ok: true, valor: {} });
+  });
+
+  it("JSON válido é devolvido como veio", () => {
+    expect(lerCorpoOpcional('{"hours_threshold":48}')).toEqual({
+      ok: true,
+      valor: { hours_threshold: 48 },
+    });
+  });
+
+  it("JSON malformado não vira default silencioso", () => {
+    expect(lerCorpoOpcional('{"hours_threshold":')).toEqual({ ok: false });
+    expect(lerCorpoOpcional("abc")).toEqual({ ok: false });
   });
 });

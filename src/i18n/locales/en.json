@@ -218,7 +218,7 @@
     "notifyPush": "Push",
     "notifyWithoutChannel": "Email and push are stored as preferences only: no delivery is implemented yet, so turning them on sends nothing.",
     "pedidosParadosNome": "Stalled orders alert",
-    "pedidosParadosDescricao": "Creates an alert for each order that has been pending, open or being picked for longer than the hour limit",
+    "pedidosParadosDescricao": "Creates an alert for each order that has been pending or being picked for longer than the hour limit",
     "pedidosParadosHoras": "Limit (hours)",
     "pedidosParadosHorasInvalidas": "Enter a whole number of hours between 1 and 720",
     "pedidosParadosNenhum": "No orders stalled for more than {{horas}}h",
