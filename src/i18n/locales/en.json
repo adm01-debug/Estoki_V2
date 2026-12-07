@@ -1,5 +1,11 @@
 {
   "common": {
+    "produtoBusca": {
+      "placeholder": "Select product...",
+      "buscar": "Search by name or SKU...",
+      "vazio": "No product found",
+      "erro": "Error searching products"
+    },
     "loading": "Loading...",
     "save": "Save",
     "cancel": "Cancel",
@@ -35,6 +41,20 @@
     "justification": "Justification",
     "justificationPlaceholder": "Describe the reason for the rejection",
     "reject": "Reject"
+  },
+  "inventarioCiclico": {
+    "aceitar": {
+      "titulo": "Accept count",
+      "descricao": "System: {{sistema}} · Counted: {{contado}}. The position balance becomes {{contado}} ({{produto}}). The correction is recorded in Stock Adjustments and in the audit trail.",
+      "justificativa": "Justification *",
+      "placeholder": "E.g.: physically verified with the supervisor",
+      "aviso": "Minimum {{minimo}} characters. This changes stock and cannot be repeated.",
+      "confirmar": "Accept and adjust stock",
+      "botao": "Accept count",
+      "ajustado": "Adjusted",
+      "sucesso": "Stock adjusted",
+      "sucessoDesc": "The balance was corrected to the counted quantity."
+    }
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -147,6 +167,31 @@
     "maxStock": "Max Stock",
     "reorderPoint": "Reorder Point"
   },
+  "estoqueSeguranca": {
+    "titulo": "Safety Stock",
+    "descricao": "Safety stock and reorder point per product, with the suggested replenishment quantity.",
+    "parametros": "Calculation parameters",
+    "somenteLeitura": "Shows only products below the reorder point. Read-only: the reorder point is edited in the product record.",
+    "fatorLabel": "Safety factor (1 to 3)",
+    "leadTimeLabel": "Lead time (days, 0 to 365)",
+    "recalcular": "Recalculate",
+    "parametrosInvalidos": "Enter a factor between 1 and 3 and a whole lead time between 0 and 365.",
+    "avisoSemGiro": "{{count}} of {{total}} products have no monthly turnover set: the formula recommends no replenishment for them. Set the monthly turnover on the product to improve the recommendation.",
+    "statProdutos": "Products evaluated",
+    "statAbaixoSeguro": "Below safety stock",
+    "statAbaixoPonto": "Below reorder point",
+    "colSku": "SKU",
+    "colProduto": "Product",
+    "colSaldo": "On hand",
+    "colSeguranca": "Safety",
+    "colPonto": "Reorder point",
+    "colSugerida": "Suggested qty",
+    "abaixoSeguro": "Below safety",
+    "vazioTitulo": "No products below the reorder point",
+    "vazioDescricao": "No product needs replenishment with these parameters.",
+    "erroToast": "Could not calculate safety stock: {{motivo}}",
+    "pagina": "Page {{atual}} of {{total}}"
+  },
   "receiving": {
     "title": "Receiving",
     "invoice": "Invoice",
@@ -193,6 +238,27 @@
     "lightMode": "Light Mode",
     "system": "System"
   },
+  "backups": {
+    "titulo": "Backups",
+    "descricao": "Generate and download JSON copies of the operational tables.",
+    "gerar": "Generate backup now",
+    "gerando": "Generating...",
+    "avisoTitulo": "This is not a full database backup",
+    "avisoTexto": "The copy covers only 5 tables (stock positions, sorting events, receivings, batches and tasks). It contains operational data: download only if needed and store it securely. The download link is valid for 60 seconds.",
+    "parcialTitulo": "Partial backup: does not count as a complete backup",
+    "falhaGerarTitulo": "Could not generate the backup",
+    "sucessoGerado": "Backup generated successfully",
+    "colArquivo": "File",
+    "colData": "Created at",
+    "colTamanho": "Size",
+    "colAcoes": "Actions",
+    "baixar": "Download",
+    "baixarArquivo": "Download {{nome}}",
+    "falhaBaixar": "Could not download the backup: {{motivo}}",
+    "erroCarregar": "Error loading backups: {{motivo}}",
+    "vazioTitulo": "No backups generated",
+    "vazioDescricao": "Use the \"Generate backup now\" button to create the first one."
+  },
   "auth": {
     "login": "Login",
     "register": "Register",
@@ -210,7 +276,17 @@
     "notifyColumn": "Notify",
     "notifyEmail": "Email",
     "notifyPush": "Push",
-    "notifyWithoutChannel": "Email and push are stored as preferences only: no delivery is implemented yet, so turning them on sends nothing."
+    "notifyWithoutChannel": "Email and push are stored as preferences only: no delivery is implemented yet, so turning them on sends nothing.",
+    "pedidosParadosNome": "Stalled orders alert",
+    "pedidosParadosDescricao": "Creates an alert for each order that has been pending or being picked for longer than the hour limit",
+    "pedidosParadosHoras": "Limit (hours)",
+    "pedidosParadosHorasInvalidas": "Enter a whole number of hours between 1 and 720",
+    "pedidosParadosNenhum": "No orders stalled for more than {{horas}}h",
+    "pedidosParadosJaAlertados": "The {{count}} stalled orders already had an open alert",
+    "pedidosParadosCriados": "{{count}} stalled order alerts created",
+    "pedidosParadosCriadosDescricao": "Orders over {{horas}}h: {{parados}} · Already alerted: {{jaAlertados}}",
+    "pedidosParadosErro": "Could not check stalled orders",
+    "verPedido": "View order"
   },
   "layout": {
     "anuncioNavegacao": "Navigated to {{pagina}}",
@@ -303,6 +379,38 @@
       "amostragem": "Confirm the statistical sampling",
       "fotos": "Add an overall photo and a label photo"
     },
+    "listaSeparacao": {
+      "botao": "Generate pick list",
+      "titulo": "Generate pick list",
+      "descricao": "Creates one picking task per stock position for order {{codigo}}. Once generated, the list cannot be redone while the order has an open task.",
+      "estrategia": "How to choose stock",
+      "estrategias": {
+        "FIFO": "FIFO: oldest stock first",
+        "FEFO": "FEFO: first to expire first",
+        "LOCATION": "By location: follows position order"
+      },
+      "resumo": "{{produtos}} product(s) and {{unidades}} unit(s) to pick.",
+      "semItens": "This order has no items left to pick.",
+      "gerar": "Generate list",
+      "gerando": "Generating...",
+      "fechar": "Close",
+      "erro": "Could not generate the list: {{mensagem}}",
+      "completo": "Stock complete",
+      "parcial": "Insufficient stock",
+      "tarefasCriadas": "{{count}} picking task created",
+      "tarefasCriadas_other": "{{count}} picking tasks created",
+      "verPicking": "View picking tasks",
+      "semEstoqueTitulo": "No stock available",
+      "semEstoque": "None of the order items has stock in a position. No task was created.",
+      "faltantesTitulo": "Items with insufficient stock",
+      "faltante": "Short by {{quantidade}} units of {{produto}}",
+      "colProduto": "Product",
+      "colPosicao": "Position",
+      "colLote": "Lot",
+      "colValidade": "Expiry",
+      "colQuantidade": "Quantity",
+      "semPosicao": "No position"
+    },
     "picking": {
       "abrirScanner": "Open the barcode reader",
       "tituloScanner": "Scan the product code",
@@ -323,6 +431,44 @@
         "bloqueada": "Blocked",
         "cancelada": "Cancelled",
         "atrasada": "Overdue"
+      },
+      "excecao": {
+        "cancelar": {
+          "titulo": "Cancel picking task",
+          "descricao": "The task for {{produto}} leaves the queue and will not come back on its own.",
+          "confirmar": "Cancel task"
+        },
+        "pular": {
+          "titulo": "Skip item",
+          "descricao": "{{produto}} could not be picked. The task stays blocked until a supervisor resolves it.",
+          "confirmar": "Skip item"
+        },
+        "motivoObrigatorio": "Reason (required)",
+        "motivoOpcional": "Reason (optional)",
+        "motivoCurto": "Enter at least {{min}} characters.",
+        "voltar": "Back",
+        "botaoPular": "Skip item",
+        "botaoCancelar": "Cancel task",
+        "toastCancelada": "Task cancelled.",
+        "toastPulada": "Item skipped. The task is now blocked for the supervisor.",
+        "erroCancelar": "Error cancelling task: {{mensagem}}",
+        "erroPular": "Error skipping item: {{mensagem}}"
+      },
+      "rota": {
+        "abrir": "Pick route",
+        "titulo": "Optimized pick route",
+        "descricao": "Select the orders in the batch and see the shortest picking order in the warehouse.",
+        "vazio": "No pending or picking orders.",
+        "calcular": "Calculate route ({{n}})",
+        "fechar": "Close",
+        "erro": "Could not calculate the route: {{mensagem}}",
+        "resumo": "{{itens}} items in {{posicoes}} locations. Distance {{base}} → {{otimizada}} ({{pct}}% shorter).",
+        "semEndereco": "{{n}} item(s) with no stock in a location were left out of the route.",
+        "colSeq": "#",
+        "colPosicao": "Location",
+        "colProduto": "Product",
+        "colQtd": "Qty",
+        "colPedido": "Order"
       }
     },
     "rascunho": {
@@ -341,6 +487,29 @@
       "peso": "Weight",
       "embalagem": "Packaging",
       "volumes": "Volumes checked"
+    },
+    "cotacaoFrete": {
+      "aba": "Quote freight",
+      "descricao": "SEDEX and PAC quotes from Correios. Prices only appear when the real integration is configured.",
+      "cotar": "Get quote",
+      "invalido": "Enter 8-digit ZIP codes and weight and dimensions greater than zero.",
+      "erro": "Could not get the freight quote: {{mensagem}}",
+      "simuladoTitulo": "Correios integration not configured",
+      "simuladoDescricao": "The server has no Correios credentials and would return illustrative values. Set CORREIOS_USER and CORREIOS_TOKEN to get real quotes.",
+      "semServico": "No service available for this route.",
+      "colServico": "Service",
+      "colPreco": "Price",
+      "colPrazo": "Lead time",
+      "prazoDias_one": "{{count}} business day",
+      "prazoDias_other": "{{count}} business days",
+      "campo": {
+        "origin_zip": "Origin ZIP",
+        "destination_zip": "Destination ZIP",
+        "weight": "Weight (kg)",
+        "length": "Length (cm)",
+        "width": "Width (cm)",
+        "height": "Height (cm)"
+      }
     }
   },
   "experiencia": {
@@ -431,6 +600,46 @@
     "valorCreditoInvalido": "Enter a credit amount greater than zero.",
     "valorUnitario": "Unit price (BRL)"
   },
+  "distribuicaoTarefas": {
+    "operador": "Operator",
+    "responsavel": "Assignee",
+    "semOperador": "Unassigned",
+    "atribuirA": "Assign to",
+    "atribuirLabel": "Assign task to an operator",
+    "selecione": "Select the operator",
+    "carregandoOperadores": "Loading operators...",
+    "operadoresErro": "Could not load the operators.",
+    "tentarNovamente": "Try again",
+    "nenhumOperador": "No operators registered in this tenant.",
+    "cargaItem": "{{nome}} ({{carga}} open)",
+    "filtroOperador": "Filter by operator",
+    "filtroTodos": "All operators",
+    "distribuir": {
+      "botao": "Distribute automatically",
+      "titulo": "Distribute tasks automatically",
+      "descricao": "Pending tasks with no operator are assigned to the operator with the fewest open tasks.",
+      "limite": "Maximum number of tasks",
+      "limiteAjuda": "From {{min}} to {{max}} tasks. All go to the same operator.",
+      "resumo_one": "{{count}} pending task with no operator in the current list.",
+      "resumo_other": "{{count}} pending tasks with no operator in the current list.",
+      "resumoZero": "No pending tasks without an operator in the current list.",
+      "confirmar": "Distribute",
+      "cancelar": "Cancel"
+    },
+    "sucesso": {
+      "atribuida": "Task assigned to the operator.",
+      "distribuidas_one": "{{count}} task assigned.",
+      "distribuidas_other": "{{count}} tasks assigned.",
+      "nenhuma": "No pending tasks to distribute."
+    },
+    "erro": {
+      "limite": "Enter an amount between {{min}} and {{max}}.",
+      "semPermissao": "Only supervisors or administrators distribute tasks.",
+      "naoEncontrada": "The task no longer exists. Refresh the list.",
+      "naoAceita": "The task was already started or finished, or no operator is available.",
+      "generico": "Could not distribute the tasks. Try again."
+    }
+  },
   "movimentacao": {
     "title": "Movements",
     "inbound": "Inbound",
@@ -460,6 +669,15 @@
       "entrega": "Delivery",
       "devolucao": "Return",
       "ajuste_estoque": "Adjustment"
+    }
+  },
+  "automacoes": {
+    "http": {
+      "semDado": "no HTTP result in the last 6 h",
+      "semResposta": "no response",
+      "codigo": "HTTP {{codigo}}",
+      "falhas": "{{count}} of {{total}} runs failed (6 h)",
+      "recuperado": "back to normal · {{count}} of {{total}} failed (6 h)"
     }
   },
   "compras": {

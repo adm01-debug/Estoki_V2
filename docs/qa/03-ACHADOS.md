@@ -5183,6 +5183,8 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Impacto no negócio:** Nao quebra producao hoje, mas e a causa dos achados de divergencia (dois caminhos de reset, dois QueryClient, tres guardas): qualquer correcao futura tem chance de ser aplicada no arquivo errado - e um agente ou dev pode reativar o PermissionGuard que colide de cache com o usePermission.
 - **Correção sugerida:** Apagar, em um PR de chore separado: src/hooks/useRefreshToken.ts, src/lib/queryClient.ts, src/guards/PermissionGuard.tsx, src/hooks/usePermission.ts, src/guards/AuthGuard.tsx, src/guards/RoleGuard.tsx, src/hoc/withAuth.tsx (ajustando src/guards/index.ts), authService.signIn e AuthContext.signUp. Decidir com o dono se /auth/verify-email e /unauthorized devem ganhar uso real ou sair das rotas.
 
+- **Status:** resolvido — a maior parte da lista já tinha saído da `main` (`src/lib/queryClient.ts`, `src/guards/PermissionGuard.tsx`, `src/hooks/usePermission.ts`, `src/guards/AuthGuard.tsx`, `src/guards/RoleGuard.tsx`, `src/hoc/withAuth.tsx` não existem mais; não há `src/guards/index.ts`). Removidos neste PR o que restava: `src/hooks/useRefreshToken.ts` (zero importadores), `authService.signIn` (o login vivo é `AuthContext.signIn`, usado em `Auth.tsx:46` e `auth/Login.tsx:39`), `AuthContext.signUp` (nenhum consumidor — a tela diz "contate o administrador") e `ROUTES.UNAUTHORIZED`, que apontava para uma rota sem nenhuma origem de navegação. **Preservados de propósito**: `/auth/verify-email` e `/unauthorized` continuam como rotas — os dois são destinos públicos legítimos (link de confirmação e fallback de acesso negado), só a constante morta saiu. O `tenant_slug` do signUp era lido pelo trigger `attach_user_to_default_tenant` (migration `20261202144000`), que continua parametrizado no banco: se um dia o cadastro voltar pela UI, basta o metadado.
+
 ## F408 — Código morto na jornada: três artefatos de expedição sem nenhum consumidor
 
 - **Camada:** Expedicao · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** RASTREADO
@@ -5520,3 +5522,51 @@ O typecheck também não alcança: `package.json` -> `"typecheck": "tsc --noEmit
 - **Armadilha:** Nem todos os 230 selects sao problema: muitos tem .eq() por id e retornam uma linha. A medida de impacto esta nos casos citados em locais, nao no numero agregado.
 
 - **Status:** resolvido — em `main` (`9eb729a0`) ja tinham saido 6 dos 10 locais (`src/lib/queryClient.ts`, `src/guards/PermissionGuard.tsx`, `src/hooks/usePermission.ts`, `src/guards/AuthGuard.tsx`, `src/guards/RoleGuard.tsx`, `src/hoc/withAuth.tsx`) e `ROUTES.UNAUTHORIZED` sairam em PRs anteriores. Os 3 restantes saem nesta PR: `src/hooks/useRefreshToken.ts` (zero importacoes), `authService.signIn` (zero chamadores — o login real usa `supabase.auth.signInWithPassword` direto em `AuthContext.tsx`) e `AuthContext.signUp` (zero chamadores — nao ha UI de cadastro, `Auth.tsx:233` manda "contate o administrador"). **Preservado de proposito:** `/auth/verify-email` (`src/pages/auth/VerifyEmail.tsx`) — nao e codigo morto, e a tela de aviso pos-cadastro que o fluxo de confirmacao por email do Supabase usa, e `/unauthorized` continua roteada para o caso de link antigo. Verificado: `tsc --noEmit` limpo, `eslint` 0 erros, `prettier --check` limpo, `i18n-hardcoded` sem regressao.
+
+## F730 — Crons internos: reorder-check nunca rodou (gateway verify_jwt) e relatórios dão 500 por falta de RESEND_API_KEY
+
+- **Camada:** backend · **Severidade:** Alta · **Confiança:** confirmado · **Verificação:** EXECUTADO
+- **Evidência:** Medido em produção em 07/12/2026. `net._http_response` das últimas 48h tinha 12× 200, 10× 500 e 4× 401, enquanto `cron.job_run_details` mostrava 0 falhas (o `net.http_post` devolve id e o job fica verde). Chamando cada função de cron pelo mesmo caminho do `pg_cron` (`net.http_post` com `x-cron-secret` da Vault): `alert-expiration` 200, `stock-alert` 200, `calculate-kpis` 200, `produtos-sync` 200, `reorder-check` **401** `{"code":"UNAUTHORIZED_NO_AUTH_HEADER"}` e `relatorios-agendados-enviar` **500** com `send-email-alert 503: Email service not configured`.
+- **Locais (2):** `supabase/functions/reorder-check/index.ts:11`, `supabase/functions/send-email-alert/index.ts:43`
+- **Causa raiz:** (1) `reorder-check` está deployada em produção com `version=25` de 07/12 00:32 e `verify_jwt=true`; o gateway recusa a chamada sem `Authorization` **antes** de o código rodar, então a guarda `exigirSessaoOuCron` (que aceitaria o `x-cron-secret`) nunca é avaliada. O `supabase/config.toml:33-34` já diz `verify_jwt = false`, mas o deploy não foi refeito. (2) `relatorios-agendados-enviar` roda certo e chama `send-email-alert`, que devolve 503 porque `RESEND_API_KEY` não existe nos secrets do projeto (12 secrets, nenhum de e-mail).
+- **Impacto no negócio:** O alerta de reposição nunca rodou pelo cron — nenhuma sugestão de compra nasceu dele (`reorder_suggestions` tem 2 linhas, ambas com `tenant_id` NULL, anteriores ao F711). Os relatórios agendados nunca saíram por e-mail ao cliente.
+- **Correção sugerida:** Redeployar `reorder-check` a partir da `main` (a config já está certa). Para o e-mail, cadastrar `RESEND_API_KEY` no projeto e trocar o remetente `onboarding@resend.dev` (sandbox do Resend, que só entrega para o dono da conta) por um domínio verificado.
+- **Armadilha:** `cron.job_run_details.status = 'succeeded'` não prova que a função respondeu 200 — só que o `net.http_post` foi enfileirado. A saúde real está em `net._http_response`, que é o que a F716 passou a mostrar em `/admin/automacoes`.
+
+- **Status:** aberto — a correção de código já está na `main` (`supabase/config.toml`); falta o redeploy da edge (teto de 100 funções do plano) e o secret de e-mail, que são ações no painel.
+
+## F731 — Histórico de migrations à frente do repositório (11 migrations aplicadas de branches não mergeadas)
+
+- **Camada:** processo · **Severidade:** Média · **Confiança:** confirmado · **Verificação:** EXECUTADO
+- **Evidência:** `supabase_migrations.schema_migrations` tem 190 versões; `20261207170000` (F712) até `20261207270000` (F723) **não existem** em `origin/main` — `git ls-tree -r --name-only origin/main -- supabase/migrations` só acha até `20261207160000` (F711). As 11 vieram de branches abertas (`claude/fix-kpis-sem-agendamento-*`, `claude/feat-pedidos-compra-*`, `claude/fix-saude-crons-http-*`, `claude/fix-versionamento-produto-*`, `claude/fix-triagem-finalizar-*`, `claude/fix-posicao-status-saldo-*`, `claude/feat-rota-qualidade-*`, `claude/feat-inventario-aceitar-contagem-*`, `claude/fix-filtros-salvos-schema-*`, `claude/fix-realtime-publicacao-*`) e foram aplicadas via Management API antes do merge, com `statements` gravado como texto livre em vez do SQL executado.
+- **Locais (1):** `supabase/migrations/`
+- **Causa raiz:** Aplicação manual pelo painel/API em vez do caminho de migration do repo. Como o replay do CI roda em Postgres limpo, ele não detecta o desvio — só comparar `schema_migrations` com a `main` detecta.
+- **Impacto no negócio:** Um `supabase db reset` ou um ambiente novo não reproduz o banco de produção; e um objeto aplicado por engano não pode ser revertido pelo histórico, porque não há registro do que foi executado.
+- **Correção sugerida:** Antes de mergear cada branch, conferir que o arquivo da migration está na PR; e rodar periodicamente a comparação `schema_migrations` × `migrations/` da `main`.
+- **Armadilha:** "Está aplicada" e "está versionada" são fatos diferentes. Verificar por `to_regprocedure`/`information_schema` a cada migration — foi assim que a F343 (registrada e **ausente**) apareceu.
+
+- **Status:** aberto — as 11 estão de fato aplicadas e corretas (verificado objeto por objeto); o que falta é o arquivo entrar na `main`, o que acontece quando as PRs #711, #712, #714–#717, #720, #721, #722, #726 e #727 forem mergeadas.
+
+## F343 — `dashboard_agregados` ausente em produção e com defeito de enum
+
+- **Camada:** banco · **Severidade:** Alta · **Confiança:** confirmado · **Verificação:** EXECUTADO
+- **Evidência:** `to_regprocedure('public.dashboard_agregados(integer,integer)')` = `null` em 07/12/2026, com a versão `20261206090000` já registrada em `schema_migrations`. Ao aplicar a migration, o Postgres devolveu `22P02: invalid input value for enum status_posicao: "indefinido"` na linha 33 da função.
+- **Locais (1):** `supabase/migrations/20261206090000_F343_dashboard_agregados.sql:61`
+- **Causa raiz:** Duas falhas somadas: (1) a migration foi marcada como aplicada sem ter criado a função; (2) `COALESCE(status, 'indefinido')` — `posicoes_estoque.status` é `NOT NULL` (enum `status_posicao`), então o fallback é código morto, e o Postgres resolve o literal do enum antes de avaliar o `COALESCE`, derrubando a função inteira.
+- **Impacto no negócio:** A página inicial e o `/dashboard` fazem `throw` quando a RPC falha (`src/hooks/useDashboard.ts:150-154`), então o usuário abria o sistema numa tela vazia.
+- **Correção sugerida:** `status::text` no lugar do `COALESCE`. Aplicado em produção e a função devolve os painéis: PP1 10%, PP3 5%, `distribuicao_status` livre 161 / ocupado 3, 5 itens parados somando R$ 31.580.
+- **Armadilha:** O erro só aparece ao **executar** a função, não ao criá-la — `CREATE FUNCTION` valida só a sintaxe. Testar cada RPC nova com uma chamada real.
+
+- **Status:** resolvido — PR #742 (correção na migration) e PR #718 (versiona a F343); produção já com a função funcionando.
+
+## F732 — `saved_filters`: colunas do app presentes, mas o tipo gerado no repositório está desatualizado
+
+- **Camada:** tipos · **Severidade:** Baixa · **Confiança:** confirmado · **Verificação:** EXECUTADO
+- **Evidência:** Produção tem `entity_type, name, filters, is_default, is_shared, description, icon, color, usage_count, last_used_at`, mais `uq_saved_filters_user_entity_name`, `idx_saved_filters_user_entity` e a policy "Users can read shared saved filters" — a F722 está aplicada. `src/integrations/supabase/types.ts` na `main` ainda descreve a tabela antiga; é o que a PR #726 corrige.
+- **Locais (1):** `src/integrations/supabase/types.ts`
+- **Causa raiz:** Os tipos gerados não foram regerados depois da migration.
+- **Impacto no negócio:** `useSavedFilters.ts` compila contra a forma errada; o TypeScript não protege os 6 ecras que usam filtro salvo.
+- **Correção sugerida:** Mergear a PR #726 (só tipos, sem DDL).
+- **Armadilha:** A migration registrar o efeito no banco não basta — o `types.ts` precisa ser regerado junto.
+
+- **Status:** aberto — PR #726 pronta (só tipos); produção já correta.

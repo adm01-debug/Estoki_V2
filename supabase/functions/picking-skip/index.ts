@@ -12,9 +12,12 @@ serve(async (req) => {
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
   try {
     const raw = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+    // A RPC valida `auth.uid()` (e o tenant): com service_role ela sempre respondia
+    // "Nao autenticado". O client leva o JWT de quem chamou.
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } },
     );
     const { data: resultado, error } = await supabase.rpc("pular_item_picking", {
       p_tarefa_id: raw?.tarefa_id ?? null,

@@ -1,5 +1,11 @@
 {
   "common": {
+    "produtoBusca": {
+      "placeholder": "Seleccione el producto...",
+      "buscar": "Buscar por nombre o SKU...",
+      "vazio": "Ningún producto encontrado",
+      "erro": "Error al buscar productos"
+    },
     "loading": "Cargando...",
     "save": "Guardar",
     "cancel": "Cancelar",
@@ -35,6 +41,20 @@
     "justification": "Justificación",
     "justificationPlaceholder": "Describa el motivo del rechazo",
     "reject": "Rechazar"
+  },
+  "inventarioCiclico": {
+    "aceitar": {
+      "titulo": "Aceptar conteo",
+      "descricao": "Sistema: {{sistema}} · Contado: {{contado}}. El saldo de la posición pasa a ser {{contado}} ({{produto}}). La corrección queda registrada en Ajustes de Stock y en la auditoría.",
+      "justificativa": "Justificación *",
+      "placeholder": "Ej.: verificado físicamente con el supervisor",
+      "aviso": "Mínimo {{minimo}} caracteres. Esta acción modifica el stock y no se puede repetir.",
+      "confirmar": "Aceptar y ajustar stock",
+      "botao": "Aceptar conteo",
+      "ajustado": "Ajustado",
+      "sucesso": "Stock ajustado",
+      "sucessoDesc": "El saldo se corrigió a la cantidad contada."
+    }
   },
   "nav": {
     "dashboard": "Panel",
@@ -147,6 +167,31 @@
     "maxStock": "Stock Máximo",
     "reorderPoint": "Punto de Pedido"
   },
+  "estoqueSeguranca": {
+    "titulo": "Stock de Seguridad",
+    "descricao": "Stock de seguridad y punto de pedido por producto, con la cantidad sugerida de reposición.",
+    "parametros": "Parámetros del cálculo",
+    "somenteLeitura": "Muestra solo los productos bajo el punto de pedido. Solo lectura: el punto de pedido se edita en el registro del producto.",
+    "fatorLabel": "Factor de seguridad (1 a 3)",
+    "leadTimeLabel": "Lead time (días, 0 a 365)",
+    "recalcular": "Recalcular",
+    "parametrosInvalidos": "Indique un factor entre 1 y 3 y un lead time entero entre 0 y 365.",
+    "avisoSemGiro": "{{count}} de {{total}} productos no tienen rotación mensual registrada: para ellos la fórmula no recomienda reposición. Registre la rotación mensual en el producto para mejorar la recomendación.",
+    "statProdutos": "Productos evaluados",
+    "statAbaixoSeguro": "Bajo el stock de seguridad",
+    "statAbaixoPonto": "Bajo el punto de pedido",
+    "colSku": "SKU",
+    "colProduto": "Producto",
+    "colSaldo": "Saldo",
+    "colSeguranca": "Seguridad",
+    "colPonto": "Punto de pedido",
+    "colSugerida": "Cant. sugerida",
+    "abaixoSeguro": "Bajo la seguridad",
+    "vazioTitulo": "Ningún producto bajo el punto de pedido",
+    "vazioDescricao": "Ningún producto necesita reposición con estos parámetros.",
+    "erroToast": "No se pudo calcular el stock de seguridad: {{motivo}}",
+    "pagina": "Página {{atual}} de {{total}}"
+  },
   "receiving": {
     "title": "Recepción",
     "invoice": "Factura",
@@ -193,6 +238,27 @@
     "lightMode": "Modo Claro",
     "system": "Sistema"
   },
+  "backups": {
+    "titulo": "Copias de seguridad",
+    "descricao": "Genere y descargue copias JSON de las tablas operativas.",
+    "gerar": "Generar copia ahora",
+    "gerando": "Generando...",
+    "avisoTitulo": "No es una copia de seguridad de toda la base",
+    "avisoTexto": "La copia cubre solo 5 tablas (posiciones de stock, eventos de clasificación, recepciones, lotes y tareas). Contiene datos operativos: descárguela solo si es necesario y guárdela de forma segura. El enlace de descarga vale 60 segundos.",
+    "parcialTitulo": "Copia parcial: no cuenta como copia completa",
+    "falhaGerarTitulo": "No se pudo generar la copia",
+    "sucessoGerado": "Copia generada con éxito",
+    "colArquivo": "Archivo",
+    "colData": "Creado el",
+    "colTamanho": "Tamaño",
+    "colAcoes": "Acciones",
+    "baixar": "Descargar",
+    "baixarArquivo": "Descargar {{nome}}",
+    "falhaBaixar": "No se pudo descargar la copia: {{motivo}}",
+    "erroCarregar": "Error al cargar las copias: {{motivo}}",
+    "vazioTitulo": "Ninguna copia generada",
+    "vazioDescricao": "Use el botón \"Generar copia ahora\" para crear la primera."
+  },
   "auth": {
     "login": "Iniciar sesión",
     "register": "Registrarse",
@@ -210,7 +276,17 @@
     "notifyColumn": "Notificar",
     "notifyEmail": "Correo",
     "notifyPush": "Push",
-    "notifyWithoutChannel": "Correo y push se guardan solo como preferencia: todavía no hay envío implementado, así que activarlos no envía nada."
+    "notifyWithoutChannel": "Correo y push se guardan solo como preferencia: todavía no hay envío implementado, así que activarlos no envía nada.",
+    "pedidosParadosNome": "Alerta de pedidos detenidos",
+    "pedidosParadosDescricao": "Genera una alerta por cada pedido pendiente o en preparación desde hace más tiempo que el límite de horas",
+    "pedidosParadosHoras": "Límite (horas)",
+    "pedidosParadosHorasInvalidas": "Indique un número entero de horas entre 1 y 720",
+    "pedidosParadosNenhum": "Ningún pedido detenido hace más de {{horas}}h",
+    "pedidosParadosJaAlertados": "Los {{count}} pedidos detenidos ya tenían una alerta abierta",
+    "pedidosParadosCriados": "{{count}} alertas de pedido detenido creadas",
+    "pedidosParadosCriadosDescricao": "Pedidos de más de {{horas}}h: {{parados}} · Ya alertados: {{jaAlertados}}",
+    "pedidosParadosErro": "No se pudo verificar los pedidos detenidos",
+    "verPedido": "Ver pedido"
   },
   "layout": {
     "anuncioNavegacao": "Navegó a {{pagina}}",
@@ -303,6 +379,38 @@
       "amostragem": "Confirmar el muestreo estadístico",
       "fotos": "Agregar foto general y foto de la etiqueta"
     },
+    "listaSeparacao": {
+      "botao": "Generar lista de picking",
+      "titulo": "Generar lista de picking",
+      "descricao": "Crea una tarea de picking por posición de stock para el pedido {{codigo}}. Una vez generada, la lista no se puede rehacer mientras haya una tarea abierta del pedido.",
+      "estrategia": "Cómo elegir el saldo",
+      "estrategias": {
+        "FIFO": "FIFO: el saldo más antiguo primero",
+        "FEFO": "FEFO: el que vence primero",
+        "LOCATION": "Por ubicación: sigue el orden de las posiciones"
+      },
+      "resumo": "{{produtos}} producto(s) y {{unidades}} unidad(es) por preparar.",
+      "semItens": "Este pedido no tiene artículos pendientes de picking.",
+      "gerar": "Generar lista",
+      "gerando": "Generando...",
+      "fechar": "Cerrar",
+      "erro": "No se pudo generar la lista: {{mensagem}}",
+      "completo": "Stock completo",
+      "parcial": "Stock insuficiente",
+      "tarefasCriadas": "{{count}} tarea de picking creada",
+      "tarefasCriadas_other": "{{count}} tareas de picking creadas",
+      "verPicking": "Ver tareas de picking",
+      "semEstoqueTitulo": "Sin stock disponible",
+      "semEstoque": "Ningún artículo del pedido tiene saldo en una posición. No se creó ninguna tarea.",
+      "faltantesTitulo": "Artículos con saldo insuficiente",
+      "faltante": "Faltan {{quantidade}} un. de {{produto}}",
+      "colProduto": "Producto",
+      "colPosicao": "Posición",
+      "colLote": "Lote",
+      "colValidade": "Vencimiento",
+      "colQuantidade": "Cantidad",
+      "semPosicao": "Sin posición"
+    },
     "picking": {
       "abrirScanner": "Abrir el lector de códigos",
       "tituloScanner": "Leer el código del producto",
@@ -323,6 +431,44 @@
         "bloqueada": "Bloqueada",
         "cancelada": "Cancelada",
         "atrasada": "Retrasada"
+      },
+      "excecao": {
+        "cancelar": {
+          "titulo": "Cancelar tarea de picking",
+          "descricao": "La tarea de {{produto}} sale de la cola y no vuelve sola.",
+          "confirmar": "Cancelar tarea"
+        },
+        "pular": {
+          "titulo": "Omitir ítem",
+          "descricao": "{{produto}} no se pudo recoger. La tarea queda bloqueada hasta que el supervisor la resuelva.",
+          "confirmar": "Omitir ítem"
+        },
+        "motivoObrigatorio": "Motivo (obligatorio)",
+        "motivoOpcional": "Motivo (opcional)",
+        "motivoCurto": "Ingrese al menos {{min}} caracteres.",
+        "voltar": "Volver",
+        "botaoPular": "Omitir ítem",
+        "botaoCancelar": "Cancelar tarea",
+        "toastCancelada": "Tarea cancelada.",
+        "toastPulada": "Ítem omitido. La tarea quedó bloqueada para el supervisor.",
+        "erroCancelar": "Error al cancelar la tarea: {{mensagem}}",
+        "erroPular": "Error al omitir el ítem: {{mensagem}}"
+      },
+      "rota": {
+        "abrir": "Ruta de picking",
+        "titulo": "Ruta de picking optimizada",
+        "descricao": "Seleccione los pedidos del lote y vea el orden de recogida por el camino más corto en el almacén.",
+        "vazio": "Ningún pedido pendiente o en preparación.",
+        "calcular": "Calcular ruta ({{n}})",
+        "fechar": "Cerrar",
+        "erro": "No se pudo calcular la ruta: {{mensagem}}",
+        "resumo": "{{itens}} ítems en {{posicoes}} posiciones. Distancia {{base}} → {{otimizada}} ({{pct}}% menor).",
+        "semEndereco": "{{n}} ítem(s) sin saldo en una posición quedaron fuera de la ruta.",
+        "colSeq": "#",
+        "colPosicao": "Posición",
+        "colProduto": "Producto",
+        "colQtd": "Cant.",
+        "colPedido": "Pedido"
       }
     },
     "rascunho": {
@@ -341,6 +487,29 @@
       "peso": "Peso",
       "embalagem": "Embalaje",
       "volumes": "Bultos verificados"
+    },
+    "cotacaoFrete": {
+      "aba": "Cotizar flete",
+      "descricao": "Cotización de SEDEX y PAC por Correios. Los precios solo aparecen cuando la integración real está configurada.",
+      "cotar": "Cotizar",
+      "invalido": "Ingrese códigos postales de 8 dígitos, peso y dimensiones mayores que cero.",
+      "erro": "No se pudo cotizar el flete: {{mensagem}}",
+      "simuladoTitulo": "Integración de Correios no configurada",
+      "simuladoDescricao": "El servidor no tiene las credenciales de Correios y devolvería valores ilustrativos. Configure CORREIOS_USER y CORREIOS_TOKEN para cotizar de verdad.",
+      "semServico": "Ningún servicio disponible para esta ruta.",
+      "colServico": "Servicio",
+      "colPreco": "Precio",
+      "colPrazo": "Plazo",
+      "prazoDias_one": "{{count}} día hábil",
+      "prazoDias_other": "{{count}} días hábiles",
+      "campo": {
+        "origin_zip": "CP de origen",
+        "destination_zip": "CP de destino",
+        "weight": "Peso (kg)",
+        "length": "Largo (cm)",
+        "width": "Ancho (cm)",
+        "height": "Alto (cm)"
+      }
     }
   },
   "experiencia": {
@@ -431,6 +600,46 @@
     "valorCreditoInvalido": "Ingrese un valor de crédito mayor que cero.",
     "valorUnitario": "Valor unitario (BRL)"
   },
+  "distribuicaoTarefas": {
+    "operador": "Operador",
+    "responsavel": "Responsable",
+    "semOperador": "Sin operador",
+    "atribuirA": "Asignar a",
+    "atribuirLabel": "Asignar tarea a un operador",
+    "selecione": "Seleccione el operador",
+    "carregandoOperadores": "Cargando operadores...",
+    "operadoresErro": "No se pudieron cargar los operadores.",
+    "tentarNovamente": "Reintentar",
+    "nenhumOperador": "No hay operadores registrados en este tenant.",
+    "cargaItem": "{{nome}} ({{carga}} abiertas)",
+    "filtroOperador": "Filtrar por operador",
+    "filtroTodos": "Todos los operadores",
+    "distribuir": {
+      "botao": "Distribuir automáticamente",
+      "titulo": "Distribuir tareas automáticamente",
+      "descricao": "Las tareas pendientes sin operador se asignan al operador con menos tareas abiertas.",
+      "limite": "Cantidad máxima de tareas",
+      "limiteAjuda": "De {{min}} a {{max}} tareas. Todas van al mismo operador.",
+      "resumo_one": "{{count}} tarea pendiente sin operador en la lista actual.",
+      "resumo_other": "{{count}} tareas pendientes sin operador en la lista actual.",
+      "resumoZero": "Ninguna tarea pendiente sin operador en la lista actual.",
+      "confirmar": "Distribuir",
+      "cancelar": "Cancelar"
+    },
+    "sucesso": {
+      "atribuida": "Tarea asignada al operador.",
+      "distribuidas_one": "{{count}} tarea asignada.",
+      "distribuidas_other": "{{count}} tareas asignadas.",
+      "nenhuma": "No hay tareas pendientes para distribuir."
+    },
+    "erro": {
+      "limite": "Ingrese una cantidad entre {{min}} y {{max}}.",
+      "semPermissao": "Solo supervisor o administrador distribuye tareas.",
+      "naoEncontrada": "La tarea ya no existe. Actualice la lista.",
+      "naoAceita": "La tarea ya fue iniciada o concluida, o no hay operador disponible.",
+      "generico": "No se pudieron distribuir las tareas. Inténtelo de nuevo."
+    }
+  },
   "movimentacao": {
     "title": "Movimientos",
     "inbound": "Entradas",
@@ -460,6 +669,15 @@
       "entrega": "Entrega",
       "devolucao": "Devolución",
       "ajuste_estoque": "Ajuste"
+    }
+  },
+  "automacoes": {
+    "http": {
+      "semDado": "sin resultado HTTP en las últimas 6 h",
+      "semResposta": "sin respuesta",
+      "codigo": "HTTP {{codigo}}",
+      "falhas": "{{count}} de {{total}} ejecuciones fallaron (6 h)",
+      "recuperado": "volvió a la normalidad · {{count}} de {{total}} fallaron (6 h)"
     }
   },
   "compras": {

@@ -140,41 +140,61 @@ describe("movimentacaoService", () => {
     ).rejects.toThrow("rpc-fail");
   });
 
-  it("registrar sem lote usa a chave de conflito da UNIQUE de estoque_posicao", async () => {
-    const upsert = vi.fn().mockResolvedValue({ error: null });
-    const insertRastreamento = vi.fn().mockResolvedValue({ error: null });
-    (supabase.from as any).mockImplementation((table: string) => {
-      if (table === "posicoes_estoque") {
-        return {
-          select: vi.fn().mockReturnValue({
-            eq: vi.fn().mockReturnValue({
-              maybeSingle: vi.fn().mockResolvedValue({ data: { id: "pos-1" } }),
-            }),
-          }),
-        };
-      }
-      if (table === "estoque_posicao") return { upsert };
-      return { insert: insertRastreamento };
-    });
+  it("registrar sem lote delega a aritmetica do saldo para a RPC F707", async () => {
+    (supabase.rpc as any).mockResolvedValue({ error: null });
+    (supabase.from as any).mockImplementation(() => ({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          maybeSingle: vi.fn().mockResolvedValue({ data: { id: "pos-1" } }),
+        }),
+      }),
+    }));
 
     await movimentacaoService.registrar({
       tipo: "armazenamento",
       produto_id: "p1",
       to_posicao_id: "pos-1",
       quantidade: 4,
+      descricao: "entrada",
       operador_id: "u1",
     } as any);
 
-    // A UNIQUE de estoque_posicao e (posicao_id, produto_id, lote_id) NULLS NOT DISTINCT;
-    // qualquer outra chave aqui faz o upsert falhar em producao com 42P10.
-    expect(upsert).toHaveBeenCalledWith(
+    // O upsert que ficava aqui gravava `quantidade` em vez de somar: entrada de 4
+    // numa posicao que tinha saldo zerava a diferenca. A soma agora e do banco.
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "registrar_movimentacao_produto",
       expect.objectContaining({
-        produto_id: "p1",
-        posicao_id: "pos-1",
-        lote_id: null,
-        quantidade: 4,
+        p_produto_id: "p1",
+        p_quantidade: 4,
+        p_tipo: "armazenamento",
+        p_posicao_destino: "pos-1",
+        p_posicao_origem: null,
+      })
+    );
+  });
+
+  it("registrar sem lote usa a posicao de origem quando a saida informa localizacao", async () => {
+    (supabase.rpc as any).mockResolvedValue({ error: null });
+    (supabase.from as any).mockImplementation(() => ({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          maybeSingle: vi.fn().mockResolvedValue({ data: { id: "pos-9" } }),
+        }),
       }),
-      { onConflict: "posicao_id,produto_id,lote_id" }
+    }));
+
+    await movimentacaoService.registrar({
+      tipo: "separacao",
+      produto_id: "p1",
+      localizacao: "A-01-01",
+      quantidade: 2,
+      descricao: "saida",
+      operador_id: "u1",
+    } as any);
+
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "registrar_movimentacao_produto",
+      expect.objectContaining({ p_tipo: "separacao", p_posicao_destino: "pos-9", p_quantidade: 2 })
     );
   });
 });

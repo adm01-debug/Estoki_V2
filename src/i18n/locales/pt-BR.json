@@ -1,5 +1,11 @@
 {
   "common": {
+    "produtoBusca": {
+      "placeholder": "Selecione o produto...",
+      "buscar": "Buscar por nome ou SKU...",
+      "vazio": "Nenhum produto encontrado",
+      "erro": "Erro ao buscar produtos"
+    },
     "loading": "Carregando...",
     "save": "Salvar",
     "cancel": "Cancelar",
@@ -37,6 +43,20 @@
     "justification": "Justificativa",
     "justificationPlaceholder": "Descreva o motivo da recusa",
     "reject": "Recusar"
+  },
+  "inventarioCiclico": {
+    "aceitar": {
+      "titulo": "Aceitar contagem",
+      "descricao": "Sistema: {{sistema}} · Contado: {{contado}}. O saldo da posição passa a ser {{contado}} ({{produto}}). A correção fica registrada em Ajustes de Estoque e na auditoria.",
+      "justificativa": "Justificativa *",
+      "placeholder": "Ex.: conferido fisicamente com o supervisor",
+      "aviso": "Mínimo de {{minimo}} caracteres. Esta ação altera o estoque e não pode ser repetida.",
+      "confirmar": "Aceitar e ajustar estoque",
+      "botao": "Aceitar contagem",
+      "ajustado": "Ajustado",
+      "sucesso": "Estoque ajustado",
+      "sucessoDesc": "O saldo foi corrigido para a quantidade contada."
+    }
   },
   "nav": {
     "dashboard": "Painel",
@@ -149,6 +169,31 @@
     "maxStock": "Estoque Máximo",
     "reorderPoint": "Ponto de Pedido"
   },
+  "estoqueSeguranca": {
+    "titulo": "Estoque de Segurança",
+    "descricao": "Estoque de segurança e ponto de pedido por produto, com a quantidade sugerida de reposição.",
+    "parametros": "Parâmetros do cálculo",
+    "somenteLeitura": "Mostra só os produtos abaixo do ponto de pedido. Leitura: o ponto de pedido é editado no cadastro do produto.",
+    "fatorLabel": "Fator de segurança (1 a 3)",
+    "leadTimeLabel": "Lead time (dias, 0 a 365)",
+    "recalcular": "Recalcular",
+    "parametrosInvalidos": "Informe fator entre 1 e 3 e lead time inteiro entre 0 e 365.",
+    "avisoSemGiro": "{{count}} de {{total}} produtos não têm giro mensal cadastrado: para eles a fórmula não recomenda reposição. Cadastre o giro mensal no produto para melhorar a recomendação.",
+    "statProdutos": "Produtos avaliados",
+    "statAbaixoSeguro": "Abaixo do estoque de segurança",
+    "statAbaixoPonto": "Abaixo do ponto de pedido",
+    "colSku": "SKU",
+    "colProduto": "Produto",
+    "colSaldo": "Saldo",
+    "colSeguranca": "Segurança",
+    "colPonto": "Ponto de pedido",
+    "colSugerida": "Qtd. sugerida",
+    "abaixoSeguro": "Abaixo da segurança",
+    "vazioTitulo": "Nenhum produto abaixo do ponto de pedido",
+    "vazioDescricao": "Nenhum produto precisa de reposição com estes parâmetros.",
+    "erroToast": "Não foi possível calcular o estoque de segurança: {{motivo}}",
+    "pagina": "Página {{atual}} de {{total}}"
+  },
   "receiving": {
     "title": "Recebimento",
     "invoice": "Nota Fiscal",
@@ -198,6 +243,27 @@
     "lightMode": "Modo Claro",
     "system": "Sistema"
   },
+  "backups": {
+    "titulo": "Backups",
+    "descricao": "Gere e baixe cópias em JSON das tabelas operacionais.",
+    "gerar": "Gerar backup agora",
+    "gerando": "Gerando...",
+    "avisoTitulo": "Não é um backup do banco inteiro",
+    "avisoTexto": "A cópia cobre só 5 tabelas (posições de estoque, eventos de triagem, recebimentos, lotes e tarefas). Contém dados operacionais: baixe só se precisar e guarde com segurança. O link de download vale 60 segundos.",
+    "parcialTitulo": "Backup parcial: não conta como backup completo",
+    "falhaGerarTitulo": "Não foi possível gerar o backup",
+    "sucessoGerado": "Backup gerado com sucesso",
+    "colArquivo": "Arquivo",
+    "colData": "Criado em",
+    "colTamanho": "Tamanho",
+    "colAcoes": "Ações",
+    "baixar": "Baixar",
+    "baixarArquivo": "Baixar {{nome}}",
+    "falhaBaixar": "Não foi possível baixar o backup: {{motivo}}",
+    "erroCarregar": "Erro ao carregar os backups: {{motivo}}",
+    "vazioTitulo": "Nenhum backup gerado",
+    "vazioDescricao": "Use o botão \"Gerar backup agora\" para criar o primeiro."
+  },
   "auth": {
     "login": "Entrar",
     "register": "Cadastrar",
@@ -215,7 +281,17 @@
     "notifyColumn": "Notificar",
     "notifyEmail": "E-mail",
     "notifyPush": "Push",
-    "notifyWithoutChannel": "E-mail e push ficam gravados como preferência: ainda não existe envio implementado, então ligá-los não dispara mensagem."
+    "notifyWithoutChannel": "E-mail e push ficam gravados como preferência: ainda não existe envio implementado, então ligá-los não dispara mensagem.",
+    "pedidosParadosNome": "Alerta de pedidos parados",
+    "pedidosParadosDescricao": "Gera um alerta para cada pedido pendente ou em separação há mais tempo que o limite de horas",
+    "pedidosParadosHoras": "Limite (horas)",
+    "pedidosParadosHorasInvalidas": "Informe um limite inteiro entre 1 e 720 horas",
+    "pedidosParadosNenhum": "Nenhum pedido parado há mais de {{horas}}h",
+    "pedidosParadosJaAlertados": "Os {{count}} pedidos parados já tinham alerta aberto",
+    "pedidosParadosCriados": "{{count}} alertas de pedido parado criados",
+    "pedidosParadosCriadosDescricao": "Pedidos acima de {{horas}}h: {{parados}} · Já alertados: {{jaAlertados}}",
+    "pedidosParadosErro": "Não foi possível verificar os pedidos parados",
+    "verPedido": "Ver pedido"
   },
   "layout": {
     "anuncioNavegacao": "Navegou para {{pagina}}",
@@ -308,6 +384,38 @@
       "amostragem": "Confirmar a amostragem estatística",
       "fotos": "Adicionar foto geral e foto da etiqueta"
     },
+    "listaSeparacao": {
+      "botao": "Gerar lista de separação",
+      "titulo": "Gerar lista de separação",
+      "descricao": "Cria uma tarefa de separação por posição de estoque para o pedido {{codigo}}. Depois de gerada, a lista não pode ser refeita enquanto houver tarefa aberta do pedido.",
+      "estrategia": "Como escolher o saldo",
+      "estrategias": {
+        "FIFO": "FIFO: o saldo mais antigo primeiro",
+        "FEFO": "FEFO: o que vence primeiro",
+        "LOCATION": "Por endereço: segue a ordem das posições"
+      },
+      "resumo": "{{produtos}} produto(s) e {{unidades}} unidade(s) a separar.",
+      "semItens": "Este pedido não tem itens pendentes de separação.",
+      "gerar": "Gerar lista",
+      "gerando": "Gerando...",
+      "fechar": "Fechar",
+      "erro": "Não foi possível gerar a lista: {{mensagem}}",
+      "completo": "Estoque completo",
+      "parcial": "Estoque insuficiente",
+      "tarefasCriadas": "{{count}} tarefa de separação criada",
+      "tarefasCriadas_other": "{{count}} tarefas de separação criadas",
+      "verPicking": "Ver tarefas de picking",
+      "semEstoqueTitulo": "Sem estoque disponível",
+      "semEstoque": "Nenhum item do pedido tem saldo em posição. Nenhuma tarefa foi criada.",
+      "faltantesTitulo": "Itens com saldo insuficiente",
+      "faltante": "Faltam {{quantidade}} un. de {{produto}}",
+      "colProduto": "Produto",
+      "colPosicao": "Posição",
+      "colLote": "Lote",
+      "colValidade": "Validade",
+      "colQuantidade": "Quantidade",
+      "semPosicao": "Sem posição"
+    },
     "picking": {
       "abrirScanner": "Abrir o leitor de código",
       "tituloScanner": "Ler o código do produto",
@@ -328,6 +436,44 @@
         "bloqueada": "Bloqueada",
         "cancelada": "Cancelada",
         "atrasada": "Atrasada"
+      },
+      "excecao": {
+        "cancelar": {
+          "titulo": "Cancelar tarefa de separação",
+          "descricao": "A tarefa de {{produto}} sai da fila e não volta sozinha.",
+          "confirmar": "Cancelar tarefa"
+        },
+        "pular": {
+          "titulo": "Pular item",
+          "descricao": "{{produto}} não pôde ser separado. A tarefa fica bloqueada até o supervisor resolver.",
+          "confirmar": "Pular item"
+        },
+        "motivoObrigatorio": "Motivo (obrigatório)",
+        "motivoOpcional": "Motivo (opcional)",
+        "motivoCurto": "Informe pelo menos {{min}} caracteres.",
+        "voltar": "Voltar",
+        "botaoPular": "Pular item",
+        "botaoCancelar": "Cancelar tarefa",
+        "toastCancelada": "Tarefa cancelada.",
+        "toastPulada": "Item pulado. A tarefa ficou bloqueada para o supervisor.",
+        "erroCancelar": "Erro ao cancelar tarefa: {{mensagem}}",
+        "erroPular": "Erro ao pular item: {{mensagem}}"
+      },
+      "rota": {
+        "abrir": "Rota de coleta",
+        "titulo": "Rota de coleta otimizada",
+        "descricao": "Selecione os pedidos do lote e veja a ordem de coleta pelo menor caminho no armazém.",
+        "vazio": "Nenhum pedido pendente ou em separação.",
+        "calcular": "Calcular rota ({{n}})",
+        "fechar": "Fechar",
+        "erro": "Não foi possível calcular a rota: {{mensagem}}",
+        "resumo": "{{itens}} itens em {{posicoes}} posições. Distância {{base}} → {{otimizada}} ({{pct}}% menor).",
+        "semEndereco": "{{n}} item(ns) sem saldo em posição ficaram fora da rota.",
+        "colSeq": "#",
+        "colPosicao": "Posição",
+        "colProduto": "Produto",
+        "colQtd": "Qtd",
+        "colPedido": "Pedido"
       }
     },
     "rascunho": {
@@ -346,6 +492,29 @@
       "peso": "Peso",
       "embalagem": "Embalagem",
       "volumes": "Volumes conferidos"
+    },
+    "cotacaoFrete": {
+      "aba": "Cotar frete",
+      "descricao": "Cotação de SEDEX e PAC pelos Correios. Os preços só aparecem quando a integração real está configurada.",
+      "cotar": "Cotar",
+      "invalido": "Informe CEPs com 8 dígitos, peso e dimensões maiores que zero.",
+      "erro": "Não foi possível cotar o frete: {{mensagem}}",
+      "simuladoTitulo": "Integração dos Correios não configurada",
+      "simuladoDescricao": "O servidor está sem as credenciais dos Correios e devolveria valores ilustrativos. Configure CORREIOS_USER e CORREIOS_TOKEN para cotar de verdade.",
+      "semServico": "Nenhum serviço disponível para esta rota.",
+      "colServico": "Serviço",
+      "colPreco": "Preço",
+      "colPrazo": "Prazo",
+      "prazoDias_one": "{{count}} dia útil",
+      "prazoDias_other": "{{count}} dias úteis",
+      "campo": {
+        "origin_zip": "CEP de origem",
+        "destination_zip": "CEP de destino",
+        "weight": "Peso (kg)",
+        "length": "Comprimento (cm)",
+        "width": "Largura (cm)",
+        "height": "Altura (cm)"
+      }
     }
   },
   "experiencia": {
@@ -436,6 +605,46 @@
     "valorCreditoInvalido": "Informe um valor de crédito maior que zero.",
     "valorUnitario": "Valor unitário (R$)"
   },
+  "distribuicaoTarefas": {
+    "operador": "Operador",
+    "responsavel": "Responsável",
+    "semOperador": "Sem operador",
+    "atribuirA": "Atribuir a",
+    "atribuirLabel": "Atribuir tarefa a um operador",
+    "selecione": "Selecione o operador",
+    "carregandoOperadores": "Carregando operadores...",
+    "operadoresErro": "Não foi possível carregar os operadores.",
+    "tentarNovamente": "Tentar novamente",
+    "nenhumOperador": "Nenhum operador cadastrado neste tenant.",
+    "cargaItem": "{{nome}} ({{carga}} em aberto)",
+    "filtroOperador": "Filtrar por operador",
+    "filtroTodos": "Todos os operadores",
+    "distribuir": {
+      "botao": "Distribuir automaticamente",
+      "titulo": "Distribuir tarefas automaticamente",
+      "descricao": "As tarefas pendentes sem operador são atribuídas ao operador com menos tarefas em aberto.",
+      "limite": "Quantidade máxima de tarefas",
+      "limiteAjuda": "De {{min}} a {{max}} tarefas. Todas vão para o mesmo operador.",
+      "resumo_one": "{{count}} tarefa pendente sem operador na lista atual.",
+      "resumo_other": "{{count}} tarefas pendentes sem operador na lista atual.",
+      "resumoZero": "Nenhuma tarefa pendente sem operador na lista atual.",
+      "confirmar": "Distribuir",
+      "cancelar": "Cancelar"
+    },
+    "sucesso": {
+      "atribuida": "Tarefa atribuída ao operador.",
+      "distribuidas_one": "{{count}} tarefa atribuída.",
+      "distribuidas_other": "{{count}} tarefas atribuídas.",
+      "nenhuma": "Sem tarefas pendentes para distribuir."
+    },
+    "erro": {
+      "limite": "Informe uma quantidade entre {{min}} e {{max}}.",
+      "semPermissao": "Só supervisor ou administrador distribui tarefas.",
+      "naoEncontrada": "A tarefa não existe mais. Atualize a lista.",
+      "naoAceita": "A tarefa já foi iniciada ou concluída, ou não há operador disponível.",
+      "generico": "Não foi possível distribuir as tarefas. Tente novamente."
+    }
+  },
   "movimentacao": {
     "title": "Movimentação",
     "inbound": "Entradas",
@@ -465,6 +674,15 @@
       "entrega": "Entrega",
       "devolucao": "Devolução",
       "ajuste_estoque": "Ajuste"
+    }
+  },
+  "automacoes": {
+    "http": {
+      "semDado": "sem retorno HTTP nas últimas 6 h",
+      "semResposta": "sem resposta",
+      "codigo": "HTTP {{codigo}}",
+      "falhas": "{{count}} de {{total}} execuções falharam (6 h)",
+      "recuperado": "voltou ao normal · {{count}} de {{total}} falharam (6 h)"
     }
   },
   "compras": {

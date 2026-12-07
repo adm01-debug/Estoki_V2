@@ -35,6 +35,7 @@ import { StatCard } from "@/components/ui/stat-card";
 import { EmptyState, ErrorState } from "@/components/common/AsyncStates";
 import { DashboardSkeleton } from "@/components/ui/loading-skeleton";
 import { exportRowsToCSV } from "@/lib/export";
+import { CronHttpBadge, cronHttpFalhando, type CronHttp } from "@/components/admin/CronHttpBadge";
 
 interface IntegrationLog {
   id: string;
@@ -66,6 +67,7 @@ interface CronSaude {
   ultima_execucao: string | null;
   ultimo_status: string | null;
   falhas_48h: number;
+  http: CronHttp | null;
 }
 
 interface SaudeAutomacoes {
@@ -196,7 +198,7 @@ export default function AutomacoesPage() {
   const saude = saudeQuery.data;
   const crons = saude?.crons ?? [];
   const cronsComFalha = crons.filter(
-    (c) => c.falhas_48h > 0 || c.ultimo_status === "failed"
+    (c) => c.falhas_48h > 0 || c.ultimo_status === "failed" || cronHttpFalhando(c.http)
   ).length;
   const catalogo = saude?.catalogo ?? null;
 
@@ -408,6 +410,7 @@ export default function AutomacoesPage() {
                           >
                             {cron.ultimo_status ?? "—"}
                           </Badge>
+                          <CronHttpBadge http={cron.http} />
                         </TableCell>
                         <TableCell className="text-right tabular-nums">{cron.falhas_48h}</TableCell>
                       </TableRow>

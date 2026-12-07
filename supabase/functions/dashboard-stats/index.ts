@@ -23,9 +23,12 @@ serve(async (req) => {
     const parsed = await corpoValidado(req, DashboardStatsSchema);
     if (!parsed.ok) return parsed.resposta;
 
+    // A RPC valida `has_role(auth.uid(), 'admin')`; com service_role `auth.uid()` e nulo e ela
+    // recusava ate admin. O client leva o JWT de quem chamou, para a RPC decidir por ele.
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } },
     );
 
     const { data, error } = await supabase.rpc("get_dashboard_metrics", {

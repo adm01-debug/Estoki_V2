@@ -4552,33 +4552,54 @@ export type Database = {
       }
       saved_filters: {
         Row: {
+          color: string
           created_at: string
-          filtros: Json
+          description: string | null
+          entity_type: string
+          filters: Json
+          icon: string
           id: string
-          modulo: string
-          nome: string
+          is_default: boolean
+          is_shared: boolean
+          last_used_at: string | null
+          name: string
           tenant_id: string
           updated_at: string
+          usage_count: number
           user_id: string
         }
         Insert: {
+          color?: string
           created_at?: string
-          filtros?: Json
+          description?: string | null
+          entity_type: string
+          filters?: Json
+          icon?: string
           id?: string
-          modulo: string
-          nome: string
+          is_default?: boolean
+          is_shared?: boolean
+          last_used_at?: string | null
+          name: string
           tenant_id?: string
           updated_at?: string
+          usage_count?: number
           user_id: string
         }
         Update: {
+          color?: string
           created_at?: string
-          filtros?: Json
+          description?: string | null
+          entity_type?: string
+          filters?: Json
+          icon?: string
           id?: string
-          modulo?: string
-          nome?: string
+          is_default?: boolean
+          is_shared?: boolean
+          last_used_at?: string | null
+          name?: string
           tenant_id?: string
           updated_at?: string
+          usage_count?: number
           user_id?: string
         }
         Relationships: [

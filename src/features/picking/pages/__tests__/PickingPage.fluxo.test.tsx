@@ -5,12 +5,15 @@ import { MemoryRouter } from "react-router-dom";
 import "@testing-library/jest-dom";
 import i18n from "@/i18n";
 
-const { estado, navigateMock, startTaskMock, finishTaskMock } = vi.hoisted(() => ({
-  estado: { taskId: undefined as string | undefined },
-  navigateMock: vi.fn(),
-  startTaskMock: vi.fn(),
-  finishTaskMock: vi.fn(),
-}));
+const { estado, navigateMock, startTaskMock, finishTaskMock, cancelTaskMock, skipTaskMock } =
+  vi.hoisted(() => ({
+    estado: { taskId: undefined as string | undefined },
+    navigateMock: vi.fn(),
+    startTaskMock: vi.fn(),
+    finishTaskMock: vi.fn(),
+    cancelTaskMock: vi.fn(),
+    skipTaskMock: vi.fn(),
+  }));
 
 vi.mock("react-router-dom", async () => {
   const real = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
@@ -102,6 +105,9 @@ vi.mock("../../hooks/usePicking", () => ({
     refetch: vi.fn(),
     startTask: startTaskMock,
     finishTask: finishTaskMock,
+    cancelTask: cancelTaskMock,
+    skipTask: skipTaskMock,
+    isExcecao: false,
   }),
 }));
 
@@ -231,5 +237,57 @@ describe("PickingPage — fluxo de coleta", () => {
     const badgeUrgente = screen.getByText("URGENTE");
     expect(badgeUrgente.className).toContain("bg-destructive");
     expect(screen.getAllByText("MEDIA")[0]).not.toHaveClass("bg-destructive");
+  });
+
+  it("pular item: motivo curto bloqueia o botao e o motivo valido chama a RPC e volta a fila", async () => {
+    estado.taskId = "t-corredor-2";
+    skipTaskMock.mockResolvedValue(undefined);
+    renderizar();
+
+    await userEvent.click(screen.getByRole("button", { name: "Pular item" }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    const botoes = screen.getAllByRole("button", { name: "Pular item" });
+    const botaoDialogo = botoes[botoes.length - 1];
+    expect(botaoDialogo).toBeDisabled();
+
+    await userEvent.type(screen.getByLabelText("Motivo (obrigatório)"), "ab");
+    expect(screen.getByRole("alert")).toHaveTextContent("pelo menos 3 caracteres");
+    expect(botaoDialogo).toBeDisabled();
+
+    await userEvent.type(screen.getByLabelText("Motivo (obrigatório)"), "c");
+    await userEvent.click(botaoDialogo);
+
+    await waitFor(() => expect(skipTaskMock).toHaveBeenCalledWith("t-corredor-2", "abc"));
+    expect(navigateMock).toHaveBeenCalledWith("/picking", { replace: true });
+  });
+
+  it("cancelar tarefa: motivo opcional, chama a RPC e volta a fila", async () => {
+    estado.taskId = "t-corredor-2";
+    cancelTaskMock.mockResolvedValue(undefined);
+    renderizar();
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar tarefa" }));
+    const botoes = screen.getAllByRole("button", { name: "Cancelar tarefa" });
+    const botaoDialogo = botoes[botoes.length - 1];
+    expect(botaoDialogo).toBeEnabled();
+    await userEvent.click(botaoDialogo);
+
+    await waitFor(() => expect(cancelTaskMock).toHaveBeenCalledWith("t-corredor-2", ""));
+    expect(navigateMock).toHaveBeenCalledWith("/picking", { replace: true });
+  });
+
+  it("pular item: erro da RPC mantem o dialogo aberto e nao navega", async () => {
+    estado.taskId = "t-corredor-2";
+    skipTaskMock.mockRejectedValue(new Error("sem permissao"));
+    renderizar();
+
+    await userEvent.click(screen.getByRole("button", { name: "Pular item" }));
+    await userEvent.type(screen.getByLabelText("Motivo (obrigatório)"), "avaria");
+    const botoes = screen.getAllByRole("button", { name: "Pular item" });
+    await userEvent.click(botoes[botoes.length - 1]);
+
+    await waitFor(() => expect(skipTaskMock).toHaveBeenCalled());
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(navigateMock).not.toHaveBeenCalled();
   });
 });

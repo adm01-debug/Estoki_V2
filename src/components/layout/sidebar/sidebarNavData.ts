@@ -39,6 +39,7 @@ import {
   Flag,
   LayoutGrid,
   HeartPulse,
+  DatabaseBackup,
   Gauge,
   CircuitBoard,
   Code2,
@@ -191,6 +192,12 @@ export const sidebarGroups: SidebarGroup[] = [
       },
       { path: "/enderecamento", icon: MapPin, label: "Endereçamento Auto" },
       { path: "/ajustes", icon: SlidersHorizontal, label: "Ajustes de Estoque" },
+      {
+        path: "/estoque/seguranca",
+        icon: ShieldCheck,
+        label: "Estoque de Segurança",
+        allowedRoles: ["admin", "supervisor"],
+      },
     ],
   },
   {
@@ -198,6 +205,12 @@ export const sidebarGroups: SidebarGroup[] = [
     icon: ClipboardList,
     items: [
       { path: "/qualidade", icon: ClipboardList, label: "Qualidade" },
+      {
+        path: "/inspecoes-qualidade",
+        icon: ClipboardCheck,
+        label: "Inspeções de Qualidade",
+        allowedRoles: ["operador", "supervisor", "admin"],
+      },
       { path: "/divergencias", icon: AlertTriangle, label: "Divergências" },
       { path: "/triador", icon: ClipboardList, label: "Painel do Triador" },
       {
@@ -288,6 +301,7 @@ export const sidebarAdminItems: NavItem[] = [
   { path: "/admin/observabilidade", icon: BarChart3, label: "Observabilidade" },
   { path: "/admin/funcionalidades", icon: Flag, label: "Funcionalidades" },
   { path: "/admin/saude-backend", icon: HeartPulse, label: "Saúde do Backend" },
+  { path: "/admin/backups", icon: DatabaseBackup, label: "Backups" },
   { path: "/admin/telemetria", icon: Gauge, label: "Telemetria" },
   { path: "/admin/circuit-breakers", icon: CircuitBoard, label: "Circuit Breakers" },
   { path: "/admin/api", icon: Code2, label: "Portal de APIs" },

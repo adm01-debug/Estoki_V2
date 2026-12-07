@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ProdutoSearchSelect } from "@/components/common/ProdutoSearchSelect";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { KanbanBoard, type KanbanColumn } from "@/components/ui/kanban/KanbanBoard";
@@ -33,7 +35,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, ShoppingCart, Clock, User, Trash2 } from "lucide-react";
+import { Plus, Route, ShoppingCart, Clock, User, Trash2 } from "lucide-react";
+import { RotaColetaDialog } from "@/features/picking/components/RotaColetaDialog";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -57,7 +60,6 @@ type Pedido = {
   itens?: PedidoItem[] | null;
 };
 
-type Produto = { id: string; nome: string; sku: string | null };
 type Armazem = { id: string; codigo: string; nome: string };
 
 const COLUNAS: KanbanColumn[] = [
@@ -91,6 +93,8 @@ function mensagemDeErro(erro: unknown): string {
 
 export default function OrdersPage() {
   const qc = useQueryClient();
+  const { t } = useTranslation();
+  const [rotaAberta, setRotaAberta] = useState(false);
   const [dialogAberto, setDialogAberto] = useState(false);
   const [form, setForm] = useState({ ...FORM_VAZIO });
   const [itens, setItens] = useState<{ produto_id: string; quantidade: number }[]>([
@@ -102,16 +106,6 @@ export default function OrdersPage() {
     queryFn: async () => {
       const resultado = await orderService.getAll({ pageSize: LIMITE_PEDIDOS });
       return { pedidos: (resultado.data ?? []) as unknown as Pedido[], total: resultado.total };
-    },
-  });
-
-  const produtosQuery = useQuery({
-    queryKey: ["produtos-para-pedido"],
-    enabled: dialogAberto,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("produtos").select("id, nome, sku").order("nome");
-      if (error) throw error;
-      return (data ?? []) as Produto[];
     },
   });
 
@@ -207,9 +201,14 @@ export default function OrdersPage() {
                 Acompanhe o fluxo de vendas e expedição
               </p>
             </div>
-            <Button className="gap-2" onClick={() => setDialogAberto(true)}>
-              <Plus className="h-4 w-4" /> Novo Pedido
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="outline" className="gap-2" onClick={() => setRotaAberta(true)}>
+                <Route className="h-4 w-4" /> {t("fluxo.picking.rota.abrir")}
+              </Button>
+              <Button className="gap-2" onClick={() => setDialogAberto(true)}>
+                <Plus className="h-4 w-4" /> Novo Pedido
+              </Button>
+            </div>
           </div>
 
           {pedidosQuery.isLoading ? (
@@ -419,29 +418,12 @@ export default function OrdersPage() {
 
                   {itens.map((item, indice) => (
                     <div key={indice} className="flex items-center gap-2">
-                      <Select
-                        value={item.produto_id || "sem-produto"}
-                        onValueChange={(valor) =>
-                          atualizarItem(indice, {
-                            produto_id: valor === "sem-produto" ? "" : valor,
-                          })
-                        }
-                      >
-                        <SelectTrigger
-                          aria-label={`Produto do item ${indice + 1}`}
-                          className="flex-1"
-                        >
-                          <SelectValue placeholder="Produto" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="sem-produto">Selecione o produto</SelectItem>
-                          {(produtosQuery.data ?? []).map((produto) => (
-                            <SelectItem key={produto.id} value={produto.id}>
-                              {produto.sku ? `${produto.sku} · ${produto.nome}` : produto.nome}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <ProdutoSearchSelect
+                        ariaLabel={`Produto do item ${indice + 1}`}
+                        className="flex-1"
+                        value={item.produto_id}
+                        onChange={(id) => atualizarItem(indice, { produto_id: id })}
+                      />
                       <Input
                         aria-label={`Quantidade do item ${indice + 1}`}
                         type="number"
@@ -479,6 +461,11 @@ export default function OrdersPage() {
           </DialogContent>
         </Dialog>
       </PageTransition>
+      <RotaColetaDialog
+        aberto={rotaAberta}
+        pedidos={pedidos.filter((p) => p.status === "pendente" || p.status === "em_separacao")}
+        onFechar={() => setRotaAberta(false)}
+      />
     </AppLayout>
   );
 }

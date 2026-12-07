@@ -1,6 +1,7 @@
 import { Tarefa } from "@/types/tarefas";
 import { SEO } from "@/components/common/SEO";
 import { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +23,8 @@ import {
   LayoutGrid,
   List,
   BarChart2,
+  Shuffle,
+  User,
 } from "lucide-react";
 
 import { statusLabels, tipoLabels } from "@/types/tarefas";
@@ -41,8 +44,11 @@ import { SavedFiltersDropdown } from "@/components/filters/SavedFiltersDropdown"
 import { useApplyDefaultSavedFilter } from "@/hooks/useSavedFilters";
 import { TarefaCharts } from "@/components/tarefas/TarefaCharts";
 import { NovaTarefaDialog } from "@/components/tarefas/NovaTarefaDialog";
+import { AtribuirOperadorSelect } from "@/components/tarefas/AtribuirOperadorSelect";
+import { DistribuirAutomaticoDialog } from "@/components/tarefas/DistribuirAutomaticoDialog";
 
 export default function GestaoTarefasPage() {
+  const { t } = useTranslation();
   const {
     isLoading,
     isError,
@@ -53,6 +59,14 @@ export default function GestaoTarefasPage() {
     setFiltroStatus,
     filtroTipo,
     setFiltroTipo,
+    filtroOperador,
+    setFiltroOperador,
+    showDistribuir,
+    setShowDistribuir,
+    distribuicao,
+    semOperadorPendentes,
+    nomeOperador,
+    opcoesResponsavel,
     showNovaTarefa,
     setShowNovaTarefa,
     submitting,
@@ -84,6 +98,26 @@ export default function GestaoTarefasPage() {
   );
 
   useApplyDefaultSavedFilter("tarefas", aplicarFiltros);
+
+  // Props de cada card: operador responsável e, para supervisor/admin, o seletor de atribuição.
+  const propsDistribuicao = (tarefa: Tarefa) => ({
+    exibirOperador: true,
+    operadorNome: nomeOperador(tarefa.operador_id),
+    atribuicao:
+      distribuicao.podeDistribuir && ["pendente", "atribuida"].includes(tarefa.status) ? (
+        <AtribuirOperadorSelect
+          tarefaId={tarefa.id}
+          operadorAtualId={tarefa.operador_id}
+          operadorAtualNome={nomeOperador(tarefa.operador_id)}
+          operadores={distribuicao.operadores}
+          carregando={distribuicao.operadoresLoading}
+          erro={distribuicao.operadoresErro}
+          atribuindo={distribuicao.atribuindoId === tarefa.id}
+          onAtribuir={distribuicao.atribuir}
+          onRecarregar={() => distribuicao.recarregarOperadores()}
+        />
+      ) : undefined,
+  });
 
   if (isError) {
     return (
@@ -119,10 +153,18 @@ export default function GestaoTarefasPage() {
                 Organize e acompanhe as atividades do armazém
               </p>
             </div>
-            <Button onClick={() => setShowNovaTarefa(true)} className="gap-2">
-              <Plus className="h-4 w-4" />
-              Nova Tarefa
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              {distribuicao.podeDistribuir && (
+                <Button variant="outline" onClick={() => setShowDistribuir(true)} className="gap-2">
+                  <Shuffle className="h-4 w-4" />
+                  {t("distribuicaoTarefas.distribuir.botao")}
+                </Button>
+              )}
+              <Button onClick={() => setShowNovaTarefa(true)} className="gap-2">
+                <Plus className="h-4 w-4" />
+                Nova Tarefa
+              </Button>
+            </div>
           </div>
 
           <TarefaStats stats={stats} />
@@ -144,6 +186,7 @@ export default function GestaoTarefasPage() {
               <KanbanBoard
                 columns={[
                   { id: "pendente", title: "Pendentes", color: "bg-slate-500" },
+                  { id: "atribuida", title: statusLabels.atribuida, color: "bg-sky-500" },
                   { id: "em_andamento", title: "Em Andamento", color: "bg-blue-500" },
                   { id: "concluida", title: "Concluídas", color: "bg-success" },
                 ]}
@@ -159,7 +202,12 @@ export default function GestaoTarefasPage() {
                   const t = tarefasFiltradas.find((x: Tarefa) => x.id === item.id);
                   if (!t) return null;
                   return (
-                    <TarefaCard tarefa={t} onIniciar={handleIniciar} onConcluir={handleConcluir} />
+                    <TarefaCard
+                      tarefa={t}
+                      onIniciar={handleIniciar}
+                      onConcluir={handleConcluir}
+                      {...propsDistribuicao(t)}
+                    />
                   );
                 }}
               />
@@ -205,6 +253,28 @@ export default function GestaoTarefasPage() {
                     ))}
                   </SelectContent>
                 </Select>
+                {distribuicao.podeDistribuir && (
+                  <Select value={filtroOperador} onValueChange={setFiltroOperador}>
+                    <SelectTrigger
+                      aria-label={t("distribuicaoTarefas.filtroOperador")}
+                      className="w-[190px]"
+                    >
+                      <User className="mr-2 h-4 w-4" />
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="todos">{t("distribuicaoTarefas.filtroTodos")}</SelectItem>
+                      <SelectItem value="sem_operador">
+                        {t("distribuicaoTarefas.semOperador")}
+                      </SelectItem>
+                      {opcoesResponsavel.map((op) => (
+                        <SelectItem key={op.id} value={op.id}>
+                          {op.nome}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
                 <SavedFiltersDropdown
                   entityType="tarefas"
                   currentFilters={filtrosAtuais}
@@ -225,6 +295,7 @@ export default function GestaoTarefasPage() {
                       tarefa={tarefa}
                       onIniciar={handleIniciar}
                       onConcluir={handleConcluir}
+                      {...propsDistribuicao(tarefa)}
                     />
                   ))
                 )}
@@ -245,6 +316,15 @@ export default function GestaoTarefasPage() {
           setNovaTarefa={setNovaTarefa}
           onCriar={handleCriarTarefa}
         />
+        {distribuicao.podeDistribuir && (
+          <DistribuirAutomaticoDialog
+            open={showDistribuir}
+            onOpenChange={setShowDistribuir}
+            semOperador={semOperadorPendentes}
+            distribuindo={distribuicao.distribuindo}
+            onDistribuir={distribuicao.distribuir}
+          />
+        )}
       </AppLayout>
     </>
   );

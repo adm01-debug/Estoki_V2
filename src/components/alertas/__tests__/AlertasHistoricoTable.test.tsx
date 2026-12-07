@@ -1,5 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
+import i18n from "@/i18n";
 import {
   AlertasHistoricoTable,
   type AlertaHistorico,
@@ -45,5 +47,24 @@ describe("AlertasHistoricoTable", () => {
 
     expect(screen.getByRole("button", { name: "Reconhecer" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Resolver" })).toBeInTheDocument();
+  });
+
+  it("alerta de pedido parado ganha o atalho para o pedido; os demais não", async () => {
+    await i18n.changeLanguage("pt-BR");
+    const parado: AlertaHistorico = {
+      ...base,
+      id: "a3",
+      titulo: "Pedido parado: PED-1",
+      dados_contexto: { fonte: "alert-pending-orders", pedido_id: "p-123" },
+    };
+    render(
+      <MemoryRouter>
+        <AlertasHistoricoTable historico={[parado, base]} {...props} />
+      </MemoryRouter>
+    );
+
+    const links = screen.getAllByRole("link", { name: "Ver pedido" });
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute("href", "/pedidos/p-123");
   });
 });

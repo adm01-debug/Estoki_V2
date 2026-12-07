@@ -62,10 +62,25 @@ serve(async (req) => {
 
     // Salvar sugestões
     if (suggestions.length > 0) {
+      // O cron roda com service_role, sem JWT: o DEFAULT `effective_tenant_id()` da
+      // coluna volta NULL, e com tenant_id NULL o `onConflict: tenant_id,product_id`
+      // nunca casa a linha existente. Resultado medido: toda execucao criava uma
+      // sugestao `pending` nova e sem tenant para o mesmo produto, duplicando a que
+      // ja estava decidida e ficando fora de qualquer policy por tenant.
+      // Com um tenant unico, o alvo e o tenant padrao. Multi-tenant de verdade exige
+      // varrer `tenants` e gerar sugestao por tenant — ainda nao feito.
+      const { data: tenantPadrao, error: erroTenant } = await supabase.rpc("default_tenant_id");
+      if (erroTenant) throw erroTenant;
+      if (!tenantPadrao) throw new Error("Nenhum tenant padrão configurado para gravar as sugestões");
       // F051: supabase-js devolve { error } em vez de lancar; sem esta checagem a
       // funcao respondia success:true com sugestoes que nunca foram gravadas.
       const { error: erroUpsert } = await supabase.from("reorder_suggestions").upsert(
-        suggestions.map((s) => ({ ...s, status: "pending", created_at: new Date().toISOString() })),
+        suggestions.map((s) => ({
+          ...s,
+          tenant_id: tenantPadrao,
+          status: "pending",
+          created_at: new Date().toISOString(),
+        })),
         // Chave por tenant (etapa 219). REDEPLOY SO DEPOIS do apply de
         // supabase/migrations/20261202146000_WMS9_unique_por_tenant_en.sql, que troca
         // uq_reorder_product por uq_reorder_tenant_product: antes disso o upsert nao acha a chave.

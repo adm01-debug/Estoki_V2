@@ -126,8 +126,8 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 ## Serviços
 
 - **Edge Functions** — ler `docs/agentes/edge-functions.md` ao criar ou alterar função. **247 funções**
-  com `index.ts` (249 diretórios, menos `_shared/` e `tests/`, que não são funções); **14** declaram
-  `verify_jwt = false` em `supabase/config.toml:18-58` (não é só `migrate-helper`, que **não existe
+  com `index.ts` (249 diretórios, menos `_shared/` e `tests/`, que não são funções); **15** declaram
+  `verify_jwt = false` em `supabase/config.toml:18-63` (não é só `migrate-helper`, que **não existe
   mais**) — e `false` ali não libera nada: quem decide é a guarda do código (`_shared/auth.ts`);
   198/247 usam `service_role` e 49/247 leem o header `Authorization` de entrada. Erro de validação é
   **422 pelo envelope** de `_shared/http.ts`/`_shared/envelope.ts` (`corpoValidado`, `parseBody`,

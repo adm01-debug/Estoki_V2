@@ -17,6 +17,9 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useInventarioCiclico } from "@/hooks/useInventarioCiclico";
 import type { Contagem, Ciclo } from "@/hooks/useInventarioCiclico/types";
+import { AceitarContagemDialog } from "@/components/inventario/AceitarContagemDialog";
+import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 
 type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
 
@@ -31,7 +34,12 @@ export default function InventarioCicloDetalhe() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { ciclos, registrarContagem, getContagensCiclo, finalizarCiclo } = useInventarioCiclico();
+  const { t } = useTranslation();
+  const { role } = useAuth();
+  const podeAjustar = role === "admin" || role === "supervisor";
+  const [aceitando, setAceitando] = useState<Contagem | null>(null);
+  const { ciclos, registrarContagem, getContagensCiclo, finalizarCiclo, aceitarContagem } =
+    useInventarioCiclico();
 
   const [contagens, setContagens] = useState<Contagem[]>([]);
   const [loadingContagens, setLoadingContagens] = useState(true);
@@ -94,6 +102,17 @@ export default function InventarioCicloDetalhe() {
     } finally {
       setSalvando((prev) => ({ ...prev, [contagem.id]: false }));
     }
+  };
+
+  const handleAceitar = async (contagem: Contagem, justificativa: string) => {
+    const ok = await aceitarContagem(contagem.id, justificativa);
+    if (!ok) return false;
+    toast({
+      title: t("inventarioCiclico.aceitar.sucesso"),
+      description: t("inventarioCiclico.aceitar.sucessoDesc"),
+    });
+    await fetchContagens();
+    return true;
   };
 
   const handleFinalizar = async () => {
@@ -245,7 +264,26 @@ export default function InventarioCicloDetalhe() {
                         </p>
                       </div>
                       {cont.status === "divergencia" ? (
-                        <AlertTriangle className="h-4 w-4 text-destructive" />
+                        <div className="flex items-center gap-2">
+                          {cont.ajuste_realizado ? (
+                            <Badge variant="secondary">
+                              {t("inventarioCiclico.aceitar.ajustado")}
+                            </Badge>
+                          ) : (
+                            <>
+                              <AlertTriangle className="h-4 w-4 text-destructive" />
+                              {podeAjustar && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setAceitando(cont)}
+                                >
+                                  {t("inventarioCiclico.aceitar.botao")}
+                                </Button>
+                              )}
+                            </>
+                          )}
+                        </div>
                       ) : (
                         <CheckCircle2 className="h-4 w-4 text-green-600" />
                       )}
@@ -268,6 +306,11 @@ export default function InventarioCicloDetalhe() {
           </>
         )}
       </div>
+      <AceitarContagemDialog
+        contagem={aceitando}
+        onClose={() => setAceitando(null)}
+        onConfirm={handleAceitar}
+      />
     </AppLayout>
   );
 }

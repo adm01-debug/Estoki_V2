@@ -37,6 +37,7 @@ export interface Contagem {
   quantidade_recontada?: number;
   status: StatusContagem;
   recontagem_necessaria: boolean;
+  ajuste_realizado?: boolean;
   contado_por?: string;
   recontado_por?: string;
   ajustado_por?: string;
