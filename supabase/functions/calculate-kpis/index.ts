@@ -23,11 +23,14 @@ Deno.serve(async (req) => {
       .select("*")
       .gte("created_at", hoje);
 
-    const { data: posicoes } = await supabase.from("posicoes_estoque").select("*");
+    const { data: posicoes } = await supabase.from("posicoes_estoque").select("status");
 
     const totalTriagens = eventos?.length || 0;
     const totalPosicoes = posicoes?.length || 0;
-    const posicoesOcupadas = posicoes?.filter((p) => p.status === "ocupada").length || 0;
+    // O enum de posicoes_estoque.status e livre|porta_palete|ocupado|box|reservado|
+    // bloqueado. O filtro era `=== "ocupada"`, valor que nao existe, entao a ocupacao
+    // saia 0% com 76 das 164 posicoes ocupadas (46,34%).
+    const posicoesOcupadas = posicoes?.filter((p) => p.status === "ocupado").length || 0;
     const taxaOcupacao = totalPosicoes > 0 ? (posicoesOcupadas / totalPosicoes) * 100 : 0;
 
     const kpis = {
@@ -38,11 +41,23 @@ Deno.serve(async (req) => {
       calculated_at: new Date().toISOString(),
     };
 
-    await supabase.from("metricas_operacionais").insert({
-      tipo: "kpi_diario",
-      valor: totalTriagens,
-      dados: kpis,
-    });
+    // metricas_operacionais nao tem as colunas tipo/valor/dados: o insert anterior
+    // falhava com 42703 todo dia e o erro era descartado, entao a tabela parou em
+    // 2026-08-13 enquanto a funcao respondia 200. As colunas reais sao itens_triados,
+    // posicoes_totais e posicoes_ocupadas, com UNIQUE (data). `taxa_ocupacao` NAO
+    // entra aqui: e coluna GENERATED ALWAYS a partir de ocupadas/totais, e escrever
+    // nela da 428C9.
+    const { error: erroGravacao } = await supabase.from("metricas_operacionais").upsert(
+      {
+        data: hoje,
+        itens_triados: totalTriagens,
+        posicoes_totais: totalPosicoes,
+        posicoes_ocupadas: posicoesOcupadas,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "data" }
+    );
+    if (erroGravacao) throw erroGravacao;
 
     return new Response(JSON.stringify(kpis), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
