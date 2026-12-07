@@ -46,6 +46,7 @@ import {
   FileSearch,
   SlidersHorizontal,
   ClipboardCheck,
+  ShoppingCart,
   type LucideIcon,
 } from "lucide-react";
 import type { AppRole } from "@/services/authService";
@@ -220,6 +221,12 @@ export const sidebarGroups: SidebarGroup[] = [
       },
       { path: "/fornecedores", icon: Building2, label: "Qualidade Fornec." },
       { path: "/fornecedores-avancado", icon: Building2, label: "Fornecedores Score" },
+      {
+        path: "/pedidos-compra",
+        icon: ShoppingCart,
+        label: "Pedidos de Compra",
+        allowedRoles: ["admin", "supervisor"],
+      },
       { path: "/trocas", icon: Undo2, label: "Trocas/Devoluções" },
       { path: "/trocas-dashboard", icon: BarChart3, label: "Dashboard Trocas" },
       { path: "/aprovacoes", icon: ShieldCheck, label: "Aprovações" },

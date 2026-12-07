@@ -35,9 +35,16 @@ serve(async (req) => {
     const chave = chaveIdempotencia(req);
     const orderNumber = numeroIdempotente("PO", chave) ?? `PO-${Date.now()}`;
     const total = items.reduce((sum: number, i: any) => sum + i.quantity * i.unitPrice, 0);
+    // F715: `purchase_orders.tenant_id` tem DEFAULT `effective_tenant_id()`, que e NULL
+    // para o service role (sem JWT de usuario no cliente admin): o pedido nasceria sem
+    // tenant e ficaria invisivel ao app por causa da policy `tenant_isolation`.
+    const { data: tenantId, error: erroTenant } = await supabase.rpc("default_tenant_id");
+    if (erroTenant) throw erroTenant;
+    if (!tenantId) throw new Error("Nenhum tenant padrao configurado para gravar o pedido");
     const { data: order, error } = await supabase
       .from("purchase_orders")
       .insert({
+        tenant_id: tenantId,
         order_number: orderNumber,
         supplier_id: supplierId,
         items,

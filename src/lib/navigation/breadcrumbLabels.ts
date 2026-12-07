@@ -52,6 +52,7 @@ export const routeLabels: Record<string, string> = {
   "/armazens": "Armazéns",
   "/fornecedores": "Qualidade Fornec.",
   "/fornecedores-avancado": "Fornecedores Score",
+  "/pedidos-compra": "Pedidos de Compra",
   "/trocas": "Trocas/Devoluções",
   "/trocas-dashboard": "Dashboard Trocas",
   "/divergencias": "Divergências",

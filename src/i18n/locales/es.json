@@ -679,5 +679,86 @@
       "falhas": "{{count}} de {{total}} ejecuciones fallaron (6 h)",
       "recuperado": "volvió a la normalidad · {{count}} de {{total}} fallaron (6 h)"
     }
+  },
+  "compras": {
+    "titulo": "Pedidos de Compra",
+    "subtitulo": "Compras de reposición por proveedor, del borrador a la recepción",
+    "abas": {
+      "pedidos": "Pedidos",
+      "fornecedores": "Proveedores"
+    },
+    "pedidos": {
+      "novo": "Nuevo pedido",
+      "vazio": "Ningún pedido de compra",
+      "vazioDescricao": "Cree el primer pedido para un proveedor registrado.",
+      "numero": "Número",
+      "fornecedor": "Proveedor",
+      "status": "Estado",
+      "entrega": "Entrega prevista",
+      "total": "Total",
+      "acoes": "Acciones",
+      "semFornecedor": "Proveedor eliminado",
+      "itens": "{{count}} ítem(s)",
+      "erroCarregar": "No se pudieron cargar los pedidos"
+    },
+    "status": {
+      "draft": "Borrador",
+      "pending": "Pendiente",
+      "sent": "Enviado",
+      "received": "Recibido",
+      "cancelled": "Cancelado"
+    },
+    "acao": {
+      "sent": "Enviar al proveedor",
+      "received": "Marcar como recibido",
+      "cancelled": "Cancelar pedido"
+    },
+    "form": {
+      "titulo": "Nuevo pedido de compra",
+      "descricao": "Complete los datos del pedido de compra.",
+      "fornecedor": "Proveedor",
+      "selecione": "Seleccione el proveedor",
+      "entrega": "Entrega prevista",
+      "observacoes": "Observaciones",
+      "itens": "Ítems",
+      "sku": "SKU",
+      "quantidade": "Cantidad",
+      "preco": "Precio unitario",
+      "adicionarItem": "Agregar ítem",
+      "removerItem": "Quitar ítem",
+      "total": "Total",
+      "salvar": "Crear pedido",
+      "salvando": "Creando…",
+      "cancelar": "Cerrar",
+      "semFornecedores": "Registre un proveedor en la pestaña Proveedores antes de crear un pedido.",
+      "itemInvalido": "Indique una cantidad mayor que cero en todos los ítems."
+    },
+    "fornecedor": {
+      "novo": "Nuevo proveedor",
+      "descricao": "Complete los datos del proveedor.",
+      "editar": "Editar proveedor",
+      "nome": "Nombre",
+      "email": "Correo electrónico",
+      "prazo": "Plazo de entrega (días)",
+      "salvar": "Guardar",
+      "excluir": "Eliminar proveedor",
+      "editarAcao": "Editar",
+      "vazio": "Ningún proveedor registrado",
+      "vazioDescricao": "Registre proveedores para poder emitir pedidos de compra.",
+      "prazoDias": "{{count}} día(s)",
+      "confirmarTitulo": "¿Eliminar este proveedor?",
+      "confirmarDescricao": "Un proveedor con pedido de compra no se puede eliminar.",
+      "erroCarregar": "No se pudieron cargar los proveedores"
+    },
+    "toast": {
+      "pedidoCriado": "Pedido de compra creado",
+      "pedidoErro": "No se pudo crear el pedido",
+      "statusAtualizado": "Estado del pedido actualizado",
+      "statusErro": "No se pudo actualizar el pedido",
+      "fornecedorSalvo": "Proveedor guardado",
+      "fornecedorErro": "No se pudo guardar el proveedor",
+      "fornecedorExcluido": "Proveedor eliminado",
+      "fornecedorExcluirErro": "No se pudo eliminar el proveedor"
+    }
   }
 }

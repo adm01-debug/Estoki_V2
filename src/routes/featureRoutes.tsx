@@ -35,6 +35,7 @@ const DashboardTempoReal = lazy(() => import("@/features/analytics/pages/Realtim
 const RelatoriosAgendados = lazy(() => import("@/pages/RelatoriosAgendados"));
 const AprovacaoMovimentacoes = lazy(() => import("@/pages/AprovacaoMovimentacoes"));
 const FornecedoresAvancado = lazy(() => import("@/pages/FornecedoresAvancado"));
+const PedidosCompra = lazy(() => import("@/pages/PedidosCompra"));
 const ModoOffline = lazy(() => import("@/pages/ModoOffline"));
 const EndereçamentoAutomatico = lazy(() => import("@/pages/EndereçamentoAutomatico"));
 const IntegracaoTransportadoras = lazy(() => import("@/pages/IntegracaoTransportadoras"));
@@ -257,6 +258,18 @@ export const featureRoutes = (
           <Suspense fallback={<RouteLoadingFallback type="table" />}>
             <ProtectedRoute allowedRoles={["admin", "supervisor"]}>
               <RelatoriosAgendados />
+            </ProtectedRoute>
+          </Suspense>
+        </RouteErrorBoundary>
+      }
+    />
+    <Route
+      path="pedidos-compra"
+      element={
+        <RouteErrorBoundary>
+          <Suspense fallback={<RouteLoadingFallback type="table" />}>
+            <ProtectedRoute allowedRoles={["admin", "supervisor"]}>
+              <PedidosCompra />
             </ProtectedRoute>
           </Suspense>
         </RouteErrorBoundary>

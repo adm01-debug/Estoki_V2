@@ -1,0 +1,118 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { EmptyState } from "@/components/ui/empty-state";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { FornecedorDialog } from "@/components/compras/FornecedorDialog";
+import type { DadosFornecedor, Fornecedor } from "@/services/comprasService";
+
+interface FornecedoresPainelProps {
+  fornecedores: Fornecedor[];
+  salvando: boolean;
+  onSalvar: (dados: DadosFornecedor) => Promise<void>;
+  onExcluir: (id: string) => Promise<void>;
+}
+
+export function FornecedoresPainel({
+  fornecedores,
+  salvando,
+  onSalvar,
+  onExcluir,
+}: FornecedoresPainelProps) {
+  const { t } = useTranslation();
+  const [editando, setEditando] = useState<Fornecedor | null>(null);
+  const [aberto, setAberto] = useState(false);
+  const [excluindo, setExcluindo] = useState<Fornecedor | null>(null);
+
+  const abrir = (f: Fornecedor | null) => {
+    setEditando(f);
+    setAberto(true);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button onClick={() => abrir(null)} className="min-h-12">
+          <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+          {t("compras.fornecedor.novo")}
+        </Button>
+      </div>
+
+      {fornecedores.length === 0 ? (
+        <EmptyState
+          title={t("compras.fornecedor.vazio")}
+          description={t("compras.fornecedor.vazioDescricao")}
+        />
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("compras.fornecedor.nome")}</TableHead>
+              <TableHead>{t("compras.fornecedor.email")}</TableHead>
+              <TableHead>{t("compras.fornecedor.prazo")}</TableHead>
+              <TableHead className="text-right">{t("compras.pedidos.acoes")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {fornecedores.map((f) => (
+              <TableRow key={f.id}>
+                <TableCell className="font-medium">{f.name}</TableCell>
+                <TableCell className="text-muted-foreground">{f.email ?? "—"}</TableCell>
+                <TableCell>
+                  {t("compras.fornecedor.prazoDias", { count: f.lead_time_days })}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t("compras.fornecedor.editarAcao")}
+                    onClick={() => abrir(f)}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t("compras.fornecedor.excluir")}
+                    onClick={() => setExcluindo(f)}
+                  >
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+
+      <FornecedorDialog
+        open={aberto}
+        onOpenChange={setAberto}
+        fornecedor={editando}
+        salvando={salvando}
+        onSalvar={(dados) => void onSalvar(dados).then(() => setAberto(false))}
+      />
+      <ConfirmDialog
+        open={excluindo !== null}
+        onOpenChange={(o) => !o && setExcluindo(null)}
+        variant="destructive"
+        title={t("compras.fornecedor.confirmarTitulo")}
+        description={t("compras.fornecedor.confirmarDescricao")}
+        confirmLabel={t("compras.fornecedor.excluir")}
+        onConfirm={() => {
+          if (excluindo) void onExcluir(excluindo.id);
+          setExcluindo(null);
+        }}
+      />
+    </div>
+  );
+}
