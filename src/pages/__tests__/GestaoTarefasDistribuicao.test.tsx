@@ -9,10 +9,11 @@ const OP = "11111111-1111-4111-8111-111111111111";
 const ADMIN = "44444444-4444-4444-8444-444444444444";
 const SEM_NOME = "55555555-5555-4555-8555-555555555555";
 
-const { estado, atribuirMock, distribuirMock } = vi.hoisted(() => ({
+const { estado, atribuirMock, distribuirMock, iniciarMock } = vi.hoisted(() => ({
   estado: { podeDistribuir: true },
   atribuirMock: vi.fn().mockResolvedValue(true),
   distribuirMock: vi.fn().mockResolvedValue(true),
+  iniciarMock: vi.fn().mockResolvedValue({}),
 }));
 
 const tarefas = [
@@ -70,6 +71,7 @@ vi.mock("@/hooks/useTarefas", () => ({
     error: null,
     refetch: vi.fn(),
     createTarefa: { mutateAsync: vi.fn() },
+    iniciarTarefa: { mutateAsync: iniciarMock },
     completarTarefa: { mutateAsync: vi.fn() },
   }),
 }));
@@ -168,6 +170,15 @@ describe("GestaoTarefas - distribuição aos operadores", () => {
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Distribuir" }));
     await waitFor(() => expect(distribuirMock).toHaveBeenCalledWith(1));
+  });
+
+  it("o botão de iniciar aparece em tarefa atribuída e grava o início", async () => {
+    render(<GestaoTarefas />);
+    const atribuidas = screen.getByRole("region", { name: "Atribuída" });
+    const iniciar = atribuidas.querySelector("svg.lucide-play")?.closest("button");
+    expect(iniciar).not.toBeNull();
+    await userEvent.click(iniciar as HTMLElement);
+    await waitFor(() => expect(iniciarMock).toHaveBeenCalledWith("t-da-ana"));
   });
 
   it("operador comum não vê botão nem seletor de atribuição", () => {

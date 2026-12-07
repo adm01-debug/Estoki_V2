@@ -12,7 +12,8 @@ import {
 } from "@/types/tarefas";
 
 export function useGestaoTarefasPage() {
-  const { tarefas, isLoading, error, refetch, createTarefa, completarTarefa } = useTarefas();
+  const { tarefas, isLoading, error, refetch, createTarefa, iniciarTarefa, completarTarefa } =
+    useTarefas();
   const safeTarefas = tarefas ?? [];
   const distribuicao = useDistribuicaoTarefas();
 
@@ -134,7 +135,12 @@ export function useGestaoTarefasPage() {
   };
 
   const handleIniciar = async (id: string) => {
-    toast.info("Tarefa iniciada");
+    try {
+      await iniciarTarefa.mutateAsync(id);
+      toast.success("Tarefa iniciada");
+    } catch {
+      toast.error("Erro ao iniciar tarefa");
+    }
   };
 
   const handleConcluir = async (id: string) => {
