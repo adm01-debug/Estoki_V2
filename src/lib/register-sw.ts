@@ -99,9 +99,11 @@ export async function pedirSyncFilaOffline(): Promise<boolean> {
   if (!("serviceWorker" in navigator)) return false;
   try {
     const registration = await navigator.serviceWorker.ready;
-    const syncManager = (registration as ServiceWorkerRegistration & {
-      sync?: { register: (tag: string) => Promise<void> };
-    }).sync;
+    const syncManager = (
+      registration as ServiceWorkerRegistration & {
+        sync?: { register: (tag: string) => Promise<void> };
+      }
+    ).sync;
     if (!syncManager) return false;
     await syncManager.register("sync-offline-data");
     return true;

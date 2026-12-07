@@ -76,7 +76,8 @@ export const MFASettings: React.FC = () => {
       name: "Código por Email",
       // Depende de e-mail transacional no projeto Supabase (SMTP proprio), que
       // hoje nao existe. Sem isso o botao seria uma promessa vazia.
-      description: "Receba códigos de verificação no seu email — requer e-mail transacional configurado",
+      description:
+        "Receba códigos de verificação no seu email — requer e-mail transacional configurado",
       icon: Mail,
       enabled: false,
       recommended: false,

@@ -113,7 +113,9 @@ export function CodigosDeRecuperacao({
       }
       setCodigoDigitado("");
       await carregar();
-      toast.success("Acesso liberado. O autenticador antigo foi removido: ative um novo em Seguranca e gere um lote novo de codigos.");
+      toast.success(
+        "Acesso liberado. O autenticador antigo foi removido: ative um novo em Seguranca e gere um lote novo de codigos."
+      );
       onCodigoAceito?.();
     } finally {
       setCarregando(false);

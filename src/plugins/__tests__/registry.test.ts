@@ -50,10 +50,7 @@ describe("Plugin SDK", () => {
       permissions: ["read:estoque", "write:notificacoes"],
     });
     expect(pluginRegistry.register(p).ok).toBe(true);
-    expect(pluginRegistry.permissionsOf("perm.ok")).toEqual([
-      "read:estoque",
-      "write:notificacoes",
-    ]);
+    expect(pluginRegistry.permissionsOf("perm.ok")).toEqual(["read:estoque", "write:notificacoes"]);
     expect(pluginRegistry.hasPermission("perm.ok", "read:estoque")).toBe(true);
     expect(pluginRegistry.hasPermission("perm.ok", "invoke:ai")).toBe(false);
   });
@@ -73,7 +70,8 @@ describe("Plugin SDK", () => {
     expect(pluginRegistry.list().some((x) => x.id === "perm.bad")).toBe(false);
   });
 
-  it("rejeita plugin com host desatualizado", () => {    const p = definePlugin({
+  it("rejeita plugin com host desatualizado", () => {
+    const p = definePlugin({
       id: "z.z",
       name: "Z",
       version: "1.0.0",
