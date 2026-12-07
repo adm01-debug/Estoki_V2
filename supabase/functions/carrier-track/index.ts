@@ -14,7 +14,22 @@ serve(async (req) => {
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
   try {
-    const corpo = await corpoValidado(req, CarrierTrackSchema);
+    // O contrato publico (public/openapi.json) declara /carrier-track como GET com
+    // ?codigo=&transportadora=. A funcao so lia corpo JSON, entao a chamada conforme
+    // documentada caia em 422. GET agora e convertido para o mesmo schema do POST.
+    let reqCorpo = req;
+    if (req.method === "GET") {
+      const q = new URL(req.url).searchParams;
+      reqCorpo = new Request(req.url, {
+        method: "POST",
+        headers: req.headers,
+        body: JSON.stringify({
+          tracking_number: q.get("codigo") ?? q.get("tracking_number") ?? "",
+          carrier: q.get("transportadora") ?? q.get("carrier") ?? undefined,
+        }),
+      });
+    }
+    const corpo = await corpoValidado(reqCorpo, CarrierTrackSchema);
     if (!corpo.ok) return corpo.resposta;
 
     const { tracking_number, carrier } = corpo.data;

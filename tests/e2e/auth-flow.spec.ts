@@ -9,7 +9,7 @@ test.describe("Fluxo crítico: autenticação", () => {
 
   test("sessão persistida no localStorage mantém acesso após reload", async ({ page }) => {
     await injectSession(page);
-    await page.goto("/wms/inventory");
+    await page.goto("/inventory");
     await expect(page).toHaveURL(/inventory/);
     await page.reload();
     await expect(page).toHaveURL(/inventory/);

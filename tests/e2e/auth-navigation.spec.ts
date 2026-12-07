@@ -45,7 +45,7 @@ test.describe("Auth and Navigation Flow", () => {
 
   test("Protected Routes access control", async ({ page }) => {
     // Ensure that direct access to sensitive routes is blocked if not logged in
-    const protectedRoutes = ["/admin", "/settings", "/wms/inventory"];
+    const protectedRoutes = ["/admin", "/configuracoes", "/inventory"];
 
     for (const route of protectedRoutes) {
       await page.goto(route);
@@ -57,7 +57,7 @@ test.describe("Auth and Navigation Flow", () => {
     // Simulate login
     await injectSession(page);
 
-    await page.goto("/wms/inventory");
+    await page.goto("/inventory");
     await expect(page).toHaveURL(/.*inventory/);
 
     // Refresh page

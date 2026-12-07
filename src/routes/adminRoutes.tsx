@@ -1,5 +1,5 @@
 import { Suspense, lazy } from "react";
-import { Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
 import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { RouteErrorBoundary } from "@/components/common/RouteErrorBoundary";
@@ -26,6 +26,8 @@ const AcessoIpPage = lazy(() => import("@/pages/admin/AcessoIpPage"));
 
 export const adminRoutes = (
   <>
+    {/* /admin nao tinha rota e o breadcrumb "Administracao" apontava para ele (404). */}
+    <Route path="admin" element={<Navigate to="/admin/usuarios" replace />} />
     <Route
       path="admin/saude-backend"
       element={

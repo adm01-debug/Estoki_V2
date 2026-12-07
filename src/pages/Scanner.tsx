@@ -92,8 +92,10 @@ export default function ScannerPage() {
         navigate(podeConferir ? `/recebimento/${result.id}` : "/recebimento");
         break;
       case "triagem":
-      case "lote":
         navigate(`/triagem/${result.id}`);
+        break;
+      case "lote":
+        navigate(`/lotes?lote=${encodeURIComponent(result.id)}`);
         break;
       case "posicao":
         navigate(`/estoque?posicao=${encodeURIComponent(result.localizacao ?? "")}`);
