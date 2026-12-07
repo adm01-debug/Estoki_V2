@@ -81,7 +81,11 @@ export async function lerFilaOffline(): Promise<SnapshotFilaOffline> {
       pedido.onerror = () => rejeitar(pedido.error ?? new Error("falha ao ler fila"));
     });
     if (!snapshot || !Array.isArray(snapshot.ops)) return VAZIO;
-    return { ops: snapshot.ops, auth: snapshot.auth ?? null, atualizadoEm: snapshot.atualizadoEm ?? 0 };
+    return {
+      ops: snapshot.ops,
+      auth: snapshot.auth ?? null,
+      atualizadoEm: snapshot.atualizadoEm ?? 0,
+    };
   } finally {
     banco.close();
   }
