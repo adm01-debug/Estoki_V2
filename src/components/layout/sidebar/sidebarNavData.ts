@@ -190,6 +190,12 @@ export const sidebarGroups: SidebarGroup[] = [
       },
       { path: "/enderecamento", icon: MapPin, label: "Endereçamento Auto" },
       { path: "/ajustes", icon: SlidersHorizontal, label: "Ajustes de Estoque" },
+      {
+        path: "/estoque/seguranca",
+        icon: ShieldCheck,
+        label: "Estoque de Segurança",
+        allowedRoles: ["admin", "supervisor"],
+      },
     ],
   },
   {

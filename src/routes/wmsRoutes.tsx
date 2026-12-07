@@ -42,6 +42,7 @@ const SetorConserto = lazy(() => import("@/pages/SetorConserto"));
 const InventoryPage = lazy(() => import("@/features/inventory/pages/InventoryPage"));
 const InventarioCiclico = lazy(() => import("@/features/inventory/pages/InventarioCiclico"));
 const StockMovementsPage = lazy(() => import("@/pages/inventory/StockMovementsPage"));
+const EstoqueSegurancaPage = lazy(() => import("@/features/inventory/pages/EstoqueSegurancaPage"));
 
 export const wmsRoutes = (
   <>
@@ -382,6 +383,18 @@ export const wmsRoutes = (
           <Suspense fallback={<RouteLoadingFallback type="table" />}>
             <ProtectedRoute allowedRoles={["admin", "supervisor"]}>
               <StockMovementsPage />
+            </ProtectedRoute>
+          </Suspense>
+        </RouteErrorBoundary>
+      }
+    />
+    <Route
+      path="estoque/seguranca"
+      element={
+        <RouteErrorBoundary>
+          <Suspense fallback={<RouteLoadingFallback type="table" />}>
+            <ProtectedRoute allowedRoles={["admin", "supervisor"]}>
+              <EstoqueSegurancaPage />
             </ProtectedRoute>
           </Suspense>
         </RouteErrorBoundary>
