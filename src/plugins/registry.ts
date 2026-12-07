@@ -7,13 +7,29 @@
  */
 import {
   HOST_VERSION,
+  PERMISSOES_VALIDAS,
   satisfiesMinVersion,
   type EstokiEvent,
   type EstokiPlugin,
   type PluginContext,
+  type PluginPermission,
 } from "./sdk";
 
 type Entry = { plugin: EstokiPlugin; active: boolean };
+
+/**
+ * Permissoes concedidas ao host. Um plugin que declara algo fora desta lista e
+ * recusado no `register` — declarar nao concede, e ser recusado impede que o
+ * plugin acredite ter acesso que o host nao da.
+ */
+export const PERMISSOES_DO_HOST: readonly PluginPermission[] = PERMISSOES_VALIDAS;
+
+function permissoesInvalidas(plugin: EstokiPlugin): string[] {
+  const declaradas = plugin.permissions ?? [];
+  return declaradas.filter(
+    (p) => !PERMISSOES_VALIDAS.includes(p) || !PERMISSOES_DO_HOST.includes(p)
+  );
+}
 
 class PluginRegistry {
   private plugins = new Map<string, Entry>();
@@ -28,9 +44,22 @@ class PluginRegistry {
     if (!satisfiesMinVersion(HOST_VERSION, plugin.minHostVersion)) {
       return { ok: false, error: `host ${HOST_VERSION} < requerido ${plugin.minHostVersion}` };
     }
+    const invalidas = permissoesInvalidas(plugin);
+    if (invalidas.length > 0) {
+      return { ok: false, error: `permissao nao concedida pelo host: ${invalidas.join(", ")}` };
+    }
     if (this.plugins.has(plugin.id)) return { ok: false, error: "já registrado" };
     this.plugins.set(plugin.id, { plugin, active: false });
     return { ok: true };
+  }
+
+  /** Permissoes efetivas de um plugin registrado (vazio se nao registrado). */
+  permissionsOf(id: string): PluginPermission[] {
+    return [...(this.plugins.get(id)?.plugin.permissions ?? [])];
+  }
+
+  hasPermission(id: string, permission: PluginPermission): boolean {
+    return this.permissionsOf(id).includes(permission);
   }
 
   async activate(id: string) {

@@ -19,6 +19,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { useMFA } from "@/hooks/useMFA";
 import { MFAEnroll } from "@/components/MFAEnroll";
+import { CodigosDeRecuperacao } from "@/components/security/CodigosDeRecuperacao";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
@@ -73,7 +74,9 @@ export const MFASettings: React.FC = () => {
     {
       id: "email",
       name: "Código por Email",
-      description: "Receba códigos de verificação no seu email",
+      // Depende de e-mail transacional no projeto Supabase (SMTP proprio), que
+      // hoje nao existe. Sem isso o botao seria uma promessa vazia.
+      description: "Receba códigos de verificação no seu email — requer e-mail transacional configurado",
       icon: Mail,
       enabled: false,
       recommended: false,
@@ -85,10 +88,10 @@ export const MFASettings: React.FC = () => {
       name: "Códigos de Recuperação",
       description: "Códigos de backup para usar quando não tiver acesso a outros métodos",
       icon: Key,
-      enabled: false,
+      // F725: o lote e gerado no card CodigosDeRecuperacao; aqui so reflete o TOTP.
+      enabled: verifiedFactors.length > 0,
       recommended: false,
       factors: [],
-      comingSoon: true,
     },
   ];
 
@@ -201,7 +204,7 @@ export const MFASettings: React.FC = () => {
                         )}
                         {method.comingSoon && (
                           <Badge variant="secondary" className="text-xs">
-                            Em breve
+                            Requer configuração
                           </Badge>
                         )}
                       </div>
@@ -238,7 +241,7 @@ export const MFASettings: React.FC = () => {
 
                   {method.comingSoon && (
                     <Button variant="outline" size="sm" disabled>
-                      Em breve
+                      Indisponível
                     </Button>
                   )}
                 </div>
@@ -284,6 +287,9 @@ export const MFASettings: React.FC = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* F725: codigos de recuperacao — antes eram um botao "Em breve" sem funcao. */}
+      <CodigosDeRecuperacao temFatorAtivo={verifiedFactors.length > 0} />
 
       {/* Setup Guide */}
       <Card>

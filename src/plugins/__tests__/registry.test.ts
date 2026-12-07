@@ -41,8 +41,39 @@ describe("Plugin SDK", () => {
     expect(pluginRegistry.active().length).toBe(0);
   });
 
-  it("rejeita plugin com host desatualizado", () => {
+  it("concede so as permissoes declaradas e validas", () => {
     const p = definePlugin({
+      id: "perm.ok",
+      name: "P",
+      version: "1.0.0",
+      minHostVersion: "1.0.0",
+      permissions: ["read:estoque", "write:notificacoes"],
+    });
+    expect(pluginRegistry.register(p).ok).toBe(true);
+    expect(pluginRegistry.permissionsOf("perm.ok")).toEqual([
+      "read:estoque",
+      "write:notificacoes",
+    ]);
+    expect(pluginRegistry.hasPermission("perm.ok", "read:estoque")).toBe(true);
+    expect(pluginRegistry.hasPermission("perm.ok", "invoke:ai")).toBe(false);
+  });
+
+  it("recusa registro de plugin que pede permissao nao concedida", () => {
+    const p = definePlugin({
+      id: "perm.bad",
+      name: "B",
+      version: "1.0.0",
+      minHostVersion: "1.0.0",
+      // @ts-expect-error permissao inexistente de proposito
+      permissions: ["write:banco"],
+    });
+    const r = pluginRegistry.register(p);
+    expect(r.ok).toBe(false);
+    expect(r.error).toContain("write:banco");
+    expect(pluginRegistry.list().some((x) => x.id === "perm.bad")).toBe(false);
+  });
+
+  it("rejeita plugin com host desatualizado", () => {    const p = definePlugin({
       id: "z.z",
       name: "Z",
       version: "1.0.0",

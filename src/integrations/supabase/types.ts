@@ -5495,6 +5495,22 @@ export type Database = {
       }
     }
     Functions: {
+      mfa_backup_codigo_consumir: {
+        Args: {
+          p_hash: string
+        }
+        Returns: boolean
+      }
+      mfa_backup_codigos_gravar: {
+        Args: {
+          p_hashes: string[]
+        }
+        Returns: number
+      }
+      mfa_codigos_backup_contar: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       adicionar_xp: {
         Args: {
           p_descricao: string

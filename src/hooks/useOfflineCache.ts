@@ -1,6 +1,32 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { pedirSyncFilaOffline } from "@/lib/register-sw";
+import {
+  gravarFilaOffline,
+  type ContextoAuthFilaOffline,
+  type OperacaoFilaOffline,
+} from "@/lib/filaOfflineIdb";
+
+const PENDING_OPS_KEY = "wms-pending-ops";
+
+/**
+ * Contexto que o service worker precisa para reenviar a fila sem a aba aberta.
+ * O SW nao le `localStorage` nem `import.meta.env`; `client.ts` publica url e
+ * anon key no storage e o token vem da sessao atual.
+ */
+async function contextoParaServiceWorker(): Promise<ContextoAuthFilaOffline | null> {
+  try {
+    const url = localStorage.getItem("estoki-supabase-url");
+    const anon = localStorage.getItem("estoki-supabase-anon");
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!url || !anon || !token) return null;
+    return { url, anon, token };
+  } catch {
+    return null;
+  }
+}
 
 export function useOfflineCache() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -46,19 +72,21 @@ export function useOfflineCache() {
 
   const queueOfflineOp = useCallback(
     async (operation: { table: string; type: "insert" | "update"; data: any }) => {
-      const ops = JSON.parse(localStorage.getItem("wms-pending-ops") || "[]");
+      const ops = JSON.parse(localStorage.getItem(PENDING_OPS_KEY) || "[]");
       ops.push({ ...operation, id: Date.now(), createdAt: new Date().toISOString() });
-      localStorage.setItem("wms-pending-ops", JSON.stringify(ops));
+      localStorage.setItem(PENDING_OPS_KEY, JSON.stringify(ops));
       setPendingOps(ops.length);
+      void gravarFilaOffline(ops, await contextoParaServiceWorker());
+      void pedirSyncFilaOffline();
     },
     []
   );
 
   const syncPendingOps = useCallback(async () => {
-    const ops = JSON.parse(localStorage.getItem("wms-pending-ops") || "[]");
+    const ops = JSON.parse(localStorage.getItem(PENDING_OPS_KEY) || "[]");
     if (ops.length === 0) return;
 
-    const remaining: Array<{ table: string; type: string; data: any }> = [];
+    const remaining: OperacaoFilaOffline[] = [];
     for (const op of ops) {
       try {
         if (op.type === "insert") {
@@ -73,8 +101,9 @@ export function useOfflineCache() {
         remaining.push(op);
       }
     }
-    localStorage.setItem("wms-pending-ops", JSON.stringify(remaining));
+    localStorage.setItem(PENDING_OPS_KEY, JSON.stringify(remaining));
     setPendingOps(remaining.length);
+    void gravarFilaOffline(remaining, await contextoParaServiceWorker());
   }, []);
 
   return { isOnline, pendingOps, cacheData, getCachedData, queueOfflineOp, syncPendingOps };
