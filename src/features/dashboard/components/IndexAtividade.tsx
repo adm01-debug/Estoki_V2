@@ -1,9 +1,16 @@
 import { memo } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Activity,
   ArrowRight,
@@ -50,6 +57,14 @@ interface Atividade {
   status: string;
 }
 
+const ROTA_POR_TIPO: Record<string, string> = {
+  recebimento: "/recebimento",
+  triagem: "/triagem",
+  divergencia: "/triagem",
+  movimentacao: "/movimentacoes",
+  tarefa: "/tarefas",
+};
+
 interface Props {
   atividades: Atividade[];
   loading: boolean;
@@ -57,6 +72,7 @@ interface Props {
 }
 
 export const IndexAtividade = memo(({ atividades, loading, onSeeAll }: Props) => {
+  const navigate = useNavigate();
   return (
     <motion.section variants={itemVariants}>
       <div className="mb-3 flex items-center justify-between">
@@ -160,17 +176,35 @@ export const IndexAtividade = memo(({ atividades, loading, onSeeAll }: Props) =>
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 hover:bg-primary/10 hover:text-primary"
+                            onClick={() => {
+                              const rota = ROTA_POR_TIPO[activity.type] ?? "/movimentacoes";
+                              window.open(rota, "_blank", "noopener,noreferrer");
+                            }}
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                           </Button>
-                          <Button
-                            aria-label="Mais ações"
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                          >
-                            <MoreVertical className="h-4 w-4 text-muted-foreground" />
-                          </Button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                aria-label="Mais ações"
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                              >
+                                <MoreVertical className="h-4 w-4 text-muted-foreground" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                onClick={() => navigate(ROTA_POR_TIPO[activity.type] ?? "/movimentacoes")}
+                              >
+                                <ExternalLink className="mr-2 h-4 w-4" /> Abrir módulo
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={onSeeAll}>
+                                <ArrowRight className="mr-2 h-4 w-4" /> Ver todas as atividades
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
                       </div>
                     </div>

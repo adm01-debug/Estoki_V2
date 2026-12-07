@@ -2,7 +2,7 @@
 
 [← índice](../README.md)
 
-Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **27 já foram resolvidos** (V2, V3, V6, V7, V8, V13, V15, V16, V17, V18, V19, V21, V22, V34, V35, V36, V38, V39, V40, V44, V49, V50, V56, V57, V58, V59, V64) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **37**.
+Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **28 já foram resolvidos** (V2, V3, V6, V7, V8, V13, V15, V16, V17, V18, V19, V21, V22, V34, V35, V36, V38, V39, V40, V43, V44, V49, V50, V56, V57, V58, V59, V64) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **36**.
 
 ### V1. 'Enviar agora' dos relatórios agendados manda um corpo que send-email-alert rejeita e mesmo assim marca como enviado
 
@@ -239,8 +239,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V23. /expedicao: 'Agendar', 'Novo Romaneio', 'Gerenciar' e 'Rastrear' sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os botões principais da página de expedição não têm onClick. O usuário espera criar ou agendar um romaneio e gerenciar ou rastrear os que existem.
+- **Hoje (resolvido no PR dos botões inertes):** **OBSOLETO** — a rota `/expedicao` não existe mais (`src/routes/wmsRoutes.tsx` não a registra; só `romaneios` → `src/pages/Romaneios.tsx`, que já tem os handlers). O `ShippingPage.tsx` citado nem está no repositório.
+- **Resolvido em:** src/routes/wmsRoutes.tsx (rota removida), src/pages/Romaneios.tsx
+- **Problema (histórico):** Os botões principais da página de expedição não têm onClick. O usuário espera criar ou agendar um romaneio e gerenciar ou rastrear os que existem.
 - **O que falta:**
   - Agendamento e criação de novo romaneio continuam impossíveis pela UI
   - Não é possível abrir o detalhe/gerenciamento de um romaneio existente
@@ -252,8 +253,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V24. /expedicao: Agendar, Novo Romaneio, menu do romaneio, Gerenciar e Rastrear sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os botões 'Agendar', 'Novo Romaneio', 'Gerenciar' e 'Rastrear' e os itens 'Ver Detalhes', 'Imprimir Romaneio', 'Gerar QR Codes' e 'Cancelar' não têm onClick/onSelect. O único botão funcional é 'Finalizar', que marca 'entregue' sem comprovante.
+- **Hoje (resolvido no PR dos botões inertes):** **OBSOLETO** — a rota `/expedicao` não existe mais (`src/routes/wmsRoutes.tsx` não a registra; só `romaneios` → `src/pages/Romaneios.tsx`, que já tem os handlers). O `ShippingPage.tsx` citado nem está no repositório.
+- **Resolvido em:** src/routes/wmsRoutes.tsx (rota removida), src/pages/Romaneios.tsx
+- **Problema (histórico):** Os botões 'Agendar', 'Novo Romaneio', 'Gerenciar' e 'Rastrear' e os itens 'Ver Detalhes', 'Imprimir Romaneio', 'Gerar QR Codes' e 'Cancelar' não têm onClick/onSelect. O único botão funcional é 'Finalizar', que marca 'entregue' sem comprovante.
 - **O que falta:**
   - os fixes de romaneios (confirmar, itens, entrega real) foram aplicados em src/pages/Romaneios.tsx (/romaneios), não propagados para ShippingPage.tsx (/expedicao), que continua com os mesmos botões inertes do achado original
 - **Evidência no HEAD:**
@@ -263,8 +265,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V25. /expedicao: abas 'Concluídos' e 'Agendados' vazias
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Há TabsTrigger para concluidos e agendados, mas só existem TabsContent para todos e em-rota.
+- **Hoje (resolvido no PR dos botões inertes):** **OBSOLETO** — a rota `/expedicao` não existe mais (`src/routes/wmsRoutes.tsx` não a registra; só `romaneios` → `src/pages/Romaneios.tsx`, que já tem os handlers). O `ShippingPage.tsx` citado nem está no repositório.
+- **Resolvido em:** src/routes/wmsRoutes.tsx (rota removida), src/pages/Romaneios.tsx
+- **Problema (histórico):** Há TabsTrigger para concluidos e agendados, mas só existem TabsContent para todos e em-rota.
 - **O que falta:**
   - Faltam os TabsContent para 'concluidos' e 'agendados'; clicar nessas abas não mostra nada
 - **Evidência no HEAD:**
@@ -273,8 +276,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V26. /expedicao: menu do romaneio (Ver Detalhes, Imprimir, QR Codes, Cancelar) sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os 4 DropdownMenuItem não têm onClick nem onSelect. Imprimir não gera documento e Cancelar não altera o status.
+- **Hoje (resolvido no PR dos botões inertes):** **OBSOLETO** — a rota `/expedicao` não existe mais (`src/routes/wmsRoutes.tsx` não a registra; só `romaneios` → `src/pages/Romaneios.tsx`, que já tem os handlers). O `ShippingPage.tsx` citado nem está no repositório.
+- **Resolvido em:** src/routes/wmsRoutes.tsx (rota removida), src/pages/Romaneios.tsx
+- **Problema (histórico):** Os 4 DropdownMenuItem não têm onClick nem onSelect. Imprimir não gera documento e Cancelar não altera o status.
 - **O que falta:**
   - 'Ver Detalhes', 'Imprimir Romaneio' e 'Gerar QR Codes' continuam sem handler nenhum
 - **Evidência no HEAD:**
@@ -406,8 +410,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V37. /romaneios: menu Imprimir/Mapa/Compartilhar/Cancelar Rota sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os 4 DropdownMenuItem do card de romaneio não têm handler. O usuário espera imprimir, ver no mapa, compartilhar o rastreio e cancelar a rota.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Imprimir dispara `window.print()`, Mapa abre o Google Maps com rota/motorista do romaneio e Compartilhar copia o link de rastreio para a área de transferência.
+- **Resolvido em:** src/pages/Romaneios.tsx, src/i18n/locales/{pt-BR,en,es}.json
+- **Problema (histórico):** Os 4 DropdownMenuItem do card de romaneio não têm handler. O usuário espera imprimir, ver no mapa, compartilhar o rastreio e cancelar a rota.
 - **O que falta:**
   - Imprimir Romaneio, Visualizar no Mapa e Compartilhar Rastreio continuam sem handler
 - **Evidência no HEAD:**
@@ -464,7 +469,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V43. Botão 'Revogar sessões' é inerte e auth-session-list/auth-session-revoke são eco
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `handleRevokeAll` usa `supabase.auth.signOut({ scope: "global" })` e depois limpa a sessão local (V006). As edges `auth-session-list`/`auth-session-revoke` seguem devolvendo 501 explícito e sem chamador — é decisão de produto (exigiria `service_role` em `auth.sessions`), não pendência de UI.
+- **Resolvido em:** src/components/security/ActiveSessions.tsx
 - **Problema:** Em /seguranca, ActiveSessions lista login_logs e o botão destrutivo só mostra toast 'será implementada em breve'. As edges auth-session-list e auth-session-revoke só devolvem a entrada.
 - **O que falta:**
   - Implementar revogação real (signOut scope global/others ou admin API)
