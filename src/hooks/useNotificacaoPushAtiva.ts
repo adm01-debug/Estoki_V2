@@ -47,7 +47,8 @@ export function useNotificacaoPushAtiva(): boolean {
 
       if (cancelado) return;
       if (error) {
-        if (import.meta.env.DEV) logger.debug("Preferencia de push: sem banco, usa cache", { erro: error.message });
+        if (import.meta.env.DEV)
+          logger.debug("Preferencia de push: sem banco, usa cache", { erro: error.message });
         return;
       }
       const valor = (data as { value?: ComAlertas } | null)?.value?.alertas?.notificacaoPush;
