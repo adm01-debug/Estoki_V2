@@ -7,6 +7,7 @@ import {
   Loader2,
   ClipboardList,
   RefreshCw,
+  XCircle,
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
@@ -38,8 +39,15 @@ export default function InventarioCicloDetalhe() {
   const { role } = useAuth();
   const podeAjustar = role === "admin" || role === "supervisor";
   const [aceitando, setAceitando] = useState<Contagem | null>(null);
-  const { ciclos, registrarContagem, getContagensCiclo, finalizarCiclo, aceitarContagem } =
-    useInventarioCiclico();
+  const {
+    ciclos,
+    registrarContagem,
+    getContagensCiclo,
+    finalizarCiclo,
+    aceitarContagem,
+    cancelarCiclo,
+    refetch,
+  } = useInventarioCiclico();
 
   const [contagens, setContagens] = useState<Contagem[]>([]);
   const [loadingContagens, setLoadingContagens] = useState(true);
@@ -130,6 +138,15 @@ export default function InventarioCicloDetalhe() {
       });
     } finally {
       setFinalizando(false);
+    }
+  };
+
+  const handleCancelar = async () => {
+    if (!id) return;
+    const ok = await cancelarCiclo(id);
+    if (ok) {
+      await refetch();
+      navigate("/inventory");
     }
   };
 
@@ -301,6 +318,20 @@ export default function InventarioCicloDetalhe() {
                   <CheckCircle2 className="mr-2 h-4 w-4" />
                 )}
                 Finalizar Ciclo
+              </Button>
+            )}
+
+            {/* Transicao que existia na maquina de estados (state-machines.ts:55-56) e no enum
+                status_ciclo_inventario, mas nao tinha nenhuma tela que a disparasse: um ciclo
+                aberto por engano ficava preso em "agendado" para sempre. */}
+            {(ciclo?.status === "agendado" || ciclo?.status === "em_andamento") && (
+              <Button
+                variant="outline"
+                className="w-full text-destructive hover:text-destructive"
+                onClick={handleCancelar}
+              >
+                <XCircle className="mr-2 h-4 w-4" />
+                Cancelar Ciclo
               </Button>
             )}
           </>

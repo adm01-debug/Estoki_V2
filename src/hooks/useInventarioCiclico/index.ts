@@ -335,6 +335,60 @@ export function useInventarioCiclico() {
     }
   };
 
+  const cancelarCiclo = async (id: string): Promise<boolean> => {
+    try {
+      const { data: atual, error: selectError } = await supabase
+        .from("inventario_ciclos")
+        .select("status")
+        .eq("id", id)
+        .maybeSingle();
+
+      if (selectError) throw selectError;
+      if (!atual) {
+        toast({ title: "Erro", description: "Ciclo não encontrado", variant: "destructive" });
+        return false;
+      }
+
+      if (!canTransition("ciclo", atual.status, "cancelado")) {
+        toast({
+          title: "Transição inválida",
+          description: `Não é possível cancelar um ciclo com status "${atual.status}"`,
+          variant: "destructive",
+        });
+        return false;
+      }
+
+      // O status no WHERE evita cancelar um ciclo que outro usuário concluiu no meio do caminho.
+      const { data: updated, error: updateError } = await supabase
+        .from("inventario_ciclos")
+        .update({ status: "cancelado" as const })
+        .eq("id", id)
+        .eq("status", atual.status)
+        .select("id");
+
+      if (updateError) throw updateError;
+      if (!updated || updated.length === 0) {
+        toast({
+          title: "Transição inválida",
+          description: "O ciclo foi alterado por outro usuário. Recarregue a lista.",
+          variant: "destructive",
+        });
+        return false;
+      }
+
+      toast({
+        title: "Ciclo cancelado",
+        description: "O ciclo saiu da fila e as contagens ficam registradas para auditoria",
+      });
+
+      return true;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Erro ao cancelar ciclo";
+      toast({ title: "Erro", description: message, variant: "destructive" });
+      return false;
+    }
+  };
+
   const deleteCiclo = async (id: string): Promise<boolean> => {
     try {
       const { error: deleteError } = await supabase.from("inventario_ciclos").delete().eq("id", id);
@@ -356,6 +410,7 @@ export function useInventarioCiclico() {
     criarCiclo,
     iniciarCiclo,
     finalizarCiclo,
+    cancelarCiclo,
     deleteCiclo,
     registrarContagem,
     getContagensCiclo,
