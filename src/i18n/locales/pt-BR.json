@@ -1,5 +1,11 @@
 {
   "common": {
+    "produtoBusca": {
+      "placeholder": "Selecione o produto...",
+      "buscar": "Buscar por nome ou SKU...",
+      "vazio": "Nenhum produto encontrado",
+      "erro": "Erro ao buscar produtos"
+    },
     "loading": "Carregando...",
     "save": "Salvar",
     "cancel": "Cancelar",
