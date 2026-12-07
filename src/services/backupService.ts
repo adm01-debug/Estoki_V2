@@ -4,7 +4,7 @@ import { invokeFn } from "@/lib/edge/invoke";
 /**
  * Backups operacionais em JSON (bucket privado `backups`). O bucket não tem policy em
  * `storage.objects`, então o navegador não lista nem baixa direto: tudo passa pelas edges, que
- * checam o papel admin. `backup-database` gera o arquivo; `backup-admin` lista e assina o link.
+ * checam o papel admin. `backup-database` gera o arquivo (corpo vazio), lista e assina o link (`acao`).
  */
 const BackupArquivoSchema = z.object({
   nome: z.string(),
@@ -35,7 +35,7 @@ export function ehBackupParcial(erro: unknown): boolean {
 
 export const backupService = {
   async listBackups(): Promise<BackupArquivo[]> {
-    const resposta = await invokeFn("backup-admin", { acao: "listar" });
+    const resposta = await invokeFn("backup-database", { acao: "listar" });
     return ListaSchema.parse(resposta).backups;
   },
 
@@ -47,7 +47,7 @@ export const backupService = {
 
   /** Link assinado de 60 s que força o download (Content-Disposition: attachment). */
   async downloadBackup(nome: string): Promise<string> {
-    const resposta = await invokeFn("backup-admin", { acao: "baixar", nome });
+    const resposta = await invokeFn("backup-database", { acao: "baixar", nome });
     return LinkSchema.parse(resposta).url;
   },
 };
