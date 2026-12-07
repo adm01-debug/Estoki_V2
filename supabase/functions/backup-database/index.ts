@@ -1,16 +1,18 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessaoOuCron } from "../_shared/auth.ts";
+import { exigirAdmin } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { erroInterno } from "../_shared/envelope.ts";
+import { CODIGOS, ErroPublico, erroInterno } from "../_shared/envelope.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
-  const semSessao = await exigirSessaoOuCron(req);
-  if (semSessao) return semSessao;
+  // Backup é dump de tabelas operacionais: só admin (cron e chamada interna passam em
+  // `exigirAdmin`). Antes bastava qualquer sessão logada.
+  const aut = await exigirAdmin(req);
+  if (aut instanceof Response) return aut;
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -47,9 +49,14 @@ Deno.serve(async (req) => {
 
     if (falhas.length > 0) {
       // Backup parcial nao e backup: o job precisa falhar para alguem ver.
+      // ErroPublico: a tela do admin precisa ler quais tabelas ficaram de fora.
       return erroInterno(
         req,
-        new Error("tabelas sem copia: " + falhas.join("; ")),
+        new ErroPublico(
+          "Backup parcial: o arquivo foi gravado, mas faltam tabelas (" + falhas.join("; ") + ")",
+          500,
+          CODIGOS.INTERNAL_ERROR,
+        ),
         "backup-database",
       );
     }

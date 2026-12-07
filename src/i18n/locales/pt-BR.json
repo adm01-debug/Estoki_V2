@@ -204,6 +204,27 @@
     "lightMode": "Modo Claro",
     "system": "Sistema"
   },
+  "backups": {
+    "titulo": "Backups",
+    "descricao": "Gere e baixe cópias em JSON das tabelas operacionais.",
+    "gerar": "Gerar backup agora",
+    "gerando": "Gerando...",
+    "avisoTitulo": "Não é um backup do banco inteiro",
+    "avisoTexto": "A cópia cobre só 5 tabelas (posições de estoque, eventos de triagem, recebimentos, lotes e tarefas). Contém dados operacionais: baixe só se precisar e guarde com segurança. O link de download vale 60 segundos.",
+    "parcialTitulo": "Backup parcial: não conta como backup completo",
+    "falhaGerarTitulo": "Não foi possível gerar o backup",
+    "sucessoGerado": "Backup gerado com sucesso",
+    "colArquivo": "Arquivo",
+    "colData": "Criado em",
+    "colTamanho": "Tamanho",
+    "colAcoes": "Ações",
+    "baixar": "Baixar",
+    "baixarArquivo": "Baixar {{nome}}",
+    "falhaBaixar": "Não foi possível baixar o backup: {{motivo}}",
+    "erroCarregar": "Erro ao carregar os backups: {{motivo}}",
+    "vazioTitulo": "Nenhum backup gerado",
+    "vazioDescricao": "Use o botão \"Gerar backup agora\" para criar o primeiro."
+  },
   "auth": {
     "login": "Entrar",
     "register": "Cadastrar",
