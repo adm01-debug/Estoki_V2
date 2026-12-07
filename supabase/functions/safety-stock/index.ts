@@ -4,7 +4,8 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { corpoValidado, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirSupervisao } from "../_shared/auth.ts";
+import { lerTodas } from "../_shared/paginar.ts";
 
 /**
  * Estoque de segurança e ponto de reposicao por produto.
@@ -32,8 +33,9 @@ interface Produto {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
+  // So admin/supervisor le saldo de estoque (RLS de estoque_posicao); operador recebia 0 linhas.
+  const aut = await exigirSupervisao(req);
+  if (aut instanceof Response) return aut;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
 
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
@@ -43,30 +45,37 @@ serve(async (req) => {
     if (!parsed.ok) return parsed.resposta;
     const { fator_seguranca, lead_time_dias, somente_abaixo } = parsed.data;
 
+    // Client com o JWT de quem chamou: a RLS (tenant_isolation) filtra por tenant. Com
+    // service_role a funcao devolvia produtos e saldos de todos os tenants.
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } },
     );
 
-    const { data: produtos, error: erroProdutos } = await supabase
-      .from("produtos")
-      .select("id, sku, nome, giro_mensal, estoque_minimo, ponto_pedido, estoque_maximo")
-      .limit(20000);
-    if (erroProdutos) throw erroProdutos;
+    const produtos = await lerTodas<Produto>((de, ate) =>
+      supabase
+        .from("produtos")
+        .select("id, sku, nome, giro_mensal, estoque_minimo, ponto_pedido, estoque_maximo")
+        .order("id")
+        .range(de, ate)
+    );
 
-    const { data: posicoes, error: erroPosicoes } = await supabase
-      .from("estoque_posicao")
-      .select("produto_id, quantidade")
-      .limit(50000);
-    if (erroPosicoes) throw erroPosicoes;
+    const posicoes = await lerTodas<{ produto_id: string; quantidade: number | null }>((de, ate) =>
+      supabase
+        .from("estoque_posicao")
+        .select("produto_id, quantidade")
+        .order("id")
+        .range(de, ate)
+    );
 
     const disponivel = new Map<string, number>();
-    for (const linha of posicoes ?? []) {
+    for (const linha of posicoes) {
       const atual = disponivel.get(linha.produto_id) ?? 0;
       disponivel.set(linha.produto_id, atual + (linha.quantidade ?? 0));
     }
 
-    const itens = ((produtos ?? []) as Produto[]).map((produto) => {
+    const itens = produtos.map((produto) => {
       const giro = produto.giro_mensal ?? 0;
       const seguroCalculado = Math.ceil((giro / 30) * fator_seguranca * 30);
       const seguro = produto.estoque_minimo && produto.estoque_minimo > 0

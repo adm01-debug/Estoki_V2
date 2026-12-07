@@ -1,7 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirSupervisao } from "../_shared/auth.ts";
+import { lerTodas } from "../_shared/paginar.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   CODIGOS,
@@ -30,8 +31,9 @@ type Cliente = any;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
+  // So admin/supervisor le saldo de estoque (RLS de estoque_posicao); operador recebia 0 linhas.
+  const aut = await exigirSupervisao(req);
+  if (aut instanceof Response) return aut;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
   try {
@@ -42,21 +44,27 @@ serve(async (req) => {
       strategy?: string;
     };
 
+    // Client com o JWT de quem chamou: a RLS (tenant_isolation) so deixa ler pedido, produto
+    // e saldo do proprio tenant. Com service_role qualquer sessao lia dados de outro tenant.
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+      { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } },
     );
 
-    const { data: itens, error: erroItens } = await supabase
-      .from("order_items")
-      .select("id, order_id, produto_id, quantidade")
-      .in("order_id", order_ids);
-    if (erroItens) throw erroItens;
-    if (!itens?.length) {
+    const itens = await lerTodas<Cliente>((de, ate) =>
+      supabase
+        .from("order_items")
+        .select("id, order_id, produto_id, quantidade")
+        .in("order_id", order_ids)
+        .order("id")
+        .range(de, ate)
+    );
+    if (!itens.length) {
       return erro(req, 404, CODIGOS.NOT_FOUND, "Nenhum item encontrado nos pedidos informados.");
     }
 
-    const produtoIds = [...new Set((itens as Cliente[]).map((i) => i.produto_id))];
+    const produtoIds = [...new Set(itens.map((i) => i.produto_id))];
 
     const { data: produtos } = await supabase.from("produtos").select("id, sku, nome").in(
       "id",
@@ -64,16 +72,19 @@ serve(async (req) => {
     );
     const produtoPorId = new Map((produtos ?? []).map((p: Cliente) => [p.id, p]));
 
-    const { data: saldos, error: erroSaldos } = await supabase
-      .from("estoque_posicao")
-      .select("produto_id, posicao_id, quantidade, posicoes_estoque(codigo)")
-      .in("produto_id", produtoIds)
-      .gt("quantidade", 0);
-    if (erroSaldos) throw erroSaldos;
+    const saldos = await lerTodas<Cliente>((de, ate) =>
+      supabase
+        .from("estoque_posicao")
+        .select("produto_id, posicao_id, quantidade, posicoes_estoque(codigo)")
+        .in("produto_id", produtoIds)
+        .gt("quantidade", 0)
+        .order("id")
+        .range(de, ate)
+    );
 
     // Posição principal = a de maior saldo por produto.
     const principal = new Map<string, { posicao_id: string; codigo: string; quantidade: number }>();
-    for (const saldo of (saldos ?? []) as Cliente[]) {
+    for (const saldo of saldos) {
       const codigo = saldo.posicoes_estoque?.codigo ?? saldo.posicao_id;
       const atual = principal.get(saldo.produto_id);
       if (!atual || Number(saldo.quantidade) > atual.quantidade) {
@@ -87,7 +98,7 @@ serve(async (req) => {
 
     const porPosicao = new Map<string, { codigo: string; itens: Cliente[] }>();
     const semEndereco: Cliente[] = [];
-    for (const item of itens as Cliente[]) {
+    for (const item of itens) {
       const posicao = principal.get(item.produto_id);
       if (!posicao) {
         semEndereco.push({ produto_id: item.produto_id, order_id: item.order_id });
