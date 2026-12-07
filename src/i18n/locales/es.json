@@ -42,6 +42,20 @@
     "justificationPlaceholder": "Describa el motivo del rechazo",
     "reject": "Rechazar"
   },
+  "inventarioCiclico": {
+    "aceitar": {
+      "titulo": "Aceptar conteo",
+      "descricao": "Sistema: {{sistema}} · Contado: {{contado}}. El saldo de la posición pasa a ser {{contado}} ({{produto}}). La corrección queda registrada en Ajustes de Stock y en la auditoría.",
+      "justificativa": "Justificación *",
+      "placeholder": "Ej.: verificado físicamente con el supervisor",
+      "aviso": "Mínimo {{minimo}} caracteres. Esta acción modifica el stock y no se puede repetir.",
+      "confirmar": "Aceptar y ajustar stock",
+      "botao": "Aceptar conteo",
+      "ajustado": "Ajustado",
+      "sucesso": "Stock ajustado",
+      "sucessoDesc": "El saldo se corrigió a la cantidad contada."
+    }
+  },
   "nav": {
     "dashboard": "Panel",
     "stock": "Inventario",

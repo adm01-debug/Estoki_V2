@@ -42,6 +42,20 @@
     "justificationPlaceholder": "Describe the reason for the rejection",
     "reject": "Reject"
   },
+  "inventarioCiclico": {
+    "aceitar": {
+      "titulo": "Accept count",
+      "descricao": "System: {{sistema}} · Counted: {{contado}}. The position balance becomes {{contado}} ({{produto}}). The correction is recorded in Stock Adjustments and in the audit trail.",
+      "justificativa": "Justification *",
+      "placeholder": "E.g.: physically verified with the supervisor",
+      "aviso": "Minimum {{minimo}} characters. This changes stock and cannot be repeated.",
+      "confirmar": "Accept and adjust stock",
+      "botao": "Accept count",
+      "ajustado": "Adjusted",
+      "sucesso": "Stock adjusted",
+      "sucessoDesc": "The balance was corrected to the counted quantity."
+    }
+  },
   "nav": {
     "dashboard": "Dashboard",
     "stock": "Stock",
