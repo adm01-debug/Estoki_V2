@@ -33,8 +33,13 @@ begin
     where n.nspname = 'public'
       and c.relkind in ('r', 'p', 'f')
   loop
+    -- MAINTAIN so existe a partir do PG17; pedir o privilegio em versao anterior aborta a
+    -- migration inteira ("unrecognized privilege type"), por isso ele sai em statement proprio.
     execute format(
-      'revoke truncate, references, trigger, maintain on %s from authenticated', r.nome);
+      'revoke truncate, references, trigger on %s from authenticated', r.nome);
+    if current_setting('server_version_num')::int >= 170000 then
+      execute format('revoke maintain on %s from authenticated', r.nome);
+    end if;
   end loop;
 end
 $bloco$;
@@ -52,6 +57,8 @@ begin
       has_table_privilege('authenticated', c.oid, 'TRUNCATE')
       or has_table_privilege('authenticated', c.oid, 'TRIGGER')
       or has_table_privilege('authenticated', c.oid, 'REFERENCES')
+      or (current_setting('server_version_num')::int >= 170000
+          and has_table_privilege('authenticated', c.oid, 'MAINTAIN'))
     );
 
   if restou is not null then
