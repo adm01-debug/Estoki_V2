@@ -466,5 +466,80 @@
       "devolucao": "Devolução",
       "ajuste_estoque": "Ajuste"
     }
+  },
+  "triagemConclusao": {
+    "grupos": {
+      "titulo": "Grupos de reprovação",
+      "descricao": "Até {{max}} grupos, cada um com quantidade, motivo, foto e destino.",
+      "adicionar": "Adicionar grupo",
+      "remover": "Remover grupo {{grupo}}",
+      "grupo": "Grupo {{grupo}}",
+      "quantidade": "Quantidade",
+      "motivo": "Motivo",
+      "destino": "Destino",
+      "foto": "Foto",
+      "semFoto": "Sem foto",
+      "vazio": "Nenhuma peça reprovada."
+    },
+    "motivos": {
+      "risco": "Risco",
+      "mancha": "Mancha",
+      "amassado": "Amassado",
+      "quebrado": "Quebrado",
+      "faltando_pecas": "Faltando peças",
+      "cor_diferente": "Cor diferente",
+      "tamanho_incorreto": "Tamanho incorreto",
+      "rachadura": "Rachadura",
+      "rasgado_perfurado": "Rasgado ou perfurado",
+      "modelo_diferente": "Modelo diferente",
+      "ziper": "Zíper",
+      "embalagem": "Embalagem",
+      "outro": "Outro"
+    },
+    "destinos": {
+      "troca": "Troca com o fornecedor",
+      "conserto": "Conserto interno"
+    },
+    "filas": {
+      "urgente": "Urgente",
+      "evento": "Evento",
+      "diaria": "Diária",
+      "programada": "Programada"
+    },
+    "aprovadas": "Aprovadas",
+    "reprovadas": "Reprovadas (soma dos grupos)",
+    "liberadas": "Liberadas para personalização",
+    "testeFuncional": {
+      "titulo": "Teste funcional",
+      "ok": "O produto passou no teste funcional",
+      "obs": "Como foi testado"
+    },
+    "relatorio": {
+      "titulo": "Relatório final",
+      "aprovadas": "Aprovadas",
+      "reprovadas": "Reprovadas",
+      "troca": "Para troca",
+      "conserto": "Para conserto",
+      "liberadas": "Liberadas",
+      "naoTriadas": "Não triadas"
+    },
+    "concluir": {
+      "aprovado": "Aprovar e liberar {{qtd}}",
+      "aprovado_parcial": "Aprovar parcial e liberar {{qtd}}",
+      "reprovado": "Reprovar",
+      "falhou": "Não foi possível concluir a triagem"
+    },
+    "erros": {
+      "maxGrupos": "No máximo {{max}} grupos de reprovação.",
+      "aprovadaInvalida": "Quantidade aprovada inválida.",
+      "grupoSemQuantidade": "Informe a quantidade do grupo {{grupo}}.",
+      "nadaInformado": "Informe as peças aprovadas ou um grupo de reprovação.",
+      "liberadaAcimaAprovada": "Liberadas ({{liberada}}) passam das aprovadas ({{aprovada}}).",
+      "acimaRecebida": "Aprovadas + reprovadas ({{total}}) passam do recebido ({{recebida}})."
+    },
+    "repescar": "Repescar ({{n}}/{{max}})",
+    "repescagem": "Repescagem {{n}}",
+    "repescagemAberta": "Repescagem aberta",
+    "repescagemFalhou": "Não foi possível repescar"
   }
 }

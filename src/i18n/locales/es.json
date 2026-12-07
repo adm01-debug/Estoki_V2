@@ -461,5 +461,80 @@
       "devolucao": "Devolución",
       "ajuste_estoque": "Ajuste"
     }
+  },
+  "triagemConclusao": {
+    "grupos": {
+      "titulo": "Grupos de rechazo",
+      "descricao": "Hasta {{max}} grupos, cada uno con cantidad, motivo, foto y destino.",
+      "adicionar": "Agregar grupo",
+      "remover": "Quitar grupo {{grupo}}",
+      "grupo": "Grupo {{grupo}}",
+      "quantidade": "Cantidad",
+      "motivo": "Motivo",
+      "destino": "Destino",
+      "foto": "Foto",
+      "semFoto": "Sin foto",
+      "vazio": "Ninguna pieza rechazada."
+    },
+    "motivos": {
+      "risco": "Rayón",
+      "mancha": "Mancha",
+      "amassado": "Abolladura",
+      "quebrado": "Roto",
+      "faltando_pecas": "Faltan piezas",
+      "cor_diferente": "Color diferente",
+      "tamanho_incorreto": "Tamaño incorrecto",
+      "rachadura": "Grieta",
+      "rasgado_perfurado": "Rasgado o perforado",
+      "modelo_diferente": "Modelo diferente",
+      "ziper": "Cremallera",
+      "embalagem": "Embalaje",
+      "outro": "Otro"
+    },
+    "destinos": {
+      "troca": "Cambio con el proveedor",
+      "conserto": "Reparación interna"
+    },
+    "filas": {
+      "urgente": "Urgente",
+      "evento": "Evento",
+      "diaria": "Diaria",
+      "programada": "Programada"
+    },
+    "aprovadas": "Aprobadas",
+    "reprovadas": "Rechazadas (suma de los grupos)",
+    "liberadas": "Liberadas para personalización",
+    "testeFuncional": {
+      "titulo": "Prueba funcional",
+      "ok": "El producto pasó la prueba funcional",
+      "obs": "Cómo se probó"
+    },
+    "relatorio": {
+      "titulo": "Informe final",
+      "aprovadas": "Aprobadas",
+      "reprovadas": "Rechazadas",
+      "troca": "Para cambio",
+      "conserto": "Para reparación",
+      "liberadas": "Liberadas",
+      "naoTriadas": "Sin inspeccionar"
+    },
+    "concluir": {
+      "aprovado": "Aprobar y liberar {{qtd}}",
+      "aprovado_parcial": "Aprobar parcial y liberar {{qtd}}",
+      "reprovado": "Rechazar",
+      "falhou": "No se pudo concluir la inspección"
+    },
+    "erros": {
+      "maxGrupos": "Como máximo {{max}} grupos de rechazo.",
+      "aprovadaInvalida": "Cantidad aprobada inválida.",
+      "grupoSemQuantidade": "Indique la cantidad del grupo {{grupo}}.",
+      "nadaInformado": "Indique las piezas aprobadas o un grupo de rechazo.",
+      "liberadaAcimaAprovada": "Liberadas ({{liberada}}) superan las aprobadas ({{aprovada}}).",
+      "acimaRecebida": "Aprobadas + rechazadas ({{total}}) superan lo recibido ({{recebida}})."
+    },
+    "repescar": "Reinspeccionar ({{n}}/{{max}})",
+    "repescagem": "Reinspección {{n}}",
+    "repescagemAberta": "Reinspección abierta",
+    "repescagemFalhou": "No se pudo abrir la reinspección"
   }
 }
