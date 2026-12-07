@@ -352,6 +352,29 @@
       "peso": "Peso",
       "embalagem": "Embalagem",
       "volumes": "Volumes conferidos"
+    },
+    "cotacaoFrete": {
+      "aba": "Cotar frete",
+      "descricao": "Cotação de SEDEX e PAC pelos Correios. Os preços só aparecem quando a integração real está configurada.",
+      "cotar": "Cotar",
+      "invalido": "Informe CEPs com 8 dígitos, peso e dimensões maiores que zero.",
+      "erro": "Não foi possível cotar o frete: {{mensagem}}",
+      "simuladoTitulo": "Integração dos Correios não configurada",
+      "simuladoDescricao": "O servidor está sem as credenciais dos Correios e devolveria valores ilustrativos. Configure CORREIOS_USER e CORREIOS_TOKEN para cotar de verdade.",
+      "semServico": "Nenhum serviço disponível para esta rota.",
+      "colServico": "Serviço",
+      "colPreco": "Preço",
+      "colPrazo": "Prazo",
+      "prazoDias_one": "{{count}} dia útil",
+      "prazoDias_other": "{{count}} dias úteis",
+      "campo": {
+        "origin_zip": "CEP de origem",
+        "destination_zip": "CEP de destino",
+        "weight": "Peso (kg)",
+        "length": "Comprimento (cm)",
+        "width": "Largura (cm)",
+        "height": "Altura (cm)"
+      }
     }
   },
   "experiencia": {
