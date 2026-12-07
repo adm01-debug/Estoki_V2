@@ -13,6 +13,12 @@ if (!Element.prototype.hasPointerCapture) {
 if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {};
 }
+// O seletor de produto usa cmdk, que observa o tamanho da lista.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
 
 const createAdjustment = vi.fn(() => Promise.resolve({}));
 
@@ -52,7 +58,9 @@ vi.mock("@/integrations/supabase/client", () => {
   chain.eq = vi.fn((coluna: string) =>
     coluna === "produto_id" ? Promise.resolve({ data: lotes, error: null }) : chain
   );
-  chain.order = vi.fn(() =>
+  // A busca de produto agora termina em `.limit()` (50 por vez, no servidor).
+  chain.order = vi.fn(() => chain);
+  chain.limit = vi.fn(() =>
     Promise.resolve({
       data: [{ id: "prod-1", nome: "Fone", sku: "FONE-1" }],
       error: null,

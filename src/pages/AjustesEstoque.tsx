@@ -3,6 +3,7 @@ import { SEO } from "@/components/common/SEO";
 import { LeaveGuard } from "@/components/common/LeaveGuard";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
+import { ProdutoSearchSelect } from "@/components/common/ProdutoSearchSelect";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,15 +59,6 @@ export default function AjustesEstoquePage() {
     useAdjustments();
   const [searchTerm, setSearchTerm] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-
-  const { data: produtos = [] } = useQuery({
-    queryKey: ["produtos-select"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("produtos").select("id, nome, sku").order("nome");
-      if (error) throw error;
-      return data as { id: string; nome: string; sku: string }[];
-    },
-  });
 
   // New Adjustment Form State
   const [newAdj, setNewAdj] = useState<{
@@ -242,9 +234,10 @@ export default function AjustesEstoquePage() {
                     <div className="space-y-4 py-4">
                       <div className="space-y-2">
                         <Label htmlFor="produto">Produto *</Label>
-                        <Select
+                        <ProdutoSearchSelect
+                          id="produto"
                           value={newAdj.produto_id}
-                          onValueChange={(v) =>
+                          onChange={(v) =>
                             setNewAdj({
                               ...newAdj,
                               produto_id: v,
@@ -253,18 +246,7 @@ export default function AjustesEstoquePage() {
                               quantidade_anterior: 0,
                             })
                           }
-                        >
-                          <SelectTrigger id="produto">
-                            <SelectValue placeholder="Selecione o produto..." />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {produtos.map((p) => (
-                              <SelectItem key={p.id} value={p.id}>
-                                {p.nome} <span className="text-muted-foreground">({p.sku})</span>
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        />
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="lote">Lote ou posição *</Label>
