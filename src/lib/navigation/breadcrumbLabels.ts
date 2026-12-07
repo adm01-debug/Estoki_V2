@@ -20,6 +20,7 @@ export const routeLabels: Record<string, string> = {
   "/assistente-ia": "Assistente IA",
   "/recebimento": "Recebimento",
   "/triagem": "Triagem",
+  "/inspecoes-qualidade": "Inspeções de Qualidade",
   "/estoque": "Estoque",
   "/scanner": "Scanner",
   "/romaneios": "Romaneios",
