@@ -444,6 +444,22 @@
         "toastPulada": "Item pulado. A tarefa ficou bloqueada para o supervisor.",
         "erroCancelar": "Erro ao cancelar tarefa: {{mensagem}}",
         "erroPular": "Erro ao pular item: {{mensagem}}"
+      },
+      "rota": {
+        "abrir": "Rota de coleta",
+        "titulo": "Rota de coleta otimizada",
+        "descricao": "Selecione os pedidos do lote e veja a ordem de coleta pelo menor caminho no armazém.",
+        "vazio": "Nenhum pedido pendente ou em separação.",
+        "calcular": "Calcular rota ({{n}})",
+        "fechar": "Fechar",
+        "erro": "Não foi possível calcular a rota: {{mensagem}}",
+        "resumo": "{{itens}} itens em {{posicoes}} posições. Distância {{base}} → {{otimizada}} ({{pct}}% menor).",
+        "semEndereco": "{{n}} item(ns) sem saldo em posição ficaram fora da rota.",
+        "colSeq": "#",
+        "colPosicao": "Posição",
+        "colProduto": "Produto",
+        "colQtd": "Qtd",
+        "colPedido": "Pedido"
       }
     },
     "rascunho": {

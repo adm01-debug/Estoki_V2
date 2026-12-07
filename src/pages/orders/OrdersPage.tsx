@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ProdutoSearchSelect } from "@/components/common/ProdutoSearchSelect";
@@ -34,7 +35,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, ShoppingCart, Clock, User, Trash2 } from "lucide-react";
+import { Plus, Route, ShoppingCart, Clock, User, Trash2 } from "lucide-react";
+import { RotaColetaDialog } from "@/features/picking/components/RotaColetaDialog";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -91,6 +93,8 @@ function mensagemDeErro(erro: unknown): string {
 
 export default function OrdersPage() {
   const qc = useQueryClient();
+  const { t } = useTranslation();
+  const [rotaAberta, setRotaAberta] = useState(false);
   const [dialogAberto, setDialogAberto] = useState(false);
   const [form, setForm] = useState({ ...FORM_VAZIO });
   const [itens, setItens] = useState<{ produto_id: string; quantidade: number }[]>([
@@ -197,9 +201,14 @@ export default function OrdersPage() {
                 Acompanhe o fluxo de vendas e expedição
               </p>
             </div>
-            <Button className="gap-2" onClick={() => setDialogAberto(true)}>
-              <Plus className="h-4 w-4" /> Novo Pedido
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="outline" className="gap-2" onClick={() => setRotaAberta(true)}>
+                <Route className="h-4 w-4" /> {t("fluxo.picking.rota.abrir")}
+              </Button>
+              <Button className="gap-2" onClick={() => setDialogAberto(true)}>
+                <Plus className="h-4 w-4" /> Novo Pedido
+              </Button>
+            </div>
           </div>
 
           {pedidosQuery.isLoading ? (
@@ -452,6 +461,11 @@ export default function OrdersPage() {
           </DialogContent>
         </Dialog>
       </PageTransition>
+      <RotaColetaDialog
+        aberto={rotaAberta}
+        pedidos={pedidos.filter((p) => p.status === "pendente" || p.status === "em_separacao")}
+        onFechar={() => setRotaAberta(false)}
+      />
     </AppLayout>
   );
 }

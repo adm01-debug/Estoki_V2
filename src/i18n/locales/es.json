@@ -439,6 +439,22 @@
         "toastPulada": "Ítem omitido. La tarea quedó bloqueada para el supervisor.",
         "erroCancelar": "Error al cancelar la tarea: {{mensagem}}",
         "erroPular": "Error al omitir el ítem: {{mensagem}}"
+      },
+      "rota": {
+        "abrir": "Ruta de picking",
+        "titulo": "Ruta de picking optimizada",
+        "descricao": "Seleccione los pedidos del lote y vea el orden de recogida por el camino más corto en el almacén.",
+        "vazio": "Ningún pedido pendiente o en preparación.",
+        "calcular": "Calcular ruta ({{n}})",
+        "fechar": "Cerrar",
+        "erro": "No se pudo calcular la ruta: {{mensagem}}",
+        "resumo": "{{itens}} ítems en {{posicoes}} posiciones. Distancia {{base}} → {{otimizada}} ({{pct}}% menor).",
+        "semEndereco": "{{n}} ítem(s) sin saldo en una posición quedaron fuera de la ruta.",
+        "colSeq": "#",
+        "colPosicao": "Posición",
+        "colProduto": "Producto",
+        "colQtd": "Cant.",
+        "colPedido": "Pedido"
       }
     },
     "rascunho": {
