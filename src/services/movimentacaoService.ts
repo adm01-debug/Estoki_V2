@@ -83,34 +83,25 @@ export const movimentacaoService = {
         logger.error("Erro ao registrar movimentação via RPC", rpcError, { input });
         throw rpcError;
       }
-    } else if (input.produto_id && toPosicaoId) {
-      // Fallback: upsert direto em estoque_posicao (sem lote)
-      const { error: upsertErr } = await supabase.from("estoque_posicao").upsert(
-        {
-          produto_id: input.produto_id,
-          posicao_id: toPosicaoId,
-          quantidade: input.quantidade,
-          lote_id: null,
-        },
-        // A UNIQUE de estoque_posicao e (posicao_id, produto_id, lote_id) com NULLS NOT
-        // DISTINCT: com lote nulo a chave de 2 colunas nao casa e o upsert falha com 42P10.
-        { onConflict: "posicao_id,produto_id,lote_id" }
-      );
-      if (upsertErr) {
-        logger.error("Erro no upsert de estoque_posicao", upsertErr, { input });
-        throw upsertErr;
+    } else if (input.produto_id && (toPosicaoId || input.from_posicao_id)) {
+      // Sem lote: a aritmetica do saldo e do banco (RPC F707). O upsert que ficava
+      // aqui gravava `quantidade: input.quantidade`, entao o DO UPDATE trocava o
+      // saldo da posicao em vez de somar — entrada de 10 numa posicao com 50
+      // deixava 10 — e ignorava o `tipo`, fazendo saida tambem sobrescrever.
+      // `src/integrations/supabase/types.ts` e gerado e ainda nao conhece esta RPC
+      // (regeneracao esta em PR aberta de outra sessao), por isso o cast no nome.
+      const { error: rpcError } = await supabase.rpc("registrar_movimentacao_produto" as never, {
+        p_produto_id: input.produto_id,
+        p_quantidade: input.quantidade,
+        p_tipo: input.tipo,
+        p_descricao: input.descricao,
+        p_posicao_destino: toPosicaoId,
+        p_posicao_origem: input.from_posicao_id || null,
+      } as never);
+      if (rpcError) {
+        logger.error("Erro ao registrar movimentação sem lote", rpcError, { input });
+        throw rpcError;
       }
-      // Registra no historico para trilha de auditoria
-      await supabase.from("rastreamento_historico").insert([
-        {
-          produto_id: input.produto_id as any,
-          posicao_id: toPosicaoId as any,
-          tipo_evento: input.tipo as any,
-          quantidade: input.quantidade as any,
-          descricao: input.descricao as any,
-          operador_id: input.operador_id as any,
-        },
-      ]);
     } else {
       throw new Error(
         "produto_id + posicao ou lote_id são obrigatórios para registrar movimentação"
