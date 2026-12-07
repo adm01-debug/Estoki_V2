@@ -122,8 +122,13 @@ export default function ApiPortalPage() {
         </CardHeader>
         <CardContent>
           {erroCdn ? (
-            <div role="alert" className="rounded border border-destructive/40 bg-destructive/5 p-4 text-sm">
-              <p className="font-semibold">Não foi possível carregar o Swagger UI (CDN indisponível).</p>
+            <div
+              role="alert"
+              className="rounded border border-destructive/40 bg-destructive/5 p-4 text-sm"
+            >
+              <p className="font-semibold">
+                Não foi possível carregar o Swagger UI (CDN indisponível).
+              </p>
               <p className="mt-1 text-muted-foreground">
                 Use "openapi.json" acima para baixar o contrato e abri-lo no editor.
               </p>
