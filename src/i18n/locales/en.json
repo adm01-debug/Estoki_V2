@@ -656,5 +656,14 @@
       "devolucao": "Return",
       "ajuste_estoque": "Adjustment"
     }
+  },
+  "automacoes": {
+    "http": {
+      "semDado": "no HTTP result in the last 6 h",
+      "semResposta": "no response",
+      "codigo": "HTTP {{codigo}}",
+      "falhas": "{{count}} of {{total}} runs failed (6 h)",
+      "recuperado": "back to normal · {{count}} of {{total}} failed (6 h)"
+    }
   }
 }
