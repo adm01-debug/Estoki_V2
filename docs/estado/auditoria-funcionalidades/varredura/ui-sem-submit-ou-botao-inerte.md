@@ -2,7 +2,7 @@
 
 [← índice](../README.md)
 
-Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **17 já foram resolvidos** (V2, V6, V8, V15, V16, V17, V18, V19, V22, V34, V35, V38, V39, V40, V44, V49, V58) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **47**.
+Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **19 já foram resolvidos** (V2, V6, V8, V15, V16, V17, V18, V19, V22, V34, V35, V36, V38, V39, V40, V44, V49, V58, V59) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **45**.
 
 ### V1. 'Enviar agora' dos relatórios agendados manda um corpo que send-email-alert rejeita e mesmo assim marca como enviado
 
@@ -387,7 +387,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V36. /relatorios: 'Exportar CSV' de Top SKUs inerte, exportações da tabela no-op e KPIs de estoque fixos
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — já estava resolvido no HEAD; a varredura estava desatualizada.
+- **Resolvido em:** src/pages/Relatorios.tsx
 - **Problema:** Na aba 'Estoque & FEFO', o botão Exportar CSV não tem onClick e RelatorioTable recebe onExportPDF/onExportExcel = () => {}, embora renderize os botões PDF e Excel. Os cards Rupturas 12, FEFO 8 e Giro 4.2x são literais. A tabela 'Top SKUs' mostra só as 10 primeiras movimentações filtradas. O filtro por operador existe no estado, mas não há controle na UI que o altere.
 - **O que falta:**
   - Exportar CSV de Top SKUs continua sem ação
@@ -638,7 +639,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V59. Relatórios: export da aba Top SKUs recebe handlers vazios e 'Exportar CSV' não tem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — já estava resolvido no HEAD; a varredura estava desatualizada.
+- **Resolvido em:** src/pages/Relatorios.tsx
 - **Problema:** Na aba Top SKUs, o RelatorioTable recebe onExportPDF={() => {}} e onExportExcel={() => {}}, então os botões PDF/Excel renderizados (RelatorioTable.tsx:51,55) não fazem nada. O botão 'Exportar CSV' do cabeçalho também não tem onClick. Na aba principal o mesmo componente usa handleExportPDF/handleExportExcel reais (linha 447-451).
 - **O que falta:**
   - handlers vazios na aba Top SKUs continuam sem implementação
