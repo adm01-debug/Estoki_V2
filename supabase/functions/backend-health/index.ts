@@ -31,7 +31,7 @@ function pct(sorted: number[], q: number) {
 
 async function requireAdmin(
   req: Request,
-): Promise<{ ok: boolean; userId?: string; error?: string }> {
+): Promise<{ ok: boolean; userId?: string; token?: string; error?: string }> {
   const authHeader = req.headers.get("Authorization") ?? "";
   const token = authHeader.replace(/^Bearer\s+/i, "");
   if (!token) return { ok: false, error: "Missing bearer token" };
@@ -48,7 +48,7 @@ async function requireAdmin(
     .eq("user_id", userData.user.id);
   const isAdmin = (roleData ?? []).some((r: { role: string }) => r.role === "admin");
   if (!isAdmin) return { ok: false, error: "Admin required" };
-  return { ok: true, userId: userData.user.id };
+  return { ok: true, userId: userData.user.id, token };
 }
 
 Deno.serve(async (req) => {
@@ -65,8 +65,17 @@ Deno.serve(async (req) => {
   try {
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
-    // 1. DB / connection / slow-query health (RPC restricted to service_role)
-    const { data: dbHealth, error: dbErr } = await admin.rpc("get_backend_health");
+    // 1. DB / connection / slow-query health.
+    // `get_backend_health` e SECURITY DEFINER e sua 1a linha exige
+    // `has_role(auth.uid(), 'admin')`. Chamada com o cliente service_role nao ha
+    // JWT, `auth.uid()` volta NULL e a funcao levanta "Acesso restrito a
+    // administradores" — era esse erro que virava 500 em /admin/saude-backend.
+    // O papel de admin ja foi conferido em requireAdmin acima; aqui a chamada vai
+    // com o JWT de quem pediu, para a funcao resolver auth.uid().
+    const callerClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      global: { headers: { Authorization: `Bearer ${auth.token}` } },
+    });
+    const { data: dbHealth, error: dbErr } = await callerClient.rpc("get_backend_health");
     if (dbErr) throw dbErr;
 
     // 2. Query telemetry aggregated over the last 24h
