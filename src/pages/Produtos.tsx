@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { SEO } from "@/components/common/SEO";
 import { useAuth } from "@/contexts/AuthContext";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -38,10 +39,13 @@ export default function ProdutosPage() {
   // detalhe (UPDATE), que abre o mesmo ProdutoFormDialog pelo grid.
   const { role } = useAuth();
   const podeEscrever = role === "admin" || role === "supervisor";
-  const [search, setSearch] = useState("");
+  // A curva ABC manda o usuario para ca com ?busca= e ?curva= (botao "Resolver"),
+  // entao o filtro nasce do que veio na URL em vez de abrir a lista inteira.
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = useState(() => searchParams.get("busca") ?? "");
   const debouncedSearch = useDebounce(search, 300);
   const [isSearching, setIsSearching] = useState(false);
-  const [curvaFilter, setCurvaFilter] = useState<string>("todos");
+  const [curvaFilter, setCurvaFilter] = useState<string>(() => searchParams.get("curva") ?? "todos");
   const [page, setPage] = useState(1);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [selectedProduto, setSelectedProduto] = useState<Produto | null>(null);

@@ -2,7 +2,7 @@
 
 [← índice](../README.md)
 
-Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **12 já foram resolvidos** (V2, V6, V8, V15, V16, V17, V18, V19, V38, V39, V40, V49) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **52**.
+Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **14 já foram resolvidos** (V2, V6, V8, V15, V16, V17, V18, V19, V22, V38, V39, V40, V44, V49) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **50**.
 
 ### V1. 'Enviar agora' dos relatórios agendados manda um corpo que send-email-alert rejeita e mesmo assim marca como enviado
 
@@ -224,7 +224,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V22. /curva-abc: botão 'Resolver' das ações sugeridas sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO**
+- **Resolvido em:** src/components/analytics/abc/ABCActionsList.tsx + src/pages/Produtos.tsx
 - **Problema:** Cada produto com ação sugerida tem um botão 'Resolver' sem onClick.
 - **O que falta:**
   - Botão 'Resolver' continua sem nenhuma ação associada
@@ -468,7 +469,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V44. Curva ABC: botão 'Resolver' das ações sugeridas inerte
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO**
+- **Resolvido em:** src/components/analytics/abc/ABCActionsList.tsx
 - **Problema:** Cada ação sugerida tem um botão Resolver sem onClick. O arquivo não tem nenhum handler.
 - **O que falta:**
   - Botão 'Resolver' continua sem ação para cada ação sugerida
