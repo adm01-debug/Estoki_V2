@@ -33,7 +33,7 @@ export function FilialSwitcher({ className }: { className?: string }) {
         aria-label="Filial em uso"
         className={cn(
           "h-9 w-auto min-w-[8rem] gap-2 border-border/20 bg-background/50 text-xs",
-          "hover:bg-primary/10 focus:ring-ring focus:ring-2",
+          "hover:bg-primary/10 focus:ring-2 focus:ring-ring",
           className
         )}
       >
