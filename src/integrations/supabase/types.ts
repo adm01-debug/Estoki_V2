@@ -3682,35 +3682,51 @@ export type Database = {
       purchase_orders: {
         Row: {
           created_at: string | null
+          expected_delivery: string | null
           id: string
           items: Json | null
+          notes: string | null
           order_number: string
           status: string | null
           supplier_id: string | null
           tenant_id: string
+          total: number
           updated_at: string | null
         }
         Insert: {
           created_at?: string | null
+          expected_delivery?: string | null
           id?: string
           items?: Json | null
+          notes?: string | null
           order_number: string
           status?: string | null
           supplier_id?: string | null
           tenant_id?: string
+          total?: number
           updated_at?: string | null
         }
         Update: {
           created_at?: string | null
+          expected_delivery?: string | null
           id?: string
           items?: Json | null
+          notes?: string | null
           order_number?: string
           status?: string | null
           supplier_id?: string | null
           tenant_id?: string
+          total?: number
           updated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "purchase_orders_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "purchase_orders_tenant_id_fkey"
             columns: ["tenant_id"]

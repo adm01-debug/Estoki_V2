@@ -466,5 +466,84 @@
       "devolucao": "Devolução",
       "ajuste_estoque": "Ajuste"
     }
+  },
+  "compras": {
+    "titulo": "Pedidos de Compra",
+    "subtitulo": "Compras de reposição por fornecedor, do rascunho ao recebimento",
+    "abas": {
+      "pedidos": "Pedidos",
+      "fornecedores": "Fornecedores"
+    },
+    "pedidos": {
+      "novo": "Novo pedido",
+      "vazio": "Nenhum pedido de compra",
+      "vazioDescricao": "Crie o primeiro pedido para um fornecedor cadastrado.",
+      "numero": "Número",
+      "fornecedor": "Fornecedor",
+      "status": "Status",
+      "entrega": "Entrega prevista",
+      "total": "Total",
+      "acoes": "Ações",
+      "semFornecedor": "Fornecedor removido",
+      "itens": "{{count}} item(ns)",
+      "erroCarregar": "Não foi possível carregar os pedidos"
+    },
+    "status": {
+      "draft": "Rascunho",
+      "pending": "Pendente",
+      "sent": "Enviado",
+      "received": "Recebido",
+      "cancelled": "Cancelado"
+    },
+    "acao": {
+      "sent": "Enviar ao fornecedor",
+      "received": "Marcar recebido",
+      "cancelled": "Cancelar pedido"
+    },
+    "form": {
+      "titulo": "Novo pedido de compra",
+      "fornecedor": "Fornecedor",
+      "selecione": "Selecione o fornecedor",
+      "entrega": "Entrega prevista",
+      "observacoes": "Observações",
+      "itens": "Itens",
+      "sku": "SKU",
+      "quantidade": "Quantidade",
+      "preco": "Preço unitário",
+      "adicionarItem": "Adicionar item",
+      "removerItem": "Remover item",
+      "total": "Total",
+      "salvar": "Criar pedido",
+      "salvando": "Criando…",
+      "cancelar": "Fechar",
+      "semFornecedores": "Cadastre um fornecedor na aba Fornecedores antes de criar um pedido.",
+      "itemInvalido": "Informe quantidade maior que zero em todos os itens."
+    },
+    "fornecedor": {
+      "novo": "Novo fornecedor",
+      "editar": "Editar fornecedor",
+      "nome": "Nome",
+      "email": "E-mail",
+      "prazo": "Prazo de entrega (dias)",
+      "salvar": "Salvar",
+      "excluir": "Excluir fornecedor",
+      "editarAcao": "Editar",
+      "vazio": "Nenhum fornecedor cadastrado",
+      "vazioDescricao": "Cadastre os fornecedores para poder emitir pedidos de compra.",
+      "prazoDias": "{{count}} dia(s)",
+      "confirmarTitulo": "Excluir este fornecedor?",
+      "confirmarDescricao": "Fornecedor com pedido de compra não pode ser excluído.",
+      "erroCarregar": "Não foi possível carregar os fornecedores"
+    },
+    "toast": {
+      "pedidoCriado": "Pedido de compra criado",
+      "pedidoErro": "Não foi possível criar o pedido",
+      "statusAtualizado": "Status do pedido atualizado",
+      "statusErro": "Não foi possível atualizar o pedido",
+      "fornecedorSalvo": "Fornecedor salvo",
+      "fornecedorErro": "Não foi possível salvar o fornecedor",
+      "fornecedorExcluido": "Fornecedor excluído",
+      "fornecedorExcluirErro": "Não foi possível excluir o fornecedor"
+    }
   }
 }

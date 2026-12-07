@@ -461,5 +461,84 @@
       "devolucao": "Return",
       "ajuste_estoque": "Adjustment"
     }
+  },
+  "compras": {
+    "titulo": "Purchase Orders",
+    "subtitulo": "Replenishment purchases per supplier, from draft to receiving",
+    "abas": {
+      "pedidos": "Orders",
+      "fornecedores": "Suppliers"
+    },
+    "pedidos": {
+      "novo": "New order",
+      "vazio": "No purchase orders",
+      "vazioDescricao": "Create the first order for a registered supplier.",
+      "numero": "Number",
+      "fornecedor": "Supplier",
+      "status": "Status",
+      "entrega": "Expected delivery",
+      "total": "Total",
+      "acoes": "Actions",
+      "semFornecedor": "Supplier removed",
+      "itens": "{{count}} item(s)",
+      "erroCarregar": "Could not load purchase orders"
+    },
+    "status": {
+      "draft": "Draft",
+      "pending": "Pending",
+      "sent": "Sent",
+      "received": "Received",
+      "cancelled": "Cancelled"
+    },
+    "acao": {
+      "sent": "Send to supplier",
+      "received": "Mark as received",
+      "cancelled": "Cancel order"
+    },
+    "form": {
+      "titulo": "New purchase order",
+      "fornecedor": "Supplier",
+      "selecione": "Select the supplier",
+      "entrega": "Expected delivery",
+      "observacoes": "Notes",
+      "itens": "Items",
+      "sku": "SKU",
+      "quantidade": "Quantity",
+      "preco": "Unit price",
+      "adicionarItem": "Add item",
+      "removerItem": "Remove item",
+      "total": "Total",
+      "salvar": "Create order",
+      "salvando": "Creating…",
+      "cancelar": "Close",
+      "semFornecedores": "Register a supplier in the Suppliers tab before creating an order.",
+      "itemInvalido": "Enter a quantity greater than zero for every item."
+    },
+    "fornecedor": {
+      "novo": "New supplier",
+      "editar": "Edit supplier",
+      "nome": "Name",
+      "email": "E-mail",
+      "prazo": "Lead time (days)",
+      "salvar": "Save",
+      "excluir": "Delete supplier",
+      "editarAcao": "Edit",
+      "vazio": "No suppliers registered",
+      "vazioDescricao": "Register suppliers to be able to issue purchase orders.",
+      "prazoDias": "{{count}} day(s)",
+      "confirmarTitulo": "Delete this supplier?",
+      "confirmarDescricao": "A supplier with a purchase order cannot be deleted.",
+      "erroCarregar": "Could not load suppliers"
+    },
+    "toast": {
+      "pedidoCriado": "Purchase order created",
+      "pedidoErro": "Could not create the order",
+      "statusAtualizado": "Order status updated",
+      "statusErro": "Could not update the order",
+      "fornecedorSalvo": "Supplier saved",
+      "fornecedorErro": "Could not save the supplier",
+      "fornecedorExcluido": "Supplier deleted",
+      "fornecedorExcluirErro": "Could not delete the supplier"
+    }
   }
 }
