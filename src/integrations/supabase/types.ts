@@ -3142,6 +3142,69 @@ export type Database = {
           },
         ]
       }
+      pagamentos: {
+        Row: {
+          codigo_pagamento: string | null
+          created_at: string
+          dados: Json
+          descricao: string | null
+          id: string
+          linha_digitavel: string | null
+          metodo: string
+          origem: string
+          pagador_documento: string | null
+          pagador_email: string | null
+          pagador_nome: string | null
+          pedido_id: string | null
+          referencia_externa: string | null
+          status: string
+          tenant_id: string | null
+          updated_at: string
+          valor: number
+          vencimento: string | null
+        }
+        Insert: {
+          codigo_pagamento?: string | null
+          created_at?: string
+          dados?: Json
+          descricao?: string | null
+          id?: string
+          linha_digitavel?: string | null
+          metodo: string
+          origem?: string
+          pagador_documento?: string | null
+          pagador_email?: string | null
+          pagador_nome?: string | null
+          pedido_id?: string | null
+          referencia_externa?: string | null
+          status?: string
+          tenant_id?: string | null
+          updated_at?: string
+          valor: number
+          vencimento?: string | null
+        }
+        Update: {
+          codigo_pagamento?: string | null
+          created_at?: string
+          dados?: Json
+          descricao?: string | null
+          id?: string
+          linha_digitavel?: string | null
+          metodo?: string
+          origem?: string
+          pagador_documento?: string | null
+          pagador_email?: string | null
+          pagador_nome?: string | null
+          pedido_id?: string | null
+          referencia_externa?: string | null
+          status?: string
+          tenant_id?: string | null
+          updated_at?: string
+          valor?: number
+          vencimento?: string | null
+        }
+        Relationships: []
+      }
       passkey_credentials: {
         Row: {
           counter: number

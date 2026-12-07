@@ -218,6 +218,80 @@
     "notifyPush": "Push",
     "notifyWithoutChannel": "Correo y push se guardan solo como preferencia: todavía no hay envío implementado, así que activarlos no envía nada."
   },
+  "cobrancas": {
+    "titulo": "Cobros",
+    "descricao": "Consulta de los cobros registrados por el sistema. Solo lectura.",
+    "aviso": {
+      "titulo": "Solo consulta",
+      "texto": "Estos registros provienen de las funciones de pago, factura y NF-e. Los códigos de PIX y boleto se generan sin banco ni pasarela y no se pueden pagar."
+    },
+    "busca": "Buscar por pagador o referencia",
+    "todos": "Todos",
+    "filtros": {
+      "status": "Estado",
+      "metodo": "Método",
+      "origem": "Origen"
+    },
+    "status": {
+      "pendente": "Pendiente",
+      "processando": "Procesando",
+      "pago": "Pagado",
+      "expirado": "Vencido",
+      "cancelado": "Cancelado",
+      "falhou": "Fallido"
+    },
+    "metodo": {
+      "pix": "PIX",
+      "boleto": "Boleto",
+      "cartao": "Tarjeta",
+      "transferencia": "Transferencia"
+    },
+    "origem": {
+      "edge": "Cobro individual",
+      "fatura": "Factura",
+      "nfe": "NF-e"
+    },
+    "colunas": {
+      "criadaEm": "Creado el",
+      "pagador": "Pagador",
+      "referencia": "Referencia",
+      "metodo": "Método",
+      "origem": "Origen",
+      "valor": "Monto",
+      "vencimento": "Vencimiento",
+      "status": "Estado",
+      "acoes": "Acciones"
+    },
+    "verDetalhes": "Ver detalles",
+    "vazio": {
+      "titulo": "Ningún cobro registrado",
+      "descricao": "Ninguna función de pago ha registrado cobros hasta ahora."
+    },
+    "vazioFiltro": {
+      "titulo": "Ningún cobro con estos filtros",
+      "descricao": "Ajuste la búsqueda o limpie los filtros."
+    },
+    "erro": "No se pudieron cargar los cobros.",
+    "limite": "Mostrando los {{count}} cobros más recientes. Refine los filtros para ver el resto.",
+    "detalhe": {
+      "titulo": "Detalle del cobro",
+      "descricao": "Datos completos del cobro seleccionado, solo lectura.",
+      "id": "ID",
+      "descricaoCampo": "Descripción",
+      "pagador": "Pagador",
+      "documento": "Documento",
+      "email": "Correo electrónico",
+      "referencia": "Referencia externa",
+      "pedido": "Pedido",
+      "vencimento": "Vencimiento",
+      "criadaEm": "Creado el",
+      "atualizadaEm": "Actualizado el",
+      "codigo": "Código de pago",
+      "linhaDigitavel": "Línea digitable",
+      "dados": "Datos adicionales",
+      "dadosVazio": "Sin datos adicionales."
+    }
+  },
   "layout": {
     "anuncioNavegacao": "Navegó a {{pagina}}",
     "menuNavegacao": "Menú de navegación",

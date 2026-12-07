@@ -45,6 +45,7 @@ import {
   FileSearch,
   SlidersHorizontal,
   ClipboardCheck,
+  Receipt,
   type LucideIcon,
 } from "lucide-react";
 import type { AppRole } from "@/services/authService";
@@ -285,6 +286,7 @@ export const sidebarAdminItems: NavItem[] = [
   { path: "/admin/circuit-breakers", icon: CircuitBoard, label: "Circuit Breakers" },
   { path: "/admin/api", icon: Code2, label: "Portal de APIs" },
   { path: "/admin/auditoria-critica", icon: FileSearch, label: "Auditoria Crítica" },
+  { path: "/admin/cobrancas", icon: Receipt, label: "Cobranças" },
 ];
 
 export const sidebarUtilityItems: NavItem[] = [

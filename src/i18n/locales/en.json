@@ -218,6 +218,80 @@
     "notifyPush": "Push",
     "notifyWithoutChannel": "Email and push are stored as preferences only: no delivery is implemented yet, so turning them on sends nothing."
   },
+  "cobrancas": {
+    "titulo": "Charges",
+    "descricao": "Charges recorded by the system. Read-only.",
+    "aviso": {
+      "titulo": "View only",
+      "texto": "These records come from the payment, invoice and NF-e functions. PIX and boleto codes are generated without a bank or gateway and cannot be paid."
+    },
+    "busca": "Search by payer or reference",
+    "todos": "All",
+    "filtros": {
+      "status": "Status",
+      "metodo": "Method",
+      "origem": "Source"
+    },
+    "status": {
+      "pendente": "Pending",
+      "processando": "Processing",
+      "pago": "Paid",
+      "expirado": "Expired",
+      "cancelado": "Canceled",
+      "falhou": "Failed"
+    },
+    "metodo": {
+      "pix": "PIX",
+      "boleto": "Boleto",
+      "cartao": "Card",
+      "transferencia": "Bank transfer"
+    },
+    "origem": {
+      "edge": "Standalone charge",
+      "fatura": "Invoice",
+      "nfe": "NF-e"
+    },
+    "colunas": {
+      "criadaEm": "Created at",
+      "pagador": "Payer",
+      "referencia": "Reference",
+      "metodo": "Method",
+      "origem": "Source",
+      "valor": "Amount",
+      "vencimento": "Due date",
+      "status": "Status",
+      "acoes": "Actions"
+    },
+    "verDetalhes": "View details",
+    "vazio": {
+      "titulo": "No charges recorded",
+      "descricao": "No payment function has recorded charges so far."
+    },
+    "vazioFiltro": {
+      "titulo": "No charges match these filters",
+      "descricao": "Adjust the search or clear the filters."
+    },
+    "erro": "Could not load the charges.",
+    "limite": "Showing the {{count}} most recent charges. Narrow the filters to see the rest.",
+    "detalhe": {
+      "titulo": "Charge details",
+      "descricao": "Full data of the selected charge, read-only.",
+      "id": "ID",
+      "descricaoCampo": "Description",
+      "pagador": "Payer",
+      "documento": "Document",
+      "email": "E-mail",
+      "referencia": "External reference",
+      "pedido": "Order",
+      "vencimento": "Due date",
+      "criadaEm": "Created at",
+      "atualizadaEm": "Updated at",
+      "codigo": "Payment code",
+      "linhaDigitavel": "Digitable line",
+      "dados": "Additional data",
+      "dadosVazio": "No additional data."
+    }
+  },
   "layout": {
     "anuncioNavegacao": "Navigated to {{pagina}}",
     "menuNavegacao": "Navigation menu",
