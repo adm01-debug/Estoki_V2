@@ -78,6 +78,7 @@ export const routeLabels: Record<string, string> = {
   "/admin/integracoes": "Integrações",
   "/admin/observabilidade": "Observabilidade",
   "/admin/automacoes": "Automações",
+  "/admin/cobrancas": "Cobranças",
 };
 
 export const sectionLabels: Record<string, string> = {
