@@ -1,15 +1,8 @@
 {
-  "total_referencias": 7,
-  "total_tabelas": 2,
-  "generatedAt": "2026-11-28T19:23:02.221Z",
+  "total_referencias": 2,
+  "total_tabelas": 1,
+  "generatedAt": "2026-12-07T08:00:00.000Z",
   "tabelas": {
-    "backups": ["backup-database", "merge-pdfs"],
-    "pagamentos": [
-      "boleto-generate",
-      "invoice-generate",
-      "nfe-process",
-      "payment-create",
-      "pix-generate"
-    ]
+    "backups": ["backup-database", "merge-pdfs"]
   }
 }
