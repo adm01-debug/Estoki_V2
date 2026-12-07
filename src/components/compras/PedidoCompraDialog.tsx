@@ -2,7 +2,13 @@ import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -166,6 +172,7 @@ export function PedidoCompraDialog({ open, onOpenChange, ...resto }: PedidoCompr
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{t("compras.form.titulo")}</DialogTitle>
+          <DialogDescription>{t("compras.form.descricao")}</DialogDescription>
         </DialogHeader>
         <PedidoForm {...resto} />
       </DialogContent>

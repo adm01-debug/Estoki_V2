@@ -497,6 +497,7 @@
     },
     "form": {
       "titulo": "New purchase order",
+      "descricao": "Fill in the purchase order details.",
       "fornecedor": "Supplier",
       "selecione": "Select the supplier",
       "entrega": "Expected delivery",
@@ -516,6 +517,7 @@
     },
     "fornecedor": {
       "novo": "New supplier",
+      "descricao": "Fill in the supplier details.",
       "editar": "Edit supplier",
       "nome": "Name",
       "email": "E-mail",

@@ -1,7 +1,13 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { DadosFornecedor, Fornecedor } from "@/services/comprasService";
@@ -78,6 +84,7 @@ export function FornecedorDialog({ open, onOpenChange, ...resto }: FornecedorDia
           <DialogTitle>
             {resto.fornecedor ? t("compras.fornecedor.editar") : t("compras.fornecedor.novo")}
           </DialogTitle>
+          <DialogDescription>{t("compras.fornecedor.descricao")}</DialogDescription>
         </DialogHeader>
         <FornecedorForm {...resto} />
       </DialogContent>

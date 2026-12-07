@@ -502,6 +502,7 @@
     },
     "form": {
       "titulo": "Novo pedido de compra",
+      "descricao": "Preencha os dados do pedido de compra.",
       "fornecedor": "Fornecedor",
       "selecione": "Selecione o fornecedor",
       "entrega": "Entrega prevista",
@@ -521,6 +522,7 @@
     },
     "fornecedor": {
       "novo": "Novo fornecedor",
+      "descricao": "Preencha os dados do fornecedor.",
       "editar": "Editar fornecedor",
       "nome": "Nome",
       "email": "E-mail",
