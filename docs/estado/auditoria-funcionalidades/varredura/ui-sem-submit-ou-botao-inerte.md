@@ -315,8 +315,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V29. /gamificacao: 'Histórico de Compras' sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** O botão não tem onClick. Compras são gravadas em gamificacao_transacoes, mas não há tela para consultá-las.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — o painel deixa de ser um texto fixo e lista as compras reais de `gamificacao_transacoes` (item, pontos e data), carregadas ao abrir.
+- **Resolvido em:** src/components/gamificacao/GamificacaoLoja.tsx
+- **Problema (histórico):** O botão não tem onClick. Compras são gravadas em gamificacao_transacoes, mas não há tela para consultá-las.
 - **O que falta:**
   - Continua sem tela/rota para consultar o histórico de gamificacao_transacoes
 - **Evidência no HEAD:**
@@ -325,8 +326,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V30. /inventory/movements tem botões de filtro, exportar e visão sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os botões Filter, Download, List e LayoutGrid não têm onClick. A tela duplica o histórico de /movimentacao.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — já estava resolvido no HEAD: Exportar chama `handleExport`, e Lista/Grade alternam `visao` (`StockMovementsPage.tsx:139,164,175`).
+- **Resolvido em:** src/pages/inventory/StockMovementsPage.tsx
+- **Problema (histórico):** Os botões Filter, Download, List e LayoutGrid não têm onClick. A tela duplica o histórico de /movimentacao.
 - **O que falta:**
   - Os quatro botões continuam sem onClick
 - **Evidência no HEAD:**
@@ -335,8 +337,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V31. /inventory/movements: Filtro, Download, alternância Lista/Grade e seta sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os botões Filter, Download, List, LayoutGrid e ArrowRight não têm onClick. A grade nunca é ativada e nada é exportado.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Exportar, Lista e Grade têm onClick e o filtro é o `Select` de tipo.
+- **Resolvido em:** src/pages/inventory/StockMovementsPage.tsx
+- **Problema (histórico):** Os botões Filter, Download, List, LayoutGrid e ArrowRight não têm onClick. A grade nunca é ativada e nada é exportado.
 - **O que falta:**
   - Nenhum botão de ação do arquivo tem handler (grep confirma ausência de onClick no arquivo inteiro, exceto onChange do campo de busca)
 - **Evidência no HEAD:**
@@ -346,8 +349,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V32. /inventory: 'Exportar', 'Nova Contagem', filtro e seta dos itens sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** No cabeçalho, 'Exportar' e 'Nova Contagem' não têm onClick. Na lista da sessão, o botão Filter e a seta de cada item também não têm. O usuário espera exportar a contagem, iniciar uma contagem e abrir o detalhe do item.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — o botão de filtro passa a alternar Todos → Divergentes → Sem divergência com estado real na lista.
+- **Resolvido em:** src/features/inventory/pages/InventoryPage.tsx, src/features/inventory/components/inventory-page/InventorySessionList.tsx
+- **Problema (histórico):** No cabeçalho, 'Exportar' e 'Nova Contagem' não têm onClick. Na lista da sessão, o botão Filter e a seta de cada item também não têm. O usuário espera exportar a contagem, iniciar uma contagem e abrir o detalhe do item.
 - **O que falta:**
   - 'Exportar' não gera nenhum arquivo/export
   - 'Nova Contagem' não abre fluxo de contagem
@@ -359,8 +363,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V33. /inventory: 'Nova Contagem' e 'Exportar' inertes; hook com setters vazios
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os dois botões do Centro de Inventário não têm onClick. useInventoryCount devolve isComplete: false fixo e setIsComplete/clear como funções vazias. A tela duplica /inventario.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Exportar e Nova Contagem já navegam/exportam; `isComplete` agora é derivado (sessão com itens e sem divergência) e `clear` invalida o cache das contagens.
+- **Resolvido em:** src/hooks/useInventoryCount.ts, src/features/inventory/pages/InventoryPage.tsx
+- **Problema (histórico):** Os dois botões do Centro de Inventário não têm onClick. useInventoryCount devolve isComplete: false fixo e setIsComplete/clear como funções vazias. A tela duplica /inventario.
 - **O que falta:**
   - Botões 'Nova Contagem' e 'Exportar' continuam sem ação (sem onClick/handler)
   - isComplete/setIsComplete/clear continuam fixos/vazios no hook

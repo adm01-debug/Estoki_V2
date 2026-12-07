@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -50,6 +50,7 @@ async function fetchContagens(): Promise<CountItem[]> {
 }
 
 export function useInventoryCount() {
+  const queryClient = useQueryClient();
   const { data: items = [] } = useQuery({
     queryKey: ["inventory-count-items"],
     queryFn: fetchContagens,
@@ -68,8 +69,12 @@ export function useInventoryCount() {
     items,
     getTotalVariance: () => totalVariance,
     getAccuracy: () => accuracy,
-    isComplete: false,
+    // Sessão completa quando existe contagem e nenhum item ficou divergente.
+    isComplete: items.length > 0 && totalVariance === 0,
     setIsComplete: () => {},
-    clear: () => {},
+    // Descarta o cache de contagens: a próxima leitura volta ao banco.
+    clear: () => {
+      void queryClient.invalidateQueries({ queryKey: ["inventory-count-items"] });
+    },
   };
 }
