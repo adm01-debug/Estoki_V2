@@ -1019,11 +1019,8 @@ export const PickingAssignSchema = z.object({
   limite: z.number().int().min(1).max(50).optional(),
   /** Filial (`warehouse_id`) da chamada; ausente = só escopo de tenant. */
   warehouse_id: z.string().uuid().optional(),
-});
-
-/** `picking-operadores`: corpo opcional, só a filial atual. */
-export const PickingOperadoresSchema = z.object({
-  warehouse_id: z.string().uuid().optional(),
+  /** Só lê: devolve operadores com carga e o mapa de responsáveis, sem atribuir nada. */
+  listar_operadores: z.boolean().optional(),
 });
 
 export const TransferStockSchema = z.object({

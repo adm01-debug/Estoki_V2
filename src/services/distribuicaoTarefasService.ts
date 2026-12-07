@@ -45,7 +45,10 @@ export const LIMITE_MAX = 50;
  * Só admin/supervisor (a edge recusa os demais com 403).
  */
 export async function listarOperadores(warehouseId?: string | null): Promise<ListaOperadores> {
-  const bruto = await invokeFn("picking-operadores", comFilial(warehouseId));
+  const bruto = await invokeFn("picking-assign", {
+    listar_operadores: true,
+    ...comFilial(warehouseId),
+  });
   const { operadores, responsaveis } = ListaOperadoresSchema.parse(bruto);
   return { operadores, responsaveis };
 }

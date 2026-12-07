@@ -25,7 +25,7 @@ describe("distribuicaoTarefasService", () => {
   });
   beforeEach(() => invokeFnMock.mockReset());
 
-  it("listarOperadores chama picking-operadores e valida a resposta", async () => {
+  it("listarOperadores chama picking-assign (listar_operadores) e valida a resposta", async () => {
     invokeFnMock.mockResolvedValue({
       success: true,
       operadores: [{ id: OP, nome: "Ana", carga: 3 }],
@@ -34,7 +34,7 @@ describe("distribuicaoTarefasService", () => {
       operadores: [{ id: OP, nome: "Ana", carga: 3 }],
       responsaveis: {},
     });
-    expect(invokeFnMock).toHaveBeenCalledWith("picking-operadores", {});
+    expect(invokeFnMock).toHaveBeenCalledWith("picking-assign", { listar_operadores: true });
   });
 
   it("listarOperadores devolve o mapa de responsáveis e envia a filial quando existe", async () => {
@@ -45,7 +45,10 @@ describe("distribuicaoTarefasService", () => {
     });
     const res = await listarOperadores(FILIAL);
     expect(res.responsaveis).toEqual({ [OP]: "Administrador", [TAREFA]: null });
-    expect(invokeFnMock).toHaveBeenCalledWith("picking-operadores", { warehouse_id: FILIAL });
+    expect(invokeFnMock).toHaveBeenCalledWith("picking-assign", {
+      listar_operadores: true,
+      warehouse_id: FILIAL,
+    });
   });
 
   it("atribuirTarefa e distribuirAutomaticamente enviam warehouse_id só com filial", async () => {

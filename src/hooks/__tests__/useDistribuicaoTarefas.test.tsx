@@ -44,12 +44,14 @@ describe("useDistribuicaoTarefas", () => {
     vi.clearAllMocks();
     authMock.podeSupervisor = true;
     filialMock.atual = null;
-    invokeFnMock.mockImplementation(async (nome: string) => {
-      if (nome === "picking-operadores") {
-        return { success: true, operadores: [{ id: OP, nome: "Ana", carga: 2 }] };
+    invokeFnMock.mockImplementation(
+      async (_nome: string, corpo?: { listar_operadores?: boolean }) => {
+        if (corpo?.listar_operadores) {
+          return { success: true, operadores: [{ id: OP, nome: "Ana", carga: 2 }] };
+        }
+        return { success: true, atribuidas: 1, operador_id: OP };
       }
-      return { success: true, atribuidas: 1, operador_id: OP };
-    });
+    );
   });
 
   it("supervisor/admin carrega a lista de operadores", async () => {
@@ -57,7 +59,7 @@ describe("useDistribuicaoTarefas", () => {
     const { result } = renderHook(() => useDistribuicaoTarefas(), { wrapper: Wrapper });
     await waitFor(() => expect(result.current.operadores).toHaveLength(1));
     expect(result.current.podeDistribuir).toBe(true);
-    expect(invokeFnMock).toHaveBeenCalledWith("picking-operadores", {});
+    expect(invokeFnMock).toHaveBeenCalledWith("picking-assign", { listar_operadores: true });
   });
 
   it("com filial atual, lista, atribui e distribui enviando warehouse_id", async () => {
@@ -65,7 +67,10 @@ describe("useDistribuicaoTarefas", () => {
     const { Wrapper } = wrapper();
     const { result } = renderHook(() => useDistribuicaoTarefas(), { wrapper: Wrapper });
     await waitFor(() => expect(result.current.operadores).toHaveLength(1));
-    expect(invokeFnMock).toHaveBeenCalledWith("picking-operadores", { warehouse_id: FILIAL });
+    expect(invokeFnMock).toHaveBeenCalledWith("picking-assign", {
+      listar_operadores: true,
+      warehouse_id: FILIAL,
+    });
     await act(async () => {
       await result.current.atribuir(TAREFA, OP);
       await result.current.distribuir(2);
@@ -120,10 +125,12 @@ describe("useDistribuicaoTarefas", () => {
   });
 
   it("atribuir com 422 mostra a mensagem mapeada e devolve false", async () => {
-    invokeFnMock.mockImplementation(async (nome: string) => {
-      if (nome === "picking-operadores") return { success: true, operadores: [] };
-      throw new EdgeHttpError("picking-assign", "Tarefa está concluida", 422);
-    });
+    invokeFnMock.mockImplementation(
+      async (_nome: string, corpo?: { listar_operadores?: boolean }) => {
+        if (corpo?.listar_operadores) return { success: true, operadores: [] };
+        throw new EdgeHttpError("picking-assign", "Tarefa está concluida", 422);
+      }
+    );
     const { Wrapper } = wrapper();
     const { result } = renderHook(() => useDistribuicaoTarefas(), { wrapper: Wrapper });
     let ok = true;
@@ -135,10 +142,11 @@ describe("useDistribuicaoTarefas", () => {
   });
 
   it("distribuir com atribuidas 0 avisa que não há tarefas pendentes", async () => {
-    invokeFnMock.mockImplementation(async (nome: string) =>
-      nome === "picking-operadores"
-        ? { success: true, operadores: [] }
-        : { success: true, atribuidas: 0, mensagem: "Sem tarefas pendentes." }
+    invokeFnMock.mockImplementation(
+      async (_nome: string, corpo?: { listar_operadores?: boolean }) =>
+        corpo?.listar_operadores
+          ? { success: true, operadores: [] }
+          : { success: true, atribuidas: 0, mensagem: "Sem tarefas pendentes." }
     );
     const { Wrapper } = wrapper();
     const { result } = renderHook(() => useDistribuicaoTarefas(), { wrapper: Wrapper });
@@ -150,10 +158,11 @@ describe("useDistribuicaoTarefas", () => {
   });
 
   it("distribuir com sucesso informa quantas tarefas foram atribuídas", async () => {
-    invokeFnMock.mockImplementation(async (nome: string) =>
-      nome === "picking-operadores"
-        ? { success: true, operadores: [] }
-        : { success: true, atribuidas: 3, operador_id: OP, automatico: true }
+    invokeFnMock.mockImplementation(
+      async (_nome: string, corpo?: { listar_operadores?: boolean }) =>
+        corpo?.listar_operadores
+          ? { success: true, operadores: [] }
+          : { success: true, atribuidas: 3, operador_id: OP, automatico: true }
     );
     const { Wrapper } = wrapper();
     const { result } = renderHook(() => useDistribuicaoTarefas(), { wrapper: Wrapper });

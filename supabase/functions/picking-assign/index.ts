@@ -16,6 +16,7 @@ import {
   cargaAtual,
   operadoresDisponiveis,
   PAPEIS_OPERADOR,
+  responsaveisDasTarefas,
   STATUS_ATRIBUIVEIS,
 } from "../_shared/distribuicaoTarefas.ts";
 import { PickingAssignSchema } from "../_shared/schemas.ts";
@@ -67,6 +68,23 @@ serve(async (req) => {
     const autor = aut.userId;
 
     const operadores = await operadoresDisponiveis(supabase, tenantId, warehouseId);
+
+    // `listar_operadores`: só leitura, para a tela de distribuição (`/tarefas`). Vive aqui e não
+    // numa função própria porque o projeto está no limite de funções do plano. `operadores` =
+    // elegíveis ao rodízio; `responsaveis` = id → nome de TODO `operador_id` das tarefas (inclui
+    // admin/supervisor), para a tela nunca mostrar UUID. O cliente não lê `user_roles` (a policy
+    // só mostra a linha do próprio usuário), então a lista tem de vir da edge.
+    if (corpo.listar_operadores === true) {
+      const carga = await cargaAtual(supabase, tenantId, warehouseId);
+      const responsaveis = await responsaveisDasTarefas(supabase, tenantId, warehouseId);
+      const lista = operadores
+        .map((o) => ({ id: o.id, nome: o.nome, carga: carga.get(o.id) ?? 0 }))
+        .sort((a, b) => (a.nome ?? "").localeCompare(b.nome ?? "", "pt-BR"));
+      return new Response(JSON.stringify({ success: true, operadores: lista, responsaveis }), {
+        headers,
+      });
+    }
+
     let operadorId = operadorInformado;
     if (operadorId && !operadores.some((o) => o.id === operadorId)) {
       return erro(

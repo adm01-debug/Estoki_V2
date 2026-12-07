@@ -1,5 +1,5 @@
 // Helpers de distribuição de tarefas, compartilhados por `picking-assign` (escreve) e
-// `picking-operadores` (só lê). Sempre escopados pelo tenant da sessão: quem chama usa
+// `picking-assign` com `listar_operadores` (só lê). Sempre escopados pelo tenant da sessão: quem chama usa
 // service_role, que ignora RLS.
 // deno-lint-ignore no-explicit-any
 export type Cliente = any;

@@ -12,7 +12,7 @@ import {
 } from "@/services/distribuicaoTarefasService";
 
 /**
- * Distribuição de tarefas aos operadores (`picking-assign` / `picking-operadores`).
+ * Distribuição de tarefas aos operadores (`picking-assign`, inclusive a listagem de operadores).
  * Só supervisor/admin distribuem: para operador a lista nem é buscada.
  */
 export function useDistribuicaoTarefas() {
