@@ -62,6 +62,7 @@ type Variante = {
 };
 
 type LinhaProduto = {
+  tenant_id: string;
   sku: string;
   nome: string;
   descricao: string | null;
@@ -127,7 +128,11 @@ function calcularVolume(fisico: Fisico | null): number | null {
   return null;
 }
 
-function montarLinha(variante: Variante, fornecedores: Map<string, string>): LinhaProduto | null {
+function montarLinha(
+  variante: Variante,
+  fornecedores: Map<string, string>,
+  tenant: string,
+): LinhaProduto | null {
   const produto = variante.products;
   const sku = (variante.sku ?? "").trim();
   if (!produto || !sku) return null;
@@ -139,6 +144,7 @@ function montarLinha(variante: Variante, fornecedores: Map<string, string>): Lin
   const fornecedorId = variante.last_sync_supplier_id ?? null;
 
   return {
+    tenant_id: tenant,
     sku,
     nome: comporNome(nomeBase, [variante.color_name, variante.size_code]),
     descricao: produto.description ?? null,
@@ -153,8 +159,8 @@ function montarLinha(variante: Variante, fornecedores: Map<string, string>): Lin
 }
 
 /**
- * `produtos.barcode` e UNIQUE: dois SKUs do mestre com o mesmo codigo de barras
- * derrubariam o lote inteiro. Em 26/11/2026 o mestre tinha ean/gtin nulos nos
+ * `produtos` tem UNIQUE (tenant_id, barcode): dois SKUs do mestre com o mesmo codigo
+ * de barras derrubariam o lote inteiro. Em 26/11/2026 o mestre tinha ean/gtin nulos nos
  * 20.785 SKUs, mas a guarda fica para a replicacao nao travar quando passarem a
  * preencher.
  */
@@ -177,7 +183,11 @@ async function limparBarcodesEmConflito(
     vistos.add(linha.barcode);
   }
 
-  const { data } = await admin.from("produtos").select("sku,barcode").in("barcode", codigos);
+  const { data } = await admin
+    .from("produtos")
+    .select("sku,barcode")
+    .eq("tenant_id", lote[0].tenant_id)
+    .in("barcode", codigos);
   for (const existente of (data ?? []) as { sku: string; barcode: string }[]) {
     for (const linha of lote) {
       if (linha.barcode === existente.barcode && linha.sku !== existente.sku) {
@@ -258,6 +268,17 @@ serve(async (req) => {
     const limite = Math.min(Math.max(Number(corpo.limite) || LIMITE_PADRAO, 1), LIMITE_MAXIMO);
 
     const origem = configuracaoDaOrigem();
+
+    // F714: `produtos.tenant_id` tem DEFAULT `effective_tenant_id()`, que e NULL numa
+    // chamada de cron (sem JWT de usuario). Sem tenant explicito a replicacao gravaria
+    // linhas invisiveis para o app e fora do UNIQUE (tenant_id, sku) usado no upsert.
+    const { data: tenantPadrao, error: erroTenant } = await admin.rpc("default_tenant_id");
+    if (erroTenant) throw erroTenant;
+    if (!tenantPadrao) {
+      throw new Error("nenhum tenant padrao configurado para replicar o catalogo");
+    }
+    const tenant = tenantPadrao as string;
+
     const fornecedores = await buscarFornecedores(origem);
 
     const { data: estado, error: erroEstado } = await admin
@@ -294,7 +315,7 @@ serve(async (req) => {
       const linhas: LinhaProduto[] = [];
       for (const variante of variantes) {
         processados += 1;
-        const linha = montarLinha(variante, fornecedores);
+        const linha = montarLinha(variante, fornecedores, tenant);
         if (linha) linhas.push(linha);
         else ignorados += 1;
         if (variante.updated_at) {
@@ -305,7 +326,13 @@ serve(async (req) => {
       for (let i = 0; i < linhas.length; i += LOTE_DESTINO) {
         const lote = linhas.slice(i, i + LOTE_DESTINO);
         barcodesDescartados += await limparBarcodesEmConflito(admin, lote);
-        const { error } = await admin.from("produtos").upsert(lote, { onConflict: "sku" });
+        // F714: a UNIQUE de `sku` virou `produtos_tenant_sku_key` (tenant_id, sku) na
+        // migration 20261202145000_WMS9_unique_por_tenant_core.sql. `onConflict: "sku"`
+        // passou a dar 42P10 ("no unique or exclusion constraint matching the ON CONFLICT
+        // specification") e derrubava toda execucao com pagina nao vazia.
+        const { error } = await admin
+          .from("produtos")
+          .upsert(lote, { onConflict: "tenant_id,sku" });
         if (error) throw new Error(`upsert em produtos falhou: ${error.message}`);
         replicados += lote.length;
       }
