@@ -21,6 +21,7 @@ interface InventorySessionListProps {
   onQueryChange: (val: string) => void;
   filtro: FiltroDivergencia;
   onFiltroChange: (val: FiltroDivergencia) => void;
+  onVerDetalhes?: (sku: string) => void;
 }
 
 const ROTULO_FILTRO: Record<FiltroDivergencia, string> = {
@@ -37,6 +38,7 @@ export function InventorySessionList({
   onQueryChange,
   filtro,
   onFiltroChange,
+  onVerDetalhes,
 }: InventorySessionListProps) {
   const filteredItems = items.filter((item) => {
     if (!item.sku.toLowerCase().includes(query.toLowerCase())) return false;
@@ -140,6 +142,8 @@ export function InventorySessionList({
                     aria-label="Ver detalhes da sessão"
                     variant="ghost"
                     size="icon"
+                    onClick={() => onVerDetalhes?.(item.sku)}
+                    disabled={!onVerDetalhes}
                     className="h-8 w-8 opacity-0 transition-opacity group-hover/item:opacity-100"
                   >
                     <ArrowRight className="h-4 w-4" />

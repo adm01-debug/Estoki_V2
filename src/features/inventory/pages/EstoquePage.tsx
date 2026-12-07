@@ -195,7 +195,7 @@ export default function EstoquePage() {
     status: ["livre", "ocupado", "reservado", "bloqueado"],
     ruas: [],
     niveis: [],
-    search: posicaoParam,
+    search: searchParams.get("posicao") ?? searchParams.get("sku") ?? "",
   });
 
   // Scanner -> /estoque?posicao=X com a pagina ja montada mantinha o filtro antigo.

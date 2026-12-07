@@ -37,23 +37,19 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V4. /estoque: modal de etiquetas nunca abre
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
-- **Problema:** showEtiquetas começa false, e nenhum código chama setShowEtiquetas(true), só o onOpenChange do próprio modal. GeradorEtiquetas é montado, mas fica inacessível.
-- **O que falta:**
-  - Nenhum botão/ação da tela chama setShowEtiquetas(true); o GeradorEtiquetas fica inacessível via UI
-- **Evidência no HEAD:**
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — O GeradorEtiquetas é aberto por `setShowEtiquetas(true)` em `EstoquePage.tsx:421`.
+- **Evidência na varredura original (37217c6):**
   - src/features/inventory/pages/EstoquePage.tsx:87 const [showEtiquetas, setShowEtiquetas] = useState(false)
   - src/features/inventory/pages/EstoquePage.tsx:552-554 <GeradorEtiquetas open={showEtiquetas} onOpenChange={setShowEtiquetas} ...>
   - grep setShowEtiquetas no arquivo: só aparece nas linhas 87 e 554 — nenhum onClick externo chama setShowEtiquetas(true)
+- **Resolvido em:** `src/features/inventory/pages/EstoquePage.tsx`
 
 ### V5. /posicoes: 'Etiquetas' em massa só mostra toast 'Imprimindo...'
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
-- **Problema:** A ação em lote de etiquetas só chama toast.info e não gera nem imprime nada.
-- **O que falta:**
-  - Ação em lote continua sem gerar nem imprimir etiquetas de fato
-- **Evidência no HEAD:**
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — A ação em lote chama `gerarEtiquetasPosicao(alvo)` de verdade (`Posicoes.tsx:87`), com o import vivo na linha 4.
+- **Evidência na varredura original (37217c6):**
   - src/pages/Posicoes.tsx:192 onClick={() => toast.info(`Imprimindo ${selectedIds.length} etiquetas...`)} — ainda só o toast, nenhuma geração/impressão real
+- **Resolvido em:** `src/pages/Posicoes.tsx`
 
 ### V6. /seguranca: 'Revogar todas' só mostra toast 'será implementada em breve'
 
@@ -100,12 +96,10 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V10. Posições: botão 'Etiquetas' em massa só mostra toast
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
-- **Problema:** A ação em lote 'Etiquetas' exibe 'Imprimindo N etiquetas...' sem gerar nem imprimir nada.
-- **O que falta:**
-  - Nenhuma geração/impressão de etiqueta foi implementada
-- **Evidência no HEAD:**
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — A mesma ação em lote da V5 — `gerarEtiquetasPosicao` real, sem toast solto.
+- **Evidência na varredura original (37217c6):**
   - src/pages/Posicoes.tsx:192-195 onClick ainda é `() => toast.info(\`Imprimindo ${selectedIds.length} etiquetas...\`)` sem geração nem impressão real (linha deslocada de 171-177 para 192-195 por edições no arquivo, mesmo bug)
+- **Resolvido em:** `src/pages/Posicoes.tsx`
 
 ### V11. Relatórios agendados: 'Enviar agora' manda payload incompatível com send-email-alert e mostra sucesso falso
 
@@ -524,8 +518,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V47. Detalhe de posição (/estoque e /posicoes): Ver Rastreio, Mover, Separar e Alocar Produto sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Nas posições 'ocupado' e 'livre', os botões de ação não têm onClick. Só Liberar, Cancelar Reserva e Bloquear funcionam.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Ver Rastreio abre `/rastreabilidade` filtrado pela posição, Mover abre o histórico em `/inventory/movements` com a origem, Separar abre `/picking` com a origem e Alocar Produto cai em `/recebimento` com a posição (ou no callback `onAlocar`). O diálogo fecha antes de navegar.
+- **Resolvido em:** src/features/inventory/components/posicao-detalhes/PosicaoActions.tsx, src/features/inventory/components/PosicaoDetalhesDialog.tsx
+- **Problema (histórico):** Nas posições 'ocupado' e 'livre', os botões de ação não têm onClick. Só Liberar, Cancelar Reserva e Bloquear funcionam.
 - **O que falta:**
   - Ver Rastreio, Mover, Separar e Alocar Produto continuam sem handler
 - **Evidência no HEAD:**
@@ -535,8 +530,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V48. Detalhe de posição: 'Ver Rastreio', 'Mover', 'Separar' e 'Alocar Produto' inertes
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Para posição ocupada, os três botões de ação não têm handler. Para posição livre, 'Alocar Produto' também não tem. Só liberar e bloquear (handleToggleStatus) funcionam.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Ver Rastreio abre `/rastreabilidade` filtrado pela posição, Mover abre o histórico em `/inventory/movements` com a origem, Separar abre `/picking` com a origem e Alocar Produto cai em `/recebimento` com a posição (ou no callback `onAlocar`). O diálogo fecha antes de navegar.
+- **Resolvido em:** src/features/inventory/components/posicao-detalhes/PosicaoActions.tsx, src/features/inventory/components/PosicaoDetalhesDialog.tsx
+- **Problema (histórico):** Para posição ocupada, os três botões de ação não têm handler. Para posição livre, 'Alocar Produto' também não tem. Só liberar e bloquear (handleToggleStatus) funcionam.
 - **O que falta:**
   - os 4 botões continuam sem handler; só handleToggleStatus (liberar/bloquear) funciona
 - **Evidência no HEAD:**
@@ -577,48 +573,38 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V52. Expedição: 'Agendar', 'Novo Romaneio', 'Gerenciar' e 'Rastrear' sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os botões do cabeçalho e dos cards não têm onClick. No mesmo arquivo só 'entregue' (linha 334) e limpar busca (309) têm handler.
-- **O que falta:**
-  - os 4 botões seguem decorativos; a única novidade no arquivo desde o commit 1412962 é um fluxo de cancelamento de romaneio (setRomaneioCancelar, linha 277), que não é o que este achado cobre
-- **Evidência no HEAD:**
+- **Hoje (resolvido no PR dos botões inertes):** **OBSOLETO** — A rota `/expedicao` não existe mais: `wmsRoutes.tsx` só registra `romaneios` e `ShippingPage.tsx` não está no repositório. O trabalho de romaneios vive em `src/pages/Romaneios.tsx`.
+- **Evidência na varredura original (37217c6):**
   - src/features/shipping/pages/ShippingPage.tsx:214-216 <Button variant="outline" ...><Calendar/> Agendar</Button> sem onClick
   - src/features/shipping/pages/ShippingPage.tsx:217-219 <Button ...><Plus/> Novo Romaneio</Button> sem onClick
   - src/features/shipping/pages/ShippingPage.tsx:322-324 <Button variant="ghost" ...>Gerenciar <ArrowRight/></Button> sem onClick
+- **Resolvido em:** `src/routes/wmsRoutes.tsx`, `src/pages/Romaneios.tsx`
 
 ### V53. Gamificação: 'Histórico de Compras' da loja inerte
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Só 'comprar' (linha 172) tem handler. O histórico de compras não abre nada.
-- **O que falta:**
-  - Botão continua sem onClick e ainda oculto em mobile ('hidden md:flex')
-- **Evidência no HEAD:**
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `alternarHistorico()` carrega `gamificacao_transacoes` reais e abre o painel; o botão tem `onClick` e deixou de ser `hidden md:flex`.
+- **Evidência na varredura original (37217c6):**
   - src/components/gamificacao/GamificacaoLoja.tsx:128-130 <Button variant="outline" size="sm" className="hidden md:flex">Histórico de Compras</Button> — sem onClick
   - src/components/gamificacao/GamificacaoLoja.tsx:164 onClick={() => comprarItem(item)} é o único handler real do componente
+- **Resolvido em:** `src/components/gamificacao/GamificacaoLoja.tsx`
 
 ### V54. Gestão de tarefas: 'Iniciar' só mostra toast e o quadro não persiste mudança de coluna
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** handleIniciar só exibe 'Tarefa iniciada' sem update. KanbanBoard recebe colunas pendente/em_andamento/concluida sem onMoveItem, então arrastar não grava. Tarefas atribuida, bloqueada, cancelada e atrasada não aparecem no quadro, e o label usa 'bloqueado', que difere do enum 'bloqueada'.
-- **O que falta:**
-  - handleIniciar continua sem persistência real
-  - Drag-and-drop no KanbanBoard existe no componente genérico mas não está ligado em GestaoTarefas.tsx (onMoveItem não passado)
-  - Status atribuida/bloqueada/cancelada/atrasada continuam fora do quadro
-- **Evidência no HEAD:**
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `handleIniciar` grava `status: "em_andamento"` via `atualizarStatus` e o `KanbanBoard` recebe `onMoveItem={handleMover}`, que persiste a coluna de destino (com lista branca `COLUNAS_KANBAN`).
+- **Evidência na varredura original (37217c6):**
   - src/hooks/useGestaoTarefasPage.ts:99-101 handleIniciar ainda só `toast.info("Tarefa iniciada")`, sem update
   - src/pages/GestaoTarefas.tsx:144-157 KanbanBoard chamado sem prop onMoveItem
   - src/components/ui/kanban/KanbanBoard.tsx:27,45,74-106 — o componente agora TEM lógica de drag e chama onMoveItem quando presente (evoluiu desde a varredura), mas como GestaoTarefas.tsx não passa esse prop, a persistência continua não ocorrendo
+- **Resolvido em:** `src/hooks/useTarefas.ts`, `src/hooks/useGestaoTarefasPage.ts`, `src/pages/GestaoTarefas.tsx`
 
 ### V55. Inventory (EN): 'Exportar', 'Nova Contagem', filtro e seta de detalhe sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os botões do cabeçalho e o filtro e a seta da lista de sessões não têm onClick.
-- **O que falta:**
-  - os 4 controles seguem decorativos; o único avanço desde o audit foi rótulo de acessibilidade, não funcionalidade
-- **Evidência no HEAD:**
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Exportar chama `handleExportCSV` (`:53`), Nova Contagem navega para `/inventario` (`:62`), o filtro cicla `FiltroDivergencia` e a seta abre o SKU em `/estoque?sku=` (lido por `EstoquePage`).
+- **Evidência na varredura original (37217c6):**
   - src/pages/inventory/InventoryPage.tsx:33-39 'Exportar' e :40-45 'Nova Contagem' sem onClick (confirmado também via src/routes/wmsRoutes.tsx:45,354 que a rota /inventory carrega este arquivo)
   - src/features/inventory/components/inventory-page/InventorySessionList.tsx:47-49 botão Filter (ícone) sem onClick
   - src/features/inventory/components/inventory-page/InventorySessionList.tsx:108-115 seta de detalhe agora tem aria-label="Ver detalhes da sessão" (fix de a11y) mas ainda sem onClick
+- **Resolvido em:** `src/features/inventory/pages/InventoryPage.tsx`, `src/features/inventory/components/inventory-page/InventorySessionList.tsx`, `src/features/inventory/pages/EstoquePage.tsx`
 
 ### V56. Lotes: tela só leitura, sem criar, bloquear ou quarentenar
 
@@ -684,15 +670,12 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V61. Triagem (dashboard): 'Filtros Estratégicos', 'Exportar BI' e 'Aplicar Otimização' inertes
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** O arquivo TriagemCharts.tsx não tem nenhum onClick. O texto afirma 'Análise preditiva baseada em 2.4k inspeções/mês' e 'reduzir o Takt-Time médio em 15%' sem fonte.
-- **O que falta:**
-  - Botões 'Filtros Estratégicos', 'Exportar BI' e 'Aplicar Otimização' continuam sem handler
-  - Afirmação 'conformidade de 99.2%' e 'reduzir Takt-Time em 15%' continua sem fonte/cálculo no código (texto estático)
-- **Evidência no HEAD:**
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `TriagemCharts` tem `onFiltrar`/`onExportar`/`onOtimizar` ligados em `TriagemPage.tsx:414-418` (`onFiltrar`, `onExportar={handleExportBI}`, `onOtimizar={aplicarOtimizacao}`).
+- **Evidência na varredura original (37217c6):**
   - src/components/charts/TriagemCharts.tsx:139-147 totalReal/aprovacaoReal calculados a partir de 'items' reais, substituindo o texto fixo antigo 'Análise preditiva baseada em 2.4k inspeções/mês' (string não existe mais no arquivo — grep confirma)
   - src/components/charts/TriagemCharts.tsx:166-172 <Button ...><Filter/> Filtros Estratégicos</Button> ainda sem onClick
   - src/components/charts/TriagemCharts.tsx:173-179 <Button ...>Exportar BI</Button> ainda sem onClick
+- **Resolvido em:** `src/components/charts/TriagemCharts.tsx`, `src/features/quality/pages/TriagemPage.tsx`
 
 ### V62. Triagem: 'Salvar Rascunho' sem handler no cabeçalho do formulário
 

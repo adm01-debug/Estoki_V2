@@ -76,6 +76,7 @@ export default function InventoryPage() {
             onQueryChange={setQuery}
             filtro={filtro}
             onFiltroChange={setFiltro}
+            onVerDetalhes={(sku) => navigate(`/estoque?sku=${encodeURIComponent(sku)}`)}
           />
         </div>
       </PageTransition>
