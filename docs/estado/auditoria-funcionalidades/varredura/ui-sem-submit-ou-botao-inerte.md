@@ -2,7 +2,7 @@
 
 [← índice](../README.md)
 
-Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **9 já foram resolvidos** (V2, V6, V8, V15, V18, V19, V38, V40, V49) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **55**.
+Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **12 já foram resolvidos** (V2, V6, V8, V15, V16, V17, V18, V19, V38, V39, V40, V49) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **52**.
 
 ### V1. 'Enviar agora' dos relatórios agendados manda um corpo que send-email-alert rejeita e mesmo assim marca como enviado
 
@@ -162,7 +162,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V16. /admin/configuracoes: 'Limpar Cache Global' e 'Resetar Operações' sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO**
+- **Resolvido em:** src/pages/admin/SettingsPage.tsx
 - **Problema:** Os dois botões da 'Zona de Perigo' não têm onClick. O usuário espera limpar o cache ou resetar as operações (com confirmação), mas o clique não faz nada.
 - **O que falta:**
   - botões continuam sem handler/ação real; limpar cache e resetar operações com confirmação dupla não foram implementados, só marcados como 'em desenvolvimento'
@@ -172,7 +173,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V17. /admin/configuracoes: abas 'Avisos' e 'Segurança' abrem vazias
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO**
+- **Resolvido em:** src/pages/admin/SettingsPage.tsx
 - **Problema:** TabsTrigger 'notificacoes' e 'seguranca' existem, mas não há TabsContent para eles; ao clicar, a área fica em branco.
 - **O que falta:**
   - abas continuam sendo apenas placeholder 'disponível em breve'; nenhuma configuração de notificação ou segurança está implementada
@@ -415,7 +417,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V39. Admin Configurações: 'Limpar Cache Global', 'Resetar Operações' e 'Cancelar' inertes
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO**
+- **Resolvido em:** src/pages/admin/SettingsPage.tsx + supabase/migrations/20261207130000_V016_resetar_operacoes_wms.sql
 - **Problema:** Os botões da 'Zona de Perigo' e o Cancelar não têm onClick. Só 'Salvar Alterações' tem handler (handleSave).
 - **O que falta:**
   - Limpar Cache Global e Resetar Operações continuam sem implementação real — apenas desabilitados com aviso de 'em desenvolvimento', não executam nada
