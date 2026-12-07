@@ -346,18 +346,22 @@ export const wmsRoutes = (
           de abrir uma tela vazia que suja o historico. A entrada real e triagem/:id. */}
       <Route path="formulario-triagem" element={<Navigate to="/triagem" replace />} />
     </Route>
-    {/* Sem papel: /setor-conserto ficou fora da etapa 112 porque a policy de escrita de
-        recuperacao_materiais nao foi apurada; blindar sem apurar trancaria quem hoje usa. */}
-    <Route
-      path="setor-conserto"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <SetorConserto />
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
+    {/* Etapa 112: /setor-conserto ficou fora do primeiro lote ate a policy de
+        recuperacao_materiais ser apurada. Apurada em 20261130130000_UI_setor_conserto.sql
+        (SELECT livre; escrita so para admin via has_role). O conserto e etapa da triagem:
+        o operador abre o lote e o supervisor/admin libera. */}
+    <Route element={<RoleRoute allowedRoles={["operador", "supervisor", "admin"]} />}>
+      <Route
+        path="setor-conserto"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <SetorConserto />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+    </Route>
     {/* Operacao de armazem: exige papel (etapa 112) */}
     <Route element={<RoleRoute allowedRoles={["operador", "supervisor", "admin"]} />}>
       {/* F376: /qualidade e /triagem eram dois caminhos para "controle de
