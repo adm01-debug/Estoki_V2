@@ -367,6 +367,51 @@
       "dadosVazio": "Sem dados adicionais."
     }
   },
+  "acessoIp": {
+    "titulo": "Acesso por IP",
+    "descricao": "Lista de endereços IP (ou faixas CIDR) cadastrados como permitidos.",
+    "aviso": {
+      "titulo": "Cadastro apenas",
+      "texto": "Esta lista ainda não bloqueia o login: nenhuma etapa de autenticação a consulta. Ela só registra os endereços permitidos."
+    },
+    "form": {
+      "ip": "Endereço IP ou faixa",
+      "ipInvalido": "Informe um IPv4/IPv6 válido, ou faixa CIDR (ex.: 203.0.113.0/24).",
+      "descricao": "Descrição",
+      "expira": "Expira em",
+      "adicionar": "Adicionar"
+    },
+    "colunas": {
+      "ip": "IP",
+      "descricao": "Descrição",
+      "criadoEm": "Criado em",
+      "expiraEm": "Expira em",
+      "ativo": "Ativo",
+      "acoes": "Ações"
+    },
+    "semExpiracao": "Sem expiração",
+    "expirado": "Expirado",
+    "alternar": "Ativar ou desativar {{ip}}",
+    "excluir": {
+      "acao": "Excluir {{ip}}",
+      "titulo": "Excluir este IP?",
+      "descricao": "O endereço {{ip}} será removido da lista.",
+      "cancelar": "Cancelar",
+      "confirmar": "Excluir"
+    },
+    "vazio": {
+      "titulo": "Nenhum IP cadastrado",
+      "descricao": "Adicione o primeiro endereço permitido acima."
+    },
+    "erro": "Não foi possível carregar a lista de IPs.",
+    "limite": "Mostrando os {{count}} IPs mais recentes.",
+    "toast": {
+      "criado": "IP adicionado",
+      "atualizado": "IP atualizado",
+      "excluido": "IP excluído",
+      "erro": "Não foi possível concluir a operação (IP duplicado ou inválido?)"
+    }
+  },
   "layout": {
     "anuncioNavegacao": "Navegou para {{pagina}}",
     "menuNavegacao": "Menu de navegação",

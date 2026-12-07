@@ -308,6 +308,7 @@ export const sidebarAdminItems: NavItem[] = [
   { path: "/admin/api", icon: Code2, label: "Portal de APIs" },
   { path: "/admin/auditoria-critica", icon: FileSearch, label: "Auditoria Crítica" },
   { path: "/admin/cobrancas", icon: Receipt, label: "Cobranças" },
+  { path: "/admin/acesso-ip", icon: ShieldCheck, label: "Acesso por IP" },
 ];
 
 export const sidebarUtilityItems: NavItem[] = [
