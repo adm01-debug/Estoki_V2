@@ -54,7 +54,7 @@ export default function AprovacaoMovimentacoes() {
     gcTime: 1000 * 60 * 30,
   });
 
-  const handleDecisao = async (id: string, decisao: "aprovado" | "rejeitado") => {
+  const handleDecisao = async (id: string, decisao: "aprovada" | "rejeitada") => {
     const { error } = await supabase
       .from("aprovacoes_movimentacao")
       .update({
@@ -70,15 +70,20 @@ export default function AprovacaoMovimentacoes() {
       return;
     }
     toast.success(
-      decisao === "aprovado" ? "✅ Movimentação aprovada!" : "❌ Movimentação rejeitada"
+      decisao === "aprovada" ? "✅ Movimentação aprovada!" : "❌ Movimentação rejeitada"
     );
     queryClient.invalidateQueries({ queryKey: ["aprovacoes-list"] });
   };
 
   const filtered = aprovacoes.filter((a) => a.status === tab);
+  // Os status gravados em aprovacoes_movimentacao sao pendente | em_analise |
+  // aprovada | rejeitada | cancelada. A tela filtrava por "aprovado"/"rejeitado",
+  // que nao existem na tabela, entao as decididas e as em analise sumiam da lista.
   const pendentes = aprovacoes.filter((a) => a.status === "pendente").length;
-  const aprovadas = aprovacoes.filter((a) => a.status === "aprovado").length;
-  const rejeitadas = aprovacoes.filter((a) => a.status === "rejeitado").length;
+  const emAnalise = aprovacoes.filter((a) => a.status === "em_analise").length;
+  const aprovadas = aprovacoes.filter((a) => a.status === "aprovada").length;
+  const rejeitadas = aprovacoes.filter((a) => a.status === "rejeitada").length;
+  const canceladas = aprovacoes.filter((a) => a.status === "cancelada").length;
 
   const isApprover = role === "admin" || role === "supervisor";
 
@@ -87,15 +92,19 @@ export default function AprovacaoMovimentacoes() {
     { icon: React.ComponentType<{ className?: string }>; color: string; label: string }
   > = {
     pendente: { icon: Clock, color: "text-warning", label: "Pendente" },
-    aprovado: { icon: CheckCircle2, color: "text-success", label: "Aprovado" },
-    rejeitado: { icon: XCircle, color: "text-destructive", label: "Rejeitado" },
+    em_analise: { icon: Clock, color: "text-warning", label: "Em análise" },
+    aprovada: { icon: CheckCircle2, color: "text-success", label: "Aprovada" },
+    rejeitada: { icon: XCircle, color: "text-destructive", label: "Rejeitada" },
+    cancelada: { icon: XCircle, color: "text-muted-foreground", label: "Cancelada" },
   };
 
   const tipoLabel: Record<string, string> = {
-    ajuste: "Ajuste de Estoque",
+    ajuste_estoque: "Ajuste de Estoque",
+    descarte: "Descarte",
+    entrada_manual: "Entrada Manual",
+    quebra_estoque: "Quebra de Estoque",
+    saida_emergencial: "Saída Emergencial",
     transferencia: "Transferência",
-    saida: "Saída Manual",
-    entrada: "Entrada Manual",
   };
 
   return (
@@ -126,8 +135,10 @@ export default function AprovacaoMovimentacoes() {
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="pendente">Pendentes ({pendentes})</TabsTrigger>
-          <TabsTrigger value="aprovado">Aprovadas ({aprovadas})</TabsTrigger>
-          <TabsTrigger value="rejeitado">Rejeitadas ({rejeitadas})</TabsTrigger>
+          <TabsTrigger value="em_analise">Em análise ({emAnalise})</TabsTrigger>
+          <TabsTrigger value="aprovada">Aprovadas ({aprovadas})</TabsTrigger>
+          <TabsTrigger value="rejeitada">Rejeitadas ({rejeitadas})</TabsTrigger>
+          <TabsTrigger value="cancelada">Canceladas ({canceladas})</TabsTrigger>
         </TabsList>
 
         <TabsContent value={tab} className="mt-4">
@@ -196,38 +207,39 @@ export default function AprovacaoMovimentacoes() {
                             )}
                           </div>
 
-                          {aprov.status === "pendente" && isApprover && (
-                            <div className="flex min-w-0 flex-col gap-2 sm:min-w-[200px]">
-                              <Textarea
-                                aria-label="Observação (opcional)"
-                                placeholder="Observação (opcional)"
-                                className="h-16 text-xs"
-                                value={observacao[aprov.id] || ""}
-                                onChange={(e) =>
-                                  setObservacao((o) => ({ ...o, [aprov.id]: e.target.value }))
-                                }
-                              />
-                              <div className="flex gap-2">
-                                <Button
-                                  size="sm"
-                                  className="flex-1"
-                                  onClick={() => handleDecisao(aprov.id, "aprovado")}
-                                >
-                                  <CheckCircle2 className="mr-1 h-3 w-3" />
-                                  Aprovar
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="destructive"
-                                  className="flex-1"
-                                  onClick={() => handleDecisao(aprov.id, "rejeitado")}
-                                >
-                                  <XCircle className="mr-1 h-3 w-3" />
-                                  Rejeitar
-                                </Button>
+                          {(aprov.status === "pendente" || aprov.status === "em_analise") &&
+                            isApprover && (
+                              <div className="flex min-w-0 flex-col gap-2 sm:min-w-[200px]">
+                                <Textarea
+                                  aria-label="Observação (opcional)"
+                                  placeholder="Observação (opcional)"
+                                  className="h-16 text-xs"
+                                  value={observacao[aprov.id] || ""}
+                                  onChange={(e) =>
+                                    setObservacao((o) => ({ ...o, [aprov.id]: e.target.value }))
+                                  }
+                                />
+                                <div className="flex gap-2">
+                                  <Button
+                                    size="sm"
+                                    className="flex-1"
+                                    onClick={() => handleDecisao(aprov.id, "aprovada")}
+                                  >
+                                    <CheckCircle2 className="mr-1 h-3 w-3" />
+                                    Aprovar
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="destructive"
+                                    className="flex-1"
+                                    onClick={() => handleDecisao(aprov.id, "rejeitada")}
+                                  >
+                                    <XCircle className="mr-1 h-3 w-3" />
+                                    Rejeitar
+                                  </Button>
+                                </div>
                               </div>
-                            </div>
-                          )}
+                            )}
                         </div>
                       </CardContent>
                     </Card>
