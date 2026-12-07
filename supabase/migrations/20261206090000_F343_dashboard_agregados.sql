@@ -58,7 +58,7 @@ BEGIN
          )
     INTO v_status
     FROM (
-      SELECT COALESCE(status, 'indefinido') AS status, count(*) AS total
+      SELECT COALESCE(status::text, 'indefinido') AS status, count(*) AS total
         FROM public.posicoes_estoque
        GROUP BY 1
     ) st;
