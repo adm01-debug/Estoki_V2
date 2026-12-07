@@ -4,6 +4,7 @@ import { RomaneiosCharts } from "@/components/charts/WMSModuleCharts";
 import { SEO } from "@/components/common/SEO";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { romaneioItemSchema, romaneioSchema, validateForm } from "@/lib/validations";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageLoader, ErrorState } from "@/components/common/AsyncStates";
@@ -555,13 +556,35 @@ export default function RomaneiosPage() {
                                 </Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-56">
-                                <DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => window.print()}>
                                   <Printer className="mr-2 h-4 w-4" /> Imprimir Romaneio
                                 </DropdownMenuItem>
-                                <DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    window.open(
+                                      `https://www.google.com/maps?q=${encodeURIComponent(
+                                        [romaneio.rota, romaneio.motorista]
+                                          .filter(Boolean)
+                                          .join(", ")
+                                      )}`,
+                                      "_blank",
+                                      "noopener,noreferrer"
+                                    )
+                                  }
+                                >
                                   <Navigation className="mr-2 h-4 w-4" /> Visualizar no Mapa
                                 </DropdownMenuItem>
-                                <DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={async () => {
+                                    const link = `${window.location.origin}/romaneios?busca=${romaneio.codigo}`;
+                                    try {
+                                      await navigator.clipboard.writeText(link);
+                                      toast.success(t("reports.linkCopiado"));
+                                    } catch {
+                                      toast.error(t("reports.falhaCopiarLink"));
+                                    }
+                                  }}
+                                >
                                   <Share2 className="mr-2 h-4 w-4" /> Compartilhar Rastreio
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />

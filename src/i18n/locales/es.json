@@ -167,7 +167,19 @@
     "unitWeight": "Peso Unitario",
     "minStock": "Stock Mínimo",
     "maxStock": "Stock Máximo",
-    "reorderPoint": "Punto de Pedido"
+    "reorderPoint": "Punto de Pedido",
+    "detalheTitulo": "Detalhes do ajuste",
+    "produto": "Produto",
+    "lote": "Lote",
+    "qtdAnterior": "Quantidade anterior",
+    "qtdNova": "Quantidade nova",
+    "motivo": "Motivo",
+    "status": "Status",
+    "criadoEm": "Criado em",
+    "decididoEm": "Decidido em",
+    "observacoes": "Observações",
+    "fechar": "Fechar",
+    "verDetalhes": "Ver detalhes"
   },
   "estoqueSeguranca": {
     "titulo": "Stock de Seguridad",
@@ -230,7 +242,9 @@
     "monthly": "Mensual",
     "custom": "Personalizado",
     "downloadCSV": "Descargar CSV",
-    "downloadPDF": "Descargar PDF"
+    "downloadPDF": "Descargar PDF",
+    "linkCopiado": "Link de rastreio copiado",
+    "falhaCopiarLink": "Não foi possível copiar o link"
   },
   "settings": {
     "title": "Configuración",
