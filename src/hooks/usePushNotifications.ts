@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import { logger } from "@/utils/logger";
+import { useNotificacaoPushAtiva } from "@/hooks/useNotificacaoPushAtiva";
 
 interface PushNotificationOptions {
   title: string;
@@ -14,6 +15,9 @@ interface PushNotificationOptions {
 export function usePushNotifications() {
   const [permission, setPermission] = useState<NotificationPermission>("default");
   const [isSupported, setIsSupported] = useState(false);
+  // V16: o switch de /configuracoes gravava o valor e ninguem o lia, entao desligar
+  // "Notificacoes Push" nao parava nada. A preferencia agora e condicao do envio.
+  const pushAtiva = useNotificacaoPushAtiva();
 
   useEffect(() => {
     const supported = "Notification" in window;
@@ -60,9 +64,9 @@ export function usePushNotifications() {
 
   const showNotification = useCallback(
     (options: PushNotificationOptions): Notification | null => {
-      if (!isSupported || permission !== "granted") {
+      if (!isSupported || permission !== "granted" || !pushAtiva) {
         if (import.meta.env.DEV)
-          logger.debug("Notificação não exibida", { isSupported, permission });
+          logger.debug("Notificação não exibida", { isSupported, permission, pushAtiva });
         return null;
       }
 
@@ -91,7 +95,7 @@ export function usePushNotifications() {
         return null;
       }
     },
-    [isSupported, permission]
+    [isSupported, permission, pushAtiva]
   );
 
   const showSecurityAlert = useCallback(
