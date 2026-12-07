@@ -182,7 +182,7 @@ Desde 20/11, **181 itens foram resolvidos** e **40 regrediram**. A lista está e
 | [Edge Functions sem chamador esperadas pela UI](varredura/edge-function-sem-chamador-mas-esperada-pela-ui.md) | 11        | 0                       |
 | [Tabelas sem consumidor](varredura/tabela-sem-consumidor.md)                                                  | 8         | 3                       |
 | [Testes sem runner e gates que não barram](varredura/teste-sem-runner.md)                                     | 10        | 0                       |
-| [Feature flags mortas](varredura/feature-flag-desligada-ou-morta.md)                                          | 9         | 0                       |
+| [Feature flags mortas](varredura/feature-flag-desligada-ou-morta.md)                                          | 1         | 6                       |
 | [Tabelas sem RLS, policy ou GRANT](varredura/tabela-sem-rls-ou-policy.md)                                     | 6         | 3                       |
 | [Edge Functions que chamam RPC inexistente](varredura/edge-function-rpc-inexistente.md)                       | 6         | 2                       |
 | [TODO e FIXME funcionais](varredura/todo-fixme-funcional.md)                                                  | 6         | 1                       |

@@ -1,5 +1,6 @@
 import { Suspense, lazy } from "react";
-import { Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
+import { envConfig } from "@/config/environment";
 import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
 import { LoadingFallback } from "@/components/common/LoadingFallback";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
@@ -192,15 +193,19 @@ export const featureRoutes = (
       }
     />
     {/* Sem papel de proposito (etapa 112): /gamificacao e /assistente-ia ficam abertas a
-        qualquer autenticado. */}
+        qualquer autenticado. Gamificacao so existe onde a flag de ambiente esta ligada. */}
     <Route
       path="gamificacao"
       element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
-            <Gamificacao />
-          </Suspense>
-        </RouteErrorBoundary>
+        envConfig.features.gamification ? (
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
+              <Gamificacao />
+            </Suspense>
+          </RouteErrorBoundary>
+        ) : (
+          <Navigate to="/dashboard" replace />
+        )
       }
     />
     <Route
@@ -303,11 +308,15 @@ export const featureRoutes = (
     <Route
       path="modo-offline"
       element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
-            <ModoOffline />
-          </Suspense>
-        </RouteErrorBoundary>
+        envConfig.features.offlineMode ? (
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
+              <ModoOffline />
+            </Suspense>
+          </RouteErrorBoundary>
+        ) : (
+          <Navigate to="/dashboard" replace />
+        )
       }
     />
     {/* Operacao de armazem: exige papel (etapa 112) */}

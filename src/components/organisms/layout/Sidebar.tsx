@@ -18,6 +18,7 @@ import {
   sidebarUtilityItems,
   getAllNavItems,
   filtrarPorPapel,
+  filtrarPorFeature,
   filtrarGruposPorPapel,
 } from "@/components/layout/sidebar";
 
@@ -60,9 +61,13 @@ export const Sidebar = memo(function Sidebar({
   const [searchQuery, setSearchQuery] = useState("");
 
   // Rota fechada por papel (etapa 112) nao aparece no menu: o item levaria a "Acesso Negado".
-  const allItems = filtrarPorPapel(getAllNavItems(), userRole);
-  const mainItems = filtrarPorPapel(sidebarMainItems, userRole);
-  const grupos = filtrarGruposPorPapel(sidebarGroups, userRole);
+  const allItems = filtrarPorFeature(filtrarPorPapel(getAllNavItems(), userRole));
+  const mainItems = filtrarPorFeature(filtrarPorPapel(sidebarMainItems, userRole));
+  const grupos = filtrarGruposPorPapel(sidebarGroups, userRole).map((grupo) => ({
+    ...grupo,
+    items: filtrarPorFeature(grupo.items),
+  }));
+  const utilityItems = filtrarPorFeature(sidebarUtilityItems);
   const filteredItems = searchQuery
     ? allItems.filter((item) => item.label.toLowerCase().includes(searchQuery.toLowerCase()))
     : [];
@@ -199,7 +204,7 @@ export const Sidebar = memo(function Sidebar({
               )}
 
               <SidebarSectionLabel label="Conta" collapsed={isCollapsed} />
-              {sidebarUtilityItems.map((item) => (
+              {utilityItems.map((item) => (
                 <SidebarNavButton
                   key={item.path}
                   item={item}

@@ -62,9 +62,13 @@ function loadEnvConfig(): EnvironmentConfig {
     sentryDsn: import.meta.env.VITE_SENTRY_DSN,
     gaTrackingId: import.meta.env.VITE_GA_ID,
     features: {
-      gamification: import.meta.env.VITE_ENABLE_GAMIFICATION === "true",
-      pwa: import.meta.env.VITE_ENABLE_PWA === "true",
-      offlineMode: import.meta.env.VITE_ENABLE_OFFLINE_MODE === "true",
+      // `VITE_ENABLE_*` e opcional e a Vercel nao define nenhuma: o padrao tem
+      // que ser o do app (gamificacao e PWA ligados, offline so onde funciona),
+      // senao um build sem a env desligava o recurso sem ninguem pedir. Para
+      // desligar de proposito, basta `VITE_ENABLE_X="false"`.
+      gamification: import.meta.env.VITE_ENABLE_GAMIFICATION !== "false",
+      pwa: import.meta.env.VITE_ENABLE_PWA !== "false",
+      offlineMode: import.meta.env.VITE_ENABLE_OFFLINE_MODE !== "false",
       analytics: !!import.meta.env.VITE_GA_ID,
       errorTracking: !!import.meta.env.VITE_SENTRY_DSN,
       debugMode: env === "development",
