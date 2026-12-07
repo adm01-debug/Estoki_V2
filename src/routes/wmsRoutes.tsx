@@ -9,6 +9,7 @@ import { RouteErrorBoundary } from "@/components/common/RouteErrorBoundary";
 // WMS Operations
 const Estoque = lazy(() => import("@/features/inventory/pages/EstoquePage"));
 const Triagem = lazy(() => import("@/features/quality/pages/TriagemPage"));
+const QualityPage = lazy(() => import("@/pages/quality/QualityPage"));
 const Recebimento = lazy(() => import("@/features/receiving/pages/RecebimentoPage"));
 const Armazenamento = lazy(() => import("@/pages/Armazenamento"));
 const ConferenciaRecebimento = lazy(
@@ -30,7 +31,6 @@ const PutawayPage = lazy(() => import("@/pages/putaway/PutawayPage"));
 const Ondas = lazy(() => import("@/pages/Ondas"));
 const GestaoTarefas = lazy(() => import("@/pages/GestaoTarefas"));
 const AjustesEstoque = lazy(() => import("@/pages/AjustesEstoque"));
-const InspecoesQualidade = lazy(() => import("@/pages/quality/QualityPage"));
 
 // Shipping
 const Romaneios = lazy(() => import("@/pages/Romaneios"));
@@ -361,21 +361,23 @@ export const wmsRoutes = (
     />
     {/* Operacao de armazem: exige papel (etapa 112) */}
     <Route element={<RoleRoute allowedRoles={["operador", "supervisor", "admin"]} />}>
-      {/* F376: /qualidade e /triagem eram dois caminhos para "controle de
-          qualidade"; a triagem e o fluxo vivo. Redirect preservando o papel. */}
-      <Route path="qualidade" element={<Navigate to="/triagem" replace />} />
-      {/* Inspecoes de qualidade por lote (inspecoes_qualidade): a pagina existia sem rota e
-          25 inspecoes gravadas nao tinham por onde ser vistas. */}
+      {/* F376 mandava /qualidade para /triagem, mas a triagem so grava em
+          eventos_triagem: inspecoes_qualidade ficava sem caminho de escrita na UI
+          (25 registros gravados). O menu (sidebarNavData:206) aponta para /qualidade,
+          que passa a entregar a tela de inspecoes; /inspecoes-qualidade (item
+          secundario do mesmo menu) vira redirect para nao manter duas rotas da
+          mesma tela. */}
       <Route
-        path="inspecoes-qualidade"
+        path="qualidade"
         element={
           <RouteErrorBoundary>
             <Suspense fallback={<RouteLoadingFallback type="table" />}>
-              <InspecoesQualidade />
+              <QualityPage />
             </Suspense>
           </RouteErrorBoundary>
         }
       />
+      <Route path="inspecoes-qualidade" element={<Navigate to="/qualidade" replace />} />
     </Route>
     <Route
       path="inventory"

@@ -591,7 +591,14 @@
     "geralDoSistema": "System-wide",
     "historicoInspecoes": "Inspection History",
     "novaInspecao": "New quality inspection",
-    "pontuacao": "Score (0-100)"
+    "pontuacao": "Score (0-100)",
+    "pontuacaoInvalida": "The score must be a whole number between 0 and 100",
+    "registrando": "Saving...",
+    "registrarInspecao": "Record inspection",
+    "inspecaoDoLote": "Inspection {{lote}}",
+    "semLote": "no batch",
+    "nenhumaObservacao": "No notes recorded.",
+    "produtoDesconhecido": "Unknown product"
   },
   "trocas": {
     "gerarCredito": "Generate credit",
