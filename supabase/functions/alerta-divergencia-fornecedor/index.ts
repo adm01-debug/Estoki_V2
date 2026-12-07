@@ -7,6 +7,7 @@ import { erroInterno } from "../_shared/envelope.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 interface DivergenciaFornecedor {
+  tenantId: string;
   fornecedor: string;
   totalLotes: number;
   lotesComDivergencia: number;
@@ -35,9 +36,12 @@ serve(async (req) => {
 
     const { data: lotes, error: lotesError } = await supabase
       .from("lotes")
-      .select("id, fornecedor, status, quantidade_pedida, quantidade_atual, created_at")
+      .select("id, tenant_id, fornecedor, status, quantidade_pedida, quantidade_atual, created_at")
       .gte("created_at", dataLimite.toISOString())
-      .not("fornecedor", "is", null);
+      .not("fornecedor", "is", null)
+      // Lote orfao nao tem a quem alertar: alerta/notificacao gravados com service_role
+      // nasceriam com tenant_id nulo e ficariam invisiveis (RLS `tenant_isolation`).
+      .not("tenant_id", "is", null);
 
     if (lotesError) {
       console.error("Erro ao buscar lotes:", lotesError);
@@ -51,9 +55,12 @@ serve(async (req) => {
 
     for (const lote of lotes || []) {
       const fornecedor = lote.fornecedor || "Desconhecido";
+      // Metrica por tenant+fornecedor: o mesmo nome em tenants diferentes nao se mistura.
+      const chave = `${lote.tenant_id}|${fornecedor}`;
 
-      if (!fornecedorMetricas[fornecedor]) {
-        fornecedorMetricas[fornecedor] = {
+      if (!fornecedorMetricas[chave]) {
+        fornecedorMetricas[chave] = {
+          tenantId: lote.tenant_id,
           fornecedor,
           totalLotes: 0,
           lotesComDivergencia: 0,
@@ -62,20 +69,20 @@ serve(async (req) => {
         };
       }
 
-      fornecedorMetricas[fornecedor].totalLotes++;
+      fornecedorMetricas[chave].totalLotes++;
 
       // Verificar se há divergência
       const temDivergencia = lote.status === "divergencia" ||
         (lote.quantidade_pedida && lote.quantidade_atual !== lote.quantidade_pedida);
 
       if (temDivergencia) {
-        fornecedorMetricas[fornecedor].lotesComDivergencia++;
+        fornecedorMetricas[chave].lotesComDivergencia++;
 
         if (
-          !fornecedorMetricas[fornecedor].ultimaDivergencia ||
-          lote.created_at > fornecedorMetricas[fornecedor].ultimaDivergencia
+          !fornecedorMetricas[chave].ultimaDivergencia ||
+          lote.created_at > fornecedorMetricas[chave].ultimaDivergencia
         ) {
-          fornecedorMetricas[fornecedor].ultimaDivergencia = lote.created_at;
+          fornecedorMetricas[chave].ultimaDivergencia = lote.created_at;
         }
       }
     }
@@ -85,8 +92,8 @@ serve(async (req) => {
     const THRESHOLD_TAXA_DIVERGENCIA = 0.15; // 15% de divergência
     const MIN_LOTES_PARA_ALERTA = 3; // Mínimo de lotes para gerar alerta
 
-    for (const fornecedor in fornecedorMetricas) {
-      const metricas = fornecedorMetricas[fornecedor];
+    for (const chave in fornecedorMetricas) {
+      const metricas = fornecedorMetricas[chave];
       metricas.taxaDivergencia = metricas.totalLotes > 0
         ? metricas.lotesComDivergencia / metricas.totalLotes
         : 0;
@@ -111,6 +118,7 @@ serve(async (req) => {
         .select("id")
         .eq("tipo", "divergencia_inventario")
         .eq("status", "ativo")
+        .eq("tenant_id", fornecedor.tenantId)
         .ilike("titulo", `%${fornecedor.fornecedor}%`)
         .maybeSingle();
 
@@ -118,6 +126,7 @@ serve(async (req) => {
         const taxaPercentual = (fornecedor.taxaDivergencia * 100).toFixed(1);
 
         const { error: alertaError } = await supabase.from("alertas_historico").insert({
+          tenant_id: fornecedor.tenantId,
           tipo: "divergencia_inventario",
           severidade: fornecedor.taxaDivergencia >= 0.3 ? "critico" : "aviso",
           titulo: `Alta taxa de divergência: ${fornecedor.fornecedor}`,
@@ -136,20 +145,23 @@ serve(async (req) => {
         if (alertaError) {
           console.error(`Erro ao criar alerta para ${fornecedor.fornecedor}:`, alertaError);
         } else {
-          alertasCriados.push(fornecedor.fornecedor);
+          alertasCriados.push(`${fornecedor.tenantId}|${fornecedor.fornecedor}`);
           console.log(`Alerta criado para fornecedor: ${fornecedor.fornecedor}`);
         }
       }
     }
 
     // Criar notificações para os alertas
-    for (const fornecedorNome of alertasCriados) {
-      const fornecedor = fornecedoresCriticos.find((f) => f.fornecedor === fornecedorNome);
+    for (const chaveCriada of alertasCriados) {
+      const fornecedor = fornecedoresCriticos.find(
+        (f) => `${f.tenantId}|${f.fornecedor}` === chaveCriada,
+      );
       if (!fornecedor) continue;
 
       const taxaPercentual = (fornecedor.taxaDivergencia * 100).toFixed(1);
 
       await supabase.from("notificacoes").insert({
+        tenant_id: fornecedor.tenantId,
         tipo: "alerta_fornecedor",
         titulo: "⚠️ Alerta de Fornecedor",
         mensagem:
@@ -168,6 +180,7 @@ serve(async (req) => {
       const { data: cadastro } = await supabase
         .from("suppliers")
         .select("email")
+        .eq("tenant_id", fornecedor.tenantId)
         .eq("name", fornecedor.fornecedor)
         .maybeSingle();
 
