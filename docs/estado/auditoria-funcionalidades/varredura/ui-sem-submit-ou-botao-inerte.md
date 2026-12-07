@@ -2,7 +2,7 @@
 
 [← índice](../README.md)
 
-Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **26 já foram resolvidos** (V2, V3, V6, V7, V8, V13, V15, V16, V17, V18, V19, V21, V22, V34, V35, V36, V38, V39, V40, V44, V49, V50, V57, V58, V59, V64) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **38**.
+Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **27 já foram resolvidos** (V2, V3, V6, V7, V8, V13, V15, V16, V17, V18, V19, V21, V22, V34, V35, V36, V38, V39, V40, V44, V49, V50, V56, V57, V58, V59, V64) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **37**.
 
 ### V1. 'Enviar agora' dos relatórios agendados manda um corpo que send-email-alert rejeita e mesmo assim marca como enviado
 
@@ -609,7 +609,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V56. Lotes: tela só leitura, sem criar, bloquear ou quarentenar
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — diálogo "Novo Lote" chamando a edge `create-lot` (que existia testada e sem UI), e menu de ações no card com "Bloquear / Quarentena" (com confirmação) e "Liberar da quarentena", usando o enum `status_recebimento` que já tem o valor `quarentena`.
+- **Resolvido em:** src/pages/Lotes.tsx, src/features/inventory/components/NovoLoteDialog.tsx
 - **Problema:** /lotes faz só select em lotes e não tem botão de ação além de limpar busca e copiar. Status 'quarentena' (enum) e a edge create-lot não têm caminho na UI. A página de detalhe LotDetailPage é placeholder não roteado.
 - **O que falta:**
   - Tela /lotes continua só leitura: sem criar, bloquear ou quarentenar lote
