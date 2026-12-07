@@ -2,6 +2,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, CheckCircle } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ProdutoABC, ClassificacaoABC } from "@/features/analytics/hooks/useCurvaABC";
 
 const curvaConfig: Record<ClassificacaoABC, { label: string }> = {
@@ -15,7 +17,19 @@ interface ABCActionsListProps {
 }
 
 export function ABCActionsList({ produtos }: ABCActionsListProps) {
+  const navigate = useNavigate();
+  const { t } = useTranslation();
   const produtosComAcao = produtos.filter((p) => p.acao_sugerida);
+
+  // V022/V044/V045: o botao "Resolver" nao tinha onClick. `/produtos` passou a
+  // aceitar `?busca=` e `?curva=`, entao a acao abre a lista ja no ponto de partida.
+  const resolver = (p: ProdutoABC) => {
+    const reposicao = p.classificacao_final === "A";
+    const query = reposicao
+      ? `curva=A&busca=${encodeURIComponent(p.sku)}`
+      : `busca=${encodeURIComponent(p.sku)}`;
+    navigate(`/produtos?${query}`);
+  };
 
   return (
     <Card>
@@ -51,9 +65,10 @@ export function ABCActionsList({ produtos }: ABCActionsListProps) {
                 <Button
                   size="sm"
                   variant="outline"
+                  onClick={() => resolver(p)}
                   className="border-amber-300 hover:bg-amber-100 dark:border-amber-800 dark:hover:bg-amber-900/40"
                 >
-                  Resolver
+                  {t("curvaAbc.resolver")}
                 </Button>
               </div>
             </div>

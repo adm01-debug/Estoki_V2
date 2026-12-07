@@ -993,5 +993,8 @@
     "erroEditar": "Erro ao editar colaborador.",
     "erroStatus": "Erro ao alterar status.",
     "selfDesativarBloqueado": "Você não pode desativar o próprio acesso"
+  },
+  "curvaAbc": {
+    "resolver": "Resolver"
   }
 }
