@@ -10,14 +10,14 @@ import { backupService, ehBackupParcial } from "../backupService";
 beforeEach(() => invokeFnMock.mockReset());
 
 describe("backupService", () => {
-  it("lista chama backup-admin com acao listar e devolve os arquivos", async () => {
+  it("lista chama backup-database com acao listar e devolve os arquivos", async () => {
     const backups = [
       { nome: "backup_2026-12-05.json", tamanhoBytes: 165607, criadoEm: "2026-12-05T04:05:12Z" },
     ];
     invokeFnMock.mockResolvedValue({ backups });
 
     await expect(backupService.listBackups()).resolves.toEqual(backups);
-    expect(invokeFnMock).toHaveBeenCalledWith("backup-admin", { acao: "listar" });
+    expect(invokeFnMock).toHaveBeenCalledWith("backup-database", { acao: "listar" });
   });
 
   it("rejeita resposta de lista fora do contrato", async () => {
@@ -59,7 +59,7 @@ describe("backupService", () => {
     await expect(backupService.downloadBackup("backup_2026-12-05.json")).resolves.toBe(
       "https://x.supabase.co/sign?token=1"
     );
-    expect(invokeFnMock).toHaveBeenCalledWith("backup-admin", {
+    expect(invokeFnMock).toHaveBeenCalledWith("backup-database", {
       acao: "baixar",
       nome: "backup_2026-12-05.json",
     });
