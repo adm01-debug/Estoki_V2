@@ -24,9 +24,15 @@ export function CotacaoResultado({ resultado }: { resultado: ResultadoCotacao })
       <table className="w-full text-sm">
         <thead className="bg-muted text-left">
           <tr>
-            <th className="p-2">{t("fluxo.cotacaoFrete.colServico")}</th>
-            <th className="p-2 text-right">{t("fluxo.cotacaoFrete.colPreco")}</th>
-            <th className="p-2 text-right">{t("fluxo.cotacaoFrete.colPrazo")}</th>
+            <th scope="col" className="p-2">
+              {t("fluxo.cotacaoFrete.colServico")}
+            </th>
+            <th scope="col" className="p-2 text-right">
+              {t("fluxo.cotacaoFrete.colPreco")}
+            </th>
+            <th scope="col" className="p-2 text-right">
+              {t("fluxo.cotacaoFrete.colPrazo")}
+            </th>
           </tr>
         </thead>
         <tbody>
