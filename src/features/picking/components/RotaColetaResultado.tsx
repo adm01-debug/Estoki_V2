@@ -32,11 +32,21 @@ export function RotaColetaResultado({ resultado, codigoPorPedido }: Props) {
         <table className="w-full text-sm">
           <thead className="sticky top-0 bg-muted text-left">
             <tr>
-              <th scope="col" className="p-2">{t("fluxo.picking.rota.colSeq")}</th>
-              <th scope="col" className="p-2">{t("fluxo.picking.rota.colPosicao")}</th>
-              <th scope="col" className="p-2">{t("fluxo.picking.rota.colProduto")}</th>
-              <th scope="col" className="p-2 text-right">{t("fluxo.picking.rota.colQtd")}</th>
-              <th scope="col" className="p-2">{t("fluxo.picking.rota.colPedido")}</th>
+              <th scope="col" className="p-2">
+                {t("fluxo.picking.rota.colSeq")}
+              </th>
+              <th scope="col" className="p-2">
+                {t("fluxo.picking.rota.colPosicao")}
+              </th>
+              <th scope="col" className="p-2">
+                {t("fluxo.picking.rota.colProduto")}
+              </th>
+              <th scope="col" className="p-2 text-right">
+                {t("fluxo.picking.rota.colQtd")}
+              </th>
+              <th scope="col" className="p-2">
+                {t("fluxo.picking.rota.colPedido")}
+              </th>
             </tr>
           </thead>
           <tbody>
