@@ -1,8 +1,10 @@
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Play, CheckCircle2, Package, MapPin, Clock } from "lucide-react";
+import { Play, CheckCircle2, Package, MapPin, Clock, User } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
@@ -20,9 +22,22 @@ interface TarefaCardProps {
   tarefa: any;
   onIniciar: (id: string) => void;
   onConcluir: (id: string) => void;
+  /** Nome do operador responsável; `null`/ausente com `exibirOperador` mostra "Sem operador". */
+  operadorNome?: string | null;
+  exibirOperador?: boolean;
+  /** Seletor de atribuição (só supervisor/admin). */
+  atribuicao?: ReactNode;
 }
 
-export function TarefaCard({ tarefa, onIniciar, onConcluir }: TarefaCardProps) {
+export function TarefaCard({
+  tarefa,
+  onIniciar,
+  onConcluir,
+  operadorNome,
+  exibirOperador,
+  atribuicao,
+}: TarefaCardProps) {
+  const { t } = useTranslation();
   return (
     <Card className="transition-colors hover:border-primary/50">
       <CardContent className="p-4">
@@ -59,6 +74,12 @@ export function TarefaCard({ tarefa, onIniciar, onConcluir }: TarefaCardProps) {
                   {tarefa.posicao_destino}
                 </span>
               )}
+              {exibirOperador && (
+                <span className="flex items-center gap-1">
+                  <User className="h-3 w-3" />
+                  {operadorNome ?? t("distribuicaoTarefas.semOperador")}
+                </span>
+              )}
               {tarefa.created_at && (
                 <span className="flex items-center gap-1">
                   <Clock className="h-3 w-3" />
@@ -82,6 +103,7 @@ export function TarefaCard({ tarefa, onIniciar, onConcluir }: TarefaCardProps) {
                 />
               </div>
             )}
+            {atribuicao && <div className="mt-3">{atribuicao}</div>}
           </div>
           <div className="flex gap-2">
             {tarefa.status === "pendente" && (

@@ -442,6 +442,45 @@
     "valorCreditoInvalido": "Informe um valor de crédito maior que zero.",
     "valorUnitario": "Valor unitário (R$)"
   },
+  "distribuicaoTarefas": {
+    "operador": "Operador",
+    "semOperador": "Sem operador",
+    "atribuirA": "Atribuir a",
+    "atribuirLabel": "Atribuir tarefa a um operador",
+    "selecione": "Selecione o operador",
+    "carregandoOperadores": "Carregando operadores...",
+    "operadoresErro": "Não foi possível carregar os operadores.",
+    "tentarNovamente": "Tentar novamente",
+    "nenhumOperador": "Nenhum operador cadastrado neste tenant.",
+    "cargaItem": "{{nome}} ({{carga}} em aberto)",
+    "filtroOperador": "Filtrar por operador",
+    "filtroTodos": "Todos os operadores",
+    "distribuir": {
+      "botao": "Distribuir automaticamente",
+      "titulo": "Distribuir tarefas automaticamente",
+      "descricao": "As tarefas pendentes sem operador são atribuídas ao operador com menos tarefas em aberto.",
+      "limite": "Quantidade máxima de tarefas",
+      "limiteAjuda": "De {{min}} a {{max}} tarefas. Todas vão para o mesmo operador.",
+      "resumo_one": "{{count}} tarefa pendente sem operador na lista atual.",
+      "resumo_other": "{{count}} tarefas pendentes sem operador na lista atual.",
+      "resumoZero": "Nenhuma tarefa pendente sem operador na lista atual.",
+      "confirmar": "Distribuir",
+      "cancelar": "Cancelar"
+    },
+    "sucesso": {
+      "atribuida": "Tarefa atribuída ao operador.",
+      "distribuidas_one": "{{count}} tarefa atribuída.",
+      "distribuidas_other": "{{count}} tarefas atribuídas.",
+      "nenhuma": "Sem tarefas pendentes para distribuir."
+    },
+    "erro": {
+      "limite": "Informe uma quantidade entre {{min}} e {{max}}.",
+      "semPermissao": "Só supervisor ou administrador distribui tarefas.",
+      "naoEncontrada": "A tarefa não existe mais. Atualize a lista.",
+      "naoAceita": "A tarefa já foi iniciada ou concluída, ou não há operador disponível.",
+      "generico": "Não foi possível distribuir as tarefas. Tente novamente."
+    }
+  },
   "movimentacao": {
     "title": "Movimentação",
     "inbound": "Entradas",

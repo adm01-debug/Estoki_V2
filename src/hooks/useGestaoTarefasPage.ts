@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useTarefas } from "@/hooks/useTarefas";
 import { toast } from "sonner";
+import { useDistribuicaoTarefas } from "@/hooks/useDistribuicaoTarefas";
 import {
   TipoTarefa,
   StatusTarefa,
@@ -12,10 +13,14 @@ import {
 export function useGestaoTarefasPage() {
   const { tarefas, isLoading, error, refetch, createTarefa, completarTarefa } = useTarefas();
   const safeTarefas = tarefas ?? [];
+  const distribuicao = useDistribuicaoTarefas();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filtroStatus, setFiltroStatus] = useState<string>("todos");
   const [filtroTipo, setFiltroTipo] = useState<string>("todos");
+  // "todos" | "sem_operador" | id de um operador
+  const [filtroOperador, setFiltroOperador] = useState<string>("todos");
+  const [showDistribuir, setShowDistribuir] = useState(false);
   const [showNovaTarefa, setShowNovaTarefa] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -42,9 +47,21 @@ export function useGestaoTarefasPage() {
         searchTerm === "" || t.descricao?.toLowerCase().includes(searchTerm.toLowerCase());
       const matchStatus = filtroStatus === "todos" || t.status === filtroStatus;
       const matchTipo = filtroTipo === "todos" || t.tipo === filtroTipo;
-      return matchSearch && matchStatus && matchTipo;
+      const matchOperador =
+        filtroOperador === "todos" ||
+        (filtroOperador === "sem_operador" ? !t.operador_id : t.operador_id === filtroOperador);
+      return matchSearch && matchStatus && matchTipo && matchOperador;
     });
-  }, [safeTarefas, searchTerm, filtroStatus, filtroTipo]);
+  }, [safeTarefas, searchTerm, filtroStatus, filtroTipo, filtroOperador]);
+
+  // Mesmo critério da edge na distribuição automática: pendente e sem operador.
+  const semOperadorPendentes = useMemo(
+    () => safeTarefas.filter((t: any) => t.status === "pendente" && !t.operador_id).length,
+    [safeTarefas]
+  );
+
+  const nomeOperador = (id: string | null | undefined): string | null =>
+    id ? (distribuicao.operadores.find((o) => o.id === id)?.nome ?? id.slice(0, 8)) : null;
 
   const COLORS = [
     "hsl(var(--primary))",
@@ -119,6 +136,13 @@ export function useGestaoTarefasPage() {
     setFiltroStatus,
     filtroTipo,
     setFiltroTipo,
+    filtroOperador,
+    setFiltroOperador,
+    showDistribuir,
+    setShowDistribuir,
+    distribuicao,
+    semOperadorPendentes,
+    nomeOperador,
     showNovaTarefa,
     setShowNovaTarefa,
     submitting,

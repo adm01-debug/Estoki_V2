@@ -437,6 +437,45 @@
     "valorCreditoInvalido": "Ingrese un valor de crédito mayor que cero.",
     "valorUnitario": "Valor unitario (BRL)"
   },
+  "distribuicaoTarefas": {
+    "operador": "Operador",
+    "semOperador": "Sin operador",
+    "atribuirA": "Asignar a",
+    "atribuirLabel": "Asignar tarea a un operador",
+    "selecione": "Seleccione el operador",
+    "carregandoOperadores": "Cargando operadores...",
+    "operadoresErro": "No se pudieron cargar los operadores.",
+    "tentarNovamente": "Reintentar",
+    "nenhumOperador": "No hay operadores registrados en este tenant.",
+    "cargaItem": "{{nome}} ({{carga}} abiertas)",
+    "filtroOperador": "Filtrar por operador",
+    "filtroTodos": "Todos los operadores",
+    "distribuir": {
+      "botao": "Distribuir automáticamente",
+      "titulo": "Distribuir tareas automáticamente",
+      "descricao": "Las tareas pendientes sin operador se asignan al operador con menos tareas abiertas.",
+      "limite": "Cantidad máxima de tareas",
+      "limiteAjuda": "De {{min}} a {{max}} tareas. Todas van al mismo operador.",
+      "resumo_one": "{{count}} tarea pendiente sin operador en la lista actual.",
+      "resumo_other": "{{count}} tareas pendientes sin operador en la lista actual.",
+      "resumoZero": "Ninguna tarea pendiente sin operador en la lista actual.",
+      "confirmar": "Distribuir",
+      "cancelar": "Cancelar"
+    },
+    "sucesso": {
+      "atribuida": "Tarea asignada al operador.",
+      "distribuidas_one": "{{count}} tarea asignada.",
+      "distribuidas_other": "{{count}} tareas asignadas.",
+      "nenhuma": "No hay tareas pendientes para distribuir."
+    },
+    "erro": {
+      "limite": "Ingrese una cantidad entre {{min}} y {{max}}.",
+      "semPermissao": "Solo supervisor o administrador distribuye tareas.",
+      "naoEncontrada": "La tarea ya no existe. Actualice la lista.",
+      "naoAceita": "La tarea ya fue iniciada o concluida, o no hay operador disponible.",
+      "generico": "No se pudieron distribuir las tareas. Inténtelo de nuevo."
+    }
+  },
   "movimentacao": {
     "title": "Movimientos",
     "inbound": "Entradas",
