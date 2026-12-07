@@ -2,7 +2,7 @@
 
 [← índice](../README.md)
 
-Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64.
+Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **9 já foram resolvidos** (V2, V6, V8, V15, V18, V19, V38, V40, V49) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **55**.
 
 ### V1. 'Enviar agora' dos relatórios agendados manda um corpo que send-email-alert rejeita e mesmo assim marca como enviado
 
@@ -17,10 +17,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V2. /divergencias: botão 'Exportar' sem ação
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `handleExportar` mapeia as divergências filtradas e chama `exportToCSV`; lista vazia aborta com toast.
+- **Resolvido em:** src/components/divergencias/DivergenciasDetalhes.tsx
 - **Problema:** O botão Exportar do card de divergências não tem onClick.
-- **O que falta:**
-  - Botão Exportar continua sem handler
 - **Evidência no HEAD:**
   - src/components/divergencias/DivergenciasDetalhes.tsx:41-44 <Button variant="outline" size="sm"><Download .../> Exportar</Button> ainda sem onClick
   - src/pages/RelatorioDivergencias.tsx uso confirmado do componente
@@ -57,10 +56,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V6. /seguranca: 'Revogar todas' só mostra toast 'será implementada em breve'
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `handleRevokeAll` chama `supabase.auth.signOut({ scope: "global" })`, invalidando os refresh tokens de todos os dispositivos, e depois limpa a sessão local.
+- **Resolvido em:** src/components/security/ActiveSessions.tsx
 - **Problema:** handleRevokeAll apenas mostra toast.info. O usuário espera encerrar as outras sessões.
-- **O que falta:**
-  - Não existe chamada real (ex.: edge function de revogação de sessão/refresh token) atrás do botão
 - **Evidência no HEAD:**
   - src/components/security/ActiveSessions.tsx:58-60 handleRevokeAll ainda só faz toast.info("Funcionalidade de revogar sessões será implementada em breve")
   - src/components/security/ActiveSessions.tsx:96-99 botão 'Encerrar Todas' continua ligado a esse handler sem efeito real
@@ -80,10 +78,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V8. Admin Usuários: 'Convidar Usuário' sem ação
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — diálogo de convite + edge function `admin-convidar-usuario` (cria o usuário em `auth.users` e grava `convites_usuario`). 'Editar' e 'Desativar' também ligados.
+- **Resolvido em:** src/pages/admin/UsersPage.tsx, supabase/functions/admin-convidar-usuario/index.ts
 - **Problema:** O botão principal de convite não tem onClick nem dialog associado.
-- **O que falta:**
-  - nenhum dialog, formulário ou handler de convite de usuário existe no arquivo
 - **Evidência no HEAD:**
   - src/pages/admin/UsersPage.tsx:204-207 <Button className="w-full gap-2 md:w-auto"><UserPlus/>Convidar Usuário</Button> sem onClick e sem Dialog associado
   - grep onClick no arquivo só mostra openRoleDialog (linha 268) e handleAssignRole (linha 319), ambos do fluxo de 'Alterar Cargo', não de convite
@@ -156,10 +153,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V15. /admin/auditoria: botão Atualizar (RefreshCw) sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `onClick={() => refetch()}` com spinner e `disabled` durante a recarga.
+- **Resolvido em:** src/pages/admin/AuditLogPage.tsx
 - **Problema:** O botão de refresh ao lado da busca não tem onClick, e a página não extrai refetch de useAuditLog.
-- **O que falta:**
-  - Botão de refresh ao lado da busca continua sem chamar refetch()
 - **Evidência no HEAD:**
   - src/pages/admin/AuditLogPage.tsx:175-177 <Button aria-label="Atualizar" variant="outline" size="icon"><RefreshCw className="h-4 w-4" /></Button> sem onClick
   - src/pages/admin/AuditLogPage.tsx:54 const { logs, isLoading, isError, refetch, getStats } = useAuditLog(filters) — refetch existe e é usado em ErrorState (linha 194), mas não no botão de refresh
@@ -186,12 +182,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V18. /admin/usuarios: 'Convidar Usuário' e menu Editar/Alterar Cargo/Desativar sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — ver V8: convite, edição e desativação implementados; o status vem de `profiles.desativado_em` em vez de 'ativo' fixo.
+- **Resolvido em:** src/pages/admin/UsersPage.tsx
 - **Problema:** O botão de convite não tem onClick, e os 3 DropdownMenuItem de cada linha não têm onClick nem onSelect. O status 'Ativo' é fixo no código. O usuário espera convidar, editar, trocar o papel e desativar usuários.
-- **O que falta:**
-  - 'Convidar Usuário' continua sem edge function/handler ligado
-  - 'Editar' e 'Desativar' continuam sem handler
-  - status 'Ativo' continua hardcoded, não reflete estado real do usuário
 - **Evidência no HEAD:**
   - src/pages/admin/UsersPage.tsx:204-207 <Button>Convidar Usuário</Button> ainda sem onClick
   - src/pages/admin/UsersPage.tsx:263-265 DropdownMenuItem 'Editar' ainda sem onSelect
@@ -199,11 +192,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V19. /ajuda: busca de FAQ não filtra e 'Falar com Consultor' inerte
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — input com `value`/`onChange` filtrando pergunta e resposta, estado vazio, e 'Falar com Consultor' abre o contato de suporte por e-mail.
+- **Resolvido em:** src/pages/help/HelpPage.tsx
 - **Problema:** O Input 'Buscar dúvida...' não tem value nem onChange, então a lista de FAQs nunca é filtrada. O botão de contato não tem onClick nem link.
-- **O que falta:**
-  - Campo de busca continua sem handler (não filtra as FAQs)
-  - Botão de contato continua sem onClick/link
 - **Evidência no HEAD:**
   - src/pages/help/HelpPage.tsx:74-78 <Input aria-label="Buscar dúvida" placeholder="Buscar dúvida..." className="h-10 rounded-xl pl-10" /> sem value/onChange
   - src/pages/help/HelpPage.tsx:84 {faqs.map((faq, i) => ...)} sem filtro aplicado
@@ -415,10 +406,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V38. Admin Auditoria: botão de atualizar (RefreshCw) sem onClick
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — ver V15 (mesmo botão).
+- **Resolvido em:** src/pages/admin/AuditLogPage.tsx
 - **Problema:** O botão de ícone de refresh ao lado da busca não dispara refetch.
-- **O que falta:**
-  - botão de refresh não dispara refetch()
 - **Evidência no HEAD:**
   - src/pages/admin/AuditLogPage.tsx:175-177 <Button aria-label="Atualizar" variant="outline" size="icon"><RefreshCw/></Button> sem onClick
   - src/pages/admin/AuditLogPage.tsx:54 refetch vem de useAuditLog, mas só é usado em :194 onRetry={() => refetch()} (estado de erro), não no botão de refresh do cabeçalho
@@ -436,10 +426,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V40. Ajuda: 'Falar com Consultor' inerte
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — ver V19 (mesmo botão).
+- **Resolvido em:** src/pages/help/HelpPage.tsx
 - **Problema:** O CTA de suporte não tem onClick nem link.
-- **O que falta:**
-  - CTA de suporte continua sem ação (sem onClick, sem link, sem abrir chat/ticket)
 - **Evidência no HEAD:**
   - src/pages/help/HelpPage.tsx:110-112 <Button className="w-full rounded-xl text-xs font-black tracking-widest uppercase">Falar com Consultor</Button> (sem onClick/href)
 
@@ -532,10 +521,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V49. Divergências: botão 'Exportar' do detalhe inerte
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — ver V2 (mesmo botão).
+- **Resolvido em:** src/components/divergencias/DivergenciasDetalhes.tsx
 - **Problema:** O botão Exportar no cabeçalho do card de divergências não tem onClick. O arquivo não tem nenhum handler.
-- **O que falta:**
-  - Botão Exportar permanece sem onClick; nenhuma função de exportação no componente
 - **Evidência no HEAD:**
   - src/components/divergencias/DivergenciasDetalhes.tsx:41-43 <Button variant="outline" size="sm"><Download className="mr-2 h-4 w-4" />Exportar</Button> — sem onClick, arquivo não tem handler algum
 

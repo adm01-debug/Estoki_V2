@@ -24,6 +24,7 @@ import {
   MoreVertical,
   Edit,
   Trash2,
+  UserX,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -51,6 +52,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
 import { highestRole, type AppRoleValue } from "@/utils/role";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 
 interface UserProfile {
   id: string;
@@ -59,6 +61,8 @@ interface UserProfile {
   role?: string;
   status?: "ativo" | "inativo";
   last_login?: string;
+  desativado_em?: string | null;
+  warehouse_id?: string | null;
 }
 
 async function fetchUsers(): Promise<UserProfile[]> {
@@ -78,7 +82,8 @@ async function fetchUsers(): Promise<UserProfile[]> {
   return (profiles || []).map((p) => ({
     ...p,
     role: highestRole(rolesByUser.get(p.id) ?? []) || "operador",
-    status: "ativo" as const,
+    // V008: antes era "ativo" fixo; agora o status vem do banco (desativado_em).
+    status: (p.desativado_em ? "inativo" : "ativo") as "ativo" | "inativo",
   }));
 }
 
@@ -86,12 +91,23 @@ export default function UsersPage() {
   // F075: trocar o proprio cargo e o caminho mais curto para um admin se rebaixar
   // e trancar o sistema. A linha do proprio usuario continua visivel; o que se
   // bloqueia e a edicao do proprio papel.
+  const { t } = useTranslation();
   const { user: usuarioLogado } = useAuth();
   const souEu = (id: string) => id === usuarioLogado?.id;
   const [searchTerm, setSearchTerm] = useState("");
   const [roleUser, setRoleUser] = useState<UserProfile | null>(null);
   const [selectedRole, setSelectedRole] = useState<AppRoleValue>("operador");
   const [savingRole, setSavingRole] = useState(false);
+  // V008/V018: "Convidar Usuário", "Editar" e "Desativar" eram itens sem handler.
+  const [conviteAberto, setConviteAberto] = useState(false);
+  const [convite, setConvite] = useState({ nome: "", email: "", role: "operador" as AppRoleValue });
+  const [enviandoConvite, setEnviandoConvite] = useState(false);
+  const [edicao, setEdicao] = useState<{ user: UserProfile; nome: string; email: string } | null>(
+    null
+  );
+  const [salvandoEdicao, setSalvandoEdicao] = useState(false);
+  const [statusUser, setStatusUser] = useState<UserProfile | null>(null);
+  const [salvandoStatus, setSalvandoStatus] = useState(false);
   const queryClient = useQueryClient();
 
   const {
@@ -149,9 +165,100 @@ export default function UsersPage() {
     }
   };
 
+  const handleEnviarConvite = async () => {
+    const nome = convite.nome.trim();
+    const email = convite.email.trim();
+    if (nome.length < 2 || !email.includes("@")) {
+      toast({
+        title: t("usuarios.dadosIncompletosTitulo"),
+        description: t("usuarios.dadosIncompletosDescricao"),
+        variant: "destructive",
+      });
+      return;
+    }
+    setEnviandoConvite(true);
+    try {
+      const { data, error: fnError } = await supabase.functions.invoke("admin-convidar-usuario", {
+        body: { nome, email, role: convite.role },
+      });
+      if (fnError) throw fnError;
+      if (data?.error) throw new Error(data.error);
+      toast({
+        title: t("usuarios.conviteEnviadoTitulo"),
+        description: t("usuarios.conviteEnviadoDescricao", {
+          email,
+          role: convite.role,
+        }),
+      });
+      await queryClient.invalidateQueries({ queryKey: ["users-list"] });
+      setConviteAberto(false);
+      setConvite({ nome: "", email: "", role: "operador" });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : t("usuarios.erroConvidar");
+      toast({ title: t("usuarios.erroTitulo"), description: message, variant: "destructive" });
+    } finally {
+      setEnviandoConvite(false);
+    }
+  };
+
+  const handleSalvarEdicao = async () => {
+    if (!edicao) return;
+    const nome = edicao.nome.trim();
+    if (nome.length < 2) {
+      toast({
+        title: t("usuarios.nomeInvalidoTitulo"),
+        description: t("usuarios.nomeInvalidoDescricao"),
+        variant: "destructive",
+      });
+      return;
+    }
+    setSalvandoEdicao(true);
+    try {
+      const { error: rpcError } = await supabase.rpc("editar_usuario", {
+        _user_id: edicao.user.id,
+        _nome: nome,
+        _email: edicao.email.trim() || null,
+        _warehouse_id: edicao.user.warehouse_id ?? null,
+      });
+      if (rpcError) throw rpcError;
+      toast({ title: t("usuarios.atualizadoTitulo"), description: nome });
+      await queryClient.invalidateQueries({ queryKey: ["users-list"] });
+      setEdicao(null);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : t("usuarios.erroEditar");
+      toast({ title: t("usuarios.erroTitulo"), description: message, variant: "destructive" });
+    } finally {
+      setSalvandoEdicao(false);
+    }
+  };
+
+  const handleDefinirStatus = async () => {
+    if (!statusUser) return;
+    const ativar = statusUser.status !== "ativo";
+    setSalvandoStatus(true);
+    try {
+      const { error: rpcError } = await supabase.rpc("definir_status_usuario", {
+        _user_id: statusUser.id,
+        _ativo: ativar,
+      });
+      if (rpcError) throw rpcError;
+      toast({
+        title: ativar ? t("usuarios.acessoReativadoTitulo") : t("usuarios.acessoDesativadoTitulo"),
+        description: statusUser.nome || statusUser.email || statusUser.id,
+      });
+      await queryClient.invalidateQueries({ queryKey: ["users-list"] });
+      setStatusUser(null);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : t("usuarios.erroStatus");
+      toast({ title: t("usuarios.erroTitulo"), description: message, variant: "destructive" });
+    } finally {
+      setSalvandoStatus(false);
+    }
+  };
+
   if (isError) {
     return (
-      <AppLayout title="Gerenciamento de Usuários" showBack>
+      <AppLayout title={t("usuarios.titulo")} showBack>
         <PageTransition>
           <div className="p-6">
             <ErrorState
@@ -186,23 +293,23 @@ export default function UsersPage() {
   };
 
   return (
-    <AppLayout title="Gerenciamento de Usuários" showBack>
+    <AppLayout title={t("usuarios.titulo")} showBack>
       <PageTransition>
         <div className="space-y-6 p-4">
           <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
             <div className="relative w-full md:w-96">
               <Search className="absolute top-3 left-3 h-4 w-4 text-muted-foreground" />
               <Input
-                aria-label="Buscar por nome ou email"
-                placeholder="Buscar por nome ou email..."
+                aria-label={t("usuarios.buscarAria")}
+                placeholder={t("usuarios.buscarPlaceholder")}
                 className="pl-9"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <Button className="w-full gap-2 md:w-auto">
+            <Button className="w-full gap-2 md:w-auto" onClick={() => setConviteAberto(true)}>
               <UserPlus className="h-4 w-4" />
-              Convidar Usuário
+              {t("usuarios.convidar")}
             </Button>
           </div>
 
@@ -246,10 +353,21 @@ export default function UsersPage() {
                         </TableCell>
                         <TableCell>{getRoleBadge(user.role)}</TableCell>
                         <TableCell>
-                          <div className="flex items-center gap-1 text-success">
-                            <CheckCircle2 className="h-4 w-4" />
-                            <span className="text-xs font-medium">Ativo</span>
-                          </div>
+                          {user.status === "ativo" ? (
+                            <div className="flex items-center gap-1 text-success">
+                              <CheckCircle2 className="h-4 w-4" />
+                              <span className="text-xs font-medium">
+                                {t("usuarios.statusAtivo")}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1 text-muted-foreground">
+                              <UserX className="h-4 w-4" />
+                              <span className="text-xs font-medium">
+                                {t("usuarios.statusDesativado")}
+                              </span>
+                            </div>
+                          )}
                         </TableCell>
                         <TableCell className="text-right">
                           <DropdownMenu>
@@ -259,7 +377,16 @@ export default function UsersPage() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem className="gap-2">
+                              <DropdownMenuItem
+                                className="gap-2"
+                                onSelect={() =>
+                                  setEdicao({
+                                    user,
+                                    nome: user.nome ?? "",
+                                    email: user.email ?? "",
+                                  })
+                                }
+                              >
                                 <Edit className="h-4 w-4" /> Editar
                               </DropdownMenuItem>
                               <DropdownMenuItem
@@ -275,8 +402,18 @@ export default function UsersPage() {
                                 <Shield className="h-4 w-4" /> Alterar Cargo
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
-                              <DropdownMenuItem className="gap-2 text-destructive">
-                                <Trash2 className="h-4 w-4" /> Desativar
+                              <DropdownMenuItem
+                                className="gap-2 text-destructive"
+                                disabled={souEu(user.id)}
+                                title={
+                                  souEu(user.id) ? t("usuarios.selfDesativarBloqueado") : undefined
+                                }
+                                onSelect={() => !souEu(user.id) && setStatusUser(user)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                                {user.status === "ativo"
+                                  ? t("usuarios.desativar")
+                                  : t("usuarios.reativar")}
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -325,6 +462,113 @@ export default function UsersPage() {
                 disabled={savingRole || !roleUser || souEu(roleUser.id)}
               >
                 {savingRole ? "Salvando..." : "Salvar Cargo"}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={conviteAberto} onOpenChange={(open) => !open && setConviteAberto(false)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{t("usuarios.convidarTitulo")}</DialogTitle>
+              <DialogDescription>{t("usuarios.convidarDescricao")}</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <Input
+                aria-label={t("usuarios.nomeAria")}
+                placeholder={t("usuarios.nomePlaceholder")}
+                value={convite.nome}
+                onChange={(e) => setConvite((c) => ({ ...c, nome: e.target.value }))}
+              />
+              <Input
+                aria-label={t("usuarios.emailAria")}
+                type="email"
+                placeholder={t("usuarios.emailPlaceholder")}
+                value={convite.email}
+                onChange={(e) => setConvite((c) => ({ ...c, email: e.target.value }))}
+              />
+              <Select
+                value={convite.role}
+                onValueChange={(value) =>
+                  setConvite((c) => ({ ...c, role: value as AppRoleValue }))
+                }
+              >
+                <SelectTrigger aria-label={t("usuarios.cargoAria")} className="w-full">
+                  <SelectValue placeholder={t("usuarios.cargoPlaceholder")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="operador">Operador</SelectItem>
+                  <SelectItem value="supervisor">Supervisor</SelectItem>
+                  <SelectItem value="admin">Administrador</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button className="w-full" onClick={handleEnviarConvite} disabled={enviandoConvite}>
+                {enviandoConvite ? t("usuarios.enviandoConvite") : t("usuarios.enviarConvite")}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={!!edicao} onOpenChange={(open) => !open && setEdicao(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{t("usuarios.editarTitulo")}</DialogTitle>
+              <DialogDescription>{t("usuarios.editarDescricao")}</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <Input
+                aria-label={t("usuarios.nomeAria")}
+                placeholder={t("usuarios.nomePlaceholder")}
+                value={edicao?.nome ?? ""}
+                onChange={(e) =>
+                  setEdicao((prev) => (prev ? { ...prev, nome: e.target.value } : prev))
+                }
+              />
+              <Input
+                aria-label={t("usuarios.emailAria")}
+                type="email"
+                placeholder={t("usuarios.emailPlaceholder")}
+                value={edicao?.email ?? ""}
+                onChange={(e) =>
+                  setEdicao((prev) => (prev ? { ...prev, email: e.target.value } : prev))
+                }
+              />
+              <Button className="w-full" onClick={handleSalvarEdicao} disabled={salvandoEdicao}>
+                {salvandoEdicao ? t("usuarios.aplicando") : t("usuarios.salvarAlteracoes")}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={!!statusUser} onOpenChange={(open) => !open && setStatusUser(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                {statusUser?.status === "ativo"
+                  ? t("usuarios.desativarTitulo")
+                  : t("usuarios.reativarTitulo")}
+              </DialogTitle>
+              <DialogDescription>
+                {statusUser?.status === "ativo"
+                  ? t("usuarios.desativarDescricao")
+                  : t("usuarios.reativarDescricao")}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex flex-col gap-2">
+              <p className="text-sm font-medium">
+                {statusUser?.nome || statusUser?.email || statusUser?.id}
+              </p>
+              <Button
+                className="w-full"
+                variant={statusUser?.status === "ativo" ? "destructive" : "default"}
+                onClick={handleDefinirStatus}
+                disabled={salvandoStatus}
+              >
+                {salvandoStatus
+                  ? t("usuarios.aplicando")
+                  : statusUser?.status === "ativo"
+                    ? t("usuarios.confirmarDesativacao")
+                    : t("usuarios.confirmarReativacao")}
               </Button>
             </div>
           </DialogContent>

@@ -12,6 +12,8 @@ import {
 import { BarChart3, Download, ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { toast } from "sonner";
+import { exportToCSV } from "@/lib/export";
 
 interface Divergencia {
   id: string;
@@ -30,6 +32,29 @@ interface Props {
 }
 
 export function DivergenciasDetalhes({ divergenciasFiltradas }: Props) {
+  // V2: o botao Exportar nao tinha onClick e o clique nao fazia nada. Exporta o
+  // mesmo recorte da tela (ja filtrado por periodo/busca/fornecedor/tipo).
+  const handleExportar = () => {
+    if (divergenciasFiltradas.length === 0) {
+      toast.error("Nenhuma divergência no filtro atual para exportar");
+      return;
+    }
+    const dados = divergenciasFiltradas.map((d) => ({
+      Lote: d.numero_lote,
+      Produto: d.produto_nome,
+      Fornecedor: d.fornecedor,
+      Pedido: d.quantidade_pedida,
+      Recebido: d.quantidade_recebida,
+      Diferenca: d.diferenca,
+      Tipo: d.tipo === "falta" ? "Falta" : "Sobra",
+      Conferencia: d.data_conferencia
+        ? format(new Date(d.data_conferencia), "dd/MM/yyyy HH:mm", { locale: ptBR })
+        : "",
+    }));
+    exportToCSV(dados, `divergencias-${format(new Date(), "yyyy-MM-dd")}`);
+    toast.success("Exportação concluída com sucesso");
+  };
+
   return (
     <Card>
       <CardHeader className="pb-3">
@@ -38,7 +63,7 @@ export function DivergenciasDetalhes({ divergenciasFiltradas }: Props) {
             <BarChart3 className="h-4 w-4" />
             Divergências ({divergenciasFiltradas.length})
           </CardTitle>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={handleExportar}>
             <Download className="mr-2 h-4 w-4" />
             Exportar
           </Button>

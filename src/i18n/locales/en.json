@@ -40,7 +40,9 @@
     "rejectWarning": "The rejection is final for the customer. The reason is recorded in the history.",
     "justification": "Justification",
     "justificationPlaceholder": "Describe the reason for the rejection",
-    "reject": "Reject"
+    "reject": "Reject",
+    "label": "Label",
+    "selectPositionForLabel": "Select a position on the map to generate the label"
   },
   "inventarioCiclico": {
     "aceitar": {
@@ -203,7 +205,10 @@
     "pending": "Pending",
     "inProgress": "In Progress",
     "completed": "Completed",
-    "rejected": "Rejected"
+    "rejected": "Rejected",
+    "manualLabel": "USB scanner or manual entry",
+    "manualPlaceholder": "Scan or type the code",
+    "manualSubmit": "Read code"
   },
   "sorting": {
     "title": "Sorting",
@@ -767,5 +772,49 @@
       "fornecedorExcluido": "Supplier deleted",
       "fornecedorExcluirErro": "Could not delete the supplier"
     }
+  },
+  "usuarios": {
+    "titulo": "Gerenciamento de Usuários",
+    "buscarPlaceholder": "Buscar por nome ou email...",
+    "buscarAria": "Buscar por nome ou email",
+    "convidar": "Convidar Usuário",
+    "convidarTitulo": "Convidar Usuário",
+    "convidarDescricao": "O colaborador recebe acesso ao WMS com o cargo escolhido e define a própria senha.",
+    "nomePlaceholder": "Nome completo",
+    "nomeAria": "Nome do colaborador",
+    "emailPlaceholder": "email@empresa.com.br",
+    "emailAria": "E-mail do colaborador",
+    "cargoPlaceholder": "Selecione o cargo",
+    "cargoAria": "Cargo do convidado",
+    "enviarConvite": "Enviar convite",
+    "enviandoConvite": "Enviando convite...",
+    "conviteEnviadoTitulo": "Convite enviado",
+    "conviteEnviadoDescricao": "{{email}} pode entrar com o cargo {{role}}.",
+    "dadosIncompletosTitulo": "Dados incompletos",
+    "dadosIncompletosDescricao": "Informe nome e e-mail válidos.",
+    "editarTitulo": "Editar Colaborador",
+    "editarDescricao": "Atualize os dados de identificação do acesso.",
+    "salvarAlteracoes": "Salvar alterações",
+    "atualizadoTitulo": "Colaborador atualizado",
+    "nomeInvalidoTitulo": "Nome inválido",
+    "nomeInvalidoDescricao": "Informe ao menos 2 caracteres.",
+    "desativar": "Desativar",
+    "reativar": "Reativar",
+    "desativarTitulo": "Desativar acesso",
+    "reativarTitulo": "Reativar acesso",
+    "desativarDescricao": "O colaborador deixa de entrar no sistema. O histórico e as permissões são preservados e podem ser reativados depois.",
+    "reativarDescricao": "O colaborador volta a entrar no sistema com as permissões que já tinha.",
+    "confirmarDesativacao": "Confirmar desativação",
+    "confirmarReativacao": "Confirmar reativação",
+    "aplicando": "Aplicando...",
+    "acessoDesativadoTitulo": "Acesso desativado",
+    "acessoReativadoTitulo": "Acesso reativado",
+    "statusAtivo": "Ativo",
+    "statusDesativado": "Desativado",
+    "erroTitulo": "Erro",
+    "erroConvidar": "Erro ao convidar usuário.",
+    "erroEditar": "Erro ao editar colaborador.",
+    "erroStatus": "Erro ao alterar status.",
+    "selfDesativarBloqueado": "Você não pode desativar o próprio acesso"
   }
 }
