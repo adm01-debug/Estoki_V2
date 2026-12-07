@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, beforeAll } from "vitest";
 import { render, screen } from "@testing-library/react";
+import i18n from "@/i18n";
 import { FilialSwitcher } from "../FilialSwitcher";
 
 const estado = {
@@ -14,6 +15,12 @@ vi.mock("@/contexts/TenantContext", () => ({
 }));
 
 describe("FilialSwitcher", () => {
+  // O rotulo de acessibilidade passou a vir do i18n; sem a instancia inicializada
+  // o componente renderiza a chave crua e a busca por nome falha.
+  beforeAll(async () => {
+    await i18n.changeLanguage("pt-BR");
+  });
+
   it("nao aparece quando o usuario tem uma filial so", () => {
     estado.isLoading = false;
     estado.filiais = [{ id: "a", codigo: "01", nome: "Matriz", ativo: true }];

@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Building2 } from "lucide-react";
 import {
   Select,
@@ -21,6 +22,7 @@ import { cn } from "@/lib/utils";
  * A troca e de TELA, nao de isolamento: quem isola linha e a RLS (ver TenantContext.tsx).
  */
 export function FilialSwitcher({ className }: { className?: string }) {
+  const { t } = useTranslation();
   const { filiais, filialAtual, setFilialAtual, isLoading } = useTenant();
 
   const ativas = useMemo(() => filiais.filter((f) => f.ativo), [filiais]);
@@ -30,7 +32,7 @@ export function FilialSwitcher({ className }: { className?: string }) {
   return (
     <Select value={filialAtual ?? undefined} onValueChange={setFilialAtual}>
       <SelectTrigger
-        aria-label="Filial em uso"
+        aria-label={t("layout.filialEmUso")}
         className={cn(
           "h-9 w-auto min-w-[8rem] gap-2 border-border/20 bg-background/50 text-xs",
           "hover:bg-primary/10 focus:ring-2 focus:ring-ring",
@@ -38,7 +40,7 @@ export function FilialSwitcher({ className }: { className?: string }) {
         )}
       >
         <Building2 className="h-4 w-4 shrink-0 opacity-70" aria-hidden="true" />
-        <SelectValue placeholder="Filial" />
+        <SelectValue placeholder={t("layout.filial")} />
       </SelectTrigger>
       <SelectContent align="end">
         {ativas.map((f) => (

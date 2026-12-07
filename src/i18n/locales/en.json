@@ -40,7 +40,9 @@
     "rejectWarning": "The rejection is final for the customer. The reason is recorded in the history.",
     "justification": "Justification",
     "justificationPlaceholder": "Describe the reason for the rejection",
-    "reject": "Reject"
+    "reject": "Reject",
+    "label": "Label",
+    "selectPositionForLabel": "Select a position on the map to generate the label"
   },
   "inventarioCiclico": {
     "aceitar": {
@@ -203,7 +205,10 @@
     "pending": "Pending",
     "inProgress": "In Progress",
     "completed": "Completed",
-    "rejected": "Rejected"
+    "rejected": "Rejected",
+    "manualLabel": "USB scanner or manual entry",
+    "manualPlaceholder": "Scan or type the code",
+    "manualSubmit": "Read code"
   },
   "sorting": {
     "title": "Sorting",
@@ -294,7 +299,9 @@
     "rotasRecentes": "Recent pages",
     "semRotasRecentes": "No recent pages",
     "expandirSidebar": "Expand side menu",
-    "recolherSidebar": "Collapse side menu"
+    "recolherSidebar": "Collapse side menu",
+    "filialEmUso": "Branch in use",
+    "filial": "Branch"
   },
   "navegacao": {
     "voltar": "Back",
