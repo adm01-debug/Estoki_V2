@@ -57,13 +57,41 @@ Deno.serve(async (req) => {
     if (idSolicitado) {
       consulta = consulta.eq("id", idSolicitado);
     } else {
-      consulta = consulta.lte("proximo_envio", new Date().toISOString());
+      // F713: o filtro era so `proximo_envio <= agora`, e a tela grava a linha sem
+      // `proximo_envio`. Medido em producao 07/12/2026: as 15 linhas de
+      // `relatorios_agendados` tinham `proximo_envio` e `ultimo_envio` NULL, entao
+      // nenhuma vencia nunca e o cron respondia `total: 0` para sempre. Linha nunca
+      // enviada agora conta como vencida; o primeiro envio ja grava a proxima janela.
+      consulta = consulta.or(
+        `proximo_envio.is.null,proximo_envio.lte.${new Date().toISOString()}`,
+      );
     }
 
     const { data, error } = await consulta;
     if (error) throw error;
 
-    const relatorios = (data ?? []) as RelatorioAgendado[];
+    const todos = (data ?? []) as RelatorioAgendado[];
+
+    // F713: a mesma tela gravou 5 copias de cada relatorio (15 linhas = 5 x 3
+    // relatorios, com destinatario identico). Sem agrupar, o primeiro ciclo com o
+    // conserto acima mandaria 5 e-mails iguais para cada destinatario. Aqui vai um
+    // e-mail por relatorio distinto e a janela avanca para TODAS as copias dele.
+    // Nenhuma linha e apagada: duplicata em producao e decisao do dono.
+    const chaveDoRelatorio = (r: RelatorioAgendado) =>
+      [r.tenant_id ?? "", r.tipo, r.frequencia, [...(r.destinatarios ?? [])].sort().join(",")].join(
+        "|",
+      );
+    const grupos = new Map<string, RelatorioAgendado[]>();
+    for (const rel of todos) {
+      const chave = chaveDoRelatorio(rel);
+      const grupo = grupos.get(chave);
+      if (grupo) grupo.push(rel);
+      else grupos.set(chave, [rel]);
+    }
+    const relatorios = [...grupos.values()].map((g) => g[0]);
+    const copiasDoRelatorio = new Map(
+      [...grupos.values()].map((g) => [g[0].id, g.map((r) => r.id)]),
+    );
     const enviados: string[] = [];
     const falhas: { id: string; motivo: string }[] = [];
 
@@ -131,13 +159,22 @@ Deno.serve(async (req) => {
           continue;
         }
 
-        await supabase
+        const { error: erroJanela } = await supabase
           .from("relatorios_agendados")
           .update({
             ultimo_envio: new Date().toISOString(),
             proximo_envio: proximoEnvio(rel.frequencia),
           })
-          .eq("id", rel.id);
+          .in("id", copiasDoRelatorio.get(rel.id) ?? [rel.id]);
+        if (erroJanela) {
+          // Sem gravar a janela o mesmo relatorio sai de novo na proxima hora: isso e
+          // falha, nao sucesso silencioso.
+          falhas.push({
+            id: rel.id,
+            motivo: `e-mail saiu mas a proxima janela nao foi gravada: ${erroJanela.message}`,
+          });
+          continue;
+        }
 
         enviados.push(rel.id);
       } catch (erroRelatorio) {
@@ -159,6 +196,7 @@ Deno.serve(async (req) => {
         enviados,
         falhas,
         total: relatorios.length,
+        copias_agrupadas: todos.length - relatorios.length,
       }),
       { status: falhas.length > 0 && enviados.length === 0 ? 500 : 200, headers },
     );
