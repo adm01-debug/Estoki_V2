@@ -10,6 +10,7 @@ import {
   erroInterno,
   metodoNaoPermitido,
 } from "../_shared/envelope.ts";
+import { ordenarSaldos, saldoDisponivel } from "../_shared/pick-list.ts";
 import { GeneratePickListSchema } from "../_shared/schemas.ts";
 
 /**
@@ -18,7 +19,9 @@ import { GeneratePickListSchema } from "../_shared/schemas.ts";
  * Antes usava `location_stock` + `locations(code, zone, aisle, level)` — nenhuma
  * dessas colunas/tabelas existe — e gravava a lista dentro de `pick_orders`,
  * que só tem `order_id`/`status`. Agora:
- *   - saldo vem de `estoque_posicao` (posição + lote + quantidade)
+ *   - saldo vem de `estoque_posicao` (posição + lote + quantidade), sem posição
+ *     `bloqueado` nem lote em `quarentena`, e só do armazém do pedido (se houver);
+ *     ordenação FIFO/FEFO/LOCATION em memória (`_shared/pick-list.ts`)
  *   - endereço vem de `posicoes_estoque` (codigo, zona, nivel, box, secao)
  *   - a lista é materializada em `tarefas` (tipo `separacao`), que é o que a
  *     tela de picking consome, e sobra quantidade volta como `faltante`
@@ -31,12 +34,6 @@ import { GeneratePickListSchema } from "../_shared/schemas.ts";
 type Cliente = any;
 
 const ESTRATEGIAS = ["FIFO", "FEFO", "LOCATION"] as const;
-
-function chaveOrdenacao(estrategia: string): string {
-  if (estrategia === "FEFO") return "data_validade";
-  if (estrategia === "LOCATION") return "codigo";
-  return "created_at";
-}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -72,7 +69,7 @@ serve(async (req) => {
 
     const { data: pedido, error: erroPedido } = await supabase
       .from("orders")
-      .select("id, codigo, status")
+      .select("id, codigo, status, warehouse_id")
       .eq("id", orderId)
       .eq("tenant_id", tenantId)
       .maybeSingle();
@@ -87,7 +84,7 @@ serve(async (req) => {
       .select("id", { count: "exact", head: true })
       .eq("tenant_id", tenantId)
       .eq("tipo", "separacao")
-      .in("status", ["pendente", "atribuida", "em_andamento", "bloqueada"])
+      .in("status", ["pendente", "atribuida", "em_andamento", "bloqueada", "atrasada"])
       .like("instrucoes", `${prefixo.replace(/[\\%_]/g, "\\$&")}%`);
     if (erroAbertas) throw erroAbertas;
     if ((abertas ?? 0) > 0) {
@@ -107,16 +104,20 @@ serve(async (req) => {
       const { data: saldos, error: erroSaldos } = await supabase
         .from("estoque_posicao")
         .select(
-          "id, posicao_id, lote_id, quantidade, created_at, posicoes_estoque(codigo, zona, nivel, box, secao), lotes(numero_lote, data_validade)",
+          "id, posicao_id, lote_id, quantidade, created_at, posicoes_estoque(codigo, zona, nivel, box, secao, status, warehouse_id), lotes(numero_lote, data_validade, status)",
         )
         .eq("produto_id", item.productId)
         .eq("tenant_id", tenantId)
-        .gt("quantidade", 0)
-        .order(chaveOrdenacao(strategy), { ascending: true });
+        .gt("quantidade", 0);
       if (erroSaldos) throw erroSaldos;
+      // Ordenação e filtros em memória: `data_validade`/`codigo` não existem em estoque_posicao.
+      const saldosOrdenados = ordenarSaldos(
+        saldoDisponivel((saldos ?? []) as Record<string, any>[], pedido.warehouse_id ?? null),
+        strategy,
+      );
 
       let restante = Number(item.quantity);
-      for (const saldo of (saldos ?? []) as Record<string, any>[]) {
+      for (const saldo of saldosOrdenados) {
         if (restante <= 0) break;
         const disponivel = Number(saldo.quantidade ?? 0);
         if (disponivel <= 0) continue;
@@ -152,6 +153,8 @@ serve(async (req) => {
       tenant_id: tenantId,
       tipo: "separacao",
       status: "pendente",
+      // A fila de picking filtra por `warehouse_id` (pickingService.ts): sem ele a tarefa some da tela.
+      warehouse_id: pedido.warehouse_id ?? null,
       // `tarefas.prioridade` é enum (baixa/media/alta/urgente): o número que ia aqui
       // fazia o INSERT falhar com "invalid input value for enum" sempre que havia saldo.
       prioridade: "media",
