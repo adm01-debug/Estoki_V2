@@ -99,7 +99,7 @@ export default function QualityPage() {
     }
     const pontuacao = Number(nova.pontuacao);
     if (!Number.isInteger(pontuacao) || pontuacao < 0 || pontuacao > 100) {
-      toast.error("A pontua??o deve ser um n?mero inteiro entre 0 e 100");
+      toast.error(t("qualidade.pontuacaoInvalida"));
       return;
     }
     const user = (await supabase.auth.getUser()).data.user;
@@ -374,7 +374,9 @@ export default function QualityPage() {
                 Cancelar
               </Button>
               <Button type="submit" disabled={submitInspection.isPending || !nova.lote_id}>
-                {submitInspection.isPending ? "Registrando..." : "Registrar inspe??o"}
+                {submitInspection.isPending
+                  ? t("qualidade.registrando")
+                  : t("qualidade.registrarInspecao")}
               </Button>
             </DialogFooter>
           </form>
@@ -384,7 +386,11 @@ export default function QualityPage() {
       <Sheet open={Boolean(detalhe)} onOpenChange={(v) => !v && setDetalhe(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
-            <SheetTitle>Inspe??o {detalhe?.lote?.numero_lote ?? "sem lote"}</SheetTitle>
+            <SheetTitle>
+              {t("qualidade.inspecaoDoLote", {
+                lote: detalhe?.lote?.numero_lote ?? t("qualidade.semLote"),
+              })}
+            </SheetTitle>
             <SheetDescription>
               {detalhe ? format(new Date(detalhe.created_at), "dd/MM/yyyy 'as' HH:mm") : ""}
             </SheetDescription>
@@ -395,7 +401,7 @@ export default function QualityPage() {
                 <dt className="text-xs font-bold text-muted-foreground uppercase">
                   {t("qualidade.produto")}
                 </dt>
-                <dd>{detalhe.lote?.produto?.nome ?? "Produto desconhecido"}</dd>
+                <dd>{detalhe.lote?.produto?.nome ?? t("qualidade.produtoDesconhecido")}</dd>
               </div>
               <div>
                 <dt className="text-xs font-bold text-muted-foreground uppercase">
@@ -414,7 +420,7 @@ export default function QualityPage() {
                   {t("qualidade.observacoes")}
                 </dt>
                 <dd className="whitespace-pre-wrap">
-                  {detalhe.observacoes?.trim() || "Nenhuma observa??o registrada."}
+                  {detalhe.observacoes?.trim() || t("qualidade.nenhumaObservacao")}
                 </dd>
               </div>
               <div>

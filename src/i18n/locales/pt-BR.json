@@ -596,7 +596,14 @@
     "geralDoSistema": "Geral do sistema",
     "historicoInspecoes": "Histórico de Inspeções",
     "novaInspecao": "Nova inspeção de qualidade",
-    "pontuacao": "Pontuação (0-100)"
+    "pontuacao": "Pontuação (0-100)",
+    "pontuacaoInvalida": "A pontuação deve ser um número inteiro entre 0 e 100",
+    "registrando": "Registrando...",
+    "registrarInspecao": "Registrar inspeção",
+    "inspecaoDoLote": "Inspeção {{lote}}",
+    "semLote": "sem lote",
+    "nenhumaObservacao": "Nenhuma observação registrada.",
+    "produtoDesconhecido": "Produto desconhecido"
   },
   "trocas": {
     "gerarCredito": "Gerar crédito",
