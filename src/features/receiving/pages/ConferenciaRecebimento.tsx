@@ -133,11 +133,52 @@ export default function ConferenciaRecebimento() {
     setVolumes((prev) => prev.map((v) => (v.id === volumeId ? { ...v, integridade } : v)));
   };
 
-  const handleVolumeHandoff = (volumeId: number) => {
+  // F724: o handoff era so estado React. Agora grava os volumes no lote e cria o evento em
+  // `eventos_triagem`, que e a fila que a triagem le.
+  const handleVolumeHandoff = async (volumeId: number) => {
     setHasChanges(true);
-    setVolumes((prev) =>
-      prev.map((v) => (v.id === volumeId ? { ...v, handoffConfirmado: true } : v))
+    const volumesAtualizados = volumes.map((v) =>
+      v.id === volumeId
+        ? {
+            ...v,
+            handoffConfirmado: true,
+            timestampHandoff: v.timestampHandoff ?? new Date().toISOString(),
+          }
+        : v
     );
+    setVolumes(volumesAtualizados);
+
+    const volume = volumesAtualizados.find((v) => v.id === volumeId);
+    if (!id) return;
+
+    const { error: erroVolumes } = await supabase
+      .from("lotes")
+      // Coluna criada na migration F724; o tipo gerado do banco so a conhece depois de aplicada.
+      .update({ volumes_conferencia: volumesAtualizados } as never)
+      .eq("id", id);
+    if (erroVolumes) {
+      toast({
+        title: "Handoff não gravado",
+        description: erroVolumes.message,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const { error: erroEvento } = await supabase.from("eventos_triagem").insert({
+      lote_id: id,
+      produto_id: recebimento?.produto_id ?? null,
+      observacoes: `Volume ${volumeId} liberado da conferência (${volume?.qtdContada ?? 0} un., integridade ${volume?.integridade ?? "ok"}).`,
+    });
+    if (erroEvento) {
+      toast({
+        title: "Evento de triagem não criado",
+        description: erroEvento.message,
+        variant: "destructive",
+      });
+      return;
+    }
+
     toast({
       title: "Volume Liberado",
       description: `Volume ${volumeId} encaminhado para triagem.`,
@@ -279,7 +320,7 @@ export default function ConferenciaRecebimento() {
       // outra, e um UPDATE barrado pela RLS voltava "sucesso" com 0 linhas.
       const resultadoLote = await supabase
         .from("lotes")
-        .update({
+        .update(({
           quantidade_atual: quantidadeConferida,
           // Prova de que o produto e a posicao foram lidos de verdade, nao apenas sinalizados.
           observacoes_conferencia: [
@@ -291,7 +332,18 @@ export default function ConferenciaRecebimento() {
             .join(" | "),
           status: novoStatus,
           data_conferencia: new Date().toISOString(),
-        })
+          // F724: volumes conferidos (quantidade + integridade) ficam no lote, nao so na tela.
+          volumes_conferencia: volumes.map((v) => ({
+            id: v.id,
+            numero: v.numero,
+            qtdEsperada: v.qtdEsperada,
+            qtdContada: v.qtdContada,
+            conferido: v.conferido,
+            integridade: v.integridade ?? null,
+            handoffConfirmado: v.handoffConfirmado ?? false,
+            timestampHandoff: v.timestampHandoff ?? null,
+          })),
+        }) as never)
         .eq("id", id)
         .eq("version", recebimento.version)
         .select("id");

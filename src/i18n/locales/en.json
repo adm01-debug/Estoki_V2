@@ -786,7 +786,8 @@
     "inspecaoDoLote": "Inspection {{lote}}",
     "semLote": "no batch",
     "nenhumaObservacao": "No notes recorded.",
-    "produtoDesconhecido": "Unknown product"
+    "produtoDesconhecido": "Unknown product",
+    "aprovarComRessalva": "Approve with remarks"
   },
   "trocas": {
     "gerarCredito": "Generate credit",

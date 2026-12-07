@@ -786,7 +786,8 @@
     "inspecaoDoLote": "Inspeção {{lote}}",
     "semLote": "sem lote",
     "nenhumaObservacao": "Nenhuma observação registrada.",
-    "produtoDesconhecido": "Produto desconhecido"
+    "produtoDesconhecido": "Produto desconhecido",
+    "aprovarComRessalva": "Aprovar com ressalva"
   },
   "trocas": {
     "gerarCredito": "Gerar crédito",

@@ -2,18 +2,20 @@
 
 [← índice](../README.md)
 
-Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **28 já foram resolvidos** (V2, V3, V6, V7, V8, V13, V15, V16, V17, V18, V19, V21, V22, V34, V35, V36, V38, V39, V40, V43, V44, V49, V50, V56, V57, V58, V59, V64) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **36**.
+Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e 5 da varredura do código novo. Abaixo, os 64 que **continuavam** no HEAD: **59 implementados**, **5 obsoletos** e **0 pendentes** — todos fechados no PR dos botões inertes e listados com o rótulo `Hoje (resolvido ...)` para manter o histórico.
+
+Obsoletos: V23, V24, V25, V26, V52.
 
 ### V1. 'Enviar agora' dos relatórios agendados manda um corpo que send-email-alert rejeita e mesmo assim marca como enviado
 
-- **Origem:** código novo (após 20/11) · **Hoje (37217c6):** **NÃO IMPLEMENTADO**
+- **Origem:** código novo (após 20/11) · **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — A UI chama a edge `relatorios-agendados-enviar` (`RelatoriosAgendados.tsx:127-140`), que gera o relatorio em `reports` e manda o e-mail com `to: destinatarios` (`relatorios-agendados-enviar/index.ts:113,145`); o retorno `{falhas}` e lido antes do toast, entao nao ha mais sucesso falso.
 - **Problema:** handleEnviarAgora invoca send-email-alert com {type, reportType, recipients, reportName}. O Zod da função exige `to` (e-mail ou lista) e responde 400 'Validation failed'. `supabase.functions.invoke` devolve o erro em `{ error }`, sem lançar exceção, e o código não confere esse retorno: atualiza `ultimo_envio` e mostra o toast de sucesso. É o único caminho de envio da feature, e ele também não envia.
-- **O que falta:**
-  - RESEND_API_KEY em produção NÃO VERIFICADO (sem ela a função devolve 503, send-email-alert/index.ts:37-40)
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/pages/RelatoriosAgendados.tsx:122-136 (invoke sem checar error, update de ultimo_envio e toast de sucesso)
   - supabase/functions/send-email-alert/index.ts:12-17 (schema exige to)
   - supabase/functions/send-email-alert/index.ts:26-32 (400 quando o parse falha)
+- **Resolvido em:** `src/pages/RelatoriosAgendados.tsx`, `supabase/functions/relatorios-agendados-enviar/index.ts`
 
 ### V2. /divergencias: botão 'Exportar' sem ação
 
@@ -86,13 +88,13 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V9. Movimentações (EN): filtro, download, alternância lista/grade e detalhe sem ação
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Filtro por tipo (`Select`), exportacao (`handleExport`), alternancia lista/grade (`setVisao` em `:164`/`:178`) e o detalhe em `Sheet` (`setDetalhe` em `:331`) estao todos ligados.
 - **Problema:** O arquivo não tem nenhum onClick. Filtro, download, toggle de visualização (List/LayoutGrid) e seta de detalhe são decorativos.
-- **O que falta:**
-  - filtro, download, alternância lista/grade e navegação de detalhe: nenhum implementado
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - grep -c onClick src/pages/inventory/StockMovementsPage.tsx = 0
   - src/pages/inventory/StockMovementsPage.tsx:81 Filter, :89 Download, :110 List, :118 LayoutGrid, :260 ArrowRight — todos sem handler
+- **Resolvido em:** `src/pages/inventory/StockMovementsPage.tsx`
 
 ### V10. Posições: botão 'Etiquetas' em massa só mostra toast
 
@@ -103,29 +105,25 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V11. Relatórios agendados: 'Enviar agora' manda payload incompatível com send-email-alert e mostra sucesso falso
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — A UI chama a edge `relatorios-agendados-enviar` (`RelatoriosAgendados.tsx:127-140`), que gera o relatorio em `reports` e manda o e-mail com `to: destinatarios` (`relatorios-agendados-enviar/index.ts:113,145`). O retorno `{falhas}` e lido antes do toast, entao nao ha mais sucesso falso.
 - **Problema:** A UI envia {type, reportType, recipients, reportName}; o schema da edge exige 'to' (email) e rejeita com 400. supabase.functions.invoke não lança erro, retorna {error}, que não é verificado: a tela grava ultimo_envio e mostra toast de sucesso sem enviar e-mail. Remetente é o sandbox onboarding@resend.dev.
-- **O que falta:**
-  - Payload da UI continua sem o campo 'to' exigido pelo schema
-  - supabase.functions.invoke não verifica error antes do toast.success
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/pages/RelatoriosAgendados.tsx:122-131 handleEnviarAgora envia { type, reportType, recipients, reportName } para invoke('send-email-alert', ...)
   - src/pages/RelatoriosAgendados.tsx:132-137 await supabase.functions.invoke(...) sem checar { error }; depois update ultimo_envio + toast.success incondicional
   - supabase/functions/send-email-alert/index.ts:12-13 EmailAlertSchema exige to: z.union([z.string().email(), z.array(...)]) — payload da UI não tem 'to', então o schema rejeita e a função devolve 400, mas invoke não lança (só retorna {error}, nunca verificado)
+- **Resolvido em:** `src/pages/RelatoriosAgendados.tsx`, `supabase/functions/relatorios-agendados-enviar/index.ts`
 
 ### V12. Relatórios agendados: botão 'Enviar Agora' manda payload incompatível com send-email-alert e mostra sucesso mesmo assim
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — A UI chama a edge `relatorios-agendados-enviar` (`RelatoriosAgendados.tsx:127-140`), que gera o relatorio em `reports` e manda o e-mail com `to: destinatarios` (`relatorios-agendados-enviar/index.ts:113,145`). O retorno `{falhas}` e lido antes do toast, entao nao ha mais sucesso falso.
 - **Problema:** A tela /relatorios-agendados chama send-email-alert com {type, reportType, recipients, reportName}, mas a função exige o campo obrigatório `to` (e-mail). A validação devolve 400; o código não lê `error` do invoke (que não lança exceção), grava ultimo_envio e mostra toast 'enviado!'. Nenhum conteúdo de relatório é gerado. O dono vê 'enviado' e nenhum e-mail sai.
-- **O que falta:**
-  - Montar body com `to: rel.destinatarios`, `subject` e `html` do relatório
-  - Ler `error`/`data` do invoke antes de gravar ultimo_envio e mostrar sucesso
-  - Gerar o conteúdo do relatório (hoje nenhum dado de relatório é montado)
-  - 400 em produção NÃO VERIFICADO em log (conclusão pela leitura do schema)
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/routes/featureRoutes.tsx (rota relatorios-agendados -> src/pages/RelatoriosAgendados.tsx, conforme base_fatos_head.md:83)
   - src/pages/RelatoriosAgendados.tsx:124-131: invoke('send-email-alert') com body {type, reportType, recipients, reportName}, sem `to`
   - src/pages/RelatoriosAgendados.tsx:124: resultado do invoke descartado (não lê `error`); :132-136 grava ultimo_envio e toast.success 'enviado!' sempre
+- **Resolvido em:** `src/pages/RelatoriosAgendados.tsx`, `supabase/functions/relatorios-agendados-enviar/index.ts`
 
 ### V13. Tela de erro global: botão 'Suporte' sem ação
 
@@ -140,13 +138,13 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V14. 'Enviar agora' dos relatórios agendados manda corpo que a função rejeita e mostra sucesso
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — A UI chama a edge `relatorios-agendados-enviar` (`RelatoriosAgendados.tsx:127-140`), que gera o relatorio em `reports` e manda o e-mail com `to: destinatarios` (`relatorios-agendados-enviar/index.ts:113,145`). O retorno `{falhas}` e lido antes do toast, entao nao ha mais sucesso falso.
 - **Problema:** handleEnviarAgora envia {type, reportType, recipients, reportName}, mas send-email-alert exige 'to' (Zod) → 400. supabase.functions.invoke devolve {error} sem lançar, então o código grava ultimo_envio e mostra toast de sucesso. Único caminho manual de envio também não funciona.
-- **O que falta:**
-  - Mesmo bug: supabase.functions.invoke retorna {error} sem lançar, código ignora e reporta sucesso falso; único caminho manual de envio continua quebrado
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/pages/RelatoriosAgendados.tsx:120-138 — handleEnviarAgora ainda envia {type:'scheduled_report', reportType, recipients, reportName}, sem 'to', e não lê o retorno (nem desestrutura {error}) antes de gravar ultimo_envio e mostrar toast.success
   - supabase/functions/send-email-alert/index.ts:12-17 (EmailAlertSchema ainda exige `to`), :23-29 (400 quando a validação falha, agora atrás de exigirSessao em :19-22)
+- **Resolvido em:** `src/pages/RelatoriosAgendados.tsx`, `supabase/functions/relatorios-agendados-enviar/index.ts`
 
 ### V15. /admin/auditoria: botão Atualizar (RefreshCw) sem ação
 
@@ -201,12 +199,12 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V20. /ajustes: botão Ver (olho) de ajustes já processados sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — O olho dos ajustes ja decididos abre o `Dialog` de detalhe (`onClick={() => setDetalhe(adj)}` em `AjustesEstoque.tsx:495`), com quantidade anterior/nova, motivo, status, datas e observacoes traduzidos por `t("stock.*")`.
 - **Problema:** Para ajustes que não estão pendentes, a linha mostra só um botão Eye sem onClick. O usuário espera ver o detalhe do ajuste.
-- **O que falta:**
-  - Ajustes já aprovados/rejeitados continuam sem tela ou ação de detalhe ao clicar no ícone de olho
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/pages/AjustesEstoque.tsx:440-442 <Button aria-label="Ver detalhes" variant="ghost" size="icon"><Eye className="h-4 w-4" /></Button> — ramo else (ajuste não pendente ou não-admin), sem onClick
+- **Resolvido em:** `src/pages/AjustesEstoque.tsx`, `src/i18n/locales/pt-BR.json`
 
 ### V21. /configuracoes: preferências salvas em localStorage que nenhuma parte do app lê
 
@@ -451,22 +449,22 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V41. Ajustes de estoque: botão 'ver' (Eye) dos ajustes já decididos inerte
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Mesmo botao da V20: `setDetalhe(adj)` abre o dialogo de detalhe do ajuste.
 - **Problema:** Para ajustes que não estão pendentes, a coluna de ação mostra só um Eye sem onClick. Aprovar e rejeitar funcionam.
-- **O que falta:**
-  - Botão Eye (ajustes não pendentes) ainda sem onClick/handler de detalhe
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/pages/AjustesEstoque.tsx:440-442 <Button aria-label="Ver detalhes" variant="ghost" size="icon"><Eye className="h-4 w-4" /></Button> — sem onClick
   - src/pages/AjustesEstoque.tsx:421-422 e :432-433 onClick={() => updateStatus.mutate({ id: adj.id, status: "aprovado"/"rejeitado" })} continuam funcionando
+- **Resolvido em:** `src/pages/AjustesEstoque.tsx`
 
 ### V42. Botão 'Abrir no editor' aponta para URL relativa
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — O href virou `https://editor.swagger.io/` sem `?url=/openapi.json` (URL relativa nao resolvia contra o dominio); o spec continua acessivel pelo download e pela referencia embutida.
 - **Problema:** https://editor.swagger.io/?url=/openapi.json é resolvido pelo editor contra editor.swagger.io, não contra o domínio do Estoki, e não carrega o spec.
-- **O que falta:**
-  - Só esse botão falha; download (linha ~75-78) e a referência interativa embutida continuam funcionando
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/pages/admin/ApiPortalPage.tsx:82 — href ainda https://editor.swagger.io/?url=/openapi.json (resolvido contra editor.swagger.io, não contra o domínio do Estoki)
+- **Resolvido em:** `src/pages/admin/ApiPortalPage.tsx`
 
 ### V43. Botão 'Revogar sessões' é inerte e auth-session-list/auth-session-revoke são eco
 
@@ -494,27 +492,25 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V45. Curva ABC: classificação nunca é persistida e 'Resolver' é inerte
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `recalcular()` rele o banco e grava `produtos.curva_abc` (com trava de papel admin/supervisor, bloqueio em leitura truncada e erro em PT-BR), e o botao "Resolver" navega para `/produtos?curva=&busca=` (`ABCActionsList.tsx:29-35`). A edge `abc-analysis` nao e chamada pela UI porque o calculo roda no cliente e ja grava; ela segue usada pelo `health-check`/`simulation-test`.
 - **Problema:** useCurvaABC calcula a classe no cliente, mas nada grava produtos.curva_abc (só seed). O endereçamento automático usa curva_abc desatualizada. O botão 'Resolver' das ações sugeridas não tem onClick, e a edge abc-analysis é eco.
-- **O que falta:**
-  - produtos.curva_abc continua sem escrita por código do app (só scripts/seed-*.cjs)
-  - Botão 'Resolver' das ações sugeridas continua sem ação
-  - Edge abc-analysis, mesmo com lógica real agora, continua órfã de chamador em produção
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - grep 'curva_abc' em src/**: nenhuma escrita em código de app (apenas leituras em EndereçamentoAutomatico.tsx, productService.ts, Produtos.tsx etc.) — persistência continua ausente
   - src/components/analytics/abc/ABCActionsList.tsx:51-57 Button 'Resolver' continua sem onClick
   - src/pages/EndereçamentoAutomatico.tsx:107,133,137,142,168 uso de produto.curva_abc inalterado (linhas diferentes das citadas na varredura antiga — 96/126 não existem mais, hoje são essas)
+- **Resolvido em:** `src/features/analytics/hooks/useCurvaABC.ts`, `src/features/analytics/pages/ABCAnalysisPage.tsx`, `src/components/analytics/abc/ABCActionsList.tsx`
 
 ### V46. Dashboard (feature): ações por item de atividade (ExternalLink e MoreVertical) inertes
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Cada atividade tem rota por tipo (`ROTA_POR_TIPO`): "Abrir em nova aba" usa `window.open(rota)` e "Mais acoes" e um `DropdownMenu` com "Abrir modulo" (`navigate`) e "Ver todas as atividades".
 - **Problema:** Os dois botões de hover em cada atividade não têm onClick. Só 'ver tudo' (linha 71) tem.
-- **O que falta:**
-  - Os dois botões por item de atividade continuam sem onClick
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/features/dashboard/components/IndexAtividade.tsx:157-163 <Button aria-label="Abrir em nova aba" ...><ExternalLink/></Button> — sem onClick
   - src/features/dashboard/components/IndexAtividade.tsx:164-171 <Button aria-label="Mais ações" ...><MoreVertical/></Button> — sem onClick
   - src/features/dashboard/components/IndexAtividade.tsx:71 onClick={onSeeAll} continua sendo o único handler
+- **Resolvido em:** `src/features/dashboard/components/IndexAtividade.tsx`
 
 ### V47. Detalhe de posição (/estoque e /posicoes): Ver Rastreio, Mover, Separar e Alocar Produto sem ação
 
@@ -561,15 +557,14 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V51. Estoque: alerta de perda logística com botão 'Localizar' inerte
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — O card le `ocorrencias_perda` com status `aberto`/`investigando` (codigo, tipo, zona detectada, quantidade, tempo em aberto, refresh de 60s) e "Localizar" abre `/rastreabilidade?codigo=`, que passou a iniciar a busca pelo parametro. O mock VOL-0942/SKU-BRIND-01 foi removido.
 - **Problema:** O botão destrutivo 'Localizar' de cada alerta não tem onClick.
-- **O que falta:**
-  - botão 'Localizar' sem ação
-  - dados dos alertas continuam mockados no próprio componente
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/features/inventory/components/AlertaPerdaLogistica.tsx:67-73 <Button size="sm" variant="destructive" ...>Localizar <Search/></Button> sem onClick
   - src/features/inventory/components/AlertaPerdaLogistica.tsx:8-24 array 'alertas' continua hardcoded dentro do componente (VOL-0942, SKU-BRIND-01), não vem de dados reais
   - git log 1412962..HEAD -- este arquivo só mostra 16c31ba (migração Tailwind, só classes CSS)
+- **Resolvido em:** `src/features/inventory/components/AlertaPerdaLogistica.tsx`, `src/pages/Rastreabilidade.tsx`
 
 ### V52. Expedição: 'Agendar', 'Novo Romaneio', 'Gerenciar' e 'Rastrear' sem ação
 
@@ -658,15 +653,14 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V60. Resultado de triagem não grava quantidades, checklist, amostragem nem resultado 'parcial'
 
-- **Hoje (37217c6):** **PARCIAL** · confiança media
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `handleSubmit` aceita "parcial" (gravado como `ressalva`, o valor do vocabulario de `eventos_triagem.resultado`) e o laudo passou a enviar quantidade aprovada/reprovada/conserto, checklist e amostragem — colunas criadas pela migration `20261207280000_F724_eventos_triagem_quantidades_checklist.sql`.
 - **Problema:** handleSubmit aceita só 'aprovado'\|'reprovado' e envia resultado, observacoes e data_fim. quantidadeAprovada/Reprovada/Conserto, checklist, volumes e confirmação de amostragem ficam só no estado React. O estado 'Parcial' previsto em regras-dominio não tem caminho.
-- **O que falta:**
-  - Checklist, quantidades aprovada/reprovada, volumes e confirmação de amostragem continuam só no estado React, nunca persistidos
-  - Resultado 'Parcial' (previsto em docs/agentes/regras-dominio.md:20) continua sem caminho no formulário
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/features/quality/pages/FormularioTriagem.tsx:145 handleSubmit ainda só aceita "aprovado"\|"reprovado" (sem 'parcial')
   - src/features/quality/pages/FormularioTriagem.tsx:163-168 updateTriagem.mutateAsync ainda só envia { id, resultado, observacoes, data_fim }
   - src/features/quality/pages/FormularioTriagem.tsx:68-84 checklist/quantidadeAprovada/quantidadeReprovada/volumes/amostragemConfirmada continuam só em estado React (usados em gates de step e exibição, nunca enviados ao backend)
+- **Resolvido em:** `src/features/quality/pages/FormularioTriagem.tsx`, `supabase/migrations/20261207280000_F724_eventos_triagem_quantidades_checklist.sql`
 
 ### V61. Triagem (dashboard): 'Filtros Estratégicos', 'Exportar BI' e 'Aplicar Otimização' inertes
 
@@ -679,26 +673,24 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V62. Triagem: 'Salvar Rascunho' sem handler no cabeçalho do formulário
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `TriagemHeaderCard` recebe `onSalvarRascunho` e o botao "Salvar Rascunho" tem `onClick`/`disabled`; o formulario grava o rascunho em `rascunho.gravar(dadosRascunho)`.
 - **Problema:** O botão Salvar Rascunho não tem onClick. O vizinho 'Validar Parcial' recebe onValidarParcial.
-- **O que falta:**
-  - Botão 'Salvar Rascunho' continua sem onClick/prop de callback
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/features/quality/components/formulario/TriagemHeaderCard.tsx:177-181 <Button variant="outline" ...>Salvar Rascunho</Button> (sem onClick)
   - src/features/quality/components/formulario/TriagemHeaderCard.tsx:182-188 onClick={onValidarParcial} disabled={!onValidarParcial} no botão vizinho 'Validar Parcial'
+- **Resolvido em:** `src/features/quality/components/formulario/TriagemHeaderCard.tsx`, `src/features/quality/pages/FormularioTriagem.tsx`
 
 ### V63. Volumes, integridade e handoff para triagem da conferência não persistem
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `handleVolumeHandoff` grava os volumes no lote (`volumes_conferencia`, migration F724) e cria o evento em `eventos_triagem` (a fila que a triagem le), com toast de erro quando a gravacao falha; `handleSalvar` persiste o array completo (quantidade, integridade, handoff e timestamp).
 - **Problema:** Os volumes são gerados localmente (Math.ceil(qtd/100)), integridade e 'Volume Liberado... encaminhado para triagem' só mudam estado React; handleSalvar grava em lotes apenas quantidade_atual, observacoes, status e data. Nenhum eventos_triagem é criado no handoff.
-- **O que falta:**
-  - Volumes continuam calculados em memória (Math.ceil), sem tabela/coluna que os persista
-  - handleVolumeHandoff não grava integridade nem cria eventos_triagem (handoff para triagem continua só cosmético)
-  - handleSalvar não grava volumes/integridade, só avança o status do lote
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/features/receiving/pages/ConferenciaRecebimento.tsx:58-72 volumes ainda gerados localmente (Math.ceil(quantidadeEsperada/100)), não persistidos
   - src/features/receiving/pages/ConferenciaRecebimento.tsx:109-118 handleVolumeHandoff só dá setHasChanges local + toast 'Volume Liberado... encaminhado para triagem', sem chamada ao Supabase
   - src/features/receiving/pages/ConferenciaRecebimento.tsx:175-186 handleSalvar grava em lotes só quantidade_atual/observacoes_conferencia/status/data_conferencia; nenhum campo de volumes/integridade
+- **Resolvido em:** `src/features/receiving/pages/ConferenciaRecebimento.tsx`, `supabase/migrations/20261207280000_F724_eventos_triagem_quantidades_checklist.sql`
 
 ### V64. queueOfflineOp nunca é chamado: contador de pendentes do Modo Offline é sempre 0
 

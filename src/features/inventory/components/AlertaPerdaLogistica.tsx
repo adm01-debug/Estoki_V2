@@ -3,29 +3,62 @@ import { AlertCircle, MapPin, Search, ArrowRight, Package } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+interface AlertaPerda {
+  id: string;
+  codigo: string;
+  tipo: string;
+  detalhe: string;
+  localizacao: string;
+  tempoAtraso: string;
+}
+
+const ROTULO_TIPO: Record<string, string> = {
+  extravio: "Volume extraviado",
+  avaria: "Avaria registrada",
+  furto: "Furto registrado",
+  erro_separacao: "Erro de separacao",
+  vencimento: "Vencimento",
+};
+
+const formatarAtraso = (desde: string) => {
+  const horas = Math.floor((Date.now() - new Date(desde).getTime()) / 3_600_000);
+  if (horas < 1) return "menos de 1h";
+  if (horas < 24) return `${horas}h`;
+  return `${Math.floor(horas / 24)}d`;
+};
 
 export function AlertaPerdaLogistica() {
-  const alertas = [
-    {
-      id: "1",
-      codigo: "VOL-0942",
-      motivo: "Volume não localizado na Triagem",
-      localizaçãoOriginal: "Rua A, Nível 2",
-      tempoAtraso: "4h",
-      severidade: "high",
+  const navigate = useNavigate();
+  // Alimenta o card com as ocorrencias abertas em `ocorrencias_perda` (antes era mock fixo).
+  const { data: alertas = [] } = useQuery<AlertaPerda[]>({
+    queryKey: ["ocorrencias-perda-alertas"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("ocorrencias_perda")
+        .select("id, codigo, tipo, zona_detectada, quantidade, created_at")
+        .in("status", ["aberto", "investigando"])
+        .order("created_at", { ascending: true })
+        .limit(5);
+      if (error) throw error;
+      return (data ?? []).map((o) => ({
+        id: o.id as string,
+        codigo: (o.codigo as string) ?? "sem codigo",
+        tipo: o.tipo as string,
+        detalhe: `${ROTULO_TIPO[o.tipo as string] ?? o.tipo} · ${o.quantidade ?? 1} un.`,
+        localizacao: (o.zona_detectada as string) ?? "nao registrada",
+        tempoAtraso: formatarAtraso(o.created_at as string),
+      }));
     },
-    {
-      id: "2",
-      codigo: "SKU-BRIND-01",
-      motivo: "Divergência de inventário físico",
-      localizaçãoOriginal: "Box 14",
-      tempoAtraso: "2h",
-      severidade: "medium",
-    },
-  ];
+    refetchInterval: 60_000,
+  });
 
   return (
     <div className="space-y-4">
+      {alertas.length === 0 ? null : (
       <div className="flex items-center justify-between">
         <h3 className="flex items-center gap-2 text-sm font-bold tracking-wider text-muted-foreground uppercase">
           <AlertCircle className="h-4 w-4 text-destructive" />
@@ -35,6 +68,7 @@ export function AlertaPerdaLogistica() {
           {alertas.length} CRÍTICOS
         </Badge>
       </div>
+      )}
 
       <div className="grid gap-3">
         {alertas.map((alerta) => (
@@ -57,15 +91,18 @@ export function AlertaPerdaLogistica() {
                         Há {alerta.tempoAtraso}
                       </Badge>
                     </div>
-                    <p className="text-sm font-medium">{alerta.motivo}</p>
+                    <p className="text-sm font-medium">{alerta.detalhe}</p>
                     <div className="flex items-center gap-2 pt-1 text-xs text-muted-foreground">
                       <MapPin className="h-3 w-3" />
-                      Último registro: {alerta.localizaçãoOriginal}
+                      Último registro: {alerta.localizacao}
                     </div>
                   </div>
                   <Button
                     size="sm"
                     variant="destructive"
+                    onClick={() =>
+                      navigate(`/rastreabilidade?codigo=${encodeURIComponent(alerta.codigo)}`)
+                    }
                     className="h-8 rounded-lg shadow-lg shadow-destructive/20"
                   >
                     Localizar <Search className="ml-2 h-3 w-3" />
