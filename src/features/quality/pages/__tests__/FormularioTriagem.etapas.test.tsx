@@ -87,8 +87,38 @@ vi.mock("../../components/DefeitoHistorico", () => ({
 vi.mock("../../components/FotosLoteObrigatorias", () => ({ FotosLoteObrigatorias: () => null }));
 vi.mock("../../components/formulario/ChecklistCard", () => ({ ChecklistCard: () => null }));
 vi.mock("../../components/formulario/ResultadoInspecaoCard", () => ({
-  ResultadoInspecaoCard: () => null,
+  ResultadoInspecaoCard: ({
+    setQuantidadeAprovada,
+  }: {
+    setQuantidadeAprovada: (n: number) => void;
+  }) => <button onClick={() => setQuantidadeAprovada(86)}>aprovar 86</button>,
 }));
+vi.mock("../../components/formulario/GruposReprovacaoCard", () => ({
+  GruposReprovacaoCard: ({ onChange }: { onChange: (g: unknown[]) => void }) => (
+    <button
+      onClick={() =>
+        onChange([
+          { quantidade: 6, motivo: "rachadura", destino: "troca", foto_url: "https://x/1.jpg" },
+          { quantidade: 8, motivo: "ziper", destino: "troca", foto_url: "https://x/2.jpg" },
+        ])
+      }
+    >
+      dois grupos
+    </button>
+  ),
+}));
+vi.mock("../../components/formulario/RelatorioTriagemCard", () => ({
+  RelatorioTriagemCard: () => null,
+}));
+const { concluirTriagem } = vi.hoisted(() => ({
+  concluirTriagem: vi.fn(async () => ({ resultado: "aprovado_parcial", evento: null })),
+}));
+vi.mock("../../services/triagemConclusao", async () => {
+  const real = await vi.importActual<typeof import("../../services/triagemConclusao")>(
+    "../../services/triagemConclusao"
+  );
+  return { ...real, concluirTriagem };
+});
 vi.mock("../../components/formulario/VisualDefectTagging", () => ({
   VisualDefectTagging: () => null,
 }));
@@ -150,6 +180,31 @@ describe("FormularioTriagem — etapa na URL e rascunho", () => {
     // em vez dos antigos "0:42" e "08:15" fixos.
     expect(await screen.findByTestId("takt")).toHaveTextContent("---");
     expect(screen.getByTestId("estimado")).toHaveTextContent("---");
+  });
+
+  it("RB-100: concluir grava aprovadas, liberadas e os 2 grupos de reprovacao", async () => {
+    retornoFotos.requisitosAtendidos = true;
+    renderizar("/triagem/triagem-1?etapa=4");
+    await userEvent.click(await screen.findByRole("button", { name: "aprovar 86" }));
+    await userEvent.click(screen.getByRole("button", { name: "dois grupos" }));
+    await userEvent.click(screen.getByRole("button", { name: /Aprovar parcial e liberar 86/ }));
+
+    expect(concluirTriagem).toHaveBeenCalledWith(
+      expect.objectContaining({
+        triagemId: "triagem-1",
+        aprovada: 86,
+        liberada: 86,
+        grupos: expect.arrayContaining([
+          expect.objectContaining({
+            quantidade: 6,
+            motivo: "rachadura",
+            foto_url: "https://x/1.jpg",
+          }),
+          expect.objectContaining({ quantidade: 8, motivo: "ziper" }),
+        ]),
+      })
+    );
+    retornoFotos.requisitosAtendidos = false;
   });
 
   it("U-129: oferece retomar quando existe rascunho local", async () => {

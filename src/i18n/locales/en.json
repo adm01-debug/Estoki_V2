@@ -1032,5 +1032,80 @@
     "confirmarQuarentenaTexto": "O lote fica bloqueado para separação e expedição até ser liberado. O saldo não é alterado.",
     "enviarQuarentena": "Enviar para quarentena",
     "quarentena": "Quarentena"
+  },
+  "triagemConclusao": {
+    "grupos": {
+      "titulo": "Rejection groups",
+      "descricao": "Up to {{max}} groups, each with quantity, reason, photo and destination.",
+      "adicionar": "Add group",
+      "remover": "Remove group {{grupo}}",
+      "grupo": "Group {{grupo}}",
+      "quantidade": "Quantity",
+      "motivo": "Reason",
+      "destino": "Destination",
+      "foto": "Photo",
+      "semFoto": "No photo",
+      "vazio": "No rejected pieces."
+    },
+    "motivos": {
+      "risco": "Scratch",
+      "mancha": "Stain",
+      "amassado": "Dent",
+      "quebrado": "Broken",
+      "faltando_pecas": "Missing parts",
+      "cor_diferente": "Wrong color",
+      "tamanho_incorreto": "Wrong size",
+      "rachadura": "Crack",
+      "rasgado_perfurado": "Torn or punctured",
+      "modelo_diferente": "Wrong model",
+      "ziper": "Zipper",
+      "embalagem": "Packaging",
+      "outro": "Other"
+    },
+    "destinos": {
+      "troca": "Exchange with supplier",
+      "conserto": "In-house repair"
+    },
+    "filas": {
+      "urgente": "Urgent",
+      "evento": "Event",
+      "diaria": "Daily",
+      "programada": "Scheduled"
+    },
+    "aprovadas": "Approved",
+    "reprovadas": "Rejected (sum of groups)",
+    "liberadas": "Released for customization",
+    "testeFuncional": {
+      "titulo": "Functional test",
+      "ok": "The product passed the functional test",
+      "obs": "How it was tested"
+    },
+    "relatorio": {
+      "titulo": "Final report",
+      "aprovadas": "Approved",
+      "reprovadas": "Rejected",
+      "troca": "For exchange",
+      "conserto": "For repair",
+      "liberadas": "Released",
+      "naoTriadas": "Not inspected"
+    },
+    "concluir": {
+      "aprovado": "Approve and release {{qtd}}",
+      "aprovado_parcial": "Partially approve and release {{qtd}}",
+      "reprovado": "Reject",
+      "falhou": "Could not finish the inspection"
+    },
+    "erros": {
+      "maxGrupos": "At most {{max}} rejection groups.",
+      "aprovadaInvalida": "Invalid approved quantity.",
+      "grupoSemQuantidade": "Enter the quantity of group {{grupo}}.",
+      "nadaInformado": "Enter approved pieces or a rejection group.",
+      "liberadaAcimaAprovada": "Released ({{liberada}}) exceeds approved ({{aprovada}}).",
+      "acimaRecebida": "Approved + rejected ({{total}}) exceeds received ({{recebida}})."
+    },
+    "repescar": "Re-inspect ({{n}}/{{max}})",
+    "repescagem": "Re-inspection {{n}}",
+    "repescagemAberta": "Re-inspection opened",
+    "repescagemFalhou": "Could not open the re-inspection"
   }
 }

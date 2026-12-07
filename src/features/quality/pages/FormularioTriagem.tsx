@@ -54,6 +54,15 @@ import { getStatus } from "../components/formulario/triagemHelpers";
 import { VisualDefectTagging } from "../components/formulario/VisualDefectTagging";
 import { RepairControlWorkflow } from "../components/formulario/RepairControlWorkflow";
 import { consertoService } from "../services/consertoService";
+import {
+  concluirTriagem,
+  relatorioTriagem,
+  somaReprovada,
+  validarConclusao,
+  type GrupoReprovacao,
+} from "../services/triagemConclusao";
+import { GruposReprovacaoCard } from "../components/formulario/GruposReprovacaoCard";
+import { RelatorioTriagemCard } from "../components/formulario/RelatorioTriagemCard";
 
 const TOTAL_ETAPAS = 5;
 
@@ -63,7 +72,7 @@ export default function FormularioTriagem() {
   const { id } = useParams();
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { triagens, isLoading: triagensLoading, updateTriagem } = useTriagens();
+  const { triagens, isLoading: triagensLoading, refetch } = useTriagens();
 
   const {
     elapsedSeconds,
@@ -90,7 +99,14 @@ export default function FormularioTriagem() {
   const [checklist, setChecklist] = useState<Record<string, boolean>>({});
   const [observacoes, setObservacoes] = useState("");
   const [quantidadeAprovada, setQuantidadeAprovada] = useState(0);
-  const [quantidadeReprovada, setQuantidadeReprovada] = useState(0);
+  // RB-100: a reprovacao e a soma dos grupos (ate 4); a liberada acompanha a aprovada ate o
+  // operador mudar.
+  const [grupos, setGrupos] = useState<GrupoReprovacao[]>([]);
+  const [liberadaEditada, setLiberadaEditada] = useState<number | null>(null);
+  const [testeFuncionalOk, setTesteFuncionalOk] = useState(false);
+  const [testeFuncionalObs, setTesteFuncionalObs] = useState("");
+  const quantidadeReprovada = somaReprovada(grupos);
+  const quantidadeLiberada = liberadaEditada ?? quantidadeAprovada;
   const [mostrarAmostragem, setMostrarAmostragem] = useState(true);
   const [amostragemConfirmada, setAmostragemConfirmada] = useState(false);
   const [amostragem, setAmostragem] = useState<{
@@ -98,7 +114,6 @@ export default function FormularioTriagem() {
     metodo: string;
     criterios: { aceite: number; rejeite: number };
   } | null>(null);
-  const [quantidadeConserto, setQuantidadeConserto] = useState(0);
   const [planoConserto, setPlanoConserto] = useState<{
     selectedActions: string[];
     priority: string;
@@ -134,6 +149,17 @@ export default function FormularioTriagem() {
 
   const quantidadeTotal =
     (triagem as any)?.lotes?.quantidade_inicial || (triagem as any)?.quantidade_total || 100;
+  // RB-100: o recebido real (repescagem traz o seu; senao o do lote). Sem o "100" de enfeite.
+  const quantidadeRecebida: number | null =
+    (triagem as any)?.quantidade_recebida ?? (triagem as any)?.lotes?.quantidade_inicial ?? null;
+  const dadosConclusao = {
+    aprovada: quantidadeAprovada,
+    liberada: quantidadeLiberada,
+    recebida: quantidadeRecebida,
+    grupos,
+  };
+  const relatorio = relatorioTriagem(dadosConclusao);
+  const quantidadeConserto = relatorio.conserto;
 
   useEffect(() => {
     const carregarTriagem = async () => {
@@ -194,8 +220,10 @@ export default function FormularioTriagem() {
       checklist,
       observacoes,
       quantidadeAprovada,
-      quantidadeReprovada,
-      quantidadeConserto,
+      grupos,
+      liberadaEditada,
+      testeFuncionalOk,
+      testeFuncionalObs,
       defectCategory,
       volumes,
     }),
@@ -203,8 +231,10 @@ export default function FormularioTriagem() {
       checklist,
       observacoes,
       quantidadeAprovada,
-      quantidadeReprovada,
-      quantidadeConserto,
+      grupos,
+      liberadaEditada,
+      testeFuncionalOk,
+      testeFuncionalObs,
       defectCategory,
       volumes,
     ]
@@ -218,8 +248,10 @@ export default function FormularioTriagem() {
     setChecklist(dados.checklist ?? {});
     setObservacoes(dados.observacoes ?? "");
     setQuantidadeAprovada(dados.quantidadeAprovada ?? 0);
-    setQuantidadeReprovada(dados.quantidadeReprovada ?? 0);
-    setQuantidadeConserto(dados.quantidadeConserto ?? 0);
+    setGrupos(Array.isArray(dados.grupos) ? dados.grupos : []);
+    setLiberadaEditada(dados.liberadaEditada ?? null);
+    setTesteFuncionalOk(dados.testeFuncionalOk ?? false);
+    setTesteFuncionalObs(dados.testeFuncionalObs ?? "");
     setDefectCategory(dados.defectCategory ?? "funcional");
     if (Array.isArray(dados.volumes) && dados.volumes.length > 0) setVolumes(dados.volumes);
     setHasChanges(true);
@@ -300,16 +332,22 @@ export default function FormularioTriagem() {
     setHasChanges(true);
   }, [checklist, dadosRascunho, id, rascunho]);
 
-  // "Parcial" do regras-dominio grava como `ressalva`: e o valor do vocabulario fechado de
-  // eventos_triagem.resultado (src/features/quality/types/index.ts:10).
-  const handleSubmit = async (decisao: "aprovado" | "reprovado" | "parcial") => {
-    const resultado = decisao === "parcial" ? "ressalva" : decisao;
+  const handleSubmit = async () => {
     if (!id || !triagem) return;
+
+    // RB-100: o resultado sai das quantidades (aprovado / aprovado parcial / reprovado).
+    const erro = validarConclusao(dadosConclusao);
+    if (erro) {
+      toast.error(t(`triagemConclusao.erros.${erro.chave}`, erro.valores));
+      return;
+    }
+    const resultado = relatorio.resultado;
 
     // A amostragem definia aceite/rejeite e o resultado era ignorado: dava para aprovar um
     // lote que a propria amostra reprovou. Os tres argumentos de onConfirmarAmostra eram
     // descartados em :423.
-    if (decisao === "aprovado" && amostragem) {
+    // Aprovado parcial segue liberado: e o caso de lote reprovado na amostra e triado a 100%.
+    if (resultado === "aprovado" && amostragem) {
       const selo = avaliarAmostragem(
         quantidadeAprovada + quantidadeReprovada,
         amostragem.tamanhoAmostra,
@@ -339,15 +377,15 @@ export default function FormularioTriagem() {
         await salvarFotosTriagem(id);
       }
 
-      // F724: quantidade, checklist e amostragem passam a ser gravados com o laudo.
-      const payload = {
-        id,
-        resultado,
+      // RB-100: grupos, quantidades, teste funcional e fim numa transacao so. A resposta traz
+      // o gancho do `triagem.ok` com a quantidade liberada (publicado pelo RB-101).
+      await concluirTriagem({
+        triagemId: id,
+        ...dadosConclusao,
+        // Sem marcar nem descrever = teste nao feito (nulo), e nao "reprovado no teste".
+        testeFuncionalOk: testeFuncionalOk || testeFuncionalObs ? testeFuncionalOk : null,
+        testeFuncionalObs,
         observacoes,
-        data_fim: new Date().toISOString(),
-        quantidade_aprovada: quantidadeAprovada,
-        quantidade_reprovada: quantidadeReprovada,
-        quantidade_conserto: quantidadeConserto,
         checklist,
         amostragem: amostragem
           ? {
@@ -357,13 +395,13 @@ export default function FormularioTriagem() {
               confirmada: amostragemConfirmada,
             }
           : null,
-      } as unknown as Parameters<typeof updateTriagem.mutateAsync>[0];
-      await updateTriagem.mutateAsync(payload);
+      });
+      void refetch?.();
       setHasChanges(false);
 
-      // Conserto: o plano configurado no workflow vira registro no setor de conserto.
+      // Conserto: os grupos com destino conserto viram registro no setor de conserto.
       let consertoFalhou: string | null = null;
-      if (decisao === "reprovado" && quantidadeConserto > 0) {
+      if (quantidadeConserto > 0) {
         const defeito = planoConserto
           ? `Ações: ${planoConserto.selectedActions.join(", ")} · prioridade ${planoConserto.priority}`
           : `Defeito ${defectCategory} (plano não detalhado)`;
@@ -386,7 +424,7 @@ export default function FormularioTriagem() {
       flowFinish("triagem", id, resultado);
       setConcluida(true);
 
-      if (resultado === "aprovado") {
+      if (resultado !== "reprovado") {
         setShowCelebration(true);
         // Play success haptics
         haptics.success();
@@ -427,9 +465,9 @@ export default function FormularioTriagem() {
         // U-138: reprovar tambem oferece o proximo item; sem fila, volta a lista com `replace`.
         if (!proximaTriagem) navigate("/triagem", { replace: true });
       }
-    } catch {
-      toast.error("Erro ao finalizar", {
-        description: "Não foi possível finalizar a triagem",
+    } catch (erroConclusao) {
+      toast.error(t("triagemConclusao.concluir.falhou"), {
+        description: erroConclusao instanceof Error ? erroConclusao.message : undefined,
       });
     } finally {
       setSubmitting(false);
@@ -795,15 +833,43 @@ export default function FormularioTriagem() {
                 className="space-y-6"
               >
                 <ResultadoInspecaoCard
-                  quantidadeTotal={quantidadeTotal}
+                  quantidadeTotal={quantidadeRecebida ?? quantidadeTotal}
                   quantidadeAprovada={quantidadeAprovada}
-                  setQuantidadeAprovada={setQuantidadeAprovada}
+                  setQuantidadeAprovada={(val) => {
+                    setHasChanges(true);
+                    setQuantidadeAprovada(val);
+                  }}
                   quantidadeReprovada={quantidadeReprovada}
-                  setQuantidadeReprovada={setQuantidadeReprovada}
-                  quantidadeConserto={quantidadeConserto}
-                  setQuantidadeConserto={setQuantidadeConserto}
+                  quantidadeLiberada={quantidadeLiberada}
+                  setQuantidadeLiberada={(val) => {
+                    setHasChanges(true);
+                    setLiberadaEditada(val);
+                  }}
                   observacoes={observacoes}
                   setObservacoes={setObservacoes}
+                />
+
+                <GruposReprovacaoCard
+                  grupos={grupos}
+                  onChange={(novos) => {
+                    setHasChanges(true);
+                    setGrupos(novos);
+                  }}
+                  fotos={fotos.filter((f) => !f.uploading).map((f) => f.url)}
+                />
+
+                <RelatorioTriagemCard
+                  relatorio={relatorio}
+                  testeFuncionalOk={testeFuncionalOk}
+                  onTesteFuncionalOk={(ok) => {
+                    setHasChanges(true);
+                    setTesteFuncionalOk(ok);
+                  }}
+                  testeFuncionalObs={testeFuncionalObs}
+                  onTesteFuncionalObs={(obs) => {
+                    setHasChanges(true);
+                    setTesteFuncionalObs(obs);
+                  }}
                 />
 
                 {quantidadeConserto > 0 && (
@@ -895,42 +961,21 @@ export default function FormularioTriagem() {
               <ChevronRight className="ml-2 h-5 w-5" />
             </Button>
           ) : (
-            <div className="flex flex-1 gap-4">
-              <Button
-                variant="outline"
-                className="h-12 flex-1 rounded-xl border-destructive/20 font-black tracking-widest text-destructive uppercase hover:bg-destructive/5"
-                onClick={() => handleSubmit("reprovado")}
-                disabled={submitting}
-              >
-                {submitting ? (
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                ) : (
-                  <XCircle className="mr-2 h-5 w-5" />
-                )}
-                Reprovar
-              </Button>
-              <Button
-                variant="outline"
-                className="h-12 flex-1 rounded-xl border-amber-500/30 font-black tracking-widest text-amber-600 uppercase hover:bg-amber-500/5"
-                onClick={() => handleSubmit("parcial")}
-                disabled={submitting}
-              >
-                {t("qualidade.aprovarComRessalva")}
-              </Button>
-              <Button
-                variant="default"
-                className="h-12 flex-1 rounded-xl font-black tracking-widest uppercase shadow-xl shadow-primary/20"
-                onClick={() => handleSubmit("aprovado")}
-                disabled={submitting}
-              >
-                {submitting ? (
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                ) : (
-                  <CheckCircle2 className="mr-2 h-5 w-5" />
-                )}
-                Aprovar e Liberar
-              </Button>
-            </div>
+            <Button
+              variant={relatorio.resultado === "reprovado" ? "destructive" : "default"}
+              className="h-12 flex-1 rounded-xl font-black tracking-widest uppercase shadow-xl shadow-primary/20"
+              onClick={() => handleSubmit()}
+              disabled={submitting}
+            >
+              {submitting ? (
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+              ) : relatorio.resultado === "reprovado" ? (
+                <XCircle className="mr-2 h-5 w-5" />
+              ) : (
+                <CheckCircle2 className="mr-2 h-5 w-5" />
+              )}
+              {t(`triagemConclusao.concluir.${relatorio.resultado}`, { qtd: quantidadeLiberada })}
+            </Button>
           )}
         </div>
 
