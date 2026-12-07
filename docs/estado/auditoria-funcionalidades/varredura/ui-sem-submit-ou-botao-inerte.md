@@ -2,7 +2,7 @@
 
 [← índice](../README.md)
 
-Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **21 já foram resolvidos** (V2, V3, V6, V7, V8, V15, V16, V17, V18, V19, V22, V34, V35, V36, V38, V39, V40, V44, V49, V58, V59) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **43**.
+Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **26 já foram resolvidos** (V2, V3, V6, V7, V8, V13, V15, V16, V17, V18, V19, V21, V22, V34, V35, V36, V38, V39, V40, V44, V49, V50, V57, V58, V59, V64) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **38**.
 
 ### V1. 'Enviar agora' dos relatórios agendados manda um corpo que send-email-alert rejeita e mesmo assim marca como enviado
 
@@ -135,7 +135,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V13. Tela de erro global: botão 'Suporte' sem ação
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — handleSupport (linha 69) navega para /ajuda e já está ligado no botão (:215).
+- **Resolvido em:** src/components/common/ErrorBoundary.tsx
 - **Problema:** No fallback do ErrorBoundary (montado em AppProviders), o botão Suporte não tem onClick. O usuário que encontra um erro não consegue acionar o suporte.
 - **O que falta:**
   - Botão Suporte sem onClick; usuário que cai no fallback de erro não tem como acionar suporte
@@ -215,7 +216,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V21. /configuracoes: preferências salvas em localStorage que nenhuma parte do app lê
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — a página passou a usar src/lib/configuracoesOperador (carregarConfiguracoes/salvarConfiguracoes), gravando em system_settings por tenant, com cache local só como fallback.
+- **Resolvido em:** src/pages/Configuracoes.tsx + src/lib/configuracoesOperador.ts
 - **Problema:** handleSalvar grava 'app-configuracoes' no localStorage e simula espera com setTimeout. A única leitura dessa chave é a própria página; alertas, estoque mínimo e preferências não afetam o sistema.
 - **O que falta:**
   - Alertas, estoque mínimo e preferências continuam sem efeito real no sistema: nada além da própria página lê 'app-configuracoes'
@@ -539,7 +541,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V50. ErrorBoundary: botão 'Suporte' da tela de erro sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — handleSupport (linha 69) navega para /ajuda e já está ligado no botão (:215).
+- **Resolvido em:** src/components/common/ErrorBoundary.tsx
 - **Problema:** Na tela de erro, o botão Suporte não tem onClick. O botão vizinho 'Voltar ao Início' tem (handleGoHome).
 - **O que falta:**
   - Botão 'Suporte' do fallback global de erro continua sem handler
@@ -618,7 +621,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V57. Perfil: botões Alterar senha, Desativar 2FA, Encerrar sessão e 'Encerrar todas as outras sessões' sem onClick, sobre uma lista de sessões hardcoded
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — resolvido antes desta varredura (F231): a lista mock saiu e os botões têm handler; só restavam 3 acentos corrompidos ('senhas n?o conferem' etc.), que foram corrigidos.
+- **Resolvido em:** src/pages/profile/ProfilePage.tsx
 - **Problema:** Os quatro botões de segurança do perfil não têm handler. A lista activeSessions é um array fixo ('MacBook Pro - Chrome', IP '189.122.XX.XX').
 - **O que falta:**
   - Nenhum dos 4 botões de segurança tem handler; lista de sessões e badge de 2FA continuam hardcoded, podendo mostrar 2FA ativo para quem não ativou.
@@ -701,7 +705,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V64. queueOfflineOp nunca é chamado: contador de pendentes do Modo Offline é sempre 0
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — a fila virou módulo `@/lib/offlineQueue`, `movimentacaoService.registrar` enfileira quando não há rede e `syncPendingOps` agora verifica `error` do PostgREST (antes descartava a operação mesmo com falha). A tela de Modo Offline ganhou 'Ver' com a consulta offline, que antes não tinha consumidor algum.
+- **Resolvido em:** src/lib/offlineQueue.ts, src/services/movimentacaoService.ts, src/pages/ModoOffline.tsx
 - **Problema:** ModoOffline mostra 'Operações Pendentes' e o botão de sincronizar, mas nenhuma tela grava em wms-pending-ops. O sync não tem o que enviar.
 - **O que falta:**
   - Nenhuma tela grava em wms-pending-ops; o botão de sincronizar em ModoOffline.tsx continua sem o que enviar

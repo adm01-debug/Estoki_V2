@@ -1,6 +1,19 @@
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
+import { enfileirarOp } from "@/lib/offlineQueue";
 import type { Movimentacao, MovimentacaoInput, TipoMovimentacao } from "@/types/movimentacao";
+
+/** V064: operacao enfileirada para reenvio quando a conexao voltar. */
+async function enfileirarMovimentacao(input: MovimentacaoInput) {
+  await enfileirarOp({
+    table: "movimentacoes_offline",
+    type: "insert",
+    data: {
+      kind: input.lote_id ? "move_stock" : "registrar_movimentacao_produto",
+      input,
+    },
+  });
+}
 
 export const movimentacaoService = {
   async getAll(options?: {
@@ -56,7 +69,10 @@ export const movimentacaoService = {
     return { data: mapped as Movimentacao[], total: count || 0 };
   },
 
-  async registrar(input: MovimentacaoInput & { operador_id: string }): Promise<void> {
+  // V064: devolve `offline: true` quando a operacao foi enfileirada em vez de gravada.
+  async registrar(
+    input: MovimentacaoInput & { operador_id: string }
+  ): Promise<{ offline?: true } | void> {
     // Resolve posicao code -> UUID when needed
     let toPosicaoId = input.to_posicao_id || null;
     if (!toPosicaoId && input.localizacao) {
@@ -66,6 +82,13 @@ export const movimentacaoService = {
         .eq("codigo", input.localizacao)
         .maybeSingle();
       if (pos) toPosicaoId = pos.id;
+    }
+
+    // V064: sem rede a chamada abaixo falharia e a movimentacao seria perdida.
+    // Enfileira em `wms-pending-ops`; `syncPendingOps` reenvia quando a conexao volta.
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      await enfileirarMovimentacao(input);
+      return { offline: true as const };
     }
 
     if (input.lote_id) {

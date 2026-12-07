@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { assinarOpsPendentes, enfileirarOp, sincronizarOpsPendentes } from "@/lib/offlineQueue";
 
 export function useOfflineCache() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -44,37 +45,21 @@ export function useOfflineCache() {
     }
   }, []);
 
+  // V064: a fila saiu para `@/lib/offlineQueue` para que servicos fora de
+  // componente (movimentacaoService) tambem consigam enfileirar.
+  useEffect(() => assinarOpsPendentes(setPendingOps), []);
+
   const queueOfflineOp = useCallback(
     async (operation: { table: string; type: "insert" | "update"; data: any }) => {
-      const ops = JSON.parse(localStorage.getItem("wms-pending-ops") || "[]");
-      ops.push({ ...operation, id: Date.now(), createdAt: new Date().toISOString() });
-      localStorage.setItem("wms-pending-ops", JSON.stringify(ops));
-      setPendingOps(ops.length);
+      const total = await enfileirarOp(operation);
+      setPendingOps(total);
     },
     []
   );
 
   const syncPendingOps = useCallback(async () => {
-    const ops = JSON.parse(localStorage.getItem("wms-pending-ops") || "[]");
-    if (ops.length === 0) return;
-
-    const remaining: Array<{ table: string; type: string; data: any }> = [];
-    for (const op of ops) {
-      try {
-        if (op.type === "insert") {
-          await supabase.from(op.table as any).insert(op.data as any);
-        } else if (op.type === "update") {
-          await supabase
-            .from(op.table as any)
-            .update(op.data as any)
-            .eq("id", op.data.id);
-        }
-      } catch {
-        remaining.push(op);
-      }
-    }
-    localStorage.setItem("wms-pending-ops", JSON.stringify(remaining));
-    setPendingOps(remaining.length);
+    const restantes = await sincronizarOpsPendentes();
+    setPendingOps(restantes);
   }, []);
 
   return { isOnline, pendingOps, cacheData, getCachedData, queueOfflineOp, syncPendingOps };
