@@ -5,6 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { GlobalSearch } from "@/components/common/GlobalSearch";
 import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
+import { FilialSwitcher } from "./FilialSwitcher";
 import { NotificationCenter } from "@/components/notifications/NotificationCenter";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { UserMenu } from "./UserMenu";
@@ -124,6 +125,7 @@ export const Header = memo(function Header({
             </Tooltip>
           )}
           <GlobalSearch />
+          <FilialSwitcher />
           <LanguageSwitcher />
           <div role="group" aria-label="Ações rápidas" className="flex items-center gap-0.5">
             <NotificationCenter />
