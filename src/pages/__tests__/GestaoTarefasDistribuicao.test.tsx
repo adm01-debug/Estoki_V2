@@ -6,6 +6,8 @@ import i18n from "@/i18n";
 import GestaoTarefas from "@/pages/GestaoTarefas";
 
 const OP = "11111111-1111-4111-8111-111111111111";
+const ADMIN = "44444444-4444-4444-8444-444444444444";
+const SEM_NOME = "55555555-5555-4555-8555-555555555555";
 
 const { estado, atribuirMock, distribuirMock } = vi.hoisted(() => ({
   estado: { podeDistribuir: true },
@@ -33,6 +35,24 @@ const tarefas = [
     quantidade: 1,
   },
   {
+    id: "t-do-admin",
+    tipo: "separacao",
+    status: "atribuida",
+    prioridade: "media",
+    descricao: "Tarefa do admin",
+    operador_id: ADMIN,
+    quantidade: 1,
+  },
+  {
+    id: "t-sem-nome",
+    tipo: "separacao",
+    status: "atribuida",
+    prioridade: "media",
+    descricao: "Tarefa sem nome",
+    operador_id: SEM_NOME,
+    quantidade: 1,
+  },
+  {
     id: "t-concluida",
     tipo: "separacao",
     status: "concluida",
@@ -57,6 +77,7 @@ vi.mock("@/hooks/useDistribuicaoTarefas", () => ({
   useDistribuicaoTarefas: () => ({
     podeDistribuir: estado.podeDistribuir,
     operadores: [{ id: OP, nome: "Ana", carga: 2 }],
+    responsaveis: { [OP]: "Ana", [ADMIN]: "Administrador Geral", [SEM_NOME]: null },
     operadoresLoading: false,
     operadoresErro: false,
     recarregarOperadores: vi.fn(),
@@ -119,6 +140,24 @@ describe("GestaoTarefas - distribuição aos operadores", () => {
     expect(within(atribuidas).getByText("Ana")).toBeInTheDocument();
     const pendentes = screen.getByRole("region", { name: "Pendentes" });
     expect(within(pendentes).getByText("Sem operador")).toBeInTheDocument();
+  });
+
+  it("mostra o nome de responsável admin/supervisor (fora do rodízio) e rótulo neutro sem nome, nunca UUID", () => {
+    render(<GestaoTarefas />);
+    const atribuidas = screen.getByRole("region", { name: "Atribuída" });
+    expect(within(atribuidas).getAllByText("Administrador Geral").length).toBeGreaterThan(0);
+    expect(within(atribuidas).getAllByText("Responsável").length).toBeGreaterThan(0);
+    expect(document.body.textContent).not.toContain(ADMIN.slice(0, 8));
+    expect(document.body.textContent).not.toContain(SEM_NOME.slice(0, 8));
+  });
+
+  it("o seletor de uma tarefa de admin mostra o nome dele em vez de ficar vazio", () => {
+    render(<GestaoTarefas />);
+    const atribuidas = screen.getByRole("region", { name: "Atribuída" });
+    const seletores = within(atribuidas).getAllByRole("combobox", {
+      name: "Atribuir tarefa a um operador",
+    });
+    expect(seletores.some((el) => el.textContent?.includes("Administrador Geral"))).toBe(true);
   });
 
   it("abre o diálogo com a contagem de pendentes sem operador e envia o limite", async () => {

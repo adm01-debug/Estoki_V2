@@ -439,6 +439,7 @@
   },
   "distribuicaoTarefas": {
     "operador": "Operator",
+    "responsavel": "Assignee",
     "semOperador": "Unassigned",
     "atribuirA": "Assign to",
     "atribuirLabel": "Assign task to an operator",

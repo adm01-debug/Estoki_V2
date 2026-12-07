@@ -6,9 +6,10 @@ import i18n from "@/i18n";
 import { EdgeHttpError } from "@/lib/edge/invoke";
 import { useDistribuicaoTarefas } from "../useDistribuicaoTarefas";
 
-const { invokeFnMock, authMock, toastMock } = vi.hoisted(() => ({
+const { invokeFnMock, authMock, toastMock, filialMock } = vi.hoisted(() => ({
   invokeFnMock: vi.fn(),
   authMock: { podeSupervisor: true },
+  filialMock: { atual: null as string | null },
   toastMock: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 
@@ -20,9 +21,11 @@ vi.mock("@/hooks/useAuth", () => ({
   useAuth: () => ({ hasRole: () => authMock.podeSupervisor }),
 }));
 vi.mock("sonner", () => ({ toast: toastMock }));
+vi.mock("@/contexts/TenantContext", () => ({ useFilialAtual: () => filialMock.atual }));
 
 const OP = "11111111-1111-4111-8111-111111111111";
 const TAREFA = "22222222-2222-4222-8222-222222222222";
+const FILIAL = "33333333-3333-4333-8333-333333333333";
 
 function wrapper() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -40,6 +43,7 @@ describe("useDistribuicaoTarefas", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     authMock.podeSupervisor = true;
+    filialMock.atual = null;
     invokeFnMock.mockImplementation(async (nome: string) => {
       if (nome === "picking-operadores") {
         return { success: true, operadores: [{ id: OP, nome: "Ana", carga: 2 }] };
@@ -54,6 +58,40 @@ describe("useDistribuicaoTarefas", () => {
     await waitFor(() => expect(result.current.operadores).toHaveLength(1));
     expect(result.current.podeDistribuir).toBe(true);
     expect(invokeFnMock).toHaveBeenCalledWith("picking-operadores", {});
+  });
+
+  it("com filial atual, lista, atribui e distribui enviando warehouse_id", async () => {
+    filialMock.atual = FILIAL;
+    const { Wrapper } = wrapper();
+    const { result } = renderHook(() => useDistribuicaoTarefas(), { wrapper: Wrapper });
+    await waitFor(() => expect(result.current.operadores).toHaveLength(1));
+    expect(invokeFnMock).toHaveBeenCalledWith("picking-operadores", { warehouse_id: FILIAL });
+    await act(async () => {
+      await result.current.atribuir(TAREFA, OP);
+      await result.current.distribuir(2);
+    });
+    expect(invokeFnMock).toHaveBeenCalledWith("picking-assign", {
+      tarefa_id: TAREFA,
+      operador_id: OP,
+      warehouse_id: FILIAL,
+    });
+    expect(invokeFnMock).toHaveBeenCalledWith("picking-assign", {
+      auto_assign: true,
+      limite: 2,
+      warehouse_id: FILIAL,
+    });
+  });
+
+  it("expõe o mapa de responsáveis (admin/supervisor) separado dos operadores elegíveis", async () => {
+    invokeFnMock.mockImplementation(async () => ({
+      success: true,
+      operadores: [{ id: OP, nome: "Ana", carga: 2 }],
+      responsaveis: { [OP]: "Ana", [TAREFA]: "Administrador" },
+    }));
+    const { Wrapper } = wrapper();
+    const { result } = renderHook(() => useDistribuicaoTarefas(), { wrapper: Wrapper });
+    await waitFor(() => expect(result.current.operadores).toHaveLength(1));
+    expect(result.current.responsaveis[TAREFA]).toBe("Administrador");
   });
 
   it("operador não busca a lista nem pode distribuir", async () => {

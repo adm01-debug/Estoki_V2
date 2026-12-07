@@ -13,6 +13,8 @@ import type { OperadorDistribuicao } from "@/services/distribuicaoTarefasService
 interface AtribuirOperadorSelectProps {
   tarefaId: string;
   operadorAtualId: string | null | undefined;
+  /** Nome do responsável atual; mostrado mesmo quando ele não está na lista elegível (admin/supervisor). */
+  operadorAtualNome?: string | null;
   operadores: OperadorDistribuicao[];
   carregando: boolean;
   erro: boolean;
@@ -25,6 +27,7 @@ interface AtribuirOperadorSelectProps {
 export function AtribuirOperadorSelect({
   tarefaId,
   operadorAtualId,
+  operadorAtualNome,
   operadores,
   carregando,
   erro,
@@ -78,10 +81,15 @@ export function AtribuirOperadorSelect({
           <SelectValue placeholder={t("distribuicaoTarefas.selecione")} />
         </SelectTrigger>
         <SelectContent>
+          {operadorAtualId && !operadores.some((op) => op.id === operadorAtualId) && (
+            <SelectItem value={operadorAtualId} disabled>
+              {operadorAtualNome ?? t("distribuicaoTarefas.responsavel")}
+            </SelectItem>
+          )}
           {operadores.map((op) => (
             <SelectItem key={op.id} value={op.id}>
               {t("distribuicaoTarefas.cargaItem", {
-                nome: op.nome ?? op.id.slice(0, 8),
+                nome: op.nome ?? t("distribuicaoTarefas.responsavel"),
                 carga: op.carga,
               })}
             </SelectItem>

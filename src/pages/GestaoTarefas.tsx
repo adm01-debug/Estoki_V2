@@ -66,6 +66,7 @@ export default function GestaoTarefasPage() {
     distribuicao,
     semOperadorPendentes,
     nomeOperador,
+    opcoesResponsavel,
     showNovaTarefa,
     setShowNovaTarefa,
     submitting,
@@ -107,6 +108,7 @@ export default function GestaoTarefasPage() {
         <AtribuirOperadorSelect
           tarefaId={tarefa.id}
           operadorAtualId={tarefa.operador_id}
+          operadorAtualNome={nomeOperador(tarefa.operador_id)}
           operadores={distribuicao.operadores}
           carregando={distribuicao.operadoresLoading}
           erro={distribuicao.operadoresErro}
@@ -265,9 +267,9 @@ export default function GestaoTarefasPage() {
                       <SelectItem value="sem_operador">
                         {t("distribuicaoTarefas.semOperador")}
                       </SelectItem>
-                      {distribuicao.operadores.map((op) => (
+                      {opcoesResponsavel.map((op) => (
                         <SelectItem key={op.id} value={op.id}>
-                          {op.nome ?? op.id.slice(0, 8)}
+                          {op.nome}
                         </SelectItem>
                       ))}
                     </SelectContent>

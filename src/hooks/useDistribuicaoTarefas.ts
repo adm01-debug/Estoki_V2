@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import i18n from "@/i18n";
 import { useAuth } from "@/hooks/useAuth";
+import { useFilialAtual } from "@/contexts/TenantContext";
 import {
   atribuirTarefa,
   distribuirAutomaticamente,
@@ -18,10 +19,12 @@ export function useDistribuicaoTarefas() {
   const queryClient = useQueryClient();
   const { hasRole } = useAuth();
   const podeDistribuir = hasRole("supervisor");
+  const filialAtual = useFilialAtual();
 
   const operadoresQuery = useQuery({
-    queryKey: ["tarefas-operadores"],
-    queryFn: listarOperadores,
+    // A filial entra na chave: sem isso o cache serve os operadores da filial anterior.
+    queryKey: ["tarefas-operadores", filialAtual],
+    queryFn: () => listarOperadores(filialAtual),
     enabled: podeDistribuir,
     staleTime: 30_000,
   });
@@ -33,7 +36,7 @@ export function useDistribuicaoTarefas() {
 
   const atribuir = useMutation({
     mutationFn: ({ tarefaId, operadorId }: { tarefaId: string; operadorId: string }) =>
-      atribuirTarefa(tarefaId, operadorId),
+      atribuirTarefa(tarefaId, operadorId, filialAtual),
     onSuccess: () => {
       toast.success(i18n.t("distribuicaoTarefas.sucesso.atribuida"));
       aoTerminar();
@@ -42,7 +45,7 @@ export function useDistribuicaoTarefas() {
   });
 
   const distribuir = useMutation({
-    mutationFn: (limite: number) => distribuirAutomaticamente(limite),
+    mutationFn: (limite: number) => distribuirAutomaticamente(limite, filialAtual),
     onSuccess: (res: ResultadoAtribuicao) => {
       if (res.atribuidas === 0) {
         toast.info(i18n.t("distribuicaoTarefas.sucesso.nenhuma"));
@@ -58,7 +61,8 @@ export function useDistribuicaoTarefas() {
 
   return {
     podeDistribuir,
-    operadores: operadoresQuery.data ?? [],
+    operadores: operadoresQuery.data?.operadores ?? [],
+    responsaveis: operadoresQuery.data?.responsaveis ?? {},
     operadoresLoading: operadoresQuery.isLoading,
     operadoresErro: operadoresQuery.isError,
     recarregarOperadores: operadoresQuery.refetch,

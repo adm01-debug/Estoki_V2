@@ -17,6 +17,7 @@ vi.mock("@/lib/edge/invoke", async () => {
 
 const OP = "11111111-1111-4111-8111-111111111111";
 const TAREFA = "22222222-2222-4222-8222-222222222222";
+const FILIAL = "33333333-3333-4333-8333-333333333333";
 
 describe("distribuicaoTarefasService", () => {
   beforeAll(async () => {
@@ -29,8 +30,43 @@ describe("distribuicaoTarefasService", () => {
       success: true,
       operadores: [{ id: OP, nome: "Ana", carga: 3 }],
     });
-    await expect(listarOperadores()).resolves.toEqual([{ id: OP, nome: "Ana", carga: 3 }]);
+    await expect(listarOperadores()).resolves.toEqual({
+      operadores: [{ id: OP, nome: "Ana", carga: 3 }],
+      responsaveis: {},
+    });
     expect(invokeFnMock).toHaveBeenCalledWith("picking-operadores", {});
+  });
+
+  it("listarOperadores devolve o mapa de responsáveis e envia a filial quando existe", async () => {
+    invokeFnMock.mockResolvedValue({
+      success: true,
+      operadores: [],
+      responsaveis: { [OP]: "Administrador", [TAREFA]: null },
+    });
+    const res = await listarOperadores(FILIAL);
+    expect(res.responsaveis).toEqual({ [OP]: "Administrador", [TAREFA]: null });
+    expect(invokeFnMock).toHaveBeenCalledWith("picking-operadores", { warehouse_id: FILIAL });
+  });
+
+  it("atribuirTarefa e distribuirAutomaticamente enviam warehouse_id só com filial", async () => {
+    invokeFnMock.mockResolvedValue({ success: true, atribuidas: 1, operador_id: OP });
+    await atribuirTarefa(TAREFA, OP, FILIAL);
+    expect(invokeFnMock).toHaveBeenLastCalledWith("picking-assign", {
+      tarefa_id: TAREFA,
+      operador_id: OP,
+      warehouse_id: FILIAL,
+    });
+    await distribuirAutomaticamente(3, FILIAL);
+    expect(invokeFnMock).toHaveBeenLastCalledWith("picking-assign", {
+      auto_assign: true,
+      limite: 3,
+      warehouse_id: FILIAL,
+    });
+    await distribuirAutomaticamente(3, null);
+    expect(invokeFnMock).toHaveBeenLastCalledWith("picking-assign", {
+      auto_assign: true,
+      limite: 3,
+    });
   });
 
   it("listarOperadores rejeita resposta fora do contrato", async () => {

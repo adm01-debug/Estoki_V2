@@ -444,6 +444,7 @@
   },
   "distribuicaoTarefas": {
     "operador": "Operador",
+    "responsavel": "Responsável",
     "semOperador": "Sem operador",
     "atribuirA": "Atribuir a",
     "atribuirLabel": "Atribuir tarefa a um operador",
