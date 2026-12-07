@@ -360,6 +360,38 @@
       "amostragem": "Confirmar a amostragem estatística",
       "fotos": "Adicionar foto geral e foto da etiqueta"
     },
+    "listaSeparacao": {
+      "botao": "Gerar lista de separação",
+      "titulo": "Gerar lista de separação",
+      "descricao": "Cria uma tarefa de separação por posição de estoque para o pedido {{codigo}}. Depois de gerada, a lista não pode ser refeita enquanto houver tarefa aberta do pedido.",
+      "estrategia": "Como escolher o saldo",
+      "estrategias": {
+        "FIFO": "FIFO: o saldo mais antigo primeiro",
+        "FEFO": "FEFO: o que vence primeiro",
+        "LOCATION": "Por endereço: segue a ordem das posições"
+      },
+      "resumo": "{{produtos}} produto(s) e {{unidades}} unidade(s) a separar.",
+      "semItens": "Este pedido não tem itens pendentes de separação.",
+      "gerar": "Gerar lista",
+      "gerando": "Gerando...",
+      "fechar": "Fechar",
+      "erro": "Não foi possível gerar a lista: {{mensagem}}",
+      "completo": "Estoque completo",
+      "parcial": "Estoque insuficiente",
+      "tarefasCriadas": "{{count}} tarefa de separação criada",
+      "tarefasCriadas_other": "{{count}} tarefas de separação criadas",
+      "verPicking": "Ver tarefas de picking",
+      "semEstoqueTitulo": "Sem estoque disponível",
+      "semEstoque": "Nenhum item do pedido tem saldo em posição. Nenhuma tarefa foi criada.",
+      "faltantesTitulo": "Itens com saldo insuficiente",
+      "faltante": "Faltam {{quantidade}} un. de {{produto}}",
+      "colProduto": "Produto",
+      "colPosicao": "Posição",
+      "colLote": "Lote",
+      "colValidade": "Validade",
+      "colQuantidade": "Quantidade",
+      "semPosicao": "Sem posição"
+    },
     "picking": {
       "abrirScanner": "Abrir o leitor de código",
       "tituloScanner": "Ler o código do produto",

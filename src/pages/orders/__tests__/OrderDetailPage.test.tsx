@@ -12,6 +12,21 @@ vi.mock("@/integrations/supabase/client", () => ({
 vi.mock("@/services/orderService", () => ({
   orderService: { getById: vi.fn() },
 }));
+const papel = vi.hoisted(() => ({ atual: "operador" as "operador" | "supervisor" | "admin" }));
+vi.mock("@/contexts/AuthContext", () => {
+  const nivel = { operador: 1, supervisor: 2, admin: 3 };
+  return {
+    useAuth: () => ({
+      hasRole: (requerido: "operador" | "supervisor" | "admin") =>
+        nivel[papel.atual] >= nivel[requerido],
+    }),
+  };
+});
+vi.mock("../components/GerarListaSeparacaoDialog", () => ({
+  GerarListaSeparacaoDialog: ({ codigo }: { codigo: string }) => (
+    <button>Gerar lista {codigo}</button>
+  ),
+}));
 
 const PEDIDO = {
   id: "ped-1",
@@ -44,6 +59,7 @@ function renderPagina(id = "ped-1") {
 describe("OrderDetailPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    papel.atual = "operador";
     const armazem = {
       select: () => armazem,
       eq: () => armazem,
@@ -96,5 +112,46 @@ describe("OrderDetailPage", () => {
 
     expect(await screen.findByText("pedido indisponível")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /tentar novamente/i })).toBeInTheDocument();
+  });
+  const ITEM = {
+    id: "item-1",
+    produto_id: "prod-1",
+    quantidade: 15,
+    quantidade_atendida: 0,
+    produto: { nome: "Produto A", sku: "SKU-A" },
+  };
+
+  it("supervisor vê o botão de gerar lista em pedido pendente com itens", async () => {
+    papel.atual = "supervisor";
+    vi.mocked(orderService.getById).mockResolvedValue({ ...PEDIDO, itens: [ITEM] } as never);
+
+    renderPagina();
+
+    expect(
+      await screen.findByRole("button", { name: "Gerar lista PED-2025001" })
+    ).toBeInTheDocument();
+  });
+
+  it("operador não vê o botão de gerar lista", async () => {
+    vi.mocked(orderService.getById).mockResolvedValue({ ...PEDIDO, itens: [ITEM] } as never);
+
+    renderPagina();
+
+    await screen.findByText("Produto A");
+    expect(screen.queryByRole("button", { name: /Gerar lista/ })).not.toBeInTheDocument();
+  });
+
+  it("não mostra o botão em pedido já enviado", async () => {
+    papel.atual = "admin";
+    vi.mocked(orderService.getById).mockResolvedValue({
+      ...PEDIDO,
+      status: "enviado",
+      itens: [ITEM],
+    } as never);
+
+    renderPagina();
+
+    await screen.findByText("Produto A");
+    expect(screen.queryByRole("button", { name: /Gerar lista/ })).not.toBeInTheDocument();
   });
 });

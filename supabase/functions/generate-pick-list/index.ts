@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+import { exigirSupervisao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   CODIGOS,
@@ -10,6 +10,7 @@ import {
   erroInterno,
   metodoNaoPermitido,
 } from "../_shared/envelope.ts";
+import { ordenarSaldos, saldoDisponivel } from "../_shared/pick-list.ts";
 import { GeneratePickListSchema } from "../_shared/schemas.ts";
 
 /**
@@ -18,26 +19,31 @@ import { GeneratePickListSchema } from "../_shared/schemas.ts";
  * Antes usava `location_stock` + `locations(code, zone, aisle, level)` — nenhuma
  * dessas colunas/tabelas existe — e gravava a lista dentro de `pick_orders`,
  * que só tem `order_id`/`status`. Agora:
- *   - saldo vem de `estoque_posicao` (posição + lote + quantidade)
+ *   - saldo vem de `estoque_posicao` (posição + lote + quantidade), sem posição
+ *     `bloqueado` nem lote em `quarentena`, e só do armazém do pedido (se houver);
+ *     ordenação FIFO/FEFO/LOCATION em memória (`_shared/pick-list.ts`)
  *   - endereço vem de `posicoes_estoque` (codigo, zona, nivel, box, secao)
  *   - a lista é materializada em `tarefas` (tipo `separacao`), que é o que a
  *     tela de picking consome, e sobra quantidade volta como `faltante`
+ *
+ * Guarda de PAPEL (admin/supervisor), não só de sessão: a função escreve com
+ * `service_role`, então toda leitura/escrita é filtrada pelo `tenant_id` da
+ * sessão e `tarefas.tenant_id` é gravado explicitamente. A tabela legada
+ * `pick_orders` deixou de ser gravada (0 linhas, nenhum leitor).
  */
 type Cliente = any;
 
 const ESTRATEGIAS = ["FIFO", "FEFO", "LOCATION"] as const;
 
-function chaveOrdenacao(estrategia: string): string {
-  if (estrategia === "FEFO") return "data_validade";
-  if (estrategia === "LOCATION") return "codigo";
-  return "created_at";
-}
-
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
+  const aut = await exigirSupervisao(req);
+  if (aut instanceof Response) return aut;
+  if (!aut.userId || !aut.tenantId) {
+    return erro(req, 403, CODIGOS.FORBIDDEN, "Gerar lista de separação exige um usuário com tenant.");
+  }
+  const tenantId = aut.tenantId;
 
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
@@ -59,7 +65,37 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
-    const autor = await usuarioDaSessao(req);
+    const autor = aut.userId;
+
+    const { data: pedido, error: erroPedido } = await supabase
+      .from("orders")
+      .select("id, codigo, status, warehouse_id")
+      .eq("id", orderId)
+      .eq("tenant_id", tenantId)
+      .maybeSingle();
+    if (erroPedido) throw erroPedido;
+    if (!pedido) return erro(req, 404, CODIGOS.NOT_FOUND, `Pedido ${orderId} não encontrado.`);
+
+    // `tarefas` não tem coluna de pedido: o vínculo é o código no texto de `instrucoes`.
+    // Evita lista em duplicidade enquanto ainda há tarefa aberta desse pedido.
+    const prefixo = `Pedido ${pedido.codigo ?? orderId} — `;
+    const { count: abertas, error: erroAbertas } = await supabase
+      .from("tarefas")
+      .select("id", { count: "exact", head: true })
+      .eq("tenant_id", tenantId)
+      .eq("tipo", "separacao")
+      .in("status", ["pendente", "atribuida", "em_andamento", "bloqueada", "atrasada"])
+      .like("instrucoes", `${prefixo.replace(/[\\%_]/g, "\\$&")}%`);
+    if (erroAbertas) throw erroAbertas;
+    if ((abertas ?? 0) > 0) {
+      return erro(
+        req,
+        409,
+        CODIGOS.VALIDATION_ERROR,
+        `O pedido ${pedido.codigo ?? orderId} já tem ${abertas} tarefa(s) de separação em aberto.`,
+        { tarefas_abertas: abertas },
+      );
+    }
 
     const lista: Record<string, unknown>[] = [];
     const faltantes: Record<string, unknown>[] = [];
@@ -68,15 +104,20 @@ serve(async (req) => {
       const { data: saldos, error: erroSaldos } = await supabase
         .from("estoque_posicao")
         .select(
-          "id, posicao_id, lote_id, quantidade, created_at, posicoes_estoque(codigo, zona, nivel, box, secao), lotes(numero_lote, data_validade)",
+          "id, posicao_id, lote_id, quantidade, created_at, posicoes_estoque(codigo, zona, nivel, box, secao, status, warehouse_id), lotes(numero_lote, data_validade, status)",
         )
         .eq("produto_id", item.productId)
-        .gt("quantidade", 0)
-        .order(chaveOrdenacao(strategy), { ascending: true });
+        .eq("tenant_id", tenantId)
+        .gt("quantidade", 0);
       if (erroSaldos) throw erroSaldos;
+      // Ordenação e filtros em memória: `data_validade`/`codigo` não existem em estoque_posicao.
+      const saldosOrdenados = ordenarSaldos(
+        saldoDisponivel((saldos ?? []) as Record<string, any>[], pedido.warehouse_id ?? null),
+        strategy,
+      );
 
       let restante = Number(item.quantity);
-      for (const saldo of (saldos ?? []) as Record<string, any>[]) {
+      for (const saldo of saldosOrdenados) {
         if (restante <= 0) break;
         const disponivel = Number(saldo.quantidade ?? 0);
         if (disponivel <= 0) continue;
@@ -108,18 +149,15 @@ serve(async (req) => {
       return Number(a.nivel ?? 0) - Number(b.nivel ?? 0);
     });
 
-    const { data: pedido, error: erroPedido } = await supabase
-      .from("orders")
-      .select("id, codigo, status")
-      .eq("id", orderId)
-      .maybeSingle();
-    if (erroPedido) throw erroPedido;
-    if (!pedido) return erro(req, 404, CODIGOS.NOT_FOUND, `Pedido ${orderId} não encontrado.`);
-
-    const tarefas = lista.map((linha, indice) => ({
+    const tarefas = lista.map((linha) => ({
+      tenant_id: tenantId,
       tipo: "separacao",
       status: "pendente",
-      prioridade: lista.length - indice,
+      // A fila de picking filtra por `warehouse_id` (pickingService.ts): sem ele a tarefa some da tela.
+      warehouse_id: pedido.warehouse_id ?? null,
+      // `tarefas.prioridade` é enum (baixa/media/alta/urgente): o número que ia aqui
+      // fazia o INSERT falhar com "invalid input value for enum" sempre que havia saldo.
+      prioridade: "media",
       produto_id: linha.produto_id,
       quantidade: linha.quantidade_separar,
       posicao_origem_id: linha.posicao_id,
@@ -135,10 +173,6 @@ serve(async (req) => {
         .select("id, produto_id, quantidade");
       if (erroTarefas) throw erroTarefas;
       tarefasCriadas = (criadas ?? []) as Record<string, unknown>[];
-
-      await supabase.from("pick_orders").insert({ order_id: orderId, status: "pendente" }).select(
-        "id",
-      );
     }
 
     return new Response(

@@ -355,6 +355,38 @@
       "amostragem": "Confirmar el muestreo estadístico",
       "fotos": "Agregar foto general y foto de la etiqueta"
     },
+    "listaSeparacao": {
+      "botao": "Generar lista de picking",
+      "titulo": "Generar lista de picking",
+      "descricao": "Crea una tarea de picking por posición de stock para el pedido {{codigo}}. Una vez generada, la lista no se puede rehacer mientras haya una tarea abierta del pedido.",
+      "estrategia": "Cómo elegir el saldo",
+      "estrategias": {
+        "FIFO": "FIFO: el saldo más antiguo primero",
+        "FEFO": "FEFO: el que vence primero",
+        "LOCATION": "Por ubicación: sigue el orden de las posiciones"
+      },
+      "resumo": "{{produtos}} producto(s) y {{unidades}} unidad(es) por preparar.",
+      "semItens": "Este pedido no tiene artículos pendientes de picking.",
+      "gerar": "Generar lista",
+      "gerando": "Generando...",
+      "fechar": "Cerrar",
+      "erro": "No se pudo generar la lista: {{mensagem}}",
+      "completo": "Stock completo",
+      "parcial": "Stock insuficiente",
+      "tarefasCriadas": "{{count}} tarea de picking creada",
+      "tarefasCriadas_other": "{{count}} tareas de picking creadas",
+      "verPicking": "Ver tareas de picking",
+      "semEstoqueTitulo": "Sin stock disponible",
+      "semEstoque": "Ningún artículo del pedido tiene saldo en una posición. No se creó ninguna tarea.",
+      "faltantesTitulo": "Artículos con saldo insuficiente",
+      "faltante": "Faltan {{quantidade}} un. de {{produto}}",
+      "colProduto": "Producto",
+      "colPosicao": "Posición",
+      "colLote": "Lote",
+      "colValidade": "Vencimiento",
+      "colQuantidade": "Cantidad",
+      "semPosicao": "Sin posición"
+    },
     "picking": {
       "abrirScanner": "Abrir el lector de códigos",
       "tituloScanner": "Leer el código del producto",

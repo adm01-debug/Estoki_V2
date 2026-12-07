@@ -5,6 +5,8 @@ import { ptBR } from "date-fns/locale";
 import { ArrowLeft, CalendarDays, Package, ShoppingCart, User, Warehouse } from "lucide-react";
 import { orderService } from "@/services/orderService";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { GerarListaSeparacaoDialog } from "./components/GerarListaSeparacaoDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,6 +14,7 @@ import { EmptyState, ErrorState, PageLoader } from "@/components/common/AsyncSta
 
 type ItemPedido = {
   id: string;
+  produto_id: string | null;
   quantidade: number;
   quantidade_atendida: number | null;
   produto: { nome: string; sku: string } | null;
@@ -61,6 +64,7 @@ function formatarDataPrometida(valor: string | null) {
 export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { hasRole } = useAuth();
 
   const pedidoQuery = useQuery({
     queryKey: ["pedido", id],
@@ -162,6 +166,15 @@ export default function OrderDetailPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          {hasRole("supervisor") &&
+            (pedido.status === "pendente" || pedido.status === "em_separacao") &&
+            itens.length > 0 && (
+              <GerarListaSeparacaoDialog
+                pedidoId={pedido.id}
+                codigo={pedido.codigo}
+                itens={itens}
+              />
+            )}
           <Badge variant={status?.variant ?? "secondary"}>{status?.label ?? pedido.status}</Badge>
           {pedido.prioridade != null && (
             <Badge variant="outline">Prioridade {pedido.prioridade}</Badge>
