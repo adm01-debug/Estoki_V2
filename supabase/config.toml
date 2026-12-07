@@ -18,6 +18,11 @@ project_id = "ookjbflsnoefnsixrspc"
 [functions.alert-expiration]
 verify_jwt = false
 
+[functions.calculate-kpis]
+# F712: chamada pelo cron `calculate-kpis-hourly` sem sessao de usuario. Fechada no
+# codigo por `exigirSessaoOuCron` (`_shared/auth.ts`), que exige `x-cron-secret`.
+verify_jwt = false
+
 [functions.carrier-track]
 verify_jwt = false
 

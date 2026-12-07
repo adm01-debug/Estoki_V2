@@ -1,14 +1,17 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { erroInterno, mensagemDeErro } from "../_shared/envelope.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders(req) });
   }
-  const recusaSemSessao = await exigirSessao(req);
+  // F712: era `exigirSessao`, que recusa o `pg_cron`. Sem cron nenhum, a funcao
+  // so rodava quando alguem abria /admin/simulacao, entao `metricas_operacionais`
+  // ficou parada em 2026-08-13 mesmo depois de F710 arrumar a gravacao.
+  const recusaSemSessao = await exigirSessaoOuCron(req);
   if (recusaSemSessao) return recusaSemSessao;
 
   try {
@@ -47,9 +50,19 @@ Deno.serve(async (req) => {
     // posicoes_totais e posicoes_ocupadas, com UNIQUE (data). `taxa_ocupacao` NAO
     // entra aqui: e coluna GENERATED ALWAYS a partir de ocupadas/totais, e escrever
     // nela da 428C9.
+    // F712: `metricas_operacionais.tenant_id` tem DEFAULT `effective_tenant_id()` e a
+    // policy `tenant_isolation` e RESTRICTIVE (`tenant_id = effective_tenant_id()`).
+    // Chamada por cron nao tem JWT, `effective_tenant_id()` volta NULL (medido em
+    // producao 07/12) e a linha gravada ficaria invisivel para as telas que a leem
+    // (useKPIsOperacionais e RealtimeDashboardPage). Por isso o tenant vem explicito.
+    const { data: tenantPadrao, error: erroTenant } = await supabase.rpc("default_tenant_id");
+    if (erroTenant) throw erroTenant;
+    if (!tenantPadrao) throw new Error("Nenhum tenant padrão configurado para gravar as métricas");
+
     const { error: erroGravacao } = await supabase.from("metricas_operacionais").upsert(
       {
         data: hoje,
+        tenant_id: tenantPadrao,
         itens_triados: totalTriagens,
         posicoes_totais: totalPosicoes,
         posicoes_ocupadas: posicoesOcupadas,
