@@ -5605,6 +5605,10 @@ export type Database = {
         Args: { _ativo: boolean; _user_id: string }
         Returns: Json
       }
+      resetar_operacoes_wms: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       descontar_pontos: {
         Args: { p_user_id: string; p_valor: number }
         Returns: undefined

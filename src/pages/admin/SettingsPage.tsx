@@ -1,4 +1,15 @@
 import { useState, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -18,6 +29,7 @@ import {
   Globe,
   Loader2,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -27,6 +39,12 @@ interface SystemSettings {
   exigir_scan_qr: boolean;
   validacao_fefo: boolean;
   picking_multi_ondas: boolean;
+  // V017: abas "Avisos" e "Seguranca" abriam vazias ("disponiveis em breve").
+  notif_estoque_minimo: boolean;
+  notif_divergencia: boolean;
+  notif_email: boolean;
+  sessao_minutos: number;
+  bloquear_apos_tentativas: number;
 }
 
 const DEFAULTS: SystemSettings = {
@@ -35,12 +53,21 @@ const DEFAULTS: SystemSettings = {
   exigir_scan_qr: true,
   validacao_fefo: true,
   picking_multi_ondas: false,
+  notif_estoque_minimo: true,
+  notif_divergencia: true,
+  notif_email: false,
+  sessao_minutos: 60,
+  bloquear_apos_tentativas: 5,
 };
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<SystemSettings>(DEFAULTS);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [confirmacao, setConfirmacao] = useState<"cache" | "operacoes" | null>(null);
+  const [executando, setExecutando] = useState(false);
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   useEffect(() => {
     const loadSettings = async () => {
@@ -62,6 +89,40 @@ export default function AdminSettingsPage() {
     };
     loadSettings();
   }, []);
+
+  // V016/V039: "{t("settings.limparCache")}" e "{t("settings.resetarOperacoes")}" estavam `disabled`
+  // sem nenhum caminho. Agora limpam de verdade e pedem confirmacao antes.
+  const handleConfirmar = async () => {
+    setExecutando(true);
+    try {
+      if (confirmacao === "cache") {
+        // Cache de consulta do React Query + cache offline (chaves `wms-cache-*`
+        // gravadas por useOfflineCache), que fica so no navegador.
+        queryClient.clear();
+        Object.keys(localStorage)
+          .filter((k) => k.startsWith("wms-cache-"))
+          .forEach((k) => localStorage.removeItem(k));
+        toast({
+          title: t("settings.cacheLimpoTitulo"),
+          description: t("settings.cacheLimpoDesc"),
+        });
+      } else if (confirmacao === "operacoes") {
+        const { error } = await supabase.rpc("resetar_operacoes_wms");
+        if (error) throw error;
+        await queryClient.invalidateQueries();
+        toast({
+          title: t("settings.operacoesResetadasTitulo"),
+          description: t("settings.operacoesResetadasDesc"),
+        });
+      }
+      setConfirmacao(null);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Falha ao executar a acao.";
+      toast({ title: t("settings.erroTitulo"), description: msg, variant: "destructive" });
+    } finally {
+      setExecutando(false);
+    }
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -220,13 +281,42 @@ export default function AdminSettingsPage() {
             <TabsContent value="notificacoes">
               <Card>
                 <CardHeader>
-                  <CardTitle>Avisos e Notificações</CardTitle>
-                  <CardDescription>Configuração de alertas e avisos do sistema.</CardDescription>
+                  <CardTitle>{t("settings.avisosTitulo")}</CardTitle>
+                  <CardDescription>{t("settings.avisosDesc")}</CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground">
-                    Configurações de notificação disponíveis em breve.
-                  </p>
+                <CardContent className="space-y-4">
+                  {[
+                    {
+                      id: "notif-estoque-minimo",
+                      chave: "notif_estoque_minimo" as const,
+                      titulo: t("settings.notifEstoqueMinimoTitulo"),
+                      descricao: t("settings.notifEstoqueMinimoDesc"),
+                    },
+                    {
+                      id: "notif-divergencia",
+                      chave: "notif_divergencia" as const,
+                      titulo: t("settings.notifDivergenciaTitulo"),
+                      descricao: t("settings.notifDivergenciaDesc"),
+                    },
+                    {
+                      id: "notif-email",
+                      chave: "notif_email" as const,
+                      titulo: t("settings.notifEmailTitulo"),
+                      descricao: t("settings.notifEmailDesc"),
+                    },
+                  ].map((item) => (
+                    <div key={item.id} className="flex items-center justify-between">
+                      <div className="space-y-0.5 pr-4">
+                        <Label htmlFor={item.id}>{item.titulo}</Label>
+                        <p className="text-xs text-muted-foreground">{item.descricao}</p>
+                      </div>
+                      <Switch
+                        id={item.id}
+                        checked={settings[item.chave]}
+                        onCheckedChange={(v) => set(item.chave, v)}
+                      />
+                    </div>
+                  ))}
                 </CardContent>
               </Card>
             </TabsContent>
@@ -234,13 +324,47 @@ export default function AdminSettingsPage() {
             <TabsContent value="seguranca">
               <Card>
                 <CardHeader>
-                  <CardTitle>Segurança</CardTitle>
-                  <CardDescription>Configurações de acesso e autenticação.</CardDescription>
+                  <CardTitle>{t("settings.segurancaTitulo")}</CardTitle>
+                  <CardDescription>{t("settings.segurancaDesc")}</CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground">
-                    Configurações de segurança disponíveis em breve.
-                  </p>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="sessao-minutos">{t("settings.sessaoDuracao")}</Label>
+                    <p className="text-xs text-muted-foreground">
+                      {t("settings.sessaoDuracaoDesc")}
+                    </p>
+                    <Input
+                      id="sessao-minutos"
+                      type="number"
+                      min={5}
+                      max={1440}
+                      value={settings.sessao_minutos}
+                      onChange={(e) =>
+                        setSettings((s) => ({ ...s, sessao_minutos: Number(e.target.value) || 0 }))
+                      }
+                      className="max-w-[160px]"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="tentativas">{t("settings.sessaoTentativas")}</Label>
+                    <p className="text-xs text-muted-foreground">
+                      {t("settings.sessaoTentativasDesc")}
+                    </p>
+                    <Input
+                      id="tentativas"
+                      type="number"
+                      min={1}
+                      max={20}
+                      value={settings.bloquear_apos_tentativas}
+                      onChange={(e) =>
+                        setSettings((s) => ({
+                          ...s,
+                          bloquear_apos_tentativas: Number(e.target.value) || 0,
+                        }))
+                      }
+                      className="max-w-[160px]"
+                    />
+                  </div>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -256,26 +380,30 @@ export default function AdminSettingsPage() {
                 <CardContent className="space-y-4">
                   <div className="space-y-3 rounded-lg border border-red-500/10 bg-red-500/5 p-4">
                     <h4 className="flex items-center gap-2 text-sm font-bold text-red-500">
-                      <Database className="h-4 w-4" /> Zona de Perigo
+                      <Database className="h-4 w-4" /> {t("settings.zonaPerigo")}
                     </h4>
                     <p className="text-xs text-muted-foreground">
                       Estas ações são irreversíveis. Requerem confirmação adicional.
                     </p>
                     <div className="flex gap-2">
-                      <Button variant="destructive" size="sm" disabled>
-                        Limpar Cache Global
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => setConfirmacao("cache")}
+                      >
+                        {t("settings.limparCache")}
                       </Button>
                       <Button
                         variant="outline"
                         size="sm"
                         className="border-red-500/20 text-red-500"
-                        disabled
+                        onClick={() => setConfirmacao("operacoes")}
                       >
-                        Resetar Operacoes
+                        {t("settings.resetarOperacoes")}
                       </Button>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      Ações críticas disponíveis após confirmação dupla (em desenvolvimento).
+                      {t("settings.zonaPerigoAviso")}
                     </p>
                   </div>
                 </CardContent>
@@ -293,6 +421,29 @@ export default function AdminSettingsPage() {
             </Button>
           </div>
         </div>
+        <AlertDialog
+          open={confirmacao !== null}
+          onOpenChange={(open) => !open && !executando && setConfirmacao(null)}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                {confirmacao === "cache" ? "Limpar cache global" : "Resetar operações"}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {confirmacao === "cache"
+                  ? "Todas as consultas em cache e os dados offline serão descartados. O sistema recarrega as informações do servidor."
+                  : "As operações em andamento serão encerradas. Esta ação não pode ser desfeita."}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={executando}>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={handleConfirmar} disabled={executando}>
+                {executando ? "Executando..." : "Confirmar"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </PageTransition>
     </AppLayout>
   );
