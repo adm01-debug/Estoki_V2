@@ -330,6 +330,28 @@
         "cancelada": "Cancelada",
         "atrasada": "Retrasada"
       },
+      "excecao": {
+        "cancelar": {
+          "titulo": "Cancelar tarea de picking",
+          "descricao": "La tarea de {{produto}} sale de la cola y no vuelve sola.",
+          "confirmar": "Cancelar tarea"
+        },
+        "pular": {
+          "titulo": "Omitir ítem",
+          "descricao": "{{produto}} no se pudo recoger. La tarea queda bloqueada hasta que el supervisor la resuelva.",
+          "confirmar": "Omitir ítem"
+        },
+        "motivoObrigatorio": "Motivo (obligatorio)",
+        "motivoOpcional": "Motivo (opcional)",
+        "motivoCurto": "Ingrese al menos {{min}} caracteres.",
+        "voltar": "Volver",
+        "botaoPular": "Omitir ítem",
+        "botaoCancelar": "Cancelar tarea",
+        "toastCancelada": "Tarea cancelada.",
+        "toastPulada": "Ítem omitido. La tarea quedó bloqueada para el supervisor.",
+        "erroCancelar": "Error al cancelar la tarea: {{mensagem}}",
+        "erroPular": "Error al omitir el ítem: {{mensagem}}"
+      },
       "rota": {
         "abrir": "Ruta de picking",
         "titulo": "Ruta de picking optimizada",

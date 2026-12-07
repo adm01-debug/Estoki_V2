@@ -20,9 +20,12 @@ import {
   Search,
   Navigation2,
   Mic,
+  SkipForward,
+  Ban,
   MicOff,
 } from "lucide-react";
 import { usePicking } from "../hooks/usePicking";
+import { ExcecaoPickingDialog, type ModoExcecaoPicking } from "../components/ExcecaoPickingDialog";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import type { PickingTask } from "../hooks/usePicking";
 import { Input } from "@/components/ui/input";
@@ -78,13 +81,25 @@ export default function PickingPage() {
   const navigate = useNavigate();
   const { taskId } = useParams<{ taskId: string }>();
   const { t } = useTranslation();
-  const { tasks, isLoading, error, refetch, startTask, finishTask, isUpdating } = usePicking();
+  const {
+    tasks,
+    isLoading,
+    error,
+    refetch,
+    startTask,
+    finishTask,
+    cancelTask,
+    skipTask,
+    isUpdating,
+    isExcecao,
+  } = usePicking();
   const [scannedCode, setScannedCode] = useState("");
   const [confirmQty, setConfirmQty] = useState<number | "">("");
   const [searchTerm, setSearchTerm] = useState("");
   const [concluida, setConcluida] = useState(false);
   const [scannerAberto, setScannerAberto] = useState(false);
   const [divergenciaAberta, setDivergenciaAberta] = useState(false);
+  const [excecao, setExcecao] = useState<ModoExcecaoPicking | null>(null);
   const {
     transcript,
     isListening,
@@ -219,6 +234,18 @@ export default function PickingPage() {
     if (proximaTarefa) navigate(`/picking/${proximaTarefa.id}`, { replace: true });
   }, [navigate, proximaTarefa]);
 
+  const confirmarExcecao = async (modo: ModoExcecaoPicking, motivo: string) => {
+    if (!activeTask) return;
+    try {
+      if (modo === "cancelar") await cancelTask(activeTask.id, motivo);
+      else await skipTask(activeTask.id, motivo);
+      setExcecao(null);
+      navigate("/picking", { replace: true });
+    } catch {
+      // o hook ja mostrou o erro da RPC no toast; o dialogo fica aberto para tentar de novo
+    }
+  };
+
   if (activeTask) {
     return (
       <AppLayout title="Executando Picking" showBack>
@@ -352,23 +379,45 @@ export default function PickingPage() {
                   onVoltarLista={() => navigate("/picking", { replace: true })}
                 />
               ) : (
-                <Button
-                  className="h-12 w-full text-lg"
-                  onClick={handleConfirm}
-                  disabled={!confirmQty || !isScannedCodeFromTask || isUpdating}
-                >
-                  {isUpdating ? (
-                    <>
-                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />{" "}
-                      {t("picking.confirmandoColeta", "Confirmando...")}
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2 className="mr-2 h-5 w-5" />{" "}
-                      {t("picking.confirmarColeta", "Confirmar Coleta")}
-                    </>
-                  )}
-                </Button>
+                <>
+                  <div className="mb-2 flex gap-2">
+                    <Button
+                      variant="outline"
+                      className="flex-1"
+                      onClick={() => setExcecao("pular")}
+                      disabled={isUpdating || isExcecao}
+                    >
+                      <SkipForward className="mr-2 h-4 w-4" />
+                      {t("fluxo.picking.excecao.botaoPular")}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="flex-1 text-destructive"
+                      onClick={() => setExcecao("cancelar")}
+                      disabled={isUpdating || isExcecao}
+                    >
+                      <Ban className="mr-2 h-4 w-4" />
+                      {t("fluxo.picking.excecao.botaoCancelar")}
+                    </Button>
+                  </div>
+                  <Button
+                    className="h-12 w-full text-lg"
+                    onClick={handleConfirm}
+                    disabled={!confirmQty || !isScannedCodeFromTask || isUpdating}
+                  >
+                    {isUpdating ? (
+                      <>
+                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />{" "}
+                        {t("picking.confirmandoColeta", "Confirmando...")}
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="mr-2 h-5 w-5" />{" "}
+                        {t("picking.confirmarColeta", "Confirmar Coleta")}
+                      </>
+                    )}
+                  </Button>
+                </>
               )}
             </div>
           </div>
@@ -409,6 +458,13 @@ export default function PickingPage() {
               setDivergenciaAberta(false);
               await gravarColeta();
             }}
+          />
+          <ExcecaoPickingDialog
+            modo={excecao}
+            produtoNome={activeTask.produto_nome}
+            carregando={isExcecao}
+            onConfirmar={confirmarExcecao}
+            onFechar={() => setExcecao(null)}
           />
         </PageTransition>
       </AppLayout>

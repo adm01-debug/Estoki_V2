@@ -335,6 +335,28 @@
         "cancelada": "Cancelada",
         "atrasada": "Atrasada"
       },
+      "excecao": {
+        "cancelar": {
+          "titulo": "Cancelar tarefa de separação",
+          "descricao": "A tarefa de {{produto}} sai da fila e não volta sozinha.",
+          "confirmar": "Cancelar tarefa"
+        },
+        "pular": {
+          "titulo": "Pular item",
+          "descricao": "{{produto}} não pôde ser separado. A tarefa fica bloqueada até o supervisor resolver.",
+          "confirmar": "Pular item"
+        },
+        "motivoObrigatorio": "Motivo (obrigatório)",
+        "motivoOpcional": "Motivo (opcional)",
+        "motivoCurto": "Informe pelo menos {{min}} caracteres.",
+        "voltar": "Voltar",
+        "botaoPular": "Pular item",
+        "botaoCancelar": "Cancelar tarefa",
+        "toastCancelada": "Tarefa cancelada.",
+        "toastPulada": "Item pulado. A tarefa ficou bloqueada para o supervisor.",
+        "erroCancelar": "Erro ao cancelar tarefa: {{mensagem}}",
+        "erroPular": "Erro ao pular item: {{mensagem}}"
+      },
       "rota": {
         "abrir": "Rota de coleta",
         "titulo": "Rota de coleta otimizada",
