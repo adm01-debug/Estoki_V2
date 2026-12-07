@@ -58,7 +58,11 @@ BEGIN
          )
     INTO v_status
     FROM (
-      SELECT COALESCE(status::text, 'indefinido') AS status, count(*) AS total
+      -- `status` e NOT NULL (enum status_posicao), entao o COALESCE antigo era codigo morto
+      -- e ainda assim quebrava: 'indefinido' nao existe no enum, e o Postgres resolve o
+      -- literal ANTES de avaliar o COALESCE -- a funcao inteira dava 22P02 e o dashboard
+      -- nao carregava. Medido em 07/12/2026 ao aplicar a F343 em producao.
+      SELECT status::text AS status, count(*) AS total
         FROM public.posicoes_estoque
        GROUP BY 1
     ) st;
