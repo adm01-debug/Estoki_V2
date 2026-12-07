@@ -98,6 +98,41 @@ describe("shippingService.getRomaneios", () => {
     expect(romaneio.entregas_realizadas).toBe(1);
   });
 
+  it("calcula total e realizadas pelos itens, ignorando cabecalho desnormalizado inflado", async () => {
+    mockRomaneios([
+      // cabecalho promete 8 paradas e 5 feitas, mas nao ha nenhum item cadastrado
+      romaneioBase({ id: "rom-vazio", total_entregas: 8, entregas_realizadas: 5 }),
+      romaneioBase({
+        id: "rom-2-itens",
+        total_entregas: 9,
+        entregas_realizadas: 1,
+        romaneio_itens: [
+          {
+            id: "i1",
+            romaneio_id: "rom-2-itens",
+            cliente: "A",
+            endereco_entrega: "R1",
+            quantidade: 1,
+          },
+          {
+            id: "i2",
+            romaneio_id: "rom-2-itens",
+            cliente: "B",
+            endereco_entrega: "R2",
+            quantidade: 1,
+          },
+        ],
+      }),
+    ]);
+
+    const [vazio, comItens] = await shippingService.getRomaneios();
+
+    expect(vazio.total_entregas).toBe(0);
+    expect(vazio.entregas_realizadas).toBe(0);
+    expect(comItens.total_entregas).toBe(2);
+    expect(comItens.entregas_realizadas).toBe(1);
+  });
+
   it("converte colunas nulas do item em undefined", async () => {
     mockRomaneios([
       romaneioBase({

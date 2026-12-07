@@ -81,6 +81,11 @@ export const shippingService = {
         }
       }
 
+      const itensRomaneio = (r.romaneio_itens || []) as RomaneioItemRow[];
+      // Os itens sao a fonte da verdade: o cabecalho desnormalizado pode prometer paradas
+      // que nunca foram cadastradas e inflava o "Pendentes" do painel.
+      const totalEntregas = itensRomaneio.length;
+
       return {
         id: r.id,
         codigo: r.codigo,
@@ -93,14 +98,16 @@ export const shippingService = {
         tipo_veiculo: r.tipo_veiculo || undefined,
         rota: r.rota || undefined,
         status: r.status as StatusRomaneio,
-        total_entregas: r.total_entregas || 0,
-        entregas_realizadas:
+        total_entregas: totalEntregas,
+        entregas_realizadas: Math.min(
           comprovantes.length > 0
             ? contarItensConcluidos(comprovantes)
             : r.entregas_realizadas || 0,
+          totalEntregas
+        ),
         total_volumes: r.total_volumes || 0,
         total_peso_kg: r.total_peso_kg || 0,
-        itens: ((r.romaneio_itens || []) as RomaneioItemRow[]).map((item) => ({
+        itens: itensRomaneio.map((item) => ({
           id: item.id,
           romaneio_id: item.romaneio_id,
           cliente: item.cliente,
