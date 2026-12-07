@@ -27,7 +27,7 @@ jobs:
       VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'sb_publishable_lBoxcGwOv0lccSjiahKbng_0XD1m9RO' }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with: { node-version: "22", cache: "npm" }
       - run: npm ci
       - run: npm run lint
