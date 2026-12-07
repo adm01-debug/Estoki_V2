@@ -60,7 +60,7 @@ export function TarefaCard({
                 {prioridadeLabels[tarefa.prioridade as PrioridadeTarefa] || tarefa.prioridade}
               </Badge>
             </div>
-            <p className="font-medium">{tarefa.descricao || "Tarefa sem descrição"}</p>
+            <p className="font-medium">{tarefa.instrucoes || "Tarefa sem descrição"}</p>
             <div className="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
               {tarefa.quantidade && (
                 <span className="flex items-center gap-1">

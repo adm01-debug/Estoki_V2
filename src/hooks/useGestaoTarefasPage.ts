@@ -45,7 +45,7 @@ export function useGestaoTarefasPage() {
   const tarefasFiltradas = useMemo(() => {
     return safeTarefas.filter((t: any) => {
       const matchSearch =
-        searchTerm === "" || t.descricao?.toLowerCase().includes(searchTerm.toLowerCase());
+        searchTerm === "" || t.instrucoes?.toLowerCase().includes(searchTerm.toLowerCase());
       const matchStatus = filtroStatus === "todos" || t.status === filtroStatus;
       const matchTipo = filtroTipo === "todos" || t.tipo === filtroTipo;
       const matchOperador =
@@ -119,7 +119,7 @@ export function useGestaoTarefasPage() {
     try {
       await createTarefa.mutateAsync({
         tipo: novaTarefa.tipo,
-        descricao: novaTarefa.descricao,
+        instrucoes: novaTarefa.descricao,
         prioridade: novaTarefa.prioridade,
         quantidade: novaTarefa.quantidade || 1,
       });
