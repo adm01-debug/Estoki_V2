@@ -34,6 +34,37 @@ export const SecurityAlerts: React.FC = () => {
     setPushEnabled(isEnabled);
   }, [isEnabled]);
 
+  // V007: os switches eram controlados (checked) sem onCheckedChange, entao nao
+  // davam nem para alternar. A preferencia e por usuario e fica no navegador —
+  // nao ha tabela de preferencia de alerta no banco.
+  const [prefs, setPrefs] = useState<Record<string, boolean>>(() => {
+    const padrao = { "new-device": true, "failed-login": true, "password-change": true, "mfa-change": false };
+    if (typeof window === "undefined") return padrao;
+    try {
+      const salvo = localStorage.getItem("security-alert-prefs");
+      return salvo ? { ...padrao, ...(JSON.parse(salvo) as Record<string, boolean>) } : padrao;
+    } catch {
+      return padrao;
+    }
+  });
+  const [emailAlertas, setEmailAlertas] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("security-alert-email") !== "false";
+  });
+
+  const alternarAlerta = (id: string, ativo: boolean) => {
+    const proximo = { ...prefs, [id]: ativo };
+    setPrefs(proximo);
+    localStorage.setItem("security-alert-prefs", JSON.stringify(proximo));
+    toast.success(ativo ? "Alerta ativado" : "Alerta desativado");
+  };
+
+  const alternarEmail = (ativo: boolean) => {
+    setEmailAlertas(ativo);
+    localStorage.setItem("security-alert-email", String(ativo));
+    toast.success(ativo ? "Alertas por e-mail ativados" : "Alertas por e-mail desativados");
+  };
+
   const handleTogglePush = async (enabled: boolean) => {
     if (enabled && permission !== "granted") {
       const granted = await requestPermission();
@@ -84,25 +115,21 @@ export const SecurityAlerts: React.FC = () => {
       id: "new-device",
       title: "Login de novo dispositivo",
       description: "Receba um alerta quando houver login de um dispositivo desconhecido",
-      enabled: true,
     },
     {
       id: "failed-login",
       title: "Tentativas de login falhas",
       description: "Receba um alerta após múltiplas tentativas de login incorretas",
-      enabled: true,
     },
     {
       id: "password-change",
       title: "Alteração de senha",
       description: "Receba um alerta quando sua senha for alterada",
-      enabled: true,
     },
     {
       id: "mfa-change",
       title: "Alterações no MFA",
       description: "Receba um alerta quando MFA for ativado ou desativado",
-      enabled: false,
     },
   ];
 
@@ -136,7 +163,11 @@ export const SecurityAlerts: React.FC = () => {
                   <Label className="text-base">{setting.title}</Label>
                   <p className="text-sm text-muted-foreground">{setting.description}</p>
                 </div>
-                <Switch aria-label={setting.title} checked={setting.enabled} />
+                <Switch
+                  aria-label={setting.title}
+                  checked={prefs[setting.id] ?? false}
+                  onCheckedChange={(v) => alternarAlerta(setting.id, v)}
+                />
               </div>
             ))}
           </div>
@@ -150,7 +181,12 @@ export const SecurityAlerts: React.FC = () => {
                   <p className="font-medium">Email</p>
                   <p className="text-sm text-muted-foreground">{user?.email}</p>
                 </div>
-                <Switch aria-label="Alertas por email" checked={true} className="ml-auto" />
+                <Switch
+                  aria-label="Alertas por email"
+                  checked={emailAlertas}
+                  onCheckedChange={alternarEmail}
+                  className="ml-auto"
+                />
               </div>
               <div
                 className={`flex items-center gap-3 rounded-lg border p-3 ${pushEnabled ? "border-primary/30 bg-primary/5" : ""}`}

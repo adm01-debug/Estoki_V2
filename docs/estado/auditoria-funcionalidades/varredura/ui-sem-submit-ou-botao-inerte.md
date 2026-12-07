@@ -2,7 +2,7 @@
 
 [← índice](../README.md)
 
-Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **19 já foram resolvidos** (V2, V6, V8, V15, V16, V17, V18, V19, V22, V34, V35, V36, V38, V39, V40, V44, V49, V58, V59) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **45**.
+Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64. Destes, **21 já foram resolvidos** (V2, V3, V6, V7, V8, V15, V16, V17, V18, V19, V22, V34, V35, V36, V38, V39, V40, V44, V49, V58, V59) no PR dos botões inertes — continuam listados com o rótulo `Hoje (resolvido ...)` para manter o histórico da varredura. Pendentes: **43**.
 
 ### V1. 'Enviar agora' dos relatórios agendados manda um corpo que send-email-alert rejeita e mesmo assim marca como enviado
 
@@ -26,7 +26,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V3. /estoque vazio: botão 'Cadastrar Posições' só vibra e não abre o diálogo
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — o dialog passou a aceitar open/onOpenChange e o botão do EmptyState abre de verdade.
+- **Resolvido em:** src/features/inventory/pages/EstoquePage.tsx + src/features/inventory/components/NovaPosicaoDialog.tsx
 - **Problema:** A ação do EmptyState só chama haptics.medium(), com o comentário 'O dialog é aberto pelo wrapper'. O NovaPosicaoDialog envolve um <Button className="hidden" />, que fica invisível, e o EmptyState renderiza action e children separadamente. O primeiro cadastro não consegue sair do estado vazio por esse botão.
 - **O que falta:**
   - O botão visível ('Cadastrar Posições') continua desconectado do trigger oculto do NovaPosicaoDialog
@@ -66,7 +67,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V7. /seguranca: switches de alertas de segurança travados e sem persistência
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — os 4 switches e o canal e-mail têm onCheckedChange e persistem a preferência no navegador.
+- **Resolvido em:** src/components/security/SecurityAlerts.tsx
 - **Problema:** alertSettings é um array fixo, e o Switch é controlado (checked) sem onCheckedChange, então o usuário não consegue alternar. O canal Email está fixo em checked={true}.
 - **O que falta:**
   - As 4 configurações de alerta (novo dispositivo, login falho, troca de senha, MFA) continuam impossíveis de alternar pela UI
