@@ -51,6 +51,19 @@ export interface PluginContext {
   log: (level: "info" | "warn" | "error", msg: string, meta?: Record<string, unknown>) => void;
 }
 
+/**
+ * Permissoes declaradas pelo plugin. O registry valida contra esta lista antes
+ * de ativar: o que nao esta aqui nao e concedido em runtime.
+ */
+export const PERMISSOES_VALIDAS = [
+  "read:estoque",
+  "read:pedidos",
+  "write:notificacoes",
+  "invoke:ai",
+] as const;
+
+export type PluginPermission = (typeof PERMISSOES_VALIDAS)[number];
+
 export interface EstokiPlugin {
   id: string; // ex: "com.acme.frete-extra"
   name: string;
@@ -58,7 +71,7 @@ export interface EstokiPlugin {
   minHostVersion: string; // semver
   description?: string;
   author?: string;
-  permissions?: Array<"read:estoque" | "read:pedidos" | "write:notificacoes" | "invoke:ai">;
+  permissions?: PluginPermission[];
   nav?: PluginNavItem[];
   routes?: PluginRoute[];
   widgets?: PluginWidget[];
