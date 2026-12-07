@@ -21,6 +21,7 @@ import {
   Smartphone,
   ShieldCheck,
   Clock,
+  Eye,
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import AppLayout from "@/components/layout/AppLayout";
@@ -76,6 +77,9 @@ export default function ModoOffline() {
     },
   ]);
   const [syncing, setSyncing] = useState(false);
+  // V064: o cache era gravado e nunca lido por nenhuma tela. Este seletor abre a
+  // consulta offline do que esta guardado no navegador.
+  const [consultaAberta, setConsultaAberta] = useState<string | null>(null);
   const [autoSync, setAutoSync] = useState(() => localStorage.getItem("wms-auto-sync") === "true");
 
   const updateTableCount = useCallback(
@@ -326,19 +330,35 @@ export default function ModoOffline() {
                             <Database className="h-4 w-4 text-primary" />
                             {table.label}
                           </CardTitle>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => {
-                              haptics.light();
-                              syncTable(table);
-                            }}
-                            disabled={!isOnline}
-                            className="h-8 rounded-lg text-[10px] font-black uppercase opacity-0 transition-opacity group-hover:opacity-100"
-                          >
-                            <Download className="mr-1.5 h-3 w-3" />
-                            Baixar
-                          </Button>
+                          <div className="flex items-center gap-1">
+                            {table.count > 0 && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => {
+                                  haptics.light();
+                                  setConsultaAberta(table.key);
+                                }}
+                                className="h-8 rounded-lg text-[10px] font-black uppercase"
+                              >
+                                <Eye className="mr-1.5 h-3 w-3" />
+                                Ver
+                              </Button>
+                            )}
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => {
+                                haptics.light();
+                                syncTable(table);
+                              }}
+                              disabled={!isOnline}
+                              className="h-8 rounded-lg text-[10px] font-black uppercase opacity-0 transition-opacity group-hover:opacity-100"
+                            >
+                              <Download className="mr-1.5 h-3 w-3" />
+                              Baixar
+                            </Button>
+                          </div>
                         </div>
                       </CardHeader>
                       <CardContent className="space-y-4 pt-4">
@@ -420,8 +440,73 @@ export default function ModoOffline() {
               </Card>
             </div>
           </div>
+
+          {consultaAberta && (
+            <Card className="border-border/30 bg-card/50 shadow-md">
+              <CardHeader className="flex flex-row items-center justify-between border-b border-border/10">
+                <CardTitle className="text-xs font-black tracking-widest uppercase">
+                  Consulta offline —{" "}
+                  {tables.find((t) => t.key === consultaAberta)?.label ?? consultaAberta}
+                </CardTitle>
+                <Button variant="ghost" size="sm" onClick={() => setConsultaAberta(null)}>
+                  Fechar
+                </Button>
+              </CardHeader>
+              <CardContent className="p-0">
+                <ConsultaOffline
+                  registros={getCachedData<Record<string, unknown>[]>(consultaAberta) ?? []}
+                />
+              </CardContent>
+            </Card>
+          )}
         </div>
       </BasePageTemplate>
     </AppLayout>
+  );
+}
+
+/** V064: tabela simples para consultar os registros guardados no navegador. */
+function ConsultaOffline({ registros }: { registros: Record<string, unknown>[] }) {
+  if (registros.length === 0) {
+    return (
+      <p className="p-6 text-center text-xs text-muted-foreground">
+        Nenhum registro em cache para esta tabela. Use "Baixar" estando online.
+      </p>
+    );
+  }
+  const colunas = Object.keys(registros[0]).slice(0, 7);
+  const formatar = (v: unknown) =>
+    v === null || v === undefined ? "—" : typeof v === "object" ? JSON.stringify(v) : String(v);
+
+  return (
+    <div className="max-h-[420px] overflow-auto">
+      <table className="w-full text-left text-xs">
+        <thead className="sticky top-0 bg-muted/60">
+          <tr>
+            {colunas.map((c) => (
+              <th key={c} className="px-3 py-2 font-bold tracking-wider uppercase">
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {registros.slice(0, 300).map((r, i) => (
+            <tr key={i} className="border-t border-border/20">
+              {colunas.map((c) => (
+                <td key={c} className="max-w-[240px] truncate px-3 py-1.5">
+                  {formatar(r[c])}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {registros.length > 300 && (
+        <p className="p-3 text-center text-[10px] text-muted-foreground uppercase">
+          Mostrando 300 de {registros.length} registros
+        </p>
+      )}
+    </div>
   );
 }

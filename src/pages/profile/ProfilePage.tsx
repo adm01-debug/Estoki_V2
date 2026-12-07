@@ -130,7 +130,7 @@ export default function ProfilePage() {
       return;
     }
     if (novaSenha !== confirmarSenha) {
-      toast.error("As senhas n?o conferem");
+      toast.error("As senhas não conferem");
       return;
     }
     setTrocaSenha(true);
@@ -237,10 +237,10 @@ export default function ProfilePage() {
     const { error } = await supabase.auth.signOut({ scope: "others" });
     setEncerrandoSessoes(false);
     if (error) {
-      toast.error("N?o foi poss?vel encerrar as outras sess?es: " + error.message);
+      toast.error("Não foi possível encerrar as outras sessões: " + error.message);
       return;
     }
-    toast.success("Todas as outras sess?es foram encerradas");
+    toast.success("Todas as outras sessões foram encerradas");
   };
 
   const initials =

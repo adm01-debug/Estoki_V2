@@ -4,7 +4,7 @@ import { parseMarkdown } from "../MarkdownEditor";
 // F362: o editor reimplementava a sanitiza??o inline em vez de usar
 // src/lib/sanitize.ts, que existia com DOMPurify e sem nenhum importador.
 describe("MarkdownEditor.parseMarkdown", () => {
-  it("converte markdown b?sico em html permitido", () => {
+  it("converte markdown básico em html permitido", () => {
     const html = parseMarkdown("# Titulo\n**forte**");
     expect(html).toContain("<h1>Titulo</h1>");
     expect(html).toContain("<strong>forte</strong>");
