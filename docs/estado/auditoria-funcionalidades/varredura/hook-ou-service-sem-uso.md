@@ -2,7 +2,8 @@
 
 [← índice](../README.md)
 
-Problemas encontrados varrendo o código (não dependem de documento). 46 vieram da varredura de 20/11 e foram reconferidos no HEAD; 2 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 42.
+Problemas encontrados varrendo o código (não dependem de documento). 46 vieram da varredura de 20/11 e foram reconferidos no HEAD; 2 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 42 — destes, V29 e V37 foram fechados em 261207 (PR #747)
+e seguem documentados como registro. Contagem aberta: **40**.
 
 ### V1. 16 de 24 services em src/services sem uso (barrel src/services/index.ts não é importado)
 
@@ -312,7 +313,13 @@ Problemas encontrados varrendo o código (não dependem de documento). 46 vieram
 
 ### V29. useCurrentTenant/useUserTenants não são usados por nenhuma tela
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (261207):** **RESOLVIDO** · confiança alta
+- **Como foi fechado:** `useCurrentTenant` passou a ser lido por `TenantContext` (montado em
+  `AppProviders.tsx:59`) e `useFilialAtual` tem 11 consumidores. Faltava a **troca**: `useTenant`
+  expunha `filiais`/`setFilialAtual` sem nenhum consumidor. Produção tem 4 armazéns ativos, e sem
+  seletor o provider caía sempre no primeiro em ordem de código. `FilialSwitcher` no Header
+  (`src/components/layout/header/FilialSwitcher.tsx`, PR #747) resolve a troca. O bloco abaixo é o
+  estado em 37217c6, mantido como registro.
 - **Problema:** O hook do tenant atual existe, mas nenhum componente, página ou serviço o importa. Não há seletor de tenant nem exibição do tenant na UI.
 - **O que falta:**
   - Nenhum componente/página consome os hooks
@@ -400,7 +407,10 @@ Problemas encontrados varrendo o código (não dependem de documento). 46 vieram
 - **Problema:** useInventarioCiclico expõe registrarContagem, finalizarCiclo, getContagensCiclo e deleteCiclo, mas nenhuma tela os chama. Só criar/iniciar/pausar são usados, então inventario_contagens nunca é gravado pela UI e o status 'cancelado' não tem transição.
 - **O que falta:**
   - deleteCiclo ainda não é chamado por nenhuma tela
-  - status 'cancelado' ainda sem transição visível na UI
+- **Fechado em 261207 (PR #747):** `cancelarCiclo` em `src/hooks/useInventarioCiclico/index.ts`
+  (select status → `canTransition("ciclo", atual, "cancelado")` → UPDATE com `.eq("status", atual)`
+  para não sobrescrever transição concorrente) e botão `Cancelar Ciclo` em
+  `src/pages/InventarioCicloDetalhe.tsx`, visível em `agendado` e `em_andamento`.
 - **Evidência no HEAD:**
   - src/pages/InventarioCicloDetalhe.tsx:34 const { ciclos, registrarContagem, getContagensCiclo, finalizarCiclo } = useInventarioCiclico()
   - src/pages/InventarioCicloDetalhe.tsx:48,77,100 chamam getContagensCiclo/registrarContagem/finalizarCiclo de fato

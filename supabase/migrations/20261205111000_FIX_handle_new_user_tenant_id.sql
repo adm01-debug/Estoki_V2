@@ -3,7 +3,7 @@
 -- `user_roles.tenant_id` e NOT NULL desde 20260723151620 (tenancy), mas a funcao
 -- (20251216141003_be18c84e) faz apenas:
 --   INSERT INTO public.user_roles (user_id, role) VALUES (NEW.id, 'operador');
--- Logo TODO cadastro novo morre com 23502 `null value in column "tenant_id"` e o
+-- Consequencia: qualquer cadastro novo morre com 23502 `null value in column "tenant_id"` e o
 -- `auth.users` inteiro e desfeito (o trigger roda na mesma transacao). Em producao isso
 -- nao apareceu porque os 15 usuarios existentes sao anteriores a migration de tenancy.
 --

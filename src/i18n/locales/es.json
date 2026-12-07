@@ -40,7 +40,9 @@
     "rejectWarning": "El rechazo es definitivo para el cliente. El motivo queda registrado en el historial.",
     "justification": "Justificación",
     "justificationPlaceholder": "Describa el motivo del rechazo",
-    "reject": "Rechazar"
+    "reject": "Rechazar",
+    "label": "Etiqueta",
+    "selectPositionForLabel": "Seleccione una posicion en el mapa para generar la etiqueta"
   },
   "inventarioCiclico": {
     "aceitar": {
@@ -203,7 +205,10 @@
     "pending": "Pendiente",
     "inProgress": "En Proceso",
     "completed": "Completado",
-    "rejected": "Rechazado"
+    "rejected": "Rechazado",
+    "manualLabel": "Lector USB o entrada manual",
+    "manualPlaceholder": "Escanee o escriba el codigo",
+    "manualSubmit": "Leer codigo"
   },
   "sorting": {
     "title": "Clasificación",
@@ -294,7 +299,9 @@
     "rotasRecentes": "Páginas recientes",
     "semRotasRecentes": "Ninguna página reciente",
     "expandirSidebar": "Expandir menú lateral",
-    "recolherSidebar": "Contraer menú lateral"
+    "recolherSidebar": "Contraer menú lateral",
+    "filialEmUso": "Sucursal en uso",
+    "filial": "Sucursal"
   },
   "navegacao": {
     "voltar": "Volver",

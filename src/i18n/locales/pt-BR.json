@@ -299,7 +299,9 @@
     "rotasRecentes": "Rotas recentes",
     "semRotasRecentes": "Nenhuma rota recente",
     "expandirSidebar": "Expandir menu lateral",
-    "recolherSidebar": "Recolher menu lateral"
+    "recolherSidebar": "Recolher menu lateral",
+    "filialEmUso": "Filial em uso",
+    "filial": "Filial"
   },
   "navegacao": {
     "voltar": "Voltar",
