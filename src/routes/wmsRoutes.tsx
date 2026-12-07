@@ -30,6 +30,7 @@ const PutawayPage = lazy(() => import("@/pages/putaway/PutawayPage"));
 const Ondas = lazy(() => import("@/pages/Ondas"));
 const GestaoTarefas = lazy(() => import("@/pages/GestaoTarefas"));
 const AjustesEstoque = lazy(() => import("@/pages/AjustesEstoque"));
+const InspecoesQualidade = lazy(() => import("@/pages/quality/QualityPage"));
 
 // Shipping
 const Romaneios = lazy(() => import("@/pages/Romaneios"));
@@ -362,6 +363,18 @@ export const wmsRoutes = (
       {/* F376: /qualidade e /triagem eram dois caminhos para "controle de
           qualidade"; a triagem e o fluxo vivo. Redirect preservando o papel. */}
       <Route path="qualidade" element={<Navigate to="/triagem" replace />} />
+      {/* Inspecoes de qualidade por lote (inspecoes_qualidade): a pagina existia sem rota e
+          25 inspecoes gravadas nao tinham por onde ser vistas. */}
+      <Route
+        path="inspecoes-qualidade"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="table" />}>
+              <InspecoesQualidade />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
     </Route>
     <Route
       path="inventory"

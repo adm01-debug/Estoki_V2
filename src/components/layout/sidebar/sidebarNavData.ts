@@ -197,6 +197,12 @@ export const sidebarGroups: SidebarGroup[] = [
     icon: ClipboardList,
     items: [
       { path: "/qualidade", icon: ClipboardList, label: "Qualidade" },
+      {
+        path: "/inspecoes-qualidade",
+        icon: ClipboardCheck,
+        label: "Inspeções de Qualidade",
+        allowedRoles: ["operador", "supervisor", "admin"],
+      },
       { path: "/divergencias", icon: AlertTriangle, label: "Divergências" },
       { path: "/triador", icon: ClipboardList, label: "Painel do Triador" },
       {
