@@ -168,23 +168,8 @@ export function initWebVitals(): void {
   const reportMetric: ReportHandler = (metric) => {
     if (import.meta.env.DEV) logger.debug("Web Vital capturado", { metric });
 
-    // Send to analytics in production (if available)
-    if (!import.meta.env.DEV && "sendBeacon" in navigator) {
-      try {
-        navigator.sendBeacon(
-          "/api/vitals",
-          JSON.stringify({
-            name: metric.name,
-            value: metric.value,
-            rating: metric.rating,
-            page: window.location.pathname,
-            timestamp: Date.now(),
-          })
-        );
-      } catch {
-        // Silently fail
-      }
-    }
+    // Sem coletor: /api/vitals nao existe (nem rota na Vercel, nem edge function). O beacon
+    // antigo recebia 405 em toda pagina e nunca entregou metrica; so registra em DEV.
   };
 
   // Use requestIdleCallback to avoid blocking main thread
