@@ -457,6 +457,29 @@
       "peso": "Weight",
       "embalagem": "Packaging",
       "volumes": "Volumes checked"
+    },
+    "cotacaoFrete": {
+      "aba": "Quote freight",
+      "descricao": "SEDEX and PAC quotes from Correios. Prices only appear when the real integration is configured.",
+      "cotar": "Get quote",
+      "invalido": "Enter 8-digit ZIP codes and weight and dimensions greater than zero.",
+      "erro": "Could not get the freight quote: {{mensagem}}",
+      "simuladoTitulo": "Correios integration not configured",
+      "simuladoDescricao": "The server has no Correios credentials and would return illustrative values. Set CORREIOS_USER and CORREIOS_TOKEN to get real quotes.",
+      "semServico": "No service available for this route.",
+      "colServico": "Service",
+      "colPreco": "Price",
+      "colPrazo": "Lead time",
+      "prazoDias_one": "{{count}} business day",
+      "prazoDias_other": "{{count}} business days",
+      "campo": {
+        "origin_zip": "Origin ZIP",
+        "destination_zip": "Destination ZIP",
+        "weight": "Weight (kg)",
+        "length": "Length (cm)",
+        "width": "Width (cm)",
+        "height": "Height (cm)"
+      }
     }
   },
   "experiencia": {

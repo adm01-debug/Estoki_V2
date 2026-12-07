@@ -457,6 +457,29 @@
       "peso": "Peso",
       "embalagem": "Embalaje",
       "volumes": "Bultos verificados"
+    },
+    "cotacaoFrete": {
+      "aba": "Cotizar flete",
+      "descricao": "Cotización de SEDEX y PAC por Correios. Los precios solo aparecen cuando la integración real está configurada.",
+      "cotar": "Cotizar",
+      "invalido": "Ingrese códigos postales de 8 dígitos, peso y dimensiones mayores que cero.",
+      "erro": "No se pudo cotizar el flete: {{mensagem}}",
+      "simuladoTitulo": "Integración de Correios no configurada",
+      "simuladoDescricao": "El servidor no tiene las credenciales de Correios y devolvería valores ilustrativos. Configure CORREIOS_USER y CORREIOS_TOKEN para cotizar de verdad.",
+      "semServico": "Ningún servicio disponible para esta ruta.",
+      "colServico": "Servicio",
+      "colPreco": "Precio",
+      "colPrazo": "Plazo",
+      "prazoDias_one": "{{count}} día hábil",
+      "prazoDias_other": "{{count}} días hábiles",
+      "campo": {
+        "origin_zip": "CP de origen",
+        "destination_zip": "CP de destino",
+        "weight": "Peso (kg)",
+        "length": "Largo (cm)",
+        "width": "Ancho (cm)",
+        "height": "Alto (cm)"
+      }
     }
   },
   "experiencia": {
