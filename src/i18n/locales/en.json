@@ -547,6 +547,46 @@
     "valorCreditoInvalido": "Enter a credit amount greater than zero.",
     "valorUnitario": "Unit price (BRL)"
   },
+  "distribuicaoTarefas": {
+    "operador": "Operator",
+    "responsavel": "Assignee",
+    "semOperador": "Unassigned",
+    "atribuirA": "Assign to",
+    "atribuirLabel": "Assign task to an operator",
+    "selecione": "Select the operator",
+    "carregandoOperadores": "Loading operators...",
+    "operadoresErro": "Could not load the operators.",
+    "tentarNovamente": "Try again",
+    "nenhumOperador": "No operators registered in this tenant.",
+    "cargaItem": "{{nome}} ({{carga}} open)",
+    "filtroOperador": "Filter by operator",
+    "filtroTodos": "All operators",
+    "distribuir": {
+      "botao": "Distribute automatically",
+      "titulo": "Distribute tasks automatically",
+      "descricao": "Pending tasks with no operator are assigned to the operator with the fewest open tasks.",
+      "limite": "Maximum number of tasks",
+      "limiteAjuda": "From {{min}} to {{max}} tasks. All go to the same operator.",
+      "resumo_one": "{{count}} pending task with no operator in the current list.",
+      "resumo_other": "{{count}} pending tasks with no operator in the current list.",
+      "resumoZero": "No pending tasks without an operator in the current list.",
+      "confirmar": "Distribute",
+      "cancelar": "Cancel"
+    },
+    "sucesso": {
+      "atribuida": "Task assigned to the operator.",
+      "distribuidas_one": "{{count}} task assigned.",
+      "distribuidas_other": "{{count}} tasks assigned.",
+      "nenhuma": "No pending tasks to distribute."
+    },
+    "erro": {
+      "limite": "Enter an amount between {{min}} and {{max}}.",
+      "semPermissao": "Only supervisors or administrators distribute tasks.",
+      "naoEncontrada": "The task no longer exists. Refresh the list.",
+      "naoAceita": "The task was already started or finished, or no operator is available.",
+      "generico": "Could not distribute the tasks. Try again."
+    }
+  },
   "movimentacao": {
     "title": "Movements",
     "inbound": "Inbound",

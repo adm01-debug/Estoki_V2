@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { useTarefas } from "@/hooks/useTarefas";
 import { toast } from "sonner";
+import i18n from "@/i18n";
+import { useDistribuicaoTarefas } from "@/hooks/useDistribuicaoTarefas";
 import {
   TipoTarefa,
   StatusTarefa,
@@ -12,10 +14,14 @@ import {
 export function useGestaoTarefasPage() {
   const { tarefas, isLoading, error, refetch, createTarefa, completarTarefa } = useTarefas();
   const safeTarefas = tarefas ?? [];
+  const distribuicao = useDistribuicaoTarefas();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filtroStatus, setFiltroStatus] = useState<string>("todos");
   const [filtroTipo, setFiltroTipo] = useState<string>("todos");
+  // "todos" | "sem_operador" | id de um operador
+  const [filtroOperador, setFiltroOperador] = useState<string>("todos");
+  const [showDistribuir, setShowDistribuir] = useState(false);
   const [showNovaTarefa, setShowNovaTarefa] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -42,9 +48,40 @@ export function useGestaoTarefasPage() {
         searchTerm === "" || t.descricao?.toLowerCase().includes(searchTerm.toLowerCase());
       const matchStatus = filtroStatus === "todos" || t.status === filtroStatus;
       const matchTipo = filtroTipo === "todos" || t.tipo === filtroTipo;
-      return matchSearch && matchStatus && matchTipo;
+      const matchOperador =
+        filtroOperador === "todos" ||
+        (filtroOperador === "sem_operador" ? !t.operador_id : t.operador_id === filtroOperador);
+      return matchSearch && matchStatus && matchTipo && matchOperador;
     });
-  }, [safeTarefas, searchTerm, filtroStatus, filtroTipo]);
+  }, [safeTarefas, searchTerm, filtroStatus, filtroTipo, filtroOperador]);
+
+  // Mesmo critério da edge na distribuição automática: pendente e sem operador.
+  const semOperadorPendentes = useMemo(
+    () => safeTarefas.filter((t: any) => t.status === "pendente" && !t.operador_id).length,
+    [safeTarefas]
+  );
+
+  // Nome do responsável vem de `profiles` para QUALQUER operador_id das tarefas (inclui
+  // admin/supervisor); sem nome, rótulo neutro — nunca o UUID.
+  const nomeOperador = (id: string | null | undefined): string | null =>
+    id
+      ? (distribuicao.responsaveis[id] ??
+        distribuicao.operadores.find((o) => o.id === id)?.nome ??
+        i18n.t("distribuicaoTarefas.responsavel"))
+      : null;
+
+  // Opções do filtro por operador: todo responsável presente nas tarefas + operadores elegíveis.
+  const opcoesResponsavel = useMemo(() => {
+    const mapa = new Map<string, string>();
+    for (const o of distribuicao.operadores) mapa.set(o.id, o.nome ?? "");
+    for (const [id, nome] of Object.entries(distribuicao.responsaveis)) {
+      if (nome || !mapa.has(id)) mapa.set(id, nome ?? "");
+    }
+    const neutro = i18n.t("distribuicaoTarefas.responsavel");
+    return [...mapa.entries()]
+      .map(([id, nome]) => ({ id, nome: nome || neutro }))
+      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  }, [distribuicao.operadores, distribuicao.responsaveis]);
 
   const COLORS = [
     "hsl(var(--primary))",
@@ -119,6 +156,14 @@ export function useGestaoTarefasPage() {
     setFiltroStatus,
     filtroTipo,
     setFiltroTipo,
+    filtroOperador,
+    setFiltroOperador,
+    showDistribuir,
+    setShowDistribuir,
+    distribuicao,
+    semOperadorPendentes,
+    nomeOperador,
+    opcoesResponsavel,
     showNovaTarefa,
     setShowNovaTarefa,
     submitting,
