@@ -15,8 +15,16 @@ import {
 const COLUNAS_KANBAN = ["pendente", "atribuida", "em_andamento", "concluida"] as const;
 
 export function useGestaoTarefasPage() {
-  const { tarefas, isLoading, error, refetch, createTarefa, completarTarefa, atualizarStatus } =
-    useTarefas();
+  const {
+    tarefas,
+    isLoading,
+    error,
+    refetch,
+    createTarefa,
+    iniciarTarefa,
+    completarTarefa,
+    atualizarStatus,
+  } = useTarefas();
   const safeTarefas = tarefas ?? [];
   const distribuicao = useDistribuicaoTarefas();
 
@@ -139,7 +147,7 @@ export function useGestaoTarefasPage() {
 
   const handleIniciar = async (id: string) => {
     try {
-      await atualizarStatus.mutateAsync({ id, status: "em_andamento" });
+      await iniciarTarefa.mutateAsync(id);
       toast.success("Tarefa iniciada");
     } catch (erro) {
       toast.error(erro instanceof Error ? erro.message : "Não foi possível iniciar a tarefa");

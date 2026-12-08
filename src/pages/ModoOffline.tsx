@@ -484,7 +484,7 @@ function ConsultaOffline({ registros }: { registros: Record<string, unknown>[] }
         <thead className="sticky top-0 bg-muted/60">
           <tr>
             {colunas.map((c) => (
-              <th key={c} className="px-3 py-2 font-bold tracking-wider uppercase">
+              <th key={c} scope="col" className="px-3 py-2 font-bold tracking-wider uppercase">
                 {c}
               </th>
             ))}
