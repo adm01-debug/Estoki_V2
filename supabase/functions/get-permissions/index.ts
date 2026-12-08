@@ -32,22 +32,29 @@ Deno.serve(async (req) => {
       return erro(req, 401, CODIGOS.VALIDATION_ERROR, "Não autenticado");
     }
 
-    const { data: roles } = await supabase
-      .from("user_roles")
-      .select("role, permissions")
-      .eq("user_id", user.id);
+    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
 
+    // `user_roles` nao tem coluna `permissions`: o select antigo falhava calado e
+    // devolvia lista vazia para todo mundo. As permissoes moram em
+    // `role_permissions` (por papel) -> `permissions.code`.
+    const papeis = (roles ?? []).map((r) => r.role);
     const permissions = new Set<string>();
-    for (const r of roles || []) {
-      for (const p of (r as any).permissions || []) {
-        permissions.add(p);
+    if (papeis.length > 0) {
+      const { data: concedidas } = await supabase
+        .from("role_permissions")
+        .select("granted, permissions(code)")
+        .in("role", papeis)
+        .eq("granted", true);
+      for (const linha of concedidas || []) {
+        const codigo = (linha as { permissions?: { code?: string } | null }).permissions?.code;
+        if (codigo) permissions.add(codigo);
       }
     }
 
     return jsonResponse({
       userId: user.id,
       email: user.email,
-      roles: roles?.map((r) => r.role) || [],
+      roles: papeis,
       permissions: Array.from(permissions),
     });
   } catch (error) {
