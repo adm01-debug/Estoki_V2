@@ -429,14 +429,27 @@ e seguem documentados como registro. Contagem aberta: **40**.
 
 ### V39. Utilitários de lib sem uso (api, cache, healthcheck, encryption, websocket, rateLimit, pdf, print, sanitize, security, analytics, backup, webVitals, transitions)
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (261208):** **RESOLVIDO** · confiança alta
 - **Problema:** Sem importador vivo: api.ts (apiGet/Create/Update genéricos por tabela), cache.ts, healthcheck.ts (checkHealth em posicoes_estoque), encryption.ts (encrypt/decryptData), websocket.ts (wsManager), rateLimit.ts/rateLimiter.ts, pdf.ts, print.ts, sanitize.ts, security.ts (validateCPF/CNPJ), analytics.ts, backup.ts, webVitals.ts (o vivo é web-vitals.ts), transitions/index.ts, index.ts (barrel), stubs crypto.ts/errors.ts/queue.ts/schemas.ts (5 linhas cada exportando objeto vazio).
 - **O que falta:**
   - Dos arquivos apontados, só webVitals.ts e o barrel lib/index.ts foram removidos; os demais 15 continuam mortos
 - **Evidência no HEAD:**
   - src/lib/webVitals.ts foi REMOVIDO — commit 6fe1756 (#263): 're-export morto de ./web-vitals (usado é o web-vitals.ts)'; src/lib/web-vitals.ts continua vivo e com mtime recente
   - src/lib/index.ts (barrel) foi REMOVIDO — commit b8e48ff (#268, 24/11/2026): 'barrels sem importador: ... src/lib/index.ts'
-  - api.ts, cache.ts, healthcheck.ts, encryption.ts, websocket.ts, rateLimit.ts, rateLimiter.ts, pdf.ts, print.ts, sanitize.ts, security.ts, analytics.ts, backup.ts, crypto.ts, errors.ts, queue.ts, schemas.ts — todos ainda existem, grep sem importador externo para qualquer um
+  - ~~api.ts, cache.ts, healthcheck.ts, encryption.ts, websocket.ts, rateLimit.ts, rateLimiter.ts, pdf.ts, print.ts, sanitize.ts, security.ts, analytics.ts, backup.ts, crypto.ts, errors.ts, queue.ts, schemas.ts — todos ainda existem, grep sem importador externo para qualquer um~~
+  - **Fechado em 261208 (PR da limpeza de lib):** varredura nova, arquivo por arquivo, com `grep` por _símbolo_ (não só por caminho de import):
+    - **Vivos, doc estava desatualizada:** `print.ts` (4 importadores: `PrintButton`, `export.ts`, `usePrint`, `use-export`), `sanitize.ts` (`MarkdownEditor`), `analytics.ts` (`RouteErrorBoundary`, `NotFound`, `flowTelemetry`), `transitions/` (`usePageTransition` + `TransitionContext` + `PageTransition` — animação de rota da U-053 está ligada) e `web-vitals.ts`.
+    - **Já não existiam:** `rateLimit.ts`, `rateLimiter.ts`, `security.ts`.
+    - **Removidos por serem código morto comprovado** (0 importadores por caminho e por símbolo; suíte inteira verde depois da remoção):
+      - `api.ts` — CRUD genérico por tabela; o vivo é `src/lib/crud/index.ts` e o cliente Supabase direto.
+      - `cache.ts` — cache TTL em `Map`; vivo é o TanStack Query (`queryClient`/`mutationCache.ts`).
+      - `healthcheck.ts` — `checkHealth` (SELECT 1 em `posicoes_estoque` + `navigator.onLine`); `BackendHealthPage` já mostra saúde real do banco pelas métricas do Postgres.
+      - `encryption.ts` — AES-GCM com chave derivada por `padEnd` no bundle do cliente; cifrar no navegador com chave no próprio bundle não protege nada, e o dado sensível nunca sai do servidor.
+      - `websocket.ts` — `wsManager` próprio; o sistema usa Realtime do Supabase.
+      - `pdf.ts` — gerador jsPDF genérico; os quatro geradores reais são `components/etiquetas/pdfGenerators.ts`, `lib/etiquetasPosicao.ts`, `ImportExport/ExportButton.tsx` e `TrocasDevolucoes.tsx`.
+      - `backup.ts` — backup em `localStorage`; o vivo é a edge `backup-database` + `offlineQueue.ts`.
+      - `crypto.ts`, `errors.ts`, `queue.ts`, `schemas.ts` — stubs de 5 linhas exportando objeto vazio (`// Add ... utilities here`), zero conteúdo a perder.
+    - Verificação: `npx tsc --noEmit` limpo e `npx vitest run` **179 arquivos / 961 testes** verdes sem esses arquivos.
 
 ### V40. barcodeService gera EAN com Math.random; backupService usa bucket 'backups'; analyticsService grava analytics_events — todos mortos
 
