@@ -541,9 +541,12 @@ export const CheckExpirationSchema = z.object({
 });
 
 export const CheckPermissionSchema = z.object({
-  userId: z.string().uuid("userId inválido"),
+  // Opcional: ausente = o próprio chamador. Terceiro só com papel admin.
+  userId: z.string().uuid("userId inválido").optional(),
+  // Código no formato semeado em `permissions.code` (`recurso.acao`).
   permission: z.string().min(1).max(100),
-  resource: z.string().min(1).max(100),
+  // Legado: aceito para `permission` sem recurso ("view" + "estoque").
+  resource: z.string().min(1).max(100).optional(),
 });
 
 export const CompleteJobSchema = z.object({
