@@ -1244,6 +1244,22 @@ const PENDENCIAS = [
       "ilike '%tenant_members%' and not exists (select 1 from public.user_roles where tenant_id is null)",
     dependencias: [["public.tenant_members", "to_regclass('public.tenant_members') is not null"]],
   },
+
+  {
+    // RB-100: concluir_triagem passa a gravar as quantidades e os grupos de reprovacao numa
+    // transacao so. A prova e a assinatura nova (10 parametros) + o corpo derivando
+    // quantidade_conserto -- a assinatura de 8 parametros nao tem nenhum dos dois.
+    arquivo: "20261206235000_RB100_triagem_quantidades_e_grupos.sql",
+    nome: "rb100_triagem_quantidades_grupos",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure(" +
+      "'public.concluir_triagem(uuid,integer,integer,integer,jsonb,boolean,text,text,jsonb,jsonb)')), '') " +
+      "ilike '%quantidade_conserto%'",
+    dependencias: [
+      ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
+      ["public.triagem_reprovacoes", "to_regclass('public.triagem_reprovacoes') is not null"],
+    ],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
