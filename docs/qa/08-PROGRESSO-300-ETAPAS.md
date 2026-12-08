@@ -27,6 +27,7 @@ Reverificado no código atual, etapa por etapa:
 
 - `[x] 009`, `[x] 016`, `[x] 017`, `[x] 035` — PR **#535** (migration de DDL em produção + troca de papel transacional e auditada), conferido no banco: RPC `definir_papel_usuario(uuid, app_role)` e trigger `user_roles_auditoria` existem em producao; apply_rls_helper.cjs removido; UsersPage.tsx:134 chama a RPC.
 - `[x] 029`, `[x] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador) + PR **#574** (esconde o card de passkey em MFASettings: o componente continua no repo para quando webauthn-auth-verify souber verificar a assertion).
+  - **Revisto em 08/12 (PR #770):** `webauthn-auth-verify` já verifica a assertion e `webauthn-auth-options` exige sessão, então a premissa das duas PRs caiu. O card voltou a ser renderizado em `MFASettings.tsx`, `authenticateWithPasskey` voltou ao `useWebAuthn` e `PasskeySettings` ganhou a ação "Verificar com passkey". `grep -rn 'authenticateWithPasskey' src/` agora retorna o hook e o uso na tela.
 
 Saldo: **0 em PR · 0 parciais · 244 pendentes** (as 4 etapas antes marcadas `[~]` — 042, 043, 048, 057 — foram conferidas em producao: policy `Operators can update own open triage`, trigger `user_roles_exige_admin`, `responsavel_id` gravado em criarRomaneio e `src/lib/erroPermissao.ts` publicados), contra 298 pendentes antes da auditoria.
 

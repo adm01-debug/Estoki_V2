@@ -722,6 +722,8 @@ verificação. Uma linha por etapa, nada mais.
 **Precisa de aprovação humana antes do merge:** nao  
 **Como verificar:** `grep -rn 'authenticateWithPasskey' src/` não deve retornar nada. `grep -rn 'PasskeySettings' src/` deve retornar apenas a definição do componente, sem nenhum uso em página. `npx tsc --noEmit` deve passar sem erro. `npx vitest run src/` deve continuar verde. Se uma chave nova de i18n foi criada, `npm run i18n:check` deve passar.
 
+**Revisão de 08/12 — etapa revertida em parte:** a premissa ("o login por passkey não existe") não vale mais. `supabase/functions/webauthn-auth-verify/index.ts` verifica a assertion de verdade (assinatura sobre `authenticatorData + SHA256(clientDataJSON)`, via `verifyAuthenticationCredential` de `_shared/webauthn.ts`) e atualiza `counter`/`last_used_at`; `webauthn-auth-options` exige sessão (`usuarioDaSessao`) e casa o e-mail com `profiles.id`. Com isso: `MFASettings.tsx` voltou a renderizar `<PasskeySettings />`, `useWebAuthn` voltou a exportar `authenticateWithPasskey` e `PasskeySettings` ganhou o botão "Verificar com passkey" (valida o segundo fator neste dispositivo). Passkey segue como **segundo fator** — não é login sem senha.
+
 **Checklist de conclusão:**
 
 - [ ] mudança aplicada só nos arquivos listados

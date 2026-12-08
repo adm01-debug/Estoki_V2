@@ -15,6 +15,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { useWebAuthn } from "@/hooks/useWebAuthn";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -35,6 +37,7 @@ export default function PasskeySettings() {
     checkSupport,
     fetchPasskeys,
     registerPasskey,
+    authenticateWithPasskey,
     deletePasskey,
   } = useWebAuthn();
 
@@ -58,6 +61,17 @@ export default function PasskeySettings() {
   const handleDelete = async (id: string) => {
     await deletePasskey(id);
     setDeleteConfirm(null);
+  };
+
+  const handleVerify = async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user?.email) {
+      toast.error("É preciso estar logado com e-mail para verificar a passkey");
+      return;
+    }
+    await authenticateWithPasskey(user.email);
   };
 
   const getDeviceIcon = (name: string) => {
@@ -190,6 +204,30 @@ export default function PasskeySettings() {
         </div>
       </CardHeader>
       <CardContent>
+        {passkeys.length > 0 && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/30 p-3">
+            <div>
+              <p className="text-sm font-medium">Validar este dispositivo</p>
+              <p className="text-xs text-muted-foreground">
+                Confirma com a biometria do aparelho que a passkey registrada aqui pertence a você
+                (segundo fator).
+              </p>
+            </div>
+            <Button size="sm" variant="outline" onClick={handleVerify} disabled={loading}>
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Verificando...
+                </>
+              ) : (
+                <>
+                  <Fingerprint className="mr-2 h-4 w-4" />
+                  Verificar com passkey
+                </>
+              )}
+            </Button>
+          </div>
+        )}
         {passkeys.length === 0 ? (
           <div className="py-8 text-center">
             <Fingerprint className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
