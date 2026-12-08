@@ -185,7 +185,7 @@ Desde 20/11, **181 itens foram resolvidos** e **40 regrediram**. A lista está e
 | [Feature flags mortas](varredura/feature-flag-desligada-ou-morta.md)                                          | 1         | 6                       |
 | [Tabelas sem RLS, policy ou GRANT](varredura/tabela-sem-rls-ou-policy.md)                                     | 6         | 3                       |
 | [Edge Functions que chamam RPC inexistente](varredura/edge-function-rpc-inexistente.md)                       | 6         | 2                       |
-| [TODO e FIXME funcionais](varredura/todo-fixme-funcional.md)                                                  | 6         | 1                       |
+| [TODO e FIXME funcionais](varredura/todo-fixme-funcional.md)                                                  | 0         | 7                       |
 
 Itens prontos, para conferência da cobertura: [implementados.md](implementados.md).
 

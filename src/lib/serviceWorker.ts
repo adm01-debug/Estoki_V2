@@ -1,15 +1,31 @@
 /// <reference lib="webworker" />
 
-declare const self: ServiceWorkerGlobalScope;
+/**
+ * Complemento do service worker gerado pelo `vite-plugin-pwa` (workbox).
+ *
+ * O `/sw.js` publicado e o do workbox; este arquivo e injetado nele via
+ * `workbox.importScripts` (ver vite.config.ts). Traz o que o workbox nao cobre:
+ * fila de operacoes offline (`sync-offline-data`) e o fallback `/offline.html`.
+ * A fila vem do espelho em IndexedDB (`src/lib/filaOfflineIdb.ts`) porque o
+ * service worker nao tem acesso ao `localStorage` da pagina.
+ *
+ * Nao registrar diretamente: o registro fica em `src/lib/register-sw.ts`.
+ */
+import {
+  gravarFilaOffline,
+  lerFilaOffline,
+  type ContextoAuthFilaOffline,
+  type OperacaoFilaOffline,
+  type SnapshotFilaOffline,
+} from "@/lib/filaOfflineIdb";
+
+declare const self: ServiceWorkerGlobalScope & {
+  importScripts?: (...urls: string[]) => void;
+};
 
 const CACHE_NAME = "estoki-wms-v1";
-const STATIC_ASSETS = ["/", "/index.html", "/manifest.json"];
 
-const CACHE_STRATEGIES = {
-  static: "cache-first",
-  api: "network-first",
-  images: "cache-first",
-};
+const STATIC_ASSETS = ["/", "/index.html", "/manifest.json"];
 
 // Install
 self.addEventListener("install", (event) => {
@@ -63,6 +79,11 @@ async function cacheFirst(request: Request): Promise<Response> {
     }
     return response;
   } catch {
+    // Navegacao que falhou: entrega a pagina offline em vez de texto puro.
+    if (request.mode === "navigate") {
+      const offline = await caches.match("/offline.html");
+      if (offline) return offline;
+    }
     return new Response("Offline", { status: 503 });
   }
 }
@@ -128,8 +149,61 @@ self.addEventListener("sync", ((event: SyncEvent) => {
   }
 }) as EventListener);
 
+/**
+ * Reenvia ao Supabase as operacoes que o app enfileirou enquanto estava
+ * offline. O `sync` acorda o SW mesmo com a aba fechada — por isso a fila e o
+ * contexto de auth vem do espelho em IndexedDB, nao do `localStorage`.
+ * O que falhar continua na fila e a pagina reenvia de novo depois.
+ */
 async function syncOfflineData(): Promise<void> {
-  // Implement offline data sync logic
+  let snapshot: SnapshotFilaOffline;
+  try {
+    snapshot = await lerFilaOffline();
+  } catch {
+    return;
+  }
+  if (snapshot.ops.length === 0) return;
+
+  const pendentes = await reenviarFila(snapshot.ops, snapshot.auth);
+  try {
+    await gravarFilaOffline(pendentes, snapshot.auth);
+  } catch {
+    /* quota/IDB indisponivel: a fila do app continua valendo */
+  }
+}
+
+async function reenviarFila(
+  ops: OperacaoFilaOffline[],
+  auth: ContextoAuthFilaOffline | null
+): Promise<OperacaoFilaOffline[]> {
+  // Sem token nao da para autenticar: devolve tudo intacto e a pagina reenvia.
+  if (!auth || !auth.token || !auth.url) return ops;
+
+  const restBase = `${auth.url.replace(/\/$/, "")}/rest/v1`;
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    apikey: auth.anon,
+    Authorization: `Bearer ${auth.token}`,
+    Prefer: "return=minimal",
+  };
+
+  const pendentes: OperacaoFilaOffline[] = [];
+  for (const op of ops) {
+    try {
+      const idLinha = String(op.data?.id ?? "");
+      const sufixo = op.type === "insert" || !idLinha ? "" : `?id=eq.${idLinha}`;
+      const metodo = op.type === "insert" || !idLinha ? "POST" : "PATCH";
+      const resposta = await fetch(`${restBase}/${op.table}${sufixo}`, {
+        method: metodo,
+        headers,
+        body: JSON.stringify(op.data),
+      });
+      if (!resposta.ok) pendentes.push(op);
+    } catch {
+      pendentes.push(op);
+    }
+  }
+  return pendentes;
 }
 
 export {};

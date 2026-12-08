@@ -1484,6 +1484,16 @@ const PENDENCIAS = [
       ["public.lotes", "to_regclass('public.lotes') is not null"],
     ],
   },
+  {
+    // F725: codigos de recuperacao de MFA. As tres RPC SECURITY DEFINER sobre auth.mfa_factors.
+    arquivo: "20261207290000_F725_mfa_codigos_backup.sql",
+    nome: "f725_mfa_codigos_backup",
+    aplicado:
+      "(select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname in ('mfa_codigos_backup_contar'," +
+      "'mfa_backup_codigos_gravar','mfa_backup_codigo_consumir')) = 3",
+    dependencias: [],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias

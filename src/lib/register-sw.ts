@@ -88,6 +88,30 @@ export async function registerServiceWorker(): Promise<ServiceWorkerRegistration
   }
 }
 
+/**
+ * Pede ao navegador para acordar o service worker (`sync-offline-data`) quando
+ * a conexao voltar — inclusive com a aba fechada. Sem este registro o handler
+ * de `sync` em src/lib/serviceWorker.ts nunca dispara.
+ * Navegador sem Background Sync (Safari/Firefox) devolve false: ali o reenvio
+ * continua sendo o da pagina (src/hooks/useOfflineCache.ts), ao voltar online.
+ */
+export async function pedirSyncFilaOffline(): Promise<boolean> {
+  if (!("serviceWorker" in navigator)) return false;
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    const syncManager = (
+      registration as ServiceWorkerRegistration & {
+        sync?: { register: (tag: string) => Promise<void> };
+      }
+    ).sync;
+    if (!syncManager) return false;
+    await syncManager.register("sync-offline-data");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function unregisterServiceWorker(): Promise<boolean> {
   if (!("serviceWorker" in navigator)) return false;
 

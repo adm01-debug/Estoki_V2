@@ -7,6 +7,54 @@ import { VitePWA } from "vite-plugin-pwa";
 import { visualizer } from "rollup-plugin-visualizer";
 
 /**
+ * Emite o complemento do service worker como `dist/sw-extra.js`.
+ * O `/sw.js` publicado continua sendo o do workbox (vite-plugin-pwa); este
+ * bundle entra nele por `workbox.importScripts`, que é o caminho suportado
+ * para código de service worker próprio. É um bundle separado e IIFE porque o
+ * script do SW é clássico e roda no escopo global do worker.
+ */
+function swExtraPlugin(): PluginOption {
+  return {
+    name: "estoki-sw-extra",
+    apply: "build",
+    enforce: "post",
+    async buildStart() {
+      const { build } = await import("vite");
+      const resultado = await build({
+        configFile: false,
+        logLevel: "silent",
+        define: {
+          "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(process.env.VITE_SUPABASE_URL ?? ""),
+        },
+        resolve: {
+          alias: { "@": path.resolve(__dirname, "src") },
+        },
+        build: {
+          write: false,
+          minify: "esbuild",
+          target: "es2020",
+          lib: {
+            entry: path.resolve(__dirname, "src/lib/serviceWorker.ts"),
+            formats: ["iife"],
+            name: "EstokiSwExtra",
+            fileName: () => "sw-extra.js",
+          },
+        },
+      });
+      const saida = Array.isArray(resultado) ? resultado[0] : resultado;
+      const bundler = saida as {
+        output: Array<{ type: string; fileName: string; code?: string; source?: unknown }>;
+      };
+      for (const arquivo of bundler.output) {
+        if (arquivo.type === "chunk" && arquivo.code) {
+          this.emitFile({ type: "asset", fileName: "sw-extra.js", source: arquivo.code });
+        }
+      }
+    },
+  };
+}
+
+/**
  * Carrega o plugin do Sentry só quando SENTRY_AUTH_TOKEN + org/project
  * estão presentes no ambiente de build (produção/CI). Isso mantém o dev
  * local rápido e evita erro em builds sem credenciais.
@@ -68,6 +116,9 @@ export default defineConfig(async ({ mode, command }) => {
       react(),
       mode === "development" && componentTagger(),
       sentryPlugin,
+      // Roda depois do build: o bundle da entrada `serviceWorker` (abaixo) já
+      // existe para copiar como sw-extra.js.
+      swExtraPlugin(),
       process.env.ANALYZE === "true" &&
         visualizer({
           filename: "dist/stats.html",
@@ -103,6 +154,10 @@ export default defineConfig(async ({ mode, command }) => {
               "**/assets/vendor-recharts*",
               "**/assets/useScanner*",
             ],
+            // Complemento do SW (fila offline + fallback /offline.html). O workbox
+            // emite /sw.js; este arquivo entra por importScripts, que e como o
+            // vite-plugin-pwa expoe codigo de service worker proprio.
+            importScripts: ["sw-extra.js"],
             cleanupOutdatedCaches: true,
             clientsClaim: true,
             skipWaiting: false,
