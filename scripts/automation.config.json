@@ -556,6 +556,14 @@
       "reason": "Probe manual de producao: lista so os NOMES das variaveis de ambiente das edge functions (nunca valores) e falha quando WEBAUTHN_RP_ID/WEBAUTHN_ORIGINS faltam. Chamado por .github/workflows/diag-producao.yml (alvo=edges). O dispatcher nao executa esta operacao."
     },
     {
+      "id": "legacy-7a41fkperfis0001",
+      "kind": "legacy",
+      "files": ["scripts/diag/probe-fk-perfis.sh"],
+      "manual": ["bash", "scripts/diag/probe-fk-perfis.sh"],
+      "triggers": ["manual"],
+      "reason": "Probe manual de producao (somente leitura): relacoes que apontam para public.profiles/auth.users, a regra de exclusao de cada uma e se algum profile ficou sem usuario no auth. Chamado por .github/workflows/diag-producao.yml (alvo=fk). O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-00c707c55af1e13f",
       "kind": "legacy",
       "files": ["scripts/edge/provar-cors.sh"],
