@@ -1592,8 +1592,57 @@ function migrationsSemEntrada() {
     .sort();
 }
 
+/**
+ * Detalha as colunas `tenant_id` que ainda aceitam nulo: a migration
+ * 20261127090000_SEC_tenant_isolation_endurecer.sql pula essas tabelas e depois aborta a
+ * transacao inteira na prova. Sem isto o erro so diz o nome da tabela, nao quantas linhas
+ * estao sem unidade nem de quando sao -- e decidir backfill no escuro apaga dado.
+ */
+async function diagnosticoTenantNulo() {
+  const resposta = await chamarApi("/database/query/read-only", {
+    method: "POST",
+    body: JSON.stringify({ query: sqlTenantNulo() }),
+  });
+  const tabelas = linhas(resposta);
+  if (!tabelas.length) {
+    console.log("coluna tenant_id nullable: nenhuma linha sem unidade");
+    return;
+  }
+  console.log(`tabela(s) com linha sem tenant (${tabelas.length}):`);
+  for (const t of tabelas) {
+    console.log(
+      `  ${t.tabela}: ${t.nulos} sem unidade de ${t.total}` +
+        (t.primeira ? ` | mais antiga ${t.primeira}` : ""),
+    );
+  }
+}
+
+function sqlTenantNulo() {
+  return `select t.tabela, t.total, t.nulos, t.primeira
+from (
+  select 'alertas_historico' as tabela,
+         count(*)::bigint as total,
+         count(*) filter (where tenant_id is null)::bigint as nulos,
+         min(created_at) filter (where tenant_id is null)::text as primeira
+  from public.alertas_historico
+  union all
+  select 'posicao_status_log', count(*), count(*) filter (where tenant_id is null), min(created_at)::text
+  from public.posicao_status_log
+  union all
+  select 'reorder_suggestions', count(*), count(*) filter (where tenant_id is null), min(created_at)::text
+  from public.reorder_suggestions
+  union all
+  select 'audit_log', count(*), count(*) filter (where tenant_id is null), min(created_at)::text
+  from public.audit_log
+) t where t.nulos > 0 order by t.tabela`;
+}
+
 async function main() {
   if (!TOKEN) throw new Error("sem SUPABASE_ACCESS_TOKEN: nada foi lido nem aplicado");
+  if (MODO === "diagnostico") {
+    await diagnosticoTenantNulo();
+    return;
+  }
 
   // Falha ruidosa antes de tocar no banco: cobertura incompleta = DDL mergeada que nunca sobe.
   const semEntrada = migrationsSemEntrada();
