@@ -12,6 +12,7 @@ type StatusEntrega = Database["public"]["Enums"]["status_entrega"];
 type StatusCiclo = Database["public"]["Enums"]["status_ciclo_inventario"];
 type StatusContagem = Database["public"]["Enums"]["status_contagem"];
 type StatusAlerta = Database["public"]["Enums"]["status_alerta"];
+type StatusRomaneio = Database["public"]["Enums"]["status_romaneio"];
 
 // ── Transition maps ───────────────────────────────────────
 const loteTransitions: Record<StatusRecebimento, readonly StatusRecebimento[]> = {
@@ -66,6 +67,15 @@ const contagemTransitions: Record<StatusContagem, readonly StatusContagem[]> = {
   divergencia: ["em_andamento", "concluido"],
 };
 
+const romaneioTransitions: Record<StatusRomaneio, readonly StatusRomaneio[]> = {
+  rascunho: ["confirmado", "em_transito", "cancelado"],
+  confirmado: ["em_transito", "cancelado"],
+  em_transito: ["entregue", "parcial", "cancelado"],
+  entregue: [],
+  parcial: ["em_transito", "entregue", "cancelado"],
+  cancelado: [],
+};
+
 const alertaTransitions: Record<StatusAlerta, readonly StatusAlerta[]> = {
   ativo: ["reconhecido", "resolvido", "ignorado"],
   reconhecido: ["resolvido", "ignorado"],
@@ -74,7 +84,8 @@ const alertaTransitions: Record<StatusAlerta, readonly StatusAlerta[]> = {
 };
 
 // ── Entity registry ────────────────────────────────────────
-type EntityType = "lote" | "tarefa" | "onda" | "entrega" | "ciclo" | "contagem" | "alerta";
+type EntityType =
+  "lote" | "tarefa" | "onda" | "entrega" | "romaneio" | "ciclo" | "contagem" | "alerta";
 
 type StatusOf<E extends EntityType> = E extends "lote"
   ? StatusRecebimento
@@ -84,19 +95,22 @@ type StatusOf<E extends EntityType> = E extends "lote"
       ? StatusOnda
       : E extends "entrega"
         ? StatusEntrega
-        : E extends "ciclo"
-          ? StatusCiclo
-          : E extends "contagem"
-            ? StatusContagem
-            : E extends "alerta"
-              ? StatusAlerta
-              : never;
+        : E extends "romaneio"
+          ? StatusRomaneio
+          : E extends "ciclo"
+            ? StatusCiclo
+            : E extends "contagem"
+              ? StatusContagem
+              : E extends "alerta"
+                ? StatusAlerta
+                : never;
 
 const transitionMaps: Record<EntityType, Record<string, readonly string[]>> = {
   lote: loteTransitions,
   tarefa: tarefaTransitions,
   onda: ondaTransitions,
   entrega: entregaTransitions,
+  romaneio: romaneioTransitions,
   ciclo: cicloTransitions,
   contagem: contagemTransitions,
   alerta: alertaTransitions,
