@@ -345,8 +345,8 @@ COMMENT ON FUNCTION public.repescar_triagem(uuid) IS
   'RB-100: abre a repescagem das pecas reprovadas (no maximo 4 por cadeia).';
 
 REVOKE ALL ON FUNCTION public.triagem_evento_ok(uuid) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.concluir_triagem(uuid, integer, integer, integer, jsonb, boolean, text, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.concluir_triagem(uuid, integer, integer, integer, jsonb, boolean, text, text, jsonb, jsonb) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.repescar_triagem(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.triagem_evento_ok(uuid) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.concluir_triagem(uuid, integer, integer, integer, jsonb, boolean, text, text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.concluir_triagem(uuid, integer, integer, integer, jsonb, boolean, text, text, jsonb, jsonb) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.repescar_triagem(uuid) TO authenticated, service_role;
