@@ -415,6 +415,12 @@ e seguem documentados como registro. Contagem aberta: **40**.
   permissão de notificação, o que não deve acontecer no arranque — o bootstrap canônico é o do `main.tsx`.
   `lib/env.ts`, `lib/logger.ts` e `lib/supabase.ts` seguem sem importador (duplicatas do módulo vivo).
 
+- **Revisto em 08/12 (PR logger-PII):** `src/lib/logger.ts` foi **consolidado e removido** - a mascara de PII
+  (`password`, `senha`, `token`, `secret`, `apikey`, `cpf`, `cnpj`, `authorization`, `cookie`, `session`) e a
+  serializacao de `Error` foram portadas para `src/utils/logger.ts`, que e o logger vivo. Antes, o logger vivo
+  fazia `JSON.stringify(metadata)` cru: qualquer `logger.info({ token })` ia para o console e para o breadcrumb do
+  Sentry. `src/lib/supabase.ts` (re-export de 4 linhas, 0 importadores) tambem removido; `lib/env.ts` e
+  `lib/queryClient.ts` ja tinham saido na #774.
 ### V37. Inventário cíclico: contagem, finalização e exclusão sem tela
 
 - **Hoje (37217c6):** **PARCIAL** · confiança alta
