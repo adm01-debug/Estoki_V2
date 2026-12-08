@@ -2,6 +2,15 @@ import { OndasCharts } from "@/components/charts/WMSModuleCharts";
 import { SEO } from "@/components/common/SEO";
 import { exportRowsToCSV } from "@/lib/export";
 import { NovoOndaDialog } from "@/components/ondas/NovoOndaDialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { invokeFn } from "@/lib/edge/invoke";
+import { useTranslation } from "react-i18next";
 import { Download } from "lucide-react";
 import { useState, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -37,10 +46,34 @@ import {
   X,
   ListChecks,
   Loader2,
+  Route,
+  Wand2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+
+interface ItemDaRota {
+  sequencia: number;
+  endereco: string;
+  quantidade: number;
+  sem_endereco: boolean;
+}
+
+interface RespostaOtimizacao {
+  success: boolean;
+  resumo: string;
+  sem_endereco: number;
+  sequence: ItemDaRota[];
+  optimization: { improvement_pct: number };
+}
+
+interface RespostaPlanejamento {
+  success: boolean;
+  ondas_criadas: number;
+  tarefas_alocadas?: number;
+  mensagem?: string;
+}
 
 const statusConfig: Record<
   string,
@@ -94,6 +127,15 @@ async function fetchOndas() {
 export default function OndasPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("todos");
+  const [planejando, setPlanejando] = useState(false);
+  const [otimizandoId, setOtimizandoId] = useState<string | null>(null);
+  const [rotaDialog, setRotaDialog] = useState<{
+    codigo: string;
+    itens: ItemDaRota[];
+    ganhoPct: number;
+    semEndereco: number;
+  } | null>(null);
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const {
@@ -224,6 +266,47 @@ export default function OndasPage() {
       reloadOndas();
     } catch {
       toast.error("Erro ao cancelar onda");
+    }
+  };
+
+  const handlePlanejarOndas = async () => {
+    setPlanejando(true);
+    try {
+      const res = await invokeFn<Record<string, unknown>, RespostaPlanejamento>("wave-planning", {
+        max_tarefas_por_onda: 20,
+      });
+      if (res.ondas_criadas > 0) {
+        toast.success(t("ondas.planejar.sucesso", { ondas: res.ondas_criadas }), {
+          description: t("ondas.planejar.sucessoDesc", { tarefas: res.tarefas_alocadas ?? 0 }),
+        });
+        reloadOndas();
+      } else {
+        toast.info(t("ondas.planejar.vazio"));
+      }
+    } catch {
+      toast.error(t("ondas.planejar.erro"));
+    } finally {
+      setPlanejando(false);
+    }
+  };
+
+  const handleOtimizarRota = async (id: string, codigo: string) => {
+    setOtimizandoId(id);
+    try {
+      const res = await invokeFn<Record<string, unknown>, RespostaOtimizacao>("wave-optimize", {
+        wave_id: id,
+      });
+      setRotaDialog({
+        codigo,
+        itens: res.sequence ?? [],
+        ganhoPct: res.optimization?.improvement_pct ?? 0,
+        semEndereco: res.sem_endereco ?? 0,
+      });
+      reloadOndas();
+    } catch {
+      toast.error(t("ondas.otimizar.erro"));
+    } finally {
+      setOtimizandoId(null);
     }
   };
 
@@ -377,6 +460,21 @@ export default function OndasPage() {
                   ))}
                 </SelectContent>
               </Select>
+              <Button
+                variant="outline"
+                onClick={handlePlanejarOndas}
+                disabled={planejando}
+                className="gap-2"
+              >
+                {planejando ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Wand2 className="h-4 w-4" />
+                )}
+                <span className="sr-only sm:not-sr-only sm:inline">
+                  {planejando ? t("ondas.planejar.carregando") : t("ondas.planejar.botao")}
+                </span>
+              </Button>
             </div>
 
             {/* Waves List */}
@@ -440,6 +538,22 @@ export default function OndasPage() {
                                 </div>
                               </div>
                               <div className="flex flex-wrap gap-2">
+                                {(onda.status === "pendente" || onda.status === "em_andamento") && (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="gap-1"
+                                    disabled={otimizandoId === onda.id || !onda.total_tarefas}
+                                    onClick={() => handleOtimizarRota(onda.id, onda.codigo)}
+                                  >
+                                    {otimizandoId === onda.id ? (
+                                      <Loader2 className="h-3 w-3 animate-spin" />
+                                    ) : (
+                                      <Route className="h-3 w-3" />
+                                    )}
+                                    {t("ondas.otimizar.botao")}
+                                  </Button>
+                                )}
                                 {onda.status === "pendente" && (
                                   <Button
                                     size="sm"
@@ -505,6 +619,47 @@ export default function OndasPage() {
             </div>
           </div>
         </PageTransition>
+        <Dialog
+          open={rotaDialog !== null}
+          onOpenChange={(aberto) => !aberto && setRotaDialog(null)}
+        >
+          <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>
+                {t("ondas.otimizar.titulo")} {rotaDialog?.codigo}
+              </DialogTitle>
+              <DialogDescription>{t("ondas.otimizar.descricao")}</DialogDescription>
+            </DialogHeader>
+            {rotaDialog && (
+              <div className="space-y-3">
+                <p className="text-sm">
+                  {rotaDialog.ganhoPct > 0
+                    ? t("ondas.otimizar.ganho", { pct: rotaDialog.ganhoPct })
+                    : t("ondas.otimizar.semGanho")}
+                </p>
+                <ol className="space-y-1">
+                  {rotaDialog.itens.map((item) => (
+                    <li
+                      key={`${item.sequencia}-${item.endereco}`}
+                      className="flex items-center justify-between rounded-md border px-3 py-1.5 text-sm"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Badge variant="outline">{item.sequencia}</Badge>
+                        {item.endereco}
+                      </span>
+                      <span className="text-muted-foreground">
+                        {t("ondas.otimizar.quantidade", { qtd: item.quantidade })}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+                {rotaDialog.semEndereco > 0 && (
+                  <p className="text-xs text-muted-foreground">{t("ondas.otimizar.semEndereco")}</p>
+                )}
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </AppLayout>
     </>
   );

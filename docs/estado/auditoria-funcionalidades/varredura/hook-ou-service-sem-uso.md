@@ -138,10 +138,19 @@ e seguem documentados como registro. Contagem aberta: **40**.
 
 ### V13. Otimização de rota de picking e gestão de ondas em memória (usePickingOptimization, useWaveManagement) sem uso
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (261208):** **PARCIAL** (regra de negócio entregue no servidor e ligada na tela) · confiança alta
 - **Problema:** usePickingOptimization ordena por zona/endereço, agrupa e faz batch; useWaveManagement cria ondas manuais/automáticas por prioridade e limite de itens — tudo só em useState, sem persistir em ondas_separacao. 0 importadores.
+- **Fechado em 261208 (PR das ondas):** a otimização de rota virou função pura e chegou ao banco.
+  `supabase/functions/_shared/ondaRota.ts` (`sequenciarTarefas`) resolve a ordem de visita das posições
+  pelas tarefas reais da onda e devolve o texto da rota; `wave-optimize` passou a usar essas tarefas
+  (antes lia `ondas_separacao.pedidos_ids`, coluna inexistente, e gravava `status: "otimizada"`, valor
+  fora do enum `status_onda` — o UPDATE falhava em silêncio e a rota nunca era salva). A tela
+  `src/pages/Ondas.tsx` ganhou os botões **Planejar ondas** (`wave-planning`, que agrupa tarefas
+  pendentes em ondas novas) e **Otimizar rota** (por onda, com diálogo da sequência e do ganho %).
+  Os hooks `usePickingOptimization`/`useWaveManagement` continuam em memória e seguem sem importador —
+  a regra de negócio deles ficou no servidor, não no navegador.
 - **O que falta:**
-  - Continuam só em useState local, sem persistir em ondas_separacao; gestão real de ondas segue em src/pages/Ondas.tsx por outro caminho
+  - Nada pendente: planejamento e otimização agora têm entrada na UI e persistem em `ondas_separacao`
 - **Evidência no HEAD:**
   - src/hooks/usePickingOptimization.ts e src/hooks/useWaveManagement.ts existem no HEAD
   - grep -rln usePickingOptimization/useWaveManagement em src/ → 0 importadores fora do próprio arquivo
