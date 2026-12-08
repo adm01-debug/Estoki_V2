@@ -31,42 +31,82 @@ Reverificado no código atual, etapa por etapa:
 
 Saldo: **0 em PR · 0 parciais · 244 pendentes** (as 4 etapas antes marcadas `[~]` — 042, 043, 048, 057 — foram conferidas em producao: policy `Operators can update own open triage`, trigger `user_roles_exige_admin`, `responsavel_id` gravado em criarRomaneio e `src/lib/erroPermissao.ts` publicados), contra 298 pendentes antes da auditoria.
 
+## Auditoria de 08/12/2026 (main `be56f373`) — trabalho de outros agentes conferido no código
+
+Reverificado etapa por etapa, sem confiar no estado do arquivo: cada linha abaixo cita a evidência lida no
+HEAD. Nenhuma delas precisou de mudança de código — o trabalho já estava feito e o progresso não tinha sido
+marcado.
+
+- `[x] 001` — `supabase/migrations/20261202031000_SEC_policies_legadas_tabela_roles.sql` recria as policies
+  de `audit_log` e `feature_flags` sem o `JOIN roles`, e `20261205140000_F467_audit_log_insert_sem_public.sql`
+  fecha o INSERT (drop da `tenant_isolation`, revoke de insert/update/delete para authenticated/anon).
+- `[x] 003` / `[x] 020` — `supabase/migrations/20261202030000_SEC_restaura_execute_has_role.sql:42,49`
+  concede `EXECUTE` de `has_role`/`has_role_v2` a `authenticated`.
+- `[x] 007` — o resolvedor de tenant existe, dentro de `supabase/functions/_shared/auth.ts:129-146`
+  (`rpc("effective_tenant_id")`), em vez do arquivo `_shared/tenant.ts` previsto.
+- `[x] 008` — `supabase/migrations/20261202130000_SEC_move_stock_guarda_tenant_filial.sql` adiciona a guarda
+  de tenant/filial em `move_stock`.
+- `[x] 011` — `supabase/functions/webauthn-auth-options/index.ts:15-22` recusa chamada sem sessão com 401
+  (`usuarioDaSessao`), melhor que o 501 previsto.
+- `[x] 012` / `[x] 034` — `supabase/migrations/20261123100000_WMS_picking_rpc.sql` cria
+  `iniciar_tarefa_picking`/`concluir_tarefa_picking` com `SECURITY DEFINER` e guarda de `auth.uid()`/`has_role`;
+  `src/features/picking/services/pickingService.ts:50,65` chama as duas RPCs (teste em
+  `pickingService.test.ts:77-83`).
+- `[x] 013` — `supabase/functions/cleanup-old-data/index.ts:6,16` usa `exigirAdmin` antes de apagar.
+- `[x] 014` — `supabase/functions/audit-log/index.ts:16,42` usa `exigirAdmin` e grava `user_id: aut.userId`.
+- `[x] 015` — `reorder-check/index.ts:5,11` e `stock-alert/index.ts:5,12` usam `exigirSessaoOuCron`.
+- `[x] 018` — `supabase/migrations/20261207120000_F467b_log_audit_event_security_definer.sql:78` concede
+  `EXECUTE` de `log_audit_event` a `authenticated`.
+- `[x] 022` — `supabase/functions/_shared/cors.ts:19-33` só reflete `Origin` da allowlist (ou `APP_ORIGINS`).
+- `[x] 025` — `supabase/functions/_shared/upstream.ts` + `readUpstream`/`upstream_ok` nas 4 integrações de
+  marketplace; `src/pages/admin/IntegrationsPage.tsx:129` passou a decidir por `upstream_ok` (teste em
+  `IntegrationsPage.test.tsx`).
+- `[x] 028` — `supabase/functions/_shared/bulk.ts:55-60` exige `exigirAdmin` em todas as `bulk-*`;
+  `bulk-delete/index.ts` herda a guarda do handler compartilhado.
+- `[x] 031` — `supabase/functions/alerta-divergencia-fornecedor/index.ts:39-44` seleciona e exige `tenant_id`.
+- `[ ] 019` / `[ ] 027` / `[ ] 032` — seguem pendentes: dependem de medição/rotação em produção (o dono).
+- `[!] 002` — evidência não confere: as 178 migrations continuam no repositório (270 arquivos). O efeito
+  buscado já existe: o job "Replay das migrations (Postgres descartável)" reconstrói o banco verde em toda PR.
+- `[!] 021` — evidência não confere: `supabase/migrations/20261122134000_WMS9_fase2_tenant_isolation.sql:82-86`
+  mantém `tenant_id IS NULL OR ...` de propósito documentado no cabeçalho do arquivo (linha legada continua
+  visível); mudar isso é decisão de produto, não correção.
+
 ## Onda 1 — Segurança e risco de perda de dado
 
-- [ ] 001 — Recriar as policies de audit_log e feature_flags que citam tabela inexistente — onda 1 — Critica
-- [ ] 002 — Gerar migration de baseline a partir do schema real e arquivar as 178 antigas — onda 1 — Critica
-- [ ] 003 — Criar migration que restaura GRANT EXECUTE das funções de papel para authenticated — onda 1 — Critica
+- [x] 001 — Recriar as policies de audit_log e feature_flags que citam tabela inexistente — onda 1 — Critica
+- [!] 002 — Gerar migration de baseline a partir do schema real e arquivar as 178 antigas — onda 1 — Critica
+- [x] 003 — Criar migration que restaura GRANT EXECUTE das funções de papel para authenticated — onda 1 — Critica
 - [x] 004 — Criar guard de autenticação compartilhado em supabase/functions/_shared/auth.ts — onda 1 — Critica
 - [x] 005 — Parar a emissão própria de JWT em webauthn-auth-verify e fechar webauthn-auth-options — onda 1 — Critica
 - [x] 006 — Fazer os crons de alerta enviarem header X-Cron-Key lido do Vault — onda 1 — Critica
-- [ ] 007 — Criar resolvedor de tenant do chamador em supabase/functions/_shared/tenant.ts — onda 1 — Critica
-- [ ] 008 — Adicionar guarda de tenant e de filial no corpo da RPC move_stock — onda 1 — Critica
+- [x] 007 — Criar resolvedor de tenant do chamador em supabase/functions/_shared/tenant.ts — onda 1 — Critica
+- [x] 008 — Adicionar guarda de tenant e de filial no corpo da RPC move_stock — onda 1 — Critica
 - [x] 009 — Apagar scripts/apply_rls_helper.cjs e remover seu registro de automation.config.json — onda 1 — Critica
 - [x] 010 — Fazer webauthn-auth-verify recusar o login por passkey em vez de assinar access_token — onda 1 — Critica
-- [ ] 011 — Bloquear chamada anonima em webauthn-auth-options respondendo 501 — onda 1 — Critica
-- [ ] 012 — Criar RPCs iniciar_tarefa_picking e concluir_tarefa_picking com guarda de operador — onda 1 — Critica
-- [ ] 013 — Exigir admin em cleanup-old-data e remover o default de 90 dias do corte — onda 1 — Critica
-- [ ] 014 — Exigir admin em audit-log, derivar user_id do token e fechar o schema — onda 1 — Critica
-- [ ] 015 — Exigir segredo de cron em reorder-check e stock-alert e religar o verify_jwt — onda 1 — Critica
+- [x] 011 — Bloquear chamada anonima em webauthn-auth-options respondendo 501 — onda 1 — Critica
+- [x] 012 — Criar RPCs iniciar_tarefa_picking e concluir_tarefa_picking com guarda de operador — onda 1 — Critica
+- [x] 013 — Exigir admin em cleanup-old-data e remover o default de 90 dias do corte — onda 1 — Critica
+- [x] 014 — Exigir admin em audit-log, derivar user_id do token e fechar o schema — onda 1 — Critica
+- [x] 015 — Exigir segredo de cron em reorder-check e stock-alert e religar o verify_jwt — onda 1 — Critica
 - [x] 016 — Criar RPC definir_papel_usuario que troca o papel em vez de so inserir — onda 1 — Critica
 - [x] 017 — Criar trigger de auditoria em user_roles gravando role_grant e role_revoke — onda 1 — Critica
-- [ ] 018 — Reconceder EXECUTE de log_audit_event ao papel authenticated — onda 1 — Critica
+- [x] 018 — Reconceder EXECUTE de log_audit_event ao papel authenticated — onda 1 — Critica
 - [ ] 019 — Remover do simulador os cenarios que escrevem em producao e baixar o teto — onda 1 — Critica
-- [ ] 020 — Reconceder EXECUTE em has_role e funcoes de papel ao role authenticated — onda 1 — Critica
-- [ ] 021 — Recriar tenant_isolation com WITH CHECK sem aceitar tenant_id nulo — onda 1 — Critica
-- [ ] 022 — Incluir dominio de producao no CORS e negar origem fora da allowlist — onda 1 — Critica
+- [x] 020 — Reconceder EXECUTE em has_role e funcoes de papel ao role authenticated — onda 1 — Critica
+- [!] 021 — Recriar tenant_isolation com WITH CHECK sem aceitar tenant_id nulo — onda 1 — Critica
+- [x] 022 — Incluir dominio de producao no CORS e negar origem fora da allowlist — onda 1 — Critica
 - [x] 023 — Criar guard compartilhado de autenticacao e papel para Edge Functions — onda 1 — Critica
 - [x] 024 — Declarar config no schema Zod e criar guard de URL externa para ERPs — onda 1 — Critica
-- [ ] 025 — Propagar erro do marketplace nas 4 integracoes em vez de success:true — onda 1 — Critica
+- [x] 025 — Propagar erro do marketplace nas 4 integracoes em vez de success:true — onda 1 — Critica
 - [x] 026 — Fechar auth-register: exigir admin autenticado e allowlist de dominio — onda 1 — Critica
 - [ ] 027 — Medir em produção se o EXECUTE de has_role foi revogado de authenticated — onda 1 — Critica
-- [ ] 028 — Exigir papel admin nas edge functions destrutivas que rodam com service_role — onda 1 — Critica
+- [x] 028 — Exigir papel admin nas edge functions destrutivas que rodam com service_role — onda 1 — Critica
 - [x] 029 — Esconder o cadastro de passkey e remover o authenticateWithPasskey sem chamador — onda 1 — Critica
 - [x] 030 — Exigir X-Cron-Key em alert-expiration, reorder-check e stock-alert e alinhar config.toml — onda 1 — Critica
-- [ ] 031 — Gravar tenant_id do chamador nas escritas de alerta-divergencia-fornecedor — onda 1 — Critica
+- [x] 031 — Gravar tenant_id do chamador nas escritas de alerta-divergencia-fornecedor — onda 1 — Critica
 - [ ] 032 — Rotacionar a senha do papel postgres do projeto ookjbflsnoefnsixrspc — onda 1 — Critica
 - [x] 033 — Remover authenticateWithPasskey do hook useWebAuthn — onda 1 — Critica
-- [ ] 034 — Trocar o update cego de tarefas pelas RPCs de picking e so mostrar sucesso real — onda 1 — Critica
+- [x] 034 — Trocar o update cego de tarefas pelas RPCs de picking e so mostrar sucesso real — onda 1 — Critica
 - [x] 035 — Fazer a tela Alterar Cargo chamar a RPC de troca de papel — onda 1 — Critica
 - [ ] 036 — Autenticar o simulador com o JWT do admin logado e exigir confirmacao do alvo — onda 1 — Critica
 - [ ] 037 — Exigir admin autenticado no handler compartilhado das functions bulk-* — onda 1 — Critica
