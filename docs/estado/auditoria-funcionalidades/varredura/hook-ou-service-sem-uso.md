@@ -204,7 +204,9 @@ e seguem documentados como registro. Contagem aberta: **40**.
 
 ### V19. Rotação de estoque FEFO/LIFO/FIFO (useFEFO, useLIFO, useFIFO) construída e não usada em picking
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje:** **PARCIAL** · confiança alta
+- **Feito agora:** `src/lib/sugestaoLote.ts` (funcao pura de ordenacao FEFO/FIFO/LIFO + `diasParaVencer`) e `useFEFO` reescrito sobre ela (filtro por `produto_id`, so lotes com saldo, ordem de consumo e lote sugerido). Ligado em `AjustesEstoque`: a lista de lotes do ajuste ja vem na ordem de consumo, com dias para vencer e marca "sugerido (FEFO)". Coberto por `src/lib/__tests__/sugestaoLote.test.ts`.
+- **Continua faltando:** `useLIFO`/`useFIFO` ainda sem consumidor e a edge `generate-pick-list` continua lendo `location_stock` (tabela inexistente).
 - **Problema:** useFEFO consulta lotes com validade ordenados por data_validade (com posição), useLIFO ordena por data_recebimento desc, useFIFO ordena array em memória. Nenhum é importado; a sugestão de lote no picking/expedição não usa esses hooks.
 - **O que falta:**
   - Nenhum importador: picking/expedição não chama useFEFO/useLIFO/useFIFO em lugar nenhum

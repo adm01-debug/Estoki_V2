@@ -28,6 +28,8 @@ import { useAdjustments, Adjustment } from "@/hooks/useAdjustments";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useFEFO } from "@/hooks/useFEFO";
+import { diasParaVencer } from "@/lib/sugestaoLote";
 import {
   Plus,
   Search,
@@ -82,24 +84,8 @@ export default function AjustesEstoquePage() {
   // O estoque real vive em lotes.quantidade_atual (produtos nao tem coluna de saldo) e o
   // trigger aplicar_ajuste_estoque so escreve quando o ajuste aponta para um lote. Sem esta
   // lista o ajuste era aprovado com lote_id nulo e o estoque nunca mudava.
-  const { data: lotesDoProduto = [] } = useQuery({
-    queryKey: ["lotes-select", newAdj.produto_id],
-    enabled: Boolean(newAdj.produto_id),
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("lotes")
-        .select("id, numero_lote, quantidade_atual, data_validade")
-        .eq("produto_id", newAdj.produto_id)
-        .order("data_validade", { ascending: true, nullsFirst: false });
-      if (error) throw error;
-      return data as {
-        id: string;
-        numero_lote: string;
-        quantidade_atual: number;
-        data_validade: string | null;
-      }[];
-    },
-  });
+  // A lista ja vem na ordem de consumo (FEFO com validade, FIFO sem) e o primeiro e o sugerido.
+  const { lotesOrdenados: lotesDoProduto, sugerido: loteDoFEFO } = useFEFO(newAdj.produto_id);
 
   // F016: o trigger so altera estoque quando o ajuste aponta para um alvo (lote ou
   // posicao); antes, ajuste sem lote era aprovado e o saldo ficava intacto.
@@ -295,15 +281,25 @@ export default function AjustesEstoquePage() {
                             />
                           </SelectTrigger>
                           <SelectContent>
-                            {lotesDoProduto.map((l) => (
-                              <SelectItem key={l.id} value={`lote:${l.id}`}>
-                                Lote {l.numero_lote}
-                                <span className="text-muted-foreground">
-                                  {" "}
-                                  · saldo {l.quantidade_atual}
-                                </span>
-                              </SelectItem>
-                            ))}
+                            {lotesDoProduto.map((l) => {
+                              const dias = diasParaVencer(l.data_validade);
+                              const ehSugerido = loteDoFEFO?.id === l.id;
+                              return (
+                                <SelectItem key={l.id} value={`lote:${l.id}`}>
+                                  Lote {l.numero_lote}
+                                  <span className="text-muted-foreground">
+                                    {" "}
+                                    · saldo {l.quantidade_atual}
+                                    {dias !== null ? ` · vence em ${dias}d` : ""}
+                                  </span>
+                                  {ehSugerido && (
+                                    <span className="ml-2 text-xs font-medium text-primary">
+                                      sugerido (FEFO)
+                                    </span>
+                                  )}
+                                </SelectItem>
+                              );
+                            })}
                             {posicoesDoProduto.map((p) => (
                               <SelectItem key={p.posicao_id} value={`pos:${p.posicao_id}`}>
                                 Posição {p.posicoes?.codigo ?? p.posicao_id.slice(0, 8)}
