@@ -421,6 +421,7 @@ e seguem documentados como registro. Contagem aberta: **40**.
   fazia `JSON.stringify(metadata)` cru: qualquer `logger.info({ token })` ia para o console e para o breadcrumb do
   Sentry. `src/lib/supabase.ts` (re-export de 4 linhas, 0 importadores) tambem removido; `lib/env.ts` e
   `lib/queryClient.ts` ja tinham saido na #774.
+
 ### V37. Inventário cíclico: contagem, finalização e exclusão sem tela
 
 - **Hoje (37217c6):** **PARCIAL** · confiança alta
