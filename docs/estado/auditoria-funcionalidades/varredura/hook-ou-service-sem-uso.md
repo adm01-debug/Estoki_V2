@@ -401,6 +401,13 @@ e seguem documentados como registro. Contagem aberta: **40**.
   - grep -rn 'lib/init\|lib/env\|lib/logger"\|lib/supabase"' src (exceto os próprios arquivos) → vazio: init.ts, env.ts, logger.ts, supabase.ts continuam sem importador
   - src/lib/queryClient.ts foi REMOVIDO no commit 6fe1756 (#263, 24/11/2026): 'src/lib/queryClient.ts: exportava um segundo QueryClient com 0 importadores'; guard src/lib/**tests**/cache-unico.test.ts:26 agora falha se o arquivo voltar a existir
 
+- **Revisto em 08/12 (PR #769):** a parte de configuração/monitoração do bootstrap foi **ligada** em
+  `src/main.tsx` — `validateConfig()` (avisa no console quando falta `VITE_SUPABASE_URL`/`ANON_KEY`),
+  `initPerformanceTracking()` e `initAnalytics()` (loader do GA4, sem o qual `window.gtag` nunca existia e
+  todo `trackEvent` era no-op). `lib/init.ts` continua órfão **por decisão**: `initializeApp()` pede
+  permissão de notificação, o que não deve acontecer no arranque — o bootstrap canônico é o do `main.tsx`.
+  `lib/env.ts`, `lib/logger.ts` e `lib/supabase.ts` seguem sem importador (duplicatas do módulo vivo).
+
 ### V37. Inventário cíclico: contagem, finalização e exclusão sem tela
 
 - **Hoje (37217c6):** **PARCIAL** · confiança alta
@@ -455,12 +462,16 @@ e seguem documentados como registro. Contagem aberta: **40**.
 - **Hoje (37217c6):** **PARCIAL** · confiança alta
 - **Problema:** src/lib/init.ts, que chama initConfig, registerServiceWorker e o pedido de permissão de notificação, não é importado por ninguém. debugFeatureFlags, setupGlobalErrorHandler e initPerformanceTracking via config/index.ts:68-88 nunca rodam.
 - **O que falta:**
-  - initPerformanceTracking (src/config/analytics) e debugFeatureFlags (src/config/feature-flags.tsx:240) continuam mortos — só aparecem na própria definição
-  - src/lib/init.ts inteiro continua órfão
+  - src/lib/init.ts inteiro continua órfão (por decisão: pede permissão de notificação no arranque)
 - **Evidência no HEAD:**
   - src/lib/init.ts:2-6 — ainda importa initConfig, registerServiceWorker, setupGlobalErrorHandler, initPerformanceTracking; grep '@/lib/init\|./lib/init' em src/ não retorna nenhum chamador fora do próprio arquivo
   - src/main.tsx:7-11,46-51 — continua chamando setupGlobalErrorHandler e registerServiceWorker diretamente, sem passar por lib/init.ts/initializeApp
   - src/config/index.ts:68-91 — initializeApp() (que chamaria validateConfig, initPerformanceTracking e debugFeatureFlags) permanece sem nenhum chamador em src/ fora de si mesmo/lib/init.ts
+- **Revisto em 08/12 (PR #769):** `initPerformanceTracking()` e `validateConfig()` passaram a rodar no
+  boot real (`src/main.tsx`). `debugFeatureFlags`, citado acima, **não existe mais no HEAD** —
+  `src/config/feature-flags.tsx` foi removido, então essa parte da evidência original está obsoleta.
+  `initializeApp()` (de `config/index.ts`) segue sem chamador: o boot do `main.tsx` faz o mesmo trabalho,
+  exceto o pedido de permissão de notificação.
 
 ### V42. src/constants/routes.ts sem importador e com 5 caminhos que não existem
 
