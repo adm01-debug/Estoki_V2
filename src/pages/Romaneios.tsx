@@ -50,12 +50,19 @@ import {
   List,
   RefreshCw,
   Package,
+  Loader2,
+  QrCode,
 } from "lucide-react";
+import { toast } from "sonner";
 import {
   NovoRomaneioDialog,
   type RomaneioItemDraft,
 } from "@/components/romaneios/NovoRomaneioDialog";
 import { RomaneioDetalhesDialog } from "@/components/romaneios/RomaneioDetalhesDialog";
+import {
+  imprimirRomaneio,
+  imprimirEtiquetasRomaneio,
+} from "@/features/shipping/services/romaneiopdf";
 import { ExpedicaoTimeline } from "@/features/shipping/components/ExpedicaoTimeline";
 import { VolumeChecklist } from "@/features/shipping/components/VolumeChecklist";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -172,6 +179,100 @@ export default function RomaneiosPage() {
     await cancelarRomaneio(romaneioCancelar.id, motivoCancelamento.trim() || undefined);
     setRomaneioCancelar(null);
     setMotivoCancelamento("");
+  };
+
+  const [imprimindoId, setImprimindoId] = useState<string | null>(null);
+
+  const handleImprimirRomaneio = async (romaneio: Romaneio) => {
+    setImprimindoId(romaneio.id);
+    try {
+      const arquivo = await imprimirRomaneio(romaneio);
+      if (arquivo) {
+        toast.success("Romaneio pronto", { description: `${arquivo} baixado.` });
+      } else {
+        toast.error("Romaneio sem entregas", {
+          description: "Adicione ao menos uma entrega antes de imprimir.",
+        });
+      }
+    } catch {
+      toast.error("Falha ao gerar o PDF", {
+        description: "Tente novamente em alguns instantes.",
+      });
+    } finally {
+      setImprimindoId(null);
+    }
+  };
+
+  const handleVerNoMapa = (romaneio: Romaneio) => {
+    const paradas = romaneio.itens
+      .filter((item) => item.endereco_entrega?.trim())
+      .map((item) => item.endereco_entrega.trim());
+    if (paradas.length === 0) {
+      toast.error("Nenhum endereço cadastrado", {
+        description: "As paradas deste romaneio ainda não têm endereço.",
+      });
+      return;
+    }
+    const destino = paradas[paradas.length - 1];
+    const waypoints = paradas.slice(1, -1);
+    const url = new URL("https://www.google.com/maps/dir/");
+    url.searchParams.set("api", "1");
+    url.searchParams.set("destination", destino);
+    if (waypoints.length > 0) url.searchParams.set("waypoints", waypoints.join("|"));
+    window.open(url.toString(), "_blank", "noopener,noreferrer");
+  };
+
+  const handleCompartilharRastreio = async (romaneio: Romaneio) => {
+    const paradas = romaneio.itens.map(
+      (item, indice) =>
+        `${indice + 1}. ${item.cliente} — ${item.endereco_entrega}` +
+        (item.nf_saida ? ` (NF ${item.nf_saida})` : "")
+    );
+    const texto = [
+      `Romaneio ${romaneio.codigo}`,
+      romaneio.rota ? `Rota: ${romaneio.rota}` : null,
+      romaneio.motorista ? `Motorista: ${romaneio.motorista}` : null,
+      romaneio.placa_veiculo ? `Veículo: ${romaneio.placa_veiculo}` : null,
+      `${romaneio.total_volumes || romaneio.itens.length} volume(s)`,
+      paradas.length > 0 ? `Paradas:\n${paradas.join("\n")}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `Romaneio ${romaneio.codigo}`, text: texto });
+        return;
+      }
+      await navigator.clipboard.writeText(texto);
+      toast.success("Rastreio copiado", {
+        description: "Cole em e-mail ou WhatsApp para compartilhar.",
+      });
+    } catch {
+      toast.error("Não foi possível compartilhar", {
+        description: "Copie os dados manualmente e envie ao cliente.",
+      });
+    }
+  };
+
+  const handleImprimirEtiquetas = async (romaneio: Romaneio) => {
+    setImprimindoId(romaneio.id);
+    try {
+      const arquivo = await imprimirEtiquetasRomaneio(romaneio);
+      if (arquivo) {
+        toast.success("Etiquetas geradas", { description: `${arquivo} baixado.` });
+      } else {
+        toast.error("Nada para etiquetar", {
+          description: "O romaneio ainda não tem entregas.",
+        });
+      }
+    } catch {
+      toast.error("Falha ao gerar as etiquetas", {
+        description: "Tente novamente em alguns instantes.",
+      });
+    } finally {
+      setImprimindoId(null);
+    }
   };
 
   const handleCriarRomaneio = async () => {
@@ -555,13 +656,34 @@ export default function RomaneiosPage() {
                                 </Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-56">
-                                <DropdownMenuItem>
-                                  <Printer className="mr-2 h-4 w-4" /> Imprimir Romaneio
+                                <DropdownMenuItem
+                                  disabled={imprimindoId === romaneio.id}
+                                  onClick={() => void handleImprimirRomaneio(romaneio)}
+                                >
+                                  {imprimindoId === romaneio.id ? (
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                  ) : (
+                                    <Printer className="mr-2 h-4 w-4" />
+                                  )}{" "}
+                                  Imprimir Romaneio
                                 </DropdownMenuItem>
-                                <DropdownMenuItem>
+                                <DropdownMenuItem
+                                  disabled={imprimindoId === romaneio.id}
+                                  onClick={() => void handleImprimirEtiquetas(romaneio)}
+                                >
+                                  {imprimindoId === romaneio.id ? (
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                  ) : (
+                                    <QrCode className="mr-2 h-4 w-4" />
+                                  )}{" "}
+                                  Imprimir etiquetas de entrega
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleVerNoMapa(romaneio)}>
                                   <Navigation className="mr-2 h-4 w-4" /> Visualizar no Mapa
                                 </DropdownMenuItem>
-                                <DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => void handleCompartilharRastreio(romaneio)}
+                                >
                                   <Share2 className="mr-2 h-4 w-4" /> Compartilhar Rastreio
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />

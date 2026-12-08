@@ -93,10 +93,11 @@ e seguem documentados como registro. Contagem aberta: **40**.
 
 ### V9. Impressão de etiquetas, etiqueta de envio e impressora serial (useLabelPrint, useShippingLabel, usePrinter) sem uso
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (261208):** **PARCIAL** · a impressão de romaneio foi ligada; os 3 hooks seguem órfãos
 - **Problema:** Três hooks de impressão construídos e não ligados: useLabelPrint (etiquetas SKU/lote/local em 3 tamanhos), useShippingLabel (etiqueta 4x6 DE/PARA com HTML interpolado sem escape) e usePrinter (impressão via window.print e raw via Web Serial a 9600 baud; lista printers nunca é populada). 0 importadores cada.
 - **O que falta:**
-  - Nenhum dos 3 hooks foi removido nem ligado a alguma tela; continuam 0 importadores
+  - Consolidar useLabelPrint/useShippingLabel/usePrinter: o fluxo real hoje é jsPDF (src/components/etiquetas/pdfGenerators.ts), então os 3 hooks devem ser substituídos por esse gerador (com escape no HTML quando houver impressão via window.print) e removidos só depois de tag arquivo/<data>/<nome>
+- **Feito agora:** src/features/shipping/services/romaneiopdf.ts gera o PDF do romaneio e o PDF das etiquetas de entrega (romaneio-<codigo>.pdf e romaneio-<codigo>-etiquetas.pdf). Em src/pages/Romaneios.tsx os itens do menu "Mais ações" que estavam sem handler passaram a funcionar: "Imprimir Romaneio", "Imprimir etiquetas de entrega", "Visualizar no Mapa" (rota no Google Maps com as paradas) e "Compartilhar Rastreio" (navigator.share com fallback para cópia). Testes em src/features/shipping/services/**tests**/romaneiopdf.test.ts
 - **Evidência no HEAD:**
   - src/hooks/useLabelPrint.ts, src/hooks/useShippingLabel.ts e src/hooks/usePrinter.ts continuam existindo no HEAD atual
   - grep -rln por cada nome em todo src/ (excluindo o próprio arquivo e **tests**) não encontra nenhum importador — confirmado hoje via comando de grep específico, saída vazia para os 3
