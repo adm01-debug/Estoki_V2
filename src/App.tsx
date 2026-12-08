@@ -2,6 +2,7 @@ import { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { GlobalLoadingBar } from "@/components/common/GlobalLoadingBar";
 import { RestauradorDeScroll } from "@/components/common/RestauradorDeScroll";
+import { PageViewTracker } from "@/components/common/PageViewTracker";
 import { AppProviders } from "@/components/common/AppProviders";
 import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
 import AppLayout from "./components/layout/AppLayout";
@@ -23,6 +24,7 @@ const App = () => (
     <BrowserRouter>
       <GlobalLoadingBar />
       <RestauradorDeScroll />
+      <PageViewTracker />
       <Routes>
         {publicRoutes}
 
