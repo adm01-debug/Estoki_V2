@@ -899,5 +899,13 @@
       "fornecedorExcluido": "Supplier deleted",
       "fornecedorExcluirErro": "Could not delete the supplier"
     }
+  },
+  "produtos": {
+    "form": {
+      "barcode": "Barcode",
+      "barcodePlaceholder": "EAN-13 or internal code",
+      "gerarBarcode": "Generate barcode",
+      "erroGerarBarcode": "Could not generate the barcode. Try again."
+    }
   }
 }

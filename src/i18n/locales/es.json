@@ -899,5 +899,13 @@
       "fornecedorExcluido": "Proveedor eliminado",
       "fornecedorExcluirErro": "No se pudo eliminar el proveedor"
     }
+  },
+  "produtos": {
+    "form": {
+      "barcode": "Código de barras",
+      "barcodePlaceholder": "EAN-13 o código interno",
+      "gerarBarcode": "Generar código",
+      "erroGerarBarcode": "No fue posible generar el código. Intente de nuevo."
+    }
   }
 }
