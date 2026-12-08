@@ -138,8 +138,8 @@ export function useGestaoTarefasPage() {
     try {
       await iniciarTarefa.mutateAsync(id);
       toast.success("Tarefa iniciada");
-    } catch {
-      toast.error("Erro ao iniciar tarefa");
+    } catch (erro) {
+      toast.error(erro instanceof Error ? erro.message : "Erro ao iniciar tarefa");
     }
   };
 
@@ -147,8 +147,8 @@ export function useGestaoTarefasPage() {
     try {
       await completarTarefa.mutateAsync(id);
       toast.success("Tarefa concluída");
-    } catch {
-      toast.error("Erro ao concluir tarefa");
+    } catch (erro) {
+      toast.error(erro instanceof Error ? erro.message : "Erro ao concluir tarefa");
     }
   };
 

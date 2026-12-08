@@ -126,7 +126,9 @@ e seguem documentados como registro. Contagem aberta: **40**.
 
 ### V12. Máquinas de estado de status WMS (lib/state-machines.ts) sem nenhum uso
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (261208):** **RESOLVIDO em parte** — confiança alta
+- **Fechado em 261208 (PR #776):** a máquina de estados de `tarefa` agora é usada de fato. `useTarefas` passou a validar `canTransition("tarefa", atual, destino)` antes de gravar `iniciarTarefa`/`completarTarefa`, lendo o status do cache da lista ou do banco quando a tarefa não está em cache; transição inválida vira erro com motivo (`Tarefa com status "concluida" nao pode ir para "em_andamento"`) em vez de UPDATE silencioso. `useGestaoTarefasPage` mostra esse motivo no toast. O mapa `pendente` ganhou `em_andamento` porque a tela de tarefas já permitia iniciar sem distribuir (`TarefaCard.tsx:109-112`) — a regra foi alinhada ao fluxo real, não o contrário. Cobertura: `src/hooks/__tests__/useTarefas.transicoes.test.ts` (3 casos: concluir pendente recusado, iniciar pendente permitido, iniciar cancelada recusado).
+- **Continua aberto:** `lote`, `onda`, `entrega`, `contagem` e `alerta` seguem sem consumidor de `canTransition` (só `ciclo` e `tarefa` usam hoje).
 - **Problema:** Define transições permitidas para lote/recebimento, tarefa, onda, entrega, ciclo de inventário, contagem e alerta (canTransition, getNextStatuses, isTerminal, assertTransition) tipadas pelos enums do banco. Nenhum arquivo importa ou chama essas funções — as telas mudam status sem validar transição no front.
 - **O que falta:**
   - Nenhuma tela ou service chama canTransition/assertTransition; front continua trocando status sem validar transição via este módulo

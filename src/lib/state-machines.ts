@@ -26,7 +26,8 @@ const loteTransitions: Record<StatusRecebimento, readonly StatusRecebimento[]> =
 };
 
 const tarefaTransitions: Record<StatusTarefa, readonly StatusTarefa[]> = {
-  pendente: ["atribuida", "bloqueada"],
+  // `pendente` -> `em_andamento` direto: a tela de tarefas permite iniciar sem distribuir.
+  pendente: ["atribuida", "em_andamento", "bloqueada"],
   atribuida: ["em_andamento", "pendente", "bloqueada"],
   em_andamento: ["concluida", "bloqueada", "pendente", "cancelada", "atrasada"],
   concluida: [],
