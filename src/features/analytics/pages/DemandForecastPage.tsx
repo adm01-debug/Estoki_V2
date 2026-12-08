@@ -73,7 +73,13 @@ async function fetchProdutosPrevisao(): Promise<Produto[]> {
 }
 
 export default function PrevisaoDemandaIA() {
-  const { gerarPrevisaoIA, loading: loadingIA, previsoesIA } = useDemandForecast();
+  const {
+    gerarPrevisaoIA,
+    loading: loadingIA,
+    previsoesIA,
+    resumoIA,
+    periodoIA,
+  } = useDemandForecast();
   const [selectedProduto, setSelectedProduto] = useState("");
   const [previsao, setPrevisao] = useState<Previsao | null>(null);
   const [loading, setLoading] = useState(false);
@@ -367,6 +373,18 @@ export default function PrevisaoDemandaIA() {
             </CardTitle>
           </CardHeader>
           <CardContent>
+            {resumoIA && (
+              <div className="mb-4 rounded-lg border border-primary/20 bg-primary/5 p-3">
+                <p className="mb-1 text-sm font-medium text-primary">Resumo da Análise</p>
+                <p className="text-sm text-muted-foreground">{resumoIA}</p>
+                {periodoIA && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Período analisado: {new Date(periodoIA.inicio).toLocaleDateString("pt-BR")} –{" "}
+                    {new Date(periodoIA.fim).toLocaleDateString("pt-BR")}
+                  </p>
+                )}
+              </div>
+            )}
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>

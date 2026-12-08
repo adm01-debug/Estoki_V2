@@ -8,6 +8,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 33 vieram
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
 - **Desfecho:** ENCERRADO em 07/12: `src/components/ia/PrevisaoDemandaIA.tsx` removido (zero importadores, confirmado por grep). A previsao por IA continua viva na rota: `DemandForecastPage.tsx:76` usa `useDemandForecast()`, que chama a edge `previsao-demanda` com os dados de entrada — o componente morto era subconjunto dela.
+- **Revisao de 08/12 (byte a byte):** conferido o conteudo do arquivo apagado contra a tela viva. Os campos `demanda_prevista`, `tendencia`, `confianca` e `recomendacao` ja eram renderizados na tabela da `DemandForecastPage`; so o `resumo` narrativo da IA e o `periodo` analisado se perderam. Restaurados: `useDemandForecast` passou a expor `resumoIA`/`periodoIA` e a tela mostra o bloco "Resumo da Analise" acima da tabela.
 - **Problema:** src/components/ia/PrevisaoDemandaIA.tsx (203 l) chama aiInvoke('previsao-demanda'), mas a rota /previsao-demanda carrega src/features/analytics/pages/DemandForecastPage.tsx (cuja função também se chama PrevisaoDemandaIA). O componente da pasta ia não é importado.
 - **O que falta:**
   - components/ia/PrevisaoDemandaIA.tsx continua sem nenhum importador

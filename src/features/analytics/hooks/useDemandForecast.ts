@@ -16,9 +16,18 @@ export interface PrevisaoDemanda {
   recomendacao: string;
 }
 
+export interface PeriodoAnalise {
+  inicio: string;
+  fim: string;
+}
+
 export function useDemandForecast(data: DemandData[] = []) {
   const [loading, setLoading] = useState(false);
   const [previsoesIA, setPrevisoesIA] = useState<PrevisaoDemanda[]>([]);
+  // Resumo narrativo e periodo que a IA devolve junto das previsoes: existiam no
+  // card antigo (components/ia/PrevisaoDemandaIA) e nao podem sumir da tela.
+  const [resumoIA, setResumoIA] = useState("");
+  const [periodoIA, setPeriodoIA] = useState<PeriodoAnalise | null>(null);
 
   const movingAverage = useCallback(
     (sku: string, periods = 3) => {
@@ -64,6 +73,8 @@ export function useDemandForecast(data: DemandData[] = []) {
       } = await aiInvoke<{
         success: boolean;
         previsoes: PrevisaoDemanda[];
+        resumo?: string;
+        periodo?: PeriodoAnalise;
         fallback?: boolean;
       }>("previsao-demanda", { produto_id: produtoId });
 
@@ -77,7 +88,9 @@ export function useDemandForecast(data: DemandData[] = []) {
       }
 
       if (response?.success) {
-        setPrevisoesIA(response.previsoes);
+        setPrevisoesIA(response.previsoes ?? []);
+        setResumoIA(response.resumo ?? "");
+        setPeriodoIA(response.periodo ?? null);
         if (response.fallback) {
           toast.info("Previsão gerada por heurística (IA indisponível).");
         }
@@ -94,6 +107,8 @@ export function useDemandForecast(data: DemandData[] = []) {
     trend,
     gerarPrevisaoIA,
     previsoesIA,
+    resumoIA,
+    periodoIA,
     loading,
   };
 }
