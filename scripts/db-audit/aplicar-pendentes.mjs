@@ -1260,6 +1260,230 @@ const PENDENCIAS = [
       ["public.triagem_reprovacoes", "to_regclass('public.triagem_reprovacoes') is not null"],
     ],
   },
+  // --- Cobertura retroativa (20261205..20261207) ------------------------------------------
+  // O modo `ler` do run 48161525509 (08/12/2026) falhou listando 25 migrations sem entrada
+  // aqui. O efeito real nao era so o job vermelho: `aplicar` so percorre PENDENCIAS, entao
+  // esse DDL nunca chegaria em producao e a leitura ainda imprimiria "nada pendente".
+  // Prova de cada item amarrada ao objeto que a migration cria/conserta, nao a existencia
+  // do objeto antes dela (nada de prova que ja era verdadeira no dia anterior).
+  {
+    arquivo: "20261205170000_F471_delete_produtos_admin.sql",
+    nome: "produtos_delete_admin_policy",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'produtos' " +
+      "and policyname = 'produtos_delete_admin')",
+    dependencias: [["public.produtos", "to_regclass('public.produtos') is not null"]],
+  },
+  {
+    arquivo: "20261205171000_F466_baseline_ip_whitelist_login_logs_user_devices.sql",
+    nome: "baseline_devices_login_ip",
+    aplicado:
+      "to_regclass('public.user_devices') is not null " +
+      "and to_regclass('public.login_logs') is not null " +
+      "and to_regclass('public.ip_whitelist') is not null",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261205172000_F140_trocas_quantidade_positiva.sql",
+    nome: "trocas_quantidade_positiva",
+    aplicado:
+      "exists (select 1 from pg_constraint where conname = 'trocas_devolucoes_quantidade_positiva' " +
+      "and conrelid = to_regclass('public.trocas_devolucoes'))",
+    dependencias: [["public.trocas_devolucoes", "to_regclass('public.trocas_devolucoes') is not null"]],
+  },
+  {
+    arquivo: "20261205173000_F016_ajuste_estoque_por_posicao.sql",
+    nome: "ajuste_estoque_por_posicao",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.aplicar_ajuste_estoque()')), '') " +
+      "ilike '%estoque_posicao%'",
+    dependencias: [["public.ajustes_estoque", "to_regclass('public.ajustes_estoque') is not null"]],
+  },
+  {
+    arquivo: "20261206090000_F343_dashboard_agregados.sql",
+    nome: "dashboard_agregados",
+    aplicado: "to_regprocedure('public.dashboard_agregados(integer,integer)') is not null",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261206120000_F351_ondas_vinculo_e_fechamento.sql",
+    nome: "rpcs_onda_vinculo_fechamento",
+    aplicado:
+      "(select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname in ('iniciar_onda_separacao'," +
+      "'sincronizar_onda_separacao','concluir_tarefa_picking')) = 3",
+    dependencias: [
+      ["public.tarefas", "to_regclass('public.tarefas') is not null"],
+      ["public.ondas_separacao", "to_regclass('public.ondas_separacao') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261207120000_F467b_log_audit_event_security_definer.sql",
+    nome: "log_audit_event_security_definer",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure(" +
+      "'public.log_audit_event(text,text,text,text,jsonb,jsonb,jsonb)')), '') ilike '%security definer%'",
+    dependencias: [["public.audit_log", "to_regclass('public.audit_log') is not null"]],
+  },
+  {
+    arquivo: "20261207120000_V008_convite_editar_desativar_usuario.sql",
+    nome: "convites_usuario_desativar",
+    aplicado:
+      "to_regclass('public.convites_usuario') is not null and exists (select 1 from " +
+      "information_schema.columns where table_schema = 'public' and table_name = 'profiles' " +
+      "and column_name = 'desativado_em')",
+    dependencias: [["public.profiles", "to_regclass('public.profiles') is not null"]],
+  },
+  {
+    arquivo: "20261207130000_F707_registrar_movimentacao_produto.sql",
+    nome: "registrar_movimentacao_produto",
+    aplicado:
+      "to_regprocedure('public.registrar_movimentacao_produto(uuid,integer,text,text,uuid,uuid)') is not null",
+    dependencias: [["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"]],
+  },
+  {
+    arquivo: "20261207130000_V016_resetar_operacoes_wms.sql",
+    nome: "resetar_operacoes_wms",
+    aplicado: "to_regprocedure('public.resetar_operacoes_wms()') is not null",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261207140000_F708_get_backend_health_sem_anon.sql",
+    nome: "backend_health_sem_anon",
+    aplicado:
+      "not coalesce(has_function_privilege('anon', " +
+      "to_regprocedure('public.get_backend_health()'), 'EXECUTE'), true)",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261207150000_F709_aprovacao_movimentacao_aplica_estoque.sql",
+    nome: "aprovacao_movimentacao_aplica_estoque",
+    aplicado:
+      "exists (select 1 from pg_trigger where tgname = 'trg_aplicar_aprovacao_movimentacao' " +
+      "and tgrelid = to_regclass('public.aprovacoes_movimentacao'))",
+    dependencias: [
+      ["public.aprovacoes_movimentacao", "to_regclass('public.aprovacoes_movimentacao') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261207160000_F711_isolamento_tenant_policies.sql",
+    nome: "isolamento_tenant_policies",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and policyname = 'user_roles_tenant_isolation_select')",
+    dependencias: [["public.user_roles", "to_regclass('public.user_roles') is not null"]],
+  },
+  {
+    arquivo: "20261207170000_F712_cron_calculate_kpis.sql",
+    nome: "cron_calculate_kpis_hourly",
+    aplicado:
+      "exists (select 1 from cron.job where jobname = 'calculate-kpis-hourly' and active)",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261207180000_F713_cron_relatorios_x_cron_secret.sql",
+    nome: "cron_relatorios_x_cron_secret",
+    aplicado:
+      "exists (select 1 from cron.job where jobname = 'relatorios-agendados-enviar-hourly' " +
+      "and command like '%x-cron-secret%')",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261207190000_F715_pedidos_compra.sql",
+    nome: "pedidos_compra_colunas_e_suppliers",
+    aplicado:
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'purchase_orders' and column_name = 'expected_delivery') " +
+      "and exists (select 1 from pg_constraint where conname = 'purchase_orders_status_check' " +
+      "and conrelid = to_regclass('public.purchase_orders'))",
+    dependencias: [
+      ["public.purchase_orders", "to_regclass('public.purchase_orders') is not null"],
+      ["public.suppliers", "to_regclass('public.suppliers') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261207200000_F716_saude_crons_resultado_http.sql",
+    nome: "saude_crons_resultado_http",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure('public.get_automacoes_saude()')), '') " +
+      "ilike '%_http_response%'",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261207210000_F717_versionamento_entity_versions_tenant.sql",
+    nome: "entity_versions_tenant",
+    aplicado:
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'entity_versions' and column_name = 'tenant_id')",
+    dependencias: [
+      ["public.entity_versions", "to_regclass('public.entity_versions') is not null"],
+      ["public.tenants", "to_regclass('public.tenants') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261207220000_F718_eventos_triagem_updated_at.sql",
+    nome: "eventos_triagem_updated_at",
+    aplicado:
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'eventos_triagem' and column_name = 'updated_at' and is_nullable = 'NO')",
+    dependencias: [["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"]],
+  },
+  {
+    arquivo: "20261207230000_F719_posicao_status_sincroniza_saldo.sql",
+    nome: "posicao_status_sincroniza_saldo",
+    aplicado:
+      "exists (select 1 from pg_trigger where tgname = 'trg_sync_posicao_status_por_saldo' " +
+      "and tgrelid = to_regclass('public.estoque_posicao'))",
+    dependencias: [["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"]],
+  },
+  {
+    arquivo: "20261207240000_F720_inspecao_rejeitada_marca_lote.sql",
+    nome: "inspecao_rejeitada_marca_lote",
+    aplicado:
+      "exists (select 1 from pg_trigger where tgname = 'trg_inspecao_rejeitada_marca_lote' " +
+      "and tgrelid = to_regclass('public.inspecoes_qualidade'))",
+    dependencias: [
+      ["public.inspecoes_qualidade", "to_regclass('public.inspecoes_qualidade') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261207250000_F721_aceitar_contagem_ciclica.sql",
+    nome: "aceitar_contagem_ciclica",
+    aplicado: "to_regprocedure('public.aceitar_contagem_ciclica(uuid,text)') is not null",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261207260000_F722_saved_filters_alinha_schema.sql",
+    nome: "saved_filters_schema",
+    aplicado:
+      "exists (select 1 from pg_indexes where schemaname = 'public' " +
+      "and indexname = 'uq_saved_filters_user_entity_name')",
+    dependencias: [["public.saved_filters", "to_regclass('public.saved_filters') is not null"]],
+  },
+  {
+    arquivo: "20261207270000_F723_realtime_publica_tabelas_operacionais.sql",
+    nome: "realtime_tabelas_operacionais",
+    aplicado:
+      "(select count(*) from pg_publication_tables where pubname = 'supabase_realtime' " +
+      "and schemaname = 'public' and tablename in ('lotes','eventos_triagem','tarefas'," +
+      "'posicoes_estoque','estoque_posicao','alertas_historico','rastreamento_historico'," +
+      "'eventos_picking','metricas_operacionais','romaneios','romaneio_itens')) = 11",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261207280000_F724_eventos_triagem_quantidades_checklist.sql",
+    nome: "eventos_triagem_quantidades_checklist",
+    aplicado:
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'eventos_triagem' and column_name in ('quantidade_aprovada'," +
+      "'quantidade_reprovada','quantidade_conserto','checklist','amostragem')) = 5 " +
+      "and exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'lotes' and column_name = 'volumes_conferencia')",
+    dependencias: [
+      ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+    ],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
