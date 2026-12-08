@@ -23,7 +23,7 @@ describe("PageViewTracker", () => {
         <PageViewTracker />
         <Routes>
           <Route path="/" element={<TelaComNavegacao />} />
-          <Route path="/produtos" element={<div>produtos</div>} />
+          <Route path="/produtos" element={<div>screen-2</div>} />
         </Routes>
       </MemoryRouter>
     );
