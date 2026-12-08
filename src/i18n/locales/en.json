@@ -44,6 +44,25 @@
     "label": "Label",
     "selectPositionForLabel": "Select a position on the map to generate the label"
   },
+  "ondas": {
+    "planejar": {
+      "botao": "Plan waves",
+      "carregando": "Planning...",
+      "sucesso": "{{ondas}} wave(s) created",
+      "sucessoDesc": "{{tarefas}} task(s) assigned to the new waves",
+      "vazio": "No pending tasks to plan",
+      "erro": "Could not plan the waves"
+    },
+    "otimizar": {
+      "botao": "Optimize route",
+      "titulo": "Optimized route",
+      "descricao": "Visit order of this wave's positions, from first to last.",
+      "ganho": "{{pct}}% shorter than the original order",
+      "semGanho": "The original order was already the shortest",
+      "quantidade": "{{qtd}} units",
+      "semEndereco": "Tasks without a stock position are listed last, without a defined order."
+    }
+  },
   "inventarioCiclico": {
     "aceitar": {
       "titulo": "Accept count",

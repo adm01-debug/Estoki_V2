@@ -44,6 +44,25 @@
     "justificationPlaceholder": "Descreva o motivo da recusa",
     "reject": "Recusar"
   },
+  "ondas": {
+    "planejar": {
+      "botao": "Planejar ondas",
+      "carregando": "Planejando...",
+      "sucesso": "{{ondas}} onda(s) criada(s)",
+      "sucessoDesc": "{{tarefas}} tarefa(s) alocadas nas ondas novas",
+      "vazio": "Nenhuma tarefa pendente para planejar",
+      "erro": "Não foi possível planejar as ondas"
+    },
+    "otimizar": {
+      "botao": "Otimizar rota",
+      "titulo": "Rota otimizada",
+      "descricao": "Ordem de visita das posições desta onda, da primeira à última.",
+      "ganho": "{{pct}}% mais curta que a ordem original",
+      "semGanho": "A ordem original já era a mais curta",
+      "quantidade": "{{qtd}} un.",
+      "semEndereco": "Tarefas sem posição de estoque aparecem no fim, sem ordem definida."
+    }
+  },
   "inventarioCiclico": {
     "aceitar": {
       "titulo": "Aceitar contagem",

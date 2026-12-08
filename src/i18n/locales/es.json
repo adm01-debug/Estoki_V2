@@ -44,6 +44,25 @@
     "label": "Etiqueta",
     "selectPositionForLabel": "Seleccione una posicion en el mapa para generar la etiqueta"
   },
+  "ondas": {
+    "planejar": {
+      "botao": "Planificar olas",
+      "carregando": "Planificando...",
+      "sucesso": "{{ondas}} ola(s) creada(s)",
+      "sucessoDesc": "{{tarefas}} tarea(s) asignadas a las olas nuevas",
+      "vazio": "No hay tareas pendientes para planificar",
+      "erro": "No fue posible planificar las olas"
+    },
+    "otimizar": {
+      "botao": "Optimizar ruta",
+      "titulo": "Ruta optimizada",
+      "descricao": "Orden de visita de las posiciones de esta ola, de la primera a la última.",
+      "ganho": "{{pct}}% más corta que el orden original",
+      "semGanho": "El orden original ya era el más corto",
+      "quantidade": "{{qtd}} un.",
+      "semEndereco": "Las tareas sin posición de stock aparecen al final, sin orden definido."
+    }
+  },
   "inventarioCiclico": {
     "aceitar": {
       "titulo": "Aceptar conteo",
