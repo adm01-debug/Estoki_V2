@@ -56,9 +56,10 @@ import { TriagemStatsCards } from "../components/formulario/TriagemStatsCards";
 import { getStatus, statusConfig, formatDate } from "../components/formulario/triagemHelpers";
 import { TriagemListItem } from "../components/triagem-page/TriagemListItem";
 import { QuickScanner } from "../components/triagem-page/QuickScanner";
+import { ordemFila } from "../services/triagemConclusao";
 
 const ITEMS_PER_PAGE = 10;
-type SortOrder = "data" | "resultado";
+type SortOrder = "data" | "resultado" | "fila";
 
 export default function TriagemPage() {
   const navigate = useNavigate();
@@ -127,6 +128,12 @@ export default function TriagemPage() {
           return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
         case "resultado":
           return (a.resultado || "").localeCompare(b.resultado || "");
+        // RB-100: fila Urgente > Evento > Diaria > Programada; dentro dela, a mais antiga primeiro.
+        case "fila":
+          return (
+            ordemFila(a.fila) - ordemFila(b.fila) ||
+            new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+          );
         default:
           return 0;
       }
@@ -663,7 +670,7 @@ export default function TriagemPage() {
                 className="h-11 w-11 rounded-xl border-border/20 bg-background hover:bg-muted"
                 onClick={() => {
                   haptics.light();
-                  const orders: SortOrder[] = ["data", "resultado"];
+                  const orders: SortOrder[] = ["data", "resultado", "fila"];
                   const currentIndex = orders.indexOf(sortOrder);
                   setSortOrder(orders[(currentIndex + 1) % orders.length]);
                 }}
