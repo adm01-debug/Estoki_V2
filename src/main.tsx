@@ -6,8 +6,6 @@ import "./i18n";
 import { prefetchCriticalRoutes } from "./lib/prefetch";
 import { initWebVitals } from "./lib/web-vitals";
 import { setupGlobalErrorHandler } from "./config/error-handler";
-import { validateConfig } from "./config/environment";
-import { initPerformanceTracking } from "./config/analytics";
 import { initAnalytics } from "./lib/analytics";
 import { initSentry } from "./lib/sentry";
 import { logError } from "./lib/monitoring";
@@ -16,18 +14,21 @@ import { iniciarEscalaFonte } from "./lib/fontScale";
 setupGlobalErrorHandler();
 initSentry();
 
-// Config: `validateConfig()` existia desde o inicio, mas so era chamada por
-// `initializeApp()` de `config/index.ts` / `lib/init.ts` — nenhum dos dois era
-// chamado no boot, entao faltar VITE_SUPABASE_URL/ANON_KEY/DSN/GA_ID passava em
-// silencio. Agora o problema aparece no console em vez de virar tela branca.
-const validacao = validateConfig();
-if (!validacao.valid) {
-  console.warn("[CONFIG] Validação de ambiente:", validacao.errors);
-}
-
-// Telemetria de performance (page load + flush da fila de eventos). O modulo
-// existia ha tempos sem nenhum chamador (ver U-164 em config/analytics.ts).
-initPerformanceTracking();
+// Boot (lib/init.ts): valida o ambiente e liga a telemetria de performance.
+// `validateConfig()` existia desde o inicio, mas so era chamada por `initializeApp()` de
+// `config/index.ts` / `lib/init.ts` — nenhum dos dois era chamado no boot, entao faltar
+// VITE_SUPABASE_URL/ANON_KEY/DSN/GA_ID passava em silencio. O aviso sai por `logger.warn`
+// (console.warn), entao continua visivel.
+// `initPerformanceTracking()` (page load + flush da fila de eventos, U-164) tambem roda aqui.
+// Error handler, Sentry e service worker ja rodaram acima: os flags abaixo evitam registrar
+// o mesmo listener duas vezes — rodar `initializeApp` com eles ligados duplicaria o pageLoad.
+import("./lib/init").then(({ initializeApp }) => {
+  initializeApp({
+    enablePWA: false,
+    enableNotifications: false,
+    enableErrorTracking: false,
+  }).catch(() => {});
+});
 
 // U-107: escala de tipografia aplicada antes do primeiro paint, para o texto
 // nao "pular" de tamanho depois da montagem.

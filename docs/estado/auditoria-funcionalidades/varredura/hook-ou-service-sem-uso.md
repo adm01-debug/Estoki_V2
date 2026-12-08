@@ -401,7 +401,8 @@ e seguem documentados como registro. Contagem aberta: **40**.
 
 ### V36. Inicialização de app (lib/init.ts initializeApp) nunca chamada
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (261208):** **RESOLVIDO** — confiança alta
+- **Fechado em 261208 (PR #777):** `lib/init.ts` passou a ser chamado pelo `main.tsx`. O boot roda logo depois de `setupGlobalErrorHandler`/`initSentry` e **antes** do render (para o listener de `load` de `initPerformanceTracking` ainda pegar o carregamento), com `enablePWA`, `enableNotifications` e `enableErrorTracking` desligados porque o `main` já faz essas três coisas — sem isso o mesmo listener seria registrado duas vezes. O `initializeApp` de `config/index.ts` deixou de reexecutar error handler e analytics em paralelo e sem `await`; agora só valida o ambiente (`validateConfig`) e devolve `boolean`, que o `lib/init.ts` aguarda. Cobertura: `src/config/__tests__/initializeApp.test.ts` (2 casos).
 - **Problema:** initializeApp (PWA, notificações, analytics, error tracking, validação de config) não é importada; main.tsx usa outro bootstrap. Também mortos: lib/env.ts (validateEnv), lib/queryClient.ts (outro QueryClient), lib/logger.ts (186 l, duplica src/utils/logger.ts que é o vivo), lib/supabase.ts (re-export).
 - **O que falta:**
   - lib/init.ts, lib/env.ts, lib/logger.ts e lib/supabase.ts continuam sem importador — só o queryClient.ts duplicado foi removido
@@ -488,7 +489,9 @@ e seguem documentados como registro. Contagem aberta: **40**.
 
 ### V41. initializeApp (config e lib/init) nunca é chamado
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (261208):** **RESOLVIDO** — confiança alta
+- **Fechado em 261208 (PR #777):** ver V36 — `initializeApp` (único export vivo de `lib/init.ts` além dos helpers de conectividade) é chamado pelo `main.tsx`; `initPerformanceTracking` e `validateConfig` deixaram de ser código órfão. `debugFeatureFlags` não existe mais no código (o módulo `config/feature-flags` foi removido), então não há o que ligar dele.
+- **Continua aberto:** os helpers `isRunningAsPWA`, `isOnline` e `onConnectivityChange` de `lib/init.ts` seguem sem importador (as telas usam `useOnlineStatus`).
 - **Problema:** src/lib/init.ts, que chama initConfig, registerServiceWorker e o pedido de permissão de notificação, não é importado por ninguém. debugFeatureFlags, setupGlobalErrorHandler e initPerformanceTracking via config/index.ts:68-88 nunca rodam.
 - **O que falta:**
   - src/lib/init.ts inteiro continua órfão (por decisão: pede permissão de notificação no arranque)

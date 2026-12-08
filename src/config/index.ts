@@ -60,25 +60,21 @@ export const APP_CONFIG = {
   company: "ESTOKI",
 };
 
-// Inicialização global (ESM — no require())
-export function initializeApp(): void {
-  import("./environment").then(
-    ({ validateConfig: validate, isProduction: isProd, envConfig: env }) => {
-      import("./error-handler").then(({ setupGlobalErrorHandler: setupErrors }) => {
-        import("./analytics").then(({ initPerformanceTracking: initPerf }) => {
-          const { valid, errors } = validate();
-          if (!valid) {
-            logger.warn("[CONFIG] Validation warnings", { errors });
-          }
-
-          setupErrors();
-          initPerf();
-
-          if (!isProd()) {
-            logger.info("[APP] Initialized", { mode: env.name });
-          }
-        });
-      });
-    }
-  );
+// Validacao de ambiente no boot. Quem chama e `lib/init.ts`, que decide o resto
+// (error handler, analytics, service worker) pelos proprios flags. Antes esta funcao
+// refazia esses tres passos em paralelo, sem await, duplicando o que o chamador ja fazia.
+export async function initializeApp(): Promise<boolean> {
+  const {
+    validateConfig: validate,
+    isProduction: isProd,
+    envConfig: env,
+  } = await import("./environment");
+  const { valid, errors } = validate();
+  if (!valid) {
+    logger.warn("[CONFIG] Validation warnings", { errors });
+  }
+  if (!isProd()) {
+    logger.info("[APP] Initialized", { mode: env.name });
+  }
+  return valid;
 }
