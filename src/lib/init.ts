@@ -24,8 +24,8 @@ export async function initializeApp(options: InitOptions = {}): Promise<void> {
 
   try {
     // 1. Initialize config and validate
-    initConfig();
-    logger.info("Configuration validated");
+    const configValida = await initConfig();
+    logger.info("Configuration validated", { configValida });
 
     // 2. Setup error tracking
     if (enableErrorTracking) {
