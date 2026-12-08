@@ -217,7 +217,9 @@ e seguem documentados como registro. Contagem aberta: **40**.
 
 ### V20. Scanner por teclado, QR Code e câmera (useBarcodeScanner, useQRCode, useCamera) sem uso; vivo é useScanner
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje:** **PARCIAL** · confiança alta
+- **Feito agora:** `useBarcodeScanner` reescrito (listener `keydown`, buffer em ref com janela de 50 ms, ignora digitacao em campos de texto, flag `habilitado`) e ligado em `/scanner`: leitor USB de codigo de barras cai no mesmo fluxo do QR da camera. Coberto por `src/hooks/__tests__/useBarcodeScanner.test.tsx`.
+- **Continua faltando:** `useCamera` e `useQRCode` seguem sem consumidor — a camera real ja vem do `QRScanner` (html5-qrcode) e o QR Code e gerado por `qrcode` em `Etiquetas`.
 - **Problema:** useBarcodeScanner (buffer de teclas com janela de 50 ms + Enter), useQRCode (lib qrcode → dataURL) e useCamera (getUserMedia) não são importados. O scanner vivo é src/hooks/useScanner.ts.
 - **O que falta:**
   - Os três hooks seguem sem nenhum chamador
