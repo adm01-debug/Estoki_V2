@@ -165,3 +165,11 @@ Scripts: `npm run audit:deps` e `npm run audit:deps:prod`. Job `deps` no
   A caminho: cypress 14 usa outro resolvedor.
 
 Toda entrada da allowlist deve ser revisada a cada bump de major do tooling.
+
+- **`unzipper` 0.10.14** (GHSA-2756-j7rr-9464, alta) — Zip Slip por prefixo de diretório irmão
+  (`../dest-evil/`). Transitivo do `exceljs@4.4.0` (`^0.10.11`), que é usado em produção para
+  importar/exportar planilhas. A exploração exige **extração para disco** de um ZIP hostil; o
+  `exceljs` só usa o `unzipper` como stream em memória (`Parse`), nunca grava arquivo, então não
+  há entrada de atacante neste fluxo. Não há versão corrigida publicada na linha 0.10.x e o
+  override para 0.12.x troca a implementação interna (risco de quebrar importação de XLSX do
+  usuário) — a correção correta é subir o `exceljs` quando ele atualizar a dependência.
