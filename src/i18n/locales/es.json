@@ -56,6 +56,12 @@
       "ajustado": "Ajustado",
       "sucesso": "Stock ajustado",
       "sucessoDesc": "El saldo se corrigió a la cantidad contada."
+    },
+    "excluir": {
+      "botao": "Eliminar ciclo",
+      "titulo": "Eliminar ciclo de inventario",
+      "descricao": "Este ciclo no tiene ningún conteo registrado, así que eliminarlo no borra auditoría. El encabezado del ciclo sale de la lista de inventario y la acción no se puede deshacer.",
+      "confirmar": "Eliminar ciclo"
     }
   },
   "nav": {

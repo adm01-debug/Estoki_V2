@@ -56,6 +56,12 @@
       "ajustado": "Ajustado",
       "sucesso": "Estoque ajustado",
       "sucessoDesc": "O saldo foi corrigido para a quantidade contada."
+    },
+    "excluir": {
+      "botao": "Excluir ciclo",
+      "titulo": "Excluir ciclo de inventário",
+      "descricao": "Este ciclo não tem nenhuma contagem registrada, então a exclusão não apaga auditoria. O cabeçalho do ciclo sai da lista de inventário e a ação não pode ser desfeita.",
+      "confirmar": "Excluir ciclo"
     }
   },
   "nav": {

@@ -141,4 +141,40 @@ describe("useInventarioCiclico — transicoes do ciclo (etapa 244)", () => {
     const eqs = estado.registros.filter((r) => r.metodo === "eq").map((r) => r.args);
     expect(eqs).toContainEqual(["status", "em_andamento"]);
   });
+
+  it("exclui ciclo sem contagem mas filtra o delete por status", async () => {
+    const { result } = renderHook(() => useInventarioCiclico());
+    await waitFor(() => expect(estado.registros.some((r) => r.metodo === "order")).toBe(true));
+
+    registrar();
+    estado.resposta = { data: [{ id: "c1" }], error: null };
+
+    let retorno = false;
+    await act(async () => {
+      retorno = await result.current.deleteCiclo("c1");
+    });
+
+    expect(retorno).toBe(true);
+    const ins = estado.registros.filter((r) => r.metodo === "in").map((r) => r.args);
+    expect(ins).toContainEqual(["status", ["agendado", "em_andamento", "cancelado"]]);
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Ciclo excluído" }));
+  });
+
+  it("nao confirma exclusao quando o ciclo saiu do status permitido", async () => {
+    const { result } = renderHook(() => useInventarioCiclico());
+    await waitFor(() => expect(estado.registros.some((r) => r.metodo === "order")).toBe(true));
+
+    registrar();
+    estado.resposta = { data: [], error: null };
+
+    let retorno = true;
+    await act(async () => {
+      retorno = await result.current.deleteCiclo("c1");
+    });
+
+    expect(retorno).toBe(false);
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Ciclo não excluído", variant: "destructive" })
+    );
+  });
 });
