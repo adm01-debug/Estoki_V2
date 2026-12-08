@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
@@ -34,7 +34,7 @@ export function BoxForm({ onSuccess }: Props) {
   const { toast } = useToast();
 
   const form = useForm<BoxFormData>({
-    resolver: zodResolver(boxSchema),
+    resolver: zodResolver(boxSchema) as Resolver<BoxFormData>,
     defaultValues: { box: "", zona: "", capacidade_kg: 500 },
   });
 

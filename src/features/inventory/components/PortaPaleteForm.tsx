@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
@@ -35,7 +35,7 @@ export function PortaPaleteForm({ onSuccess }: Props) {
   const { toast } = useToast();
 
   const form = useForm<PortaPaleteFormData>({
-    resolver: zodResolver(portaPaleteSchema),
+    resolver: zodResolver(portaPaleteSchema) as Resolver<PortaPaleteFormData>,
     defaultValues: { porta_palete: "", secao: "", nivel: "", zona: "", capacidade_kg: 500 },
   });
 

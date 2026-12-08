@@ -21,6 +21,7 @@ import { barcodeService } from "@/services/barcodeService";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { produtoSchema, type ProdutoFormData } from "./produtoSchema";
+import { z } from "zod";
 import {
   Form,
   FormField,
@@ -41,7 +42,7 @@ interface Props {
 
 export function ProdutoFormDialog({ open, onOpenChange, initialData, saving, onSave }: Props) {
   const { t } = useTranslation();
-  const form = useForm<ProdutoFormData>({
+  const form = useForm<z.input<typeof produtoSchema>, any, ProdutoFormData>({
     resolver: zodResolver(produtoSchema),
     defaultValues: {
       sku: "",
@@ -289,7 +290,6 @@ export function ProdutoFormDialog({ open, onOpenChange, initialData, saving, onS
                       type="button"
                       variant="outline"
                       size="sm"
-                      type="button"
                       className="shrink-0"
                       onClick={gerarCodigo}
                       disabled={gerando}
