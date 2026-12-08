@@ -8,6 +8,7 @@ import type {
   StatusEntrega,
 } from "../types";
 import type { Tables, TablesUpdate } from "@/integrations/supabase/types";
+import { canTransition, getNextStatuses } from "@/lib/state-machines";
 
 const ENTREGA_CONCLUIDA: StatusEntrega[] = ["entregue", "parcial"];
 
@@ -228,6 +229,28 @@ export const shippingService = {
   },
 
   async atualizarStatus(id: string, status: StatusRomaneio): Promise<void> {
+    const { data: atual, error: fetchError } = await supabase
+      .from("romaneios")
+      .select("status")
+      .eq("id", id)
+      .single();
+
+    if (fetchError) {
+      logger.error("Erro ao buscar romaneio para atualizar status", fetchError, { id, status });
+      throw fetchError;
+    }
+    if (!atual) {
+      throw new Error("Romaneio n?o encontrado");
+    }
+    if (!canTransition("romaneio", atual.status, status)) {
+      const permitidos = getNextStatuses("romaneio", atual.status);
+      throw new Error(
+        permitidos.length
+          ? `Romaneio com status "${atual.status}" não pode ir para "${status}". Permitido: ${permitidos.join(", ")}`
+          : `Romaneio com status "${atual.status}" não aceita mais mudança de status`
+      );
+    }
+
     const updates: TablesUpdate<"romaneios"> = { status };
     if (status === "em_transito") {
       updates.data_saida = new Date().toISOString();
@@ -299,7 +322,7 @@ export const shippingService = {
   ): Promise<void> {
     const { data: comprovanteExistente, error: buscaError } = await supabase
       .from("comprovantes_entrega")
-      .select("id")
+      .select("id, status")
       .eq("romaneio_item_id", itemId)
       .order("created_at", { ascending: false })
       .limit(1)
@@ -311,6 +334,17 @@ export const shippingService = {
         itemId,
       });
       throw buscaError;
+    }
+
+    const atual = (comprovanteExistente?.status ?? undefined) as StatusEntrega | undefined;
+
+    if (atual && !canTransition("entrega", atual, status)) {
+      const permitidos = getNextStatuses("entrega", atual);
+      throw new Error(
+        permitidos.length
+          ? `Entrega com status "${atual}" não pode ir para "${status}". Permitido: ${permitidos.join(", ")}`
+          : `Entrega com status "${atual}" já foi encerrada e não muda mais`
+      );
     }
 
     const payload = {
