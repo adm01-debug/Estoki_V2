@@ -10,6 +10,7 @@ import { validateConfig } from "./config/environment";
 import { initPerformanceTracking } from "./config/analytics";
 import { initAnalytics } from "./lib/analytics";
 import { initSentry } from "./lib/sentry";
+import { logError } from "./lib/monitoring";
 import { iniciarEscalaFonte } from "./lib/fontScale";
 // 0) Setup global monitoring
 setupGlobalErrorHandler();
@@ -35,6 +36,10 @@ iniciarEscalaFonte();
 // Report unhandled promise rejections (não silencia: deixa o console do navegador imprimir)
 window.addEventListener("unhandledrejection", (event) => {
   console.error("[Unhandled Promise]", event.reason);
+  // V21: o erro de runtime fica na trilha de auditoria (`audit_log`), não só no console.
+  logError(event.reason instanceof Error ? event.reason : new Error(String(event.reason)), {
+    origem: "unhandledrejection",
+  });
 });
 
 window.addEventListener("error", (event) => {
@@ -43,6 +48,10 @@ window.addEventListener("error", (event) => {
     return;
   }
   console.error("[Global Error]", event.message, event.filename, event.lineno);
+  logError(event.error instanceof Error ? event.error : new Error(event.message), {
+    origem: "window.error",
+    onde: `${event.filename}:${event.lineno}`,
+  });
 });
 
 const rootElement = document.getElementById("root");

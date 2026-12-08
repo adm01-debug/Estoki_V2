@@ -1,22 +1,26 @@
-import * as Sentry from "@sentry/react";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
+import { addBreadcrumb, captureException } from "@/lib/sentry";
 
-export const initMonitoring = (): void => {
-  if (import.meta.env.PROD) {
-    Sentry.init({
-      dsn: import.meta.env.VITE_SENTRY_DSN,
-      integrations: [Sentry.browserTracingIntegration(), Sentry.replayIntegration()],
-      tracesSampleRate: 1.0,
-      replaysSessionSampleRate: 0.1,
-      replaysOnErrorSampleRate: 1.0,
-    });
-  }
-};
+// O `Sentry.init` vive em `src/lib/sentry.ts` (com scrubbing de PII): manter um
+// segundo `initMonitoring` aqui duplicava a inicializacao e perdia o scrubbing.
+// Este modulo cuida so da trilha de auditoria em banco (`log_audit_event`).
+
+// Um componente que quebra a cada render repete o mesmo erro em cascata. Sem
+// teto, a sessao gravaria centenas de linhas iguais em `audit_log`.
+const MAX_ERROS_DISTINTOS = 20;
+const errosRegistrados = new Set<string>();
+
+const chaveDoErro = (error: Error, contexto?: Record<string, unknown>): string =>
+  `${error.name}|${error.message}|${String(contexto?.origem ?? "")}`;
 
 export const logError = (error: Error, context?: Record<string, unknown>): void => {
   if (import.meta.env.DEV) logger.error("Erro monitorado", error, context);
-  Sentry.captureException(error, { extra: context });
+  captureException(error, context);
+
+  const chave = chaveDoErro(error, context);
+  if (errosRegistrados.has(chave) || errosRegistrados.size >= MAX_ERROS_DISTINTOS) return;
+  errosRegistrados.add(chave);
 
   supabase
     .rpc("log_audit_event", {
@@ -31,10 +35,5 @@ export const logError = (error: Error, context?: Record<string, unknown>): void 
 
 export const trackEvent = (name: string, properties?: Record<string, unknown>): void => {
   if (import.meta.env.DEV) logger.debug("Evento monitorado", { name, properties });
-  Sentry.addBreadcrumb({
-    category: "event",
-    message: name,
-    data: properties,
-    level: "info",
-  });
+  addBreadcrumb("event", name, properties);
 };
