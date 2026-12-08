@@ -289,6 +289,7 @@ export function ProdutoFormDialog({ open, onOpenChange, initialData, saving, onS
                       type="button"
                       variant="outline"
                       size="sm"
+                      type="button"
                       className="shrink-0"
                       onClick={gerarCodigo}
                       disabled={gerando}
