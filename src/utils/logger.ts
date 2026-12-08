@@ -6,6 +6,38 @@ interface LogMetadata {
   [key: string]: unknown;
 }
 
+// Campos que nunca podem ir para o console/breadcrumb do Sentry. A lista veio do
+// `lib/logger.ts` (que tinha mascara de PII e ficou sem importador): aqui ela vale
+// para o logger vivo.
+const PII_FIELDS = new Set([
+  "password",
+  "senha",
+  "token",
+  "secret",
+  "apikey",
+  "api_key",
+  "cpf",
+  "cnpj",
+  "authorization",
+  "cookie",
+  "session",
+]);
+
+function maskPII(valor: unknown): unknown {
+  if (valor instanceof Error) {
+    return { message: valor.message, name: valor.name };
+  }
+  if (Array.isArray(valor)) return valor.map(maskPII);
+  if (valor && typeof valor === "object") {
+    const mascarado: Record<string, unknown> = {};
+    for (const [chave, conteudo] of Object.entries(valor as Record<string, unknown>)) {
+      mascarado[chave] = PII_FIELDS.has(chave.toLowerCase()) ? "***" : maskPII(conteudo);
+    }
+    return mascarado;
+  }
+  return valor;
+}
+
 declare global {
   interface Window {
     Sentry?: {
@@ -28,7 +60,7 @@ class Logger {
 
   private formatMessage(level: LogLevel, message: string, metadata?: LogMetadata): string {
     const timestamp = new Date().toISOString();
-    const meta = metadata ? ` | ${JSON.stringify(metadata)}` : "";
+    const meta = metadata ? ` | ${JSON.stringify(maskPII(metadata))}` : "";
     return `[${timestamp}] [${level.toUpperCase()}] ${message}${meta}`;
   }
 

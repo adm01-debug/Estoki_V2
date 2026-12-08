@@ -19,4 +19,13 @@ describe("Logger utility", () => {
     logger.error("Error occurred", error, { context: "test" });
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining("[ERROR] Error occurred"));
   });
+  it("mascara campos sensiveis antes de escrever no console", () => {
+    logger.info("Login", { usuario: "ana", senha: "s3nh4!", aninhado: { token: "abc" } });
+    const saida = vi.mocked(console.info).mock.calls.at(-1)?.[0] as string;
+    expect(saida).toContain('"usuario":"ana"');
+    expect(saida).not.toContain("s3nh4!");
+    expect(saida).not.toContain('"abc"');
+    expect(saida).toContain('"senha":"***"');
+    expect(saida).toContain('"token":"***"');
+  });
 });
