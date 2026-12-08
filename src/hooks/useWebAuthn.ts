@@ -164,6 +164,102 @@ export function useWebAuthn() {
     [checkSupport, fetchPasskeys]
   );
 
+  // Verify an existing passkey (segundo fator: exige sessão ativa)
+  const authenticateWithPasskey = useCallback(
+    async (email: string) => {
+      setLoading(true);
+      try {
+        const supported = await checkSupport();
+        if (!supported) {
+          throw new Error("Seu dispositivo não suporta autenticação biométrica");
+        }
+
+        // Passkey e segundo fator: sem sessao nao ha credencial para verificar
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (!session) {
+          throw new Error("Você precisa estar logado para usar a passkey");
+        }
+
+        const { options, challengeId, userId } = await invokeFn<
+          { email: string },
+          {
+            // chega como JSON (challenge e ids em base64url), nao como objeto do navegador
+            options: {
+              challenge: string;
+              rpId?: string;
+              allowCredentials?: { id: string; type: string; transports?: string[] }[];
+              timeout?: number;
+              userVerification?: UserVerificationRequirement;
+            };
+            challengeId: string;
+            userId: string;
+          }
+        >("webauthn-auth-options", { email });
+
+        if (!options || !challengeId || !userId) {
+          throw new Error("Resposta inválida do servidor");
+        }
+
+        const publicKeyCredentialRequestOptions: PublicKeyCredentialRequestOptions = {
+          ...options,
+          challenge: base64urlToBuffer(options.challenge),
+          allowCredentials: options.allowCredentials?.map(
+            (cred: { id: string; type: string; transports?: string[] }) =>
+              ({
+                ...cred,
+                id: base64urlToBuffer(cred.id),
+              }) as PublicKeyCredentialDescriptor
+          ),
+        } as PublicKeyCredentialRequestOptions;
+
+        const credential = (await navigator.credentials.get({
+          publicKey: publicKeyCredentialRequestOptions,
+        })) as PublicKeyCredential | null;
+
+        if (!credential) {
+          throw new Error("Autenticação cancelada");
+        }
+
+        const response = credential.response as AuthenticatorAssertionResponse;
+
+        const credentialData = {
+          id: credential.id,
+          rawId: bufferToBase64url(credential.rawId),
+          type: credential.type,
+          response: {
+            clientDataJSON: bufferToBase64url(response.clientDataJSON),
+            authenticatorData: bufferToBase64url(response.authenticatorData),
+            signature: bufferToBase64url(response.signature),
+            userHandle: response.userHandle ? bufferToBase64url(response.userHandle) : null,
+          },
+        };
+
+        const verifyResponse = await invokeFn<
+          { credential: unknown; challengeId: string; userId: string },
+          { success: boolean }
+        >("webauthn-auth-verify", { credential: credentialData, challengeId, userId });
+
+        if (!verifyResponse.success) {
+          throw new Error("Autenticação falhou");
+        }
+
+        toast.success("Passkey verificada com sucesso!");
+        await fetchPasskeys();
+        return verifyResponse;
+      } catch (error) {
+        if (import.meta.env.DEV) console.error("Error authenticating with passkey:", error);
+        const message = error instanceof Error ? error.message : "Erro ao autenticar";
+        toast.error(message);
+        return null;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [checkSupport, fetchPasskeys]
+  );
+
   // Delete a passkey
   const deletePasskey = useCallback(
     async (id: string) => {
@@ -191,6 +287,7 @@ export function useWebAuthn() {
     checkSupport,
     fetchPasskeys,
     registerPasskey,
+    authenticateWithPasskey,
     deletePasskey,
   };
 }
