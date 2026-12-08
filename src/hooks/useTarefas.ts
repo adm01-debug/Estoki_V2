@@ -2,6 +2,10 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useFilialAtual } from "@/contexts/TenantContext";
+import { canTransition } from "@/lib/state-machines";
+import type { Database } from "@/integrations/supabase/types";
+
+type StatusTarefa = Database["public"]["Enums"]["status_tarefa"];
 
 export const useTarefas = () => {
   const queryClient = useQueryClient();
@@ -50,33 +54,48 @@ export const useTarefas = () => {
     },
   });
 
-  const iniciarTarefa = useMutation({
-    mutationFn: async (id: string) => {
-      const { data, error } = await supabase
+  // Transicao invalida nao pode virar UPDATE silencioso: a maquina de estados e a mesma
+  // que a tela usa para decidir quais botoes existem.
+  const transicionar = async (
+    id: string,
+    destino: StatusTarefa,
+    extra: Record<string, unknown>
+  ) => {
+    const emCache = tarefas?.find((t) => t.id === id)?.status;
+    let atual = emCache;
+    if (!atual) {
+      const { data: linha, error: erroLeitura } = await supabase
         .from("tarefas")
-        .update({ status: "em_andamento", data_inicio: new Date().toISOString() })
+        .select("status")
         .eq("id", id)
-        .select()
         .single();
-      if (error) throw error;
-      return data;
-    },
+      if (erroLeitura) throw erroLeitura;
+      atual = linha.status;
+    }
+    if (!canTransition("tarefa", atual, destino)) {
+      throw new Error(`Tarefa com status "${atual}" nao pode ir para "${destino}"`);
+    }
+    const { data, error } = await supabase
+      .from("tarefas")
+      .update({ status: destino, ...extra })
+      .eq("id", id)
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  };
+
+  const iniciarTarefa = useMutation({
+    mutationFn: (id: string) =>
+      transicionar(id, "em_andamento", { data_inicio: new Date().toISOString() }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tarefas"] });
     },
   });
 
   const completarTarefa = useMutation({
-    mutationFn: async (id: string) => {
-      const { data, error } = await supabase
-        .from("tarefas")
-        .update({ status: "concluida", data_conclusao: new Date().toISOString() })
-        .eq("id", id)
-        .select()
-        .single();
-      if (error) throw error;
-      return data;
-    },
+    mutationFn: (id: string) =>
+      transicionar(id, "concluida", { data_conclusao: new Date().toISOString() }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tarefas"] });
       toast({ title: "Tarefa concluída!", description: "Parabéns!" });
