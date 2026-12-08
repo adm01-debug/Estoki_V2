@@ -168,7 +168,8 @@ export const generateEtiquetasPDF = async (
   data: EtiquetaData,
   qtdEtiquetas: number,
   tamanho: TamanhoEtiqueta,
-  qrCodeUrls: string[]
+  qrCodeUrls: string[],
+  nomeArquivo?: string
 ) => {
   const { width, height } = tamanhos[tamanho];
   const { jsPDF } = await import("jspdf");
@@ -243,7 +244,7 @@ export const generateEtiquetasPDF = async (
     doc.text(`ENDEREÇO: PP__-S__-N__`, leftMargin, footerY + 5);
   }
 
-  const fileName = `etiquetas_${data.pedido}_${Date.now()}.pdf`;
+  const fileName = nomeArquivo ?? `etiquetas_${data.pedido}_${Date.now()}.pdf`;
   doc.save(fileName);
   return fileName;
 };

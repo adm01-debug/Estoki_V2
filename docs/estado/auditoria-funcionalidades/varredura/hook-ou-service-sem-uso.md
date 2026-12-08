@@ -93,10 +93,11 @@ e seguem documentados como registro. Contagem aberta: **40**.
 
 ### V9. Impressão de etiquetas, etiqueta de envio e impressora serial (useLabelPrint, useShippingLabel, usePrinter) sem uso
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (261208):** **PARCIAL** · a impressão de romaneio foi ligada; os 3 hooks seguem órfãos
 - **Problema:** Três hooks de impressão construídos e não ligados: useLabelPrint (etiquetas SKU/lote/local em 3 tamanhos), useShippingLabel (etiqueta 4x6 DE/PARA com HTML interpolado sem escape) e usePrinter (impressão via window.print e raw via Web Serial a 9600 baud; lista printers nunca é populada). 0 importadores cada.
 - **O que falta:**
-  - Nenhum dos 3 hooks foi removido nem ligado a alguma tela; continuam 0 importadores
+  - Consolidar useLabelPrint/useShippingLabel/usePrinter: o fluxo real hoje é jsPDF (src/components/etiquetas/pdfGenerators.ts), então os 3 hooks devem ser substituídos por esse gerador (com escape no HTML quando houver impressão via window.print) e removidos só depois de tag arquivo/<data>/<nome>
+- **Feito agora:** src/features/shipping/services/romaneiopdf.ts gera o PDF do romaneio e o PDF das etiquetas de entrega (romaneio-<codigo>.pdf e romaneio-<codigo>-etiquetas.pdf). Em src/pages/Romaneios.tsx os itens do menu "Mais ações" que estavam sem handler passaram a funcionar: "Imprimir Romaneio", "Imprimir etiquetas de entrega", "Visualizar no Mapa" (rota no Google Maps com as paradas) e "Compartilhar Rastreio" (navigator.share com fallback para cópia). Testes em src/features/shipping/services/**tests**/romaneiopdf.test.ts
 - **Evidência no HEAD:**
   - src/hooks/useLabelPrint.ts, src/hooks/useShippingLabel.ts e src/hooks/usePrinter.ts continuam existindo no HEAD atual
   - grep -rln por cada nome em todo src/ (excluindo o próprio arquivo e **tests**) não encontra nenhum importador — confirmado hoje via comando de grep específico, saída vazia para os 3
@@ -206,7 +207,9 @@ e seguem documentados como registro. Contagem aberta: **40**.
 
 ### V19. Rotação de estoque FEFO/LIFO/FIFO (useFEFO, useLIFO, useFIFO) construída e não usada em picking
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje:** **PARCIAL** · confiança alta
+- **Feito agora:** `src/lib/sugestaoLote.ts` (funcao pura de ordenacao FEFO/FIFO/LIFO + `diasParaVencer`) e `useFEFO` reescrito sobre ela (filtro por `produto_id`, so lotes com saldo, ordem de consumo e lote sugerido). Ligado em `AjustesEstoque`: a lista de lotes do ajuste ja vem na ordem de consumo, com dias para vencer e marca "sugerido (FEFO)". Coberto por `src/lib/__tests__/sugestaoLote.test.ts`.
+- **Continua faltando:** `useLIFO`/`useFIFO` ainda sem consumidor e a edge `generate-pick-list` continua lendo `location_stock` (tabela inexistente).
 - **Problema:** useFEFO consulta lotes com validade ordenados por data_validade (com posição), useLIFO ordena por data_recebimento desc, useFIFO ordena array em memória. Nenhum é importado; a sugestão de lote no picking/expedição não usa esses hooks.
 - **O que falta:**
   - Nenhum importador: picking/expedição não chama useFEFO/useLIFO/useFIFO em lugar nenhum
@@ -217,7 +220,9 @@ e seguem documentados como registro. Contagem aberta: **40**.
 
 ### V20. Scanner por teclado, QR Code e câmera (useBarcodeScanner, useQRCode, useCamera) sem uso; vivo é useScanner
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje:** **PARCIAL** · confiança alta
+- **Feito agora:** `useBarcodeScanner` reescrito (listener `keydown`, buffer em ref com janela de 50 ms, ignora digitacao em campos de texto, flag `habilitado`) e ligado em `/scanner`: leitor USB de codigo de barras cai no mesmo fluxo do QR da camera. Coberto por `src/hooks/__tests__/useBarcodeScanner.test.tsx`.
+- **Continua faltando:** `useCamera` e `useQRCode` seguem sem consumidor — a camera real ja vem do `QRScanner` (html5-qrcode) e o QR Code e gerado por `qrcode` em `Etiquetas`.
 - **Problema:** useBarcodeScanner (buffer de teclas com janela de 50 ms + Enter), useQRCode (lib qrcode → dataURL) e useCamera (getUserMedia) não são importados. O scanner vivo é src/hooks/useScanner.ts.
 - **O que falta:**
   - Os três hooks seguem sem nenhum chamador

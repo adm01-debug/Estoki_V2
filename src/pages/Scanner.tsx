@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useScanner, ScanResult } from "@/hooks/useScanner";
+import { useBarcodeScanner } from "@/hooks/useBarcodeScanner";
 import { useAuth } from "@/contexts/AuthContext";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -114,6 +115,11 @@ export default function ScannerPage() {
     setScanning(true);
   };
 
+  // Leitor USB digita o codigo e da Enter: cai no mesmo fluxo do QR da camera.
+  useBarcodeScanner((codigo) => {
+    void handleScanSuccess(codigo);
+  });
+
   return (
     <>
       <SEO
@@ -184,6 +190,9 @@ export default function ScannerPage() {
                       </Suspense>
                       <p className="mt-4 text-center text-sm text-muted-foreground">
                         Aponte a câmera para o QR Code do produto, lote ou posição
+                      </p>
+                      <p className="mt-1 text-center text-xs text-muted-foreground">
+                        Leitor de código de barras USB também funciona: basta apontar e disparar.
                       </p>
                     </div>
                   </CardContent>
