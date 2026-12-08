@@ -6,11 +6,27 @@ import "./i18n";
 import { prefetchCriticalRoutes } from "./lib/prefetch";
 import { initWebVitals } from "./lib/web-vitals";
 import { setupGlobalErrorHandler } from "./config/error-handler";
+import { validateConfig } from "./config/environment";
+import { initPerformanceTracking } from "./config/analytics";
+import { initAnalytics } from "./lib/analytics";
 import { initSentry } from "./lib/sentry";
 import { iniciarEscalaFonte } from "./lib/fontScale";
 // 0) Setup global monitoring
 setupGlobalErrorHandler();
 initSentry();
+
+// Config: `validateConfig()` existia desde o inicio, mas so era chamada por
+// `initializeApp()` de `config/index.ts` / `lib/init.ts` — nenhum dos dois era
+// chamado no boot, entao faltar VITE_SUPABASE_URL/ANON_KEY/DSN/GA_ID passava em
+// silencio. Agora o problema aparece no console em vez de virar tela branca.
+const validacao = validateConfig();
+if (!validacao.valid) {
+  console.warn("[CONFIG] Validação de ambiente:", validacao.errors);
+}
+
+// Telemetria de performance (page load + flush da fila de eventos). O modulo
+// existia ha tempos sem nenhum chamador (ver U-164 em config/analytics.ts).
+initPerformanceTracking();
 
 // U-107: escala de tipografia aplicada antes do primeiro paint, para o texto
 // nao "pular" de tamanho depois da montagem.
@@ -45,6 +61,10 @@ root.render(
 
 // 2) Post-mount: prefetch routes & web vitals
 requestAnimationFrame(() => {
+  // Loader do GA4: sem ele `window.gtag` nunca existia e todo `trackEvent`
+  // (lib/analytics.ts e config/analytics.ts) virava no-op. Sem VITE_GA_ID o
+  // helper nao injeta nada — comportamento identico ao de antes.
+  initAnalytics();
   prefetchCriticalRoutes();
   initWebVitals();
 });
