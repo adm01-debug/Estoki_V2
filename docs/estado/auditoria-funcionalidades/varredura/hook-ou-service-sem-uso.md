@@ -401,9 +401,10 @@ e seguem documentados como registro. Contagem aberta: **40**.
   `src/components/common/PageViewTracker.tsx`, que o `App.tsx` renderiza dentro do `BrowserRouter`, e envia
   `page_view` (path + query) a cada troca de rota via `lib/analytics.trackPageView`. `useTracking` e
   `useAnalytics` passaram a delegar a `lib/analytics` em vez de so logarem em DEV; o `gtag("config",
-  "GA_MEASUREMENT_ID")` com id literal inexistente saiu. `src/hoc/` inteiro (withAnalytics, withErrorHandler,
+"GA_MEASUREMENT_ID")` com id literal inexistente saiu. `src/hoc/` inteiro (withAnalytics, withErrorHandler,
   withLoading e o barrel) foi removido: 0 importadores e o papel deles ja e coberto por `RouteErrorBoundary` e
   pelo `Suspense`/`RouteLoadingFallback` das rotas. Teste: `PageViewTracker.test.tsx` (2 casos).
+
 ### V36. Inicialização de app (lib/init.ts initializeApp) nunca chamada
 
 - **Hoje (37217c6):** **PARCIAL** · confiança alta
