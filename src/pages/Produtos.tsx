@@ -95,6 +95,7 @@ export default function ProdutosPage() {
       ponto_pedido: editingProduto.ponto_pedido ?? 0,
       peso_unitario: editingProduto.peso_unitario ?? 0,
       fornecedor_principal: editingProduto.fornecedor_principal ?? "",
+      barcode: editingProduto.barcode ?? "",
     };
   }, [editingProduto]);
 
@@ -104,6 +105,7 @@ export default function ProdutosPage() {
       descricao: data.descricao || null,
       peso_unitario: data.peso_unitario || null,
       fornecedor_principal: data.fornecedor_principal || null,
+      barcode: data.barcode?.trim() || null,
     };
 
     if (editingProduto) {

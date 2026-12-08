@@ -440,7 +440,9 @@ e seguem documentados como registro. Contagem aberta: **40**.
 
 ### V40. barcodeService gera EAN com Math.random; backupService usa bucket 'backups'; analyticsService grava analytics_events — todos mortos
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (261208):** **RESOLVIDO em parte** — confiança alta
+- **Fechado em 261208 (PR #775):** `barcodeService` deixou de ser código morto. A coluna `produtos.barcode` já era lida pelo picking (`useBarcodeScanner`, `PickingPage:438`), mas nenhuma tela permitia cadastrar o código — o gap real era de UI, não de serviço. Agora `ProdutoFormDialog` tem o campo `barcode` com botão de gerar (`barcodeService.generateBarcode("EAN13")`, guarda contra duplo clique e `toast.error` em falha); `produtoSchema.ts` valida `barcode` (opcional, max 50); `Produtos.tsx` envia `barcode` no create/update (string vazia → `null`); `src/pages/__tests__/Produtos.barcode.test.tsx` cobre os dois caminhos.
+- **Continua aberto:** `backupService` (bucket "backups" não provisionado em migrations) e `analyticsService` (insert em `analytics_events` com cast para `audit_log`) seguem sem importador.
 - **Problema:** barcodeService (busca produto por código e gera código aleatório), backupService (lista/baixa do storage bucket backups — não há criação de bucket 'backups' em migrations) e analyticsService (insert em analytics_events com cast para audit_log) sem importador.
 - **O que falta:**
   - backupService (bucket "backups" não provisionado) e analyticsService (cast de colunas) continuam exatamente como antes

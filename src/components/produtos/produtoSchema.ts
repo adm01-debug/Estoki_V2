@@ -10,6 +10,7 @@ export const produtoSchema = z.object({
   ponto_pedido: z.number().min(0).default(0),
   peso_unitario: z.number().min(0).default(0),
   fornecedor_principal: z.string().max(200).optional().nullable(),
+  barcode: z.string().max(50).optional().nullable(),
 });
 
 export type ProdutoFormData = z.infer<typeof produtoSchema>;

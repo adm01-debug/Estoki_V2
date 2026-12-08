@@ -14,7 +14,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2 } from "lucide-react";
+import { Loader2, Barcode as BarcodeIcon } from "lucide-react";
+import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
+import { barcodeService } from "@/services/barcodeService";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { produtoSchema, type ProdutoFormData } from "./produtoSchema";
@@ -26,7 +29,7 @@ import {
   FormControl,
   FormMessage,
 } from "@/components/ui/form";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface Props {
   open: boolean;
@@ -37,6 +40,7 @@ interface Props {
 }
 
 export function ProdutoFormDialog({ open, onOpenChange, initialData, saving, onSave }: Props) {
+  const { t } = useTranslation();
   const form = useForm<ProdutoFormData>({
     resolver: zodResolver(produtoSchema),
     defaultValues: {
@@ -49,6 +53,7 @@ export function ProdutoFormDialog({ open, onOpenChange, initialData, saving, onS
       ponto_pedido: 0,
       peso_unitario: 0,
       fornecedor_principal: "",
+      barcode: "",
       ...initialData,
     },
   });
@@ -65,6 +70,7 @@ export function ProdutoFormDialog({ open, onOpenChange, initialData, saving, onS
         ponto_pedido: 0,
         peso_unitario: 0,
         fornecedor_principal: "",
+        barcode: "",
         ...initialData,
       });
     }
@@ -73,6 +79,27 @@ export function ProdutoFormDialog({ open, onOpenChange, initialData, saving, onS
   const handleSubmit = form.handleSubmit((data) => {
     onSave(data);
   });
+
+  const [gerando, setGerando] = useState(false);
+  const gerandoRef = useRef(false);
+
+  // Gera um EAN-13 conferindo unicidade na base; e o mesmo codigo que o picking le no scanner.
+  const gerarCodigo = async () => {
+    if (gerandoRef.current) return;
+    gerandoRef.current = true;
+    setGerando(true);
+    try {
+      form.setValue("barcode", await barcodeService.generateBarcode("EAN13"), {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    } catch {
+      toast.error(t("produtos.form.erroGerarBarcode"));
+    } finally {
+      gerandoRef.current = false;
+      setGerando(false);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -242,6 +269,42 @@ export function ProdutoFormDialog({ open, onOpenChange, initialData, saving, onS
                 )}
               />
             </div>
+
+            <FormField
+              control={form.control}
+              name="barcode"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("produtos.form.barcode")}</FormLabel>
+                  <div className="flex gap-2">
+                    <FormControl>
+                      <Input
+                        {...field}
+                        value={field.value || ""}
+                        maxLength={50}
+                        placeholder={t("produtos.form.barcodePlaceholder")}
+                      />
+                    </FormControl>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="shrink-0"
+                      onClick={gerarCodigo}
+                      disabled={gerando}
+                      title={t("produtos.form.gerarBarcode")}
+                    >
+                      {gerando ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <BarcodeIcon className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <DialogFooter className="pt-4">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
