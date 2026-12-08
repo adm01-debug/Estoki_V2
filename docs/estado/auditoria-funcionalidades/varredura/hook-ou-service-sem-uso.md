@@ -234,6 +234,11 @@ e seguem documentados como registro. Contagem aberta: **40**.
   - grep -rln "useTelemetry" src/ (excl. o próprio) → 0 resultados
   - grep -rln "from ['\"]@/lib/monitoring" src/ → 0 resultados (as ocorrências de 'logError'/'trackEvent' encontradas por nome genérico pertencem a src/config/error-handler.ts e src/lib/analytics.ts, módulos diferentes e não relacionados)
 
+- **Revisto em 08/12 (PR da telemetria):** **RESOLVIDO por metade, com o resto justificado.** `src/lib/monitoring.ts` passou a ser usado pelo boot: `src/main.tsx` chama `logError()` nos dois handlers globais (`unhandledrejection` e `error`), então erro de runtime agora entra em `audit_log` via `log_audit_event` — que voltou a gravar depois da `20261207120000_F467b` (SECURITY DEFINER, `GRANT EXECUTE` para `authenticated`). Duas correções no caminho:
+  - `initMonitoring()` foi removido: ele reabria o `Sentry.init` com `tracesSampleRate: 1.0` **sem** o scrubbing de PII de `src/lib/sentry.ts`; a inicialização real já é `initSentry()` no mesmo boot.
+  - `logError` passou a delegar para `captureException`/`addBreadcrumb` de `src/lib/sentry.ts` (payload com email/token mascarado) e ganhou **dedupe** (20 mensagens distintas por sessão): um componente que quebra a cada render antes gravaria centenas de linhas iguais em `audit_log`.
+  - `src/hooks/useTelemetry.ts` segue sem chamador **por decisão**: ele é um hook React e o boot não tem componente para hospedá-lo; `trackAction` grava o mesmo `log_audit_event` que `auditService.log()` já cobre nas telas.
+
 ### V22. Teste do plugin registry cobre código que nada importa
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
@@ -299,6 +304,8 @@ e seguem documentados como registro. Contagem aberta: **40**.
   - src/lib/monitoring.ts:5-13 Sentry.init({ dsn, tracesSampleRate: 1.0, replayIntegration }) sem beforeSend
   - src/main.tsx:9 import { initSentry } from "./lib/sentry" (não importa lib/monitoring)
   - grep -rln 'lib/monitoring' src/ (excluindo o próprio arquivo): sem resultado
+
+- **Revisto em 08/12 (PR da telemetria):** **RESOLVIDO.** O `Sentry.init` duplicado (sem `beforeSend`) foi **removido** de `src/lib/monitoring.ts`: a única inicialização é `initSentry()` de `src/lib/sentry.ts`, com scrubbing de PII. O que restou do arquivo (`logError`/`trackEvent`) agora delega para `captureException`/`addBreadcrumb` desse mesmo módulo e é chamado pelo boot (`src/main.tsx`). Ver V21.
 
 ### V28. stockService ajusta products.stock_quantity no cliente sem transação
 
