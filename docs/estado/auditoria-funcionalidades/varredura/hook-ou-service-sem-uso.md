@@ -5,14 +5,24 @@
 Problemas encontrados varrendo o código (não dependem de documento). 46 vieram da varredura de 20/11 e foram reconferidos no HEAD; 2 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 42 — destes, V29 e V37 foram fechados em 261207 (PR #747)
 e seguem documentados como registro. Contagem aberta: **40**.
 
-### V1. 16 de 24 services em src/services sem uso (barrel src/services/index.ts não é importado)
+### V1. 5 de 23 services em src/services sem uso (barrel src/services/index.ts não é importado)
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (261208):** **PARCIAL** — confiança alta · **recontado nesta data**, ver nota no fim da seção
 - **Problema:** Só auditService, authService, inventoryService, movimentacaoService, orderService, productService, qualityService e receivingService são alcançados (importados direto). abc, alert, analytics, backup, barcode, batch, category, customer, gamificacao, location, lot, notificacao, relatorio, stock, supplier e warehouseService só são re-exportados pelo barrel, que não tem importador.
 - **O que falta:**
   - Apareceu um service novo (fornecedorScoreService, com 3 importadores diretos) que não existia no achado original e está vivo — não afeta os 16 citados
 - **Evidência no HEAD:**
   - src/services/index.ts continua existindo; grep -rn "from \"@/services\"" e "from '@/services'" em src/ → vazio
+
+- **Recontado em 08/12:** a lista acima está **desatualizada**. Varredura nova, arquivo por arquivo de `src/services`
+  (excluindo `index.ts` e testes), hoje são **23 services** e só **5** sem nenhum importador direto:
+  `alertService`, `batchService`, `gamificacaoService`, `notificacaoService` e `relatorioService`.
+  Saíram da lista porque foram **ligados depois** do achado: `barcodeService` (campo `barcode` no
+  `ProdutoFormDialog`, PR #775), `backupService` (`useBackups` → `BackupsPage` em `/admin/backups`),
+  `orderService`, `inventoryService`, `movimentacaoService`, `productService`, `qualityService`,
+  `receivingService`, `auditService` e `authService`.
+  Já `abc`, `analytics`, `category`, `customer`, `location`, `lot`, `stock`, `supplier` e `warehouseService`
+  **não existem mais** no HEAD.
   - Checagem direta (excl. barrel/testes) de abcService, alertService, analyticsService, backupService, barcodeService, batchService, categoryService, customerService, gamificacaoService, locationService, lotService, notificacaoService, relatorioService, stockService, supplierService, warehouseService: todos com 0 importadores diretos — mesmos 16 do achado original
 
 ### V2. 32 schemas Zod de entidades em src/lib/schemas sem uso
@@ -126,7 +136,7 @@ e seguem documentados como registro. Contagem aberta: **40**.
 
 ### V12. Máquinas de estado de status WMS (lib/state-machines.ts) sem nenhum uso
 
-- **Hoje (261208):** **RESOLVIDO em parte** — confiança alta
+- **Hoje (261208):** **RESOLVIDO** — confiança alta
 - **Fechado em 261208 (PR #776):** a máquina de estados de `tarefa` agora é usada de fato. `useTarefas` passou a validar `canTransition("tarefa", atual, destino)` antes de gravar `iniciarTarefa`/`completarTarefa`, lendo o status do cache da lista ou do banco quando a tarefa não está em cache; transição inválida vira erro com motivo (`Tarefa com status "concluida" nao pode ir para "em_andamento"`) em vez de UPDATE silencioso. `useGestaoTarefasPage` mostra esse motivo no toast. O mapa `pendente` ganhou `em_andamento` porque a tela de tarefas já permitia iniciar sem distribuir (`TarefaCard.tsx:109-112`) — a regra foi alinhada ao fluxo real, não o contrário. Cobertura: `src/hooks/__tests__/useTarefas.transicoes.test.ts` (3 casos: concluir pendente recusado, iniciar pendente permitido, iniciar cancelada recusado).
 - **Continua aberto:** `lote`, `onda`, `entrega`, `contagem` e `alerta` seguem sem consumidor de `canTransition` (só `ciclo` e `tarefa` usam hoje).
 - **Problema:** Define transições permitidas para lote/recebimento, tarefa, onda, entrega, ciclo de inventário, contagem e alerta (canTransition, getNextStatuses, isTerminal, assertTransition) tipadas pelos enums do banco. Nenhum arquivo importa ou chama essas funções — as telas mudam status sem validar transição no front.
@@ -486,7 +496,13 @@ e seguem documentados como registro. Contagem aberta: **40**.
 
 - **Hoje (261208):** **RESOLVIDO em parte** — confiança alta
 - **Fechado em 261208 (PR #775):** `barcodeService` deixou de ser código morto. A coluna `produtos.barcode` já era lida pelo picking (`useBarcodeScanner`, `PickingPage:438`), mas nenhuma tela permitia cadastrar o código — o gap real era de UI, não de serviço. Agora `ProdutoFormDialog` tem o campo `barcode` com botão de gerar (`barcodeService.generateBarcode("EAN13")`, guarda contra duplo clique e `toast.error` em falha); `produtoSchema.ts` valida `barcode` (opcional, max 50); `Produtos.tsx` envia `barcode` no create/update (string vazia → `null`); `src/pages/__tests__/Produtos.barcode.test.tsx` cobre os dois caminhos.
-- **Continua aberto:** `backupService` (bucket "backups" não provisionado em migrations) e `analyticsService` (insert em `analytics_events` com cast para `audit_log`) seguem sem importador.
+- **Corrigido em 08/12 (recontagem):** a parte de backup **não está aberta**. O bucket existe na `main` —
+  `supabase/migrations/20261205130000_V11_bucket_backups.sql` faz `insert into storage.buckets ('backups', …, false)`
+  — e `backup-database/index.ts` não silencia mais a falha (`if (erroUpload) throw erroUpload;`, e backup parcial
+  responde 500). `backupService` também **tem importador**: `src/hooks/useBackups.ts` é usado por
+  `src/pages/admin/BackupsPage.tsx:11,19` na rota `admin/backups` (`src/routes/adminRoutes.tsx:44`).
+  `src/services/analyticsService.ts` **não existe mais** (removido em `612ccb7c`, #490 — "remove 8 services e 1 hook
+  sem consumidor que apontam para o schema errado"); o analytics vivo é `src/lib/analytics.ts` (GA4).
 - **Problema:** barcodeService (busca produto por código e gera código aleatório), backupService (lista/baixa do storage bucket backups — não há criação de bucket 'backups' em migrations) e analyticsService (insert em analytics_events com cast para audit_log) sem importador.
 - **O que falta:**
   - backupService (bucket "backups" não provisionado) e analyticsService (cast de colunas) continuam exatamente como antes
