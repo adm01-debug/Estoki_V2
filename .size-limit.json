@@ -1,7 +1,7 @@
 [
   {
-    "name": "main entry (index)",
-    "path": "dist/assets/index-*.js",
+    "name": "main entry (entry)",
+    "path": "dist/assets/entry-*.js",
     "limit": "260 KB",
     "gzip": true
   },

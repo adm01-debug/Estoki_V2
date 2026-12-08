@@ -193,6 +193,10 @@ export default defineConfig(async ({ mode, command }) => {
       chunkSizeWarningLimit: 600,
       rollupOptions: {
         output: {
+          // O entry tem nome proprio: `assets/index-*.js` tambem casa chunks
+          // compartilhados que so paginas lazy puxam (ex.: @tanstack/virtual-core),
+          // e o orcamento em `.size-limit.json` deve medir o payload inicial — nao eles.
+          entryFileNames: "assets/entry-[hash].js",
           manualChunks(id: string) {
             // Only split heavy, side-effect-free optional libs into their own
             // chunks. Everything else (React, Radix, Lucide, Supabase, Router)
