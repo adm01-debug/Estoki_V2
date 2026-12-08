@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import { SEO } from "@/components/common/SEO";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -38,8 +39,12 @@ import { ErrorState } from "@/components/common/AsyncStates";
 export default function RastreabilidadePage() {
   const { movimentacoes, loading, error, refetch, getMovimentacoesPorProduto } = useMovimentacoes();
 
+  // Chegada por link (alerta de perda, detalhe de posicao) ja abre filtrada pelo codigo/SKU.
+  const [searchParams] = useSearchParams();
   const [tab, setTab] = useState("timeline");
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(
+    searchParams.get("codigo") ?? searchParams.get("posicao") ?? ""
+  );
   const [filtroTipo, setFiltroTipo] = useState<string>("todos");
 
   // Estatísticas

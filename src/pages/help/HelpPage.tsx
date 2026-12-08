@@ -10,8 +10,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { BookOpen, LifeBuoy, MessageSquare, Video, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { useMemo, useState } from "react";
+
+const EMAIL_SUPORTE = "suporte@promobrindes.com.br";
 
 export default function HelpPage() {
+  // V19: o campo de busca nao tinha value/onChange e a lista nunca filtrava;
+  // "Falar com Consultor" nao tinha onClick nem destino.
+  const [busca, setBusca] = useState("");
   const faqs = [
     {
       q: "Como realizar um inventário cíclico?",
@@ -26,6 +32,16 @@ export default function HelpPage() {
       a: "Acesse Configurações > Alertas e defina os níveis mínimo e crítico para cada categoria de produto.",
     },
   ];
+
+  const faqsFiltradas = useMemo(() => {
+    const termo = busca.trim().toLowerCase();
+    if (!termo) return faqs;
+    return faqs.filter(
+      (f) => f.q.toLowerCase().includes(termo) || f.a.toLowerCase().includes(termo)
+    );
+    // faqs e constante local do componente; so `busca` muda o resultado.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [busca]);
 
   return (
     <AppLayout title="Central de Ajuda" showBack>
@@ -76,21 +92,29 @@ export default function HelpPage() {
                     aria-label="Buscar dúvida"
                     placeholder="Buscar dúvida..."
                     className="h-10 rounded-xl pl-10"
+                    value={busca}
+                    onChange={(e) => setBusca(e.target.value)}
                   />
                 </div>
               </CardHeader>
               <CardContent>
                 <Accordion type="single" collapsible className="w-full">
-                  {faqs.map((faq, i) => (
-                    <AccordionItem key={i} value={`item-${i}`}>
-                      <AccordionTrigger className="text-left text-sm font-bold">
-                        {faq.q}
-                      </AccordionTrigger>
-                      <AccordionContent className="text-sm leading-relaxed font-medium text-muted-foreground">
-                        {faq.a}
-                      </AccordionContent>
-                    </AccordionItem>
-                  ))}
+                  {faqsFiltradas.length === 0 ? (
+                    <p className="py-6 text-center text-sm font-medium text-muted-foreground">
+                      Nenhuma pergunta encontrada para "{busca}".
+                    </p>
+                  ) : (
+                    faqsFiltradas.map((faq, i) => (
+                      <AccordionItem key={i} value={`item-${i}`}>
+                        <AccordionTrigger className="text-left text-sm font-bold">
+                          {faq.q}
+                        </AccordionTrigger>
+                        <AccordionContent className="text-sm leading-relaxed font-medium text-muted-foreground">
+                          {faq.a}
+                        </AccordionContent>
+                      </AccordionItem>
+                    ))
+                  )}
                 </Accordion>
               </CardContent>
             </Card>
@@ -107,7 +131,13 @@ export default function HelpPage() {
                 <p className="text-xs font-medium text-muted-foreground">
                   Nosso time de suporte está disponível de Seg a Sex, das 08h às 18h.
                 </p>
-                <Button className="w-full rounded-xl text-xs font-black tracking-widest uppercase">
+                <Button
+                  className="w-full rounded-xl text-xs font-black tracking-widest uppercase"
+                  onClick={() => {
+                    const assunto = encodeURIComponent("Suporte Estoki WMS — preciso de ajuda");
+                    window.location.href = `mailto:${EMAIL_SUPORTE}?subject=${assunto}`;
+                  }}
+                >
                   Falar com Consultor
                 </Button>
               </CardContent>

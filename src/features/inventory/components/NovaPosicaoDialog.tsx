@@ -16,10 +16,23 @@ import { BoxForm } from "./BoxForm";
 interface NovaPosicaoDialogProps {
   onSuccess?: () => void;
   children?: React.ReactNode;
+  /** V003: permite abrir o dialogo por um botao de fora (ex.: EmptyState). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function NovaPosicaoDialog({ onSuccess, children }: NovaPosicaoDialogProps) {
-  const [open, setOpen] = useState(false);
+export function NovaPosicaoDialog({
+  onSuccess,
+  children,
+  open: openExterno,
+  onOpenChange,
+}: NovaPosicaoDialogProps) {
+  const [openInterno, setOpenInterno] = useState(false);
+  const open = openExterno ?? openInterno;
+  const setOpen = (v: boolean) => {
+    setOpenInterno(v);
+    onOpenChange?.(v);
+  };
   const [activeTab, setActiveTab] = useState<"porta_palete" | "box">("porta_palete");
 
   const handleSuccess = () => {

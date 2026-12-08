@@ -18,6 +18,8 @@ import {
   Star,
 } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { useTriagens } from "../hooks/useTriagens";
 import { useTriagemTimer } from "@/hooks/useTriagemTimer";
 import { useTriagemFotos, FotoTriagem } from "@/hooks/useTriagemFotos";
@@ -57,6 +59,7 @@ const TOTAL_ETAPAS = 5;
 
 export default function FormularioTriagem() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { id } = useParams();
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -223,6 +226,15 @@ export default function FormularioTriagem() {
     rascunho.ignorarRascunho();
   }, [rascunho]);
 
+  // Precisao real do HUD: fracao de volumes ja conferidos (100% quando nao ha volumes).
+  const percentualConferido = useMemo(() => {
+    if (volumes.length === 0) return 100;
+    return Math.round((volumes.filter((v) => v.conferido).length / volumes.length) * 100);
+  }, [volumes]);
+
+  // Bônus de XP real: a RPC adicionar_xp credita no perfil do operador.
+  const [xpGanho, setXpGanho] = useState(0);
+
   const handleChecklistChange = (itemId: string, checked: boolean) => {
     setHasChanges(true);
     setChecklist((prev) => ({ ...prev, [itemId]: checked }));
@@ -244,13 +256,60 @@ export default function FormularioTriagem() {
     await removeFoto(fotoId);
   };
 
-  const handleSubmit = async (resultado: "aprovado" | "reprovado") => {
+  // Extravio: persiste uma ocorrência de perda (governança) em vez de só avisar na tela.
+  const registrarExtravio = useCallback(
+    async (volId: string) => {
+      if (!user) {
+        toast.error("Alerta de Extravio Emitido", {
+          description: `Volume ${volId} marcado como ausente, mas o alerta não foi gravado (sem sessão).`,
+          duration: 5000,
+        });
+        return;
+      }
+      const { error } = await supabase.from("ocorrencias_perda").insert({
+        codigo: `OC-${Date.now().toString(36).toUpperCase()}`,
+        reportado_por: user.id,
+        produto_id: triagem?.produto_id ?? null,
+        lote_id: triagem?.lote_id ?? null,
+        quantidade: 1,
+        tipo: "extravio",
+        status: "aberto",
+        zona_detectada: `Volume ${volId} ausente na triagem ${id ?? ""}`.trim(),
+      } as any);
+      if (error) {
+        toast.error("Falha ao emitir o alerta de extravio", { description: error.message });
+        return;
+      }
+      toast.warning("Alerta de Extravio Emitido", {
+        description: `O volume ${volId} foi marcado como ausente e registrado na governança.`,
+        duration: 5000,
+      });
+    },
+    [id, triagem, user]
+  );
+
+  // Validar Parcial: grava as quantidades conferidas sem fechar o laudo.
+  const validarParcial = useCallback(() => {
+    if (!id) return;
+    const conferidos = Object.values(checklist).filter(Boolean).length;
+    const total = Object.keys(checklist).length;
+    rascunho.gravar(dadosRascunho);
+    toast.success("Parcial validado", {
+      description: `${conferidos} de ${total || 0} itens do checklist conferidos. Laudo segue aberto.`,
+    });
+    setHasChanges(true);
+  }, [checklist, dadosRascunho, id, rascunho]);
+
+  // "Parcial" do regras-dominio grava como `ressalva`: e o valor do vocabulario fechado de
+  // eventos_triagem.resultado (src/features/quality/types/index.ts:10).
+  const handleSubmit = async (decisao: "aprovado" | "reprovado" | "parcial") => {
+    const resultado = decisao === "parcial" ? "ressalva" : decisao;
     if (!id || !triagem) return;
 
     // A amostragem definia aceite/rejeite e o resultado era ignorado: dava para aprovar um
     // lote que a propria amostra reprovou. Os tres argumentos de onConfirmarAmostra eram
     // descartados em :423.
-    if (resultado === "aprovado" && amostragem) {
+    if (decisao === "aprovado" && amostragem) {
       const selo = avaliarAmostragem(
         quantidadeAprovada + quantidadeReprovada,
         amostragem.tamanhoAmostra,
@@ -280,17 +339,31 @@ export default function FormularioTriagem() {
         await salvarFotosTriagem(id);
       }
 
-      await updateTriagem.mutateAsync({
+      // F724: quantidade, checklist e amostragem passam a ser gravados com o laudo.
+      const payload = {
         id,
         resultado,
         observacoes,
         data_fim: new Date().toISOString(),
-      });
+        quantidade_aprovada: quantidadeAprovada,
+        quantidade_reprovada: quantidadeReprovada,
+        quantidade_conserto: quantidadeConserto,
+        checklist,
+        amostragem: amostragem
+          ? {
+              tamanho: amostragem.tamanhoAmostra,
+              metodo: amostragem.metodo,
+              criterios: amostragem.criterios,
+              confirmada: amostragemConfirmada,
+            }
+          : null,
+      } as unknown as Parameters<typeof updateTriagem.mutateAsync>[0];
+      await updateTriagem.mutateAsync(payload);
       setHasChanges(false);
 
       // Conserto: o plano configurado no workflow vira registro no setor de conserto.
       let consertoFalhou: string | null = null;
-      if (resultado === "reprovado" && quantidadeConserto > 0) {
+      if (decisao === "reprovado" && quantidadeConserto > 0) {
         const defeito = planoConserto
           ? `Ações: ${planoConserto.selectedActions.join(", ")} · prioridade ${planoConserto.priority}`
           : `Defeito ${defectCategory} (plano não detalhado)`;
@@ -319,9 +392,23 @@ export default function FormularioTriagem() {
         haptics.success();
 
         toast.success("Excelente! Triagem aprovada.", {
-          description: `Você ganhou +50 XP e Badge de Acuracidade! Tempo: ${formattedTime}`,
+          description: `Tempo: ${formattedTime}`,
           icon: <Trophy className="h-4 w-4 text-warning" />,
         });
+        if (user) {
+          supabase
+            .rpc("adicionar_xp", {
+              p_user_id: user.id,
+              p_quantidade: 50,
+              p_tipo: "triagem_aprovada",
+              p_descricao: "Triagem aprovada",
+              p_referencia_id: id ?? undefined,
+            })
+            .then(({ data, error }) => {
+              if (error || !data) return;
+              setXpGanho(50);
+            });
+        }
         // U-137: com fila, quem decide o destino e o operador (botao "Proximo item"); sem fila,
         // volta sozinho — e com `replace`, para o Voltar nao reabrir o laudo ja finalizado (U-008).
         if (!proximaTriagem) {
@@ -504,6 +591,13 @@ export default function FormularioTriagem() {
           onIniciar={iniciarTimer}
           taktTime={formatarSegundos(taktMedido) ?? "---"}
           tempoEstimado={formatarSegundos(estimativaP50) ?? "---"}
+          onSalvarRascunho={() => {
+            rascunho.gravar(dadosRascunho);
+            toast.success("Rascunho salvo", {
+              description: "O preenchimento fica guardado neste navegador.",
+            });
+          }}
+          onValidarParcial={validarParcial}
         />
 
         {/* Operator HUD - Real-time stats */}
@@ -529,7 +623,10 @@ export default function FormularioTriagem() {
             <div>
               <p className="text-[10px] font-bold text-muted-foreground uppercase">Precisão</p>
               <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                <div className="h-full bg-primary" style={{ width: "98%" }} />
+                <div
+                  className="h-full bg-primary transition-all"
+                  style={{ width: `${percentualConferido}%` }}
+                />
               </div>
             </div>
           </div>
@@ -579,10 +676,7 @@ export default function FormularioTriagem() {
                         }}
                         onReportMissing={(volId) => {
                           setMissingReported(true);
-                          toast.warning("Alerta de Extravio Emitido", {
-                            description: `O volume ${volId} foi marcado como ausente.`,
-                            duration: 5000,
-                          });
+                          void registrarExtravio(String(volId));
                         }}
                         onVolumeHandoff={(volId) => {
                           setVolumes((prev) =>
@@ -816,6 +910,14 @@ export default function FormularioTriagem() {
                 Reprovar
               </Button>
               <Button
+                variant="outline"
+                className="h-12 flex-1 rounded-xl border-amber-500/30 font-black tracking-widest text-amber-600 uppercase hover:bg-amber-500/5"
+                onClick={() => handleSubmit("parcial")}
+                disabled={submitting}
+              >
+                {t("qualidade.aprovarComRessalva")}
+              </Button>
+              <Button
                 variant="default"
                 className="h-12 flex-1 rounded-xl font-black tracking-widest uppercase shadow-xl shadow-primary/20"
                 onClick={() => handleSubmit("aprovado")}
@@ -890,12 +992,14 @@ export default function FormularioTriagem() {
                   <p className="text-xs font-semibold text-muted-foreground uppercase">
                     Bônus de XP
                   </p>
-                  <p className="text-2xl font-bold text-primary">+50 XP</p>
+                  <p className="text-2xl font-bold text-primary">+{xpGanho} XP</p>
                 </div>
                 <div className="h-8 w-px bg-primary/20" />
                 <div className="text-left">
                   <p className="text-xs font-semibold text-muted-foreground uppercase">Combo</p>
-                  <p className="text-2xl font-bold text-primary">x1.2</p>
+                  <p className="text-2xl font-bold text-primary">
+                    x{(1 + Math.min(percentualConferido, 100) / 500).toFixed(1)}
+                  </p>
                 </div>
               </div>
 

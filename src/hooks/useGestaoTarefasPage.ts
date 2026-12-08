@@ -11,9 +11,20 @@ import {
   tipoLabels,
 } from "@/types/tarefas";
 
+// Colunas do quadro: qualquer destino fora desta lista é recusado.
+const COLUNAS_KANBAN = ["pendente", "atribuida", "em_andamento", "concluida"] as const;
+
 export function useGestaoTarefasPage() {
-  const { tarefas, isLoading, error, refetch, createTarefa, iniciarTarefa, completarTarefa } =
-    useTarefas();
+  const {
+    tarefas,
+    isLoading,
+    error,
+    refetch,
+    createTarefa,
+    iniciarTarefa,
+    completarTarefa,
+    atualizarStatus,
+  } = useTarefas();
   const safeTarefas = tarefas ?? [];
   const distribuicao = useDistribuicaoTarefas();
 
@@ -139,7 +150,23 @@ export function useGestaoTarefasPage() {
       await iniciarTarefa.mutateAsync(id);
       toast.success("Tarefa iniciada");
     } catch (erro) {
-      toast.error(erro instanceof Error ? erro.message : "Erro ao iniciar tarefa");
+      toast.error(erro instanceof Error ? erro.message : "Não foi possível iniciar a tarefa");
+    }
+  };
+
+  // Arrastar no kanban persiste a coluna de destino (antes o quadro só mudava na tela).
+  const handleMover = async (id: string, novaColuna: string) => {
+    if (!(COLUNAS_KANBAN as readonly string[]).includes(novaColuna)) {
+      toast.error(`Coluna desconhecida: ${novaColuna}`);
+      return;
+    }
+    try {
+      await atualizarStatus.mutateAsync({
+        id,
+        status: novaColuna as (typeof COLUNAS_KANBAN)[number],
+      });
+    } catch (erro) {
+      toast.error(erro instanceof Error ? erro.message : "Não foi possível mover a tarefa");
     }
   };
 
@@ -182,5 +209,6 @@ export function useGestaoTarefasPage() {
     handleCriarTarefa,
     handleIniciar,
     handleConcluir,
+    handleMover,
   };
 }

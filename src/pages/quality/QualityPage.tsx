@@ -280,7 +280,7 @@ export default function QualityPage() {
           <DialogHeader>
             <DialogTitle>{t("qualidade.novaInspecao")}</DialogTitle>
             <DialogDescription>
-              Um lote reprovado passa automaticamente para o status de diverg?ncia.
+              Um lote reprovado passa automaticamente para o status de divergência.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCriarInspecao} className="space-y-4">
@@ -324,7 +324,7 @@ export default function QualityPage() {
                   {lotesDoProduto.map((l) => (
                     <SelectItem key={l.id} value={l.id}>
                       Lote {l.numero_lote}
-                      <span className="text-muted-foreground"> ? saldo {l.quantidade_atual}</span>
+                      <span className="text-muted-foreground"> · saldo {l.quantidade_atual}</span>
                     </SelectItem>
                   ))}
                 </SelectContent>

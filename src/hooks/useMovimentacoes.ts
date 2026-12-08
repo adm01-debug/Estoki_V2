@@ -80,11 +80,13 @@ export function useMovimentacoes(options?: {
         return false;
       }
 
-      await movimentacaoService.registrar({ ...input, operador_id: user.id });
+      const resultado = await movimentacaoService.registrar({ ...input, operador_id: user.id });
 
       toast({
-        title: "Movimentação registrada",
-        description: `${input.tipo}: ${input.quantidade} unidades`,
+        title: resultado?.offline ? "Movimentação na fila" : "Movimentação registrada",
+        description: resultado?.offline
+          ? `${input.tipo}: ${input.quantidade} unidades — será enviada quando a conexão voltar`
+          : `${input.tipo}: ${input.quantidade} unidades`,
       });
 
       return true;

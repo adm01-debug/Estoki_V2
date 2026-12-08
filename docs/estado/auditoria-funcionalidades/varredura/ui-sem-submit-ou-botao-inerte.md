@@ -2,32 +2,34 @@
 
 [← índice](../README.md)
 
-Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e foram reconferidos no HEAD; 5 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 64.
+Problemas encontrados varrendo o código (não dependem de documento). 73 vieram da varredura de 20/11 e 5 da varredura do código novo. Abaixo, os 64 que **continuavam** no HEAD: **59 implementados**, **5 obsoletos** e **0 pendentes** — todos fechados no PR dos botões inertes e listados com o rótulo `Hoje (resolvido ...)` para manter o histórico.
+
+Obsoletos: V23, V24, V25, V26, V52.
 
 ### V1. 'Enviar agora' dos relatórios agendados manda um corpo que send-email-alert rejeita e mesmo assim marca como enviado
 
-- **Origem:** código novo (após 20/11) · **Hoje (37217c6):** **NÃO IMPLEMENTADO**
+- **Origem:** código novo (após 20/11) · **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — A UI chama a edge `relatorios-agendados-enviar` (`RelatoriosAgendados.tsx:127-140`), que gera o relatorio em `reports` e manda o e-mail com `to: destinatarios` (`relatorios-agendados-enviar/index.ts:113,145`); o retorno `{falhas}` e lido antes do toast, entao nao ha mais sucesso falso.
 - **Problema:** handleEnviarAgora invoca send-email-alert com {type, reportType, recipients, reportName}. O Zod da função exige `to` (e-mail ou lista) e responde 400 'Validation failed'. `supabase.functions.invoke` devolve o erro em `{ error }`, sem lançar exceção, e o código não confere esse retorno: atualiza `ultimo_envio` e mostra o toast de sucesso. É o único caminho de envio da feature, e ele também não envia.
-- **O que falta:**
-  - RESEND_API_KEY em produção NÃO VERIFICADO (sem ela a função devolve 503, send-email-alert/index.ts:37-40)
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/pages/RelatoriosAgendados.tsx:122-136 (invoke sem checar error, update de ultimo_envio e toast de sucesso)
   - supabase/functions/send-email-alert/index.ts:12-17 (schema exige to)
   - supabase/functions/send-email-alert/index.ts:26-32 (400 quando o parse falha)
+- **Resolvido em:** `src/pages/RelatoriosAgendados.tsx`, `supabase/functions/relatorios-agendados-enviar/index.ts`
 
 ### V2. /divergencias: botão 'Exportar' sem ação
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `handleExportar` mapeia as divergências filtradas e chama `exportToCSV`; lista vazia aborta com toast.
+- **Resolvido em:** src/components/divergencias/DivergenciasDetalhes.tsx
 - **Problema:** O botão Exportar do card de divergências não tem onClick.
-- **O que falta:**
-  - Botão Exportar continua sem handler
 - **Evidência no HEAD:**
   - src/components/divergencias/DivergenciasDetalhes.tsx:41-44 <Button variant="outline" size="sm"><Download .../> Exportar</Button> ainda sem onClick
   - src/pages/RelatorioDivergencias.tsx uso confirmado do componente
 
 ### V3. /estoque vazio: botão 'Cadastrar Posições' só vibra e não abre o diálogo
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — o dialog passou a aceitar open/onOpenChange e o botão do EmptyState abre de verdade.
+- **Resolvido em:** src/features/inventory/pages/EstoquePage.tsx + src/features/inventory/components/NovaPosicaoDialog.tsx
 - **Problema:** A ação do EmptyState só chama haptics.medium(), com o comentário 'O dialog é aberto pelo wrapper'. O NovaPosicaoDialog envolve um <Button className="hidden" />, que fica invisível, e o EmptyState renderiza action e children separadamente. O primeiro cadastro não consegue sair do estado vazio por esse botão.
 - **O que falta:**
   - O botão visível ('Cadastrar Posições') continua desconectado do trigger oculto do NovaPosicaoDialog
@@ -37,30 +39,25 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V4. /estoque: modal de etiquetas nunca abre
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
-- **Problema:** showEtiquetas começa false, e nenhum código chama setShowEtiquetas(true), só o onOpenChange do próprio modal. GeradorEtiquetas é montado, mas fica inacessível.
-- **O que falta:**
-  - Nenhum botão/ação da tela chama setShowEtiquetas(true); o GeradorEtiquetas fica inacessível via UI
-- **Evidência no HEAD:**
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — O GeradorEtiquetas é aberto por `setShowEtiquetas(true)` em `EstoquePage.tsx:421`.
+- **Evidência na varredura original (37217c6):**
   - src/features/inventory/pages/EstoquePage.tsx:87 const [showEtiquetas, setShowEtiquetas] = useState(false)
   - src/features/inventory/pages/EstoquePage.tsx:552-554 <GeradorEtiquetas open={showEtiquetas} onOpenChange={setShowEtiquetas} ...>
   - grep setShowEtiquetas no arquivo: só aparece nas linhas 87 e 554 — nenhum onClick externo chama setShowEtiquetas(true)
+- **Resolvido em:** `src/features/inventory/pages/EstoquePage.tsx`
 
 ### V5. /posicoes: 'Etiquetas' em massa só mostra toast 'Imprimindo...'
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
-- **Problema:** A ação em lote de etiquetas só chama toast.info e não gera nem imprime nada.
-- **O que falta:**
-  - Ação em lote continua sem gerar nem imprimir etiquetas de fato
-- **Evidência no HEAD:**
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — A ação em lote chama `gerarEtiquetasPosicao(alvo)` de verdade (`Posicoes.tsx:87`), com o import vivo na linha 4.
+- **Evidência na varredura original (37217c6):**
   - src/pages/Posicoes.tsx:192 onClick={() => toast.info(`Imprimindo ${selectedIds.length} etiquetas...`)} — ainda só o toast, nenhuma geração/impressão real
+- **Resolvido em:** `src/pages/Posicoes.tsx`
 
 ### V6. /seguranca: 'Revogar todas' só mostra toast 'será implementada em breve'
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `handleRevokeAll` chama `supabase.auth.signOut({ scope: "global" })`, invalidando os refresh tokens de todos os dispositivos, e depois limpa a sessão local.
+- **Resolvido em:** src/components/security/ActiveSessions.tsx
 - **Problema:** handleRevokeAll apenas mostra toast.info. O usuário espera encerrar as outras sessões.
-- **O que falta:**
-  - Não existe chamada real (ex.: edge function de revogação de sessão/refresh token) atrás do botão
 - **Evidência no HEAD:**
   - src/components/security/ActiveSessions.tsx:58-60 handleRevokeAll ainda só faz toast.info("Funcionalidade de revogar sessões será implementada em breve")
   - src/components/security/ActiveSessions.tsx:96-99 botão 'Encerrar Todas' continua ligado a esse handler sem efeito real
@@ -68,7 +65,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V7. /seguranca: switches de alertas de segurança travados e sem persistência
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — os 4 switches e o canal e-mail têm onCheckedChange e persistem a preferência no navegador.
+- **Resolvido em:** src/components/security/SecurityAlerts.tsx
 - **Problema:** alertSettings é um array fixo, e o Switch é controlado (checked) sem onCheckedChange, então o usuário não consegue alternar. O canal Email está fixo em checked={true}.
 - **O que falta:**
   - As 4 configurações de alerta (novo dispositivo, login falho, troca de senha, MFA) continuam impossíveis de alternar pela UI
@@ -80,10 +78,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V8. Admin Usuários: 'Convidar Usuário' sem ação
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — diálogo de convite + edge function `admin-convidar-usuario` (cria o usuário em `auth.users` e grava `convites_usuario`). 'Editar' e 'Desativar' também ligados.
+- **Resolvido em:** src/pages/admin/UsersPage.tsx, supabase/functions/admin-convidar-usuario/index.ts
 - **Problema:** O botão principal de convite não tem onClick nem dialog associado.
-- **O que falta:**
-  - nenhum dialog, formulário ou handler de convite de usuário existe no arquivo
 - **Evidência no HEAD:**
   - src/pages/admin/UsersPage.tsx:204-207 <Button className="w-full gap-2 md:w-auto"><UserPlus/>Convidar Usuário</Button> sem onClick e sem Dialog associado
   - grep onClick no arquivo só mostra openRoleDialog (linha 268) e handleAssignRole (linha 319), ambos do fluxo de 'Alterar Cargo', não de convite
@@ -91,52 +88,47 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V9. Movimentações (EN): filtro, download, alternância lista/grade e detalhe sem ação
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Filtro por tipo (`Select`), exportacao (`handleExport`), alternancia lista/grade (`setVisao` em `:164`/`:178`) e o detalhe em `Sheet` (`setDetalhe` em `:331`) estao todos ligados.
 - **Problema:** O arquivo não tem nenhum onClick. Filtro, download, toggle de visualização (List/LayoutGrid) e seta de detalhe são decorativos.
-- **O que falta:**
-  - filtro, download, alternância lista/grade e navegação de detalhe: nenhum implementado
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - grep -c onClick src/pages/inventory/StockMovementsPage.tsx = 0
   - src/pages/inventory/StockMovementsPage.tsx:81 Filter, :89 Download, :110 List, :118 LayoutGrid, :260 ArrowRight — todos sem handler
+- **Resolvido em:** `src/pages/inventory/StockMovementsPage.tsx`
 
 ### V10. Posições: botão 'Etiquetas' em massa só mostra toast
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
-- **Problema:** A ação em lote 'Etiquetas' exibe 'Imprimindo N etiquetas...' sem gerar nem imprimir nada.
-- **O que falta:**
-  - Nenhuma geração/impressão de etiqueta foi implementada
-- **Evidência no HEAD:**
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — A mesma ação em lote da V5 — `gerarEtiquetasPosicao` real, sem toast solto.
+- **Evidência na varredura original (37217c6):**
   - src/pages/Posicoes.tsx:192-195 onClick ainda é `() => toast.info(\`Imprimindo ${selectedIds.length} etiquetas...\`)` sem geração nem impressão real (linha deslocada de 171-177 para 192-195 por edições no arquivo, mesmo bug)
+- **Resolvido em:** `src/pages/Posicoes.tsx`
 
 ### V11. Relatórios agendados: 'Enviar agora' manda payload incompatível com send-email-alert e mostra sucesso falso
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — A UI chama a edge `relatorios-agendados-enviar` (`RelatoriosAgendados.tsx:127-140`), que gera o relatorio em `reports` e manda o e-mail com `to: destinatarios` (`relatorios-agendados-enviar/index.ts:113,145`). O retorno `{falhas}` e lido antes do toast, entao nao ha mais sucesso falso.
 - **Problema:** A UI envia {type, reportType, recipients, reportName}; o schema da edge exige 'to' (email) e rejeita com 400. supabase.functions.invoke não lança erro, retorna {error}, que não é verificado: a tela grava ultimo_envio e mostra toast de sucesso sem enviar e-mail. Remetente é o sandbox onboarding@resend.dev.
-- **O que falta:**
-  - Payload da UI continua sem o campo 'to' exigido pelo schema
-  - supabase.functions.invoke não verifica error antes do toast.success
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/pages/RelatoriosAgendados.tsx:122-131 handleEnviarAgora envia { type, reportType, recipients, reportName } para invoke('send-email-alert', ...)
   - src/pages/RelatoriosAgendados.tsx:132-137 await supabase.functions.invoke(...) sem checar { error }; depois update ultimo_envio + toast.success incondicional
   - supabase/functions/send-email-alert/index.ts:12-13 EmailAlertSchema exige to: z.union([z.string().email(), z.array(...)]) — payload da UI não tem 'to', então o schema rejeita e a função devolve 400, mas invoke não lança (só retorna {error}, nunca verificado)
+- **Resolvido em:** `src/pages/RelatoriosAgendados.tsx`, `supabase/functions/relatorios-agendados-enviar/index.ts`
 
 ### V12. Relatórios agendados: botão 'Enviar Agora' manda payload incompatível com send-email-alert e mostra sucesso mesmo assim
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — A UI chama a edge `relatorios-agendados-enviar` (`RelatoriosAgendados.tsx:127-140`), que gera o relatorio em `reports` e manda o e-mail com `to: destinatarios` (`relatorios-agendados-enviar/index.ts:113,145`). O retorno `{falhas}` e lido antes do toast, entao nao ha mais sucesso falso.
 - **Problema:** A tela /relatorios-agendados chama send-email-alert com {type, reportType, recipients, reportName}, mas a função exige o campo obrigatório `to` (e-mail). A validação devolve 400; o código não lê `error` do invoke (que não lança exceção), grava ultimo_envio e mostra toast 'enviado!'. Nenhum conteúdo de relatório é gerado. O dono vê 'enviado' e nenhum e-mail sai.
-- **O que falta:**
-  - Montar body com `to: rel.destinatarios`, `subject` e `html` do relatório
-  - Ler `error`/`data` do invoke antes de gravar ultimo_envio e mostrar sucesso
-  - Gerar o conteúdo do relatório (hoje nenhum dado de relatório é montado)
-  - 400 em produção NÃO VERIFICADO em log (conclusão pela leitura do schema)
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/routes/featureRoutes.tsx (rota relatorios-agendados -> src/pages/RelatoriosAgendados.tsx, conforme base_fatos_head.md:83)
   - src/pages/RelatoriosAgendados.tsx:124-131: invoke('send-email-alert') com body {type, reportType, recipients, reportName}, sem `to`
   - src/pages/RelatoriosAgendados.tsx:124: resultado do invoke descartado (não lê `error`); :132-136 grava ultimo_envio e toast.success 'enviado!' sempre
+- **Resolvido em:** `src/pages/RelatoriosAgendados.tsx`, `supabase/functions/relatorios-agendados-enviar/index.ts`
 
 ### V13. Tela de erro global: botão 'Suporte' sem ação
 
-- **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — handleSupport (linha 69) navega para /ajuda e já está ligado no botão (:215).
+- **Resolvido em:** src/components/common/ErrorBoundary.tsx
 - **Problema:** No fallback do ErrorBoundary (montado em AppProviders), o botão Suporte não tem onClick. O usuário que encontra um erro não consegue acionar o suporte.
 - **O que falta:**
   - Botão Suporte sem onClick; usuário que cai no fallback de erro não tem como acionar suporte
@@ -146,27 +138,27 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V14. 'Enviar agora' dos relatórios agendados manda corpo que a função rejeita e mostra sucesso
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — A UI chama a edge `relatorios-agendados-enviar` (`RelatoriosAgendados.tsx:127-140`), que gera o relatorio em `reports` e manda o e-mail com `to: destinatarios` (`relatorios-agendados-enviar/index.ts:113,145`). O retorno `{falhas}` e lido antes do toast, entao nao ha mais sucesso falso.
 - **Problema:** handleEnviarAgora envia {type, reportType, recipients, reportName}, mas send-email-alert exige 'to' (Zod) → 400. supabase.functions.invoke devolve {error} sem lançar, então o código grava ultimo_envio e mostra toast de sucesso. Único caminho manual de envio também não funciona.
-- **O que falta:**
-  - Mesmo bug: supabase.functions.invoke retorna {error} sem lançar, código ignora e reporta sucesso falso; único caminho manual de envio continua quebrado
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/pages/RelatoriosAgendados.tsx:120-138 — handleEnviarAgora ainda envia {type:'scheduled_report', reportType, recipients, reportName}, sem 'to', e não lê o retorno (nem desestrutura {error}) antes de gravar ultimo_envio e mostrar toast.success
   - supabase/functions/send-email-alert/index.ts:12-17 (EmailAlertSchema ainda exige `to`), :23-29 (400 quando a validação falha, agora atrás de exigirSessao em :19-22)
+- **Resolvido em:** `src/pages/RelatoriosAgendados.tsx`, `supabase/functions/relatorios-agendados-enviar/index.ts`
 
 ### V15. /admin/auditoria: botão Atualizar (RefreshCw) sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `onClick={() => refetch()}` com spinner e `disabled` durante a recarga.
+- **Resolvido em:** src/pages/admin/AuditLogPage.tsx
 - **Problema:** O botão de refresh ao lado da busca não tem onClick, e a página não extrai refetch de useAuditLog.
-- **O que falta:**
-  - Botão de refresh ao lado da busca continua sem chamar refetch()
 - **Evidência no HEAD:**
   - src/pages/admin/AuditLogPage.tsx:175-177 <Button aria-label="Atualizar" variant="outline" size="icon"><RefreshCw className="h-4 w-4" /></Button> sem onClick
   - src/pages/admin/AuditLogPage.tsx:54 const { logs, isLoading, isError, refetch, getStats } = useAuditLog(filters) — refetch existe e é usado em ErrorState (linha 194), mas não no botão de refresh
 
 ### V16. /admin/configuracoes: 'Limpar Cache Global' e 'Resetar Operações' sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO**
+- **Resolvido em:** src/pages/admin/SettingsPage.tsx
 - **Problema:** Os dois botões da 'Zona de Perigo' não têm onClick. O usuário espera limpar o cache ou resetar as operações (com confirmação), mas o clique não faz nada.
 - **O que falta:**
   - botões continuam sem handler/ação real; limpar cache e resetar operações com confirmação dupla não foram implementados, só marcados como 'em desenvolvimento'
@@ -176,7 +168,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V17. /admin/configuracoes: abas 'Avisos' e 'Segurança' abrem vazias
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO**
+- **Resolvido em:** src/pages/admin/SettingsPage.tsx
 - **Problema:** TabsTrigger 'notificacoes' e 'seguranca' existem, mas não há TabsContent para eles; ao clicar, a área fica em branco.
 - **O que falta:**
   - abas continuam sendo apenas placeholder 'disponível em breve'; nenhuma configuração de notificação ou segurança está implementada
@@ -186,12 +179,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V18. /admin/usuarios: 'Convidar Usuário' e menu Editar/Alterar Cargo/Desativar sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — ver V8: convite, edição e desativação implementados; o status vem de `profiles.desativado_em` em vez de 'ativo' fixo.
+- **Resolvido em:** src/pages/admin/UsersPage.tsx
 - **Problema:** O botão de convite não tem onClick, e os 3 DropdownMenuItem de cada linha não têm onClick nem onSelect. O status 'Ativo' é fixo no código. O usuário espera convidar, editar, trocar o papel e desativar usuários.
-- **O que falta:**
-  - 'Convidar Usuário' continua sem edge function/handler ligado
-  - 'Editar' e 'Desativar' continuam sem handler
-  - status 'Ativo' continua hardcoded, não reflete estado real do usuário
 - **Evidência no HEAD:**
   - src/pages/admin/UsersPage.tsx:204-207 <Button>Convidar Usuário</Button> ainda sem onClick
   - src/pages/admin/UsersPage.tsx:263-265 DropdownMenuItem 'Editar' ainda sem onSelect
@@ -199,11 +189,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V19. /ajuda: busca de FAQ não filtra e 'Falar com Consultor' inerte
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — input com `value`/`onChange` filtrando pergunta e resposta, estado vazio, e 'Falar com Consultor' abre o contato de suporte por e-mail.
+- **Resolvido em:** src/pages/help/HelpPage.tsx
 - **Problema:** O Input 'Buscar dúvida...' não tem value nem onChange, então a lista de FAQs nunca é filtrada. O botão de contato não tem onClick nem link.
-- **O que falta:**
-  - Campo de busca continua sem handler (não filtra as FAQs)
-  - Botão de contato continua sem onClick/link
 - **Evidência no HEAD:**
   - src/pages/help/HelpPage.tsx:74-78 <Input aria-label="Buscar dúvida" placeholder="Buscar dúvida..." className="h-10 rounded-xl pl-10" /> sem value/onChange
   - src/pages/help/HelpPage.tsx:84 {faqs.map((faq, i) => ...)} sem filtro aplicado
@@ -211,16 +199,17 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V20. /ajustes: botão Ver (olho) de ajustes já processados sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — O olho dos ajustes ja decididos abre o `Dialog` de detalhe (`onClick={() => setDetalhe(adj)}` em `AjustesEstoque.tsx:495`), com quantidade anterior/nova, motivo, status, datas e observacoes traduzidos por `t("stock.*")`.
 - **Problema:** Para ajustes que não estão pendentes, a linha mostra só um botão Eye sem onClick. O usuário espera ver o detalhe do ajuste.
-- **O que falta:**
-  - Ajustes já aprovados/rejeitados continuam sem tela ou ação de detalhe ao clicar no ícone de olho
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/pages/AjustesEstoque.tsx:440-442 <Button aria-label="Ver detalhes" variant="ghost" size="icon"><Eye className="h-4 w-4" /></Button> — ramo else (ajuste não pendente ou não-admin), sem onClick
+- **Resolvido em:** `src/pages/AjustesEstoque.tsx`, `src/i18n/locales/pt-BR.json`
 
 ### V21. /configuracoes: preferências salvas em localStorage que nenhuma parte do app lê
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — a página passou a usar src/lib/configuracoesOperador (carregarConfiguracoes/salvarConfiguracoes), gravando em system_settings por tenant, com cache local só como fallback.
+- **Resolvido em:** src/pages/Configuracoes.tsx + src/lib/configuracoesOperador.ts
 - **Problema:** handleSalvar grava 'app-configuracoes' no localStorage e simula espera com setTimeout. A única leitura dessa chave é a própria página; alertas, estoque mínimo e preferências não afetam o sistema.
 - **O que falta:**
   - Alertas, estoque mínimo e preferências continuam sem efeito real no sistema: nada além da própria página lê 'app-configuracoes'
@@ -231,7 +220,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V22. /curva-abc: botão 'Resolver' das ações sugeridas sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO**
+- **Resolvido em:** src/components/analytics/abc/ABCActionsList.tsx + src/pages/Produtos.tsx
 - **Problema:** Cada produto com ação sugerida tem um botão 'Resolver' sem onClick.
 - **O que falta:**
   - Botão 'Resolver' continua sem nenhuma ação associada
@@ -241,8 +231,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V23. /expedicao: 'Agendar', 'Novo Romaneio', 'Gerenciar' e 'Rastrear' sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os botões principais da página de expedição não têm onClick. O usuário espera criar ou agendar um romaneio e gerenciar ou rastrear os que existem.
+- **Hoje (resolvido no PR dos botões inertes):** **OBSOLETO** — a rota `/expedicao` não existe mais (`src/routes/wmsRoutes.tsx` não a registra; só `romaneios` → `src/pages/Romaneios.tsx`, que já tem os handlers). O `ShippingPage.tsx` citado nem está no repositório.
+- **Resolvido em:** src/routes/wmsRoutes.tsx (rota removida), src/pages/Romaneios.tsx
+- **Problema (histórico):** Os botões principais da página de expedição não têm onClick. O usuário espera criar ou agendar um romaneio e gerenciar ou rastrear os que existem.
 - **O que falta:**
   - Agendamento e criação de novo romaneio continuam impossíveis pela UI
   - Não é possível abrir o detalhe/gerenciamento de um romaneio existente
@@ -254,8 +245,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V24. /expedicao: Agendar, Novo Romaneio, menu do romaneio, Gerenciar e Rastrear sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os botões 'Agendar', 'Novo Romaneio', 'Gerenciar' e 'Rastrear' e os itens 'Ver Detalhes', 'Imprimir Romaneio', 'Gerar QR Codes' e 'Cancelar' não têm onClick/onSelect. O único botão funcional é 'Finalizar', que marca 'entregue' sem comprovante.
+- **Hoje (resolvido no PR dos botões inertes):** **OBSOLETO** — a rota `/expedicao` não existe mais (`src/routes/wmsRoutes.tsx` não a registra; só `romaneios` → `src/pages/Romaneios.tsx`, que já tem os handlers). O `ShippingPage.tsx` citado nem está no repositório.
+- **Resolvido em:** src/routes/wmsRoutes.tsx (rota removida), src/pages/Romaneios.tsx
+- **Problema (histórico):** Os botões 'Agendar', 'Novo Romaneio', 'Gerenciar' e 'Rastrear' e os itens 'Ver Detalhes', 'Imprimir Romaneio', 'Gerar QR Codes' e 'Cancelar' não têm onClick/onSelect. O único botão funcional é 'Finalizar', que marca 'entregue' sem comprovante.
 - **O que falta:**
   - os fixes de romaneios (confirmar, itens, entrega real) foram aplicados em src/pages/Romaneios.tsx (/romaneios), não propagados para ShippingPage.tsx (/expedicao), que continua com os mesmos botões inertes do achado original
 - **Evidência no HEAD:**
@@ -265,8 +257,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V25. /expedicao: abas 'Concluídos' e 'Agendados' vazias
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Há TabsTrigger para concluidos e agendados, mas só existem TabsContent para todos e em-rota.
+- **Hoje (resolvido no PR dos botões inertes):** **OBSOLETO** — a rota `/expedicao` não existe mais (`src/routes/wmsRoutes.tsx` não a registra; só `romaneios` → `src/pages/Romaneios.tsx`, que já tem os handlers). O `ShippingPage.tsx` citado nem está no repositório.
+- **Resolvido em:** src/routes/wmsRoutes.tsx (rota removida), src/pages/Romaneios.tsx
+- **Problema (histórico):** Há TabsTrigger para concluidos e agendados, mas só existem TabsContent para todos e em-rota.
 - **O que falta:**
   - Faltam os TabsContent para 'concluidos' e 'agendados'; clicar nessas abas não mostra nada
 - **Evidência no HEAD:**
@@ -275,8 +268,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V26. /expedicao: menu do romaneio (Ver Detalhes, Imprimir, QR Codes, Cancelar) sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os 4 DropdownMenuItem não têm onClick nem onSelect. Imprimir não gera documento e Cancelar não altera o status.
+- **Hoje (resolvido no PR dos botões inertes):** **OBSOLETO** — a rota `/expedicao` não existe mais (`src/routes/wmsRoutes.tsx` não a registra; só `romaneios` → `src/pages/Romaneios.tsx`, que já tem os handlers). O `ShippingPage.tsx` citado nem está no repositório.
+- **Resolvido em:** src/routes/wmsRoutes.tsx (rota removida), src/pages/Romaneios.tsx
+- **Problema (histórico):** Os 4 DropdownMenuItem não têm onClick nem onSelect. Imprimir não gera documento e Cancelar não altera o status.
 - **O que falta:**
   - 'Ver Detalhes', 'Imprimir Romaneio' e 'Gerar QR Codes' continuam sem handler nenhum
 - **Evidência no HEAD:**
@@ -285,8 +279,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V27. /formulario-triagem: 'Reportar ausente' só gera toast; HUD de precisão e XP fixos
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** onReportMissing só seta missingReported, que nunca é lido, e mostra o toast 'Alerta de Extravio Emitido': nenhum alerta é persistido. A barra 'Precisão' tem width 98% fixo. '+50 XP' e 'Combo x1.2' são literais, e o arquivo não concede XP.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — 'Reportar ausente' grava uma ocorrência de perda em `ocorrencias_perda`; a barra de Precisão é a fração real de volumes conferidos; o bônus de XP vem da RPC `adicionar_xp` e o Combo é derivado dessa precisão.
+- **Resolvido em:** src/features/quality/pages/FormularioTriagem.tsx
+- **Problema (histórico):** onReportMissing só seta missingReported, que nunca é lido, e mostra o toast 'Alerta de Extravio Emitido': nenhum alerta é persistido. A barra 'Precisão' tem width 98% fixo. '+50 XP' e 'Combo x1.2' são literais, e o arquivo não concede XP.
 - **O que falta:**
   - 'Reportar ausente' continua só emitindo toast, sem registrar alerta de extravio em tabela
   - Barra de precisão continua com largura fixa (98%), não calculada
@@ -298,8 +293,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V28. /formulario-triagem: 'Salvar Rascunho' inerte e 'Validar Parcial' sempre desabilitado
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** 'Salvar Rascunho' não tem onClick. 'Validar Parcial' tem disabled={!onValidarParcial}, e FormularioTriagem não passa onValidarParcial, então o botão fica sempre desabilitado. Takt time '0:42' e estimativa '08:15' são literais.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — 'Salvar Rascunho' grava o rascunho local (o autosave ficava só no debounce) e 'Validar Parcial' grava o rascunho e informa quantos itens do checklist estão conferidos sem fechar o laudo.
+- **Resolvido em:** src/features/quality/pages/FormularioTriagem.tsx, src/features/quality/components/formulario/TriagemHeaderCard.tsx
+- **Problema (histórico):** 'Salvar Rascunho' não tem onClick. 'Validar Parcial' tem disabled={!onValidarParcial}, e FormularioTriagem não passa onValidarParcial, então o botão fica sempre desabilitado. Takt time '0:42' e estimativa '08:15' são literais.
 - **O que falta:**
   - Nenhum caller passa onValidarParcial — botão permanece sempre desabilitado
   - Botão 'Salvar Rascunho' continua sem onClick
@@ -311,8 +307,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V29. /gamificacao: 'Histórico de Compras' sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** O botão não tem onClick. Compras são gravadas em gamificacao_transacoes, mas não há tela para consultá-las.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — o painel deixa de ser um texto fixo e lista as compras reais de `gamificacao_transacoes` (item, pontos e data), carregadas ao abrir.
+- **Resolvido em:** src/components/gamificacao/GamificacaoLoja.tsx
+- **Problema (histórico):** O botão não tem onClick. Compras são gravadas em gamificacao_transacoes, mas não há tela para consultá-las.
 - **O que falta:**
   - Continua sem tela/rota para consultar o histórico de gamificacao_transacoes
 - **Evidência no HEAD:**
@@ -321,8 +318,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V30. /inventory/movements tem botões de filtro, exportar e visão sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os botões Filter, Download, List e LayoutGrid não têm onClick. A tela duplica o histórico de /movimentacao.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — já estava resolvido no HEAD: Exportar chama `handleExport`, e Lista/Grade alternam `visao` (`StockMovementsPage.tsx:139,164,175`).
+- **Resolvido em:** src/pages/inventory/StockMovementsPage.tsx
+- **Problema (histórico):** Os botões Filter, Download, List e LayoutGrid não têm onClick. A tela duplica o histórico de /movimentacao.
 - **O que falta:**
   - Os quatro botões continuam sem onClick
 - **Evidência no HEAD:**
@@ -331,8 +329,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V31. /inventory/movements: Filtro, Download, alternância Lista/Grade e seta sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os botões Filter, Download, List, LayoutGrid e ArrowRight não têm onClick. A grade nunca é ativada e nada é exportado.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Exportar, Lista e Grade têm onClick e o filtro é o `Select` de tipo.
+- **Resolvido em:** src/pages/inventory/StockMovementsPage.tsx
+- **Problema (histórico):** Os botões Filter, Download, List, LayoutGrid e ArrowRight não têm onClick. A grade nunca é ativada e nada é exportado.
 - **O que falta:**
   - Nenhum botão de ação do arquivo tem handler (grep confirma ausência de onClick no arquivo inteiro, exceto onChange do campo de busca)
 - **Evidência no HEAD:**
@@ -342,8 +341,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V32. /inventory: 'Exportar', 'Nova Contagem', filtro e seta dos itens sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** No cabeçalho, 'Exportar' e 'Nova Contagem' não têm onClick. Na lista da sessão, o botão Filter e a seta de cada item também não têm. O usuário espera exportar a contagem, iniciar uma contagem e abrir o detalhe do item.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — o botão de filtro passa a alternar Todos → Divergentes → Sem divergência com estado real na lista.
+- **Resolvido em:** src/features/inventory/pages/InventoryPage.tsx, src/features/inventory/components/inventory-page/InventorySessionList.tsx
+- **Problema (histórico):** No cabeçalho, 'Exportar' e 'Nova Contagem' não têm onClick. Na lista da sessão, o botão Filter e a seta de cada item também não têm. O usuário espera exportar a contagem, iniciar uma contagem e abrir o detalhe do item.
 - **O que falta:**
   - 'Exportar' não gera nenhum arquivo/export
   - 'Nova Contagem' não abre fluxo de contagem
@@ -355,8 +355,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V33. /inventory: 'Nova Contagem' e 'Exportar' inertes; hook com setters vazios
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os dois botões do Centro de Inventário não têm onClick. useInventoryCount devolve isComplete: false fixo e setIsComplete/clear como funções vazias. A tela duplica /inventario.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Exportar e Nova Contagem já navegam/exportam; `isComplete` agora é derivado (sessão com itens e sem divergência) e `clear` invalida o cache das contagens.
+- **Resolvido em:** src/hooks/useInventoryCount.ts, src/features/inventory/pages/InventoryPage.tsx
+- **Problema (histórico):** Os dois botões do Centro de Inventário não têm onClick. useInventoryCount devolve isComplete: false fixo e setIsComplete/clear como funções vazias. A tela duplica /inventario.
 - **O que falta:**
   - Botões 'Nova Contagem' e 'Exportar' continuam sem ação (sem onClick/handler)
   - isComplete/setIsComplete/clear continuam fixos/vazios no hook
@@ -367,7 +368,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V34. /qualidade é só leitura: 'Nova Inspeção' e 'Ver Detalhes' sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — já estava resolvido no HEAD (F231); a varredura estava desatualizada e só os caracteres corrompidos foram corrigidos.
+- **Resolvido em:** src/pages/quality/QualityPage.tsx
 - **Problema:** useQualityControl expõe submitInspection, mas QualityPage usa só inspections; os botões não têm onClick. inspecoes_qualidade só recebe dados por scripts/seed-qualidade.cjs.
 - **O que falta:**
   - Botão 'Nova Inspeção' continua sem onClick e sem formulário
@@ -380,7 +382,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V35. /qualidade: 'Nova Inspeção' e 'Ver Detalhes' sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — já estava resolvido no HEAD (F231); a varredura estava desatualizada e só os caracteres corrompidos foram corrigidos.
+- **Resolvido em:** src/pages/quality/QualityPage.tsx
 - **Problema:** Os botões não têm onClick. O usuário espera registrar uma inspeção e ver o detalhe dela.
 - **O que falta:**
   - Não é possível registrar uma nova inspeção pela UI
@@ -391,7 +394,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V36. /relatorios: 'Exportar CSV' de Top SKUs inerte, exportações da tabela no-op e KPIs de estoque fixos
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — já estava resolvido no HEAD; a varredura estava desatualizada.
+- **Resolvido em:** src/pages/Relatorios.tsx
 - **Problema:** Na aba 'Estoque & FEFO', o botão Exportar CSV não tem onClick e RelatorioTable recebe onExportPDF/onExportExcel = () => {}, embora renderize os botões PDF e Excel. Os cards Rupturas 12, FEFO 8 e Giro 4.2x são literais. A tabela 'Top SKUs' mostra só as 10 primeiras movimentações filtradas. O filtro por operador existe no estado, mas não há controle na UI que o altere.
 - **O que falta:**
   - Exportar CSV de Top SKUs continua sem ação
@@ -405,8 +409,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V37. /romaneios: menu Imprimir/Mapa/Compartilhar/Cancelar Rota sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os 4 DropdownMenuItem do card de romaneio não têm handler. O usuário espera imprimir, ver no mapa, compartilhar o rastreio e cancelar a rota.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Imprimir dispara `window.print()`, Mapa abre o Google Maps com rota/motorista do romaneio e Compartilhar copia o link de rastreio para a área de transferência.
+- **Resolvido em:** src/pages/Romaneios.tsx, src/i18n/locales/{pt-BR,en,es}.json
+- **Problema (histórico):** Os 4 DropdownMenuItem do card de romaneio não têm handler. O usuário espera imprimir, ver no mapa, compartilhar o rastreio e cancelar a rota.
 - **O que falta:**
   - Imprimir Romaneio, Visualizar no Mapa e Compartilhar Rastreio continuam sem handler
 - **Evidência no HEAD:**
@@ -415,17 +420,17 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V38. Admin Auditoria: botão de atualizar (RefreshCw) sem onClick
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — ver V15 (mesmo botão).
+- **Resolvido em:** src/pages/admin/AuditLogPage.tsx
 - **Problema:** O botão de ícone de refresh ao lado da busca não dispara refetch.
-- **O que falta:**
-  - botão de refresh não dispara refetch()
 - **Evidência no HEAD:**
   - src/pages/admin/AuditLogPage.tsx:175-177 <Button aria-label="Atualizar" variant="outline" size="icon"><RefreshCw/></Button> sem onClick
   - src/pages/admin/AuditLogPage.tsx:54 refetch vem de useAuditLog, mas só é usado em :194 onRetry={() => refetch()} (estado de erro), não no botão de refresh do cabeçalho
 
 ### V39. Admin Configurações: 'Limpar Cache Global', 'Resetar Operações' e 'Cancelar' inertes
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO**
+- **Resolvido em:** src/pages/admin/SettingsPage.tsx + supabase/migrations/20261207130000_V016_resetar_operacoes_wms.sql
 - **Problema:** Os botões da 'Zona de Perigo' e o Cancelar não têm onClick. Só 'Salvar Alterações' tem handler (handleSave).
 - **O que falta:**
   - Limpar Cache Global e Resetar Operações continuam sem implementação real — apenas desabilitados com aviso de 'em desenvolvimento', não executam nada
@@ -436,35 +441,35 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V40. Ajuda: 'Falar com Consultor' inerte
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — ver V19 (mesmo botão).
+- **Resolvido em:** src/pages/help/HelpPage.tsx
 - **Problema:** O CTA de suporte não tem onClick nem link.
-- **O que falta:**
-  - CTA de suporte continua sem ação (sem onClick, sem link, sem abrir chat/ticket)
 - **Evidência no HEAD:**
   - src/pages/help/HelpPage.tsx:110-112 <Button className="w-full rounded-xl text-xs font-black tracking-widest uppercase">Falar com Consultor</Button> (sem onClick/href)
 
 ### V41. Ajustes de estoque: botão 'ver' (Eye) dos ajustes já decididos inerte
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Mesmo botao da V20: `setDetalhe(adj)` abre o dialogo de detalhe do ajuste.
 - **Problema:** Para ajustes que não estão pendentes, a coluna de ação mostra só um Eye sem onClick. Aprovar e rejeitar funcionam.
-- **O que falta:**
-  - Botão Eye (ajustes não pendentes) ainda sem onClick/handler de detalhe
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/pages/AjustesEstoque.tsx:440-442 <Button aria-label="Ver detalhes" variant="ghost" size="icon"><Eye className="h-4 w-4" /></Button> — sem onClick
   - src/pages/AjustesEstoque.tsx:421-422 e :432-433 onClick={() => updateStatus.mutate({ id: adj.id, status: "aprovado"/"rejeitado" })} continuam funcionando
+- **Resolvido em:** `src/pages/AjustesEstoque.tsx`
 
 ### V42. Botão 'Abrir no editor' aponta para URL relativa
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — O href virou `https://editor.swagger.io/` sem `?url=/openapi.json` (URL relativa nao resolvia contra o dominio); o spec continua acessivel pelo download e pela referencia embutida.
 - **Problema:** https://editor.swagger.io/?url=/openapi.json é resolvido pelo editor contra editor.swagger.io, não contra o domínio do Estoki, e não carrega o spec.
-- **O que falta:**
-  - Só esse botão falha; download (linha ~75-78) e a referência interativa embutida continuam funcionando
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/pages/admin/ApiPortalPage.tsx:82 — href ainda https://editor.swagger.io/?url=/openapi.json (resolvido contra editor.swagger.io, não contra o domínio do Estoki)
+- **Resolvido em:** `src/pages/admin/ApiPortalPage.tsx`
 
 ### V43. Botão 'Revogar sessões' é inerte e auth-session-list/auth-session-revoke são eco
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `handleRevokeAll` usa `supabase.auth.signOut({ scope: "global" })` e depois limpa a sessão local (V006). As edges `auth-session-list`/`auth-session-revoke` seguem devolvendo 501 explícito e sem chamador — é decisão de produto (exigiria `service_role` em `auth.sessions`), não pendência de UI.
+- **Resolvido em:** src/components/security/ActiveSessions.tsx
 - **Problema:** Em /seguranca, ActiveSessions lista login_logs e o botão destrutivo só mostra toast 'será implementada em breve'. As edges auth-session-list e auth-session-revoke só devolvem a entrada.
 - **O que falta:**
   - Implementar revogação real (signOut scope global/others ou admin API)
@@ -476,7 +481,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V44. Curva ABC: botão 'Resolver' das ações sugeridas inerte
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO**
+- **Resolvido em:** src/components/analytics/abc/ABCActionsList.tsx
 - **Problema:** Cada ação sugerida tem um botão Resolver sem onClick. O arquivo não tem nenhum handler.
 - **O que falta:**
   - Botão 'Resolver' continua sem ação para cada ação sugerida
@@ -486,32 +492,31 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V45. Curva ABC: classificação nunca é persistida e 'Resolver' é inerte
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `recalcular()` rele o banco e grava `produtos.curva_abc` (com trava de papel admin/supervisor, bloqueio em leitura truncada e erro em PT-BR), e o botao "Resolver" navega para `/produtos?curva=&busca=` (`ABCActionsList.tsx:29-35`). A edge `abc-analysis` nao e chamada pela UI porque o calculo roda no cliente e ja grava; ela segue usada pelo `health-check`/`simulation-test`.
 - **Problema:** useCurvaABC calcula a classe no cliente, mas nada grava produtos.curva_abc (só seed). O endereçamento automático usa curva_abc desatualizada. O botão 'Resolver' das ações sugeridas não tem onClick, e a edge abc-analysis é eco.
-- **O que falta:**
-  - produtos.curva_abc continua sem escrita por código do app (só scripts/seed-*.cjs)
-  - Botão 'Resolver' das ações sugeridas continua sem ação
-  - Edge abc-analysis, mesmo com lógica real agora, continua órfã de chamador em produção
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - grep 'curva_abc' em src/**: nenhuma escrita em código de app (apenas leituras em EndereçamentoAutomatico.tsx, productService.ts, Produtos.tsx etc.) — persistência continua ausente
   - src/components/analytics/abc/ABCActionsList.tsx:51-57 Button 'Resolver' continua sem onClick
   - src/pages/EndereçamentoAutomatico.tsx:107,133,137,142,168 uso de produto.curva_abc inalterado (linhas diferentes das citadas na varredura antiga — 96/126 não existem mais, hoje são essas)
+- **Resolvido em:** `src/features/analytics/hooks/useCurvaABC.ts`, `src/features/analytics/pages/ABCAnalysisPage.tsx`, `src/components/analytics/abc/ABCActionsList.tsx`
 
 ### V46. Dashboard (feature): ações por item de atividade (ExternalLink e MoreVertical) inertes
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Cada atividade tem rota por tipo (`ROTA_POR_TIPO`): "Abrir em nova aba" usa `window.open(rota)` e "Mais acoes" e um `DropdownMenu` com "Abrir modulo" (`navigate`) e "Ver todas as atividades".
 - **Problema:** Os dois botões de hover em cada atividade não têm onClick. Só 'ver tudo' (linha 71) tem.
-- **O que falta:**
-  - Os dois botões por item de atividade continuam sem onClick
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/features/dashboard/components/IndexAtividade.tsx:157-163 <Button aria-label="Abrir em nova aba" ...><ExternalLink/></Button> — sem onClick
   - src/features/dashboard/components/IndexAtividade.tsx:164-171 <Button aria-label="Mais ações" ...><MoreVertical/></Button> — sem onClick
   - src/features/dashboard/components/IndexAtividade.tsx:71 onClick={onSeeAll} continua sendo o único handler
+- **Resolvido em:** `src/features/dashboard/components/IndexAtividade.tsx`
 
 ### V47. Detalhe de posição (/estoque e /posicoes): Ver Rastreio, Mover, Separar e Alocar Produto sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Nas posições 'ocupado' e 'livre', os botões de ação não têm onClick. Só Liberar, Cancelar Reserva e Bloquear funcionam.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Ver Rastreio abre `/rastreabilidade` filtrado pela posição, Mover abre o histórico em `/inventory/movements` com a origem, Separar abre `/picking` com a origem e Alocar Produto cai em `/recebimento` com a posição (ou no callback `onAlocar`). O diálogo fecha antes de navegar.
+- **Resolvido em:** src/features/inventory/components/posicao-detalhes/PosicaoActions.tsx, src/features/inventory/components/PosicaoDetalhesDialog.tsx
+- **Problema (histórico):** Nas posições 'ocupado' e 'livre', os botões de ação não têm onClick. Só Liberar, Cancelar Reserva e Bloquear funcionam.
 - **O que falta:**
   - Ver Rastreio, Mover, Separar e Alocar Produto continuam sem handler
 - **Evidência no HEAD:**
@@ -521,8 +526,9 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V48. Detalhe de posição: 'Ver Rastreio', 'Mover', 'Separar' e 'Alocar Produto' inertes
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Para posição ocupada, os três botões de ação não têm handler. Para posição livre, 'Alocar Produto' também não tem. Só liberar e bloquear (handleToggleStatus) funcionam.
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Ver Rastreio abre `/rastreabilidade` filtrado pela posição, Mover abre o histórico em `/inventory/movements` com a origem, Separar abre `/picking` com a origem e Alocar Produto cai em `/recebimento` com a posição (ou no callback `onAlocar`). O diálogo fecha antes de navegar.
+- **Resolvido em:** src/features/inventory/components/posicao-detalhes/PosicaoActions.tsx, src/features/inventory/components/PosicaoDetalhesDialog.tsx
+- **Problema (histórico):** Para posição ocupada, os três botões de ação não têm handler. Para posição livre, 'Alocar Produto' também não tem. Só liberar e bloquear (handleToggleStatus) funcionam.
 - **O que falta:**
   - os 4 botões continuam sem handler; só handleToggleStatus (liberar/bloquear) funciona
 - **Evidência no HEAD:**
@@ -532,16 +538,16 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V49. Divergências: botão 'Exportar' do detalhe inerte
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — ver V2 (mesmo botão).
+- **Resolvido em:** src/components/divergencias/DivergenciasDetalhes.tsx
 - **Problema:** O botão Exportar no cabeçalho do card de divergências não tem onClick. O arquivo não tem nenhum handler.
-- **O que falta:**
-  - Botão Exportar permanece sem onClick; nenhuma função de exportação no componente
 - **Evidência no HEAD:**
   - src/components/divergencias/DivergenciasDetalhes.tsx:41-43 <Button variant="outline" size="sm"><Download className="mr-2 h-4 w-4" />Exportar</Button> — sem onClick, arquivo não tem handler algum
 
 ### V50. ErrorBoundary: botão 'Suporte' da tela de erro sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — handleSupport (linha 69) navega para /ajuda e já está ligado no botão (:215).
+- **Resolvido em:** src/components/common/ErrorBoundary.tsx
 - **Problema:** Na tela de erro, o botão Suporte não tem onClick. O botão vizinho 'Voltar ao Início' tem (handleGoHome).
 - **O que falta:**
   - Botão 'Suporte' do fallback global de erro continua sem handler
@@ -551,64 +557,54 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V51. Estoque: alerta de perda logística com botão 'Localizar' inerte
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — O card le `ocorrencias_perda` com status `aberto`/`investigando` (codigo, tipo, zona detectada, quantidade, tempo em aberto, refresh de 60s) e "Localizar" abre `/rastreabilidade?codigo=`, que passou a iniciar a busca pelo parametro. O mock VOL-0942/SKU-BRIND-01 foi removido.
 - **Problema:** O botão destrutivo 'Localizar' de cada alerta não tem onClick.
-- **O que falta:**
-  - botão 'Localizar' sem ação
-  - dados dos alertas continuam mockados no próprio componente
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/features/inventory/components/AlertaPerdaLogistica.tsx:67-73 <Button size="sm" variant="destructive" ...>Localizar <Search/></Button> sem onClick
   - src/features/inventory/components/AlertaPerdaLogistica.tsx:8-24 array 'alertas' continua hardcoded dentro do componente (VOL-0942, SKU-BRIND-01), não vem de dados reais
   - git log 1412962..HEAD -- este arquivo só mostra 16c31ba (migração Tailwind, só classes CSS)
+- **Resolvido em:** `src/features/inventory/components/AlertaPerdaLogistica.tsx`, `src/pages/Rastreabilidade.tsx`
 
 ### V52. Expedição: 'Agendar', 'Novo Romaneio', 'Gerenciar' e 'Rastrear' sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os botões do cabeçalho e dos cards não têm onClick. No mesmo arquivo só 'entregue' (linha 334) e limpar busca (309) têm handler.
-- **O que falta:**
-  - os 4 botões seguem decorativos; a única novidade no arquivo desde o commit 1412962 é um fluxo de cancelamento de romaneio (setRomaneioCancelar, linha 277), que não é o que este achado cobre
-- **Evidência no HEAD:**
+- **Hoje (resolvido no PR dos botões inertes):** **OBSOLETO** — A rota `/expedicao` não existe mais: `wmsRoutes.tsx` só registra `romaneios` e `ShippingPage.tsx` não está no repositório. O trabalho de romaneios vive em `src/pages/Romaneios.tsx`.
+- **Evidência na varredura original (37217c6):**
   - src/features/shipping/pages/ShippingPage.tsx:214-216 <Button variant="outline" ...><Calendar/> Agendar</Button> sem onClick
   - src/features/shipping/pages/ShippingPage.tsx:217-219 <Button ...><Plus/> Novo Romaneio</Button> sem onClick
   - src/features/shipping/pages/ShippingPage.tsx:322-324 <Button variant="ghost" ...>Gerenciar <ArrowRight/></Button> sem onClick
+- **Resolvido em:** `src/routes/wmsRoutes.tsx`, `src/pages/Romaneios.tsx`
 
 ### V53. Gamificação: 'Histórico de Compras' da loja inerte
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Só 'comprar' (linha 172) tem handler. O histórico de compras não abre nada.
-- **O que falta:**
-  - Botão continua sem onClick e ainda oculto em mobile ('hidden md:flex')
-- **Evidência no HEAD:**
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `alternarHistorico()` carrega `gamificacao_transacoes` reais e abre o painel; o botão tem `onClick` e deixou de ser `hidden md:flex`.
+- **Evidência na varredura original (37217c6):**
   - src/components/gamificacao/GamificacaoLoja.tsx:128-130 <Button variant="outline" size="sm" className="hidden md:flex">Histórico de Compras</Button> — sem onClick
   - src/components/gamificacao/GamificacaoLoja.tsx:164 onClick={() => comprarItem(item)} é o único handler real do componente
+- **Resolvido em:** `src/components/gamificacao/GamificacaoLoja.tsx`
 
 ### V54. Gestão de tarefas: 'Iniciar' só mostra toast e o quadro não persiste mudança de coluna
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** handleIniciar só exibe 'Tarefa iniciada' sem update. KanbanBoard recebe colunas pendente/em_andamento/concluida sem onMoveItem, então arrastar não grava. Tarefas atribuida, bloqueada, cancelada e atrasada não aparecem no quadro, e o label usa 'bloqueado', que difere do enum 'bloqueada'.
-- **O que falta:**
-  - handleIniciar continua sem persistência real
-  - Drag-and-drop no KanbanBoard existe no componente genérico mas não está ligado em GestaoTarefas.tsx (onMoveItem não passado)
-  - Status atribuida/bloqueada/cancelada/atrasada continuam fora do quadro
-- **Evidência no HEAD:**
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `handleIniciar` grava `status: "em_andamento"` via `atualizarStatus` e o `KanbanBoard` recebe `onMoveItem={handleMover}`, que persiste a coluna de destino (com lista branca `COLUNAS_KANBAN`).
+- **Evidência na varredura original (37217c6):**
   - src/hooks/useGestaoTarefasPage.ts:99-101 handleIniciar ainda só `toast.info("Tarefa iniciada")`, sem update
   - src/pages/GestaoTarefas.tsx:144-157 KanbanBoard chamado sem prop onMoveItem
   - src/components/ui/kanban/KanbanBoard.tsx:27,45,74-106 — o componente agora TEM lógica de drag e chama onMoveItem quando presente (evoluiu desde a varredura), mas como GestaoTarefas.tsx não passa esse prop, a persistência continua não ocorrendo
+- **Resolvido em:** `src/hooks/useTarefas.ts`, `src/hooks/useGestaoTarefasPage.ts`, `src/pages/GestaoTarefas.tsx`
 
 ### V55. Inventory (EN): 'Exportar', 'Nova Contagem', filtro e seta de detalhe sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** Os botões do cabeçalho e o filtro e a seta da lista de sessões não têm onClick.
-- **O que falta:**
-  - os 4 controles seguem decorativos; o único avanço desde o audit foi rótulo de acessibilidade, não funcionalidade
-- **Evidência no HEAD:**
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — Exportar chama `handleExportCSV` (`:53`), Nova Contagem navega para `/inventario` (`:62`), o filtro cicla `FiltroDivergencia` e a seta abre o SKU em `/estoque?sku=` (lido por `EstoquePage`).
+- **Evidência na varredura original (37217c6):**
   - src/pages/inventory/InventoryPage.tsx:33-39 'Exportar' e :40-45 'Nova Contagem' sem onClick (confirmado também via src/routes/wmsRoutes.tsx:45,354 que a rota /inventory carrega este arquivo)
   - src/features/inventory/components/inventory-page/InventorySessionList.tsx:47-49 botão Filter (ícone) sem onClick
   - src/features/inventory/components/inventory-page/InventorySessionList.tsx:108-115 seta de detalhe agora tem aria-label="Ver detalhes da sessão" (fix de a11y) mas ainda sem onClick
+- **Resolvido em:** `src/features/inventory/pages/InventoryPage.tsx`, `src/features/inventory/components/inventory-page/InventorySessionList.tsx`, `src/features/inventory/pages/EstoquePage.tsx`
 
 ### V56. Lotes: tela só leitura, sem criar, bloquear ou quarentenar
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — diálogo "Novo Lote" chamando a edge `create-lot` (que existia testada e sem UI), e menu de ações no card com "Bloquear / Quarentena" (com confirmação) e "Liberar da quarentena", usando o enum `status_recebimento` que já tem o valor `quarentena`.
+- **Resolvido em:** src/pages/Lotes.tsx, src/features/inventory/components/NovoLoteDialog.tsx
 - **Problema:** /lotes faz só select em lotes e não tem botão de ação além de limpar busca e copiar. Status 'quarentena' (enum) e a edge create-lot não têm caminho na UI. A página de detalhe LotDetailPage é placeholder não roteado.
 - **O que falta:**
   - Tela /lotes continua só leitura: sem criar, bloquear ou quarentenar lote
@@ -620,7 +616,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V57. Perfil: botões Alterar senha, Desativar 2FA, Encerrar sessão e 'Encerrar todas as outras sessões' sem onClick, sobre uma lista de sessões hardcoded
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — resolvido antes desta varredura (F231): a lista mock saiu e os botões têm handler; só restavam 3 acentos corrompidos ('senhas n?o conferem' etc.), que foram corrigidos.
+- **Resolvido em:** src/pages/profile/ProfilePage.tsx
 - **Problema:** Os quatro botões de segurança do perfil não têm handler. A lista activeSessions é um array fixo ('MacBook Pro - Chrome', IP '189.122.XX.XX').
 - **O que falta:**
   - Nenhum dos 4 botões de segurança tem handler; lista de sessões e badge de 2FA continuam hardcoded, podendo mostrar 2FA ativo para quem não ativou.
@@ -631,7 +628,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V58. Qualidade: 'Nova Inspeção' e 'Ver Detalhes' sem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — já estava resolvido no HEAD (F231); a varredura estava desatualizada e só os caracteres corrompidos foram corrigidos.
+- **Resolvido em:** src/pages/quality/QualityPage.tsx
 - **Problema:** O arquivo não tem nenhum onClick. Criar inspeção e abrir detalhe são inertes.
 - **O que falta:**
   - Botão 'Nova Inspeção' continua sem handler/dialog de criação
@@ -642,7 +640,8 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V59. Relatórios: export da aba Top SKUs recebe handlers vazios e 'Exportar CSV' não tem ação
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — já estava resolvido no HEAD; a varredura estava desatualizada.
+- **Resolvido em:** src/pages/Relatorios.tsx
 - **Problema:** Na aba Top SKUs, o RelatorioTable recebe onExportPDF={() => {}} e onExportExcel={() => {}}, então os botões PDF/Excel renderizados (RelatorioTable.tsx:51,55) não fazem nada. O botão 'Exportar CSV' do cabeçalho também não tem onClick. Na aba principal o mesmo componente usa handleExportPDF/handleExportExcel reais (linha 447-451).
 - **O que falta:**
   - handlers vazios na aba Top SKUs continuam sem implementação
@@ -654,54 +653,49 @@ Problemas encontrados varrendo o código (não dependem de documento). 73 vieram
 
 ### V60. Resultado de triagem não grava quantidades, checklist, amostragem nem resultado 'parcial'
 
-- **Hoje (37217c6):** **PARCIAL** · confiança media
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `handleSubmit` aceita "parcial" (gravado como `ressalva`, o valor do vocabulario de `eventos_triagem.resultado`) e o laudo passou a enviar quantidade aprovada/reprovada/conserto, checklist e amostragem — colunas criadas pela migration `20261207280000_F724_eventos_triagem_quantidades_checklist.sql`.
 - **Problema:** handleSubmit aceita só 'aprovado'\|'reprovado' e envia resultado, observacoes e data_fim. quantidadeAprovada/Reprovada/Conserto, checklist, volumes e confirmação de amostragem ficam só no estado React. O estado 'Parcial' previsto em regras-dominio não tem caminho.
-- **O que falta:**
-  - Checklist, quantidades aprovada/reprovada, volumes e confirmação de amostragem continuam só no estado React, nunca persistidos
-  - Resultado 'Parcial' (previsto em docs/agentes/regras-dominio.md:20) continua sem caminho no formulário
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/features/quality/pages/FormularioTriagem.tsx:145 handleSubmit ainda só aceita "aprovado"\|"reprovado" (sem 'parcial')
   - src/features/quality/pages/FormularioTriagem.tsx:163-168 updateTriagem.mutateAsync ainda só envia { id, resultado, observacoes, data_fim }
   - src/features/quality/pages/FormularioTriagem.tsx:68-84 checklist/quantidadeAprovada/quantidadeReprovada/volumes/amostragemConfirmada continuam só em estado React (usados em gates de step e exibição, nunca enviados ao backend)
+- **Resolvido em:** `src/features/quality/pages/FormularioTriagem.tsx`, `supabase/migrations/20261207280000_F724_eventos_triagem_quantidades_checklist.sql`
 
 ### V61. Triagem (dashboard): 'Filtros Estratégicos', 'Exportar BI' e 'Aplicar Otimização' inertes
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
-- **Problema:** O arquivo TriagemCharts.tsx não tem nenhum onClick. O texto afirma 'Análise preditiva baseada em 2.4k inspeções/mês' e 'reduzir o Takt-Time médio em 15%' sem fonte.
-- **O que falta:**
-  - Botões 'Filtros Estratégicos', 'Exportar BI' e 'Aplicar Otimização' continuam sem handler
-  - Afirmação 'conformidade de 99.2%' e 'reduzir Takt-Time em 15%' continua sem fonte/cálculo no código (texto estático)
-- **Evidência no HEAD:**
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `TriagemCharts` tem `onFiltrar`/`onExportar`/`onOtimizar` ligados em `TriagemPage.tsx:414-418` (`onFiltrar`, `onExportar={handleExportBI}`, `onOtimizar={aplicarOtimizacao}`).
+- **Evidência na varredura original (37217c6):**
   - src/components/charts/TriagemCharts.tsx:139-147 totalReal/aprovacaoReal calculados a partir de 'items' reais, substituindo o texto fixo antigo 'Análise preditiva baseada em 2.4k inspeções/mês' (string não existe mais no arquivo — grep confirma)
   - src/components/charts/TriagemCharts.tsx:166-172 <Button ...><Filter/> Filtros Estratégicos</Button> ainda sem onClick
   - src/components/charts/TriagemCharts.tsx:173-179 <Button ...>Exportar BI</Button> ainda sem onClick
+- **Resolvido em:** `src/components/charts/TriagemCharts.tsx`, `src/features/quality/pages/TriagemPage.tsx`
 
 ### V62. Triagem: 'Salvar Rascunho' sem handler no cabeçalho do formulário
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `TriagemHeaderCard` recebe `onSalvarRascunho` e o botao "Salvar Rascunho" tem `onClick`/`disabled`; o formulario grava o rascunho em `rascunho.gravar(dadosRascunho)`.
 - **Problema:** O botão Salvar Rascunho não tem onClick. O vizinho 'Validar Parcial' recebe onValidarParcial.
-- **O que falta:**
-  - Botão 'Salvar Rascunho' continua sem onClick/prop de callback
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/features/quality/components/formulario/TriagemHeaderCard.tsx:177-181 <Button variant="outline" ...>Salvar Rascunho</Button> (sem onClick)
   - src/features/quality/components/formulario/TriagemHeaderCard.tsx:182-188 onClick={onValidarParcial} disabled={!onValidarParcial} no botão vizinho 'Validar Parcial'
+- **Resolvido em:** `src/features/quality/components/formulario/TriagemHeaderCard.tsx`, `src/features/quality/pages/FormularioTriagem.tsx`
 
 ### V63. Volumes, integridade e handoff para triagem da conferência não persistem
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — `handleVolumeHandoff` grava os volumes no lote (`volumes_conferencia`, migration F724) e cria o evento em `eventos_triagem` (a fila que a triagem le), com toast de erro quando a gravacao falha; `handleSalvar` persiste o array completo (quantidade, integridade, handoff e timestamp).
 - **Problema:** Os volumes são gerados localmente (Math.ceil(qtd/100)), integridade e 'Volume Liberado... encaminhado para triagem' só mudam estado React; handleSalvar grava em lotes apenas quantidade_atual, observacoes, status e data. Nenhum eventos_triagem é criado no handoff.
-- **O que falta:**
-  - Volumes continuam calculados em memória (Math.ceil), sem tabela/coluna que os persista
-  - handleVolumeHandoff não grava integridade nem cria eventos_triagem (handoff para triagem continua só cosmético)
-  - handleSalvar não grava volumes/integridade, só avança o status do lote
-- **Evidência no HEAD:**
+
+- **Evidência na varredura original (37217c6):**
   - src/features/receiving/pages/ConferenciaRecebimento.tsx:58-72 volumes ainda gerados localmente (Math.ceil(quantidadeEsperada/100)), não persistidos
   - src/features/receiving/pages/ConferenciaRecebimento.tsx:109-118 handleVolumeHandoff só dá setHasChanges local + toast 'Volume Liberado... encaminhado para triagem', sem chamada ao Supabase
   - src/features/receiving/pages/ConferenciaRecebimento.tsx:175-186 handleSalvar grava em lotes só quantidade_atual/observacoes_conferencia/status/data_conferencia; nenhum campo de volumes/integridade
+- **Resolvido em:** `src/features/receiving/pages/ConferenciaRecebimento.tsx`, `supabase/migrations/20261207280000_F724_eventos_triagem_quantidades_checklist.sql`
 
 ### V64. queueOfflineOp nunca é chamado: contador de pendentes do Modo Offline é sempre 0
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (resolvido no PR dos botões inertes):** **IMPLEMENTADO** — a fila virou módulo `@/lib/offlineQueue`, `movimentacaoService.registrar` enfileira quando não há rede e `syncPendingOps` agora verifica `error` do PostgREST (antes descartava a operação mesmo com falha). A tela de Modo Offline ganhou 'Ver' com a consulta offline, que antes não tinha consumidor algum.
+- **Resolvido em:** src/lib/offlineQueue.ts, src/services/movimentacaoService.ts, src/pages/ModoOffline.tsx
 - **Problema:** ModoOffline mostra 'Operações Pendentes' e o botão de sincronizar, mas nenhuma tela grava em wms-pending-ops. O sync não tem o que enviar.
 - **O que falta:**
   - Nenhuma tela grava em wms-pending-ops; o botão de sincronizar em ModoOffline.tsx continua sem o que enviar

@@ -6,6 +6,8 @@ import { Search, Filter, ClipboardList, Zap, AlertTriangle, ArrowRight } from "l
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
+export type FiltroDivergencia = "todos" | "divergentes" | "ok";
+
 interface SessionItem {
   sku: string;
   expected: number;
@@ -17,12 +19,33 @@ interface InventorySessionListProps {
   items: SessionItem[];
   query: string;
   onQueryChange: (val: string) => void;
+  filtro: FiltroDivergencia;
+  onFiltroChange: (val: FiltroDivergencia) => void;
+  onVerDetalhes?: (sku: string) => void;
 }
 
-export function InventorySessionList({ items, query, onQueryChange }: InventorySessionListProps) {
-  const filteredItems = items.filter((item) =>
-    item.sku.toLowerCase().includes(query.toLowerCase())
-  );
+const ROTULO_FILTRO: Record<FiltroDivergencia, string> = {
+  todos: "Todos os itens",
+  divergentes: "Somente divergentes",
+  ok: "Somente sem divergência",
+};
+
+const ORDEM_FILTRO: FiltroDivergencia[] = ["todos", "divergentes", "ok"];
+
+export function InventorySessionList({
+  items,
+  query,
+  onQueryChange,
+  filtro,
+  onFiltroChange,
+  onVerDetalhes,
+}: InventorySessionListProps) {
+  const filteredItems = items.filter((item) => {
+    if (!item.sku.toLowerCase().includes(query.toLowerCase())) return false;
+    if (filtro === "divergentes") return item.variance !== 0;
+    if (filtro === "ok") return item.variance === 0;
+    return true;
+  });
 
   return (
     <Card className="glass-card overflow-hidden border-border/30">
@@ -44,8 +67,18 @@ export function InventorySessionList({ items, query, onQueryChange }: InventoryS
               onChange={(e) => onQueryChange(e.target.value)}
             />
           </div>
-          <Button variant="outline" size="sm" className="h-9 w-9 rounded-xl p-0">
+          <Button
+            variant={filtro === "todos" ? "outline" : "default"}
+            size="sm"
+            className="h-9 gap-2 rounded-xl px-3 text-xs"
+            aria-label={ROTULO_FILTRO[filtro]}
+            title={ROTULO_FILTRO[filtro]}
+            onClick={() =>
+              onFiltroChange(ORDEM_FILTRO[(ORDEM_FILTRO.indexOf(filtro) + 1) % ORDEM_FILTRO.length])
+            }
+          >
             <Filter className="h-4 w-4" />
+            <span className="hidden sm:inline">{ROTULO_FILTRO[filtro]}</span>
           </Button>
         </div>
       </CardHeader>
@@ -109,6 +142,8 @@ export function InventorySessionList({ items, query, onQueryChange }: InventoryS
                     aria-label="Ver detalhes da sessão"
                     variant="ghost"
                     size="icon"
+                    onClick={() => onVerDetalhes?.(item.sku)}
+                    disabled={!onVerDetalhes}
                     className="h-8 w-8 opacity-0 transition-opacity group-hover/item:opacity-100"
                   >
                     <ArrowRight className="h-4 w-4" />

@@ -16,6 +16,13 @@ import { ShoppingCart, Coins, Star, Zap, Coffee, Gift, Loader2 } from "lucide-re
 import { motion } from "framer-motion";
 import { ErrorState } from "@/components/common/AsyncStates";
 
+interface CompraHistorico {
+  id: string;
+  nome: string;
+  valor: number;
+  data_compra: string | null;
+}
+
 interface LojaItem {
   id: string;
   nome: string;
@@ -34,6 +41,8 @@ export function GamificacaoLoja() {
   const [comprando, setComprando] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [historicoAberto, setHistoricoAberto] = useState(false);
+  const [compras, setCompras] = useState<CompraHistorico[]>([]);
+  const [carregandoHistorico, setCarregandoHistorico] = useState(false);
 
   useEffect(() => {
     fetchLoja();
@@ -41,6 +50,40 @@ export function GamificacaoLoja() {
     // recarrega ao trocar de usuário
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
+
+  async function fetchCompras() {
+    if (!user) return;
+    setCarregandoHistorico(true);
+    // `gamificacao_transacoes` é a fonte real das compras; o nome do item vem da loja.
+    const { data, error } = await supabase
+      .from("gamificacao_transacoes")
+      .select("id, valor, data_compra, item:gamificacao_loja(nome)")
+      .eq("user_id", user.id)
+      .order("data_compra", { ascending: false })
+      .limit(50);
+    if (error) {
+      toast.error("Não foi possível carregar o histórico de compras.");
+      setCompras([]);
+    } else {
+      setCompras(
+        (data ?? []).map((t) => ({
+          id: t.id,
+          valor: t.valor,
+          data_compra: t.data_compra,
+          nome: (t.item as { nome?: string } | null)?.nome ?? "Item da loja",
+        }))
+      );
+    }
+    setCarregandoHistorico(false);
+  }
+
+  function alternarHistorico() {
+    setHistoricoAberto((v) => {
+      const abrindo = !v;
+      if (abrindo) void fetchCompras();
+      return abrindo;
+    });
+  }
 
   async function fetchLoja() {
     // `const { data } = ...` descartava o `error`: RLS/rede falhando mostrava uma loja vazia
@@ -146,7 +189,7 @@ export function GamificacaoLoja() {
           variant="outline"
           size="sm"
           className="hidden md:flex"
-          onClick={() => setHistoricoAberto((v) => !v)}
+          onClick={alternarHistorico}
           aria-expanded={historicoAberto}
         >
           Histórico de Compras
@@ -155,8 +198,31 @@ export function GamificacaoLoja() {
 
       {historicoAberto && (
         <Card>
-          <CardContent className="p-4 text-sm text-muted-foreground">
-            As compras feitas na loja são registradas no extrato de pontos da sua gamificação.
+          <CardContent className="space-y-3 p-4">
+            <p className="text-sm font-bold">Suas compras</p>
+            {carregandoHistorico ? (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" /> Carregando histórico...
+              </div>
+            ) : compras.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Nenhuma compra realizada ainda. Suas compras aparecem aqui depois de resgatadas.
+              </p>
+            ) : (
+              <ul className="divide-y divide-border/30">
+                {compras.map((compra) => (
+                  <li key={compra.id} className="flex items-center justify-between py-2 text-sm">
+                    <span className="font-medium">{compra.nome}</span>
+                    <span className="flex items-center gap-3 text-xs text-muted-foreground">
+                      <Badge variant="secondary">{compra.valor} pts</Badge>
+                      {compra.data_compra
+                        ? new Date(compra.data_compra).toLocaleDateString("pt-BR")
+                        : "—"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
       )}

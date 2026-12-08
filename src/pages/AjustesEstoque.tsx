@@ -26,6 +26,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useAdjustments, Adjustment } from "@/hooks/useAdjustments";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useFEFO } from "@/hooks/useFEFO";
@@ -56,11 +57,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { ErrorState } from "@/components/common/AsyncStates";
 
 export default function AjustesEstoquePage() {
+  const { t } = useTranslation();
   const { user, role } = useAuth();
   const { adjustments, isLoading, isError, refetch, createAdjustment, updateStatus } =
     useAdjustments();
   const [searchTerm, setSearchTerm] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  // V020/V041: o olho dos ajustes ja decididos nao abria nada.
+  const [detalhe, setDetalhe] = useState<Adjustment | null>(null);
 
   // New Adjustment Form State
   const [newAdj, setNewAdj] = useState<{
@@ -480,7 +484,12 @@ export default function AjustesEstoquePage() {
                                 </Button>
                               </div>
                             ) : (
-                              <Button aria-label="Ver detalhes" variant="ghost" size="icon">
+                              <Button
+                                aria-label={t("stock.verDetalhes")}
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => setDetalhe(adj)}
+                              >
                                 <Eye className="h-4 w-4" />
                               </Button>
                             )}
@@ -502,6 +511,75 @@ export default function AjustesEstoquePage() {
           </div>
         </PageTransition>
       </AppLayout>
+
+      <Dialog open={!!detalhe} onOpenChange={(v) => !v && setDetalhe(null)}>
+        <DialogContent className="sm:max-w-[520px]">
+          <DialogHeader>
+            <DialogTitle>{t("stock.detalheTitulo")}</DialogTitle>
+          </DialogHeader>
+          {detalhe && (
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+              <div>
+                <dt className="text-xs text-muted-foreground">{t("stock.produto")}</dt>
+                <dd className="font-medium">
+                  {detalhe.produto?.nome ?? "—"}
+                  {detalhe.produto?.sku ? ` (${detalhe.produto.sku})` : ""}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">{t("stock.lote")}</dt>
+                <dd className="font-medium">{detalhe.lote?.numero_lote ?? "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">{t("stock.qtdAnterior")}</dt>
+                <dd className="font-medium">{detalhe.quantidade_anterior}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">{t("stock.qtdNova")}</dt>
+                <dd className="font-medium">
+                  {detalhe.quantidade_nova} ({detalhe.diferenca > 0 ? "+" : ""}
+                  {detalhe.diferenca})
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">{t("stock.motivo")}</dt>
+                <dd className="font-medium">{detalhe.motivo}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">{t("stock.status")}</dt>
+                <dd className="font-medium">{detalhe.status}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">{t("stock.criadoEm")}</dt>
+                <dd className="font-medium">
+                  {format(new Date(detalhe.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">{t("stock.decididoEm")}</dt>
+                <dd className="font-medium">
+                  {detalhe.data_aprovacao
+                    ? format(new Date(detalhe.data_aprovacao), "dd/MM/yyyy HH:mm", {
+                        locale: ptBR,
+                      })
+                    : "—"}
+                </dd>
+              </div>
+              {detalhe.observacoes && (
+                <div className="col-span-2">
+                  <dt className="text-xs text-muted-foreground">{t("stock.observacoes")}</dt>
+                  <dd className="whitespace-pre-wrap">{detalhe.observacoes}</dd>
+                </div>
+              )}
+            </dl>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDetalhe(null)}>
+              {t("stock.fechar")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
