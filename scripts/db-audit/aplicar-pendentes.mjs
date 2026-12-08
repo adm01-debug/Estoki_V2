@@ -1255,10 +1255,9 @@ const PENDENCIAS = [
       "coalesce(pg_get_functiondef(to_regprocedure(" +
       "'public.concluir_triagem(uuid,integer,integer,integer,jsonb,boolean,text,text,jsonb,jsonb)')), '') " +
       "ilike '%quantidade_conserto%'",
-    dependencias: [
-      ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
-      ["public.triagem_reprovacoes", "to_regclass('public.triagem_reprovacoes') is not null"],
-    ],
+    // triagem_reprovacoes nasce dentro desta propria migration (:73), entao nao pode ser
+    // dependencia dela -- o guarda abortava o aplicar declarando a tabela faltando.
+    dependencias: [["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"]],
   },
   // --- Cobertura retroativa (20261205..20261207) ------------------------------------------
   // O modo `ler` do run 48161525509 (08/12/2026) falhou listando 25 migrations sem entrada
