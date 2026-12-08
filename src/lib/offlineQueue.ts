@@ -48,9 +48,7 @@ export function assinarOpsPendentes(listener: Listener): () => void {
   return () => listeners.delete(listener);
 }
 
-export async function enfileirarOp(
-  op: Omit<PendingOp, "id" | "createdAt">
-): Promise<number> {
+export async function enfileirarOp(op: Omit<PendingOp, "id" | "createdAt">): Promise<number> {
   const ops = listarOpsPendentes();
   ops.push({ ...op, id: Date.now(), createdAt: new Date().toISOString() });
   gravar(ops);
@@ -63,23 +61,29 @@ async function executarOp(op: PendingOp): Promise<boolean> {
     const { kind, input } = op.data as { kind: string; input: Record<string, any> };
     const { error } =
       kind === "move_stock"
-        ? await supabase.rpc("move_stock" as never, {
-            p_lote_id: input.lote_id,
-            p_from_posicao_id: input.from_posicao_id || null,
-            p_to_posicao_id: input.to_posicao_id || null,
-            p_quantidade: input.quantidade,
-            p_operador_id: input.operador_id,
-            p_tipo_evento: input.tipo === "transferencia" ? "armazenamento" : input.tipo,
-            p_descricao: input.descricao,
-          } as never)
-        : await supabase.rpc("registrar_movimentacao_produto" as never, {
-            p_produto_id: input.produto_id,
-            p_quantidade: input.quantidade,
-            p_tipo: input.tipo,
-            p_descricao: input.descricao,
-            p_posicao_destino: input.to_posicao_id || null,
-            p_posicao_origem: input.from_posicao_id || null,
-          } as never);
+        ? await supabase.rpc(
+            "move_stock" as never,
+            {
+              p_lote_id: input.lote_id,
+              p_from_posicao_id: input.from_posicao_id || null,
+              p_to_posicao_id: input.to_posicao_id || null,
+              p_quantidade: input.quantidade,
+              p_operador_id: input.operador_id,
+              p_tipo_evento: input.tipo === "transferencia" ? "armazenamento" : input.tipo,
+              p_descricao: input.descricao,
+            } as never
+          )
+        : await supabase.rpc(
+            "registrar_movimentacao_produto" as never,
+            {
+              p_produto_id: input.produto_id,
+              p_quantidade: input.quantidade,
+              p_tipo: input.tipo,
+              p_descricao: input.descricao,
+              p_posicao_destino: input.to_posicao_id || null,
+              p_posicao_origem: input.from_posicao_id || null,
+            } as never
+          );
     return !error;
   }
 

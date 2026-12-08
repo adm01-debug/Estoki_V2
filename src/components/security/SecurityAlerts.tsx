@@ -38,7 +38,12 @@ export const SecurityAlerts: React.FC = () => {
   // davam nem para alternar. A preferencia e por usuario e fica no navegador —
   // nao ha tabela de preferencia de alerta no banco.
   const [prefs, setPrefs] = useState<Record<string, boolean>>(() => {
-    const padrao = { "new-device": true, "failed-login": true, "password-change": true, "mfa-change": false };
+    const padrao = {
+      "new-device": true,
+      "failed-login": true,
+      "password-change": true,
+      "mfa-change": false,
+    };
     if (typeof window === "undefined") return padrao;
     try {
       const salvo = localStorage.getItem("security-alert-prefs");

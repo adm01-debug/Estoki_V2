@@ -129,10 +129,7 @@ export default function LotesPage() {
   // status_recebimento (que ja tem 'quarentena'); a RLS de lotes decide quem pode.
   const alterarStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: "quarentena" | "conferido" }) => {
-      const { error: erroUpdate } = await supabase
-        .from("lotes")
-        .update({ status })
-        .eq("id", id);
+      const { error: erroUpdate } = await supabase.from("lotes").update({ status }).eq("id", id);
       if (erroUpdate) throw erroUpdate;
     },
     onSuccess: (_d, v) => {
@@ -468,16 +465,11 @@ export default function LotesPage() {
           </div>
         </div>
 
-        <AlertDialog
-          open={!!confirmando}
-          onOpenChange={(v) => !v && setConfirmando(null)}
-        >
+        <AlertDialog open={!!confirmando} onOpenChange={(v) => !v && setConfirmando(null)}>
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>{t("lotes.confirmarQuarentenaTitulo")}</AlertDialogTitle>
-              <AlertDialogDescription>
-                {t("lotes.confirmarQuarentenaTexto")}
-              </AlertDialogDescription>
+              <AlertDialogDescription>{t("lotes.confirmarQuarentenaTexto")}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>{t("lotes.cancelar")}</AlertDialogCancel>

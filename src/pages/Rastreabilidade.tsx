@@ -42,7 +42,9 @@ export default function RastreabilidadePage() {
   // Chegada por link (alerta de perda, detalhe de posicao) ja abre filtrada pelo codigo/SKU.
   const [searchParams] = useSearchParams();
   const [tab, setTab] = useState("timeline");
-  const [searchTerm, setSearchTerm] = useState(searchParams.get("codigo") ?? searchParams.get("posicao") ?? "");
+  const [searchTerm, setSearchTerm] = useState(
+    searchParams.get("codigo") ?? searchParams.get("posicao") ?? ""
+  );
   const [filtroTipo, setFiltroTipo] = useState<string>("todos");
 
   // Estatísticas

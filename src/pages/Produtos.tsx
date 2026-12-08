@@ -45,7 +45,9 @@ export default function ProdutosPage() {
   const [search, setSearch] = useState(() => searchParams.get("busca") ?? "");
   const debouncedSearch = useDebounce(search, 300);
   const [isSearching, setIsSearching] = useState(false);
-  const [curvaFilter, setCurvaFilter] = useState<string>(() => searchParams.get("curva") ?? "todos");
+  const [curvaFilter, setCurvaFilter] = useState<string>(
+    () => searchParams.get("curva") ?? "todos"
+  );
   const [page, setPage] = useState(1);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [selectedProduto, setSelectedProduto] = useState<Produto | null>(null);

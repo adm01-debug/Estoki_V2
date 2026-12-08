@@ -402,9 +402,7 @@ export default function AdminSettingsPage() {
                         {t("settings.resetarOperacoes")}
                       </Button>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      {t("settings.zonaPerigoAviso")}
-                    </p>
+                    <p className="text-xs text-muted-foreground">{t("settings.zonaPerigoAviso")}</p>
                   </div>
                 </CardContent>
               </Card>

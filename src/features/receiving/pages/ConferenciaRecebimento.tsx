@@ -320,7 +320,7 @@ export default function ConferenciaRecebimento() {
       // outra, e um UPDATE barrado pela RLS voltava "sucesso" com 0 linhas.
       const resultadoLote = await supabase
         .from("lotes")
-        .update(({
+        .update({
           quantidade_atual: quantidadeConferida,
           // Prova de que o produto e a posicao foram lidos de verdade, nao apenas sinalizados.
           observacoes_conferencia: [
@@ -343,7 +343,7 @@ export default function ConferenciaRecebimento() {
             handoffConfirmado: v.handoffConfirmado ?? false,
             timestampHandoff: v.timestampHandoff ?? null,
           })),
-        }) as never)
+        } as never)
         .eq("id", id)
         .eq("version", recebimento.version)
         .select("id");

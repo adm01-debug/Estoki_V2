@@ -211,10 +211,7 @@ export function GamificacaoLoja() {
             ) : (
               <ul className="divide-y divide-border/30">
                 {compras.map((compra) => (
-                  <li
-                    key={compra.id}
-                    className="flex items-center justify-between py-2 text-sm"
-                  >
+                  <li key={compra.id} className="flex items-center justify-between py-2 text-sm">
                     <span className="font-medium">{compra.nome}</span>
                     <span className="flex items-center gap-3 text-xs text-muted-foreground">
                       <Badge variant="secondary">{compra.valor} pts</Badge>

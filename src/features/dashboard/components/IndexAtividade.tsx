@@ -196,7 +196,9 @@ export const IndexAtividade = memo(({ atividades, loading, onSeeAll }: Props) =>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem
-                                onClick={() => navigate(ROTA_POR_TIPO[activity.type] ?? "/movimentacoes")}
+                                onClick={() =>
+                                  navigate(ROTA_POR_TIPO[activity.type] ?? "/movimentacoes")
+                                }
                               >
                                 <ExternalLink className="mr-2 h-4 w-4" /> Abrir módulo
                               </DropdownMenuItem>

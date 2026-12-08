@@ -34,7 +34,11 @@ interface NovoLoteDialogProps {
  * V056 — a edge `create-lot` existia testada e sem nenhum caminho de UI.
  * Este dialogo e esse caminho: cria o lote com a RLS do chamador (admin/supervisor).
  */
-export function NovoLoteDialog({ onSuccess, open: openExterno, onOpenChange }: NovoLoteDialogProps) {
+export function NovoLoteDialog({
+  onSuccess,
+  open: openExterno,
+  onOpenChange,
+}: NovoLoteDialogProps) {
   const { t } = useTranslation();
   const [openInterno, setOpenInterno] = useState(false);
   const open = openExterno ?? openInterno;

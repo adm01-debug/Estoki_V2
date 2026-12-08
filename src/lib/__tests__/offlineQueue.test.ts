@@ -57,10 +57,16 @@ describe("fila de operacoes offline", () => {
     await enfileirarOp({
       table: "movimentacoes_offline",
       type: "insert",
-      data: { kind: "registrar_movimentacao_produto", input: { produto_id: "p1", quantidade: 5, tipo: "entrada" } },
+      data: {
+        kind: "registrar_movimentacao_produto",
+        input: { produto_id: "p1", quantidade: 5, tipo: "entrada" },
+      },
     });
 
     expect(await sincronizarOpsPendentes()).toBe(0);
-    expect(rpc).toHaveBeenCalledWith("registrar_movimentacao_produto", expect.objectContaining({ p_quantidade: 5 }));
+    expect(rpc).toHaveBeenCalledWith(
+      "registrar_movimentacao_produto",
+      expect.objectContaining({ p_quantidade: 5 })
+    );
   });
 });

@@ -59,15 +59,15 @@ export function AlertaPerdaLogistica() {
   return (
     <div className="space-y-4">
       {alertas.length === 0 ? null : (
-      <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-2 text-sm font-bold tracking-wider text-muted-foreground uppercase">
-          <AlertCircle className="h-4 w-4 text-destructive" />
-          Alertas de Perda Logística
-        </h3>
-        <Badge variant="destructive" className="animate-pulse font-mono">
-          {alertas.length} CRÍTICOS
-        </Badge>
-      </div>
+        <div className="flex items-center justify-between">
+          <h3 className="flex items-center gap-2 text-sm font-bold tracking-wider text-muted-foreground uppercase">
+            <AlertCircle className="h-4 w-4 text-destructive" />
+            Alertas de Perda Logística
+          </h3>
+          <Badge variant="destructive" className="animate-pulse font-mono">
+            {alertas.length} CRÍTICOS
+          </Badge>
+        </div>
       )}
 
       <div className="grid gap-3">
