@@ -399,6 +399,14 @@ e seguem documentados como registro. Contagem aberta: **40**.
   - src/hooks/useExperiment.ts e src/hooks/useABTest.ts não existem mais no HEAD (removidos em 9b5b49d, 'remove graficos/hooks orfaos e fim do eixo inventado (E-162) #236')
   - src/hooks/useTracking.ts, src/hooks/usePageView.ts e src/hooks/useAnalytics.ts ainda existem e seguem com 0 importadores reais em src/ (useAnalytics só é referenciado por src/hoc/withAnalytics.tsx, cujo barrel src/hoc/index.ts também tem 0 importadores)
 
+- **Revisto em 08/12 (PR page-view-ga4): RESOLVIDO.** `usePageView` virou o tracker real: monta em
+  `src/components/common/PageViewTracker.tsx`, que o `App.tsx` renderiza dentro do `BrowserRouter`, e envia
+  `page_view` (path + query) a cada troca de rota via `lib/analytics.trackPageView`. `useTracking` e
+  `useAnalytics` passaram a delegar a `lib/analytics` em vez de so logarem em DEV; o `gtag("config",
+"GA_MEASUREMENT_ID")` com id literal inexistente saiu. `src/hoc/` inteiro (withAnalytics, withErrorHandler,
+  withLoading e o barrel) foi removido: 0 importadores e o papel deles ja e coberto por `RouteErrorBoundary` e
+  pelo `Suspense`/`RouteLoadingFallback` das rotas. Teste: `PageViewTracker.test.tsx` (2 casos).
+
 ### V36. Inicialização de app (lib/init.ts initializeApp) nunca chamada
 
 - **Hoje (261208):** **RESOLVIDO** — confiança alta

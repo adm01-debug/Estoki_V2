@@ -1,23 +1,21 @@
 import { useCallback } from "react";
 
-import { logger } from "@/utils/logger";
+import { trackEvent as enviarEvento, trackPageView } from "@/lib/analytics";
 
+/**
+ * API de analytics para componentes. Delega tudo ao GA4 em `lib/analytics`;
+ * antes montava `gtag("config", "GA_MEASUREMENT_ID")` com um id literal que
+ * nunca existiu, entao nenhum evento chegava ao GA.
+ */
 export function useAnalytics() {
   const track = useCallback((event: string, data?: Record<string, unknown>) => {
-    if (typeof window !== "undefined" && window.gtag) {
-      window.gtag("event", event, data);
-    }
-    logger.debug("[Analytics] Event tracked", { event, ...data });
+    enviarEvento("app", event, typeof data?.label === "string" ? data.label : undefined);
   }, []);
 
-  const page = useCallback((path: string) => {
-    if (typeof window !== "undefined" && window.gtag) {
-      window.gtag("config", "GA_MEASUREMENT_ID", { page_path: path });
-    }
-  }, []);
+  const page = useCallback((path: string) => trackPageView(path), []);
 
   const trackPage = useCallback(
-    (data: { path: string; title?: string; component?: string }) => {
+    (data: { path: string }) => {
       track("page_view", data);
       page(data.path);
     },
@@ -26,9 +24,9 @@ export function useAnalytics() {
 
   const trackEvent = useCallback(
     (data: { category: string; action: string; label?: string; value?: number }) => {
-      track(`${data.category}_${data.action}`, data);
+      enviarEvento(data.category, data.action, data.label, data.value);
     },
-    [track]
+    []
   );
 
   return { track, page, trackPage, trackEvent };
