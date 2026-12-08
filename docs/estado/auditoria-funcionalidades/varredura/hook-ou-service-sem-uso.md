@@ -425,6 +425,13 @@ e seguem documentados como registro. Contagem aberta: **40**.
   (select status → `canTransition("ciclo", atual, "cancelado")` → UPDATE com `.eq("status", atual)`
   para não sobrescrever transição concorrente) e botão `Cancelar Ciclo` em
   `src/pages/InventarioCicloDetalhe.tsx`, visível em `agendado` e `em_andamento`.
+- **Fechado em 261208 (PR da exclusão de ciclo):** `deleteCiclo` deixou de ser código morto.
+  Botão `Excluir ciclo` no estado vazio do detalhe (`src/pages/InventarioCicloDetalhe.tsx`), com
+  `AlertDialog` de confirmação; só aparece para `admin` e só para ciclo **sem nenhuma contagem**
+  (`agendado`, `em_andamento` ou `cancelado`) — ciclo com contagem se encerra por finalizar/cancelar,
+  que preservam o histórico para auditoria. O `delete` no hook ganhou `.in("status", [...])` +
+  `.select("id")`: se o ciclo saiu do status no meio do caminho (duas abas), nada é apagado e a tela
+  avisa para recarregar. Textos em `inventarioCiclico.excluir` nos três locales.
 - **Evidência no HEAD:**
   - src/pages/InventarioCicloDetalhe.tsx:34 const { ciclos, registrarContagem, getContagensCiclo, finalizarCiclo } = useInventarioCiclico()
   - src/pages/InventarioCicloDetalhe.tsx:48,77,100 chamam getContagensCiclo/registrarContagem/finalizarCiclo de fato

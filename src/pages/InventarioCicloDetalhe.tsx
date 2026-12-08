@@ -8,11 +8,22 @@ import {
   ClipboardList,
   RefreshCw,
   XCircle,
+  Trash2,
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
@@ -46,12 +57,15 @@ export default function InventarioCicloDetalhe() {
     finalizarCiclo,
     aceitarContagem,
     cancelarCiclo,
+    deleteCiclo,
     refetch,
   } = useInventarioCiclico();
 
   const [contagens, setContagens] = useState<Contagem[]>([]);
   const [loadingContagens, setLoadingContagens] = useState(true);
   const [finalizando, setFinalizando] = useState(false);
+  const [excluindo, setExcluindo] = useState(false);
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
   const [quantidades, setQuantidades] = useState<Record<string, string>>({});
   const [salvando, setSalvando] = useState<Record<string, boolean>>({});
 
@@ -150,10 +164,30 @@ export default function InventarioCicloDetalhe() {
     }
   };
 
+  const handleExcluir = async () => {
+    if (!id) return;
+    setExcluindo(true);
+    const ok = await deleteCiclo(id);
+    setExcluindo(false);
+    if (ok) {
+      await refetch();
+      navigate("/inventory");
+    }
+  };
+
   const pendentes = contagens.filter((c) => c.status === "pendente" || c.status === "em_andamento");
   const concluidas = contagens.filter(
     (c) => c.status === "concluido" || c.status === "divergencia"
   );
+
+  // V37: deleteCiclo existia no hook e nenhuma tela chamava. Só admin, e só ciclo sem
+  // nenhuma contagem (nada de auditoria a perder); ciclo com contagem se encerra por
+  // finalizar/cancelar, que preservam o histórico.
+  const podeExcluirCiclo =
+    role === "admin" &&
+    !!ciclo &&
+    contagens.length === 0 &&
+    ["agendado", "em_andamento", "cancelado"].includes(ciclo.status);
 
   return (
     <AppLayout>
@@ -190,6 +224,21 @@ export default function InventarioCicloDetalhe() {
             <CardContent className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
               <ClipboardList className="h-10 w-10" />
               <p>Nenhuma posicao atribuida a este ciclo.</p>
+              {podeExcluirCiclo && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setConfirmandoExclusao(true)}
+                  disabled={excluindo}
+                >
+                  {excluindo ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="mr-2 h-4 w-4" />
+                  )}
+                  {t("inventarioCiclico.excluir.botao")}
+                </Button>
+              )}
             </CardContent>
           </Card>
         ) : (
@@ -337,6 +386,30 @@ export default function InventarioCicloDetalhe() {
           </>
         )}
       </div>
+
+      <AlertDialog open={confirmandoExclusao} onOpenChange={setConfirmandoExclusao}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("inventarioCiclico.excluir.titulo")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("inventarioCiclico.excluir.descricao")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(evento) => {
+                evento.preventDefault();
+                setConfirmandoExclusao(false);
+                void handleExcluir();
+              }}
+            >
+              {t("inventarioCiclico.excluir.confirmar")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <AceitarContagemDialog
         contagem={aceitando}
         onClose={() => setAceitando(null)}

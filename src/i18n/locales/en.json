@@ -56,6 +56,12 @@
       "ajustado": "Adjusted",
       "sucesso": "Stock adjusted",
       "sucessoDesc": "The balance was corrected to the counted quantity."
+    },
+    "excluir": {
+      "botao": "Delete cycle",
+      "titulo": "Delete inventory cycle",
+      "descricao": "This cycle has no recorded count, so deleting it erases no audit trail. The cycle header leaves the inventory list and the action cannot be undone.",
+      "confirmar": "Delete cycle"
     }
   },
   "nav": {

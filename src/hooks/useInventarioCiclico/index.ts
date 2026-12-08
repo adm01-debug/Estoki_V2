@@ -391,8 +391,26 @@ export function useInventarioCiclico() {
 
   const deleteCiclo = async (id: string): Promise<boolean> => {
     try {
-      const { error: deleteError } = await supabase.from("inventario_ciclos").delete().eq("id", id);
+      // A tela ja so oferece exclusao para ciclo sem contagem; o filtro de status aqui
+      // impede apagar um ciclo que saiu de "planejado" no meio do caminho (corrida entre
+      // duas abas) e que, portanto, ja tem trabalho registrado.
+      const { data: removidos, error: deleteError } = await supabase
+        .from("inventario_ciclos")
+        .delete()
+        .eq("id", id)
+        .in("status", ["agendado", "em_andamento", "cancelado"])
+        .select("id");
+
       if (deleteError) throw deleteError;
+      if (!removidos || removidos.length === 0) {
+        toast({
+          title: "Ciclo não excluído",
+          description: "O ciclo mudou de status. Recarregue a lista antes de tentar de novo.",
+          variant: "destructive",
+        });
+        return false;
+      }
+
       toast({ title: "Ciclo excluído" });
       return true;
     } catch (err) {
