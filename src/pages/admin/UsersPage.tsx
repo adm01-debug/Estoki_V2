@@ -25,6 +25,9 @@ import {
   Edit,
   Trash2,
   UserX,
+  MonitorSmartphone,
+  LogOut,
+  Loader2,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -63,6 +66,18 @@ interface UserProfile {
   last_login?: string;
   desativado_em?: string | null;
   warehouse_id?: string | null;
+}
+
+// Contrato de `auth-session-list` (supabase/functions/auth-session-list/index.ts).
+interface SessaoUsuario {
+  id: string;
+  criada_em: string;
+  atualizada_em: string | null;
+  expira_em: string | null;
+  aal: string | null;
+  ip: string | null;
+  user_agent: string | null;
+  propria: boolean;
 }
 
 async function fetchUsers(): Promise<UserProfile[]> {
@@ -108,6 +123,13 @@ export default function UsersPage() {
   const [salvandoEdicao, setSalvandoEdicao] = useState(false);
   const [statusUser, setStatusUser] = useState<UserProfile | null>(null);
   const [salvandoStatus, setSalvandoStatus] = useState(false);
+  // Sessoes reais (`auth.sessions`): antes a unica tela de seguranca mostrava `login_logs`, que e
+  // historico, nao sessao viva. Sem isso nao existia como encerrar o acesso de um usuario agora.
+  const [sessoesUser, setSessoesUser] = useState<UserProfile | null>(null);
+  const [sessoes, setSessoes] = useState<SessaoUsuario[]>([]);
+  const [carregandoSessoes, setCarregandoSessoes] = useState(false);
+  const [revogandoSessao, setRevogandoSessao] = useState<string | null>(null);
+  const [encerrandoTodas, setEncerrandoTodas] = useState(false);
   const queryClient = useQueryClient();
 
   const {
@@ -256,6 +278,76 @@ export default function UsersPage() {
     }
   };
 
+  const carregarSessoes = async (user: UserProfile) => {
+    setCarregandoSessoes(true);
+    setSessoes([]);
+    try {
+      // A edge exige admin do tenant; a lista vem de `public.sessoes_do_usuario`, que e quem tem
+      // permissao para ler `auth.sessions`.
+      const { data, error: fnError } = await supabase.functions.invoke("auth-session-list", {
+        body: { userId: user.id, limit: 50 },
+      });
+      if (fnError) throw fnError;
+      if (data?.error) throw new Error(String(data.error));
+      setSessoes((data?.sessoes ?? []) as SessaoUsuario[]);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Erro ao carregar sessões.";
+      toast({ title: "Erro ao carregar sessões", description: message, variant: "destructive" });
+      setSessoesUser(null);
+    } finally {
+      setCarregandoSessoes(false);
+    }
+  };
+
+  const abrirSessoes = (user: UserProfile) => {
+    setSessoesUser(user);
+    void carregarSessoes(user);
+  };
+
+  const revogarSessao = async (sessionId: string) => {
+    if (!sessoesUser) return;
+    setRevogandoSessao(sessionId);
+    try {
+      const { data, error: fnError } = await supabase.functions.invoke("auth-session-revoke", {
+        body: { userId: sessoesUser.id, sessionId },
+      });
+      if (fnError) throw fnError;
+      if (data?.error) throw new Error(String(data.error));
+      toast({
+        title: "Sessão encerrada",
+        description: `${Number(data?.revogadas ?? 1)} sessão(ões) encerrada(s).`,
+      });
+      await carregarSessoes(sessoesUser);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Erro ao encerrar a sessão.";
+      toast({ title: "Erro", description: message, variant: "destructive" });
+    } finally {
+      setRevogandoSessao(null);
+    }
+  };
+
+  const encerrarTodasSessoes = async () => {
+    if (!sessoesUser) return;
+    setEncerrandoTodas(true);
+    try {
+      const { data, error: fnError } = await supabase.functions.invoke("auth-session-revoke", {
+        body: { userId: sessoesUser.id, all: true },
+      });
+      if (fnError) throw fnError;
+      if (data?.error) throw new Error(String(data.error));
+      toast({
+        title: "Acesso encerrado",
+        description: `${Number(data?.revogadas ?? 0)} sessão(ões) encerrada(s).`,
+      });
+      await carregarSessoes(sessoesUser);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Erro ao encerrar as sessões.";
+      toast({ title: "Erro", description: message, variant: "destructive" });
+    } finally {
+      setEncerrandoTodas(false);
+    }
+  };
+
   if (isError) {
     return (
       <AppLayout title={t("usuarios.titulo")} showBack>
@@ -400,6 +492,12 @@ export default function UsersPage() {
                                 onSelect={() => openRoleDialog(user)}
                               >
                                 <Shield className="h-4 w-4" /> Alterar Cargo
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                className="gap-2"
+                                onSelect={() => abrirSessoes(user)}
+                              >
+                                <MonitorSmartphone className="h-4 w-4" /> Sessões Ativas
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem
@@ -569,6 +667,88 @@ export default function UsersPage() {
                   : statusUser?.status === "ativo"
                     ? t("usuarios.confirmarDesativacao")
                     : t("usuarios.confirmarReativacao")}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={!!sessoesUser} onOpenChange={(open) => !open && setSessoesUser(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Sessões Ativas</DialogTitle>
+              <DialogDescription>
+                Dispositivos com acesso em nome de{" "}
+                {sessoesUser?.nome || sessoesUser?.email || "este usuário"}. Encerrar aqui derruba o
+                acesso na hora.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              {carregandoSessoes ? (
+                <div className="space-y-2">
+                  <Skeleton className="h-14 w-full" />
+                  <Skeleton className="h-14 w-full" />
+                </div>
+              ) : sessoes.length === 0 ? (
+                <p className="py-6 text-center text-sm text-muted-foreground">
+                  Nenhuma sessão ativa. O usuário precisa entrar de novo para aparecer aqui.
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {sessoes.map((sessao) => (
+                    <li
+                      key={sessao.id}
+                      className="flex items-start justify-between gap-3 rounded-lg border p-3"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="truncate text-sm font-medium">
+                            {sessao.user_agent || "Dispositivo não identificado"}
+                          </span>
+                          {sessao.aal === "aal2" && (
+                            <Badge className="border-green-500/20 bg-green-500/10 text-green-600">
+                              MFA
+                            </Badge>
+                          )}
+                          {sessao.propria && <Badge variant="secondary">Esta sessão</Badge>}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          {sessao.ip || "IP desconhecido"} · iniciada em{" "}
+                          {new Date(sessao.criada_em).toLocaleString()}
+                          {sessao.expira_em
+                            ? ` · expira em ${new Date(sessao.expira_em).toLocaleString()}`
+                            : ""}
+                        </p>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="shrink-0 gap-1 text-destructive"
+                        disabled={sessao.propria || revogandoSessao === sessao.id}
+                        title={
+                          sessao.propria
+                            ? "Esta é a sua sessão atual — encerrar derrubaria você"
+                            : "Encerrar esta sessão"
+                        }
+                        onClick={() => void revogarSessao(sessao.id)}
+                      >
+                        {revogandoSessao === sessao.id ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <LogOut className="h-4 w-4" />
+                        )}
+                        Encerrar
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Button
+                className="w-full"
+                variant="destructive"
+                onClick={() => void encerrarTodasSessoes()}
+                disabled={carregandoSessoes || encerrandoTodas || sessoes.length === 0}
+              >
+                {encerrandoTodas ? "Encerrando..." : "Encerrar todas as sessões"}
               </Button>
             </div>
           </DialogContent>
