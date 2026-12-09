@@ -97,6 +97,35 @@ $$;
 grant usage on schema auth to anon, authenticated, service_role, postgres;
 grant select on auth.users to authenticated, service_role;
 
+-- Duble de `auth.sessions`/`auth.refresh_tokens`. `20261209172800_SEC_sessoes_usuario_rpc.sql`
+-- le `auth.sessions` em duas RPCs SECURITY DEFINER; sem a tabela o ambiente de ensaio nao
+-- representa o banco real. A FK espelha a de producao: apagar a sessao leva os refresh tokens
+-- junto (ON DELETE CASCADE).
+create table if not exists auth.sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  factor_id uuid,
+  aal text,
+  not_after timestamptz,
+  refreshed_at timestamptz,
+  user_agent text,
+  ip inet,
+  tag text
+);
+
+create table if not exists auth.refresh_tokens (
+  id bigserial primary key,
+  token text,
+  user_id text,
+  revoked boolean,
+  created_at timestamptz,
+  updated_at timestamptz,
+  parent text,
+  session_id uuid references auth.sessions(id) on delete cascade
+);
+
 -- ------------------------------------------------------------------ cron
 -- Duble do pg_cron: `cron.schedule` so registra, nao dispara.
 create schema if not exists cron;

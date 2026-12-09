@@ -1,31 +1,23 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { exigirAdmin } from "../_shared/auth.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { exigirAdmin, tokenDoBearer } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { AuthSessionRevokeSchema } from "../_shared/schemas.ts";
-import { corpoValidado, erroInterno, naoImplementado } from "../_shared/envelope.ts";
+import { CODIGOS, corpoValidado, erroInterno, ErroPublico } from "../_shared/envelope.ts";
 
 /**
- * Revogar sessão de usuário — PUBLICADA E NÃO CONSTRUÍDA.
+ * Revogar sessão de usuário — CONSTRUÍDA.
  *
- * Antes esta função respondia `{ success: true, function: "auth-session-revoke", ...corpo }`: o eco
- * do próprio pedido, com sucesso. Ela está entre as DUAS únicas funções-casca que estão de fato
- * publicadas (medido em 02/12/2026 por `scripts/edge-functions/medir-stubs.mjs` cruzado com
- * `inventario/estado/banco.json`: 87 cascas no repo, 2 publicadas — esta e `auth-session-list`).
+ * Antes respondia 501 NOT_IMPLEMENTED: revogar sessão é controle de segurança e o Admin API do
+ * Supabase não expõe "encerre as sessões do usuário X" de forma estável (`auth.admin.signOut` exige
+ * o JWT do próprio usuário). A implementação honesta mexe em `auth.sessions`, tarefa da RPC
+ * `public.revogar_sessoes_usuario` (migration `20261209172800_SEC_sessoes_usuario_rpc.sql`), que
+ * apaga a linha — e `auth.refresh_tokens.session_id` é `ON DELETE CASCADE`, então os refresh tokens
+ * daquela sessão caem junto. Não existe caminho que revogue "meia sessão".
  *
- * Por que isso é grave e não só feio: revogar sessão é controle de segurança. Um painel que chama
- * esta rota recebe sucesso, mostra "sessão encerrada" e a sessão continua válida. Nenhuma tela do
- * app chama esta rota hoje (`grep -rn auth-session-revoke src/` só acha `src/contracts/openapi.json`,
- * que é gerado), então ninguém está sendo enganado ainda — e é exatamente por isso que o momento de
- * trocar a mentira pela verdade é agora, antes de alguém ligar um botão nela.
- *
- * O que falta para construir de verdade: o Admin API do Supabase não expõe "encerrar as sessões do
- * usuário X" de forma estável (`auth.admin.signOut` exige o JWT do próprio usuário, não o id), então
- * a implementação honesta mexe em `auth.sessions` com `service_role`. Isso é decisão de produto e de
- * risco, não detalhe de implementação: fica para o dono.
- *
- * A guarda virou `exigirAdmin`: mesmo sem capacidade, uma rota de segurança não deve ser alcançável
- * por qualquer sessão. E a validação do corpo continua rodando antes, para o contrato publicado em
- * `src/contracts/openapi.json` seguir valendo.
+ * Contrato (AuthSessionRevokeSchema): `{ userId, sessionId?, all? }`.
+ *   * `all: true` (ou `sessionId` ausente) → encerra todas as sessões do alvo;
+ *   * `sessionId` → encerra só aquela.
  */
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -37,12 +29,55 @@ serve(async (req) => {
     const corpo = await corpoValidado(req, AuthSessionRevokeSchema);
     if (!corpo.ok) return corpo.resposta;
 
-    return naoImplementado(
-      req,
-      "Revogação de sessão ainda não foi construída. Nenhuma sessão foi encerrada.",
-      "encerrar as sessões do usuário exige escrita em auth.sessions com service_role; o Admin API não expõe revogação por id de usuário",
+    const alvo = corpo.data.userId ?? aut.userId;
+    if (!alvo) {
+      throw new ErroPublico(
+        "Informe o usuário cujas sessões devem ser encerradas",
+        422,
+        CODIGOS.VALIDATION_ERROR,
+      );
+    }
+
+    const todas = corpo.data.all === true || !corpo.data.sessionId;
+
+    const token = tokenDoBearer(req);
+    const anon = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!token || !anon) {
+      throw new ErroPublico(
+        "Não foi possível identificar a sessão do chamador",
+        503,
+        CODIGOS.DEPENDENCY_ERROR,
+      );
+    }
+
+    const comSessao = createClient(Deno.env.get("SUPABASE_URL")!, anon, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+
+    const { data, error } = await comSessao.rpc("revogar_sessoes_usuario", {
+      p_user_id: alvo,
+      p_sessao_id: todas ? null : corpo.data.sessionId,
+    });
+    if (error) throw error;
+
+    const revogadas = typeof data === "number" ? data : Number(data ?? 0);
+    return new Response(
+      JSON.stringify({
+        success: true,
+        user_id: alvo,
+        revogadas,
+        escopo: todas ? "todas" : "uma",
+      }),
+      { status: 200, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error) {
+    const detalhe = error instanceof Error ? error.message : String(error);
+    if (detalhe.includes("permissao insuficiente") || detalhe.includes("usuario fora do tenant")) {
+      return new Response(
+        JSON.stringify({ success: false, error: detalhe, code: CODIGOS.FORBIDDEN }),
+        { status: 403, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
+      );
+    }
     return erroInterno(req, error, "auth-session-revoke");
   }
 });
