@@ -1493,6 +1493,21 @@ const PENDENCIAS = [
       "'mfa_backup_codigos_gravar','mfa_backup_codigo_consumir')) = 3",
     dependencias: [],
   },
+  {
+    // Backfill do tenant_id nulo nas 4 tabelas que travavam o endurecimento. A prova e o dado,
+    // nao o objeto: nenhuma das 4 pode ter linha sem unidade.
+    arquivo: "20261208120000_FIX_backfill_tenant_id_nulo.sql",
+    nome: "backfill_tenant_id_nulo",
+    aplicado:
+      "(select count(*) from public.alertas_historico where tenant_id is null) = 0 " +
+      "and (select count(*) from public.audit_log where tenant_id is null) = 0 " +
+      "and (select count(*) from public.posicao_status_log where tenant_id is null) = 0 " +
+      "and (select count(*) from public.reorder_suggestions where tenant_id is null) = 0",
+    dependencias: [
+      ["public.tenants", "to_regclass('public.tenants') is not null"],
+      ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
+    ],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
