@@ -55,7 +55,7 @@ export const SidebarNavButton = memo(function SidebarNavButton({
   );
 
   const className = cn(
-    "w-full flex items-center gap-3 rounded-xl transition-all duration-300 group relative overflow-hidden",
+    "w-full min-h-11 flex items-center gap-3 rounded-xl transition-all duration-300 group relative overflow-hidden", // U-074: toque WCAG também expandido
     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden",
     collapsed ? "px-0 h-11 w-11 mx-auto justify-center" : "px-3 py-2.5",
     isActive
@@ -85,6 +85,7 @@ export const SidebarNavButton = memo(function SidebarNavButton({
               ? "text-primary-bright"
               : "text-sidebar-foreground/70 group-hover:text-sidebar-foreground/70"
           )}
+          strokeWidth={isActive ? 2.5 : 2} // U-073: ativo não é só cor — traço mais grosso
         />
       </div>
       {!collapsed && (
