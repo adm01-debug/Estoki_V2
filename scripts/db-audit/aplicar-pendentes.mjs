@@ -574,6 +574,26 @@ const PENDENCIAS = [
     ],
   },
   {
+    // Backfill do tenant_id nulo nas 4 tabelas que travavam o endurecimento. A prova e o dado,
+    // nao o objeto: nenhuma das 4 pode ter linha sem unidade.
+    // ORDEM: precisa vir ANTES de tenant_not_null -- `aplicar` percorre PENDENCIAS na ordem
+    // declarada, e a prova do endurecimento aborta enquanto houver tenant_id nulo.
+    arquivo: "20261208120000_FIX_backfill_tenant_id_nulo.sql",
+    nome: "backfill_tenant_id_nulo",
+    aplicado:
+      "(select count(*) from public.alertas_historico where tenant_id is null) = 0 " +
+      "and (select count(*) from public.audit_log where tenant_id is null) = 0 " +
+      "and (select count(*) from public.posicao_status_log where tenant_id is null) = 0 " +
+      "and (select count(*) from public.reorder_suggestions where tenant_id is null) = 0",
+    dependencias: [
+      ["public.tenants", "to_regclass('public.tenants') is not null"],
+      ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
+    ],
+  },
+  {
+    // ORDEM: `aplicar` percorre PENDENCIAS na ordem declarada e este endurecimento aborta
+    // ("coluna tenant_id ainda nullable") enquanto qualquer tabela tiver tenant_id nulo.
+    // O backfill (backfill_tenant_id_nulo) esta declarado acima por isso.
     arquivo: "20261127090000_SEC_tenant_isolation_endurecer.sql",
     nome: "tenant_not_null",
     aplicado: TENANT_NOT_NULL,
@@ -1544,21 +1564,6 @@ const PENDENCIAS = [
       "or (current_setting('server_version_num')::int >= 170000 " +
       "and has_table_privilege('authenticated', c.oid, 'MAINTAIN')))) = 0",
     dependencias: [["public.produtos", "to_regclass('public.produtos') is not null"]],
-  },
-  {
-    // Backfill do tenant_id nulo nas 4 tabelas que travavam o endurecimento. A prova e o dado,
-    // nao o objeto: nenhuma das 4 pode ter linha sem unidade.
-    arquivo: "20261208120000_FIX_backfill_tenant_id_nulo.sql",
-    nome: "backfill_tenant_id_nulo",
-    aplicado:
-      "(select count(*) from public.alertas_historico where tenant_id is null) = 0 " +
-      "and (select count(*) from public.audit_log where tenant_id is null) = 0 " +
-      "and (select count(*) from public.posicao_status_log where tenant_id is null) = 0 " +
-      "and (select count(*) from public.reorder_suggestions where tenant_id is null) = 0",
-    dependencias: [
-      ["public.tenants", "to_regclass('public.tenants') is not null"],
-      ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
-    ],
   },
 ];
 
