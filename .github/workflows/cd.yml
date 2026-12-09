@@ -62,7 +62,7 @@ jobs:
             exit 0
           fi
           set +e
-          npx vercel deploy --token "$VERCEL_TOKEN" --yes --scope juca1 > /tmp/vercel.out 2>&1
+          npx vercel deploy --token "$VERCEL_TOKEN" --yes --scope promo-brindes-2027 > /tmp/vercel.out 2>&1
           rc=$?
           set -e
           cat /tmp/vercel.out
@@ -101,7 +101,7 @@ jobs:
             exit 0
           fi
           set +e
-          npx vercel deploy --prod --token "$VERCEL_TOKEN" --yes --scope juca1 > /tmp/vercel.out 2>&1
+          npx vercel deploy --prod --token "$VERCEL_TOKEN" --yes --scope promo-brindes-2027 > /tmp/vercel.out 2>&1
           rc=$?
           set -e
           cat /tmp/vercel.out
