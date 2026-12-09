@@ -3,13 +3,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
 import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
-import {
-  assinaturaRecusada,
-  exigirSegredo,
-  SegredoAusente,
-  semSegredoConfigurado,
-  verificarHmacSha256,
-} from "../_shared/webhooks.ts";
+import { assinaturaRecusada, exigirSegredo, SegredoAusente, semSegredoConfigurado } from "../_shared/webhooks.ts";
+import { HEADER_ASSINATURA_STRIPE, verificarAssinaturaStripe } from "./verificar-assinatura.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -18,7 +13,7 @@ serve(async (req) => {
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
   try {
     // F665: webhook de entrada nao pode depender de sessao de usuario -- quem chama e a Stripe.
-    // A autenticacao e a assinatura HMAC sobre `timestamp + corpo bruto`, com segredo proprio.
+    // A autenticacao e a assinatura real da Stripe (header `Stripe-Signature`), com segredo proprio.
     let segredo: string;
     try {
       segredo = exigirSegredo("STRIPE_WEBHOOK_SECRET");
@@ -27,19 +22,16 @@ serve(async (req) => {
       throw e;
     }
 
-    // Ler como texto antes do parse: reserializar o JSON invalida a assinatura legitima.
+    // Ler como texto antes do parse: a assinatura da Stripe e sobre os bytes brutos do corpo.
     const corpoBruto = await req.text();
-    const assinatura = await verificarHmacSha256(req, corpoBruto, segredo);
+    const assinatura = await verificarAssinaturaStripe(
+      corpoBruto,
+      req.headers.get(HEADER_ASSINATURA_STRIPE),
+      segredo,
+    );
     if (!assinatura.ok) return assinaturaRecusada(req, assinatura);
 
-    const raw = (() => {
-      try {
-        return JSON.parse(corpoBruto);
-      } catch {
-        return {};
-      }
-    })();
-    const v = validateInput(GenericPayloadSchema, raw);
+    const v = validateInput(GenericPayloadSchema, assinatura.evento);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
