@@ -1585,6 +1585,27 @@ const PENDENCIAS = [
       "and has_table_privilege('authenticated', c.oid, 'MAINTAIN')))) = 0",
     dependencias: [["public.produtos", "to_regclass('public.produtos') is not null"]],
   },
+  {
+    // Remove o cron mestres-sync-cadastros: a edge mestres-sync nao esta deployada (projeto no
+    // teto de 100 funcoes do plano free), e o job gravava 404 em net._http_response a cada hora
+    // desde que foi criado. Prova: o job nao existe mais. Reagendar e DEPLOY-01
+    // (docs/pendencias/_ordem.md), depois do deploy da edge.
+    arquivo: "20261209140000_CRON_desagenda_mestres_sync.sql",
+    nome: "cron_desagenda_mestres_sync",
+    aplicado: "not exists (select 1 from cron.job where jobname = 'mestres-sync-cadastros')",
+    dependencias: [["pg_cron", "exists (select 1 from pg_extension where extname = 'pg_cron')"]],
+  },
+  {
+    // RPCs de sessao (#815): listar e revogar sessoes reais de auth.sessions, SECURITY DEFINER,
+    // so admin do tenant do chamador, anon sem EXECUTE. Prova: as duas funcoes existem com a
+    // assinatura exata.
+    arquivo: "20261209172800_SEC_sessoes_usuario_rpc.sql",
+    nome: "sec_sessoes_usuario_rpc",
+    aplicado:
+      "to_regprocedure('public.sessoes_do_usuario(uuid,integer)') is not null and " +
+      "to_regprocedure('public.revogar_sessoes_usuario(uuid,uuid)') is not null",
+    dependencias: [["public.has_role", EXISTE_HAS_ROLE]],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
