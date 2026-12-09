@@ -44,6 +44,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS convites_usuario_email_aberto_key
   ON public.convites_usuario (lower(email))
   WHERE aceito_em IS NULL AND cancelado_em IS NULL;
 
+-- O default privilegiado do Supabase ja concede privileges a anon; sem revogar, a chave publica
+-- (que vai no bundle do site) teria SELECT/REFERENCES/TRIGGER nesta tabela, apesar da RLS.
+REVOKE ALL ON public.convites_usuario FROM anon;
+
 GRANT SELECT, INSERT, UPDATE ON public.convites_usuario TO authenticated;
 GRANT ALL ON public.convites_usuario TO service_role;
 
