@@ -243,6 +243,222 @@ export type Database = {
           },
         ]
       }
+      cadastros_contatos: {
+        Row: {
+          ativo: boolean
+          cargo: string | null
+          celular: string | null
+          created_at: string
+          email: string | null
+          empresa_origem_id: string
+          id: string
+          nome: string
+          origem: string
+          origem_atualizada_em: string | null
+          origem_id: string
+          sincronizado_em: string
+          telefone: string | null
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean
+          cargo?: string | null
+          celular?: string | null
+          created_at?: string
+          email?: string | null
+          empresa_origem_id?: string
+          id?: string
+          nome?: string
+          origem?: string
+          origem_atualizada_em?: string | null
+          origem_id?: string
+          sincronizado_em?: string
+          telefone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          cargo?: string | null
+          celular?: string | null
+          created_at?: string
+          email?: string | null
+          empresa_origem_id?: string
+          id?: string
+          nome?: string
+          origem?: string
+          origem_atualizada_em?: string | null
+          origem_id?: string
+          sincronizado_em?: string
+          telefone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      cadastros_parceiros: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          documento: string | null
+          id: string
+          inscricao_estadual: string | null
+          logo_url: string | null
+          nome: string
+          nome_fantasia: string | null
+          origem: string
+          origem_atualizada_em: string | null
+          origem_id: string
+          papel: string
+          razao_social: string | null
+          sincronizado_em: string
+          situacao_cadastral: string | null
+          tenant_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          documento?: string | null
+          id?: string
+          inscricao_estadual?: string | null
+          logo_url?: string | null
+          nome?: string
+          nome_fantasia?: string | null
+          origem?: string
+          origem_atualizada_em?: string | null
+          origem_id?: string
+          papel?: string
+          razao_social?: string | null
+          sincronizado_em?: string
+          situacao_cadastral?: string | null
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          documento?: string | null
+          id?: string
+          inscricao_estadual?: string | null
+          logo_url?: string | null
+          nome?: string
+          nome_fantasia?: string | null
+          origem?: string
+          origem_atualizada_em?: string | null
+          origem_id?: string
+          papel?: string
+          razao_social?: string | null
+          sincronizado_em?: string
+          situacao_cadastral?: string | null
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      colaboradores_espelho: {
+        Row: {
+          ativo: boolean
+          cargo: string | null
+          cpf: string | null
+          created_at: string
+          data_admissao: string | null
+          data_demissao: string | null
+          departamento: string | null
+          email: string | null
+          empresa_origem_id: string
+          id: string
+          matricula: string | null
+          nome: string
+          nome_social: string | null
+          origem: string
+          origem_atualizada_em: string | null
+          origem_id: string
+          sincronizado_em: string
+          telefone: string | null
+          tipo_contrato: string | null
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean
+          cargo?: string | null
+          cpf?: string | null
+          created_at?: string
+          data_admissao?: string | null
+          data_demissao?: string | null
+          departamento?: string | null
+          email?: string | null
+          empresa_origem_id?: string
+          id?: string
+          matricula?: string | null
+          nome?: string
+          nome_social?: string | null
+          origem?: string
+          origem_atualizada_em?: string | null
+          origem_id?: string
+          sincronizado_em?: string
+          telefone?: string | null
+          tipo_contrato?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          cargo?: string | null
+          cpf?: string | null
+          created_at?: string
+          data_admissao?: string | null
+          data_demissao?: string | null
+          departamento?: string | null
+          email?: string | null
+          empresa_origem_id?: string
+          id?: string
+          matricula?: string | null
+          nome?: string
+          nome_social?: string | null
+          origem?: string
+          origem_atualizada_em?: string | null
+          origem_id?: string
+          sincronizado_em?: string
+          telefone?: string | null
+          tipo_contrato?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      mestres_sync_estado: {
+        Row: {
+          created_at: string
+          origem: string
+          origem_atualizada_ate: string | null
+          origem_id: string | null
+          tema: string
+          ultima_duracao_ms: number | null
+          ultima_execucao: string | null
+          ultimo_resultado: Json | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          origem?: string
+          origem_atualizada_ate?: string | null
+          origem_id?: string | null
+          tema?: string
+          ultima_duracao_ms?: number | null
+          ultima_execucao?: string | null
+          ultimo_resultado?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          origem?: string
+          origem_atualizada_ate?: string | null
+          origem_id?: string | null
+          tema?: string
+          ultima_duracao_ms?: number | null
+          ultima_execucao?: string | null
+          ultimo_resultado?: Json | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       alertas_config: {
         Row: {
           ativo: boolean
