@@ -6,7 +6,7 @@
 -- O job e' removido para parar o erro recorrente. A migration 20261206160000_SYNC_mestres_singu_dp
 -- continua sendo a fonte do schema (tabelas mestres_sync_estado, cadastros_parceiros,
 -- cadastros_contatos, colaboradores_espelho) e o reagendamento esta documentado em
--- docs/estado/PENDENCIAS.md: depois do deploy da edge, reagende com cron.schedule identico ao
+-- docs/pendencias/_ordem.md (item DEPLOY-01): depois do deploy da edge, reagende com cron.schedule identico ao
 -- daquela migration.
 DO $bloco$
 DECLARE

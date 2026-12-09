@@ -47,6 +47,8 @@ Os 6 jobs `pg_cron` chamam **exatamente 4 edges**, todas publicadas e respondend
 - **SEC-02 — Conferir publishable key ativa no Vercel** — ✅ RESOLVIDO (29/11/2026), medido contra produção: o bundle servido por `estoki-v2.vercel.app` (`/assets/index-C4W6JP0p.js`) contém **`sb_publishable_lBoxcGwOv0lccSjiahKbng_0XD1m9RO`**, a mesma chave do ambiente local. Ela responde **`200`** em `GET /rest/v1/produtos?limit=1` **e** em `POST /functions/v1/health` com essa apikey. O `401` anterior era pontual, não é o estado atual. Nenhuma ação necessária.
 - **SEC-01 — pendente** (ação exclusiva do dono, fora do alcance de MCP).
 
+- **DEPLOY-01 — `admin-convidar-usuario` e `mestres-sync` não estão no ar (limite de plano)** — medido em 09/12/2026 contra `ookjbflsnoefnsixrspc`: **100 funções deployadas**, o limite exato do plano free. Qualquer deploy novo responde `HTTP 402 entitlement_required / function.max_count`. Consequências hoje: (a) o botão "Convidar Usuário" (`src/pages/admin/UsersPage.tsx:181`) falha; (b) o cron `mestres-sync-cadastros` registrava **404 a cada hora** em `net._http_response` — foi desagendado pela migration `20261209140000_CRON_desagenda_mestres_sync.sql`. Para destravar é preciso liberar **2 slots** (upgrade de plano ou remoção de função sem chamador). Reagendar o cron depois do deploy, com `cron.schedule` idêntico ao da `20261206160000_SYNC_mestres_singu_dp`. · `supabase/functions/admin-convidar-usuario`, `supabase/functions/mestres-sync`
+
 ## Regras herdadas (repo)
 
 - Migration aditiva somente. Nunca DROP/TRUNCATE massa em dados existentes. Toda mudança em branch própria claude/<tipo>-<slug>-<AAMMDD-HHMM> com PR. Regra 8 (workflows/infra) exige aprovação do dono para merge.
