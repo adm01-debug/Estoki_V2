@@ -8,6 +8,7 @@ import {
   ArrowLeftRight,
   Truck,
   Undo2,
+  Wrench,
   Settings,
   BarChart3,
   Shield,
@@ -236,6 +237,15 @@ export const sidebarGroups: SidebarGroup[] = [
         icon: ShoppingCart,
         label: "Pedidos de Compra",
         allowedRoles: ["admin", "supervisor"],
+      },
+      // F378: /setor-conserto (etapa 112, migration 20261130130000_UI_setor_conserto.sql)
+      // tinha rota, pagina, servico e RLS, mas nenhum link na UI. O conserto e etapa
+      // da triagem: quem reprova o lote com destino "conserto" precisa chegar aqui.
+      {
+        path: "/setor-conserto",
+        icon: Wrench,
+        label: "Setor de Conserto",
+        allowedRoles: ["operador", "supervisor", "admin"],
       },
       { path: "/trocas", icon: Undo2, label: "Trocas/Devoluções" },
       { path: "/trocas-dashboard", icon: BarChart3, label: "Dashboard Trocas" },
