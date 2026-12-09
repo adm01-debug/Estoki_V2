@@ -94,6 +94,9 @@ Deno.serve(async (req) => {
     );
     const enviados: string[] = [];
     const falhas: { id: string; motivo: string }[] = [];
+    // Servico de e-mail sem credencial e' misconfiguracao permanente: repetir a cada hora nao
+    // resolve e so' multiplica 500. E' separado para o operador ver que falta configurar.
+    const naoConfigurados: { id: string; motivo: string }[] = [];
 
     for (const rel of relatorios) {
       const relatorio = relatorioDoTipo(rel.tipo);
@@ -152,10 +155,13 @@ Deno.serve(async (req) => {
 
         if (!resEmail.ok) {
           const detalhe = await resEmail.text().catch(() => "");
-          falhas.push({
-            id: rel.id,
-            motivo: `send-email-alert ${resEmail.status}: ${detalhe.slice(0, 200)}`,
-          });
+          const motivo = `send-email-alert ${resEmail.status}: ${detalhe.slice(0, 200)}`;
+          // 503 da send-email-alert = RESEND_API_KEY ausente (config do projeto, nao do envio).
+          if (resEmail.status === 503 && detalhe.includes("not configured")) {
+            naoConfigurados.push({ id: rel.id, motivo });
+          } else {
+            falhas.push({ id: rel.id, motivo });
+          }
           continue;
         }
 
@@ -189,16 +195,26 @@ Deno.serve(async (req) => {
     if (falhas.length > 0) {
       console.error(`[relatorios-agendados-enviar] falhas: ${JSON.stringify(falhas)}`);
     }
+    if (naoConfigurados.length > 0) {
+      console.warn(
+        `[relatorios-agendados-enviar] e-mail nao configurado: ${JSON.stringify(naoConfigurados)}`,
+      );
+    }
+
+    const status = falhas.length > 0
+      ? (enviados.length === 0 ? 500 : 200)
+      : (naoConfigurados.length > 0 ? 503 : 200);
 
     return new Response(
       JSON.stringify({
         success: falhas.length === 0,
         enviados,
         falhas,
+        nao_configurados: naoConfigurados,
         total: relatorios.length,
         copias_agrupadas: todos.length - relatorios.length,
       }),
-      { status: falhas.length > 0 && enviados.length === 0 ? 500 : 200, headers },
+      { status, headers },
     );
   } catch (error) {
     return erroInterno(req, error, "relatorios-agendados-enviar");
