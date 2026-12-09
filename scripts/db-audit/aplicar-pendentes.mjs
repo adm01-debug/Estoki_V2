@@ -1530,6 +1530,22 @@ const PENDENCIAS = [
     dependencias: [],
   },
   {
+    // SEC: authenticated perde TRUNCATE/REFERENCES/TRIGGER/MAINTAIN em public. TRUNCATE nao passa
+    // por RLS, entao qualquer usuario logado podia zerar tabela. Prova: nenhuma tabela de public
+    // concede esses quatro a authenticated (91 de 96 concediam antes desta migration).
+    arquivo: "20261208090000_SEC_revoke_truncate_authenticated.sql",
+    nome: "sec_revoke_truncate_authenticated",
+    aplicado:
+      "(select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace " +
+      "where n.nspname = 'public' and c.relkind in ('r','p','f') and (" +
+      "has_table_privilege('authenticated', c.oid, 'TRUNCATE') " +
+      "or has_table_privilege('authenticated', c.oid, 'TRIGGER') " +
+      "or has_table_privilege('authenticated', c.oid, 'REFERENCES') " +
+      "or (current_setting('server_version_num')::int >= 170000 " +
+      "and has_table_privilege('authenticated', c.oid, 'MAINTAIN')))) = 0",
+    dependencias: [["public.produtos", "to_regclass('public.produtos') is not null"]],
+  },
+  {
     // Backfill do tenant_id nulo nas 4 tabelas que travavam o endurecimento. A prova e o dado,
     // nao o objeto: nenhuma das 4 pode ter linha sem unidade.
     arquivo: "20261208120000_FIX_backfill_tenant_id_nulo.sql",
