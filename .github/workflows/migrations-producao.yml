@@ -13,9 +13,9 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: "ler = so consulta; aplicar = executa DDL no banco oficial"
+        description: "ler = so consulta; aplicar = executa DDL no banco oficial; diagnostico = conta linhas sem tenant_id"
         type: choice
-        options: [ler, aplicar]
+        options: [ler, aplicar, diagnostico]
         default: ler
       confirmacao:
         description: "escreva APLICAR para autorizar DDL no banco oficial"

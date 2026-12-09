@@ -1615,6 +1615,22 @@ async function diagnosticoTenantNulo() {
         (t.primeira ? ` | mais antiga ${t.primeira}` : ""),
     );
   }
+  const tenants = await chamarApi("/database/query/read-only", {
+    method: "POST",
+    body: JSON.stringify({
+      query: `select (select count(*) from public.tenants)::bigint as total,
+                     (select min(created_at)::text from public.tenants) as mais_antigo`,
+    }),
+  });
+  const [t] = linhas(tenants);
+  if (t) {
+    console.log(`tenants cadastrados: ${t.total} | o mais antigo desde ${t.mais_antigo}`);
+    if (Number(t.total) === 1) {
+      console.log("um unico tenant: backfill com default_tenant_id() e determinista");
+    } else {
+      console.log("mais de um tenant: backfill exige decisao por tabela, nao default cego");
+    }
+  }
 }
 
 function sqlTenantNulo() {
