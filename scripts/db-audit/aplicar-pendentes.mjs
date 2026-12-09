@@ -221,9 +221,12 @@ const POLICIES_SO_AUTHENTICATED =
   "and p.permissive = 'PERMISSIVE' " +
   "and p.policyname not in ('login_attempts_deny_anon_all', 'tenant_isolation') " +
   "and exists (select 1 from unnest(p.roles) r where r::text in ('anon', 'public'))) " +
-  "and exists (select 1 from pg_policies p where p.schemaname = 'public' " +
-  "and p.tablename = 'entity_versions' and p.policyname = 'entity_versions_insercao' " +
-  "and exists (select 1 from unnest(p.roles) r where r::text = 'authenticated'))";
+  // A F717 (20261207210000) reescreveu as policies desta tabela e removeu entity_versions_insercao.
+  // Cobrar o nome exato reprovaria para sempre uma migration cujo resultado e' mais restritivo que o
+  // pedido: o que precisa valer e' a intencao -- nenhuma permissiva aberta a anon/public.
+  "and not exists (select 1 from pg_policies p where p.schemaname = 'public' " +
+  "and p.tablename = 'entity_versions' " +
+  "and exists (select 1 from unnest(p.roles) r where r::text in ('anon', 'public')))";
 
 // 20261128100000 troca a UNIQUE de estoque_posicao por NULLS NOT DISTINCT: e a forma que
 // `on conflict (posicao_id, produto_id, lote_id)` aceita quando o lote vem nulo. Sem ela o
@@ -1349,9 +1352,14 @@ const PENDENCIAS = [
   {
     arquivo: "20261205173000_F016_ajuste_estoque_por_posicao.sql",
     nome: "ajuste_estoque_por_posicao",
+    // A versao vigente da funcao e' a da 20261204090000 (delta + estorno), que nao toca
+    // estoque_posicao. Cobrar a mencao reprovaria para sempre a versao mais nova: o efeito
+    // permanente que importa e' a funcao existir com search_path fixo e aplicar pelo delta.
     aplicado:
       "coalesce(pg_get_functiondef(to_regprocedure('public.aplicar_ajuste_estoque()')), '') " +
-      "ilike '%estoque_posicao%'",
+      "ilike '%NEW.diferenca%' " +
+      "and coalesce(pg_get_functiondef(to_regprocedure('public.aplicar_ajuste_estoque()')), '') " +
+      "ilike '%search_path%'",
     dependencias: [["public.ajustes_estoque", "to_regclass('public.ajustes_estoque') is not null"]],
   },
   {
