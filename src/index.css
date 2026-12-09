@@ -428,6 +428,11 @@
     --sidebar-border: 220 20% 14%;
     --sidebar-ring: 24 95% 53%;
 
+    /* Largura do sidebar fixo (consumida em AppLayout.tsx); valor unico,
+       nao varia por tema. */
+    --sidebar-w: 280px;
+    --sidebar-w-collapsed: 70px;
+
     /* Custom */
     --kpi-card: 0 0% 100%;
     --kpi-icon-bg: 24 95% 95%;

@@ -7,8 +7,13 @@ import { useBackNavigation } from "@/hooks/useBackNavigation";
  *
  * O retorno em si é decidido por `useBackNavigation` (U-020), que checa se há
  * entrada anterior no histórico antes de chamar `navigate(-1)`.
+ *
+ * U-013: `guard`, quando informado, é consultado a cada toque (não memoizado,
+ * pois o estado que ele observa muda entre renders) — retornando `true`, o
+ * gesto fica desabilitado naquela renderização. Uso esperado (cluster
+ * applayout): bloquear o swipe-back quando o foco está num campo de formulário.
  */
-export function useSwipeBack(enabled = true) {
+export function useSwipeBack(enabled = true, guard?: () => boolean) {
   const { voltar } = useBackNavigation();
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
@@ -17,6 +22,11 @@ export function useSwipeBack(enabled = true) {
     if (!enabled) return;
 
     const handleTouchStart = (e: TouchEvent) => {
+      if (guard?.()) {
+        touchStartX.current = -1;
+        return;
+      }
+
       const touch = e.touches[0];
       // U-083: listas com swipe próprio marcam data-no-swipe-back e ficam de fora.
       const alvo = e.target as Element | null;
@@ -55,5 +65,5 @@ export function useSwipeBack(enabled = true) {
       document.removeEventListener("touchstart", handleTouchStart);
       document.removeEventListener("touchend", handleTouchEnd);
     };
-  }, [enabled, voltar]);
+  }, [enabled, voltar, guard]);
 }

@@ -69,9 +69,9 @@ export function Breadcrumbs({ className }: BreadcrumbsProps) {
 
       <div className="mx-1 h-4 w-px shrink-0 bg-border/20" />
 
-      <div className="no-scrollbar flex items-center gap-1 overflow-x-auto py-1 pr-4">
+      <ol className="no-scrollbar flex list-none items-center gap-1 overflow-x-auto py-1 pr-4">
         {visiveis.map((crumb, i) => (
-          <span
+          <motion.li
             key={crumb.href ?? `atual-${crumb.label}`}
             className="group/crumb flex items-center gap-1.5 whitespace-nowrap"
           >
@@ -121,9 +121,9 @@ export function Breadcrumbs({ className }: BreadcrumbsProps) {
                 </DropdownMenu>
               </>
             )}
-          </span>
+          </motion.li>
         ))}
-      </div>
+      </ol>
     </motion.nav>
   );
 }
