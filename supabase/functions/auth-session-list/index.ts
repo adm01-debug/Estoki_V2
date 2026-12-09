@@ -3,7 +3,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirAdmin, tokenDoBearer } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { AuthSessionListSchema } from "../_shared/schemas.ts";
-import { CODIGOS, corpoValidado, erroInterno, ErroPublico } from "../_shared/envelope.ts";
+import {
+  CODIGOS,
+  corpoValidado,
+  erroInterno,
+  ErroPublico,
+  metodoNaoPermitido,
+} from "../_shared/envelope.ts";
 
 /**
  * Listar sessões de um usuário — CONSTRUÍDA.
@@ -22,6 +28,7 @@ serve(async (req) => {
 
   const aut = await exigirAdmin(req);
   if (aut instanceof Response) return aut;
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
   try {
     const corpo = await corpoValidado(req, AuthSessionListSchema);
