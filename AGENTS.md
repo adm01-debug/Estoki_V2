@@ -133,7 +133,7 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
   **422 pelo envelope** de `_shared/http.ts`/`_shared/envelope.ts` (`corpoValidado`, `parseBody`,
   `parseQuery`), não 400 solto. Sempre CORS + Zod + `try/catch` + `withLogging()`. Deploy é manual.
 - **Deploy** — ler `docs/agentes/deploy.md` antes de dizer "deploy confirmado". O CI aponta para Lovable
-  (`estoki.lovable.app`), o repo aponta para a Vercel (projeto `estoki-v2`, team `juca1`, `live: false`,
+  (`estoki.lovable.app`), o repo aponta para a Vercel (projeto `estoki-v2`, team `tipromos-projects`, `live: false`,
   últimos deploys `BLOCKED`): qual é a produção viva é **NÃO VERIFICADO** e a escolha é do dono.
 - **Observabilidade** — Sentry só com `PROD` + `VITE_SENTRY_DSN`, PII removida em `src/lib/sentry.ts`.
   `metrics` **não está publicada** (`inventario/estado/banco.json`, `edge_functions.no_repo_sem_deploy`,
