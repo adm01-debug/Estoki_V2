@@ -5346,16 +5346,23 @@ export type Database = {
           data_analise: string | null
           data_resolucao: string | null
           descricao_problema: string | null
+          estoque_reposto: boolean
           fornecedor: string | null
           fotos: string[] | null
           id: string
           motivo: Database["public"]["Enums"]["motivo_td"]
           pedido: string
+          posicao_retorno_id: string | null
+          posicao_substituto_id: string | null
           produto: string
+          produto_id: string | null
           quantidade: number
+          recebido_em: string | null
           resolucao: string | null
           sku: string | null
           status: Database["public"]["Enums"]["status_registro_td"]
+          substituir_produto_id: string | null
+          substituir_quantidade: number | null
           tenant_id: string
           tipo: Database["public"]["Enums"]["tipo_registro_td"]
           updated_at: string
@@ -5373,16 +5380,23 @@ export type Database = {
           data_analise?: string | null
           data_resolucao?: string | null
           descricao_problema?: string | null
+          estoque_reposto?: boolean
           fornecedor?: string | null
           fotos?: string[] | null
           id?: string
           motivo: Database["public"]["Enums"]["motivo_td"]
           pedido: string
+          posicao_retorno_id?: string | null
+          posicao_substituto_id?: string | null
           produto: string
+          produto_id?: string | null
           quantidade?: number
+          recebido_em?: string | null
           resolucao?: string | null
           sku?: string | null
           status?: Database["public"]["Enums"]["status_registro_td"]
+          substituir_produto_id?: string | null
+          substituir_quantidade?: number | null
           tenant_id?: string
           tipo: Database["public"]["Enums"]["tipo_registro_td"]
           updated_at?: string
@@ -5400,16 +5414,23 @@ export type Database = {
           data_analise?: string | null
           data_resolucao?: string | null
           descricao_problema?: string | null
+          estoque_reposto?: boolean
           fornecedor?: string | null
           fotos?: string[] | null
           id?: string
           motivo?: Database["public"]["Enums"]["motivo_td"]
           pedido?: string
+          posicao_retorno_id?: string | null
+          posicao_substituto_id?: string | null
           produto?: string
+          produto_id?: string | null
           quantidade?: number
+          recebido_em?: string | null
           resolucao?: string | null
           sku?: string | null
           status?: Database["public"]["Enums"]["status_registro_td"]
+          substituir_produto_id?: string | null
+          substituir_quantidade?: number | null
           tenant_id?: string
           tipo?: Database["public"]["Enums"]["tipo_registro_td"]
           updated_at?: string
@@ -5703,6 +5724,18 @@ export type Database = {
       resetar_operacoes_wms: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      mover_status_devolucao: {
+        Args: {
+          p_id: string
+          p_posicao_retorno_id?: string
+          p_posicao_substituto_id?: string
+          p_resolucao?: string
+          p_status: Database["public"]["Enums"]["status_registro_td"]
+          p_substituir_produto_id?: string
+          p_substituir_quantidade?: number
+        }
+        Returns: string
       }
       descontar_pontos: {
         Args: { p_user_id: string; p_valor: number }
