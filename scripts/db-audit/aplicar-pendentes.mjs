@@ -574,6 +574,18 @@ const PENDENCIAS = [
     ],
   },
   {
+    // Consolida a unica duplicata sem unidade de reorder_suggestions. A tabela tem
+    // UNIQUE (tenant_id, product_id): carimbar o tenant na linha orfa violava 23505 e abortava
+    // todo o backfill. Prova: nenhuma sugestao de reposicao sem unidade.
+    arquivo: "20261209120000_FIX_consolidar_reorder_duplicata_nula.sql",
+    nome: "consolidar_reorder_duplicata_nula",
+    aplicado: "(select count(*) from public.reorder_suggestions where tenant_id is null) = 0",
+    dependencias: [
+      ["public.reorder_suggestions", "to_regclass('public.reorder_suggestions') is not null"],
+      ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
+    ],
+  },
+  {
     // Backfill do tenant_id nulo nas 4 tabelas que travavam o endurecimento. A prova e o dado,
     // nao o objeto: nenhuma das 4 pode ter linha sem unidade.
     // ORDEM: precisa vir ANTES de tenant_not_null -- `aplicar` percorre PENDENCIAS na ordem
