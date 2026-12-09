@@ -280,3 +280,19 @@ create table if not exists supabase_migrations.schema_migrations (
 );
 
 grant usage on schema public to anon, authenticated, service_role;
+
+-- -------------------------- privilegios padrao do Supabase em public
+-- O Supabase concede a toda tabela/funcao nova de public o mesmo ACL de uma
+-- tabela existente hoje: `arwdDxtm` para os tres papeis de API (e' o que
+-- `pg_default_acl` mostra em producao: defaclacl com anon/authenticated/
+-- service_role). Sem isso o ensaio nao reproduz o ambiente real e uma
+-- migration de SEGURANCA que revoga privilegios de `authenticated` passa
+-- (ou falha) por engano: as provas leem has_table_privilege de papeis que
+-- nunca receberam nada.
+alter default privileges in schema public
+  grant select, insert, update, delete, truncate, references, trigger on tables
+  to anon, authenticated, service_role;
+alter default privileges in schema public
+  grant execute on functions to anon, authenticated, service_role;
+alter default privileges in schema public
+  grant usage, select on sequences to anon, authenticated, service_role;
