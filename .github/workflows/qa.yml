@@ -209,6 +209,7 @@ jobs:
           [ "${{ steps.typecheck.outcome }}" = "success" ] || fail "typecheck"
           [ "${{ steps.test.outcome }}"      = "success" ] || fail "unit tests"
           [ "${{ steps.build.outcome }}"     = "success" ] || fail "build"
+          [ "${{ steps.size.outcome }}"      = "success" ] || fail "size-limit (orcamento de bundle)"
           [ "${{ steps.rls.outcome }}"       = "success" ] || fail "rls-audit"
           [ "${{ steps.i18n_hard.outcome }}" = "success" ] || fail "i18n hardcoded"
           [ "${{ steps.deno.outcome }}"       = "success" ] || fail "deno test (edge functions)"

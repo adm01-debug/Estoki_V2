@@ -73,14 +73,16 @@ begin
     raise exception 'ainda ha % permissiva(s) de anon/public: %', n, lista;
   end if;
 
+  -- A prova e sobre a intencao, nao sobre um nome de policy: a F717 (20261207210000) reescreveu
+  -- as policies desta tabela e removeu entity_versions_insercao, entao exigir o nome exato
+  -- reprovaria uma migration em cujo resultado nada ficou aberto a anon/public.
   select count(*) into n
     from pg_policies p
    where p.schemaname = 'public'
      and p.tablename = 'entity_versions'
-     and p.policyname = 'entity_versions_insercao'
-     and exists (select 1 from unnest(p.roles) rr where rr::text = 'authenticated');
-  if n <> 1 then
-    raise exception 'entity_versions_insercao nao ficou restrita a authenticated';
+     and exists (select 1 from unnest(p.roles) rr where rr::text in ('anon', 'public'));
+  if n > 0 then
+    raise exception 'entity_versions ainda tem % permissiva(s) para anon/public', n;
   end if;
 
   raise notice 'PROVA OK';
