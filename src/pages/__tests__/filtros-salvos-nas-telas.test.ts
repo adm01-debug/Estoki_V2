@@ -10,7 +10,9 @@ const TELAS: { arquivo: string; entidade: string }[] = [
   { arquivo: "src/pages/Produtos.tsx", entidade: "produtos" },
   { arquivo: "src/pages/Lotes.tsx", entidade: "lotes" },
   { arquivo: "src/pages/Romaneios.tsx", entidade: "romaneios" },
-  { arquivo: "src/pages/Movimentacao.tsx", entidade: "movimentacao" },
+  // F377: a tela oficial de movimentacao e /inventory/movements (F376). Manter
+  // src/pages/Movimentacao.tsx aqui validava um arquivo que nao esta roteado.
+  { arquivo: "src/pages/inventory/StockMovementsPage.tsx", entidade: "movimentacao" },
   { arquivo: "src/pages/GestaoTarefas.tsx", entidade: "tarefas" },
   { arquivo: "src/pages/AlertasInteligentes.tsx", entidade: "alertas" },
 ];

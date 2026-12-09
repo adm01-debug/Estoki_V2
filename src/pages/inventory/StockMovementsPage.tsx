@@ -16,13 +16,14 @@ import {
   List,
   ArrowRight,
   Clock,
+  CalendarDays,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -41,17 +42,51 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { exportRowsToCSV } from "@/lib/export";
+import { SavedFiltersDropdown } from "@/components/filters/SavedFiltersDropdown";
+import { useApplyDefaultSavedFilter } from "@/hooks/useSavedFilters";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 
+const PERIODOS: Record<string, number | null> = {
+  hoje: 1,
+  semana: 7,
+  mes: 30,
+};
+
 export default function StockMovementsPage() {
   const { t } = useTranslation();
-  const { movimentacoes, loading } = useMovimentacoes();
   const [searchTerm, setSearchTerm] = useState("");
   // F231: filtro, exportacao, alternancia de visao e "ver detalhes" eram botoes sem handler.
   const [filtroTipo, setFiltroTipo] = useState("todos");
   const [visao, setVisao] = useState<"lista" | "grade">("lista");
   const [detalhe, setDetalhe] = useState<(typeof movimentacoes)[number] | null>(null);
+  // F377: /movimentacao virou redirect para ca (F376) e levou junto o filtro por
+  // periodo e os filtros salvos, que so existiam la. Trouxeram-se para a tela oficial.
+  const [periodoFiltro, setPeriodoFiltro] = useState("todos");
+
+  const dataInicio = useMemo(() => {
+    const dias = PERIODOS[periodoFiltro];
+    if (!dias) return undefined;
+    const d = new Date();
+    d.setDate(d.getDate() - dias);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }, [periodoFiltro]);
+
+  const { movimentacoes, loading } = useMovimentacoes({ dataInicio });
+
+  const filtrosAtuais = useMemo(
+    () => ({ search: searchTerm, tipo: filtroTipo, periodo: periodoFiltro }),
+    [searchTerm, filtroTipo, periodoFiltro]
+  );
+
+  const aplicarFiltros = useCallback((filtros: Record<string, unknown>) => {
+    setSearchTerm(typeof filtros.search === "string" ? filtros.search : "");
+    setFiltroTipo(typeof filtros.tipo === "string" ? filtros.tipo : "todos");
+    setPeriodoFiltro(typeof filtros.periodo === "string" ? filtros.periodo : "todos");
+  }, []);
+
+  useApplyDefaultSavedFilter("movimentacao", aplicarFiltros);
 
   const tiposDisponiveis = Array.from(new Set(movimentacoes.map((m) => m.tipo))).sort();
 
@@ -135,6 +170,34 @@ export default function StockMovementsPage() {
                   ))}
                 </SelectContent>
               </Select>
+              <Select value={periodoFiltro} onValueChange={setPeriodoFiltro}>
+                <SelectTrigger
+                  aria-label={t("movimentacoes.filtrarPorPeriodo", { defaultValue: "Período" })}
+                  className="h-10 w-36 rounded-xl border-border/40"
+                >
+                  <CalendarDays className="mr-2 h-4 w-4 shrink-0" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">
+                    {t("movimentacoes.periodoTodos", { defaultValue: "Todo período" })}
+                  </SelectItem>
+                  <SelectItem value="hoje">
+                    {t("movimentacoes.periodoHoje", { defaultValue: "Hoje" })}
+                  </SelectItem>
+                  <SelectItem value="semana">
+                    {t("movimentacoes.periodoSemana", { defaultValue: "Últimos 7 dias" })}
+                  </SelectItem>
+                  <SelectItem value="mes">
+                    {t("movimentacoes.periodoMes", { defaultValue: "Últimos 30 dias" })}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <SavedFiltersDropdown
+                entityType="movimentacao"
+                currentFilters={filtrosAtuais}
+                onApplyFilter={aplicarFiltros}
+              />
               <Button
                 aria-label="Exportar"
                 variant="outline"
