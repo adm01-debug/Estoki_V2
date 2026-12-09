@@ -44,6 +44,12 @@ const LIMITE_MAXIMO = 20000;
 type Tema = "fornecedores" | "clientes" | "transportadoras" | "colaboradores";
 type Papel = "fornecedor" | "cliente" | "transportadora";
 
+type CorpoMestresSync = {
+  tema?: Tema | "todos";
+  modo?: "incremental" | "completo";
+  limite?: number;
+};
+
 const TEMAS_SINGU: Record<Exclude<Tema, "colaboradores">, Papel> = {
   fornecedores: "fornecedor",
   clientes: "cliente",
@@ -517,7 +523,7 @@ serve(async (req) => {
 
   try {
     const bruto = await req.json().catch(() => ({}));
-    const validado = validateInput(MestresSyncSchema, bruto);
+    const validado = validateInput<CorpoMestresSync>(MestresSyncSchema, bruto);
     if (!validado.success) {
       return new Response(JSON.stringify(validado), {
         status: 400,
