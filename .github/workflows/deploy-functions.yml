@@ -154,6 +154,23 @@ jobs:
             echo "::error::nao foi possivel instalar o CLI do Supabase"
             exit 1
           }
+          # O entrypoint da CLI mudou de pasta entre versoes: 3.1.0 traz `dist/supabase.js`, e
+          # apontar para o antigo `bin/supabase.js` fazia o job morrer com MODULE_NOT_FOUND
+          # (run 48342291084). Resolve pelo package.json do pacote, com os dois caminhos conhecidos
+          # como fallback, e falha cedo se nenhum existir.
+          CLI_ROOT=/tmp/sbcli/node_modules/supabase
+          CLI="$(node -e '
+            const p = require("/tmp/sbcli/node_modules/supabase/package.json");
+            const fs = require("fs");
+            const c = [p.bin && (typeof p.bin === "string" ? p.bin : p.bin.supabase), "dist/supabase.js", "bin/supabase.js"]
+              .filter(Boolean).map(f => "/tmp/sbcli/node_modules/supabase/" + f.replace(/^\.?\//, ""));
+            const ok = c.find(f => fs.existsSync(f));
+            if (!ok) { console.error("CLI do Supabase nao encontrada em: " + c.join(", ")); process.exit(1); }
+            process.stdout.write(ok);
+          ')" || { echo "::error::CLI do Supabase nao encontrada apos npm install"; ls -la "$CLI_ROOT" 2>/dev/null; exit 1; }
+          echo "CLI: $CLI"
+          export CLI
+
           cat > /tmp/deploy.sh <<'SH'
           #!/usr/bin/env bash
           set -uo pipefail
@@ -161,7 +178,7 @@ jobs:
           # ETXTBSY ainda pode aparecer se outro job do runner mexer no binario; a retentativa
           # fica, agora sem reinstalar nada.
           for tentativa in 1 2 3 4 5 6; do
-            if node /tmp/sbcli/node_modules/supabase/bin/supabase.js functions deploy "$2" --project-ref "$1" --use-api --yes > /tmp/out.$2.log 2>&1; then
+            if node "$CLI" functions deploy "$2" --project-ref "$1" --use-api --yes > /tmp/out.$2.log 2>&1; then
               cat /tmp/out.$2.log
               exit 0
             fi
