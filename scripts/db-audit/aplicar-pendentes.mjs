@@ -1244,6 +1244,42 @@ const PENDENCIAS = [
       "ilike '%tenant_members%' and not exists (select 1 from public.user_roles where tenant_id is null)",
     dependencias: [["public.tenant_members", "to_regclass('public.tenant_members') is not null"]],
   },
+  {
+    // F029/F030/F031: receber uma troca/devolucao passa a bater a peca no estoque.
+    // Prova: a coluna `estoque_reposto` nasce nesta migration, entao era falsa antes dela.
+    // As tres funcoes criadas aqui (posicao_retorno_devolucao, ajustar_saldo_posicao,
+    // mover_status_devolucao) sao da propria migration e nao entram como dependencia.
+    arquivo: "20261206140000_F029_bater_troca_devolucao_no_estoque.sql",
+    nome: "f029_bater_troca_devolucao",
+    aplicado:
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'trocas_devolucoes' and column_name = 'estoque_reposto')",
+    dependencias: [
+      ["public.trocas_devolucoes", "to_regclass('public.trocas_devolucoes') is not null"],
+      ["public.produtos", "to_regclass('public.produtos') is not null"],
+      ["public.posicoes_estoque", "to_regclass('public.posicoes_estoque') is not null"],
+      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
+      ["public.rastreamento_historico", "to_regclass('public.rastreamento_historico') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+    ],
+  },
+  {
+    // SYNC mestres: espelho de fornecedores/clientes/transportadoras (Singu) e colaboradores (DP).
+    // Prova: as 4 tabelas nascem nesta migration, entao eram falsas antes dela.
+    // As policies e os indices tambem sao criados aqui -- nao entram como dependencia.
+    arquivo: "20261206160000_SYNC_mestres_singu_dp.sql",
+    nome: "sync_mestres_singu_dp",
+    aplicado:
+      "to_regclass('public.mestres_sync_estado') is not null " +
+      "and to_regclass('public.cadastros_parceiros') is not null " +
+      "and to_regclass('public.cadastros_contatos') is not null " +
+      "and to_regclass('public.colaboradores_espelho') is not null",
+    dependencias: [
+      ["public.tenants", "to_regclass('public.tenants') is not null"],
+      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+    ],
+  },
 
   {
     // RB-100: concluir_triagem passa a gravar as quantidades e os grupos de reprovacao numa
