@@ -178,3 +178,191 @@ Deno.test("recusa responde 401 com o motivo, sem o detalhe", async () => {
     "o detalhe fica no log, nao na resposta"
   );
 });
+
+// =============================================================================================
+// recordEvent / markProcessed (etapa E-029 sobre a tabela do E-028)
+//
+// O fake do repo (`_shared/testing/contract.ts`, `fakeSupabase`) serve para os casos de UMA
+// chamada: ele devolve `respostas["rpc:<nome>"]` sempre, e nao sabe variar entre a 1a e a 2a
+// chamada do mesmo nome. O caso "insere e DEPOIS detecta duplicado" precisa de duas respostas
+// diferentes para a MESMA rpc, por isso ha tambem uma fila (`filaRpc`) abaixo. Medido:
+// grep -n "rpc:" supabase/functions/_shared/testing/contract.ts -> 203 (uma resposta por nome).
+// =============================================================================================
+
+import { assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { fakeSupabase } from "./testing/contract.ts";
+import {
+  FalhaEventoWebhook,
+  type ClienteEventos,
+  falhaPersistencia,
+  markProcessed,
+  recordEvent,
+} from "./webhooks.ts";
+
+const ID_1 = "11111111-1111-4111-8111-111111111111";
+const ID_2 = "22222222-2222-4222-8222-222222222222";
+
+/** Cliente com fila de respostas por rpc, para o caso de duas chamadas seguidas. */
+function filaRpc(respostas: Array<{ data: unknown; error: { message: string } | null }>) {
+  const chamadas: Array<{ nome: string; args?: Record<string, unknown> }> = [];
+  const cliente: ClienteEventos = {
+    rpc(nome, args) {
+      chamadas.push({ nome, args });
+      const proxima = respostas.shift() ?? { data: null, error: null };
+      return Promise.resolve(proxima);
+    },
+  };
+  return { cliente, chamadas };
+}
+
+Deno.test("recordEvent insere e devolve o id com duplicado=false", async () => {
+  const fake = fakeSupabase({
+    "rpc:webhook_event_registrar": { data: { id: ID_1, duplicado: false }, error: null },
+  });
+  const r = await recordEvent(fake.client, {
+    source: "stripe",
+    externalId: "evt_1",
+    eventType: "payment_intent.succeeded",
+    payload: { a: 1 },
+    signatureValid: true,
+  });
+  assertEquals(r, { id: ID_1, duplicado: false });
+
+  // Os argumentos vao com os nomes que a funcao do banco espera, e `version` cai no default.
+  const chamada = fake.calls.find((c) => c.tabela === "rpc:webhook_event_registrar");
+  assert(chamada, "recordEvent tem de chamar a rpc webhook_event_registrar");
+  const args = chamada.args[0] as Record<string, unknown>;
+  assertEquals(args.p_source, "stripe");
+  assertEquals(args.p_external_id, "evt_1");
+  assertEquals(args.p_version, "v1");
+  assertEquals(args.p_signature_valid, true);
+});
+
+Deno.test("recordEvent detecta duplicado e devolve o id da linha ORIGINAL, sem erro", async () => {
+  // Mesma rpc, duas respostas: a 1a insere (id novo), a 2a e o replay (mesmo id, duplicado).
+  const { cliente, chamadas } = filaRpc([
+    { data: { id: ID_1, duplicado: false }, error: null },
+    { data: { id: ID_1, duplicado: true }, error: null },
+  ]);
+  const entrada = { source: "stripe", externalId: "evt_1", payload: { a: 1 } };
+
+  const primeira = await recordEvent(cliente, entrada);
+  const replay = await recordEvent(cliente, { ...entrada, payload: { a: 999 } });
+
+  assertEquals(primeira, { id: ID_1, duplicado: false });
+  assertEquals(replay, { id: ID_1, duplicado: true }, "replay devolve o id original, nao erro");
+  assertEquals(chamadas.length, 2);
+});
+
+Deno.test("external_id nulo nao colide: dois eventos sem id da MESMA origem entram", async () => {
+  // Nulos sao DISTINTOS no UNIQUE(source, external_id) — por isso o banco nunca reporta
+  // duplicado aqui, e as duas linhas nascem com ids diferentes.
+  const { cliente } = filaRpc([
+    { data: { id: ID_1, duplicado: false }, error: null },
+    { data: { id: ID_2, duplicado: false }, error: null },
+  ]);
+  const a = await recordEvent(cliente, { source: "generico", payload: { n: 1 } });
+  const b = await recordEvent(cliente, { source: "generico", externalId: null, payload: { n: 2 } });
+
+  assertEquals(a.duplicado, false);
+  assertEquals(b.duplicado, false);
+  assertFalse(a.id === b.id, "sem external_id, cada evento e uma linha nova");
+});
+
+Deno.test("recordEvent passa external_id null quando a origem nao manda", async () => {
+  const fake = fakeSupabase({
+    "rpc:webhook_event_registrar": { data: { id: ID_1, duplicado: false }, error: null },
+  });
+  await recordEvent(fake.client, { source: "generico", payload: {} });
+  const args = fake.calls.find((c) => c.tabela === "rpc:webhook_event_registrar")!
+    .args[0] as Record<string, unknown>;
+  assertEquals(args.p_external_id, null, "undefined viraria 'nao enviado' no PostgREST");
+  assertEquals(args.p_signature_valid, null);
+});
+
+Deno.test("recordEvent lanca FalhaEventoWebhook quando o banco recusa", async () => {
+  const { cliente } = filaRpc([{ data: null, error: { message: "permission denied" } }]);
+  const e = await assertRejects(
+    () => recordEvent(cliente, { source: "stripe", payload: {} }),
+    FalhaEventoWebhook
+  );
+  assertEquals(e.operacao, "registrar");
+  assertFalse(e.message.includes("payload"), "a mensagem nao carrega o corpo do evento");
+});
+
+Deno.test("recordEvent lanca quando a rpc devolve sucesso sem id", async () => {
+  // Aceitar sem id faria o chamador responder 200 por um evento que nao existe na tabela.
+  const { cliente } = filaRpc([{ data: { duplicado: false }, error: null }]);
+  await assertRejects(
+    () => recordEvent(cliente, { source: "stripe", payload: {} }),
+    FalhaEventoWebhook
+  );
+});
+
+Deno.test("markProcessed marca processado e devolve tentativas incrementadas", async () => {
+  const fake = fakeSupabase({
+    "rpc:webhook_event_marcar_processado": {
+      data: { id: ID_1, encontrado: true, status: "processado", tentativas: 1 },
+      error: null,
+    },
+  });
+  const r = await markProcessed(fake.client, ID_1, { status: "processado" });
+  assertEquals(r, { id: ID_1, encontrado: true, status: "processado", tentativas: 1 });
+
+  const args = fake.calls.find((c) => c.tabela === "rpc:webhook_event_marcar_processado")!
+    .args[0] as Record<string, unknown>;
+  assertEquals(args.p_id, ID_1);
+  assertEquals(args.p_status, "processado");
+  assertEquals(args.p_erro, null, "sem erro vai null, nao undefined");
+});
+
+Deno.test("markProcessed marca erro com a mensagem e tentativas crescendo", async () => {
+  const { cliente, chamadas } = filaRpc([
+    { data: { id: ID_1, encontrado: true, status: "erro", tentativas: 1 }, error: null },
+    { data: { id: ID_1, encontrado: true, status: "erro", tentativas: 2 }, error: null },
+  ]);
+  const primeira = await markProcessed(cliente, ID_1, {
+    status: "erro",
+    erro: "transportadora devolveu 500",
+  });
+  const segunda = await markProcessed(cliente, ID_1, { status: "erro", erro: "falhou de novo" });
+
+  assertEquals(primeira.status, "erro");
+  assertEquals(primeira.tentativas, 1);
+  assertEquals(segunda.tentativas, 2, "tentativas so cresce; o incremento e do banco");
+  assertEquals(
+    (chamadas[0].args as Record<string, unknown>).p_erro,
+    "transportadora devolveu 500"
+  );
+});
+
+Deno.test("markProcessed com id inexistente devolve encontrado=false, sem lancar", async () => {
+  const { cliente } = filaRpc([{ data: { id: null, encontrado: false }, error: null }]);
+  const r = await markProcessed(cliente, ID_2, { status: "ignorado" });
+  assertEquals(r, { id: null, encontrado: false });
+});
+
+Deno.test("markProcessed lanca FalhaEventoWebhook quando o banco recusa", async () => {
+  const { cliente } = filaRpc([{ data: null, error: { message: "deadlock detected" } }]);
+  const e = await assertRejects(
+    () => markProcessed(cliente, ID_1, { status: "processado" }),
+    FalhaEventoWebhook
+  );
+  assertEquals(e.operacao, "marcar");
+});
+
+Deno.test("falhaPersistencia responde 503 sem vazar a causa do banco", async () => {
+  const res = falhaPersistencia(
+    new Request("https://exemplo.test/webhook"),
+    new FalhaEventoWebhook("registrar", "permission denied for table webhook_events")
+  );
+  assertEquals(res.status, 503);
+  const corpo = await res.json();
+  assertEquals(corpo.success, false);
+  assertEquals(corpo.code, "DEPENDENCY_ERROR");
+  assertEquals(corpo.details?.operacao, "registrar");
+  assertFalse(
+    JSON.stringify(corpo).includes("permission denied"),
+    "a mensagem do Postgres fica no log, nao na resposta"
+  );
+});

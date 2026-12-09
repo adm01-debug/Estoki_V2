@@ -15,6 +15,7 @@
  */
 
 import { getCorsHeaders } from "./cors.ts";
+import { CODIGOS, erro } from "./envelope.ts";
 
 export interface RateLimitOptions {
   key: string;
@@ -106,3 +107,93 @@ export const RateLimitPresets = {
   read: { max: 300, windowMs: 60_000 },
   write: { max: 60, windowMs: 60_000 },
 } as const;
+// =============================================================================================
+// Etapa E-040: teto de corpo e chave por source+ip para os webhooks de entrada
+//
+// Estado medido em 02/12/2026: o teto de corpo existia SOLTO dentro de uma única função —
+// `webhook-handler/index.ts:39-42` conferia `content-length > 1024 * 1024` (1 MB) e devolvia
+// `{ error: "Payload too large" }` fora do envelope. Os outros 4 webhooks não tinham teto nenhum
+// (`grep -n "content-length" supabase/functions/{stripe-webhook,carrier-webhooks,webhook-receiver,
+// shipping-track-webhook}/index.ts` -> vazio). A etapa pede 256 KB, então nem a única função com
+// 413 atendia ao aceite.
+//
+// O que muda aqui: o teto passa a ser 256 KB, declarado num só lugar, e a chave do limite passa a
+// ser `webhook:<source>` — assim uma transportadora em retry não consome a cota da Stripe.
+// =============================================================================================
+
+/**
+ * Teto de corpo dos webhooks de entrada: 256 KB.
+ *
+ * Por que 256 KB e não 1 MB: nenhum webhook legítimo deste sistema chega perto. O maior payload
+ * previsto é o lote de eventos de transportadora da v2 (E-055), na casa dos KB. Teto alto não
+ * protege de nada e deixa a função pagar banda e CPU de parse por corpo que vai ser recusado.
+ */
+export const LIMITE_CORPO_WEBHOOK_BYTES = 256 * 1024;
+
+/**
+ * Chave de rate limit de webhook por `source`. O IP entra depois, dentro de `rateLimit()`
+ * (`clientIdentifier`), então a chave final é `webhook:<source>:<ip>`.
+ *
+ * Por que por source e não uma cota só: `rateLimit` é por bucket, e um bucket único faria a
+ * transportadora em retry agressivo gastar a cota da Stripe e derrubar cobrança. `source`
+ * normalizado (minúsculo, sem espaço) para `Stripe` e `stripe` não virarem buckets diferentes.
+ */
+export function chaveWebhook(source: string): string {
+  const limpo = source.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-") || "desconhecido";
+  return `webhook:${limpo}`;
+}
+
+/**
+ * Opções de `rateLimit` para um webhook de `source`, já com o preset `webhook` (120/min).
+ *
+ * Uso nas 5 funções:
+ *   const rl = rateLimit(req, opcoesWebhook("stripe"));
+ *   if (!rl.ok) return rateLimitResponse(rl, req);
+ */
+export function opcoesWebhook(source: string, scope?: string): RateLimitOptions {
+  return { key: chaveWebhook(source), ...RateLimitPresets.webhook, scope };
+}
+
+/**
+ * Confere o `content-length` contra o teto. Devolve `null` quando pode seguir, ou a resposta 413
+ * pronta — pelo envelope de `_shared/envelope.ts`, não um `{ error }` solto como era no
+ * `webhook-handler`.
+ *
+ * `content-length` ausente NÃO é recusado aqui: a plataforma pode entregar o corpo em chunks sem o
+ * header. Quem precisa de garantia dura lê o corpo e mede o texto — ver `corpoExcedeLimite()`.
+ */
+export function limiteDeCorpoExcedido(
+  req: Request,
+  limiteBytes = LIMITE_CORPO_WEBHOOK_BYTES
+): Response | null {
+  const bruto = req.headers.get("content-length");
+  if (!bruto) return null;
+  const tamanho = Number.parseInt(bruto, 10);
+  if (!Number.isFinite(tamanho) || tamanho <= limiteBytes) return null;
+  return corpoGrandeDemais(req, limiteBytes, tamanho);
+}
+
+/** Mede o corpo JÁ LIDO (em bytes UTF-8, não em caracteres: `.length` de string mentiria para
+ *  acento e emoji). Use depois de `await req.text()`, quando a assinatura já foi verificada. */
+export function corpoExcedeLimite(
+  corpoBruto: string,
+  limiteBytes = LIMITE_CORPO_WEBHOOK_BYTES
+): boolean {
+  return new TextEncoder().encode(corpoBruto).byteLength > limiteBytes;
+}
+
+/** 413 pelo envelope. `limite_bytes` vai no corpo para a origem saber o que ajustar; o tamanho
+ *  recebido só quando o `content-length` o informou. */
+export function corpoGrandeDemais(
+  req: Request,
+  limiteBytes = LIMITE_CORPO_WEBHOOK_BYTES,
+  tamanhoRecebido?: number
+): Response {
+  const detalhes: Record<string, string[]> = {
+    corpo: [`excede o limite de ${limiteBytes} bytes`],
+  };
+  if (typeof tamanhoRecebido === "number" && Number.isFinite(tamanhoRecebido)) {
+    detalhes.content_length = [String(tamanhoRecebido)];
+  }
+  return erro(req, 413, CODIGOS.VALIDATION_ERROR, "Corpo da requisição grande demais", detalhes);
+}

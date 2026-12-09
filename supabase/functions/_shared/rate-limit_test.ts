@@ -86,3 +86,87 @@ Deno.test("a recusa e 429 e diz quanto esperar", async () => {
   assertEquals(corpo.error, "rate_limited");
   assertEquals(typeof corpo.retry_after_seconds, "number");
 });
+
+// --- Etapa E-040: teto de 256 KB e chave por source+ip ---------------------------------------
+
+import {
+  LIMITE_CORPO_WEBHOOK_BYTES,
+  chaveWebhook,
+  corpoExcedeLimite,
+  corpoGrandeDemais,
+  limiteDeCorpoExcedido,
+  opcoesWebhook,
+} from "./rate-limit.ts";
+
+const comTamanho = (bytes: number) =>
+  new Request("https://exemplo.test/webhook", {
+    method: "POST",
+    headers: { "content-length": String(bytes) },
+  });
+
+Deno.test("o teto de corpo do webhook e 256 KB, nao 1 MB", () => {
+  assertEquals(LIMITE_CORPO_WEBHOOK_BYTES, 262_144);
+});
+
+Deno.test("chaveWebhook separa a cota por source e normaliza o nome", () => {
+  assertEquals(chaveWebhook("stripe"), "webhook:stripe");
+  assertEquals(chaveWebhook("Stripe"), "webhook:stripe", "maiuscula nao cria balde novo");
+  assertEquals(chaveWebhook("  Correios Brasil "), "webhook:correios-brasil");
+  assertEquals(chaveWebhook(""), "webhook:desconhecido");
+});
+
+Deno.test("source diferente nao consome a cota do outro", () => {
+  const req = pedido("10.9.9.9");
+  const presetMax = RateLimitPresets.webhook.max;
+  // Esgota a cota de um source...
+  for (let i = 0; i < presetMax; i++) rateLimit(req, opcoesWebhook("carrier-e040"));
+  const carrierEstourado = rateLimit(req, opcoesWebhook("carrier-e040"));
+  // ...e o outro continua liberado, no mesmo IP.
+  const stripeLivre = rateLimit(req, opcoesWebhook("stripe-e040"));
+
+  assertEquals(carrierEstourado.ok, false);
+  assertEquals(stripeLivre.ok, true, "a cota e por source+ip, nao global");
+  assertEquals(opcoesWebhook("stripe").max, presetMax);
+});
+
+Deno.test("limiteDeCorpoExcedido devolve 413 so acima do teto", async () => {
+  assertEquals(limiteDeCorpoExcedido(comTamanho(1024)), null);
+  assertEquals(
+    limiteDeCorpoExcedido(comTamanho(LIMITE_CORPO_WEBHOOK_BYTES)),
+    null,
+    "exatamente no teto passa"
+  );
+  const res = limiteDeCorpoExcedido(comTamanho(LIMITE_CORPO_WEBHOOK_BYTES + 1));
+  assertEquals(res?.status, 413);
+  const corpo = await res!.json();
+  assertEquals(corpo.success, false);
+  assertEquals(corpo.code, "VALIDATION_ERROR");
+  assertEquals(corpo.details?.content_length, ["262145"]);
+});
+
+Deno.test("content-length ausente ou invalido nao recusa aqui", () => {
+  const semHeader = new Request("https://exemplo.test/webhook", { method: "POST" });
+  assertEquals(limiteDeCorpoExcedido(semHeader), null, "a plataforma pode entregar em chunks");
+  const lixo = new Request("https://exemplo.test/webhook", {
+    method: "POST",
+    headers: { "content-length": "nao-e-numero" },
+  });
+  assertEquals(limiteDeCorpoExcedido(lixo), null);
+});
+
+Deno.test("corpoExcedeLimite mede BYTES utf-8, nao caracteres", () => {
+  // 100 caracteres de 3 bytes = 300 bytes: `.length` de string diria 100 e deixaria passar.
+  const texto = "ç".repeat(100);
+  assertEquals(texto.length, 100);
+  assertEquals(corpoExcedeLimite(texto, 150), true, "200 bytes acima de um teto de 150");
+  assertEquals(corpoExcedeLimite("abc", 150), false);
+});
+
+Deno.test("corpoGrandeDemais responde pelo envelope, nao com { error } solto", async () => {
+  const res = corpoGrandeDemais(new Request("https://exemplo.test/webhook"));
+  assertEquals(res.status, 413);
+  const corpo = await res.json();
+  assertEquals(corpo.success, false);
+  assertEquals(corpo.details?.corpo, ["excede o limite de 262144 bytes"]);
+  assertEquals(corpo.content_length, undefined, "sem content-length nao inventa o tamanho");
+});

@@ -68,6 +68,12 @@ const ISOLAMENTO_EXCECOES = {
   // Nasceram depois da Fase 2 já com tenant_id na própria migration.
   entity_versions: "isolada na própria migration (20261127200000:40, índice por tenant_id)",
   pagamentos: "isolada na própria migration (20261130140000:27, coluna tenant_id)",
+  // Webhook de ENTRADA chega sem sessão e nenhuma das origens identifica tenant (medido:
+  // `grep -rc tenant` nos 5 index.ts dos webhooks devolve 0 em todos). Decisão 5 do
+  // docs/adr/0002-webhooks.md: sem coluna tenant_id — coluna que ninguém preenche é pior que
+  // coluna ausente —, isolamento por papel (policy admin-only por has_role). Não é dívida
+  // PENDENTE: é desenho, e a migration 20261202160000_WEBHOOK_events.sql documenta o motivo.
+  webhook_events: "sem tenant por desenho (docs/adr/0002-webhooks.md, decisão 5): admin-only",
   // PENDENTE: sem tenant_id em nenhuma migration mergeada hoje (02/12/2026).
   audit_logs: "PENDENTE — tabela legada duplicada de audit_log (20240115000002); decidir se sai",
   products: "PENDENTE — isolamento está em PR aberta (#517), não na main",

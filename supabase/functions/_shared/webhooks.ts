@@ -25,6 +25,7 @@
 
 import { timingSafeEqual } from "https://deno.land/std@0.224.0/crypto/timing_safe_equal.ts";
 import { CODIGOS, erro } from "./envelope.ts";
+import { redact } from "./logger.ts";
 
 /** Nome do header com a assinatura. Default do projeto; cada webhook pode trocar. */
 export const HEADER_ASSINATURA = "x-webhook-signature";
@@ -167,5 +168,200 @@ export function assinaturaRecusada(req: Request, resultado: { motivo: MotivoRecu
   console.warn(`[webhooks] assinatura recusada (${resultado.motivo}): ${resultado.detalhe}`);
   return erro(req, 401, CODIGOS.UNAUTHORIZED, "Assinatura do webhook inválida", {
     motivo: resultado.motivo,
+  });
+}
+
+// =============================================================================================
+// Persistência e idempotência do evento (etapa E-029 / tabela do E-028)
+//
+// A tabela é `public.webhook_events`, criada em
+// supabase/migrations/20261202160000_WEBHOOK_events.sql. As decisões estão em
+// docs/adr/0002-webhooks.md; o que importa para quem chama daqui:
+//
+// 1. A linha nasce ANTES do processamento, com `status = 'recebido'`. Sem isso, evento que falha
+//    no processamento desaparece sem rastro — e é justamente o caso em que alguém precisa do
+//    payload.
+// 2. Idempotência é `UNIQUE (source, external_id)` com nulos DISTINTOS. Origem que não manda
+//    `external_id` é auditada mas NÃO é deduplicada; não há como deduplicar o que a origem não
+//    identifica.
+// 3. As duas funções abaixo chamam RPC, não `.from().insert()`. Não é preferência de estilo:
+//    o `INSERT ... ON CONFLICT DO NOTHING` e o `tentativas = tentativas + 1` precisam ser
+//    atômicos. Fazer `select` e depois `insert` pelo PostgREST abre janela de corrida — duas
+//    invocações do mesmo evento passariam as duas pelo `select` vazio.
+// 4. O payload NUNCA entra em log aqui. Vai para a coluna `payload` e mais nada.
+// =============================================================================================
+
+/** Os 4 valores do CHECK de `webhook_events.status`. */
+export const STATUS_EVENTO = ["recebido", "processado", "erro", "ignorado"] as const;
+export type StatusEvento = (typeof STATUS_EVENTO)[number];
+/** `recebido` é o estado inicial da linha; `markProcessed` só escreve os outros três. */
+export type StatusFinal = Exclude<StatusEvento, "recebido">;
+
+/** Mínimo do cliente Supabase que estas funções usam. Estrutural de propósito: o cliente real do
+ *  `@supabase/supabase-js` e o `fakeSupabase()` de `_shared/testing/contract.ts` servem os dois. */
+export interface ClienteEventos {
+  rpc(
+    nome: string,
+    args?: Record<string, unknown>
+  ): PromiseLike<{ data: unknown; error: { message: string } | null }>;
+}
+
+/** O banco recusou gravar o evento. Quem captura devolve 503: aceitar sem gravar faria a origem
+ *  achar que entregou, e o evento sumiria. */
+export class FalhaEventoWebhook extends Error {
+  constructor(readonly operacao: "registrar" | "marcar", causa: string) {
+    super(`falha ao ${operacao} evento de webhook: ${causa}`);
+    this.name = "FalhaEventoWebhook";
+  }
+}
+
+export interface EntradaEvento {
+  /** Origem: `stripe`, `carrier`, `generico`, `interno`. */
+  source: string;
+  /** Id do evento NO SISTEMA DE ORIGEM. `null`/ausente quando a origem não identifica o evento. */
+  externalId?: string | null;
+  eventType?: string | null;
+  /** Versão do contrato em que o payload CHEGOU. Default `v1` (o da coluna). */
+  version?: string;
+  payload: unknown;
+  /** Resultado da verificação de assinatura. `null` quando não houve verificação. */
+  signatureValid?: boolean | null;
+}
+
+export interface EventoRegistrado {
+  id: string;
+  /** `true` = conflito no UNIQUE(source, external_id): a origem reenviou. Não é erro. */
+  duplicado: boolean;
+}
+
+/** `jsonb` do Postgres chega como objeto; array só se alguém trocar a função por `returns table`.
+ *  Aceitar os dois é mais barato que descobrir isso em produção. */
+function primeiraLinha(data: unknown): Record<string, unknown> | null {
+  const bruto = Array.isArray(data) ? data[0] : data;
+  return bruto && typeof bruto === "object" ? (bruto as Record<string, unknown>) : null;
+}
+
+/**
+ * Grava o evento recebido e diz se já havia chegado antes.
+ *
+ * Replay NÃO sobrescreve nada: devolve o `id` da linha original com `duplicado: true`, e o
+ * payload que ficou gravado é o do primeiro recebimento. É isso que dá o contrato
+ * `{ received: true, duplicate: true }` com status 200 — devolver 4xx/5xx faria a origem
+ * retentar para sempre por estar fazendo o certo.
+ */
+export async function recordEvent(
+  supabase: ClienteEventos,
+  entrada: EntradaEvento
+): Promise<EventoRegistrado> {
+  const externalId = entrada.externalId ?? null;
+  const version = entrada.version ?? "v1";
+  try {
+    const { data, error } = await supabase.rpc("webhook_event_registrar", {
+      p_source: entrada.source,
+      p_external_id: externalId,
+      p_event_type: entrada.eventType ?? null,
+      p_version: version,
+      p_payload: entrada.payload,
+      p_signature_valid: entrada.signatureValid ?? null,
+    });
+    if (error) throw new FalhaEventoWebhook("registrar", error.message);
+
+    const linha = primeiraLinha(data);
+    const id = typeof linha?.id === "string" ? linha.id : null;
+    if (!id) {
+      throw new FalhaEventoWebhook("registrar", "a função não devolveu id");
+    }
+    const duplicado = linha?.duplicado === true;
+
+    // Sem payload no log, nunca. Só o suficiente para achar a linha depois.
+    console.info(
+      "[webhooks] evento registrado",
+      JSON.stringify(
+        redact({
+          id,
+          source: entrada.source,
+          external_id: externalId,
+          event_type: entrada.eventType ?? null,
+          version,
+          signature_valid: entrada.signatureValid ?? null,
+          duplicado,
+        })
+      )
+    );
+    return { id, duplicado };
+  } catch (e) {
+    if (e instanceof FalhaEventoWebhook) {
+      console.error(`[webhooks] ${e.message} (source=${entrada.source})`);
+      throw e;
+    }
+    const causa = e instanceof Error ? e.message : String(e);
+    console.error(`[webhooks] falha inesperada ao registrar evento (source=${entrada.source})`);
+    throw new FalhaEventoWebhook("registrar", causa);
+  }
+}
+
+export interface MarcacaoEvento {
+  status: StatusFinal;
+  /** Mensagem de erro do processamento. Só faz sentido com `status: "erro"`. */
+  erro?: string | null;
+}
+
+export interface EventoMarcado {
+  id: string | null;
+  /** `false` = nenhuma linha com esse id. Não lança: o chamador decide se é erro dele. */
+  encontrado: boolean;
+  status?: StatusEvento;
+  /** Valor DEPOIS do incremento. Só cresce; não há reset. */
+  tentativas?: number;
+}
+
+/**
+ * Fecha o evento: grava `status`, `erro`, `processado_em` e incrementa `tentativas`.
+ *
+ * O incremento acontece dentro de `public.webhook_event_marcar_processado`, num único UPDATE,
+ * porque `tentativas = tentativas + 1` pelo PostgREST exigiria ler-e-escrever — com corrida
+ * entre o replay (E-043) e a chamada original.
+ */
+export async function markProcessed(
+  supabase: ClienteEventos,
+  id: string,
+  marcacao: MarcacaoEvento
+): Promise<EventoMarcado> {
+  try {
+    const { data, error } = await supabase.rpc("webhook_event_marcar_processado", {
+      p_id: id,
+      p_status: marcacao.status,
+      p_erro: marcacao.erro ?? null,
+    });
+    if (error) throw new FalhaEventoWebhook("marcar", error.message);
+
+    const linha = primeiraLinha(data);
+    const encontrado = linha?.encontrado === true;
+    if (!encontrado) {
+      console.warn(`[webhooks] markProcessed não encontrou o evento ${id}`);
+      return { id: null, encontrado: false };
+    }
+    return {
+      id: typeof linha?.id === "string" ? linha.id : id,
+      encontrado: true,
+      status: typeof linha?.status === "string" ? (linha.status as StatusEvento) : marcacao.status,
+      tentativas: typeof linha?.tentativas === "number" ? linha.tentativas : undefined,
+    };
+  } catch (e) {
+    if (e instanceof FalhaEventoWebhook) {
+      console.error(`[webhooks] ${e.message} (id=${id})`);
+      throw e;
+    }
+    const causa = e instanceof Error ? e.message : String(e);
+    console.error(`[webhooks] falha inesperada ao marcar o evento ${id}`);
+    throw new FalhaEventoWebhook("marcar", causa);
+  }
+}
+
+/** 503 para falha de persistência do evento. O corpo não carrega payload nem mensagem do banco:
+ *  a causa fica no log. */
+export function falhaPersistencia(req: Request, falha: FalhaEventoWebhook): Response {
+  return erro(req, 503, CODIGOS.DEPENDENCY_ERROR, "Não foi possível registrar o evento", {
+    operacao: falha.operacao,
   });
 }
