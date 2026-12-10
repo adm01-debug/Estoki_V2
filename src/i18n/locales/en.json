@@ -353,7 +353,8 @@
     "pedidosParadosCriados": "{{count}} stalled order alerts created",
     "pedidosParadosCriadosDescricao": "Orders over {{horas}}h: {{parados}} · Already alerted: {{jaAlertados}}",
     "pedidosParadosErro": "Could not check stalled orders",
-    "verPedido": "View order"
+    "verPedido": "View order",
+    "ignorar": "Dismiss"
   },
   "cobrancas": {
     "titulo": "Charges",

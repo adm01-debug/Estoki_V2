@@ -146,7 +146,7 @@ export default function AlertasInteligentesPage() {
    */
   const marcarAlerta = async (
     id: string,
-    status: "reconhecido" | "resolvido",
+    status: "reconhecido" | "resolvido" | "ignorado",
     statusDeOrigem: ("ativo" | "reconhecido")[],
     extra: Record<string, string | null>
   ) => {
@@ -194,6 +194,8 @@ export default function AlertasInteligentesPage() {
       resolvido_por: user?.id ?? null,
       data_resolucao: new Date().toISOString(),
     });
+
+  const handleIgnorar = (id: string) => marcarAlerta(id, "ignorado", ["ativo", "reconhecido"], {});
 
   return (
     <>
@@ -282,6 +284,7 @@ export default function AlertasInteligentesPage() {
                     onChangeStatus={setFiltroStatus}
                     onReconhecer={handleReconhecer}
                     onResolver={handleResolver}
+                    onIgnorar={handleIgnorar}
                   />
                 </>
               )}
