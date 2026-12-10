@@ -165,9 +165,9 @@
     },
     "historico": {
       "bytes": 770048,
-      "linhas": 1421,
+      "linhas": 1425,
       "mais_antigo": "2026-08-14T09:00:00Z",
-      "mais_de_7_dias": 700
+      "mais_de_7_dias": 702
     },
     "horas_paradas_7d": [],
     "jobs": [
@@ -195,7 +195,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 24,
-        "execucoes_7d": 71,
+        "execucoes_7d": 72,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "calculate-kpis-hourly",
@@ -226,12 +226,12 @@
         "duracao_max_s_7d": 0,
         "execucoes_24h": 24,
         "execucoes_7d": 168,
-        "falhas_24h": 5,
-        "falhas_7d": 5,
+        "falhas_24h": 6,
+        "falhas_7d": 6,
         "nome": "db-health-check",
         "startup_timeout_7d": 0,
-        "taxa_falha_7d_pct": 3,
-        "ultima_falha": "2026-12-09T18:00:00Z"
+        "taxa_falha_7d_pct": 3.6,
+        "ultima_falha": "2026-12-10T01:00:00Z"
       },
       {
         "agenda": "*/30 * * * *",
@@ -257,7 +257,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 24,
-        "execucoes_7d": 71,
+        "execucoes_7d": 72,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "relatorios-agendados-enviar-hourly",
@@ -2071,6 +2071,10 @@
       "version": "20261209172800"
     },
     {
+      "name": "transferir_estoque_recebe_user_id",
+      "version": "20261210001000"
+    },
+    {
       "name": "trocas_devolucoes_aberto_por_default",
       "version": "20261210021000"
     },
@@ -2079,13 +2083,13 @@
       "version": "20261210050000"
     }
   ],
-  "medido_em": "2026-12-10T00:59:38Z",
+  "medido_em": "2026-12-10T01:14:22Z",
   "migrations_nao_aplicadas": {
     "criterio": ".sql de supabase/migrations/ sem registro correspondente no ledger de producao (casamento por versao igual, nome igual ou versao a menos de 120s, nessa ordem); medido=false quando a resposta do banco nao traz a lista do ledger -- ai nao se sabe, e lista vazia seria mentira",
     "ledger_fora_do_repo": [
       "20261210021000"
     ],
-    "ledger_registros": 190,
+    "ledger_registros": 191,
     "lista": [
       "20240115000001_notifications.sql",
       "20240115000002_audit_logs.sql",
@@ -2183,7 +2187,7 @@
       "20261209120000_FIX_consolidar_reorder_duplicata_nula.sql"
     ],
     "medido": true,
-    "migrations_no_repo": 283
+    "migrations_no_repo": 284
   },
   "migrations_orfas": {
     "criterio": "migration de supabase/migrations/ cuja tabela/funcao nao existe no banco (view fica de fora: o inventario nao guarda nome de view)",
@@ -2295,14 +2299,14 @@
     "cron_ativos": 8,
     "cron_jobs": 8,
     "funcoes_public": 118,
-    "ledger_registros": 190,
+    "ledger_registros": 191,
     "ledger_versao_max": "20261210050000",
     "max_connections": 60,
     "policies": 329,
     "postgres": "17.11",
     "tabelas_public": 99,
     "tabelas_sem_rls": 0,
-    "tamanho_bytes": 51214003,
+    "tamanho_bytes": 51230387,
     "triggers_public": 66,
     "views_public": 3
   },
