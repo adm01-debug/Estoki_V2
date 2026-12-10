@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { CarrierWebhookSchema, validateInput } from "../_shared/schemas.ts";
@@ -50,7 +51,10 @@ serve(async (req) => {
         return null;
       }
     })();
-    const validation = validateInput(CarrierWebhookSchema, raw);
+    const validation = validateInput<z.infer<typeof CarrierWebhookSchema>>(
+      CarrierWebhookSchema,
+      raw,
+    );
     if (!validation.success) {
       return semValidacao(req, validation.details ?? {}, "Dados invalidos");
     }
