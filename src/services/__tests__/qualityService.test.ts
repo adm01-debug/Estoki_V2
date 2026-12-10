@@ -59,6 +59,13 @@ describe("qualityService", () => {
     expect(() => new Date(payload.data_inicio)).not.toThrow();
   });
 
+  it("update rejeita resultado fora do enum conhecido", async () => {
+    const mock = chain();
+    (supabase.from as any).mockReturnValue(mock);
+    await expect(qualityService.update("n3", { resultado: "indefinido" })).rejects.toThrow();
+    expect(mock.update).not.toHaveBeenCalled();
+  });
+
   it("finalize envia resultado + data_fim", async () => {
     const single = vi.fn().mockResolvedValue({
       data: { id: "n2", resultado: "aprovado" },

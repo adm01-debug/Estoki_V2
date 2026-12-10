@@ -243,6 +243,22 @@ describe("shippingService", () => {
     expect(deleted).toEqual(["new-id"]);
   });
 
+  it("should reject creating a romaneio with an invalid item payload", async () => {
+    (supabase.from as any).mockImplementation(() => ({
+      insert: vi.fn().mockReturnThis(),
+      select: vi.fn().mockReturnThis(),
+      single: vi.fn().mockResolvedValue({ data: { id: "new-id" }, error: null }),
+    }));
+
+    await expect(
+      shippingService.criarRomaneio({ motorista: "João" } as any, [
+        { endereco_entrega: "Rua 1", quantidade: 1 } as any,
+      ])
+    ).rejects.toThrow();
+
+    expect(supabase.from).not.toHaveBeenCalled();
+  });
+
   it("should refuse to confirm a romaneio without items", async () => {
     (supabase.from as any).mockImplementation(() => ({
       select: vi.fn().mockReturnThis(),

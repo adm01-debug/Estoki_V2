@@ -1,7 +1,33 @@
+import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import type { RecebimentoItem, LoteInsert, LoteUpdate } from "@/features/receiving/types";
 import { handleReceivingError } from "@/features/receiving/utils/receivingUtils";
 import { performanceService } from "@/utils/performance";
+
+/** Mesmas colunas de `lotes` (Database["public"]["Tables"]["lotes"]["Insert"]), já com os defaults aplicados. */
+const LoteInsertSchema = z.object({
+  numero_lote: z.string().min(1),
+  produto_id: z.string().min(1),
+  quantidade_inicial: z.number(),
+  quantidade_atual: z.number(),
+  quantidade_pedida: z.number().optional().nullable(),
+  fornecedor: z.string().optional().nullable(),
+  nf_entrada: z.string().optional().nullable(),
+  previsao_chegada: z.string().optional().nullable(),
+  pedido_compra: z.string().optional().nullable(),
+  data_validade: z.string().optional().nullable(),
+  data_fabricacao: z.string().optional().nullable(),
+  status: z.enum([
+    "aguardando",
+    "em_transito",
+    "recebido",
+    "em_conferencia",
+    "conferido",
+    "divergencia",
+    "cancelado",
+    "quarentena",
+  ]),
+});
 
 export const receivingService = {
   async getRecebimentos(): Promise<RecebimentoItem[]> {
@@ -41,6 +67,8 @@ export const receivingService = {
         data_fabricacao: payload.data_fabricacao,
         status: payload.status || "aguardando",
       };
+
+      LoteInsertSchema.parse(finalPayload);
 
       const { data, error } = await supabase.from("lotes").insert(finalPayload).select().single();
 
