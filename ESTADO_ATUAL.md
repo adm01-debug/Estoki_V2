@@ -49,14 +49,22 @@ Os 6 crons: `db-health-check` @hourly · `produtos-sync-catalogo` \*/30 · `reor
   entrou na `main` pelo PR #495). Medi **215** na `main` e nesta branch; `banco.md` está errado e
   **fora da lista de arquivos desta PR** — até ser corrigido, vale o 215 desta seção.
 
-**Isolamento multi-empresa (etapa 091) — ainda NÃO VERIFICADO.** O inventário **consulta**
-`pg_policies` — é de onde saem as 323 policies (`scripts/inventario/banco.sql:75`), a contagem por
-tabela (`:41`) e a lista vazia de permissivas para `anon` (`:240-249`, a única que grava
-`policyname`). O que ele **não** traz é nome de policy para o resto nem lista de colunas por tabela.
-Por isso as contagens de tabelas com `tenant_id` e `warehouse_id` e a existência da policy
-`tenant_isolation` continuam sem medição: precisam de `information_schema` e de uma consulta nominal a
-`pg_policies`, e esta sessão não teve o MCP `supabase-estoki`. Não confunda com os números acima —
-esses são medidos. O que há de medido no repo continua em `docs/qa/07-PLANO-300-ETAPAS.md`, etapa 091.
+**Isolamento multi-empresa (etapa 091) — medido em 10/12/2026.** Consulta direta a
+`information_schema.columns` e `pg_policies` em produção (`ookjbflsnoefnsixrspc`), via Management API
+`/database/query/read-only` (o MCP `supabase-estoki` continua respondendo 401 "Invalid access token"
+nesta sessão também — mesmo erro de sessões anteriores; o contorno é o mesmo mecanismo de
+`scripts/db-audit/aplicar-pendentes.mjs`, que não depende desse MCP):
+
+- **102 tabelas** em `public` (número sobe com o tempo; a seção de 29/11 abaixo registrava 96).
+- **82 tabelas com coluna `tenant_id`**, **6 com `warehouse_id`**.
+- **342 policies** em `public` (vs. 323 em 29/11 — cresceu com as migrations de SEC/tenant isolation de
+  02/12 e as de F7xx).
+- Postgres **17.11** (mesma versão de 29/11).
+
+Não confunda com `scripts/rls-audit.mjs`, que é **estático** (lê os `.sql` de `supabase/migrations/`,
+não o banco) e reporta números diferentes (150 sem `TO`, 88 sem `WITH CHECK`) porque conta por
+*declaração no arquivo*, não por policy viva — os dois números medem coisas diferentes, nenhum está
+errado.
 
 **Build, typecheck, lint e testes — executados em 02/12/2026 nesta sessão (Node v22.23.5, npm 10.9.9,
 `main` = `d2449c61` + este diff):**

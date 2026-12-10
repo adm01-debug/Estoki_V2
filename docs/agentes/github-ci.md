@@ -50,17 +50,24 @@ Além dos 3 arquivos em `.github/workflows/`, a API lista mais 2 workflows ativo
 PR. Somados aos 2 status da Vercel, "CI vermelha" na PR pode ser qualquer um deles: leia o nome do check
 antes de culpar o seu diff.
 
-`qa.yml` tem um passo final ("Falhar se qualquer verificação crítica quebrou", `qa.yml:162-173` na `main`,
-com os checks em `:167-172`) que
-reavalia os outcomes. **Bloqueiam:** `lint`, `typecheck`, testes unitários, `build`, `rls-audit`,
-`dep-audit`. **São informativos** (rodam, relatam, não barram): `size-limit`, cobertura Zod, `i18n:check`,
-`i18n:hardcoded`, `migrations-todo-check`, E2E smoke, `npm audit`.
+`qa.yml` tem um passo final ("Falhar se qualquer verificação crítica quebrou", `qa.yml:202-217`, relido em
+10/12/2026 — número de linha já mudou algumas vezes, confira no arquivo antes de citar) que reavalia os
+outcomes. **Bloqueiam (11, lista em `AGENTS.md` seção "Qualidade e guardas"):**
+`check-agents-integrity`, `lint`, `typecheck`, testes unitários, `build`, **`size-limit`**, `rls-audit`,
+`i18n:hardcoded`, `deno check`+`deno test` das edge functions, `dep-audit` e E2E smoke
+(`tests/e2e/routes-smoke.spec.ts`). `size-limit` tem `continue-on-error: true` no próprio step, mas o
+gate final lê `steps.size.outcome` (resultado real, não mascarado por `continue-on-error` — só
+`.conclusion` seria) — por isso bloqueia igual aos outros, apesar da aparência de "informativo". Esta
+seção já listou `i18n:hardcoded`/E2E smoke como informativos (errado, custou a reprovação da PR #509) e
+depois `size-limit` como informativo (também errado) — **não repita esse padrão**: confira o bloco
+`qa.yml:207-217` linha por linha antes de classificar um check.
 
-Com a PR que liga o guard de instruções no CI, passam a ser **7** bloqueantes (+ `check-agents-integrity`)
-e o passo vai para `qa.yml:172-184`, com os checks em `:177-183`. Esse guard é a **primeira** linha do
-bloco de propósito: o step `Install` não tem `continue-on-error`, então quando o `npm ci` quebra todos os
-outros ficam `skipped` e o primeiro `fail` do bloco é o único que dispara — se o guard estivesse no fim,
-nunca seria avaliado.
+**São informativos de verdade** (rodam, relatam, não entram no gate final): cobertura Zod, `i18n:check`,
+`migrations-todo-check`, `npm audit`.
+
+`check-agents-integrity` é a **primeira** linha do bloco de propósito: o step `Install` não tem
+`continue-on-error`, então quando o `npm ci` quebra todos os outros ficam `skipped` e o primeiro `fail`
+do bloco é o único que dispara — se o guard estivesse no fim, nunca seria avaliado.
 
 Note a pegadinha: `scripts/migrations-todo-check.mjs` faz `process.exit(1)` por violação, mas **não está
 na lista de gates** — então na prática não barra nada.
