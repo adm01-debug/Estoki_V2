@@ -22,15 +22,17 @@ Ler antes de criar, alterar ou debugar qualquer função em `supabase/functions/
 
 ## `config.toml` — tudo que ele declara
 
-O arquivo tem **58 linhas** e declara `verify_jwt = false` para **14 funções** (`config.toml:18-58`,
-conferido em 02/12/2026 — `grep -B1 'verify_jwt = false' supabase/config.toml | grep -c '^\[functions'`
-devolve 14).
+O arquivo tem **66 linhas** e declara `verify_jwt = false` para **16 funções** (`config.toml:19-66`,
+conferido em 10/12/2026 — `grep -c '^verify_jwt = false$' supabase/config.toml` devolve 16; sobe com o
+tempo, o `grep -B1` que contava blocos `[functions.*]` dava 14/15 e perdia `calculate-kpis`, cujo bloco
+tem uma linha extra antes do `verify_jwt = false`).
 
-As 14, na ordem do arquivo — cada uma com seu próprio bloco `[functions.<nome>]` seguido de
-`verify_jwt = false`: `alert-expiration`, `carrier-track`, `nfe-import`, `previsao-demanda`,
-`produtos-sync`, `reorder-check`, `safety-stock`, `scanner-ocr`, `send-email-alert`, `stock-alert`,
-`webauthn-auth-options`, `webauthn-auth-verify`, `webauthn-register-options` e
-`webauthn-register-verify`. O `project_id` é `ookjbflsnoefnsixrspc` (`config.toml:1`).
+As 16, na ordem do arquivo — cada uma com seu próprio bloco `[functions.<nome>]` seguido (direto ou com
+uma linha extra no meio) de `verify_jwt = false`: `alert-expiration`, `calculate-kpis`, `carrier-track`,
+`nfe-import`, `previsao-demanda`, `produtos-sync`, `mestres-sync`, `reorder-check`, `safety-stock`,
+`scanner-ocr`, `send-email-alert`, `stock-alert`, `webauthn-auth-options`, `webauthn-auth-verify`,
+`webauthn-register-options` e `webauthn-register-verify`. O `project_id` é `ookjbflsnoefnsixrspc`
+(`config.toml:1`).
 **Não copie trecho deste doc para o `config.toml`** — abra o arquivo: perder um bloco liga o JWT da
 plataforma no deploy seguinte e quebra o chamador.
 
