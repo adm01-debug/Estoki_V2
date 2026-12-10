@@ -36,7 +36,7 @@
     "i18n:check": "node scripts/i18n-check.mjs",
     "audit:zod": "node scripts/audit-zod.mjs",
     "clean": "rm -rf dist node_modules/.cache",
-    "db:generate": "supabase gen types typescript --local > src/integrations/supabase/types.ts",
+    "db:generate": "supabase gen types typescript --project-id ookjbflsnoefnsixrspc --schema public > src/integrations/supabase/types.ts",
     "db:migrate:local": "node scripts/db-local.mjs migrate",
     "db:seed:local": "node scripts/db-local.mjs seed",
     "db:reset:local": "node scripts/db-local.mjs reset",
