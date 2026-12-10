@@ -48,6 +48,11 @@ serve(async (req) => {
       .lte("data_validade", thresholdDate.toISOString().slice(0, 10));
     if (error) throw error;
 
+    // F006 (etapa 4): a funcao rodava sem nenhuma nocao de tenant -- o insert em
+    // alertas_historico caia no DEFAULT effective_tenant_id() da coluna, que sob
+    // service_role (sem JWT) nao e' o tenant do produto do lote. Agora o tenant vem
+    // do produto, igual ao padrao ja usado em stock-alert/_shared/alertas.ts.
+
     const expiring = (lotes || []).filter((l) => {
       if (!l.data_validade || l.quantidade_atual <= 0) return false;
       const v = new Date(l.data_validade).setHours(0, 0, 0, 0);
@@ -56,13 +61,13 @@ serve(async (req) => {
 
     // Nomes/SKUs dos produtos (map em memória para evitar embed 1-N)
     const produtoIds = [...new Set(expiring.map((l) => l.produto_id))];
-    const produtos: Record<string, { sku: string; nome: string }> = {};
+    const produtos: Record<string, { sku: string; nome: string; tenant_id: string | null }> = {};
     if (produtoIds.length > 0) {
       const { data: ps } = await supabase
         .from("produtos")
-        .select("id, sku, nome")
+        .select("id, sku, nome, tenant_id")
         .in("id", produtoIds);
-      for (const p of ps || []) produtos[p.id] = { sku: p.sku, nome: p.nome };
+      for (const p of ps || []) produtos[p.id] = { sku: p.sku, nome: p.nome, tenant_id: p.tenant_id ?? null };
     }
 
     // Não duplicar: último alerta ativo por lote na UI canônica (alertas_historico)
@@ -94,6 +99,7 @@ serve(async (req) => {
       return {
         lote_id: l.id,
         produto_id: l.produto_id,
+        tenant_id: prod?.tenant_id ?? null,
         tipo: "vencimento_proximo",
         severidade: severity,
         titulo: `Vencimento próximo: ${prod?.nome ?? "produto"}`,
@@ -112,7 +118,11 @@ serve(async (req) => {
       };
     });
 
-    const toInsert = alerts.filter((a) => lastOpen.get(a.lote_id) == null);
+    // tenant_id nulo fica de fora, igual a stock-alert: sem ele o alerta nasceria no tenant de
+    // effective_tenant_id() do service role, que nao e' o do produto.
+    const toInsert = alerts.filter(
+      (a) => a.tenant_id != null && lastOpen.get(a.lote_id) == null,
+    );
 
     if (toInsert.length > 0) {
       const { error: insErr } = await supabase.from("alertas_historico").insert(
@@ -127,6 +137,7 @@ serve(async (req) => {
         alerts_created: toInsert.length,
         expiring_lots: expiring.length,
         pending_dup: alerts.length - toInsert.length,
+        sem_tenant: alerts.filter((a) => a.tenant_id == null).length,
       }),
       {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
