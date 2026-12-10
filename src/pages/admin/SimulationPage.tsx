@@ -92,10 +92,7 @@ export default function SimulationPage() {
       };
 
       const CONCURRENCY = 20;
-      const jobs = Array.from(
-        { length: plannedTotal },
-        (_, i) => scenarios[i % scenarios.length]
-      );
+      const jobs = Array.from({ length: plannedTotal }, (_, i) => scenarios[i % scenarios.length]);
       const results: Awaited<ReturnType<typeof runOne>>[] = [];
       for (let i = 0; i < jobs.length; i += CONCURRENCY) {
         const batch = jobs.slice(i, i + CONCURRENCY).map(runOne);
