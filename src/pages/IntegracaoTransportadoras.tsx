@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { invokeFn } from "@/lib/edge/invoke";
+import { EdgeHttpError, invokeFn } from "@/lib/edge/invoke";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import {
@@ -104,32 +104,48 @@ export default function IntegracaoTransportadoras() {
     });
 
   const buscarRastreio = async (codigo: string): Promise<Rastreio> => {
-    const data = await invokeFn<
-      { tracking_number: string; carrier: string },
-      {
-        success: boolean;
-        mode: "real" | "indisponivel";
-        motivo?: string;
-        tracking_number: string;
-        current_status: string | null;
-        events: CarrierTrackEvent[];
+    try {
+      const data = await invokeFn<
+        { tracking_number: string; carrier: string },
+        {
+          success: boolean;
+          mode: "real" | "indisponivel";
+          motivo?: string;
+          tracking_number: string;
+          current_status: string | null;
+          events: CarrierTrackEvent[];
+        }
+      >("carrier-track", { tracking_number: codigo, carrier: "auto" });
+
+      if (!data?.success) {
+        throw new Error("Falha ao consultar o rastreio");
       }
-    >("carrier-track", { tracking_number: codigo, carrier: "auto" });
 
-    if (!data?.success) {
-      throw new Error("Falha ao consultar o rastreio");
+      const temRastreioReal = data.mode === "real" && (data.events?.length ?? 0) > 0;
+
+      return {
+        codigo: data.tracking_number || codigo,
+        romaneioId: null,
+        romaneioCode: null,
+        status: temRastreioReal ? (data.current_status ?? "desconhecido") : "sem_rastreio",
+        eventos: converterEventos(data.events || []),
+        temRastreioReal,
+      };
+    } catch (err) {
+      // carrier-track devolve 503 (em vez de 200 com mode:"indisponivel") quando a transportadora
+      // não respondeu de verdade — mesmo caso de hoje, só que agora sem fabricar um status 200.
+      if (err instanceof EdgeHttpError && err.status === 503) {
+        return {
+          codigo,
+          romaneioId: null,
+          romaneioCode: null,
+          status: "sem_rastreio",
+          eventos: [],
+          temRastreioReal: false,
+        };
+      }
+      throw err;
     }
-
-    const temRastreioReal = data.mode === "real" && (data.events?.length ?? 0) > 0;
-
-    return {
-      codigo: data.tracking_number || codigo,
-      romaneioId: null,
-      romaneioCode: null,
-      status: temRastreioReal ? (data.current_status ?? "desconhecido") : "sem_rastreio",
-      eventos: converterEventos(data.events || []),
-      temRastreioReal,
-    };
   };
 
   const rastrear = async () => {

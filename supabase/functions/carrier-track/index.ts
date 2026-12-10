@@ -4,7 +4,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { CarrierTrackSchema } from "../_shared/schemas.ts";
 import { hasCredentials, track as correiosTrack } from "../_shared/correios.ts";
 import { exigirSessao } from "../_shared/auth.ts";
-import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
+import { CODIGOS, corpoValidado, erro, erroInterno } from "../_shared/envelope.ts";
 import { podePersistir, resolverRastreio } from "../_shared/rastreio.ts";
 
 serve(async (req) => {
@@ -33,9 +33,18 @@ serve(async (req) => {
     if (!corpo.ok) return corpo.resposta;
 
     const { tracking_number, carrier } = corpo.data;
+    // Client do usuário (não service_role): shipments tem RLS por tenant
+    // (shipments_update_tenant, tenant_id = effective_tenant_id()) — isso faz o UPDATE abaixo
+    // falhar com 0 linhas afetadas (tratado mais abaixo) em vez de gravar no embarque de outro
+    // tenant quando o tracking_number colide entre tenants.
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+      {
+        global: {
+          headers: { Authorization: req.headers.get("Authorization")! },
+        },
+      },
     );
 
     const rastreio = await resolverRastreio(tracking_number, carrier, {
@@ -56,10 +65,12 @@ serve(async (req) => {
     //    update nunca disparava. Resultado: `tracking_events` e `last_tracking_update` nunca foram
     //    salvos e ninguem soube.
     //
-    // O cliente aqui usa `service_role`, que ignora RLS: um `.eq("tracking_number", ...)` solto
-    // escreveria no embarque de OUTRO tenant que tenha o mesmo codigo. Por isso a busca vem primeiro
-    // e a escrita so acontece quando o codigo identifica UM embarque. Escopo por tenant de verdade
-    // depende do helper da etapa 007 (`_shared/tenant.ts`, que ainda nao existe).
+    // O cliente agora e o do usuario (authenticated, nao mais service_role): a policy
+    // shipments_update_tenant (tenant_id = effective_tenant_id()) faz o UPDATE abaixo afetar 0
+    // linhas se o `tracking_number` colidir com o embarque de OUTRO tenant, tratado como
+    // "a gravacao nao afetou nenhuma linha" mais abaixo. A busca por `.eq("tracking_number", ...)`
+    // ainda enxerga outros tenants (shipments_select_authenticated nao filtra por tenant), por
+    // isso o `.limit(2)`/recusa de ambiguidade abaixo continuam necessarios mesmo com RLS na escrita.
     let persistido = false;
     let persistenciaErro: string | null = null;
 
@@ -102,20 +113,33 @@ serve(async (req) => {
       }
     }
 
-    return new Response(
-      JSON.stringify({
-        success: true,
-        mode: rastreio.modo,
-        motivo: rastreio.motivo,
-        tracking_number,
-        carrier,
-        current_status: rastreio.statusAtual,
-        events: rastreio.eventos,
-        persistido,
-        persistencia_erro: persistenciaErro,
-      }),
-      { headers },
-    );
+    const corpoResposta = {
+      success: true,
+      mode: rastreio.modo,
+      motivo: rastreio.motivo,
+      tracking_number,
+      carrier,
+      current_status: rastreio.statusAtual,
+      events: rastreio.eventos,
+      persistido,
+      persistencia_erro: persistenciaErro,
+    };
+
+    // "indisponivel" nao e mais 200: o chamador precisa saber que a consulta de verdade falhou
+    // (sem credencial ou a transportadora nao respondeu), nao que o codigo foi checado e nao tem
+    // rastreio real. `erro()` ja inclui o corpo do envelope; os campos extras acima tambem viajam
+    // para quem quiser o detalhe sem decidir so pelo status.
+    if (rastreio.modo === "indisponivel") {
+      return erro(
+        req,
+        503,
+        CODIGOS.DEPENDENCY_ERROR,
+        rastreio.motivo ?? "Rastreio indisponível",
+        corpoResposta,
+      );
+    }
+
+    return new Response(JSON.stringify(corpoResposta), { headers });
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     return erroInterno(req, msg, "carrier-track");
