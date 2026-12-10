@@ -1062,6 +1062,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Autorização por papel é opcional por rota (ProtectedRoute.tsx:28) e não foi aplicada a /produtos; a UI não consulta `role` para esconder ações de escrita.
 - **Impacto no negócio:** Operador preenche o formulário inteiro ou monta um CSV de 500 linhas e só no envio recebe 'new row violates row-level security policy for table produtos'. Trabalho perdido e chamado de suporte; o RLS protege o dado, mas a experiência sugere bug do sistema.
 - **Correção sugerida:** Envolver /produtos em <ProtectedRoute allowedRoles={['admin','supervisor']}> em wmsRoutes.tsx:121-131, ou manter leitura livre e esconder os botões de escrita com `role` do useAuth; traduzir o erro 42501 para mensagem de permissão.
+- **Status:** Resolvido na main — a segunda alternativa da correção sugerida: `src/pages/Produtos.tsx:41` define `podeEscrever = role === "admin" || role === "supervisor"` e já gate `BulkImportDialog` (:199), o botão "Novo Produto" (:211) e `onEdit` do `ProdutoDetailDialog` (:344). A rota em `wmsRoutes.tsx:148-155` continua sem `ProtectedRoute` (leitura segue livre, de propósito, igual à primeira alternativa descartada) — consistente, não é mais o achado descrito.
 
 ## F127 — Paginação fixa em 100: card Total conta tudo, grade/busca/filtro/export só os 100 primeiros
 
