@@ -1661,6 +1661,8 @@ export type Database = {
       }
       eventos_triagem: {
         Row: {
+          amostragem: Json | null
+          checklist: Json | null
           created_at: string
           data_fim: string | null
           data_inicio: string
@@ -1670,10 +1672,15 @@ export type Database = {
           observacoes: string | null
           operador_id: string | null
           produto_id: string | null
+          quantidade_aprovada: number | null
+          quantidade_conserto: number | null
+          quantidade_reprovada: number | null
           resultado: string | null
           tenant_id: string
         }
         Insert: {
+          amostragem?: Json | null
+          checklist?: Json | null
           created_at?: string
           data_fim?: string | null
           data_inicio?: string
@@ -1683,10 +1690,15 @@ export type Database = {
           observacoes?: string | null
           operador_id?: string | null
           produto_id?: string | null
+          quantidade_aprovada?: number | null
+          quantidade_conserto?: number | null
+          quantidade_reprovada?: number | null
           resultado?: string | null
           tenant_id?: string
         }
         Update: {
+          amostragem?: Json | null
+          checklist?: Json | null
           created_at?: string
           data_fim?: string | null
           data_inicio?: string
@@ -1696,6 +1708,9 @@ export type Database = {
           observacoes?: string | null
           operador_id?: string | null
           produto_id?: string | null
+          quantidade_aprovada?: number | null
+          quantidade_conserto?: number | null
+          quantidade_reprovada?: number | null
           resultado?: string | null
           tenant_id?: string
         }
@@ -2681,6 +2696,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
           version: number
+          volumes_conferencia: Json | null
           warehouse_id: string | null
         }
         Insert: {
@@ -2705,6 +2721,7 @@ export type Database = {
           tenant_id?: string
           updated_at?: string
           version?: number
+          volumes_conferencia?: Json | null
           warehouse_id?: string | null
         }
         Update: {
@@ -2729,6 +2746,7 @@ export type Database = {
           tenant_id?: string
           updated_at?: string
           version?: number
+          volumes_conferencia?: Json | null
           warehouse_id?: string | null
         }
         Relationships: [
