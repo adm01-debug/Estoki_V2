@@ -38,10 +38,9 @@ export const regraPontoPedidoService = {
 
   /** Upsert pela chave natural: uma regra por produto. */
   async salvar(dados: DadosRegra): Promise<void> {
-    const { error } = await supabase.from("regras_ponto_pedido").upsert(
-      { ...dados, updated_at: new Date().toISOString() },
-      { onConflict: "produto_id" }
-    );
+    const { error } = await supabase
+      .from("regras_ponto_pedido")
+      .upsert({ ...dados, updated_at: new Date().toISOString() }, { onConflict: "produto_id" });
     if (error) throw error;
   },
 

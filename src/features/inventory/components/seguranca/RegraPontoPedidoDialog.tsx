@@ -43,9 +43,13 @@ export function RegraPontoPedidoDialog({ open, onOpenChange, produto, regra, pad
 
   const [ponto, setPonto] = useState(String(padrao.ponto_pedido));
   const [minimo, setMinimo] = useState(String(padrao.estoque_seguranca));
-  const [leadTime, setLeadTime] = useState(regra?.lead_time_dias != null ? String(regra.lead_time_dias) : "");
+  const [leadTime, setLeadTime] = useState(
+    regra?.lead_time_dias != null ? String(regra.lead_time_dias) : ""
+  );
   const [quantidade, setQuantidade] = useState(
-    regra?.quantidade_pedido_sugerida != null ? String(regra.quantidade_pedido_sugerida) : String(padrao.quantidade_sugerida)
+    regra?.quantidade_pedido_sugerida != null
+      ? String(regra.quantidade_pedido_sugerida)
+      : String(padrao.quantidade_sugerida)
   );
   const [fornecedor, setFornecedor] = useState(regra?.fornecedor_preferencial ?? "");
   const [ativo, setAtivo] = useState(regra ? regra.ativo : true);
@@ -174,7 +178,9 @@ export function RegraPontoPedidoDialog({ open, onOpenChange, produto, regra, pad
           <div className="flex items-center justify-between rounded-lg border p-3">
             <div>
               <Label htmlFor="regra-ativa">{t("estoqueSeguranca.campoAtivo")}</Label>
-              <p className="text-sm text-muted-foreground">{t("estoqueSeguranca.campoAtivoAjuda")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("estoqueSeguranca.campoAtivoAjuda")}
+              </p>
             </div>
             <Switch id="regra-ativa" checked={ativo} onCheckedChange={setAtivo} />
           </div>

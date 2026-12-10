@@ -122,7 +122,7 @@ export function TabelaSeguranca({ produtos, regras }: Props) {
         produto={
           emEdicao ? { id: emEdicao.produto_id, sku: emEdicao.sku, nome: emEdicao.nome } : null
         }
-        regra={emEdicao ? regras.get(emEdicao.produto_id) ?? null : null}
+        regra={emEdicao ? (regras.get(emEdicao.produto_id) ?? null) : null}
         padrao={{
           ponto_pedido: emEdicao?.ponto_pedido ?? 0,
           estoque_seguranca: emEdicao?.estoque_seguranca ?? 0,
