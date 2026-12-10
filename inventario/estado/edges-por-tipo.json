@@ -1,16 +1,16 @@
 {
-  "gerado_em": "2026-12-02T03:35:19.575Z",
-  "total": 246,
+  "gerado_em": "2026-12-10T03:14:22.658Z",
+  "total": 250,
   "por_tipo": {
-    "real": 104,
-    "stub": 87,
-    "auth": 15,
-    "indefinido": 40
+    "real": 113,
+    "stub": 80,
+    "auth": 18,
+    "indefinido": 39
   },
-  "com_schema_generico": 65,
-  "com_schema_proprio": 85,
-  "com_envelope_422": 240,
-  "com_envelope_422_publicadas": 98,
+  "com_schema_generico": 59,
+  "com_schema_proprio": 54,
+  "com_envelope_422": 245,
+  "com_envelope_422_publicadas": 100,
   "funcoes": {
     "abc-analysis": {
       "tipo": "real",
@@ -20,7 +20,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 128,
+      "linhas": 143,
       "publicada": true
     },
     "adjust-inventory": {
@@ -31,10 +31,10 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 122,
+      "linhas": 126,
       "publicada": true
     },
-    "agv-dispatch": {
+    "admin-convidar-usuario": {
       "tipo": "real",
       "eco": false,
       "usa_banco": true,
@@ -42,18 +42,29 @@
       "schema_generico": false,
       "schema_proprio": true,
       "envelope": true,
-      "linhas": 155,
+      "linhas": 138,
       "publicada": false
     },
-    "ai-assistant": {
-      "tipo": "indefinido",
+    "agv-dispatch": {
+      "tipo": "real",
       "eco": false,
-      "usa_banco": false,
-      "usa_auth": false,
+      "usa_banco": true,
+      "usa_auth": true,
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 75,
+      "linhas": 175,
+      "publicada": false
+    },
+    "ai-assistant": {
+      "tipo": "auth",
+      "eco": false,
+      "usa_banco": false,
+      "usa_auth": true,
+      "schema_generico": false,
+      "schema_proprio": false,
+      "envelope": true,
+      "linhas": 93,
       "publicada": true
     },
     "ai-classification": {
@@ -62,9 +73,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 128,
+      "linhas": 132,
       "publicada": true
     },
     "ai-classify": {
@@ -75,7 +86,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 38,
+      "linhas": 43,
       "publicada": false
     },
     "ai-completion": {
@@ -86,7 +97,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 36,
+      "linhas": 39,
       "publicada": false
     },
     "ai-embedding": {
@@ -97,7 +108,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 35,
+      "linhas": 38,
       "publicada": true
     },
     "ai-sentiment": {
@@ -106,9 +117,9 @@
       "usa_banco": false,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 127,
+      "linhas": 128,
       "publicada": true
     },
     "ai-summarize": {
@@ -119,7 +130,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 36,
+      "linhas": 40,
       "publicada": true
     },
     "ai-translate": {
@@ -130,7 +141,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 37,
+      "linhas": 41,
       "publicada": true
     },
     "alert-expiration": {
@@ -139,9 +150,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 139,
+      "linhas": 140,
       "publicada": true
     },
     "alert-monitor": {
@@ -161,9 +172,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": false,
+      "schema_proprio": true,
       "envelope": true,
-      "linhas": 81,
+      "linhas": 111,
       "publicada": true
     },
     "alert-productivity": {
@@ -207,7 +218,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 108,
+      "linhas": 107,
       "publicada": true
     },
     "alerta-divergencia-fornecedor": {
@@ -218,7 +229,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 178,
+      "linhas": 257,
       "publicada": true
     },
     "analytics": {
@@ -238,9 +249,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 99,
+      "linhas": 126,
       "publicada": true
     },
     "auth-2fa-setup": {
@@ -249,9 +260,9 @@
       "usa_banco": false,
       "usa_auth": true,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 133,
+      "linhas": 134,
       "publicada": true
     },
     "auth-2fa-verify": {
@@ -260,9 +271,9 @@
       "usa_banco": false,
       "usa_auth": true,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 140,
+      "linhas": 141,
       "publicada": true
     },
     "auth-change-password": {
@@ -271,9 +282,9 @@
       "usa_banco": false,
       "usa_auth": true,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 34,
+      "linhas": 38,
       "publicada": true
     },
     "auth-login": {
@@ -284,7 +295,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 36,
+      "linhas": 41,
       "publicada": true
     },
     "auth-logout": {
@@ -304,9 +315,9 @@
       "usa_banco": false,
       "usa_auth": true,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 32,
+      "linhas": 33,
       "publicada": true
     },
     "auth-register": {
@@ -317,7 +328,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 62,
+      "linhas": 73,
       "publicada": true
     },
     "auth-reset-password": {
@@ -326,31 +337,31 @@
       "usa_banco": false,
       "usa_auth": true,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 35,
+      "linhas": 36,
       "publicada": true
     },
     "auth-session-list": {
-      "tipo": "stub",
-      "eco": true,
-      "usa_banco": false,
+      "tipo": "real",
+      "eco": false,
+      "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 35,
+      "linhas": 84,
       "publicada": true
     },
     "auth-session-revoke": {
-      "tipo": "stub",
-      "eco": true,
-      "usa_banco": false,
-      "usa_auth": false,
+      "tipo": "real",
+      "eco": false,
+      "usa_banco": true,
+      "usa_auth": true,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 35,
+      "linhas": 91,
       "publicada": true
     },
     "auth-social-login": {
@@ -372,7 +383,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 52,
+      "linhas": 56,
       "publicada": true
     },
     "backend-health": {
@@ -383,7 +394,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 190,
+      "linhas": 203,
       "publicada": true
     },
     "backup-database": {
@@ -394,18 +405,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 65,
-      "publicada": true
-    },
-    "batch-import": {
-      "tipo": "real",
-      "eco": false,
-      "usa_banco": true,
-      "usa_auth": false,
-      "schema_generico": false,
-      "schema_proprio": true,
-      "envelope": true,
-      "linhas": 343,
+      "linhas": 146,
       "publicada": true
     },
     "batch-processor": {
@@ -425,9 +425,9 @@
       "usa_banco": true,
       "usa_auth": true,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 109,
+      "linhas": 113,
       "publicada": true
     },
     "broadcast-event": {
@@ -491,9 +491,9 @@
       "usa_banco": false,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 62,
+      "linhas": 63,
       "publicada": true
     },
     "cache-invalidate": {
@@ -515,7 +515,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 54,
+      "linhas": 82,
       "publicada": true
     },
     "calculate-shipping": {
@@ -526,7 +526,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 59,
+      "linhas": 58,
       "publicada": true
     },
     "cancel-order": {
@@ -570,7 +570,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 95,
+      "linhas": 104,
       "publicada": true
     },
     "carrier-quote": {
@@ -590,9 +590,9 @@
       "usa_banco": false,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 85,
+      "linhas": 94,
       "publicada": true
     },
     "carrier-quote-jadlog": {
@@ -601,7 +601,7 @@
       "usa_banco": false,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
       "linhas": 56,
       "publicada": true
@@ -625,7 +625,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 101,
+      "linhas": 148,
       "publicada": true
     },
     "carrier-webhooks": {
@@ -636,8 +636,19 @@
       "schema_generico": false,
       "schema_proprio": true,
       "envelope": true,
-      "linhas": 50,
+      "linhas": 63,
       "publicada": true
+    },
+    "check-permission": {
+      "tipo": "real",
+      "eco": false,
+      "usa_banco": true,
+      "usa_auth": false,
+      "schema_generico": false,
+      "schema_proprio": false,
+      "envelope": true,
+      "linhas": 109,
+      "publicada": false
     },
     "check-reorder": {
       "tipo": "real",
@@ -656,9 +667,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 65,
+      "linhas": 69,
       "publicada": true
     },
     "cleanup-sessions": {
@@ -669,7 +680,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 75,
+      "linhas": 83,
       "publicada": true
     },
     "complete-job": {
@@ -711,9 +722,9 @@
       "usa_banco": false,
       "usa_auth": true,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 40,
+      "linhas": 54,
       "publicada": true
     },
     "create-purchase-order": {
@@ -722,9 +733,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 49,
+      "linhas": 89,
       "publicada": true
     },
     "create-sales-order": {
@@ -735,7 +746,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 103,
+      "linhas": 112,
       "publicada": true
     },
     "create-shipment": {
@@ -750,14 +761,14 @@
       "publicada": false
     },
     "create-subscription": {
-      "tipo": "indefinido",
+      "tipo": "auth",
       "eco": false,
       "usa_banco": false,
-      "usa_auth": false,
+      "usa_auth": true,
       "schema_generico": false,
       "schema_proprio": true,
       "envelope": true,
-      "linhas": 35,
+      "linhas": 43,
       "publicada": false
     },
     "cron-daily": {
@@ -768,7 +779,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 87,
+      "linhas": 108,
       "publicada": false
     },
     "cron-weekly": {
@@ -779,7 +790,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 91,
+      "linhas": 119,
       "publicada": false
     },
     "cte-import": {
@@ -801,7 +812,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 202,
+      "linhas": 210,
       "publicada": true
     },
     "danfe-generate": {
@@ -812,7 +823,7 @@
       "schema_generico": false,
       "schema_proprio": true,
       "envelope": true,
-      "linhas": 102,
+      "linhas": 104,
       "publicada": false
     },
     "dashboard-stats": {
@@ -823,7 +834,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 62,
+      "linhas": 65,
       "publicada": true
     },
     "data-migration": {
@@ -845,7 +856,7 @@
       "schema_generico": false,
       "schema_proprio": true,
       "envelope": true,
-      "linhas": 107,
+      "linhas": 110,
       "publicada": true
     },
     "delete-file": {
@@ -854,9 +865,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 34,
+      "linhas": 35,
       "publicada": false
     },
     "demand-forecast": {
@@ -865,9 +876,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 119,
+      "linhas": 127,
       "publicada": false
     },
     "download-file": {
@@ -887,9 +898,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 108,
+      "linhas": 107,
       "publicada": false
     },
     "expiration-check": {
@@ -941,10 +952,21 @@
       "eco": false,
       "usa_banco": true,
       "usa_auth": false,
-      "schema_generico": true,
+      "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 222,
+      "linhas": 226,
+      "publicada": false
+    },
+    "function-slots": {
+      "tipo": "indefinido",
+      "eco": false,
+      "usa_banco": false,
+      "usa_auth": false,
+      "schema_generico": false,
+      "schema_proprio": false,
+      "envelope": true,
+      "linhas": 49,
       "publicada": false
     },
     "generate-barcode": {
@@ -964,9 +986,9 @@
       "usa_banco": false,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 40,
+      "linhas": 41,
       "publicada": false
     },
     "generate-excel": {
@@ -975,9 +997,9 @@
       "usa_banco": false,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 33,
+      "linhas": 34,
       "publicada": false
     },
     "generate-pdf-report": {
@@ -986,9 +1008,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 64,
+      "linhas": 72,
       "publicada": false
     },
     "generate-pick-list": {
@@ -999,7 +1021,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 153,
+      "linhas": 195,
       "publicada": true
     },
     "generate-putaway-list": {
@@ -1008,9 +1030,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 61,
+      "linhas": 65,
       "publicada": false
     },
     "generate-report": {
@@ -1054,7 +1076,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 57,
+      "linhas": 64,
       "publicada": true
     },
     "health": {
@@ -1065,7 +1087,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 25,
+      "linhas": 27,
       "publicada": true
     },
     "health-check": {
@@ -1075,8 +1097,8 @@
       "usa_auth": false,
       "schema_generico": false,
       "schema_proprio": false,
-      "envelope": false,
-      "linhas": 126,
+      "envelope": true,
+      "linhas": 129,
       "publicada": true
     },
     "import-csv": {
@@ -1131,7 +1153,7 @@
       "schema_generico": false,
       "schema_proprio": true,
       "envelope": true,
-      "linhas": 126,
+      "linhas": 232,
       "publicada": true
     },
     "integration-correios": {
@@ -1142,7 +1164,7 @@
       "schema_generico": false,
       "schema_proprio": true,
       "envelope": true,
-      "linhas": 166,
+      "linhas": 162,
       "publicada": false
     },
     "integration-ecommerce": {
@@ -1175,7 +1197,7 @@
       "schema_generico": false,
       "schema_proprio": true,
       "envelope": true,
-      "linhas": 122,
+      "linhas": 160,
       "publicada": true
     },
     "integration-marketplace": {
@@ -1197,7 +1219,7 @@
       "schema_generico": false,
       "schema_proprio": true,
       "envelope": true,
-      "linhas": 146,
+      "linhas": 190,
       "publicada": true
     },
     "integration-rappi": {
@@ -1208,7 +1230,7 @@
       "schema_generico": false,
       "schema_proprio": true,
       "envelope": true,
-      "linhas": 136,
+      "linhas": 185,
       "publicada": true
     },
     "integration-sap": {
@@ -1217,9 +1239,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 150,
+      "linhas": 188,
       "publicada": true
     },
     "integration-totvs": {
@@ -1228,9 +1250,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 166,
+      "linhas": 201,
       "publicada": true
     },
     "inventory-batch-adjust": {
@@ -1285,7 +1307,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 115,
+      "linhas": 124,
       "publicada": true
     },
     "inventory-snapshot": {
@@ -1338,9 +1360,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 92,
+      "linhas": 87,
       "publicada": false
     },
     "kpi-calculator": {
@@ -1382,9 +1404,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 108,
+      "linhas": 109,
       "publicada": true
     },
     "merge-pdfs": {
@@ -1395,7 +1417,18 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 158,
+      "linhas": 156,
+      "publicada": false
+    },
+    "mestres-sync": {
+      "tipo": "real",
+      "eco": false,
+      "usa_banco": true,
+      "usa_auth": false,
+      "schema_generico": false,
+      "schema_proprio": false,
+      "envelope": true,
+      "linhas": 559,
       "publicada": false
     },
     "metrics": {
@@ -1406,7 +1439,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 213,
+      "linhas": 232,
       "publicada": false
     },
     "nfe-cancel": {
@@ -1450,7 +1483,7 @@
       "schema_generico": false,
       "schema_proprio": true,
       "envelope": true,
-      "linhas": 128,
+      "linhas": 130,
       "publicada": true
     },
     "nfe-manifest": {
@@ -1472,7 +1505,7 @@
       "schema_generico": false,
       "schema_proprio": true,
       "envelope": true,
-      "linhas": 116,
+      "linhas": 123,
       "publicada": false
     },
     "nfe-validate": {
@@ -1483,7 +1516,7 @@
       "schema_generico": false,
       "schema_proprio": true,
       "envelope": true,
-      "linhas": 97,
+      "linhas": 140,
       "publicada": false
     },
     "notification-email": {
@@ -1494,7 +1527,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 69,
+      "linhas": 74,
       "publicada": false
     },
     "notification-push": {
@@ -1538,7 +1571,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 187,
+      "linhas": 194,
       "publicada": true
     },
     "notify-slack": {
@@ -1549,7 +1582,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 72,
+      "linhas": 78,
       "publicada": false
     },
     "notify-user": {
@@ -1615,7 +1648,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 111,
+      "linhas": 145,
       "publicada": true
     },
     "parse-excel": {
@@ -1646,9 +1679,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 90,
+      "linhas": 91,
       "publicada": false
     },
     "picking-assign": {
@@ -1659,7 +1692,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 166,
+      "linhas": 235,
       "publicada": true
     },
     "picking-batch": {
@@ -1674,14 +1707,14 @@
       "publicada": false
     },
     "picking-cancel": {
-      "tipo": "stub",
-      "eco": true,
-      "usa_banco": false,
+      "tipo": "real",
+      "eco": false,
+      "usa_banco": true,
       "usa_auth": false,
-      "schema_generico": true,
+      "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 35,
+      "linhas": 34,
       "publicada": false
     },
     "picking-confirm": {
@@ -1692,7 +1725,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 189,
+      "linhas": 200,
       "publicada": true
     },
     "picking-optimize": {
@@ -1703,18 +1736,18 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 142,
+      "linhas": 177,
       "publicada": true
     },
     "picking-skip": {
-      "tipo": "stub",
-      "eco": true,
-      "usa_banco": false,
+      "tipo": "real",
+      "eco": false,
+      "usa_banco": true,
       "usa_auth": false,
-      "schema_generico": true,
+      "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 35,
+      "linhas": 34,
       "publicada": false
     },
     "picking-split": {
@@ -1734,9 +1767,9 @@
       "usa_banco": true,
       "usa_auth": true,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 121,
+      "linhas": 127,
       "publicada": false
     },
     "previsao-demanda": {
@@ -1747,7 +1780,7 @@
       "schema_generico": false,
       "schema_proprio": true,
       "envelope": true,
-      "linhas": 258,
+      "linhas": 264,
       "publicada": true
     },
     "print-label": {
@@ -1758,7 +1791,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 114,
+      "linhas": 119,
       "publicada": true
     },
     "process-queue": {
@@ -1791,7 +1824,7 @@
       "schema_generico": false,
       "schema_proprio": true,
       "envelope": true,
-      "linhas": 347,
+      "linhas": 384,
       "publicada": true
     },
     "push-notification": {
@@ -1839,14 +1872,14 @@
       "publicada": false
     },
     "queue-process": {
-      "tipo": "real",
+      "tipo": "indefinido",
       "eco": false,
-      "usa_banco": true,
+      "usa_banco": false,
       "usa_auth": false,
       "schema_generico": true,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 109,
+      "linhas": 48,
       "publicada": false
     },
     "queue-retry": {
@@ -1857,7 +1890,7 @@
       "schema_generico": true,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 84,
+      "linhas": 96,
       "publicada": false
     },
     "rate-limit": {
@@ -1912,7 +1945,7 @@
       "schema_generico": true,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 115,
+      "linhas": 161,
       "publicada": false
     },
     "receiving-create": {
@@ -1923,18 +1956,18 @@
       "schema_generico": true,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 110,
+      "linhas": 112,
       "publicada": false
     },
     "receiving-inspect": {
-      "tipo": "stub",
-      "eco": true,
-      "usa_banco": false,
+      "tipo": "real",
+      "eco": false,
+      "usa_banco": true,
       "usa_auth": false,
-      "schema_generico": true,
+      "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 35,
+      "linhas": 33,
       "publicada": false
     },
     "receiving-putaway": {
@@ -1945,7 +1978,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 188,
+      "linhas": 208,
       "publicada": true
     },
     "receiving-reject": {
@@ -1970,6 +2003,17 @@
       "linhas": 35,
       "publicada": false
     },
+    "relatorios-agendados-enviar": {
+      "tipo": "real",
+      "eco": false,
+      "usa_banco": true,
+      "usa_auth": false,
+      "schema_generico": false,
+      "schema_proprio": false,
+      "envelope": true,
+      "linhas": 223,
+      "publicada": true
+    },
     "release-stock": {
       "tipo": "stub",
       "eco": true,
@@ -1989,7 +2033,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 72,
+      "linhas": 111,
       "publicada": true
     },
     "reorder-suggestions": {
@@ -2000,7 +2044,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 46,
+      "linhas": 47,
       "publicada": false
     },
     "report-custom": {
@@ -2011,7 +2055,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 55,
+      "linhas": 59,
       "publicada": false
     },
     "report-daily": {
@@ -2022,8 +2066,8 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 56,
-      "publicada": false
+      "linhas": 60,
+      "publicada": true
     },
     "report-export-excel": {
       "tipo": "indefinido",
@@ -2033,7 +2077,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 55,
+      "linhas": 59,
       "publicada": false
     },
     "report-export-pdf": {
@@ -2044,7 +2088,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 55,
+      "linhas": 59,
       "publicada": false
     },
     "report-inventory": {
@@ -2055,7 +2099,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 56,
+      "linhas": 60,
       "publicada": false
     },
     "report-inventory-accuracy": {
@@ -2066,7 +2110,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 52,
+      "linhas": 56,
       "publicada": false
     },
     "report-monthly": {
@@ -2077,7 +2121,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 56,
+      "linhas": 60,
       "publicada": false
     },
     "report-picking-performance": {
@@ -2088,7 +2132,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 52,
+      "linhas": 56,
       "publicada": false
     },
     "report-receiving": {
@@ -2099,7 +2143,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 52,
+      "linhas": 56,
       "publicada": false
     },
     "report-shipping": {
@@ -2110,7 +2154,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 52,
+      "linhas": 56,
       "publicada": false
     },
     "report-supplier-performance": {
@@ -2121,7 +2165,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 52,
+      "linhas": 56,
       "publicada": false
     },
     "report-turnover": {
@@ -2132,7 +2176,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 52,
+      "linhas": 56,
       "publicada": false
     },
     "report-valuation": {
@@ -2143,7 +2187,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 47,
+      "linhas": 46,
       "publicada": false
     },
     "report-weekly": {
@@ -2154,7 +2198,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 56,
+      "linhas": 60,
       "publicada": false
     },
     "reports": {
@@ -2165,7 +2209,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 750,
+      "linhas": 771,
       "publicada": true
     },
     "reserve-stock": {
@@ -2180,14 +2224,14 @@
       "publicada": false
     },
     "return-order": {
-      "tipo": "stub",
-      "eco": true,
-      "usa_banco": false,
+      "tipo": "real",
+      "eco": false,
+      "usa_banco": true,
       "usa_auth": false,
-      "schema_generico": true,
+      "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 35,
+      "linhas": 52,
       "publicada": false
     },
     "safety-stock": {
@@ -2198,7 +2242,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 118,
+      "linhas": 126,
       "publicada": true
     },
     "scan-barcode": {
@@ -2213,14 +2257,14 @@
       "publicada": false
     },
     "scanner-ocr": {
-      "tipo": "indefinido",
+      "tipo": "auth",
       "eco": false,
       "usa_banco": false,
-      "usa_auth": false,
+      "usa_auth": true,
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 108,
+      "linhas": 146,
       "publicada": true
     },
     "schedule-task": {
@@ -2330,7 +2374,7 @@
       "schema_generico": false,
       "schema_proprio": true,
       "envelope": true,
-      "linhas": 71,
+      "linhas": 75,
       "publicada": true
     },
     "send-push": {
@@ -2385,7 +2429,7 @@
       "schema_generico": true,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 95,
+      "linhas": 97,
       "publicada": false
     },
     "shipping-manifest": {
@@ -2396,7 +2440,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 101,
+      "linhas": 115,
       "publicada": true
     },
     "shipping-pod": {
@@ -2429,7 +2473,7 @@
       "schema_generico": true,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 36,
+      "linhas": 62,
       "publicada": false
     },
     "simulation-test": {
@@ -2440,7 +2484,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 192,
+      "linhas": 214,
       "publicada": false
     },
     "stock-alert": {
@@ -2451,7 +2495,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 78,
+      "linhas": 90,
       "publicada": true
     },
     "stock-movement": {
@@ -2462,7 +2506,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 308,
+      "linhas": 325,
       "publicada": true
     },
     "stripe-webhook": {
@@ -2473,7 +2517,7 @@
       "schema_generico": true,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 36,
+      "linhas": 53,
       "publicada": false
     },
     "sync-external-api": {
@@ -2517,7 +2561,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 104,
+      "linhas": 110,
       "publicada": true
     },
     "upload-file": {
@@ -2539,7 +2583,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 87,
+      "linhas": 94,
       "publicada": true
     },
     "upload-multiple": {
@@ -2587,14 +2631,14 @@
       "publicada": false
     },
     "wave-cancel": {
-      "tipo": "stub",
-      "eco": true,
-      "usa_banco": false,
+      "tipo": "real",
+      "eco": false,
+      "usa_banco": true,
       "usa_auth": false,
-      "schema_generico": true,
+      "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 35,
+      "linhas": 31,
       "publicada": false
     },
     "wave-merge": {
@@ -2614,9 +2658,9 @@
       "usa_banco": true,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": true,
+      "schema_proprio": false,
       "envelope": true,
-      "linhas": 115,
+      "linhas": 136,
       "publicada": false
     },
     "wave-planning": {
@@ -2627,7 +2671,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 119,
+      "linhas": 128,
       "publicada": true
     },
     "wave-release": {
@@ -2638,7 +2682,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 96,
+      "linhas": 109,
       "publicada": true
     },
     "wave-split": {
@@ -2660,7 +2704,7 @@
       "schema_generico": true,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 112,
+      "linhas": 118,
       "publicada": true
     },
     "webauthn-auth-verify": {
@@ -2671,7 +2715,7 @@
       "schema_generico": true,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 132,
+      "linhas": 133,
       "publicada": true
     },
     "webauthn-register-options": {
@@ -2682,7 +2726,7 @@
       "schema_generico": true,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 83,
+      "linhas": 84,
       "publicada": true
     },
     "webauthn-register-verify": {
@@ -2693,7 +2737,7 @@
       "schema_generico": true,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 136,
+      "linhas": 140,
       "publicada": true
     },
     "webhook-handler": {
@@ -2702,9 +2746,9 @@
       "usa_banco": true,
       "usa_auth": true,
       "schema_generico": false,
-      "schema_proprio": false,
+      "schema_proprio": true,
       "envelope": true,
-      "linhas": 74,
+      "linhas": 107,
       "publicada": false
     },
     "webhook-receiver": {
@@ -2715,7 +2759,7 @@
       "schema_generico": true,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 36,
+      "linhas": 62,
       "publicada": false
     }
   }
