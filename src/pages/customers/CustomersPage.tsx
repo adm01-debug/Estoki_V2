@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
@@ -31,6 +32,8 @@ import {
   Eye,
   RotateCcw,
   AlertCircle,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -47,6 +50,8 @@ type Cliente = {
   ativo: boolean;
 };
 
+const PAGE_SIZE = 24;
+
 const FORM_VAZIO = {
   nome: "",
   cpf_cnpj: "",
@@ -59,6 +64,7 @@ const FORM_VAZIO = {
 };
 
 export default function CustomersPage() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<Cliente | null>(null);
@@ -67,21 +73,37 @@ export default function CustomersPage() {
   const [confirmando, setConfirmando] = useState<Cliente | null>(null);
   const [erros, setErros] = useState<Record<string, string>>({});
   const [form, setForm] = useState(FORM_VAZIO);
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, showInativos]);
 
   const {
-    data: clientes = [],
+    data: resultado,
     isLoading,
     isError,
+    isFetching,
     error,
     refetch,
   } = useQuery({
-    queryKey: ["clientes"],
+    queryKey: ["clientes", { page, search, showInativos }],
     queryFn: async () => {
-      const { data, error } = await supabase.from("clientes").select("*").order("nome");
+      let query = supabase.from("clientes").select("*", { count: "exact" });
+      if (!showInativos) query = query.eq("ativo", true);
+      const termo = search.trim();
+      if (termo) query = query.or(`nome.ilike.%${termo}%,cpf_cnpj.ilike.%${termo}%`);
+
+      const from = (page - 1) * PAGE_SIZE;
+      const { data, error, count } = await query.order("nome").range(from, from + PAGE_SIZE - 1);
       if (error) throw error;
-      return data as Cliente[];
+      return { itens: (data ?? []) as Cliente[], total: count ?? 0 };
     },
   });
+
+  const clientes = resultado?.itens ?? [];
+  const total = resultado?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const save = useMutation({
     mutationFn: async (payload: typeof FORM_VAZIO) => {
@@ -139,13 +161,6 @@ export default function CustomersPage() {
     },
     onError: (e: Error) => toast.error(e.message),
   });
-
-  const termo = search.toLowerCase();
-  const filtered = clientes.filter(
-    (c) =>
-      (showInativos || c.ativo) &&
-      (c.nome.toLowerCase().includes(termo) || (c.cpf_cnpj || "").includes(search))
-  );
 
   const openEdit = (c: Cliente) => {
     setEditing(c);
@@ -324,7 +339,7 @@ export default function CustomersPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((c) => (
+          {clientes.map((c) => (
             <Card key={c.id} className={c.ativo ? undefined : "opacity-60"}>
               <CardContent className="p-4">
                 <div className="mb-2 flex items-start justify-between">
@@ -398,11 +413,39 @@ export default function CustomersPage() {
               </CardContent>
             </Card>
           ))}
-          {filtered.length === 0 && (
+          {clientes.length === 0 && (
             <p className="col-span-full py-8 text-center text-muted-foreground">
               Nenhum cliente encontrado
             </p>
           )}
+        </div>
+      )}
+
+      {!isLoading && !isError && totalPages > 1 && (
+        <div className="flex items-center justify-between gap-2 pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={page <= 1 || isFetching}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            <ChevronLeft className="mr-1 h-4 w-4" />
+            {t("common.previous")}
+          </Button>
+          <span className="text-xs text-muted-foreground">
+            {t("clientes.pagina", { atual: page, total: totalPages })}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={page >= totalPages || isFetching}
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          >
+            {t("common.next")}
+            <ChevronRight className="ml-1 h-4 w-4" />
+          </Button>
         </div>
       )}
 

@@ -12,12 +12,14 @@ serve(async (req) => {
   const recusaSemSessao = await exigirSessaoOuCron(req);
   if (recusaSemSessao) return recusaSemSessao;
 
-  try {
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+  let resumoLog: Record<string, unknown> = {};
+  let erroLog: string | undefined;
 
+  try {
     // Estoque real: produtos (PT) + soma das quantidades em estoque_posicao
     // `.limit(500)` e teto de seguranca: sem ele a funcao carregava o catalogo inteiro
     // (20.860 produtos) numa unica resposta. Cobre so parte do catalogo por execucao —
@@ -44,12 +46,15 @@ serve(async (req) => {
     const alerts = montarAlertas(withStock, config);
     const outOfStock = withStock.filter((p) => p.estoque_atual === 0);
 
-    // Não duplicar: último alerta ativo por produto+tipo na UI canônica (alertas_historico)
+    // Não duplicar: último alerta ativo OU reconhecido por produto+tipo (alertas_historico).
+    // F082: filtrar só "ativo" fazia reconhecer um alerta virar o próprio gatilho da duplicata
+    // na rodada seguinte — operador trabalha a fila, reconhece, e no dia seguinte o mesmo
+    // alerta volta. "Resolvido"/"ignorado" continuam fora: aí sim é intencional gerar de novo.
     const { data: pending } = await supabase
       .from("alertas_historico")
       .select("produto_id, tipo, created_at")
       .in("tipo", ["estoque_minimo", "ponto_pedido", "estoque_maximo"])
-      .eq("status", "ativo")
+      .in("status", ["ativo", "reconhecido"])
       .order("created_at", { ascending: false })
       .limit(500);
     const lastOpen = new Map();
@@ -70,6 +75,8 @@ serve(async (req) => {
       if (insErr) throw insErr;
     }
 
+    resumoLog = { produtos_avaliados: withStock.length, alertas_criados: toInsert.length };
+
     return new Response(
       JSON.stringify({
         success: true,
@@ -83,7 +90,21 @@ serve(async (req) => {
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error) {
-    const msg = error instanceof Error ? error.message : "Unknown error";
-    return semValidacao(req, {}, msg);
+    erroLog = error instanceof Error ? error.message : "Unknown error";
+    return semValidacao(req, {}, erroLog);
+  } finally {
+    // Etapa 156: cron HTTP sob service_role, sem JWT — tenant_id da rodada fica NULL
+    // (ver supabase/migrations/20261210090000). Best-effort: log nao pode quebrar o cron.
+    try {
+      await supabase.from("integration_logs").insert({
+        integration: "stock-alert",
+        action: "run",
+        request: { action: "run" },
+        response: erroLog ? { ok: false, error: erroLog } : { ok: true, ...resumoLog },
+        status: erroLog ? "error" : "success",
+      });
+    } catch {
+      // intencional: log é best-effort
+    }
   }
 });

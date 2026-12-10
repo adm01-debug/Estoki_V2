@@ -1627,6 +1627,36 @@ const PENDENCIAS = [
     ],
   },
   {
+    // triagem_reprovacoes nasceu depois do endurecimento em bloco (20261127090000) e escapou dele:
+    // tenant_id NOT NULL + predicado tenant_isolation sem "is null". Mesmas duas pernas de
+    // PRODUCTS_ISOLADO_POR_TENANT (coluna sozinha nao isola, policy sozinha reprova a varredura
+    // de TENANT_NOT_NULL se a coluna continuar nullable).
+    arquivo: "20261210020000_SEC_triagem_reprovacoes_tenant_isolation_endurecer.sql",
+    nome: "triagem_reprovacoes_tenant_isolation_endurecer",
+    aplicado:
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'triagem_reprovacoes' and column_name = 'tenant_id' and is_nullable = 'NO') " +
+      "and exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'triagem_reprovacoes' and policyname = 'tenant_isolation' " +
+      "and qual not ilike '%is null%')",
+    dependencias: [
+      ["public.triagem_reprovacoes", "to_regclass('public.triagem_reprovacoes') is not null"],
+    ],
+  },
+  {
+    // aberto_por ganha DEFAULT auth.uid(); useTrocasDevolucoes.ts nunca envia esse campo, entao o
+    // insert da tela passa a preenche-lo so com o DEFAULT do banco.
+    arquivo: "20261210021000_FIX_trocas_devolucoes_aberto_por_default.sql",
+    nome: "trocas_devolucoes_aberto_por_default",
+    aplicado:
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'trocas_devolucoes' and column_name = 'aberto_por' " +
+      "and column_default ilike '%auth.uid%')",
+    dependencias: [
+      ["public.trocas_devolucoes", "to_regclass('public.trocas_devolucoes') is not null"],
+    ],
+  },
+  {
     // "Operators can insert and update own counts" (20260317222353) so cobria UPDATE, apesar do
     // nome -- useInventarioCiclico passou a fazer INSERT quando a posicao nao tinha contagem
     // previa (etapa 168) e um operador comum recebia erro de permissao. Prova: a policy de
@@ -1681,6 +1711,20 @@ const PENDENCIAS = [
       "join pg_roles r on r.oid = a.grantee and r.rolname = 'authenticated' " +
       "where a.privilege_type in ('TRUNCATE','TRIGGER','REFERENCES')))",
     dependencias: [["public.webhook_events", "to_regclass('public.webhook_events') is not null"]],
+  },
+  {
+    // Etapa 156: reorder-check/stock-alert/alert-expiration rodam sob service_role (sem JWT) e
+    // integration_logs.tenant_id era NOT NULL DEFAULT effective_tenant_id(), que sob service_role
+    // sempre retorna NULL -- todo INSERT desses crons falhava com 23502 e era engolido por um
+    // catch best-effort. Prova: a coluna aceita NULL.
+    arquivo: "20261210090000_FIX_integration_logs_tenant_id_nullable.sql",
+    nome: "integration_logs_tenant_id_nullable",
+    aplicado:
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'integration_logs' and column_name = 'tenant_id' and is_nullable = 'YES')",
+    dependencias: [
+      ["public.integration_logs", "to_regclass('public.integration_logs') is not null"],
+    ],
   },
 ];
 

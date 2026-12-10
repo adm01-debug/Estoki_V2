@@ -11,11 +11,14 @@ serve(async (req) => {
   const recusaSemSessao = await exigirSessaoOuCron(req);
   if (recusaSemSessao) return recusaSemSessao;
 
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+  let resumoLog: Record<string, unknown> = {};
+  let erroLog: string | undefined;
+
   try {
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
 
     // Buscar produtos abaixo do ponto de reposição
     const { data: suppliers, error: erroSuppliers } = await supabase
@@ -60,6 +63,10 @@ serve(async (req) => {
           product_id: p.id,
           product_name: p.name,
           sku: p.sku,
+          // F006 (etapa 4): tenant do PRODUTO, nao um default unico para todas as
+          // sugestoes. Produto sem tenant_id fica fora (ver filtro abaixo) em vez de
+          // herdar o tenant padrao e aparecer na unidade errada.
+          tenant_id: p.tenant_id ?? null,
           current_stock: p.current_stock,
           reorder_point: p.reorder_point,
           suggested_quantity: Math.max(suggestedQty, p.min_order_qty || 1),
@@ -72,24 +79,15 @@ serve(async (req) => {
       ];
     });
 
+    const comTenant = suggestions.filter((s) => s.tenant_id != null);
+
     // Salvar sugestões
-    if (suggestions.length > 0) {
-      // O cron roda com service_role, sem JWT: o DEFAULT `effective_tenant_id()` da
-      // coluna volta NULL, e com tenant_id NULL o `onConflict: tenant_id,product_id`
-      // nunca casa a linha existente. Resultado medido: toda execucao criava uma
-      // sugestao `pending` nova e sem tenant para o mesmo produto, duplicando a que
-      // ja estava decidida e ficando fora de qualquer policy por tenant.
-      // Com um tenant unico, o alvo e o tenant padrao. Multi-tenant de verdade exige
-      // varrer `tenants` e gerar sugestao por tenant — ainda nao feito.
-      const { data: tenantPadrao, error: erroTenant } = await supabase.rpc("default_tenant_id");
-      if (erroTenant) throw erroTenant;
-      if (!tenantPadrao) throw new Error("Nenhum tenant padrão configurado para gravar as sugestões");
+    if (comTenant.length > 0) {
       // F051: supabase-js devolve { error } em vez de lancar; sem esta checagem a
       // funcao respondia success:true com sugestoes que nunca foram gravadas.
       const { error: erroUpsert } = await supabase.from("reorder_suggestions").upsert(
-        suggestions.map((s) => ({
+        comTenant.map((s) => ({
           ...s,
-          tenant_id: tenantPadrao,
           status: "pending",
           created_at: new Date().toISOString(),
         })),
@@ -101,10 +99,32 @@ serve(async (req) => {
       if (erroUpsert) throw erroUpsert;
     }
 
-    return new Response(JSON.stringify({ success: true, suggestions }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    resumoLog = { produtos_abaixo_ponto: belowReorder.length, sugestoes_gravadas: comTenant.length };
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        suggestions: comTenant,
+        sem_tenant: suggestions.length - comTenant.length,
+      }),
+      { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
+    );
   } catch (error) {
-    return semValidacao(req, {}, error instanceof Error ? error.message : String(error));
+    erroLog = error instanceof Error ? error.message : String(error);
+    return semValidacao(req, {}, erroLog);
+  } finally {
+    // Etapa 156: cron HTTP sob service_role, sem JWT — tenant_id da rodada fica NULL
+    // (ver supabase/migrations/20261210090000). Best-effort: log nao pode quebrar o cron.
+    try {
+      await supabase.from("integration_logs").insert({
+        integration: "reorder-check",
+        action: "run",
+        request: { action: "run" },
+        response: erroLog ? { ok: false, error: erroLog } : { ok: true, ...resumoLog },
+        status: erroLog ? "error" : "success",
+      });
+    } catch {
+      // intencional: log é best-effort
+    }
   }
 });

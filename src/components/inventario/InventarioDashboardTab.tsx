@@ -49,7 +49,7 @@ export function InventarioDashboardTab({ ciclos }: InventarioDashboardTabProps) 
   const dadosAcuracidade = useMemo(
     () =>
       ciclos
-        .filter((c) => c.status === "concluido" && c.acuracidade !== null)
+        .filter((c) => c.status === "concluido" && c.acuracidade !== undefined)
         .slice(0, 5)
         .map((c) => ({ nome: c.nome.substring(0, 15) + "...", acuracidade: c.acuracidade || 0 })),
     [ciclos]

@@ -353,7 +353,8 @@
     "pedidosParadosCriados": "{{count}} stalled order alerts created",
     "pedidosParadosCriadosDescricao": "Orders over {{horas}}h: {{parados}} · Already alerted: {{jaAlertados}}",
     "pedidosParadosErro": "Could not check stalled orders",
-    "verPedido": "View order"
+    "verPedido": "View order",
+    "ignorar": "Dismiss"
   },
   "cobrancas": {
     "titulo": "Charges",
@@ -482,7 +483,9 @@
     "expandirSidebar": "Expand side menu",
     "recolherSidebar": "Collapse side menu",
     "filialEmUso": "Branch in use",
-    "filial": "Branch"
+    "filial": "Branch",
+    "tenantEmUso": "Tenant in use",
+    "tenant": "Tenant"
   },
   "navegacao": {
     "voltar": "Back",
@@ -1115,5 +1118,8 @@
     "repescagem": "Re-inspection {{n}}",
     "repescagemAberta": "Re-inspection opened",
     "repescagemFalhou": "Could not open the re-inspection"
+  },
+  "clientes": {
+    "pagina": "Page {{atual}} of {{total}}"
   }
 }

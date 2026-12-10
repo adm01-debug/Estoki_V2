@@ -89,7 +89,8 @@ export function useTrocasDevolucoes() {
       const { data, error: fetchError } = await supabase
         .from("trocas_devolucoes")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500);
 
       if (fetchError) throw fetchError;
 

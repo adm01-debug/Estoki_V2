@@ -35,7 +35,15 @@ de forma estranha.
 **Consequência prática:** nada no GitHub impede um push direto em `main` nem um merge com CI vermelha.
 A disciplina é inteiramente das regras do `AGENTS.md`. Não trate "o merge passou" como "o CI aprovou".
 
-## Workflows — 3 arquivos (a API lista 5)
+## Workflows — 19 arquivos em `.github/workflows/` (medido 10/12/2026, era o F166/docs/qa/03-ACHADOS.md — confira com `ls .github/workflows/`, a contagem já subiu 2x desde que o achado foi escrito)
+
+Só os 3 abaixo (`ci.yml`, `qa.yml`, `cd.yml`) têm tabela de gatilho/comportamento detalhada aqui — são
+os que decidem se a PR passa ou a produção sobe. Os outros 16 existem e correm, mas não estão
+documentados em detalhe neste arquivo (lacuna aberta, não decisão): `automation-local.yml`,
+`branch-hygiene-audit.yml`, `contexto.yml`, `db-manifesto.yml`, `dependency-review.yml`,
+`deploy-functions.yml`, `diag-producao.yml`, `e2e-real.yml`, `edges-env.yml`,
+`edges-guarda-cron.yml`, `edges-obsoletas.yml`, `edges-produtos-sync.yml`, `inventario-estado.yml`,
+`migrations-producao.yml`, `notifica-falha-main.yml`, `tipos-supabase.yml`.
 
 | Arquivo                                | Gatilho                                | O que faz                                                                                                                                                                                                                                                                                      |
 | -------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -45,7 +53,7 @@ A disciplina é inteiramente das regras do `AGENTS.md`. Não trate "o merge pass
 
 ### Quais checks realmente barram a PR
 
-Além dos 3 arquivos em `.github/workflows/`, a API lista mais 2 workflows ativos e dinâmicos —
+Além dos 19 arquivos em `.github/workflows/`, a API lista mais 2 workflows ativos e dinâmicos —
 `Dependabot Updates` e `Copilot` (`dynamic/agents/copilot-pull-request-reviewer`) — que produzem check em
 PR. Somados aos 2 status da Vercel, "CI vermelha" na PR pode ser qualquer um deles: leia o nome do check
 antes de culpar o seu diff.

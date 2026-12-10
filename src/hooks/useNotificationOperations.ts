@@ -4,6 +4,7 @@ import { logger } from "@/utils/logger";
 import { Notification } from "@/types/notifications";
 import { mapSeveridade, getTipoSeveridade } from "@/components/notification/notificationHelpers";
 import { useFilialAtual } from "@/contexts/TenantContext";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export function useNotificationOperations(user: { id: string } | null) {
   const filialAtual = useFilialAtual();
@@ -103,20 +104,24 @@ export function useNotificationOperations(user: { id: string } | null) {
 
       if (!id.startsWith("tarefa-") && !id.startsWith("lote-")) {
         try {
-          const { error: notifError } = await supabase
+          const resultadoNotif = await supabase
             .from("notificacoes")
             .update({ lida: true, data_leitura: new Date().toISOString() })
-            .eq("id", id);
+            .eq("id", id)
+            .select("id");
 
-          if (notifError) {
-            await supabase
+          if (resultadoNotif.error || !resultadoNotif.data || resultadoNotif.data.length === 0) {
+            const resultadoAlerta = await supabase
               .from("alertas_historico")
               .update({
                 status: "reconhecido",
                 data_reconhecimento: new Date().toISOString(),
                 reconhecido_por: user.id,
               })
-              .eq("id", id);
+              .eq("id", id)
+              .select("id");
+
+            exigirLinhaAfetada(resultadoAlerta, "marcar a notificação como lida");
           }
         } catch (err) {
           // Antes o erro morria aqui e o contexto seguia marcando a notificacao como
@@ -152,6 +157,7 @@ export function useNotificationOperations(user: { id: string } | null) {
               reconhecido_por: user.id,
             })
             .in("id", alertaIds)
+            .select("id")
         );
       }
 
@@ -161,6 +167,7 @@ export function useNotificationOperations(user: { id: string } | null) {
             .from("notificacoes")
             .update({ lida: true, data_leitura: new Date().toISOString() })
             .in("id", notifIds)
+            .select("id")
         );
       }
 
@@ -168,10 +175,12 @@ export function useNotificationOperations(user: { id: string } | null) {
         try {
           // `supabase.from().update()` NAO rejeita: devolve `{ error }`. Um
           // `Promise.all` sobre essas promessas sempre resolvia, entao o catch abaixo
-          // nunca disparava. Agora cada resultado e inspecionado.
+          // nunca disparava. Agora cada resultado e inspecionado, incluindo RLS que
+          // bloqueia o UPDATE sem erro (0 linhas afetadas) via `exigirLinhaAfetada`.
           const resultados = await Promise.all(promises);
-          const falha = resultados.find((r) => r.error);
-          if (falha?.error) throw falha.error;
+          resultados.forEach((resultado) =>
+            exigirLinhaAfetada(resultado, "marcar as notificações como lidas")
+          );
         } catch (err) {
           logger.error("Erro ao marcar todas as notificacoes como lidas", err, {
             alertas: alertaIds.length,

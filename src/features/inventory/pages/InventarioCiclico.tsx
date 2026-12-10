@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 export default function InventarioCiclicoPage() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { ciclos, loading, criarCiclo, iniciarCiclo } = useInventarioCiclico();
+  const { ciclos, loading, criarCiclo, iniciarCiclo, refetch } = useInventarioCiclico();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [tab, setTab] = useState("ciclos");
   const [showNewCicloDialog, setShowNewCicloDialog] = useState(false);
@@ -77,8 +77,18 @@ export default function InventarioCiclicoPage() {
 
   const handleIniciarCiclo = async (id: string) => {
     const success = await iniciarCiclo(id);
-    if (success)
+    if (success) {
       toast({ title: "Inventário Iniciado", description: "O ciclo de inventário foi iniciado" });
+      await refetch({ silencioso: true });
+    }
+  };
+
+  // F110: NovoCicloDialog so fecha e avisa sucesso quando criarCiclo devolve o ciclo —
+  // sem o refetch aqui, o card criado nao aparecia na lista ate a proxima navegacao.
+  const handleCriarCiclo: typeof criarCiclo = async (dados) => {
+    const ciclo = await criarCiclo(dados);
+    if (ciclo) await refetch({ silencioso: true });
+    return ciclo;
   };
 
   if (loading) {
@@ -203,7 +213,7 @@ export default function InventarioCiclicoPage() {
           <NovoCicloDialog
             open={showNewCicloDialog}
             onOpenChange={setShowNewCicloDialog}
-            criarCiclo={criarCiclo}
+            criarCiclo={handleCriarCiclo}
           />
         </PageTransition>
       </AppLayout>
