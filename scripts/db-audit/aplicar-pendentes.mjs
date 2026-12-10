@@ -1606,6 +1606,36 @@ const PENDENCIAS = [
       "to_regprocedure('public.revogar_sessoes_usuario(uuid,uuid)') is not null",
     dependencias: [["public.has_role", EXISTE_HAS_ROLE]],
   },
+  {
+    // triagem_reprovacoes nasceu depois do endurecimento em bloco (20261127090000) e escapou dele:
+    // tenant_id NOT NULL + predicado tenant_isolation sem "is null". Mesmas duas pernas de
+    // PRODUCTS_ISOLADO_POR_TENANT (coluna sozinha nao isola, policy sozinha reprova a varredura
+    // de TENANT_NOT_NULL se a coluna continuar nullable).
+    arquivo: "20261210020000_SEC_triagem_reprovacoes_tenant_isolation_endurecer.sql",
+    nome: "triagem_reprovacoes_tenant_isolation_endurecer",
+    aplicado:
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'triagem_reprovacoes' and column_name = 'tenant_id' and is_nullable = 'NO') " +
+      "and exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'triagem_reprovacoes' and policyname = 'tenant_isolation' " +
+      "and qual not ilike '%is null%')",
+    dependencias: [
+      ["public.triagem_reprovacoes", "to_regclass('public.triagem_reprovacoes') is not null"],
+    ],
+  },
+  {
+    // aberto_por ganha DEFAULT auth.uid(); useTrocasDevolucoes.ts nunca envia esse campo, entao o
+    // insert da tela passa a preenche-lo so com o DEFAULT do banco.
+    arquivo: "20261210021000_FIX_trocas_devolucoes_aberto_por_default.sql",
+    nome: "trocas_devolucoes_aberto_por_default",
+    aplicado:
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'trocas_devolucoes' and column_name = 'aberto_por' " +
+      "and column_default ilike '%auth.uid%')",
+    dependencias: [
+      ["public.trocas_devolucoes", "to_regclass('public.trocas_devolucoes') is not null"],
+    ],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
