@@ -24,6 +24,7 @@
  */
 
 import { timingSafeEqual } from "https://deno.land/std@0.224.0/crypto/timing_safe_equal.ts";
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { CODIGOS, erro } from "./envelope.ts";
 
 /** Nome do header com a assinatura. Default do projeto; cada webhook pode trocar. */
@@ -168,4 +169,43 @@ export function assinaturaRecusada(req: Request, resultado: { motivo: MotivoRecu
   return erro(req, 401, CODIGOS.UNAUTHORIZED, "Assinatura do webhook inválida", {
     motivo: resultado.motivo,
   });
+}
+
+export interface EventoWebhook {
+  source: string;
+  /** Identificador do emissor externo para este evento. Sem ele não há como detectar retry. */
+  externalId?: string | null;
+  eventType: string;
+  payload: unknown;
+}
+
+/**
+ * Registra o evento em `webhook_events` (etapa E-028/E-029) e diz se já tinha chegado antes.
+ *
+ * Com `externalId`: tenta o INSERT; a UNIQUE(source, external_id) em `webhook_events` rejeita
+ * (23505) a segunda chegada do mesmo evento — é o próprio banco que decide, não uma leitura antes
+ * do insert (que teria corrida entre duas chamadas concorrentes do mesmo retry).
+ *
+ * Sem `externalId`: não há o que comparar, então grava só para auditoria e `duplicado` é sempre
+ * `false` — o chamador que não manda identificador externo não ganha dedupe, só log.
+ */
+export async function registrarEventoOuDuplicado(
+  supabase: SupabaseClient,
+  evento: EventoWebhook
+): Promise<{ duplicado: boolean; id: string | null }> {
+  const { data, error } = await supabase
+    .from("webhook_events")
+    .insert({
+      source: evento.source,
+      external_id: evento.externalId ?? null,
+      event_type: evento.eventType,
+      payload: evento.payload,
+      processed_at: new Date().toISOString(),
+    })
+    .select("id")
+    .single();
+
+  if (!error) return { duplicado: false, id: data?.id ?? null };
+  if (error.code === "23505") return { duplicado: true, id: null };
+  throw error;
 }

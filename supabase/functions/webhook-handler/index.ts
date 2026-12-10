@@ -14,6 +14,7 @@ import {
 import {
   assinaturaRecusada,
   exigirSegredo,
+  registrarEventoOuDuplicado,
   SegredoAusente,
   semSegredoConfigurado,
   verificarHmacSha256,
@@ -73,12 +74,24 @@ Deno.serve(async (req) => {
     const validado = validateInput(WebhookEventSchema, corpoJson);
     if (!validado.success) return semValidacao(req, validado.details, "Dados inválidos");
 
-    const { event, data } = validado.data;
+    const { event, data, event_id } = validado.data;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+
+    // Idempotencia (etapa E-028/E-033): com event_id, retry do mesmo emissor nao duplica o
+    // registro em alertas_historico nem reprocessa o evento.
+    const registro = await registrarEventoOuDuplicado(supabase, {
+      source: "webhook-handler",
+      externalId: event_id ?? null,
+      eventType: event,
+      payload: data,
+    });
+    if (registro.duplicado) {
+      return jsonResponse({ success: true, event, duplicate: true }, 200, req);
+    }
 
     // Using service role to ensure system logging works even without session
     const { error: insertError } = await supabase.from("alertas_historico").insert({

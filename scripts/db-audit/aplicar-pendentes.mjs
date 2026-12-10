@@ -1626,6 +1626,19 @@ const PENDENCIAS = [
       ["public.stock_movements", "to_regclass('public.stock_movements') is not null"],
     ],
   },
+  {
+    // E-028 do p190-f2: tabela de idempotencia/auditoria para webhooks. webhook-handler
+    // (E-033) ja grava nela; carrier-webhooks/stripe-webhook ficam para outra sessao.
+    arquivo: "20261210070000_SEC_webhook_events.sql",
+    nome: "webhook_events",
+    aplicado:
+      "to_regclass('public.webhook_events') is not null " +
+      "and exists (select 1 from pg_class c where c.oid = to_regclass('public.webhook_events') " +
+      "and c.relrowsecurity) " +
+      "and exists (select 1 from pg_indexes where schemaname = 'public' " +
+      "and tablename = 'webhook_events' and indexname = 'webhook_events_source_external_id_key')",
+    dependencias: [["public.has_role", EXISTE_HAS_ROLE]],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
