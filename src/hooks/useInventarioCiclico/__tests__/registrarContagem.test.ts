@@ -51,20 +51,19 @@ describe("registrarContagem — contagem fantasma (etapa 133)", () => {
     toast.mockReset();
   });
 
-  it("recusa a contagem quando a posicao nao tem linha no ciclo, sem inserir nada", async () => {
+  it("busca o saldo real em estoque_posicao e cria a contagem quando a posicao nao tem linha no ciclo", async () => {
     respostas.set("inventario_contagens", { data: null, error: null });
+    respostas.set("estoque_posicao", { data: [{ quantidade: 40 }], error: null });
 
     const result = await montar();
     metodosChamados.length = 0;
 
     const ok = await result.current.registrarContagem("ciclo-1", "pos-1", 10);
 
-    expect(ok).toBe(false);
-    expect(metodosChamados).not.toContain("inventario_contagens.insert");
+    expect(ok).toBe(true);
+    expect(metodosChamados).toContain("estoque_posicao.select");
+    expect(metodosChamados).toContain("inventario_contagens.insert");
     expect(metodosChamados).not.toContain("inventario_contagens.update");
-    expect(toast).toHaveBeenCalledWith(
-      expect.objectContaining({ variant: "destructive", description: expect.any(String) })
-    );
   });
 
   it("propaga erro do select em vez de fabricar uma linha", async () => {
