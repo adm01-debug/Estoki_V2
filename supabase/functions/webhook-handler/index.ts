@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -71,7 +72,10 @@ Deno.serve(async (req) => {
       return erro(req, 400, CODIGOS.INVALID_JSON, "Corpo não é JSON válido");
     }
 
-    const validado = validateInput(WebhookEventSchema, corpoJson);
+    const validado = validateInput<z.infer<typeof WebhookEventSchema>>(
+      WebhookEventSchema,
+      corpoJson,
+    );
     if (!validado.success) return semValidacao(req, validado.details, "Dados inválidos");
 
     const { event, data, event_id } = validado.data;
