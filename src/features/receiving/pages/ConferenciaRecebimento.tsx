@@ -383,10 +383,16 @@ export default function ConferenciaRecebimento() {
           operador_id: user?.id ?? null,
         });
         if (erroRastreamento) {
-          console.error("Falha ao registrar evento de conferencia em rastreamento_historico", erroRastreamento);
+          console.error(
+            "Falha ao registrar evento de conferencia em rastreamento_historico",
+            erroRastreamento
+          );
         }
       } catch (erroRastreamento) {
-        console.error("Falha ao registrar evento de conferencia em rastreamento_historico", erroRastreamento);
+        console.error(
+          "Falha ao registrar evento de conferencia em rastreamento_historico",
+          erroRastreamento
+        );
       }
 
       // F026: registrar estoque na posicao de destino quando disponivel
