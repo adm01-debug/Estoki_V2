@@ -15,15 +15,18 @@ serve(async (req) => {
   const recusaSemSessao = await exigirSessaoOuCron(req);
   if (recusaSemSessao) return recusaSemSessao;
 
-  try {
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+  let resumoLog: Record<string, unknown> = {};
+  let erroLog: string | undefined;
 
+  try {
     const raw = await req.json().catch(() => ({}));
     const v = validateInput<z.infer<typeof AlertExpirationSchema>>(AlertExpirationSchema, raw);
     if (!v.success) {
+      erroLog = v.error;
       return new Response(
         JSON.stringify({ error: v.error, details: v.details }),
         {
@@ -48,6 +51,11 @@ serve(async (req) => {
       .lte("data_validade", thresholdDate.toISOString().slice(0, 10));
     if (error) throw error;
 
+    // F006 (etapa 4): a funcao rodava sem nenhuma nocao de tenant -- o insert em
+    // alertas_historico caia no DEFAULT effective_tenant_id() da coluna, que sob
+    // service_role (sem JWT) nao e' o tenant do produto do lote. Agora o tenant vem
+    // do produto, igual ao padrao ja usado em stock-alert/_shared/alertas.ts.
+
     const expiring = (lotes || []).filter((l) => {
       if (!l.data_validade || l.quantidade_atual <= 0) return false;
       const v = new Date(l.data_validade).setHours(0, 0, 0, 0);
@@ -56,21 +64,23 @@ serve(async (req) => {
 
     // Nomes/SKUs dos produtos (map em memória para evitar embed 1-N)
     const produtoIds = [...new Set(expiring.map((l) => l.produto_id))];
-    const produtos: Record<string, { sku: string; nome: string }> = {};
+    const produtos: Record<string, { sku: string; nome: string; tenant_id: string | null }> = {};
     if (produtoIds.length > 0) {
       const { data: ps } = await supabase
         .from("produtos")
-        .select("id, sku, nome")
+        .select("id, sku, nome, tenant_id")
         .in("id", produtoIds);
-      for (const p of ps || []) produtos[p.id] = { sku: p.sku, nome: p.nome };
+      for (const p of ps || []) produtos[p.id] = { sku: p.sku, nome: p.nome, tenant_id: p.tenant_id ?? null };
     }
 
-    // Não duplicar: último alerta ativo por lote na UI canônica (alertas_historico)
+    // Não duplicar: último alerta ativo OU reconhecido por lote (alertas_historico). F082:
+    // filtrar só "ativo" fazia reconhecer o alerta virar o próprio gatilho da duplicata na
+    // rodada seguinte do cron. "Resolvido"/"ignorado" continuam fora de propósito.
     const { data: pending } = await supabase
       .from("alertas_historico")
       .select("lote_id, created_at")
       .eq("tipo", "vencimento_proximo")
-      .eq("status", "ativo")
+      .in("status", ["ativo", "reconhecido"])
       .order("created_at", { ascending: false });
     const lastOpen = new Map();
     for (const a of pending || []) {
@@ -94,6 +104,7 @@ serve(async (req) => {
       return {
         lote_id: l.id,
         produto_id: l.produto_id,
+        tenant_id: prod?.tenant_id ?? null,
         tipo: "vencimento_proximo",
         severidade: severity,
         titulo: `Vencimento próximo: ${prod?.nome ?? "produto"}`,
@@ -112,7 +123,11 @@ serve(async (req) => {
       };
     });
 
-    const toInsert = alerts.filter((a) => lastOpen.get(a.lote_id) == null);
+    // tenant_id nulo fica de fora, igual a stock-alert: sem ele o alerta nasceria no tenant de
+    // effective_tenant_id() do service role, que nao e' o do produto.
+    const toInsert = alerts.filter(
+      (a) => a.tenant_id != null && lastOpen.get(a.lote_id) == null,
+    );
 
     if (toInsert.length > 0) {
       const { error: insErr } = await supabase.from("alertas_historico").insert(
@@ -121,19 +136,36 @@ serve(async (req) => {
       if (insErr) throw insErr;
     }
 
+    resumoLog = { lotes_vencendo: expiring.length, alertas_criados: toInsert.length };
+
     return new Response(
       JSON.stringify({
         success: true,
         alerts_created: toInsert.length,
         expiring_lots: expiring.length,
         pending_dup: alerts.length - toInsert.length,
+        sem_tenant: alerts.filter((a) => a.tenant_id == null).length,
       }),
       {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       },
     );
   } catch (error) {
-    const msg = error instanceof Error ? error.message : "Unknown error";
-    return semValidacao(req, {}, msg);
+    erroLog = error instanceof Error ? error.message : "Unknown error";
+    return semValidacao(req, {}, erroLog);
+  } finally {
+    // Etapa 156: cron HTTP sob service_role, sem JWT — tenant_id da rodada fica NULL
+    // (ver supabase/migrations/20261210090000). Best-effort: log nao pode quebrar o cron.
+    try {
+      await supabase.from("integration_logs").insert({
+        integration: "alert-expiration",
+        action: "run",
+        request: { action: "run" },
+        response: erroLog ? { ok: false, error: erroLog } : { ok: true, ...resumoLog },
+        status: erroLog ? "error" : "success",
+      });
+    } catch {
+      // intencional: log é best-effort
+    }
   }
 });
