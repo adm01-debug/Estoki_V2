@@ -95,9 +95,7 @@ export default function CustomersPage() {
       if (termo) query = query.or(`nome.ilike.%${termo}%,cpf_cnpj.ilike.%${termo}%`);
 
       const from = (page - 1) * PAGE_SIZE;
-      const { data, error, count } = await query
-        .order("nome")
-        .range(from, from + PAGE_SIZE - 1);
+      const { data, error, count } = await query.order("nome").range(from, from + PAGE_SIZE - 1);
       if (error) throw error;
       return { itens: (data ?? []) as Cliente[], total: count ?? 0 };
     },
