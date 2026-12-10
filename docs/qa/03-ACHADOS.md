@@ -969,6 +969,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Garantia de unicidade implementada em memoria na aplicacao, nao como constraint.
 - **Impacto no negócio:** Alertas repetidos do mesmo produto na central, inflando contadores e minando a confianca na fila.
 - **Correção sugerida:** Criar indice unico parcial (`UNIQUE (produto_id, tipo) WHERE status IN ('ativo','reconhecido')`) em nova migration e trocar o insert por upsert com `onConflict`.
+- **Status:** PARCIAL — a causa (filtro de dedup sem "reconhecido") já tem fix em PR aberta nesta sessão (#857/#850), mas a correção sugerida (índice único) **não pode entrar direto**: medido em produção em 10/12/2026 (`group by produto_id, tipo having count(*) > 1` em `alertas_historico` com `status in ('ativo','reconhecido')`) — **126 grupos duplicados, 126 linhas excedentes já existentes**. `CREATE UNIQUE INDEX` falharia na aplicação por violação de unicidade. Decisão do dono antes de qualquer migration: as 126 linhas mais antigas de cada par viram `status = 'resolvido'` (preserva histórico) ou são removidas — `alertas_historico` é tabela de auditoria, então a decisão de deletar linha de histórico é maior do que uma migration de rotina. Depois da limpeza (e só depois), a migration do índice + troca para upsert fica trivial.
 
 ## F092 — alertas_config e decorativa: limiares, ativacao e notificacoes nao tem efeito
 
