@@ -25,7 +25,7 @@ const POR_DESIGN = new Set([
 ]);
 
 const GUARDA =
-  /\b(exigirSessao|exigirSessaoOuCron|veioDoInterno|veioDoCron|usuarioDaSessao|tokenDoBearer)\b/;
+  /\b(exigirSessao|exigirSessaoOuCron|exigirAdmin|veioDoInterno|veioDoCron|usuarioDaSessao|tokenDoBearer)\b/;
 // Delegacao de sessao: o cliente e criado com o Authorization do chamador e a RLS decide.
 const SESSAO_DO_CHAMADOR = /Authorization:\s*req\.headers\.get\(\s*["']Authorization["']/;
 
@@ -41,8 +41,12 @@ function fonte(slug) {
   return existsSync(caminho) ? readFileSync(caminho, "utf8") : null;
 }
 
-function ehPorDesign(slug) {
-  return POR_DESIGN.has(slug) || slug.startsWith("auth-");
+function ehPorDesign(slug, src) {
+  if (POR_DESIGN.has(slug)) return true;
+  if (!slug.startsWith("auth-")) return false;
+  // Prefixo auth- nao basta: `auth-session-list`/`auth-session-revoke` exigem sessao de admin
+  // antes de devolver qualquer dado — nao sao fluxo publico pre-sessao. Guarda detectada vence.
+  return !(GUARDA.test(src ?? "") || SESSAO_DO_CHAMADOR.test(src ?? ""));
 }
 
 // Mesma regua de scripts/edge-functions/medir-stubs.mjs: "eco" devolve o proprio body
@@ -54,7 +58,7 @@ function classificar(slug, src, total) {
   // Stub de eco sem chamador no repo: nao ha funcionalidade a preservar — nem quando
   // o nome esta na lista de fluxo publico (auth-social-login devolve o proprio body).
   if (ECO.test(src) && !/\.from\(|\.rpc\(/.test(src) && total === 0) return "remover";
-  if (ehPorDesign(slug)) return "publica-por-design";
+  if (ehPorDesign(slug, src)) return "publica-por-design";
   if (GUARDA.test(src) || SESSAO_DO_CHAMADOR.test(src)) return "mantem";
   if (total > 0) return "precisa-guarda";
   return "revisar";
