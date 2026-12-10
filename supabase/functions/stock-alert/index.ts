@@ -44,12 +44,15 @@ serve(async (req) => {
     const alerts = montarAlertas(withStock, config);
     const outOfStock = withStock.filter((p) => p.estoque_atual === 0);
 
-    // Não duplicar: último alerta ativo por produto+tipo na UI canônica (alertas_historico)
+    // Não duplicar: último alerta ativo OU reconhecido por produto+tipo (alertas_historico).
+    // F082: filtrar só "ativo" fazia reconhecer um alerta virar o próprio gatilho da duplicata
+    // na rodada seguinte — operador trabalha a fila, reconhece, e no dia seguinte o mesmo
+    // alerta volta. "Resolvido"/"ignorado" continuam fora: aí sim é intencional gerar de novo.
     const { data: pending } = await supabase
       .from("alertas_historico")
       .select("produto_id, tipo, created_at")
       .in("tipo", ["estoque_minimo", "ponto_pedido", "estoque_maximo"])
-      .eq("status", "ativo")
+      .in("status", ["ativo", "reconhecido"])
       .order("created_at", { ascending: false })
       .limit(500);
     const lastOpen = new Map();
