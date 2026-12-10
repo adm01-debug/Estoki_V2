@@ -81,10 +81,13 @@ interface SessaoUsuario {
 }
 
 async function fetchUsers(): Promise<UserProfile[]> {
-  const { data: profiles, error: pError } = await supabase.from("profiles").select("*");
+  const { data: profiles, error: pError } = await supabase.from("profiles").select("*").limit(500);
   if (pError) throw pError;
 
-  const { data: roles, error: rError } = await supabase.from("user_roles").select("user_id, role");
+  const { data: roles, error: rError } = await supabase
+    .from("user_roles")
+    .select("user_id, role")
+    .limit(500);
   if (rError) throw rError;
 
   const rolesByUser = new Map<string, string[]>();
