@@ -8,6 +8,7 @@ import { StatCard } from "@/components/ui/stat-card";
 import { EmptyState, ErrorState } from "@/components/common/AsyncStates";
 import { mensagemParaUsuario } from "@/lib/edge/invoke";
 import { useEstoqueSeguranca } from "../../hooks/useEstoqueSeguranca";
+import { useRegrasPontoPedido } from "../../hooks/useRegrasPontoPedido";
 import {
   PARAMETROS_PADRAO,
   type ParametrosSeguranca,
@@ -19,6 +20,7 @@ export function EstoqueSegurancaPanel() {
   const { t } = useTranslation();
   const [params, setParams] = useState<ParametrosSeguranca>(PARAMETROS_PADRAO);
   const { calculo, semGiro } = useEstoqueSeguranca(params);
+  const { porProduto } = useRegrasPontoPedido();
   const dados = calculo.data;
 
   useEffect(() => {
@@ -94,7 +96,7 @@ export function EstoqueSegurancaPanel() {
                   description={t("estoqueSeguranca.vazioDescricao")}
                 />
               ) : (
-                <TabelaSeguranca produtos={dados.produtos} />
+                <TabelaSeguranca produtos={dados.produtos} regras={porProduto} />
               )}
             </CardContent>
           </Card>

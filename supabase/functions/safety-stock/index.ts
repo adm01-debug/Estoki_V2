@@ -31,6 +31,15 @@ interface Produto {
   estoque_maximo: number | null;
 }
 
+interface RegraPontoPedido {
+  produto_id: string;
+  ativo: boolean | null;
+  ponto_pedido: number | null;
+  estoque_minimo: number | null;
+  lead_time_dias: number | null;
+  quantidade_pedido_sugerida: number | null;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   // So admin/supervisor le saldo de estoque (RLS de estoque_posicao); operador recebia 0 linhas.
@@ -61,6 +70,20 @@ serve(async (req) => {
         .range(de, ate)
     );
 
+    // A regra de reposicao por produto e a decisao do comprador e prevalece sobre o
+    // cadastro: sem isso a tela mostrava um ponto de pedido diferente do que a edge
+    // `reorder-check` usa para sugerir a compra.
+    const regras = await lerTodas<RegraPontoPedido>((de, ate) =>
+      supabase
+        .from("regras_ponto_pedido")
+        .select("produto_id, ativo, ponto_pedido, estoque_minimo, lead_time_dias, quantidade_pedido_sugerida")
+        .order("id")
+        .range(de, ate)
+    );
+    const regraPorProduto = new Map(
+      regras.filter((r) => r.ativo !== false).map((r) => [r.produto_id, r])
+    );
+
     const posicoes = await lerTodas<{ produto_id: string; quantidade: number | null }>((de, ate) =>
       supabase
         .from("estoque_posicao")
@@ -76,16 +99,20 @@ serve(async (req) => {
     }
 
     const itens = produtos.map((produto) => {
+      const regra = regraPorProduto.get(produto.id);
       const giro = produto.giro_mensal ?? 0;
+      const leadTime = regra?.lead_time_dias ?? lead_time_dias;
       const seguroCalculado = Math.ceil((giro / 30) * fator_seguranca * 30);
-      const seguro = produto.estoque_minimo && produto.estoque_minimo > 0
-        ? produto.estoque_minimo
-        : seguroCalculado;
-      const pontoCalculado = Math.ceil(seguro + (giro / 30) * lead_time_dias);
-      const ponto = produto.ponto_pedido && produto.ponto_pedido > 0
-        ? produto.ponto_pedido
-        : pontoCalculado;
+      const minimo = regra?.estoque_minimo || produto.estoque_minimo;
+      const seguro = minimo && minimo > 0 ? minimo : seguroCalculado;
+      const pontoCalculado = Math.ceil(seguro + (giro / 30) * leadTime);
+      const pontoDeclarado = regra?.ponto_pedido || produto.ponto_pedido;
+      const ponto = pontoDeclarado && pontoDeclarado > 0 ? pontoDeclarado : pontoCalculado;
       const saldo = disponivel.get(produto.id) ?? 0;
+      const maximo = produto.estoque_maximo ?? ponto;
+      const sugerida = regra?.quantidade_pedido_sugerida && regra.quantidade_pedido_sugerida > 0
+        ? regra.quantidade_pedido_sugerida
+        : Math.max(ponto - saldo, maximo - saldo);
 
       return {
         produto_id: produto.id,
@@ -98,9 +125,9 @@ serve(async (req) => {
         estoque_maximo: produto.estoque_maximo,
         abaixo_do_seguro: saldo < seguro,
         abaixo_do_ponto: saldo < ponto,
-        quantidade_sugerida: saldo < ponto
-          ? Math.max(ponto - saldo, (produto.estoque_maximo ?? ponto) - saldo)
-          : 0,
+        lead_time_dias: leadTime,
+        tem_regra: regra != null,
+        quantidade_sugerida: saldo < ponto ? sugerida : 0,
       };
     });
 

@@ -1,0 +1,55 @@
+import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
+
+/**
+ * regras_ponto_pedido e a decisao do comprador por produto: ponto de pedido, estoque
+ * minimo, lead time, quantidade sugerida e fornecedor preferencial. A edge
+ * `reorder-check` le esta tabela para montar as sugestoes de reposicao.
+ */
+export const RegraPontoPedidoSchema = z.object({
+  produto_id: z.string().min(1),
+  tenant_id: z.string().min(1),
+  ativo: z.boolean(),
+  ponto_pedido: z.number().int().min(0),
+  estoque_minimo: z.number().int().min(0),
+  estoque_maximo: z.number().int().min(0).nullable(),
+  lead_time_dias: z.number().int().min(0).max(365).nullable(),
+  quantidade_pedido_sugerida: z.number().int().min(0).nullable(),
+  fornecedor_preferencial: z.string().nullable(),
+});
+
+export type RegraPontoPedido = z.infer<typeof RegraPontoPedidoSchema>;
+
+/** O que a tela edita. `tenant_id` fica de fora: o banco preenche com `effective_tenant_id()`. */
+export const DadosRegraSchema = RegraPontoPedidoSchema.omit({ tenant_id: true });
+export type DadosRegra = z.infer<typeof DadosRegraSchema>;
+
+const COLUNAS =
+  "produto_id, tenant_id, ativo, ponto_pedido, estoque_minimo, estoque_maximo, lead_time_dias, quantidade_pedido_sugerida, fornecedor_preferencial";
+
+export const regraPontoPedidoService = {
+  async listar(): Promise<RegraPontoPedido[]> {
+    const { data, error } = await supabase.from("regras_ponto_pedido").select(COLUNAS);
+    if (error) throw error;
+    const parsed = z.array(RegraPontoPedidoSchema).safeParse(data ?? []);
+    if (!parsed.success) throw new Error("Resposta de regras de ponto de pedido inválida");
+    return parsed.data;
+  },
+
+  /** Upsert pela chave natural: uma regra por produto. */
+  async salvar(dados: DadosRegra): Promise<void> {
+    const { error } = await supabase.from("regras_ponto_pedido").upsert(
+      { ...dados, updated_at: new Date().toISOString() },
+      { onConflict: "produto_id" }
+    );
+    if (error) throw error;
+  },
+
+  async remover(produtoId: string): Promise<void> {
+    const { error } = await supabase
+      .from("regras_ponto_pedido")
+      .delete()
+      .eq("produto_id", produtoId);
+    if (error) throw error;
+  },
+};
