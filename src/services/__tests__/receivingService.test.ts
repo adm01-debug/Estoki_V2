@@ -68,6 +68,13 @@ describe("receivingService", () => {
     );
   });
 
+  it("createRecebimento rejeita payload sem produto_id", async () => {
+    const mock = chain();
+    (supabase.from as any).mockReturnValue(mock);
+    await expect(receivingService.createRecebimento({ numero_lote: "L1" })).rejects.toThrow();
+    expect(mock.insert).not.toHaveBeenCalled();
+  });
+
   it("updateRecebimento envia patch e retorna registro", async () => {
     const single = vi.fn().mockResolvedValue({
       data: { id: "r3", status: "conferido" },

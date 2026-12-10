@@ -254,12 +254,50 @@ export function useInventarioCiclico() {
       }
 
       if (!contagem) {
+        // Posição do ciclo sem linha prévia em inventario_contagens: busca o saldo
+        // real em estoque_posicao (uma linha por lote na posição) em vez de recusar.
+        const { data: estoquePosicao, error: estoqueError } = await supabase
+          .from("estoque_posicao")
+          .select("quantidade")
+          .eq("posicao_id", posicaoId)
+          .limit(500);
+
+        if (estoqueError) throw estoqueError;
+
+        const saldoSistema = (estoquePosicao || []).reduce(
+          (acc, item) => acc + (item.quantidade || 0),
+          0
+        );
+        const divergenciaNova = divergenciaExcedeTolerancia(
+          quantidadeContada,
+          saldoSistema,
+          thresholdDivergencia
+        );
+
+        const { error: insertError } = await supabase.from("inventario_contagens").insert([
+          {
+            ciclo_id: cicloId,
+            posicao_id: posicaoId,
+            quantidade_sistema: saldoSistema,
+            quantidade_contada: quantidadeContada,
+            status: (divergenciaNova ? "divergencia" : "concluido") as StatusContagem,
+            recontagem_necessaria: divergenciaNova,
+            contado_por: user?.id,
+            data_contagem: new Date().toISOString(),
+            observacoes: observacao,
+          },
+        ]);
+
+        if (insertError) throw insertError;
+
+        await updateCicloProgress(cicloId);
+
         toast({
-          title: "Erro",
-          description: "Posição não faz parte deste ciclo",
-          variant: "destructive",
+          title: "Contagem registrada",
+          description: `${quantidadeContada} unidades contadas`,
         });
-        return false;
+
+        return true;
       }
 
       const divergencia = divergenciaExcedeTolerancia(

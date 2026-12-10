@@ -37,8 +37,7 @@ serve(async (req) => {
     }
 
     // Teto de tamanho. Duas razoes, as duas medidas neste arquivo:
-    // 1. a conversao abaixo monta a base64 com `reduce` sobre o Uint8Array, concatenando string
-    //    byte a byte -- em imagem grande isso estoura a memoria da instancia ANTES de chegar na IA;
+    // 1. a conversao abaixo monta a base64 inteira na memoria da instancia antes de chegar na IA;
     // 2. o payload vai inteiro para o gateway pago, e foto de celular passa de 10 MB com facilidade.
     // 8 MB cobre foto de nota fiscal com folga. Erro de entrada e 422 pelo envelope, nao excecao.
     const LIMITE_BYTES = 8 * 1024 * 1024;
@@ -58,11 +57,16 @@ serve(async (req) => {
 
     console.log("Processando imagem para OCR:", imageFile.name, imageFile.size);
 
-    // Converter imagem para base64
+    // Converter imagem para base64 em blocos (reduce byte a byte era O(n^2): reconcatenava a
+    // string inteira a cada byte). Tamanho de bloco multiplo de 3 para nao gerar padding no meio.
     const arrayBuffer = await imageFile.arrayBuffer();
-    const base64Image = btoa(
-      new Uint8Array(arrayBuffer).reduce((data, byte) => data + String.fromCharCode(byte), ""),
-    );
+    const bytes = new Uint8Array(arrayBuffer);
+    const TAMANHO_BLOCO = 3 * 8192;
+    let base64Image = "";
+    for (let offset = 0; offset < bytes.length; offset += TAMANHO_BLOCO) {
+      const bloco = bytes.subarray(offset, offset + TAMANHO_BLOCO);
+      base64Image += btoa(String.fromCharCode(...bloco));
+    }
 
     // Usar Gemini Vision para OCR
     const aiResponse = await fetchExterno("https://ai.gateway.lovable.dev/v1/chat/completions", {
