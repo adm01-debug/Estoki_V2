@@ -73,12 +73,14 @@ serve(async (req) => {
       for (const p of ps || []) produtos[p.id] = { sku: p.sku, nome: p.nome, tenant_id: p.tenant_id ?? null };
     }
 
-    // Não duplicar: último alerta ativo por lote na UI canônica (alertas_historico)
+    // Não duplicar: último alerta ativo OU reconhecido por lote (alertas_historico). F082:
+    // filtrar só "ativo" fazia reconhecer o alerta virar o próprio gatilho da duplicata na
+    // rodada seguinte do cron. "Resolvido"/"ignorado" continuam fora de propósito.
     const { data: pending } = await supabase
       .from("alertas_historico")
       .select("lote_id, created_at")
       .eq("tipo", "vencimento_proximo")
-      .eq("status", "ativo")
+      .in("status", ["ativo", "reconhecido"])
       .order("created_at", { ascending: false });
     const lastOpen = new Map();
     for (const a of pending || []) {
