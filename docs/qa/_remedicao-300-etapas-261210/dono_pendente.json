@@ -1,0 +1,473 @@
+[
+  {
+    "numero": "002",
+    "titulo": "Gerar migration de baseline a partir do schema real e arquivar as 178 antigas",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/ hoje tem 282 arquivos .sql (medido agora), nenhum arquivado/baseline gerado.",
+    "falta": "Nenhuma migration de baseline foi criada nem as antigas arquivadas; o efeito prático (schema replicável) é coberto só indiretamente pelo job qa.yml:227 'Replay das migrations (Postgres descartável)', que roda node scripts/ci/migrations-replay.mjs e não substitui a baseline. Decidir se ainda vale gerar baseline é escolha de arquitetura do dono."
+  },
+  {
+    "numero": "021",
+    "titulo": "Recriar tenant_isolation com WITH CHECK sem aceitar tenant_id nulo",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261122134000_WMS9_fase2_tenant_isolation.sql:82-86 ainda cria a policy com USING/WITH CHECK '(tenant_id IS NULL OR tenant_id = public.effective_tenant_id())'.",
+    "falta": "tenant_id IS NULL continua aceito no WITH CHECK; o próprio cabeçalho do arquivo documenta isso como decisão de produto para não quebrar linha legada — mudar exige decisão do dono (ligado à etapa 271 da onda 4, que cobre as 67 policies)."
+  },
+  {
+    "numero": "027",
+    "titulo": "Medir em produção se o EXECUTE de has_role foi revogado de authenticated",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "Tentativa de consulta direta em produção nesta sessão falhou (MCP supabase_db_query retornou 'Management API 401: Invalid access token'), então não há medição fresca registrada; o próprio arquivo (linha 67) já lista esta etapa como pendente de medição em produção pelo dono."
+  },
+  {
+    "numero": "032",
+    "titulo": "Rotacionar a senha do papel postgres do projeto ookjbflsnoefnsixrspc",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "Rotação de credencial de produção é ação destrutiva/irreversível que o AGENTS.md (SEC-01) marca como decisão do dono; nenhuma evidência de rotação recente foi encontrada no código ou nas migrations desta sessão (modo leitura, sem acesso a executar a rotação)."
+  },
+  {
+    "numero": "064",
+    "titulo": "Dar precedencia entre os tres documentos canonicos e corrigir os numeros divergentes",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "Nota já registrada na própria linha 144 de docs/qa/08-PROGRESSO-300-ETAPAS.md: precedência declarada em ESTADO_ATUAL.md (02/12/2026) com thresholds 6/8/5/6 e PR #139 corrigida para mergeada.",
+    "falta": "docs/pendencias/_linha-de-base.md continua sem marca de SUPERADO e com thresholds antigos (6/7/5/5); o próprio progresso registra que editar esse arquivo é decisão do dono (fora da lista desta frente), e falta revisar docs/pendencias/_ordem.md."
+  },
+  {
+    "numero": "071",
+    "titulo": "Isolamento por tenant em products via migration nova",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261202141000_WMS9_products_tenant_isolation.sql (PR #517, commit c437b80c) adiciona tenant_id NOT NULL + policy tenant_isolation RESTRICTIVE em products",
+    "falta": "Aplicação em produção não verificada nesta sessão (MCP supabase-estoki com token inválido); auditoria de 05/12 (docs/estado/auditoria-planejado-vs-implementado-261205/A1-plano300-onda1.md:72) já registrava 'apply não confirmado', e scripts/rls-audit.mjs:75 ainda cita exceção desatualizada 'products PENDENTE PR aberta #517' apesar da PR já estar mergeada."
+  },
+  {
+    "numero": "072",
+    "titulo": "Auth Hook custom_access_token emitindo tenant_id no JWT",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "grep -rn custom_access_token em supabase/ = 0 linhas; supabase/migrations/20260723151620_...sql:76-83 (current_tenant_id) lê claim 'tenant_id' do JWT, mas nada o preenche",
+    "falta": "Nenhum Auth Hook configurado; current_tenant_id() sempre cai no fallback por tenant_members (primeiro vínculo por created_at), sem seletor de tenant real por sessão."
+  },
+  {
+    "numero": "077",
+    "titulo": "Dropar as três policies permissivas em português de trocas_devolucoes",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20251220120926_create_trocas_devolucoes.sql:74-87 cria 'Todos podem ver trocas'/'Operadores podem inserir trocas'/'Supervisores podem atualizar trocas', todas USING(true)/WITH CHECK(true)",
+    "falta": "Nenhuma migration posterior dropa essas 3 policies (grep pelos nomes exatos retorna só a criação); precisam de DROP POLICY + policy por papel."
+  },
+  {
+    "numero": "079",
+    "titulo": "Negações de login_attempts como policies RESTRICTIVE",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261202032000_SEC_fecha_policies_de_anon_e_denies_restritivos.sql:93-100 cria login_attempts_sem_insert/update/delete/select_anon AS RESTRICTIVE, com RAISE EXCEPTION de autoverificação",
+    "falta": "Este é um dos 3 arquivos que AGENTS.md lista como 'pendentes de verdade' em produção (20261202030000/031000/032000) — código pronto, apply em produção ainda não confirmado."
+  },
+  {
+    "numero": "081",
+    "titulo": "Arquivar as dez migrations com carimbo 2024 que nunca aplicaram",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "ls supabase/migrations | grep '^2024' retorna os 10 arquivos (20240115000001_notifications.sql ... 20241231000001_entity_versions.sql), todos ainda na pasta principal",
+    "falta": "Nenhuma pasta de arquivo/archive criada; os 10 arquivos continuam misturados com migrations ativas."
+  },
+  {
+    "numero": "083",
+    "titulo": "Tornar stock_movements e lot_movements append-only",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261202132000_SEC_livro_razao_append_only.sql:26-39 revoga DELETE de authenticated e cria policies RESTRICTIVE *_sem_delete",
+    "falta": "O próprio arquivo registra na linha 23: 'NAO aplicada em producao nesta sessao. Aplicar e manual' — falta aplicar a migration no banco de produção."
+  },
+  {
+    "numero": "084",
+    "titulo": "Headers de segurança reais no vercel.json",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "vercel.json (raiz) tem só framework/buildCommand/rewrites/git — nenhum bloco headers",
+    "falta": "Nenhum CSP, frame-ancestors, nosniff, Referrer-Policy ou Permissions-Policy declarado."
+  },
+  {
+    "numero": "085",
+    "titulo": "ON DELETE CASCADE → RESTRICT nas FKs que apontam para produtos",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261204090100_lotes_produto_fk_restrict.sql (etapa 254) já trocou lotes.produto_id para RESTRICT",
+    "falta": "estoque_posicao.produto_id (supabase/migrations/20251216155903_...sql:99) e regras_ponto_pedido.produto_id (20251216161138_...sql:58) continuam ON DELETE CASCADE."
+  },
+  {
+    "numero": "090",
+    "titulo": "Restringir leitura de integration_logs a admin e revogar GRANT de authenticated",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261121161500_ERP01_integration_backbone.sql:28-33 cria integration_logs_read_authenticated USING(true) + GRANT SELECT a authenticated; nenhuma migration posterior revoga ou restringe a admin",
+    "falta": "Só ganhou tenant_isolation RESTRICTIVE (20261122134000) por estar na lista da Fase 2 — isso filtra por tenant, não por papel; qualquer authenticated do tenant ainda lê a tabela, não só admin."
+  },
+  {
+    "numero": "093",
+    "titulo": "Restringir leitura de clientes a admin/supervisor",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261202142000_SEC_clientes_leitura_staff.sql:33-44 dropa clientes_select_all e cria clientes_select_staff (admin/supervisor); rota já protegida em src/routes/featureRoutes.tsx:49-70 (RoleRoute admin/supervisor)",
+    "falta": "O próprio arquivo registra na linha 30: 'NAO APLICADA por esta PR (apply de DDL e manual)' — falta aplicar em produção."
+  },
+  {
+    "numero": "097",
+    "titulo": "Apagar pastas-molde de edge function sem acesso a dado e sem chamador",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/functions tem 252 pastas hoje; o exemplo citado no plano, quality-inspection/index.ts (34 linhas), continua sem nenhum .from/.rpc/.storage/.auth",
+    "falta": "Nenhuma pasta-molde foi removida; etapa explicitamente marcada no plano como 'remoção em massa, precisa aprovação do dono antes de mergear'."
+  },
+  {
+    "numero": "111",
+    "titulo": "Parametrizar o tenant do cadastro em vez de prender todo usuario novo ao tenant default",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261202144000_WMS9_attach_user_tenant_parametrizado.sql:35-62 — função attach_user_to_default_tenant() lê NEW.raw_user_meta_data->>'tenant_slug' e só cai em 'default' se o slug não existir, exatamente como pedido.",
+    "falta": "A própria migration diz 'NAO APLICADA por esta PR (apply de DDL e manual)' — não confirmado em produção (MCP supabase-estoki devolveu 401, sem acesso). Além disso não existe nenhum fluxo de signUp no front (grep -rn signUp src/ não acha supabase.auth.signUp em lugar nenhum) para passar tenant_slug — o lado cliente da etapa não tem onde se conectar hoje."
+  },
+  {
+    "numero": "113",
+    "titulo": "Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "Nenhuma migration cria a policy 'Solicitante ve o proprio ajuste' (grep por 'Solicitante' e 'FOR SELECT.*ajustes_estoque' em supabase/migrations/*.sql não retorna nada). src/hooks/useAdjustments.ts:35-52 continua com select sem filtro por operador_id, dependendo só da policy antiga restrita a admin/supervisor.",
+    "falta": "Falta a migration com CREATE POLICY ... FOR SELECT TO authenticated USING (auth.uid() = operador_id) em public.ajustes_estoque. Até isso existir, a lista de /ajustes continua vazia para o operador que solicitou o ajuste."
+  },
+  {
+    "numero": "116",
+    "titulo": "Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261127200000_WMS_entity_versions.sql cria entity_versions com policies 'TO authenticated'/'TO public' sempre com predicado (nunca USING(true) sem clausula), RESTRICTIVE de tenant e provas estruturais automáticas. supabase/migrations/20261202143000_SEC_inventory_counts_fecha_anon.sql recria as policies de inventory_counts/inventory_count_items com TO authenticated e REVOKE de anon.",
+    "falta": "A migration de inventory_counts se autodocumenta como 'NAO APLICADA por esta PR (apply de DDL e manual)' — pendente de aplicação em produção, não confirmável via MCP (401)."
+  },
+  {
+    "numero": "118",
+    "titulo": "Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor)",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261205170000_F471_delete_produtos_admin.sql cria a policy produtos_delete_admin (FOR DELETE TO authenticated USING has_role admin), resolvendo a parte de separar DELETE de escrita — mas por uma rota diferente (achado F471) da prevista nesta etapa.",
+    "falta": "A coluna 'ativo' em public.produtos nunca foi criada (nenhuma migration tem 'ADD COLUMN...ativo' para produtos; src/integrations/supabase/types.ts não tem o campo). Sem ela não há ciclo de vida de inativação, só o DELETE restrito a admin. Status de aplicação em produção da F471 NÃO VERIFICADO (MCP supabase-estoki devolveu 401)."
+  },
+  {
+    "numero": "127",
+    "titulo": "Criar expurgo diario de integration_logs acima de 90 dias",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "Nenhuma migration cria o job de cron 'integration-logs-purge-daily' nem qualquer DELETE agendado sobre integration_logs (grep por esse nome e por \"interval '90 days'\" ligado a integration_logs não retorna nada; a única ocorrência de 90 dias existente é em supabase/migrations/20260723162825_...sql, que é uma VIEW de relatório sobre audit_log/alertas_historico/notificacoes, sem relação com integration_logs).",
+    "falta": "Falta a migration com cron.schedule('integration-logs-purge-daily', ...) fazendo DELETE FROM public.integration_logs WHERE created_at < now() - interval '90 days'. Exige aprovação do dono sobre o prazo antes de aplicar (é DELETE irreversível em produção)."
+  },
+  {
+    "numero": "128",
+    "titulo": "Aplicar isolamento por filial nas 4 tabelas que receberam warehouse_id",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261202148000_SEC_isolamento_por_filial.sql — cria public.profiles.warehouse_id, função public.user_warehouse_id() (STABLE SECURITY DEFINER) e policies RESTRICTIVE FOR ALL (USING/WITH CHECK com warehouse_id IS NULL OR = user_warehouse_id() OR admin) nas 4 tabelas (posicoes_estoque, lotes, orders, tarefas), exatamente como a etapa descreve.",
+    "falta": "A própria migration diz explicitamente 'NAO APLICADA por esta PR (apply de DDL e manual)' — a proteção ainda não está em vigor em produção hoje. Não confirmável via MCP (401 no acesso)."
+  },
+  {
+    "numero": "129",
+    "titulo": "Tornar stock_movements e lot_movements append-only, sem DELETE para ninguem",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261202132000_SEC_livro_razao_append_only.sql — DROP das policies de DELETE antigas e REVOKE DELETE de authenticated em ambas as tabelas, sem recriar policy de DELETE (RLS nega por padrão), exatamente como pedido.",
+    "falta": "A migration se autodocumenta como 'NAO aplicada em producao nesta sessao' — pendente de apply manual. Não confirmável via MCP (401)."
+  },
+  {
+    "numero": "138",
+    "titulo": "Apagar as 81 edge functions stub que não existem em produção",
+    "veredito": "NAO_FEITO",
+    "evidencia": "docs/agentes/edge-functions.md:303-305 — 85 'cascas' medidas hoje continuam como arquivos no repo; o único mecanismo criado (scripts/edge-stub-audit.mjs) congela o conjunto em .edge-stub-baseline.json, não apaga nada.",
+    "falta": "Apagar/arquivar as funções-casca sem deploy; AGENTS.md é explícito que 'nenhuma função sai sem essa decisão' do dono (destino por grupo ainda pendente, linha 289-292 do mesmo doc).",
+    "decisao_do_dono": true
+  },
+  {
+    "numero": "176",
+    "titulo": "Corrigir as colunas do INSERT em stock_movements dentro de transferir_estoque",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261202133000_WMS_transferir_estoque_upsert_e_colunas.sql:95-110 grava product_id/type/quantity/from_location/to_location/user_id — as colunas reais de stock_movements (20260522135907_...sql:83-92). Código correto, mas o próprio arquivo diz 'NAO aplicada em producao nesta sessao. Aplicar e manual' e docs/agentes/banco.md (05/12) não lista este arquivo entre os confirmados aplicados.",
+    "falta": "aplicar a migration 20261202133000 em produção e confirmar (não verificado)"
+  },
+  {
+    "numero": "179",
+    "titulo": "Ligar trocas_devolucoes ao estoque com produto, lote e posição de retorno",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261206140000_F029_bater_troca_devolucao_no_estoque.sql: produto_id e posicao_retorno_id são resolvidos e usados (mover_status_devolucao + posicao_retorno_devolucao + ajustar_saldo_posicao).",
+    "falta": "lote não é considerado: ajustar_saldo_posicao (mesmo arquivo, função criada ~linha 173-210) filtra e grava sempre com lote_id IS NULL; devolução de produto lotado não movimenta o lote correspondente"
+  },
+  {
+    "numero": "183",
+    "titulo": "Corrigir o upsert de destino de transferir_estoque sem depender de ON CONFLICT",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261202133000_WMS_transferir_estoque_upsert_e_colunas.sql:70-83 — UPDATE + IF NOT FOUND INSERT, sem ON CONFLICT. Código correto, mas o próprio arquivo registra 'NAO aplicada em producao nesta sessao. Aplicar e manual'.",
+    "falta": "mesma pendência de aplicação em produção do item 176 (mesmo arquivo)"
+  },
+  {
+    "numero": "187",
+    "titulo": "Pedir o substituto da troca e barrar aprovação sem saldo em estoque",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261206140000_F029...sql (mover_status_devolucao) exige substituto e verifica saldo (RAISE EXCEPTION 'Saldo insuficiente...'), mas só na transição para status 'recebido'. src/hooks/useTrocasDevolucoes.ts:196-213 mostra que a transição para 'aprovado' é um UPDATE simples, sem nenhuma checagem de substituto ou saldo.",
+    "falta": "a aprovação (status 'aprovado') em si não é bloqueada por falta de substituto/saldo — só o recebimento é; hoje é possível aprovar uma troca que depois não pode ser recebida"
+  },
+  {
+    "numero": "190",
+    "titulo": "Reescrever transferir_estoque: upsert sem ON CONFLICT e colunas reais de stock_movements",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261202133000_WMS_transferir_estoque_upsert_e_colunas.sql reescreve a função completa (upsert via UPDATE/INSERT sem ON CONFLICT, linhas 70-83; colunas reais de stock_movements, linhas 95-110; e corrige também um 3º defeito, origem ignorando o lote). Código correto e completo, mas o arquivo diz explicitamente 'NAO aplicada em producao nesta sessao. Aplicar e manual'.",
+    "falta": "aplicar em produção e confirmar (não verificado nesta sessão, mesmo 401 do MCP)"
+  },
+  {
+    "numero": "191",
+    "titulo": "Fazer a edge function inventory-transfer chamar transferir_estoque com service_role",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/functions/inventory-transfer/index.ts:17-24 ainda cria o client com SUPABASE_ANON_KEY e o Authorization do usuário, não service_role. Pior: a migration mais recente de transferir_estoque (20261202133000, linhas finais) faz REVOKE ALL FROM PUBLIC/anon e GRANT EXECUTE só para service_role — se essa migration for aplicada, esta edge function passa a falhar com permissão negada, pois authenticated perdeu EXECUTE.",
+    "falta": "trocar o client da função para service_role (como em carrier-track/stock-alert) antes/junto da aplicação da migration 20261202133000, para não quebrar o fluxo de transferência"
+  },
+  {
+    "numero": "200",
+    "titulo": "Adicionar CHECK de saldo nao negativo em lotes, estoque_posicao e contagens",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261202134000_WMS_integridade_saldo_nao_negativo.sql adiciona ck_lotes_qtd_atual_nao_negativa, ck_lotes_qtd_inicial_nao_negativa, ck_estoque_posicao_qtd_nao_negativa e 3 CHECKs em inventario_contagens — cobre exatamente as 3 tabelas do título. O próprio arquivo diz 'NAO aplicada em producao nesta sessao. Aplicar e manual' e exige antes um passo do dono (contar linhas que hoje violam).",
+    "falta": "contar violações existentes e aplicar a migration em produção — passo explícito do dono, não verificado nesta sessão"
+  },
+  {
+    "numero": "201",
+    "titulo": "Restringir status e motivo de ajustes_estoque a vocabulario fechado por CHECK",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261202135000_WMS_ajustes_estoque_vocabulario.sql adiciona ck_ajustes_status, normaliza motivo e adiciona ck_ajustes_motivo + ck_ajustes_qtd. Código completo e correto, mas 'NAO aplicada em producao nesta sessao. Aplicar e manual', com passo prévio do dono (contar o que está fora da lista hoje).",
+    "falta": "aplicar em produção após o dono decidir o tratamento dos valores fora do vocabulário atual"
+  },
+  {
+    "numero": "202",
+    "titulo": "Rebaselinar supabase/migrations para que o schema volte a ser replicavel",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "scripts/ci/migrations-replay.mjs:17-22 (comentário do próprio script): 'Hoje 40 das 212 nao replayam... limpar as 40 e a etapa 002 (baseline do schema) e nao cabe num gate'. .migrations-replay-baseline.json confirma 'total: 270' com 33 arquivos na lista de falhas atual. O gate (qa.yml) só impede regressão, não corrige — e há 282 arquivos de migration hoje, nenhuma consolidação feita."
+  },
+  {
+    "numero": "204",
+    "titulo": "Criar indices de status e updated_at em lotes para o Kanban e a atividade recente",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "grep por 'CREATE INDEX' + 'lotes' em supabase/migrations/*.sql só encontra idx_lotes_validade, idx_lotes_produto, idx_lotes_numero, idx_lotes_created_at, idx_lotes_conferido_por, idx_lotes_com_saldo e idx_lotes_warehouse — nenhum índice em lotes(status) nem lotes(updated_at), apesar de a coluna status existir desde 20251220131737_...sql:6."
+  },
+  {
+    "numero": "206",
+    "titulo": "Reescopar por tenant as chaves únicas de produtos, posicoes_estoque, lotes, romaneios e orders",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261202145000_WMS9_unique_por_tenant_core.sql — migration completa (produtos.sku, produtos.barcode, posicoes_estoque.codigo, lotes(produto_id,numero_lote), romaneios.codigo, orders.codigo), com guardas, NULLS NOT DISTINCT e recriação de índice de busca",
+    "falta": "Arquivo diz explicitamente 'NAO APLICADA por esta PR' — falta o apply manual em produção (pode abortar se houver valor duplicado entre tenants); 07-PLANO-300-ETAPAS.md marca esta etapa como 'Precisa de aprovação humana antes do merge: sim'."
+  },
+  {
+    "numero": "207",
+    "titulo": "Mover a importação de NF-e para RPC transacional idempotente por access_key",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/functions/nfe-import/index.ts:75-96 — upsert em nfe_documents com onConflict:'access_key' (idempotente por access_key)"
+  },
+  {
+    "numero": "213",
+    "titulo": "Decidir o destino de reorder-check e da tabela regras_ponto_pedido",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "docs/qa/08-PROGRESSO-300-ETAPAS.md:303 continua '[ ]'; sem registro de decisão em ESTADO_ATUAL.md/docs/agentes; etapa 287 (desagendar cron reorder-check) também segue pendente",
+    "falta": "Decisão do dono: manter/aposentar reorder-check e a tabela regras_ponto_pedido."
+  },
+  {
+    "numero": "215",
+    "titulo": "Criar índice em tarefas para o filtro de produtividade",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "Filtro real em src/hooks/useProdutividade.ts:234-243 usa operador_id + status='concluida' + updated_at + warehouse_id; índices existentes em tarefas (idx_tarefas_operador, idx_tarefas_status_created) não cobrem updated_at; nenhuma migration de 02/12 em diante cria índice novo em tarefas"
+  },
+  {
+    "numero": "216",
+    "titulo": "Adicionar CHECK em order_items e nas quantidades de movimento de estoque",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261202134000_WMS_integridade_saldo_nao_negativo.sql:22-24 lista explicitamente order_items e stock_movements como 'Fora de escopo de proposito' — só lotes/estoque_posicao/inventario_contagens ganharam CHECK"
+  },
+  {
+    "numero": "217",
+    "titulo": "Fechar eventos_triagem.resultado com CHECK apos inventariar os valores em producao",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "Nenhuma migration cria ck_eventos_triagem_resultado; grep por CHECK em eventos_triagem.resultado não retorna nada",
+    "falta": "Inventariar em produção os valores distintos de resultado antes de criar o CHECK (07-PLANO etapa 217: 'Precisa de aprovação humana antes do merge: sim')."
+  },
+  {
+    "numero": "219",
+    "titulo": "Reescopar por tenant as chaves únicas de products, receivings, inventory_lots e reorder_suggestions",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261202146000_WMS9_unique_por_tenant_en.sql — migration completa para products.sku, receivings.receiving_number, inventory_lots.batch_number, reorder_suggestions.product_id; reorder-check/index.ts:61 já usa onConflict tenant_id,product_id",
+    "falta": "Arquivo diz 'NAO APLICADA por esta PR' — falta apply manual em produção, na ordem certa (migration antes do redeploy de reorder-check, linhas 20-28 do arquivo)."
+  },
+  {
+    "numero": "220",
+    "titulo": "Decidir com o dono se tracking_number e order_number continuam únicos globalmente",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "docs/qa/08-PROGRESSO-300-ETAPAS.md:310 continua '[ ]'; nenhuma decisão registrada em docs"
+  },
+  {
+    "numero": "222",
+    "titulo": "Registrar e religar verify_jwt da funcao carrier-track",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/config.toml:26-27 — [functions.carrier-track] verify_jwt=false sem nenhum comentário explicando quem pediu/por que (diferente do bloco de calculate-kpis, linhas 20-23, que tem justificativa); função também não usa withLogging()",
+    "falta": "Decisão do dono: religar verify_jwt=true, ou documentar a exceção com comentário (07-PLANO etapa 222: 'Precisa de aprovação humana antes do merge: sim')."
+  },
+  {
+    "numero": "228",
+    "titulo": "Remover em producao as policies USING (true) de profiles e user_roles, se existirem",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "docs/agentes/banco.md:197-199 — doc afirma explicitamente que, se os scripts antigos foram aplicados, as policies 'profiles_select_authenticated'/'user_roles_select_authenticated' CONTINUAM em produção e 'precisam ser procuradas em pg_policies'",
+    "falta": "Confirmação em produção (pg_policies) e, se existirem, DROP via migration nova. Não verificado nesta sessão: MCP Supabase (SUPABASE_ESTOKI_V2_MCP) devolveu 'Management API 401: Invalid access token' e scripts/db-audit/aplicar-pendentes.mjs saiu sem SUPABASE_ACCESS_TOKEN — sem acesso de leitura a produção disponível nesta sessão."
+  },
+  {
+    "numero": "230",
+    "titulo": "Declarar a CLI supabase em devDependencies com versao fixa",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "grep -n '\"supabase\"' package.json não retorna nada; devDependencies não lista o pacote 'supabase'",
+    "falta": "Adicionar 'supabase' em devDependencies com versão fixa; 07-PLANO etapa 230 marca 'Precisa de aprovação humana: sim' (toca escolha de gerenciador de pacote, já decisão do dono por regra do AGENTS.md)."
+  },
+  {
+    "numero": "234",
+    "titulo": "Impedir o mesmo lote em dois romaneios ativos com índice único parcial",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "Nenhuma migration cria índice único parcial em romaneio_itens.lote_id restrito a romaneios ativos; grep por 'lote_id' + 'UNIQUE' em supabase/migrations só retorna migrations de estoque_posicao/move_stock, nenhuma de romaneio_itens"
+  },
+  {
+    "numero": "236",
+    "titulo": "Exigir Authorization no carrier-track e usar client do usuario no update",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "Mesmo arquivo/trecho de 221: supabase/functions/carrier-track/index.ts:12-13 exige sessão (exigirSessao)",
+    "falta": "Update em shipments (:36-39,:81-89) continua usando client service_role em vez do client do usuário — RLS ignorada na escrita. 07-PLANO etapa 236 marca 'Precisa de aprovação humana: sim'."
+  },
+  {
+    "numero": "242",
+    "titulo": "Criar indice unico parcial de lote em romaneio_itens",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "grep em supabase/migrations/*.sql por romaneio_itens so acha indices normais (20260712221844_...sql:42-44 idx_romaneio_itens_lote_id/produto_id/romaneio_id); nenhum UNIQUE/partial index sobre lote_id.",
+    "falta": "Criar migration com indice unico parcial impedindo o mesmo lote em dois romaneios ativos simultaneamente (mesmo padrao da etapa 234, ja feita); aplicar em produção exige DDL manual com aviso ao dono."
+  },
+  {
+    "numero": "259",
+    "titulo": "Restringir a admin e supervisor a escrita em suppliers, reorder_suggestions e stock_alerts",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "pg_policies em producao: suppliers tem 'Staff insert/update suppliers' (admin OR supervisor) e 'Staff delete suppliers' (admin) — migration 20261207190000_F715_pedidos_compra.sql:51-78. reorder_suggestions e stock_alerts so tem a policy FOR ALL 'reorder_suggestions_tenant'/'stock_alerts_tenant' (USING/WITH CHECK so por tenant_id, sem checar papel) — qualquer authenticated do tenant ainda escreve.",
+    "falta": "Criar policies de INSERT/UPDATE/DELETE restritas a admin/supervisor em reorder_suggestions e stock_alerts, nos mesmos moldes de suppliers (DDL em producao)."
+  },
+  {
+    "numero": "260",
+    "titulo": "Declarar o GRANT de escrita das tres tabelas do EST01 e fixar a policy como camada de controle",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261121090000_EST01_stock-alert-backbone.sql:96-101 so declara GRANT SELECT (authenticated) e GRANT ALL (service_role) para suppliers/reorder_suggestions/stock_alerts. Em producao (information_schema.role_table_grants) authenticated tem INSERT/UPDATE/DELETE nas tres tabelas, sem nenhum GRANT explicito correspondente no repo — grant largo implicito, nao documentado.",
+    "falta": "Migration declarando explicitamente o GRANT de escrita (INSERT/UPDATE/DELETE) para authenticated nessas 3 tabelas, deixando a policy como unica camada de controle (DDL em producao)."
+  },
+  {
+    "numero": "262",
+    "titulo": "Revogar privilegios do papel anon no schema public depois de ler o ACL efetivo",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "Confirmado em producao via Management API: 90 tabelas em public ainda tem GRANT para anon (information_schema.role_table_grants). Nenhuma migration no repo faz auditoria do ACL efetivo de anon seguida de revoke amplo — so existem REVOKE EXECUTE pontuais em funcoes (ex.: 20260619145956_...sql:79-94).",
+    "falta": "Ler o ACL efetivo de anon em producao tabela por tabela e revogar o que nao deveria estar publico (destrutivo/DDL em producao — decisao do dono)."
+  },
+  {
+    "numero": "263",
+    "titulo": "Restringir a admin e supervisor o UPDATE de trocas_devolucoes e declarar WITH CHECK",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "pg_policies em producao: 'Admins and supervisors can update trocas_devolucoes' (cmd UPDATE) tem qual = has_role(admin) OR has_role(supervisor), mas with_check = NULL. Migration de origem (20260317222353_2deb04fd-...faa67.sql) nunca declarou WITH CHECK.",
+    "falta": "Adicionar WITH CHECK (mesma condicao de role) na policy de UPDATE de trocas_devolucoes (DDL em producao)."
+  },
+  {
+    "numero": "266",
+    "titulo": "Trocar o EXISTS inline em user_roles por has_role() nas 12 policies de cadastros",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "Confirmado em producao via Management API: pg_policies ainda tem 16 policies com EXISTS(...user_roles...) inline, incluindo armazens (3: insert/update/delete admin), categorias (3), clientes (4) e colaboradores_espelho (1) — nucleo de 'cadastros' proximo das 12 citadas no titulo.",
+    "falta": "Trocar o EXISTS inline por has_role() nessas policies de armazens/categorias/clientes/colaboradores_espelho (DDL em producao)."
+  },
+  {
+    "numero": "270",
+    "titulo": "Alinhar policies e GRANT de shipments: policy de DELETE para admin e WITH CHECK por papel",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "pg_policies em producao para shipments so tem policies de SELECT ('shipments_select_authenticated'), INSERT ('shipments_insert_tenant') e UPDATE ('shipments_update_tenant'), alem de 'tenant_isolation' (ALL, so por tenant). Nao existe nenhuma policy FOR DELETE. information_schema.role_table_grants mostra que authenticated tem GRANT DELETE na tabela, mas sem policy permissiva de DELETE o RLS bloqueia qualquer DELETE por authenticated (nem admin consegue hoje).",
+    "falta": "Criar policy FOR DELETE restrita a admin (e eventualmente WITH CHECK por papel nas demais operacoes) em shipments (DDL em producao)."
+  },
+  {
+    "numero": "272",
+    "titulo": "Filtrar get_multi_warehouse_dashboard pelo tenant efetivo",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261202147000_SEC_multi_warehouse_dashboard_por_tenant.sql — CREATE OR REPLACE da função com WHERE a.tenant_id=effective_tenant_id() e WHERE tenant_id=effective_tenant_id() nas 4 subqueries; guarda de papel preservada.",
+    "falta": "O próprio arquivo diz 'NAO APLICADA por esta PR (apply de DDL e manual neste repo)'. Arquivo commitado em 03/12 (depois da medição de ledger de 02/12 que listava 215 arquivos/3 pendentes reais) e nenhum commit/PR posterior encontrado confirmando o apply em produção — RPC em produção pode continuar sem o filtro de tenant. Aplicar é decisão do dono (DDL em produção)."
+  },
+  {
+    "numero": "287",
+    "titulo": "Desagendar o cron reorder-check-daily e fechar o endpoint publico da funcao",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "supabase/migrations/20261126190000_PERF_cron_timeout_pgnet.sql:51 e 20261126194000_OBS_refresh_mv_dashboard_cron.sql:10 confirmam 'reorder-check-daily' continua entre os crons ativos (6 crons, ESTADO_ATUAL.md linha 29); supabase/config.toml:41-42 ainda tem [functions.reorder-check] verify_jwt=false.",
+    "falta": "Nenhuma migration faz cron.unschedule('reorder-check-daily'); a função continua invocável via HTTP (guardada só por X-Cron-Key dentro do código, não por fechamento do endpoint). Desagendar cron é DDL em produção — decisão do dono."
+  },
+  {
+    "numero": "292",
+    "titulo": "Impedir devolucao duplicada do mesmo item com indice unico parcial",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "grep em supabase/migrations/*.sql não acha `uq_trocas_pedido_sku_ativo` nem nenhum CREATE UNIQUE INDEX sobre trocas_devolucoes. src/hooks/useTrocasDevolucoes.ts:112-134 faz INSERT direto sem consultar duplicata existente.",
+    "falta": "Criar a migration com índice único parcial `(pedido, sku) WHERE status <> 'recusado'` (precisa decisão do dono sobre a regra de unicidade e checagem prévia de duplicatas em produção) e adicionar a consulta/aviso no hook antes do insert."
+  },
+  {
+    "numero": "297",
+    "titulo": "Retirar a tela de configuracoes do menu ate existir backend",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": true,
+    "evidencia": "src/pages/admin/SettingsPage.tsx:135 ainda mostra `toast({ title: \"Configurações salvas\", ... })` sem nenhuma escrita real; src/routes/adminRoutes.tsx:116 ainda registra a rota `admin/configuracoes`; src/components/layout/sidebar/sidebarNavData.ts:316 ainda lista 'Config Admin' no menu.",
+    "falta": "Decisão do dono entre os dois caminhos (remover do menu/rota ou construir backend real); nenhum dos dois foi executado — a tela continua mentindo sucesso."
+  },
+  {
+    "numero": "298",
+    "titulo": "Documentar as 31 funcoes com chamador e decidir por grupo o destino das 216 restantes",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": "docs/agentes/edge-functions.md:233-289 documenta as 41 funções com chamador comprovado (arquivo:linha de cada chamador) e :294-353 agrupa as ~205/206 restantes por prefixo com recomendação por grupo (manter/remover/caso a caso).",
+    "falta": "A linha 289 do próprio arquivo registra: 'Decisão pendente do dono (etapa 298): o destino das 205 sem chamador' — a análise e a proposta por grupo estão feitas, mas a decisão final e a execução (arquivar/remover/manter) ainda não aconteceram."
+  },
+  {
+    "numero": "300",
+    "titulo": "Escolher o endereco oficial de producao e desligar os outros dois",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": true,
+    "evidencia": ".github/workflows/cd.yml:1-65 já cita só Vercel (estoki-v2.vercel.app), sem Lovable; supabase/functions/_shared/cors.ts:11 já inclui `https://estoki-v2.vercel.app` na allowlist (além dos domínios Lovable que ainda constam nas linhas 12-14). AGENTS.md:135-136 (texto vigente deste mesmo arquivo) ainda registra: 'o CI aponta para Lovable..., o repo aponta para a Vercel..., qual é a produção viva é NÃO VERIFICADO e a escolha é do dono'.",
+    "falta": "A decisão do dono sobre qual dos três endereços (Lovable, estoki-v2.vercel.app, estoki-main.vercel.app) é o oficial, e o desligamento efetivo dos outros dois (fora do repo: configuração na Vercel/Lovable) — nada disso foi executado ainda."
+  }
+]

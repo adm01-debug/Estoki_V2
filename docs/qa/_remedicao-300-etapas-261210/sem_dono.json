@@ -1,0 +1,397 @@
+[
+  {
+    "numero": "013",
+    "titulo": "Exigir admin em cleanup-old-data e remover o default de 90 dias do corte",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "supabase/functions/cleanup-old-data/index.ts:16-17 chama exigirAdmin(req) antes de qualquer escrita.",
+    "falta": "Não verifiquei neste lote se o default de 90 dias do corte de data foi removido do schema/handler (precisa ler CleanupOldDataSchema e o corpo da função após a guarda); a parte de autorização está confirmada, a parte do default não foi auditada a fundo."
+  },
+  {
+    "numero": "015",
+    "titulo": "Exigir segredo de cron em reorder-check e stock-alert e religar o verify_jwt",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "reorder-check/index.ts:5,11 e stock-alert/index.ts:5,12 usam exigirSessaoOuCron (exige x-cron-secret ou sessão).",
+    "falta": "verify_jwt continua false em supabase/config.toml:41-42,53-54 para as duas funções — 'religar o verify_jwt' não foi feito; a proteção é só a guarda de código (padrão documentado no próprio config.toml:12, mas diverge do título literal da etapa)."
+  },
+  {
+    "numero": "019",
+    "titulo": "Remover do simulador os cenarios que escrevem em producao e baixar o teto",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": false,
+    "evidencia": "src/pages/admin/SimulationPage.tsx:97 teto é Math.min(Math.max(count,1),2000) e o slider vai a 5000 (linha 180); cenários incluem 'nfe-import (xml)' com body real e 'gerar-desafios-diarios', que escrevem em produção (chamam fetch real contra SUPABASE_URL com JWT do usuário)."
+  },
+  {
+    "numero": "026",
+    "titulo": "Fechar auth-register: exigir admin autenticado e allowlist de dominio",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "supabase/functions/auth-register/index.ts:28-48 exige sessão e papel admin antes de criar conta (401/403 conforme o caso).",
+    "falta": "Não existe allowlist de domínio de e-mail literal no RegisterSchema (_shared/schemas.ts:13-17) nem no handler — a parte 'allowlist de dominio' do título não foi implementada; a exigência de admin cobre o risco original (a função também não é usada pelo app, só auth.signUp em AuthContext.tsx)."
+  },
+  {
+    "numero": "030",
+    "titulo": "Exigir X-Cron-Key em alert-expiration, reorder-check e stock-alert e alinhar config.toml",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "As três funções usam exigirSessaoOuCron (header x-cron-secret) — supabase/functions/alert-expiration/index.ts:15, reorder-check/index.ts:11, stock-alert/index.ts:12 — e supabase/config.toml:14-16 documenta que elas ficam com verify_jwt=false de propósito porque a guarda real é no código.",
+    "falta": "Header é 'x-cron-secret', não literalmente 'X-Cron-Key'; funcionalmente equivalente mas nome diferente do título."
+  },
+  {
+    "numero": "036",
+    "titulo": "Autenticar o simulador com o JWT do admin logado e exigir confirmacao do alvo",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "src/pages/admin/SimulationPage.tsx:24-29 usa supabase.auth.getSession() e Bearer ${session.access_token} (JWT real, não mais a chave pública).",
+    "falta": "Falta a confirmação do alvo antes do disparo: o botão 'Iniciar Simulação' (linha 186) chama runSimulation direto no onClick; não há ConfirmDialog nem exibição do VITE_SUPABASE_URL/contagem antes de rodar."
+  },
+  {
+    "numero": "045",
+    "titulo": "Exigir admin autenticado nas 5 edge functions deployadas que escrevem sem consumidor",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "audit-log/index.ts:16, cleanup-old-data/index.ts:6,16 e external-db-bridge/index.ts:143 usam exigirAdmin.",
+    "falta": "complete-job/index.ts:11 e create-purchase-order/index.ts:16 usam exigirSupervisao, não exigirAdmin como o título pede — 2 das 5 funções exigem papel supervisor, não admin."
+  },
+  {
+    "numero": "046",
+    "titulo": "Remover a edge function check-permission, oráculo público de permissões",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "supabase/functions/check-permission/index.ts:60 exige exigirSessao e :78-83 exige papel admin para consultar terceiro — já não é mais oráculo público.",
+    "falta": "A function não foi removida/despublicada: o diretório continua no repo e não tem nenhum chamador em src/ (grep vazio), igual a outras 'pastas-molde' sem consumidor."
+  },
+  {
+    "numero": "054",
+    "titulo": "Tornar o cadastro de 2FA acessivel a qualquer papel autenticado",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": false,
+    "evidencia": "src/routes/adminRoutes.tsx:238-246 — a rota 'seguranca' (que renderiza <Seguranca/>, e Seguranca.tsx:9,75 renderiza <MFASettings/>) está dentro de <ProtectedRoute allowedRoles={[\"admin\"]}>.",
+    "falta": "Qualquer papel autenticado que não seja admin não acessa a tela de cadastro de 2FA; falta trocar allowedRoles para aceitar operador/supervisor também (ou remover a restrição de papel dessa rota)."
+  },
+  {
+    "numero": "062",
+    "titulo": "Dar DEFAULT auth.uid() a trocas_devolucoes.aberto_por",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": false,
+    "evidencia": "Nenhuma migration altera o DEFAULT de aberto_por (grep em supabase/migrations/*.sql só acha a criação da coluna sem default, em 20251220120926_create_trocas_devolucoes.sql:52, e um UPDATE manual em 20260317224322).",
+    "falta": "src/hooks/useTrocasDevolucoes.ts:120-136 (insert de criarRegistro) também não envia aberto_por — a coluna continua ficando NULL ao criar uma troca/devolução pela tela."
+  },
+  {
+    "numero": "063",
+    "titulo": "Corrigir em AGENTS.md quais edge functions sao publicas e a contagem real",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "AGENTS.md já explica corretamente que 'verify_jwt = false NAO libera a funcao: quem decide e a guarda do codigo (_shared/auth.ts)' — a parte qualitativa foi corrigida.",
+    "falta": "O número citado ('14 declaram verify_jwt = false') está errado: `grep -c '^verify_jwt = false$' supabase/config.toml` dá 16 hoje; o próprio comentário interno do config.toml (linha 6: '13 das 94 funcoes publicadas') também está desatualizado e nunca foi corrigido."
+  },
+  {
+    "numero": "066",
+    "titulo": "Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "Os 12 diretórios supabase/functions/auth-* ainda existem; auth-session-list e auth-session-revoke ganharam chamador real no commit HEAD (#815, feat(sessoes)).",
+    "falta": "Os outros 10 (auth-2fa-setup, auth-2fa-verify, auth-change-password, auth-login, auth-logout, auth-refresh-token, auth-register, auth-reset-password, auth-social-login, auth-verify-email) continuam sem nenhuma referência em src/ e não foram removidos nem despublicados."
+  },
+  {
+    "numero": "067",
+    "titulo": "Limitar em 500 linhas os selects de stock-alert e reorder-check",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "supabase/functions/stock-alert/index.ts:30,54 já tem `.limit(500)` nas duas consultas principais.",
+    "falta": "supabase/functions/reorder-check/index.ts:37 `supabase.from('products').select('*')` continua sem `.limit()` nenhum — catálogo inteiro é carregado a cada chamada."
+  },
+  {
+    "numero": "070",
+    "titulo": "Criar contexto de filial com seletor na UI, sem alterar consulta nenhuma",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": false,
+    "evidencia": "Não existe nenhum FilialContext/FilialProvider/seletor de filial em src/ (grep por 'FilialContext|FilialProvider|SeletorFilial|contexto.*filial' só acha um comentário em pickingService.ts).",
+    "falta": "src/features/picking/services/pickingService.ts:7-10 recebe `filialId` apenas como parâmetro opcional passado pelo chamador — não há Context nem seletor na UI; cada tela que quiser filtrar por filial tem que implementar isso na mão."
+  },
+  {
+    "numero": "091",
+    "titulo": "Levantar e registrar estado real de tenant_id/warehouse_id/policies em produção",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "ESTADO_ATUAL.md:53-57 e :103 registram 96 tabelas/323 policies/Postgres 17.11 mas linha 56-57 segue dizendo que a contagem de tenant_id/warehouse_id e a existência de tenant_isolation 'continuam sem medição'",
+    "falta": "Mesma lacuna de sessões anteriores: precisa de information_schema/pg_policies em produção; MCP supabase-estoki também respondeu 401 'Invalid access token' nesta sessão."
+  },
+  {
+    "numero": "095",
+    "titulo": "Corrigir AGENTS.md e docs/agentes/edge-functions.md sobre verify_jwt/has_role",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "Anotação já existente na linha do progresso: edge-functions.md foi corrigido na PR 'claude/docs-fatos-falsos-261202-0730'; AGENTS.md (raiz) não entrou nessa PR",
+    "falta": "AGENTS.md ainda não corrigido; e ambos os documentos citam '14 funções com verify_jwt=false', mas `grep -c 'verify_jwt = false' supabase/config.toml` retorna 18 hoje — a contagem está desatualizada de novo."
+  },
+  {
+    "numero": "106",
+    "titulo": "Gravar o evento de conferencia em rastreamento_historico com avarias e faltas",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "src/features/receiving/pages/ConferenciaRecebimento.tsx:316-351 — handleSalvar agora grava volumes_conferencia (JSON com qtdContada/integridade por volume) em lotes e usa exigirLinhaAfetada; avarias/faltas deixaram de se perder.",
+    "falta": "Nenhum insert em rastreamento_historico com tipo_evento='conferencia' é feito (confirmado: grep 'rastreamento_historico' no arquivo não retorna nada). O elo de rastreabilidade pedido pela etapa continua ausente; os dados de avaria/falta ficam só no JSON do lote, não no histórico."
+  },
+  {
+    "numero": "110",
+    "titulo": "Criar TenantProvider com seletor de tenant consumindo useUserTenants",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "src/contexts/TenantContext.tsx:77-180 — TenantProvider criado, consome useUserTenants(), persiste em localStorage, trata loading/error/vazio, integrado em src/components/common/AppProviders.tsx:59-71.",
+    "falta": "Não existe seletor de TENANT na interface: grep por 'setTenant(' só aparece na própria definição do context, nunca chamado por um componente. Só existe FilialSwitcher (src/components/layout/header/FilialSwitcher.tsx), que troca filial, não tenant."
+  },
+  {
+    "numero": "117",
+    "titulo": "Remover do index.html as meta http-equiv de segurança sem efeito no navegador",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "index.html:35-40 — as 4 meta tags sem efeito (X-Content-Type-Options, Permissions-Policy, Strict-Transport-Security, X-DNS-Prefetch-Control) foram removidas, com comentário explicando que os headers reais ficam no vercel.json.",
+    "falta": "Foram removidas também as duas que a etapa pedia para MANTER (CSP e Referrer-Policy via meta, que funcionam de verdade) e vercel.json não tem seção 'headers' nenhuma (grep por Content-Security-Policy/Referrer-Policy em vercel.json não acha nada) — resultado: hoje o app não tem nenhum header de segurança real nem via meta nem via HTTP, uma regressão frente ao que a própria etapa pedia (pré-requisito etapa 084 — declarar os headers reais no vercel.json — não foi feito antes de remover as metas)."
+  },
+  {
+    "numero": "119",
+    "titulo": "Converter a exclusao de produto em inativacao logica no productService",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "src/services/productService.ts não tem mais nenhum método delete (grep 'delete(' não retorna nada) e src/hooks/useProdutos.ts também não tem deleteProduto — o caminho de exclusão física foi removido do serviço/hook, mitigando o risco original.",
+    "falta": "Não foi implementada inativação lógica (.update({ativo:false})): a funcionalidade de 'excluir/inativar produto' simplesmente deixou de existir na UI em vez de virar soft-delete, e depende da coluna 'ativo' que a etapa 118 ainda não criou."
+  },
+  {
+    "numero": "124",
+    "titulo": "Limitar a imagem a 4MB, converter base64 em blocos e pôr timeout no scanner-ocr",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "supabase/functions/scanner-ocr/index.ts:39-53 — teto de 8MB via imageFile.size (acima do 4MB sugerido, mas documentado e razoável); fetchExterno(..., { timeoutMs: 15000 }) cobre o timeout da chamada externa (linha ~68).",
+    "falta": "A conversão base64 na linha 64 ainda usa o padrão quadrático 'reduce((data, byte) => data + String.fromCharCode(byte), \"\")' que a etapa pedia para substituir por blocos/subarray — o critério de verificação da própria etapa (grep 'reduce((data, byte)' deve retornar 0 linhas) falha."
+  },
+  {
+    "numero": "125",
+    "titulo": "Fechar o schema de context do ai-assistant e tira-lo do system prompt livre",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "supabase/functions/_shared/schemas.ts:398-446 — AiAssistantSchema agora usa AiAssistantContextSchema, um objeto tipado e fechado (produtos/lotes/posicoes com campos e limites explícitos) em vez de z.unknown().",
+    "falta": "supabase/functions/ai-assistant/index.ts:38-43 ainda interpola ${JSON.stringify(context, null, 2)} diretamente dentro de systemPrompt, em vez de mover o contexto para uma mensagem separada de papel 'user' como o plano pedia — campos de texto livre (ex.: produtos.lista[].nome, até 300 chars) ainda entram no papel de sistema, mantendo uma via residual de injeção de prompt, embora bem mais restrita que antes."
+  },
+  {
+    "numero": "130",
+    "titulo": "Paginar a tela de clientes no servidor com range e busca via ilike",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": false,
+    "evidencia": "src/pages/customers/CustomersPage.tsx:80 ainda faz supabase.from('clientes').select('*').order('nome') sem .range()/.limit(), e a busca continua em memória via 'filtered = clientes.filter(...)' (linha 144, usado no render na linha 327) — exatamente o problema original, sem nenhuma mudança."
+  },
+  {
+    "numero": "131",
+    "titulo": "Limitar a 500 linhas os selects administrativos sem teto",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "src/hooks/useProdutividade.ts:37-55 foi corrigido por uma rota diferente e mais robusta (buscarPaginado com .range, documentado como melhor que .limit(500) para esse caso de agregação).",
+    "falta": "src/pages/admin/UsersPage.tsx:84 (profiles) e :87 (user_roles) continuam com select('*') / select('user_id, role') sem .limit(500) nenhum — os dois selects administrativos citados na etapa para este arquivo não foram tocados."
+  },
+  {
+    "numero": "140",
+    "titulo": "Remover rastreio fabricado de carrier-track e devolver 503 em falha",
+    "veredito": "PARCIAL",
+    "evidencia": "supabase/functions/_shared/rastreio.ts e carrier-track/index.ts:104-116 — fabricação de 4 eventos 'entregue' foi removida (modo 'indisponivel' não inventa evento). Porém a função sempre responde 200 (success:true), nunca 503.",
+    "falta": "Fazer o Response devolver status 503 quando rastreio.modo === 'indisponivel' (hoje devolve 200 em todos os casos — ver ausência de qualquer 'status:' no arquivo).",
+    "decisao_do_dono": false
+  },
+  {
+    "numero": "141",
+    "titulo": "Exigir admin autenticado e rate limit em send-email-alert",
+    "veredito": "PARCIAL",
+    "evidencia": "supabase/functions/send-email-alert/index.ts:20-26 — exigirAdmin(req) bloqueia sem papel admin. Nenhuma chamada a rateLimit/_shared/rate-limit no arquivo.",
+    "falta": "Adicionar rate limit (ex.: rateLimit(req, {key, ...RateLimitPresets}) como outras funções sensíveis fazem).",
+    "decisao_do_dono": false
+  },
+  {
+    "numero": "145",
+    "titulo": "Fazer as 26 edge functions stub em produção responderem 501",
+    "veredito": "PARCIAL",
+    "evidencia": "docs/agentes/edge-functions.md:319 — só queue-process foi convertida (responde 501 pelo envelope). Linha 334 ainda lista 1 casca publicada em auth-* como 'risco, implementar' (não convertida).",
+    "falta": "Converter as demais cascas hoje publicadas (ao menos a de auth-*, e as de carrier-*/generate-* publicadas listadas na tabela de grupos) para responder 501 em vez de 'sucesso' fabricado.",
+    "decisao_do_dono": false
+  },
+  {
+    "numero": "146",
+    "titulo": "Criar guard de CI que barra edge function stub",
+    "veredito": "PARCIAL",
+    "evidencia": ".github/workflows/qa.yml:87-89 — step 'Casca nas Edge Functions' roda scripts/edge-stub-audit.mjs, mas com continue-on-error: true; a etapa 'Falhar se qualquer verificação crítica quebrou' (qa.yml:202-216) não inclui steps.edge-stub.outcome.",
+    "falta": "Remover continue-on-error do step e adicionar `[ \"${{ steps.edge-stub.outcome }}\" = \"success\" ] || fail \"edge-stub\"` ao gate crítico — hoje casca nova/publicada não barra PR de fato.",
+    "decisao_do_dono": false
+  },
+  {
+    "numero": "147",
+    "titulo": "Remover eventos de rastreio simulados de integration-correios",
+    "veredito": "NAO_FEITO",
+    "evidencia": "supabase/functions/integration-correios/index.ts:105-134 — a ação 'rastreio' ainda cai em `result = { mode: \"simulated\", eventos: [...] }` com eventos fabricados (datas/local fixos) quando sem credencial ou após falha da consulta real.",
+    "falta": "Aplicar a mesma regra de carrier-track (supabase/functions/_shared/rastreio.ts): nunca inventar evento, responder 'indisponível' sem dados.",
+    "decisao_do_dono": false
+  },
+  {
+    "numero": "148",
+    "titulo": "Restringir destinatario e remetente de send-email-alert ao servidor",
+    "veredito": "PARCIAL",
+    "evidencia": "supabase/functions/send-email-alert/index.ts:50 — `from` já é fixo no servidor (\"ESTOKI WMS <onboarding@resend.dev>\"). Mas `to` (linha 14-15, EmailAlertSchema) ainda vem inteiramente do body da requisição, sem restrição a um destinatário configurado no servidor.",
+    "falta": "Restringir `to` a um e-mail/lista fixada em variável de ambiente da função, em vez de aceitar qualquer destinatário informado pelo chamador admin.",
+    "decisao_do_dono": false
+  },
+  {
+    "numero": "156",
+    "titulo": "Registrar em integration_logs o resultado de cada rodada dos crons HTTP",
+    "veredito": "NAO_FEITO",
+    "evidencia": "supabase/functions/reorder-check/index.ts, stock-alert/index.ts e alert-expiration/index.ts (os 3 crons HTTP citados em AGENTS.md) não têm nenhuma referência a 'integration_logs'; só as integration-* de marketplace (ifood, mercado-livre, rappi, totvs, sap, amazon) gravam lá.",
+    "falta": "Adicionar insert em integration_logs ao final de cada execução dos 3 crons (sucesso/erro, quantidade processada).",
+    "decisao_do_dono": false
+  },
+  {
+    "numero": "160",
+    "titulo": "Criar teste que falha se cenario da simulacao apontar para edge function sem acesso ao banco",
+    "veredito": "PARCIAL",
+    "evidencia": "scripts/edge-stub-audit.mjs + .github/workflows/qa.yml:87-89 dão uma guarda GERAL contra casca nova/publicada em qualquer edge function, mas não leem especificamente a lista de cenários de supabase/functions/simulation-test/index.ts:32-38, e rodam com continue-on-error:true (não barram CI, ver etapa 146).",
+    "falta": "Um teste que itere os `scenarios` de simulation-test/index.ts e falhe se algum `fn` for classificado como casca pela régua de medir-stubs.mjs; e remover o continue-on-error para o guard valer de verdade.",
+    "decisao_do_dono": false
+  },
+  {
+    "numero": "162",
+    "titulo": "Baixar estoque no despacho do romaneio chamando move_stock por item",
+    "veredito": "NAO_FEITO",
+    "evidencia": "src/features/shipping/services/shippingService.ts:188-250 — confirmarRomaneio e atualizarStatus só trocam o campo `status`; nenhuma chamada a move_stock ou a qualquer RPC de estoque no fluxo de romaneio (grep por 'move_stock' dentro de migrations relacionadas a romaneio não retornou nada).",
+    "falta": "No despacho (confirmado → em_rota, ou equivalente), chamar move_stock para cada item do romaneio, baixando o estoque da posição de saída.",
+    "decisao_do_dono": false
+  },
+  {
+    "numero": "168",
+    "titulo": "Buscar o saldo real de estoque_posicao quando a posição não tem contagem prévia",
+    "veredito": "NAO_FEITO",
+    "evidencia": "src/hooks/useInventarioCiclico/index.ts — criarCiclo (linhas 69-111) não gera nenhuma linha em inventario_contagens; registrarContagem (227-299) só funciona se a contagem já existir e, quando não existe, recusa com 'Posição não faz parte deste ciclo' em vez de buscar o saldo em estoque_posicao. Não há, em todo o hook, nenhuma leitura de estoque_posicao para popular quantidade_sistema.",
+    "falta": "Ao faltar contagem prévia para a posição no ciclo, buscar o saldo atual em estoque_posicao e criar a linha de contagem com esse valor como quantidade_sistema, em vez de só recusar.",
+    "decisao_do_dono": false
+  },
+  {
+    "numero": "171",
+    "titulo": "Criar vigia que alerta quando a última rodada de alertas passa de 26 horas",
+    "veredito": "NAO_FEITO",
+    "evidencia": "Nenhuma ocorrência de '26 hora'/'26h' ou de um watchdog sobre rodada de alertas em src/, supabase/functions/ ou docs/agentes/ — busca ampla não encontrou implementação.",
+    "falta": "Criar a verificação (cron ou página /admin/saude-backend) que compara o timestamp da última execução de reorder-check/stock-alert/alert-expiration contra 26h e dispara alerta.",
+    "decisao_do_dono": false
+  },
+  {
+    "numero": "174",
+    "titulo": "Conferir em produção o corpo real de move_stock e transferir_estoque antes de corrigir",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "supabase/migrations/20261128230000_WMS_move_stock_chave_upsert.sql:4-9 mostra medição REAL em produção (28/11, erro 42P10) para move_stock. Já supabase/migrations/20261202040000_WMS_transferir_estoque_chave_upsert.sql e 20261202133000_WMS_transferir_estoque_upsert_e_colunas.sql dizem explicitamente 'NAO VERIFICADO em produção nesta sessão: o MCP supabase-estoki respondeu Management API 401'. Reproduzi o mesmo 401 agora (mcp__SUPABASE_ESTOKI_V2_MCP__supabase_db_query), então o corpo real de transferir_estoque em produção continua não confirmado.",
+    "falta": "confirmar em produção (não só no repo) o corpo de transferir_estoque antes de considerar a correção fechada; a falha de acesso do MCP (401) persiste nesta sessão"
+  },
+  {
+    "numero": "181",
+    "titulo": "Regerar types.ts a partir da produção e corrigir o script db:generate",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": false,
+    "evidencia": "package.json:39 ainda roda 'supabase gen types typescript --local' (não produção); src/integrations/supabase/types.ts:1662-1701 (eventos_triagem) não tem quantidade_aprovada/quantidade_reprovada/quantidade_conserto/checklist/amostragem, colunas criadas em 20261207280000 (commit 08/12) — e o último commit que tocou types.ts é de 09/12 (git log), ou seja o arquivo foi tocado depois da migration e ainda está desatualizado.",
+    "falta": "corrigir db:generate para gerar contra o schema real (produção ou réplica fiel) e regerar types.ts com as colunas novas"
+  },
+  {
+    "numero": "196",
+    "titulo": "Tratar status ignorado e severidade urgente na tabela de alertas",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "src/components/alertas/AlertasHistoricoTable.tsx:31-36 tem badge/filtro para status 'ignorado'; src/components/notification/notificationHelpers.ts:3-13 mapeia severidade 'urgente' para o bucket 'critical' (comentário explícito corrigindo um bug antigo onde urgente caía em 'info'). Severidade: tratada. Status ignorado: só existe como rótulo/filtro.",
+    "falta": "não há nenhuma ação na tela (botão) que leve um alerta a 'ignorado' — só existem onReconhecer e onResolver; grep por 'ignorado' em src/ e supabase/functions/ não encontra nenhuma escrita desse status"
+  },
+  {
+    "numero": "221",
+    "titulo": "Exigir Authorization e usar o client do usuario no UPDATE de shipments",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "supabase/functions/carrier-track/index.ts:12-13 (exigirSessao bloqueia chamada anônima com getUser via _shared/auth.ts:30-39)",
+    "falta": "O client usado no UPDATE de shipments (:36-39, :81-89) continua sendo o service_role, não o client do usuário — RLS é ignorada na escrita, exatamente o 'atalho a evitar' citado no plano original (07-PLANO etapa 221)."
+  },
+  {
+    "numero": "231",
+    "titulo": "Validar com Zod o payload de criação de romaneio no shippingService",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": false,
+    "evidencia": "src/features/shipping/services/shippingService.ts — nenhum import de 'zod'; criarRomaneio (linha 128) recebe RomaneioInput/RomaneioItemInput sem validação de schema"
+  },
+  {
+    "numero": "232",
+    "titulo": "Aplicar o mesmo Zod em qualityService.update e receivingService.createRecebimento",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": false,
+    "evidencia": "src/services/qualityService.ts e src/services/receivingService.ts (createRecebimento, linha 27) — nenhum import de 'zod' em nenhum dos dois arquivos"
+  },
+  {
+    "numero": "245",
+    "titulo": "Remover a aba Configuracoes do inventario ciclico",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": false,
+    "evidencia": "src/features/inventory/pages/InventarioCiclico.tsx:142 ainda tem <TabsTrigger value=\"config\">Configurações</TabsTrigger> e :197-199 renderiza <InventarioConfigTab />.",
+    "falta": "Remover a TabsTrigger/TabsContent 'config' e, se nao usado em outro lugar, o componente InventarioConfigTab."
+  },
+  {
+    "numero": "271",
+    "titulo": "Remover tenant_id IS NULL do WITH CHECK das 67 policies tenant_isolation",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "supabase/migrations/20261127090000_SEC_tenant_isolation_endurecer.sql:76-92 (bloco 'prova', linha 141-156) endureceu em bloco TODAS as policies 'tenant_isolation' existentes em 27/11 (eram 74) removendo 'is null' do USING/WITH CHECK e travando tenant_id NOT NULL, com exception se qualquer uma sobrasse com 'is null' — migration roda numa transação e já estava dentro do ledger (versão < 20261130140000, aplicada).",
+    "falta": "Regressão: supabase/migrations/20261206235000_RB100_triagem_quantidades_e_grupos.sql:123-126 criou uma NOVA policy 'tenant_isolation' em public.triagem_reprovacoes (tabela nova, depois do endurecimento) repetindo 'tenant_id IS NULL OR tenant_id = effective_tenant_id()' em USING e WITH CHECK — a tabela nova escapou do fechamento geral."
+  },
+  {
+    "numero": "277",
+    "titulo": "Exigir ponto de pedido maior que zero no filtro do reorder-check",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": false,
+    "evidencia": "supabase/functions/reorder-check/index.ts:39-40: const belowReorder = (products||[]).filter(p => (p.current_stock??0) <= (p.reorder_point??0))",
+    "falta": "Nenhuma cláusula reorder_point > 0: produto com ponto de pedido 0/não configurado e estoque 0 ainda entra no filtro (0 <= 0)."
+  },
+  {
+    "numero": "279",
+    "titulo": "Corrigir acuracidade do inventario ciclico: usar ?? e comparar com undefined",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "src/hooks/useInventarioCiclico/utils.ts:16 já usa 'data.acuracidade ?? undefined' (nullish coalescing, não mais '||'); tipo em types.ts:18 é 'acuracidade?: number' (nunca null após o mapeamento).",
+    "falta": "src/components/inventario/CicloCard.tsx:96 ainda compara 'ciclo.acuracidade !== null' (deveria ser '!== undefined'); como o valor nunca é null, a condição é sempre verdadeira e o badge de Acuracidade aparece com 0% mesmo em ciclos 'agendado'/'em_andamento' sem contagem concluída. Mesmo padrão em src/components/inventario/InventarioDashboardTab.tsx:52 ('c.acuracidade !== null')."
+  },
+  {
+    "numero": "280",
+    "titulo": "Corrigir em AGENTS.md e github-ci.md a lista de gates bloqueantes do qa.yml",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "AGENTS.md (seção 'Qualidade e guardas', lido no worktree atual) já tem a lista correta de 10 bloqueantes incluindo i18n:hardcoded e E2E smoke, com nota explícita sobre o erro anterior (PR #509).",
+    "falta": "docs/agentes/github-ci.md:56-57 ainda classifica i18n:hardcoded e E2E smoke como 'informativos (rodam, relatam, não barram)' — contradiz AGENTS.md e o qa.yml real; falta corrigir esse arquivo."
+  },
+  {
+    "numero": "284",
+    "titulo": "Trocar a fonte do reorder-check da tabela products para produtos",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": false,
+    "evidencia": "supabase/functions/reorder-check/index.ts:33-34 ainda faz 'supabase.from(\"products\").select(\"*\")' — não foi trocado para a tabela 'produtos' (PT), diferente de stock-alert/index.ts:25 que já lê de 'produtos'."
+  },
+  {
+    "numero": "286",
+    "titulo": "Filtrar user_roles pelo tenant efetivo antes de calcular o papel",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "A função SQL public.has_role() (supabase/migrations/20261122141000_WMS9_fase3_rbac_por_tenant.sql:47-59) já filtra 'tenant_id IS NULL OR tenant_id = effective_tenant_id()' antes de decidir o papel.",
+    "falta": "No frontend, src/hooks/usePermissions.ts:57 e src/hooks/useAuthorization.ts:22 consultam 'user_roles' só por user_id, sem filtro de tenant — como a policy de SELECT (F711) libera leitura da própria linha via 'user_id = auth.uid()' independente do tenant, esses hooks acumulam papéis de todos os tenants do usuário (usePermissions é usado em 4 arquivos; useAuthorization não tem import algum, é código morto)."
+  },
+  {
+    "numero": "288",
+    "titulo": "Corrigir reorder-check: checar erro das consultas, filtrar ponto de pedido e remover quantidades inventadas",
+    "veredito": "NAO_FEITO",
+    "decisao_do_dono": false,
+    "evidencia": "supabase/functions/reorder-check/index.ts:30-34 'const { data: suppliers } = await supabase.from(\"suppliers\")...' e 'const { data: products } = await supabase.from(\"products\")...' — nenhum dos dois verifica 'error'; linhas 45-46 'safetyStock = p.safety_stock || 10' e 'avgDailySales = p.avg_daily_sales || 5' seguem inventando valores quando a coluna está vazia.",
+    "falta": "As 3 correções descritas (checar error de ambas as queries, exigir reorder_point>0 — ver etapa 277 — e remover os defaults inventados 10/5) não foram aplicadas."
+  },
+  {
+    "numero": "299",
+    "titulo": "Propagar falha ao marcar notificacao como lida e reverter o estado otimista",
+    "veredito": "PARCIAL",
+    "decisao_do_dono": false,
+    "evidencia": "src/contexts/NotificationContext.tsx:152-179 — `setNotifications` (estado otimista) só roda DEPOIS de `await dbMarkAsRead/dbMarkAllAsRead` resolver sem erro; em erro, mostra `toast.error(...)` e não altera o estado (comentário na linha 149-151 confirma a intenção). src/hooks/useNotificationOperations.ts:100-165 agora propaga o erro em vez de só logar em DEV (antes: catch só com `console.error` em DEV).",
+    "falta": "O ponto 'Pior' do achado original não foi corrigido: os UPDATEs em notificacoes/alertas_historico (useNotificationOperations.ts) continuam sem `.select(\"id\")` + `exigirLinhaAfetada`, então um UPDATE bloqueado pela RLS que afeta 0 linhas ainda retorna como sucesso (sem erro) — a tela mostraria 'lida' sem gravação real nesse cenário específico. O teste pedido (`src/hooks/__tests__/useNotificationOperations.test.ts`) também não existe no repo."
+  }
+]
