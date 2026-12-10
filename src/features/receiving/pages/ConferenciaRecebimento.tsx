@@ -350,6 +350,45 @@ export default function ConferenciaRecebimento() {
 
       exigirLinhaAfetada(resultadoLote, "salvar a conferencia");
 
+      // etapa 106: elo de rastreabilidade da conferencia na timeline do lote. Mesmas colunas
+      // que `move_stock` usa para gravar em rastreamento_historico; falha aqui e so aviso,
+      // o dado primario (acima, em `lotes`) ja foi salvo.
+      try {
+        const volumesComAvaria = volumes.filter(
+          (v) => v.integridade === "avaiado" || v.integridade === "critico"
+        );
+        const volumesComFalta = volumes.filter(
+          (v) => v.conferido && v.qtdEsperada > (v.qtdContada ?? 0)
+        );
+        const descricaoEvento = [
+          `Conferencia: ${quantidadeConferida}/${quantidadeEsperada} un`,
+          volumesComAvaria.length > 0 &&
+            `avaria nos volumes ${volumesComAvaria.map((v) => v.numero).join(", ")}`,
+          volumesComFalta.length > 0 &&
+            `falta nos volumes ${volumesComFalta.map((v) => v.numero).join(", ")}`,
+        ]
+          .filter(Boolean)
+          .join(" | ");
+
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        const { error: erroRastreamento } = await supabase.from("rastreamento_historico").insert({
+          tipo_evento: "conferencia",
+          produto_id: recebimento.produto_id,
+          lote_id: id,
+          quantidade: quantidadeConferida,
+          localizacao: codigoPosicaoLido,
+          descricao: descricaoEvento,
+          operador_id: user?.id ?? null,
+        });
+        if (erroRastreamento) {
+          console.error("Falha ao registrar evento de conferencia em rastreamento_historico", erroRastreamento);
+        }
+      } catch (erroRastreamento) {
+        console.error("Falha ao registrar evento de conferencia em rastreamento_historico", erroRastreamento);
+      }
+
       // F026: registrar estoque na posicao de destino quando disponivel
       if (posicaoDestinoId && recebimento?.produto_id && quantidadeConferida > 0) {
         const { error: estoqueError } = await supabase.from("estoque_posicao").upsert(
