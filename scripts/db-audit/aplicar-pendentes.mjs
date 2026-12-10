@@ -1626,6 +1626,19 @@ const PENDENCIAS = [
       ["public.stock_movements", "to_regclass('public.stock_movements') is not null"],
     ],
   },
+  {
+    // etapa 171: estende check_db_alert_thresholds (ja rodava hora em hora via cron
+    // db-health-check) para tambem alertar quando reorder-check/stock-alert/alert-expiration
+    // ficam 26h sem execucao bem-sucedida. Prova: corpo atual cita o novo bloco de crons.
+    arquivo: "20261210030000_OBS_watchdog_cron_alerta_26h.sql",
+    nome: "watchdog_cron_alerta_26h",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure(" +
+      "'public.check_db_alert_thresholds(integer,numeric)')), '') ilike '%cron_atrasado%'",
+    dependencias: [
+      ["public.alertas_historico", "to_regclass('public.alertas_historico') is not null"],
+    ],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
