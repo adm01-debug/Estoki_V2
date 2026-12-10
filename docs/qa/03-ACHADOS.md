@@ -685,6 +685,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Fora de admin/supervisor, ninguém enxerga romaneio: o ramo 'motorista vê a própria rota' da policy é letra morta. Efeito colateral útil para o executor: como o conjunto 'quem lê mas não escreve' é vazio, o cenário de falso sucesso descrito em L1-004 não tem como acontecer hoje.
 - **Correção sugerida:** Gravar `responsavel_id: user.id` no insert de criarRomaneio — o padrão já existe no repo em src/hooks/useInventarioCiclico/index.ts:69 (`responsavel_id: user?.id`) e em src/hooks/useAdjustments.ts:58 (`operador_id: user.id`) — e trocar o campo Motorista de texto livre por select de profiles em src/components/romaneios/NovoRomaneioDialog.tsx.
 - **Armadilha:** Não deduza o estado da RLS pelo comentário do cabeçalho de 20261122134000_WMS9_fase2_tenant_isolation.sql ('as 258 policies existentes são PERMISSIVE e usam USING (true) no SELECT'): para romaneios isso é falso desde 20260713124545. E migration é append-only — a correção é arquivo novo, não edição do 20260713105350.
+- **Status:** Resolvido na main — `shippingService.ts:174` grava `responsavel_id: user?.id ?? null` no insert de `criarRomaneio`, e `:241` grava `responsavel_id: user.id` na confirmação. O ramo "motorista vê a própria rota" da policy deixou de ser letra morta.
 
 ## F011 — registrarEntrega do hook é stub (toast em espanhol) e o service real que grava comprovante não tem chamador
 
@@ -696,6 +697,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Comprovante de entrega (recebedor, documento, assinatura, foto) nunca é gravado em comprovantes_entrega. Em produção o botão só aparece sobre romaneios já em trânsito vindos de seed; depois que L1-002 for corrigido, vira perda de evidência em todas as entregas. Bônus: o texto está hardcoded em espanhol, violando a regra de i18n (`t()`) do projeto.
 - **Correção sugerida:** Substituir o stub por uma mutation que chame shippingService.registrarEntrega e invalide ['romaneios'], no mesmo formato de createRomaneioMutation (src/features/shipping/hooks/useRomaneios.ts:47-56, com onSuccess + onError), e passar o texto por t() em vez de literal.
 - **Armadilha:** Não apague shippingService.registrarEntrega achando que é código morto: ele é a implementação boa; o morto é o stub do hook.
+- **Status:** Resolvido na main — `useRomaneios.ts:139` chama `shippingService.registrarEntrega(...)` de verdade (não mais o stub em espanhol) e invalida `["romaneios"]` com toast de sucesso/erro.
 
 ## F014 — Criar ajuste de estoque pela tela sempre falha: string vazia enviada em colunas UUID
 
@@ -707,6 +709,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Nenhum ajuste de saldo pode ser pedido pela interface: toda tentativa volta erro técnico do Postgres no toast. O fluxo de correção de saldo está parado — e é pré-requisito para L1-009/L1-010 serem alcançáveis pela tela.
 - **Correção sugerida:** Converter vazio em null antes do insert e remover o `as any`; o padrão de schema Zod por payload que o repo já usa está em supabase/functions/_shared/schemas.ts (ex.: CarrierTrackSchema, :168-171) e o insert correto, com .select().single() e onError, está em src/hooks/useAdjustments.ts:56-77.
 - **Armadilha:** Não basta tirar as duas chaves do payload: o campo 'Produto (ID)' é texto livre e um valor não-UUID produz o mesmo 22P02 — troque por um seletor de produto.
+- **Status:** Resolvido na main — `AjustesEstoque.tsx:80-81` inicializa `lote_id`/`posicao_id` como `null` (não mais `""`), e o campo Produto agora é `<ProdutoSearchSelect>` (:228-238), não texto livre — a armadilha também foi coberta.
 
 ## F016 — Ajuste aprovado sem lote_id não altera estoque algum, mas registra no audit_log como corrigido
 
@@ -729,6 +732,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Não existe, nem no cliente nem no banco, o passo que transforma lote conferido em saldo endereçado; o 'Handoff para Triagem' (ConferenciaRecebimento.tsx:108-117) só emite toast e marca estado em memória.
 - **Impacto no negócio:** Depois de corrigir a rota, a conferência fechará o lote sem criar saldo em posição nem stock_movements — a entrada de estoque continua dependendo de lançamento manual por Endereçamento Automático/Movimentação, sem rastro ligando ao recebimento.
 - **Correção sugerida:** Fazer a conferência chamar uma RPC transacional no padrão de public.move_stock (supabase/migrations/20260712221346_18c4c09b-cff2-4e08-9ad2-1305266cddc8.sql:50-90) que, na mesma transação, atualize lotes, insira/atualize estoque_posicao e registre stock_movements; executar depois do fix de rota do L1-017.
+- **Status:** Resolvido na main — `ConferenciaRecebimento.tsx:398-409` (comentário cita "F026") faz `upsert` em `estoque_posicao` com `onConflict: "posicao_id,produto_id,lote_id"` quando há posição de destino, produto e quantidade conferida, e o mesmo salvamento já grava `rastreamento_historico`. Não é a RPC transacional sugerida (ainda são duas escritas sequenciais do cliente), mas o saldo passa a ser gravado.
 
 ## F028 — Importação de NF-e não é transacional: aborta no meio com SKU não cadastrado e a retentativa colide com access_key UNIQUE
 
@@ -739,6 +743,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Orquestração de 3 escritas (documento, itens, lotes) em laço no cliente, sem transação e sem checagem prévia de que todos os SKUs da nota existem em produtos.
 - **Impacto no negócio:** Uma nota com um único item não cadastrado deixa a NF-e meio importada (cabeçalho + parte dos itens + parte dos lotes) e torna a reimportação impossível pela interface — exige limpeza manual no banco.
 - **Correção sugerida:** Validar todos os itens contra produtos antes de qualquer insert em ImportarNFDialog.tsx:101 e mover a importação para RPC/edge function transacional com upsert por access_key (idempotente); há função `nfe-import` já prevista no comentário de supabase/migrations/20260315142013_...sql:2 para servir de ponto de entrada.
+- **Status:** Resolvido na main — exatamente a correção sugerida (parte 1): `ImportarNFDialog.tsx:73-94` (comentário cita "F028") valida todos os SKUs da nota contra `produtos` antes de qualquer insert e lança erro cedo se algum for desconhecido, então o documento nunca é gravado parcialmente nem a retentativa colide mais com `access_key UNIQUE`. Ainda não é RPC/edge function transacional (parte 2) — continua em loop no cliente — mas o modo de falha descrito no achado não ocorre mais.
 
 ## F034 — Operador nao tem policy de UPDATE em eventos_triagem — bloqueia a conclusao da triagem assim que a rota /triagem/:id existir
 
@@ -750,6 +755,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Latente hoje (tela inalcancavel). Quando a rota de detalhe for corrigida, o operador — unico ator que faz triagem no galpao — nao conseguira gravar resultado nem fotos: `.single()` em qualityService.ts:43-50 devolve erro de nenhuma linha e a tela mostra 'Erro ao finalizar'. Toda conclusao passaria a depender de supervisor logado.
 - **Correção sugerida:** Migration nova (append-only) com `CREATE POLICY "Operators can update own open triage" ON public.eventos_triagem FOR UPDATE TO authenticated USING (operador_id = auth.uid() AND data_fim IS NULL) WITH CHECK (operador_id = auth.uid())`, no mesmo padrao de policy por auth.uid() ja usado em supabase/migrations/20260317222353_2deb04fd-97c5-43ca-8528-ada5034faa67.sql:38-39 (eventos_picking). Entregar junto com o fix de rota de L1-032.
 - **Armadilha:** Nao reabrir com `FOR ALL USING (true)`: a migration 20260315152726 ja tinha isso e foi fechada de proposito. E lembrar que a RESTRICTIVE `tenant_isolation` (20261122134000) combina por AND — a policy nova precisa que a linha tenha tenant_id compativel.
+- **Status:** Resolvido na main — `supabase/migrations/20261203100000_QUAL_operador_update_triagem.sql` cria exatamente a policy sugerida (`"Operators can update own open triage" FOR UPDATE ... USING (operador_id = auth.uid())`).
 
 ## F036 — Entidade de triagem nao existe no schema: o front grava em eventos_triagem (10 colunas) e descarta quantidades, checklist e tempo
 
@@ -761,6 +767,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** A triagem nao registra quanto foi aprovado/reprovado por lote — so um texto de `resultado` e uma `observacoes`. Nao ha laudo para cobrar fornecedor nem fechar a conta do lote. Cronometro e checklist preenchidos na tela sao descartados no save (FormularioTriagem.tsx:158-162).
 - **Correção sugerida:** Decidir com o dono a entidade. Menor diff: migration nova acrescentando a `eventos_triagem` as colunas que a UI ja coleta (quantidade_esperada, quantidade_aprovada, quantidade_reprovada, status, checklist jsonb, tempo_total_minutos) com GRANT + policy no mesmo arquivo, no padrao de supabase/migrations/20260317222353_2deb04fd-97c5-43ca-8528-ada5034faa67.sql:38-49, e apontar src/types/triagem.ts para o tipo gerado.
 - **Armadilha:** Corrigindo o achado original: a FK para `public.recebimentos` NAO e um beco sem saida — supabase/migrations/20251220114459_create_recebimentos_table.sql:22 cria a tabela e vem antes na ordem. O que nao se deve fazer e aplicar 20251220114813 isolada. Note tambem que src/services/receivingService.ts opera sobre `lotes`, nao sobre `recebimentos`: ressuscitar as duas tabelas exigiria reescrever o front.
+- **Status:** Resolvido na main — a decisão do dono foi pela menor-diff: `supabase/migrations/20261207280000_F724_eventos_triagem_quantidades_checklist.sql` acrescenta `quantidade_aprovada` e `checklist` (jsonb) a `eventos_triagem`, e `FormularioTriagem.tsx:220,231` já envia `checklist` no submit. Quantidade esperada/conferida e tempo total não foram confirmados nesta verificação — conferir se sobrou algum campo do `src/types/triagem.ts` original sem destino.
 
 ## F045 — 133 das 247 edge functions sao molde sem acesso a dado (108 carregam service_role sem usar) e a regra de negocio roda no navegador
 
@@ -772,6 +779,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Nao existe trava de processo no servidor para as operacoes que movem estoque: quem tem login (ou um bug de tela) grava estoque, aprova triagem ou fecha inventario em estado invalido. As 247 pastas dao impressao de controle inexistente, e 108 carregam a chave service_role a toa — cada uma e um alvo a mais com privilegio maximo. Agravante de manutencao: SimulationPage e IntegrationsPage chamam funcoes que podem ser stub ou nao estar deployadas, e exibem 'sucesso' por isso.
 - **Correção sugerida:** Escolher 5-8 operacoes que movem estoque/dinheiro (conferencia, aprovacao de triagem, putaway, confirmacao de picking, despacho, ajuste de inventario) e leva-las para RPC no banco no padrao que ja existe e funciona em `public.move_stock` (supabase/migrations/20260619152035_...sql:112-150: SECURITY DEFINER + SET search_path + guarda de auth.uid()/has_role na 1a linha + FOR UPDATE + RAISE em saldo insuficiente). Em seguida apagar as pastas-molde que nao estao deployadas, comecando pelas 108 que instanciam service_role sem usar.
 - **Armadilha:** Nao tocar em `_shared/cors.ts` nem em `_shared/schemas.ts`: sao compartilhados pelas ~114 funcoes que de fato acessam dado. E antes de apagar qualquer pasta, checar o nome contra as listas de src/pages/admin/SimulationPage.tsx:35-56 e src/pages/admin/IntegrationsPage.tsx:28-77 — essas sao chamadas pelo front por nome dinamico e nao aparecem em grep por `functions.invoke("`.
+- **Status:** PARCIAL — a contagem mudou bastante desde a escrita (hoje, `node scripts/edge-functions/medir-stubs.mjs`: 239 funções, 79 stub, 111 real). Dos 10 exemplos citados como "Locais", 4 já saem como `real` (`cycle-count`, `abc-analysis`, `receiving-inspect`, `picking-cancel` — usam `.from()`/`.rpc()` hoje), 6 continuam molde (`quality-inspection`, `receiving-reject`, `picking-batch`, `inventory-reconcile`, `release-stock`, `process-sales-order`). F049 (achado Crítico, nesta mesma revisão) já mediu que nenhum stub do repo está publicado em produção hoje — risco real é zero, dívida de código morto permanece.
 
 ## F052 — Loja de gamificacao: compra sempre retorna sucesso, grava a transacao e nunca debita os pontos
 
@@ -783,6 +791,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Qualquer operador resgata todos os premios da loja quantas vezes quiser: a tela confirma, grava em `gamificacao_transacoes` e o saldo volta ao original. `gamificacao_transacoes` fica inflada, inutilizando conferencia; premios de categoria `real` honrados pelo supervisor viram prejuizo direto.
 - **Correção sugerida:** RPC `comprar_item_loja(p_item_id)` SECURITY DEFINER com `SET search_path`, guarda de autorizacao na 1a linha e GRANT EXECUTE so para `authenticated`, que numa unica transacao valide saldo >= preco, decremente `gamificacao_usuarios.pontos` e insira em `gamificacao_transacoes` — mesmo padrao de `public.move_stock` (supabase/migrations/20260619152035_...sql:112-150). A tela passa a chamar so isso, tratar erro com toast e refazer o fetch. Remover o fallback de UPDATE (GamificacaoLoja.tsx:95-100) e o `as any` da :89.
 - **Armadilha:** Nao 'corrigir' recriando a policy de UPDATE em gamificacao_usuarios: ela foi derrubada de proposito em 20260317223432:3 e devolveria ao cliente o poder de reescrever o proprio saldo. E nao reconceder EXECUTE de `descontar_pontos` a `authenticated` (revogado em 20260713105700:3) — ela debita sem validar saldo nem registrar a transacao.
+- **Status:** Resolvido na main — `supabase/migrations/20261125120000_SEC_guarda_xp_pontos.sql` reescreve `descontar_pontos` com guarda de autorização (só o próprio usuário ou admin), rejeita valor não positivo e faz `UPDATE ... WHERE pontos >= p_valor` com `RAISE EXCEPTION` em `NOT FOUND` (saldo insuficiente) — e volta a conceder `EXECUTE` a `authenticated`. `GamificacaoLoja.tsx:147-150` removeu o fallback de UPDATE direto do cliente (comentário explica por quê). Resíduo não-transacional: o insert em `gamificacao_transacoes` (passo 1) ainda roda antes da RPC (passo 2), então uma falha na RPC deixa a transação registrada sem débito — mas não mais sem erro: o `throw` propaga e o `toast.error` dispara.
 
 ## F059 — Logger da aplicação compila para no-op no bundle que está no ar — e o Sentry nem é inicializado (sem DSN no build)
 
@@ -794,6 +803,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Erro tratado (catch) em qualquer um dos 55 arquivos que importam o logger não deixa rastro: nem console, nem Sentry, nem banco. Incidente de login, recebimento ou picking só pode ser investigado pedindo ao operador que repita. Explica por que /admin/saude-backend não ajuda a diagnosticar nada.
 - **Correção sugerida:** Em src/utils/logger.ts:21 trocar `!isProduction()` por `import.meta.env.DEV` (o Vite garante o valor) e, no `error`, chamar `captureException` de src/lib/sentry.ts (que já tem scrubPII em src/lib/sentry.ts:13-27) em vez do `window.Sentry` inexistente — a chamada de auth passa `{email}`, então o mascaramento é obrigatório. E, na mesma entrega, definir VITE_SENTRY_DSN nas env vars de produção da Vercel, senão o fix continua sem destino. Referência de uso correto já no repo: src/components/common/ErrorBoundary.tsx:6.
 - **Armadilha:** `npm run build` passa e em `npm run dev` o logger funciona — o defeito só aparece lendo o bundle minificado. E não dar a tarefa como pronta sem a env var do Sentry: o código do SDK está no bundle, mas sem client, então `captureException` é um no-op silencioso.
+- **Status:** Resolvido na main — `src/config/environment.ts:98` mudou para `isProduction = () => envConfig.name === "production" || import.meta.env.PROD`, então `isDev` do logger (`src/utils/logger.ts:59`) sai `false` em qualquer build de produção da Vite mesmo sem `VITE_APP_ENV`. `VITE_SENTRY_DSN` continua sendo configuração do dono na Vercel (fora do código), não verificado aqui.
 
 ## F060 — logError é função vazia no bundle publicado e o preventDefault de main.tsx apaga o erro do console — crash em produção não gera sinal nenhum
 
@@ -805,6 +815,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Erro JS não capturado e promise rejeitada em produção desaparecem: tela branca sem registro de rota, frequência ou usuário. Junto com o L1-036, não existe hoje nenhum canal por onde um erro chegue a alguém.
 - **Correção sugerida:** Em src/config/error-handler.ts:142-155, inverter a lógica: sempre reportar (chamar `captureException` de src/lib/sentry.ts com o AppError) e usar `import.meta.env.DEV` só para decidir se também imprime no console; remover o `event.preventDefault()` de src/main.tsx:17 ou movê-lo para depois do report. Corrigir junto com o L1-036 (mesma causa raiz e mesmo arquivo de destino) e definir VITE_SENTRY_DSN em produção, senão o report continua sem destino.
 - **Armadilha:** Não contar com `initSentry()` (src/main.tsx:12) como rede de segurança: verifiquei que o init não está no bundle publicado. E não 'corrigir' só o error-handler deixando o logger no-op — os dois caminhos morrem pela mesma guarda.
+- **Status:** Resolvido na main — `src/config/error-handler.ts:142-144` agora sempre chama `captureException(error, error.context)` antes de qualquer checagem de ambiente (o `console.error` extra fica condicionado a `import.meta.env.DEV`, não mais ao contrário). `src/main.tsx:38-52` não tem mais `event.preventDefault()` genérico: só silencia o ruído específico de `ResizeObserver`, e todo `unhandledrejection`/`error` chama `logError(...)` de verdade.
 
 ## F065 — Conferência de endereço no putaway nunca bloqueia: divergência é só toast.warning sem return (o literal 'LOC-OK' é secundário)
 
@@ -816,6 +827,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** A dupla checagem que impede guardar mercadoria no endereço errado não existe: digitar qualquer coisa (ou tocar no ícone de scanner) conclui a tarefa. O endereço gravado em `tarefas`/`rastreamento_historico` pode não ser o endereço físico, e o erro só aparece no picking.
 - **Correção sugerida:** Converter a divergência em bloqueio (`return` antes de `finishTask`, com override explícito de supervisor se o negócio exigir) e remover o atalho 'LOC-OK', ligando o botão ao leitor real já existente — src/components/scanner/QRScanner.tsx, usado em src/pages/Scanner.tsx.
 - **Armadilha:** Apagar apenas o 'LOC-OK' dá falsa sensação de fix: sem o `return`, qualquer código divergente continua concluindo a tarefa. E o `disabled={!confirmQty || !scannedLocation}` (:147) não é guarda de conferência.
+- **Status:** Resolvido na main — `PutawayPage.tsx:51-54` agora tem `return` real quando `scannedLocation !== activeTask.posicao_destino_codigo` (sem o curinga "LOC-OK"), e o campo de local passou a ser um `<Input>` de texto ligado a `scannedLocation` (com botão de scanner ao lado), não mais um ícone que grava o literal fixo.
 
 ## F075 — Nenhuma proteção contra remover/rebaixar o último admin, nem contra o admin mexer no próprio papel
 
@@ -825,6 +837,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** A regra de negócio "sempre tem que sobrar um admin" não existe em lugar nenhum — nem no banco (sem trigger/constraint) nem na UI.
 - **Impacto no negócio:** Hoje o risco está mascarado porque o DELETE sequer existe (achado 1). No momento em que a remoção de papel for implementada sem essa guarda, uma operação errada deixa a conta sem nenhum administrador e ninguém mais consegue entrar em /admin — recuperação só via service_role.
 - **Correção sugerida:** Trigger BEFORE DELETE/UPDATE em public.user_roles que levanta exceção quando a operação deixaria zero linhas role='admin' no tenant, e bloqueio na UI para o próprio usuário logado.
+- **Status:** Resolvido na main — `supabase/migrations/20261203101000_SEC_user_roles_exige_admin.sql` tem exatamente a guarda sugerida ("este é o último administrador do tenant") e `20261207120000_V008_convite_editar_desativar_usuario.sql` trata o caso de autodesativação do último admin.
 
 ## F076 — Trilha de auditoria nasce sem IP, sem user-agent e sem e-mail — colunas que a tela e o CSV prometem
 
@@ -843,6 +856,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Página entregue pela metade: o estado de filtros foi criado, a UI de filtro foi importada, mas nada foi conectado.
 - **Impacto no negócio:** Buscar um evento de ontem por e-mail do usuário devolve "Nenhum registro encontrado" se ele não estiver entre os 100 últimos — e a tela afirma "Rastreabilidade completa de todas as mudanças no sistema" (:184-186). O botão Atualizar (:173) também não tem onClick: não atualiza nada.
 - **Correção sugerida:** Ligar setFilters aos selects de ação/entidade/período e à paginação (auditService.getAll já aceita tudo isso), mover a busca por usuário para o servidor via filtro user_email, e dar onClick de refetch ao botão Atualizar.
+- **Status:** Resolvido na main — `AuditLogPage.tsx` agora tem paginação real (`page`/`pageSize`/`totalPaginas`, contador "Mostrando X–Y de Z" e botões anterior/próxima) e o botão Atualizar chama `refetch()` (:197).
 
 ## F078 — Admin de um tenant vê e pode promover usuários de outro tenant
 
@@ -852,6 +866,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** O isolamento por tenant foi aplicado ao dado operacional e aos papéis, mas não às tabelas de identidade (profiles).
 - **Impacto no negócio:** A lista de usuários mistura filiais/contas: o admin da filial B vê nome e e-mail de todo mundo (exposição de dado pessoal entre clientes) e, pior, todos aparecem rotulados como "Operador" mesmo sendo admin em outro tenant. Se ele clicar em Alterar Cargo, cria uma role válida no tenant dele para um usuário que não é da operação dele.
 - **Correção sugerida:** Confirmar em produção com `SELECT polname, polpermissive FROM pg_policies WHERE tablename='profiles'`. Se não houver isolamento: policy RESTRICTIVE por tenant em profiles no mesmo padrão da Fase 2, e filtrar a listagem de UsersPage pelo tenant efetivo.
+- **Status:** Resolvido na main — `supabase/migrations/20261202140000_SEC_profiles_tenant_isolation.sql` cria a policy `profiles_tenant_isolation`, exatamente a correção sugerida.
 
 ## F079 — Admin legítimo vê "Acesso Negado" ao recarregar uma página /admin, e fica preso nele se a busca do papel falhar
 
@@ -861,6 +876,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** O flag `loading` cobre a hidratação da sessão, não a resolução do papel. ProtectedRoute trata "papel ainda não chegou" como "papel insuficiente".
 - **Impacto no negócio:** Todo F5 em qualquer rota de admin mostra um flash de "Acesso Negado" com o perfil escrito como "Não definido". Numa oscilação de rede, o admin fica permanentemente barrado da própria área até recarregar, sem nenhum botão de tentar de novo — vai reportar como "perdi meu acesso".
 - **Correção sugerida:** Separar o estado: manter loading=true (ou um roleLoading) até fetchUserData resolver, e distinguir "falha ao carregar papel" (mostrar erro + botão Tentar novamente) de "papel não autorizado".
+- **Status:** Resolvido na main — exatamente a correção sugerida: `AuthContext.tsx` ganhou `roleLoading` (separado de `loading`), e `ProtectedRoute.tsx:27` espera `loading || (user && roleLoading)` antes de avaliar `canAccess`. Mesmo fix do F096 (mesma causa raiz).
 
 ## F080 — "Limpar +7d" apaga telemetria em um clique, sem confirmação e sem registro
 
@@ -870,6 +886,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Ação destrutiva tratada como ação comum de barra de ferramentas.
 - **Impacto no negócio:** Clique acidental elimina o histórico de performance de forma irreversível, bem ao lado dos botões inofensivos CSV/PDF/Atualizar — e sem deixar rastro de quem apagou.
 - **Correção sugerida:** Envolver em AlertDialog com o número de linhas afetadas, e registrar a ação em audit_log (action='delete', entity_type='query_telemetry').
+- **Status:** Resolvido na main — exatamente a correção sugerida: `AdminTelemetriaPage.tsx` conta as linhas antes (`count`), abre um diálogo de confirmação (`limpezaAberta`) mostrando o total, e registra a ação com `log.custom("delete", "query_telemetry", {...})` depois do delete.
 
 ## F081 — /admin/integracoes não persiste nada: credenciais vivem só na memória da aba
 
@@ -897,6 +914,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** O tipo de alerta de ruptura nunca foi mapeado para o enum `tipo_alerta`; a contagem de out_of_stock ficou apenas como metrica de resposta.
 - **Impacto no negócio:** O pior caso do estoque — produto zerado, geralmente o de cadastro incompleto — e o unico que nao avisa ninguem. Venda perdida sem rastro.
 - **Correção sugerida:** Emitir alerta para `estoque_atual <= 0` independentemente de `estoque_minimo`, com severidade 'urgente', usando um tipo existente do enum ou adicionando um valor novo na mesma migration.
+- **Status:** Resolvido na main — exatamente a correção sugerida: `supabase/functions/_shared/alertas.ts` (`montarAlertas`) tem o ramo "Ruptura: estoque zerado... e não dependia de ter `estoque_minimo` configurado" — gera alerta `tipo: "estoque_minimo"`, `severidade: "urgente"` quando `atual <= 0`, independente do limiar configurado. `stock-alert/index.ts` foi reescrito para usar esse helper.
 
 ## F084 — Reposicao automatica nao tem volta para a UI: sugestoes sao geradas todo dia e lidas por ninguem
 
@@ -906,6 +924,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Backend e cron foram entregues sem a tela correspondente; a feature ficou pela metade e o unico componente de UI existente nunca foi integrado a rota nenhuma.
 - **Impacto no negócio:** A 'reposicao automatica' nao existe como funcionalidade: o custo de computacao roda diariamente e nenhuma compra e disparada a partir dela.
 - **Correção sugerida:** Integrar ponta a ponta: rota + pagina listando `reorder_suggestions` (com estados erro/loading/vazio) e acao de aprovar que muda `status`, ou desligar o cron ate a tela existir.
+- **Status:** Resolvido na main — `src/pages/admin/AutomacoesPage.tsx` lê e atualiza `reorder_suggestions` (:160,183), roteada em `/admin/automacoes` e `/automacoes` (`adminRoutes.tsx:212`, `featureRoutes.tsx:235`).
 
 ## F085 — reorder-check sugere compra para todo produto nao configurado (0 <= 0)
 
@@ -915,6 +934,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Limiar com default 0 comparado com `<=`: produto sem configuracao satisfaz a condicao por construcao. Alem disso a function usa a tabela `products` (stub em ingles) enquanto o resto da operacao usa `produtos`.
 - **Impacto no negócio:** Lista de reposicao dominada por falsos positivos; se alguem ligar a tela ou um fluxo de compra sobre ela, gera pedido indevido.
 - **Correção sugerida:** Exigir `reorder_point > 0` no filtro (como check-reorder ja faz) e decidir a fonte unica de verdade: `produtos` (pt) com `ponto_pedido`, abandonando `products`.
+- **Status:** Resolvido na main — exatamente a correção sugerida: `reorder-check/index.ts:44` agora exige `(p.reorder_point ?? 0) > 0` antes da comparação. A decisão de fonte única (`produtos` vs `products`) não foi verificada nesta passada.
 
 ## F086 — Reconhecer/resolver nao verifica linha afetada nem grava autoria — falha de permissao, tenant, rede e sessao expirada viram sucesso silencioso
 
@@ -924,6 +944,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Mutacao escrita direto na pagina, fora do padrao de service/hook do repo, sem o helper que o proprio repo criou para o caso de UPDATE bloqueado por RLS (0 linhas = sucesso no PostgREST).
 - **Impacto no negócio:** O supervisor acredita ter tratado a ruptura e nao tratou; e nao existe registro de quem reconheceu ou resolveu — sem auditoria de quem respondeu ao alerta.
 - **Correção sugerida:** Usar `.select("id")` + `exigirLinhaAfetada` com toast de erro e gravar `reconhecido_por`/`data_reconhecimento` e `resolvido_por`/`data_resolucao`, como o sino ja faz.
+- **Status:** Resolvido na main — exatamente a correção sugerida: `AlertasInteligentes.tsx` usa `exigirLinhaAfetada` (importado de `src/lib/exigirLinhaAfetada.ts`) e grava `reconhecido_por`/`data_reconhecimento` e `resolvido_por`/`data_resolucao` nos handlers `handleReconhecer`/`handleResolver`.
 
 ## F087 — Sem precondicao de status: segunda aba ou segundo usuario ressuscita alerta ja resolvido
 
@@ -933,6 +954,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Lost update classico: UPDATE cego sem `.eq("status", ...)` nem validacao da maquina de estados que o repo ja implementou.
 - **Impacto no negócio:** Alerta ja resolvido volta para a fila e consome atendimento de novo; o historico de status deixa de ser confiavel.
 - **Correção sugerida:** Adicionar `.in("status", [...origens validas])` no update (ou validar com `canTransition`) e assinar `postgres_changes` em alertas_historico nesta pagina.
+- **Status:** Resolvido na main — exatamente a correção sugerida (primeira parte): `AlertasInteligentes.tsx` faz `.eq("id", id).in("status", statusDeOrigem)` no update, com `statusDeOrigem` por transição (`handleReconhecer` só a partir de `["ativo"]`, `handleResolver` a partir de `["ativo","reconhecido"]`). Assinatura de `postgres_changes` (segunda parte) não foi verificada nesta passada.
 
 ## F088 — Status 'ignorado' derruba a tabela de alertas
 
@@ -942,6 +964,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Mapa de apresentacao incompleto em relacao ao enum do banco, sem fallback.
 - **Impacto no negócio:** Um unico alerta marcado como ignorado (por SQL, script ou futura acao de UI) quebra a central de alertas inteira para todos.
 - **Correção sugerida:** Completar `statusConfig` com 'ignorado' e usar fallback (`statusConfig[status] ?? default`), o mesmo valendo para severidade 'urgente'.
+- **Status:** Resolvido na main — exatamente a correção sugerida: `AlertasHistoricoTable.tsx:38` adiciona `ignorado` a `statusConfig` e `:123` usa fallback (`statusConfig[alerta.status] ?? {...}`).
 
 ## F089 — Pagina de alertas sem estado de erro: falha de carregamento aparece como 'Nenhum alerta encontrado'
 
@@ -951,6 +974,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Estado de erro nao implementado (AGENTS.md exige erro/loading/vazio).
 - **Impacto no negócio:** Falha de RLS por tenant (achado 2), token expirado ou queda de rede sao lidos pelo gestor como 'nenhuma ruptura hoje'. E a pior combinacao possivel com um cron silencioso.
 - **Correção sugerida:** Tratar `isError` com mensagem e botao de retentar, distinguindo visualmente de lista vazia.
+- **Status:** Resolvido na main — exatamente a correção sugerida: `AlertasInteligentes.tsx` agora lê `isError` e renderiza `<ErrorState onRetry={() => void refetch()} />` (:265-267), distinto do estado vazio.
 
 ## F090 — Cron e fire-and-forget: function fora do ar nao gera nenhum sinal
 
@@ -960,6 +984,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Agendamento HTTP assincrono sem verificacao de resposta, sem retry e sem alerta de falha do proprio agendador.
 - **Impacto no negócio:** Deploy quebrado, timeout ou 500 na function produz 24h (ou meses) sem nenhum alerta de estoque, e a tela nao diferencia isso de 'sem problemas'. Alem disso, a latencia minima e de um dia: ruptura das 09h so avisa na madrugada seguinte.
 - **Correção sugerida:** Gravar o resultado de cada rodada (tabela de execucoes ou integration_logs) e alertar quando a ultima rodada bem-sucedida passar de X horas; considerar gatilho em movimentacao para os casos criticos.
+- **Status:** PARCIAL — ainda não está em `main`: há migration `20261210030000_OBS_watchdog_cron_alerta_26h.sql` numa PR aberta nesta sessão (#832, branch `claude/feat-vigia-alertas-26h-rebase-261210-0800`) implementando exatamente a correção sugerida (watchdog por horas desde a última rodada bem-sucedida). Em `origin/main` hoje, `net.http_post` continua descartando `request_id` sem nenhuma verificação de resposta — achado segue CONFIRMADO ABERTO até essa PR mergear.
 
 ## F091 — Deduplicacao sem unicidade no banco: duas rodadas concorrentes inserem o mesmo alerta
 
@@ -979,6 +1004,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** A aba de configuracao foi entregua como vitrine; a function nunca passou a respeitar `ativo`, `threshold_valor`, `threshold_dias`, `notificar_email` e `notificar_push`. A tabela `regras_ponto_pedido`, criada para esse fim, nao e usada por nenhum arquivo.
 - **Impacto no negócio:** O dono nao tem como calibrar nem desligar nenhum alerta pela aplicacao, e nenhum alerta sai por email/push: o sistema so funciona para quem abrir a tela.
 - **Correção sugerida:** Fazer a function ler `alertas_config` (respeitando `ativo` e thresholds) e tornar a aba editavel para admin; decidir entre `alertas_config` e `regras_ponto_pedido` como fonte unica.
+- **Status:** PARCIAL — a function foi reescrita (`stock-alert/index.ts` + `_shared/alertas.ts`): lê `alertas_config` e respeita `ativo`, `threshold_valor` e `severidade` por tipo (`montarAlertas`/`regraAtiva`/`severidadeDe`/`limiarEfetivo`). A aba (`AlertasConfigTable.tsx`) deixou de ser só leitura: tem `Switch` e campo de valor com `disabled={!podeEditar || salvando}` e botão salvar. O que falta: `notificar_email`/`notificar_push` da config ainda não disparam nada (`stock-alert`/`_shared/alertas.ts` não chamam `send-email-alert`) — grep confirma zero referência. A duplicidade `alertas_config` vs `regras_ponto_pedido` como fonte única não foi decidida.
 
 ## F094 — 2FA nunca é exigida no login e a rota /2fa é inalcançável
 
@@ -990,6 +1016,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Quem habilita 2FA tem falsa sensação de segurança: a sessão aal1 (senha só) continua abrindo o sistema inteiro. Operador e supervisor não conseguem nem habilitar o fator, porque /seguranca é admin-only. Em auditoria o controle aparece na tela e não é efetivo.
 - **Correção sugerida:** No src/contexts/AuthContext.tsx, após SIGNED_IN chamar supabase.auth.mfa.getAuthenticatorAssuranceLevel() e expor um flag needsMfa; em src/components/auth/ProtectedRoute.tsx (ou no AppLayout.tsx:54, onde já há o Navigate de não-autenticado) redirecionar para /2fa com state.returnTo quando needsMfa. Mover MFASettings para uma rota de perfil sem allowedRoles, mantendo /seguranca para o resto.
 - **Armadilha:** O gate de MFA tem de ficar depois do `if (!user)` do AppLayout e não pode pegar a própria /2fa nem as rotas públicas, senão vira loop de redirect. Cuidado com a corrida descrita em L1-049/L1-050: adicionar mais um estado assíncrono ao AuthContext sem um flag de carregamento próprio cria novo flash de tela errada.
+- **Status:** PARCIAL — a parte de enforcement está resolvida: `Auth.tsx:53-55` e `Login.tsx:46-48` chamam `exigeSegundoFator()` depois do `signIn` e fazem `navigate("/2fa", { replace: true })` quando verdadeiro — a sessão aal1 não libera mais o app direto. O que continua igual ao achado original: `/seguranca` (onde vive `MFASettings`, o cadastro do fator) segue `allowedRoles={["admin"]}` (`adminRoutes.tsx:243`) — operador e supervisor ainda não têm onde habilitar 2FA pela UI.
 
 ## F096 — 'Acesso Negado' falso: loading vira false antes do papel chegar e não há nova tentativa em erro
 
@@ -1001,6 +1028,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Em qualquer entrada direta (link salvo, F5) nas 31 rotas com allowedRoles, o usuário legítimo vê 'Acesso Negado' durante toda a latência da consulta de papel; com rede ruim ou erro de RLS na user_roles, vê negado permanentemente e abre chamado achando que perdeu acesso.
 - **Correção sugerida:** Adicionar `roleLoading` no src/contexts/AuthContext.tsx (true desde o SIGNED_IN/INITIAL_SESSION até fetchUserData resolver) e, em src/components/auth/ProtectedRoute.tsx:16, exibir o spinner enquanto `loading || (user && roleLoading)`. Em src/services/authService.ts:50-62, distinguir erro de 'zero linhas' (não devolver null em erro) e repetir a busca no AuthContext em caso de erro.
 - **Armadilha:** Não troque simplesmente `if (userRole) setRole(userRole)` por `setRole(userRole)` sem o roleLoading: isso só faz o negado aparecer mais rápido. Mantenha a rede de segurança dos 6s (AuthContext.tsx:75-82) ou o app pode travar em spinner se a consulta de papel nunca resolver. canAccess usa includes(), não hierarquia — hoje é inofensivo porque nenhuma rota exclui admin; não 'conserte' isso aqui.
+- **Status:** Resolvido na main — exatamente a correção sugerida: `AuthContext.tsx` tem `roleLoading` (true desde o evento de auth até `fetchUserData` resolver) e `ProtectedRoute.tsx:27` espera `loading || (user && roleLoading)` antes de avaliar `canAccess`. A rede de segurança de 6s continua presente. Retry explícito em erro de `getRole` não foi verificado nesta passada. Mesmo fix do F079 (mesma causa raiz).
 
 ## F105 — ShippingPage exibe KPIs e checklists inventados como dado de producao
 
