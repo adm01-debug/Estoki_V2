@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
 import type {
@@ -9,6 +10,26 @@ import type {
 } from "../types";
 import type { Tables, TablesUpdate } from "@/integrations/supabase/types";
 import { canTransition, getNextStatuses } from "@/lib/state-machines";
+
+/** Espelha `RomaneioInput`/`RomaneioItemInput` (../types) — todo campo aqui opcional segue opcional lá. */
+const RomaneioInputSchema = z.object({
+  motorista: z.string().optional(),
+  placa_veiculo: z.string().optional(),
+  tipo_veiculo: z.string().optional(),
+  data_prevista_entrega: z.string().optional(),
+  rota: z.string().optional(),
+  observacoes: z.string().optional(),
+});
+
+const RomaneioItemInputSchema = z.object({
+  cliente: z.string().min(1),
+  endereco_entrega: z.string().min(1),
+  telefone_cliente: z.string().optional(),
+  quantidade: z.number(),
+  peso_kg: z.number().optional(),
+  nf_saida: z.string().optional(),
+  observacoes: z.string().optional(),
+});
 
 const ENTREGA_CONCLUIDA: StatusEntrega[] = ["entregue", "parcial"];
 
@@ -126,6 +147,9 @@ export const shippingService = {
   },
 
   async criarRomaneio(input: RomaneioInput, itens: RomaneioItemInput[] = []): Promise<Romaneio> {
+    RomaneioInputSchema.parse(input);
+    z.array(RomaneioItemInputSchema).parse(itens);
+
     const codigo = `ROM-${Date.now().toString(36).toUpperCase()}`;
     const totalVolumes = itens.reduce((acc, item) => acc + (item.quantidade || 0), 0);
     const totalPeso = itens.reduce((acc, item) => acc + (item.peso_kg || 0), 0);
