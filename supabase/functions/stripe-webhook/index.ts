@@ -3,7 +3,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
 import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
-import { assinaturaRecusada, exigirSegredo, SegredoAusente, semSegredoConfigurado } from "../_shared/webhooks.ts";
+import {
+  assinaturaRecusada,
+  exigirSegredo,
+  registrarEventoOuDuplicado,
+  SegredoAusente,
+  semSegredoConfigurado,
+} from "../_shared/webhooks.ts";
 import { HEADER_ASSINATURA_STRIPE, verificarAssinaturaStripe } from "./verificar-assinatura.ts";
 
 serve(async (req) => {
@@ -37,11 +43,23 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+
+    // Idempotencia (E-030/E-028): a propria Stripe documenta retry do mesmo evento em caso de
+    // timeout/erro 5xx. `evento.id` (formato evt_...) e o identificador estavel que ela reenvia
+    // identico a cada retry -- chave natural para a UNIQUE(source, external_id).
+    const registro = await registrarEventoOuDuplicado(supabase, {
+      source: "stripe-webhook",
+      externalId: assinatura.evento.id,
+      eventType: assinatura.evento.type,
+      payload: v.data,
+    });
+
     return new Response(
       JSON.stringify({
         success: true,
         function: "stripe-webhook",
         timestamp: new Date().toISOString(),
+        duplicate: registro.duplicado,
         ...v.data,
       }),
       { headers },

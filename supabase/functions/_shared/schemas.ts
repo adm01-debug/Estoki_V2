@@ -174,6 +174,9 @@ export const CarrierTrackSchema = z.object({
 export const WebhookEventSchema = z.object({
   event: z.string().min(1).max(200),
   data: z.record(z.unknown()).optional().default({}),
+  // Identificador do emissor externo (etapa E-033). Opcional: sem ele o webhook-handler ainda
+  // processa o evento, só não consegue detectar retry do mesmo emissor.
+  event_id: z.string().min(1).max(200).optional(),
 });
 
 // ── AI schemas ─────────────────────────────────────────────

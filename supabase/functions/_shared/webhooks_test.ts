@@ -1,4 +1,5 @@
-import { assert, assertEquals, assertFalse } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { assert, assertEquals, assertFalse, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { fakeSupabase } from "./testing/contract.ts";
 import {
   HEADER_ASSINATURA,
   HEADER_TIMESTAMP,
@@ -8,6 +9,7 @@ import {
   comparacaoConstante,
   exigirSegredo,
   mensagemAssinada,
+  registrarEventoOuDuplicado,
   semSegredoConfigurado,
   verificarHmacSha256,
 } from "./webhooks.ts";
@@ -176,5 +178,47 @@ Deno.test("recusa responde 401 com o motivo, sem o detalhe", async () => {
   assertFalse(
     JSON.stringify(corpo).includes("não corresponde ao corpo"),
     "o detalhe fica no log, nao na resposta"
+  );
+});
+
+Deno.test("registrarEventoOuDuplicado: insere e devolve duplicado=false quando o insert passa", async () => {
+  const { client, calls } = fakeSupabase({
+    webhook_events: { data: { id: "evt-1" }, error: null },
+  });
+  const r = await registrarEventoOuDuplicado(client, {
+    source: "webhook-handler",
+    externalId: "ext-1",
+    eventType: "pedido.criado",
+    payload: { id: "p-1" },
+  });
+  assertEquals(r, { duplicado: false, id: "evt-1" });
+  assertEquals(calls[0]?.tabela, "webhook_events");
+  assertEquals(calls[0]?.op, "insert");
+});
+
+Deno.test("registrarEventoOuDuplicado: 23505 (UNIQUE source+external_id) vira duplicado=true", async () => {
+  const { client } = fakeSupabase({
+    webhook_events: { data: null, error: { code: "23505", message: "duplicate key" } },
+  });
+  const r = await registrarEventoOuDuplicado(client, {
+    source: "webhook-handler",
+    externalId: "ext-1",
+    eventType: "pedido.criado",
+    payload: {},
+  });
+  assertEquals(r, { duplicado: true, id: null });
+});
+
+Deno.test("registrarEventoOuDuplicado: outro erro do banco propaga (nao vira duplicado silencioso)", async () => {
+  const { client } = fakeSupabase({
+    webhook_events: { data: null, error: { code: "42501", message: "permission denied" } },
+  });
+  await assertRejects(() =>
+    registrarEventoOuDuplicado(client, {
+      source: "webhook-handler",
+      externalId: "ext-1",
+      eventType: "pedido.criado",
+      payload: {},
+    })
   );
 });
