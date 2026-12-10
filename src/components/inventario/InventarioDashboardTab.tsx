@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Ciclo } from "@/hooks/useInventarioCiclico";
+import { useInventarioConfig } from "@/hooks/useInventarioConfig";
 import {
   ResponsiveContainer,
   PieChart,
@@ -11,6 +12,7 @@ import {
   BarChart,
   Bar,
   CartesianGrid,
+  ReferenceLine,
   XAxis,
   YAxis,
 } from "recharts";
@@ -27,6 +29,7 @@ interface InventarioDashboardTabProps {
 }
 
 export function InventarioDashboardTab({ ciclos }: InventarioDashboardTabProps) {
+  const { config } = useInventarioConfig();
   const stats = useMemo(
     () => ({
       agendados: ciclos.filter((c) => c.status === "agendado").length,
@@ -98,6 +101,16 @@ export function InventarioDashboardTab({ ciclos }: InventarioDashboardTabProps) 
                   <XAxis type="number" domain={[0, 100]} />
                   <YAxis dataKey="nome" type="category" width={100} />
                   <Tooltip />
+                  <ReferenceLine
+                    x={config.meta_acuracidade}
+                    stroke="hsl(var(--destructive))"
+                    strokeDasharray="4 4"
+                    label={{
+                      value: `meta ${config.meta_acuracidade}%`,
+                      position: "insideTopRight",
+                      fontSize: 11,
+                    }}
+                  />
                   <Bar dataKey="acuracidade" fill="hsl(var(--primary))" radius={4} />
                 </BarChart>
               </ResponsiveContainer>
