@@ -483,7 +483,9 @@
     "expandirSidebar": "Expand side menu",
     "recolherSidebar": "Collapse side menu",
     "filialEmUso": "Branch in use",
-    "filial": "Branch"
+    "filial": "Branch",
+    "tenantEmUso": "Tenant in use",
+    "tenant": "Tenant"
   },
   "navegacao": {
     "voltar": "Back",

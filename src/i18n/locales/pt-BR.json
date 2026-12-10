@@ -483,7 +483,9 @@
     "expandirSidebar": "Expandir menu lateral",
     "recolherSidebar": "Recolher menu lateral",
     "filialEmUso": "Filial em uso",
-    "filial": "Filial"
+    "filial": "Filial",
+    "tenantEmUso": "Unidade em uso",
+    "tenant": "Unidade"
   },
   "navegacao": {
     "voltar": "Voltar",
