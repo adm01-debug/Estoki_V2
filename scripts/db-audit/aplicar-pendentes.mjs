@@ -202,10 +202,20 @@ const ANON_SEM_ESCRITA =
 // stock_alerts, suppliers) precisam mante-la, senao ficam sem acesso nenhum. Medido no
 // run 45754257195: a migration aplicou (TEN 9 nullable 73 -> 0, RLS 7 63 -> 40) e o job
 // falhou mesmo assim com "continua pendente depois de aplicar".
+// Tabela de plataforma: linha sem tenant e' o valor CORRETO, nao orfa. A F_156
+// (20261210090000_FIX_integration_logs_tenant_id_nullable.sql) derrubou o NOT NULL desta coluna
+// porque os 3 crons HTTP (reorder-check, stock-alert, alert-expiration) rodam sob service_role,
+// effective_tenant_id() devolve NULL ali, e todo INSERT morria em 23502. Cobrar NOT NULL depois
+// disso reprova a migration para sempre (medido no run 48565934401). O isolamento continua de pe'
+// pelo predicado -- `tenant_id = effective_tenant_id()`, sem `is null` --, entao linha sem unidade
+// fica invisivel para qualquer sessao e so o service_role (que ignora RLS) a le.
+const TENANT_NULLABLE_POR_DESIGN = ["integration_logs"];
+
 const TENANT_NOT_NULL =
   // (1) e (2) sao o efeito permanente e verificavel direto no catalogo.
   "not exists (select 1 from information_schema.columns c " +
-  "where c.table_schema = 'public' and c.column_name = 'tenant_id' and c.is_nullable = 'YES' " +
+  `where c.table_schema = 'public' and c.column_name = 'tenant_id' and c.is_nullable = 'YES' ` +
+  `and c.table_name <> all (array[${TENANT_NULLABLE_POR_DESIGN.map((t) => `'${t}'`).join(",")}]) ` +
   "and exists (select 1 from pg_policies t where t.schemaname = 'public' " +
   "and t.tablename = c.table_name and t.policyname = 'tenant_isolation')) " +
   "and not exists (select 1 from pg_policies p where p.schemaname = 'public' " +
