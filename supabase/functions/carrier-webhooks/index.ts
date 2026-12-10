@@ -1,9 +1,17 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { CarrierWebhookSchema, validateInput } from "../_shared/schemas.ts";
 import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
-import { assinaturaRecusada, exigirSegredo, SegredoAusente, semSegredoConfigurado, verificarHmacSha256 } from "../_shared/webhooks.ts";
+import {
+  assinaturaRecusada,
+  exigirSegredo,
+  registrarEventoOuDuplicado,
+  SegredoAusente,
+  semSegredoConfigurado,
+  verificarHmacSha256,
+} from "../_shared/webhooks.ts";
 import { lerCarrier, nomeSegredoCarrier } from "./resolver-carrier.ts";
 
 serve(async (req) => {
@@ -46,10 +54,47 @@ serve(async (req) => {
     if (!validation.success) {
       return semValidacao(req, validation.details ?? {}, "Dados invalidos");
     }
+    const { event, tracking_code, status, occurred_at } = validation.data;
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+
+    // Idempotencia (E-031/E-028): o schema da transportadora nao tem um id de evento proprio
+    // (diferente de Stripe/webhook-handler) -- a chave composta tracking+evento+timestamp e o
+    // substituto: a MESMA notificacao reenviada chega com os tres iguais; uma nova notificacao
+    // do mesmo rastreio (status seguinte) tem occurred_at diferente, entao nao colide.
+    // Sem tracking_code/occurred_at nao ha o que compor: so grava para auditoria, sem dedupe.
+    const externalId = tracking_code && occurred_at ? `${tracking_code}:${event}:${occurred_at}` : null;
+    const registro = await registrarEventoOuDuplicado(supabase, {
+      source: "carrier-webhooks",
+      externalId,
+      eventType: event,
+      payload: validation.data,
+    });
+
+    // Atualiza o rastreio existente (nunca cria: sem tenant_id no payload da transportadora,
+    // so uma UPDATE em shipment ja conhecido por tracking_number e seguro). tracking_number e
+    // UNIQUE, entao no maximo 1 linha casa.
+    if (!registro.duplicado && tracking_code) {
+      const { error: erroShipment } = await supabase
+        .from("shipments")
+        .update({
+          current_status: status ?? null,
+          last_tracking_update: new Date().toISOString(),
+        })
+        .eq("tracking_number", tracking_code);
+      // Best-effort: webhook_events ja guardou o evento. Nao achar o shipment (nunca criado
+      // por aqui) ou erro de rede nao pode fazer a transportadora reenviar o evento inteiro.
+      if (erroShipment) console.error("[carrier-webhooks] falha ao atualizar shipments:", erroShipment);
+    }
+
     const result = {
       success: true,
       function: "carrier-webhooks",
       data: validation.data,
+      duplicate: registro.duplicado,
       timestamp: new Date().toISOString(),
     };
 
