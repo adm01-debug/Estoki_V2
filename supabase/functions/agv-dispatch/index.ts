@@ -143,15 +143,20 @@ serve(async (req) => {
 
     // Atualiza status conforme resultado
     if (dispatch.success) {
-      await supabase.from("agv_missions")
+      const { error: erroMissao } = await supabase.from("agv_missions")
         .update({ status: "running", started_at: new Date().toISOString() })
         .eq("id", mission.id);
-      await supabase.from("agv_devices")
+      const { error: erroDevice } = await supabase.from("agv_devices")
         .update({ status: "busy" }).eq("id", device.id);
+      // Etapa 294: o robô já recebeu a ordem; o erro aqui deixa a missão presa em
+      // "dispatched" com o AGV em execução, então precisa aparecer no log.
+      if (erroMissao) console.error("agv_missions (running):", erroMissao.message);
+      if (erroDevice) console.error("agv_devices (busy):", erroDevice.message);
     } else {
-      await supabase.from("agv_missions")
+      const { error: erroFalha } = await supabase.from("agv_missions")
         .update({ status: "failed", error_message: dispatch.error ?? "Falha no despacho" })
         .eq("id", mission.id);
+      if (erroFalha) console.error("agv_missions (failed):", erroFalha.message);
     }
 
     return new Response(

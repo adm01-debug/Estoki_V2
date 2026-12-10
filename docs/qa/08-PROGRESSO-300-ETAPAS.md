@@ -387,7 +387,7 @@ marcado.
 - [x] 291 — Resolver o codigo da posicao para UUID em registrarEntrada — onda 5 — Critica
 - [ ] 292 — Impedir devolucao duplicada do mesmo item com indice unico parcial — onda 5 — Critica
 - [x] 293 — Fazer cron-daily e cron-weekly reportarem falha de verdade — onda 5 — Critica
-- [ ] 294 — Checar o erro das escritas nas 4 edge functions de maior risco — onda 5 — Critica
+- [x] 294 — Checar o erro das escritas nas 4 edge functions de maior risco — onda 5 — Critica
 
 ## Onda 6 — Performance
 

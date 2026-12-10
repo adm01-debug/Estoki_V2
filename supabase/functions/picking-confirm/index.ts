@@ -55,6 +55,7 @@ serve(async (req) => {
 
     const resultados: Record<string, unknown>[] = [];
     const falhas: Record<string, unknown>[] = [];
+    const avisos: string[] = [];
 
     for (const item of items) {
       const { data: itemPedido, error: erroItem } = await supabase
@@ -127,7 +128,7 @@ serve(async (req) => {
         .eq("id", itemPedido.id);
       if (erroAtendimento) throw erroAtendimento;
 
-      await supabase.from("eventos_picking").insert({
+      const { error: erroEvento } = await supabase.from("eventos_picking").insert({
         tarefa_id: tarefa?.id ?? null,
         posicao_id: item.location_id ?? null,
         produto_id: itemPedido.produto_id,
@@ -138,9 +139,16 @@ serve(async (req) => {
         observacoes: item.lot_number ? `lote ${item.lot_number}` : null,
         data_fim: new Date().toISOString(),
       });
+      // Etapa 294: a baixa ja aconteceu (concluir_tarefa_picking). Falhar aqui derrubaria
+      // a resposta e o operador repetiria a confirmacao, baixando estoque duas vezes;
+      // o erro da trilha vira aviso no payload em vez de excecao.
+      if (erroEvento) {
+        console.error("eventos_picking:", erroEvento.message);
+        avisos.push(`evento de picking não registrado: ${erroEvento.message}`);
+      }
 
       if (quantidade > 0) {
-        await supabase.from("rastreamento_historico").insert({
+        const { error: erroRastreio } = await supabase.from("rastreamento_historico").insert({
           produto_id: itemPedido.produto_id,
           posicao_id: item.location_id ?? null,
           tipo_evento: "saida",
@@ -148,6 +156,10 @@ serve(async (req) => {
           descricao: `Separação confirmada do pedido ${pick_list_id}`,
           operador_id: autor,
         });
+        if (erroRastreio) {
+          console.error("rastreamento_historico:", erroRastreio.message);
+          avisos.push(`rastreamento não registrado: ${erroRastreio.message}`);
+        }
       }
 
       resultados.push({
@@ -179,6 +191,7 @@ serve(async (req) => {
     if (!resultados.length) {
       return erro(req, 422, CODIGOS.VALIDATION_ERROR, "Nenhum item pôde ser confirmado.", {
         falhas,
+        avisos,
       });
     }
 
@@ -189,6 +202,7 @@ serve(async (req) => {
         confirmados: resultados.length,
         itens: resultados,
         falhas,
+        avisos,
         pedido_completo: pedidoCompleto,
       }),
       { headers },
