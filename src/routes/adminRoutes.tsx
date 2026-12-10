@@ -240,7 +240,7 @@ export const adminRoutes = (
       element={
         <RouteErrorBoundary>
           <Suspense fallback={<RouteLoadingFallback type="form" />}>
-            <ProtectedRoute allowedRoles={["admin"]}>
+            <ProtectedRoute>
               <Seguranca />
             </ProtectedRoute>
           </Suspense>
