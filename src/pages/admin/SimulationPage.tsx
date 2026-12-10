@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { BasePageTemplate } from "@/components/templates/BasePageTemplate";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -13,16 +15,20 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
+
 export default function SimulationPage() {
+  const { t } = useTranslation();
   const [count, setCount] = useState(100);
   const [loading, setLoading] = useState(false);
   const [report, setReport] = useState<any>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const plannedTotal = Math.min(Math.max(count, 1), 2000);
 
   const runSimulation = async () => {
     setLoading(true);
     setReport(null);
     try {
-      const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
       const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
       // As edges exigem sessao (supabase/functions/_shared/auth.ts): a chave
       // publica nao basta, entao o teste roda com o JWT do usuario logado.
@@ -43,19 +49,10 @@ export default function SimulationPage() {
         { name: "abc-analysis", fn: "abc-analysis", body: {}, expectStatus: [200, 500] },
         { name: "check-reorder", fn: "check-reorder", body: {}, expectStatus: [200, 500] },
         { name: "previsao-demanda", fn: "previsao-demanda", body: {}, expectStatus: [200, 500] },
-        {
-          name: "gerar-desafios-diarios",
-          fn: "gerar-desafios-diarios",
-          body: {},
-          expectStatus: [200, 500],
-        },
+        // "gerar-desafios-diarios" e "nfe-import (xml)" foram removidos daqui: gravam
+        // dados reais em produção (desafios/pontos e NF-e) quando simulados, sem modo
+        // dry-run disponível nessas edge functions.
         { name: "nfe-import (invalid)", fn: "nfe-import", body: {}, expectStatus: [400] },
-        {
-          name: "nfe-import (xml)",
-          fn: "nfe-import",
-          body: { xml_content: "<nfe>test</nfe>" },
-          expectStatus: [200, 400, 500],
-        },
         {
           name: "export-data",
           fn: "export-data",
@@ -94,9 +91,11 @@ export default function SimulationPage() {
         }
       };
 
-      const total = Math.min(Math.max(count, 1), 2000);
       const CONCURRENCY = 20;
-      const jobs = Array.from({ length: total }, (_, i) => scenarios[i % scenarios.length]);
+      const jobs = Array.from(
+        { length: plannedTotal },
+        (_, i) => scenarios[i % scenarios.length]
+      );
       const results: Awaited<ReturnType<typeof runOne>>[] = [];
       for (let i = 0; i < jobs.length; i += CONCURRENCY) {
         const batch = jobs.slice(i, i + CONCURRENCY).map(runOne);
@@ -177,13 +176,17 @@ export default function SimulationPage() {
                   value={count}
                   onChange={(e) => setCount(parseInt(e.target.value))}
                   min={1}
-                  max={5000}
+                  max={2000}
                 />
                 <p className="text-[10px] text-muted-foreground">
                   Recomendado para stress-test: {">"} 500 eventos.
                 </p>
               </div>
-              <Button className="w-full gap-2" onClick={runSimulation} disabled={loading}>
+              <Button
+                className="w-full gap-2"
+                onClick={() => setConfirmOpen(true)}
+                disabled={loading}
+              >
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
@@ -193,6 +196,23 @@ export default function SimulationPage() {
               </Button>
             </CardContent>
           </Card>
+
+          <ConfirmDialog
+            open={confirmOpen}
+            onOpenChange={setConfirmOpen}
+            onConfirm={() => {
+              setConfirmOpen(false);
+              runSimulation();
+            }}
+            title={t("simulacao.confirmarTitulo", "Confirmar simulação")}
+            description={t(
+              "simulacao.confirmarDescricao",
+              "Isso dispara {{count}} requisições reais contra {{url}}. Continuar?",
+              { count: plannedTotal, url: SUPABASE_URL }
+            )}
+            confirmLabel={t("simulacao.confirmarBotao", "Disparar simulação")}
+            variant="warning"
+          />
 
           <Card className="lg:col-span-2">
             <CardHeader>
