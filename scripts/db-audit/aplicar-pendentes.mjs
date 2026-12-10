@@ -1641,6 +1641,20 @@ const PENDENCIAS = [
       ["public.inventario_contagens", "to_regclass('public.inventario_contagens') is not null"],
     ],
   },
+  {
+    // Etapa 156: reorder-check/stock-alert/alert-expiration rodam sob service_role (sem JWT) e
+    // integration_logs.tenant_id era NOT NULL DEFAULT effective_tenant_id(), que sob service_role
+    // sempre retorna NULL -- todo INSERT desses crons falhava com 23502 e era engolido por um
+    // catch best-effort. Prova: a coluna aceita NULL.
+    arquivo: "20261210090000_FIX_integration_logs_tenant_id_nullable.sql",
+    nome: "integration_logs_tenant_id_nullable",
+    aplicado:
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'integration_logs' and column_name = 'tenant_id' and is_nullable = 'YES')",
+    dependencias: [
+      ["public.integration_logs", "to_regclass('public.integration_logs') is not null"],
+    ],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias

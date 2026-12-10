@@ -15,15 +15,18 @@ serve(async (req) => {
   const recusaSemSessao = await exigirSessaoOuCron(req);
   if (recusaSemSessao) return recusaSemSessao;
 
-  try {
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+  let resumoLog: Record<string, unknown> = {};
+  let erroLog: string | undefined;
 
+  try {
     const raw = await req.json().catch(() => ({}));
     const v = validateInput<z.infer<typeof AlertExpirationSchema>>(AlertExpirationSchema, raw);
     if (!v.success) {
+      erroLog = v.error;
       return new Response(
         JSON.stringify({ error: v.error, details: v.details }),
         {
@@ -131,6 +134,8 @@ serve(async (req) => {
       if (insErr) throw insErr;
     }
 
+    resumoLog = { lotes_vencendo: expiring.length, alertas_criados: toInsert.length };
+
     return new Response(
       JSON.stringify({
         success: true,
@@ -144,7 +149,21 @@ serve(async (req) => {
       },
     );
   } catch (error) {
-    const msg = error instanceof Error ? error.message : "Unknown error";
-    return semValidacao(req, {}, msg);
+    erroLog = error instanceof Error ? error.message : "Unknown error";
+    return semValidacao(req, {}, erroLog);
+  } finally {
+    // Etapa 156: cron HTTP sob service_role, sem JWT — tenant_id da rodada fica NULL
+    // (ver supabase/migrations/20261210090000). Best-effort: log nao pode quebrar o cron.
+    try {
+      await supabase.from("integration_logs").insert({
+        integration: "alert-expiration",
+        action: "run",
+        request: { action: "run" },
+        response: erroLog ? { ok: false, error: erroLog } : { ok: true, ...resumoLog },
+        status: erroLog ? "error" : "success",
+      });
+    } catch {
+      // intencional: log é best-effort
+    }
   }
 });

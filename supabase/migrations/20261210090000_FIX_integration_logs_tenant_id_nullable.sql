@@ -1,0 +1,11 @@
+-- Etapa 156 (docs/qa/07-PLANO-300-ETAPAS.md): os 3 crons HTTP (reorder-check, stock-alert,
+-- alert-expiration) rodam sob service_role (sem JWT) e precisam registrar a rodada em
+-- integration_logs. tenant_id é NOT NULL DEFAULT effective_tenant_id(), e effective_tenant_id()
+-- sempre retorna NULL sob service_role (o ramo EXISTS depende de auth.uid()). Resultado: todo
+-- INSERT desses crons falha com 23502 e é engolido por um catch "best-effort", viram uma feature
+-- que nunca grava nada. Essas 3 rodadas são por natureza de plataforma (varrem produtos de todos
+-- os tenants numa única execução), não pertencem a um tenant só, então tenant_id NULL é o valor
+-- correto para elas — e não há mudança de comportamento para as integrações de marketplace
+-- existentes (rappi/ifood/amazon/mercado_livre), que continuam resolvendo tenant_id normalmente
+-- via DEFAULT sob JWT de usuário.
+ALTER TABLE public.integration_logs ALTER COLUMN tenant_id DROP NOT NULL;

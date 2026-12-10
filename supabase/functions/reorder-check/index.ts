@@ -11,11 +11,14 @@ serve(async (req) => {
   const recusaSemSessao = await exigirSessaoOuCron(req);
   if (recusaSemSessao) return recusaSemSessao;
 
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+  let resumoLog: Record<string, unknown> = {};
+  let erroLog: string | undefined;
+
   try {
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
 
     // Buscar produtos abaixo do ponto de reposição
     const { data: suppliers, error: erroSuppliers } = await supabase
@@ -96,6 +99,8 @@ serve(async (req) => {
       if (erroUpsert) throw erroUpsert;
     }
 
+    resumoLog = { produtos_abaixo_ponto: belowReorder.length, sugestoes_gravadas: comTenant.length };
+
     return new Response(
       JSON.stringify({
         success: true,
@@ -105,6 +110,21 @@ serve(async (req) => {
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error) {
-    return semValidacao(req, {}, error instanceof Error ? error.message : String(error));
+    erroLog = error instanceof Error ? error.message : String(error);
+    return semValidacao(req, {}, erroLog);
+  } finally {
+    // Etapa 156: cron HTTP sob service_role, sem JWT — tenant_id da rodada fica NULL
+    // (ver supabase/migrations/20261210090000). Best-effort: log nao pode quebrar o cron.
+    try {
+      await supabase.from("integration_logs").insert({
+        integration: "reorder-check",
+        action: "run",
+        request: { action: "run" },
+        response: erroLog ? { ok: false, error: erroLog } : { ok: true, ...resumoLog },
+        status: erroLog ? "error" : "success",
+      });
+    } catch {
+      // intencional: log é best-effort
+    }
   }
 });
