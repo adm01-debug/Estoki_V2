@@ -5783,6 +5783,36 @@ export type Database = {
         }
         Relationships: []
       }
+      webhook_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          external_id: string | null
+          id: string
+          payload: Json
+          processed_at: string | null
+          source: string
+        }
+        Insert: {
+          created_at?: string
+          event_type: string
+          external_id?: string | null
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          source: string
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          external_id?: string | null
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          source?: string
+        }
+        Relationships: []
+      }
       xp_historico: {
         Row: {
           created_at: string
