@@ -1639,6 +1639,34 @@ const PENDENCIAS = [
       "and tablename = 'webhook_events' and indexname = 'webhook_events_source_external_id_key')",
     dependencias: [["public.has_role", EXISTE_HAS_ROLE]],
   },
+  {
+    // webhook_events (migration anterior) nasceu com o grant padrao do Supabase para
+    // authenticated (TRUNCATE/TRIGGER/REFERENCES/MAINTAIN inclusos) -- a mesma falha que
+    // 20261208090000 fechou para as 96 tabelas que existiam entao, reaberta por esta ser nova.
+    // Fecha a tabela e o default de schema, para a PROXIMA tabela nao reabrir de novo.
+    arquivo: "20261210080000_SEC_webhook_events_fecha_truncate.sql",
+    nome: "webhook_events_fecha_truncate",
+    aplicado:
+      // A tabela em si: nenhum dos seis privilegios indevidos.
+      "not exists (select 1 from pg_class c where c.oid = to_regclass('public.webhook_events') " +
+      "and (has_table_privilege('authenticated', c.oid, 'TRUNCATE') " +
+      "or has_table_privilege('authenticated', c.oid, 'TRIGGER') " +
+      "or has_table_privilege('authenticated', c.oid, 'REFERENCES') " +
+      "or has_table_privilege('authenticated', c.oid, 'INSERT') " +
+      "or has_table_privilege('authenticated', c.oid, 'UPDATE') " +
+      "or has_table_privilege('authenticated', c.oid, 'DELETE'))) " +
+      // O default de `postgres` (quem toda migration usa para criar tabela -- so esse esta ao
+      // alcance desta conexao; o de supabase_admin da' "permission denied" e fica fora, ver
+      // comentario da migration).
+      "and not exists (select 1 from pg_default_acl d " +
+      "join pg_namespace n on n.oid = d.defaclnamespace " +
+      "join pg_roles dono on dono.oid = d.defaclrole and dono.rolname = 'postgres' " +
+      "where n.nspname = 'public' and d.defaclobjtype = 'r' " +
+      "and exists (select 1 from aclexplode(d.defaclacl) a " +
+      "join pg_roles r on r.oid = a.grantee and r.rolname = 'authenticated' " +
+      "where a.privilege_type in ('TRUNCATE','TRIGGER','REFERENCES')))",
+    dependencias: [["public.webhook_events", "to_regclass('public.webhook_events') is not null"]],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
