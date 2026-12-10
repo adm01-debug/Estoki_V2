@@ -12,6 +12,7 @@ import {
   track as correiosTrack,
 } from "../_shared/correios.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
+import { resolverRastreio } from "../_shared/rastreio.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -103,36 +104,22 @@ serve(async (req) => {
       }
 
       case "rastreio": {
-        if (hasCredentials()) {
-          try {
-            const eventos = await correiosTrack(params.codigo);
-            result = {
-              mode: "real",
-              codigo: params.codigo,
-              eventos: eventos.map((e) => ({
-                data: e.date,
-                local: e.location,
-                status: e.description,
-              })),
-            };
-            break;
-          } catch (err) {
-            if (!(err instanceof MissingCredentialsError)) {
-              console.error("[integration-correios/rastreio] fallback:", err);
-            }
-          }
+        const rastreio = await resolverRastreio(params.codigo, "correios", {
+          buscar: correiosTrack,
+          temCredencial: hasCredentials,
+        });
+        if (rastreio.modo === "indisponivel") {
+          console.warn(`[integration-correios/rastreio] ${params.codigo}: sem rastreio real (${rastreio.motivo})`);
         }
         result = {
-          mode: "simulated",
+          mode: rastreio.modo,
           codigo: params.codigo,
-          eventos: [
-            { data: new Date().toISOString(), local: "São Paulo/SP", status: "Objeto em trânsito" },
-            {
-              data: new Date(Date.now() - 86400000).toISOString(),
-              local: "Curitiba/PR",
-              status: "Objeto postado",
-            },
-          ],
+          motivo: rastreio.motivo,
+          eventos: rastreio.eventos.map((e) => ({
+            data: e.date,
+            local: e.location,
+            status: e.description,
+          })),
         };
         break;
       }
