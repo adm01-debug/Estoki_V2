@@ -65,7 +65,8 @@ const ISOLAMENTO_EXCECOES = {
   db_health_snapshots: "identidade/plataforma",
   query_telemetry: "identidade/plataforma",
   analytics_events: "identidade/plataforma",
-  webhook_events: "identidade/plataforma — evento de integração externa, não é dado de negócio por tenant",
+  webhook_events:
+    "identidade/plataforma — evento de integração externa, não é dado de negócio por tenant",
   // Nasceram depois da Fase 2 já com tenant_id na própria migration.
   entity_versions: "isolada na própria migration (20261127200000:40, índice por tenant_id)",
   pagamentos: "isolada na própria migration (20261130140000:27, coluna tenant_id)",
