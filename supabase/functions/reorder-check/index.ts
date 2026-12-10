@@ -4,6 +4,41 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
+import { lerTodas } from "../_shared/paginar.ts";
+
+interface Produto {
+  id: string;
+  sku: string | null;
+  nome: string | null;
+  giro_mensal: number | null;
+  estoque_minimo: number | null;
+  estoque_maximo: number | null;
+  ponto_pedido: number | null;
+  fornecedor_principal: string | null;
+  tenant_id: string | null;
+}
+
+interface RegraPontoPedido {
+  produto_id: string;
+  ativo: boolean | null;
+  ponto_pedido: number | null;
+  estoque_minimo: number | null;
+  lead_time_dias: number | null;
+  quantidade_pedido_sugerida: number | null;
+  fornecedor_preferencial: string | null;
+}
+
+interface Fornecedor {
+  id: string;
+  name: string;
+  email: string | null;
+  lead_time_days: number | null;
+}
+
+// Mesmos defaults de safety-stock: lead time ausente nao pode virar zero e o estoque
+// de seguranca sai do giro diario (giro mensal / 30) x fator de cobertura x 30.
+const LEAD_TIME_PADRAO = 15;
+const FATOR_SEGURANCA = 1.5;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -19,59 +54,125 @@ serve(async (req) => {
   let erroLog: string | undefined;
 
   try {
-
-    // Buscar produtos abaixo do ponto de reposição
     const { data: suppliers, error: erroSuppliers } = await supabase
       .from("suppliers")
       .select("id, name, email, lead_time_days");
     if (erroSuppliers) throw erroSuppliers;
-    type Fornecedor = {
-      id: string;
-      name: string;
-      email: string | null;
-      lead_time_days: number | null;
-    };
-    const supplierMap = (suppliers || []).reduce<Record<string, Fornecedor>>((m, s) => {
-      m[s.id] = s as Fornecedor;
-      return m;
-    }, {});
-
-    // Teto de seguranca: sem ele a funcao carregava o catalogo inteiro numa unica resposta.
-    const { data: products, error: erroProducts } = await supabase
-      .from("products")
-      .select("*")
-      .limit(500);
-    if (erroProducts) throw erroProducts;
-
-    const belowReorder = (products || []).filter(
-      (p) => (p.reorder_point ?? 0) > 0 && (p.current_stock ?? 0) <= (p.reorder_point ?? 0),
+    const fornecedores = (suppliers ?? []) as Fornecedor[];
+    const fornecedorPorId = new Map(fornecedores.map((f) => [f.id, f]));
+    const fornecedorPorNome = new Map(
+      fornecedores.map((f) => [f.name.trim().toLowerCase(), f]),
     );
 
-    // Sem safety_stock/avg_daily_sales reais configurados, nao ha como calcular a
-    // quantidade sugerida sem inventar valor magico — o produto fica fora da sugestao.
-    const suggestions = belowReorder.flatMap((p) => {
-      const safetyStock = p.safety_stock;
-      const avgDailySales = p.avg_daily_sales;
-      if (!safetyStock || !avgDailySales) return [];
+    // regras_ponto_pedido e a decisao do comprador por produto (lead time, quantidade e
+    // fornecedor preferencial). Antes desta correcao a tabela existia e ninguem lia:
+    // a sugestao saia de uma tabela demo (`products`, 21 linhas) e nao do catalogo real.
+    const regras = await lerTodas<RegraPontoPedido>((de, ate) =>
+      supabase
+        .from("regras_ponto_pedido")
+        .select(
+          "produto_id, ativo, ponto_pedido, estoque_minimo, lead_time_dias, quantidade_pedido_sugerida, fornecedor_preferencial",
+        )
+        .order("id")
+        .range(de, ate)
+    );
+    const regraPorProduto = new Map(
+      regras.filter((r) => r.ativo !== false).map((r) => [r.produto_id, r]),
+    );
 
-      const supplier = supplierMap[p.supplier_id];
-      const leadTime = supplier?.lead_time_days || 7;
-      const suggestedQty = Math.ceil(avgDailySales * leadTime + safetyStock - p.current_stock);
+    // Candidatos = produtos que o operador marcou com ponto de pedido (> 0) mais os que
+    // ganharam regra (a regra pode definir o ponto de um produto que nao tem o campo).
+    const comPonto = await lerTodas<Produto>((de, ate) =>
+      supabase
+        .from("produtos")
+        .select(
+          "id, sku, nome, giro_mensal, estoque_minimo, estoque_maximo, ponto_pedido, fornecedor_principal, tenant_id",
+        )
+        .gt("ponto_pedido", 0)
+        .order("id")
+        .range(de, ate)
+    );
+    const idsComRegra = [...regraPorProduto.keys()];
+    const comRegra = idsComRegra.length === 0
+      ? []
+      : await lerTodas<Produto>((de, ate) =>
+        supabase
+          .from("produtos")
+          .select(
+            "id, sku, nome, giro_mensal, estoque_minimo, estoque_maximo, ponto_pedido, fornecedor_principal, tenant_id",
+          )
+          .in("id", idsComRegra)
+          .order("id")
+          .range(de, ate)
+      );
+    const porId = new Map<string, Produto>();
+    for (const p of [...comPonto, ...comRegra]) porId.set(p.id, p);
+    const candidatos = [...porId.values()];
+
+    // Saldo real: soma de estoque_posicao por produto (mesma fonte de stock-alert e
+    // safety-stock). `produtos` nao tem coluna de saldo.
+    const saldo = new Map<string, number>();
+    if (candidatos.length > 0) {
+      const posicoes = await lerTodas<{ produto_id: string; quantidade: number | null }>((de, ate) =>
+        supabase
+          .from("estoque_posicao")
+          .select("produto_id, quantidade")
+          .in("produto_id", candidatos.map((p) => p.id))
+          .order("id")
+          .range(de, ate)
+      );
+      for (const linha of posicoes) {
+        saldo.set(linha.produto_id, (saldo.get(linha.produto_id) ?? 0) + (linha.quantidade ?? 0));
+      }
+    }
+
+    const belowReorder: Produto[] = [];
+    const suggestions = candidatos.flatMap((p) => {
+      const regra = regraPorProduto.get(p.id);
+      const giro = p.giro_mensal ?? 0;
+      const seguro = (regra?.estoque_minimo ?? p.estoque_minimo ?? 0) > 0
+        ? (regra?.estoque_minimo ?? p.estoque_minimo)!
+        : Math.ceil((giro / 30) * FATOR_SEGURANCA * 30);
+      const fornecedorDoNome = p.fornecedor_principal
+        ? fornecedorPorNome.get(p.fornecedor_principal.trim().toLowerCase())
+        : undefined;
+      const leadTime = regra?.lead_time_dias ?? fornecedorDoNome?.lead_time_days ?? LEAD_TIME_PADRAO;
+      const pontoDeclarado = (regra?.ponto_pedido ?? p.ponto_pedido ?? 0) > 0
+        ? (regra?.ponto_pedido ?? p.ponto_pedido)!
+        : Math.ceil(seguro + (giro / 30) * leadTime);
+
+      // Sem ponto de pedido declarado nem giro para calcular, a sugestao seria inventada.
+      if (pontoDeclarado <= 0) return [];
+
+      const atual = saldo.get(p.id) ?? 0;
+      if (atual > pontoDeclarado) return [];
+      belowReorder.push(p);
+
+      const alvo = Math.max(p.estoque_maximo ?? pontoDeclarado, pontoDeclarado);
+      const sugerida = regra?.quantidade_pedido_sugerida && regra.quantidade_pedido_sugerida > 0
+        ? regra.quantidade_pedido_sugerida
+        : Math.max(alvo - atual, 1);
+
+      const fornecedorPreferencial = regra?.fornecedor_preferencial
+        ? fornecedorPorNome.get(regra.fornecedor_preferencial.trim().toLowerCase())
+        : undefined;
+      const fornecedor =
+        fornecedorPreferencial ?? fornecedorDoNome ?? fornecedorPorId.get(p.fornecedor_principal ?? "");
 
       return [
         {
           product_id: p.id,
-          product_name: p.name,
+          product_name: p.nome,
           sku: p.sku,
           // F006 (etapa 4): tenant do PRODUTO, nao um default unico para todas as
           // sugestoes. Produto sem tenant_id fica fora (ver filtro abaixo) em vez de
           // herdar o tenant padrao e aparecer na unidade errada.
           tenant_id: p.tenant_id ?? null,
-          current_stock: p.current_stock,
-          reorder_point: p.reorder_point,
-          suggested_quantity: Math.max(suggestedQty, p.min_order_qty || 1),
-          supplier_id: supplier?.id,
-          supplier_name: supplier?.name,
+          current_stock: atual,
+          reorder_point: pontoDeclarado,
+          suggested_quantity: sugerida,
+          supplier_id: fornecedor?.id,
+          supplier_name: fornecedor?.name ?? regra?.fornecedor_preferencial ?? p.fornecedor_principal,
           estimated_delivery: new Date(Date.now() + leadTime * 86400000)
             .toISOString()
             .split("T")[0],
@@ -99,7 +200,12 @@ serve(async (req) => {
       if (erroUpsert) throw erroUpsert;
     }
 
-    resumoLog = { produtos_abaixo_ponto: belowReorder.length, sugestoes_gravadas: comTenant.length };
+    resumoLog = {
+      candidatos: candidatos.length,
+      produtos_abaixo_ponto: belowReorder.length,
+      sugestoes_gravadas: comTenant.length,
+      regras_ativas: regraPorProduto.size,
+    };
 
     return new Response(
       JSON.stringify({
