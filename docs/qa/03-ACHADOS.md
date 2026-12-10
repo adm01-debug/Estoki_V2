@@ -847,6 +847,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** A RPC foi desenhada para preencher só user_id via auth.uid(); o hook continua montando campos que a camada de serviço não envia e que a RLS proíbe.
 - **Impacto no negócio:** Investigação de incidente não consegue dizer de qual máquina/IP partiu a ação. O relatório exportado para auditoria externa sai com a coluna IP inteiramente vazia, o que compromete o valor probatório do arquivo.
 - **Correção sugerida:** Ou preencher ip_address/user_agent no servidor (edge function com service_role lendo os headers), ou remover as colunas da UI e do export para não prometer o que não existe. Decidir qual antes de mexer.
+- **Status:** Resolvido na main — a tela e o CSV pararam de prometer o que nao existia: `src/pages/admin/AuditLogPage.tsx` nao tem mais coluna/exportacao de IP nem user-agent (grep por `ip_address|user_agent` no arquivo = vazio); `user_email`/`user_nome` deixaram de ser NULL porque `log_audit_event` (migration `20261207120000_F467b_log_audit_event_security_definer.sql`) virou `SECURITY DEFINER` e preenche os dois no servidor via `auth.uid()` -> `auth.users.email`, nao mais via campo que o cliente mandava e a RLS rejeitava. Decisao tomada foi a 2a alternativa da correcao sugerida (remover a promessa), nao a 1a (IP real); nao verificado se isso foi decisao explicita do dono ou efeito colateral do F467b.
 
 ## F077 — /admin/auditoria só enxerga os 100 eventos mais recentes: paginação e filtros existem no código mas nunca são ligados
 
@@ -896,6 +897,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Tela de teste de conexão apresentada como tela de configuração de integração.
 - **Impacto no negócio:** O dono digita o token do SAP, vê "Ativo", recarrega a página e tudo some — a integração nunca fica conectada de verdade. As seis funções de integração estão de fato publicadas (medido: POST sem auth devolve 401, não 404), então a infraestrutura existe e só falta o armazenamento da credencial.
 - **Correção sugerida:** Guardar as credenciais como secrets das edge functions (`supabase secrets set`) ou em tabela dedicada com RLS de admin e valor cifrado — nunca no cliente — e passar a mostrar o estado real da conexão, não o resultado do último clique.
+- **Status:** CONFIRMADO AINDA ABERTO — `src/pages/admin/IntegrationsPage.tsx:88-91` continua com `creds` em `useState` local, sem botao Salvar nem nenhuma escrita em tabela/secret (grep por `supabase\.(from|rpc)` no arquivo = vazio). Nao ha parte segura e separavel para corrigir sem decisao do dono: a correcao exige escolher entre secrets de edge function (`supabase secrets set`) ou tabela dedicada com RLS de admin e valor cifrado — arquitetura de armazenamento de credencial, nao bug de codigo. Fica para o dono.
 
 ## F082 — Reconhecer um alerta e exatamente o que gera a duplicata na rodada seguinte (sem anti-flapping)
 
@@ -1040,6 +1042,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Numeros falsos de SLA (99.8%), divergencia (0%) e custodia (100%) numa tela operacional; o checklist de volumes sugere conferencia que nunca foi feita. Qualquer decisao ou relato ao cliente tirado dessa tela e ficcao.
 - **Correção sugerida:** Remover /expedicao do menu (src/components/layout/sidebar/sidebarNavData.ts:110) ate existir dado, ou substituir os literais por consulta real seguindo o padrao de src/features/shipping/hooks/useRomaneios.ts (useQuery + shippingService); enquanto for mock, marcar visivelmente como demonstracao.
 - **Armadilha:** A tela tambem tem blocos legitimos (lista de romaneios vinda de useRomaneios); nao apague a pagina inteira. VolumeChecklist mantem os literais em useState, entao marcar os itens parece funcionar e nao persiste nada.
+- **Status:** Resolvido na main — a pagina mock inteira (`ShippingPage.tsx`, banner fixo de SLA/divergencia/custodia) nao existe mais no repo (`find src/features/shipping -iname 'ShippingPage*'` vazio) nem a rota `/expedicao` (grep em `wmsRoutes.tsx`/`sidebarNavData.ts` vazio). `VolumeChecklist`/`ExpedicaoTimeline` foram reescritos para receber `romaneios` reais via prop (nao mais arrays literais `VOL-001..004`/`ROM-442`/`ABC-1234`) e hoje sao consumidos por `src/pages/Romaneios.tsx:414,417` com dado de produto.
 
 ## F108 — Acuracidade: NULL convertido em undefined faz todo ciclo contar como 0% na media e exibir badge vermelho 0,0%
 
@@ -1051,6 +1054,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** KPI 'Acuracidade Media' do armazem exibido sempre proximo de zero e cada ciclo marcado em vermelho como reprovado, sem que nenhuma contagem tenha sido avaliada. Decisao de inventario tomada sobre numero falso.
 - **Correção sugerida:** Trocar para `data.acuracidade ?? undefined` em src/hooks/useInventarioCiclico/utils.ts:16 e as comparacoes por `acuracidade !== undefined` em src/pages/InventarioCiclico.tsx:75 e src/components/inventario/CicloCard.tsx:107 (o mesmo cuidado com `??` vs `||` vale para as outras 15 linhas de mapCiclo, que usam `||` em campos numericos como posicoes_contadas:14).
 - **Armadilha:** Corrigir so o `||` nao resolve: sem ajustar as duas comparacoes `!== null` o badge continua aparecendo. E mesmo apos o fix o valor seguira NULL em producao enquanto updateCicloProgress nao tiver chamador (L1-061).
+- **Status:** Resolvido na main — `src/hooks/useInventarioCiclico/utils.ts:16` usa `data.acuracidade ?? undefined` (nao mais `||`, que destruia um valor legitimo de 0) e as duas comparacoes foram corrigidas para `!== undefined`: `src/pages/InventarioCiclico.tsx` (comentario explicito citando a troca) e `src/components/inventario/CicloCard.tsx:96`. Badge e media deixaram de contar ciclo nao avaliado como 0%.
 
 ## F110 — Nenhuma acao de ciclo revalida a lista: criar, iniciar e pausar nao mudam a tela
 
@@ -1073,6 +1077,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Não existe planejamento de separação: nenhum lote de pedidos é liberado como onda, o progresso exibido é sempre 0% e o ganho de rota otimizada não chega ao armazém.
 - **Correção sugerida:** Fazer `handleIniciar` (src/pages/Ondas.tsx:136-148) gerar tarefas tipo=separacao com `onda_id` e `rota`, e atualizar os contadores da onda; como referência de escrita de tarefa use src/hooks/useTarefas.ts:28 (e corrija antes o insert de src/hooks/useGestaoTarefasPage.ts:84, que manda a coluna inexistente `descricao`). Só depois decidir sobre o TSP, trocando `product_id`/`quantity` por `produto_id`/`quantidade` e `picking_routes` por coluna em `tarefas`.
 - **Armadilha:** picking-optimize e as functions wave-* são código morto: mexer nelas não muda nada no app até alguém chamá-las.
+- **Status:** Resolvido na main — `src/pages/Ondas.tsx:201-218` (`handleIniciar`) chama a RPC `iniciar_onda_separacao` (F351) que vincula as tarefas de separacao e abre a onda numa unica transacao, devolvendo quantas tarefas entraram; o progresso exibido vem de uma consulta real a `tarefas.onda_id` (:99-122), nao mais de contadores fixos. `rota` em `NovoOndaDialog.tsx` continua sendo um campo de texto, mas hoje e usado como filtro real de zona (`rota.is.null,rota.eq.${rota}` :72), nao mais decorativo. O TSP de `picking-optimize` (contra tabelas `products`/`picking_routes` inexistentes) permanece codigo morto e fora deste fluxo — nao foi tocado, nem precisa ser: a geracao de tarefa real nao depende dele.
 
 ## F125 — Produtos.tsx ignora o erro da query: falha de carga aparece como catálogo vazio
 
@@ -1082,6 +1087,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Estado de erro não foi modelado na página; o único estado não-feliz tratado é loading (Produtos.tsx:118-124).
 - **Impacto no negócio:** Queda de rede, sessão expirada ou mudança de RLS fazem o dono/operador concluir que não existe produto cadastrado. Decisão de compra e de inventário sobre um catálogo que parece vazio; e qualquer importação nova é feita 'do zero' sobre uma base que já tem dados.
 - **Correção sugerida:** Em Produtos.tsx, ler `error` do hook e renderizar bloco de erro com botão de retry, no mesmo padrão de EstoquePage.tsx:226-242.
+- **Status:** Resolvido na main — `src/pages/Produtos.tsx:71,279-288` desestrutura `error` do hook e renderiza bloco de erro com botao "Tentar novamente" (`refetch()`), exatamente a correcao sugerida.
 
 ## F126 — /produtos sem ProtectedRoute: operador vê e usa a UI de cadastro que o RLS vai recusar
 
@@ -1101,6 +1107,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** A paginação existe no service mas o hook a congelou na página 1 e a página mistura duas fontes de verdade (count do servidor para o total, array truncado para tudo o mais).
 - **Impacto no negócio:** Com mais de 100 produtos (ordenados por nome), buscar um SKU que comece com letra alta devolve 'Nenhum produto encontrado' e o usuário recadastra um SKU que já existe — aí leva erro de duplicidade sem entender. O CSV 'Exportar' entrega 100 linhas enquanto o card diz 450, e a contagem de curva ABC usada para priorizar picking é de um recorte alfabético arbitrário.
 - **Correção sugerida:** Trocar o filtro em memória por busca no servidor (ilike em nome/sku no productService.getAll com o termo debounced) e paginar de verdade, ou no mínimo exibir 'mostrando 100 de N' e paginar o export. Parar de exibir count total ao lado de contagens parciais.
+- **Status:** Resolvido na main — `src/hooks/useProdutos.ts` e `src/services/productService.ts:1-28` tem paginacao real (`page`/`pageSize`, `.range()`) com busca (`ilike` em nome/sku) e filtro de curva no servidor, nao mais em memoria sobre 100 registros; `src/pages/Produtos.tsx:42-61` mantem `page`/`search`/`curvaFilter` em estado e `total` vem do `count: "exact"` da mesma query — card Total e grade deixaram de ser duas fontes de verdade.
 
 ## F128 — Importação em massa: parser CSV por split(',') sem validação e insert único atômico
 
@@ -1110,6 +1117,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Parser artesanal sem suporte a campo entre aspas nem a separador decimal local, e nenhuma validação por schema no caminho de importação (o Zod só existe no formulário unitário).
 - **Impacto no negócio:** Planilha exportada de Excel em pt-BR (nomes com vírgula, peso 1,5) entra com nome truncado, unidade errada e fornecedor numérico — e passa, porque as colunas afetadas são nulas no banco. Catálogo corrompido silenciosamente. Do outro lado, um único SKU repetido em 500 linhas aborta a importação toda com mensagem crua do Postgres e nenhuma indicação de qual linha.
 - **Correção sugerida:** Usar um parser CSV real (o repo já tem src/lib/excelImporter e o padrão DataImporter+Zod), validar cada linha com produtoSchema antes do envio, mostrar linha/coluna do erro, e importar em lotes com relatório por linha em vez de um INSERT único.
+- **Status:** PARCIAL — o parser foi substituido por `csvParaObjetos` (`src/lib/csv`), que respeita aspas, CRLF, BOM e decimal pt-BR (comentario explicito em `BulkImportDialog.tsx:52-53` citando o F128), resolvendo o deslocamento de coluna por virgula dentro de campo e o `1,5` como peso fracionado. Nao resolvido: continua sem validacao Zod por linha (`produtoSchema` nao e importado no dialogo) e o insert do lote inteiro ainda e atomico e unico (`src/services/productService.ts:102` `supabase.from("produtos").insert(produtos)`), sem relatorio por linha nem importacao em lotes.
 
 ## F129 — EstoqueToolbar importa estoque para tabela inexistente e é código morto
 
@@ -1119,6 +1127,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Componente de uma versão anterior da tela de estoque, apontando para um modelo de dados que nunca existiu, mantido no repo e blindado contra o typecheck por casts `as any`.
 - **Impacto no negócio:** Hoje não causa dano porque nada o renderiza, mas é uma armadilha: quem religar essa toolbar entrega ao dono um botão de importar estoque que falha 100% das vezes com 404 do PostgREST. O `as any` garante que lint e typecheck continuem verdes.
 - **Correção sugerida:** Apagar EstoqueToolbar.tsx (e a entrada em src/features/inventory/components/index.ts, se houver), ou reescrevê-lo contra estoque_posicao via RPC. Em qualquer caso, remover os casts `as any` para que o typecheck volte a ser a guarda.
+- **Status:** Resolvido na main — `EstoqueToolbar.tsx` foi apagado do repo (`find src -iname 'EstoqueToolbar*'` vazio); o `produtos_estoque` blindado por `as any` nao existe mais em nenhum arquivo alcancavel pela UI.
 
 ## F130 — Operador (papel padrão de todo usuário novo) não pode criar nem conferir recebimento, e a UI não avisa
 
@@ -1141,6 +1150,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Dois conferentes no mesmo lote: o último a salvar vence sem aviso e a contagem do primeiro desaparece. Um lote já 'conferido' pode ter o status reescrito para 'divergencia' pelo módulo de qualidade (QualityPage), quebrando o histórico de recebimento sem registro de conflito.
 - **Correção sugerida:** Mover a conferência para uma RPC que valide a transição e aplique `UPDATE ... WHERE id = $1 AND version = $2`, devolvendo conflito ao cliente — modelo pronto em supabase/migrations/20260619152035_0550e51e-8155-46a7-a362-b07422016f27.sql:112-200 (`move_stock`: SECURITY DEFINER, `SET search_path`, guarda de auth na 1ª linha, `WHERE ... AND quantidade_atual >= p_quantidade` + `IF NOT FOUND THEN RAISE`); passar `version` de ConferenciaRecebimento.tsx:163 e exigir recarga no conflito.
 - **Armadilha:** Não invista em src/services/batchService.ts (morto); o caminho vivo de reescrita de status é src/hooks/useQualityControl.ts:44-46.
+- **Status:** PARCIAL — `src/features/receiving/pages/ConferenciaRecebimento.tsx:319-347` ganhou lock otimista (`.eq("version", recebimento.version)` + `exigirLinhaAfetada`, comentario explicito citando o problema original de UPDATE sem guarda e falso sucesso em 0 linhas): dois conferentes simultaneos no mesmo lote agora geram conflito visivel em vez de sobrescrita silenciosa. Nao resolvido: a reescrita cruzada de `src/hooks/useQualityControl.ts:50` (`.update({status:"divergencia"}).eq("id", inspection.lote_id)`) continua sem checar `version` nem status atual — um lote ja `conferido` ainda pode ser sobrescrito por esse caminho sem registro de conflito.
 
 ## F139 — Status 'recebido' é inalcançável pela interface: o passo de reentrada é pulado
 
@@ -1150,6 +1160,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** O enum do banco tem 7 estados e a UI colapsa para 6, com um workflow de 5 passos. 'recebido' não tem posição própria em statusWorkflow, então mapUIStatusToDB nunca o produz.
 - **Impacto no negócio:** A etapa de conferência física da peça que voltou não existe operacionalmente: o registro salta de 'em trânsito' para 'finalizado' sem ninguém confirmar que a mercadoria chegou. Finaliza-se troca de peça que pode nunca ter sido recebida.
 - **Correção sugerida:** Incluir 'recebido' em statusWorkflow como 5º passo (src/components/trocas/WorkflowProgress.tsx:5) e no mapeamento bidirecional de RegistroCard.tsx:19-42, deixando 'finalizado' como 6º.
+- **Status:** Resolvido na main — `src/components/trocas/WorkflowProgress.tsx:10` e `src/components/trocas/RegistroCard.tsx:26,38` dao a `recebido` posicao propria no workflow e no mapeamento bidirecional; o estado deixou de colapsar com `em_transito`.
 
 ## F140 — Quantidade aceita 0, negativo, decimal e notação científica sem aviso
 
@@ -1159,6 +1170,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** parseInt sem validação e coluna INTEGER sem CHECK (quantidade > 0). Não há Zod em nenhum ponto da jornada.
 - **Impacto no negócio:** Devolução de 100.000 peças digitada como 1e5 é gravada como 1 peça, e o cliente recebe crédito de 1. Quantidade negativa ou zero entra no banco e contamina o indicador de devolução por fornecedor. Acima de 2.147.483.647 o banco devolve erro técnico cru na tela.
 - **Correção sugerida:** Validar com Zod (z.number().int().positive().max(1000000)) antes do insert e adicionar CHECK (quantidade > 0) na tabela em nova migration.
+- **Status:** Resolvido na main — dupla camada: `src/components/trocas-page/NovoRegistroDialog.tsx:56-64` valida `Number.isInteger(quantidadeInteira) && quantidadeInteira >= 1` (comentario explicito citando o F140) antes do insert, e a migration `20261205172000_F140_trocas_quantidade_positiva.sql` acrescenta `CHECK (quantidade > 0)` na tabela — fecha tambem os caminhos que nao passam pela tela (import, SQL manual).
 
 ## F141 — UPDATE de status sem guarda: dois usuários se sobrescrevem e etapas podem ser puladas
 
@@ -1168,6 +1180,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** A máquina de estados existe só no componente React (DetalheRegistroDialog.tsx:33-36). O banco aceita qualquer transição vinda de qualquer supervisor.
 - **Impacto no negócio:** Supervisor A recusa e supervisor B aprova no mesmo minuto: vence quem salvar por último, sem aviso para nenhum dos dois. E um PATCH direto na API move um registro de 'aberto' para 'finalizado' pulando análise e aprovação.
 - **Correção sugerida:** Acrescentar .eq("status", statusAtual) no update e tratar 0 linhas como conflito; no banco, trigger BEFORE UPDATE validando a transição contra a tabela de estados permitidos.
+- **Status:** Resolvido na main — `src/hooks/useTrocasDevolucoes.ts:218-226` (`atualizarStatus`) acrescentou `.eq("status", statusAnterior)` ao UPDATE (comentario explicito citando o F141) e usa `exigirLinhaAfetada` para transformar "0 linhas" em erro visivel em vez de sucesso silencioso — fecha a corrida de dois supervisores decidindo ao mesmo tempo.
 
 ## F142 — Avanço de status em registro já apagado reporta sucesso falso
 
@@ -1177,6 +1190,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** PostgREST devolve sucesso para UPDATE que casa zero linhas (registro removido ou linha invisível pela RLS). O código trata ausência de erro como sucesso.
 - **Impacto no negócio:** O supervisor vê 'Status atualizado', o card muda na tela, e nada mudou no banco. Ele acredita que aprovou uma troca que continua parada.
 - **Correção sugerida:** Usar .update(...).eq("id", id).select().single() e tratar PGRST116 (zero linhas) como erro de concorrência, com refetch.
+- **Status:** Resolvido na main — mesma correcao do F141 (`useTrocasDevolucoes.ts:218-230`, `.eq("status", statusAnterior)` + `exigirLinhaAfetada` sobre `.select("id")`): UPDATE que casa zero linhas (registro apagado ou invisivel por RLS) agora vira erro tratado, nao mais toast de sucesso incondicional.
 
 ## F143 — Falha ao registrar fecha o formulário e descarta tudo que foi digitado
 
@@ -1186,6 +1200,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** O erro é engolido no hook e o dialog não tem como saber que a gravação falhou.
 - **Impacto no negócio:** Queda de rede, sessão expirada ou bloqueio de RLS fazem o atendente perder a ocorrência inteira e ter que redigitar olhando só um toast que some em segundos.
 - **Correção sugerida:** criarRegistro já devolve o registro ou null; fazer onSave propagar esse retorno e só fechar e limpar o dialog quando não for null.
+- **Status:** Resolvido na main — `src/components/trocas-page/NovoRegistroDialog.tsx:77-78` acrescentou `if (!salvo) return;` logo apos o `await onSave(...)` (comentario explicito citando a perda de dados do formulario), entao o dialogo so fecha e limpa os campos quando a gravacao de fato teve sucesso.
 
 ## F144 — Não existe prazo nem SLA: registro pode envelhecer indefinidamente sem sinal
 
@@ -1195,6 +1210,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Nem o modelo nem a UI têm conceito de prazo; os KPIs contam volume, não idade.
 - **Impacto no negócio:** Troca aberta há 90 dias aparece idêntica a uma aberta hoje. Prazo legal de devolução expira sem ninguém ser avisado, e a empresa perde o direito de recusar ou de cobrar o fornecedor.
 - **Correção sugerida:** Adicionar prazo_limite (data_abertura mais o prazo por motivo), marcar visualmente os vencidos no RegistroCard e incluir um contador de vencidos na barra de KPIs.
+- **Status:** CONFIRMADO AINDA ABERTO — `grep -rni "prazo|deadline|sla|dias_" src/pages/TrocasDevolucoes.tsx src/components/trocas/*.tsx src/components/trocas-page/*.tsx supabase/migrations/20251220120926_create_trocas_devolucoes.sql` nao encontra nenhum conceito de prazo/SLA. Nao corrigido nesta passada: exigiria nova coluna (`prazo_limite`) + migration + UI, e `src/hooks/useTrocasDevolucoes.ts` e `src/pages/TrocasDevolucoes.tsx` sao tocados por PR aberta nesta sessao (#856, fix do F147) — correcao de escopo maior fica para depois daquele merge, para nao colidir no mesmo arquivo.
 
 ## F145 — Recusa não pede justificativa, não confirma e é irreversível
 
@@ -1204,6 +1220,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** O parâmetro opcional resolucao existe no hook mas nenhum chamador o preenche, e não há diálogo de confirmação para a ação destrutiva.
 - **Impacto no negócio:** Um clique acidental recusa a solicitação do cliente para sempre, sem registro do motivo. Ninguém consegue auditar depois por que aquela devolução foi negada, nem reabrir pela tela.
 - **Correção sugerida:** Abrir um sub-dialog pedindo a justificativa, passá-la como 3º argumento de atualizarStatus e permitir que admin reabra um registro recusado (voltar a em_analise).
+- **Status:** PARCIAL — a parte de confirmacao/justificativa foi implementada: `src/components/trocas-page/DetalheRegistroDialog.tsx:415-421` abre um `RecusaDialog` que coleta a justificativa e so entao chama `onStatusChange(id, "recusado", justificativa)` — o 3o argumento (`resolucao`) deixou de ser `undefined`. Nao implementado: reabertura de um registro recusado por admin — `grep -n "reabrir" src/components/trocas-page/DetalheRegistroDialog.tsx src/hooks/useTrocasDevolucoes.ts` vazio; a recusa continua irreversivel pela UI.
 
 ## F146 — aberto_por nunca é preenchido: sem autoria e com ramo de RLS morto
 
@@ -1213,6 +1230,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Nem o cliente envia auth.uid() nem a coluna tem DEFAULT auth.uid(). analisado_por também nunca é gravado.
 - **Impacto no negócio:** Nenhum registro de troca tem dono: não dá para saber quem abriu nem quem analisou. Qualquer auditoria de quem aprovou um crédito é impossível, e a regra de visibilidade por autor da RLS nunca vale para ninguém.
 - **Correção sugerida:** ALTER TABLE ... ALTER COLUMN aberto_por SET DEFAULT auth.uid() em nova migration, e gravar analisado_por = auth.uid() em atualizarStatus quando o status vira em_analise, aprovado ou recusado.
+- **Status:** Resolvido na main — a migration `20261210021000_FIX_trocas_devolucoes_aberto_por_default.sql` (mergeada via PR #824) deu `ALTER COLUMN aberto_por SET DEFAULT auth.uid()`, medindo em producao 0 linhas com `aberto_por` nulo antes do fix (sem necessidade de backfill). `analisado_por` tambem passou a ser gravado: `src/hooks/useTrocasDevolucoes.ts:209-213` seta `updates.analisado_por = autor` quando o status muda (comentario explicito citando o campo que ficava sempre nulo).
 
 ## F147 — Listagem carrega a tabela inteira sem limite
 
@@ -1231,6 +1249,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** A função de crédito foi escrita mas nunca ligada a um botão, e o formulário de abertura não coleta valores.
 - **Impacto no negócio:** Os KPIs de valor total envolvido e de crédito gerado no dashboard mostram R$ 0,00 para sempre. A empresa não tem a cifra das devoluções, que é justamente o número que justifica cobrar do fornecedor.
 - **Correção sugerida:** Adicionar valor unitário no NovoRegistroDialog e um botão 'Gerar crédito' no DetalheRegistroDialog ligado a gerarCredito — ou remover a função e o KPI, se a decisão for não ter crédito.
+- **Status:** Resolvido na main — `src/components/trocas-page/NovoRegistroDialog.tsx` ganhou campo de valor unitario (`valorUnitario`, linhas 51,198-205) e `src/components/trocas-page/DetalheRegistroDialog.tsx:35,312,387` liga um botao "Gerar credito" a `gerarCredito`, que deixou de ser codigo morto; `valor_total` e calculado em `useTrocasDevolucoes.ts:110` a partir de `valor_unitario * quantidade`.
 
 ## F159 — Ponto de pedido tem quatro regras divergentes e as duas tabelas que deveriam parametrizá-las (alertas_config, regras_ponto_pedido) não têm leitor
 
@@ -1242,6 +1261,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Telas e crons discordam sobre quais produtos precisam de reposição (`<` vs `<=`, `produtos` vs `products`), e o aviso de estoque baixo aparece ao operador como toast VERDE de sucesso — o alerta mais acionável da operação é lido como 'deu certo'. Ajustar o threshold na tela de Alertas Inteligentes não muda nada, porque nenhum gerador lê `alertas_config`.
 - **Correção sugerida:** Passo 1 (barato e visível): gravar a severidade na notificação e deixar `notificationHelpers.ts:15-19` usar `mapSeveridade` (já existe em :3-13) em vez de inferir por substring — assim 'estoque_baixo' vira warning. Passo 2: centralizar o critério num único ponto lido por todos (`supabase/functions/_shared/`, no padrão de `_shared/validation.ts`), alimentado por `alertas_config`, e fazer `stock-alert/index.ts:26-28,44-70` e `src/pages/Automacoes.tsx:148` chamarem esse critério. Passo 3: decidir o destino de `reorder-check` (ver L1-107) e de `regras_ponto_pedido` (tabela órfã).
 - **Armadilha:** `src/pages/Automacoes.tsx` e `stock-alert` usam `produtos`/`estoque_posicao` (catálogo real em PT); `reorder-check` usa `products` (tabela em inglês, paralela). Unificar sem notar isso troca a fonte de dados silenciosamente.
+- **Status:** PARCIAL — Passo 1 da correcao sugerida (gravar severidade real em vez de inferir por substring) ja esta feito: `src/components/notification/notificationHelpers.ts:16` classifica `estoque_baixo`/`ponto_pedido` como `warning`, nao mais `info` (toast verde). Passo 2 (fonte unica de verdade lida por todos os geradores) nao foi feito: `supabase/functions/reorder-check/index.ts:38` ainda le a tabela em ingles `products` (nao `produtos`) e nenhum gerador consulta `alertas_config`/`regras_ponto_pedido` (`grep -rn alertas_config supabase/functions/*/index.ts` continua vazio). Nao tocado nesta passada porque `reorder-check` esta sob remediacao em outra frente desta mesma sessao (tasks #3/#12) — risco de colisao.
 
 ## F160 — Inventário cíclico ignora a tolerância de 5% do banco e a aba 'Configurações' é maquete que descarta o que o dono digita
 
@@ -1253,6 +1273,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Toda diferença mínima vira 'divergencia' + `recontagem_necessaria`, inflando retrabalho de contagem contra uma política de 5% que o banco já declara. E o dono pode ajustar os cinco campos da aba Configurações e clicar em Salvar sem que nada seja gravado nem avisado — a tela mente sobre ter salvo. Terceiro efeito: posição sem contagem prévia é gravada como `quantidade_sistema: 0` e `concluido`, nunca acusando divergência.
 - **Correção sugerida:** Carregar `inventario_config` (linha única) num hook e usar `Math.abs(contada - sistema) / Math.max(sistema,1) * 100 > threshold_divergencia` em `src/hooks/useInventarioCiclico/index.ts:173`; transformar `InventarioConfigTab.tsx` em formulário controlado com update na tabela, seguindo o padrão de query de config já usado em `src/pages/AlertasInteligentes.tsx:69-71` — e, enquanto não existir o save, remover o botão para a tela não mentir. O caminho do `else` (:189-202) deve buscar o saldo real em `estoque_posicao` em vez de assumir 0.
 - **Armadilha:** `threshold_divergencia` é percentual (DECIMAL(5,2), seed 5.0 = 5%), não contagem absoluta — e existe um segundo threshold com o mesmo nome conceitual em `alertas_config` ('divergencia_inventario', threshold_valor = 5, supabase/migrations/20251216161138_...sql:119). Decidir com o dono qual manda; são tabelas e unidades diferentes.
+- **Status:** Resolvido na main — `src/hooks/useInventarioCiclico/index.ts:17-30` le `threshold_divergencia` de `inventario_config` e a divergencia passou a ser calculada por `divergenciaExcedeTolerancia` (percentual), nao mais por igualdade exata; `src/components/inventario/InventarioConfigTab.tsx` deixou de ser maquete — tem `useState`/formulario controlado com `podeEditar`/`salvando`/`alterado` e botao de salvar funcional. O caminho sem contagem previa que gravava `quantidade_sistema: 0` tambem nao aparece mais no arquivo.
 
 ## F161 — 45 tabelas citadas no código não existem em produção
 
@@ -1263,6 +1284,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Funções inteiras da tela falham em silêncio porque gravam numa tabela que não existe.
 - **Correção sugerida:** Eliminar o cast as any nos pontos do frontend e decidir caso a caso: criar a tabela em migration ou remover o recurso. Comece pelos 6 pontos do frontend, que são os que o usuário alcança.
 - **Armadilha:** Os outros 39 nomes estão em edge functions não deployadas — não gaste etapa com eles antes de decidir o destino daquelas funções.
+- **Status:** PARCIAL — dos 6 pontos do frontend citados no achado, 4 foram resolvidos: `src/services/stockService.ts` e `src/services/lotService.ts` foram apagados do repo; `src/services/backupService.ts` foi reescrito para chamar edge functions em vez de `.from("backups")` direto; `feature_flags` passou a existir como tabela real (`src/integrations/supabase/types.ts:1748`). Continuam abertos: `src/hooks/useVersions.ts:23,38` e `src/hooks/useEntityVersions.ts:45` ainda fazem `.from("entity_versions" as any)` contra tabela inexistente. Os 39 pontos em edge functions nao deployadas (fora do escopo do achado, por desenho) nao foram reconferidos.
 
 ## F162 — O job de deploy reporta sucesso mesmo sem publicar nada, e staging e produção são a mesma URL
 
@@ -1273,6 +1295,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** O painel mostra verde para deploy mesmo quando nada foi publicado, e não existe ambiente de teste antes do cliente ver.
 - **Correção sugerida:** Ou remover os jobs de deploy e documentar que a Vercel publica sozinha, ou corrigir o token e fazer o job falhar de verdade. Criar um alias de preview distinto para staging.
 - **Armadilha:** Mexer em workflow exige aprovação do dono (regra 8 do fluxo Git).
+- **Status:** PARCIAL, nao corrigido por regra do proprio achado ("mexer em workflow exige aprovacao do dono") — `.github/workflows/cd.yml:60-71,99-110` continua com `exit 0` quando `VERCEL_TOKEN` esta ausente ou invalido, mas agora emite `::warning::` explicito apontando para `docs/agentes/deploy.md` em vez de passar em silencio total; staging e producao continuam testando a mesma URL (`estoki-v2.vercel.app`). Decisao de fazer o job falhar de verdade ou criar alias de staging separado continua do dono.
 
 ## F163 — AGENTS.md e github-ci.md declaram os gates de PR errados: dizem que i18n:hardcoded e E2E smoke NAO barram, e eles barram
 
@@ -1283,6 +1306,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** O agente planeja a PR contra a lista errada: deixa passar regressao de string hardcoded e falha de E2E achando que sao informativas, descobre o vermelho so depois do push, e refaz o ciclo. Pior: AGENTS.md:72-75 autoriza merge sem aprovacao com "CI verde" — um agente que acredita que sao 6 gates pode interpretar 3 checks vermelhos como ruido e mergear com o gate reprovado.
 - **Correção sugerida:** Em AGENTS.md:131-135 e github-ci.md:53-66, trocar para: 9 bloqueantes (`check-agents-integrity`, `lint`, `typecheck`, testes unitarios, `build`, `rls-audit`, `i18n:hardcoded`, `dep-audit`, E2E smoke) em `qa.yml:181-189`; informativos: `size-limit`, cobertura Zod, `i18n:check`, `migrations-todo-check`, `npm audit`. Remover a frase "quando a PR que liga o guard no CI entrar".
 - **Armadilha:** Os numeros de linha citados (167-172 e 177-183) existem no arquivo e caem dentro do step "Comentar no PR" — quem for conferir ve codigo plausivel e nao percebe que esta no lugar errado.
+- **Status:** Resolvido na main — AGENTS.md e docs/agentes/github-ci.md ja nao citam os numeros errados do achado (7/9 bloqueantes); a secao atual de AGENTS.md ("Qualidade e guardas") lista 11 checks bloqueantes com a explicacao do `continue-on-error` do `size-limit` e historico de ter sido mal descrito antes — o proprio documento ja registra e corrige o erro que este achado apontou.
 
 ## F164 — AGENTS.md aponta `migrate-helper` como a unica function sem verify_jwt; a function nao existe e as duas realmente abertas sao reorder-check e stock-alert
 
@@ -1292,6 +1316,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** O nome `migrate-helper` provavelmente veio de outro repo ou de uma funcao que foi removida; a linha do AGENTS.md nunca foi reconferida contra o config.toml, que tem 7 linhas e e trivial de ler.
 - **Impacto no negócio:** Dois endpoints de producao aceitam requisicao sem JWT valido e o documento que manda nos agentes diz que sao zero. Um agente encarregado de revisar superficie de autenticacao procura `migrate-helper`, nao encontra, conclui "nenhuma funcao aberta" e fecha a tarefa — deixando `reorder-check` e `stock-alert` sem revisao, ambas com service_role (bypassa RLS) e ambas gravando em estoque.
 - **Correção sugerida:** Em AGENTS.md:102-104, substituir "so `migrate-helper`" por "`reorder-check` e `stock-alert` (`supabase/config.toml:3-7`), ambas disparadas por cron com service_role". Corrigir tambem edge-functions.md:31 ("as outras 247 funcoes herdam verify_jwt = true" -> 245) e a divergencia interna 35 vs 36 entre edge-functions.md:43 e :57.
+- **Status:** Resolvido na main — AGENTS.md ja nao afirma que `migrate-helper` e a unica function sem `verify_jwt`; o texto atual diz "sobe com o tempo, nao e so `migrate-helper`, que **nao existe mais**", citando a contagem real medida (16 funcoes com `verify_jwt = false` em `supabase/config.toml`) e explicitando que o nome antigo ficou obsoleto.
 
 ## F165 — Os dois documentos declarados "fonte de verdade para agentes futuros" se contradizem entre si sobre crons, functions deployadas e estado de PR
 
@@ -1301,6 +1326,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** _linha-de-base.md foi congelado em 20/11 e _ordem.md/ESTADO_ATUAL.md continuaram sendo editados em 21/11 sem errata no mais antigo. Como os tres sao declarados canonicos em conjunto, nao existe regra de precedencia entre eles — o agente escolhe o que ler primeiro.
 - **Impacto no negócio:** AGENTS.md:122 manda ler ESTADO_ATUAL.md "antes de qualquer tarefa". O agente recebe tres respostas incompativeis para a pergunta mais operacional do sistema ("as automacoes de estoque estao rodando?") e nao tem como decidir sem consultar o banco — que esta inacessivel (MCP com token invalido). Risco concreto: agendar um cron que ja existe (duplicando alerta de estoque para a operacao) ou concluir que nao ha automacao e reescrever o disparo.
 - **Correção sugerida:** Dar precedencia explicita: marcar _linha-de-base.md:12-30 como "superado em 21/11, ver _ordem.md" com nota no topo, e deixar uma unica linha de estado de cron (com data e jobid) em ESTADO_ATUAL.md. Corrigir #139 para "mergeada" em ESTADO_ATUAL.md:43-44.
+- **Status:** PARCIAL — ESTADO_ATUAL.md:129-131 agora declara precedencia explicita ("a secao datada mais recente deste arquivo > `_ordem.md` > `_linha-de-base.md`") e corrigiu o estado de PR (`#139 mergeada`), resolvendo a ambiguidade central do achado. Mas a propria linha 131 afirma que `_linha-de-base.md` esta "marcado SUPERADO no proprio topo" e isso NAO e verdade: `head -10 docs/pendencias/_linha-de-base.md` e `grep -i superado` no arquivo nao mostram nenhuma marcacao — pequena inconsistencia residual dentro da propria correcao.
 
 ## F166 — mapa-repo.md descreve .github/workflows com 3 arquivos e scripts/ como pasta flat de 38 arquivos; sao 10 workflows e 8 subpastas com 61 arquivos
 
@@ -1319,6 +1345,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** Paragrafo colado de uma sessao antiga que rodou com rede isolada e com outra arvore de dependencias, anexado ao fim do README sem data e sem nunca ser reconferido; os bumps de Vite 5->6, Vitest 3->5 e a volta para Tailwind 3 aconteceram depois.
 - **Impacto no negócio:** README e o segundo documento que mapa-repo.md:10 manda ler para stack e comandos. Um agente que acredita nele abre a sessao caçando 36 erros de TypeScript que nao existem, ou — pior — inicia uma migracao de Tailwind 4 para "destravar o build": mudanca de PostCSS/Tailwind toca todo o CSS do produto, e `manualChunks`/bundle estao sob regra de nao-mexer. Gasto de sessao inteira em problema inventado, com risco de quebrar a UI de producao.
 - **Correção sugerida:** Apagar README.md:122 e README_PT.md:123 (o estado de build/lint/teste pertence ao ESTADO_ATUAL.md, com data) e corrigir a secao Tech Stack: Vite 6, Vitest 5, 247 Edge Functions, e a cobertura Zod com o numero que `npm run audit:zod` imprime hoje.
+- **Status:** Resolvido na main — o paragrafo final com as 4 afirmacoes falsas (36 erros de TS, Vitest preso no Vite 5, Tailwind 4) nao existe mais em README.md/README_PT.md (`grep -n "36 erros\|Vitest 3\|Vite 5\|Tailwind 4" README.md README_PT.md` vazio); o README atual termina numa secao real sobre automacao local.
 
 ## F168 — audit-log aceita registro de auditoria forjado por qualquer um e sua consulta está quebrada
 
@@ -1329,6 +1356,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** A trilha de auditoria pode ser poluída por qualquer um e não pode ser lida pela função — ela não serve como prova de nada.
 - **Correção sugerida:** Exigir admin no guard compartilhado, tirar o user_id do corpo (usar o do token) e trocar o embed por join explícito ou criar a FK audit_log.user_id -> profiles.id em migration nova.
 - **Armadilha:** Nenhuma tela chama essa função hoje; a trilha usada pela UI é a RPC log_audit_event.
+- **Status:** Resolvido na main — `supabase/functions/audit-log/index.ts:6,16` importa e chama `exigirAdmin(req)` de `_shared/auth.ts` antes de qualquer insert/consulta (fecha a forja por qualquer chamador); o embed quebrado `user:profiles(...)` foi substituido por um join manual (comentario explicito em :75-76 citando o erro de relacionamento do PostgREST), entao a consulta tambem deixou de devolver 400.
 
 ## F169 — 66 das 247 edge functions combinam service_role, zero leitura de Authorization e escrita no banco; ~24 já estão deployadas e abertas a quem tiver a chave pública
 
@@ -1340,6 +1368,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Impacto no negócio:** Qualquer pessoa com a chave que vem no JS de produção escreve no banco com privilégio de service_role nas funções deployadas, sem RLS e sem rastro de quem foi. Hoje o estrago concreto é poluição de tabelas sem consumidor (job_queue, analytics_events, purchase_orders, query_telemetry); o risco real é a próxima leva de deploys, que inclui receiving-confirm, packing-start, picking-confirm, stock-movement e transfer-stock.
 - **Correção sugerida:** Criar `supabase/functions/_shared/auth.ts` espelhando o `requireAdmin` que já funciona em `supabase/functions/backend-health/index.ts:31-49` (token do header → client anon → `auth.getUser()` → checagem em `user_roles`) e aplicá-lo primeiro às 24 deployadas, começando pelas que escrevem; só depois usar service_role, e sempre com o ator vindo de `user.id`. Padrão de referência correto já no repo: `supabase/functions/get-permissions/index.ts:15-37`.
 - **Armadilha:** Um `supabase functions deploy` em massa transformaria as 42 não deployadas em superfície aberta de uma vez; o deploy é manual e não há workflow que o faça.
+- **Status:** PARCIAL — o helper de autenticacao compartilhado que o achado pedia existe hoje em `supabase/functions/_shared/auth.ts` (`exigirSessao`/`exigirPapel`/`exigirAdmin`/`exigirSupervisao`, com guarda de papel por tenant) e `grep -rl "exigirAdmin\|exigirPapel\|exigirSupervisao\|exigirSessao" supabase/functions --include=index.ts` encontra 214 das 239 functions hoje usando-o — rollout massivo desde a medicao original (0 com guarda de papel). Nao reconferida nesta passada: quantas das 66 funcoes originalmente listadas (ou das atualmente deployadas) ainda estao fora desse grupo de 214 — recontagem completa cruzando SERVICE_ROLE+escrita+deploy fica para proxima auditoria dedicada, nao feita aqui por tempo.
 
 ## F170 — check-permission: oráculo público das permissões de qualquer userId, sem consumidor no app
 
@@ -1350,6 +1379,7 @@ O `upsert` não é desestruturado, então o `{ error }` é jogado fora e a funç
 - **Causa raiz:** A função trata `userId` do corpo como identidade do chamador e consulta `user_roles` com service_role, sem nenhuma verificação de quem está chamando — enquanto a função irmã get-permissions faz o certo.
 - **Impacto no negócio:** Quem tiver a chave publicável (está no bundle de produção) consulta, para qualquer UUID de usuário, se ele tem uma permissão — mapeando papéis administrativos sem autenticar. Não escreve nada, mas é vazamento de informação de autorização e serve de confirmação de existência de UUIDs.
 - **Correção sugerida:** Como não há consumidor, a correção de menor diff é deletar a função e removê-la do deploy (e da listagem em `public/openapi.json:2973-3001`). Se o dono quiser mantê-la, reescrevê-la no molde de `supabase/functions/get-permissions/index.ts:15-37`: exigir header, `auth.getUser()` e ignorar o `userId` do corpo, aceitando consultar terceiros só para quem for admin (padrão `requireAdmin` de `backend-health/index.ts:31-49`).
+- **Status:** Resolvido na main — `supabase/functions/check-permission/` foi apagado do repo (PR #844, "remover edge functions mortas de auth e check-permission"), exatamente a correcao de menor diff sugerida pelo achado (deletar a funcao sem consumidor).
 
 ## F173 — A chave publicável do bundle é o único gate efetivo das edge functions; has_role não é consultado por nenhuma das 247
 
@@ -2359,6 +2389,7 @@ Segue para outro select sem limite (linhas 32-37, `alertas_historico`) e para um
 - **Impacto no negócio:** O app pode ser embutido em iframe de terceiro (clickjacking sobre telas de aprovacao e ajuste de estoque) e, em caso de XSS, o refresh token em localStorage e exfiltrado — dando acesso persistente a conta da vitima mesmo depois de ela trocar a senha. Sem CSP efetiva, qualquer script injetado roda com acesso total ao DOM e ao token.
 - **Correção sugerida:** Adicionar bloco `headers` no vercel.json com Content-Security-Policy (sem unsafe-eval; manter unsafe-inline so se o build exigir, preferindo nonce), X-Frame-Options: DENY ou frame-ancestors 'none', X-Content-Type-Options: nosniff, Referrer-Policy e Permissions-Policy — e remover as meta tags que nao tem efeito, para nao dar falsa sensacao de cobertura. Avaliar sessao em cookie httpOnly via SSR se/quando houver backend proprio.
 - **Armadilha:** A ausencia dos headers foi medida na producao viva (estoki-v2.vercel.app) com GET simples. HSTS existe porque a Vercel o injeta, nao por causa da meta tag. Vale notar que o CSP ja autoriza https://cdn.gpteng.co em script-src/connect-src (resto do tooling Lovable), embora nenhum script dessa origem esteja no HTML servido hoje.
+- **Status:** PARCIAL — a parte de headers reais foi fechada pela PR #853 (mergeada): `vercel.json` ganhou o bloco `headers` com `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` e `Content-Security-Policy: frame-ancestors 'none'`; as meta tags inuteis (`X-Content-Type-Options`/`Permissions-Policy`/`Strict-Transport-Security` como `<meta http-equiv>`) foram removidas de `index.html`, que hoje so comenta que a declaracao real fica no `vercel.json`. Nao corrigido, deliberadamente (ver corpo da PR #853): CSP de `script-src`/`connect-src` mais estrita (ainda com `unsafe-inline`/`unsafe-eval`, sem preview da Vercel disponivel nesta sessao para testar) e sessao em `localStorage` em vez de cookie httpOnly (decisao de arquitetura, exigiria backend de sessao proprio).
 
 ---
 
