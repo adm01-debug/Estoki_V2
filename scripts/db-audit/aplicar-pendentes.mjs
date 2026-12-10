@@ -1606,6 +1606,17 @@ const PENDENCIAS = [
       "to_regprocedure('public.revogar_sessoes_usuario(uuid,uuid)') is not null",
     dependencias: [["public.has_role", EXISTE_HAS_ROLE]],
   },
+  {
+    // DROP de 3 tabelas mortas (0 linhas, sem FK/view dependente, confirmado em produção antes
+    // de escrever o arquivo). Prova negativa: nenhuma das 3 existe mais.
+    arquivo: "20261210050000_CHORE_remove_tabelas_mortas.sql",
+    nome: "remove_tabelas_mortas",
+    aplicado:
+      "to_regclass('public.pick_orders') is null and " +
+      "to_regclass('public.putaway_orders') is null and " +
+      "to_regclass('public.produtividade_operador') is null",
+    dependencias: [],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias

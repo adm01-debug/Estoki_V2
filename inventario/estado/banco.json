@@ -2,6 +2,7 @@
   "alertas": [
     {
       "detalhe": [
+        "admin-convidar-usuario",
         "agv-dispatch",
         "ai-classify",
         "ai-completion",
@@ -13,6 +14,7 @@
         "bulk-update",
         "bulk-upsert",
         "cache-invalidate",
+        "check-permission",
         "create-shipment",
         "create-subscription",
         "cron-daily",
@@ -57,6 +59,7 @@
         "label-print",
         "location-utilization",
         "merge-pdfs",
+        "mestres-sync",
         "metrics",
         "nfe-cancel",
         "nfe-correct",
@@ -161,10 +164,10 @@
       "max_worker_processes": "6"
     },
     "historico": {
-      "bytes": 581632,
-      "linhas": 1102,
+      "bytes": 770048,
+      "linhas": 1421,
       "mais_antigo": "2026-08-14T09:00:00Z",
-      "mais_de_7_dias": 506
+      "mais_de_7_dias": 700
     },
     "horas_paradas_7d": [],
     "jobs": [
@@ -191,8 +194,8 @@
           "net.http_post"
         ],
         "duracao_max_s_7d": 0,
-        "execucoes_24h": 9,
-        "execucoes_7d": 9,
+        "execucoes_24h": 24,
+        "execucoes_7d": 71,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "calculate-kpis-hourly",
@@ -223,12 +226,12 @@
         "duracao_max_s_7d": 0,
         "execucoes_24h": 24,
         "execucoes_7d": 168,
-        "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_24h": 5,
+        "falhas_7d": 5,
         "nome": "db-health-check",
         "startup_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 3,
+        "ultima_falha": "2026-12-09T18:00:00Z"
       },
       {
         "agenda": "*/30 * * * *",
@@ -253,8 +256,8 @@
           "net.http_post"
         ],
         "duracao_max_s_7d": 0,
-        "execucoes_24h": 9,
-        "execucoes_7d": 9,
+        "execucoes_24h": 24,
+        "execucoes_7d": 71,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "relatorios-agendados-enviar-hourly",
@@ -297,8 +300,9 @@
     ]
   },
   "edge_functions": {
-    "no_repo": 247,
+    "no_repo": 250,
     "no_repo_sem_deploy": [
+      "admin-convidar-usuario",
       "agv-dispatch",
       "ai-classify",
       "ai-completion",
@@ -310,6 +314,7 @@
       "bulk-update",
       "bulk-upsert",
       "cache-invalidate",
+      "check-permission",
       "create-shipment",
       "create-subscription",
       "cron-daily",
@@ -354,6 +359,7 @@
       "label-print",
       "location-utilization",
       "merge-pdfs",
+      "mestres-sync",
       "metrics",
       "nfe-cancel",
       "nfe-correct",
@@ -1023,11 +1029,11 @@
         "versao": 3
       },
       {
-        "atualizada_em": "2026-12-07T01:10Z",
+        "atualizada_em": "2026-12-09T18:42Z",
         "slug": "relatorios-agendados-enviar",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 2
+        "versao": 5
       },
       {
         "atualizada_em": "2026-12-07T00:32Z",
@@ -1156,6 +1162,7 @@
   "funcoes": [
     "aceitar_contagem_ciclica",
     "adicionar_xp",
+    "ajustar_saldo_posicao",
     "aplicar_ajuste_estoque",
     "aplicar_aprovacao_movimentacao",
     "attach_user_to_default_tenant",
@@ -1166,12 +1173,15 @@
     "check_login_lockout",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
+    "concluir_triagem",
     "confirmar_armazenamento",
     "current_tenant_id",
     "dashboard_agregados",
     "default_tenant_id",
     "definir_papel_usuario",
+    "definir_status_usuario",
     "descontar_pontos",
+    "editar_usuario",
     "effective_tenant_id",
     "fechar_execute_anon_funcao_nova",
     "get_automacoes_saude",
@@ -1211,7 +1221,12 @@
     "log_audit_event",
     "log_posicao_status_change",
     "marcar_lote_inspecao_rejeitada",
+    "mfa_backup_codigo_consumir",
+    "mfa_backup_codigos_gravar",
+    "mfa_codigos_backup_contar",
     "move_stock",
+    "mover_status_devolucao",
+    "posicao_retorno_devolucao",
     "pular_item_picking",
     "record_failed_login",
     "refresh_dashboard_materialized_views",
@@ -1219,8 +1234,12 @@
     "registrar_devolucao",
     "registrar_movimentacao_produto",
     "registrar_versao_entidade",
+    "repescar_triagem",
     "reset_login_attempts",
+    "resetar_operacoes_wms",
     "restore_entity_version",
+    "revogar_sessoes_usuario",
+    "sessoes_do_usuario",
     "set_limit",
     "set_system_settings_updated_at",
     "show_limit",
@@ -1241,6 +1260,7 @@
     "tocar_feature_flag",
     "touch_pagamentos_updated_at",
     "transferir_estoque",
+    "triagem_evento_ok",
     "trigger_atualizar_conquistas",
     "trigger_atualizar_desafios",
     "trigger_notificacao_recebimento",
@@ -1951,6 +1971,18 @@
       "version": "20261206120000"
     },
     {
+      "name": "f029_bater_troca_devolucao",
+      "version": "20261206140000"
+    },
+    {
+      "name": "sync_mestres_singu_dp",
+      "version": "20261206160000"
+    },
+    {
+      "name": "rb100_triagem_quantidades_grupos",
+      "version": "20261206235000"
+    },
+    {
       "name": "F467b_log_audit_event_security_definer",
       "version": "20261207120000"
     },
@@ -2015,17 +2047,45 @@
       "version": "20261207270000"
     },
     {
+      "name": "eventos_triagem_quantidades_checklist",
+      "version": "20261207280000"
+    },
+    {
+      "name": "f725_mfa_codigos_backup",
+      "version": "20261207290000"
+    },
+    {
       "name": "SEC_revoke_truncate_authenticated",
       "version": "20261208090000"
+    },
+    {
+      "name": "backfill_tenant_id_nulo",
+      "version": "20261208120000"
+    },
+    {
+      "name": null,
+      "version": "20261209140000"
+    },
+    {
+      "name": "sec_sessoes_usuario_rpc",
+      "version": "20261209172800"
+    },
+    {
+      "name": "trocas_devolucoes_aberto_por_default",
+      "version": "20261210021000"
+    },
+    {
+      "name": "remove_tabelas_mortas",
+      "version": "20261210050000"
     }
   ],
-  "medido_em": "2026-12-07T10:44:35Z",
+  "medido_em": "2026-12-10T00:59:38Z",
   "migrations_nao_aplicadas": {
     "criterio": ".sql de supabase/migrations/ sem registro correspondente no ledger de producao (casamento por versao igual, nome igual ou versao a menos de 120s, nessa ordem); medido=false quando a resposta do banco nao traz a lista do ledger -- ai nao se sabe, e lista vazia seria mentira",
     "ledger_fora_do_repo": [
-      "20261208090000"
+      "20261210021000"
     ],
-    "ledger_registros": 180,
+    "ledger_registros": 190,
     "lista": [
       "20240115000001_notifications.sql",
       "20240115000002_audit_logs.sql",
@@ -2117,10 +2177,13 @@
       "20261202031000_SEC_policies_legadas_tabela_roles.sql",
       "20261202143000_SEC_inventory_counts_fecha_anon.sql",
       "20261203102000_SEC_log_audit_event_authenticated.sql",
-      "20261205150000_F670_rpcs_picking_onda_devolucao.sql"
+      "20261205150000_F670_rpcs_picking_onda_devolucao.sql",
+      "20261207120000_V008_convite_editar_desativar_usuario.sql",
+      "20261207130000_V016_resetar_operacoes_wms.sql",
+      "20261209120000_FIX_consolidar_reorder_duplicata_nula.sql"
     ],
     "medido": true,
-    "migrations_no_repo": 270
+    "migrations_no_repo": 283
   },
   "migrations_orfas": {
     "criterio": "migration de supabase/migrations/ cuja tabela/funcao nao existe no banco (view fica de fora: o inventario nao guarda nome de view)",
@@ -2231,16 +2294,16 @@
   "resumo": {
     "cron_ativos": 8,
     "cron_jobs": 8,
-    "funcoes_public": 104,
-    "ledger_registros": 180,
-    "ledger_versao_max": "20261208090000",
+    "funcoes_public": 118,
+    "ledger_registros": 190,
+    "ledger_versao_max": "20261210050000",
     "max_connections": 60,
-    "policies": 336,
+    "policies": 329,
     "postgres": "17.11",
-    "tabelas_public": 96,
+    "tabelas_public": 99,
     "tabelas_sem_rls": 0,
-    "tamanho_bytes": 50370227,
-    "triggers_public": 67,
+    "tamanho_bytes": 51214003,
+    "triggers_public": 66,
     "views_public": 3
   },
   "tabelas": [
@@ -2305,9 +2368,9 @@
       }
     },
     {
-      "bytes": 540672,
+      "bytes": 638976,
       "citada_no_banco": true,
-      "linhas": 594,
+      "linhas": 750,
       "linhas_exatas": true,
       "nome": "alertas_historico",
       "policies": 3,
@@ -2365,9 +2428,9 @@
       }
     },
     {
-      "bytes": 319488,
+      "bytes": 327680,
       "citada_no_banco": true,
-      "linhas": 81,
+      "linhas": 83,
       "linhas_exatas": true,
       "nome": "audit_log",
       "policies": 3,
@@ -2377,6 +2440,36 @@
       "uso_no_codigo": {
         "edges": 14,
         "src": 2
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "cadastros_contatos",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 49152,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "cadastros_parceiros",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 0
       }
     },
     {
@@ -2415,13 +2508,28 @@
       "linhas": 6,
       "linhas_exatas": true,
       "nome": "clientes",
-      "policies": 9,
+      "policies": 8,
       "rls": true,
       "rls_forcado": false,
       "triggers": 2,
       "uso_no_codigo": {
         "edges": 0,
         "src": 6
+      }
+    },
+    {
+      "bytes": 40960,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "colaboradores_espelho",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 0
       }
     },
     {
@@ -2470,6 +2578,21 @@
       }
     },
     {
+      "bytes": 24576,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "convites_usuario",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 3,
+        "src": 0
+      }
+    },
+    {
       "bytes": 81920,
       "citada_no_banco": false,
       "linhas": 30,
@@ -2485,9 +2608,9 @@
       }
     },
     {
-      "bytes": 122880,
+      "bytes": 147456,
       "citada_no_banco": true,
-      "linhas": 402,
+      "linhas": 459,
       "linhas_exatas": true,
       "nome": "db_health_snapshots",
       "policies": 1,
@@ -2575,7 +2698,7 @@
       }
     },
     {
-      "bytes": 163840,
+      "bytes": 188416,
       "citada_no_banco": true,
       "linhas": 12,
       "linhas_exatas": true,
@@ -2586,7 +2709,7 @@
       "triggers": 2,
       "uso_no_codigo": {
         "edges": 3,
-        "src": 18
+        "src": 19
       }
     },
     {
@@ -2646,7 +2769,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 1
+        "src": 2
       }
     },
     {
@@ -2770,7 +2893,7 @@
       }
     },
     {
-      "bytes": 40960,
+      "bytes": 81920,
       "citada_no_banco": false,
       "linhas": 0,
       "linhas_exatas": true,
@@ -2781,7 +2904,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 0
+        "src": 4
       }
     },
     {
@@ -2871,7 +2994,22 @@
       "triggers": 3,
       "uso_no_codigo": {
         "edges": 9,
-        "src": 36
+        "src": 37
+      }
+    },
+    {
+      "bytes": 16384,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "mestres_sync_estado",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 2,
+        "src": 0
       }
     },
     {
@@ -2907,7 +3045,7 @@
     {
       "bytes": 65536,
       "citada_no_banco": false,
-      "linhas": 31,
+      "linhas": 34,
       "linhas_exatas": true,
       "nome": "metricas_operacionais",
       "policies": 2,
@@ -2976,7 +3114,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 4
+        "src": 6
       }
     },
     {
@@ -3085,21 +3223,6 @@
       }
     },
     {
-      "bytes": 24576,
-      "citada_no_banco": false,
-      "linhas": 0,
-      "linhas_exatas": true,
-      "nome": "pick_orders",
-      "policies": 5,
-      "rls": true,
-      "rls_forcado": false,
-      "triggers": 0,
-      "uso_no_codigo": {
-        "edges": 0,
-        "src": 0
-      }
-    },
-    {
       "bytes": 155648,
       "citada_no_banco": true,
       "linhas": 149,
@@ -3145,24 +3268,9 @@
       }
     },
     {
-      "bytes": 32768,
-      "citada_no_banco": false,
-      "linhas": 0,
-      "linhas_exatas": true,
-      "nome": "produtividade_operador",
-      "policies": 3,
-      "rls": true,
-      "rls_forcado": false,
-      "triggers": 1,
-      "uso_no_codigo": {
-        "edges": 0,
-        "src": 0
-      }
-    },
-    {
-      "bytes": 22806528,
+      "bytes": 22913024,
       "citada_no_banco": true,
-      "linhas": 20992,
+      "linhas": 21017,
       "linhas_exatas": true,
       "nome": "produtos",
       "policies": 6,
@@ -3171,7 +3279,7 @@
       "triggers": 2,
       "uso_no_codigo": {
         "edges": 21,
-        "src": 29
+        "src": 32
       }
     },
     {
@@ -3200,7 +3308,7 @@
       "rls_forcado": false,
       "triggers": 1,
       "uso_no_codigo": {
-        "edges": 6,
+        "edges": 7,
         "src": 6
       }
     },
@@ -3217,21 +3325,6 @@
       "uso_no_codigo": {
         "edges": 2,
         "src": 2
-      }
-    },
-    {
-      "bytes": 24576,
-      "citada_no_banco": false,
-      "linhas": 0,
-      "linhas_exatas": true,
-      "nome": "putaway_orders",
-      "policies": 5,
-      "rls": true,
-      "rls_forcado": false,
-      "triggers": 0,
-      "uso_no_codigo": {
-        "edges": 1,
-        "src": 0
       }
     },
     {
@@ -3357,10 +3450,10 @@
     {
       "bytes": 81920,
       "citada_no_banco": false,
-      "linhas": 2,
+      "linhas": 1,
       "linhas_exatas": true,
       "nome": "reorder_suggestions",
-      "policies": 3,
+      "policies": 2,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -3380,7 +3473,7 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 0,
+        "edges": 2,
         "src": 5
       }
     },
@@ -3411,7 +3504,7 @@
       "triggers": 2,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 10
+        "src": 11
       }
     },
     {
@@ -3480,7 +3573,7 @@
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "stock_alerts",
-      "policies": 3,
+      "policies": 2,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -3575,8 +3668,8 @@
       "rls_forcado": false,
       "triggers": 3,
       "uso_no_codigo": {
-        "edges": 14,
-        "src": 21
+        "edges": 15,
+        "src": 22
       }
     },
     {
@@ -3610,7 +3703,22 @@
       }
     },
     {
-      "bytes": 81920,
+      "bytes": 32768,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "triagem_reprovacoes",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 98304,
       "citada_no_banco": true,
       "linhas": 30,
       "linhas_exatas": true,
@@ -3650,7 +3758,7 @@
       "rls_forcado": false,
       "triggers": 2,
       "uso_no_codigo": {
-        "edges": 8,
+        "edges": 11,
         "src": 7
       }
     },
@@ -3688,9 +3796,6 @@
   "tabelas_orfas": {
     "criterio": "0 linhas + nao citada em funcao/view do banco + nenhum .from() em src/ ou supabase/functions/",
     "lista": [
-      "ip_whitelist",
-      "pick_orders",
-      "produtividade_operador",
       "regras_ponto_pedido"
     ]
   },
