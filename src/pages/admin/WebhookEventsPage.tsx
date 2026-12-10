@@ -59,7 +59,9 @@ export default function WebhookEventsPage() {
                       <TableHead>{t("admin.webhookEvents.coluna.dataHora", "Data/Hora")}</TableHead>
                       <TableHead>{t("admin.webhookEvents.coluna.origem", "Origem")}</TableHead>
                       <TableHead>{t("admin.webhookEvents.coluna.tipo", "Tipo")}</TableHead>
-                      <TableHead>{t("admin.webhookEvents.coluna.externalId", "ID externo")}</TableHead>
+                      <TableHead>
+                        {t("admin.webhookEvents.coluna.externalId", "ID externo")}
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
