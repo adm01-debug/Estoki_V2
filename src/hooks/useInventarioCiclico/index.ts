@@ -35,9 +35,9 @@ export function useInventarioCiclico() {
     };
   }, []);
 
-  const fetchCiclos = useCallback(async () => {
+  const fetchCiclos = useCallback(async (opts?: { silencioso?: boolean }) => {
     try {
-      setLoading(true);
+      if (!opts?.silencioso) setLoading(true);
       setError(null);
 
       const { data, error: fetchError } = await supabase
