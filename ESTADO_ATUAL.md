@@ -63,7 +63,7 @@ nesta sessão também — mesmo erro de sessões anteriores; o contorno é o mes
 
 Não confunda com `scripts/rls-audit.mjs`, que é **estático** (lê os `.sql` de `supabase/migrations/`,
 não o banco) e reporta números diferentes (150 sem `TO`, 88 sem `WITH CHECK`) porque conta por
-*declaração no arquivo*, não por policy viva — os dois números medem coisas diferentes, nenhum está
+_declaração no arquivo_, não por policy viva — os dois números medem coisas diferentes, nenhum está
 errado.
 
 **Build, typecheck, lint e testes — executados em 02/12/2026 nesta sessão (Node v22.23.5, npm 10.9.9,
