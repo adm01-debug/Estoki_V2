@@ -126,9 +126,10 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 ## Serviços
 
 - **Edge Functions** — ler `docs/agentes/edge-functions.md` ao criar ou alterar função. **247 funções**
-  com `index.ts` (249 diretórios, menos `_shared/` e `tests/`, que não são funções); **15** declaram
-  `verify_jwt = false` em `supabase/config.toml:18-63` (não é só `migrate-helper`, que **não existe
-  mais**) — e `false` ali não libera nada: quem decide é a guarda do código (`_shared/auth.ts`);
+  com `index.ts` (249 diretórios, menos `_shared/` e `tests/`, que não são funções); **16** declaram
+  `verify_jwt = false` em `supabase/config.toml:19-66` (medido 10/12/2026,
+  `grep -c '^verify_jwt = false$' supabase/config.toml`; sobe com o tempo, não é só `migrate-helper`,
+  que **não existe mais**) — e `false` ali não libera nada: quem decide é a guarda do código (`_shared/auth.ts`);
   198/247 usam `service_role` e 49/247 leem o header `Authorization` de entrada. Erro de validação é
   **422 pelo envelope** de `_shared/http.ts`/`_shared/envelope.ts` (`corpoValidado`, `parseBody`,
   `parseQuery`), não 400 solto. Sempre CORS + Zod + `try/catch` + `withLogging()`. Deploy é manual.
@@ -161,13 +162,16 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 
 ## Qualidade e guardas
 
-- Barram a PR — **são 10**, decididos no passo `Falhar se qualquer verificação crítica quebrou`
-  (`qa.yml:197-212`, lido em 02/12/2026): `check-agents-integrity`, `lint`, `typecheck`, testes
-  unitários, `build`, `rls-audit`, **`i18n:hardcoded`**, **`deno check` + `deno test` das edge
-  functions**, `dep-audit` e **E2E smoke** (`tests/e2e/routes-smoke.spec.ts`, que é outra coisa que o
-  job `Playwright E2E (build)`, esse sim não barra).
-  Rodam e **não** barram (`continue-on-error: true`): `size-limit`, cobertura Zod, `i18n:check`,
-  `migrations-todo-check`, `npm audit`.
+- Barram a PR — **são 11**, decididos no passo `Falhar se qualquer verificação crítica quebrou`
+  (`qa.yml:202-217`, relido em 10/12/2026 — o passo moveu de `:197-212`): `check-agents-integrity`,
+  `lint`, `typecheck`, testes unitários, `build`, **`size-limit`**, `rls-audit`, **`i18n:hardcoded`**,
+  **`deno check` + `deno test` das edge functions**, `dep-audit` e **E2E smoke**
+  (`tests/e2e/routes-smoke.spec.ts`, que é outra coisa que o job `Playwright E2E (build)`, esse sim não
+  barra). `size-limit` tem `continue-on-error: true` no próprio step (`qa.yml:75`) mas isso não o torna
+  informativo: o gate final lê `steps.size.outcome` (o resultado real do step, que `continue-on-error`
+  não mascara — só `.conclusion` seria mascarado), então orçamento de bundle estourado barra a PR na
+  mesma hora que lint/build barram. Confundir isso foi erro desta mesma seção até 10/12/2026.
+  Rodam e **não** barram: cobertura Zod, `i18n:check`, `migrations-todo-check`, `npm audit`.
   `i18n:hardcoded` e E2E smoke estavam listados aqui como "não barram" — **errado, e custou uma
   reprovação**: a PR #509 foi barrada em `i18n hardcoded` por 3 strings PT num arquivo de teste
   (`atual=1581 baseline=1578`). Escape hatch sancionado pelo próprio script quando o PT é legítimo
