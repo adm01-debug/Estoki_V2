@@ -42,6 +42,14 @@ const EXISTE_HAS_ROLE =
   "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
   "where n.nspname = 'public' and p.proname = 'has_role')";
 
+// PR #821 (20261210001000) trocou a assinatura de transferir_estoque de 5 para 6 argumentos
+// (p_user_id novo). As provas de 20261202040000/20261202133000 liam o corpo da assinatura de 5 --
+// amarrar a prova a uma assinatura so viraria pendente para sempre no dia em que outra entrasse,
+// mesma logica do comentario de 20261202040000. Esta resolve para a que existir.
+const TRANSFERIR_ESTOQUE_REGPROC =
+  "coalesce(to_regprocedure('public.transferir_estoque(uuid,uuid,uuid,integer,uuid,uuid)'), " +
+  "to_regprocedure('public.transferir_estoque(uuid,uuid,uuid,integer,uuid)'))";
+
 // Mesma regra da migration 20261124120000_SEC_revoke_anon_execute.sql. Essa migration nao cria
 // objeto nenhum: ela revoga EXECUTE, entao a prova de aplicacao e negativa -- nenhuma funcao de
 // `public` fora da allowlist (e fora de extensao/trigger) pode continuar executavel
@@ -860,8 +868,8 @@ const PENDENCIAS = [
     arquivo: "20261202040000_WMS_transferir_estoque_chave_upsert.sql",
     nome: "transferir_estoque_chave_upsert",
     aplicado:
-      "to_regprocedure('public.transferir_estoque(uuid,uuid,uuid,integer,uuid)') is not null and " +
-      "coalesce(pg_get_functiondef(to_regprocedure('public.transferir_estoque(uuid,uuid,uuid,integer,uuid)')), '') " +
+      TRANSFERIR_ESTOQUE_REGPROC + " is not null and " +
+      "coalesce(pg_get_functiondef(" + TRANSFERIR_ESTOQUE_REGPROC + "), '') " +
       "not ilike '%on conflict (produto_id, posicao_id)%'",
     dependencias: [
       ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
@@ -959,9 +967,9 @@ const PENDENCIAS = [
     arquivo: "20261202133000_WMS_transferir_estoque_upsert_e_colunas.sql",
     nome: "transferir_estoque_upsert_e_colunas",
     aplicado:
-      "coalesce(pg_get_functiondef(to_regprocedure('public.transferir_estoque(uuid,uuid,uuid,integer,uuid)')), '') " +
+      "coalesce(pg_get_functiondef(" + TRANSFERIR_ESTOQUE_REGPROC + "), '') " +
       "ilike '%lote_id is not distinct from p_lote_id%' and " +
-      "coalesce(pg_get_functiondef(to_regprocedure('public.transferir_estoque(uuid,uuid,uuid,integer,uuid)')), '') " +
+      "coalesce(pg_get_functiondef(" + TRANSFERIR_ESTOQUE_REGPROC + "), '') " +
       "not ilike '%location_id%'",
     dependencias: [
       ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
@@ -1605,6 +1613,18 @@ const PENDENCIAS = [
       "to_regprocedure('public.sessoes_do_usuario(uuid,integer)') is not null and " +
       "to_regprocedure('public.revogar_sessoes_usuario(uuid,uuid)') is not null",
     dependencias: [["public.has_role", EXISTE_HAS_ROLE]],
+  },
+  {
+    // PR #821: transferir_estoque ganha 6o parametro p_user_id (auth.uid() nao resolve sob
+    // service_role). Prova: a assinatura de 6 argumentos existe.
+    arquivo: "20261210001000_FIX_transferir_estoque_recebe_user_id.sql",
+    nome: "transferir_estoque_recebe_user_id",
+    aplicado:
+      "to_regprocedure('public.transferir_estoque(uuid,uuid,uuid,integer,uuid,uuid)') is not null",
+    dependencias: [
+      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
+      ["public.stock_movements", "to_regclass('public.stock_movements') is not null"],
+    ],
   },
 ];
 
