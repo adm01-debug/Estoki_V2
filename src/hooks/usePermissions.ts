@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTenant } from "@/contexts/TenantContext";
 import { toast } from "sonner";
 import { highestRole } from "@/utils/role";
 
@@ -25,6 +26,7 @@ interface PermissionsByCategory {
 
 export function usePermissions() {
   const { user } = useAuth();
+  const { tenantAtual } = useTenant();
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [rolePermissions, setRolePermissions] = useState<RolePermission[]>([]);
   const [userRole, setUserRole] = useState<string | null>(null);
@@ -54,12 +56,18 @@ export function usePermissions() {
   const fetchUserRole = useCallback(async () => {
     if (!user?.id) return;
     try {
-      const { data } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
+      // Mesmo filtro de public.has_role(): tenant_id nulo (role global) OU do tenant efetivo.
+      // Sem isso a policy de SELECT (user_id = auth.uid()) devolve role de todos os tenants.
+      let consulta = supabase.from("user_roles").select("role").eq("user_id", user.id);
+      if (tenantAtual) {
+        consulta = consulta.or(`tenant_id.is.null,tenant_id.eq.${tenantAtual}`);
+      }
+      const { data } = await consulta;
       setUserRole(highestRole((data ?? []).map((r) => r.role)));
     } catch (error) {
       setUserRole(null);
     }
-  }, [user?.id]);
+  }, [user?.id, tenantAtual]);
 
   useEffect(() => {
     fetchPermissions();

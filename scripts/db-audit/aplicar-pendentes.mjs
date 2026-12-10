@@ -1656,6 +1656,21 @@ const PENDENCIAS = [
       ["public.trocas_devolucoes", "to_regclass('public.trocas_devolucoes') is not null"],
     ],
   },
+  {
+    // "Operators can insert and update own counts" (20260317222353) so cobria UPDATE, apesar do
+    // nome -- useInventarioCiclico passou a fazer INSERT quando a posicao nao tinha contagem
+    // previa (etapa 168) e um operador comum recebia erro de permissao. Prova: a policy de
+    // INSERT existe com o predicado certo.
+    arquivo: "20261210060000_SEC_inventario_contagens_insert_operador.sql",
+    nome: "inventario_contagens_insert_operador",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'inventario_contagens' and policyname = 'Operators can insert own counts' " +
+      "and cmd = 'INSERT' and with_check ilike '%contado_por%auth.uid%')",
+    dependencias: [
+      ["public.inventario_contagens", "to_regclass('public.inventario_contagens') is not null"],
+    ],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias

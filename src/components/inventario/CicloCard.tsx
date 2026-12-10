@@ -93,7 +93,7 @@ export function CicloCard({ ciclo, onIniciar, onContinuar, onVerDetalhes }: Cicl
                 <Progress value={progress} className="h-2" />
               </div>
             )}
-            {ciclo.acuracidade !== null && (
+            {ciclo.acuracidade !== undefined && (
               <div className="mt-2 flex items-center gap-2">
                 <span className="text-xs text-muted-foreground">Acuracidade:</span>
                 <Badge

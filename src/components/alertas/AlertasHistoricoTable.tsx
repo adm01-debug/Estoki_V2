@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -48,6 +49,7 @@ interface Props {
   onChangeStatus: (v: string) => void;
   onReconhecer: (id: string) => void;
   onResolver: (id: string) => void;
+  onIgnorar: (id: string) => void;
 }
 
 export function AlertasHistoricoTable({
@@ -59,7 +61,9 @@ export function AlertasHistoricoTable({
   onChangeStatus,
   onReconhecer,
   onResolver,
+  onIgnorar,
 }: Props) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-4">
       <div className="flex gap-4">
@@ -160,16 +164,32 @@ export function AlertasHistoricoTable({
                               >
                                 Resolver
                               </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => onIgnorar(alerta.id)}
+                              >
+                                {t("alerts.ignorar")}
+                              </Button>
                             </div>
                           )}
                           {alerta.status === "reconhecido" && (
-                            <Button
-                              size="sm"
-                              variant="default"
-                              onClick={() => onResolver(alerta.id)}
-                            >
-                              Resolver
-                            </Button>
+                            <div className="flex gap-1">
+                              <Button
+                                size="sm"
+                                variant="default"
+                                onClick={() => onResolver(alerta.id)}
+                              >
+                                Resolver
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => onIgnorar(alerta.id)}
+                              >
+                                {t("alerts.ignorar")}
+                              </Button>
+                            </div>
                           )}
                         </TableCell>
                       </TableRow>

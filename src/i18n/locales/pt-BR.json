@@ -353,7 +353,8 @@
     "pedidosParadosCriados": "{{count}} alertas de pedido parado criados",
     "pedidosParadosCriadosDescricao": "Pedidos acima de {{horas}}h: {{parados}} · Já alertados: {{jaAlertados}}",
     "pedidosParadosErro": "Não foi possível verificar os pedidos parados",
-    "verPedido": "Ver pedido"
+    "verPedido": "Ver pedido",
+    "ignorar": "Ignorar"
   },
   "cobrancas": {
     "titulo": "Cobranças",
@@ -482,7 +483,9 @@
     "expandirSidebar": "Expandir menu lateral",
     "recolherSidebar": "Recolher menu lateral",
     "filialEmUso": "Filial em uso",
-    "filial": "Filial"
+    "filial": "Filial",
+    "tenantEmUso": "Unidade em uso",
+    "tenant": "Unidade"
   },
   "navegacao": {
     "voltar": "Voltar",

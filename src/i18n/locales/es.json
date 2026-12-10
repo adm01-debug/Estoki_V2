@@ -353,7 +353,8 @@
     "pedidosParadosCriados": "{{count}} alertas de pedido detenido creadas",
     "pedidosParadosCriadosDescricao": "Pedidos de más de {{horas}}h: {{parados}} · Ya alertados: {{jaAlertados}}",
     "pedidosParadosErro": "No se pudo verificar los pedidos detenidos",
-    "verPedido": "Ver pedido"
+    "verPedido": "Ver pedido",
+    "ignorar": "Descartar"
   },
   "cobrancas": {
     "titulo": "Cobros",
@@ -482,7 +483,9 @@
     "expandirSidebar": "Expandir menú lateral",
     "recolherSidebar": "Contraer menú lateral",
     "filialEmUso": "Sucursal en uso",
-    "filial": "Sucursal"
+    "filial": "Sucursal",
+    "tenantEmUso": "Unidad en uso",
+    "tenant": "Unidad"
   },
   "navegacao": {
     "voltar": "Volver",
