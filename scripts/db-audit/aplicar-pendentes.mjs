@@ -1627,6 +1627,21 @@ const PENDENCIAS = [
     ],
   },
   {
+    // "Operators can insert and update own counts" (20260317222353) so cobria UPDATE, apesar do
+    // nome -- useInventarioCiclico passou a fazer INSERT quando a posicao nao tinha contagem
+    // previa (etapa 168) e um operador comum recebia erro de permissao. Prova: a policy de
+    // INSERT existe com o predicado certo.
+    arquivo: "20261210060000_SEC_inventario_contagens_insert_operador.sql",
+    nome: "inventario_contagens_insert_operador",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'inventario_contagens' and policyname = 'Operators can insert own counts' " +
+      "and cmd = 'INSERT' and with_check ilike '%contado_por%auth.uid%')",
+    dependencias: [
+      ["public.inventario_contagens", "to_regclass('public.inventario_contagens') is not null"],
+    ],
+  },
+  {
     // etapa 171: estende check_db_alert_thresholds (ja rodava hora em hora via cron
     // db-health-check) para tambem alertar quando reorder-check/stock-alert/alert-expiration
     // ficam 26h sem execucao bem-sucedida. Prova: corpo atual cita o novo bloco de crons.

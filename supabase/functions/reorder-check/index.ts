@@ -18,9 +18,10 @@ serve(async (req) => {
     );
 
     // Buscar produtos abaixo do ponto de reposição
-    const { data: suppliers } = await supabase
+    const { data: suppliers, error: erroSuppliers } = await supabase
       .from("suppliers")
       .select("id, name, email, lead_time_days");
+    if (erroSuppliers) throw erroSuppliers;
     type Fornecedor = {
       id: string;
       name: string;
@@ -32,32 +33,43 @@ serve(async (req) => {
       return m;
     }, {});
 
-    const { data: products } = await supabase
+    // Teto de seguranca: sem ele a funcao carregava o catalogo inteiro numa unica resposta.
+    const { data: products, error: erroProducts } = await supabase
       .from("products")
-      .select("*");
+      .select("*")
+      .limit(500);
+    if (erroProducts) throw erroProducts;
 
     const belowReorder = (products || []).filter(
-      (p) => (p.current_stock ?? 0) <= (p.reorder_point ?? 0),
+      (p) => (p.reorder_point ?? 0) > 0 && (p.current_stock ?? 0) <= (p.reorder_point ?? 0),
     );
 
-    const suggestions = belowReorder.map((p) => {
+    // Sem safety_stock/avg_daily_sales reais configurados, nao ha como calcular a
+    // quantidade sugerida sem inventar valor magico — o produto fica fora da sugestao.
+    const suggestions = belowReorder.flatMap((p) => {
+      const safetyStock = p.safety_stock;
+      const avgDailySales = p.avg_daily_sales;
+      if (!safetyStock || !avgDailySales) return [];
+
       const supplier = supplierMap[p.supplier_id];
-      const safetyStock = p.safety_stock || 10;
-      const avgDailySales = p.avg_daily_sales || 5;
       const leadTime = supplier?.lead_time_days || 7;
       const suggestedQty = Math.ceil(avgDailySales * leadTime + safetyStock - p.current_stock);
 
-      return {
-        product_id: p.id,
-        product_name: p.name,
-        sku: p.sku,
-        current_stock: p.current_stock,
-        reorder_point: p.reorder_point,
-        suggested_quantity: Math.max(suggestedQty, p.min_order_qty || 1),
-        supplier_id: supplier?.id,
-        supplier_name: supplier?.name,
-        estimated_delivery: new Date(Date.now() + leadTime * 86400000).toISOString().split("T")[0],
-      };
+      return [
+        {
+          product_id: p.id,
+          product_name: p.name,
+          sku: p.sku,
+          current_stock: p.current_stock,
+          reorder_point: p.reorder_point,
+          suggested_quantity: Math.max(suggestedQty, p.min_order_qty || 1),
+          supplier_id: supplier?.id,
+          supplier_name: supplier?.name,
+          estimated_delivery: new Date(Date.now() + leadTime * 86400000)
+            .toISOString()
+            .split("T")[0],
+        },
+      ];
     });
 
     // Salvar sugestões
