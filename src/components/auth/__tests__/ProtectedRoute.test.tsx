@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
 const authMock = {
   user: { id: "u1" } as { id: string } | null,
@@ -55,5 +55,61 @@ describe("ProtectedRoute", () => {
     Object.assign(authMock, { user: null, role: null, loading: false });
     renderGuard(["admin"]);
     expect(screen.getByText("LOGIN_STUB")).toBeTruthy();
+  });
+
+  describe("U-156: preserva o destino (redirectTo) ao exigir login", () => {
+    afterEach(() => {
+      window.history.pushState({}, "", "/");
+    });
+
+    it("sem rota previa, redireciona para /auth com redirectTo da raiz", () => {
+      Object.assign(authMock, { user: null, role: null, loading: false });
+      window.history.pushState({}, "", "/");
+      render(
+        <MemoryRouter initialEntries={["/"]}>
+          <Routes>
+            <Route path="/auth" element={<div>LOGIN_STUB</div>} />
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute>
+                  <div>CONTEUDO_PROTEGIDO</div>
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      );
+      expect(screen.getByText("LOGIN_STUB")).toBeTruthy();
+    });
+
+    it("vindo de uma rota especifica, o redirectTo carrega o pathname e a query certos", () => {
+      Object.assign(authMock, { user: null, role: null, loading: false });
+      window.history.pushState({}, "", "/relatorios?mes=11");
+
+      function AuthStub() {
+        const location = useLocation();
+        return <div>LOGIN_STUB:{location.search}</div>;
+      }
+
+      render(
+        <MemoryRouter initialEntries={["/relatorios?mes=11"]}>
+          <Routes>
+            <Route path="/auth" element={<AuthStub />} />
+            <Route
+              path="/relatorios"
+              element={
+                <ProtectedRoute>
+                  <div>CONTEUDO_PROTEGIDO</div>
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      );
+
+      const destinoEsperado = encodeURIComponent("/relatorios?mes=11");
+      expect(screen.getByText(`LOGIN_STUB:?redirectTo=${destinoEsperado}`)).toBeTruthy();
+    });
   });
 });

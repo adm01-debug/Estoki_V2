@@ -88,7 +88,11 @@ export function AppLayout({ children, title, showBack = false, rightAction }: Ap
 
   // U-005: /dashboard também é destino de navegação (Ctrl+D), logo precisa de Voltar.
   const shouldShowBack = showBack || !isHome;
-  useSwipeBack(!isNested && !isHome);
+  // U-013: bloqueia o swipe-back enquanto o foco está em campo de formulário.
+  useSwipeBack(
+    !isNested && !isHome,
+    () => !!document.activeElement?.matches?.("input, textarea, select")
+  );
   const rotuloRota = useRouteSideEffects(mainRef, tituloPagina ?? title, !isNested);
   // U-097: o título vem do rótulo da rota (publicado pela instância aninhada), não de uma
   // prop que a instância externa nunca recebe — era por isso que a aba ficava só em APP_NAME.
@@ -120,8 +124,9 @@ export function AppLayout({ children, title, showBack = false, rightAction }: Ap
 
   // U-113: em ponteiro grosso o tooltip do item colapsado nunca aparece — mantém expandida.
   const colapsada = sidebarCollapsed && !ponteiroGrosso;
-  const sidebarWidth = colapsada ? "w-[70px]" : "w-[280px]";
-  const mainPadding = colapsada ? "lg:pl-[70px]" : "lg:pl-[280px]";
+  // U-075: largura via token (src/index.css), não literal solto.
+  const sidebarWidth = colapsada ? "w-[var(--sidebar-w-collapsed)]" : "w-[var(--sidebar-w)]";
+  const mainPadding = colapsada ? "lg:pl-[var(--sidebar-w-collapsed)]" : "lg:pl-[var(--sidebar-w)]";
 
   const sidebar = (isMobile: boolean) => (
     <Sidebar
@@ -139,11 +144,7 @@ export function AppLayout({ children, title, showBack = false, rightAction }: Ap
   return (
     <AppLayoutContext.Provider value={contexto}>
       <TooltipProvider>
-        <div
-          className="flex min-h-dvh flex-col bg-background"
-          role="application"
-          aria-label="Promo Brindes Intel WMS"
-        >
+        <div className="flex min-h-dvh flex-col bg-background" aria-label="Promo Brindes Intel WMS">
           <SkipLinks />
           <Announce
             message={rotuloRota ? t("layout.anuncioNavegacao", { pagina: rotuloRota }) : ""}

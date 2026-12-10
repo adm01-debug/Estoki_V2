@@ -18,8 +18,8 @@ function dispararToque(
   alvo.dispatchEvent(evento);
 }
 
-function Probe({ enabled = true }: { enabled?: boolean }) {
-  useSwipeBack(enabled);
+function Probe({ enabled = true, guard }: { enabled?: boolean; guard?: () => boolean }) {
+  useSwipeBack(enabled, guard);
   const location = useLocation();
   return (
     <div>
@@ -31,10 +31,10 @@ function Probe({ enabled = true }: { enabled?: boolean }) {
   );
 }
 
-function setup(enabled = true) {
+function setup(enabled = true, guard?: () => boolean) {
   render(
     <MemoryRouter initialEntries={["/estoque/abc123"]}>
-      <Probe enabled={enabled} />
+      <Probe enabled={enabled} guard={guard} />
     </MemoryRouter>
   );
   return screen.getByTestId("path");
@@ -84,5 +84,19 @@ describe("useSwipeBack", () => {
     dispararToque("touchstart", { clientX: 5, clientY: 100 });
     dispararToque("touchend", { clientX: 200, clientY: 105 });
     expect(path).toHaveTextContent("/estoque/abc123");
+  });
+
+  it("U-013: guard() true bloqueia o gesto", () => {
+    const path = setup(true, () => true);
+    dispararToque("touchstart", { clientX: 10, clientY: 200 });
+    dispararToque("touchend", { clientX: 150, clientY: 210 });
+    expect(path).toHaveTextContent("/estoque/abc123");
+  });
+
+  it("U-013: guard() false não bloqueia o gesto", () => {
+    const path = setup(true, () => false);
+    dispararToque("touchstart", { clientX: 10, clientY: 200 });
+    dispararToque("touchend", { clientX: 150, clientY: 210 });
+    expect(path).toHaveTextContent("/estoque");
   });
 });
