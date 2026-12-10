@@ -1118,5 +1118,8 @@
     "repescagem": "Repescagem {{n}}",
     "repescagemAberta": "Repescagem aberta",
     "repescagemFalhou": "Não foi possível repescar"
+  },
+  "clientes": {
+    "pagina": "Página {{atual}} de {{total}}"
   }
 }

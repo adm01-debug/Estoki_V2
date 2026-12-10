@@ -23,9 +23,11 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: (tabela: string) => {
       if (tabela === "profiles") {
-        return { select: () => Promise.resolve({ data: [EU, OUTRO], error: null }) };
+        return {
+          select: () => ({ limit: () => Promise.resolve({ data: [EU, OUTRO], error: null }) }),
+        };
       }
-      return { select: () => Promise.resolve({ data: [], error: null }) };
+      return { select: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }) };
     },
   },
 }));

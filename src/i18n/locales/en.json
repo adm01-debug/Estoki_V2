@@ -1118,5 +1118,8 @@
     "repescagem": "Re-inspection {{n}}",
     "repescagemAberta": "Re-inspection opened",
     "repescagemFalhou": "Could not open the re-inspection"
+  },
+  "clientes": {
+    "pagina": "Page {{atual}} of {{total}}"
   }
 }
