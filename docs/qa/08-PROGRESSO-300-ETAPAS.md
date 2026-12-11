@@ -31,6 +31,26 @@ Reverificado no código atual, etapa por etapa:
 
 Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica): **188 feitas · 7 parciais · 102 pendentes · 3 inválidas** de 303 linhas únicas de etapa — rodada 7 em 11/12/2026: 10 etapas marcadas [x] (081,160,162,164,165,166,167,168,170,194,195,196,197,199) — total 14 incluindo as 4 de rodada 6 já aplicadas. Saldo anterior (rodada 6): 178 feitas · 7 parciais · 112 pendentes · 3 inválidas.
 
+
+## Auditoria rodada 15 (11/12/2026)
+
+**Saldo anterior:** 243 feitas, 47 pendentes, 7 parciais, 3 inválidas
+
+**Verificadas como implementadas (3):**
+
+- **193** — Colunas de quantidade, checklist e tempo em eventos_triagem
+  - evidência: supabase/migrations/20261207280000_F724_eventos_triagem_quantidades_checklist.sql:6-10 adiciona quantidade_aprovada, checklist, mostragem; src/integrations/supabase/types.ts (Row de eventos_triagem) reflete as colunas
+  - migration posterior ao A2 de 05/12 — implementada na semana de 07/12
+
+- **208** — Gravar quantidades, checklist e tempo no submit da triagem
+  - evidência: src/features/quality/services/triagemConclusao.ts:165-166 passa p_checklist e p_amostragem ao RPC; src/features/quality/pages/FormularioTriagem.tsx (bloco concluirTriagem) inclui checklist e mostragem no payload
+  - RPC concluir_triagem (migration 20261206235000_RB100_triagem_quantidades_e_grupos.sql:267-282) persiste ambos no UPDATE
+
+- **283** — Persistir amostra, método e critério de aceite no laudo
+  - evidência: eventos_triagem.amostragem (tipo jsonb) existe em produção (types.ts); 	riagemConclusao.ts:134-143 mapeia 	amanho, metodo, criterios, confirmada; concluir_triagem escreve com coalesce(p_amostragem, amostragem)
+
+**Saldo atualizado:** 246 feitas, 44 pendentes, 7 parciais, 3 inválidas
+
 ## Auditoria rodada 7 — 11/12/2026 (main `3e06e606`)
 
 **10 etapas confirmadas [x] no código HEAD atual** (além das 4 de rodada 6 já marcadas):
@@ -446,7 +466,7 @@ marcado.
 - [x] 190 — Reescrever transferir_estoque: upsert sem ON CONFLICT e colunas reais de stock_movements — onda 3 — Critica — confirmado em produção: `pg_get_functiondef` de `transferir_estoque` não contém `ON CONFLICT`.
 - [x] 191 — Fazer a edge function inventory-transfer chamar transferir_estoque com service_role — onda 3 — Critica
 - [x] 192 — Validar todos os SKUs da NF-e antes de qualquer gravação no banco — onda 3 — Alta — feita nesta PR: `supabase/functions/nfe-import/index.ts` agora valida todos os `sku` contra `produtos` ANTES do upsert em `nfe_documents`, devolvendo 422 com `skus_nao_encontrados` se algum item não estiver cadastrado. Lógica extraída para `supabase/functions/_shared/nfe.ts` (testada em `nfe_test.ts`).
-- [ ] 193 — Adicionar à eventos_triagem as colunas de quantidade, checklist e tempo da triagem — onda 3 — Alta
+- [x] 193 — Adicionar à eventos_triagem as colunas de quantidade, checklist e tempo da triagem — onda 3 — Alta
 - [x] 194 — Emitir alerta de ruptura quando o estoque zera no stock-alert — onda 3 — Alta
 - [x] 195 — Condicionar o update de alerta ao status de origem na Central de Alertas — onda 3 — Alta
 - [x] 196 — Tratar status ignorado e severidade urgente na tabela de alertas — onda 3 — Alta
@@ -461,7 +481,7 @@ marcado.
 - [x] 205 — Separar erpFetch em erpGet (com retry) e erpPost (sem retry) no cliente ERP compartilhado — onda 3 — Alta
 - [x] 206 — Reescopar por tenant as chaves únicas de produtos, posicoes_estoque, lotes, romaneios e orders — onda 3 — Alta — migration `20261202145000_WMS9_unique_por_tenant_core.sql:1-9,108-133` existe no repo. Apply em producao bloqueado pela Regra 8.
 - [ ] 207 — Mover a importação de NF-e para RPC transacional idempotente por access_key — onda 3 — Alta
-- [ ] 208 — Gravar quantidades, checklist e tempo no submit da triagem — onda 3 — Alta
+- [x] 208 — Gravar quantidades, checklist e tempo no submit da triagem — onda 3 — Alta
 - [x] 209 — Assinar realtime de alertas_historico na página de Alertas Inteligentes — onda 3 — Alta
 - [x] 210 — Tornar a aba de configuração de alertas editável para admin — onda 3 — Alta
 - [x] 211 — Classificar estoque_baixo como aviso em vez de sucesso no toast — onda 3 — Alta
@@ -539,7 +559,7 @@ marcado.
 - [x] 280 — Corrigir em AGENTS.md e github-ci.md a lista de gates bloqueantes do qa.yml — onda 4 — Alta — NÃO FEITA em branch `claude/docs-fatos-falsos-261202-0730`: os dois arquivos estão fora da lista desta PR — o texto vencido está em `AGENTS.md:159-163` e `docs/agentes/github-ci.md:53-63`. Contagem já medida e registrada em ESTADO_ATUAL.md: **10** bloqueantes em `qa.yml:202-211` (`agents_md`, `lint`, `typecheck`, `test`, `build`, `rls`, `i18n_hard`, `deno`, `deps`, `e2e`) e **5** informativas
 - [x] 281 — Guardar amostra, metodo e criterio no formulario de triagem e travar o Aprovar quando reprovar — onda 4 — Alta — verificado: `src/features/quality/pages/FormularioTriagem.tsx:351-365` chama `avaliarAmostragem` e retorna sem aprovar quando o resultado e `rejeitado`.
 - [x] 282 — Remover a amostragem decorativa com lote fixo de 100 unidades da TriagemPage — onda 4 — Alta
-- [ ] 283 — Persistir amostra, metodo e criterio de aceite no laudo de triagem — onda 4 — Alta
+- [x] 283 — Persistir amostra, metodo e criterio de aceite no laudo de triagem — onda 4 — Alta
 - [x] 284 — Trocar a fonte do reorder-check da tabela products para produtos — onda 4 — Alta — feita: `.from("produtos")` em `supabase/functions/reorder-check/index.ts:87,100`.
 - [x] 285 — Habilitar aprovacao de sugestao de reposicao com GRANT UPDATE e acao na tela — onda 4 — Alta — feita: botão "Aprovar" em `AutomacoesPage.tsx:593` chama `supabase.from("reorder_suggestions").update({ status })` (linha 183).
 - [x] 286 — Filtrar user_roles pelo tenant efetivo antes de calcular o papel — onda 4 — Media
