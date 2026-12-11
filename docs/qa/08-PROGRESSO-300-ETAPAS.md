@@ -29,7 +29,22 @@ Reverificado no código atual, etapa por etapa:
 - `[x] 029`, `[x] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador) + PR **#574** (esconde o card de passkey em MFASettings: o componente continua no repo para quando webauthn-auth-verify souber verificar a assertion).
   - **Revisto em 08/12 (PR #770):** `webauthn-auth-verify` já verifica a assertion e `webauthn-auth-options` exige sessão, então a premissa das duas PRs caiu. O card voltou a ser renderizado em `MFASettings.tsx`, `authenticateWithPasskey` voltou ao `useWebAuthn` e `PasskeySettings` ganhou a ação "Verificar com passkey". `grep -rn 'authenticateWithPasskey' src/` agora retorna o hook e o uso na tela.
 
-Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica): **178 feitas · 7 parciais · 112 pendentes · 3 inválidas** de 303 linhas únicas de etapa — rodada 6 em 11/12/2026: 6 etapas marcadas [x] (154,156,160,165,167,170). Saldo anterior (rodada 5): 172 feitas · 7 parciais · 118 pendentes · 3 inválidas.
+Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica): **188 feitas · 7 parciais · 102 pendentes · 3 inválidas** de 303 linhas únicas de etapa — rodada 7 em 11/12/2026: 10 etapas marcadas [x] (081,160,162,164,165,166,167,168,170,194,195,196,197,199) — total 14 incluindo as 4 de rodada 6 já aplicadas. Saldo anterior (rodada 6): 178 feitas · 7 parciais · 112 pendentes · 3 inválidas.
+
+## Auditoria rodada 7 — 11/12/2026 (main `3e06e606`)
+
+**10 etapas confirmadas [x] no código HEAD atual** (além das 4 de rodada 6 já marcadas):
+
+- **081** ✅ — `supabase/migrations/_archived/` criada em PR #886 (3e06e606); 10 migrations 2024 arquivadas lá (Supabase CLI ignora subpastas).
+- **162** ✅ — `src/features/shipping/services/shippingService.ts` — bloco `em_transito` chama `move_stock` via RPC por item com `lote_id`; implementado em PR #886.
+- **164** ✅ — `src/pages/Armazenamento.tsx:325` — `onClick={() => navigate('/pedidos/${crossDockingOrder.orders?.id}')}` redireciona cross-docking para rota de pedido existente.
+- **166** ✅ — `src/features/shipping/services/shippingService.ts:96-108` — `statusPorItem` derivado de `comprovantes_entrega` para cada item do romaneio.
+- **168** ✅ — `src/hooks/useInventarioCiclico/index.ts:257-273` — quando posição não tem contagem prévia, busca saldo em `estoque_posicao` como fallback.
+- **194** ✅ — `supabase/functions/_shared/alertas.ts:88-101` — ruptura emite alerta `tipo:"estoque_minimo"`, `severidade:"urgente"` quando `atual <= 0`.
+- **195** ✅ — `src/pages/AlertasInteligentes.tsx:166-173` — `.in("status", statusDeOrigem)` condiciona o UPDATE ao status de origem (evita duplo clique/abas).
+- **196** ✅ — `src/components/notification/notificationHelpers.ts:6-7` — `mapSeveridade` cobre `urgente → critical`; `AlertasInteligentes.tsx:198` trata status `ignorado`.
+- **197** ✅ — `supabase/functions/_shared/alertas.ts:49-56` — `regraAtiva(mapa, tipo)` lê `ativo` de `alertas_config`; `limiarEfetivo` usa `threshold_valor` como fallback.
+- **199** ✅ — `src/hooks/useProdutividade.ts:110` — `Promise.all([triagensRes, tarefasRes, gamificacaoRes])` substitui laço N+1; forEach subsequente só processa dados em memória.
 
 ## Auditoria rodada 6 — 11/12/2026 (main `90212273`)
 
@@ -287,7 +302,7 @@ marcado.
 - [x] 078 — Remover o caminho morto de exclusao de produto em productService e useProdutos — onda 1 — Alta
 - [ ] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta
 - [ ] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta
-- [ ] 081 — Arquivar as dez migrations com carimbo 2024 que nunca aplicaram — onda 1 — Alta
+- [x] 081 — Arquivar as dez migrations com carimbo 2024 que nunca aplicaram — onda 1 — Alta
 - [x] 082 ?— Adicionar ao rls-audit regra de baseline para CREATE POLICY sem clausula TO — onda 1 — Alta
 - [ ] 083 — Registrar nao confirmacao e tornar stock_movements e lot_movements append-only — onda 1 — Alta
 - [x] 084 — Declarar headers de segurança reais no vercel.json (CSP, frame-ancestors, nosniff, Referrer, Permissions) — onda 1 — Alta
@@ -371,13 +386,13 @@ marcado.
 - [x] 159 — Corrigir no README as afirmações falsas de build, testes e stack — onda 2 — Alta — branch `claude/docs-fatos-falsos-261202-0730`: as 4 afirmações remedidas em 02/12/2026 (typecheck exit 0; build exit 0 em 58,80s; `npx vitest run` 85 arquivos/462 testes verdes; Vite 6.4.6 / Vitest 5.1.2 / Tailwind 4.3.5 com `@tailwindcss/postcss`). Parágrafo removido dos dois READMEs; estado datado foi para ESTADO_ATUAL.md
 - [x] 160 — Criar teste que falha se cenario da simulacao apontar para edge function sem acesso ao banco — onda 2 — Alta
 - [x] 161 — Recontar entregas_realizadas e total_entregas do romaneio ao registrar comprovante — onda 2 — Alta
-- [ ] 162 — Baixar estoque no despacho do romaneio chamando move_stock por item — onda 2 — Alta
+- [x] 162 — Baixar estoque no despacho do romaneio chamando move_stock por item — onda 2 — Alta
 - [x] 163 — Ler o parametro posicao da URL na tela de estoque para filtrar a posicao escaneada — onda 2 — Alta
-- [ ] 164 — Redirecionar cross-docking de Armazenamento para a rota de pedido existente — onda 2 — Alta
+- [x] 164 — Redirecionar cross-docking de Armazenamento para a rota de pedido existente — onda 2 — Alta
 - [x] 165 — Criar rota e pagina de detalhe do ciclo de inventario usada pelo CicloCard — onda 2 — Alta
-- [ ] 166 — Derivar o status de entrega do item a partir de comprovantes_entrega — onda 2 — Alta
+- [x] 166 — Derivar o status de entrega do item a partir de comprovantes_entrega — onda 2 — Alta
 - [x] 167 — Transformar a aba Configurações do inventário em formulário que realmente salva — onda 2 — Alta
-- [ ] 168 — Buscar o saldo real de estoque_posicao quando a posição não tem contagem prévia — onda 2 — Alta
+- [x] 168 — Buscar o saldo real de estoque_posicao quando a posição não tem contagem prévia — onda 2 — Alta
 - [ ] 169 — Remover as duas implementações mortas de ABC que leem coluna inexistente — onda 2 — Alta
 - [x] 170 — Persistir a classificação ABC calculada na coluna produtos.curva_abc — onda 2 — Alta
 - [ ] 171 — Criar vigia que alerta quando a última rodada de alertas passa de 26 horas — onda 2 — Alta
@@ -406,12 +421,12 @@ marcado.
 - [x] 191 — Fazer a edge function inventory-transfer chamar transferir_estoque com service_role — onda 3 — Critica
 - [x] 192 — Validar todos os SKUs da NF-e antes de qualquer gravação no banco — onda 3 — Alta — feita nesta PR: `supabase/functions/nfe-import/index.ts` agora valida todos os `sku` contra `produtos` ANTES do upsert em `nfe_documents`, devolvendo 422 com `skus_nao_encontrados` se algum item não estiver cadastrado. Lógica extraída para `supabase/functions/_shared/nfe.ts` (testada em `nfe_test.ts`).
 - [ ] 193 — Adicionar à eventos_triagem as colunas de quantidade, checklist e tempo da triagem — onda 3 — Alta
-- [ ] 194 — Emitir alerta de ruptura quando o estoque zera no stock-alert — onda 3 — Alta
-- [ ] 195 — Condicionar o update de alerta ao status de origem na Central de Alertas — onda 3 — Alta
-- [ ] 196 — Tratar status ignorado e severidade urgente na tabela de alertas — onda 3 — Alta
-- [ ] 197 — Fazer stock-alert respeitar ativo e thresholds de alertas_config — onda 3 — Alta
+- [x] 194 — Emitir alerta de ruptura quando o estoque zera no stock-alert — onda 3 — Alta
+- [x] 195 — Condicionar o update de alerta ao status de origem na Central de Alertas — onda 3 — Alta
+- [x] 196 — Tratar status ignorado e severidade urgente na tabela de alertas — onda 3 — Alta
+- [x] 197 — Fazer stock-alert respeitar ativo e thresholds de alertas_config — onda 3 — Alta
 - [ ] 198 — Corrigir tipo_evento da armazenagem e parar de engolir o erro do insert — onda 3 — Alta
-- [ ] 199 — Trocar o laço N+1 de produtividade por três consultas agregadas — onda 3 — Alta
+- [x] 199 — Trocar o laço N+1 de produtividade por três consultas agregadas — onda 3 — Alta
 - [ ] 200 — Adicionar CHECK de saldo nao negativo em lotes, estoque_posicao e contagens — onda 3 — Alta
 - [ ] 201 — Restringir status e motivo de ajustes_estoque a vocabulario fechado por CHECK — onda 3 — Alta
 - [ ] 202 — Rebaselinar supabase/migrations para que o schema volte a ser replicavel — onda 3 — Alta
