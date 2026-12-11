@@ -5,6 +5,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { NfeImportSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { erroInterno, mensagemDeErro, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { codigosUnicos, encontrarSkusNaoCadastrados } from "../_shared/nfe.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -70,6 +71,37 @@ serve(async (req) => {
       // Logic for fetching by access_key if content is not provided
       // For now, if no xml_content, we fallback to a minimal record or error
       throw new Error("xml_content é obrigatório para processamento completo neste estágio");
+    }
+
+    // Etapa 192: valida que todo SKU (produtos.sku) da NF-e existe no catalogo
+    // ANTES de qualquer gravacao no banco (nem nfe_documents, nem nfe_items).
+    // Sem isso, um item com codigo desconhecido (erro de digitacao do
+    // emitente, produto nao cadastrado) gravava a NF-e inteira mesmo sem
+    // nenhuma chance de virar entrada de estoque depois.
+    if (nfeData.items?.length) {
+      const codigos = codigosUnicos(
+        nfeData.items.map((item: any) => String(item.code)),
+      );
+      const { data: produtosExistentes, error: produtosError } = await supabase
+        .from("produtos")
+        .select("sku")
+        .in("sku", codigos);
+      if (produtosError) throw produtosError;
+
+      const skusNaoEncontrados = encontrarSkusNaoCadastrados(
+        codigos,
+        (produtosExistentes ?? []).map((p: { sku: string }) => p.sku),
+      );
+      if (skusNaoEncontrados.length > 0) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: "SKU(s) da NF-e nao cadastrado(s) no catalogo de produtos",
+            skus_nao_encontrados: skusNaoEncontrados,
+          }),
+          { status: 422, headers },
+        );
+      }
     }
 
     const { data: nfe, error: nfeError } = await supabase
