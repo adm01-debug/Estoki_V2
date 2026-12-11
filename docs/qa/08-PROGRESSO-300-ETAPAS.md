@@ -29,7 +29,23 @@ Reverificado no código atual, etapa por etapa:
 - `[x] 029`, `[x] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador) + PR **#574** (esconde o card de passkey em MFASettings: o componente continua no repo para quando webauthn-auth-verify souber verificar a assertion).
   - **Revisto em 08/12 (PR #770):** `webauthn-auth-verify` já verifica a assertion e `webauthn-auth-options` exige sessão, então a premissa das duas PRs caiu. O card voltou a ser renderizado em `MFASettings.tsx`, `authenticateWithPasskey` voltou ao `useWebAuthn` e `PasskeySettings` ganhou a ação "Verificar com passkey". `grep -rn 'authenticateWithPasskey' src/` agora retorna o hook e o uso na tela.
 
-Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica): **139 feitas · 6 parciais · 162 pendentes** de 307 linhas de etapa (as 4 etapas antes marcadas `[~]` — 042, 043, 048, 057 — foram conferidas em producao: policy `Operators can update own open triage`, trigger `user_roles_exige_admin`, `responsavel_id` gravado em criarRomaneio e `src/lib/erroPermissao.ts` publicados; etapa 292 fechada na PR #869).
+Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica): **147 feitas · 7 parciais · 153 pendentes** de 307 linhas de etapa (as 4 etapas antes marcadas `[~]` — 042, 043, 048, 057 — foram conferidas em producao: policy `Operators can update own open triage`, trigger `user_roles_exige_admin`, `responsavel_id` gravado em criarRomaneio e `src/lib/erroPermissao.ts` publicados; etapa 292 fechada na PR #869).
+
+## Auditoria de 11/12/2026b (main `b9ac4dae`) — 8 etapas Alta adicionais confirmadas
+
+**Etapas 055, 073** — `ProtectedRoute.tsx:14` tem `roleLoading` separado de `loading`; spinner exibido enquanto papel carrega (`user && roleLoading`). Mesmo arquivo, mesma lógica — as duas etapas estão implementadas.
+
+**Etapa 062** — migration `20261210021000_FIX_trocas_devolucoes_aberto_por_default.sql:10`: `alter column aberto_por set default auth.uid()`.
+
+**Etapa 075** — `useAdjustments.ts:62`: insert sem `.select()`, com comentário explicando "operador tem INSERT mas não tem SELECT — `.single()` estourava e mostrava erro falso".
+
+**Etapa 076** — `useTriagemFotos.ts:63`: `createSignedUrl(data.path, 60*60*24*7)` (URL assinada de 7 dias). Comentário `// Bucket é privado: gera URL assinada em vez de pública (F035)`.
+
+**Etapa 078** — `productService.ts`: nenhuma função `delete`/`excluir` presente (124 linhas, sem caminho morto de exclusão).
+
+**Etapa 100** — `Auth.tsx:52-57`: `if (await exigeSegundoFator()) navigate("/2fa", { replace: true })`. Função `exigeSegundoFator` em `src/lib/exigeSegundoFator.ts` verifica `aal1 + nextLevel === aal2`.
+
+**Etapa 066** — Redecidida: `scripts/edge-functions/decisao-edges.json` documenta o destino de cada auth-*. `auth-session-list` e `auth-session-revoke` têm chamadores reais (`UsersPage.tsx:290,314,336`). As demais são `mantem` ou `publica-por-design` (rate limiting de auth sem sessão prévia — correto por design). Nada a remover. Marcada `[~]`.
 
 ## Auditoria de 11/12/2026 (main `593d9072`) — ondas 1-4, 20 etapas Critica/Alta confirmadas no código
 
@@ -172,7 +188,7 @@ marcado.
 - [ ] 052 — Confirmar em diálogo e auditar a limpeza de telemetria — onda 1 — Alta
 - [ ] 053 — Checar linha afetada e gravar autoria ao reconhecer ou resolver alerta — onda 1 — Alta
 - [ ] 054 — Tornar o cadastro de 2FA acessivel a qualquer papel autenticado — onda 1 — Alta
-- [ ] 055 — Separar roleLoading de loading e mostrar spinner ate o papel chegar — onda 1 — Alta
+- [x] 055 — Separar roleLoading de loading e mostrar spinner ate o papel chegar — onda 1 — Alta
 - [ ] 056 — Esconder acoes de escrita de /produtos para quem nao e admin ou supervisor — onda 1 — Alta
 - [ ] 057 — Mostrar erro de permissao real no recebimento e na conferencia — onda 1 — Alta
 - [ ] 058 — Proteger o salvamento da conferencia com version e transicao de status — onda 1 — Alta
@@ -184,11 +200,11 @@ marcado.
 - [ ] 057 — Mostrar erro de permissao real no recebimento e na conferencia — onda 1 — Alta- [ ] 058 — Proteger o salvamento da conferencia com version e transicao de status — onda 1 — Alta- [ ] 059 — Parar de reportar sucesso em update de troca que afeta zero linhas — onda 1 — Alta
 - [ ] 060 — Fechar o dialogo de nova troca somente quando a gravacao der certo — onda 1 — Alta
 - [x] 061 — Exigir confirmacao e justificativa para recusar troca ou devolucao — onda 1 — Alta
-- [ ] 062 — Dar DEFAULT auth.uid() a trocas_devolucoes.aberto_por — onda 1 — Alta
+- [x] 062 — Dar DEFAULT auth.uid() a trocas_devolucoes.aberto_por — onda 1 — Alta
 - [ ] 063 — Corrigir em AGENTS.md quais edge functions sao publicas e a contagem real — onda 1 — Alta
 - [ ] 064 — Dar precedencia entre os tres documentos canonicos e corrigir os numeros divergentes — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: precedência declarada na seção de 02/12/2026 do ESTADO_ATUAL.md, com os thresholds reais 6/8/5/6 (`vitest.config.ts:30-33`) e o `include` atual, e "#139 aberta" trocado por mergeada (REST: `merged_at 2026-11-21T14:24:52Z`). Falta: `docs/pendencias/_linha-de-base.md` continua sem marca de SUPERADO e com os thresholds antigos (6/7/5/5) — o arquivo está fora da lista desta frente, editá-lo é decisão do dono; e revisar `docs/pendencias/_ordem.md`
 - [x] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta
-- [ ] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta
+- [~] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta
 - [x] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta
 - [x] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta- [ ] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta- [ ] 067 — Limitar em 500 linhas os selects de stock-alert e reorder-check — onda 1 — Alta
 - [ ] 068 — Validar leitura real de codigo na conferencia de recebimento — onda 1 — Alta
@@ -196,13 +212,13 @@ marcado.
 - [ ] 070 — Criar contexto de filial com seletor na UI, sem alterar consulta nenhuma — onda 1 — Alta
 - [ ] 071 — Aplicar isolamento por tenant na tabela products via migration nova — onda 1 — Alta
 - [ ] 072 — Criar Auth Hook custom_access_token que emite tenant_id no JWT — onda 1 — Alta
-- [ ] 073 — Esperar o papel carregar antes de o ProtectedRoute decidir acesso — onda 1 — Alta
+- [x] 073 — Esperar o papel carregar antes de o ProtectedRoute decidir acesso — onda 1 — Alta
 - [ ] 074 — Criar rota-pai com ProtectedRoute e aplicar nas cinco telas de escrita sem papel — onda 1 — Alta
-- [ ] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta
-- [ ] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta
 - [x] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta
-- [ ] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta- [ ] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta- [ ] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta
-- [ ] 078 — Remover o caminho morto de exclusao de produto em productService e useProdutos — onda 1 — Alta
+- [x] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta
+- [x] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta
+- [x] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta- [ ] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta- [ ] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta
+- [x] 078 — Remover o caminho morto de exclusao de produto em productService e useProdutos — onda 1 — Alta
 - [ ] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta
 - [ ] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta
 - [ ] 081 — Arquivar as dez migrations com carimbo 2024 que nunca aplicaram — onda 1 — Alta
@@ -225,7 +241,7 @@ marcado.
 - [x] 098 — Bloquear na tela de usuários a alteração do próprio cargo — onda 1 — Alta
 - [ ] 099 — Parar de prometer IP e user-agent na trilha de auditoria — onda 1 — Alta
 - [x] 100 — Exigir verificacao 2FA no login redirecionando para /2fa — onda 1 — Alta
-- [ ] 100 — Exigir verificacao 2FA no login redirecionando para /2fa — onda 1 — Alta- [ ] 101 — Distinguir erro de leitura de papel de ausencia de papel e repetir a busca — onda 1 — Alta
+- [x] 100 — Exigir verificacao 2FA no login redirecionando para /2fa — onda 1 — Alta- [ ] 101 — Distinguir erro de leitura de papel de ausencia de papel e repetir a busca — onda 1 — Alta
 - [ ] 102 — Esconder acoes de registrar e importar recebimento de quem nao tem permissao — onda 1 — Alta
 - [ ] 103 — Gravar analisado_por ao mover a troca para analise, aprovado ou recusado — onda 1 — Alta
 - [ ] 104 — Trocar o embed user:profiles por consulta explicita no action query de audit-log — onda 1 — Alta
