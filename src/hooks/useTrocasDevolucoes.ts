@@ -148,7 +148,7 @@ export function useTrocasDevolucoes() {
       if (insertError) {
         if ((insertError as { code?: string }).code === "23505") {
           throw new Error(
-            `Já existe ${input.tipo === "troca" ? "troca" : "devolução"} ativa para o pedido #${input.pedido} deste item.`,
+            `Já existe ${input.tipo === "troca" ? "troca" : "devolução"} ativa para o pedido #${input.pedido} deste item.`
           );
         }
         throw insertError;
