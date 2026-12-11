@@ -60,6 +60,7 @@ serve(async (req) => {
 
     const armazenados: Record<string, unknown>[] = [];
     const falhas: Record<string, unknown>[] = [];
+    const avisos: string[] = [];
 
     for (const item of items) {
       const { data: itemRecebimento, error: erroItem } = await supabase
@@ -129,7 +130,7 @@ serve(async (req) => {
         }
       }
 
-      await supabase.from("rastreamento_historico").insert({
+      const { error: erroRastreio } = await supabase.from("rastreamento_historico").insert({
         produto_id: itemRecebimento.product_id,
         posicao_id: item.location_id,
         tipo_evento: "entrada",
@@ -137,6 +138,11 @@ serve(async (req) => {
         descricao: `Putaway do recebimento ${recebimento.receiving_number ?? receiving_id}`,
         operador_id: autor,
       });
+      // Etapa 294: o saldo ja foi lancado acima; erro da trilha vira aviso.
+      if (erroRastreio) {
+        console.error("rastreamento_historico:", erroRastreio.message);
+        avisos.push(`rastreamento não registrado: ${erroRastreio.message}`);
+      }
 
       const { error: erroItemUpdate } = await supabase
         .from("receiving_items")
@@ -162,6 +168,7 @@ serve(async (req) => {
     if (!armazenados.length) {
       return erro(req, 422, CODIGOS.VALIDATION_ERROR, "Nenhum item pôde ser armazenado.", {
         falhas,
+        avisos,
       });
     }
 
@@ -169,10 +176,10 @@ serve(async (req) => {
       .from("receiving_items")
       .select("id, status")
       .eq("receiving_id", receiving_id);
-    const tudoArmazenado = (pendentes ?? []).every((p: Cliente) => p.status === "received");
+    let tudoArmazenado = (pendentes ?? []).every((p: Cliente) => p.status === "received");
 
     if (tudoArmazenado) {
-      await supabase
+      const { error: erroConclusao } = await supabase
         .from("receivings")
         .update({
           status: "completed",
@@ -180,9 +187,16 @@ serve(async (req) => {
           confirmed_by: autor,
         })
         .eq("id", receiving_id);
+      // Etapa 294: o saldo ja entrou; nao adianta derrubar a resposta (o cliente repetiria
+      // e lancaria estoque duas vezes). O erro rebaixa o status reportado ao front.
+      if (erroConclusao) {
+        console.error("receivings (completed):", erroConclusao.message);
+        avisos.push(`recebimento não marcado como concluído: ${erroConclusao.message}`);
+        tudoArmazenado = false;
+      }
     }
 
-    await supabase.from("audit_log").insert({
+    const { error: erroAuditoria } = await supabase.from("audit_log").insert({
       action: "receiving_putaway",
       entity_type: "receiving",
       entity_id: receiving_id,
@@ -190,6 +204,7 @@ serve(async (req) => {
       user_id: autor,
       new_values: { itens_armazenados: armazenados.length, falhas: falhas.length },
     });
+    if (erroAuditoria) console.error("audit_log (receiving_putaway):", erroAuditoria.message);
 
     return new Response(
       JSON.stringify({
@@ -197,6 +212,7 @@ serve(async (req) => {
         recebimento_id: receiving_id,
         itens_armazenados: armazenados,
         falhas,
+        avisos,
         recebimento_concluido: tudoArmazenado,
       }),
       { headers },

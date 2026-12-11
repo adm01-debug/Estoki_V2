@@ -45,21 +45,27 @@ serve(async (req) => {
           .single();
         break;
 
-      case "move":
-        result = await supabase
+      case "move": {
+        const { data: loteMovido, error: erroMove } = await supabase
           .from("inventory_lots")
           .update({ location })
           .eq("batch_number", lot_number)
           .select()
           .single();
-        await supabase.from("lot_movements").insert({
+        // Etapa 294: antes o erro do update era descartado e a resposta dizia sucesso
+        // com o lote parado na posicao antiga.
+        if (erroMove) throw new Error(`Falha ao mover o lote: ${erroMove.message}`);
+        const { error: erroTrilhaMove } = await supabase.from("lot_movements").insert({
           lot_number,
           movement_type: "transfer",
           to_location: location,
         });
+        if (erroTrilhaMove) console.error("lot_movements (transfer):", erroTrilhaMove.message);
+        result = { data: loteMovido };
         break;
+      }
 
-      case "consume":
+      case "consume": {
         const { data: lot } = await supabase
           .from("inventory_lots")
           .select("quantity")
@@ -70,19 +76,27 @@ serve(async (req) => {
         if (quantity === undefined) throw new Error("consume exige quantity");
         if (!lot || lot.quantity < quantity) throw new Error("Quantidade insuficiente no lote");
 
-        result = await supabase
+        const { data: loteConsumido, error: erroConsumo } = await supabase
           .from("inventory_lots")
           .update({ quantity: lot.quantity - quantity })
           .eq("batch_number", lot_number)
           .select()
           .single();
+        // Etapa 294: o saldo do lote e a escrita de maior risco da funcao; erro silencioso
+        // aqui fazia a tela mostrar consumo concluido com saldo intacto.
+        if (erroConsumo) throw new Error(`Falha ao consumir o lote: ${erroConsumo.message}`);
 
-        await supabase.from("lot_movements").insert({
+        const { error: erroTrilhaConsumo } = await supabase.from("lot_movements").insert({
           lot_number,
           movement_type: "consumption",
           quantity,
         });
+        if (erroTrilhaConsumo) {
+          console.error("lot_movements (consumption):", erroTrilhaConsumo.message);
+        }
+        result = { data: loteConsumido };
         break;
+      }
 
       case "history":
         result = await supabase
