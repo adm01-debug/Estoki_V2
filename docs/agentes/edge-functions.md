@@ -362,12 +362,12 @@ Medido ao vivo, não pela lista de 29/11: `GET /v1/projects/{ref}/functions` dev
 `scripts/ai-context/`) e contra `cron.job`. Resultado: **49 com chamador real no app**,
 **1 só por `pg_cron`**, **9 de autenticação**, **41 sem chamador nenhum**.
 
-| Situação | Qtd | Por quê | Ação |
-| --- | --- | --- | --- |
-| Chamador no app (`functions/v1/`) | 49 | `src/**` chama de verdade | manter todas |
-| Só `pg_cron` | 1 | `alert-expiration-daily` (`0 7 * * *`) | manter |
-| Autenticação | 9 | fluxo público: o app usa `supabase.auth`, a função é o endpoint do próprio Supabase | manter; fonte de volta no repo |
-| Sem chamador e sem cron | 41 | nenhuma referência, nenhum job | **decisão do dono** (tabela abaixo) |
+| Situação                          | Qtd | Por quê                                                                             | Ação                                |
+| --------------------------------- | --- | ----------------------------------------------------------------------------------- | ----------------------------------- |
+| Chamador no app (`functions/v1/`) | 49  | `src/**` chama de verdade                                                           | manter todas                        |
+| Só `pg_cron`                      | 1   | `alert-expiration-daily` (`0 7 * * *`)                                              | manter                              |
+| Autenticação                      | 9   | fluxo público: o app usa `supabase.auth`, a função é o endpoint do próprio Supabase | manter; fonte de volta no repo      |
+| Sem chamador e sem cron           | 41  | nenhuma referência, nenhum job                                                      | **decisão do dono** (tabela abaixo) |
 
 As 8 tarefas de `cron.job` (`alert-expiration-daily`, `calculate-kpis-hourly`, `dashboard-mv-refresh`,
 `db-health-check`, `produtos-sync-catalogo`, `relatorios-agendados-enviar-hourly`, `reorder-check-daily`,
@@ -396,13 +396,13 @@ nenhuma**: `scripts/edge-functions/decisao-edges.json` regerado em 10/12/2026 te
 `revisar` vazios, `sem-codigo-no-repo` vazio, e 120 funções como `nao-publicada` (fonte no repo, nunca
 implantadas). Nada aqui está apagado nem vai ser apagado sem ordem.
 
-| Grupo | Qtd | Quais | Recomendação técnica |
-| --- | --- | --- | --- |
-| `ai-*` | 5 | `ai-classification`, `ai-embedding`, `ai-sentiment`, `ai-summarize`, `ai-translate` | arquivar: `ai-assistant` é a única com chamador e cobre o caso de uso |
-| `alert-*` | 4 | `alert-productivity`, `alert-quality`, `alert-sla-breach`, `alert-stock-low` | arquivar: `AlertasInteligentes` usa `stock-alert` + `alert-pending-orders`; estas quatro nunca foram ligadas |
-| `carrier-*` | 6 | `carrier-book`, `carrier-cancel`, `carrier-label`, `carrier-quote-jadlog`, `carrier-rates-cache`, `carrier-webhooks` | manter: são o ciclo de expedição (`book`/`label`/`cancel`) e a entrada de webhook; falta ligar em `IntegracaoTransportadoras` |
-| picking / onda / recebimento | 7 | `picking-confirm`, `wave-release`, `receiving-putaway`, `packing-start`, `lot-tracking`, `cycle-count`, `inventory-reserve` | manter e ligar: o fluxo existe em `src/features/picking`, `Ondas.tsx` e `usePutaway`; hoje param antes da confirmação |
-| venda / pagamento | 4 | `create-sales-order`, `cancel-order`, `boleto-generate`, `create-payment-intent` | arquivar: o Estoki é WMS, não checkout; sem chamador e sem UI |
-| utilidades avulsas | 15 | `create-customer`, `cleanup-old-data`, `cleanup-sessions`, `complete-job`, `db-alert-monitor`, `get-permissions`, `notify-user`, `broadcast-event`, `calculate-shipping`, `report-daily`, `print-label`, `shipping-manifest`, `stock-movement`, `transfer-stock`, `upload-image` | caso a caso: `get-permissions` e `transfer-stock` têm tela equivalente no app; `cleanup-*`/`complete-job` pedem cron, não app |
+| Grupo                        | Qtd | Quais                                                                                                                                                                                                                                                                            | Recomendação técnica                                                                                                          |
+| ---------------------------- | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `ai-*`                       | 5   | `ai-classification`, `ai-embedding`, `ai-sentiment`, `ai-summarize`, `ai-translate`                                                                                                                                                                                              | arquivar: `ai-assistant` é a única com chamador e cobre o caso de uso                                                         |
+| `alert-*`                    | 4   | `alert-productivity`, `alert-quality`, `alert-sla-breach`, `alert-stock-low`                                                                                                                                                                                                     | arquivar: `AlertasInteligentes` usa `stock-alert` + `alert-pending-orders`; estas quatro nunca foram ligadas                  |
+| `carrier-*`                  | 6   | `carrier-book`, `carrier-cancel`, `carrier-label`, `carrier-quote-jadlog`, `carrier-rates-cache`, `carrier-webhooks`                                                                                                                                                             | manter: são o ciclo de expedição (`book`/`label`/`cancel`) e a entrada de webhook; falta ligar em `IntegracaoTransportadoras` |
+| picking / onda / recebimento | 7   | `picking-confirm`, `wave-release`, `receiving-putaway`, `packing-start`, `lot-tracking`, `cycle-count`, `inventory-reserve`                                                                                                                                                      | manter e ligar: o fluxo existe em `src/features/picking`, `Ondas.tsx` e `usePutaway`; hoje param antes da confirmação         |
+| venda / pagamento            | 4   | `create-sales-order`, `cancel-order`, `boleto-generate`, `create-payment-intent`                                                                                                                                                                                                 | arquivar: o Estoki é WMS, não checkout; sem chamador e sem UI                                                                 |
+| utilidades avulsas           | 15  | `create-customer`, `cleanup-old-data`, `cleanup-sessions`, `complete-job`, `db-alert-monitor`, `get-permissions`, `notify-user`, `broadcast-event`, `calculate-shipping`, `report-daily`, `print-label`, `shipping-manifest`, `stock-movement`, `transfer-stock`, `upload-image` | caso a caso: `get-permissions` e `transfer-stock` têm tela equivalente no app; `cleanup-*`/`complete-job` pedem cron, não app |
 
 Soma: 5 + 4 + 6 + 7 + 4 + 15 = 41.

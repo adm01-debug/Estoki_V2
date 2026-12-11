@@ -123,7 +123,8 @@ const semDeploy = new Set(banco.edge_functions?.no_repo_sem_deploy ?? []);
 // para o proximo agente nao recriar uma funcao que ja foi decidida. Funcao com fonte no
 // repo entra como "nao-publicada" mais abaixo, nao como "removido": nada saiu de producao.
 for (const antiga of atual.funcoes) {
-  if (porSlug.has(antiga.slug) || jaEmitido.has(antiga.slug) || semDeploy.has(antiga.slug)) continue;
+  if (porSlug.has(antiga.slug) || jaEmitido.has(antiga.slug) || semDeploy.has(antiga.slug))
+    continue;
   decisoes.push({
     ...antiga,
     decisao: "removido",
