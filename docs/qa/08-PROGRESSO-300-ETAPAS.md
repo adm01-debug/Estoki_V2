@@ -29,7 +29,23 @@ Reverificado no código atual, etapa por etapa:
 - `[x] 029`, `[x] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador) + PR **#574** (esconde o card de passkey em MFASettings: o componente continua no repo para quando webauthn-auth-verify souber verificar a assertion).
   - **Revisto em 08/12 (PR #770):** `webauthn-auth-verify` já verifica a assertion e `webauthn-auth-options` exige sessão, então a premissa das duas PRs caiu. O card voltou a ser renderizado em `MFASettings.tsx`, `authenticateWithPasskey` voltou ao `useWebAuthn` e `PasskeySettings` ganhou a ação "Verificar com passkey". `grep -rn 'authenticateWithPasskey' src/` agora retorna o hook e o uso na tela.
 
-Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica): **148 feitas · 8 parciais · 145 pendentes · 2 inválidas** de 303 linhas únicas de etapa — dedupliquei em 11/12/2026 (rodada 3): linhas concatenadas separadas e duplicatas colapsadas para a versão com maior prioridade ([x] > [~] > [ ] > [!]). Saldo anterior: 147 feitas · 7 parciais · 153 pendentes de 307 linhas com duplicatas (as 4 etapas antes marcadas `[~]` — 042, 043, 048, 057 — foram conferidas em producao: policy `Operators can update own open triage`, trigger `user_roles_exige_admin`, `responsavel_id` gravado em criarRomaneio e `src/lib/erroPermissao.ts` publicados; etapa 292 fechada na PR #869).
+Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica): **160 feitas · 8 parciais · 133 pendentes · 2 inválidas** de 303 linhas únicas de etapa — rodada 4 em 11/12/2026: 12 etapas marcadas [x] após verificação no código real (063,074,084,088,096,101,102,103,106,107,109,112). Saldo anterior (rodada 3): 148 feitas · 8 parciais · 145 pendentes de 303 linhas únicas.
+
+## Auditoria de 11/12/2026d (main `ddc73530`) — 12 etapas confirmadas (rodada 4)
+
+12 etapas verificadas byte a byte no código real (HEAD `ddc73530`):
+- **063** `AGENTS.md:128-131` tem "247 funções com index.ts", "16 declaram verify_jwt = false", medido 10/12/2026 ✅
+- **074** `src/routes/wmsRoutes.tsx:52` e `src/routes/featureRoutes.tsx:51` têm `RoleRoute` com comentário "etapa 074" ✅
+- **084** `vercel.json:8-21` tem X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, CSP frame-ancestors ✅
+- **088** `supabase/functions/external-db-bridge/index.ts:143` tem `exigirAdmin` ✅
+- **096** `src/pages/admin/IntegrationsPage.tsx:29-78` lista 6 functions; `exigirAdmin` em todas (`integration-sap/ifood/amazon/mercado-livre/rappi/totvs`) ✅
+- **101** `src/components/auth/ProtectedRoute.tsx:40-67` distingue `role===null` (falha de leitura) de papel errado; botão "Tentar de novo" quando `papelIndefinido` ✅
+- **102** `src/features/receiving/pages/RecebimentoPage.tsx:97` `podeRegistrar = role === "admin" || role === "supervisor"` protege botões ✅
+- **103** `src/hooks/useTrocasDevolucoes.ts:223` `if (autor && status !== "aberto") updates.analisado_por = autor` ✅
+- **106** `src/features/receiving/pages/ConferenciaRecebimento.tsx:354-395` grava em `rastreamento_historico` com `avarias` e `faltas` ✅
+- **107** `src/components/admin/AuditoriaEnterpriseViewer.tsx:23` "Revisão dos caminhos: 02/12/2026"; arquivos confirmados no HEAD ✅
+- **109** `scripts/rls-audit.mjs:7` "alguma tabela pública ativa COM RLS não estiver isolada por tenant nem declarada como exceção aqui (etapa 109)" ✅
+- **112** `src/routes/wmsRoutes.tsx` e `src/routes/featureRoutes.tsx` — comentários "etapa 112" em todos os `RoleRoute`/`ProtectedRoute` sem guarda anterior ✅
 
 ## Auditoria de 11/12/2026c (main `17d81f65`) — 10 etapas confirmadas + deduplicação do tracker
 
@@ -220,7 +236,7 @@ marcado.
 - [x] 060 — Fechar o dialogo de nova troca somente quando a gravacao der certo — onda 1 — Alta
 - [x] 061 — Exigir confirmacao e justificativa para recusar troca ou devolucao — onda 1 — Alta
 - [x] 062 — Dar DEFAULT auth.uid() a trocas_devolucoes.aberto_por — onda 1 — Alta
-- [ ] 063 — Corrigir em AGENTS.md quais edge functions sao publicas e a contagem real — onda 1 — Alta
+- [x] 063 — Corrigir em AGENTS.md quais edge functions sao publicas e a contagem real — onda 1 — Alta
 - [ ] 064 — Dar precedencia entre os tres documentos canonicos e corrigir os numeros divergentes — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: precedência declarada na seção de 02/12/2026 do ESTADO_ATUAL.md, com os thresholds reais 6/8/5/6 (`vitest.config.ts:30-33`) e o `include` atual, e "#139 aberta" trocado por mergeada (REST: `merged_at 2026-11-21T14:24:52Z`). Falta: `docs/pendencias/_linha-de-base.md` continua sem marca de SUPERADO e com os thresholds antigos (6/7/5/5) — o arquivo está fora da lista desta frente, editá-lo é decisão do dono; e revisar `docs/pendencias/_ordem.md`
 - [x] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta
 - [~] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta
@@ -231,7 +247,7 @@ marcado.
 - [ ] 071 — Aplicar isolamento por tenant na tabela products via migration nova — onda 1 — Alta
 - [ ] 072 — Criar Auth Hook custom_access_token que emite tenant_id no JWT — onda 1 — Alta
 - [x] 073 — Esperar o papel carregar antes de o ProtectedRoute decidir acesso — onda 1 — Alta
-- [ ] 074 — Criar rota-pai com ProtectedRoute e aplicar nas cinco telas de escrita sem papel — onda 1 — Alta
+- [x] 074 — Criar rota-pai com ProtectedRoute e aplicar nas cinco telas de escrita sem papel — onda 1 — Alta
 - [x] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta
 - [x] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta
 - [ ] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta
@@ -241,11 +257,11 @@ marcado.
 - [ ] 081 — Arquivar as dez migrations com carimbo 2024 que nunca aplicaram — onda 1 — Alta
 - [ ] 082 — Adicionar ao rls-audit regra de baseline para CREATE POLICY sem clausula TO — onda 1 — Alta
 - [ ] 083 — Registrar nao confirmacao e tornar stock_movements e lot_movements append-only — onda 1 — Alta
-- [ ] 084 — Declarar headers de segurança reais no vercel.json (CSP, frame-ancestors, nosniff, Referrer, Permissions) — onda 1 — Alta
+- [x] 084 — Declarar headers de segurança reais no vercel.json (CSP, frame-ancestors, nosniff, Referrer, Permissions) — onda 1 — Alta
 - [ ] 085 — Trocar ON DELETE CASCADE por RESTRICT nas FKs que apontam para produtos — onda 1 — Alta
 - [x] 086 — Remover a credencial do Bitrix24 embutida no codigo do frontend — onda 1 — Alta
 - [x] 087 — Criar _shared/auth.ts com requireUser e requireRole para Edge Functions — onda 1 — Alta
-- [ ] 088 — Exigir papel admin nas acoes query_telemetry e cleanup_telemetry do external-db-bridge — onda 1 — Alta
+- [x] 088 — Exigir papel admin nas acoes query_telemetry e cleanup_telemetry do external-db-bridge — onda 1 — Alta
 - [x] 089 — Exigir JWT e rate limit por usuario em scanner-ocr e ai-assistant — onda 1 — Alta
 - [ ] 090 — Restringir a leitura de integration_logs a admin e revogar o GRANT de authenticated — onda 1 — Alta
 - [ ] 091 — Levantar e registrar o estado real de tenant_id, warehouse_id e policies em producao — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: seção de 02/12/2026 em ESTADO_ATUAL.md com 96 tabelas, 0 sem RLS, 323 policies, 85 funções, Postgres 17.11, 6 crons ativos e nenhuma policy permissiva para `anon`. Falta: contagem de `tenant_id`/`warehouse_id` e da policy `tenant_isolation` — exige `information_schema`/`pg_policies` e esta sessão não teve o MCP `supabase-estoki`
@@ -253,23 +269,23 @@ marcado.
 - [ ] 093 — Restringir a leitura da tabela clientes a admin e supervisor — onda 1 — Alta
 - [ ] 094 — Fechar reorder-check e stock-alert, hoje abertas sem nenhum token (verify_jwt = false) — onda 1 — Alta
 - [ ] 095 — Corrigir AGENTS.md e docs/agentes/edge-functions.md sobre verify_jwt e has_role — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: `edge-functions.md` corrigido (248 diretórios / 246 funções, 14 com `verify_jwt = false` em `config.toml:18-58`, tabela de traços remedida, `exigirPapel` já existe em `_shared/auth.ts:197` e é usado em 15 `index.ts`). Falta: AGENTS.md, fora da lista de arquivos desta PR
-- [ ] 096 — Exigir admin nas 6 edge functions integration-* chamadas pela tela de Integrações — onda 1 — Alta
+- [x] 096 — Exigir admin nas 6 edge functions integration-* chamadas pela tela de Integrações — onda 1 — Alta
 - [ ] 097 — Apagar as pastas-molde de edge function sem acesso a dado e sem chamador — onda 1 — Alta
 - [x] 098 — Bloquear na tela de usuários a alteração do próprio cargo — onda 1 — Alta
 - [ ] 099 — Parar de prometer IP e user-agent na trilha de auditoria — onda 1 — Alta
 - [x] 100 — Exigir verificacao 2FA no login redirecionando para /2fa — onda 1 — Alta
-- [ ] 101 — Distinguir erro de leitura de papel de ausencia de papel e repetir a busca — onda 1 — Alta
-- [ ] 102 — Esconder acoes de registrar e importar recebimento de quem nao tem permissao — onda 1 — Alta
-- [ ] 103 — Gravar analisado_por ao mover a troca para analise, aprovado ou recusado — onda 1 — Alta
+- [x] 101 — Distinguir erro de leitura de papel de ausencia de papel e repetir a busca — onda 1 — Alta
+- [x] 102 — Esconder acoes de registrar e importar recebimento de quem nao tem permissao — onda 1 — Alta
+- [x] 103 — Gravar analisado_por ao mover a troca para analise, aprovado ou recusado — onda 1 — Alta
 - [ ] 104 — Trocar o embed user:profiles por consulta explicita no action query de audit-log — onda 1 — Alta
 - [ ] 105 — Fechar reorder-check e stock-alert com segredo de cron e voltar verify_jwt a true — onda 1 — Alta
-- [ ] 106 — Gravar o evento de conferencia em rastreamento_historico com avarias e faltas — onda 1 — Alta
-- [ ] 107 — Corrigir os caminhos falsos da tabela de modulos do AuditoriaEnterpriseViewer — onda 1 — Alta
+- [x] 106 — Gravar o evento de conferencia em rastreamento_historico com avarias e faltas — onda 1 — Alta
+- [x] 107 — Corrigir os caminhos falsos da tabela de modulos do AuditoriaEnterpriseViewer — onda 1 — Alta
 - [ ] 108 — Filtrar por filial as 14 consultas da tabela tarefas — onda 1 — Alta
-- [ ] 109 — Fazer scripts/rls-audit.mjs falhar em tabela com RLS sem policy de isolamento — onda 1 — Alta
+- [x] 109 — Fazer scripts/rls-audit.mjs falhar em tabela com RLS sem policy de isolamento — onda 1 — Alta
 - [ ] 110 — Criar TenantProvider com seletor de tenant consumindo useUserTenants — onda 1 — Alta
 - [ ] 111 — Parametrizar o tenant do cadastro em vez de prender todo usuario novo ao tenant default — onda 1 — Alta
-- [ ] 112 — Exigir papel nas demais rotas autenticadas sem guard, preservando perfil, ajuda e notificacoes — onda 1 — Alta
+- [x] 112 — Exigir papel nas demais rotas autenticadas sem guard, preservando perfil, ajuda e notificacoes — onda 1 — Alta
 - [ ] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta
 - [x] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
 - [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
