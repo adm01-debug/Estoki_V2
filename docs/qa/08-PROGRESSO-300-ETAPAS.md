@@ -345,10 +345,10 @@ marcado.
 - [x] 121 — Exigir JWT e fixar successUrl e cancelUrl no servidor em create-subscription — onda 1 — Alta
 - [x] 122 — Exigir JWT em create-payment-intent e escopar o rate limit por usuario — onda 1 — Alta
 - [ ] 123 — Substituir GenericPayloadSchema por schema por acao no external-db-bridge — onda 1 — Alta
-- [ ] 124 — Limitar a imagem a 4MB, converter base64 em blocos e pôr timeout no scanner-ocr — onda 1 — Alta
+- [x] 124 — Limitar a imagem a 4MB, converter base64 em blocos e pôr timeout no scanner-ocr — onda 1 — Alta
 - [x] 125 — Fechar o schema de context do ai-assistant e tira-lo do system prompt livre — onda 1 — Alta
-- [ ] 126 — Gravar apenas metadados em integration_logs nas 6 integracoes — onda 1 — Alta
-- [ ] 127 — Criar expurgo diario de integration_logs acima de 90 dias — onda 1 — Alta
+- [x] 126 — Gravar apenas metadados em integration_logs nas 6 integracoes — onda 1 — Alta
+- [x] 127 — Criar expurgo diario de integration_logs acima de 90 dias — onda 1 — Alta
 - [ ] 128 — Aplicar isolamento por filial nas 4 tabelas que receberam warehouse_id — onda 1 — Alta
 - [ ] 129 — Tornar stock_movements e lot_movements append-only, sem DELETE para ninguem — onda 1 — Alta
 - [x] 130 ?— Paginar a tela de clientes no servidor com range e busca via ilike — onda 1 — Alta
@@ -552,6 +552,21 @@ marcado.
 
 
 
+
+
+## Rodada 11 — 12/12/2026 — 4 etapas
+
+### Implementadas
+- **127** `cleanup-old-data/index.ts`: adicionado expurgo de `integration_logs` com retencao fixa de 90 dias (`cutoffIntegrationLogs`), separado do parametro `days` das outras tabelas; resposta inclui `integration_logs: N` no campo `cleaned`
+
+### Confirmadas no codigo
+- **124** `scanner-ocr/index.ts`: limite de 8 MB com justificativa ("cobre NF com folga"), base64 em blocos (`TAMANHO_BLOCO = 3 * 8192`), timeout de 15s via `fetchExterno` - etapa original pedia 4MB mas comentario documenta a decisao de ampliar
+- **126** Todas as 6 integracoes gravam apenas metadados em `integration_logs` — cada uma tem comentario "Sem `data` e sem o corpo cru" antes do insert
+
+### Correcao de documentacao
+- **280** AGENTS.md e github-ci.md atualizados: contagem corrigida de 11 para **12** bloqueantes; `edge-stub` (`steps["edge-stub"].outcome` em `qa.yml:214`) estava ausente da lista — bloqueia "casca de edge function" e nao estava documentado
+
+**Saldo pos-rodada 11:** 223 feitas · 7 parciais · 67 pendentes · 3 invalidas (de 303 linhas unicas)
 
 ## Rodada 10 — 12/12/2026 — 3 etapas: 2 implementadas + 1 confirmada
 

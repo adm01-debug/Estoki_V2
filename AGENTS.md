@@ -162,9 +162,9 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 
 ## Qualidade e guardas
 
-- Barram a PR — **são 11**, decididos no passo `Falhar se qualquer verificação crítica quebrou`
-  (`qa.yml:202-217`, relido em 10/12/2026 — o passo moveu de `:197-212`): `check-agents-integrity`,
-  `lint`, `typecheck`, testes unitários, `build`, **`size-limit`**, `rls-audit`, **`i18n:hardcoded`**,
+- Barram a PR — **são 12**, decididos no passo `Falhar se qualquer verificação crítica quebrou`
+  (`qa.yml:202-218`, relido em 12/12/2026): `check-agents-integrity`,
+  `lint`, `typecheck`, testes unitários, `build`, **`size-limit`**, `rls-audit`, **`casca de edge function`** (`edge-stub`), **`i18n:hardcoded`**,
   **`deno check` + `deno test` das edge functions**, `dep-audit` e **E2E smoke**
   (`tests/e2e/routes-smoke.spec.ts`, que é outra coisa que o job `Playwright E2E (build)`, esse sim não
   barra). `size-limit` tem `continue-on-error: true` no próprio step (`qa.yml:75`) mas isso não o torna
