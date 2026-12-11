@@ -296,6 +296,57 @@ export const shippingService = {
     if (!data) {
       throw new Error("Romaneio não encontrado ou sem permissão para atualizar o status");
     }
+
+    // Etapa 162: ao despachar, baixar estoque via move_stock para cada item com lote_id
+    if (status === "em_transito") {
+      const { data: authData } = await supabase.auth.getUser();
+      const operadorId = authData?.user?.id ?? null;
+
+      const { data: itens, error: itensErr } = await supabase
+        .from("romaneio_itens")
+        .select("id, lote_id, quantidade")
+        .eq("romaneio_id", id)
+        .not("lote_id", "is", null);
+
+      if (itensErr) {
+        logger.error("Erro ao buscar itens do romaneio para baixa de estoque", itensErr, { id });
+        // Não bloqueia o despacho — estoque pode ser ajustado manualmente
+      } else if (itens && itens.length > 0) {
+        for (const item of itens) {
+          if (!item.lote_id) continue;
+
+          // Buscar posição atual do lote
+          const { data: posicoes } = await supabase
+            .from("estoque_posicao")
+            .select("posicao_id, quantidade")
+            .eq("lote_id", item.lote_id)
+            .gt("quantidade", 0)
+            .order("quantidade", { ascending: false })
+            .limit(1);
+
+          const posicaoId = posicoes?.[0]?.posicao_id ?? null;
+
+          const { error: moveErr } = await supabase.rpc("move_stock", {
+            p_lote_id: item.lote_id,
+            p_from_posicao_id: posicaoId,
+            p_to_posicao_id: null,
+            p_quantidade: item.quantidade,
+            p_operador_id: operadorId,
+            p_tipo_evento: "saida_transporte",
+            p_descricao: `Despacho romaneio #${id}`,
+          });
+
+          if (moveErr) {
+            logger.error("Erro ao baixar estoque do item do romaneio", moveErr, {
+              romaneio_id: id,
+              item_id: item.id,
+              lote_id: item.lote_id,
+            });
+            // Não bloqueia — log basta para auditoria; ajuste manual se necessário
+          }
+        }
+      }
+    }
   },
 
   async cancelarRomaneio(id: string, motivo?: string): Promise<void> {
