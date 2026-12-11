@@ -353,3 +353,56 @@ Soma: 98 nos grupos + 108 sem prefixo = 206 (inclui `check-permission`, que saiu
 publicada; as com código no repo são 205). Antes de recomendar remoção de qualquer grupo, confira
 `grep -rn 'functions/v1/' supabase/migrations/*.sql`: os crons chamam `produtos-sync`,
 `reorder-check`, `stock-alert` e `alert-expiration`, todas já na tabela das 41 com chamador.
+
+### O destino das 100 publicadas — medição de 10/12/2026
+
+Medido ao vivo, não pela lista de 29/11: `GET /v1/projects/{ref}/functions` devolve **100 funções
+`ACTIVE`**, e cada slug foi cruzado com `grep -rn 'functions/v1/<slug>'` em `src/`, `tests/e2e/`,
+`scripts/` (este último sem `scripts/edge*/`, `scripts/inventario/`, `scripts/db-audit/`,
+`scripts/ai-context/`) e contra `cron.job`. Resultado: **49 com chamador real no app**,
+**1 só por `pg_cron`**, **9 de autenticação**, **41 sem chamador nenhum**.
+
+| Situação | Qtd | Por quê | Ação |
+| --- | --- | --- | --- |
+| Chamador no app (`functions/v1/`) | 49 | `src/**` chama de verdade | manter todas |
+| Só `pg_cron` | 1 | `alert-expiration-daily` (`0 7 * * *`) | manter |
+| Autenticação | 9 | fluxo público: o app usa `supabase.auth`, a função é o endpoint do próprio Supabase | manter; fonte de volta no repo |
+| Sem chamador e sem cron | 41 | nenhuma referência, nenhum job | **decisão do dono** (tabela abaixo) |
+
+As 8 tarefas de `cron.job` (`alert-expiration-daily`, `calculate-kpis-hourly`, `dashboard-mv-refresh`,
+`db-health-check`, `produtos-sync-catalogo`, `relatorios-agendados-enviar-hourly`, `reorder-check-daily`,
+`stock-alert-daily`) chamam 6 edges; cinco delas já estão nas 49 com chamador de app, e só
+`alert-expiration` existe unicamente por cron. `dashboard-mv-refresh` e `db-health-check` são SQL puro
+— nenhuma função HTTP aparece em `pg_proc.prosrc`.
+
+#### As 9 de autenticação voltaram ao repo (regressão da #844)
+
+`a0730d3b` (`#844`, "remover edge functions mortas de auth e check-permission") apagou o fonte de 11
+funções. Medido hoje com a chave publicável: `check-permission` e `auth-social-login` respondem
+**404** (removidas de fato), mas `auth-login` (v14), `auth-register` (v16), `auth-logout` (v2),
+`auth-refresh-token` (v14), `auth-change-password` (v14), `auth-reset-password` (v14),
+`auth-verify-email` (v14), `auth-2fa-setup` (v14) e `auth-2fa-verify` (v14) estão **`ACTIVE` em
+produção** e respondem validação real (422 `VALIDATION_ERROR` com `details` do schema) ou 401 de
+sessão. Ou seja: a #844 tirou do repositório código que continua no ar — qualquer deploy a partir da
+`main` sem esses arquivos deixaria produção e repo divergentes, e o fonte só existia em `a0730d3b^`.
+Os 9 `index.ts` + 7 arquivos de teste foram restaurados do próprio git nessa base; `deno check` nos 9
+e `deno test` nos 7 dão **21 testes verdes**. Nenhum foi republicado: produção já roda versão
+funcional e o valor aqui é o repo voltar a ter o fonte.
+
+#### As 41 sem chamador — decisão por grupo (é do dono)
+
+O workflow `.github/workflows/edges-obsoletas.yml` só age em `decisao == "remover"`, e hoje **não há
+nenhuma**: `scripts/edge-functions/decisao-edges.json` regerado em 10/12/2026 tem `remover` e
+`revisar` vazios, `sem-codigo-no-repo` vazio, e 120 funções como `nao-publicada` (fonte no repo, nunca
+implantadas). Nada aqui está apagado nem vai ser apagado sem ordem.
+
+| Grupo | Qtd | Quais | Recomendação técnica |
+| --- | --- | --- | --- |
+| `ai-*` | 5 | `ai-classification`, `ai-embedding`, `ai-sentiment`, `ai-summarize`, `ai-translate` | arquivar: `ai-assistant` é a única com chamador e cobre o caso de uso |
+| `alert-*` | 4 | `alert-productivity`, `alert-quality`, `alert-sla-breach`, `alert-stock-low` | arquivar: `AlertasInteligentes` usa `stock-alert` + `alert-pending-orders`; estas quatro nunca foram ligadas |
+| `carrier-*` | 6 | `carrier-book`, `carrier-cancel`, `carrier-label`, `carrier-quote-jadlog`, `carrier-rates-cache`, `carrier-webhooks` | manter: são o ciclo de expedição (`book`/`label`/`cancel`) e a entrada de webhook; falta ligar em `IntegracaoTransportadoras` |
+| picking / onda / recebimento | 7 | `picking-confirm`, `wave-release`, `receiving-putaway`, `packing-start`, `lot-tracking`, `cycle-count`, `inventory-reserve` | manter e ligar: o fluxo existe em `src/features/picking`, `Ondas.tsx` e `usePutaway`; hoje param antes da confirmação |
+| venda / pagamento | 4 | `create-sales-order`, `cancel-order`, `boleto-generate`, `create-payment-intent` | arquivar: o Estoki é WMS, não checkout; sem chamador e sem UI |
+| utilidades avulsas | 15 | `create-customer`, `cleanup-old-data`, `cleanup-sessions`, `complete-job`, `db-alert-monitor`, `get-permissions`, `notify-user`, `broadcast-event`, `calculate-shipping`, `report-daily`, `print-label`, `shipping-manifest`, `stock-movement`, `transfer-stock`, `upload-image` | caso a caso: `get-permissions` e `transfer-stock` têm tela equivalente no app; `cleanup-*`/`complete-job` pedem cron, não app |
+
+Soma: 5 + 4 + 6 + 7 + 4 + 15 = 41.

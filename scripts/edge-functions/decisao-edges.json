@@ -1,5 +1,5 @@
 {
-  "_medido_em": "2026-11-29T03:02:53Z",
+  "_medido_em": "2026-12-10T23:57:11Z",
   "_fonte": "inventario/estado/banco.json (publicadas) + supabase/functions/**/index.ts + inventario/estado/edges.json",
   "_gerado_por": "node scripts/edge-functions/medir-decisoes.mjs --escrever",
   "_criterios": {
@@ -18,16 +18,24 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 16,
-      "atualizada_em": "2026-11-26T04:59Z"
+      "versao": 17,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "adjust-inventory",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T21:54Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:51Z"
+    },
+    {
+      "slug": "admin-convidar-usuario",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
     },
     {
       "slug": "agv-dispatch",
@@ -42,16 +50,16 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 16,
-      "atualizada_em": "2026-11-26T04:59Z"
+      "versao": 17,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "ai-classification",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "ai-classify",
@@ -74,40 +82,40 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:45Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "ai-sentiment",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "ai-summarize",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T22:44Z"
     },
     {
       "slug": "ai-translate",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T22:44Z"
     },
     {
       "slug": "alert-expiration",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 20,
-      "atualizada_em": "2026-11-26T04:59Z"
+      "versao": 21,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "alert-monitor",
@@ -122,144 +130,144 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 4,
+      "atualizada_em": "2026-12-07T03:57Z"
     },
     {
       "slug": "alert-productivity",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:20Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "alert-quality",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:20Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "alert-sla-breach",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:20Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "alert-stock-low",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "alerta-divergencia-fornecedor",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 16,
-      "atualizada_em": "2026-11-26T04:59Z"
+      "versao": 19,
+      "atualizada_em": "2026-12-07T02:39Z"
     },
     {
       "slug": "analytics",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 16,
-      "atualizada_em": "2026-11-26T04:59Z"
+      "versao": 17,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "audit-log",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "auth-2fa-setup",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:20Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "auth-2fa-verify",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:20Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "auth-change-password",
       "decisao": "publica-por-design",
       "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:20Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "auth-login",
       "decisao": "publica-por-design",
       "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:20Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "auth-logout",
-      "decisao": "publica-por-design",
-      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "auth-refresh-token",
       "decisao": "publica-por-design",
       "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:20Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "auth-register",
       "decisao": "publica-por-design",
       "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
-      "versao": 15,
-      "atualizada_em": "2026-11-28T23:48Z"
+      "versao": 16,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "auth-reset-password",
       "decisao": "publica-por-design",
       "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:20Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "auth-session-list",
-      "decisao": "publica-por-design",
-      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "auth-session-revoke",
-      "decisao": "publica-por-design",
-      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:26Z"
     },
     {
       "slug": "auth-social-login",
@@ -274,29 +282,29 @@
       "decisao": "publica-por-design",
       "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:21Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "backend-health",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 14,
-      "atualizada_em": "2026-11-26T11:45Z"
+      "versao": 16,
+      "atualizada_em": "2026-12-07T00:16Z"
     },
     {
       "slug": "backup-database",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-29T00:55Z"
+      "versao": 6,
+      "atualizada_em": "2026-12-07T04:20Z"
     },
     {
       "slug": "batch-import",
-      "decisao": "mantem",
-      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "decisao": "removido",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador | nao estava publicada na remedicao de 2026-12-10",
       "verify_jwt": true,
       "versao": 2,
       "atualizada_em": "2026-11-29T00:55Z"
@@ -317,16 +325,16 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-29T00:55Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "broadcast-event",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "bulk-delete",
@@ -377,8 +385,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:43Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "cache-invalidate",
@@ -392,102 +400,102 @@
       "slug": "calculate-kpis",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
-      "verify_jwt": true,
-      "versao": 16,
-      "atualizada_em": "2026-11-26T04:59Z"
+      "verify_jwt": false,
+      "versao": 19,
+      "atualizada_em": "2026-12-07T01:05Z"
     },
     {
       "slug": "calculate-shipping",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "cancel-order",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "carrier-book",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:21Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "carrier-cancel",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:22Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "carrier-label",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:57Z"
     },
     {
       "slug": "carrier-quote",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "carrier-quote-correios",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "carrier-quote-jadlog",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "carrier-rates-cache",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:22Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "carrier-track",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 16,
-      "atualizada_em": "2026-11-26T04:59Z"
+      "versao": 17,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "carrier-webhooks",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:22Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "check-permission",
-      "decisao": "mantem",
-      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "decisao": "removido",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador | nao estava publicada na remedicao de 2026-12-10",
       "verify_jwt": true,
       "versao": 1,
       "atualizada_em": "2026-11-28T22:39Z"
@@ -497,72 +505,72 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 16,
-      "atualizada_em": "2026-11-26T04:59Z"
+      "versao": 17,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "cleanup-old-data",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "cleanup-sessions",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "complete-job",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:39Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "create-customer",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:40Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "create-lot",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-26T21:53Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "create-payment-intent",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:40Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "create-purchase-order",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-28T22:40Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-07T01:27Z"
     },
     {
       "slug": "create-sales-order",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:40Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "create-shipment",
@@ -615,8 +623,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:40Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "danfe-generate",
@@ -634,8 +642,8 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 17,
-      "atualizada_em": "2026-11-26T04:59Z"
+      "versao": 19,
+      "atualizada_em": "2026-12-07T02:39Z"
     },
     {
       "slug": "data-migration",
@@ -653,8 +661,8 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:23Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "delete-file",
@@ -710,8 +718,8 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 16,
-      "atualizada_em": "2026-11-26T04:59Z"
+      "versao": 17,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "export-pdf",
@@ -745,6 +753,14 @@
       "guarda_no_codigo": false,
       "chamada_pelo_app": false,
       "exige_autorizacao": true
+    },
+    {
+      "slug": "function-slots",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
     },
     {
       "slug": "generate-barcode",
@@ -792,8 +808,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:40Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "generate-putaway-list",
@@ -833,32 +849,32 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 17,
-      "atualizada_em": "2026-11-26T11:45Z"
+      "versao": 18,
+      "atualizada_em": "2026-12-04T18:40Z"
     },
     {
       "slug": "get-permissions",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:24Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:49Z"
     },
     {
       "slug": "health",
       "decisao": "publica-por-design",
       "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
-      "versao": 13,
-      "atualizada_em": "2026-08-11T20:24Z"
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:57Z"
     },
     {
       "slug": "health-check",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 17,
-      "atualizada_em": "2026-11-26T04:59Z"
+      "versao": 22,
+      "atualizada_em": "2026-12-05T06:37Z"
     },
     {
       "slug": "import-csv",
@@ -903,9 +919,9 @@
       "slug": "integration-amazon",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
-      "verify_jwt": true,
-      "versao": 17,
-      "atualizada_em": "2026-11-26T04:59Z"
+      "verify_jwt": false,
+      "versao": 20,
+      "atualizada_em": "2026-12-05T05:40Z"
     },
     {
       "slug": "integration-correios",
@@ -944,8 +960,8 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 17,
-      "atualizada_em": "2026-11-26T04:59Z"
+      "versao": 19,
+      "atualizada_em": "2026-12-04T22:44Z"
     },
     {
       "slug": "integration-marketplace",
@@ -964,32 +980,32 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 17,
-      "atualizada_em": "2026-11-26T05:00Z"
+      "versao": 19,
+      "atualizada_em": "2026-12-04T22:44Z"
     },
     {
       "slug": "integration-rappi",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 17,
-      "atualizada_em": "2026-11-26T05:00Z"
+      "versao": 19,
+      "atualizada_em": "2026-12-04T22:44Z"
     },
     {
       "slug": "integration-sap",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 17,
-      "atualizada_em": "2026-11-26T05:00Z"
+      "versao": 18,
+      "atualizada_em": "2026-12-04T18:49Z"
     },
     {
       "slug": "integration-totvs",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 17,
-      "atualizada_em": "2026-11-26T05:00Z"
+      "versao": 18,
+      "atualizada_em": "2026-12-04T18:42Z"
     },
     {
       "slug": "inventory-batch-adjust",
@@ -1028,8 +1044,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:40Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "inventory-snapshot",
@@ -1100,11 +1116,19 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 1,
-      "atualizada_em": "2026-11-26T14:17Z"
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:42Z"
     },
     {
       "slug": "merge-pdfs",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "mestres-sync",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
       "verify_jwt": null,
@@ -1148,8 +1172,8 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 16,
-      "atualizada_em": "2026-11-26T05:00Z"
+      "versao": 17,
+      "atualizada_em": "2026-12-04T18:42Z"
     },
     {
       "slug": "nfe-manifest",
@@ -1212,8 +1236,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:40Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "notify-slack",
@@ -1228,8 +1252,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:40Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "packing-cancel",
@@ -1268,8 +1292,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:40Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "parse-excel",
@@ -1300,8 +1324,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:40Z"
+      "versao": 4,
+      "atualizada_em": "2026-12-07T04:20Z"
     },
     {
       "slug": "picking-batch",
@@ -1324,16 +1348,16 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:40Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "picking-optimize",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:40Z"
+      "versao": 4,
+      "atualizada_em": "2026-12-07T04:01Z"
     },
     {
       "slug": "picking-skip",
@@ -1364,16 +1388,16 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 16,
-      "atualizada_em": "2026-11-26T05:00Z"
+      "versao": 18,
+      "atualizada_em": "2026-12-04T22:44Z"
     },
     {
       "slug": "print-label",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:40Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "process-queue",
@@ -1396,8 +1420,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": false,
-      "versao": 19,
-      "atualizada_em": "2026-11-26T05:00Z"
+      "versao": 23,
+      "atualizada_em": "2026-12-07T02:31Z"
     },
     {
       "slug": "push-notification",
@@ -1508,8 +1532,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:41Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:57Z"
     },
     {
       "slug": "receiving-reject",
@@ -1528,6 +1552,14 @@
       "atualizada_em": null
     },
     {
+      "slug": "relatorios-agendados-enviar",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-09T18:42Z"
+    },
+    {
       "slug": "release-stock",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
@@ -1539,9 +1571,9 @@
       "slug": "reorder-check",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
-      "verify_jwt": false,
-      "versao": 23,
-      "atualizada_em": "2026-11-26T05:00Z"
+      "verify_jwt": true,
+      "versao": 25,
+      "atualizada_em": "2026-12-07T00:32Z"
     },
     {
       "slug": "reorder-suggestions",
@@ -1561,11 +1593,11 @@
     },
     {
       "slug": "report-daily",
-      "decisao": "nao-publicada",
-      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-12-04T23:16Z"
     },
     {
       "slug": "report-export-excel",
@@ -1668,8 +1700,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:41Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "reserve-stock",
@@ -1692,8 +1724,8 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 16,
-      "atualizada_em": "2026-11-26T05:00Z"
+      "versao": 18,
+      "atualizada_em": "2026-12-07T04:01Z"
     },
     {
       "slug": "scan-barcode",
@@ -1708,8 +1740,8 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 17,
-      "atualizada_em": "2026-11-26T11:45Z"
+      "versao": 19,
+      "atualizada_em": "2026-12-04T22:43Z"
     },
     {
       "slug": "schedule-task",
@@ -1788,8 +1820,8 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 17,
-      "atualizada_em": "2026-11-26T11:45Z"
+      "versao": 19,
+      "atualizada_em": "2026-12-04T22:44Z"
     },
     {
       "slug": "send-push",
@@ -1836,8 +1868,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:41Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "shipping-pod",
@@ -1876,16 +1908,16 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 21,
-      "atualizada_em": "2026-11-26T05:00Z"
+      "versao": 22,
+      "atualizada_em": "2026-12-04T18:42Z"
     },
     {
       "slug": "stock-movement",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:41Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:54Z"
     },
     {
       "slug": "stripe-webhook",
@@ -1924,8 +1956,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:41Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "upload-file",
@@ -1940,8 +1972,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:41Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "upload-multiple",
@@ -2004,16 +2036,16 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:41Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "wave-release",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 2,
-      "atualizada_em": "2026-11-28T22:41Z"
+      "versao": 3,
+      "atualizada_em": "2026-12-04T18:51Z"
     },
     {
       "slug": "wave-split",
@@ -2028,32 +2060,32 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": false,
-      "versao": 16,
-      "atualizada_em": "2026-11-26T11:45Z"
+      "versao": 17,
+      "atualizada_em": "2026-12-04T18:42Z"
     },
     {
       "slug": "webauthn-auth-verify",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": false,
-      "versao": 16,
-      "atualizada_em": "2026-11-26T11:45Z"
+      "versao": 17,
+      "atualizada_em": "2026-12-04T18:42Z"
     },
     {
       "slug": "webauthn-register-options",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 16,
-      "atualizada_em": "2026-11-26T11:45Z"
+      "versao": 17,
+      "atualizada_em": "2026-12-04T18:42Z"
     },
     {
       "slug": "webauthn-register-verify",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 16,
-      "atualizada_em": "2026-11-26T11:45Z"
+      "versao": 17,
+      "atualizada_em": "2026-12-04T18:42Z"
     },
     {
       "slug": "webhook-handler",
