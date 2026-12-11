@@ -448,4 +448,100 @@ export const shippingService = {
 
     await sincronizarEntregasRealizadas(romaneioId);
   },
+  async adicionarItemRomaneio(romaneioId: string, item: RomaneioItemInput): Promise<RomaneioItemRow> {
+    RomaneioItemInputSchema.parse(item);
+
+    const { data: rom, error: fetchErr } = await supabase
+      .from("romaneios")
+      .select("status, total_entregas, total_volumes, total_peso_kg")
+      .eq("id", romaneioId)
+      .single();
+
+    if (fetchErr || !rom) throw new Error("Romaneio nao encontrado");
+    if (rom.status !== "rascunho")
+      throw new Error("So e possivel adicionar itens em romaneios no estado rascunho");
+
+    const { count } = await supabase
+      .from("romaneio_itens")
+      .select("*", { count: "exact", head: true })
+      .eq("romaneio_id", romaneioId);
+
+    const { data, error } = await supabase
+      .from("romaneio_itens")
+      .insert({
+        romaneio_id: romaneioId,
+        cliente: item.cliente,
+        endereco_entrega: item.endereco_entrega,
+        telefone_cliente: item.telefone_cliente || null,
+        quantidade: item.quantidade,
+        peso_kg: item.peso_kg ?? null,
+        nf_saida: item.nf_saida || null,
+        observacoes: item.observacoes || null,
+        ordem_entrega: (count ?? 0) + 1,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      logger.error("Erro ao adicionar item ao romaneio", error, { romaneioId });
+      throw error;
+    }
+
+    await supabase
+      .from("romaneios")
+      .update({
+        total_entregas: (rom.total_entregas ?? 0) + 1,
+        total_volumes: (rom.total_volumes ?? 0) + (item.quantidade || 0),
+        total_peso_kg: parseFloat(
+          ((rom.total_peso_kg ?? 0) + (item.peso_kg || 0)).toFixed(3)
+        ),
+      })
+      .eq("id", romaneioId);
+
+    return data as RomaneioItemRow;
+  },
+
+  async removerItemRomaneio(romaneioId: string, itemId: string): Promise<void> {
+    const { data: rom, error: fetchErr } = await supabase
+      .from("romaneios")
+      .select("status, total_entregas, total_volumes, total_peso_kg")
+      .eq("id", romaneioId)
+      .single();
+
+    if (fetchErr || !rom) throw new Error("Romaneio nao encontrado");
+    if (rom.status !== "rascunho")
+      throw new Error("So e possivel remover itens de romaneios no estado rascunho");
+
+    const { data: itemRow } = await supabase
+      .from("romaneio_itens")
+      .select("quantidade, peso_kg")
+      .eq("id", itemId)
+      .single();
+
+    const { error } = await supabase
+      .from("romaneio_itens")
+      .delete()
+      .eq("id", itemId)
+      .eq("romaneio_id", romaneioId);
+
+    if (error) {
+      logger.error("Erro ao remover item do romaneio", error, { romaneioId, itemId });
+      throw error;
+    }
+
+    if (itemRow) {
+      await supabase
+        .from("romaneios")
+        .update({
+          total_entregas: Math.max(0, (rom.total_entregas ?? 0) - 1),
+          total_volumes: Math.max(0, (rom.total_volumes ?? 0) - (itemRow.quantidade || 0)),
+          total_peso_kg: parseFloat(
+            Math.max(0, (rom.total_peso_kg ?? 0) - (itemRow.peso_kg || 0)).toFixed(3)
+          ),
+        })
+        .eq("id", romaneioId);
+    }
+  },
+
+
 };

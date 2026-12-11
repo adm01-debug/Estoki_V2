@@ -10,7 +10,7 @@ import type {
   StatusRomaneio,
   StatusEntrega,
 } from "../types";
-export type { Romaneio, RomaneioInput, StatusRomaneio, StatusEntrega };
+export type { Romaneio, RomaneioInput, RomaneioItemInput, StatusRomaneio, StatusEntrega };
 
 export function useRomaneios(options?: { enableRealtime?: boolean }) {
   const queryClient = useQueryClient();
@@ -108,6 +108,33 @@ export function useRomaneios(options?: { enableRealtime?: boolean }) {
     },
   });
 
+
+  const adicionarItemMutation = useMutation({
+    mutationFn: async ({ romaneioId, item }: { romaneioId: string; item: RomaneioItemInput }) => {
+      return shippingService.adicionarItemRomaneio(romaneioId, item);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["romaneios"] });
+      toast.success("Item adicionado ao romaneio!");
+    },
+    onError: (err: Error) => {
+      toast.error(Erro ao adicionar item: );
+    },
+  });
+
+  const removerItemMutation = useMutation({
+    mutationFn: async ({ romaneioId, itemId }: { romaneioId: string; itemId: string }) => {
+      return shippingService.removerItemRomaneio(romaneioId, itemId);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["romaneios"] });
+      toast.success("Item removido do romaneio!");
+    },
+    onError: (err: Error) => {
+      toast.error(Erro ao remover item: );
+    },
+  });
+
   return {
     romaneios,
     isLoading,
@@ -144,5 +171,9 @@ export function useRomaneios(options?: { enableRealtime?: boolean }) {
         toast.error(message);
       }
     },
+    adicionarItemRomaneio: (romaneioId: string, item: RomaneioItemInput) =>
+      adicionarItemMutation.mutateAsync({ romaneioId, item }),
+    removerItemRomaneio: (romaneioId: string, itemId: string) =>
+      removerItemMutation.mutateAsync({ romaneioId, itemId }),
   };
 }

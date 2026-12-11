@@ -118,6 +118,8 @@ export default function RomaneiosPage() {
     confirmandoRomaneioId,
     cancelarRomaneio,
     registrarEntrega,
+    adicionarItemRomaneio,
+    removerItemRomaneio,
     error,
     refetch,
     criandoRomaneio,
@@ -808,6 +810,8 @@ export default function RomaneiosPage() {
           romaneio={romaneioSelecionado}
           onClose={() => setRomaneioSelecionadoId(null)}
           onFinalizarEntrega={(rid, iid, status) => registrarEntrega(rid, iid, status)}
+          onAdicionarItem={(rid, item) => adicionarItemRomaneio(rid, item)}
+          onRemoverItem={(rid, iid) => removerItemRomaneio(rid, iid)}
         />
       </div>
     </AppLayout>
