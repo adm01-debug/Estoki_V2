@@ -38,18 +38,18 @@
 
 ## Riscos do audit (ESTADO_ATUAL.md, 16/08/2026) — reverificado
 
-| #    | Risco (audit)                   | Estado real (20/11/2026)      | Veredito               |
-| ---- | ------------------------------- | ----------------------------- | ---------------------- |
-| 🔴1  | Migrations sem controle (42P01) | schema_migrations existe      | RESOLVIDO              |
-| 🔴2  | 52 fns p/ tabelas inexistentes  | 20 deployadas + 0 refs no app | CONFIRMADO (gap morto) |
-| 🔴3  | Cron sem trigger manual         | 0 crons ativos                | MUDOU (sem automação)  |
-| 🔴4  | CI quebrado (0/8)               | CI verde (8/8 hoje)           | RESOLVIDO              |
-| 🟠5  | Coverage gate falso             | thresholds 6/8/5/6 reais (corrigido 11/12/2026)      | CONFIRMADO (baixo)     |
-| 🟠6  | Docs defasadas                  | ESTADO_ATUAL.md 16/08         | CONFIRMADO             |
-| 🟠7  | Workflow morto github/          | diretório removido            | RESOLVIDO              |
-| 🟡8  | Páginas órfãs                   | 35 órfãs (não 24)             | CONFIRMADO             |
-| 🟡9  | Math.random/TODO/mock           | 47 + 11 + 10 em src/          | CONFIRMADO             |
-| 🟡10 | 10 tabelas sem consumidor       | 0 tabelas sem ref em código   | OBSOLETO               |
+| #    | Risco (audit)                   | Estado real (20/11/2026)                        | Veredito               |
+| ---- | ------------------------------- | ----------------------------------------------- | ---------------------- |
+| 🔴1  | Migrations sem controle (42P01) | schema_migrations existe                        | RESOLVIDO              |
+| 🔴2  | 52 fns p/ tabelas inexistentes  | 20 deployadas + 0 refs no app                   | CONFIRMADO (gap morto) |
+| 🔴3  | Cron sem trigger manual         | 0 crons ativos                                  | MUDOU (sem automação)  |
+| 🔴4  | CI quebrado (0/8)               | CI verde (8/8 hoje)                             | RESOLVIDO              |
+| 🟠5  | Coverage gate falso             | thresholds 6/8/5/6 reais (corrigido 11/12/2026) | CONFIRMADO (baixo)     |
+| 🟠6  | Docs defasadas                  | ESTADO_ATUAL.md 16/08                           | CONFIRMADO             |
+| 🟠7  | Workflow morto github/          | diretório removido                              | RESOLVIDO              |
+| 🟡8  | Páginas órfãs                   | 35 órfãs (não 24)                               | CONFIRMADO             |
+| 🟡9  | Math.random/TODO/mock           | 47 + 11 + 10 em src/                            | CONFIRMADO             |
+| 🟡10 | 10 tabelas sem consumidor       | 0 tabelas sem ref em código                     | OBSOLETO               |
 
 ## Decisões
 

@@ -108,7 +108,6 @@ export function useRomaneios(options?: { enableRealtime?: boolean }) {
     },
   });
 
-
   const adicionarItemMutation = useMutation({
     mutationFn: async ({ romaneioId, item }: { romaneioId: string; item: RomaneioItemInput }) => {
       return shippingService.adicionarItemRomaneio(romaneioId, item);
@@ -118,7 +117,7 @@ export function useRomaneios(options?: { enableRealtime?: boolean }) {
       toast.success("Item adicionado ao romaneio!");
     },
     onError: (err: Error) => {
-      toast.error(Erro ao adicionar item: );
+      toast.error(`Erro ao adicionar item: ${err.message}`);
     },
   });
 
@@ -131,7 +130,7 @@ export function useRomaneios(options?: { enableRealtime?: boolean }) {
       toast.success("Item removido do romaneio!");
     },
     onError: (err: Error) => {
-      toast.error(Erro ao remover item: );
+      toast.error(`Erro ao remover item: ${err.message}`);
     },
   });
 

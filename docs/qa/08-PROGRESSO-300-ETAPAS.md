@@ -31,7 +31,6 @@ Reverificado no código atual, etapa por etapa:
 
 Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica): **188 feitas · 7 parciais · 102 pendentes · 3 inválidas** de 303 linhas únicas de etapa — rodada 7 em 11/12/2026: 10 etapas marcadas [x] (081,160,162,164,165,166,167,168,170,194,195,196,197,199) — total 14 incluindo as 4 de rodada 6 já aplicadas. Saldo anterior (rodada 6): 178 feitas · 7 parciais · 112 pendentes · 3 inválidas.
 
-
 ## Auditoria rodada 15 (11/12/2026)
 
 **Saldo anterior:** 243 feitas, 47 pendentes, 7 parciais, 3 inválidas
@@ -47,7 +46,7 @@ Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica)
   - RPC concluir_triagem (migration 20261206235000_RB100_triagem_quantidades_e_grupos.sql:267-282) persiste ambos no UPDATE
 
 - **283** — Persistir amostra, método e critério de aceite no laudo
-  - evidência: eventos_triagem.amostragem (tipo jsonb) existe em produção (types.ts); 	riagemConclusao.ts:134-143 mapeia 	amanho, metodo, criterios, confirmada; concluir_triagem escreve com coalesce(p_amostragem, amostragem)
+  - evidência: eventos_triagem.amostragem (tipo jsonb) existe em produção (types.ts); riagemConclusao.ts:134-143 mapeia amanho, metodo, criterios, confirmada; concluir_triagem escreve com coalesce(p_amostragem, amostragem)
 
 **Saldo atualizado:** 246 feitas, 44 pendentes, 7 parciais, 3 inválidas
 
@@ -102,6 +101,7 @@ Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica)
 ## Auditoria de 11/12/2026d (main `ddc73530`) — 12 etapas confirmadas (rodada 4)
 
 12 etapas verificadas byte a byte no código real (HEAD `ddc73530`):
+
 - **063** `AGENTS.md:128-131` tem "247 funções com index.ts", "16 declaram verify_jwt = false", medido 10/12/2026 ✅
 - **074** `src/routes/wmsRoutes.tsx:52` e `src/routes/featureRoutes.tsx:51` têm `RoleRoute` com comentário "etapa 074" ✅
 - **084** `vercel.json:8-21` tem X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, CSP frame-ancestors ✅
@@ -192,6 +192,7 @@ Tracker deduplicado: linhas concatenadas separadas, duplicatas colapsadas (303 l
 **Etapa 214** — `usePutaway.ts:90-148`: movimenta `estoque_posicao` (origem e destino) e grava em `rastreamento_historico` ao concluir armazenagem.
 
 **Gaps reais confirmados (não resolvidos nesta sessão, bloqueados por regra 8 ou pendência do dono):**
+
 - Etapa 066: 11 funções `auth-*` existem em `supabase/functions/` mas nenhuma é invocada pelo frontend via `supabase.functions.invoke`; podem ser chamadas via HTTP direto ou serem legados sem chamador.
 - Etapa 072: Auth Hook `custom_access_token` que emite `tenant_id` no JWT — nenhuma migration encontrada.
 - Etapa 100: tela `/2fa` e rota existem; `useMFA.ts` e `MFAVerify.tsx` existem; mas `AuthContext.tsx` e `Auth.tsx` não redirecionam automaticamente para `/2fa` após login quando MFA está habilitado.
@@ -240,7 +241,6 @@ marcado.
   mantém `tenant_id IS NULL OR ...` de propósito documentado no cabeçalho do arquivo (linha legada continua
   visível); mudar isso é decisão de produto, não correção.
 
-
 ## Auditoria rodada 14 — 11/12/2026 (main `bb61a63f`)
 
 **17 etapas confirmadas [x] no codigo HEAD atual** (verificadas arquivo:linha antes de marcar):
@@ -264,7 +264,6 @@ marcado.
 - **281** ✅ — `src/features/quality/pages/FormularioTriagem.tsx:351-365` chama `avaliarAmostragem` e retorna sem aprovar quando resultado e `rejeitado`.
 
 **Saldo pos-rodada 14: 243 feitas · 7 parciais · 47 pendentes · 3 invalidas**
-
 
 ## Onda 1 — Segurança e risco de perda de dado
 
@@ -596,15 +595,10 @@ marcado.
 
 - (vazio)
 
-
-
-
-
-
-
 ## Rodada 13 — 12/12/2026 — 1 etapa
 
 ### Implementada
+
 - **198** tipo_evento corrigido em 2 funcoes:
   - `receiving-putaway/index.ts:136`: `"entrada"` -> `"armazenamento"` (valor correto do enum para putaway; "entrada" nao existe no enum `tipo_evento_rastreamento`)
   - `stock-movement/index.ts:90`: `"entrada"/"saida"` -> `"recebimento_nf"/"separacao"` (valores que o RPC `move_stock` reconhece para atualizar o saldo do lote corretamente)
@@ -615,6 +609,7 @@ marcado.
 ## Rodada 12 — 12/12/2026 — 2 etapas
 
 ### Implementadas
+
 - **111** `admin-convidar-usuario/index.ts`: apos criar o usuario, busca o `tenant_id` do admin via `tenant_members` e faz `upsert` para o novo usuario no mesmo tenant — handle_new_user nao insere em tenant_members, entao sem isso o usuario ficaria sem tenant
 - **099** `src/services/auditService.ts`: removidos `ip_address?: string` e `user_agent?: string` do tipo `AuditLogEntry` — colunas existem na tabela audit_log mas o RPC log_audit_event nao as preenche (chegam sempre NULL); adicionado comentario documentando a decisao. Leitura direta em AuditoriaCriticaPage.tsx:124 nao e afetada
 
@@ -623,13 +618,16 @@ marcado.
 ## Rodada 11 — 12/12/2026 — 4 etapas
 
 ### Implementadas
+
 - **127** `cleanup-old-data/index.ts`: adicionado expurgo de `integration_logs` com retencao fixa de 90 dias (`cutoffIntegrationLogs`), separado do parametro `days` das outras tabelas; resposta inclui `integration_logs: N` no campo `cleaned`
 
 ### Confirmadas no codigo
+
 - **124** `scanner-ocr/index.ts`: limite de 8 MB com justificativa ("cobre NF com folga"), base64 em blocos (`TAMANHO_BLOCO = 3 * 8192`), timeout de 15s via `fetchExterno` - etapa original pedia 4MB mas comentario documenta a decisao de ampliar
 - **126** Todas as 6 integracoes gravam apenas metadados em `integration_logs` — cada uma tem comentario "Sem `data` e sem o corpo cru" antes do insert
 
 ### Correcao de documentacao
+
 - **280** AGENTS.md e github-ci.md atualizados: contagem corrigida de 11 para **12** bloqueantes; `edge-stub` (`steps["edge-stub"].outcome` em `qa.yml:214`) estava ausente da lista — bloqueia "casca de edge function" e nao estava documentado
 
 **Saldo pos-rodada 11:** 223 feitas · 7 parciais · 67 pendentes · 3 invalidas (de 303 linhas unicas)
@@ -637,10 +635,12 @@ marcado.
 ## Rodada 10 — 12/12/2026 — 3 etapas: 2 implementadas + 1 confirmada
 
 ### Implementadas
-- **097** Removidas 26 pastas-molde de `supabase/functions/` (batch-processor, bulk-*, cache-invalidate, cte-import, danfe-generate, data-migration, delete-file, download-file, expiration-check, export-*, generate-*, import-csv, integration-accounting/ecommerce/erp/marketplace, create-subscription) — todas com HTTP 404 em producao desde 25/11/2026 (manifesto `decisao-edges.json`)
+
+- **097** Removidas 26 pastas-molde de `supabase/functions/` (batch-processor, bulk-_, cache-invalidate, cte-import, danfe-generate, data-migration, delete-file, download-file, expiration-check, export-_, generate-*, import-csv, integration-accounting/ecommerce/erp/marketplace, create-subscription) — todas com HTTP 404 em producao desde 25/11/2026 (manifesto `decisao-edges.json`)
 - **171** `alert-monitor/index.ts` reescrito: verifica `integration_logs` por `reorder-check` e `stock-alert` com `status=success` nas ultimas 26h; cria alerta `tipo=monitor_cron / severidade=critical` em `alertas_historico` se ultrapassado; aceita sessao autenticada ou `x-cron-secret`
 
 ### Confirmada
+
 - **169** `useCurvaABC.ts` usa `peso_unitario` (coluna existente) calculado localmente — colunas inexistentes ja foram removidas em sessao anterior; comentario em linha 90-92 documenta a decisao de design
 
 **Saldo pos-rodada 10:** 220 feitas · 7 parciais · 70 pendentes · 3 invalidas (de 303 linhas unicas)
@@ -648,20 +648,22 @@ marcado.
 ## Rodada 9 — 12/12/2026 — 10 etapas confirmadas + 1 gap implementado
 
 ### Confirmadas no codigo (sem implementacao nova)
+
 - **070** FilialSwitcher e TenantSwitcher presentes em Header.tsx:129-130
-- **105** exigirSessaoOuCron checa x-cron-secret em 
-eorder-check e stock-alert (alternativa valida a verify_jwt)
+- **105** exigirSessaoOuCron checa x-cron-secret em
+  eorder-check e stock-alert (alternativa valida a verify_jwt)
 - **108** useTarefas.ts:31 filtra .eq("warehouse_id", filialAtual)
 - **110** TenantProvider montado em AppProviders.tsx:59; TenantSwitcher e FilialSwitcher no header
 - **239** statusPorItem deriva status do comprovante em shippingService.ts
-- **240** 
-egistrarEntrega existe e e chamada em shippingService.ts
+- **240**
+  egistrarEntrega existe e e chamada em shippingService.ts
 - **241** handleAddItem existe em Romaneios.tsx
 - **252** tualizarStatus confirma gravacao e joga erro adequadamente
 - **297** ConfiguracoesPage usa carregarConfiguracoes/salvarConfiguracoes com system_settings (backend real, sem mock)
 
 ### Gap implementado
-- **230** supabase adicionado a devDependencies do package.json com versao fixa 3.6.0; 	ipos-supabase.yml atualizado de @latest para @3.6.0
+
+- **230** supabase adicionado a devDependencies do package.json com versao fixa 3.6.0; ipos-supabase.yml atualizado de @latest para @3.6.0
 
 **Saldo pos-rodada 9:** 217 feitas · 7 parciais · 73 pendentes · 3 invalidas (de 303 linhas unicas)
 
