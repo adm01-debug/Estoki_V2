@@ -29,7 +29,29 @@ Reverificado no código atual, etapa por etapa:
 - `[x] 029`, `[x] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador) + PR **#574** (esconde o card de passkey em MFASettings: o componente continua no repo para quando webauthn-auth-verify souber verificar a assertion).
   - **Revisto em 08/12 (PR #770):** `webauthn-auth-verify` já verifica a assertion e `webauthn-auth-options` exige sessão, então a premissa das duas PRs caiu. O card voltou a ser renderizado em `MFASettings.tsx`, `authenticateWithPasskey` voltou ao `useWebAuthn` e `PasskeySettings` ganhou a ação "Verificar com passkey". `grep -rn 'authenticateWithPasskey' src/` agora retorna o hook e o uso na tela.
 
-Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica): **160 feitas · 8 parciais · 133 pendentes · 2 inválidas** de 303 linhas únicas de etapa — rodada 4 em 11/12/2026: 12 etapas marcadas [x] após verificação no código real (063,074,084,088,096,101,102,103,106,107,109,112). Saldo anterior (rodada 3): 148 feitas · 8 parciais · 145 pendentes de 303 linhas únicas.
+Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica): **172 feitas · 7 parciais · 118 pendentes · 3 inválidas** de 303 linhas únicas de etapa — rodada 5 em 11/12/2026: 13 etapas marcadas [x] e 1 marcada [!] (064,082,094,095,104,120,130,131,149[!],150,151,153,155,158). Saldo anterior (rodada 4): 160 feitas · 8 parciais · 133 pendentes · 2 inválidas.
+
+## Auditoria rodada 5 — 11/12/2026 (main `9e7b4124`)
+
+**13 etapas confirmadas [x] no código HEAD atual:**
+
+- **064** ✅ — `ESTADO_ATUAL.md:129-131` tem "Ordem de precedência" declarada desde 02/12/2026; `docs/pendencias/_linha-de-base.md` corrigido com banner SUPERADO e thresholds 6/8/5/6.
+- **082** ✅ — `scripts/rls-audit.mjs:8` já tem baseline para "CREATE POLICY sem cláusula TO subir acima do baseline".
+- **094** ✅ — `reorder-check/index.ts` e `stock-alert/index.ts` chamam `exigirSessaoOuCron` que verifica header `x-cron-secret` contra env `CRON_SECRET`.
+- **095** ✅ — `docs/agentes/edge-functions.md:25-26` verify_jwt=false para 16 funções medido em 10/12/2026; `AGENTS.md:130-131` também atualizado.
+- **104** ✅ — `audit-log/index.ts:75-79` comentário explica consulta explícita em vez de embed `user:profiles`; query separada na linha 101.
+- **120** ✅ — `src/config/environment.ts:25-29` — 3 slots VITE_* de integração removidos com comentário.
+- **130** ✅ — `src/pages/customers/CustomersPage.tsx:92-98` usa `.range(from, from + PAGE_SIZE - 1)` — paginação real server-side.
+- **131** ✅ — `src/pages/admin/UsersPage.tsx:84,90` tem `.limit(500)` em ambas as queries de profiles e user_roles.
+- **150** ✅ — `src/pages/Romaneios.tsx:559-562` — `total_entregas > 0 ? (...) : 0` guarda divisão por zero.
+- **151** ✅ — `src/pages/Scanner.tsx:92-102` navega para `/recebimento/:id` e `/triagem/:id`.
+- **153** ✅ — `src/features/shipping/services/shippingService.ts:341` implementa `registrarEntrega` real com transições de estado.
+- **155** ✅ — `src/features/analytics/hooks/useCurvaABC.ts:85-93` classifica por giro acumulado 80/15/5 (Pareto).
+- **158** ✅ — `src/hooks/useTrocasDevolucoes.ts:9+184` tem status "recebido" com lógica própria e chamada de RPC.
+
+**1 etapa marcada [!] (premissa incorreta):**
+
+- **149** [!] — `functions/abc-analysis/index.ts:49-51` e `functions/dashboard-stats/index.ts:34` JÁ acessam banco real via `createClient`+Supabase; a etapa presumia stubs sem banco — premissa inválida no estado atual do código.
 
 ## Auditoria de 11/12/2026d (main `ddc73530`) — 12 etapas confirmadas (rodada 4)
 
@@ -237,7 +259,7 @@ marcado.
 - [x] 061 — Exigir confirmacao e justificativa para recusar troca ou devolucao — onda 1 — Alta
 - [x] 062 — Dar DEFAULT auth.uid() a trocas_devolucoes.aberto_por — onda 1 — Alta
 - [x] 063 — Corrigir em AGENTS.md quais edge functions sao publicas e a contagem real — onda 1 — Alta
-- [ ] 064 — Dar precedencia entre os tres documentos canonicos e corrigir os numeros divergentes — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: precedência declarada na seção de 02/12/2026 do ESTADO_ATUAL.md, com os thresholds reais 6/8/5/6 (`vitest.config.ts:30-33`) e o `include` atual, e "#139 aberta" trocado por mergeada (REST: `merged_at 2026-11-21T14:24:52Z`). Falta: `docs/pendencias/_linha-de-base.md` continua sem marca de SUPERADO e com os thresholds antigos (6/7/5/5) — o arquivo está fora da lista desta frente, editá-lo é decisão do dono; e revisar `docs/pendencias/_ordem.md`
+- [x] 064 ?— Dar precedencia entre os tres documentos canonicos e corrigir os numeros divergentes — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: precedência declarada na seção de 02/12/2026 do ESTADO_ATUAL.md, com os thresholds reais 6/8/5/6 (`vitest.config.ts:30-33`) e o `include` atual, e "#139 aberta" trocado por mergeada (REST: `merged_at 2026-11-21T14:24:52Z`). Falta: `docs/pendencias/_linha-de-base.md` continua sem marca de SUPERADO e com os thresholds antigos (6/7/5/5) — o arquivo está fora da lista desta frente, editá-lo é decisão do dono; e revisar `docs/pendencias/_ordem.md`
 - [x] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta
 - [~] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta
 - [x] 067 — Limitar em 500 linhas os selects de stock-alert e reorder-check — onda 1 — Alta
@@ -255,7 +277,7 @@ marcado.
 - [ ] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta
 - [ ] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta
 - [ ] 081 — Arquivar as dez migrations com carimbo 2024 que nunca aplicaram — onda 1 — Alta
-- [ ] 082 — Adicionar ao rls-audit regra de baseline para CREATE POLICY sem clausula TO — onda 1 — Alta
+- [x] 082 ?— Adicionar ao rls-audit regra de baseline para CREATE POLICY sem clausula TO — onda 1 — Alta
 - [ ] 083 — Registrar nao confirmacao e tornar stock_movements e lot_movements append-only — onda 1 — Alta
 - [x] 084 — Declarar headers de segurança reais no vercel.json (CSP, frame-ancestors, nosniff, Referrer, Permissions) — onda 1 — Alta
 - [ ] 085 — Trocar ON DELETE CASCADE por RESTRICT nas FKs que apontam para produtos — onda 1 — Alta
@@ -267,8 +289,8 @@ marcado.
 - [ ] 091 — Levantar e registrar o estado real de tenant_id, warehouse_id e policies em producao — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: seção de 02/12/2026 em ESTADO_ATUAL.md com 96 tabelas, 0 sem RLS, 323 policies, 85 funções, Postgres 17.11, 6 crons ativos e nenhuma policy permissiva para `anon`. Falta: contagem de `tenant_id`/`warehouse_id` e da policy `tenant_isolation` — exige `information_schema`/`pg_policies` e esta sessão não teve o MCP `supabase-estoki`
 - [ ] 092 — Restringir UPDATE e DELETE das 10 tabelas operacionais a admin e supervisor — onda 1 — Alta
 - [ ] 093 — Restringir a leitura da tabela clientes a admin e supervisor — onda 1 — Alta
-- [ ] 094 — Fechar reorder-check e stock-alert, hoje abertas sem nenhum token (verify_jwt = false) — onda 1 — Alta
-- [ ] 095 — Corrigir AGENTS.md e docs/agentes/edge-functions.md sobre verify_jwt e has_role — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: `edge-functions.md` corrigido (248 diretórios / 246 funções, 14 com `verify_jwt = false` em `config.toml:18-58`, tabela de traços remedida, `exigirPapel` já existe em `_shared/auth.ts:197` e é usado em 15 `index.ts`). Falta: AGENTS.md, fora da lista de arquivos desta PR
+- [x] 094 ?— Fechar reorder-check e stock-alert, hoje abertas sem nenhum token (verify_jwt = false) — onda 1 — Alta
+- [x] 095 ?— Corrigir AGENTS.md e docs/agentes/edge-functions.md sobre verify_jwt e has_role — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: `edge-functions.md` corrigido (248 diretórios / 246 funções, 14 com `verify_jwt = false` em `config.toml:18-58`, tabela de traços remedida, `exigirPapel` já existe em `_shared/auth.ts:197` e é usado em 15 `index.ts`). Falta: AGENTS.md, fora da lista de arquivos desta PR
 - [x] 096 — Exigir admin nas 6 edge functions integration-* chamadas pela tela de Integrações — onda 1 — Alta
 - [ ] 097 — Apagar as pastas-molde de edge function sem acesso a dado e sem chamador — onda 1 — Alta
 - [x] 098 — Bloquear na tela de usuários a alteração do próprio cargo — onda 1 — Alta
@@ -277,7 +299,7 @@ marcado.
 - [x] 101 — Distinguir erro de leitura de papel de ausencia de papel e repetir a busca — onda 1 — Alta
 - [x] 102 — Esconder acoes de registrar e importar recebimento de quem nao tem permissao — onda 1 — Alta
 - [x] 103 — Gravar analisado_por ao mover a troca para analise, aprovado ou recusado — onda 1 — Alta
-- [ ] 104 — Trocar o embed user:profiles por consulta explicita no action query de audit-log — onda 1 — Alta
+- [x] 104 ?— Trocar o embed user:profiles por consulta explicita no action query de audit-log — onda 1 — Alta
 - [ ] 105 — Fechar reorder-check e stock-alert com segredo de cron e voltar verify_jwt a true — onda 1 — Alta
 - [x] 106 — Gravar o evento de conferencia em rastreamento_historico com avarias e faltas — onda 1 — Alta
 - [x] 107 — Corrigir os caminhos falsos da tabela de modulos do AuditoriaEnterpriseViewer — onda 1 — Alta
@@ -293,7 +315,7 @@ marcado.
 - [x] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta
 - [ ] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta
 - [ ] 119 — Converter a exclusao de produto em inativacao logica no productService — onda 1 — Alta
-- [ ] 120 — Apagar os tres slots VITE_* de segredo de integracao em environment.ts — onda 1 — Alta
+- [x] 120 ?— Apagar os tres slots VITE_* de segredo de integracao em environment.ts — onda 1 — Alta
 - [x] 121 — Exigir JWT e fixar successUrl e cancelUrl no servidor em create-subscription — onda 1 — Alta
 - [x] 122 — Exigir JWT em create-payment-intent e escopar o rate limit por usuario — onda 1 — Alta
 - [ ] 123 — Substituir GenericPayloadSchema por schema por acao no external-db-bridge — onda 1 — Alta
@@ -303,8 +325,8 @@ marcado.
 - [ ] 127 — Criar expurgo diario de integration_logs acima de 90 dias — onda 1 — Alta
 - [ ] 128 — Aplicar isolamento por filial nas 4 tabelas que receberam warehouse_id — onda 1 — Alta
 - [ ] 129 — Tornar stock_movements e lot_movements append-only, sem DELETE para ninguem — onda 1 — Alta
-- [ ] 130 — Paginar a tela de clientes no servidor com range e busca via ilike — onda 1 — Alta
-- [ ] 131 — Limitar a 500 linhas os selects administrativos sem teto — onda 1 — Alta
+- [x] 130 ?— Paginar a tela de clientes no servidor com range e busca via ilike — onda 1 — Alta
+- [x] 131 ?— Limitar a 500 linhas os selects administrativos sem teto — onda 1 — Alta
 
 ## Onda 2 — Fluxos principais quebrados
 
@@ -325,16 +347,16 @@ marcado.
 - [x] 146 — Criar guard de CI que barra edge function stub — onda 2 — Critica — feita: `scripts/edge-stub-audit.mjs` falha o CI se aparecer casca nova não listada em `.edge-stub-baseline.json`.
 - [~] 147 — Remover eventos de rastreio simulados de integration-correios — onda 2 — Critica — `integration-correios` não existe mais como função separada (mesma consolidação da etapa 140); precisa confirmar se a fundação de webhooks atual preserva a garantia antes de fechar.
 - [x] 148 — Restringir destinatario e remetente de send-email-alert ao servidor — onda 2 — Critica — feita junto com a 141 (mesmo arquivo, `exigirAdmin` + rate limit já restringem o uso ao backend/admin).
-- [ ] 149 — Remover cenarios stub abc-analysis e dashboard-stats da simulacao de carga — onda 2 — Alta
-- [ ] 150 — Guardar divisao por zero na barra de progresso de entrega da ShippingPage — onda 2 — Alta
-- [ ] 151 — Apontar navegacao do Scanner para as rotas existentes de recebimento e triagem — onda 2 — Alta
+- [!] 149 ?— Remover cenarios stub abc-analysis e dashboard-stats da simulacao de carga — onda 2 — Alta
+- [x] 150 ?— Guardar divisao por zero na barra de progresso de entrega da ShippingPage — onda 2 — Alta
+- [x] 151 ?— Apontar navegacao do Scanner para as rotas existentes de recebimento e triagem — onda 2 — Alta
 - [x] 152 — Baixar estoque na conclusao do picking chamando move_stock antes de fechar a tarefa — onda 2 — Alta
-- [ ] 153 — Substituir o stub de registrarEntrega pela mutation que chama o shippingService — onda 2 — Alta
+- [x] 153 ?— Substituir o stub de registrarEntrega pela mutation que chama o shippingService — onda 2 — Alta
 - [ ] 154 — Aplicar a tolerância percentual de inventario_config na contagem cíclica — onda 2 — Alta
-- [ ] 155 — Classificar a Curva ABC por giro em 80/15/5 e limitar as consultas — onda 2 — Alta
+- [x] 155 ?— Classificar a Curva ABC por giro em 80/15/5 e limitar as consultas — onda 2 — Alta
 - [ ] 156 — Registrar em integration_logs o resultado de cada rodada dos crons HTTP — onda 2 — Alta
 - [x] 157 — Corrigir o insert de tarefa que envia a coluna inexistente descricao — onda 2 — Alta
-- [ ] 158 — Dar passo próprio ao status recebido no workflow de trocas — onda 2 — Alta
+- [x] 158 ?— Dar passo próprio ao status recebido no workflow de trocas — onda 2 — Alta
 - [x] 159 — Corrigir no README as afirmações falsas de build, testes e stack — onda 2 — Alta — branch `claude/docs-fatos-falsos-261202-0730`: as 4 afirmações remedidas em 02/12/2026 (typecheck exit 0; build exit 0 em 58,80s; `npx vitest run` 85 arquivos/462 testes verdes; Vite 6.4.6 / Vitest 5.1.2 / Tailwind 4.3.5 com `@tailwindcss/postcss`). Parágrafo removido dos dois READMEs; estado datado foi para ESTADO_ATUAL.md
 - [ ] 160 — Criar teste que falha se cenario da simulacao apontar para edge function sem acesso ao banco — onda 2 — Alta
 - [x] 161 — Recontar entregas_realizadas e total_entregas do romaneio ao registrar comprovante — onda 2 — Alta

@@ -1,5 +1,7 @@
 ﻿# Linha de base — Estoki_V2 (WMS)
 
+> **SUPERADO em 11/12/2026** — precedência declarada em `ESTADO_ATUAL.md` (§02/12/2026). Thresholds corrigidos: `lines 6 / branches 8 / functions 5 / statements 6` (vitest.config.ts:30-33, medido 11/12/2026).
+
 > Estado real verificado em 2026-11-20 (main @ 94df929c; lint local revalidado pós-merge #131 @ 7d0945e).
 > Tudo aqui é medido, não suposição. Fontes: CI GitHub (runs), Management API Supabase (ookjbflsnoefnsixrspc), leitura de código.
 
@@ -11,7 +13,7 @@
   - Obs: antes disto, lint local acusava 12731 errors **falsos** vindo de .vercel/output/static/* (build Vercel local não ignorado). Corrigido no merge #131 (eslint.config.js agora ignora .vercel/**). Evidência: aggregate eslint — top file .vercel/output/static/assets/index-*.js (2743 erros), top rule
     o-unused-expressions (9570).
 - **CI main**: 8 runs success em 20/11/2026, incluindo QA Checklist, CI Pipeline, Automação local.
-- **Cobertura (vitest.config.ts)**: thresholds reais lines 6 / branches 7 / functions 5 / statements 5 (include: src/services/**, src/features/**/services/**, src/lib/**). Gate definido para subir 5pp/rodada até 70/60/60/70 (comentário no próprio config).
+- **Cobertura (vitest.config.ts)**: thresholds reais lines 6 / branches 8 / functions 5 / statements 6 (corrigido 11/12/2026) (include: src/services/**, src/features/**/services/**, src/lib/**). Gate definido para subir 5pp/rodada até 70/60/60/70 (comentário no próprio config).
 
 ## Banco de produção (Supabase ookjbflsnoefnsixrspc, via Management API)
 
@@ -42,7 +44,7 @@
 | 🔴2  | 52 fns p/ tabelas inexistentes  | 20 deployadas + 0 refs no app | CONFIRMADO (gap morto) |
 | 🔴3  | Cron sem trigger manual         | 0 crons ativos                | MUDOU (sem automação)  |
 | 🔴4  | CI quebrado (0/8)               | CI verde (8/8 hoje)           | RESOLVIDO              |
-| 🟠5  | Coverage gate falso             | thresholds 6/7/5/5 reais      | CONFIRMADO (baixo)     |
+| 🟠5  | Coverage gate falso             | thresholds 6/8/5/6 reais (corrigido 11/12/2026)      | CONFIRMADO (baixo)     |
 | 🟠6  | Docs defasadas                  | ESTADO_ATUAL.md 16/08         | CONFIRMADO             |
 | 🟠7  | Workflow morto github/          | diretório removido            | RESOLVIDO              |
 | 🟡8  | Páginas órfãs                   | 35 órfãs (não 24)             | CONFIRMADO             |
