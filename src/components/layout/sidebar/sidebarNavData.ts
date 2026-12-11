@@ -49,6 +49,7 @@ import {
   ClipboardCheck,
   ShoppingCart,
   Receipt,
+  Webhook,
   type LucideIcon,
 } from "lucide-react";
 import type { AppRole } from "@/services/authService";
@@ -328,6 +329,7 @@ export const sidebarAdminItems: NavItem[] = [
   { path: "/admin/auditoria-critica", icon: FileSearch, label: "Auditoria Crítica" },
   { path: "/admin/cobrancas", icon: Receipt, label: "Cobranças" },
   { path: "/admin/acesso-ip", icon: ShieldCheck, label: "Acesso por IP" },
+  { path: "/admin/webhook-events", icon: Webhook, label: "Eventos de Webhook" },
 ];
 
 export const sidebarUtilityItems: NavItem[] = [

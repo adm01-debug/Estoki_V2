@@ -447,6 +447,28 @@
       "dadosVazio": "Sem dados adicionais."
     }
   },
+  "webhookEvents": {
+    "titulo": "Eventos de webhook",
+    "descricao": "Histórico dos eventos recebidos pelos webhooks, gravado pela borda e deduplicado por origem + identificador externo.",
+    "colunas": {
+      "dataHora": "Data/Hora",
+      "origem": "Origem",
+      "tipo": "Tipo",
+      "externalId": "ID externo",
+      "processado": "Processado"
+    },
+    "processado": {
+      "sim": "Sim",
+      "nao": "Pendente"
+    },
+    "contagem": "{{total}} eventos",
+    "pagina": "Página {{page}} de {{total}}",
+    "vazio": {
+      "titulo": "Nenhum evento de webhook ainda",
+      "descricao": "Os eventos aparecem aqui assim que a primeira entrega chegar."
+    },
+    "erro": "Não foi possível carregar os eventos de webhook."
+  },
   "acessoIp": {
     "titulo": "Acesso por IP",
     "descricao": "Lista de endereços IP (ou faixas CIDR) cadastrados como permitidos.",

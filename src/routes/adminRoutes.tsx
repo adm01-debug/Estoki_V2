@@ -8,6 +8,7 @@ const UsersPage = lazy(() => import("@/pages/admin/UsersPage"));
 const RolesPage = lazy(() => import("@/pages/admin/RolesPage"));
 const AdminSettingsPage = lazy(() => import("@/pages/admin/SettingsPage"));
 const AuditLogPage = lazy(() => import("@/pages/admin/AuditLogPage"));
+const WebhookEventsPage = lazy(() => import("@/pages/admin/WebhookEventsPage"));
 const IntegrationsPage = lazy(() => import("@/pages/admin/IntegrationsPage"));
 const AutomacoesPage = lazy(() => import("@/pages/admin/AutomacoesPage"));
 const AdminTelemetriaPage = lazy(() => import("@/pages/admin/AdminTelemetriaPage"));
@@ -131,6 +132,18 @@ export const adminRoutes = (
           <Suspense fallback={<RouteLoadingFallback type="table" />}>
             <ProtectedRoute allowedRoles={["admin"]}>
               <AuditLogPage />
+            </ProtectedRoute>
+          </Suspense>
+        </RouteErrorBoundary>
+      }
+    />
+    <Route
+      path="admin/webhook-events"
+      element={
+        <RouteErrorBoundary>
+          <Suspense fallback={<RouteLoadingFallback type="table" />}>
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <WebhookEventsPage />
             </ProtectedRoute>
           </Suspense>
         </RouteErrorBoundary>
