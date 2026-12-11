@@ -143,7 +143,16 @@ export function useTrocasDevolucoes() {
         .select()
         .single();
 
-      if (insertError) throw insertError;
+      // Etapa 292: o indice trocas_devolucoes_item_ativo_uidx barra a segunda devolucao ativa do
+      // mesmo item; sem esta traducao o operador veria o texto cru do Postgres.
+      if (insertError) {
+        if ((insertError as { code?: string }).code === "23505") {
+          throw new Error(
+            `Já existe ${input.tipo === "troca" ? "troca" : "devolução"} ativa para o pedido #${input.pedido} deste item.`
+          );
+        }
+        throw insertError;
+      }
 
       const novoRegistro = data as TrocaDevolucao;
       setRegistros((prev) => [novoRegistro, ...prev]);
