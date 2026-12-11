@@ -87,7 +87,9 @@ async function aplicarDelta(
       p_to_posicao_id: delta > 0 ? posicaoId : null,
       p_quantidade: Math.abs(delta),
       p_operador_id: null,
-      p_tipo_evento: delta > 0 ? "entrada" : "saida",
+      // Etapa 198: "entrada"/"saida" nao existem no enum tipo_evento_rastreamento.
+      // move_stock usa o valor para atualizar lotes (+/- quantidade).
+      p_tipo_evento: delta > 0 ? "recebimento_nf" : "separacao",
       p_descricao: "stock-movement",
     });
     if (error) throw error;
