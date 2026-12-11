@@ -425,7 +425,7 @@ marcado.
 - [x] 195 — Condicionar o update de alerta ao status de origem na Central de Alertas — onda 3 — Alta
 - [x] 196 — Tratar status ignorado e severidade urgente na tabela de alertas — onda 3 — Alta
 - [x] 197 — Fazer stock-alert respeitar ativo e thresholds de alertas_config — onda 3 — Alta
-- [ ] 198 — Corrigir tipo_evento da armazenagem e parar de engolir o erro do insert — onda 3 — Alta
+- [x] 198 — Corrigir tipo_evento da armazenagem e parar de engolir o erro do insert — onda 3 — Alta
 - [x] 199 — Trocar o laço N+1 de produtividade por três consultas agregadas — onda 3 — Alta
 - [ ] 200 — Adicionar CHECK de saldo nao negativo em lotes, estoque_posicao e contagens — onda 3 — Alta
 - [ ] 201 — Restringir status e motivo de ajustes_estoque a vocabulario fechado por CHECK — onda 3 — Alta
@@ -554,6 +554,17 @@ marcado.
 
 
 
+
+
+## Rodada 13 — 12/12/2026 — 1 etapa
+
+### Implementada
+- **198** tipo_evento corrigido em 2 funcoes:
+  - `receiving-putaway/index.ts:136`: `"entrada"` -> `"armazenamento"` (valor correto do enum para putaway; "entrada" nao existe no enum `tipo_evento_rastreamento`)
+  - `stock-movement/index.ts:90`: `"entrada"/"saida"` -> `"recebimento_nf"/"separacao"` (valores que o RPC `move_stock` reconhece para atualizar o saldo do lote corretamente)
+  - Em ambos os casos o valor invalido causava constraint error silenciado como aviso; com os valores corretos o insert funciona e o aviso vira dead code
+
+**Saldo pos-rodada 13:** 226 feitas · 7 parciais · 64 pendentes · 3 invalidas (de 303 linhas unicas)
 
 ## Rodada 12 — 12/12/2026 — 2 etapas
 

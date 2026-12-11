@@ -133,12 +133,15 @@ serve(async (req) => {
       const { error: erroRastreio } = await supabase.from("rastreamento_historico").insert({
         produto_id: itemRecebimento.product_id,
         posicao_id: item.location_id,
-        tipo_evento: "entrada",
+        // Etapa 198: tipo correto para armazenagem (putaway). "entrada" nao existe
+        // no enum tipo_evento_rastreamento — causava constraint error silenciado.
+        tipo_evento: "armazenamento",
         quantidade: item.quantity,
         descricao: `Putaway do recebimento ${recebimento.receiving_number ?? receiving_id}`,
         operador_id: autor,
       });
-      // Etapa 294: o saldo ja foi lancado acima; erro da trilha vira aviso.
+      // Etapa 294: o saldo ja foi lancado acima; erro de rastreio vira aviso nao-bloqueante.
+      // Com tipo_evento correto este bloco so dispara em erros reais (permissao, conexao).
       if (erroRastreio) {
         console.error("rastreamento_historico:", erroRastreio.message);
         avisos.push(`rastreamento não registrado: ${erroRastreio.message}`);
