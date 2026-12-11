@@ -397,7 +397,7 @@ marcado.
 ## Onda 7 — Experiência de uso e consistência
 
 - [ ] 297 — Retirar a tela de configuracoes do menu ate existir backend — onda 7 — Critica
-- [ ] 298 — Documentar as 31 funcoes com chamador e decidir por grupo o destino das 216 restantes — onda 7 — Critica — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: lista das **41** com chamador documentada em `edge-functions.md` (fonte `inventario/estado/edges.json`, 29/11/2026), com deploy e origem de cada chamador. Falta: a decisão por grupo de prefixo das 205 restantes — é do dono
+- [ ] 298 — Documentar as 31 funcoes com chamador e decidir por grupo o destino das 216 restantes — onda 7 — Critica — remedido em 10/12/2026 sobre as **100 publicadas**: **49 com chamador real** no app/workflows, **51 sem chamador** (8 delas so por `pg_cron`), **120 com fonte e sem deploy**, **7 publicas por design**. Tabela e recomendacao por grupo em `docs/agentes/edge-functions.md` (§ "O destino das 100 publicadas"). O manifesto `scripts/edge-functions/decisao-edges.json` foi regerado: `remover` e `revisar` estao **vazios**, nada a apagar. Falta: a decisao de negocio por grupo das 43 sem chamador que nao sao cron — e do dono
 - [x] 299 — Propagar falha ao marcar notificacao como lida e reverter o estado otimista — onda 7 — Alta
 
 ## Onda 8 — Higiene: código morto, CI, observabilidade

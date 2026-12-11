@@ -112,11 +112,19 @@ for (const slug of [...porSlug.keys()].sort()) {
 
 const jaEmitido = new Set(decisoes.map((d) => d.slug));
 
+// Funcoes que tem fonte no repo e nunca foram implantadas. Sem isto elas ficavam fora do
+// arquivo e cada agente recomecava a analise: sao 118 pastas, quase todas de dominio real
+// (NFe, contagem, picking, relatorios). "nao-publicada" nao e decisao de negocio, e o
+// estado medido: nada em producao, nada para o app chamar, nada para remover do repo.
+const semDeploy = new Set(banco.edge_functions?.no_repo_sem_deploy ?? []);
+
 // Preserva o historico: funcao que estava no arquivo e nao esta mais publicada
 // continua registrada como "removido" (prova ao vivo e HTTP 404 com a chave publica),
-// para o proximo agente nao recriar uma funcao que ja foi decidida.
+// para o proximo agente nao recriar uma funcao que ja foi decidida. Funcao com fonte no
+// repo entra como "nao-publicada" mais abaixo, nao como "removido": nada saiu de producao.
 for (const antiga of atual.funcoes) {
-  if (porSlug.has(antiga.slug) || jaEmitido.has(antiga.slug)) continue;
+  if (porSlug.has(antiga.slug) || jaEmitido.has(antiga.slug) || semDeploy.has(antiga.slug))
+    continue;
   decisoes.push({
     ...antiga,
     decisao: "removido",
@@ -128,15 +136,13 @@ for (const antiga of atual.funcoes) {
   jaEmitido.add(antiga.slug);
 }
 
-// Funcoes que tem fonte no repo e nunca foram implantadas. Sem isto elas ficavam fora do
-// arquivo e cada agente recomecava a analise: sao 118 pastas, quase todas de dominio real
-// (NFe, contagem, picking, relatorios). "nao-publicada" nao e decisao de negocio, e o
-// estado medido: nada em producao, nada para o app chamar, nada para remover do repo.
-const semDeploy = new Set(banco.edge_functions?.no_repo_sem_deploy ?? []);
+// Funcoes com fonte no repo e sem deploy entram como "nao-publicada" (ver semDeploy acima).
 for (const slug of semDeploy) {
   if (porSlug.has(slug) || jaEmitido.has(slug)) continue;
   const anterior = atual.funcoes.find((f) => f.slug === slug);
-  if (anterior && anterior.decisao === "removido") {
+  // "removido" com versao significa que ja esteve implantada e saiu de producao: e decisao
+  // de negocio e nao pode virar "nao-publicada". Sem versao, nunca saiu de producao.
+  if (anterior && anterior.decisao === "removido" && anterior.versao != null) {
     decisoes.push(anterior);
     jaEmitido.add(slug);
     continue;
