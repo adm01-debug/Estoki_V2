@@ -29,7 +29,7 @@ Reverificado no código atual, etapa por etapa:
 - `[x] 029`, `[x] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador) + PR **#574** (esconde o card de passkey em MFASettings: o componente continua no repo para quando webauthn-auth-verify souber verificar a assertion).
   - **Revisto em 08/12 (PR #770):** `webauthn-auth-verify` já verifica a assertion e `webauthn-auth-options` exige sessão, então a premissa das duas PRs caiu. O card voltou a ser renderizado em `MFASettings.tsx`, `authenticateWithPasskey` voltou ao `useWebAuthn` e `PasskeySettings` ganhou a ação "Verificar com passkey". `grep -rn 'authenticateWithPasskey' src/` agora retorna o hook e o uso na tela.
 
-Saldo: **0 em PR · 0 parciais · 244 pendentes** (as 4 etapas antes marcadas `[~]` — 042, 043, 048, 057 — foram conferidas em producao: policy `Operators can update own open triage`, trigger `user_roles_exige_admin`, `responsavel_id` gravado em criarRomaneio e `src/lib/erroPermissao.ts` publicados), contra 298 pendentes antes da auditoria.
+Saldo: **0 em PR · 0 parciais · 243 pendentes** (as 4 etapas antes marcadas `[~]` — 042, 043, 048, 057 — foram conferidas em producao: policy `Operators can update own open triage`, trigger `user_roles_exige_admin`, `responsavel_id` gravado em criarRomaneio e `src/lib/erroPermissao.ts` publicados; etapa 292 fechada na PR #869), contra 298 pendentes antes da auditoria.
 
 ## Auditoria de 08/12/2026 (main `be56f373`) — trabalho de outros agentes conferido no código
 
@@ -385,7 +385,7 @@ marcado.
 ## Onda 5 — Robustez: erros, estados, concorrência
 
 - [x] 291 — Resolver o codigo da posicao para UUID em registrarEntrada — onda 5 — Critica
-- [ ] 292 — Impedir devolucao duplicada do mesmo item com indice unico parcial — onda 5 — Critica
+- [x] 292 — Impedir devolucao duplicada do mesmo item com indice unico parcial — onda 5 — Critica — feita na PR #869 (mergeada em 11/12/2026, commit no título referencia "etapa 292" explicitamente): índice único parcial criado em `trocas_devolucoes`.
 - [x] 293 — Fazer cron-daily e cron-weekly reportarem falha de verdade — onda 5 — Critica
 - [x] 294 — Checar o erro das escritas nas 4 edge functions de maior risco — onda 5 — Critica
 
