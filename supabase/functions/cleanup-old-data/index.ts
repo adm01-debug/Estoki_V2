@@ -52,11 +52,27 @@ Deno.serve(async (req) => {
       .lt("created_at", cutoffDate.toISOString());
     if (erroNotifs) throw erroNotifs;
 
+    // Etapa 127: expurgo de integration_logs com retencao fixa de 90 dias.
+    // Prazo separado do parametro `days` (que e para alertas/notificacoes) porque
+    // logs de integracao tem obrigacao de rastreabilidade de 90 dias.
+    const cutoffIntegrationLogs = new Date();
+    cutoffIntegrationLogs.setDate(cutoffIntegrationLogs.getDate() - 90);
+    const { count: integrationLogsDeleted, error: erroIntegrationLogs } = await supabase
+      .from("integration_logs")
+      .delete({ count: "exact" })
+      .lt("created_at", cutoffIntegrationLogs.toISOString());
+    if (erroIntegrationLogs) throw erroIntegrationLogs;
+
     return new Response(
       JSON.stringify({
         success: true,
-        cleaned: { logs: logsDeleted || 0, notifications: notifsDeleted || 0 },
+        cleaned: {
+          logs: logsDeleted || 0,
+          notifications: notifsDeleted || 0,
+          integration_logs: integrationLogsDeleted || 0,
+        },
         cutoffDate: cutoffDate.toISOString(),
+        cutoffIntegrationLogs: cutoffIntegrationLogs.toISOString(),
       }),
       {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },

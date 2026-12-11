@@ -58,17 +58,17 @@ Além dos 19 arquivos em `.github/workflows/`, a API lista mais 2 workflows ativ
 PR. Somados aos 2 status da Vercel, "CI vermelha" na PR pode ser qualquer um deles: leia o nome do check
 antes de culpar o seu diff.
 
-`qa.yml` tem um passo final ("Falhar se qualquer verificação crítica quebrou", `qa.yml:202-217`, relido em
-10/12/2026 — número de linha já mudou algumas vezes, confira no arquivo antes de citar) que reavalia os
-outcomes. **Bloqueiam (11, lista em `AGENTS.md` seção "Qualidade e guardas"):**
+`qa.yml` tem um passo final ("Falhar se qualquer verificação crítica quebrou", `qa.yml:202-218`, relido em
+12/12/2026 — número de linha já mudou algumas vezes, confira no arquivo antes de citar) que reavalia os
+outcomes. **Bloqueiam (12, lista em `AGENTS.md` seção "Qualidade e guardas"):**
 `check-agents-integrity`, `lint`, `typecheck`, testes unitários, `build`, **`size-limit`**, `rls-audit`,
-`i18n:hardcoded`, `deno check`+`deno test` das edge functions, `dep-audit` e E2E smoke
+**`casca de edge function`** (`edge-stub`), `i18n:hardcoded`, `deno check`+`deno test` das edge functions, `dep-audit` e E2E smoke
 (`tests/e2e/routes-smoke.spec.ts`). `size-limit` tem `continue-on-error: true` no próprio step, mas o
 gate final lê `steps.size.outcome` (resultado real, não mascarado por `continue-on-error` — só
 `.conclusion` seria) — por isso bloqueia igual aos outros, apesar da aparência de "informativo". Esta
 seção já listou `i18n:hardcoded`/E2E smoke como informativos (errado, custou a reprovação da PR #509) e
 depois `size-limit` como informativo (também errado) — **não repita esse padrão**: confira o bloco
-`qa.yml:207-217` linha por linha antes de classificar um check.
+`qa.yml:207-218` linha por linha antes de classificar um check.
 
 **São informativos de verdade** (rodam, relatam, não entram no gate final): cobertura Zod, `i18n:check`,
 `migrations-todo-check`, `npm audit`.
