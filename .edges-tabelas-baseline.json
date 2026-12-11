@@ -1,8 +1,9 @@
 {
-  "total_referencias": 2,
-  "total_tabelas": 1,
-  "generatedAt": "2026-12-07T08:00:00.000Z",
+  "total_referencias": 3,
+  "total_tabelas": 2,
+  "generatedAt": "2026-12-11T11:05:00.000Z",
   "tabelas": {
-    "backups": ["backup-database", "merge-pdfs"]
+    "backups": ["backup-database", "merge-pdfs"],
+    "putaway_orders": ["generate-putaway-list"]
   }
 }
