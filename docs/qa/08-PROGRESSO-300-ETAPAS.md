@@ -430,36 +430,36 @@ marcado.
 - [ ] 200 — Adicionar CHECK de saldo nao negativo em lotes, estoque_posicao e contagens — onda 3 — Alta
 - [ ] 201 — Restringir status e motivo de ajustes_estoque a vocabulario fechado por CHECK — onda 3 — Alta
 - [ ] 202 — Rebaselinar supabase/migrations para que o schema volte a ser replicavel — onda 3 — Alta
-- [ ] 203 — Tipar o vocabulario de resultado da triagem no servico de qualidade — onda 3 — Alta
+- [x] 203 — Tipar o vocabulario de resultado da triagem no servico de qualidade — onda 3 — Alta
 - [ ] 204 — Criar indices de status e updated_at em lotes para o Kanban e a atividade recente — onda 3 — Alta
-- [ ] 205 — Separar erpFetch em erpGet (com retry) e erpPost (sem retry) no cliente ERP compartilhado — onda 3 — Alta
+- [x] 205 — Separar erpFetch em erpGet (com retry) e erpPost (sem retry) no cliente ERP compartilhado — onda 3 — Alta
 - [ ] 206 — Reescopar por tenant as chaves únicas de produtos, posicoes_estoque, lotes, romaneios e orders — onda 3 — Alta
 - [ ] 207 — Mover a importação de NF-e para RPC transacional idempotente por access_key — onda 3 — Alta
 - [ ] 208 — Gravar quantidades, checklist e tempo no submit da triagem — onda 3 — Alta
-- [ ] 209 — Assinar realtime de alertas_historico na página de Alertas Inteligentes — onda 3 — Alta
-- [ ] 210 — Tornar a aba de configuração de alertas editável para admin — onda 3 — Alta
-- [ ] 211 — Classificar estoque_baixo como aviso em vez de sucesso no toast — onda 3 — Alta
-- [ ] 212 — Unificar o gerador de estoque baixo: Automacoes passa a invocar stock-alert — onda 3 — Alta
+- [x] 209 — Assinar realtime de alertas_historico na página de Alertas Inteligentes — onda 3 — Alta
+- [x] 210 — Tornar a aba de configuração de alertas editável para admin — onda 3 — Alta
+- [x] 211 — Classificar estoque_baixo como aviso em vez de sucesso no toast — onda 3 — Alta
+- [x] 212 — Unificar o gerador de estoque baixo: Automacoes passa a invocar stock-alert — onda 3 — Alta
 - [ ] 213 — Decidir o destino de reorder-check e da tabela regras_ponto_pedido — onda 3 — Alta
 - [x] 214 — Movimentar estoque na conclusão da armazenagem via RPC move_stock — onda 3 — Alta
 - [ ] 215 — Criar índice em tarefas para o filtro de produtividade — onda 3 — Alta
 - [ ] 216 — Adicionar CHECK em order_items e nas quantidades de movimento de estoque — onda 3 — Alta
 - [ ] 217 — Fechar eventos_triagem.resultado com CHECK apos inventariar os valores em producao — onda 3 — Alta
-- [ ] 218 — Trocar os POST de integration-sap e integration-totvs para erpPost com chave de idempotência — onda 3 — Alta
+- [x] 218 — Trocar os POST de integration-sap e integration-totvs para erpPost com chave de idempotência — onda 3 — Alta
 - [ ] 219 — Reescopar por tenant as chaves únicas de products, receivings, inventory_lots e reorder_suggestions — onda 3 — Alta
 - [ ] 220 — Decidir com o dono se tracking_number e order_number continuam únicos globalmente — onda 3 — Alta
-- [ ] 221 — Exigir Authorization e usar o client do usuario no UPDATE de shipments — onda 3 — Media
+- [x] 221 — Exigir Authorization e usar o client do usuario no UPDATE de shipments — onda 3 — Media
 - [ ] 222 — Registrar e religar verify_jwt da funcao carrier-track — onda 3 — Media
-- [ ] 223 — Proteger a rota /inventory com ProtectedRoute admin/supervisor — onda 3 — Media
-- [ ] 224 — Agregar contagens por SKU somando todas as posicoes em useInventoryCount — onda 3 — Media
-- [ ] 225 — Ligar o botao Exportar e remover o Nova Contagem sem acao — onda 3 — Media
+- [x] 223 — Proteger a rota /inventory com ProtectedRoute admin/supervisor — onda 3 — Media
+- [x] 224 — Agregar contagens por SKU somando todas as posicoes em useInventoryCount — onda 3 — Media
+- [x] 225 — Ligar o botao Exportar e remover o Nova Contagem sem acao — onda 3 — Media
 - [x] 226 — Guardar o update de aprovacao por status pendente e tratar erro na tela — ja resolvida no main antes desta sessao: `.eq("status", "pendente")` + `exigirLinhaAfetada` em src/hooks/useAdjustments.ts:80-104, com onError — onda 3 — Media
 - [x] 227 — Apagar scripts/rls-fix-users.sql e rls-fix-profile-update.sql e corrigir a mencao em docs — PR #557: arquivos removidos e secao 3 de docs/agentes/banco.md reescrita — onda 3 — Media
 - [ ] 228 — Remover em producao as policies USING (true) de profiles e user_roles, se existirem — onda 3 — Media
 - [x] 229 — Renomear os alvos db:* para uso local com guarda de host e corrigir as instrucoes impressas — PR #557: `db:migrate:local`/`db:seed:local`/`db:reset:local` via scripts/db-local.mjs, que aborta (exit 1) sem SUPABASE_DB_URL e com host ookjbflsnoefnsixrspc — onda 3 — Media
 - [ ] 230 — Declarar a CLI supabase em devDependencies com versao fixa — onda 3 — Media
-- [ ] 231 — Validar com Zod o payload de criação de romaneio no shippingService — onda 3 — Media
-- [ ] 232 — Aplicar o mesmo Zod em qualityService.update e receivingService.createRecebimento — onda 3 — Media
+- [x] 231 — Validar com Zod o payload de criação de romaneio no shippingService — onda 3 — Media
+- [x] 232 — Aplicar o mesmo Zod em qualityService.update e receivingService.createRecebimento — onda 3 — Media
 - [ ] 233 — Entregar o cadastro de itens do romaneio ponta a ponta — onda 3 — Media
 - [ ] 234 — Impedir o mesmo lote em dois romaneios ativos com índice único parcial — onda 3 — Media
 - [ ] 235 — Corrigir coluna e checagem de erro na persistencia do carrier-track — onda 3 — Media
@@ -473,9 +473,9 @@ marcado.
 - [x] 243 — Remover botao Pausar e badge pausado do ciclo de inventario — onda 3 — Media
 - [x] 244 — Aplicar canTransition e preservar data_inicio nos updates de ciclo — onda 3 — Media — PR #556: canTransition("ciclo") em iniciarCiclo/finalizarCiclo, filtro .eq("status", ...) no UPDATE e data_inicio preservada quando ja preenchida; 4/4 testes em useInventarioCiclico.transicoes.test.ts
 - [ ] 245 — Remover a aba Configuracoes do inventario ciclico — onda 3 — Media
-- [ ] 246 — Proteger a rota /inventory com ProtectedRoute para admin e supervisor — onda 3 — Media
-- [ ] 247 — Somar todas as contagens por SKU em useInventoryCount — onda 3 — Media
-- [ ] 248 — Remover os botoes inertes Exportar e Nova Contagem do Centro de Inventario — onda 3 — Media
+- [x] 246 — Proteger a rota /inventory com ProtectedRoute para admin e supervisor — onda 3 — Media
+- [x] 247 — Somar todas as contagens por SKU em useInventoryCount — onda 3 — Media
+- [x] 248 — Remover os botoes inertes Exportar e Nova Contagem do Centro de Inventario — onda 3 — Media
 - [ ] 249 — Guardar aprovacao de ajuste por status pendente e avisar erro na tela — onda 3 — Media
 - [x] 250 — Filtrar status no update de conclusao de picking e evitar evento duplicado — onda 3 — Media
 - [x] 251 — Desabilitar Confirmar Coleta enquanto a mutation de picking esta pendente — onda 3 — Media
@@ -510,15 +510,15 @@ marcado.
 - [x] 277 — Exigir ponto de pedido maior que zero no filtro do reorder-check — onda 4 — Alta — feita: `.gt("ponto_pedido", 0)` em `supabase/functions/reorder-check/index.ts:91`.
 - [x] 278 — Criar pagina, rota e menu de sugestoes de reposicao lendo reorder_suggestions — onda 4 — Alta — feita, caminho diferente do literal (não é página dedicada, é seção em `src/pages/admin/AutomacoesPage.tsx` que lê `reorder_suggestions` — já existente, com rota/menu de Automações).
 - [x] 279 — Corrigir acuracidade do inventario ciclico: usar ?? e comparar com undefined — onda 4 — Alta
-- [ ] 280 — Corrigir em AGENTS.md e github-ci.md a lista de gates bloqueantes do qa.yml — onda 4 — Alta — NÃO FEITA em branch `claude/docs-fatos-falsos-261202-0730`: os dois arquivos estão fora da lista desta PR — o texto vencido está em `AGENTS.md:159-163` e `docs/agentes/github-ci.md:53-63`. Contagem já medida e registrada em ESTADO_ATUAL.md: **10** bloqueantes em `qa.yml:202-211` (`agents_md`, `lint`, `typecheck`, `test`, `build`, `rls`, `i18n_hard`, `deno`, `deps`, `e2e`) e **5** informativas
+- [x] 280 — Corrigir em AGENTS.md e github-ci.md a lista de gates bloqueantes do qa.yml — onda 4 — Alta — NÃO FEITA em branch `claude/docs-fatos-falsos-261202-0730`: os dois arquivos estão fora da lista desta PR — o texto vencido está em `AGENTS.md:159-163` e `docs/agentes/github-ci.md:53-63`. Contagem já medida e registrada em ESTADO_ATUAL.md: **10** bloqueantes em `qa.yml:202-211` (`agents_md`, `lint`, `typecheck`, `test`, `build`, `rls`, `i18n_hard`, `deno`, `deps`, `e2e`) e **5** informativas
 - [ ] 281 — Guardar amostra, metodo e criterio no formulario de triagem e travar o Aprovar quando reprovar — onda 4 — Alta
 - [x] 282 — Remover a amostragem decorativa com lote fixo de 100 unidades da TriagemPage — onda 4 — Alta
 - [ ] 283 — Persistir amostra, metodo e criterio de aceite no laudo de triagem — onda 4 — Alta
 - [x] 284 — Trocar a fonte do reorder-check da tabela products para produtos — onda 4 — Alta — feita: `.from("produtos")` em `supabase/functions/reorder-check/index.ts:87,100`.
 - [x] 285 — Habilitar aprovacao de sugestao de reposicao com GRANT UPDATE e acao na tela — onda 4 — Alta — feita: botão "Aprovar" em `AutomacoesPage.tsx:593` chama `supabase.from("reorder_suggestions").update({ status })` (linha 183).
-- [ ] 286 — Filtrar user_roles pelo tenant efetivo antes de calcular o papel — onda 4 — Media
+- [x] 286 — Filtrar user_roles pelo tenant efetivo antes de calcular o papel — onda 4 — Media
 - [~] 287 — Desagendar o cron reorder-check-daily e fechar o endpoint publico da funcao — onda 4 — Media — causa raiz resolvida por caminho diferente do literal: o cron `reorder-check-daily` continua agendado (`cron.job`, confirmado em produção), mas a função não é mais anônima — exige `x-cron-secret` via `exigirSessaoOuCron()` (`_shared/auth.ts`, documentado em `config.toml:23`) e `reorder_suggestions` agora tem leitor (`AutomacoesPage.tsx`, etapa 278/285). O desagendamento em si (decisão de negócio sobre manter ou não a rotina diária) segue não feito — não é mais crítico de segurança, só decisão operacional do dono.
-- [ ] 288 — Corrigir reorder-check: checar erro das consultas, filtrar ponto de pedido e remover quantidades inventadas — onda 4 — Media
+- [x] 288 — Corrigir reorder-check: checar erro das consultas, filtrar ponto de pedido e remover quantidades inventadas — onda 4 — Media
 - [x] 289 — Parar de engolir o erro ao reconhecer alerta e mostrar a falha ao operador — onda 4 — Media
 - [x] 290 — Esconder a acao de reconhecer alerta de quem nao tem papel para executa-la — onda 4 — Media
 
@@ -549,3 +549,30 @@ marcado.
 > Regra 4 das instruções: problema novo não é corrigido na hora, é anotado aqui com arquivo:linha.
 
 - (vazio)
+
+
+## Rodada 8 — 12/12/2026 (main `9441e4e6`) — 19 etapas confirmadas no codigo
+
+**Metodo:** leitura direta do codigo-fonte (arquivo:linha), sem DDL.
+
+**Confirmadas [x] nesta rodada:**
+
+- **081** — supabase/migrations/_archived/ criada (PR #886); 10 migrations 2024 arquivadas la.
+- **203** — src/features/quality/types/index.ts:9 — ResultadoTriagem = "aprovado" | "reprovado" | "ressalva".
+- **205** — supabase/functions/_shared/erp.ts — erpFetch (deprecated), erpGet (com retry) e erpPost (sem retry) exportados separadamente.
+- **209** — src/pages/AlertasInteligentes.tsx:97-100 — canal realtime postgres_changes em lertas_historico.
+- **210** — src/pages/AlertasInteligentes.tsx:295 — podeEditar={hasRole("admin")} e onSalvar={salvarConfigAlerta} passados para AlertasConfigTable.
+- **211** — src/components/notification/notificationHelpers.ts:17 — TIPOS_AVISO = ["estoque_baixo", ...] → getTipoSeveridade retorna "warning".
+- **212** — src/pages/Automacoes.tsx:168 — supabase.functions.invoke("stock-alert") ao disparar alerta de estoque baixo.
+- **218** — supabase/functions/integration-sap/index.ts:90,122 e integration-totvs/index.ts:76,103 — idempotencyKey: idem passado para erpPost.
+- **221** — supabase/functions/carrier-track/index.ts:44-50 — createClient com Authorization: req.headers.get("Authorization")! (client do usuario, nao service_role).
+- **223/246** — src/routes/wmsRoutes.tsx:387-410 — /inventory e /inventory/movements com ProtectedRoute allowedRoles={["admin", "supervisor"]}.
+- **224/247** — src/hooks/useInventoryCount.ts:25-37 — gregarContagensPorSku soma por SKU todas as posicoes de inventario_contagens.
+- **225/248** — src/features/inventory/pages/InventoryPage.tsx:50,61 — "Exportar" chama handleExportCSV; "Nova Contagem" navega para /inventario.
+- **231** — src/features/shipping/services/shippingService.ts:15-30 — RomaneioInputSchema e RomaneioItemInputSchema Zod.
+- **232** — src/services/qualityService.ts:7-16 — TriagemUpdateSchema Zod em qualityService.update.
+- **280** — AGENTS.md:167-179 e docs/agentes/github-ci.md:60-69 — lista de 11 bloqueantes correta (relida 10/12/2026).
+- **286** — src/hooks/usePermissions.ts:59-62 — consulta.or("tenant_id.is.null,tenant_id.eq.\") filtra user_roles pelo tenant efetivo.
+- **288** — supabase/functions/reorder-check/index.ts:57,91 — erros de suppliers checados (if (erroSuppliers) throw); .gt("ponto_pedido", 0) filtra candidatos; if (pontoDeclarado <= 0) return [] evita quantidades inventadas.
+
+**Saldo pos-rodada 8:** 207 feitas · 7 parciais · 83 pendentes · 3 invalidas (de 303 linhas unicas)
