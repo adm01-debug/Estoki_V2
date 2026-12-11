@@ -32,7 +32,12 @@ describe("CicloCard", () => {
 
   it("usa a meta configurada em vez do limite fixo de 98", () => {
     render(
-      <CicloCard ciclo={cicloBase} onIniciar={vi.fn()} onContinuar={vi.fn()} onVerDetalhes={vi.fn()} />
+      <CicloCard
+        ciclo={cicloBase}
+        onIniciar={vi.fn()}
+        onContinuar={vi.fn()}
+        onVerDetalhes={vi.fn()}
+      />
     );
     expect(corDoBadge()).toContain("text-green-600");
   });
