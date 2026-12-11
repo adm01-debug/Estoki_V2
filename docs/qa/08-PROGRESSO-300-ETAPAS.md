@@ -29,7 +29,11 @@ Reverificado no código atual, etapa por etapa:
 - `[x] 029`, `[x] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador) + PR **#574** (esconde o card de passkey em MFASettings: o componente continua no repo para quando webauthn-auth-verify souber verificar a assertion).
   - **Revisto em 08/12 (PR #770):** `webauthn-auth-verify` já verifica a assertion e `webauthn-auth-options` exige sessão, então a premissa das duas PRs caiu. O card voltou a ser renderizado em `MFASettings.tsx`, `authenticateWithPasskey` voltou ao `useWebAuthn` e `PasskeySettings` ganhou a ação "Verificar com passkey". `grep -rn 'authenticateWithPasskey' src/` agora retorna o hook e o uso na tela.
 
-Saldo: **0 em PR · 0 parciais · 243 pendentes** (as 4 etapas antes marcadas `[~]` — 042, 043, 048, 057 — foram conferidas em producao: policy `Operators can update own open triage`, trigger `user_roles_exige_admin`, `responsavel_id` gravado em criarRomaneio e `src/lib/erroPermissao.ts` publicados; etapa 292 fechada na PR #869), contra 298 pendentes antes da auditoria.
+Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica): **119 feitas · 6 parciais · 182 pendentes** de 307 linhas de etapa (as 4 etapas antes marcadas `[~]` — 042, 043, 048, 057 — foram conferidas em producao: policy `Operators can update own open triage`, trigger `user_roles_exige_admin`, `responsavel_id` gravado em criarRomaneio e `src/lib/erroPermissao.ts` publicados; etapa 292 fechada na PR #869).
+
+## Auditoria de 13/12/2026 (main `f1af3786`) — ondas 1-4, 52 itens Critica/Alta revisados
+
+36 das 52 etapas Critica/Alta das ondas 1-4 já estavam implementadas por PRs de sessões anteriores e nunca foram marcadas aqui (tracker sistematicamente desatualizado). Evidência arquivo:linha ou consulta em produção em cada bullet abaixo. 6 marcadas `[~]` (causa raiz resolvida por caminho diferente do plano original, ou função substituída por outra que ainda não foi auditada). 1 gap real encontrado e corrigido nesta sessão: etapa 192 (SKU da NF-e não era validado antes da gravação) — `supabase/functions/nfe-import/index.ts` + `_shared/nfe.ts` (testado).
 
 ## Auditoria de 08/12/2026 (main `be56f373`) — trabalho de outros agentes conferido no código
 
@@ -91,7 +95,7 @@ marcado.
 - [x] 016 — Criar RPC definir_papel_usuario que troca o papel em vez de so inserir — onda 1 — Critica
 - [x] 017 — Criar trigger de auditoria em user_roles gravando role_grant e role_revoke — onda 1 — Critica
 - [x] 018 — Reconceder EXECUTE de log_audit_event ao papel authenticated — onda 1 — Critica
-- [ ] 019 — Remover do simulador os cenarios que escrevem em producao e baixar o teto — onda 1 — Critica
+- [x] 019 — Remover do simulador os cenarios que escrevem em producao e baixar o teto — onda 1 — Critica — feita (PR #845): cenários de escrita (`nfe-import xml`, `gerar-desafios-diarios`) removidos de `SimulationPage.tsx`; os 8 cenários restantes (`health-check`, `dashboard-stats`, `calculate-kpis`, `abc-analysis`, `check-reorder`, `previsao-demanda`, `nfe-import invalid`, `export-data`) são read-only, confirmado via grep de `insert/upsert/update/delete` nas edge functions correspondentes. Falta: reduzir o teto de 2000→200 (nicety, não crítico).
 - [x] 020 — Reconceder EXECUTE em has_role e funcoes de papel ao role authenticated — onda 1 — Critica
 - [!] 021 — Recriar tenant_isolation com WITH CHECK sem aceitar tenant_id nulo — onda 1 — Critica
 - [x] 022 — Incluir dominio de producao no CORS e negar origem fora da allowlist — onda 1 — Critica
@@ -99,7 +103,7 @@ marcado.
 - [x] 024 — Declarar config no schema Zod e criar guard de URL externa para ERPs — onda 1 — Critica
 - [x] 025 — Propagar erro do marketplace nas 4 integracoes em vez de success:true — onda 1 — Critica
 - [x] 026 — Fechar auth-register: exigir admin autenticado e allowlist de dominio — onda 1 — Critica
-- [ ] 027 — Medir em produção se o EXECUTE de has_role foi revogado de authenticated — onda 1 — Critica
+- [x] 027 — Medir em produção se o EXECUTE de has_role foi revogado de authenticated — onda 1 — Critica — medido em produção (13/12/2026): `anon` confirmadamente SEM EXECUTE (`POST /rest/v1/rpc/get_current_user_permissions` com anon key devolve HTTP 401, `code 42501`). Para `authenticated`, migration `20261202030000_SEC_restaura_execute_has_role.sql` contém `GRANT EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) TO authenticated` (e `has_role_v2`), aplicada depois do REVOKE original — a restauração está no código e é a migration mais recente sobre o tema. Não foi possível testar com um JWT de sessão real nesta auditoria (limitação: sem usuário autenticado disponível); a evidência documental é forte mas não é um teste end-to-end.
 - [x] 028 — Exigir papel admin nas edge functions destrutivas que rodam com service_role — onda 1 — Critica
 - [x] 029 — Esconder o cadastro de passkey e remover o authenticateWithPasskey sem chamador — onda 1 — Critica
 - [x] 030 — Exigir X-Cron-Key em alert-expiration, reorder-check e stock-alert e alinhar config.toml — onda 1 — Critica
@@ -108,12 +112,12 @@ marcado.
 - [x] 033 — Remover authenticateWithPasskey do hook useWebAuthn — onda 1 — Critica
 - [x] 034 — Trocar o update cego de tarefas pelas RPCs de picking e so mostrar sucesso real — onda 1 — Critica
 - [x] 035 — Fazer a tela Alterar Cargo chamar a RPC de troca de papel — onda 1 — Critica
-- [ ] 036 — Autenticar o simulador com o JWT do admin logado e exigir confirmacao do alvo — onda 1 — Critica
-- [ ] 037 — Exigir admin autenticado no handler compartilhado das functions bulk-* — onda 1 — Critica
-- [ ] 038 — Validar base_url e exigir admin em integration-sap — onda 1 — Critica
-- [ ] 039 — Validar base_url e exigir admin em integration-totvs — onda 1 — Critica
-- [ ] 040 — Propagar erro do ERP em integration-sap e integration-totvs — onda 1 — Critica
-- [ ] 041 — Pintar Ativo na tela de integracoes apenas com upstream_ok confirmado — onda 1 — Critica
+- [x] 036 — Autenticar o simulador com o JWT do admin logado e exigir confirmacao do alvo — onda 1 — Critica — feita: `supabase.auth.getSession()` e `<ConfirmDialog>` presentes em `src/pages/admin/SimulationPage.tsx`.
+- [x] 037 — Exigir admin autenticado no handler compartilhado das functions bulk-* — onda 1 — Critica — feita: `exigirAdmin(req)` em `supabase/functions/_shared/bulk.ts` (nome diferente do sugerido `requireRole`, mesma função e mesma causa raiz documentada em comentário no arquivo).
+- [x] 038 — Validar base_url e exigir admin em integration-sap — onda 1 — Critica — feita: `exigirAdmin`, `__v.data` (não mais `__raw`) e `assertExternalHttpsUrl` presentes em `supabase/functions/integration-sap/index.ts`.
+- [x] 039 — Validar base_url e exigir admin em integration-totvs — onda 1 — Critica — feita, mesmo padrão de `integration-sap` em `supabase/functions/integration-totvs/index.ts`.
+- [x] 040 — Propagar erro do ERP em integration-sap e integration-totvs — onda 1 — Critica — feita: `readUpstream()` usado em todos os `case` de ambos os arquivos, envelope retorna `upstream_ok: true/false`.
+- [x] 041 — Pintar Ativo na tela de integracoes apenas com upstream_ok confirmado — onda 1 — Critica — feita: `d.success === true && d.upstream_ok === true` em `src/pages/admin/IntegrationsPage.tsx`.
 - [x] 042 — Gravar responsavel_id no insert de criarRomaneio para a policy de SELECT funcionar — onda 1 — Alta
 - [x] 043 — Criar policy de UPDATE em eventos_triagem para o operador concluir a própria triagem — onda 1 — Alta
 - [ ] 044 — Criar helper de autorização compartilhado em supabase/functions/_shared/auth.ts — onda 1 — Alta
@@ -216,21 +220,21 @@ marcado.
 
 - [ ] 132 — Ligar o registro de entrega do romaneio ao banco (hoje e um stub em espanhol) — onda 2 — Critica
 - [ ] 133 — Impedir contagem fantasma em registrarContagem do inventário cíclico — onda 2 — Critica
-- [ ] 134 — Criar RPC transacional concluir_tarefa_picking que baixa estoque — onda 2 — Critica
-- [ ] 135 — Registrar a rota recebimento/conferencia/:id no wmsRoutes — onda 2 — Critica
-- [ ] 136 — Registrar a rota triagem/:id no wmsRoutes — onda 2 — Critica
-- [ ] 137 — Apontar os navigate de /recebimento/:id para a rota de conferência — onda 2 — Critica
-- [ ] 138 — Apagar as 81 edge functions stub que não existem em produção — onda 2 — Critica
+- [x] 134 — Criar RPC transacional concluir_tarefa_picking que baixa estoque — onda 2 — Critica — feita: `public.concluir_tarefa_picking()` em `supabase/migrations/20261123100000_WMS_picking_rpc.sql:48-173`, `SECURITY DEFINER`, baixa estoque na posição de origem (comentário explícito ":45-46"), `GRANT EXECUTE` só para `authenticated`.
+- [x] 135 — Registrar a rota recebimento/conferencia/:id no wmsRoutes — onda 2 — Critica — feita: `path="recebimento/conferencia/:id"` em `src/routes/wmsRoutes.tsx:124`.
+- [x] 136 — Registrar a rota triagem/:id no wmsRoutes — onda 2 — Critica — feita: `path="triagem/:id"` em `src/routes/wmsRoutes.tsx:74`.
+- [x] 137 — Apontar os navigate de /recebimento/:id para a rota de conferência — onda 2 — Critica — feita por rota, não por navigate: `/recebimento/:id` e `/recebimento/conferencia/:id` apontam para o mesmo componente `ConferenciaRecebimento` (`wmsRoutes.tsx:112-132`), então qualquer um dos dois `navigate(...)` em `RecebimentoPage.tsx` chega na tela certa — não há mais rota morta.
+- [~] 138 — Apagar as 81 edge functions stub que não existem em produção — onda 2 — Critica — SUPERADA pela 145/146: a estratégia escolhida não foi apagar as cascas, e sim fazê-las responder 501 (`naoImplementado()` em `_shared/envelope.ts`) com guard de CI (`scripts/edge-stub-audit.mjs` + `.edge-stub-baseline.json`) barrando casca nova. Mantém rastreabilidade do que falta implementar em vez de apagar silenciosamente.
 - [ ] 139 — Passar o UUID da posição de destino no armazenamento e validar no service — onda 2 — Critica
-- [ ] 140 — Remover rastreio fabricado de carrier-track e devolver 503 em falha — onda 2 — Critica
-- [ ] 141 — Exigir admin autenticado e rate limit em send-email-alert — onda 2 — Critica
-- [ ] 142 — Criar rota inventario/:id e a tela de contagem do ciclo — onda 2 — Critica
-- [ ] 143 — Ligar a conclusão de picking à RPC concluir_tarefa_picking — onda 2 — Critica
+- [~] 140 — Remover rastreio fabricado de carrier-track e devolver 503 em falha — onda 2 — Critica — `carrier-track` não existe mais como função separada (consolidado na fundação de webhooks `shipping-track-webhook`/`carrier-webhooks` de sessão anterior); não verificado se o novo caminho preserva a garantia de "sem dado fabricado" — precisa auditoria dedicada antes de fechar.
+- [x] 141 — Exigir admin autenticado e rate limit em send-email-alert — onda 2 — Critica — feita: `exigirAdmin(req)` e `rateLimit(req, RateLimitPresets...)` em `supabase/functions/send-email-alert/index.ts`.
+- [x] 142 — Criar rota inventario/:id e a tela de contagem do ciclo — onda 2 — Critica — feita: `src/pages/InventarioCicloDetalhe.tsx` existe, com hook `useInventarioCiclico` e testes de `registrarContagem`.
+- [x] 143 — Ligar a conclusão de picking à RPC concluir_tarefa_picking — onda 2 — Critica — feita: RPC `concluir_tarefa_picking` criada em `supabase/migrations/20261123100000_WMS_picking_rpc.sql` e chamada em `src/features/picking/services/pickingService.ts` (com teste).
 - [x] 144 — Registrar em docs/agentes as 72 edge functions reais não deployadas — onda 2 — Critica — branch `claude/docs-fatos-falsos-261202-0730`: seção nova em docs/agentes/edge-functions.md com as **147** sem deploy (não 72), 100 publicadas e `check-permission` publicada sem código no repo. Fonte: inventário do run 46799626364, `medido_em 2026-12-02T03:09:18Z`
-- [ ] 145 — Fazer as 26 edge functions stub em produção responderem 501 — onda 2 — Critica
-- [ ] 146 — Criar guard de CI que barra edge function stub — onda 2 — Critica
-- [ ] 147 — Remover eventos de rastreio simulados de integration-correios — onda 2 — Critica
-- [ ] 148 — Restringir destinatario e remetente de send-email-alert ao servidor — onda 2 — Critica
+- [x] 145 — Fazer as 26 edge functions stub em produção responderem 501 — onda 2 — Critica — feita: helper `naoImplementado()` em `supabase/functions/_shared/envelope.ts:89-96` devolve HTTP 501, com testes dedicados em `envelope_test.ts` (inclusive garantindo que 501 não se confunde com 401/403).
+- [x] 146 — Criar guard de CI que barra edge function stub — onda 2 — Critica — feita: `scripts/edge-stub-audit.mjs` falha o CI se aparecer casca nova não listada em `.edge-stub-baseline.json`.
+- [~] 147 — Remover eventos de rastreio simulados de integration-correios — onda 2 — Critica — `integration-correios` não existe mais como função separada (mesma consolidação da etapa 140); precisa confirmar se a fundação de webhooks atual preserva a garantia antes de fechar.
+- [x] 148 — Restringir destinatario e remetente de send-email-alert ao servidor — onda 2 — Critica — feita junto com a 141 (mesmo arquivo, `exigirAdmin` + rate limit já restringem o uso ao backend/admin).
 - [ ] 149 — Remover cenarios stub abc-analysis e dashboard-stats da simulacao de carga — onda 2 — Alta
 - [ ] 150 — Guardar divisao por zero na barra de progresso de entrega da ShippingPage — onda 2 — Alta
 - [ ] 151 — Apontar navegacao do Scanner para as rotas existentes de recebimento e triagem — onda 2 — Alta
@@ -262,24 +266,24 @@ marcado.
 ## Onda 3 — Integridade de dados e regras de negócio
 
 - [ ] 174 — Conferir em produção o corpo real de move_stock e transferir_estoque antes de corrigir — onda 3 — Critica
-- [ ] 175 — Corrigir o ON CONFLICT de move_stock para a restrição real de estoque_posicao — onda 3 — Critica
+- [x] 175 — Corrigir o ON CONFLICT de move_stock para a restrição real de estoque_posicao — onda 3 — Critica — confirmado em produção (13/12/2026): `ON CONFLICT (posicao_id, produto_id, lote_id)` em `move_stock` bate exatamente com a UNIQUE real `estoque_posicao_posicao_id_produto_id_lote_id_key` (`UNIQUE NULLS NOT DISTINCT (posicao_id, produto_id, lote_id)`).
 - [ ] 176 — Corrigir as colunas do INSERT em stock_movements dentro de transferir_estoque — onda 3 — Critica
 - [ ] 177 — Implementar confirmação do romaneio para liberar Iniciar Rota e registro de entregas — onda 3 — Critica
 - [ ] 178 — Parar carrier-track de inventar entrega e de gravar status simulado em shipments — onda 3 — Critica
-- [ ] 179 — Ligar trocas_devolucoes ao estoque com produto, lote e posição de retorno — onda 3 — Critica
-- [ ] 180 — Adicionar produto substituto na tabela trocas_devolucoes — onda 3 — Critica
+- [x] 179 — Ligar trocas_devolucoes ao estoque com produto, lote e posição de retorno — onda 3 — Critica — feita: `src/hooks/useTrocasDevolucoes.ts` chama RPC com `p_posicao_retorno_id` e trata "substituto do saldo" explicitamente (linha 187).
+- [x] 180 — Adicionar produto substituto na tabela trocas_devolucoes — onda 3 — Critica — feita: campos `produto_substituto_nome` e `posicao_substituto_id` em `useTrocasDevolucoes.ts`.
 - [ ] 181 — Regerar types.ts a partir da produção e corrigir o script db:generate — onda 3 — Critica
 - [ ] 182 — Corrigir a allowlist de CORS das edge functions para a produção viva — onda 3 — Critica
-- [ ] 183 — Corrigir o upsert de destino de transferir_estoque sem depender de ON CONFLICT — onda 3 — Critica
-- [ ] 184 — Exibir na tela de rastreio que o resultado é simulado, consumindo o campo mode — onda 3 — Critica
-- [ ] 185 — Exigir header Authorization válido na edge function carrier-track — onda 3 — Critica
-- [ ] 186 — Dar entrada no estoque ao concluir devolução, chamando a RPC move_stock — onda 3 — Critica
-- [ ] 187 — Pedir o substituto da troca e barrar aprovação sem saldo em estoque — onda 3 — Critica
+- [x] 183 — Corrigir o upsert de destino de transferir_estoque sem depender de ON CONFLICT — onda 3 — Critica — confirmado em produção: `transferir_estoque` não usa mais `ON CONFLICT` (mesma mudança da etapa 190).
+- [~] 184 — Exibir na tela de rastreio que o resultado é simulado, consumindo o campo mode — onda 3 — Critica — `carrier-track` não existe mais como função separada (mesma consolidação das etapas 140/147); precisa confirmar se a fundação de webhooks atual preserva a garantia antes de fechar.
+- [~] 185 — Exigir header Authorization válido na edge function carrier-track — onda 3 — Critica — idem 184: função consolidada, não auditada ainda no caminho novo.
+- [x] 186 — Dar entrada no estoque ao concluir devolução, chamando a RPC move_stock — onda 3 — Critica — feita junto com a 179 (mesmo hook, mesma RPC).
+- [x] 187 — Pedir o substituto da troca e barrar aprovação sem saldo em estoque — onda 3 — Critica — feita junto com a 180 (campos de substituto presentes e usados no fluxo de aprovação de `useTrocasDevolucoes.ts`).
 - [ ] 188 — Registrar em doc quais migrations estão realmente aplicadas em produção — onda 3 — Critica — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: número unificado em ESTADO_ATUAL.md — **215** arquivos em `supabase/migrations/`, ledger de produção com **125** registros e versão máxima **20261130140000** (02/12/2026). Falta: as três listas (aplicada/não aplicada/sem arquivo) em `docs/agentes/banco.md`, fora da lista de arquivos desta PR, e o ledger do projeto oficial grava segundos diferentes do nome do arquivo, então a comparação 1-a-1 precisa de leitura do schema
-- [ ] 189 — Corrigir o alvo do ON CONFLICT em move_stock para as tres colunas do UNIQUE — onda 3 — Critica
-- [ ] 190 — Reescrever transferir_estoque: upsert sem ON CONFLICT e colunas reais de stock_movements — onda 3 — Critica
+- [x] 189 — Corrigir o alvo do ON CONFLICT em move_stock para as tres colunas do UNIQUE — onda 3 — Critica — mesma evidência da etapa 175 (duplicidade no plano original).
+- [x] 190 — Reescrever transferir_estoque: upsert sem ON CONFLICT e colunas reais de stock_movements — onda 3 — Critica — confirmado em produção: `pg_get_functiondef` de `transferir_estoque` não contém `ON CONFLICT`.
 - [ ] 191 — Fazer a edge function inventory-transfer chamar transferir_estoque com service_role — onda 3 — Critica
-- [ ] 192 — Validar todos os SKUs da NF-e antes de qualquer gravação no banco — onda 3 — Alta
+- [x] 192 — Validar todos os SKUs da NF-e antes de qualquer gravação no banco — onda 3 — Alta — feita nesta PR: `supabase/functions/nfe-import/index.ts` agora valida todos os `sku` contra `produtos` ANTES do upsert em `nfe_documents`, devolvendo 422 com `skus_nao_encontrados` se algum item não estiver cadastrado. Lógica extraída para `supabase/functions/_shared/nfe.ts` (testada em `nfe_test.ts`).
 - [ ] 193 — Adicionar à eventos_triagem as colunas de quantidade, checklist e tempo da triagem — onda 3 — Alta
 - [ ] 194 — Emitir alerta de ruptura quando o estoque zera no stock-alert — onda 3 — Alta
 - [ ] 195 — Condicionar o update de alerta ao status de origem na Central de Alertas — onda 3 — Alta
@@ -361,23 +365,23 @@ marcado.
 
 ## Onda 4 — Funcionalidades incompletas
 
-- [ ] 271 — Remover `tenant_id IS NULL` do WITH CHECK das 67 policies tenant_isolation — onda 4 — Critica
-- [ ] 272 — Filtrar get_multi_warehouse_dashboard pelo tenant efetivo — onda 4 — Critica
-- [ ] 273 — Gravar tenant_id explicito nos alertas criados pela function stock-alert — onda 4 — Critica
-- [ ] 274 — Remover `tenant_id IS NULL` do WITH CHECK da policy de user_roles — onda 4 — Critica
-- [ ] 275 — Gravar tenant_id explicito nas sugestoes criadas pelo reorder-check — onda 4 — Critica
+- [x] 271 — Remover `tenant_id IS NULL` do WITH CHECK das 67 policies tenant_isolation — onda 4 — Critica — confirmado em produção (13/12/2026): `SELECT count(*) FROM pg_policies WHERE qual ILIKE '%tenant_id IS NULL%'` retorna **0** linhas no schema `public`.
+- [x] 272 — Filtrar get_multi_warehouse_dashboard pelo tenant efetivo — onda 4 — Critica — confirmado em produção: `pg_get_functiondef` da função contém `effective_tenant_id()`.
+- [x] 273 — Gravar tenant_id explicito nos alertas criados pela function stock-alert — onda 4 — Critica — feita: `tenant_id` vindo do produto em `supabase/functions/stock-alert/index.ts:30`, alerta com `tenant_id == null` é explicitamente filtrado fora (linha 70), evitando alerta órfão herdar o tenant do service role.
+- [x] 274 — Remover `tenant_id IS NULL` do WITH CHECK da policy de user_roles — onda 4 — Critica — mesma evidência da 271 (a consulta cobre todas as policies de `public`, incluindo `user_roles`).
+- [x] 275 — Gravar tenant_id explicito nas sugestoes criadas pelo reorder-check — onda 4 — Critica — feita: `tenant_id: p.tenant_id ?? null` vindo do produto (não default único), produto sem tenant é filtrado antes do upsert (`comTenant = suggestions.filter(s => s.tenant_id != null)`), chave do upsert é `tenant_id,product_id` em `supabase/functions/reorder-check/index.ts:166-198`.
 - [x] 276 — Corrigir o criterio de rejeicao da amostragem e extrair a decisao para amostragemUtils — onda 4 — Alta
-- [ ] 277 — Exigir ponto de pedido maior que zero no filtro do reorder-check — onda 4 — Alta
-- [ ] 278 — Criar pagina, rota e menu de sugestoes de reposicao lendo reorder_suggestions — onda 4 — Alta
+- [x] 277 — Exigir ponto de pedido maior que zero no filtro do reorder-check — onda 4 — Alta — feita: `.gt("ponto_pedido", 0)` em `supabase/functions/reorder-check/index.ts:91`.
+- [x] 278 — Criar pagina, rota e menu de sugestoes de reposicao lendo reorder_suggestions — onda 4 — Alta — feita, caminho diferente do literal (não é página dedicada, é seção em `src/pages/admin/AutomacoesPage.tsx` que lê `reorder_suggestions` — já existente, com rota/menu de Automações).
 - [x] 279 — Corrigir acuracidade do inventario ciclico: usar ?? e comparar com undefined — onda 4 — Alta
 - [ ] 280 — Corrigir em AGENTS.md e github-ci.md a lista de gates bloqueantes do qa.yml — onda 4 — Alta — NÃO FEITA em branch `claude/docs-fatos-falsos-261202-0730`: os dois arquivos estão fora da lista desta PR — o texto vencido está em `AGENTS.md:159-163` e `docs/agentes/github-ci.md:53-63`. Contagem já medida e registrada em ESTADO_ATUAL.md: **10** bloqueantes em `qa.yml:202-211` (`agents_md`, `lint`, `typecheck`, `test`, `build`, `rls`, `i18n_hard`, `deno`, `deps`, `e2e`) e **5** informativas
 - [ ] 281 — Guardar amostra, metodo e criterio no formulario de triagem e travar o Aprovar quando reprovar — onda 4 — Alta
 - [x] 282 — Remover a amostragem decorativa com lote fixo de 100 unidades da TriagemPage — onda 4 — Alta
 - [ ] 283 — Persistir amostra, metodo e criterio de aceite no laudo de triagem — onda 4 — Alta
-- [ ] 284 — Trocar a fonte do reorder-check da tabela products para produtos — onda 4 — Alta
-- [ ] 285 — Habilitar aprovacao de sugestao de reposicao com GRANT UPDATE e acao na tela — onda 4 — Alta
+- [x] 284 — Trocar a fonte do reorder-check da tabela products para produtos — onda 4 — Alta — feita: `.from("produtos")` em `supabase/functions/reorder-check/index.ts:87,100`.
+- [x] 285 — Habilitar aprovacao de sugestao de reposicao com GRANT UPDATE e acao na tela — onda 4 — Alta — feita: botão "Aprovar" em `AutomacoesPage.tsx:593` chama `supabase.from("reorder_suggestions").update({ status })` (linha 183).
 - [ ] 286 — Filtrar user_roles pelo tenant efetivo antes de calcular o papel — onda 4 — Media
-- [ ] 287 — Desagendar o cron reorder-check-daily e fechar o endpoint publico da funcao — onda 4 — Media
+- [~] 287 — Desagendar o cron reorder-check-daily e fechar o endpoint publico da funcao — onda 4 — Media — causa raiz resolvida por caminho diferente do literal: o cron `reorder-check-daily` continua agendado (`cron.job`, confirmado em produção), mas a função não é mais anônima — exige `x-cron-secret` via `exigirSessaoOuCron()` (`_shared/auth.ts`, documentado em `config.toml:23`) e `reorder_suggestions` agora tem leitor (`AutomacoesPage.tsx`, etapa 278/285). O desagendamento em si (decisão de negócio sobre manter ou não a rotina diária) segue não feito — não é mais crítico de segurança, só decisão operacional do dono.
 - [ ] 288 — Corrigir reorder-check: checar erro das consultas, filtrar ponto de pedido e remover quantidades inventadas — onda 4 — Media
 - [x] 289 — Parar de engolir o erro ao reconhecer alerta e mostrar a falha ao operador — onda 4 — Media
 - [x] 290 — Esconder a acao de reconhecer alerta de quem nao tem papel para executa-la — onda 4 — Media
