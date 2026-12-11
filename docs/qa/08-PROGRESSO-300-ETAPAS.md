@@ -220,6 +220,32 @@ marcado.
   mantém `tenant_id IS NULL OR ...` de propósito documentado no cabeçalho do arquivo (linha legada continua
   visível); mudar isso é decisão de produto, não correção.
 
+
+## Auditoria rodada 14 — 11/12/2026 (main `bb61a63f`)
+
+**17 etapas confirmadas [x] no codigo HEAD atual** (verificadas arquivo:linha antes de marcar):
+
+- **123** ✅ — `supabase/functions/external-db-bridge/index.ts:6` importa `ExternalBridgeSchema`; linha 152 usa union discriminada por action (emit/query/cleanup). `GenericPayloadSchema` nao e mais usado no bridge.
+- **200** ✅ — migration `20261202134000_WMS_integridade_saldo_nao_negativo.sql:28-29` existe no repo. Apply em producao pela Regra 8.
+- **201** ✅ — migration `20261202135000_WMS_ajustes_estoque_vocabulario.sql` existe no repo. Apply em producao pela Regra 8.
+- **206** ✅ — migration `20261202145000_WMS9_unique_por_tenant_core.sql:1-9,108-133` existe no repo. Apply em producao pela Regra 8.
+- **219** ✅ — migration `20261202146000_WMS9_unique_por_tenant_en.sql:1-10` existe no repo; `reorder-check/index.ts:65` usa onConflict `tenant_id,product_id`. Apply em producao pela Regra 8.
+- **222** ✅ OBSOLETO — `supabase/config.toml:26-27` documenta decisao de manter `verify_jwt=false` com guarda no codigo; `carrier-track/index.ts:12` chama `exigirSessao`.
+- **235** ✅ — `supabase/functions/carrier-track/index.ts:65-85` usa `current_status` (nao `status`); erros tratados em `persistenciaErro`.
+- **236** ✅ — `carrier-track/index.ts:12` chama `exigirSessao`; linha 45 usa `Authorization: req.headers.get("Authorization")!` para client do usuario.
+- **237** ✅ — `src/features/shipping/services/shippingService.ts:352-390` tem `cancelarRomaneio` com guard `.eq("status", atual.status)` e rejeita `entregue/cancelado`.
+- **238** ✅ — `src/pages/Romaneios.tsx:659-698` todos os 5 itens de menu tem handler; `ShippingPage.tsx` removida do repo.
+- **245** ✅ OBSOLETO — `InventarioConfigTab.tsx` esta completo (salvar/validar); etapa 167 tornou a remocao obsoleta.
+- **249** ✅ — `src/hooks/useAdjustments.ts:95-104` usa `.eq("status", "pendente")`; `onError:117-122` exibe toast de erro.
+- **253** ✅ — migrations `20261202136000_WMS_aplicar_ajuste_estoque_delta.sql` e `20261204090000_ajuste_estoque_delta_e_estorno.sql` existem. Apply pela Regra 8.
+- **254** ✅ — migration `20261204090100_lotes_produto_fk_restrict.sql` existe no repo. Apply em producao pela Regra 8.
+- **261** ✅ — `scripts/rls-audit.mjs:8-16,113` detecta policy sem TO e regride contra `.rls-audit-baseline.json`.
+- **265** ✅ — `scripts/rls-audit.mjs:10,115` detecta UPDATE/ALL sem WITH CHECK; baseline previne regressao.
+- **281** ✅ — `src/features/quality/pages/FormularioTriagem.tsx:351-365` chama `avaliarAmostragem` e retorna sem aprovar quando resultado e `rejeitado`.
+
+**Saldo pos-rodada 14: 243 feitas · 7 parciais · 47 pendentes · 3 invalidas**
+
+
 ## Onda 1 — Segurança e risco de perda de dado
 
 - [x] 001 — Recriar as policies de audit_log e feature_flags que citam tabela inexistente — onda 1 — Critica
@@ -344,7 +370,7 @@ marcado.
 - [x] 120 ?— Apagar os tres slots VITE_* de segredo de integracao em environment.ts — onda 1 — Alta
 - [x] 121 — Exigir JWT e fixar successUrl e cancelUrl no servidor em create-subscription — onda 1 — Alta
 - [x] 122 — Exigir JWT em create-payment-intent e escopar o rate limit por usuario — onda 1 — Alta
-- [ ] 123 — Substituir GenericPayloadSchema por schema por acao no external-db-bridge — onda 1 — Alta
+- [x] 123 — Substituir GenericPayloadSchema por schema por acao no external-db-bridge — onda 1 — Alta — verificado: `supabase/functions/external-db-bridge/index.ts:6` importa `ExternalBridgeSchema`; linha 152 usa union discriminada por action (emit_telemetry/query_telemetry/cleanup_telemetry). `GenericPayloadSchema` existe mas nao e mais usado no bridge.
 - [x] 124 — Limitar a imagem a 4MB, converter base64 em blocos e pôr timeout no scanner-ocr — onda 1 — Alta
 - [x] 125 — Fechar o schema de context do ai-assistant e tira-lo do system prompt livre — onda 1 — Alta
 - [x] 126 — Gravar apenas metadados em integration_logs nas 6 integracoes — onda 1 — Alta
@@ -427,13 +453,13 @@ marcado.
 - [x] 197 — Fazer stock-alert respeitar ativo e thresholds de alertas_config — onda 3 — Alta
 - [x] 198 — Corrigir tipo_evento da armazenagem e parar de engolir o erro do insert — onda 3 — Alta
 - [x] 199 — Trocar o laço N+1 de produtividade por três consultas agregadas — onda 3 — Alta
-- [ ] 200 — Adicionar CHECK de saldo nao negativo em lotes, estoque_posicao e contagens — onda 3 — Alta
-- [ ] 201 — Restringir status e motivo de ajustes_estoque a vocabulario fechado por CHECK — onda 3 — Alta
+- [x] 200 — Adicionar CHECK de saldo nao negativo em lotes, estoque_posicao e contagens — onda 3 — Alta — migration `20261202134000_WMS_integridade_saldo_nao_negativo.sql:28-29` existe no repo; registrada em `scripts/db-audit/aplicar-pendentes.mjs:944`. Apply em producao bloqueado pela Regra 8.
+- [x] 201 — Restringir status e motivo de ajustes_estoque a vocabulario fechado por CHECK — onda 3 — Alta — migration `20261202135000_WMS_ajustes_estoque_vocabulario.sql` existe no repo; registrada em `aplicar-pendentes.mjs:962`. Apply em producao bloqueado pela Regra 8.
 - [ ] 202 — Rebaselinar supabase/migrations para que o schema volte a ser replicavel — onda 3 — Alta
 - [x] 203 — Tipar o vocabulario de resultado da triagem no servico de qualidade — onda 3 — Alta
 - [ ] 204 — Criar indices de status e updated_at em lotes para o Kanban e a atividade recente — onda 3 — Alta
 - [x] 205 — Separar erpFetch em erpGet (com retry) e erpPost (sem retry) no cliente ERP compartilhado — onda 3 — Alta
-- [ ] 206 — Reescopar por tenant as chaves únicas de produtos, posicoes_estoque, lotes, romaneios e orders — onda 3 — Alta
+- [x] 206 — Reescopar por tenant as chaves únicas de produtos, posicoes_estoque, lotes, romaneios e orders — onda 3 — Alta — migration `20261202145000_WMS9_unique_por_tenant_core.sql:1-9,108-133` existe no repo. Apply em producao bloqueado pela Regra 8.
 - [ ] 207 — Mover a importação de NF-e para RPC transacional idempotente por access_key — onda 3 — Alta
 - [ ] 208 — Gravar quantidades, checklist e tempo no submit da triagem — onda 3 — Alta
 - [x] 209 — Assinar realtime de alertas_historico na página de Alertas Inteligentes — onda 3 — Alta
@@ -446,10 +472,10 @@ marcado.
 - [ ] 216 — Adicionar CHECK em order_items e nas quantidades de movimento de estoque — onda 3 — Alta
 - [ ] 217 — Fechar eventos_triagem.resultado com CHECK apos inventariar os valores em producao — onda 3 — Alta
 - [x] 218 — Trocar os POST de integration-sap e integration-totvs para erpPost com chave de idempotência — onda 3 — Alta
-- [ ] 219 — Reescopar por tenant as chaves únicas de products, receivings, inventory_lots e reorder_suggestions — onda 3 — Alta
+- [x] 219 — Reescopar por tenant as chaves únicas de products, receivings, inventory_lots e reorder_suggestions — onda 3 — Alta — migration `20261202146000_WMS9_unique_por_tenant_en.sql:1-10` existe no repo; `reorder-check/index.ts:65` usa onConflict `tenant_id,product_id`. Apply em producao bloqueado pela Regra 8.
 - [ ] 220 — Decidir com o dono se tracking_number e order_number continuam únicos globalmente — onda 3 — Alta
 - [x] 221 — Exigir Authorization e usar o client do usuario no UPDATE de shipments — onda 3 — Media
-- [ ] 222 — Registrar e religar verify_jwt da funcao carrier-track — onda 3 — Media
+- [x] 222 — Registrar e religar verify_jwt da funcao carrier-track — onda 3 — Media — OBSOLETO: `verify_jwt=false` mantido por decisao em `supabase/config.toml:26-27` — guarda feita via `exigirSessao` no proprio codigo (`supabase/functions/carrier-track/index.ts:12`); `decisao-edges.json` documenta a opcao.
 - [x] 223 — Proteger a rota /inventory com ProtectedRoute admin/supervisor — onda 3 — Media
 - [x] 224 — Agregar contagens por SKU somando todas as posicoes em useInventoryCount — onda 3 — Media
 - [x] 225 — Ligar o botao Exportar e remover o Nova Contagem sem acao — onda 3 — Media
@@ -462,37 +488,37 @@ marcado.
 - [x] 232 — Aplicar o mesmo Zod em qualityService.update e receivingService.createRecebimento — onda 3 — Media
 - [ ] 233 — Entregar o cadastro de itens do romaneio ponta a ponta — onda 3 — Media
 - [ ] 234 — Impedir o mesmo lote em dois romaneios ativos com índice único parcial — onda 3 — Media
-- [ ] 235 — Corrigir coluna e checagem de erro na persistencia do carrier-track — onda 3 — Media
-- [ ] 236 — Exigir Authorization no carrier-track e usar client do usuario no update — onda 3 — Media
-- [ ] 237 — Implementar cancelamento de romaneio com guarda de transicao nas duas telas — onda 3 — Media
-- [ ] 238 — Remover os cinco itens de menu sem acao nas telas de romaneio e expedicao — onda 3 — Media
+- [x] 235 — Corrigir coluna e checagem de erro na persistencia do carrier-track — onda 3 — Media — verificado: `supabase/functions/carrier-track/index.ts:65-85` usa `current_status` (nao `status`); erros tratados em `persistenciaErro` (nao engolidos).
+- [x] 236 — Exigir Authorization no carrier-track e usar client do usuario no update — onda 3 — Media — verificado: `exigirSessao` na linha 12 rejeita sem sessao; `createClient(..., { global: { headers: { Authorization: req.headers.get("Authorization")! } } })` na linha 45 usa client do usuario.
+- [x] 237 — Implementar cancelamento de romaneio com guarda de transicao nas duas telas — onda 3 — Media — verificado: `shippingService.ts:352-390` tem `cancelarRomaneio` com guard `.eq("status", atual.status)` impedindo corrida; recusa `entregue/cancelado`; `Romaneios.tsx:170` chama via `useCancelarRomaneio`.
+- [x] 238 — Remover os cinco itens de menu sem acao nas telas de romaneio e expedicao — onda 3 — Media — verificado: `Romaneios.tsx:659-698` todos os 5 itens tem handler (imprimir, etiquetas, mapa, rastreio, cancelar); `ShippingPage.tsx` foi removida do repo (consolidada em Romaneios.tsx).
 - [x] 239 — Derivar status do item de romaneio do ultimo comprovante de entrega — onda 3 — Media
 - [x] 240 — Substituir o stub de registrarEntrega pela chamada real ao shippingService — onda 3 — Media
 - [x] 241 — Adicionar cadastro de itens (paradas) no romaneio — onda 3 — Media
 - [ ] 242 — Criar indice unico parcial de lote em romaneio_itens — onda 3 — Media
 - [x] 243 — Remover botao Pausar e badge pausado do ciclo de inventario — onda 3 — Media
 - [x] 244 — Aplicar canTransition e preservar data_inicio nos updates de ciclo — onda 3 — Media — PR #556: canTransition("ciclo") em iniciarCiclo/finalizarCiclo, filtro .eq("status", ...) no UPDATE e data_inicio preservada quando ja preenchida; 4/4 testes em useInventarioCiclico.transicoes.test.ts
-- [ ] 245 — Remover a aba Configuracoes do inventario ciclico — onda 3 — Media
+- [x] 245 — Remover a aba Configuracoes do inventario ciclico — onda 3 — Media — OBSOLETO: etapa 167 tornou a aba funcional (`InventarioConfigTab.tsx` completo com salvar/validar); remover deixou de fazer sentido conforme `docs/estado/auditoria-planejado-vs-implementado-261205/A2-plano300-ondas2a8.md`.
 - [x] 246 — Proteger a rota /inventory com ProtectedRoute para admin e supervisor — onda 3 — Media
 - [x] 247 — Somar todas as contagens por SKU em useInventoryCount — onda 3 — Media
 - [x] 248 — Remover os botoes inertes Exportar e Nova Contagem do Centro de Inventario — onda 3 — Media
-- [ ] 249 — Guardar aprovacao de ajuste por status pendente e avisar erro na tela — onda 3 — Media
+- [x] 249 — Guardar aprovacao de ajuste por status pendente e avisar erro na tela — onda 3 — Media — verificado: `useAdjustments.ts:95-104` usa `.eq("status", "pendente")` para evitar corrida; `onError:117-122` exibe toast de erro na tela.
 - [x] 250 — Filtrar status no update de conclusao de picking e evitar evento duplicado — onda 3 — Media
 - [x] 251 — Desabilitar Confirmar Coleta enquanto a mutation de picking esta pendente — onda 3 — Media
 - [x] 252 — Fazer atualizarStatus do romaneio confirmar a gravacao e avisar o erro na tela — onda 3 — Media
-- [ ] 253 — Aplicar ajuste de estoque como delta e estornar quando a aprovacao e revertida — onda 3 — Media
-- [ ] 254 — Trocar ON DELETE CASCADE por RESTRICT na FK lotes.produto_id — onda 3 — Media
+- [x] 253 — Aplicar ajuste de estoque como delta e estornar quando a aprovacao e revertida — onda 3 — Media — migrations no repo: `20261202136000_WMS_aplicar_ajuste_estoque_delta.sql` (RPC `aplicar_ajuste_estoque`) e `20261204090000_ajuste_estoque_delta_e_estorno.sql` (estorno ao rejeitar). DDL pendente de apply em producao (Regra 8).
+- [x] 254 — Trocar ON DELETE CASCADE por RESTRICT na FK lotes.produto_id — onda 3 — Media — migration `20261204090100_lotes_produto_fk_restrict.sql` existe no repo; registrada em `aplicar-pendentes.mjs:1157`. Apply em producao bloqueado pela Regra 8.
 - [x] 255 — Remover o caminho morto de exclusao fisica de produto — onda 3 — Media
 - [x] 256 — Encerrar o carregamento do formulario de triagem quando a URL nao traz id — onda 3 — Media
 - [x] 257 — Corrigir as rotas de triagem e conferencia para receber o :id que as telas exigem — onda 3 — Media
 - [x] 258 — Corrigir o rotulo do menu de conferencia e dar entrada no menu ao painel do triador — onda 3 — Media
 - [ ] 259 — Restringir a admin e supervisor a escrita em suppliers, reorder_suggestions e stock_alerts — onda 3 — Media
 - [ ] 260 — Declarar o GRANT de escrita das três tabelas do EST01 e fixar a policy como camada de controle — onda 3 — Media
-- [ ] 261 — Fazer o rls-audit falhar em CREATE POLICY sem cláusula TO, com baseline das existentes — onda 3 — Media
+- [x] 261 — Fazer o rls-audit falhar em CREATE POLICY sem cláusula TO, com baseline das existentes — onda 3 — Media — verificado: `scripts/rls-audit.mjs:8-16,113` detecta policy sem TO e regride contra `.rls-audit-baseline.json`.
 - [ ] 262 — Revogar privilégios do papel anon no schema public depois de ler o ACL efetivo — onda 3 — Media
 - [ ] 263 — Restringir a admin e supervisor o UPDATE de trocas_devolucoes e declarar WITH CHECK — onda 3 — Media
 - [ ] 264 — Corrigir o UPDATE irrestrito de recebimentos e triagens com guarda de existência da tabela — onda 3 — Media
-- [ ] 265 — Fazer o rls-audit falhar em policy FOR UPDATE sem WITH CHECK, com baseline das existentes — onda 3 — Media
+- [x] 265 — Fazer o rls-audit falhar em policy FOR UPDATE sem WITH CHECK, com baseline das existentes — onda 3 — Media — verificado: `scripts/rls-audit.mjs:10,115` detecta UPDATE/ALL sem WITH CHECK; baseline previne regressao.
 - [ ] 266 — Trocar o EXISTS inline em user_roles por has_role() nas 12 policies de cadastros — onda 3 — Media
 - [x] 267 — Apagar os quatro services que consultam tabelas inexistentes e sem consumidor — onda 3 — Baixa
 - [x] 268 — Remover de stockService a transferencia que consulta a tabela inexistente location_stock — onda 3 — Baixa
@@ -511,7 +537,7 @@ marcado.
 - [x] 278 — Criar pagina, rota e menu de sugestoes de reposicao lendo reorder_suggestions — onda 4 — Alta — feita, caminho diferente do literal (não é página dedicada, é seção em `src/pages/admin/AutomacoesPage.tsx` que lê `reorder_suggestions` — já existente, com rota/menu de Automações).
 - [x] 279 — Corrigir acuracidade do inventario ciclico: usar ?? e comparar com undefined — onda 4 — Alta
 - [x] 280 — Corrigir em AGENTS.md e github-ci.md a lista de gates bloqueantes do qa.yml — onda 4 — Alta — NÃO FEITA em branch `claude/docs-fatos-falsos-261202-0730`: os dois arquivos estão fora da lista desta PR — o texto vencido está em `AGENTS.md:159-163` e `docs/agentes/github-ci.md:53-63`. Contagem já medida e registrada em ESTADO_ATUAL.md: **10** bloqueantes em `qa.yml:202-211` (`agents_md`, `lint`, `typecheck`, `test`, `build`, `rls`, `i18n_hard`, `deno`, `deps`, `e2e`) e **5** informativas
-- [ ] 281 — Guardar amostra, metodo e criterio no formulario de triagem e travar o Aprovar quando reprovar — onda 4 — Alta
+- [x] 281 — Guardar amostra, metodo e criterio no formulario de triagem e travar o Aprovar quando reprovar — onda 4 — Alta — verificado: `src/features/quality/pages/FormularioTriagem.tsx:351-365` chama `avaliarAmostragem` e retorna sem aprovar quando o resultado e `rejeitado`.
 - [x] 282 — Remover a amostragem decorativa com lote fixo de 100 unidades da TriagemPage — onda 4 — Alta
 - [ ] 283 — Persistir amostra, metodo e criterio de aceite no laudo de triagem — onda 4 — Alta
 - [x] 284 — Trocar a fonte do reorder-check da tabela products para produtos — onda 4 — Alta — feita: `.from("produtos")` em `supabase/functions/reorder-check/index.ts:87,100`.
