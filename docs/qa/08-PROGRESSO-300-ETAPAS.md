@@ -318,7 +318,7 @@ marcado.
 - [x] 094 ?— Fechar reorder-check e stock-alert, hoje abertas sem nenhum token (verify_jwt = false) — onda 1 — Alta
 - [x] 095 ?— Corrigir AGENTS.md e docs/agentes/edge-functions.md sobre verify_jwt e has_role — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: `edge-functions.md` corrigido (248 diretórios / 246 funções, 14 com `verify_jwt = false` em `config.toml:18-58`, tabela de traços remedida, `exigirPapel` já existe em `_shared/auth.ts:197` e é usado em 15 `index.ts`). Falta: AGENTS.md, fora da lista de arquivos desta PR
 - [x] 096 — Exigir admin nas 6 edge functions integration-* chamadas pela tela de Integrações — onda 1 — Alta
-- [ ] 097 — Apagar as pastas-molde de edge function sem acesso a dado e sem chamador — onda 1 — Alta
+- [x] 097 — Apagar as pastas-molde de edge function sem acesso a dado e sem chamador — onda 1 — Alta
 - [x] 098 — Bloquear na tela de usuários a alteração do próprio cargo — onda 1 — Alta
 - [ ] 099 — Parar de prometer IP e user-agent na trilha de auditoria — onda 1 — Alta
 - [x] 100 — Exigir verificacao 2FA no login redirecionando para /2fa — onda 1 — Alta
@@ -393,9 +393,9 @@ marcado.
 - [x] 166 — Derivar o status de entrega do item a partir de comprovantes_entrega — onda 2 — Alta
 - [x] 167 — Transformar a aba Configurações do inventário em formulário que realmente salva — onda 2 — Alta
 - [x] 168 — Buscar o saldo real de estoque_posicao quando a posição não tem contagem prévia — onda 2 — Alta
-- [ ] 169 — Remover as duas implementações mortas de ABC que leem coluna inexistente — onda 2 — Alta
+- [x] 169 — Remover as duas implementações mortas de ABC que leem coluna inexistente — onda 2 — Alta
 - [x] 170 — Persistir a classificação ABC calculada na coluna produtos.curva_abc — onda 2 — Alta
-- [ ] 171 — Criar vigia que alerta quando a última rodada de alertas passa de 26 horas — onda 2 — Alta
+- [x] 171 — Criar vigia que alerta quando a última rodada de alertas passa de 26 horas — onda 2 — Alta
 - [x] 172 — Vincular tarefas de separação à onda ao iniciar e gravar total_tarefas — onda 2 — Alta
 - [x] 173 — Calcular o progresso da onda a partir das tarefas vinculadas — onda 2 — Alta
 
@@ -551,6 +551,18 @@ marcado.
 - (vazio)
 
 
+
+
+## Rodada 10 — 12/12/2026 — 3 etapas: 2 implementadas + 1 confirmada
+
+### Implementadas
+- **097** Removidas 26 pastas-molde de `supabase/functions/` (batch-processor, bulk-*, cache-invalidate, cte-import, danfe-generate, data-migration, delete-file, download-file, expiration-check, export-*, generate-*, import-csv, integration-accounting/ecommerce/erp/marketplace, create-subscription) — todas com HTTP 404 em producao desde 25/11/2026 (manifesto `decisao-edges.json`)
+- **171** `alert-monitor/index.ts` reescrito: verifica `integration_logs` por `reorder-check` e `stock-alert` com `status=success` nas ultimas 26h; cria alerta `tipo=monitor_cron / severidade=critical` em `alertas_historico` se ultrapassado; aceita sessao autenticada ou `x-cron-secret`
+
+### Confirmada
+- **169** `useCurvaABC.ts` usa `peso_unitario` (coluna existente) calculado localmente — colunas inexistentes ja foram removidas em sessao anterior; comentario em linha 90-92 documenta a decisao de design
+
+**Saldo pos-rodada 10:** 220 feitas · 7 parciais · 70 pendentes · 3 invalidas (de 303 linhas unicas)
 
 ## Rodada 9 — 12/12/2026 — 10 etapas confirmadas + 1 gap implementado
 
