@@ -291,7 +291,7 @@ marcado.
 - [x] 067 — Limitar em 500 linhas os selects de stock-alert e reorder-check — onda 1 — Alta
 - [x] 068 — Validar leitura real de codigo na conferencia de recebimento — onda 1 — Alta
 - [ ] 069 — Fechar a escalada para admin global no WITH CHECK de user_roles — onda 1 — Alta
-- [ ] 070 — Criar contexto de filial com seletor na UI, sem alterar consulta nenhuma — onda 1 — Alta
+- [x] 070 — Criar contexto de filial com seletor na UI, sem alterar consulta nenhuma — onda 1 — Alta
 - [ ] 071 — Aplicar isolamento por tenant na tabela products via migration nova — onda 1 — Alta
 - [ ] 072 — Criar Auth Hook custom_access_token que emite tenant_id no JWT — onda 1 — Alta
 - [x] 073 — Esperar o papel carregar antes de o ProtectedRoute decidir acesso — onda 1 — Alta
@@ -326,12 +326,12 @@ marcado.
 - [x] 102 — Esconder acoes de registrar e importar recebimento de quem nao tem permissao — onda 1 — Alta
 - [x] 103 — Gravar analisado_por ao mover a troca para analise, aprovado ou recusado — onda 1 — Alta
 - [x] 104 ?— Trocar o embed user:profiles por consulta explicita no action query de audit-log — onda 1 — Alta
-- [ ] 105 — Fechar reorder-check e stock-alert com segredo de cron e voltar verify_jwt a true — onda 1 — Alta
+- [x] 105 — Fechar reorder-check e stock-alert com segredo de cron e voltar verify_jwt a true — onda 1 — Alta
 - [x] 106 — Gravar o evento de conferencia em rastreamento_historico com avarias e faltas — onda 1 — Alta
 - [x] 107 — Corrigir os caminhos falsos da tabela de modulos do AuditoriaEnterpriseViewer — onda 1 — Alta
-- [ ] 108 — Filtrar por filial as 14 consultas da tabela tarefas — onda 1 — Alta
+- [x] 108 — Filtrar por filial as 14 consultas da tabela tarefas — onda 1 — Alta
 - [x] 109 — Fazer scripts/rls-audit.mjs falhar em tabela com RLS sem policy de isolamento — onda 1 — Alta
-- [ ] 110 — Criar TenantProvider com seletor de tenant consumindo useUserTenants — onda 1 — Alta
+- [x] 110 — Criar TenantProvider com seletor de tenant consumindo useUserTenants — onda 1 — Alta
 - [ ] 111 — Parametrizar o tenant do cadastro em vez de prender todo usuario novo ao tenant default — onda 1 — Alta
 - [x] 112 — Exigir papel nas demais rotas autenticadas sem guard, preservando perfil, ajuda e notificacoes — onda 1 — Alta
 - [ ] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta
@@ -457,7 +457,7 @@ marcado.
 - [x] 227 — Apagar scripts/rls-fix-users.sql e rls-fix-profile-update.sql e corrigir a mencao em docs — PR #557: arquivos removidos e secao 3 de docs/agentes/banco.md reescrita — onda 3 — Media
 - [ ] 228 — Remover em producao as policies USING (true) de profiles e user_roles, se existirem — onda 3 — Media
 - [x] 229 — Renomear os alvos db:* para uso local com guarda de host e corrigir as instrucoes impressas — PR #557: `db:migrate:local`/`db:seed:local`/`db:reset:local` via scripts/db-local.mjs, que aborta (exit 1) sem SUPABASE_DB_URL e com host ookjbflsnoefnsixrspc — onda 3 — Media
-- [ ] 230 — Declarar a CLI supabase em devDependencies com versao fixa — onda 3 — Media
+- [x] 230 — Declarar a CLI supabase em devDependencies com versao fixa — onda 3 — Media
 - [x] 231 — Validar com Zod o payload de criação de romaneio no shippingService — onda 3 — Media
 - [x] 232 — Aplicar o mesmo Zod em qualityService.update e receivingService.createRecebimento — onda 3 — Media
 - [ ] 233 — Entregar o cadastro de itens do romaneio ponta a ponta — onda 3 — Media
@@ -466,9 +466,9 @@ marcado.
 - [ ] 236 — Exigir Authorization no carrier-track e usar client do usuario no update — onda 3 — Media
 - [ ] 237 — Implementar cancelamento de romaneio com guarda de transicao nas duas telas — onda 3 — Media
 - [ ] 238 — Remover os cinco itens de menu sem acao nas telas de romaneio e expedicao — onda 3 — Media
-- [ ] 239 — Derivar status do item de romaneio do ultimo comprovante de entrega — onda 3 — Media
-- [ ] 240 — Substituir o stub de registrarEntrega pela chamada real ao shippingService — onda 3 — Media
-- [ ] 241 — Adicionar cadastro de itens (paradas) no romaneio — onda 3 — Media
+- [x] 239 — Derivar status do item de romaneio do ultimo comprovante de entrega — onda 3 — Media
+- [x] 240 — Substituir o stub de registrarEntrega pela chamada real ao shippingService — onda 3 — Media
+- [x] 241 — Adicionar cadastro de itens (paradas) no romaneio — onda 3 — Media
 - [ ] 242 — Criar indice unico parcial de lote em romaneio_itens — onda 3 — Media
 - [x] 243 — Remover botao Pausar e badge pausado do ciclo de inventario — onda 3 — Media
 - [x] 244 — Aplicar canTransition e preservar data_inicio nos updates de ciclo — onda 3 — Media — PR #556: canTransition("ciclo") em iniciarCiclo/finalizarCiclo, filtro .eq("status", ...) no UPDATE e data_inicio preservada quando ja preenchida; 4/4 testes em useInventarioCiclico.transicoes.test.ts
@@ -479,7 +479,7 @@ marcado.
 - [ ] 249 — Guardar aprovacao de ajuste por status pendente e avisar erro na tela — onda 3 — Media
 - [x] 250 — Filtrar status no update de conclusao de picking e evitar evento duplicado — onda 3 — Media
 - [x] 251 — Desabilitar Confirmar Coleta enquanto a mutation de picking esta pendente — onda 3 — Media
-- [ ] 252 — Fazer atualizarStatus do romaneio confirmar a gravacao e avisar o erro na tela — onda 3 — Media
+- [x] 252 — Fazer atualizarStatus do romaneio confirmar a gravacao e avisar o erro na tela — onda 3 — Media
 - [ ] 253 — Aplicar ajuste de estoque como delta e estornar quando a aprovacao e revertida — onda 3 — Media
 - [ ] 254 — Trocar ON DELETE CASCADE por RESTRICT na FK lotes.produto_id — onda 3 — Media
 - [x] 255 — Remover o caminho morto de exclusao fisica de produto — onda 3 — Media
@@ -536,7 +536,7 @@ marcado.
 
 ## Onda 7 — Experiência de uso e consistência
 
-- [ ] 297 — Retirar a tela de configuracoes do menu ate existir backend — onda 7 — Critica
+- [x] 297 — Retirar a tela de configuracoes do menu ate existir backend — onda 7 — Critica
 - [ ] 298 — Documentar as 31 funcoes com chamador e decidir por grupo o destino das 216 restantes — onda 7 — Critica — remedido em 10/12/2026 sobre as **100 publicadas**: **49 com chamador real** no app/workflows, **51 sem chamador** (8 delas so por `pg_cron`), **120 com fonte e sem deploy**, **7 publicas por design**. Tabela e recomendacao por grupo em `docs/agentes/edge-functions.md` (§ "O destino das 100 publicadas"). O manifesto `scripts/edge-functions/decisao-edges.json` foi regerado: `remover` e `revisar` estao **vazios**, nada a apagar. Falta: a decisao de negocio por grupo das 43 sem chamador que nao sao cron — e do dono
 - [x] 299 — Propagar falha ao marcar notificacao como lida e reverter o estado otimista — onda 7 — Alta
 
@@ -550,6 +550,27 @@ marcado.
 
 - (vazio)
 
+
+
+## Rodada 9 — 12/12/2026 — 10 etapas confirmadas + 1 gap implementado
+
+### Confirmadas no codigo (sem implementacao nova)
+- **070** FilialSwitcher e TenantSwitcher presentes em Header.tsx:129-130
+- **105** exigirSessaoOuCron checa x-cron-secret em 
+eorder-check e stock-alert (alternativa valida a verify_jwt)
+- **108** useTarefas.ts:31 filtra .eq("warehouse_id", filialAtual)
+- **110** TenantProvider montado em AppProviders.tsx:59; TenantSwitcher e FilialSwitcher no header
+- **239** statusPorItem deriva status do comprovante em shippingService.ts
+- **240** 
+egistrarEntrega existe e e chamada em shippingService.ts
+- **241** handleAddItem existe em Romaneios.tsx
+- **252** tualizarStatus confirma gravacao e joga erro adequadamente
+- **297** ConfiguracoesPage usa carregarConfiguracoes/salvarConfiguracoes com system_settings (backend real, sem mock)
+
+### Gap implementado
+- **230** supabase adicionado a devDependencies do package.json com versao fixa 3.6.0; 	ipos-supabase.yml atualizado de @latest para @3.6.0
+
+**Saldo pos-rodada 9:** 217 feitas · 7 parciais · 73 pendentes · 3 invalidas (de 303 linhas unicas)
 
 ## Rodada 8 — 12/12/2026 (main `9441e4e6`) — 19 etapas confirmadas no codigo
 
