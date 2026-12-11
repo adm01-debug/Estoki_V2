@@ -320,7 +320,7 @@ marcado.
 - [x] 096 — Exigir admin nas 6 edge functions integration-* chamadas pela tela de Integrações — onda 1 — Alta
 - [x] 097 — Apagar as pastas-molde de edge function sem acesso a dado e sem chamador — onda 1 — Alta
 - [x] 098 — Bloquear na tela de usuários a alteração do próprio cargo — onda 1 — Alta
-- [ ] 099 — Parar de prometer IP e user-agent na trilha de auditoria — onda 1 — Alta
+- [x] 099 — Parar de prometer IP e user-agent na trilha de auditoria — onda 1 — Alta
 - [x] 100 — Exigir verificacao 2FA no login redirecionando para /2fa — onda 1 — Alta
 - [x] 101 — Distinguir erro de leitura de papel de ausencia de papel e repetir a busca — onda 1 — Alta
 - [x] 102 — Esconder acoes de registrar e importar recebimento de quem nao tem permissao — onda 1 — Alta
@@ -332,7 +332,7 @@ marcado.
 - [x] 108 — Filtrar por filial as 14 consultas da tabela tarefas — onda 1 — Alta
 - [x] 109 — Fazer scripts/rls-audit.mjs falhar em tabela com RLS sem policy de isolamento — onda 1 — Alta
 - [x] 110 — Criar TenantProvider com seletor de tenant consumindo useUserTenants — onda 1 — Alta
-- [ ] 111 — Parametrizar o tenant do cadastro em vez de prender todo usuario novo ao tenant default — onda 1 — Alta
+- [x] 111 — Parametrizar o tenant do cadastro em vez de prender todo usuario novo ao tenant default — onda 1 — Alta
 - [x] 112 — Exigir papel nas demais rotas autenticadas sem guard, preservando perfil, ajuda e notificacoes — onda 1 — Alta
 - [ ] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta
 - [x] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
@@ -553,6 +553,15 @@ marcado.
 
 
 
+
+
+## Rodada 12 — 12/12/2026 — 2 etapas
+
+### Implementadas
+- **111** `admin-convidar-usuario/index.ts`: apos criar o usuario, busca o `tenant_id` do admin via `tenant_members` e faz `upsert` para o novo usuario no mesmo tenant — handle_new_user nao insere em tenant_members, entao sem isso o usuario ficaria sem tenant
+- **099** `src/services/auditService.ts`: removidos `ip_address?: string` e `user_agent?: string` do tipo `AuditLogEntry` — colunas existem na tabela audit_log mas o RPC log_audit_event nao as preenche (chegam sempre NULL); adicionado comentario documentando a decisao. Leitura direta em AuditoriaCriticaPage.tsx:124 nao e afetada
+
+**Saldo pos-rodada 12:** 225 feitas · 7 parciais · 65 pendentes · 3 invalidas (de 303 linhas unicas)
 
 ## Rodada 11 — 12/12/2026 — 4 etapas
 

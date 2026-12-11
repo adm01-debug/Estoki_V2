@@ -123,6 +123,22 @@ serve(async (req) => {
     }
 
     await admin.from("profiles").update({ nome }).eq("id", userId);
+
+    // Etapa 111: vincular o novo usuario ao mesmo tenant do admin que convidou.
+    // handle_new_user nao insere em tenant_members, entao sem isso o usuario
+    // fica sem tenant e cai no default — divergencia de isolamento.
+    const { data: tenantRow } = await admin
+      .from("tenant_members")
+      .select("tenant_id")
+      .eq("user_id", ator)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .single();
+    if (tenantRow?.tenant_id) {
+      await admin
+        .from("tenant_members")
+        .upsert({ tenant_id: tenantRow.tenant_id, user_id: userId, papel: "member" });
+    }
     await admin
       .from("convites_usuario")
       .update({ aceito_em: new Date().toISOString() })

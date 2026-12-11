@@ -29,8 +29,8 @@ export interface AuditLogEntry {
   entity_label?: string;
   old_values?: Json;
   new_values?: Json;
-  ip_address?: string;
-  user_agent?: string;
+  // ip_address e user_agent existem na tabela audit_log mas o RPC log_audit_event
+  // nao os preenche — chegam sempre NULL. Lidos via select direto no AuditoriaCriticaPage.
   metadata?: Json;
   created_at: string;
 }
