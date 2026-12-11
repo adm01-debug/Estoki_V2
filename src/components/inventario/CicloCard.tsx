@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Ciclo, TipoCiclo } from "@/hooks/useInventarioCiclico";
+import { useInventarioConfig } from "@/hooks/useInventarioConfig";
 import { Calendar as CalendarIcon, Play, CheckCircle, XCircle } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -49,6 +50,9 @@ interface CicloCardProps {
 }
 
 export function CicloCard({ ciclo, onIniciar, onContinuar, onVerDetalhes }: CicloCardProps) {
+  // Etapa 297: a meta vinha fixa em 98/95 no codigo e ignorava `inventario_config.meta_acuracidade`.
+  const { config } = useInventarioConfig();
+  const metaAcuracidade = config.meta_acuracidade;
   const progress =
     ciclo.total_posicoes > 0 ? (ciclo.posicoes_contadas / ciclo.total_posicoes) * 100 : 0;
   const status = statusConfig[ciclo.status as keyof typeof statusConfig] || statusConfig.agendado;
@@ -99,12 +103,13 @@ export function CicloCard({ ciclo, onIniciar, onContinuar, onVerDetalhes }: Cicl
                 <Badge
                   variant="outline"
                   className={
-                    (ciclo.acuracidade ?? 0) >= 98
+                    (ciclo.acuracidade ?? 0) >= metaAcuracidade
                       ? "bg-green-500/10 text-green-600"
-                      : (ciclo.acuracidade ?? 0) >= 95
+                      : (ciclo.acuracidade ?? 0) >= metaAcuracidade - 3
                         ? "bg-amber-500/10 text-amber-600"
                         : "bg-red-500/10 text-red-600"
                   }
+                  title={`Meta configurada: ${metaAcuracidade}%`}
                 >
                   {(ciclo.acuracidade ?? 0).toFixed(1)}%
                 </Badge>
