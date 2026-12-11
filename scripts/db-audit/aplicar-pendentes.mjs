@@ -1736,6 +1736,26 @@ const PENDENCIAS = [
       ["public.integration_logs", "to_regclass('public.integration_logs') is not null"],
     ],
   },
+  {
+    // Etapa 171: `check_db_alert_thresholds` ganha o vigia dos 3 crons de alerta (26h sem
+    // execucao bem-sucedida) e passa a informar tenant_id explicito nos INSERTs de
+    // alertas_historico -- sem isso o cron `db-health-check` morria com 23502 exatamente
+    // quando havia alerta a gravar. Prova: o corpo vigente tem o watchdog e o tenant resolvido.
+    arquivo: "20261210190000_FIX_check_db_alert_thresholds_tenant_cron_e_watchdog_26h.sql",
+    nome: "check_db_alert_thresholds_watchdog_26h",
+    aplicado:
+      "coalesce(pg_get_functiondef(to_regprocedure(" +
+      "'public.check_db_alert_thresholds(integer,numeric)')), '') ilike '%cron_atrasado%' " +
+      "and coalesce(pg_get_functiondef(to_regprocedure(" +
+      "'public.check_db_alert_thresholds(integer,numeric)')), '') ilike '%v_tenant%'",
+    dependencias: [
+      ["public.alertas_historico", "to_regclass('public.alertas_historico') is not null"],
+      [
+        "public.default_tenant_id()",
+        "to_regprocedure('public.default_tenant_id()') is not null",
+      ],
+    ],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
