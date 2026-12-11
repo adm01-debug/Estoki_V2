@@ -447,6 +447,28 @@
       "dadosVazio": "No additional data."
     }
   },
+  "webhookEvents": {
+    "titulo": "Webhook events",
+    "descricao": "History of events received by the webhooks, written by the edge and deduplicated by source + external identifier.",
+    "colunas": {
+      "dataHora": "Date/Time",
+      "origem": "Source",
+      "tipo": "Type",
+      "externalId": "External ID",
+      "processado": "Processed"
+    },
+    "processado": {
+      "sim": "Yes",
+      "nao": "Pending"
+    },
+    "contagem": "{{total}} events",
+    "pagina": "Page {{page}} of {{total}}",
+    "vazio": {
+      "titulo": "No webhook events yet",
+      "descricao": "Events appear here as soon as the first delivery arrives."
+    },
+    "erro": "Could not load the webhook events."
+  },
   "acessoIp": {
     "titulo": "IP access",
     "descricao": "List of IP addresses (or CIDR ranges) registered as allowed.",
