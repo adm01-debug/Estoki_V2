@@ -9,7 +9,7 @@ Ler quando for confirmar um deploy, mexer em env var de hospedagem, domínio, PW
 | Hospedagem declarada no CI   | **Vercel** — `cd.yml` não cita mais Lovable: `grep -n lovable .github/workflows/cd.yml` não devolve nada (02/12/2026)                                                                                                         |
 | URL de produção no CI        | `https://estoki-v2.vercel.app` (`cd.yml:90`, no `environment: name: production` de `:88-90`; smoke em `:113-115`)                                                                                                             |
 | URL de staging no CI         | a mesma `https://estoki-v2.vercel.app` (`cd.yml:51`, no `environment: name: staging` de `:49-51`; smoke em `:74-79`) — o CI não tem mais host de staging separado                                                             |
-| Projetos Vercel              | **um** no team `tipromos-projects` (`team_RYtxTa2SnebW6ylLtaurvM2K`): `estoki-v2` (`prj_ieFhclSWA3KUvArgWbzHYBkx2Nd8`). O `estoki-main` foi escolhido para sair pelo dono em 04/12/2026 — ver decisão abaixo                  |
+| Projetos Vercel              | **um** no team `promo-brindes-2027` (`team_MhzzrRgj5WOTw9VgJ1lmV9HD`): `estoki-v2` (`prj_ieFhclSWA3KUvArgWbzHYBkx2Nd8`). O `estoki-main` foi escolhido para sair pelo dono em 04/12/2026 — ver decisão abaixo                 |
 | Domínios do projeto Vercel   | `estoki-v2-juca1.vercel.app`, `estoki-v2-git-main-juca1.vercel.app`                                                                                                                                                           |
 | Último deploy na Vercel      | Medição antiga (`BLOCKED`/`live: false`, PR #61) **vencida**: em 02/12/2026 os dois projetos entregaram preview `Ready` para a PR #490. Estado por API da Vercel não foi relido nesta sessão (sem token) — **NÃO VERIFICADO** |
 | `homepage` do repo no GitHub | `https://estoki-v2.vercel.app` — **não** consta nos domínios do projeto                                                                                                                                                       |
@@ -23,7 +23,7 @@ abra a URL e cite o que viu. Decidir qual endereço é o oficial é decisão do 
 
 ### ✅ Decidido (04/12/2026) — um projeto Vercel só: `estoki-v2`
 
-Até 04/12/2026 **dois** projetos do team `tipromos-projects` faziam build de todo commit (medido na PR #490 e pela
+Até 04/12/2026 **dois** projetos do team `promo-brindes-2027` faziam build de todo commit (medido na PR #490 e pela
 API da Vercel): `estoki-v2` (`prj_ieFhclSWA3KUvArgWbzHYBkx2Nd8`, 34 envs, o único citado no `cd.yml`)
 e `estoki-main` (`prj_KtmFle4Fzip6JdBYGtiDN8ajAUEg`, 2 envs, sem domínio próprio). Toda PR construía
 duas vezes e recebia dois pares de checks da Vercel.
@@ -56,7 +56,7 @@ não devolve nada, 02/12/2026).
   com `0` — o run não fica mais vermelho por causa de um caminho que não é o de produção. Qualquer outro
   erro do `vercel deploy` continua falhando o job. **O smoke test não foi afrouxado.**
   Para restaurar o caminho CLI: gerar um token em Vercel → Account Settings → Tokens (escopo team
-  `tipromos-projects`) e rodar `gh secret set VERCEL_TOKEN --repo adm01-debug/Estoki_V2`. Um token de login OAuth da
+  `promo-brindes-2027`) e rodar `gh secret set VERCEL_TOKEN --repo adm01-debug/Estoki_V2`. Um token de login OAuth da
   CLI (`vca_*`, expira em ~1h) **não serve**.
 - **Rollback** está documentado como comentário no fim do `cd.yml`: re-rodar o dispatch apontando para a
   tag boa anterior; a hospedagem republica aquele bundle; exige registro em `CHANGELOG.md`.
