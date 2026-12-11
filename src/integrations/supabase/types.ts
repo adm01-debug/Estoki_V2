@@ -3586,38 +3586,6 @@ export type Database = {
         }
         Relationships: []
       }
-      pick_orders: {
-        Row: {
-          created_at: string | null
-          id: string
-          order_id: string | null
-          status: string | null
-          tenant_id: string
-        }
-        Insert: {
-          created_at?: string | null
-          id?: string
-          order_id?: string | null
-          status?: string | null
-          tenant_id?: string
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          order_id?: string | null
-          status?: string | null
-          tenant_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "pick_orders_tenant_id_fkey"
-            columns: ["tenant_id"]
-            isOneToOne: false
-            referencedRelation: "tenants"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       posicao_status_log: {
         Row: {
           created_at: string
@@ -3824,63 +3792,6 @@ export type Database = {
           },
         ]
       }
-      produtividade_operador: {
-        Row: {
-          created_at: string
-          data: string
-          id: string
-          itens_movimentados: number | null
-          operador_id: string
-          tarefas_atribuidas: number | null
-          tarefas_concluidas: number | null
-          taxa_acerto: number | null
-          tempo_total_minutos: number | null
-          tenant_id: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          data?: string
-          id?: string
-          itens_movimentados?: number | null
-          operador_id: string
-          tarefas_atribuidas?: number | null
-          tarefas_concluidas?: number | null
-          taxa_acerto?: number | null
-          tempo_total_minutos?: number | null
-          tenant_id?: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          data?: string
-          id?: string
-          itens_movimentados?: number | null
-          operador_id?: string
-          tarefas_atribuidas?: number | null
-          tarefas_concluidas?: number | null
-          taxa_acerto?: number | null
-          tempo_total_minutos?: number | null
-          tenant_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "produtividade_operador_operador_id_fkey"
-            columns: ["operador_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "produtividade_operador_tenant_id_fkey"
-            columns: ["tenant_id"]
-            isOneToOne: false
-            referencedRelation: "tenants"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       produtos: {
         Row: {
           barcode: string | null
@@ -4071,38 +3982,6 @@ export type Database = {
           },
           {
             foreignKeyName: "purchase_orders_tenant_id_fkey"
-            columns: ["tenant_id"]
-            isOneToOne: false
-            referencedRelation: "tenants"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      putaway_orders: {
-        Row: {
-          created_at: string | null
-          id: string
-          receiving_id: string | null
-          status: string | null
-          tenant_id: string
-        }
-        Insert: {
-          created_at?: string | null
-          id?: string
-          receiving_id?: string | null
-          status?: string | null
-          tenant_id?: string
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          receiving_id?: string | null
-          status?: string | null
-          tenant_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "putaway_orders_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
