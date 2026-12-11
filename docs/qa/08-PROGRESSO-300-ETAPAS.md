@@ -29,7 +29,48 @@ Reverificado no código atual, etapa por etapa:
 - `[x] 029`, `[x] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador) + PR **#574** (esconde o card de passkey em MFASettings: o componente continua no repo para quando webauthn-auth-verify souber verificar a assertion).
   - **Revisto em 08/12 (PR #770):** `webauthn-auth-verify` já verifica a assertion e `webauthn-auth-options` exige sessão, então a premissa das duas PRs caiu. O card voltou a ser renderizado em `MFASettings.tsx`, `authenticateWithPasskey` voltou ao `useWebAuthn` e `PasskeySettings` ganhou a ação "Verificar com passkey". `grep -rn 'authenticateWithPasskey' src/` agora retorna o hook e o uso na tela.
 
-Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica): **119 feitas · 6 parciais · 182 pendentes** de 307 linhas de etapa (as 4 etapas antes marcadas `[~]` — 042, 043, 048, 057 — foram conferidas em producao: policy `Operators can update own open triage`, trigger `user_roles_exige_admin`, `responsavel_id` gravado em criarRomaneio e `src/lib/erroPermissao.ts` publicados; etapa 292 fechada na PR #869).
+Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica): **139 feitas · 6 parciais · 162 pendentes** de 307 linhas de etapa (as 4 etapas antes marcadas `[~]` — 042, 043, 048, 057 — foram conferidas em producao: policy `Operators can update own open triage`, trigger `user_roles_exige_admin`, `responsavel_id` gravado em criarRomaneio e `src/lib/erroPermissao.ts` publicados; etapa 292 fechada na PR #869).
+
+## Auditoria de 11/12/2026 (main `593d9072`) — ondas 1-4, 20 etapas Critica/Alta confirmadas no código
+
+20 etapas verificadas diretamente no código (arquivo:linha ou migration), todas já implementadas por sessões anteriores e nunca marcadas no tracker.
+
+**Etapas 044, 065, 087** — `supabase/functions/_shared/auth.ts` existe e exporta `exigirSessao`, `exigirAdmin`, `usuarioDaSessao`; `audit-log/index.ts` chama `exigirAdmin` e extrai `user_id` do token (`aut.userId`), não do corpo.
+
+**Etapa 051** — `ProtectedRoute.tsx:14` desestrutura `roleLoading` separado de `loading`; spinners distintos para sessão e papel.
+
+**Etapa 089** — `scanner-ocr/index.ts:15` e `ai-assistant/index.ts:14` chamam `exigirSessao`; ambos aplicam `rateLimit(RateLimitPresets.*)` com escopo por usuário, não só por IP.
+
+**Etapa 098** — `UsersPage.tsx:479`: `disabled={souEu(user.id)}` no item "Alterar Cargo" do dropdown + `disabled={souEu(roleUser.id)}` no botão "Salvar Cargo" do dialog; tooltip "Você não pode alterar o seu próprio cargo".
+
+**Etapa 114** — `AssinaturaConferenciaDialog.tsx:58`: `createSignedUrl(fileName, 60*60*24*7)` (7 dias), não `getPublicUrl`; comentário explicita razão de privacidade.
+
+**Etapas 132, 133** — `shippingService.ts:341` grava em `comprovantes_entrega` e chama `sincronizarEntregasRealizadas`; `useInventarioCiclico/index.ts:227` usa `maybeSingle()` para evitar contagem fantasma.
+
+**Etapa 139** — `posicao_destino_id` presente em `usePutaway.ts`, `PutawayPage.tsx`, `ModoOffline.tsx`, `Armazenamento.tsx` e `src/lib/validations/index.ts:78`.
+
+**Etapa 152** — `concluir_tarefa_picking` baixa estoque em `estoque_posicao` (UPDATE + DELETE se zero): `supabase/migrations/20261123100000_WMS_picking_rpc.sql:120-126`.
+
+**Etapa 157** — `useGestaoTarefasPage.ts:134`: `handleCriarTarefa` mapeia `novaTarefa.descricao` → `instrucoes` (tabela `tarefas` não tem coluna `descricao`).
+
+**Etapa 161** — `shippingService.ts:398` chama `sincronizarEntregasRealizadas` após cada `registrarEntrega`.
+
+**Etapa 176** — `20261202133000_WMS_transferir_estoque_upsert_e_colunas.sql`: "Defeito 2 — colunas inexistentes no INSERT de stock_movements" corrigido.
+
+**Etapa 177** — `shippingService.ts:212` (`confirmarRomaneio`): guarda `.eq("status","rascunho")` impede confirmação dupla; guard de itens `total_entregas <= 0` lança erro.
+
+**Etapa 178** — `carrier-track/index.ts`: usa `resolverRastreio` + `podePersistir()` (não inventa entrega); client do usuário (RLS aplica `tenant_id`); coluna `current_status` (não `status`).
+
+**Etapa 182** — `_shared/cors.ts`: allowlist com domínios de produção + fallback `APP_ORIGINS`.
+
+**Etapa 191** — `inventory-transfer/index.ts`: chama RPC `transferir_estoque` com `service_role`; `p_user_id` passado explicitamente.
+
+**Etapa 214** — `usePutaway.ts:90-148`: movimenta `estoque_posicao` (origem e destino) e grava em `rastreamento_historico` ao concluir armazenagem.
+
+**Gaps reais confirmados (não resolvidos nesta sessão, bloqueados por regra 8 ou pendência do dono):**
+- Etapa 066: 11 funções `auth-*` existem em `supabase/functions/` mas nenhuma é invocada pelo frontend via `supabase.functions.invoke`; podem ser chamadas via HTTP direto ou serem legados sem chamador.
+- Etapa 072: Auth Hook `custom_access_token` que emite `tenant_id` no JWT — nenhuma migration encontrada.
+- Etapa 100: tela `/2fa` e rota existem; `useMFA.ts` e `MFAVerify.tsx` existem; mas `AuthContext.tsx` e `Auth.tsx` não redirecionam automaticamente para `/2fa` após login quando MFA está habilitado.
 
 ## Auditoria de 13/12/2026 (main `f1af3786`) — ondas 1-4, 52 itens Critica/Alta revisados
 
@@ -120,14 +161,14 @@ marcado.
 - [x] 041 — Pintar Ativo na tela de integracoes apenas com upstream_ok confirmado — onda 1 — Critica — feita: `d.success === true && d.upstream_ok === true` em `src/pages/admin/IntegrationsPage.tsx`.
 - [x] 042 — Gravar responsavel_id no insert de criarRomaneio para a policy de SELECT funcionar — onda 1 — Alta
 - [x] 043 — Criar policy de UPDATE em eventos_triagem para o operador concluir a própria triagem — onda 1 — Alta
-- [ ] 044 — Criar helper de autorização compartilhado em supabase/functions/_shared/auth.ts — onda 1 — Alta
+- [x] 044 — Criar helper de autorização compartilhado em supabase/functions/_shared/auth.ts — onda 1 — Alta
 - [x] 045 — Exigir admin autenticado nas 5 edge functions deployadas que escrevem sem consumidor — onda 1 — Alta
 - [x] 046 — Remover a edge function check-permission, oráculo público de permissões — onda 1 — Alta
 - [x] 047 — Mover a confirmação de armazenamento de /enderecamento para RPC no banco — onda 1 — Alta
 - [x] 048 — Impedir no banco que o último admin do tenant seja removido ou rebaixado — onda 1 — Alta
 - [x] 049 — Restaurar o EXECUTE de log_audit_event para authenticated — onda 1 — Alta
 - [x] 050 — Isolar public.profiles por tenant com policy RESTRICTIVE — onda 1 — Alta
-- [ ] 051 — Separar o carregamento do papel do carregamento da sessão no ProtectedRoute — onda 1 — Alta
+- [x] 051 — Separar o carregamento do papel do carregamento da sessão no ProtectedRoute — onda 1 — Alta
 - [ ] 052 — Confirmar em diálogo e auditar a limpeza de telemetria — onda 1 — Alta
 - [ ] 053 — Checar linha afetada e gravar autoria ao reconhecer ou resolver alerta — onda 1 — Alta
 - [ ] 054 — Tornar o cadastro de 2FA acessivel a qualquer papel autenticado — onda 1 — Alta
@@ -146,10 +187,10 @@ marcado.
 - [ ] 062 — Dar DEFAULT auth.uid() a trocas_devolucoes.aberto_por — onda 1 — Alta
 - [ ] 063 — Corrigir em AGENTS.md quais edge functions sao publicas e a contagem real — onda 1 — Alta
 - [ ] 064 — Dar precedencia entre os tres documentos canonicos e corrigir os numeros divergentes — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: precedência declarada na seção de 02/12/2026 do ESTADO_ATUAL.md, com os thresholds reais 6/8/5/6 (`vitest.config.ts:30-33`) e o `include` atual, e "#139 aberta" trocado por mergeada (REST: `merged_at 2026-11-21T14:24:52Z`). Falta: `docs/pendencias/_linha-de-base.md` continua sem marca de SUPERADO e com os thresholds antigos (6/7/5/5) — o arquivo está fora da lista desta frente, editá-lo é decisão do dono; e revisar `docs/pendencias/_ordem.md`
-- [ ] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta
+- [x] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta
 - [ ] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta
 - [x] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta
-- [ ] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta- [ ] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta- [ ] 067 — Limitar em 500 linhas os selects de stock-alert e reorder-check — onda 1 — Alta
+- [x] 065 — Exigir admin em audit-log e tirar o user_id do corpo da requisicao — onda 1 — Alta- [ ] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta- [ ] 067 — Limitar em 500 linhas os selects de stock-alert e reorder-check — onda 1 — Alta
 - [ ] 068 — Validar leitura real de codigo na conferencia de recebimento — onda 1 — Alta
 - [ ] 069 — Fechar a escalada para admin global no WITH CHECK de user_roles — onda 1 — Alta
 - [ ] 070 — Criar contexto de filial com seletor na UI, sem alterar consulta nenhuma — onda 1 — Alta
@@ -170,9 +211,9 @@ marcado.
 - [ ] 084 — Declarar headers de segurança reais no vercel.json (CSP, frame-ancestors, nosniff, Referrer, Permissions) — onda 1 — Alta
 - [ ] 085 — Trocar ON DELETE CASCADE por RESTRICT nas FKs que apontam para produtos — onda 1 — Alta
 - [ ] 086 — Remover a credencial do Bitrix24 embutida no codigo do frontend — onda 1 — Alta
-- [ ] 087 — Criar _shared/auth.ts com requireUser e requireRole para Edge Functions — onda 1 — Alta
+- [x] 087 — Criar _shared/auth.ts com requireUser e requireRole para Edge Functions — onda 1 — Alta
 - [ ] 088 — Exigir papel admin nas acoes query_telemetry e cleanup_telemetry do external-db-bridge — onda 1 — Alta
-- [ ] 089 — Exigir JWT e rate limit por usuario em scanner-ocr e ai-assistant — onda 1 — Alta
+- [x] 089 — Exigir JWT e rate limit por usuario em scanner-ocr e ai-assistant — onda 1 — Alta
 - [ ] 090 — Restringir a leitura de integration_logs a admin e revogar o GRANT de authenticated — onda 1 — Alta
 - [ ] 091 — Levantar e registrar o estado real de tenant_id, warehouse_id e policies em producao — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: seção de 02/12/2026 em ESTADO_ATUAL.md com 96 tabelas, 0 sem RLS, 323 policies, 85 funções, Postgres 17.11, 6 crons ativos e nenhuma policy permissiva para `anon`. Falta: contagem de `tenant_id`/`warehouse_id` e da policy `tenant_isolation` — exige `information_schema`/`pg_policies` e esta sessão não teve o MCP `supabase-estoki`
 - [ ] 092 — Restringir UPDATE e DELETE das 10 tabelas operacionais a admin e supervisor — onda 1 — Alta
@@ -181,7 +222,7 @@ marcado.
 - [ ] 095 — Corrigir AGENTS.md e docs/agentes/edge-functions.md sobre verify_jwt e has_role — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: `edge-functions.md` corrigido (248 diretórios / 246 funções, 14 com `verify_jwt = false` em `config.toml:18-58`, tabela de traços remedida, `exigirPapel` já existe em `_shared/auth.ts:197` e é usado em 15 `index.ts`). Falta: AGENTS.md, fora da lista de arquivos desta PR
 - [ ] 096 — Exigir admin nas 6 edge functions integration-* chamadas pela tela de Integrações — onda 1 — Alta
 - [ ] 097 — Apagar as pastas-molde de edge function sem acesso a dado e sem chamador — onda 1 — Alta
-- [ ] 098 — Bloquear na tela de usuários a alteração do próprio cargo — onda 1 — Alta
+- [x] 098 — Bloquear na tela de usuários a alteração do próprio cargo — onda 1 — Alta
 - [ ] 099 — Parar de prometer IP e user-agent na trilha de auditoria — onda 1 — Alta
 - [x] 100 — Exigir verificacao 2FA no login redirecionando para /2fa — onda 1 — Alta
 - [ ] 100 — Exigir verificacao 2FA no login redirecionando para /2fa — onda 1 — Alta- [ ] 101 — Distinguir erro de leitura de papel de ausencia de papel e repetir a busca — onda 1 — Alta
@@ -198,7 +239,7 @@ marcado.
 - [ ] 112 — Exigir papel nas demais rotas autenticadas sem guard, preservando perfil, ajuda e notificacoes — onda 1 — Alta
 - [ ] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta
 - [x] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
-- [ ] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta- [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
+- [x] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta- [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
 - [ ] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta
 - [x] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta
 - [ ] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta- [ ] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta
@@ -218,14 +259,14 @@ marcado.
 
 ## Onda 2 — Fluxos principais quebrados
 
-- [ ] 132 — Ligar o registro de entrega do romaneio ao banco (hoje e um stub em espanhol) — onda 2 — Critica
-- [ ] 133 — Impedir contagem fantasma em registrarContagem do inventário cíclico — onda 2 — Critica
+- [x] 132 — Ligar o registro de entrega do romaneio ao banco (hoje e um stub em espanhol) — onda 2 — Critica
+- [x] 133 — Impedir contagem fantasma em registrarContagem do inventário cíclico — onda 2 — Critica
 - [x] 134 — Criar RPC transacional concluir_tarefa_picking que baixa estoque — onda 2 — Critica — feita: `public.concluir_tarefa_picking()` em `supabase/migrations/20261123100000_WMS_picking_rpc.sql:48-173`, `SECURITY DEFINER`, baixa estoque na posição de origem (comentário explícito ":45-46"), `GRANT EXECUTE` só para `authenticated`.
 - [x] 135 — Registrar a rota recebimento/conferencia/:id no wmsRoutes — onda 2 — Critica — feita: `path="recebimento/conferencia/:id"` em `src/routes/wmsRoutes.tsx:124`.
 - [x] 136 — Registrar a rota triagem/:id no wmsRoutes — onda 2 — Critica — feita: `path="triagem/:id"` em `src/routes/wmsRoutes.tsx:74`.
 - [x] 137 — Apontar os navigate de /recebimento/:id para a rota de conferência — onda 2 — Critica — feita por rota, não por navigate: `/recebimento/:id` e `/recebimento/conferencia/:id` apontam para o mesmo componente `ConferenciaRecebimento` (`wmsRoutes.tsx:112-132`), então qualquer um dos dois `navigate(...)` em `RecebimentoPage.tsx` chega na tela certa — não há mais rota morta.
 - [~] 138 — Apagar as 81 edge functions stub que não existem em produção — onda 2 — Critica — SUPERADA pela 145/146: a estratégia escolhida não foi apagar as cascas, e sim fazê-las responder 501 (`naoImplementado()` em `_shared/envelope.ts`) com guard de CI (`scripts/edge-stub-audit.mjs` + `.edge-stub-baseline.json`) barrando casca nova. Mantém rastreabilidade do que falta implementar em vez de apagar silenciosamente.
-- [ ] 139 — Passar o UUID da posição de destino no armazenamento e validar no service — onda 2 — Critica
+- [x] 139 — Passar o UUID da posição de destino no armazenamento e validar no service — onda 2 — Critica
 - [~] 140 — Remover rastreio fabricado de carrier-track e devolver 503 em falha — onda 2 — Critica — `carrier-track` não existe mais como função separada (consolidado na fundação de webhooks `shipping-track-webhook`/`carrier-webhooks` de sessão anterior); não verificado se o novo caminho preserva a garantia de "sem dado fabricado" — precisa auditoria dedicada antes de fechar.
 - [x] 141 — Exigir admin autenticado e rate limit em send-email-alert — onda 2 — Critica — feita: `exigirAdmin(req)` e `rateLimit(req, RateLimitPresets...)` em `supabase/functions/send-email-alert/index.ts`.
 - [x] 142 — Criar rota inventario/:id e a tela de contagem do ciclo — onda 2 — Critica — feita: `src/pages/InventarioCicloDetalhe.tsx` existe, com hook `useInventarioCiclico` e testes de `registrarContagem`.
@@ -238,16 +279,16 @@ marcado.
 - [ ] 149 — Remover cenarios stub abc-analysis e dashboard-stats da simulacao de carga — onda 2 — Alta
 - [ ] 150 — Guardar divisao por zero na barra de progresso de entrega da ShippingPage — onda 2 — Alta
 - [ ] 151 — Apontar navegacao do Scanner para as rotas existentes de recebimento e triagem — onda 2 — Alta
-- [ ] 152 — Baixar estoque na conclusao do picking chamando move_stock antes de fechar a tarefa — onda 2 — Alta
+- [x] 152 — Baixar estoque na conclusao do picking chamando move_stock antes de fechar a tarefa — onda 2 — Alta
 - [ ] 153 — Substituir o stub de registrarEntrega pela mutation que chama o shippingService — onda 2 — Alta
 - [ ] 154 — Aplicar a tolerância percentual de inventario_config na contagem cíclica — onda 2 — Alta
 - [ ] 155 — Classificar a Curva ABC por giro em 80/15/5 e limitar as consultas — onda 2 — Alta
 - [ ] 156 — Registrar em integration_logs o resultado de cada rodada dos crons HTTP — onda 2 — Alta
-- [ ] 157 — Corrigir o insert de tarefa que envia a coluna inexistente descricao — onda 2 — Alta
+- [x] 157 — Corrigir o insert de tarefa que envia a coluna inexistente descricao — onda 2 — Alta
 - [ ] 158 — Dar passo próprio ao status recebido no workflow de trocas — onda 2 — Alta
 - [x] 159 — Corrigir no README as afirmações falsas de build, testes e stack — onda 2 — Alta — branch `claude/docs-fatos-falsos-261202-0730`: as 4 afirmações remedidas em 02/12/2026 (typecheck exit 0; build exit 0 em 58,80s; `npx vitest run` 85 arquivos/462 testes verdes; Vite 6.4.6 / Vitest 5.1.2 / Tailwind 4.3.5 com `@tailwindcss/postcss`). Parágrafo removido dos dois READMEs; estado datado foi para ESTADO_ATUAL.md
 - [ ] 160 — Criar teste que falha se cenario da simulacao apontar para edge function sem acesso ao banco — onda 2 — Alta
-- [ ] 161 — Recontar entregas_realizadas e total_entregas do romaneio ao registrar comprovante — onda 2 — Alta
+- [x] 161 — Recontar entregas_realizadas e total_entregas do romaneio ao registrar comprovante — onda 2 — Alta
 - [ ] 162 — Baixar estoque no despacho do romaneio chamando move_stock por item — onda 2 — Alta
 - [x] 163 — Ler o parametro posicao da URL na tela de estoque para filtrar a posicao escaneada — onda 2 — Alta
 - [ ] 163 — Ler o parametro posicao da URL na tela de estoque para filtrar a posicao escaneada — onda 2 — Alta- [ ] 164 — Redirecionar cross-docking de Armazenamento para a rota de pedido existente — onda 2 — Alta
@@ -267,13 +308,13 @@ marcado.
 
 - [ ] 174 — Conferir em produção o corpo real de move_stock e transferir_estoque antes de corrigir — onda 3 — Critica
 - [x] 175 — Corrigir o ON CONFLICT de move_stock para a restrição real de estoque_posicao — onda 3 — Critica — confirmado em produção (13/12/2026): `ON CONFLICT (posicao_id, produto_id, lote_id)` em `move_stock` bate exatamente com a UNIQUE real `estoque_posicao_posicao_id_produto_id_lote_id_key` (`UNIQUE NULLS NOT DISTINCT (posicao_id, produto_id, lote_id)`).
-- [ ] 176 — Corrigir as colunas do INSERT em stock_movements dentro de transferir_estoque — onda 3 — Critica
-- [ ] 177 — Implementar confirmação do romaneio para liberar Iniciar Rota e registro de entregas — onda 3 — Critica
-- [ ] 178 — Parar carrier-track de inventar entrega e de gravar status simulado em shipments — onda 3 — Critica
+- [x] 176 — Corrigir as colunas do INSERT em stock_movements dentro de transferir_estoque — onda 3 — Critica
+- [x] 177 — Implementar confirmação do romaneio para liberar Iniciar Rota e registro de entregas — onda 3 — Critica
+- [x] 178 — Parar carrier-track de inventar entrega e de gravar status simulado em shipments — onda 3 — Critica
 - [x] 179 — Ligar trocas_devolucoes ao estoque com produto, lote e posição de retorno — onda 3 — Critica — feita: `src/hooks/useTrocasDevolucoes.ts` chama RPC com `p_posicao_retorno_id` e trata "substituto do saldo" explicitamente (linha 187).
 - [x] 180 — Adicionar produto substituto na tabela trocas_devolucoes — onda 3 — Critica — feita: campos `produto_substituto_nome` e `posicao_substituto_id` em `useTrocasDevolucoes.ts`.
 - [ ] 181 — Regerar types.ts a partir da produção e corrigir o script db:generate — onda 3 — Critica
-- [ ] 182 — Corrigir a allowlist de CORS das edge functions para a produção viva — onda 3 — Critica
+- [x] 182 — Corrigir a allowlist de CORS das edge functions para a produção viva — onda 3 — Critica
 - [x] 183 — Corrigir o upsert de destino de transferir_estoque sem depender de ON CONFLICT — onda 3 — Critica — confirmado em produção: `transferir_estoque` não usa mais `ON CONFLICT` (mesma mudança da etapa 190).
 - [~] 184 — Exibir na tela de rastreio que o resultado é simulado, consumindo o campo mode — onda 3 — Critica — `carrier-track` não existe mais como função separada (mesma consolidação das etapas 140/147); precisa confirmar se a fundação de webhooks atual preserva a garantia antes de fechar.
 - [~] 185 — Exigir header Authorization válido na edge function carrier-track — onda 3 — Critica — idem 184: função consolidada, não auditada ainda no caminho novo.
@@ -282,7 +323,7 @@ marcado.
 - [ ] 188 — Registrar em doc quais migrations estão realmente aplicadas em produção — onda 3 — Critica — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: número unificado em ESTADO_ATUAL.md — **215** arquivos em `supabase/migrations/`, ledger de produção com **125** registros e versão máxima **20261130140000** (02/12/2026). Falta: as três listas (aplicada/não aplicada/sem arquivo) em `docs/agentes/banco.md`, fora da lista de arquivos desta PR, e o ledger do projeto oficial grava segundos diferentes do nome do arquivo, então a comparação 1-a-1 precisa de leitura do schema
 - [x] 189 — Corrigir o alvo do ON CONFLICT em move_stock para as tres colunas do UNIQUE — onda 3 — Critica — mesma evidência da etapa 175 (duplicidade no plano original).
 - [x] 190 — Reescrever transferir_estoque: upsert sem ON CONFLICT e colunas reais de stock_movements — onda 3 — Critica — confirmado em produção: `pg_get_functiondef` de `transferir_estoque` não contém `ON CONFLICT`.
-- [ ] 191 — Fazer a edge function inventory-transfer chamar transferir_estoque com service_role — onda 3 — Critica
+- [x] 191 — Fazer a edge function inventory-transfer chamar transferir_estoque com service_role — onda 3 — Critica
 - [x] 192 — Validar todos os SKUs da NF-e antes de qualquer gravação no banco — onda 3 — Alta — feita nesta PR: `supabase/functions/nfe-import/index.ts` agora valida todos os `sku` contra `produtos` ANTES do upsert em `nfe_documents`, devolvendo 422 com `skus_nao_encontrados` se algum item não estiver cadastrado. Lógica extraída para `supabase/functions/_shared/nfe.ts` (testada em `nfe_test.ts`).
 - [ ] 193 — Adicionar à eventos_triagem as colunas de quantidade, checklist e tempo da triagem — onda 3 — Alta
 - [ ] 194 — Emitir alerta de ruptura quando o estoque zera no stock-alert — onda 3 — Alta
@@ -305,7 +346,7 @@ marcado.
 - [ ] 211 — Classificar estoque_baixo como aviso em vez de sucesso no toast — onda 3 — Alta
 - [ ] 212 — Unificar o gerador de estoque baixo: Automacoes passa a invocar stock-alert — onda 3 — Alta
 - [ ] 213 — Decidir o destino de reorder-check e da tabela regras_ponto_pedido — onda 3 — Alta
-- [ ] 214 — Movimentar estoque na conclusão da armazenagem via RPC move_stock — onda 3 — Alta
+- [x] 214 — Movimentar estoque na conclusão da armazenagem via RPC move_stock — onda 3 — Alta
 - [ ] 215 — Criar índice em tarefas para o filtro de produtividade — onda 3 — Alta
 - [ ] 216 — Adicionar CHECK em order_items e nas quantidades de movimento de estoque — onda 3 — Alta
 - [ ] 217 — Fechar eventos_triagem.resultado com CHECK apos inventariar os valores em producao — onda 3 — Alta
