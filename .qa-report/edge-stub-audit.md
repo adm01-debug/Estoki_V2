@@ -1,9 +1,9 @@
 # edge-stub-audit
 
-Gerado em 2026-12-06T04:55:06.896Z.
+Gerado em 2026-12-11T03:30:44.692Z.
 
-- funções medidas: 247
-- cascas hoje: 80 (baseline: 85)
+- funções medidas: 248
+- cascas hoje: 79 (baseline: 79)
 - cascas publicadas: 0
 
 ## Cascas novas (reprovam)
@@ -16,8 +16,4 @@ _nenhuma_
 
 ## Saíram do baseline (ok — rode --update)
 
-- picking-cancel
-- picking-skip
-- receiving-inspect
-- return-order
-- wave-cancel
+_nenhuma_
