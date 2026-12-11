@@ -62,5 +62,27 @@ verify_jwt = false
 [functions.webauthn-register-options]
 verify_jwt = false
 
+# Os 5 webhooks (E-044 do PLANO_190): quem chama e Stripe/transportadora/sistema
+# externo, nunca um usuario com sessao Supabase. _shared/webhooks.ts autentica por
+# assinatura HMAC-SHA256 (verificarHmacSha256), nao por JWT. Com verify_jwt=true
+# (o padrao), o proprio gateway devolve 401 antes do codigo rodar: a chamada real
+# nunca tem Authorization: Bearer de um usuario. Medido em producao em 11/12/2026:
+# carrier-webhooks estava deployada com verify_jwt=true e rejeitando toda chamada
+# real de transportadora silenciosamente.
+[functions.webhook-handler]
+verify_jwt = false
+
+[functions.webhook-receiver]
+verify_jwt = false
+
+[functions.carrier-webhooks]
+verify_jwt = false
+
+[functions.shipping-track-webhook]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
 [functions.webauthn-register-verify]
 verify_jwt = false
