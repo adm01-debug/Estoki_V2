@@ -29,7 +29,18 @@ Reverificado no código atual, etapa por etapa:
 - `[x] 029`, `[x] 033` — PR **#536** (remove `authenticateWithPasskey` sem chamador) + PR **#574** (esconde o card de passkey em MFASettings: o componente continua no repo para quando webauthn-auth-verify souber verificar a assertion).
   - **Revisto em 08/12 (PR #770):** `webauthn-auth-verify` já verifica a assertion e `webauthn-auth-options` exige sessão, então a premissa das duas PRs caiu. O card voltou a ser renderizado em `MFASettings.tsx`, `authenticateWithPasskey` voltou ao `useWebAuthn` e `PasskeySettings` ganhou a ação "Verificar com passkey". `grep -rn 'authenticateWithPasskey' src/` agora retorna o hook e o uso na tela.
 
-Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica): **172 feitas · 7 parciais · 118 pendentes · 3 inválidas** de 303 linhas únicas de etapa — rodada 5 em 11/12/2026: 13 etapas marcadas [x] e 1 marcada [!] (064,082,094,095,104,120,130,131,149[!],150,151,153,155,158). Saldo anterior (rodada 4): 160 feitas · 8 parciais · 133 pendentes · 2 inválidas.
+Saldo (contagem de `- [x]`/`- [~]`/`- [ ]` no arquivo inteiro, não só Critica): **178 feitas · 7 parciais · 112 pendentes · 3 inválidas** de 303 linhas únicas de etapa — rodada 6 em 11/12/2026: 6 etapas marcadas [x] (154,156,160,165,167,170). Saldo anterior (rodada 5): 172 feitas · 7 parciais · 118 pendentes · 3 inválidas.
+
+## Auditoria rodada 6 — 11/12/2026 (main `90212273`)
+
+**6 etapas confirmadas [x] no código HEAD atual:**
+
+- **154** ✅ — `src/hooks/useInventarioConfig.ts:57-59` calcula `Math.abs(...) > (base * thresholdPercentual) / 100` — tolerância percentual aplicada na contagem cíclica.
+- **156** ✅ — `supabase/functions/reorder-check/index.ts:225` e `stock-alert/index.ts:99` inserem resultado de cada rodada em `integration_logs`.
+- **160** ✅ — `src/test/__tests__/simulation-test-scenarios.test.ts:21-32` — teste `it.each(slugs)("%s não é classificada como stub")` lê `simulation-test/index.ts`, extrai slugs via regex e verifica cada edge function com `classificar(codigo).tipo !== "stub"`.
+- **165** ✅ — `src/features/inventory/pages/InventarioCiclico.tsx:194` passa `onVerDetalhes={(id) => navigate('/inventario/${id}')}` que bate com path `inventario/:id` em `wmsRoutes.tsx:197`; página `InventarioCicloDetalhe.tsx` existe.
+- **167** ✅ — `src/components/inventario/InventarioConfigTab.tsx:84,103` — `const { salvar } = useInventarioConfig()` chamado com `await salvar(dados)` no submit.
+- **170** ✅ — `src/features/analytics/hooks/useCurvaABC.ts:280` — `.update({ curva_abc: classe })` persiste a classificação calculada na coluna `curva_abc` dos produtos.
 
 ## Auditoria rodada 5 — 11/12/2026 (main `9e7b4124`)
 
@@ -352,23 +363,23 @@ marcado.
 - [x] 151 ?— Apontar navegacao do Scanner para as rotas existentes de recebimento e triagem — onda 2 — Alta
 - [x] 152 — Baixar estoque na conclusao do picking chamando move_stock antes de fechar a tarefa — onda 2 — Alta
 - [x] 153 ?— Substituir o stub de registrarEntrega pela mutation que chama o shippingService — onda 2 — Alta
-- [ ] 154 — Aplicar a tolerância percentual de inventario_config na contagem cíclica — onda 2 — Alta
+- [x] 154 — Aplicar a tolerância percentual de inventario_config na contagem cíclica — onda 2 — Alta
 - [x] 155 ?— Classificar a Curva ABC por giro em 80/15/5 e limitar as consultas — onda 2 — Alta
-- [ ] 156 — Registrar em integration_logs o resultado de cada rodada dos crons HTTP — onda 2 — Alta
+- [x] 156 — Registrar em integration_logs o resultado de cada rodada dos crons HTTP — onda 2 — Alta
 - [x] 157 — Corrigir o insert de tarefa que envia a coluna inexistente descricao — onda 2 — Alta
 - [x] 158 ?— Dar passo próprio ao status recebido no workflow de trocas — onda 2 — Alta
 - [x] 159 — Corrigir no README as afirmações falsas de build, testes e stack — onda 2 — Alta — branch `claude/docs-fatos-falsos-261202-0730`: as 4 afirmações remedidas em 02/12/2026 (typecheck exit 0; build exit 0 em 58,80s; `npx vitest run` 85 arquivos/462 testes verdes; Vite 6.4.6 / Vitest 5.1.2 / Tailwind 4.3.5 com `@tailwindcss/postcss`). Parágrafo removido dos dois READMEs; estado datado foi para ESTADO_ATUAL.md
-- [ ] 160 — Criar teste que falha se cenario da simulacao apontar para edge function sem acesso ao banco — onda 2 — Alta
+- [x] 160 — Criar teste que falha se cenario da simulacao apontar para edge function sem acesso ao banco — onda 2 — Alta
 - [x] 161 — Recontar entregas_realizadas e total_entregas do romaneio ao registrar comprovante — onda 2 — Alta
 - [ ] 162 — Baixar estoque no despacho do romaneio chamando move_stock por item — onda 2 — Alta
 - [x] 163 — Ler o parametro posicao da URL na tela de estoque para filtrar a posicao escaneada — onda 2 — Alta
 - [ ] 164 — Redirecionar cross-docking de Armazenamento para a rota de pedido existente — onda 2 — Alta
-- [ ] 165 — Criar rota e pagina de detalhe do ciclo de inventario usada pelo CicloCard — onda 2 — Alta
+- [x] 165 — Criar rota e pagina de detalhe do ciclo de inventario usada pelo CicloCard — onda 2 — Alta
 - [ ] 166 — Derivar o status de entrega do item a partir de comprovantes_entrega — onda 2 — Alta
-- [ ] 167 — Transformar a aba Configurações do inventário em formulário que realmente salva — onda 2 — Alta
+- [x] 167 — Transformar a aba Configurações do inventário em formulário que realmente salva — onda 2 — Alta
 - [ ] 168 — Buscar o saldo real de estoque_posicao quando a posição não tem contagem prévia — onda 2 — Alta
 - [ ] 169 — Remover as duas implementações mortas de ABC que leem coluna inexistente — onda 2 — Alta
-- [ ] 170 — Persistir a classificação ABC calculada na coluna produtos.curva_abc — onda 2 — Alta
+- [x] 170 — Persistir a classificação ABC calculada na coluna produtos.curva_abc — onda 2 — Alta
 - [ ] 171 — Criar vigia que alerta quando a última rodada de alertas passa de 26 horas — onda 2 — Alta
 - [x] 172 — Vincular tarefas de separação à onda ao iniciar e gravar total_tarefas — onda 2 — Alta
 - [x] 173 — Calcular o progresso da onda a partir das tarefas vinculadas — onda 2 — Alta
