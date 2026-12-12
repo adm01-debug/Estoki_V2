@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeftRight, Undo2, Package, TrendingUp } from "lucide-react";
+import { ArrowLeftRight, Clock, Undo2, Package, TrendingUp } from "lucide-react";
 
 interface TrocasKPIsProps {
   estatisticas: {
@@ -7,6 +7,8 @@ interface TrocasKPIsProps {
     trocas: number;
     devolucoes: number;
     creditosGerados: number;
+    /** F144: registros em andamento fora do prazo de resolucao. */
+    vencidos?: number;
   };
 }
 
@@ -26,6 +28,22 @@ export function TrocasKPIs({ estatisticas }: TrocasKPIsProps) {
           </div>
         </CardContent>
       </Card>
+
+      {estatisticas.vencidos !== undefined && (
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="rounded-lg bg-destructive/10 p-2">
+                <Clock className="h-5 w-5 text-destructive" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Fora do SLA</p>
+                <p className="text-2xl font-bold">{estatisticas.vencidos}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardContent className="p-4">
