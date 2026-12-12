@@ -476,7 +476,7 @@ marcado.
 - [x] 201 — Restringir status e motivo de ajustes_estoque a vocabulario fechado por CHECK — onda 3 — Alta — migration `20261202135000_WMS_ajustes_estoque_vocabulario.sql` existe no repo; registrada em `aplicar-pendentes.mjs:962`. Apply em producao bloqueado pela Regra 8.
 - [ ] 202 — Rebaselinar supabase/migrations para que o schema volte a ser replicavel — onda 3 — Alta
 - [x] 203 — Tipar o vocabulario de resultado da triagem no servico de qualidade — onda 3 — Alta
-- [ ] 204 — Criar indices de status e updated_at em lotes para o Kanban e a atividade recente — onda 3 — Alta
+- [x] 204 — Criar indices de status e updated_at em lotes para o Kanban e a atividade recente — onda 3 — Alta — migration `20261214040000_PERF204_215_indices_lotes_tarefas.sql` (idx_lotes_status_updated_at, idx_lotes_updated_at). Medido em ensaio28 (replay completo, 20.000 lotes): filtro de divergencia 8,34 ms → 0,13 ms; Kanban 500 6,63 ms → 0,42 ms. Apply em producao bloqueado pela Regra 8.
 - [x] 205 — Separar erpFetch em erpGet (com retry) e erpPost (sem retry) no cliente ERP compartilhado — onda 3 — Alta
 - [x] 206 — Reescopar por tenant as chaves únicas de produtos, posicoes_estoque, lotes, romaneios e orders — onda 3 — Alta — migration `20261202145000_WMS9_unique_por_tenant_core.sql:1-9,108-133` existe no repo. Apply em producao bloqueado pela Regra 8.
 - [ ] 207 — Mover a importação de NF-e para RPC transacional idempotente por access_key — onda 3 — Alta
@@ -487,7 +487,7 @@ marcado.
 - [x] 212 — Unificar o gerador de estoque baixo: Automacoes passa a invocar stock-alert — onda 3 — Alta
 - [ ] 213 — Decidir o destino de reorder-check e da tabela regras_ponto_pedido — onda 3 — Alta
 - [x] 214 — Movimentar estoque na conclusão da armazenagem via RPC move_stock — onda 3 — Alta
-- [ ] 215 — Criar índice em tarefas para o filtro de produtividade — onda 3 — Alta
+- [x] 215 — Criar índice em tarefas para o filtro de produtividade — onda 3 — Alta — migration `20261214040000_PERF204_215_indices_lotes_tarefas.sql` (idx_tarefas_operador_status_updated_at). Medido em ensaio28 (21.600 tarefas concluídas em 120 dias): 6,99 ms Seq Scan → 0,27 ms Bitmap Index Scan. Apply em producao bloqueado pela Regra 8.
 - [ ] 216 — Adicionar CHECK em order_items e nas quantidades de movimento de estoque — onda 3 — Alta
 - [ ] 217 — Fechar eventos_triagem.resultado com CHECK apos inventariar os valores em producao — onda 3 — Alta
 - [x] 218 — Trocar os POST de integration-sap e integration-totvs para erpPost com chave de idempotência — onda 3 — Alta
