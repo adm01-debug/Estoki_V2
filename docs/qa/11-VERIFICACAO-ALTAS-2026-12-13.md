@@ -7,7 +7,7 @@
 > Método: cada achado foi relido no código atual (`arquivo:linha` na coluna de evidência). O que não foi
 > relido nesta rodada está marcado como **NÃO VERIFICADO** — não é "resolvido" por omissão.
 >
-> Resultado: **42 resolvidos**, **7 parciais**, **3 abertos com evidência** e **6 não verificados** — soma 58, que é
+> Resultado: **43 resolvidos**, **7 parciais**, **2 abertos com evidência** e **6 não verificados** — soma 58, que é
 > o número de Altas em `09`. Nenhum achado foi descartado.
 
 ## Resolvidos (evidência no código atual)
@@ -49,6 +49,7 @@
 | F229 | Ocupação usa `capacidade_kg` real da posição | `src/pages/Armazenamento.tsx:182-185` |
 | F231 | "Nova Inspeção" e detalhes têm handler e dialog | `src/pages/QualityPage.tsx` |
 | F232 | Exportações e bulk update de posições têm handler | `src/pages/Posicoes.tsx` |
+| F261 | Smoke cobre 92 rotas e um teste unitário deriva as rotas do router, falhando quando a lista fica para trás | `src/routes/__tests__/rotas-smoke-completas.test.ts` |
 | F233 | Busca/KPIs de curva ABC veem todos os registros (paginado) | `src/hooks/useProdutos.ts` |
 | F234 | Movimentação com paginação server-side (`range`) e total real | `src/pages/Movimentacao.tsx:39,106-131` |
 | F235 | Indicadores inventados removidos de Romaneios e Hub (PR #916) | `src/pages/Romaneios.tsx:423`, `src/pages/Hub.tsx:100` |
@@ -75,7 +76,6 @@
 | --- | --- | --- | --- |
 | F091 | Deduplicação de alerta é read-then-insert na edge: duas execuções concorrentes criam o mesmo alerta duas vezes | `supabase/functions/stock-alert/index.ts:50-74` | Índice único parcial em `alertas_historico(tenant_id, produto_id, tipo)` para status aberto + `upsert ... ignoreDuplicates` |
 | F194 | `metricas_dashboard` só tem leitor; nada escreve nela | `src/features/dashboard/hooks/useDashboard.ts:193` | Popular via `calculate-kpis` ou remover a tabela e o leitor |
-| F261 | Smoke de rotas usa lista fixa; rota nova não é testada | `tests/e2e/routes-smoke.spec.ts:3-5` | Derivar rotas do router/lazy imports |
 
 ## Abertos não verificados nesta rodada
 
