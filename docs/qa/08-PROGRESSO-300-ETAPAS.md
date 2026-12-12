@@ -337,7 +337,7 @@ marcado.
 - [x] 068 — Validar leitura real de codigo na conferencia de recebimento — onda 1 — Alta
 - [ ] 069 — Fechar a escalada para admin global no WITH CHECK de user_roles — onda 1 — Alta
 - [x] 070 — Criar contexto de filial com seletor na UI, sem alterar consulta nenhuma — onda 1 — Alta
-- [ ] 071 — Aplicar isolamento por tenant na tabela products via migration nova — onda 1 — Alta
+- [x] 071 — Aplicar isolamento por tenant na tabela products via migration nova — onda 1 — Alta — FEITO e já na `main` desde a #517 (mergeada em 03/12/2026): `supabase/migrations/20261202141000_WMS9_products_tenant_isolation.sql` adiciona `tenant_id uuid` NOT NULL com backfill em `default_tenant_id()` e DEFAULT `effective_tenant_id()`, índice `idx_products_tenant_id` e a policy `tenant_isolation` **RESTRICTIVE** `FOR ALL TO authenticated` com `USING`/`WITH CHECK` em `tenant_id = effective_tenant_id()`. As 4 policies permissivas de 20260619150429 continuam intactas (PERMISSIVE combina por OR, a RESTRICTIVE por AND, então quem é do tenant segue lendo e escrevendo igual). Aplicada sem erro no replay das migrations. **Residual:** o apply em produção é DDL e segue a Regra 8 (mesmo apply da release do dono). Nesta rodada o `scripts/rls-audit.mjs` foi corrigido: `products` deixou de aparecer como 'PENDENTE — isolamento está em PR aberta (#517), não na main' — texto falso, porque a #517 já está na main.
 - [ ] 072 — Criar Auth Hook custom_access_token que emite tenant_id no JWT — onda 1 — Alta
 - [x] 073 — Esperar o papel carregar antes de o ProtectedRoute decidir acesso — onda 1 — Alta
 - [x] 074 — Criar rota-pai com ProtectedRoute e aplicar nas cinco telas de escrita sem papel — onda 1 — Alta
