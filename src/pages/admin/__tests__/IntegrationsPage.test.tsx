@@ -45,14 +45,14 @@ describe("IntegrationsPage — badge de conexao", () => {
     });
   });
 
-  it("marca Ativo so quando upstream_ok vem true", async () => {
+  it("marca Testado agora so quando upstream_ok vem true", async () => {
     invokeFnMock.mockResolvedValue({ success: true, upstream_ok: true });
     renderPage();
 
     await userEvent.click(within(cartaoSap()).getByRole("button", { name: /Testar conexão/i }));
 
     await waitFor(() => {
-      expect(within(cartaoSap()).getByText("Ativo")).toBeInTheDocument();
+      expect(within(cartaoSap()).getByText("Testado agora")).toBeInTheDocument();
     });
   });
 
