@@ -69,6 +69,23 @@ Deno.test("estoque zerado gera um alerta urgente de ruptura mesmo sem minimo con
   assertEquals((alertas[0].dados_contexto as { motivo: string }).motivo, "ruptura");
 });
 
+Deno.test("estoque zerado sem controle no WMS nao vira ruptura (catalogo importado)", () => {
+  const alertas = montarAlertas(
+    [produto({ estoque_atual: 0, estoque_minimo: 0, ponto_pedido: 0, tem_controle_estoque: false })],
+    []
+  );
+  assertEquals(alertas.length, 0);
+});
+
+Deno.test("estoque zerado com controle explicito continua gerando ruptura", () => {
+  const alertas = montarAlertas(
+    [produto({ estoque_atual: 0, estoque_minimo: 0, ponto_pedido: 0, tem_controle_estoque: true })],
+    []
+  );
+  assertEquals(alertas.length, 1);
+  assertEquals((alertas[0].dados_contexto as { motivo: string }).motivo, "ruptura");
+});
+
 Deno.test("estoque zerado com minimo definido gera um unico alerta, nao dois", () => {
   const alertas = montarAlertas([produto({ estoque_atual: 0, estoque_minimo: 10 })], [regra()]);
   assertEquals(alertas.length, 1);

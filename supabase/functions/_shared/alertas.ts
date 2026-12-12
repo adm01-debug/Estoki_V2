@@ -15,6 +15,12 @@ export interface ProdutoComEstoque {
   estoque_maximo: number | null;
   ponto_pedido: number | null;
   estoque_atual: number;
+  /**
+   * O produto tem controle de estoque no WMS? `false` só quando o chamador sabe que
+   * não (produto de catálogo, sem posição e sem limiar configurado). Ausente = true,
+   * preservando o comportamento de quem não calcula o sinal.
+   */
+  tem_controle_estoque?: boolean;
 }
 
 export interface AlertaGerado {
@@ -88,7 +94,11 @@ export function montarAlertas(
     // Ruptura: estoque zerado (ou negativo) e o pior caso possivel e nao dependia de
     // ter `estoque_minimo` configurado. Antes nao gerava alerta nenhum: a regra exigia
     // `minimo > 0`, e `out_of_stock` ficava so como metrica da resposta da funcao.
-    if (atual <= 0 && regraAtiva(mapa, "estoque_minimo")) {
+    // Ruptura só vale para produto que o WMS controla. Catálogo importado (21k SKUs do
+    // Promo) não tem posição nem limiar: sem esta guarda cada SKU zerado virava "ruptura
+    // de estoque" e a Central de Alertas acumulou 933 alertas, dos quais 923 sem
+    // controle algum (medido em produção 12/12/2026).
+    if (atual <= 0 && produto.tem_controle_estoque !== false && regraAtiva(mapa, "estoque_minimo")) {
       alertas.push({
         produto_id: produto.id,
         tenant_id: produto.tenant_id ?? null,

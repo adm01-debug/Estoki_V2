@@ -35,6 +35,12 @@ serve(async (req) => {
     const withStock = (produtos || []).map((p) => ({
       ...p,
       estoque_atual: (p.estoque || []).reduce((acc, e) => acc + (e.quantidade || 0), 0),
+      // Sem posição e sem limiar próprio, o SKU existe só no catálogo: não é ruptura.
+      tem_controle_estoque:
+        (p.estoque || []).length > 0 ||
+        (p.estoque_minimo || 0) > 0 ||
+        (p.ponto_pedido || 0) > 0 ||
+        (p.estoque_maximo || 0) > 0,
     }));
 
     // Fonte única das regras: quem decide o que alertar e com que severidade é a
@@ -44,7 +50,9 @@ serve(async (req) => {
       .select("tipo, ativo, threshold_valor, threshold_dias, severidade");
 
     const alerts = montarAlertas(withStock, config);
-    const outOfStock = withStock.filter((p) => p.estoque_atual === 0);
+    const outOfStock = withStock.filter(
+      (p) => p.estoque_atual === 0 && p.tem_controle_estoque !== false,
+    );
 
     // Não duplicar: último alerta ativo OU reconhecido por produto+tipo (alertas_historico).
     // F082: filtrar só "ativo" fazia reconhecer um alerta virar o próprio gatilho da duplicata
