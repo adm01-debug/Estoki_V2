@@ -51,6 +51,8 @@ const montarHook = () =>
     stats: { total: 0, curvaA: 0, curvaB: 0, curvaC: 0 },
     createProduto: criarProduto,
     updateProduto: { isPending: false, mutateAsync: vi.fn() },
+    inativarProduto: { isPending: false, mutateAsync: vi.fn() },
+    reativarProduto: { isPending: false, mutateAsync: vi.fn() },
     bulkCreateProdutos: { isPending: false, mutateAsync: vi.fn() },
   });
 
