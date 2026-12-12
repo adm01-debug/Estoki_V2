@@ -91,5 +91,7 @@ existem em branch e não devem ser refeitas — se a PR for fechada sem merge, o
 ## Como usar esta lista
 
 1. Achado em **Resolvidos**: não reabra. Se o código piorar, é regressão nova, não reexecução da etapa.
-2. Achado em **Abertos com evidência**: pode virar etapa direto, com a correção sugerida.
-3. Achado em **Não verificado**: releia a evidência antes de qualquer mudança — pode já estar resolvido.
+2. Achado em **Corrigidos em PR aberta**: não reabra enquanto a PR estiver de pé; se ela for fechada sem
+   merge, o código volta a faltar e o achado reabre.
+3. Achado em **Parciais**: reler a coluna "o que falta" antes de mexer — é o único estado que ainda pede
+   trabalho novo (`F181`, `F197`, `F224` dependem de contrato, histórico ou banco; `F249` só do merge).
