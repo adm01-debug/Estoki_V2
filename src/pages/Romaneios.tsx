@@ -40,7 +40,6 @@ import {
   User,
   MapPin,
   ChevronRight,
-  BarChart3,
   Navigation,
   ExternalLink,
   Printer,
@@ -435,7 +434,6 @@ export default function RomaneiosPage() {
               color: "text-blue-600",
               bg: "bg-blue-50",
               icon: Truck,
-              trend: "+12%",
             },
             {
               label: "Entregues",
@@ -443,14 +441,15 @@ export default function RomaneiosPage() {
               color: "text-green-600",
               bg: "bg-green-50",
               icon: CheckCircle2,
-              sub: "Hoje",
             },
             {
-              label: "Ocupação Frota",
-              value: "88%",
-              color: "text-purple-600",
-              bg: "bg-purple-50",
-              icon: BarChart3,
+              // F235: era "Ocupação Frota 88%" fixo (nao havia dado de capacidade de veiculo).
+              // O card passa a mostrar a soma real de entregas pendentes dos romaneios.
+              label: "Entregas Pendentes",
+              value: stats.pendentes,
+              color: "text-amber-600",
+              bg: "bg-amber-50",
+              icon: Clock,
             },
           ].map((s, idx) => (
             <Card key={idx} className="group overflow-hidden border-none shadow-xs">
@@ -466,9 +465,6 @@ export default function RomaneiosPage() {
                   </p>
                   <div className="flex items-baseline gap-2">
                     <p className={`text-2xl font-black ${s.color}`}>{s.value}</p>
-                    {s.trend && (
-                      <span className="text-[10px] font-bold text-green-500">{s.trend}</span>
-                    )}
                   </div>
                 </div>
               </CardContent>
