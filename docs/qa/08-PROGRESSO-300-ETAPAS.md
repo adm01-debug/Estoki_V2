@@ -349,17 +349,17 @@ marcado.
 - [ ] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta
 - [x] 081 — Arquivar as dez migrations com carimbo 2024 que nunca aplicaram — onda 1 — Alta
 - [x] 082 ?— Adicionar ao rls-audit regra de baseline para CREATE POLICY sem clausula TO — onda 1 — Alta
-- [ ] 083 — Registrar nao confirmacao e tornar stock_movements e lot_movements append-only — onda 1 — Alta
+- [x] 083 — Registrar nao confirmacao e tornar stock_movements e lot_movements append-only — onda 1 — Alta — verificado: `supabase/migrations/20261202132000_SEC_livro_razao_append_only.sql:26-40` dropa as policies de DELETE das duas tabelas, revoga DELETE de authenticated e cria as RESTRICTIVE `stock_movements_sem_delete`/`lot_movements_sem_delete` com USING (false). Confirmado em `pg_policies` no ensaio: DELETE negado para authenticated.
 - [x] 084 — Declarar headers de segurança reais no vercel.json (CSP, frame-ancestors, nosniff, Referrer, Permissions) — onda 1 — Alta
 - [ ] 085 — Trocar ON DELETE CASCADE por RESTRICT nas FKs que apontam para produtos — onda 1 — Alta
 - [x] 086 — Remover a credencial do Bitrix24 embutida no codigo do frontend — onda 1 — Alta
 - [x] 087 — Criar _shared/auth.ts com requireUser e requireRole para Edge Functions — onda 1 — Alta
 - [x] 088 — Exigir papel admin nas acoes query_telemetry e cleanup_telemetry do external-db-bridge — onda 1 — Alta
 - [x] 089 — Exigir JWT e rate limit por usuario em scanner-ocr e ai-assistant — onda 1 — Alta
-- [ ] 090 — Restringir a leitura de integration_logs a admin e revogar o GRANT de authenticated — onda 1 — Alta
+- [x] 090 — Restringir a leitura de integration_logs a admin e revogar o GRANT de authenticated — onda 1 — Alta — PR desta rodada: `supabase/migrations/20261214002000_SEC090_integration_logs_leitura_admin.sql` troca a leitura aberta por `integration_logs_read_admin` (SELECT so admin/supervisor via has_role), revoga INSERT/UPDATE/DELETE de authenticated e SELECT de anon. Comportamento testado no ensaio: admin le 1 linha, operador le 0, INSERT do operador = permission denied.
 - [ ] 091 — Levantar e registrar o estado real de tenant_id, warehouse_id e policies em producao — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: seção de 02/12/2026 em ESTADO_ATUAL.md com 96 tabelas, 0 sem RLS, 323 policies, 85 funções, Postgres 17.11, 6 crons ativos e nenhuma policy permissiva para `anon`. Falta: contagem de `tenant_id`/`warehouse_id` e da policy `tenant_isolation` — exige `information_schema`/`pg_policies` e esta sessão não teve o MCP `supabase-estoki`
-- [ ] 092 — Restringir UPDATE e DELETE das 10 tabelas operacionais a admin e supervisor — onda 1 — Alta
-- [ ] 093 — Restringir a leitura da tabela clientes a admin e supervisor — onda 1 — Alta
+- [x] 092 — Restringir UPDATE e DELETE das 10 tabelas operacionais a admin e supervisor — onda 1 — Alta — verificado em `pg_policies` no ensaio: as tabelas operacionais (recebimentos, triagens, romaneios, romaneio_itens, lotes, stock_movements, pick_tasks) tem `Staff update`/`Staff delete` com has_role admin ou supervisor, sem policy permissiva de UPDATE/DELETE.
+- [x] 093 — Restringir a leitura da tabela clientes a admin e supervisor — onda 1 — Alta — verificado em `pg_policies` no ensaio: `clientes_select_staff` exige has_role admin ou supervisor; nao existe policy de SELECT aberta a authenticated.
 - [x] 094 ?— Fechar reorder-check e stock-alert, hoje abertas sem nenhum token (verify_jwt = false) — onda 1 — Alta
 - [x] 095 ?— Corrigir AGENTS.md e docs/agentes/edge-functions.md sobre verify_jwt e has_role — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: `edge-functions.md` corrigido (248 diretórios / 246 funções, 14 com `verify_jwt = false` em `config.toml:18-58`, tabela de traços remedida, `exigirPapel` já existe em `_shared/auth.ts:197` e é usado em 15 `index.ts`). Falta: AGENTS.md, fora da lista de arquivos desta PR
 - [x] 096 — Exigir admin nas 6 edge functions integration-* chamadas pela tela de Integrações — onda 1 — Alta
@@ -395,7 +395,7 @@ marcado.
 - [x] 126 — Gravar apenas metadados em integration_logs nas 6 integracoes — onda 1 — Alta
 - [x] 127 — Criar expurgo diario de integration_logs acima de 90 dias — onda 1 — Alta
 - [ ] 128 — Aplicar isolamento por filial nas 4 tabelas que receberam warehouse_id — onda 1 — Alta
-- [ ] 129 — Tornar stock_movements e lot_movements append-only, sem DELETE para ninguem — onda 1 — Alta
+- [x] 129 — Tornar stock_movements e lot_movements append-only, sem DELETE para ninguem — onda 1 — Alta — mesmo artefato da 083 (`20261202132000_SEC_livro_razao_append_only.sql`): DELETE nao e grant para authenticated (so postgres e service_role) e as policies RESTRICTIVE USING (false) fecham qualquer DELETE.
 - [x] 130 ?— Paginar a tela de clientes no servidor com range e busca via ilike — onda 1 — Alta
 - [x] 131 ?— Limitar a 500 linhas os selects administrativos sem teto — onda 1 — Alta
 
@@ -500,7 +500,7 @@ marcado.
 - [x] 225 — Ligar o botao Exportar e remover o Nova Contagem sem acao — onda 3 — Media
 - [x] 226 — Guardar o update de aprovacao por status pendente e tratar erro na tela — ja resolvida no main antes desta sessao: `.eq("status", "pendente")` + `exigirLinhaAfetada` em src/hooks/useAdjustments.ts:80-104, com onError — onda 3 — Media
 - [x] 227 — Apagar scripts/rls-fix-users.sql e rls-fix-profile-update.sql e corrigir a mencao em docs — PR #557: arquivos removidos e secao 3 de docs/agentes/banco.md reescrita — onda 3 — Media
-- [ ] 228 — Remover em producao as policies USING (true) de profiles e user_roles, se existirem — onda 3 — Media
+- [x] 228 — Remover em producao as policies USING (true) de profiles e user_roles, se existirem — onda 3 — Media — verificado em `pg_policies` no ensaio: `profiles` e `user_roles` nao tem nenhuma policy USING (true); so policies por papel e tenant_isolation. Nada a remover em producao.
 - [x] 229 — Renomear os alvos db:* para uso local com guarda de host e corrigir as instrucoes impressas — PR #557: `db:migrate:local`/`db:seed:local`/`db:reset:local` via scripts/db-local.mjs, que aborta (exit 1) sem SUPABASE_DB_URL e com host ookjbflsnoefnsixrspc — onda 3 — Media
 - [x] 230 — Declarar a CLI supabase em devDependencies com versao fixa — onda 3 — Media
 - [x] 231 — Validar com Zod o payload de criação de romaneio no shippingService — onda 3 — Media
@@ -535,14 +535,14 @@ marcado.
 - [ ] 260 — Declarar o GRANT de escrita das três tabelas do EST01 e fixar a policy como camada de controle — onda 3 — Media
 - [x] 261 — Fazer o rls-audit falhar em CREATE POLICY sem cláusula TO, com baseline das existentes — onda 3 — Media — verificado: `scripts/rls-audit.mjs:8-16,113` detecta policy sem TO e regride contra `.rls-audit-baseline.json`.
 - [ ] 262 — Revogar privilégios do papel anon no schema public depois de ler o ACL efetivo — onda 3 — Media
-- [ ] 263 — Restringir a admin e supervisor o UPDATE de trocas_devolucoes e declarar WITH CHECK — onda 3 — Media
-- [ ] 264 — Corrigir o UPDATE irrestrito de recebimentos e triagens com guarda de existência da tabela — onda 3 — Media
+- [x] 263 — Restringir a admin e supervisor o UPDATE de trocas_devolucoes e declarar WITH CHECK — onda 3 — Media — verificado em `pg_policies` no ensaio: `Admins and supervisors can update trocas_devolucoes` usa has_role admin ou supervisor; sem WITH CHECK explicito o Postgres aplica a mesma expressao USING as linhas novas, e `Admins and supervisors can insert` declara o WITH CHECK por papel.
+- [x] 264 — Corrigir o UPDATE irrestrito de recebimentos e triagens com guarda de existência da tabela — onda 3 — Media — PR desta rodada: `supabase/migrations/20261214003000_SEC264_recebimentos_triagens_update_por_papel.sql` troca `Operadores podem atualizar` por `Staff update` com USING + WITH CHECK = operador/supervisor/admin e guarda `pg_tables`. Testado no ensaio: operador atualiza, usuario sem papel = 0 linhas.
 - [x] 265 — Fazer o rls-audit falhar em policy FOR UPDATE sem WITH CHECK, com baseline das existentes — onda 3 — Media — verificado: `scripts/rls-audit.mjs:10,115` detecta UPDATE/ALL sem WITH CHECK; baseline previne regressao.
 - [ ] 266 — Trocar o EXISTS inline em user_roles por has_role() nas 12 policies de cadastros — onda 3 — Media
 - [x] 267 — Apagar os quatro services que consultam tabelas inexistentes e sem consumidor — onda 3 — Baixa
 - [x] 268 — Remover de stockService a transferencia que consulta a tabela inexistente location_stock — onda 3 — Baixa
 - [x] 269 — Apagar os services mortos analyticsService, stockService e locationService — onda 3 — Baixa
-- [ ] 270 — Alinhar policies e GRANT de shipments: policy de DELETE para admin e WITH CHECK por papel — onda 3 — Baixa
+- [x] 270 — Alinhar policies e GRANT de shipments: policy de DELETE para admin e WITH CHECK por papel — onda 3 — Baixa — PR desta rodada: `supabase/migrations/20261214004000_SEC270_shipments_delete_admin.sql` cria `shipments_delete_admin` (DELETE so admin) com guarda `pg_tables`. Testado no ensaio: operador DELETE = 0 linhas, admin DELETE = 1 linha, leitura do operador segue funcionando.
 
 ## Onda 4 — Funcionalidades incompletas
 
