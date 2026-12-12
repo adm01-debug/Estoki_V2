@@ -5767,6 +5767,12 @@ export type Database = {
       }
     }
     Functions: {
+      import_nfe: {
+        Args: {
+          p_payload: Json
+        }
+        Returns: string
+      }
       mfa_backup_codigo_consumir: {
         Args: {
           p_hash: string
