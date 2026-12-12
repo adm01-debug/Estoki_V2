@@ -24,6 +24,8 @@ import {
   RefreshCcw,
   Loader2,
   Pencil,
+  Archive,
+  ArchiveRestore,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -35,9 +37,22 @@ interface Props {
   onClose: () => void;
   getCurvaBadge: (curva?: string | null) => ReactNode;
   onEdit?: (produto: Produto) => void;
+  // Inativacao logica (etapas 118/119): o produto sai do catalogo mas continua existindo para
+  // nao quebrar lotes e movimentos. So admin/supervisor veem o botao (a tela decide pelo papel).
+  onInativar?: (produto: Produto) => void;
+  onReativar?: (produto: Produto) => void;
+  alternandoStatus?: boolean;
 }
 
-export function ProdutoDetailDialog({ produto, onClose, getCurvaBadge, onEdit }: Props) {
+export function ProdutoDetailDialog({
+  produto,
+  onClose,
+  getCurvaBadge,
+  onEdit,
+  onInativar,
+  onReativar,
+  alternandoStatus,
+}: Props) {
   const {
     data: historico,
     isLoading: loadingHist,
@@ -63,7 +78,10 @@ export function ProdutoDetailDialog({ produto, onClose, getCurvaBadge, onEdit }:
     <Dialog open={!!produto} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>{produto?.nome}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            {produto?.nome}
+            {produto && !produto.ativo && <Badge variant="secondary">Inativo</Badge>}
+          </DialogTitle>
           <DialogDescription>SKU: {produto?.sku}</DialogDescription>
         </DialogHeader>
 
@@ -183,6 +201,30 @@ export function ProdutoDetailDialog({ produto, onClose, getCurvaBadge, onEdit }:
               >
                 <Pencil className="h-4 w-4" />
                 Editar produto
+              </Button>
+            )}
+            {produto.ativo && onInativar && (
+              <Button
+                variant="outline"
+                className="gap-2 text-destructive"
+                onClick={() => onInativar(produto)}
+                disabled={alternandoStatus}
+                data-testid="produto-inativar"
+              >
+                <Archive className="h-4 w-4" />
+                Inativar produto
+              </Button>
+            )}
+            {!produto.ativo && onReativar && (
+              <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => onReativar(produto)}
+                disabled={alternandoStatus}
+                data-testid="produto-reativar"
+              >
+                <ArchiveRestore className="h-4 w-4" />
+                Reativar produto
               </Button>
             )}
             <VersionHistory entityType="produtos" entityId={produto.id} />

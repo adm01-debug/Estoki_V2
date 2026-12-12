@@ -384,8 +384,8 @@ marcado.
 - [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
 - [x] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta — medido e nao aplicado: as 68 policies sem TO do replay sao TODAS RESTRICTIVE (negacoes `_sem_delete`/`_sem_insert` e `tenant_isolation`), nenhuma PERMISSIVE; reescrever para `TO authenticated` enfraqueceria o bloqueio de `anon` (login_attempts, movements). O alvo real da etapa — permissiva aberta a anon — esta em zero desde `SEC_policies_so_authenticated`.
 - [x] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta
-- [ ] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta
-- [ ] 119 — Converter a exclusao de produto em inativacao logica no productService — onda 1 — Alta
+- [x] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta — migration `20261214029000_WMS_produtos_ativo.sql`: coluna `ativo` + indice parcial. O DELETE ja era so de admin (`produtos_delete_admin`), verificado no catalogo
+- [x] 119 — Converter a exclusao de produto em inativacao logica no productService — onda 1 — Alta — `productService.delete` fisico virou `inativar`/`reativar` com `exigirLinhaAfetada`; catalogo lista so ativos; toggle e botoes na tela de Produtos
 - [x] 120 ?— Apagar os tres slots VITE_* de segredo de integracao em environment.ts — onda 1 — Alta
 - [x] 121 — Exigir JWT e fixar successUrl e cancelUrl no servidor em create-subscription — onda 1 — Alta
 - [x] 122 — Exigir JWT em create-payment-intent e escopar o rate limit por usuario — onda 1 — Alta
