@@ -536,7 +536,7 @@ marcado.
 - [x] 261 — Fazer o rls-audit falhar em CREATE POLICY sem cláusula TO, com baseline das existentes — onda 3 — Media — verificado: `scripts/rls-audit.mjs:8-16,113` detecta policy sem TO e regride contra `.rls-audit-baseline.json`.
 - [ ] 262 — Revogar privilégios do papel anon no schema public depois de ler o ACL efetivo — onda 3 — Media
 - [ ] 263 — Restringir a admin e supervisor o UPDATE de trocas_devolucoes e declarar WITH CHECK — onda 3 — Media
-- [ ] 264 — Corrigir o UPDATE irrestrito de recebimentos e triagens com guarda de existência da tabela — onda 3 — Media
+- [x] 264 — Corrigir o UPDATE irrestrito de recebimentos e triagens com guarda de existência da tabela — onda 3 — Media — resolvido: PR #944 fecha o UPDATE using(true) de `recebimentos`/`triagens` com has_role (operador/supervisor/admin) em USING e WITH CHECK. Medido no ensaio: sem papel 0 linhas, operador 1 linha; repondo a policy antiga o mesmo usuario sem papel alterava 1 linha.
 - [x] 265 — Fazer o rls-audit falhar em policy FOR UPDATE sem WITH CHECK, com baseline das existentes — onda 3 — Media — verificado: `scripts/rls-audit.mjs:10,115` detecta UPDATE/ALL sem WITH CHECK; baseline previne regressao.
 - [ ] 266 — Trocar o EXISTS inline em user_roles por has_role() nas 12 policies de cadastros — onda 3 — Media
 - [x] 267 — Apagar os quatro services que consultam tabelas inexistentes e sem consumidor — onda 3 — Baixa
