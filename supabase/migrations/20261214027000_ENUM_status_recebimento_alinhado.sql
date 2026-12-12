@@ -1,15 +1,19 @@
--- ENUM: o enum `status_recebimento` no banco tem
+-- ENUM: o tipo `status_recebimento` no banco tem
 --   aguardando, chegou, conferencia, divergencia, ok, finalizado, quarentena
 -- mas o codigo e src/integrations/supabase/types.ts usam
 --   aguardando, em_transito, recebido, em_conferencia, conferido, divergencia, cancelado, quarentena
--- (ver src/pages/Lotes.tsx:72-81 e o comentario V056 em Lotes.tsx:130). Resultado: qualquer
--- escrita com 'recebido', 'conferido', 'em_conferencia', 'em_transito' ou 'cancelado' falha com
--- invalid input value for enum status_recebimento. Verificado no ensaio: insert em recebimentos
--- com status 'pendente' ja falhava; 'recebido' tambem nao existe.
+-- (ver os statusConfig em src/pages/Lotes.tsx e o fluxo de conferencia de recebimento).
+--
+-- Consequencia medida no ensaio: qualquer escrita com 'recebido', 'conferido',
+-- 'em_conferencia', 'em_transito' ou 'cancelado' falha com
+--   invalid input value for enum status_recebimento: "recebido"
+-- ou seja, `lotes.status` (recriada pela migration das etapas 080/204) e `recebimentos.status`
+-- nao aceitam os valores que a propria tela de Lotes oferece.
 --
 -- Correcao aditiva (nao destrutiva): so acrescenta os valores que o codigo usa. Os valores
--- legados (chegou, conferencia, ok, finalizado) continuam validos. Um valor novo de enum so pode
--- ser usado depois do commit, por isso esta migration e separada da que cria a coluna lotes.status.
+-- legados (chegou, conferencia, ok, finalizado) continuam validos e nenhum dado e reescrito.
+-- Nao e possivel alterar o enum e usar o valor novo na mesma transacao, por isso esta migration
+-- nao cria coluna nenhuma — ela apenas alinha o vocabulario.
 
 alter type public.status_recebimento add value if not exists 'em_transito';
 alter type public.status_recebimento add value if not exists 'recebido';
