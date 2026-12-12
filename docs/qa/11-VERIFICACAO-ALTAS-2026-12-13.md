@@ -7,7 +7,7 @@
 > Método: cada achado foi relido no código atual (`arquivo:linha` na coluna de evidência). O que não foi
 > relido nesta rodada está marcado como **NÃO VERIFICADO** — não é "resolvido" por omissão.
 >
-> Resultado: **42 resolvidos**, **6 parciais**, **4 abertos com evidência** e **6 não verificados** — soma 58, que é
+> Resultado: **42 resolvidos**, **7 parciais**, **3 abertos com evidência** e **6 não verificados** — soma 58, que é
 > o número de Altas em `09`. Nenhum achado foi descartado.
 
 ## Resolvidos (evidência no código atual)
@@ -66,6 +66,7 @@
 | F197 | Previsão usa `giro_mensal` e a UI declara que é heurística | Modelo com sazonalidade real (requer histórico agregado) | `src/features/analytics/pages/DemandForecastPage.tsx:107-110,200` |
 | F224 | `warehouse_id` é preenchido em `tarefas`, `orders` e distribuição | Medir tabela por tabela as demais citadas (WMS-38) | `src/hooks/useTarefas.ts:41-45`, `orderService.ts:93-99` |
 | F237 | `useOperationalLive` limita a 5 e usa realtime | Intervalo de 30 s ainda refaz varredura completa | `src/hooks/useOperationalLive.ts:70-244` |
+| F240 | Eventos realtime agrupados em 400 ms; fallback de 30 s pausa com a aba escondida | Os 8 COUNT exatos continuam por refresh | `src/features/analytics/pages/RealtimeDashboardPage.tsx:172-230` |
 | F249 | Guarda de 2FA no `ProtectedRoute` (PR #915) | Fluxo de enrollment para quem não tem fator | `src/components/auth/ProtectedRoute.tsx:48-58` |
 
 ## Abertos com evidência confirmada nesta rodada
@@ -74,7 +75,6 @@
 | --- | --- | --- | --- |
 | F091 | Deduplicação de alerta é read-then-insert na edge: duas execuções concorrentes criam o mesmo alerta duas vezes | `supabase/functions/stock-alert/index.ts:50-74` | Índice único parcial em `alertas_historico(tenant_id, produto_id, tipo)` para status aberto + `upsert ... ignoreDuplicates` |
 | F194 | `metricas_dashboard` só tem leitor; nada escreve nela | `src/features/dashboard/hooks/useDashboard.ts:193` | Popular via `calculate-kpis` ou remover a tabela e o leitor |
-| F240 | `RealtimeDashboardPage` dispara 8 `count: exact` a cada refresh | `src/features/analytics/pages/RealtimeDashboardPage.tsx:48-78` | Uma RPC de agregados por refresh |
 | F261 | Smoke de rotas usa lista fixa; rota nova não é testada | `tests/e2e/routes-smoke.spec.ts:3-5` | Derivar rotas do router/lazy imports |
 
 ## Abertos não verificados nesta rodada
