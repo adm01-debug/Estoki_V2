@@ -125,12 +125,13 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 
 ## Serviços
 
-- **Edge Functions** — ler `docs/agentes/edge-functions.md` ao criar ou alterar função. **247 funções**
-  com `index.ts` (249 diretórios, menos `_shared/` e `tests/`, que não são funções); **16** declaram
-  `verify_jwt = false` em `supabase/config.toml:19-66` (medido 10/12/2026,
+- **Edge Functions** — ler `docs/agentes/edge-functions.md` ao criar ou alterar função. **222 funções**
+  com `index.ts` (224 diretórios, menos `_shared/` e `tests/`, que não são funções; o doc
+  `edge-functions.md` ainda diz 246/247 — é medição de 02/12/2026, vale a sua); **21** declaram
+  `verify_jwt = false` em `supabase/config.toml` (medido 12/12/2026,
   `grep -c '^verify_jwt = false$' supabase/config.toml`; sobe com o tempo, não é só `migrate-helper`,
   que **não existe mais**) — e `false` ali não libera nada: quem decide é a guarda do código (`_shared/auth.ts`);
-  198/247 usam `service_role` e 49/247 leem o header `Authorization` de entrada. Erro de validação é
+  182/222 usam `service_role` e 60/222 leem o header `Authorization` de entrada. Erro de validação é
   **422 pelo envelope** de `_shared/http.ts`/`_shared/envelope.ts` (`corpoValidado`, `parseBody`,
   `parseQuery`), não 400 solto. Sempre CORS + Zod + `try/catch` + `withLogging()`. Deploy é manual.
 - **Deploy** — ler `docs/agentes/deploy.md` antes de dizer "deploy confirmado". O CI aponta para Lovable
