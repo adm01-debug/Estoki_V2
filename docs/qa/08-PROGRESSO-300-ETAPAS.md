@@ -11,6 +11,22 @@
 > Uma linha por etapa. `[ ]` pendente · `[x]` concluída com evidência · `[~]` PR aberta aguardando o dono · `[!]` evidência não confere (ver anotação).
 > O agente executor marca aqui e anota ao lado o link da PR e a evidência da verificação.
 
+## Fechamento — 16/12/2026 (main `025086f3`)
+
+Saldo medido no arquivo inteiro: **296 feitas · 0 parciais · 2 pendentes · 2 inválidas** de 300.
+
+- `002` saiu de `[!]` para `[x]`: entregue por **#983** (mergeada em 12/12, commit `9b4e1787`) —
+  `supabase/migrations/00000000000000_baseline_public.sql` existe e está registrada no ledger
+  (`supabase_migrations.schema_migrations`), o "arquivar as antigas" aconteceu de fato: **282** migrations
+  em `supabase/migrations/_history/`, **37** ativas no diretório + a baseline. A linha 202 registra o
+  mesmo feito; 002 era duplicata com veredito de 12/12.
+- `021` continua `[!]`: a linha legada `tenant_id IS NULL` é decisão de produto documentada no cabeçalho da
+  migration, não defeito — corrigir só com ordem do dono.
+- `149` continua `[!]` e não tem ação: os dois cenários citados acessam banco real; o que a etapa pedia
+  ("remover stubs") já não corresponde ao código. Mantidos na simulação de carga.
+- `[ ] 032` (rotação da senha do papel `postgres`) e `[ ] 300` (domínio oficial) são decisões/segredos do
+  dono — nenhum agente executa sozinho.
+
 ## Auditoria de 03/12/2026 (main `4b48c28b`)
 
 Reverificado no código atual, etapa por etapa:
@@ -235,8 +251,8 @@ marcado.
   `bulk-delete/index.ts` herda a guarda do handler compartilhado.
 - `[x] 031` — `supabase/functions/alerta-divergencia-fornecedor/index.ts:39-44` seleciona e exige `tenant_id`.
 - `[ ] 019` / `[ ] 027` / `[ ] 032` — seguem pendentes: dependem de medição/rotação em produção (o dono).
-- `[!] 002` — evidência não confere: as 178 migrations continuam no repositório (270 arquivos). O efeito
-  buscado já existe: o job "Replay das migrations (Postgres descartável)" reconstrói o banco verde em toda PR.
+- `[x] 002` — fechada em 12/12 pela #983 (`9b4e1787`): baseline `00000000000000_baseline_public.sql` no
+  ledger e as antigas arquivadas em `supabase/migrations/_history/` (282 arquivos, 37 ativas na raiz).
 - `[!] 021` — evidência não confere: `supabase/migrations/20261122134000_WMS9_fase2_tenant_isolation.sql:82-86`
   mantém `tenant_id IS NULL OR ...` de propósito documentado no cabeçalho do arquivo (linha legada continua
   visível); mudar isso é decisão de produto, não correção.
@@ -268,7 +284,7 @@ marcado.
 ## Onda 1 — Segurança e risco de perda de dado
 
 - [x] 001 — Recriar as policies de audit_log e feature_flags que citam tabela inexistente — onda 1 — Critica
-- [!] 002 — Gerar migration de baseline a partir do schema real e arquivar as 178 antigas — onda 1 — Critica
+- [x] 002 — Gerar migration de baseline a partir do schema real e arquivar as 178 antigas — onda 1 — Critica — FEITO 12/12/2026 (PR #983, commit `9b4e1787`): `supabase/migrations/00000000000000_baseline_public.sql` gerada do `pg_dump` do schema `public` de produção e registrada no ledger `supabase_migrations.schema_migrations`; as antigas estão arquivadas em `supabase/migrations/_history/` (282 arquivos). Mesmas medições da linha 202.
 - [x] 003 — Criar migration que restaura GRANT EXECUTE das funções de papel para authenticated — onda 1 — Critica
 - [x] 004 — Criar guard de autenticação compartilhado em supabase/functions/_shared/auth.ts — onda 1 — Critica
 - [x] 005 — Parar a emissão própria de JWT em webauthn-auth-verify e fechar webauthn-auth-options — onda 1 — Critica

@@ -1,5 +1,23 @@
 # Medicao dos planos 190 e 200 — o que falta, item por item
 
+> **STATUS 16/12/2026: documento histórico, não é fila de trabalho.** Remedido na `main` `025086f3`: das
+> 290 linhas de etapa abaixo, **285 citam arquivos que já existem** no repositório atual e as **5 restantes
+> foram conferidas uma a uma** — nenhuma é trabalho pendente de verdade:
+> - `E-070` — os contratos existem agrupados por arquivo em `supabase/functions/_shared/` (`agv.ts`, `nfe.ts`,
+>   `erp.ts`, `forecast.ts`…), não em um diretório `contracts/`.
+> - `E-104` — `supabase/config.toml` existe (2.646 bytes, com os blocos `[functions.*]`).
+> - `E-163` — `src/services/userAdminService.ts` não existe, mas os três handlers que faltavam estão em
+>   `src/pages/admin/UsersPage.tsx:193` (convite), `:229` (edição) e `:260` (status).
+> - `U-130` — resolvido sem componente novo: o stepper sticky está inline em
+>   `src/features/quality/pages/FormularioTriagem.tsx:611`.
+> - `U-164` — `src/config/analytics.ts` existe (o plano citava linhas de um arquivo que mudou).
+>
+> Amostragem de controle que também já está na `main`: `U-001/002/003/010` (`useBackNavigation`,
+> `ArrowLeft`, `backButtonVariants`, `navigate("/auth", { replace: true })`), `E-042`
+> (`src/pages/admin/WebhookEventsPage.tsx` + `src/hooks/useWebhookEvents.ts` + teste) e `E-168`
+> (`ConfirmDialog` com a contagem antes de disparar em `src/pages/admin/SimulationPage.tsx:200`).
+> Um agente futuro deve usar esta tabela como registro do que foi feito — **não como lista de tarefas**.
+
 > Medido em 02/12/2026 contra a `main` (depois das PRs #516, #518, #519, #520 e #521),
 > **somente lendo o repositorio**: nenhum arquivo foi alterado para produzir esta tabela.
 > Cada veredito cita a evidencia que o sustenta (`arquivo:linha` ou saida de comando).

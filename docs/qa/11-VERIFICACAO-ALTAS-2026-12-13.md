@@ -7,10 +7,10 @@
 > Método: cada achado foi relido no código atual (`arquivo:linha` na coluna de evidência). O que não foi
 > relido nesta rodada está marcado como **NÃO VERIFICADO** — não é "resolvido" por omissão.
 >
-> Resultado: **53 resolvidos na `main`** (os 44 desta rodada mais os 9 que estavam em PR aberta e foram
-> mergeados em 16/12/2026), **1 em PR aberta** — F091 (#925, migration de índice único aguardando
-> liberação) — e **4 parciais**: soma 58, o número de Altas em `09`. Nenhum achado foi descartado e não
-> sobrou nenhum **não verificado**: todas as 58 foram relidas no código.
+> Resultado: **56 resolvidos na `main`** (os 44 desta rodada mais os 11 que estavam em PR aberta/parcial e
+> foram mergeados ou medidos em 16/12/2026), **0 em PR aberta** e **2 parciais** (F181, F197): soma 58, o
+> número de Altas em `09`. Nenhum achado foi descartado e não sobrou nenhum **não verificado**: todas as 58
+> foram relidas no código.
 
 ## Resolvidos (evidência no código atual)
 
@@ -67,8 +67,6 @@
 | --- | --- | --- | --- |
 | F181 | Caiu de ~90 para 56 funções com `GenericPayloadSchema` | Schema tipado nas 56 restantes (custo alto, ganho só de contrato) | `grep -rl GenericPayloadSchema supabase/functions | wc -l` → 56 |
 | F197 | Previsão usa `giro_mensal` e a UI declara que é heurística | Modelo com sazonalidade real (requer histórico agregado) | `src/features/analytics/pages/DemandForecastPage.tsx:107-110,200` |
-| F224 | `warehouse_id` é preenchido em `tarefas`, `orders` e distribuição | Medir tabela por tabela as demais citadas (WMS-38) | `src/hooks/useTarefas.ts:41-45`, `orderService.ts:93-99` |
-| F249 | Guarda de 2FA no `ProtectedRoute` **e** enrollment completo (PR #915) | Nada no código — falta só o merge | `src/lib/exigeSegundoFator.ts`, `src/pages/Seguranca.tsx:75` |
 
 ## Mergeados em 16/12/2026 — o que estava em PR aberta agora está na `main`
 
@@ -88,16 +86,22 @@
 | F240 | `RealtimeDashboardPage` parou de disparar 8 contagens por refresh | #970 (`d70a8b57`) | `src/features/analytics/pages/RealtimeDashboardPage.tsx:172-230` |
 | F261 | Smoke de rotas derivado do router, não de lista fixa | #970 (`d70a8b57`) | `src/routes/__tests__/rotas-smoke-completas.test.ts` |
 
+## Fechados em 16/12/2026 — não dependem de PR nem de medição nova
+
+| ID | Estado final | Evidência |
+| --- | --- | --- |
+| F091 | **Resolvido.** PR #925 mergeada em 12/12 13:37; o índice existe em produção | `pg_indexes` → `uq_alertas_aberto_produto_tipo` em `public.alertas_historico` |
+| F249 | **Resolvido.** PR #915 mergeada em 12/12 12:44 (guarda de 2FA + enrollment) | `src/lib/exigeSegundoFator.ts`, `src/pages/Seguranca.tsx:75` |
+| F224 | **Resolvido com ressalva.** `warehouse_id` preenchido nas 5 tabelas operacionais medidas em produção; só `locations` está 100% vazia e é tabela legada sem leitor ativo | `lotes` 37 linhas/0 null · `orders` 5/0 · `posicoes_estoque` 164/0 · `tarefas` 66/0 · `profiles` 8/1 null (o próprio usuário de teste) · `locations` 384/384 null, único leitor `supabase/functions/label-print/index.ts`, decidido como `nao-publicada` em `scripts/edge-functions/decisao-edges.json` |
+
 ## Ainda em PR aberta
 
-| ID | Correção | PR | Por que ainda não está na `main` |
-| --- | --- | --- | --- |
-| F091 | Índice único parcial em `alertas_historico` + fallback linha a linha no `23505` | [#925](https://github.com/adm01-debug/Estoki_V2/pull/925) | traz migration (`20261213230000_FIX_unique_alerta_aberto_produto_tipo.sql`); DDL em produção depende de liberação |
+Nenhum. A F091 (índice único em `alertas_historico`) era a última e foi mergeada em 12/12 (#925).
 
 ## Como usar esta lista
 
 1. Achado em **Resolvidos**: não reabra. Se o código piorar, é regressão nova, não reexecução da etapa.
-2. Achado em **Ainda em PR aberta**: não reabra enquanto a PR estiver de pé. A única pendente é a F091, que
-   depende de DDL liberada em produção.
-3. Achado em **Parciais**: reler a coluna "o que falta" antes de mexer — é o único estado que ainda pede
-   trabalho novo (`F181`, `F197`, `F224` dependem de contrato, histórico ou banco; `F249` só do merge).
+2. Achado **em PR aberta**: não há nenhum. Não reabra achado resolvido esperando aprovação — a F091 e a F249
+   já estão na `main` e medidas em produção.
+3. Achado em **Parciais**: sobraram dois (`F181`, `F197`) e ambos dependem de trabalho novo de contrato e de
+   histórico agregado — reler a coluna "o que falta" antes de mexer. `F224` saiu daqui: medido em produção.

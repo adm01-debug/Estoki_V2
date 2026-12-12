@@ -204,3 +204,29 @@ leitor fora do CRUD da tela de configuração.
 | 241 | check-reorder (sim) / reorder-check (produção)        | parcial      | mantido              |
 | 247 | Alertas Inteligentes: 3/8 tipos sem avaliador         | parcial      | mantido              |
 | 249 | inventario_config: 5/7 campos sem leitor              | parcial      | mantido              |
+
+---
+
+## Atualização de 16/12/2026 — ruptura de estoque gerando ~500 alertas falsos por rodada
+
+Medição em produção antes da correção: `alertas_historico` com **933** alertas ativos de
+`estoque_minimo`, dos quais apenas **10** tinham limiar configurado e **1** tinha linha em
+`estoque_posicao`; **923** eram produtos do catálogo importado do Promo Gifts (sem WMS), exemplo
+`XBZ-09443-ROS`. Ou seja: a regra de ruptura (`atual <= 0` → severidade `urgente`) não exigia que o
+produto fosse controlado pelo WMS, e cada execução do `stock-alert` criava o lote de alertas.
+
+Correção (PR #999, mergeada em 16/12 `025086f3`): `_shared/alertas.ts` ganhou `tem_controle_estoque`
+opcional — ausente conta como `true`, para não mudar o contrato de quem não calcula o sinal — e a
+ruptura passou a exigir `tem_controle_estoque !== false`. `stock-alert/index.ts` calcula a flag por
+produto (tem linha em `estoque_posicao` **ou** limiar > 0) e aplica o mesmo critério ao
+`out_of_stock`. Dois testes novos em `_shared/alertas_test.ts` (15/15 verdes), `deno check` e
+`prettier --check` limpos.
+
+Verificação em produção depois do deploy: `net.http_post` com `x-cron-secret` devolveu HTTP 200 e
+`{"alerts_created":0,"alerts_conflitados":6,"low_stock":11,"out_of_stock":11}` — zero alertas novos,
+11 produtos realmente controlados.
+
+⚠️ **Pendente de aprovação do dono (regra 8):** os **933** alertas já gravados continuam na tabela e
+aparecem em `/alertas`. Limpar é deleção de dado em produção; o critério seguro é remover os alertas de
+`estoque_minimo` cujo produto não tem posição em `estoque_posicao` nem limiar > 0.
+
