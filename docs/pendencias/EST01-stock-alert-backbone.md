@@ -35,13 +35,13 @@ A spec da etapa 213 (`docs/qa/07-PLANO-300-ETAPAS.md:4769`) partia de um fato qu
 
 **Quem lê o quê (arquivo:linha)**
 
-| Função | `produtos` | `estoque_posicao` | `regras_ponto_pedido` | `suppliers` | demo `products` |
-| --- | :-: | :-: | :-: | :-: | :-: |
-| `reorder-check` (grava `reorder_suggestions`) | 87, 100 | 118 | 72 | 58 | não |
-| `check-reorder` (só leitura, alimenta `SimulationPage`) | 39, 63 | 79 | 48 | não | não |
-| `safety-stock` | 67 | 89 | 78 | não | não |
-| `alerta-divergencia-fornecedor` | não | não | não | 181 | não |
-| `reorder-suggestions` (legado) | não | não | não | não | 17 |
+| Função                                                  | `produtos` | `estoque_posicao` | `regras_ponto_pedido` | `suppliers` | demo `products` |
+| ------------------------------------------------------- | :--------: | :---------------: | :-------------------: | :---------: | :-------------: |
+| `reorder-check` (grava `reorder_suggestions`)           |  87, 100   |        118        |          72           |     58      |       não       |
+| `check-reorder` (só leitura, alimenta `SimulationPage`) |   39, 63   |        79         |          48           |     não     |       não       |
+| `safety-stock`                                          |     67     |        89         |          78           |     não     |       não       |
+| `alerta-divergencia-fornecedor`                         |    não     |        não        |          não          |     181     |       não       |
+| `reorder-suggestions` (legado)                          |    não     |        não        |          não          |     não     |       17        |
 
 **Decisão**
 
