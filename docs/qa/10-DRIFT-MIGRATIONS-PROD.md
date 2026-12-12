@@ -380,11 +380,12 @@ nesse grupo; renumerar o ledger seria criar versão duplicada.
 | versão | motivo |
 |---|---|
 | `20261214007000` (etapa 266) | único arquivo do repositório sem registro no ledger, e o próprio nome carrega timestamp inválido (minuto `70`). É a lacuna real: a #947 é a versão corrigida dessa etapa e segue aberta (Regra 8). |
-| `20261210030000` (só em produção) | aplicada sem arquivo no repositório (`name = watchdog_cron_alerta_26h`), sem `statements` — conteúdo desconhecido. |
+| `20261210030000` (só em produção) | **resolvido em 2026-12-16 — nenhum conteúdo perdido.** O corpo vivo de `check_db_alert_thresholds` (6.403 caracteres) contém `cron_atrasado`, `26 hours` e `db_health_snapshots`: é o corpo do `20261210190000_FIX_check_db_alert_thresholds_tenant_cron_e_watchdog_26h.sql`, que está na `main`. A versão órfã é a aplicação anterior do **mesmo** watchdog, com nome provisório; foi superada. Os 8 cron jobs ativos de produção também têm origem no repositório: `db-health-check` e `dashboard-mv-refresh` em `20261126194000_OBS_refresh_mv_dashboard_cron.sql`, os outros 6 auditados com `x-cron-secret` no `command`. |
 
 ### Conclusão
 
-O drift sai de **86 versões nunca aplicadas** para **1** (etapa 266, já coberta por PR aberta), mais **1**
-versão órfã em produção cujo conteúdo o repositório não conhece. `supabase db push` global continua
+O drift sai de **86 versões nunca aplicadas** para **1** (etapa 266, já coberta pela PR #947 aberta). A única
+versão órfã em produção (`20261210030000`) foi medida e está **superada** por um arquivo que existe na `main`,
+então **nada do repositório se perdeu** e nada de produção ficou sem origem. `supabase db push` global continua
 impossível neste projeto — reexecutaria objetos sobre um schema que evoluiu por fora —, mas o ledger deixou
 de acusar dívida falsa.
