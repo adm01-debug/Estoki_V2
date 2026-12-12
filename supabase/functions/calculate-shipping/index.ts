@@ -41,9 +41,12 @@ serve(async (req) => {
       dhl: 1,
     }[carrier as string] || 5;
 
+    // Tabela interna de tarifas: nao veio de nenhuma transportadora. `mode` deixa isso explicito
+    // para o chamador nao tratar o numero como cotacao real.
     return new Response(
       JSON.stringify({
         carrier,
+        mode: "simulated",
         price: Math.round(price * 100) / 100,
         deliveryDays,
         chargeableWeight,
