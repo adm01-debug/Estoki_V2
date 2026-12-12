@@ -65,13 +65,13 @@ export function AssinaturaConferenciaDialog({
 
       const assinaturaUrl = urlData.signedUrl;
 
-      // Atualizar o registro com a URL da assinatura
-      // Como a coluna assinatura_url está em comprovantes_entrega, verificamos se existe relação
-      // Para lotes, podemos armazenar em observacoes_conferencia ou criar um registro separado
+      // Grava o CAMINHO do arquivo, nao a URL assinada: a URL expira em 7 dias e o
+      // registro ficaria com um link morto. O caminho nao expira e pode ser assinado
+      // de novo quando a assinatura for exibida.
       const { error: updateError } = await supabase
         .from("lotes")
         .update({
-          observacoes_conferencia: `Assinatura digital registrada: ${assinaturaUrl}`,
+          observacoes_conferencia: `Assinatura digital registrada: ${fileName}`,
           data_conferencia: new Date().toISOString(),
         })
         .eq("id", recebimentoId);
