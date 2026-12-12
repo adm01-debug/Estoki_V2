@@ -13,6 +13,10 @@ import { adminRoutes } from "@/routes/adminRoutes";
 import { wmsRoutes } from "@/routes/wmsRoutes";
 import { analyticsRoutes } from "@/routes/analyticsRoutes";
 import { featureRoutes } from "@/routes/featureRoutes";
+import { PluginContextProvider } from "@/plugins/host/PluginContextProvider";
+import { PluginHost } from "@/plugins/host/PluginHost";
+import { PluginHostPage } from "@/plugins/host/PluginHostPage";
+import { PREFIXO_ROTAS_PLUGIN } from "@/plugins/host/rotas";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const DashboardOperacional = lazy(() => import("./pages/DashboardOperacional"));
@@ -22,7 +26,9 @@ const Hub = lazy(() => import("./pages/Hub"));
 const App = () => (
   <AppProviders>
     <BrowserRouter>
-      <GlobalLoadingBar />
+      <PluginContextProvider>
+        <PluginHost />
+        <GlobalLoadingBar />
       <RestauradorDeScroll />
       <PageViewTracker />
       <Routes>
@@ -80,8 +86,11 @@ const App = () => (
           />
           {adminRoutes}
           {featureRoutes}
+          {/* Rotas de plugin: /plugins/<id>/<rota declarada> (Plugin SDK). */}
+          <Route path={`${PREFIXO_ROTAS_PLUGIN}/:pluginId/*`} element={<PluginHostPage />} />
         </Route>
-      </Routes>
+        </Routes>
+      </PluginContextProvider>
     </BrowserRouter>
   </AppProviders>
 );

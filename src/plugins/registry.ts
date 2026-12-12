@@ -34,9 +34,37 @@ function permissoesInvalidas(plugin: EstokiPlugin): string[] {
 class PluginRegistry {
   private plugins = new Map<string, Entry>();
   private ctxFactory: (() => PluginContext) | null = null;
+  private listeners = new Set<() => void>();
+  /**
+   * Snapshot estavel da lista ativa. `active()` e lido pelo React via
+   * `useSyncExternalStore`; devolver um array novo a cada chamada faria o
+   * componente re-renderizar para sempre.
+   */
+  private activeSnapshot: EstokiPlugin[] = [];
 
   setContextFactory(f: () => PluginContext) {
     this.ctxFactory = f;
+  }
+
+  /** Assina mudancas na lista de plugins ativos (sidebar, rotas, widgets). */
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  private notify() {
+    this.activeSnapshot = [...this.plugins.values()]
+      .filter((e) => e.active)
+      .map((e) => e.plugin);
+    for (const listener of this.listeners) listener();
+  }
+
+  /** Remove todos os plugins — usado por testes e por troca de tenant. */
+  reset() {
+    this.plugins.clear();
+    this.notify();
   }
 
   register(plugin: EstokiPlugin): { ok: boolean; error?: string } {
@@ -50,6 +78,7 @@ class PluginRegistry {
     }
     if (this.plugins.has(plugin.id)) return { ok: false, error: "já registrado" };
     this.plugins.set(plugin.id, { plugin, active: false });
+    this.notify();
     return { ok: true };
   }
 
@@ -66,6 +95,7 @@ class PluginRegistry {
     const e = this.plugins.get(id);
     if (!e || e.active) return;
     e.active = true;
+    this.notify();
     if (e.plugin.onActivate && this.ctxFactory) {
       await e.plugin.onActivate(this.ctxFactory());
     }
@@ -75,6 +105,7 @@ class PluginRegistry {
     const e = this.plugins.get(id);
     if (!e || !e.active) return;
     e.active = false;
+    this.notify();
     if (e.plugin.onDeactivate && this.ctxFactory) {
       await e.plugin.onDeactivate(this.ctxFactory());
     }
@@ -85,7 +116,7 @@ class PluginRegistry {
   }
 
   active(): EstokiPlugin[] {
-    return [...this.plugins.values()].filter((e) => e.active).map((e) => e.plugin);
+    return this.activeSnapshot;
   }
 
   async dispatch(event: EstokiEvent) {
