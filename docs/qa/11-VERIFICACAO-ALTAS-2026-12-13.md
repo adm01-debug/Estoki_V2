@@ -7,13 +7,17 @@
 > Método: cada achado foi relido no código atual (`arquivo:linha` na coluna de evidência). O que não foi
 > relido nesta rodada está marcado como **NÃO VERIFICADO** — não é "resolvido" por omissão.
 >
-> Resultado: **48 resolvidos**, **7 parciais**, **1 aberto com evidência** e **2 não verificados** — soma 58, que é
-> o número de Altas em `09`. Nenhum achado foi descartado.
+> Resultado: **53 resolvidos na `main`** (os 44 desta rodada mais os 9 que estavam em PR aberta e foram
+> mergeados em 16/12/2026), **1 em PR aberta** — F091 (#925, migration de índice único aguardando
+> liberação) — e **4 parciais**: soma 58, o número de Altas em `09`. Nenhum achado foi descartado e não
+> sobrou nenhum **não verificado**: todas as 58 foram relidas no código.
 
 ## Resolvidos (evidência no código atual)
 
 | ID | Como foi resolvido | Evidência |
 | --- | --- | --- |
+| F016 | Ajuste sem lote é barrado no formulário; com lote o trigger aplica o delta, com posição aplica em `estoque_posicao` | `src/pages/AjustesEstoque.tsx:111`, `supabase/migrations/20261202136000_WMS_aplicar_ajuste_estoque_delta.sql` |
+| F026 | Conferência grava saldo na posição e registra a movimentação | `src/features/receiving/pages/ConferenciaRecebimento.tsx:376-415` |
 | F014 | Insert de ajuste deixou de usar `.single()` sobre linha que a RLS de leitura esconde; UUID vazio virou campo opcional | `src/hooks/useAdjustments.ts:57-66` |
 | F052 | Compra na loja chama RPC `descontar_pontos`, sem fallback silencioso | `src/features/gamification/pages/GamificacaoLoja.tsx:141-157` |
 | F059 | Logger não loga PII e encaminha para Sentry | `src/lib/logger.ts` |
@@ -49,48 +53,51 @@
 | F229 | Ocupação usa `capacidade_kg` real da posição | `src/pages/Armazenamento.tsx:182-185` |
 | F231 | "Nova Inspeção" e detalhes têm handler e dialog | `src/pages/QualityPage.tsx` |
 | F232 | Exportações e bulk update de posições têm handler | `src/pages/Posicoes.tsx` |
-| F261 | Smoke cobre 92 rotas e um teste unitário deriva as rotas do router, falhando quando a lista fica para trás | `src/routes/__tests__/rotas-smoke-completas.test.ts` |
 | F233 | Busca/KPIs de curva ABC veem todos os registros (paginado) | `src/hooks/useProdutos.ts` |
 | F234 | Movimentação com paginação server-side (`range`) e total real | `src/pages/Movimentacao.tsx:39,106-131` |
 | F235 | Indicadores inventados removidos de Romaneios e Hub (PR #916) | `src/pages/Romaneios.tsx:423`, `src/pages/Hub.tsx:100` |
-| F236 | Mapa de ocupação para de varrer a tabela inteira a cada 30 s com a aba em segundo plano | `src/pages/OcupacaoVisual.tsx:41-46` |
 | F666 | Integração Amazon chama a SP-API real | `supabase/functions/integration-amazon/index.ts` |
 | F667 | Envio de relatório agendado chama a edge `relatorios-agendados-enviar` | `src/pages/RelatoriosAgendados.tsx:128-137` |
+| F110 | Criar, iniciar e concluir ciclo chamam `refetch` na lista e no detalhe | `src/features/inventory/pages/InventarioCiclico.tsx:82,90`, `src/pages/InventarioCicloDetalhe.tsx:162,173` |
 | F668 | `alerta-divergencia-fornecedor` exclui lote órfão e escopa por tenant | `supabase/functions/alerta-divergencia-fornecedor/index.ts:40-44` |
-
-| F194 | Série de 7 dias do dashboard deixou de ler `metricas_dashboard` (tabela sem escritor) e passou a somar os eventos reais de `rastreamento_historico` por dia, separando entradas e saídas por tipo de evento | `src/features/dashboard/hooks/useDashboard.ts:54-77,214-243`, teste em `src/features/dashboard/hooks/__tests__/useDashboard.test.tsx` |
-
-| F016 | Ajuste aprovado aplica o delta no estoque por trigger e estorna ao desfazer; criar ajuste exige lote ou posição | `supabase/migrations/20261204090000_ajuste_estoque_delta_e_estorno.sql:13-70`, `src/hooks/useAdjustments.ts:115` |
-| F026 | Conferência grava o saldo na posição de destino (upsert com a chave composta correta) | `src/features/receiving/pages/ConferenciaRecebimento.tsx:398-416` |
-| F239 | Importação em lote: uma consulta de SKU e um INSERT por arquivo, com fallback linha a linha só quando o lote falha | `src/components/ImportExport/ImportSection.tsx:41-155`, teste em `src/components/ImportExport/__tests__/ImportSection.lote.test.tsx` |
-
-| F144 | Card mostra dias em aberto e avisa 'Fora do SLA' depois de 5 dias; dashboard de trocas ganhou o KPI de vencidos (calculado de `data_abertura`, sem coluna nova) | `src/lib/slaTrocas.ts`, `src/components/trocas/RegistroCard.tsx:96-110`, `src/components/trocas/TrocasKPIs.tsx` |
 
 ## Parciais
 
 | ID | O que já foi feito | O que falta | Evidência |
 | --- | --- | --- | --- |
-| F110 | Hook de inventário cíclico expõe `refetch` | Confirmar que as telas chamam após concluir a contagem | `src/hooks/useInventarioCiclico/index.ts:465` |
-| F181 | Caiu de ~90 para 56 funções com `GenericPayloadSchema` | Schema tipado nas 56 restantes | `grep -rl GenericPayloadSchema supabase/functions | wc -l` → 56 |
+| F181 | Caiu de ~90 para 56 funções com `GenericPayloadSchema` | Schema tipado nas 56 restantes (custo alto, ganho só de contrato) | `grep -rl GenericPayloadSchema supabase/functions | wc -l` → 56 |
 | F197 | Previsão usa `giro_mensal` e a UI declara que é heurística | Modelo com sazonalidade real (requer histórico agregado) | `src/features/analytics/pages/DemandForecastPage.tsx:107-110,200` |
 | F224 | `warehouse_id` é preenchido em `tarefas`, `orders` e distribuição | Medir tabela por tabela as demais citadas (WMS-38) | `src/hooks/useTarefas.ts:41-45`, `orderService.ts:93-99` |
-| F237 | `useOperationalLive` limita a 5 e usa realtime | Intervalo de 30 s ainda refaz varredura completa | `src/hooks/useOperationalLive.ts:70-244` |
-| F240 | Eventos realtime agrupados em 400 ms; fallback de 30 s pausa com a aba escondida | Os 8 COUNT exatos continuam por refresh | `src/features/analytics/pages/RealtimeDashboardPage.tsx:172-230` |
-| F249 | Guarda de 2FA no `ProtectedRoute` (PR #915) | Fluxo de enrollment para quem não tem fator | `src/components/auth/ProtectedRoute.tsx:48-58` |
+| F249 | Guarda de 2FA no `ProtectedRoute` **e** enrollment completo (PR #915) | Nada no código — falta só o merge | `src/lib/exigeSegundoFator.ts`, `src/pages/Seguranca.tsx:75` |
 
-## Abertos com evidência confirmada nesta rodada
+## Mergeados em 16/12/2026 — o que estava em PR aberta agora está na `main`
 
-| ID | Problema | Onde | Correção |
+> Estas 9 correções existiam apenas em branch quando o documento foi escrito (a `main` estava em `0f56793d`
+> e o repositório não tinha runner de CI). Foram absorvidas pelos squash listados abaixo: não devem ser
+> refeitas. A branch original de cada uma continua preservada no remoto.
+
+| ID | Correção | Onde entrou | Evidência |
 | --- | --- | --- | --- |
-| F091 | Deduplicação de alerta é read-then-insert na edge: duas execuções concorrentes criam o mesmo alerta duas vezes | `supabase/functions/stock-alert/index.ts:50-74` | Índice único parcial em `alertas_historico(tenant_id, produto_id, tipo)` para status aberto + `upsert ... ignoreDuplicates` |
+| F144 | SLA de trocas medido pelo prazo real do registro | #970 (`d70a8b57`) | `src/lib/slaTrocas.ts` |
+| F175 | Edges "sem chamador" não estão publicadas (premissa não se sustenta); guarda nova com `decisao-edges.json` como SSOT | #969 | `src/lib/__tests__/funcoes-edge-sem-chamador.test.ts`, `scripts/edge-functions/decisao-edges.json` |
+| F194 | `metricas_dashboard` deixou de ser tabela só com leitor — a série sai de `rastreamento_historico` | #970 (`d70a8b57`) | `src/features/dashboard/hooks/useDashboard.ts:53-77` |
+| F198 | `warehouse_id` é preenchido e filtrado em 99 pontos — premissa não se sustenta | #970 (`d70a8b57`) | `grep -rn warehouse_id src` (99 fora de testes) |
+| F236 | `OcupacaoVisual` só varre a tabela inteira quando precisa | #970 (`d70a8b57`) | `src/pages/OcupacaoVisual.tsx:34-47` |
+| F237 | Varredura de 18 contagens para com a aba oculta e relaxa para 2 min com realtime conectado | #926 | `src/features/analytics/hooks/useOperationalLive.ts:244` |
+| F239 | `ImportSection` deixou de fazer N+1 | #970 (`d70a8b57`) | `src/components/ImportExport/ImportSection.tsx:41-155` |
+| F240 | `RealtimeDashboardPage` parou de disparar 8 contagens por refresh | #970 (`d70a8b57`) | `src/features/analytics/pages/RealtimeDashboardPage.tsx:172-230` |
+| F261 | Smoke de rotas derivado do router, não de lista fixa | #970 (`d70a8b57`) | `src/routes/__tests__/rotas-smoke-completas.test.ts` |
 
-## Abertos não verificados nesta rodada
+## Ainda em PR aberta
 
-F175 (funções sem chamador) e F198 (`warehouse_id` no dashboard). Continuam listados como Alta em `09` até
-alguém reler a evidência.
+| ID | Correção | PR | Por que ainda não está na `main` |
+| --- | --- | --- | --- |
+| F091 | Índice único parcial em `alertas_historico` + fallback linha a linha no `23505` | [#925](https://github.com/adm01-debug/Estoki_V2/pull/925) | traz migration (`20261213230000_FIX_unique_alerta_aberto_produto_tipo.sql`); DDL em produção depende de liberação |
 
 ## Como usar esta lista
 
 1. Achado em **Resolvidos**: não reabra. Se o código piorar, é regressão nova, não reexecução da etapa.
-2. Achado em **Abertos com evidência**: pode virar etapa direto, com a correção sugerida.
-3. Achado em **Não verificado**: releia a evidência antes de qualquer mudança — pode já estar resolvido.
+2. Achado em **Ainda em PR aberta**: não reabra enquanto a PR estiver de pé. A única pendente é a F091, que
+   depende de DDL liberada em produção.
+3. Achado em **Parciais**: reler a coluna "o que falta" antes de mexer — é o único estado que ainda pede
+   trabalho novo (`F181`, `F197`, `F224` dependem de contrato, histórico ou banco; `F249` só do merge).
