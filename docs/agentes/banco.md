@@ -25,6 +25,38 @@ rodar SQL.** Nenhum dos abaixo é o Estoki:
 - `wrhidiguevvnqywlueps` — aparece em `public/openapi.json:11` (exemplo de documentação, não é o banco real).
 - `oztttjpqtbubfyhiypld` — aparece em `supabase/functions/health-check/index.test.ts:6` (fixture de teste).
 
+## Baseline do schema (etapa 202, 12/12/2026)
+
+O schema de `public` agora tem **baseline**: `supabase/migrations/00000000000000_baseline_public.sql`
+(dump `--schema-only` de produção, `pg_dump` 17.11, gerado 12/12/2026). As **313** migrations
+históricas foram movidas para `supabase/migrations/_history/` e não são mais executadas — continuam
+versionadas como registro, com `_history/README.md` explicando o motivo.
+
+**Por que foi feito.** A série histórica **não era replicável**: aplicada num Postgres vazio (imagem
+`public.ecr.aws/supabase/postgres:17.11.0.018`, mesmo 17.11 de produção) ela parava em **34 arquivos**
+com erro — 8 objetos que existem em produção e não nascem de nenhuma migration (`roles`,
+`ip_whitelist`, `user_devices`, `login_logs`, `produtos_sync_estado`, `conferido_por`,
+`responsavel_id`, `tenant_id`), 6 guards de estado global que só passam com o banco completo, 7 guards
+de Vault (segredo obrigatório) e 2 objetos criados duas vezes na série.
+
+**Replay verificado (12/12/2026).** `scripts/db/bootstrap_local.sql` (o que a plataforma Supabase
+fornece: `pg_cron`, `pg_net`, `pgcrypto`, `pg_trgm`, `unaccent`, `uuid-ossp`, `supabase_vault`,
+`auth.jwt()`, mínimo de `storage`, publication `supabase_realtime`) + baseline em container vazio →
+**100 tabelas, 329 policies, 124 funções, 458 índices, 71 triggers**. Inventário comparado com produção
+(tabelas, policies, índices, funções, triggers, constraints, views, sequences): **1.490 objetos de cada
+lado, 0 diferenças** nos dois sentidos.
+
+**Auditoria de RLS depois da consolidação.** `scripts/rls-audit.mjs` passou a resolver o arquivo da
+Fase 2 em `_history/` (a fonte do `ARRAY v_tabelas` continua sendo ele) e `.rls-audit-baseline.json` foi
+regravado com `--update`, porque o passivo congelado era **por arquivo** e agora está todo no baseline
+(69 policies sem `TO`, 17 de escrita sem `WITH CHECK`). Efeito colateral útil: o gate, que antes só
+enxergava tabela criada por migration, passou a ver o schema inteiro e revelou `convites_usuario` e
+`feature_flags` com RLS e sem `tenant_id` — ficaram como dívida declarada `PENDENTE`, não reprovam.
+
+**Antes do próximo `supabase db push`.** O ledger de produção (402 linhas) não conhece a versão
+`00000000000000`; sem registrar, o push tentaria reaplicar o baseline e falharia em `type "app_role"
+already exists`. Rode `supabase migration repair --status applied 00000000000000` (dono).
+
 ## Onde se trabalha
 
 | Situação                                    | Onde                                               | Como                                                             |

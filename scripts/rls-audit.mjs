@@ -37,6 +37,14 @@ const UPDATE = process.argv.includes("--update");
 // Fonte única da verdade do conjunto isolado por tenant: o ARRAY `v_tabelas` da Fase 2.
 // Lido por regex em vez de copiado, porque duas listas divergem na próxima fase.
 const FASE2_FILE = "20261122134000_WMS9_fase2_tenant_isolation.sql";
+// Etapa 202: tudo o que nasceu antes do baseline `00000000000000_baseline_public.sql`
+// foi movido para `supabase/migrations/_history/`. A fonte da verdade continua sendo o
+// arquivo historico, entao a leitura dele precisa procurar nos dois lugares.
+const HISTORY_DIR = join(MIGRATIONS_DIR, "_history");
+const caminhoMigration = (arquivo) => {
+  const direto = join(MIGRATIONS_DIR, arquivo);
+  return existsSync(direto) ? direto : join(HISTORY_DIR, arquivo);
+};
 const RE_V_TABELAS = /v_tabelas\s+text\[\]\s*:=\s*ARRAY\[([\s\S]*?)\]\s*;/i;
 
 /**
@@ -91,6 +99,11 @@ const ISOLAMENTO_EXCECOES = {
   produtos_sync_estado:
     "PENDENTE — estado de sync do catálogo, 1 linha por integração (20261126130000)",
   system_settings: "PENDENTE — configuração global, decidir se é por tenant (20261123080000)",
+  // As duas abaixo existem em produção e nunca nasceram de migration — só ficaram visíveis para
+  // este gate depois do baseline da etapa 202 (antes ele só via tabela criada por migration).
+  convites_usuario:
+    "PENDENTE — convite de acesso ao tenant, sem `tenant_id` na tabela; isolar exige coluna + policy nova",
+  feature_flags: "PENDENTE — flag global de plataforma, mesmo caso de system_settings",
 };
 
 if (!existsSync(MIGRATIONS_DIR)) {
@@ -168,8 +181,8 @@ const active = [...created].filter((t) => !dropped.has(t));
 const missingRls = active.filter((t) => !rlsEnabled.has(t));
 const missingPolicy = active.filter((t) => !withPolicy.has(t));
 
-const fase2Sql = existsSync(join(MIGRATIONS_DIR, FASE2_FILE))
-  ? readFileSync(join(MIGRATIONS_DIR, FASE2_FILE), "utf8")
+const fase2Sql = existsSync(caminhoMigration(FASE2_FILE))
+  ? readFileSync(caminhoMigration(FASE2_FILE), "utf8")
   : "";
 const blocoVTabelas = fase2Sql.match(RE_V_TABELAS);
 const vTabelas = new Set(
@@ -178,7 +191,7 @@ const vTabelas = new Set(
 // Sem o arquivo da Fase 2 o conjunto isolado por tenant nao existe para ser medido: e o caso de
 // fixture de teste ou de outro repo, e o gate PULA. Se o arquivo esta la e o ARRAY sumiu, alguem
 // quebrou a fonte da verdade e isso segue reprovando -- fail-closed onde importa.
-const fase2Existe = existsSync(join(MIGRATIONS_DIR, FASE2_FILE));
+const fase2Existe = existsSync(caminhoMigration(FASE2_FILE));
 if (fase2Existe && !vTabelas.size) {
   console.error(
     `[rls-audit] nao achei o ARRAY v_tabelas em ${MIGRATIONS_DIR}/${FASE2_FILE} — o gate de isolamento por tenant nao pode rodar.`
