@@ -8,7 +8,12 @@ Ler antes de criar, alterar ou debugar qualquer função em `supabase/functions/
   `tests/`, que só guarda três `*_test.ts` e não é função. Contado em 02/12/2026 com
   `find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts | wc -l` → 246. Era 247 até
   `check-permission` sair no PR #487; se o número que você medir for outro, vale o seu.
-- Maiores grupos por prefixo: `report-*` 14 · `auth-*` 12 · `integration-*` 11 · `inventory-*` 9 ·
+- **`auth-*` hoje são 2** (`auth-session-list`, `auth-session-revoke`, ambas chamadas por
+  `src/pages/admin/UsersPage.tsx`). As outras 9 saíram do repo na etapa 066 (12/12/2026) por não terem
+  chamador em `src/`, `.github/`, `scripts/` nem em outra edge; `auth-social-login`, que o plano da etapa
+  lista, nunca existiu. Os números abaixo são medições de 02/12/2026 — valem como histórico, não como
+  contagem atual.
+- Maiores grupos por prefixo: `report-*` 14 · `auth-*` 12 (2 hoje) · `integration-*` 11 · `inventory-*` 9 ·
   `carrier-*` 9 · `generate-*` 8 · `ai-*` 8 · `picking-*` 7 · `nfe-*` 7 · `create-*` 7 · `alert-*` 7 ·
   `wave-*`/`shipping-*`/`receiving-*` 6 cada. **Não existe prefixo `wms-*`.**
 - Há **pares redundantes PT/EN** que fazem a mesma coisa: `demand-forecast`/`previsao-demanda`,
