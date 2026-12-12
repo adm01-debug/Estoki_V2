@@ -488,7 +488,7 @@ marcado.
 - [ ] 213 — Decidir o destino de reorder-check e da tabela regras_ponto_pedido — onda 3 — Alta
 - [x] 214 — Movimentar estoque na conclusão da armazenagem via RPC move_stock — onda 3 — Alta
 - [ ] 215 — Criar índice em tarefas para o filtro de produtividade — onda 3 — Alta
-- [ ] 216 — Adicionar CHECK em order_items e nas quantidades de movimento de estoque — onda 3 — Alta
+- [x] 216 — Adicionar CHECK em order_items e nas quantidades de movimento de estoque — onda 3 — Alta — PR desta rodada: `supabase/migrations/20261214006000_INF216_integridade_qtd_movimento.sql` cria 6 CHECK (order_items.quantidade > 0; order_items.atendida <= quantidade; stock_movements.quantity > 0; receiving_items, tarefas e eventos_picking sem quantidade negativa), todos NOT VALID + VALIDATE e com guarda de tabela/coluna. Testado no ensaio: 6/6 constraints convalidated; atendida > pedido, quantidade 0 e valores negativos barrados; atendida NULL, atendida = pedido e stock_movements positivo aceitos. Idempotente na segunda aplicacao.
 - [ ] 217 — Fechar eventos_triagem.resultado com CHECK apos inventariar os valores em producao — onda 3 — Alta
 - [x] 218 — Trocar os POST de integration-sap e integration-totvs para erpPost com chave de idempotência — onda 3 — Alta
 - [x] 219 — Reescopar por tenant as chaves únicas de products, receivings, inventory_lots e reorder_suggestions — onda 3 — Alta — migration `20261202146000_WMS9_unique_por_tenant_en.sql:1-10` existe no repo; `reorder-check/index.ts:65` usa onConflict `tenant_id,product_id`. Apply em producao bloqueado pela Regra 8.
