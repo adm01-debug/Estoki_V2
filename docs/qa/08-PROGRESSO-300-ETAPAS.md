@@ -345,8 +345,8 @@ marcado.
 - [x] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta
 - [ ] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta
 - [x] 078 — Remover o caminho morto de exclusao de produto em productService e useProdutos — onda 1 — Alta
-- [ ] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta
-- [ ] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta
+- [x] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta — ja resolvida no repo: `login_attempts_sem_insert`, `_update`, `_delete` (RESTRICTIVE) e `_select_anon` existem no replay
+- [x] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta — `audit_log.user_email`, `user_nome` e `entity_label` + cast `to_jsonb` em `20261214026000` (PR 948)
 - [x] 081 — Arquivar as dez migrations com carimbo 2024 que nunca aplicaram — onda 1 — Alta
 - [x] 082 ?— Adicionar ao rls-audit regra de baseline para CREATE POLICY sem clausula TO — onda 1 — Alta
 - [ ] 083 — Registrar nao confirmacao e tornar stock_movements e lot_movements append-only — onda 1 — Alta
@@ -476,7 +476,7 @@ marcado.
 - [x] 201 — Restringir status e motivo de ajustes_estoque a vocabulario fechado por CHECK — onda 3 — Alta — migration `20261202135000_WMS_ajustes_estoque_vocabulario.sql` existe no repo; registrada em `aplicar-pendentes.mjs:962`. Apply em producao bloqueado pela Regra 8.
 - [ ] 202 — Rebaselinar supabase/migrations para que o schema volte a ser replicavel — onda 3 — Alta
 - [x] 203 — Tipar o vocabulario de resultado da triagem no servico de qualidade — onda 3 — Alta
-- [ ] 204 — Criar indices de status e updated_at em lotes para o Kanban e a atividade recente — onda 3 — Alta
+- [x] 204 — Criar indices de status e updated_at em lotes para o Kanban e a atividade recente — onda 3 — Alta — `idx_lotes_status_updated_at` e `idx_lotes_updated_at` em `20261214013000`; `lotes.status` e as 5 colunas de recebimento recriadas em `20261214012000`
 - [x] 205 — Separar erpFetch em erpGet (com retry) e erpPost (sem retry) no cliente ERP compartilhado — onda 3 — Alta
 - [x] 206 — Reescopar por tenant as chaves únicas de produtos, posicoes_estoque, lotes, romaneios e orders — onda 3 — Alta — migration `20261202145000_WMS9_unique_por_tenant_core.sql:1-9,108-133` existe no repo. Apply em producao bloqueado pela Regra 8.
 - [ ] 207 — Mover a importação de NF-e para RPC transacional idempotente por access_key — onda 3 — Alta
@@ -487,7 +487,7 @@ marcado.
 - [x] 212 — Unificar o gerador de estoque baixo: Automacoes passa a invocar stock-alert — onda 3 — Alta
 - [ ] 213 — Decidir o destino de reorder-check e da tabela regras_ponto_pedido — onda 3 — Alta
 - [x] 214 — Movimentar estoque na conclusão da armazenagem via RPC move_stock — onda 3 — Alta
-- [ ] 215 — Criar índice em tarefas para o filtro de produtividade — onda 3 — Alta
+- [x] 215 — Criar índice em tarefas para o filtro de produtividade — onda 3 — Alta — `idx_tarefas_operador_status_updated` em `20261214013000`
 - [ ] 216 — Adicionar CHECK em order_items e nas quantidades de movimento de estoque — onda 3 — Alta
 - [ ] 217 — Fechar eventos_triagem.resultado com CHECK apos inventariar os valores em producao — onda 3 — Alta
 - [x] 218 — Trocar os POST de integration-sap e integration-totvs para erpPost com chave de idempotência — onda 3 — Alta
