@@ -7,7 +7,7 @@
 > Método: cada achado foi relido no código atual (`arquivo:linha` na coluna de evidência). O que não foi
 > relido nesta rodada está marcado como **NÃO VERIFICADO** — não é "resolvido" por omissão.
 >
-> Resultado: **41 resolvidos**, **6 parciais**, **5 abertos com evidência** e **6 não verificados** — soma 58, que é
+> Resultado: **42 resolvidos**, **6 parciais**, **4 abertos com evidência** e **6 não verificados** — soma 58, que é
 > o número de Altas em `09`. Nenhum achado foi descartado.
 
 ## Resolvidos (evidência no código atual)
@@ -52,6 +52,7 @@
 | F233 | Busca/KPIs de curva ABC veem todos os registros (paginado) | `src/hooks/useProdutos.ts` |
 | F234 | Movimentação com paginação server-side (`range`) e total real | `src/pages/Movimentacao.tsx:39,106-131` |
 | F235 | Indicadores inventados removidos de Romaneios e Hub (PR #916) | `src/pages/Romaneios.tsx:423`, `src/pages/Hub.tsx:100` |
+| F236 | Mapa de ocupação para de varrer a tabela inteira a cada 30 s com a aba em segundo plano | `src/pages/OcupacaoVisual.tsx:41-46` |
 | F666 | Integração Amazon chama a SP-API real | `supabase/functions/integration-amazon/index.ts` |
 | F667 | Envio de relatório agendado chama a edge `relatorios-agendados-enviar` | `src/pages/RelatoriosAgendados.tsx:128-137` |
 | F668 | `alerta-divergencia-fornecedor` exclui lote órfão e escopa por tenant | `supabase/functions/alerta-divergencia-fornecedor/index.ts:40-44` |
@@ -73,7 +74,6 @@
 | --- | --- | --- | --- |
 | F091 | Deduplicação de alerta é read-then-insert na edge: duas execuções concorrentes criam o mesmo alerta duas vezes | `supabase/functions/stock-alert/index.ts:50-74` | Índice único parcial em `alertas_historico(tenant_id, produto_id, tipo)` para status aberto + `upsert ... ignoreDuplicates` |
 | F194 | `metricas_dashboard` só tem leitor; nada escreve nela | `src/features/dashboard/hooks/useDashboard.ts:193` | Popular via `calculate-kpis` ou remover a tabela e o leitor |
-| F236 | `OcupacaoVisual` carrega a tabela inteira sem `limit` a cada 30 s | `src/pages/OcupacaoVisual.tsx:34-44` | Agregar no banco (RPC) ou `limit` + índice |
 | F240 | `RealtimeDashboardPage` dispara 8 `count: exact` a cada refresh | `src/features/analytics/pages/RealtimeDashboardPage.tsx:48-78` | Uma RPC de agregados por refresh |
 | F261 | Smoke de rotas usa lista fixa; rota nova não é testada | `tests/e2e/routes-smoke.spec.ts:3-5` | Derivar rotas do router/lazy imports |
 

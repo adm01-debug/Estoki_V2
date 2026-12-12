@@ -44,7 +44,12 @@ export default function OcupacaoVisualPage() {
       if (error) throw error;
       return data as PosicaoVisual[];
     },
-    refetchInterval: 30000,
+    // F236: o mapa precisa de todas as posicoes (nao da para paginar), mas a varredura de 30 s
+    // continuava rodando com a aba em segundo plano — tela de WMS fica aberta o dia inteiro.
+    // Com a aba escondida o polling para; ao voltar, `refetchOnWindowFocus` recarrega na hora
+    // (o default do app e `false`).
+    refetchInterval: () => (typeof document !== "undefined" && document.hidden ? false : 30000),
+    refetchOnWindowFocus: true,
   });
 
   const zonas = useMemo(() => {
