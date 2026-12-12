@@ -17,17 +17,19 @@
  *   node scripts/ci/migrations-replay.mjs --continuar --check # falha so em REGRESSAO
  *   node scripts/ci/migrations-replay.mjs --continuar --write-baseline
  *
- * O modo `--check` compara com `.migrations-replay-baseline.json`. Hoje 40 das 212
- * nao replayam, por ordenacao e duplicata sem guarda; limpar as 40 e a etapa 002
- * (baseline do schema) e nao cabe num gate. O que o gate impede e **piorar**:
- * migration nova que nao replaya derruba o CI, e arquivo que sai da lista precisa
- * atualizar o baseline — do mesmo jeito que o `i18n:hardcoded`.
+ * O modo `--check` compara com `.migrations-replay-baseline.json`. Depois da etapa 202
+ * (baseline do schema de producao) `supabase/migrations/` tem um arquivo so — o dump
+ * — e o historico fica em `_history/`, que NAO e reexecutado de proposito: ele criou
+ * o schema que o dump ja descreve. O gate protege duas coisas: o baseline continua
+ * aplicando no zero, e toda migration NOVA precisa aplicar em cima dele. Migration
+ * nova que nao replaya derruba o CI, e arquivo que sai da lista exige atualizar o
+ * baseline — do mesmo jeito que o `i18n:hardcoded`.
  */
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
-const DIR = "supabase/migrations";
+const DIR = "supabase/migrations"; // `_history/` fica fora: o historico nao e reexecutado (etapa 202)
 const BOOTSTRAP = "scripts/ci/pg-bootstrap.sql";
 const RELATORIO = ".qa-report/migrations-replay.md";
 

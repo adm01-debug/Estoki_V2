@@ -1,9 +1,10 @@
 -- Bootstrap de um Postgres DESCARTAVEL para ensaiar as migrations (etapa 115 do
 -- plano das 300). NAO e uma reimplementacao do Supabase: e o minimo de superficie
--- que as 212 migrations deste repo referenciam, para que `psql -v ON_ERROR_STOP=1`
--- consiga distinguir "a migration esta errada" de "falta o ambiente".
+-- que o baseline de `supabase/migrations/` e as migrations novas referenciam, para
+-- que `psql -v ON_ERROR_STOP=1` consiga distinguir "a migration esta errada" de
+-- "falta o ambiente".
 --
--- Medido no repo em 02/12/2026, por grep em supabase/migrations/*.sql:
+-- Medido no repo em 02/12/2026, por grep nas entao 212 migrations do historico:
 --   auth.uid 586x · auth.users 74x · auth.role 12x · auth.jwt 9x
 --   cron.job 21x · cron.unschedule 17x · cron.schedule 16x · cron.job_run_details 4x
 --   net.http_post 16x · vault.decrypted_secrets 11x · vault.secrets 9x
@@ -35,6 +36,11 @@ begin
   end if;
   if not exists (select 1 from pg_roles where rolname = 'dashboard_user') then
     create role dashboard_user nologin noinherit;
+  end if;
+  -- `supabase_admin` nao aparece em policy, mas o baseline (dump de producao)
+  -- termina com GRANT ... para ele no schema public.
+  if not exists (select 1 from pg_roles where rolname = 'supabase_admin') then
+    create role supabase_admin superuser login;
   end if;
 end $$;
 
