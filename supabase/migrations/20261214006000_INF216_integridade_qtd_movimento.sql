@@ -5,12 +5,21 @@
 -- order_items tem uma segunda invariante, relacional, que nunca existiu em lugar
 -- nenhum: nada garante que o atendido nao passe do pedido.
 --
--- Padrao NOT VALID + VALIDATE, o mesmo da etapa 200
--- (20261202134000_WMS_integridade_saldo_nao_negativo.sql): a constraint passa a valer
+-- Medido na producao (Management API, projeto ookjbflsnoefnsixrspc) em 2026-12-15
+-- antes desta migration existir: 30 linhas em order_items, 8 com atendido > pedido
+-- (2/15, 3/12, 6/13, 6/13, 3/7, 1/4, 7/10, 9/10), todas criadas em
+-- 2026-08-12 15:54:56.396951+00 -- o timestamp unico e o de um seed/demo. Nenhuma
+-- funcao escreve atendido > pedido: picking-confirm/index.ts:123 ja faz
+-- Math.min(quantidade, ...). Por isso a regra de atendido <= pedido entra com
+-- NOT VALID e NAO e validada aqui: valer para escrita nova sim, travar o push da
+-- migration por 8 linhas de demonstracao nao.
+--
+-- As regras de nao-negatividade entram NOT VALID + VALIDATE, o mesmo padrao da
+-- etapa 200 (20261202134000_WMS_integridade_saldo_nao_negativo.sql): passam a valer
 -- para escrita nova na hora e o VALIDATE so percorre as linhas existentes, sem
--- ACCESS EXCLUSIVE longo. Se o VALIDATE de order_items falhar em producao, existem
--- linhas com atendido > pedido: rodar antes
---   SELECT count(*) FROM public.order_items WHERE quantidade_atendida > quantidade;
+-- ACCESS EXCLUSIVE longo. Medido em producao: nenhuma linha negativa e nenhuma zero
+-- em order_items.quantidade, stock_movements.quantity e tarefas.quantidade, entao
+-- esses tres VALIDATEs passam.
 --
 -- Sinal de movimentacao vive em stock_movements.type, nao no numero, entao
 -- quantity > 0 e seguro: stock-movement/index.ts ja rejeita <= 0.
@@ -72,6 +81,15 @@ BEGIN
     EXECUTE format(
       'ALTER TABLE public.%I ADD CONSTRAINT %I CHECK (%s) NOT VALID',
       r.tabela, r.constraint_name, r.predicado);
+
+    -- atendido <= pedido fica NOT VALID de proposito: as 8 linhas de seed em
+    -- producao violam a regra e o VALIDATE abortaria o push inteiro.
+    IF r.constraint_name = 'ck_order_items_atendida_ate_quantidade' THEN
+      RAISE NOTICE 'etapa 216: % fica NOT VALID (dado historico de demo), vale para escrita nova',
+        r.constraint_name;
+      CONTINUE;
+    END IF;
+
     EXECUTE format(
       'ALTER TABLE public.%I VALIDATE CONSTRAINT %I',
       r.tabela, r.constraint_name);
