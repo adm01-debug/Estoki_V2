@@ -70,17 +70,37 @@ serve(async (req) => {
       (a) => a.tenant_id != null && lastOpen.get(`${a.produto_id}|${a.tipo}`) == null,
     );
 
+    // F091: o indice unico parcial `uq_alertas_aberto_produto_tipo` e quem garante um alerta
+    // aberto por produto+tipo. Se outra rodada inserir entre a leitura e este insert, o lote
+    // inteiro falha com 23505; nesse caso grava linha a linha para nao perder os alertas
+    // legitimos que iam junto — duplicata (23505) so conta como conflito, nao como erro.
+    let criados = toInsert.length;
+    let conflitos = 0;
     if (toInsert.length > 0) {
       const { error: insErr } = await supabase.from("alertas_historico").insert(toInsert);
-      if (insErr) throw insErr;
+      if (insErr) {
+        if (insErr.code !== "23505") throw insErr;
+        criados = 0;
+        for (const alerta of toInsert) {
+          const { error: linhaErr } = await supabase.from("alertas_historico").insert(alerta);
+          if (!linhaErr) criados += 1;
+          else if (linhaErr.code === "23505") conflitos += 1;
+          else throw linhaErr;
+        }
+      }
     }
 
-    resumoLog = { produtos_avaliados: withStock.length, alertas_criados: toInsert.length };
+    resumoLog = {
+      produtos_avaliados: withStock.length,
+      alertas_criados: criados,
+      alertas_conflitados: conflitos,
+    };
 
     return new Response(
       JSON.stringify({
         success: true,
-        alerts_created: toInsert.length,
+        alerts_created: criados,
+        alerts_conflitados: conflitos,
         low_stock: alerts.filter((a) => a.tipo === "estoque_minimo").length,
         out_of_stock: outOfStock.length,
         pending_dup: alerts.length - toInsert.length,
