@@ -30,8 +30,9 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
     // F185: com `Idempotency-Key` o numero do pedido e derivado da chave, entao o retry do
-    // cliente reaproveita o UNIQUE de `order_number` e nao cria um segundo pedido. Sem o header
-    // (chamador antigo) continua `PO-<epoch>`, que e o comportamento de antes.
+    // cliente reaproveita o UNIQUE de `(tenant_id, order_number)` (etapa 220) e nao cria um
+    // segundo pedido. Sem o header (chamador antigo) continua `PO-<epoch>`, que e o
+    // comportamento de antes.
     const chave = chaveIdempotencia(req);
     const orderNumber = numeroIdempotente("PO", chave) ?? `PO-${Date.now()}`;
     const total = items.reduce((sum: number, i: any) => sum + i.quantity * i.unitPrice, 0);
@@ -57,11 +58,16 @@ serve(async (req) => {
       .single();
     if (error) {
       // Replay: o pedido com este numero ja existe. Devolve o original em vez de estourar.
+      // O filtro por `tenant_id` e obrigatorio: com o UNIQUE global que existia antes, um numero
+      // so podia ser de um tenant; agora `(tenant_id, order_number)` permite o mesmo numero em
+      // tenants diferentes, e o cliente aqui e service_role (RLS nao filtra) — sem o filtro, o
+      // retry de um tenant devolveria o pedido de OUTRO tenant.
       if (chave !== null && ehViolacaoDeUnicidade(error)) {
         const { data: existente, error: erroBusca } = await supabase
           .from("purchase_orders")
           .select()
           .eq("order_number", orderNumber)
+          .eq("tenant_id", tenantId)
           .maybeSingle();
         if (erroBusca) throw erroBusca;
         if (existente) {
