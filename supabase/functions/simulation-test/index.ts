@@ -181,9 +181,11 @@ Deno.serve(async (req) => {
   try {
     const url = new URL(req.url);
     const countHeader = req.headers.get("X-Simulation-Count");
+    // Teto de 200 por rodada: os cenarios sao read-only e o gateway limita por
+    // trace; acima disso a propria simulacao produz 429, nao mede o sistema.
     const count = Math.min(
       parseInt(countHeader || url.searchParams.get("count") || "100"),
-      2000,
+      200,
     );
 
     const report = await runSimulation(count);
