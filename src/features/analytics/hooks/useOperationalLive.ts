@@ -60,6 +60,15 @@ const contarTarefas = (status: StatusTarefa, filialId: string | null) => {
 
 // Tudo abaixo conta no servidor (head + count): baixar a tabela inteira e contar no
 // cliente truncava silenciosamente em 1000 linhas.
+/** Intervalo da varredura de contingencia do monitor operacional (F237). */
+export function intervaloDoMonitoramento(opcoes: {
+  conectado: boolean;
+  abaOculta: boolean;
+}): number | false {
+  if (opcoes.abaOculta) return false;
+  return opcoes.conectado ? 120_000 : 30_000;
+}
+
 export function useOperationalLive() {
   const realtimeStatus = useRealtimeKPIs({ showToasts: false });
   const filialAtual = useFilialAtual();
@@ -241,7 +250,13 @@ export function useOperationalLive() {
         atividadeRecente,
       };
     },
-    refetchInterval: 30000, // Backup polling every 30s
+    // F237: a varredura sao 18 contadores por rodada. Aba oculta nao consulta (ninguem esta
+    // vendo o numero) e, com o realtime conectado, o polling vira rede de seguranca de 2 min.
+    refetchInterval: () =>
+      intervaloDoMonitoramento({
+        conectado: realtimeStatus.isConnected,
+        abaOculta: typeof document !== "undefined" && document.hidden,
+      }),
   });
 
   return {

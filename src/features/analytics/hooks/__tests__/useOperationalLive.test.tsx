@@ -2,7 +2,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 import { vi, describe, it, expect, beforeEach } from "vitest";
-import { useOperationalLive } from "../useOperationalLive";
+import { intervaloDoMonitoramento, useOperationalLive } from "../useOperationalLive";
 
 const state = vi.hoisted(() => ({
   counts: [] as number[],
@@ -112,5 +112,20 @@ describe("useOperationalLive — contagens no servidor (E-155)", () => {
 
     await waitFor(() => expect(result.current.error).not.toBeNull());
     expect(result.current.error?.message).toBe("boom no banco");
+  });
+});
+
+describe("intervalo da varredura (F237)", () => {
+  it("para de consultar com a aba oculta", () => {
+    expect(intervaloDoMonitoramento({ conectado: true, abaOculta: true })).toBe(false);
+    expect(intervaloDoMonitoramento({ conectado: false, abaOculta: true })).toBe(false);
+  });
+
+  it("relaxa para 2 min quando o realtime esta conectado", () => {
+    expect(intervaloDoMonitoramento({ conectado: true, abaOculta: false })).toBe(120_000);
+  });
+
+  it("mantém 30 s quando o realtime caiu — aí o polling é a única fonte", () => {
+    expect(intervaloDoMonitoramento({ conectado: false, abaOculta: false })).toBe(30_000);
   });
 });
