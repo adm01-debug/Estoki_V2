@@ -343,7 +343,7 @@ marcado.
 - [x] 074 — Criar rota-pai com ProtectedRoute e aplicar nas cinco telas de escrita sem papel — onda 1 — Alta
 - [x] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta
 - [x] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta
-- [ ] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta
+- [x] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta — ja resolvida antes desta rodada: `pg_policy` mostra so `Admins and supervisors can insert/update` + `Users can view relevant` + `tenant_isolation` RESTRICTIVE; INSERT de autenticado sem papel da `row-level security policy`. Os tres nomes em portugues so existem em `20251220120926_create_trocas_devolucoes.sql`, que aborta. Confirmado com JWT real.
 - [x] 078 — Remover o caminho morto de exclusao de produto em productService e useProdutos — onda 1 — Alta
 - [ ] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta
 - [ ] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta
@@ -381,7 +381,7 @@ marcado.
 - [x] 112 — Exigir papel nas demais rotas autenticadas sem guard, preservando perfil, ajuda e notificacoes — onda 1 — Alta
 - [ ] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta
 - [x] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
-- [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
+- [x] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta — ja resolvida antes desta rodada: job `migrations` em `.github/workflows/qa.yml:221-275` (Postgres 16-alpine service, `scripts/ci/pg-bootstrap.sql`, `migrations-replay.mjs --continuar --check`, artefato `.qa-report/migrations-replay.md`); ainda fora dos checks obrigatorios, como o plano previa.
 - [ ] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta
 - [x] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta
 - [ ] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta
@@ -531,10 +531,10 @@ marcado.
 - [x] 256 — Encerrar o carregamento do formulario de triagem quando a URL nao traz id — onda 3 — Media
 - [x] 257 — Corrigir as rotas de triagem e conferencia para receber o :id que as telas exigem — onda 3 — Media
 - [x] 258 — Corrigir o rotulo do menu de conferencia e dar entrada no menu ao painel do triador — onda 3 — Media
-- [ ] 259 — Restringir a admin e supervisor a escrita em suppliers, reorder_suggestions e stock_alerts — onda 3 — Media
+- [x] 259 — Restringir a admin e supervisor a escrita em suppliers, reorder_suggestions e stock_alerts — onda 3 — Media — feita: `20261214008000_SEC077_259_policies_legado.sql` dropa `reorder_suggestions_tenant`/`stock_alerts_tenant` (FOR ALL de `20261207160000_F711`) e recria como `*_admin_supervisor` com `has_role(admin|supervisor)` em USING e WITH CHECK; `suppliers` ja estava coberta por `Staff insert/update/delete suppliers`. JWT real: operador do tenant C antes = insert 1 / delete 2 / alerta 1, depois = RLS violation nos tres; leitura segue (select 1); admin do C insere e apaga. Replay limpo sem regressao (28 falhas conhecidas) e `rls-audit.mjs` verde.
 - [ ] 260 — Declarar o GRANT de escrita das três tabelas do EST01 e fixar a policy como camada de controle — onda 3 — Media
 - [x] 261 — Fazer o rls-audit falhar em CREATE POLICY sem cláusula TO, com baseline das existentes — onda 3 — Media — verificado: `scripts/rls-audit.mjs:8-16,113` detecta policy sem TO e regride contra `.rls-audit-baseline.json`.
-- [ ] 262 — Revogar privilégios do papel anon no schema public depois de ler o ACL efetivo — onda 3 — Media
+- [ ] 262 — Revogar privilégios do papel anon no schema public depois de ler o ACL efetivo — onda 3 — Media — ACL medido no ensaio: `authenticated = arwd` e **`anon = r` (SELECT)** em `suppliers`, `reorder_suggestions`, `stock_alerts` e `trocas_devolucoes`; o corte por tenant hoje vem da `tenant_isolation` RESTRICTIVE, nao do GRANT.
 - [ ] 263 — Restringir a admin e supervisor o UPDATE de trocas_devolucoes e declarar WITH CHECK — onda 3 — Media
 - [ ] 264 — Corrigir o UPDATE irrestrito de recebimentos e triagens com guarda de existência da tabela — onda 3 — Media
 - [x] 265 — Fazer o rls-audit falhar em policy FOR UPDATE sem WITH CHECK, com baseline das existentes — onda 3 — Media — verificado: `scripts/rls-audit.mjs:10,115` detecta UPDATE/ALL sem WITH CHECK; baseline previne regressao.
