@@ -7,14 +7,16 @@
 > Método: cada achado foi relido no código atual (`arquivo:linha` na coluna de evidência). O que não foi
 > relido nesta rodada está marcado como **NÃO VERIFICADO** — não é "resolvido" por omissão.
 >
-> Resultado: **42 resolvidos na `main`**, **10 corrigidos em PR aberta** (a `main` não tem runner de CI, então
-> nada mergeia — ver seção própria), **4 parciais** e **2 não verificados** — soma 58, que é o número de Altas
-> em `09`. Nenhum achado foi descartado.
+> Resultado: **44 resolvidos na `main`**, **10 corrigidos em PR aberta** (a `main` não tem runner de CI, então
+> nada mergeia — ver seção própria) e **4 parciais** — soma 58, que é o número de Altas em `09`. Nenhum achado
+> foi descartado e não sobrou nenhum **não verificado**: todas as 58 foram relidas no código.
 
 ## Resolvidos (evidência no código atual)
 
 | ID | Como foi resolvido | Evidência |
 | --- | --- | --- |
+| F016 | Ajuste sem lote é barrado no formulário; com lote o trigger aplica o delta, com posição aplica em `estoque_posicao` | `src/pages/AjustesEstoque.tsx:111`, `supabase/migrations/20261202136000_WMS_aplicar_ajuste_estoque_delta.sql` |
+| F026 | Conferência grava saldo na posição e registra a movimentação | `src/features/receiving/pages/ConferenciaRecebimento.tsx:376-415` |
 | F014 | Insert de ajuste deixou de usar `.single()` sobre linha que a RLS de leitura esconde; UUID vazio virou campo opcional | `src/hooks/useAdjustments.ts:57-66` |
 | F052 | Compra na loja chama RPC `descontar_pontos`, sem fallback silencioso | `src/features/gamification/pages/GamificacaoLoja.tsx:141-157` |
 | F059 | Logger não loga PII e encaminha para Sentry | `src/lib/logger.ts` |
@@ -85,11 +87,6 @@ existem em branch e não devem ser refeitas — se a PR for fechada sem merge, o
 | F239 | `ImportSection` deixou de fazer N+1 | [#922](https://github.com/adm01-debug/Estoki_V2/pull/922) | branch `claude/*-f239-*` |
 | F240 | `RealtimeDashboardPage` parou de disparar 8 contagens por refresh | [#919](https://github.com/adm01-debug/Estoki_V2/pull/919) | branch `claude/*-f240-*` |
 | F261 | Smoke de rotas derivado do router, não de lista fixa | [#920](https://github.com/adm01-debug/Estoki_V2/pull/920) | `tests/e2e/routes-smoke.spec.ts` |
-
-## Abertos não verificados nesta rodada
-
-F016 (ajuste sem lote) e F026 (conferência sem saldo). Continuam listados como Alta em `09` até alguém
-reler a evidência — nenhuma das duas foi relida nesta rodada.
 
 ## Como usar esta lista
 
