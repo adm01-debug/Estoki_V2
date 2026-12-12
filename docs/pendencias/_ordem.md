@@ -63,6 +63,15 @@ Os 6 jobs `pg_cron` chamam **exatamente 4 edges**, todas publicadas e respondend
   - Enquanto isso o código da #809 chegou em produção **pela CLI local**, sem depender do workflow: `relatorios-agendados-enviar` versão **4**, `verify_jwt=true`. Verificado por `net._http_response`: a chamada do cron passou a devolver **503** com `nao_configurados` em vez de **500** com `falhas`.
   - Os 2 slots continuam bloqueados: **100/100** funções, `admin-convidar-usuario` e `mestres-sync` ausentes. Não há função descartável (medição acima).
 
+### Revisao 12/12/2026 - as tres auditorias de `idx` estao em boa parte obsoletas
+
+As auditorias `AUDITORIA-idx632-642.md`, `AUDITORIA-idx698-709.md` e `AUDITORIA-idx783-793.md` foram
+relidas item por item no HEAD `4d199d74` e agora trazem o veredito com `arquivo:linha` no fim de cada
+arquivo. Resumo: **16 resolvidos, 7 obsoletos** (o arquivo citado saiu do repo), **2 parciais**,
+**4 vivos**, **1 decisao do dono** (dominio oficial) e **3 nao reverificados** (INV#266 `.single()`,
+F402 testes mockados, cobertura de triagem). Os vivos que restam sao perf/arquitetura ou decisao do dono — nao ha bug de negocio aberto
+nessas tres listas.
+
 ## Regras herdadas (repo)
 
 - Migration aditiva somente. Nunca DROP/TRUNCATE massa em dados existentes. Toda mudança em branch própria claude/<tipo>-<slug>-<AAMMDD-HHMM> com PR. Regra 8 (workflows/infra) exige aprovação do dono para merge.

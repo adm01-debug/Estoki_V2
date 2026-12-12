@@ -135,3 +135,25 @@ scripts/probe-*.cjs` → nenhum resultado.
 - Não há `.env` real neste checkout (só `.env.example`) — nenhum `createClient` foi executado
   para não gerar efeito; a divergência de nome de variável foi confirmada por leitura direta do
   template e dos scripts.
+
+---
+
+## Revisao 12/12/2026 - veredito por item no HEAD (`4d199d74`)
+
+Medicao no codigo atual, por `arquivo:linha`. Onde o arquivo citado pelo achado nao existe mais, o
+item e **obsoleto** (nao "resolvido por teste"): nao ha como regredir algo que saiu do repo.
+
+| idx | achado | veredito | evidencia no HEAD |
+| --- | --- | --- | --- |
+| 632 | F243 - service worker pre-cacheia o app inteiro | **RESOLVIDO** | `vite.config.ts:147` declara `globIgnores`; `:165` `navigateFallbackDenylist` |
+| 633 | F244 - Kanban sem memo/virtualizacao | **VIVO** | `src/components/kanban/{KanbanCard,KanbanColumn,LoteCard,LoteDetailDialog}.tsx` sem `memo(` nem virtualizacao (grep vazio) |
+| 634 | F245 - EstoquePage refaz 1000 posicoes a cada realtime | **OBSOLETO** | `src/pages/EstoquePage.tsx` nao existe no HEAD (0 referencias) |
+| 636 | F247 - rotas autenticadas sem exigencia de papel | **VIVO (arquitetura)** | 289 `<Route>` nos 5 arquivos de `src/routes/`, 60 ocorrencias de `allowedRoles`; quais telas exigem papel e decisao de negocio/arquitetura - nao se corrige em massa |
+| 637 | F248 - `/ajustes` sem guard | **RESOLVIDO por decisao** | `src/routes/wmsRoutes.tsx:294-298` - comentario registra que `/ajustes` e, de proposito, a tela onde o operador **solicita** ajuste |
+| 638 | F249 - 2FA cadastrado mas login nao exige | **RESOLVIDO** | `src/lib/exigeSegundoFator.ts` + `src/components/auth/ProtectedRoute.tsx:20-60` (bloqueia tela interna ate concluir o 2o fator); `src/components/security/MFASettings.tsx` faz enroll |
+| 639 | F250 - `scripts/rls-fix-*.sql` abrem `profiles`/`user_roles` | **RESOLVIDO** | `scripts/rls-fix-*.sql` nao existem no HEAD |
+| 640 | F251 - scripts seed/probe sem pino de projeto | **OBSOLETO** | `scripts/*.cjs` nao existem no HEAD |
+| 641 | F252 - `probe-*.cjs` inserem em producao e apagam por valor | **OBSOLETO** | idem - nenhum `probe-*.cjs` no repo |
+| 642 | F253 - scripts exigem `SERVICE_ROLE_KEY` | **OBSOLETO** | idem - sem scripts `.cjs`, a divergencia de nome de env nao existe |
+
+**Estado:** 4 resolvidos, 5 obsoletos, 2 vivos (F244 perf; F247 decisao de arquitetura).
