@@ -3,6 +3,7 @@ import { SEO } from "@/components/common/SEO";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   Globe,
   RefreshCw,
@@ -12,22 +13,9 @@ import {
   Server,
   AlertTriangle,
 } from "lucide-react";
-import { useState, useEffect } from "react";
-import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
 import { toast } from "sonner";
 
 export default function HubPage() {
-  const [syncing, setSyncing] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 1200);
-    return () => clearTimeout(timer);
-  }, []);
-
   const projects = [
     {
       id: 1,
@@ -80,44 +68,12 @@ export default function HubPage() {
     },
   ];
 
+  // F235: nao existe cadastro de unidades nem endpoint de sincronizacao real no sistema. O botao
+  // antes simulava 2 s de "sincronizacao" e anunciava sucesso entre "7 projetos" que so existiam
+  // neste arquivo; agora ele diz a verdade.
   const handleSync = () => {
-    setSyncing(true);
-    setTimeout(() => {
-      setSyncing(false);
-      toast.success("Sincronização global concluída entre todos os 7 projetos!");
-    }, 2000);
+    toast.info("Sincronização entre unidades ainda não está disponível neste ambiente.");
   };
-
-  if (loading) {
-    return (
-      <AppLayout title="Hub de Integração" showBack>
-        <RouteLoadingFallback type="hub" />
-      </AppLayout>
-    );
-  }
-
-  if (error) {
-    return (
-      <AppLayout title="Hub de Integração" showBack>
-        <div className="flex min-h-[60vh] flex-col items-center justify-center p-4 text-center">
-          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
-            <AlertTriangle className="h-8 w-8 text-destructive" />
-          </div>
-          <h2 className="mb-2 text-xl font-bold">Erro ao carregar o Hub</h2>
-          <p className="mb-6 max-w-md text-muted-foreground">{error}</p>
-          <Button
-            onClick={() => {
-              setError(null);
-              setLoading(true);
-            }}
-            variant="outline"
-          >
-            Tentar novamente
-          </Button>
-        </div>
-      </AppLayout>
-    );
-  }
 
   return (
     <AppLayout title="Hub de Integração" showBack>
@@ -134,11 +90,20 @@ export default function HubPage() {
               Gerencie a comunicação e sincronização de dados entre unidades.
             </p>
           </div>
-          <Button onClick={handleSync} disabled={syncing} className="gap-2">
-            <RefreshCw className={syncing ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+          <Button onClick={handleSync} className="gap-2">
+            <RefreshCw className="h-4 w-4" />
             Sincronizar Tudo
           </Button>
         </div>
+
+        <Alert>
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>Dados de demonstração</AlertTitle>
+          <AlertDescription>
+            Ainda não existe cadastro de unidades nem endpoint de sincronização no sistema. As
+            unidades e os números abaixo são exemplos da tela — não vêm do seu estoque.
+          </AlertDescription>
+        </Alert>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Card className="border-primary/20 bg-primary/5">
@@ -148,9 +113,9 @@ export default function HubPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">Ativo</div>
+              <div className="text-2xl font-bold">—</div>
               <p className="mt-1 text-[10px] text-muted-foreground">
-                Estoque global sincronizado em tempo real.
+                Recurso planejado: nenhuma unidade cadastrada ainda.
               </p>
             </CardContent>
           </Card>
@@ -161,9 +126,9 @@ export default function HubPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">SSO Ativo</div>
+              <div className="text-2xl font-bold">—</div>
               <p className="mt-1 text-[10px] text-muted-foreground">
-                Mesmo login para todas as unidades do grupo.
+                Recurso planejado: login único entre unidades ainda não configurado.
               </p>
             </CardContent>
           </Card>
@@ -174,9 +139,9 @@ export default function HubPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">14/14</div>
+              <div className="text-2xl font-bold">—</div>
               <p className="mt-1 text-[10px] text-muted-foreground">
-                Rotas de comunicação bidirecional operacionais.
+                Recurso planejado: nenhum endpoint de sincronização cadastrado.
               </p>
             </CardContent>
           </Card>
@@ -221,7 +186,14 @@ export default function HubPage() {
                     >
                       {proj.status}
                     </Badge>
-                    <Button variant="ghost" size="sm" className="h-8 px-2">
+                    {/* F235: sem cadastro de unidade nao ha o que configurar. */}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 px-2"
+                      disabled
+                      title="Cadastro de unidades ainda não disponível"
+                    >
                       Configurar
                     </Button>
                   </div>
