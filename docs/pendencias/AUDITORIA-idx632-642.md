@@ -156,4 +156,4 @@ item e **obsoleto** (nao "resolvido por teste"): nao ha como regredir algo que s
 | 641 | F252 - `probe-*.cjs` inserem em producao e apagam por valor | **OBSOLETO** | idem - nenhum `probe-*.cjs` no repo |
 | 642 | F253 - scripts exigem `SERVICE_ROLE_KEY` | **OBSOLETO** | idem - sem scripts `.cjs`, a divergencia de nome de env nao existe |
 
-**Estado:** 4 resolvidos, 5 obsoletos, 2 vivos (F244 perf; F247 decisao de arquitetura).
+**Estado:** 4 resolvidos, 4 obsoletos, 2 vivos (F244 perf; F247 decisao de arquitetura).

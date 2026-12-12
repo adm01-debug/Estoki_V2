@@ -197,4 +197,4 @@ src/services/__tests__/stockService.test.ts` → nenhum resultado: nenhum assert
 | 792 | F403 - services com 4 convencoes de erro | **VIVO** | `src/services/{orderService,gamificacaoService,notificacaoService,authService}.ts` - `{data,total,page}`, `false`, `[]`, `null` |
 | 793 | F404 - log de status sem erro e sem status anterior | **RESOLVIDO** | commit `5400d83f` (#663) + `src/services/inventoryService.ts:138-150` |
 
-**Estado:** 6 resolvidos, 1 obsoleto, 1 vivo, 1 parcial, 2 nao reverificados.
+**Estado:** 5 resolvidos, 1 obsoleto, 2 vivos (F394, F403), 1 parcial, 1 nao reverificado.

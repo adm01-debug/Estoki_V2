@@ -171,8 +171,8 @@ evidência lida neste checkout (`arquivo:linha`) — nenhum item foi promovido n
 | 702 | INV#265 - aplicacao de `WMS9_fase2_tenant_isolation` nao verificada | **RESOLVIDO** | `supabase_migrations.schema_migrations` registra `20261122134000 - WMS9_fase2_tenant_isolation` |
 | 703 | INV#266 - `.single()` com multiplas linhas | **NAO REVERIFICADO** | 17 `.single()` em `src/services/*.ts`; cada um exige medir a cardinalidade real da consulta |
 | 704 | INV#267 - policy aberta "manage manifests" | **RESOLVIDO** | baseline `:13117-13120` - a policy hoje exige `admin`/`supervisor` via `has_role` |
-| 707 | INV#270 - rastreio/prazo Correios fabricado | **VIVO** | `supabase/functions/carrier-quote-correios/index.ts:70-71` - prazo por `Math.random()` |
+| 707 | INV#270 - rastreio/prazo Correios fabricado | **MITIGADO** | `supabase/functions/carrier-quote-correios/index.ts:70-71` ainda sorteia o prazo, mas a cotacao ganhou tela e aviso: `src/pages/IntegracaoTransportadoras.tsx:316` renderiza `CotarFreteForm`, e `src/features/shipping/components/CotacaoResultado.tsx:11-16` mostra `Alert variant="destructive"` com titulo/descricao de "cotacao simulada" sempre que `mode === "simulated"`. O valor fabricado nao chega ao usuario como se fosse real |
 | 708 | INV#271 - Lovable x Vercel nao verificado | **DONO** | decisao de dominio oficial (etapa 300) |
 | 709 | INV#272 - `produtos` sem policy `FOR DELETE` | **RESOLVIDO** | baseline `:15029-15032` cria `produtos_delete_admin` (`FOR DELETE`, `TO authenticated`, `has_role(admin)`); confirmada em producao (`pg_policy.polcmd='d'`) |
 
-**Estado:** 6 resolvidos, 1 obsoleto, 1 parcial, 1 vivo, 1 decisao do dono, 1 nao reverificado.
+**Estado:** 5 resolvidos, 1 obsoleto, 1 parcial, 1 mitigado (INV#270), 1 decisao do dono, 1 nao reverificado.

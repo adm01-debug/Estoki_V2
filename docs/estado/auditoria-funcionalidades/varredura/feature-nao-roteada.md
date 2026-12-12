@@ -4,6 +4,19 @@
 
 Problemas encontrados varrendo o código (não dependem de documento). 14 vieram da varredura de 20/11 e foram reconferidos no HEAD; 0 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 14.
 
+### V0. REVISAO 12/12/2026 - a cotacao de frete agora tem tela (a V1 abaixo esta desatualizada)
+
+- `src/pages/IntegracaoTransportadoras.tsx:3,316` importa e renderiza `CotarFreteForm`;
+- `src/features/shipping/services/cotacaoFreteService.ts:35-41` chama a edge `carrier-quote-correios` e valida a resposta com Zod;
+- `src/features/shipping/components/CotacaoResultado.tsx:11-16` mostra `Alert variant="destructive"` de cotacao simulada quando `mode === "simulated"` - o preco/prazo fabricado nao e apresentado como real;
+- `src/features/shipping/components/__tests__/CotarFreteForm.test.tsx` cobre o fluxo.
+
+O que continua valido da V1: as edges `carrier-quote` (`index.ts:24-32`, preco por multiplicador fixo) e
+`carrier-quote-jadlog` (`:31-32`, prazo por `Math.random`) seguem **sem chamador**. Elas sao a divida,
+nao a tela.
+
+---
+
 ### V1. Cotação de frete sem UI e com preço/prazo inventados (carrier-quote, carrier-quote-jadlog, carrier-quote-correios fallback)
 
 - **Hoje (37217c6):** **NÃO IMPLEMENTADO** · confiança alta
