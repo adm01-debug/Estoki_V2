@@ -842,6 +842,55 @@ export const GenericPayloadSchema = z
     message: "Payload too large (max 100KB)",
   });
 
+// ── WebAuthn ──────────────────────────────────────────────
+// As 4 funcoes de passkey sao as unicas, entre as 55 que usavam GenericPayloadSchema, que tem
+// endpoint de verdade (as outras 51 nunca foram implantadas, ver decisao-edges.json). O corpo
+// segue o formato PublicKeyCredentialJSON que o browser entrega a navigator.credentials.
+export const WebAuthnCredentialSchema = z.object({
+  id: z.string().min(8).max(2048),
+  rawId: z.string().max(2048).optional(),
+  type: z.string().max(40).optional(),
+  response: z.object({
+    clientDataJSON: z.string().max(16384).optional(),
+    authenticatorData: z.string().max(16384).optional(),
+    signature: z.string().max(8192).optional(),
+    attestationObject: z.string().max(131072).optional(),
+    // A UI envia userHandle como null quando o autenticador nao devolve handle.
+    userHandle: z.string().max(512).nullable().optional(),
+    publicKey: z.string().max(2048).optional(),
+    transports: z.array(z.string().max(40)).max(10).optional(),
+  }),
+  transports: z.array(z.string().max(40)).max(10).optional(),
+  clientExtensionResults: z.record(z.unknown()).optional(),
+});
+
+export const WebAuthnAuthOptionsSchema = z.object({
+  email: z.string().email("E-mail inválido").max(255),
+});
+
+export const WebAuthnAuthVerifySchema = z.object({
+  challengeId: z.string().uuid("Challenge inválido"),
+  credential: WebAuthnCredentialSchema.extend({
+    response: WebAuthnCredentialSchema.shape.response.extend({
+      signature: z.string().min(8).max(8192),
+    }),
+  }),
+});
+
+export const WebAuthnRegisterOptionsSchema = z.object({
+  deviceName: z.string().min(1).max(120).optional(),
+});
+
+export const WebAuthnRegisterVerifySchema = z.object({
+  deviceName: z.string().min(1).max(120).optional(),
+  credential: WebAuthnCredentialSchema.extend({
+    response: WebAuthnCredentialSchema.shape.response.extend({
+      clientDataJSON: z.string().min(16).max(16384),
+      attestationObject: z.string().min(16).max(131072),
+    }),
+  }),
+});
+
 // external-db-bridge: union discriminada por action. `days_old` negativo ou string colocava o
 // threshold do DELETE no futuro / em Invalid Date — o min(7) fecha os dois.
 export const ExternalBridgeEmitSchema = z.object({

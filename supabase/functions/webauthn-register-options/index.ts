@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { usuarioDaSessao } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { WebAuthnRegisterOptionsSchema, validateInput } from "../_shared/schemas.ts";
 import { buildRegistrationOptions, resolveRp } from "../_shared/webauthn.ts";
 
 serve(async (req) => {
@@ -22,7 +22,7 @@ serve(async (req) => {
 
   try {
     const __raw = await req.json().catch(() => ({}));
-    const __v = validateInput(GenericPayloadSchema, __raw);
+    const __v = validateInput(WebAuthnRegisterOptionsSchema, __raw);
     if (!__v.success) {
       return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     }
