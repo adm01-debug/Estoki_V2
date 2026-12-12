@@ -1,0 +1,87 @@
+# public.conquistas_usuarios
+
+| propriedade | valor |
+|---|---|
+| tipo | table |
+| owner | postgres |
+| RLS habilitado | sim |
+| RLS forçado (owner) | não |
+| policies | 2 |
+| realtime (publication) | não |
+| replica identity | default |
+| vem de extensão | não |
+
+
+## Colunas
+
+| # | coluna | tipo | nullable | default | identity/generated | comentário |
+|---|---|---|---|---|---|---|
+| 1 | `id` | `uuid` | não | `gen_random_uuid()` |  |  |
+| 2 | `user_id` | `uuid` | não |  |  |  |
+| 3 | `conquista_id` | `uuid` | não |  |  |  |
+| 4 | `progresso` | `integer` | não | `0` |  |  |
+| 5 | `desbloqueada` | `boolean` | não | `false` |  |  |
+| 6 | `data_desbloqueio` | `timestamp with time zone` | sim |  |  |  |
+| 7 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
+| 8 | `updated_at` | `timestamp with time zone` | não | `now()` |  |  |
+| 9 | `tenant_id` | `uuid` | não | `effective_tenant_id()` |  |  |
+
+
+## Constraints
+
+| nome | tipo | definição | on delete | on update | validada |
+|---|---|---|---|---|---|
+| conquistas_usuarios_conquista_id_fkey | FOREIGN KEY | `FOREIGN KEY (conquista_id) REFERENCES conquistas_definicoes(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
+| conquistas_usuarios_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+| conquistas_usuarios_tenant_id_fkey | FOREIGN KEY | `FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE RESTRICT` | RESTRICT | NO ACTION | sim |
+| conquistas_usuarios_user_id_conquista_id_key | UNIQUE | `UNIQUE (user_id, conquista_id)` |  |  | sim |
+| conquistas_usuarios_user_id_fkey | FOREIGN KEY | `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
+
+
+## Índices
+
+| nome | método | colunas | único | válido | predicado | definição |
+|---|---|---|---|---|---|---|
+| conquistas_usuarios_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX conquistas_usuarios_pkey ON public.conquistas_usuarios USING btree (id)` |
+| conquistas_usuarios_user_id_conquista_id_key | btree | user_id, conquista_id | sim | sim |  | `CREATE UNIQUE INDEX conquistas_usuarios_user_id_conquista_id_key ON public.conquistas_usuarios USING btree (user_id, conquista_id)` |
+| idx_conquistas_usuarios_conquista | btree | conquista_id | não | sim |  | `CREATE INDEX idx_conquistas_usuarios_conquista ON public.conquistas_usuarios USING btree (conquista_id)` |
+| idx_conquistas_usuarios_tenant_id | btree | tenant_id | não | sim |  | `CREATE INDEX idx_conquistas_usuarios_tenant_id ON public.conquistas_usuarios USING btree (tenant_id)` |
+
+
+## Policies (RLS)
+
+### `Users can view own achievements`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `((( SELECT auth.uid() AS uid) = user_id) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role))` |
+| WITH CHECK |  |
+
+### `tenant_isolation`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | RESTRICTIVE |
+| roles | public |
+| USING | `(tenant_id = effective_tenant_id())` |
+| WITH CHECK | `(tenant_id = effective_tenant_id())` |
+
+
+## Triggers
+
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| update_conquistas_usuarios_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_gamificacao_updated_at |
+
+
+## Grants
+
+| role | privilégios |
+|---|---|
+| anon | SELECT |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
+| service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

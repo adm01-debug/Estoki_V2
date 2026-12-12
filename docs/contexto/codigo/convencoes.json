@@ -1,0 +1,96 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (78)",
+   "src/features (16)",
+   "src/components (2)"
+  ],
+  "componentes": [
+   "src/components (477)",
+   "src/pages (88)",
+   "src/features (82)"
+  ],
+  "hooks": [
+   "src/hooks (283)",
+   "src/features (19)",
+   "src/components (8)"
+  ],
+  "servicos_logica": [
+   "src/lib (109)",
+   "src/services (23)",
+   "src/utils (12)"
+  ],
+  "testes": [
+   "co-localizado (__tests__) (201)",
+   "co-localizado (*.test) (41)",
+   "outro (17)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/db-audit (12)",
+   "scripts/ci (9)",
+   "scripts/diag (7)"
+  ],
+  "docs": [
+   "docs (11)",
+   "(raiz) (7)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (88%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (95%)",
+  "edge_functions": "kebab-case (97%)",
+  "tabelas": "snake_case (79%)"
+ },
+ "barrels_index": 25,
+ "extensao_componentes": [
+  ".tsx (657)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "@/components/": "src/components/",
+   "@/hooks/": "src/hooks/",
+   "@/lib/": "src/lib/",
+   "@/services/": "src/services/",
+   "@/types/": "src/types/",
+   "@/utils/": "src/utils/",
+   "@/contexts/": "src/contexts/",
+   "@/guards/": "src/guards/",
+   "@/hoc/": "src/hoc/",
+   "@/workers/": "src/workers/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "conventional commits (observado)",
+  "exemplos": [
+   "chore: remove 9 funcoes auth-* sem chamador (etapa 066) (#986)",
+   "chore: contrato OpenAPI sem as 9 auth-* mortas e contagem real no AGENTS.md (#987)",
+   "docs: fecha etapas 115, 138, 140, 147, 184 e 185 com evidencia de codigo (#985)",
+   "chore: regera types.ts da producao e corrige chamada de editar_usuario (etapa 181) (#982)",
+   "docs: estado real do banco em producao e repo x ledger (etapas 091 e 188) (#981)"
+  ]
+ },
+ "pr_template": null,
+ "codeowners": null,
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json",
+   "tsconfig.paths.json"
+  ]
+ }
+}

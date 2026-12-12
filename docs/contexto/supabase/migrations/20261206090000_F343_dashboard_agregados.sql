@@ -1,0 +1,1 @@
+create function dashboard_agregados
