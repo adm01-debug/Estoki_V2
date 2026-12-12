@@ -538,7 +538,7 @@ marcado.
 - [x] 263 — Restringir a admin e supervisor o UPDATE de trocas_devolucoes e declarar WITH CHECK — onda 3 — Media — verificado em `pg_policies` no ensaio: `Admins and supervisors can update trocas_devolucoes` usa has_role admin ou supervisor; sem WITH CHECK explicito o Postgres aplica a mesma expressao USING as linhas novas, e `Admins and supervisors can insert` declara o WITH CHECK por papel.
 - [x] 264 — Corrigir o UPDATE irrestrito de recebimentos e triagens com guarda de existência da tabela — onda 3 — Media — PR desta rodada: `supabase/migrations/20261214003000_SEC264_recebimentos_triagens_update_por_papel.sql` troca `Operadores podem atualizar` por `Staff update` com USING + WITH CHECK = operador/supervisor/admin e guarda `pg_tables`. Testado no ensaio: operador atualiza, usuario sem papel = 0 linhas.
 - [x] 265 — Fazer o rls-audit falhar em policy FOR UPDATE sem WITH CHECK, com baseline das existentes — onda 3 — Media — verificado: `scripts/rls-audit.mjs:10,115` detecta UPDATE/ALL sem WITH CHECK; baseline previne regressao.
-- [ ] 266 — Trocar o EXISTS inline em user_roles por has_role() nas 12 policies de cadastros — onda 3 — Media
+- [x] 266 — Trocar o EXISTS inline em user_roles por has_role() nas 12 policies de cadastros — onda 3 — Media — PR #928: `supabase/migrations/20261214005000_SEC266_cadastros_papel_via_has_role.sql` recria as 12 policies de categorias/armazens/clientes/serial_numbers com `public.has_role()` no lugar do EXISTS inline (e `clientes_select_staff`, a 13a com o mesmo defeito), preservando nomes e papeis e declarando WITH CHECK nas de UPDATE. Provado no ensaio: com a policy antiga um admin cadastrado no tenant D escrevia categoria no tenant C (1 linha); com a nova o mesmo INSERT da RLS violation. Admin legitimo segue atualizando/deletando no proprio tenant (1/1) e operador nao deleta (0).
 - [x] 267 — Apagar os quatro services que consultam tabelas inexistentes e sem consumidor — onda 3 — Baixa
 - [x] 268 — Remover de stockService a transferencia que consulta a tabela inexistente location_stock — onda 3 — Baixa
 - [x] 269 — Apagar os services mortos analyticsService, stockService e locationService — onda 3 — Baixa
@@ -590,6 +590,7 @@ marcado.
 - [ ] 300 — Escolher o endereco oficial de producao e desligar os outros dois — onda 8 — Critica — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: `deploy.md` corrigido (o `cd.yml` não cita mais Lovable; aponta só para `estoki-v2.vercel.app`) e registrada a pendência dos **dois** projetos Vercel que constroem toda PR — `estoki-v2` e `estoki-main` (bot da Vercel na PR #490, 02/12/2026). Escolher e desligar é do dono
 
 ## Achados novos encontrados durante a execução
+- Restam 4 policies com `EXISTS (SELECT 1 FROM user_roles ...)` tenant-cego fora do escopo da etapa 266: `ajustes_estoque` ("Ajustes são visíveis para admins e supervisores", SELECT), `colaboradores_espelho` (`colaboradores_espelho_select_gestao`, SELECT), `orders` ("Gestão para supervisores e admins", ALL) e a legada `audit_logs` ("Admins podem ver todos os logs", SELECT). Mesmo defeito da 266 (o filtro por tenant de `has_role()` nao alcanca), correcao mecanica identica — vira etapa propria.
 
 > Regra 4 das instruções: problema novo não é corrigido na hora, é anotado aqui com arquivo:linha.
 
