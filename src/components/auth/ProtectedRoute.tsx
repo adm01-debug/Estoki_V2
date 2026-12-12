@@ -1,6 +1,7 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { exigeSegundoFator } from "@/lib/exigeSegundoFator";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -14,6 +15,23 @@ interface ProtectedRouteProps {
 export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
   const { user, role, loading, roleLoading, canAccess, refreshProfile } = useAuth();
   const [recarregando, setRecarregando] = useState(false);
+  // null = ainda verificando o segundo fator; evita liberar a tela antes da resposta
+  const [segundoFatorPendente, setSegundoFatorPendente] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (!user) {
+      setSegundoFatorPendente(false);
+      return;
+    }
+    let cancelado = false;
+    setSegundoFatorPendente(null);
+    void exigeSegundoFator().then((pendente) => {
+      if (!cancelado) setSegundoFatorPendente(pendente);
+    });
+    return () => {
+      cancelado = true;
+    };
+  }, [user]);
 
   const tentarDeNovo = async () => {
     setRecarregando(true);
@@ -24,7 +42,7 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
     }
   };
 
-  if (loading || (user && roleLoading)) {
+  if (loading || (user && roleLoading) || (user && segundoFatorPendente === null)) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -36,6 +54,17 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
     // U-036: preserva o destino para o login devolver o usuário à tela pedida.
     const destino = encodeURIComponent(`${window.location.pathname}${window.location.search}`);
     return <Navigate to={`/auth?redirectTo=${destino}`} replace />;
+  }
+
+  if (segundoFatorPendente) {
+    // Quem tem 2FA verificado nao entra em tela interna sem concluir o segundo fator.
+    return (
+      <Navigate
+        to="/2fa"
+        state={{ returnTo: `${window.location.pathname}${window.location.search}` }}
+        replace
+      />
+    );
   }
 
   if (allowedRoles && !canAccess(allowedRoles)) {
