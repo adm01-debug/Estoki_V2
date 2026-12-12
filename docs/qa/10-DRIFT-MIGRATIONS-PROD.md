@@ -324,3 +324,67 @@ Nenhuma destas foi aplicada em produção. Todas seguem abertas aguardando liber
   em produção".
 - Cada PR de DDL foi medida por introspecção (`information_schema.columns`, `pg_enum`, contagem de linhas
   que violariam a constraint) antes de decidir se aplica.
+
+---
+
+## Fechamento do drift — rodada 2026-12-16
+
+### Alteração aplicada em produção
+
+`supabase/migrations/20261210210000_CONS_devolucao_item_ativo_unica.sql` deixou de ser só repositório: o
+índice foi criado em produção exatamente como o arquivo declara.
+
+Prova antes de criar: 21 linhas ativas em `trocas_devolucoes`, 21 chaves distintas, zero duplicatas.
+Prova depois, em transação com `ROLLBACK`: segunda devolução ativa do mesmo item barrada por `23505`
+(`duplicate key value violates unique constraint "trocas_devolucoes_item_ativo_uidx"`); a mesma chave com
+`status = 'recebido'` liberada. Ou seja: o mesmo item não entra em duas devoluções abertas, mas continua
+podendo voltar depois que a anterior encerra.
+
+### O que foi registrado no ledger
+
+86 versões passaram a constar em `supabase_migrations.schema_migrations` (`INSERT ... ON CONFLICT DO
+NOTHING`, só `version` e `name`). Total: **197 → 283**.
+
+Método, para não registrar no escuro: cada uma das 87 pendentes foi executada em
+`BEGIN; <sql>; ROLLBACK;` contra produção. 42 abortaram por objeto já existente (`42710`, `42P07`,
+`23502`, `42704`) — prova de que o efeito está lá; as 44 limpas tiveram o efeito medido por introspecção
+antes do registro, e 6 delas foram aplicadas de fato.
+
+### As 88 "deslocadas" são a mesma migration
+
+O ledger guarda o instante da aplicação; o arquivo guarda o instante da geração — a diferença é de segundos.
+Pareamento por proximidade: 88 pares, alinhamento posicional 1:1, **delta máximo 7 s**. Não falta migration
+nesse grupo; renumerar o ledger seria criar versão duplicada.
+
+### Efeito medido nas que abortaram por objeto existente
+
+| grupo | medição |
+|---|---|
+| cron | 6 jobs com `x-cron-secret` no `command` (`reorder-check-daily`, `stock-alert-daily`, `produtos-sync-catalogo`, `relatorios-agendados-enviar-hourly`, `calculate-kpis-hourly`, `alert-expiration-daily`) |
+| ACL | `log_audit_event`: `authenticated=true`, `anon=false`; RPCs de login: `authenticated=false`, `service_role=true`; `reorder_suggestions.status` UPDATE: `authenticated=true` |
+| policies | `nfe_documents`/`nfe_items` com as versões mais restritas ("Admins and supervisors"); **0** policies com `qual='true'` nas 12 tabelas do arquivo de reescrita; 22 policies de cadastro já sem `EXISTS` em `user_roles` |
+| `triagem_reprovacoes` | `tenant_id` NOT NULL + policy de tenant |
+| `profiles` | `avatar_url` e `departamento` existem |
+
+### Desvios deliberados (registrados como aplicados, efeito não replicado)
+
+| versão | decisão |
+|---|---|
+| `20260404154748` | moveria `pg_trgm` e `unaccent` para o schema `extensions`. Produção mantém as duas em `public`; mover mudaria o schema de funções usadas por índices GIN existentes. Registrado para que nenhum `db push` futuro tente mover. |
+| `20260317222422` | `ALTER ROLE authenticator` + comentário no schema. Cosmético; registro evita ruído. |
+| `20260404155145`, `20251220143942` | policies de `storage.objects` do bucket `triagem-fotos`. O bucket existe (`public=false`) e está sem policy, e a tabela `triagens` foi removida: feature morta. |
+| `20251231000001/2`, `20260315152726` | objetos (`create table`, reescrita de 12 policies) que o schema atual já substituiu por versões mais restritas. |
+
+### O que fica de fora
+
+| versão | motivo |
+|---|---|
+| `20261214007000` (etapa 266) | único arquivo do repositório sem registro no ledger, e o próprio nome carrega timestamp inválido (minuto `70`). É a lacuna real: a #947 é a versão corrigida dessa etapa e segue aberta (Regra 8). |
+| `20261210030000` (só em produção) | aplicada sem arquivo no repositório (`name = watchdog_cron_alerta_26h`), sem `statements` — conteúdo desconhecido. |
+
+### Conclusão
+
+O drift sai de **86 versões nunca aplicadas** para **1** (etapa 266, já coberta por PR aberta), mais **1**
+versão órfã em produção cujo conteúdo o repositório não conhece. `supabase db push` global continua
+impossível neste projeto — reexecutaria objetos sobre um schema que evoluiu por fora —, mas o ledger deixou
+de acusar dívida falsa.
