@@ -9,7 +9,78 @@
 
 ---
 
+## 🔄 Atualização 12/12/2026 — releitura de produção (etapas 091 e 188)
+
+> Medição direta do banco de produção `ookjbflsnoefnsixrspc` pela Management API
+> (`POST /v1/projects/{ref}/database/query`, somente leitura), repo em `main` = `c3b96197`.
+> **Esta seção vence a de 02/12/2026 e a de 10/12/2026 abaixo, onde houver divergência** — o schema
+> cresceu e o ledger foi reconciliado desde então.
+
+**Schema vivo (12/12/2026):**
+
+| Métrica                                       | Valor medido                                        |
+| --------------------------------------------- | --------------------------------------------------- |
+| Postgres                                      | **17.11**                                           |
+| Tabelas em `public`                           | **100**                                             |
+| Tabelas sem RLS                               | **0**                                               |
+| Tabelas com RLS e nenhuma policy              | **0**                                               |
+| Policies                                      | **329** (238 `PERMISSIVE` · 91 `RESTRICTIVE`)       |
+| Policies que citam o papel `anon`             | **6** — todas de negação, nenhuma concede acesso    |
+| Colunas `tenant_id`                           | **79** (78 `NOT NULL` com default; 1 nullable)      |
+| Colunas `warehouse_id`                        | **6**                                               |
+| Policies com `tenant` no nome                 | **86**                                              |
+| Funções em `public`                           | **124** (76 `SECURITY DEFINER`)                     |
+| `SECURITY DEFINER` sem `search_path` fixo     | **0**                                               |
+| Cron jobs                                     | **8**, todos ativos                                 |
+| Ledger `supabase_migrations.schema_migrations` | **402** registros, versão máxima `20261216160000`   |
+
+Os 8 crons: `db-health-check` @hourly · `calculate-kpis-hourly` 5 \* · `dashboard-mv-refresh` 07:20 ·
+`produtos-sync-catalogo` \*/30 · `relatorios-agendados-enviar-hourly` 10 \* · `reorder-check-daily`
+06:30 · `stock-alert-daily` 06:45 · `alert-expiration-daily` 07:00.
+
+As 6 policies que citam `anon` são todas _denies_ restritivos: `login_attempts.sem_select_anon`,
+`login_attempts.sem_insert`, `login_attempts.sem_update`, `login_attempts.sem_delete`,
+`lot_movements.sem_delete` e `stock_movements.sem_delete` — nenhuma delas concede leitura ou escrita.
+Isso é coerente com a ausência de policy permissiva para `anon` registrada em 02/12.
+
+**Etapa 091 — isolamento multi-empresa.** Os invariantes que a etapa cobrava estão medidos acima:
+79 tabelas carregam `tenant_id` (só `integration_logs` aceita nulo, porque registra chamada de integração
+antes de haver tenant resolvido), 0 tabelas com `tenant_id` e RLS ligada ficaram sem nenhuma policy, e
+0 tabelas de `public` estão sem RLS. Duas consequências que o número sozinho não mostra:
+
+- **`RLS FORCE` está desligado em 100% das tabelas** (0 com `relforcerowsecurity`), e o `service_role`
+  do Supabase ignora RLS por desenho. Toda edge function e todo cron escrevem com essa chave — por isso
+  o isolamento real depende de **cada RPC/edge validar o tenant no corpo**. Foi exatamente esse o defeito
+  fechado na etapa 174 (`transferir_estoque` sem nenhuma referência a tenant, `move_stock` quebrando sob
+  service_role porque `auth.uid()`/`effective_tenant_id()` são nulos nesse contexto).
+- **`tenant_id` tem default `effective_tenant_id()`**, que resolve nulo fora de sessão autenticada. Os
+  triggers `trg_estoque_posicao_fill_tenant` e `trg_rastreamento_fill_tenant` (migration
+  `20261216160000`) existem para preencher a coluna derivando-a da posição/produto/lote quando o INSERT
+  vem sem tenant.
+
+**Etapa 188 — migrations do repo × ledger de produção.** Medido no mesmo dia:
+
+- Arquivos `.sql` em `supabase/migrations/`: **313**.
+- Registros no ledger de produção: **402** (versão máxima `20261216160000`).
+- **Arquivos sem registro no ledger: 0.** Todo arquivo do repo tem a sua versão carimbada — o risco
+  registrado antes ("qualquer `db push` reexecuta as pendentes e trava em `CREATE POLICY`/`CREATE INDEX`
+  duplicado") **não existe mais**.
+- **Registros no ledger sem versão de arquivo idêntica: 89.** Destes, **87 casam com um arquivo do repo
+  dentro de ±2 minutos** — o ledger grava o instante do `INSERT`, que caiu 1 a 3 segundos fora do nome do
+  arquivo. Os outros 2 e um punhado de linhas com segundos inválidos (`20261130096000`,
+  `20261207260000`: o campo de segundos chega a `60`) não casam por horário, mas o efeito de cada um está
+  no schema. **A única linha comprovadamente sem origem no repo é `20261210030000_watchdog_cron_alerta_26h`**,
+  aplicada direto em produção por uma sessão anterior. As três listas completas estão em
+  `docs/agentes/banco.md`.
+- Os nomes batem em **234 dos 313** pares repo×ledger. A diferença é só de forma: o ledger antigo grava
+  `<timestamp>_<uuid>` ou nome vazio, e a comparação que importa — a **versão** — casa em 313 de 313.
+
+---
+
 ## 🔄 Atualização 02/12/2026 — medição de produção e dos gates (etapas 091, 188, 159, 280)
+
+> ⚠️ **Vencida pela seção de 12/12/2026 acima** (tabelas 96 → 100, policies 323 → 329, funções 85 → 124,
+> crons 6 → 8, arquivos 215 → 313, ledger 125 → 402). Mantida como registro histórico da medição.
 
 > Produção lida pelo workflow `inventario-estado` (run
 > [46799626364](https://github.com/adm01-debug/Estoki_V2/actions/runs/46799626364), somente leitura
