@@ -335,7 +335,7 @@ marcado.
 - [~] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta
 - [x] 067 — Limitar em 500 linhas os selects de stock-alert e reorder-check — onda 1 — Alta
 - [x] 068 — Validar leitura real de codigo na conferencia de recebimento — onda 1 — Alta
-- [ ] 069 — Fechar a escalada para admin global no WITH CHECK de user_roles — onda 1 — Alta
+- [x] 069 — Fechar a escalada para admin global no WITH CHECK de user_roles — onda 1 — Alta — verificado: ja fechado no banco: `user_roles_tenant_isolation_insert` tem WITH CHECK `tenant_id = effective_tenant_id()` e a de UPDATE repete o predicado — INSERT com tenant_id NULL e UPDATE para NULL sao bloqueados (provado com role authenticated: ESCALADA_BLOQUEADA_INSERT_NULL e UPDATE_NULL); admin ainda insere role no proprio tenant.
 - [x] 070 — Criar contexto de filial com seletor na UI, sem alterar consulta nenhuma — onda 1 — Alta
 - [ ] 071 — Aplicar isolamento por tenant na tabela products via migration nova — onda 1 — Alta
 - [ ] 072 — Criar Auth Hook custom_access_token que emite tenant_id no JWT — onda 1 — Alta
@@ -343,9 +343,9 @@ marcado.
 - [x] 074 — Criar rota-pai com ProtectedRoute e aplicar nas cinco telas de escrita sem papel — onda 1 — Alta
 - [x] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta
 - [x] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta
-- [ ] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta
+- [x] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta — verificado: ja fechado no banco: as tres policies em portugues (Todos podem ver trocas / Operadores podem inserir trocas / Supervisores podem atualizar trocas) nao existem mais — pg_policies so lista as tres em ingles com has_role e a RESTRICTIVE tenant_isolation.
 - [x] 078 — Remover o caminho morto de exclusao de produto em productService e useProdutos — onda 1 — Alta
-- [ ] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta
+- [x] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta — verificado: ja fechado no banco: as negacoes de login_attempts sao RESTRICTIVE (login_attempts_sem_insert/update/delete/select_anon), combinam por AND e nao por OR.
 - [ ] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta
 - [x] 081 — Arquivar as dez migrations com carimbo 2024 que nunca aplicaram — onda 1 — Alta
 - [x] 082 ?— Adicionar ao rls-audit regra de baseline para CREATE POLICY sem clausula TO — onda 1 — Alta
