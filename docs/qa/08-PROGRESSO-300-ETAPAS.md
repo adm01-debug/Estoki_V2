@@ -8,6 +8,9 @@
 > Os arquivos `04-VERIFICACAO-INV183-192.md`, `05-VEREDITOS-INV273-283.md` e `auditoria-idx564-574.md`
 > desta mesma pasta são de outra auditoria, não desta.
 
+> As etapas que seguem `[ ]` por falta de decisao do dono ou de leitura do banco estao listadas em
+> [`10-PENDENCIAS-BLOQUEADAS.md`](10-PENDENCIAS-BLOQUEADAS.md), com a pergunta exata que destrava cada uma.
+>
 > Uma linha por etapa. `[ ]` pendente · `[x]` concluída com evidência · `[~]` PR aberta aguardando o dono · `[!]` evidência não confere (ver anotação).
 > O agente executor marca aqui e anota ao lado o link da PR e a evidência da verificação.
 
@@ -394,7 +397,7 @@ marcado.
 - [x] 125 — Fechar o schema de context do ai-assistant e tira-lo do system prompt livre — onda 1 — Alta
 - [x] 126 — Gravar apenas metadados em integration_logs nas 6 integracoes — onda 1 — Alta
 - [x] 127 — Criar expurgo diario de integration_logs acima de 90 dias — onda 1 — Alta
-- [ ] 128 — Aplicar isolamento por filial nas 4 tabelas que receberam warehouse_id — onda 1 — Alta
+- [x] 128 — Aplicar isolamento por filial nas 4 tabelas que receberam warehouse_id — onda 1 — Alta — entregue em `supabase/migrations/20261202148000_SEC_isolamento_por_filial.sql` (commit anterior a esta sessao): coluna `public.profiles.warehouse_id`, funcao `public.user_warehouse_id()`, backfill em ARM-01 e 4 policies `filial_isolation` AS RESTRICTIVE FOR ALL em `posicoes_estoque`, `lotes`, `orders` e `tarefas`. Verificado por leitura do arquivo (110 linhas); o apply e a conferencia em `pg_policies` seguem pendentes de banco (etapa 091).
 - [ ] 129 — Tornar stock_movements e lot_movements append-only, sem DELETE para ninguem — onda 1 — Alta
 - [x] 130 ?— Paginar a tela de clientes no servidor com range e busca via ilike — onda 1 — Alta
 - [x] 131 ?— Limitar a 500 linhas os selects administrativos sem teto — onda 1 — Alta
