@@ -62,6 +62,13 @@ Os 6 jobs `pg_cron` chamam **exatamente 4 edges**, todas publicadas e respondend
   - Deploy de edge function estava **quebrado para todos os slugs**, independente de cota: o workflow instalava a CLI e chamava `node_modules/supabase/bin/supabase.js`, que deixou de existir na CLI 3.x (o entrypoint virou `dist/supabase.js`). O `npm install` saía exit 0, então o erro só aparecia dentro do `xargs` do deploy (run 48342291084, `MODULE_NOT_FOUND`, exit 123). Corrigido em `.github/workflows/deploy-functions.yml` resolvendo o caminho a partir do `package.json` do pacote, com falha cedo listando os caminhos testados. Prova: `deploy-functions.yml` disparado da branch do fix (run 48352849808) concluiu **success** e subiu a função.
   - Enquanto isso o código da #809 chegou em produção **pela CLI local**, sem depender do workflow: `relatorios-agendados-enviar` versão **4**, `verify_jwt=true`. Verificado por `net._http_response`: a chamada do cron passou a devolver **503** com `nao_configurados` em vez de **500** com `falhas`.
   - Os 2 slots continuam bloqueados: **100/100** funções, `admin-convidar-usuario` e `mestres-sync` ausentes. Não há função descartável (medição acima).
+  - **Atualização 18/12/2026 (medição ao vivo na Management API):** o projeto tem **93 funções ACTIVE**, não 100 —
+    o teto do plano deixou de ser o limitador. `admin-convidar-usuario` e `wave-optimize` **foram implantadas**
+    (botões "Convidar Usuário" e "Otimizar rota" passaram a funcionar; smoke test 401 sem sessão).
+    `mestres-sync` **continua ausente e não tem chamador** (0 ocorrências em `src/`, cron `mestres-sync-cadastros`
+    removido por `scripts/db-audit/aplicar-pendentes.mjs:1607-1613` justamente porque a edge não existe):
+    a sincronização de cadastros mestres roda por outro caminho, então a falta dela não quebra tela — é dívida,
+    não bloqueio. Ver `docs/qa/09` F699.
 
 ## Regras herdadas (repo)
 
