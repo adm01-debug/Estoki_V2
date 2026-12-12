@@ -57,8 +57,9 @@ export default function SimulationPage() {
         {
           name: "export-data",
           fn: "export-data",
-          body: { type: "products" },
-          expectStatus: [200, 400, 500],
+          // Payload real de ExportSchema: `type` não existe no contrato da função.
+          body: { table: "produtos", columns: "id,sku,nome", format: "csv", limit: 5 },
+          expectStatus: [200],
         },
       ];
 
