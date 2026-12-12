@@ -25,7 +25,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Upload, FileText, Check, AlertTriangle, Package, Building2, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { parseNFeXML, NFeParsed, validateNFeXML } from "@/utils/parseNFXML";
-import { useRecebimentos } from "../hooks/useRecebimentos";
 interface ImportarNFDialogProps {
   trigger?: React.ReactNode;
   onSuccess?: () => void;
@@ -37,7 +36,6 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
   const [nfeData, setNfeData] = useState<NFeParsed | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { createRecebimento } = useRecebimentos();
 
   const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -56,7 +54,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
       const validation = validateNFeXML(text);
 
       if (!validation.valid) {
-        setError(validation.error || "XML inválido");
+        setError(validation.error || "XML invÃƒÂ¡lido");
         setNfeData(null);
         return;
       }
@@ -78,7 +76,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
     setLoading(true);
     try {
       // F028: a nota era gravada item a item e, se um SKU nao existisse em produtos,
-      // useRecebimentos lancava no meio do laco com o documento e metade dos itens ja
+      // a importacao lancava no meio do laco com o documento e metade dos itens ja
       // gravados. A retentativa entao colidia com access_key UNIQUE (23505) e o usuario
       // ficava sem saida. Agora nenhum SKU desconhecido passa daqui.
       const codigos = nfeData.produtos.flatMap((p) => [p.codigo, p.ean]).filter(Boolean);
@@ -97,59 +95,35 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
         );
       }
 
-      // 1. Salvar documento NF-e (usando nomes de colunas em inglês conforme o schema existente)
-      const { data: doc, error: docError } = await supabase
-        .from("nfe_documents")
-        .insert([
-          {
-            access_key: nfeData.chaveAcesso,
-            number: parseInt(nfeData.numero),
-            series: parseInt(nfeData.serie),
-            issue_date: nfeData.dataEmissao.toISOString(),
-            emitter_cnpj: nfeData.emitente.cnpj,
-            emitter_name: nfeData.emitente.razaoSocial,
-            total_nfe: nfeData.totais.valorTotal,
-            xml_content: "",
-            status: "imported",
+      // 1. Documento, itens e lotes entram numa unica chamada (etapa 207/F028): antes eram N+2
+      // escritas independentes e uma falha no meio deixava cabecalho + parte dos itens gravados,
+      // com a retentativa colidindo em access_key UNIQUE. A RPC e transacional e idempotente por
+      // chave de acesso: reimportar o mesmo XML atualiza o documento em vez de duplicar.
+      const { error: rpcError } = await supabase.rpc("import_nfe", {
+        p_payload: {
+          chave_acesso: nfeData.chaveAcesso,
+          numero: nfeData.numero,
+          serie: nfeData.serie,
+          data_emissao: nfeData.dataEmissao.toISOString(),
+          emitente: {
+            cnpj: nfeData.emitente.cnpj,
+            razao_social: nfeData.emitente.razaoSocial,
           },
-        ])
-        .select()
-        .single();
+          valor_total: nfeData.totais.valorTotal,
+          itens: nfeData.produtos.map((produto) => ({
+            codigo: produto.codigo,
+            ean: produto.ean || null,
+            descricao: produto.descricao,
+            quantidade: produto.quantidade,
+            valor_unitario: produto.valorUnitario,
+            valor_total: produto.valorTotal,
+          })),
+        },
+      });
 
-      if (docError) throw docError;
+      if (rpcError) throw rpcError;
 
-      // 2. Criar recebimentos e itens da NF
-      for (const produto of nfeData.produtos) {
-        const { data: prodData } = await supabase
-          .from("produtos")
-          .select("id")
-          .or(`sku.eq.${produto.codigo},sku.eq.${produto.ean}`)
-          .maybeSingle();
-
-        await supabase.from("nfe_items").insert([
-          {
-            nfe_id: doc.id,
-            product_code: produto.codigo,
-            description: produto.descricao,
-            quantity: produto.quantidade,
-            unit_price: produto.valorUnitario,
-            total: produto.valorTotal,
-          },
-        ]);
-
-        // Criar lote de recebimento
-        await createRecebimento.mutateAsync({
-          numero_lote: `${nfeData.numero}-${produto.codigo}`,
-          fornecedor: nfeData.emitente.razaoSocial,
-          quantidade: Math.round(produto.quantidade),
-          quantidade_pedida: Math.round(produto.quantidade),
-          nf_entrada: nfeData.numero,
-          produto_id: prodData?.id || null,
-          status: "recebido",
-        });
-      }
-
-      toast.success(`${nfeData.produtos.length} itens da NF-e nº ${nfeData.numero} importados!`);
+      toast.success(`${nfeData.produtos.length} itens da NF-e nÃ‚Âº ${nfeData.numero} importados!`);
       setOpen(false);
       setNfeData(null);
       onSuccess?.();
@@ -195,7 +169,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5" />
-            Importar Nota Fiscal Eletrônica (XML)
+            Importar Nota Fiscal EletrÃƒÂ´nica (XML)
           </DialogTitle>
         </DialogHeader>
         <form
@@ -218,10 +192,10 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
                   </div>
                   <Label htmlFor="nf-file" className="cursor-pointer">
                     <span className="text-2xl font-black tracking-tight text-foreground">
-                      Importação Inteligente de NF-e
+                      ImportaÃƒÂ§ÃƒÂ£o Inteligente de NF-e
                     </span>
                     <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                      Arraste o XML da nota ou clique para selecionar. O sistema extrairá
+                      Arraste o XML da nota ou clique para selecionar. O sistema extrairÃƒÂ¡
                       automaticamente fornecedor, produtos, quantidades e impostos.
                     </p>
                   </Label>
@@ -253,20 +227,20 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
             ) : (
               <ScrollArea className="h-[60vh]">
                 <div className="space-y-4 pr-4">
-                  {/* Cabeçalho da NF */}
+                  {/* CabeÃƒÂ§alho da NF */}
                   <Card>
                     <CardContent className="pt-4">
                       <div className="mb-4 flex items-center justify-between">
                         <div>
-                          <h3 className="text-lg font-semibold">NF-e Nº {nfeData.numero}</h3>
+                          <h3 className="text-lg font-semibold">NF-e NÃ‚Âº {nfeData.numero}</h3>
                           <p className="text-sm text-muted-foreground">
-                            Série {nfeData.serie} •{" "}
+                            SÃƒÂ©rie {nfeData.serie} Ã¢â‚¬Â¢{" "}
                             {nfeData.dataEmissao.toLocaleDateString("pt-BR")}
                           </p>
                         </div>
                         <Badge variant="outline" className="border-success text-success">
                           <Check className="mr-1 h-3 w-3" />
-                          XML Válido
+                          XML VÃƒÂ¡lido
                         </Badge>
                       </div>
 
@@ -287,11 +261,11 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
                           <div>
                             <p className="font-medium">Transporte</p>
                             <p>
-                              {nfeData.transporte.transportadora?.razaoSocial || "Não informado"}
+                              {nfeData.transporte.transportadora?.razaoSocial || "NÃƒÂ£o informado"}
                             </p>
                             {nfeData.transporte.volumes && (
                               <p className="text-muted-foreground">
-                                {nfeData.transporte.volumes.quantidade} volume(s) •
+                                {nfeData.transporte.volumes.quantidade} volume(s) Ã¢â‚¬Â¢
                                 {nfeData.transporte.volumes.pesoBruto.toFixed(2)} kg
                               </p>
                             )}
@@ -314,8 +288,8 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>Código</TableHead>
-                            <TableHead>Descrição</TableHead>
+                            <TableHead>CÃƒÂ³digo</TableHead>
+                            <TableHead>DescriÃƒÂ§ÃƒÂ£o</TableHead>
                             <TableHead className="text-right">Qtd</TableHead>
                             <TableHead className="text-right">Valor Unit.</TableHead>
                             <TableHead className="text-right">Total</TableHead>
@@ -359,7 +333,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
                   {nfeData.informacoesComplementares && (
                     <Card>
                       <CardContent className="pt-4">
-                        <h3 className="mb-2 font-semibold">Informações Complementares</h3>
+                        <h3 className="mb-2 font-semibold">InformaÃƒÂ§ÃƒÂµes Complementares</h3>
                         <p className="text-sm whitespace-pre-wrap text-muted-foreground">
                           {nfeData.informacoesComplementares}
                         </p>

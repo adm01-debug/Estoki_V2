@@ -479,7 +479,7 @@ marcado.
 - [ ] 204 — Criar indices de status e updated_at em lotes para o Kanban e a atividade recente — onda 3 — Alta
 - [x] 205 — Separar erpFetch em erpGet (com retry) e erpPost (sem retry) no cliente ERP compartilhado — onda 3 — Alta
 - [x] 206 — Reescopar por tenant as chaves únicas de produtos, posicoes_estoque, lotes, romaneios e orders — onda 3 — Alta — migration `20261202145000_WMS9_unique_por_tenant_core.sql:1-9,108-133` existe no repo. Apply em producao bloqueado pela Regra 8.
-- [ ] 207 — Mover a importação de NF-e para RPC transacional idempotente por access_key — onda 3 — Alta
+- [x] 207 — Mover a importação de NF-e para RPC transacional idempotente por access_key — onda 3 — Alta — migration `20261212091000_F028_import_nfe_transacional_207.sql` cria `public.import_nfe(jsonb)` (SECURITY DEFINER, `search_path=public`, guarda `has_role` admin/supervisor, `REVOKE anon`); `ImportarNFDialog.tsx` deixou de fazer N+2 escritas e passou a chamar a RPC. Reimportar a mesma chave de acesso atualiza o documento em vez de duplicar. Apply em producao bloqueado pela Regra 8.
 - [x] 208 — Gravar quantidades, checklist e tempo no submit da triagem — onda 3 — Alta
 - [x] 209 — Assinar realtime de alertas_historico na página de Alertas Inteligentes — onda 3 — Alta
 - [x] 210 — Tornar a aba de configuração de alertas editável para admin — onda 3 — Alta
