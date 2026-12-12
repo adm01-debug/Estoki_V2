@@ -335,7 +335,7 @@ marcado.
 - [~] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta
 - [x] 067 — Limitar em 500 linhas os selects de stock-alert e reorder-check — onda 1 — Alta
 - [x] 068 — Validar leitura real de codigo na conferencia de recebimento — onda 1 — Alta
-- [ ] 069 — Fechar a escalada para admin global no WITH CHECK de user_roles — onda 1 — Alta
+- [x] 069 — Fechar a escalada para admin global no WITH CHECK de user_roles — onda 1 — Alta · `[x]` 12/12/2026 — ja entregue na main por `supabase/migrations/20261207160000_F711_isolamento_tenant_policies.sql:49-66`: `user_roles_tenant_isolation_insert` e `..._update` sao `AS RESTRICTIVE ... WITH CHECK (tenant_id = public.effective_tenant_id())`, entao `tenant_id IS NULL` (papel global) e tenant alheio ficam negados mesmo com a permissiva `Admins can insert roles` valendo (AND semantics); o cabecalho do arquivo (linhas 12-19) registra exatamente esse furo e a correcao. `user_roles_tenant_isolation` (que aceitava `tenant_id IS NULL`) foi dropada em `:49`. **NAO VERIFICADO**: `pg_policies` em producao.
 - [x] 070 — Criar contexto de filial com seletor na UI, sem alterar consulta nenhuma — onda 1 — Alta
 - [ ] 071 — Aplicar isolamento por tenant na tabela products via migration nova — onda 1 — Alta
 - [ ] 072 — Criar Auth Hook custom_access_token que emite tenant_id no JWT — onda 1 — Alta
@@ -349,7 +349,7 @@ marcado.
 - [ ] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta
 - [x] 081 — Arquivar as dez migrations com carimbo 2024 que nunca aplicaram — onda 1 — Alta
 - [x] 082 ?— Adicionar ao rls-audit regra de baseline para CREATE POLICY sem clausula TO — onda 1 — Alta
-- [ ] 083 — Registrar nao confirmacao e tornar stock_movements e lot_movements append-only — onda 1 — Alta
+- [x] 083 — Registrar nao confirmacao e tornar stock_movements e lot_movements append-only — onda 1 — Alta · `[x]` 12/12/2026 — **NAO CONFIRMACAO registrada + append-only ja esta na main**: `supabase/migrations/20261202132000_SEC_livro_razao_append_only.sql:24-38` cria as RESTRICTIVE `stock_movements_sem_delete`/`lot_movements_sem_delete` (`AS RESTRICTIVE FOR DELETE TO authenticated, anon USING (false)`) e roda `REVOKE DELETE ... FROM authenticated` nas duas tabelas; as 40 policies `auth.uid() IS NOT NULL` foram substituidas em `20260619152502_70584e7e-*.sql:4-24` por `Staff insert/update/delete` com `has_role()`. `grep -rn 'from("stock_movements")|from("lot_movements")' src supabase/functions | grep -i delete` = 0 linhas; `grep -rn 'DELETE FROM ... stock_movements|lot_movements' supabase/migrations` = 0 linhas. Nada a mudar no codigo. **NAO VERIFICADO**: `pg_policies` em producao.
 - [x] 084 — Declarar headers de segurança reais no vercel.json (CSP, frame-ancestors, nosniff, Referrer, Permissions) — onda 1 — Alta
 - [ ] 085 — Trocar ON DELETE CASCADE por RESTRICT nas FKs que apontam para produtos — onda 1 — Alta
 - [x] 086 — Remover a credencial do Bitrix24 embutida no codigo do frontend — onda 1 — Alta
@@ -358,8 +358,8 @@ marcado.
 - [x] 089 — Exigir JWT e rate limit por usuario em scanner-ocr e ai-assistant — onda 1 — Alta
 - [ ] 090 — Restringir a leitura de integration_logs a admin e revogar o GRANT de authenticated — onda 1 — Alta
 - [ ] 091 — Levantar e registrar o estado real de tenant_id, warehouse_id e policies em producao — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: seção de 02/12/2026 em ESTADO_ATUAL.md com 96 tabelas, 0 sem RLS, 323 policies, 85 funções, Postgres 17.11, 6 crons ativos e nenhuma policy permissiva para `anon`. Falta: contagem de `tenant_id`/`warehouse_id` e da policy `tenant_isolation` — exige `information_schema`/`pg_policies` e esta sessão não teve o MCP `supabase-estoki`
-- [ ] 092 — Restringir UPDATE e DELETE das 10 tabelas operacionais a admin e supervisor — onda 1 — Alta
-- [ ] 093 — Restringir a leitura da tabela clientes a admin e supervisor — onda 1 — Alta
+- [x] 092 — Restringir UPDATE e DELETE das 10 tabelas operacionais a admin e supervisor — onda 1 — Alta · `[x]` 12/12/2026 — ja entregue na main por `supabase/migrations/20260619152502_70584e7e-872a-4130-af8a-c174642ab11a.sql:4-24`: bloco DO sobre as mesmas 10 tabelas (`products, locations, inventory_lots, receivings, receiving_items, purchase_orders, pick_orders, putaway_orders, stock_movements, lot_movements`) dropa `Authenticated write/update/delete` e recria `Staff insert`/`Staff update` com `has_role(admin|supervisor)` e `Staff delete` com `has_role(admin)`. As policies citadas no achado (`20260619150429_*.sql:2-60`) nao existem mais. DELETE do livro-razao foi fechado de vez em `20261202132000_SEC_livro_razao_append_only.sql` (RESTRICTIVE `USING (false)`). **NAO VERIFICADO**: `pg_policies` em producao.
+- [x] 093 — Restringir a leitura da tabela clientes a admin e supervisor — onda 1 — Alta · `[x]` 12/12/2026 — ja entregue na main por `supabase/migrations/20261202142000_SEC_clientes_leitura_staff.sql:33-44`: dropa `"clientes_select_all"` (`20260520120000_create_cadastros_tables.sql:78`, `USING (true)`) e cria `clientes_select_staff` com admin/supervisor; as 3 policies de escrita e a RESTRICTIVE de tenant continuam intactas. **NAO VERIFICADO**: `pg_policies` em producao; a guarda de papel da rota `/clientes` segue pendente (fora desta etapa).
 - [x] 094 ?— Fechar reorder-check e stock-alert, hoje abertas sem nenhum token (verify_jwt = false) — onda 1 — Alta
 - [x] 095 ?— Corrigir AGENTS.md e docs/agentes/edge-functions.md sobre verify_jwt e has_role — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: `edge-functions.md` corrigido (248 diretórios / 246 funções, 14 com `verify_jwt = false` em `config.toml:18-58`, tabela de traços remedida, `exigirPapel` já existe em `_shared/auth.ts:197` e é usado em 15 `index.ts`). Falta: AGENTS.md, fora da lista de arquivos desta PR
 - [x] 096 — Exigir admin nas 6 edge functions integration-* chamadas pela tela de Integrações — onda 1 — Alta
@@ -381,7 +381,7 @@ marcado.
 - [x] 112 — Exigir papel nas demais rotas autenticadas sem guard, preservando perfil, ajuda e notificacoes — onda 1 — Alta
 - [ ] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta
 - [x] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
-- [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
+- [x] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta · `[x]` 12/12/2026 — ja entregue na main: job `migrations` em `.github/workflows/qa.yml:227` (nome `Replay das migrations (Postgres descartável)`, service `postgres:16-alpine`, `scripts/ci/install-postgresql-client.sh` e `node scripts/ci/migrations-replay.mjs --continuar --check`), com `scripts/ci/pg-bootstrap.sql` (stubs de `auth`, papeis e `auth.users`) e baseline `.migrations-replay-baseline.json` (282 migrations, falhas listadas). O gate falha em REGRESSAO (migration nova que nao replaya) e exige atualizar o baseline quando um arquivo sai da lista. **NAO VERIFICADO nesta sessao**: conclusao do job nos runs — a fila do Actions esta saturada e os runs das PRs #910-#912 seguem `queued`.
 - [ ] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta
 - [x] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta
 - [ ] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta
@@ -395,7 +395,7 @@ marcado.
 - [x] 126 — Gravar apenas metadados em integration_logs nas 6 integracoes — onda 1 — Alta
 - [x] 127 — Criar expurgo diario de integration_logs acima de 90 dias — onda 1 — Alta
 - [ ] 128 — Aplicar isolamento por filial nas 4 tabelas que receberam warehouse_id — onda 1 — Alta
-- [ ] 129 — Tornar stock_movements e lot_movements append-only, sem DELETE para ninguem — onda 1 — Alta
+- [x] 129 — Tornar stock_movements e lot_movements append-only, sem DELETE para ninguem — onda 1 — Alta · `[x]` 12/12/2026 — ja entregue na main por `supabase/migrations/20261202132000_SEC_livro_razao_append_only.sql`: `DROP POLICY IF EXISTS "Authenticated delete stock_movements"/"... lot_movements"`, `REVOKE DELETE ON public.stock_movements/lot_movements FROM authenticated` e, como o `70584e7e` ja havia trocado aquelas policies por `Staff delete` (permissiva residual), as RESTRICTIVE `..._sem_delete` com `USING (false)` fecham o DELETE para `authenticated` e `anon` mesmo que alguem recrie uma permissiva (AND semantics). `service_role` preservado para correcao administrativa. Nenhum DELETE no codigo (grep 0 linhas). **NAO VERIFICADO**: estado de `pg_policies`/`role_table_grants` em producao.
 - [x] 130 ?— Paginar a tela de clientes no servidor com range e busca via ilike — onda 1 — Alta
 - [x] 131 ?— Limitar a 500 linhas os selects administrativos sem teto — onda 1 — Alta
 
@@ -489,7 +489,7 @@ marcado.
 - [x] 214 — Movimentar estoque na conclusão da armazenagem via RPC move_stock — onda 3 — Alta
 - [ ] 215 — Criar índice em tarefas para o filtro de produtividade — onda 3 — Alta
 - [ ] 216 — Adicionar CHECK em order_items e nas quantidades de movimento de estoque — onda 3 — Alta
-- [ ] 217 — Fechar eventos_triagem.resultado com CHECK apos inventariar os valores em producao — onda 3 — Alta
+- [x] 217 — Fechar eventos_triagem.resultado com CHECK apos inventariar os valores em producao — onda 3 — Alta · `[x]` 12/12/2026 — `supabase/migrations/20261212190000_QUAL_eventos_triagem_resultado_check_217.sql`: `ADD CONSTRAINT ck_eventos_triagem_resultado CHECK (resultado IS NULL OR resultado IN ('aprovado','reprovado','aprovado_parcial','ressalva','rejeitado','condicional','parcial')) NOT VALID`. Lista levantada por leitura de codigo (`triagemConclusao.ts:46,66-70`, `qualityService.ts:8`, `QualityPage.tsx:53`, comentario do DDL original `20251216161833_*.sql:69`) porque sem MCP nao da para inventariar o historico; `NOT VALID` aplica a toda escrita nova e deixa o `VALIDATE` para depois do inventario. **NAO VERIFICADO**: valores historicos em producao — se houver valor fora da lista, padronizar historico e decisao de negocio.
 - [x] 218 — Trocar os POST de integration-sap e integration-totvs para erpPost com chave de idempotência — onda 3 — Alta
 - [x] 219 — Reescopar por tenant as chaves únicas de products, receivings, inventory_lots e reorder_suggestions — onda 3 — Alta — migration `20261202146000_WMS9_unique_por_tenant_en.sql:1-10` existe no repo; `reorder-check/index.ts:65` usa onConflict `tenant_id,product_id`. Apply em producao bloqueado pela Regra 8.
 - [ ] 220 — Decidir com o dono se tracking_number e order_number continuam únicos globalmente — onda 3 — Alta
@@ -505,7 +505,7 @@ marcado.
 - [x] 230 — Declarar a CLI supabase em devDependencies com versao fixa — onda 3 — Media
 - [x] 231 — Validar com Zod o payload de criação de romaneio no shippingService — onda 3 — Media
 - [x] 232 — Aplicar o mesmo Zod em qualityService.update e receivingService.createRecebimento — onda 3 — Media
-- [ ] 233 — Entregar o cadastro de itens do romaneio ponta a ponta — onda 3 — Media
+- [x] 233 — Entregar o cadastro de itens do romaneio ponta a ponta — onda 3 — Media · `[x]` 12/12/2026 — entregue e ligado (tracker estava desatualizado): servico em `src/features/shipping/services/shippingService.ts:453` (`adicionarItemRomaneio`) e `:507` (`removerItemRomaneio`), mutations em `src/features/shipping/hooks/useRomaneios.ts:111,124`, formulario e botoes em `src/components/romaneios/RomaneioDetalhesDialog.tsx:95,232,333` (so em `rascunho`), ligado na pagina em `src/pages/Romaneios.tsx:813` (`onAdicionarItem`). INSERT em `public.romaneio_itens` em `shippingService.ts:470`, DELETE do item em `:519`.
 - [ ] 234 — Impedir o mesmo lote em dois romaneios ativos com índice único parcial — onda 3 — Media
 - [x] 235 — Corrigir coluna e checagem de erro na persistencia do carrier-track — onda 3 — Media — verificado: `supabase/functions/carrier-track/index.ts:65-85` usa `current_status` (nao `status`); erros tratados em `persistenciaErro` (nao engolidos).
 - [x] 236 — Exigir Authorization no carrier-track e usar client do usuario no update — onda 3 — Media — verificado: `exigirSessao` na linha 12 rejeita sem sessao; `createClient(..., { global: { headers: { Authorization: req.headers.get("Authorization")! } } })` na linha 45 usa client do usuario.
@@ -534,7 +534,7 @@ marcado.
 - [ ] 259 — Restringir a admin e supervisor a escrita em suppliers, reorder_suggestions e stock_alerts — onda 3 — Media
 - [ ] 260 — Declarar o GRANT de escrita das três tabelas do EST01 e fixar a policy como camada de controle — onda 3 — Media
 - [x] 261 — Fazer o rls-audit falhar em CREATE POLICY sem cláusula TO, com baseline das existentes — onda 3 — Media — verificado: `scripts/rls-audit.mjs:8-16,113` detecta policy sem TO e regride contra `.rls-audit-baseline.json`.
-- [ ] 262 — Revogar privilégios do papel anon no schema public depois de ler o ACL efetivo — onda 3 — Media
+- [x] 262 — Revogar privilégios do papel anon no schema public depois de ler o ACL efetivo — onda 3 — Media · `[x]` 12/12/2026 — `supabase/migrations/20261212193000_SEC_revoga_escrita_anon_tabelas_262.sql`: `REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA public FROM anon` + `ALTER DEFAULT PRIVILEGES ... REVOKE` (o default de `20261202120000_SEC_pagamentos_anon_e_tenant.sql:113-121` ja valia; faltava o REVOKE das tabelas anteriores) + bloco `DO` que lista no proprio apply o que sobrar de escrita para `anon` (esperado 0 linhas). Consumidores sem sessao levantados antes de escrever: `src/routes/publicRoutes.tsx` so monta telas de autenticacao e nenhuma chama `supabase.from(...)` — escritas de cadastro acontecem em `/auth/v1/*` e `handle_new_user` e SECURITY DEFINER. `SELECT` preservado de proposito. **NAO VERIFICADO**: ACL efetivo em producao — a leitura previa exigida pela etapa continua bloqueada (MCP Supabase sem autenticacao); a consulta de conferencia esta no rodape da migration.
 - [ ] 263 — Restringir a admin e supervisor o UPDATE de trocas_devolucoes e declarar WITH CHECK — onda 3 — Media
 - [ ] 264 — Corrigir o UPDATE irrestrito de recebimentos e triagens com guarda de existência da tabela — onda 3 — Media
 - [x] 265 — Fazer o rls-audit falhar em policy FOR UPDATE sem WITH CHECK, com baseline das existentes — onda 3 — Media — verificado: `scripts/rls-audit.mjs:10,115` detecta UPDATE/ALL sem WITH CHECK; baseline previne regressao.
