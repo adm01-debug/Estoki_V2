@@ -46,6 +46,16 @@ fornece: `pg_cron`, `pg_net`, `pgcrypto`, `pg_trgm`, `unaccent`, `uuid-ossp`, `s
 (tabelas, policies, índices, funções, triggers, constraints, views, sequences): **1.490 objetos de cada
 lado, 0 diferenças** nos dois sentidos.
 
+**Gate de replay no CI (etapa 115).** O job `migrations` do `qa.yml` roda
+`node scripts/ci/migrations-replay.mjs --continuar --check` sobre `scripts/ci/pg-bootstrap.sql` — o
+bootstrap de **dublês**, não o `bootstrap_local.sql`: a imagem de serviço é `postgres:17-alpine`, que não
+tem `pg_cron`/`pg_net`/`supabase_vault` reais. Duas correções foram necessárias para o gate continuar
+verdadeiro depois da consolidação: a imagem era `postgres:16-alpine`, e o baseline (dump do 17) abre com
+`SET transaction_timeout`, que o 16 não conhece — o replay abortava na linha 12 de 17.694; e o dump
+termina com `ALTER DEFAULT PRIVILEGES ... ROLE supabase_admin`, papel que o bootstrap não criava.
+`.migrations-replay-baseline.json` foi regravado (**1 arquivo, 0 falhas**). O gate agora protege duas
+coisas: o baseline continua aplicando no zero e **toda migration nova precisa aplicar em cima dele**.
+
 **Auditoria de RLS depois da consolidação.** `scripts/rls-audit.mjs` passou a resolver o arquivo da
 Fase 2 em `_history/` (a fonte do `ARRAY v_tabelas` continua sendo ele) e `.rls-audit-baseline.json` foi
 regravado com `--update`, porque o passivo congelado era **por arquivo** e agora está todo no baseline
