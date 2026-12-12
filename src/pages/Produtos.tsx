@@ -50,6 +50,9 @@ export default function ProdutosPage() {
   );
   const [page, setPage] = useState(1);
   const [showAddDialog, setShowAddDialog] = useState(false);
+  // Catalogo esconde inativos por padrao; o botao da barra de filtros os traz de volta para
+  // permitir reativar sem sair da tela.
+  const [mostrarInativos, setMostrarInativos] = useState(false);
   const [selectedProduto, setSelectedProduto] = useState<Produto | null>(null);
   const [editingProduto, setEditingProduto] = useState<Produto | null>(null);
 
@@ -72,12 +75,15 @@ export default function ProdutosPage() {
     refetch,
     createProduto,
     updateProduto,
+    inativarProduto,
+    reativarProduto,
     stats,
   } = useProdutos({
     page,
     pageSize: PAGE_SIZE,
     search: debouncedSearch,
     curva: curvaFilter,
+    incluirInativos: mostrarInativos,
   });
 
   useEffect(() => {
@@ -131,6 +137,13 @@ export default function ProdutosPage() {
       onSuccess: () => {
         setShowAddDialog(false);
       },
+    });
+  };
+
+  const handleToggleAtivo = async (produto: Produto) => {
+    const acao = produto.ativo ? inativarProduto : reativarProduto;
+    await acao.mutateAsync(produto.id, {
+      onSuccess: () => setSelectedProduto(null),
     });
   };
 
@@ -269,6 +282,19 @@ export default function ProdutosPage() {
                   <SelectItem value="C">Curva C</SelectItem>
                 </SelectContent>
               </Select>
+              <Button
+                size="sm"
+                variant={mostrarInativos ? "default" : "outline"}
+                className="gap-2"
+                aria-pressed={mostrarInativos}
+                onClick={() => {
+                  setMostrarInativos((v) => !v);
+                  setPage(1);
+                }}
+                title="Incluir produtos inativados na lista"
+              >
+                Inativos
+              </Button>
               <SavedFiltersDropdown
                 entityType="produtos"
                 currentFilters={filtrosAtuais}
@@ -348,6 +374,8 @@ export default function ProdutosPage() {
                 }
               : undefined
           }
+          onToggleAtivo={podeEscrever ? handleToggleAtivo : undefined}
+          toggleAtivoPendente={inativarProduto.isPending || reativarProduto.isPending}
         />
       </AppLayout>
     </>

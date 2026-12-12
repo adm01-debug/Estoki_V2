@@ -384,8 +384,8 @@ marcado.
 - [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
 - [ ] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta
 - [x] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta
-- [ ] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta
-- [ ] 119 — Converter a exclusao de produto em inativacao logica no productService — onda 1 — Alta
+- [x] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta — migration `20261214017000_CAT118_produtos_ativo_e_delete_admin.sql`: coluna `ativo boolean not null default true`, indice parcial `idx_produtos_ativo`, e garantia de `produtos_delete_admin`. A separacao de verbos ja existia no repo (`Admins and supervisors can insert/update products` + `produtos_delete_admin`), medida em `ensaio12`; o bloco DO so recria a policy de DELETE se faltar. Aplicado e reaplicado (no-op) em `ensaio12`. `types.ts` atualizado com `ativo`.
+- [x] 119 — Converter a exclusao de produto em inativacao logica no productService — onda 1 — Alta — o DELETE fisico ja tinha sido removido do servico (commit `1a29e22f`, E-160) sem substituto: o catalogo ficou sem forma de remover. Agora `productService.inativar/reativar` fazem UPDATE em `ativo` com `exigirLinhaAfetada` (RLS bloqueada virou erro visivel), `getAll` filtra `ativo` salvo `incluirInativos`, `useProdutos` expoe as duas mutations, `Produtos.tsx` ganhou o toggle "Inativos" e o dialogo de detalhe ganhou "Inativar/Reativar produto" (admin/supervisor). Testes: 14/14 em `productService` + `ProdutosPage`; `tsc` sem erro novo (1 erro herdado em `ProdutoFormDialog.tsx` reproduzido no `main`).
 - [x] 120 ?— Apagar os tres slots VITE_* de segredo de integracao em environment.ts — onda 1 — Alta
 - [x] 121 — Exigir JWT e fixar successUrl e cancelUrl no servidor em create-subscription — onda 1 — Alta
 - [x] 122 — Exigir JWT em create-payment-intent e escopar o rate limit por usuario — onda 1 — Alta

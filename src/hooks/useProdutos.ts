@@ -12,6 +12,7 @@ export interface UseProdutosOptions {
   pageSize?: number;
   search?: string;
   curva?: string;
+  incluirInativos?: boolean;
 }
 
 export const useProdutos = (options?: UseProdutosOptions) => {
@@ -19,6 +20,7 @@ export const useProdutos = (options?: UseProdutosOptions) => {
   const pageSize = options?.pageSize ?? 100;
   const search = options?.search ?? "";
   const curva = options?.curva ?? "todos";
+  const incluirInativos = options?.incluirInativos ?? false;
   const queryClient = useQueryClient();
   const { log } = useAuditLog();
   const subscriptionRef = useRef<any>(null);
@@ -53,8 +55,8 @@ export const useProdutos = (options?: UseProdutosOptions) => {
     error,
     refetch,
   } = useQuery({
-    queryKey: ["produtos", "lista", { page, pageSize, search, curva }],
-    queryFn: () => productService.getAll({ page, pageSize, search, curva }),
+    queryKey: ["produtos", "lista", { page, pageSize, search, curva, incluirInativos }],
+    queryFn: () => productService.getAll({ page, pageSize, search, curva, incluirInativos }),
   });
 
   const { data: contagem } = useQuery({
@@ -98,6 +100,30 @@ export const useProdutos = (options?: UseProdutosOptions) => {
     },
   });
 
+  const inativarProduto = useMutation({
+    mutationFn: (id: string) => productService.inativar(id),
+    onSuccess: (_id, id) => {
+      queryClient.invalidateQueries({ queryKey: ["produtos"] });
+      toast.success("Produto inativado!");
+      log.custom("update", "produtos", { detalhes: "Produto inativado", id });
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Erro ao inativar produto");
+    },
+  });
+
+  const reativarProduto = useMutation({
+    mutationFn: (id: string) => productService.reativar(id),
+    onSuccess: (_id, id) => {
+      queryClient.invalidateQueries({ queryKey: ["produtos"] });
+      toast.success("Produto reativado!");
+      log.custom("update", "produtos", { detalhes: "Produto reativado", id });
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Erro ao reativar produto");
+    },
+  });
+
   const bulkCreateProdutos = useMutation({
     mutationFn: productService.bulkCreate,
     onSuccess: (data) => {
@@ -133,6 +159,8 @@ export const useProdutos = (options?: UseProdutosOptions) => {
     refetch,
     createProduto,
     updateProduto,
+    inativarProduto,
+    reativarProduto,
     bulkCreateProdutos,
     stats,
   };

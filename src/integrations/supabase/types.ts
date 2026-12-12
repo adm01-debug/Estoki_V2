@@ -3794,6 +3794,7 @@ export type Database = {
       }
       produtos: {
         Row: {
+          ativo: boolean
           barcode: string | null
           created_at: string
           curva_abc: string | null
@@ -3813,6 +3814,7 @@ export type Database = {
           volume_unitario: number | null
         }
         Insert: {
+          ativo?: boolean
           barcode?: string | null
           created_at?: string
           curva_abc?: string | null
@@ -3832,6 +3834,7 @@ export type Database = {
           volume_unitario?: number | null
         }
         Update: {
+          ativo?: boolean
           barcode?: string | null
           created_at?: string
           curva_abc?: string | null

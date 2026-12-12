@@ -35,9 +35,18 @@ interface Props {
   onClose: () => void;
   getCurvaBadge: (curva?: string | null) => ReactNode;
   onEdit?: (produto: Produto) => void;
+  onToggleAtivo?: (produto: Produto) => void;
+  toggleAtivoPendente?: boolean;
 }
 
-export function ProdutoDetailDialog({ produto, onClose, getCurvaBadge, onEdit }: Props) {
+export function ProdutoDetailDialog({
+  produto,
+  onClose,
+  getCurvaBadge,
+  onEdit,
+  onToggleAtivo,
+  toggleAtivoPendente = false,
+}: Props) {
   const {
     data: historico,
     isLoading: loadingHist,
@@ -63,7 +72,10 @@ export function ProdutoDetailDialog({ produto, onClose, getCurvaBadge, onEdit }:
     <Dialog open={!!produto} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>{produto?.nome}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            {produto?.nome}
+            {produto && !produto.ativo && <Badge variant="secondary">Inativo</Badge>}
+          </DialogTitle>
           <DialogDescription>SKU: {produto?.sku}</DialogDescription>
         </DialogHeader>
 
@@ -183,6 +195,17 @@ export function ProdutoDetailDialog({ produto, onClose, getCurvaBadge, onEdit }:
               >
                 <Pencil className="h-4 w-4" />
                 Editar produto
+              </Button>
+            )}
+            {onToggleAtivo && (
+              <Button
+                variant="outline"
+                className="gap-2"
+                disabled={toggleAtivoPendente}
+                onClick={() => onToggleAtivo(produto)}
+                data-testid="produto-inativar"
+              >
+                {produto.ativo ? "Inativar produto" : "Reativar produto"}
               </Button>
             )}
             <VersionHistory entityType="produtos" entityId={produto.id} />

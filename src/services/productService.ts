@@ -1,14 +1,27 @@
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import type { Produto, ProdutoInsert, ProdutoUpdate, ProdutoComEstoque } from "@/types/product";
 
 export const productService = {
-  async getAll(options?: { page?: number; pageSize?: number; search?: string; curva?: string }) {
-    const { page = 1, pageSize = 100, search, curva } = options || {};
+  async getAll(options?: {
+    page?: number;
+    pageSize?: number;
+    search?: string;
+    curva?: string;
+    incluirInativos?: boolean;
+  }) {
+    const { page = 1, pageSize = 100, search, curva, incluirInativos = false } = options || {};
     const from = (page - 1) * pageSize;
     const to = from + pageSize - 1;
 
     let query = supabase.from("produtos").select("*", { count: "exact" }).order("nome");
+
+    // Catalogo lista o que esta ativo. Inativo continua no banco (historico, movimentacoes,
+    // relatorios) e so aparece quando a tela pede explicitamente.
+    if (!incluirInativos) {
+      query = query.eq("ativo", true);
+    }
 
     const termo = (search || "").trim();
     if (termo) {
@@ -96,6 +109,31 @@ export const productService = {
       throw error;
     }
     return data as Produto;
+  },
+
+  // DELETE fisico de produto e exclusivo de admin (produtos_delete_admin) e nao tem botao na
+  // tela: o catalogo se desativa e volta, preservando tudo o que aponta para o SKU.
+  async definirAtivo(id: string, ativo: boolean) {
+    const { data, error } = await supabase
+      .from("produtos")
+      .update({ ativo })
+      .eq("id", id)
+      .select("id");
+
+    if (error) {
+      logger.error("Erro ao alterar a situacao do produto", error, { id, ativo });
+      throw error;
+    }
+    exigirLinhaAfetada({ data, error }, ativo ? "reativar o produto" : "inativar o produto");
+    return data?.[0]?.id ?? id;
+  },
+
+  async inativar(id: string) {
+    return productService.definirAtivo(id, false);
+  },
+
+  async reativar(id: string) {
+    return productService.definirAtivo(id, true);
   },
 
   async bulkCreate(produtos: ProdutoInsert[]) {

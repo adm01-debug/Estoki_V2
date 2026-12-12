@@ -58,8 +58,17 @@ describe("productService.getAll", () => {
     await productService.getAll({ curva: "todos" });
 
     expect(mockOr).not.toHaveBeenCalled();
-    expect(mockEq).not.toHaveBeenCalled();
+    expect(mockEq).toHaveBeenCalledTimes(1);
+    expect(mockEq).toHaveBeenCalledWith("ativo", true);
     expect(mockRange).toHaveBeenCalledWith(0, 99);
+  });
+
+  it("nao filtra por ativo quando o catalogo pede os inativos", async () => {
+    montarCadeia();
+
+    await productService.getAll({ incluirInativos: true });
+
+    expect(mockEq).not.toHaveBeenCalled();
   });
 
   it("remove caracteres que quebram a sintaxe do or do PostgREST", async () => {
@@ -109,5 +118,45 @@ describe("productService.contarPorCurva", () => {
     });
 
     await expect(productService.contarPorCurva()).rejects.toMatchObject({ message: "rls" });
+  });
+});
+
+const mockUpdate = vi.fn();
+const mockUpdateEq = vi.fn();
+const mockUpdateSelect = vi.fn();
+
+describe("productService.definirAtivo", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    const cadeia: any = { update: mockUpdate };
+    mockUpdate.mockReturnValue(cadeia);
+    cadeia.eq = mockUpdateEq;
+    mockUpdateEq.mockReturnValue(cadeia);
+    cadeia.select = mockUpdateSelect;
+    mockFrom.mockReturnValue(cadeia);
+  });
+
+  it("inativa com UPDATE, nunca com DELETE fisico", async () => {
+    mockUpdateSelect.mockResolvedValue({ data: [{ id: "p1" }], error: null });
+
+    await productService.inativar("p1");
+
+    expect(mockUpdate).toHaveBeenCalledWith({ ativo: false });
+    expect(mockUpdateEq).toHaveBeenCalledWith("id", "p1");
+    expect(mockFrom).toHaveBeenCalledWith("produtos");
+  });
+
+  it("reativa o produto", async () => {
+    mockUpdateSelect.mockResolvedValue({ data: [{ id: "p1" }], error: null });
+
+    await productService.reativar("p1");
+
+    expect(mockUpdate).toHaveBeenCalledWith({ ativo: true });
+  });
+
+  it("falha quando a RLS bloqueia e nenhuma linha e afetada", async () => {
+    mockUpdateSelect.mockResolvedValue({ data: [], error: null });
+
+    await expect(productService.inativar("p1")).rejects.toThrow(/inativar o produto/);
   });
 });
