@@ -351,7 +351,7 @@ marcado.
 - [x] 082 ?— Adicionar ao rls-audit regra de baseline para CREATE POLICY sem clausula TO — onda 1 — Alta
 - [x] 083 — Registrar nao confirmacao e tornar stock_movements e lot_movements append-only — onda 1 — Alta — medido e NAO confirmado como defeito: `stock_movements_sem_delete` e `lot_movements_sem_delete` sao RESTRICTIVE `USING (false)` para {anon,authenticated}; RESTRICTIVE combina por AND, entao a permissiva "Staff delete" nao devolve a exclusao — com GRANT DELETE reconcedido e a permissiva recriada, admin ainda obtem `DELETE 0`. Append-only vale; as duas "Staff delete" ficam como peso morto documentado (remover nao muda comportamento).
 - [x] 084 — Declarar headers de segurança reais no vercel.json (CSP, frame-ancestors, nosniff, Referrer, Permissions) — onda 1 — Alta
-- [ ] 085 — Trocar ON DELETE CASCADE por RESTRICT nas FKs que apontam para produtos — onda 1 — Alta
+- [x] 085 — Trocar ON DELETE CASCADE por RESTRICT nas FKs que apontam para produtos — onda 1 — Alta
 - [x] 086 — Remover a credencial do Bitrix24 embutida no codigo do frontend — onda 1 — Alta
 - [x] 087 — Criar _shared/auth.ts com requireUser e requireRole para Edge Functions — onda 1 — Alta
 - [x] 088 — Exigir papel admin nas acoes query_telemetry e cleanup_telemetry do external-db-bridge — onda 1 — Alta
