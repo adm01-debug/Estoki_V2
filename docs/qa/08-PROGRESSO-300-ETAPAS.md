@@ -346,7 +346,7 @@ marcado.
 - [ ] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta
 - [x] 078 — Remover o caminho morto de exclusao de produto em productService e useProdutos — onda 1 — Alta
 - [ ] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta
-- [ ] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta
+- [x] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta — resolvida pela via que o plano listava como alternativa: `20261207120000_F467b_log_audit_event_security_definer.sql` passou `log_audit_event` a SECURITY DEFINER com guarda `auth.uid()` na 1a linha e `GRANT EXECUTE` a `authenticated` (o `user_id` vem da sessao, nao do cliente, entao o risco de forjar linha nao existe). Faltava o schema: `audit_log` nao tinha `user_email`, `user_nome` nem `entity_label` em nenhuma migration -- so em producao -- e a funcao abortava em banco novo com 42703. `20261214011000_FIX_audit_log_colunas_identidade.sql` garante as tres colunas com ADD COLUMN IF NOT EXISTS (no-op em producao). Prova em banco de replay: chamada como `authenticated` devolveu `log_id` e gravou linha com `user_id` do JWT e `user_email` de `auth.users`.
 - [x] 081 — Arquivar as dez migrations com carimbo 2024 que nunca aplicaram — onda 1 — Alta
 - [x] 082 ?— Adicionar ao rls-audit regra de baseline para CREATE POLICY sem clausula TO — onda 1 — Alta
 - [ ] 083 — Registrar nao confirmacao e tornar stock_movements e lot_movements append-only — onda 1 — Alta
