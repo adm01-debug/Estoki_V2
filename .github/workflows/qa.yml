@@ -232,7 +232,10 @@ jobs:
 
     services:
       postgres:
-        image: postgres:16-alpine
+        # O baseline de `supabase/migrations` e um dump do Postgres 17 de producao e
+        # comeca com `SET transaction_timeout`, que nao existe no 16 — no 16 o replay
+        # aborta na primeira linha. Mantenha alinhado com o major do banco real.
+        image: postgres:17-alpine
         env:
           POSTGRES_PASSWORD: ensaio
           POSTGRES_DB: ensaio
