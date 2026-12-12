@@ -1,43 +1,19 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
 import { exigirSessao } from "../_shared/auth.ts";
-import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { BoletoGenerateSchema, validateInput } from "../_shared/schemas.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { BoletoGenerateSchema } from "../_shared/schemas.ts";
+import { corpoValidado, erroInterno, naoImplementado } from "../_shared/envelope.ts";
 import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
-import { semValidacao } from "../_shared/envelope.ts";
 
-interface BoletoRequest {
-  amount: number;
-  due_date: string;
-  payer: { name: string; document: string; address?: string };
-  description: string;
-  instructions?: string[];
-}
-
-function generateBarcode(amount: number, dueDate: string): string {
-  const bank = "237"; // Bradesco
-  const currency = "9";
-  const dueFactor = Math.floor(
-    (new Date(dueDate).getTime() - new Date("1997-10-07").getTime()) / 86400000,
-  );
-  const value = String(Math.floor(amount * 100)).padStart(10, "0");
-  return `${bank}${currency}${dueFactor}${value}${Date.now().toString().slice(-15)}`;
-}
-
-function generateDigitableLine(barcode: string): string {
-  const parts = [
-    barcode.substring(0, 5) + "." + barcode.substring(5, 10),
-    barcode.substring(10, 15) + "." + barcode.substring(15, 21),
-    barcode.substring(21, 26) + "." + barcode.substring(26, 32),
-    barcode.substring(32, 33),
-    barcode.substring(33, 47),
-  ];
-  return parts.join(" ");
-}
-
-serve(async (req) => {
+/**
+ * Ate 12/12/2026 esta rota montava um "codigo de barras" com banco fixo (237), fator de vencimento
+ * calculado localmente e `Date.now()` no lugar do digito verificador, e gravava a linha em
+ * `pagamentos` com `status: "pendente"`. Nao existe registro bancario: o boleto nunca foi emitido
+ * por banco nenhum, entao o cliente recebia uma linha digitavel que nao paga.
+ *
+ * Regra: emissao de boleto exige convenio bancario (API do banco ou gateway). Sem isso, a rota diz
+ * 501 em vez de devolver um boleto falso.
+ */
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
@@ -48,65 +24,15 @@ serve(async (req) => {
   if (!rl.ok) return rateLimitResponse(rl, req);
 
   try {
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    );
+    const corpo = await corpoValidado(req, BoletoGenerateSchema);
+    if (!corpo.ok) return corpo.resposta;
 
-    const body = await req.json().catch(() => ({}));
-    const v = validateInput<z.infer<typeof BoletoGenerateSchema>>(BoletoGenerateSchema, body);
-    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
-    const data = v.data;
-
-    const boletoId = crypto.randomUUID();
-    const barcode = generateBarcode(data.amount, data.due_date);
-    const digitableLine = generateDigitableLine(barcode);
-
-    const { data: boleto, error } = await supabase
-      .from("pagamentos")
-      .insert({
-        id: boletoId,
-        metodo: "boleto",
-        referencia_externa: barcode,
-        valor: data.amount,
-        vencimento: data.due_date,
-        codigo_pagamento: barcode,
-        linha_digitavel: digitableLine,
-        pagador_nome: data.payer.name,
-        pagador_documento: data.payer.document,
-        descricao: data.description,
-        status: "pendente",
-        dados: {
-          endereco_pagador: data.payer.address ?? null,
-          instrucoes: data.instructions || [],
-          banco: "237",
-        },
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
-
-    return new Response(
-      JSON.stringify({
-        success: true,
-        boleto: {
-          ...boleto,
-          barcode,
-          digitable_line: digitableLine,
-        },
-      }),
-      {
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      },
+    return naoImplementado(
+      req,
+      "Emissao de boleto nao esta disponivel: o sistema nao tem convenio bancario configurado",
+      "integrar a API do banco (ou gateway de pagamento) que registra o boleto e devolve linha digitavel e codigo de barras validos",
     );
   } catch (error) {
-    return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : String(error) }),
-      {
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        status: 400,
-      },
-    );
+    return erroInterno(req, error, "boleto-generate");
   }
 });
