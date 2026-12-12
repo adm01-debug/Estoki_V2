@@ -129,7 +129,8 @@ export function useAtividadeRecente(limit: number = 10) {
         let status: AtividadeRecente["status"] = "success";
 
         if (t.resultado === "reprovado") status = "danger";
-        else if (t.resultado === "ressalva") status = "warning";
+        else if (t.resultado === "ressalva" || t.resultado === "aprovado_parcial")
+          status = "warning";
 
         atividades.push({
           id: `triagem-${t.id}`,
