@@ -242,8 +242,8 @@ export default function UsersPage() {
       const { error: rpcError } = await supabase.rpc("editar_usuario", {
         _user_id: edicao.user.id,
         _nome: nome,
-        _email: edicao.email.trim() || null,
-        _warehouse_id: edicao.user.warehouse_id ?? null,
+        _email: edicao.email.trim() || undefined,
+        _warehouse_id: edicao.user.warehouse_id ?? undefined,
       });
       if (rpcError) throw rpcError;
       toast({ title: t("usuarios.atualizadoTitulo"), description: nome });

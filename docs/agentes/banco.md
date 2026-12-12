@@ -11,7 +11,7 @@ aqui está o detalhe. Este repo tem armadilhas reais de banco — leia a seção
 | URL              | `https://ookjbflsnoefnsixrspc.supabase.co` (pré-conectada em `index.html:75,78`)                                                                                           |
 | Dashboard        | https://supabase.com/dashboard/project/ookjbflsnoefnsixrspc                                                                                                                |
 | MCP para SQL     | **`supabase-estoki`**, declarado em `.mcp.json` (worker `supabase-estoki-v2-mcp.adm01.workers.dev`); habilitado por `.claude/settings.json` (`enableAllProjectMcpServers`) |
-| Tipos gerados    | `src/integrations/supabase/types.ts` (≈143 KB, exporta `Database`)                                                                                                         |
+| Tipos gerados    | `src/integrations/supabase/types.ts` (≈204 KB, exporta `Database`; regerado da produção em 12/12/2026)                                                                                                         |
 | Cliente do front | `src/integrations/supabase/client.ts` — lê `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` e lança erro no load se faltar                                                   |
 
 ### Bancos que NÃO são deste projeto (nunca escrever neles)
@@ -362,5 +362,17 @@ acesso real: o que barra `anon` é a ausência de policy para ele (`tenant_isola
 - **Qual é o caminho sancionado para aplicar uma migration.** O fluxo é `arquivo → PR → merge → deploy do
 código → apply`, mas nenhum workflow aplica DDL e `db:migrate:local` está proibido contra produção. O último passo depende do
   dono definir o meio (MCP, painel ou `db push` com `--db-url` próprio). Não improvise.
-- **Como regenerar `src/integrations/supabase/types.ts` sem stack local.** `db:generate` usa `--local`
-  (`package.json:38`). Sem instrução alternativa, mudar schema deixa os 142 KB de tipos desalinhados.
+- **Como regenerar `src/integrations/supabase/types.ts` sem stack local.** `db:generate` já aponta para o
+  projeto de produção (`package.json:39`, `supabase gen types typescript --project-id
+  ookjbflsnoefnsixrspc --schema public`). Sem o CLI instalado, o mesmo conteúdo sai da Management API:
+
+  ```
+  GET https://api.supabase.com/v1/projects/ookjbflsnoefnsixrspc/types/typescript?included_schemas=public
+  Authorization: Bearer <token sbp_>
+  ```
+
+  A resposta é JSON com o campo `types`; grave esse campo (e só ele) em `src/integrations/supabase/types.ts`.
+  Depois: `npx tsc --noEmit -p tsconfig.app.json`. Medido em 12/12/2026: o gerador atual emite
+  `ComputedFields: never` e `NonNullable<Json>` onde a versão anterior emitia `Json`, e argumentos de RPC
+  passam a vir como `?: string` em vez de `?: string | null` — ou seja, chamada que passa `null` para
+  argumento com `DEFAULT NULL` precisa passar `undefined` (omitir o campo é equivalente).
