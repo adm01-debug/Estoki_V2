@@ -531,7 +531,7 @@ marcado.
 - [x] 256 — Encerrar o carregamento do formulario de triagem quando a URL nao traz id — onda 3 — Media
 - [x] 257 — Corrigir as rotas de triagem e conferencia para receber o :id que as telas exigem — onda 3 — Media
 - [x] 258 — Corrigir o rotulo do menu de conferencia e dar entrada no menu ao painel do triador — onda 3 — Media
-- [ ] 259 — Restringir a admin e supervisor a escrita em suppliers, reorder_suggestions e stock_alerts — onda 3 — Media
+- [x] 259 — Restringir a admin e supervisor a escrita em suppliers, reorder_suggestions e stock_alerts — onda 3 — Media — `20261214034000`: o pacote `suppliers`/`reorder_suggestions`/`stock_alerts` de 20261121210700 ja havia sido trocado por policies apenas de tenant em F711 (20261207160000:69-82); `suppliers` ficou correto (Staff insert/update/delete com has_role) e as outras duas viraram escrita por papel. Provado: operador update/delete -> 0 e update de alerta -> 0, admin -> 1-2 linhas
 - [ ] 260 — Declarar o GRANT de escrita das três tabelas do EST01 e fixar a policy como camada de controle — onda 3 — Media
 - [x] 261 — Fazer o rls-audit falhar em CREATE POLICY sem cláusula TO, com baseline das existentes — onda 3 — Media — verificado: `scripts/rls-audit.mjs:8-16,113` detecta policy sem TO e regride contra `.rls-audit-baseline.json`.
 - [ ] 262 — Revogar privilégios do papel anon no schema public depois de ler o ACL efetivo — onda 3 — Media
@@ -542,7 +542,7 @@ marcado.
 - [x] 267 — Apagar os quatro services que consultam tabelas inexistentes e sem consumidor — onda 3 — Baixa
 - [x] 268 — Remover de stockService a transferencia que consulta a tabela inexistente location_stock — onda 3 — Baixa
 - [x] 269 — Apagar os services mortos analyticsService, stockService e locationService — onda 3 — Baixa
-- [ ] 270 — Alinhar policies e GRANT de shipments: policy de DELETE para admin e WITH CHECK por papel — onda 3 — Baixa
+- [x] 270 — Alinhar policies e GRANT de shipments: policy de DELETE para admin e WITH CHECK por papel — onda 3 — Baixa — mesma migration: `shipments` tinha INSERT/UPDATE so com tenant (F711:89-99) e nenhuma policy de DELETE, deixando o GRANT DELETE de 20261121201000:30 inutil. Agora escrita por admin/supervisor e DELETE so admin; provado operador INSERT -> violacao de RLS e supervisor DELETE -> 0
 
 ## Onda 4 — Funcionalidades incompletas
 
