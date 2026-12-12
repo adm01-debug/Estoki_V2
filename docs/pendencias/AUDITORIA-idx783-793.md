@@ -184,17 +184,17 @@ src/services/__tests__/stockService.test.ts` → nenhum resultado: nenhum assert
 
 ## Revisao 12/12/2026 - veredito por item no HEAD (`4d199d74`)
 
-| idx | achado | veredito | evidencia |
-| --- | --- | --- | --- |
-| 783 | F394 - job de leitura do `db-manifesto.yml` sem read-only | **VIVO** | `.github/workflows/db-manifesto.yml` sem `default_transaction_read_only`/`PGOPTIONS` |
-| 784 | F395 - scripts de banco sem chamador | **PARCIAL** | `scripts/db-audit/` tem 16 `.mjs` e ha 15 referencias em `package.json`/workflows; o catalogo por script nao foi refeito |
-| 786 | F397 - consultas sem teto `.limit(500)` | **RESOLVIDO** | commit `af7b912d` (#659) aplica teto nas listagens |
-| 787 | F398 - status fora do enum `status_recebimento` | **RESOLVIDO** | `src/services/batchService.ts:32-34` - `statusPersistido()` so devolve `recebido`/`conferido` |
-| 788 | F399 - `addXP` grava coluna inexistente | **RESOLVIDO** | `src/services/gamificacaoService.ts:37` grava `descricao` (comentario F399) |
-| 789 | F400 - `suppliers` sem GRANT para `authenticated` | **RESOLVIDO** | baseline `:17576-17578` - `authenticated` tem SELECT/INSERT/DELETE/UPDATE |
-| 790 | F401 - `stockService` sem transacao | **OBSOLETO** | `src/services/stockService.ts` nao existe no HEAD |
-| 791 | F402 - testes de service travam schema mockado | **NAO REVERIFICADO** | - |
-| 792 | F403 - services com 4 convencoes de erro | **VIVO** | `src/services/{orderService,gamificacaoService,notificacaoService,authService}.ts` - `{data,total,page}`, `false`, `[]`, `null` |
-| 793 | F404 - log de status sem erro e sem status anterior | **RESOLVIDO** | commit `5400d83f` (#663) + `src/services/inventoryService.ts:138-150` |
+| idx | achado                                                    | veredito             | evidencia                                                                                                                       |
+| --- | --------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| 783 | F394 - job de leitura do `db-manifesto.yml` sem read-only | **VIVO**             | `.github/workflows/db-manifesto.yml` sem `default_transaction_read_only`/`PGOPTIONS`                                            |
+| 784 | F395 - scripts de banco sem chamador                      | **PARCIAL**          | `scripts/db-audit/` tem 16 `.mjs` e ha 15 referencias em `package.json`/workflows; o catalogo por script nao foi refeito        |
+| 786 | F397 - consultas sem teto `.limit(500)`                   | **RESOLVIDO**        | commit `af7b912d` (#659) aplica teto nas listagens                                                                              |
+| 787 | F398 - status fora do enum `status_recebimento`           | **RESOLVIDO**        | `src/services/batchService.ts:32-34` - `statusPersistido()` so devolve `recebido`/`conferido`                                   |
+| 788 | F399 - `addXP` grava coluna inexistente                   | **RESOLVIDO**        | `src/services/gamificacaoService.ts:37` grava `descricao` (comentario F399)                                                     |
+| 789 | F400 - `suppliers` sem GRANT para `authenticated`         | **RESOLVIDO**        | baseline `:17576-17578` - `authenticated` tem SELECT/INSERT/DELETE/UPDATE                                                       |
+| 790 | F401 - `stockService` sem transacao                       | **OBSOLETO**         | `src/services/stockService.ts` nao existe no HEAD                                                                               |
+| 791 | F402 - testes de service travam schema mockado            | **NAO REVERIFICADO** | -                                                                                                                               |
+| 792 | F403 - services com 4 convencoes de erro                  | **VIVO**             | `src/services/{orderService,gamificacaoService,notificacaoService,authService}.ts` - `{data,total,page}`, `false`, `[]`, `null` |
+| 793 | F404 - log de status sem erro e sem status anterior       | **RESOLVIDO**        | commit `5400d83f` (#663) + `src/services/inventoryService.ts:138-150`                                                           |
 
 **Estado:** 5 resolvidos, 1 obsoleto, 2 vivos (F394, F403), 1 parcial, 1 nao reverificado.
