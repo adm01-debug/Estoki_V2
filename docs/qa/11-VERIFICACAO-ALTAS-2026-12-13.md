@@ -7,8 +7,9 @@
 > Método: cada achado foi relido no código atual (`arquivo:linha` na coluna de evidência). O que não foi
 > relido nesta rodada está marcado como **NÃO VERIFICADO** — não é "resolvido" por omissão.
 >
-> Resultado: **41 resolvidos**, **6 parciais**, **5 abertos com evidência** e **6 não verificados** — soma 58, que é
-> o número de Altas em `09`. Nenhum achado foi descartado.
+> Resultado: **42 resolvidos na `main`**, **10 corrigidos em PR aberta** (a `main` não tem runner de CI, então
+> nada mergeia — ver seção própria), **4 parciais** e **2 não verificados** — soma 58, que é o número de Altas
+> em `09`. Nenhum achado foi descartado.
 
 ## Resolvidos (evidência no código atual)
 
@@ -54,33 +55,41 @@
 | F235 | Indicadores inventados removidos de Romaneios e Hub (PR #916) | `src/pages/Romaneios.tsx:423`, `src/pages/Hub.tsx:100` |
 | F666 | Integração Amazon chama a SP-API real | `supabase/functions/integration-amazon/index.ts` |
 | F667 | Envio de relatório agendado chama a edge `relatorios-agendados-enviar` | `src/pages/RelatoriosAgendados.tsx:128-137` |
+| F110 | Criar, iniciar e concluir ciclo chamam `refetch` na lista e no detalhe | `src/features/inventory/pages/InventarioCiclico.tsx:82,90`, `src/pages/InventarioCicloDetalhe.tsx:162,173` |
 | F668 | `alerta-divergencia-fornecedor` exclui lote órfão e escopa por tenant | `supabase/functions/alerta-divergencia-fornecedor/index.ts:40-44` |
 
 ## Parciais
 
 | ID | O que já foi feito | O que falta | Evidência |
 | --- | --- | --- | --- |
-| F110 | Hook de inventário cíclico expõe `refetch` | Confirmar que as telas chamam após concluir a contagem | `src/hooks/useInventarioCiclico/index.ts:465` |
-| F181 | Caiu de ~90 para 56 funções com `GenericPayloadSchema` | Schema tipado nas 56 restantes | `grep -rl GenericPayloadSchema supabase/functions | wc -l` → 56 |
+| F181 | Caiu de ~90 para 56 funções com `GenericPayloadSchema` | Schema tipado nas 56 restantes (custo alto, ganho só de contrato) | `grep -rl GenericPayloadSchema supabase/functions | wc -l` → 56 |
 | F197 | Previsão usa `giro_mensal` e a UI declara que é heurística | Modelo com sazonalidade real (requer histórico agregado) | `src/features/analytics/pages/DemandForecastPage.tsx:107-110,200` |
 | F224 | `warehouse_id` é preenchido em `tarefas`, `orders` e distribuição | Medir tabela por tabela as demais citadas (WMS-38) | `src/hooks/useTarefas.ts:41-45`, `orderService.ts:93-99` |
-| F237 | `useOperationalLive` limita a 5 e usa realtime | Intervalo de 30 s ainda refaz varredura completa | `src/hooks/useOperationalLive.ts:70-244` |
-| F249 | Guarda de 2FA no `ProtectedRoute` (PR #915) | Fluxo de enrollment para quem não tem fator | `src/components/auth/ProtectedRoute.tsx:48-58` |
+| F249 | Guarda de 2FA no `ProtectedRoute` **e** enrollment completo (PR #915) | Nada no código — falta só o merge | `src/lib/exigeSegundoFator.ts`, `src/pages/Seguranca.tsx:75` |
 
-## Abertos com evidência confirmada nesta rodada
+## Corrigidos em PR aberta — ainda não estão na `main`
 
-| ID | Problema | Onde | Correção |
+O `origin/main` segue em `0f56793d` (mesmo commit da medição): o CI do repositório está sem runner
+(`actions/runners` → `total_count: 0`, cobrança inacessível), então **nenhuma PR mergeia**. Estas correções
+existem em branch e não devem ser refeitas — se a PR for fechada sem merge, o código volta a faltar.
+
+| ID | Correção | PR | Evidência |
 | --- | --- | --- | --- |
-| F091 | Deduplicação de alerta é read-then-insert na edge: duas execuções concorrentes criam o mesmo alerta duas vezes | `supabase/functions/stock-alert/index.ts:50-74` | Índice único parcial em `alertas_historico(tenant_id, produto_id, tipo)` para status aberto + `upsert ... ignoreDuplicates` |
-| F194 | `metricas_dashboard` só tem leitor; nada escreve nela | `src/features/dashboard/hooks/useDashboard.ts:193` | Popular via `calculate-kpis` ou remover a tabela e o leitor |
-| F236 | `OcupacaoVisual` carrega a tabela inteira sem `limit` a cada 30 s | `src/pages/OcupacaoVisual.tsx:34-44` | Agregar no banco (RPC) ou `limit` + índice |
-| F240 | `RealtimeDashboardPage` dispara 8 `count: exact` a cada refresh | `src/features/analytics/pages/RealtimeDashboardPage.tsx:48-78` | Uma RPC de agregados por refresh |
-| F261 | Smoke de rotas usa lista fixa; rota nova não é testada | `tests/e2e/routes-smoke.spec.ts:3-5` | Derivar rotas do router/lazy imports |
+| F091 | Índice único parcial em `alertas_historico` + fallback linha a linha no `23505` | [#925](https://github.com/adm01-debug/Estoki_V2/pull/925) | `supabase/migrations/20261213230000_FIX_unique_alerta_aberto_produto_tipo.sql`, `supabase/functions/stock-alert/index.ts:72-92` |
+| F144 | SLA de trocas medido pelo prazo real do registro | [#923](https://github.com/adm01-debug/Estoki_V2/pull/923) | branch `claude/fix-sla-trocas-*` |
+| F175 | Edges "sem chamador" não estão publicadas (premissa não se sustenta); guarda nova com `decisao-edges.json` como SSOT | [#924](https://github.com/adm01-debug/Estoki_V2/pull/924) | `src/lib/__tests__/funcoes-edge-sem-chamador.test.ts`, `scripts/edge-functions/decisao-edges.json` |
+| F194 | `metricas_dashboard` deixou de ser tabela só com leitor | [#921](https://github.com/adm01-debug/Estoki_V2/pull/921) | branch `claude/*-f194-*` |
+| F198 | `warehouse_id` é preenchido e filtrado em 99 pontos — premissa não se sustenta | [#924](https://github.com/adm01-debug/Estoki_V2/pull/924) | `grep -rn warehouse_id src` (99 fora de testes) |
+| F236 | `OcupacaoVisual` só varre a tabela inteira quando precisa | [#918](https://github.com/adm01-debug/Estoki_V2/pull/918) | `src/pages/OcupacaoVisual.tsx:34-47` |
+| F237 | Varredura de 18 contagens para com a aba oculta e relaxa para 2 min com realtime conectado | [#926](https://github.com/adm01-debug/Estoki_V2/pull/926) | `src/features/analytics/hooks/useOperationalLive.ts:244` |
+| F239 | `ImportSection` deixou de fazer N+1 | [#922](https://github.com/adm01-debug/Estoki_V2/pull/922) | branch `claude/*-f239-*` |
+| F240 | `RealtimeDashboardPage` parou de disparar 8 contagens por refresh | [#919](https://github.com/adm01-debug/Estoki_V2/pull/919) | branch `claude/*-f240-*` |
+| F261 | Smoke de rotas derivado do router, não de lista fixa | [#920](https://github.com/adm01-debug/Estoki_V2/pull/920) | `tests/e2e/routes-smoke.spec.ts` |
 
 ## Abertos não verificados nesta rodada
 
-F016 (ajuste sem lote), F026 (conferência sem saldo), F144 (SLA de trocas), F175 (funções sem chamador),
-F198 (`warehouse_id` no dashboard), F239 (`ImportSection` N+1). Continuam listados como Alta em `09` até alguém reler a evidência.
+F016 (ajuste sem lote) e F026 (conferência sem saldo). Continuam listados como Alta em `09` até alguém
+reler a evidência — nenhuma das duas foi relida nesta rodada.
 
 ## Como usar esta lista
 
