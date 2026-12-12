@@ -115,9 +115,25 @@ serve(async (req) => {
       case "sync_products":
         // Sincronizar produtos com estoque local
         const { data: localProducts } = await supabase
-          .from("products")
-          .select("id, sku, ml_item_id, stock_quantity")
+          .from("produtos")
+          .select("id, sku, ml_item_id")
           .not("ml_item_id", "is", null);
+
+        // Saldo real = soma de `estoque_posicao`; `produtos` nao guarda quantidade.
+        const saldoPorProduto = new Map<string, number>();
+        const idsComMapeamento = (localProducts ?? []).map((p) => p.id);
+        if (idsComMapeamento.length > 0) {
+          const { data: posicoes } = await supabase
+            .from("estoque_posicao")
+            .select("produto_id, quantidade")
+            .in("produto_id", idsComMapeamento);
+          for (const posicao of posicoes ?? []) {
+            saldoPorProduto.set(
+              posicao.produto_id,
+              (saldoPorProduto.get(posicao.produto_id) ?? 0) + Number(posicao.quantidade),
+            );
+          }
+        }
 
         const syncResults = [];
         for (const product of localProducts || []) {
@@ -128,7 +144,9 @@ serve(async (req) => {
               falharEmErroHttp: false,
               method: "PUT",
               headers,
-              body: JSON.stringify({ available_quantity: product.stock_quantity }),
+              body: JSON.stringify({
+                available_quantity: saldoPorProduto.get(product.id) ?? 0,
+              }),
             });
             await readUpstream(syncResp, "sync_products");
             syncResults.push({

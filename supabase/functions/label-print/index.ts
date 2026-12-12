@@ -27,16 +27,16 @@ serve(async (req) => {
       case "product_label": {
         const { product_id, quantity = 1, template = "default" } = data;
         const { data: product } = await supabase
-          .from("products")
-          .select("*")
+          .from("produtos")
+          .select("id, sku, nome, barcode, unidade")
           .eq("id", product_id)
           .single();
         if (!product) throw new Error("Produto nao encontrado");
         const labels = Array.from({ length: quantity }, () => ({
           sku: product.sku,
-          name: product.name,
+          name: product.nome,
           barcode: product.barcode || product.sku,
-          price: product.sell_price,
+          unit: product.unidade,
           template,
         }));
         return new Response(JSON.stringify({ success: true, labels }), {
@@ -47,18 +47,23 @@ serve(async (req) => {
         const { location_id } = data;
         const { data: location } = await supabase
           .from("locations")
-          .select("*")
+          .select("id, zone, aisle, rack, level, bin, status")
           .eq("id", location_id)
           .single();
         if (!location) throw new Error("Localizacao nao encontrada");
+        // `locations` nao tem code/name: o codigo do endereco e a composicao dos campos WMS.
+        const code = [location.zone, location.aisle, location.rack, location.level, location.bin]
+          .filter(Boolean)
+          .join("-");
         return new Response(
           JSON.stringify({
             success: true,
             label: {
-              code: location.code,
-              name: location.name,
+              code,
+              name: code,
               zone: location.zone,
-              barcode: location.code,
+              status: location.status,
+              barcode: code,
             },
           }),
           { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
@@ -68,19 +73,19 @@ serve(async (req) => {
         const { shipment_id } = data;
         const { data: shipment } = await supabase
           .from("shipments")
-          .select("*, order:orders(*, customer:customers(*))")
+          .select("id, tracking_number, carrier, current_status, last_tracking_update")
           .eq("id", shipment_id)
           .single();
         if (!shipment) throw new Error("Envio nao encontrado");
+        // `shipments` nao tem FK para `orders` nem destinatario: a etiqueta traz o rastreio.
         return new Response(
           JSON.stringify({
             success: true,
             label: {
-              tracking_code: shipment.tracking_code,
-              recipient: shipment.order?.customer?.name,
-              address: shipment.order?.shipping_address,
-              weight: shipment.weight,
+              tracking_code: shipment.tracking_number,
               carrier: shipment.carrier,
+              status: shipment.current_status,
+              updated_at: shipment.last_tracking_update,
             },
           }),
           { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },

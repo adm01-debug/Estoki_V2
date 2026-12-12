@@ -123,9 +123,25 @@ serve(async (req) => {
       case "sync_inventory":
         // Sincronizar inventário com TOTVS
         const { data: localProducts } = await supabase
-          .from("products")
-          .select("id, sku, totvs_product_id, stock_quantity")
+          .from("produtos")
+          .select("id, sku, totvs_product_id")
           .not("totvs_product_id", "is", null);
+
+        // Saldo real = soma de `estoque_posicao`; `produtos` nao guarda quantidade.
+        const saldoPorProduto = new Map<string, number>();
+        const idsComMapeamento = (localProducts ?? []).map((p) => p.id);
+        if (idsComMapeamento.length > 0) {
+          const { data: posicoes } = await supabase
+            .from("estoque_posicao")
+            .select("produto_id, quantidade")
+            .in("produto_id", idsComMapeamento);
+          for (const posicao of posicoes ?? []) {
+            saldoPorProduto.set(
+              posicao.produto_id,
+              (saldoPorProduto.get(posicao.produto_id) ?? 0) + Number(posicao.quantidade),
+            );
+          }
+        }
 
         const syncResults = [];
         for (const product of localProducts || []) {
@@ -138,7 +154,7 @@ serve(async (req) => {
               body: JSON.stringify({
                 externalId: idemProduto,
                 productId: product.totvs_product_id,
-                quantity: product.stock_quantity,
+                quantity: saldoPorProduto.get(product.id) ?? 0,
               }),
             });
             await readUpstream(syncResp, "sync_inventory");

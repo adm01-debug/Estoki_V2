@@ -13,28 +13,57 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
-    const { data: products } = await supabase
-      .from("products")
-      .select("id, name, sku, stock_quantity, cost, price")
-      .gt("stock_quantity", 0);
-    let totalValue = 0,
-      totalCost = 0,
-      totalItems = 0;
-    const items = products?.map((p) => {
-      const value = p.stock_quantity * p.price;
-      const cost = p.stock_quantity * p.cost;
-      totalValue += value;
-      totalCost += cost;
-      totalItems += p.stock_quantity;
-      return { ...p, totalValue: value, totalCost: cost };
-    }) || [];
-    items.sort((a, b) => b.totalValue - a.totalValue);
+    // Saldo e custo/preco nao vivem em `produtos`: o saldo e a soma de `estoque_posicao`
+    // (REST em lotes e nao pagina, por isso agrega no cliente).
+    const saldoPorProduto = new Map<string, number>();
+    for (let de = 0; ; de += 1000) {
+      const { data: posicoes, error } = await supabase
+        .from("estoque_posicao")
+        .select("produto_id, quantidade")
+        .order("produto_id")
+        .range(de, de + 999);
+      if (error) throw new Error(error.message);
+      for (const p of posicoes ?? []) {
+        saldoPorProduto.set(p.produto_id, (saldoPorProduto.get(p.produto_id) ?? 0) + Number(p.quantidade));
+      }
+      if (!posicoes || posicoes.length < 1000) break;
+    }
+
+    const comSaldo = [...saldoPorProduto.entries()].filter(([, qtd]) => qtd > 0);
+    const items: Record<string, unknown>[] = [];
+    for (let i = 0; i < comSaldo.length; i += 100) {
+      const lote = comSaldo.slice(i, i + 100);
+      const { data: produtos, error } = await supabase
+        .from("produtos")
+        .select("id, nome, sku")
+        .in("id", lote.map(([id]) => id));
+      if (error) throw new Error(error.message);
+      const nomePorId = new Map((produtos ?? []).map((p) => [p.id, p]));
+      for (const [produtoId, quantidade] of lote) {
+        const produto = nomePorId.get(produtoId);
+        items.push({
+          id: produtoId,
+          sku: produto?.sku ?? null,
+          name: produto?.nome ?? null,
+          stock_quantity: quantidade,
+          // Sem tabela de preco/custo no catalogo: o valor financeiro fica indisponivel ate o
+          // cadastro de precos existir (nao inventar numero).
+          cost: null,
+          price: null,
+          totalValue: null,
+          totalCost: null,
+        });
+      }
+    }
+
+    const totalItems = comSaldo.reduce((soma, [, qtd]) => soma + qtd, 0);
     return new Response(
       JSON.stringify({
         totalItems,
-        totalValue,
-        totalCost,
-        margin: totalValue - totalCost,
+        totalValue: null,
+        totalCost: null,
+        margin: null,
+        preco_indisponivel: true,
         products: items,
       }),
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
