@@ -166,39 +166,64 @@ export default function DashboardTempoReal() {
     };
     fetchHistorico();
 
+    // F240: cada evento de realtime disparava os 8 COUNT exatos do painel na hora. Num surto de
+    // triagem/picking (dezenas de insercoes) isso virava rajada de contagens sobre a tabela
+    // inteira. Agrupa numa janela de 400 ms antes de recarregar.
+    let timerKpis: ReturnType<typeof setTimeout> | undefined;
+    let timerFeed: ReturnType<typeof setTimeout> | undefined;
+    const recarregarKpisAgrupado = () => {
+      if (timerKpis) clearTimeout(timerKpis);
+      timerKpis = setTimeout(
+        () => queryClient.invalidateQueries({ queryKey: ["realtime-kpis"] }),
+        400
+      );
+    };
+    const recarregarFeedAgrupado = () => {
+      if (timerFeed) clearTimeout(timerFeed);
+      timerFeed = setTimeout(
+        () => queryClient.invalidateQueries({ queryKey: ["realtime-feed"] }),
+        400
+      );
+    };
+
     const channel = supabase
       .channel("realtime-dashboard")
       .on("postgres_changes", { event: "*", schema: "public", table: "eventos_triagem" }, () => {
-        queryClient.invalidateQueries({ queryKey: ["realtime-kpis"] });
-        queryClient.invalidateQueries({ queryKey: ["realtime-feed"] });
+        recarregarKpisAgrupado();
+        recarregarFeedAgrupado();
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "eventos_picking" }, () => {
-        queryClient.invalidateQueries({ queryKey: ["realtime-kpis"] });
-        queryClient.invalidateQueries({ queryKey: ["realtime-feed"] });
+        recarregarKpisAgrupado();
+        recarregarFeedAgrupado();
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "tarefas" }, () => {
-        queryClient.invalidateQueries({ queryKey: ["realtime-kpis"] });
+        recarregarKpisAgrupado();
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "alertas_historico" }, () => {
-        queryClient.invalidateQueries({ queryKey: ["realtime-kpis"] });
-        queryClient.invalidateQueries({ queryKey: ["realtime-feed"] });
+        recarregarKpisAgrupado();
+        recarregarFeedAgrupado();
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "lotes" }, () => {
-        queryClient.invalidateQueries({ queryKey: ["realtime-kpis"] });
+        recarregarKpisAgrupado();
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "notificacoes" }, () => {
-        queryClient.invalidateQueries({ queryKey: ["realtime-feed"] });
+        recarregarFeedAgrupado();
       })
       .subscribe((status) => {
         setIsConnected(status === "SUBSCRIBED");
       });
 
+    // Fallback para quando nenhum evento chega: recarrega a cada 30 s, mas nao com a aba em
+    // segundo plano (tela de WMS fica aberta o dia inteiro).
     const interval = setInterval(() => {
+      if (document.hidden) return;
       queryClient.invalidateQueries({ queryKey: ["realtime-kpis"] });
       setLastUpdate(new Date());
     }, 30000);
 
     return () => {
+      if (timerKpis) clearTimeout(timerKpis);
+      if (timerFeed) clearTimeout(timerFeed);
       supabase.removeChannel(channel);
       clearInterval(interval);
     };

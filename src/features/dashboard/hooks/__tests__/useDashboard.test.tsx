@@ -14,7 +14,14 @@ const gteCalls = vi.hoisted(() => [] as GteCall[]);
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: vi.fn((table: string) => {
-      const result = { data: [], count: 10, error: null };
+      const dataPorTabela: Record<string, unknown[]> = {
+        rastreamento_historico: [
+          { data_evento: new Date().toISOString(), tipo_evento: "recebimento_nf", quantidade: 4 },
+          { data_evento: new Date().toISOString(), tipo_evento: "saida_transporte", quantidade: 2 },
+          { data_evento: new Date().toISOString(), tipo_evento: "triagem", quantidade: 99 },
+        ],
+      };
+      const result = { data: dataPorTabela[table] ?? [], count: 10, error: null };
       const builder: Record<string, unknown> = {};
       const self = () => builder;
       builder.select = vi.fn(self);
@@ -22,6 +29,7 @@ vi.mock("@/integrations/supabase/client", () => ({
       builder.is = vi.fn(self);
       builder.order = vi.fn(self);
       builder.limit = vi.fn(self);
+      builder.in = vi.fn(self);
       builder.gte = vi.fn((column: string, value: string) => {
         gteCalls.push({ table, column, value });
         return builder;
@@ -75,6 +83,22 @@ describe("useDashboard hook", () => {
     expect(result.current.kpis).toBeDefined();
     expect(result.current.ocupacaoPP).toBeInstanceOf(Array);
     expect(result.current.movimentacoes7dias).toBeInstanceOf(Array);
+  });
+
+  it("monta a serie de 7 dias com os eventos reais de rastreamento (F194)", async () => {
+    const { result } = renderHook(() => useDashboard(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    const tabelas = vi.mocked(supabase.from).mock.calls.map(([tabela]) => tabela);
+    // `metricas_dashboard` nao tem escritor em nenhum codigo do sistema: a serie ficava zerada.
+    expect(tabelas).not.toContain("metricas_dashboard");
+    expect(tabelas).toContain("rastreamento_historico");
+
+    const serie = result.current.movimentacoes7dias;
+    expect(serie).toHaveLength(7);
+    // Hoje: 4 entradas (`recebimento_nf`) e 2 saidas (`saida_transporte`); o evento de outro
+    // tipo (`triagem`, 99) nao entra em nenhuma das duas somas.
+    expect(serie[6]).toMatchObject({ entradas: 4, saidas: 2 });
   });
 
   it("filtra entradas, saidas e triagens pelo inicio do dia local", async () => {

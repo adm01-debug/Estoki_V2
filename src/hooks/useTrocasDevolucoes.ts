@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { slaDoRegistro } from "@/lib/slaTrocas";
 import type { TablesUpdate } from "@/integrations/supabase/types";
 
 export type TipoRegistro = "troca" | "devolucao";
@@ -343,6 +344,7 @@ export function useTrocasDevolucoes() {
       devolucoes,
       abertos,
       emAnalise,
+      vencidos: registros.filter((r) => slaDoRegistro(r).vencido).length,
       finalizados,
       valorTotal,
       creditosGerados,
