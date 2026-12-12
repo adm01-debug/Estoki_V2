@@ -2453,7 +2453,7 @@ export type Database = {
             foreignKeyName: "inventory_lots_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
-            referencedRelation: "products"
+            referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
           {
@@ -3836,97 +3836,6 @@ export type Database = {
           },
         ]
       }
-      products: {
-        Row: {
-          active: boolean
-          avg_daily_sales: number
-          category: string | null
-          created_at: string | null
-          current_stock: number
-          erp_product_id: string | null
-          external_ref: string | null
-          id: string
-          min_order_qty: number
-          min_stock: number
-          ml_item_id: string | null
-          name: string
-          quality_status: string | null
-          reorder_point: number
-          reorder_quantity: number
-          safety_stock: number
-          sku: string
-          stock_quantity: number | null
-          supplier_id: string | null
-          tenant_id: string
-          totvs_product_id: string | null
-          updated_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          active?: boolean
-          avg_daily_sales?: number
-          category?: string | null
-          created_at?: string | null
-          current_stock?: number
-          erp_product_id?: string | null
-          external_ref?: string | null
-          id?: string
-          min_order_qty?: number
-          min_stock?: number
-          ml_item_id?: string | null
-          name: string
-          quality_status?: string | null
-          reorder_point?: number
-          reorder_quantity?: number
-          safety_stock?: number
-          sku: string
-          stock_quantity?: number | null
-          supplier_id?: string | null
-          tenant_id?: string
-          totvs_product_id?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          active?: boolean
-          avg_daily_sales?: number
-          category?: string | null
-          created_at?: string | null
-          current_stock?: number
-          erp_product_id?: string | null
-          external_ref?: string | null
-          id?: string
-          min_order_qty?: number
-          min_stock?: number
-          ml_item_id?: string | null
-          name?: string
-          quality_status?: string | null
-          reorder_point?: number
-          reorder_quantity?: number
-          safety_stock?: number
-          sku?: string
-          stock_quantity?: number | null
-          supplier_id?: string | null
-          tenant_id?: string
-          totvs_product_id?: string | null
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "fk_products_supplier"
-            columns: ["supplier_id"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "products_tenant_id_fkey"
-            columns: ["tenant_id"]
-            isOneToOne: false
-            referencedRelation: "tenants"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       produtos: {
         Row: {
           ativo: boolean
@@ -3939,11 +3848,13 @@ export type Database = {
           fornecedor_principal: string | null
           giro_mensal: number | null
           id: string
+          ml_item_id: string | null
           nome: string
           peso_unitario: number | null
           ponto_pedido: number | null
           sku: string
           tenant_id: string
+          totvs_product_id: string | null
           unidade: string | null
           updated_at: string
           volume_unitario: number | null
@@ -3960,11 +3871,13 @@ export type Database = {
           fornecedor_principal?: string | null
           giro_mensal?: number | null
           id?: string
+          ml_item_id?: string | null
           nome: string
           peso_unitario?: number | null
           ponto_pedido?: number | null
           sku: string
           tenant_id?: string
+          totvs_product_id?: string | null
           unidade?: string | null
           updated_at?: string
           volume_unitario?: number | null
@@ -3980,11 +3893,13 @@ export type Database = {
           fornecedor_principal?: string | null
           giro_mensal?: number | null
           id?: string
+          ml_item_id?: string | null
           nome?: string
           peso_unitario?: number | null
           ponto_pedido?: number | null
           sku?: string
           tenant_id?: string
+          totvs_product_id?: string | null
           unidade?: string | null
           updated_at?: string
           volume_unitario?: number | null
@@ -4392,7 +4307,7 @@ export type Database = {
             foreignKeyName: "receiving_items_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
-            referencedRelation: "products"
+            referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
           {
@@ -4713,6 +4628,13 @@ export type Database = {
           tenant_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "reorder_suggestions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "reorder_suggestions_tenant_id_fkey"
             columns: ["tenant_id"]
