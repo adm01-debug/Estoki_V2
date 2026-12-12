@@ -379,7 +379,7 @@ marcado.
 - [x] 110 — Criar TenantProvider com seletor de tenant consumindo useUserTenants — onda 1 — Alta
 - [x] 111 — Parametrizar o tenant do cadastro em vez de prender todo usuario novo ao tenant default — onda 1 — Alta
 - [x] 112 — Exigir papel nas demais rotas autenticadas sem guard, preservando perfil, ajuda e notificacoes — onda 1 — Alta
-- [ ] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta
+- [x] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — `20261214015000_SEC113_ajustes_solicitante_ve_proprio.sql`: policy "Solicitante ve o proprio ajuste" FOR SELECT TO authenticated USING (auth.uid() = operador_id), PERMISSIVE (soma por OR, amplia a visao do operador sem reduzir a de admin/supervisor) e sob a RESTRICTIVE tenant_isolation. Prova em banco de replay com JWT de operador: ANTES 0 linhas visiveis, DEPOIS 1 (a propria) e 0 do outro operador do mesmo tenant. A tela /ajustes ja esconde aprovar/rejeitar do operador (AjustesEstoque.tsx:459 condiciona a isAdmin), entao nada de UI precisa mudar. — onda 1 — Alta
 - [x] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
 - [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
 - [ ] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta
