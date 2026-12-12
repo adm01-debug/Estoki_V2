@@ -1,9 +1,10 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Building2, Calendar, FileText, AlertTriangle } from "lucide-react";
+import { Building2, Calendar, Clock, FileText, AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { StatusBadge, TipoBadge, WorkflowProgress, UIStatus } from "@/components/trocas";
 import { TrocaDevolucao, StatusRegistro, MotivoTD } from "@/hooks/useTrocasDevolucoes";
+import { SLA_DIAS_RESOLUCAO, slaDoRegistro } from "@/lib/slaTrocas";
 
 export const motivoLabels: Record<MotivoTD, string> = {
   defeito: "Defeito de fabricação",
@@ -49,6 +50,7 @@ interface RegistroCardProps {
 
 export function RegistroCard({ registro, onView }: RegistroCardProps) {
   const uiStatus = mapStatusToUI(registro.status);
+  const sla = slaDoRegistro(registro);
 
   return (
     <Card className="cursor-pointer transition-colors hover:border-primary/50" onClick={onView}>
@@ -89,6 +91,21 @@ export function RegistroCard({ registro, onView }: RegistroCardProps) {
             <span>{format(new Date(registro.data_abertura), "dd/MM/yyyy", { locale: ptBR })}</span>
           </div>
         </div>
+
+        {/* F144: sem prazo, o registro envelhecia sem nenhum sinal na tela. */}
+        {sla.vencido ? (
+          <p className="mb-3 flex items-center gap-1.5 text-xs font-medium text-destructive">
+            <Clock className="h-3.5 w-3.5" />
+            Fora do SLA há {sla.dias} dias (prazo de {SLA_DIAS_RESOLUCAO})
+          </p>
+        ) : (
+          !["finalizado", "recusado"].includes(registro.status) && (
+            <p className="mb-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Clock className="h-3.5 w-3.5" />
+              {sla.dias === 0 ? "Aberto hoje" : `${sla.dias} dias em aberto`}
+            </p>
+          )
+        )}
 
         <WorkflowProgress status={uiStatus} />
       </CardContent>

@@ -7,7 +7,7 @@
 > Método: cada achado foi relido no código atual (`arquivo:linha` na coluna de evidência). O que não foi
 > relido nesta rodada está marcado como **NÃO VERIFICADO** — não é "resolvido" por omissão.
 >
-> Resultado: **47 resolvidos**, **7 parciais**, **1 aberto com evidência** e **3 não verificados** — soma 58, que é
+> Resultado: **48 resolvidos**, **7 parciais**, **1 aberto com evidência** e **2 não verificados** — soma 58, que é
 > o número de Altas em `09`. Nenhum achado foi descartado.
 
 ## Resolvidos (evidência no código atual)
@@ -64,6 +64,8 @@
 | F026 | Conferência grava o saldo na posição de destino (upsert com a chave composta correta) | `src/features/receiving/pages/ConferenciaRecebimento.tsx:398-416` |
 | F239 | Importação em lote: uma consulta de SKU e um INSERT por arquivo, com fallback linha a linha só quando o lote falha | `src/components/ImportExport/ImportSection.tsx:41-155`, teste em `src/components/ImportExport/__tests__/ImportSection.lote.test.tsx` |
 
+| F144 | Card mostra dias em aberto e avisa 'Fora do SLA' depois de 5 dias; dashboard de trocas ganhou o KPI de vencidos (calculado de `data_abertura`, sem coluna nova) | `src/lib/slaTrocas.ts`, `src/components/trocas/RegistroCard.tsx:96-110`, `src/components/trocas/TrocasKPIs.tsx` |
+
 ## Parciais
 
 | ID | O que já foi feito | O que falta | Evidência |
@@ -84,8 +86,8 @@
 
 ## Abertos não verificados nesta rodada
 
-F144 (SLA de trocas), F175 (funções sem chamador) e F198 (`warehouse_id` no dashboard). Continuam listados
-como Alta em `09` até alguém reler a evidência.
+F175 (funções sem chamador) e F198 (`warehouse_id` no dashboard). Continuam listados como Alta em `09` até
+alguém reler a evidência.
 
 ## Como usar esta lista
 
