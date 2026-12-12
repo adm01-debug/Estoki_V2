@@ -356,7 +356,7 @@ marcado.
 - [x] 087 — Criar _shared/auth.ts com requireUser e requireRole para Edge Functions — onda 1 — Alta
 - [x] 088 — Exigir papel admin nas acoes query_telemetry e cleanup_telemetry do external-db-bridge — onda 1 — Alta
 - [x] 089 — Exigir JWT e rate limit por usuario em scanner-ocr e ai-assistant — onda 1 — Alta
-- [ ] 090 — Restringir a leitura de integration_logs a admin e revogar o GRANT de authenticated — onda 1 — Alta
+- [x] 090 — Restringir a leitura de integration_logs a admin e revogar o GRANT de authenticated — onda 1 — Alta — resolvido: PR #945 troca a leitura aberta por `integration_logs_read_admin` (has_role admin) e revoga SELECT de `anon`. Medido: operador le 0, admin le 1, anon `permission denied`.
 - [ ] 091 — Levantar e registrar o estado real de tenant_id, warehouse_id e policies em producao — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: seção de 02/12/2026 em ESTADO_ATUAL.md com 96 tabelas, 0 sem RLS, 323 policies, 85 funções, Postgres 17.11, 6 crons ativos e nenhuma policy permissiva para `anon`. Falta: contagem de `tenant_id`/`warehouse_id` e da policy `tenant_isolation` — exige `information_schema`/`pg_policies` e esta sessão não teve o MCP `supabase-estoki`
 - [ ] 092 — Restringir UPDATE e DELETE das 10 tabelas operacionais a admin e supervisor — onda 1 — Alta
 - [ ] 093 — Restringir a leitura da tabela clientes a admin e supervisor — onda 1 — Alta
