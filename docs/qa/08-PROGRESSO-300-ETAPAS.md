@@ -506,7 +506,7 @@ marcado.
 - [x] 231 — Validar com Zod o payload de criação de romaneio no shippingService — onda 3 — Media
 - [x] 232 — Aplicar o mesmo Zod em qualityService.update e receivingService.createRecebimento — onda 3 — Media
 - [ ] 233 — Entregar o cadastro de itens do romaneio ponta a ponta — onda 3 — Media
-- [ ] 234 — Impedir o mesmo lote em dois romaneios ativos com índice único parcial — onda 3 — Media
+- [x] 234 — Impedir o mesmo lote em dois romaneios ativos com índice único parcial — onda 3 — Media — `trg_romaneio_item_lote_exclusivo` em `20261214032000`: lote em dois romaneios ativos (`rascunho`/`confirmado`/`em_transito`) passa a ser recusado; repetido no mesmo romaneio e destino encerrado continuam liberados
 - [x] 235 — Corrigir coluna e checagem de erro na persistencia do carrier-track — onda 3 — Media — verificado: `supabase/functions/carrier-track/index.ts:65-85` usa `current_status` (nao `status`); erros tratados em `persistenciaErro` (nao engolidos).
 - [x] 236 — Exigir Authorization no carrier-track e usar client do usuario no update — onda 3 — Media — verificado: `exigirSessao` na linha 12 rejeita sem sessao; `createClient(..., { global: { headers: { Authorization: req.headers.get("Authorization")! } } })` na linha 45 usa client do usuario.
 - [x] 237 — Implementar cancelamento de romaneio com guarda de transicao nas duas telas — onda 3 — Media — verificado: `shippingService.ts:352-390` tem `cancelarRomaneio` com guard `.eq("status", atual.status)` impedindo corrida; recusa `entregue/cancelado`; `Romaneios.tsx:170` chama via `useCancelarRomaneio`.
@@ -514,7 +514,7 @@ marcado.
 - [x] 239 — Derivar status do item de romaneio do ultimo comprovante de entrega — onda 3 — Media
 - [x] 240 — Substituir o stub de registrarEntrega pela chamada real ao shippingService — onda 3 — Media
 - [x] 241 — Adicionar cadastro de itens (paradas) no romaneio — onda 3 — Media
-- [ ] 242 — Criar indice unico parcial de lote em romaneio_itens — onda 3 — Media
+- [x] 242 — Criar indice unico parcial de lote em romaneio_itens — onda 3 — Media — mesma entrega da 234 (`20261214032000`): indice parcial nao alcanca `romaneios.status`, entao a exclusividade do lote virou trigger BEFORE INSERT/UPDATE com advisory lock por lote
 - [x] 243 — Remover botao Pausar e badge pausado do ciclo de inventario — onda 3 — Media
 - [x] 244 — Aplicar canTransition e preservar data_inicio nos updates de ciclo — onda 3 — Media — PR #556: canTransition("ciclo") em iniciarCiclo/finalizarCiclo, filtro .eq("status", ...) no UPDATE e data_inicio preservada quando ja preenchida; 4/4 testes em useInventarioCiclico.transicoes.test.ts
 - [x] 245 — Remover a aba Configuracoes do inventario ciclico — onda 3 — Media — OBSOLETO: etapa 167 tornou a aba funcional (`InventarioConfigTab.tsx` completo com salvar/validar); remover deixou de fazer sentido conforme `docs/estado/auditoria-planejado-vs-implementado-261205/A2-plano300-ondas2a8.md`.
