@@ -193,7 +193,8 @@ export function RomaneioDetalhesDialog({
                               )}
                             </Button>
                           ) : (
-                            romaneio.status === "em_transito" && itemStatus === "pendente" && (
+                            romaneio.status === "em_transito" &&
+                            itemStatus === "pendente" && (
                               <div className="flex gap-1">
                                 <Button
                                   size="sm"
@@ -231,7 +232,7 @@ export function RomaneioDetalhesDialog({
           {isRascunho && onAdicionarItem && (
             <div className="space-y-3">
               {mostrarFormulario ? (
-                <div className="rounded-lg border p-4 space-y-3">
+                <div className="space-y-3 rounded-lg border p-4">
                   <p className="text-sm font-medium">Novo item</p>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1">
@@ -315,7 +316,7 @@ export function RomaneioDetalhesDialog({
                       />
                     </div>
                   </div>
-                  <div className="flex gap-2 justify-end">
+                  <div className="flex justify-end gap-2">
                     <Button
                       variant="outline"
                       size="sm"

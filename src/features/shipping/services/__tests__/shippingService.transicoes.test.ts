@@ -6,6 +6,7 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "user-1" } }, error: null }) },
     from: vi.fn(),
+    rpc: vi.fn().mockResolvedValue({ error: null }),
   },
 }));
 
@@ -13,7 +14,11 @@ vi.mock("@/integrations/supabase/client", () => ({
 function romaneioAtual(status: string, updates: unknown[] = []) {
   return {
     select: () => ({
-      eq: () => ({ single: () => Promise.resolve({ data: { status }, error: null }) }),
+      eq: () => ({
+        single: () => Promise.resolve({ data: { status }, error: null }),
+        // atualizarStatus("em_transito") busca romaneio_itens com .not("lote_id","is",null)
+        not: () => Promise.resolve({ data: [], error: null }),
+      }),
     }),
     update: (payload: unknown) => {
       updates.push(payload);

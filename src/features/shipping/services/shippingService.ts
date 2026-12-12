@@ -334,7 +334,9 @@ export const shippingService = {
             p_operador_id: operadorId,
             p_tipo_evento: "saida_transporte",
             p_descricao: `Despacho romaneio #${id}`,
-          });
+            // types.ts gerado declara os uuid como obrigatórios, mas a RPC aceita null
+            // (mesmo cast usado em movimentacaoService.registrar).
+          } as any);
 
           if (moveErr) {
             logger.error("Erro ao baixar estoque do item do romaneio", moveErr, {
@@ -448,7 +450,10 @@ export const shippingService = {
 
     await sincronizarEntregasRealizadas(romaneioId);
   },
-  async adicionarItemRomaneio(romaneioId: string, item: RomaneioItemInput): Promise<RomaneioItemRow> {
+  async adicionarItemRomaneio(
+    romaneioId: string,
+    item: RomaneioItemInput
+  ): Promise<RomaneioItemRow> {
     RomaneioItemInputSchema.parse(item);
 
     const { data: rom, error: fetchErr } = await supabase
@@ -492,9 +497,7 @@ export const shippingService = {
       .update({
         total_entregas: (rom.total_entregas ?? 0) + 1,
         total_volumes: (rom.total_volumes ?? 0) + (item.quantidade || 0),
-        total_peso_kg: parseFloat(
-          ((rom.total_peso_kg ?? 0) + (item.peso_kg || 0)).toFixed(3)
-        ),
+        total_peso_kg: parseFloat(((rom.total_peso_kg ?? 0) + (item.peso_kg || 0)).toFixed(3)),
       })
       .eq("id", romaneioId);
 
@@ -542,6 +545,4 @@ export const shippingService = {
         .eq("id", romaneioId);
     }
   },
-
-
 };
