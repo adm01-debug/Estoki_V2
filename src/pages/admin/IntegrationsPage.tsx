@@ -158,6 +158,11 @@ export default function IntegrationsPage() {
           Conecte o Estoki a ERPs (SAP / TOTVS) e marketplaces (Amazon, Mercado Livre, iFood,
           Rappi). Preencha os dados da API e clique em <strong>Testar conexão</strong>.
         </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Esta tela <strong>testa</strong> a conexão; ela não salva credencial. Os dados digitados
+          vivem só nesta aba e somem ao recarregar. As credenciais de produção ficam nos secrets das
+          edge functions (painel do Supabase), não aqui.
+        </p>
       </div>
 
       <CatalogoMestreCard />
@@ -180,7 +185,7 @@ export default function IntegrationsPage() {
                       : res?.ok === false
                         ? "Falha"
                         : res?.ok
-                          ? "Ativo"
+                          ? "Testado agora"
                           : "Não testado"}
                   </Badge>
                 </div>
