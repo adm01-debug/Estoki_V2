@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
+const MAX_EVENTOS = 200;
 
 export default function SimulationPage() {
   const { t } = useTranslation();
@@ -23,7 +24,7 @@ export default function SimulationPage() {
   const [loading, setLoading] = useState(false);
   const [report, setReport] = useState<any>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const plannedTotal = Math.min(Math.max(count, 1), 2000);
+  const plannedTotal = Math.min(Math.max(count, 1), MAX_EVENTOS);
 
   const runSimulation = async () => {
     setLoading(true);
@@ -173,10 +174,10 @@ export default function SimulationPage() {
                   value={count}
                   onChange={(e) => setCount(parseInt(e.target.value))}
                   min={1}
-                  max={2000}
+                  max={MAX_EVENTOS}
                 />
                 <p className="text-[10px] text-muted-foreground">
-                  Recomendado para stress-test: {">"} 500 eventos.
+                  Teto de {MAX_EVENTOS} eventos por rodada, para não estourar o rate limit do gateway.
                 </p>
               </div>
               <Button
