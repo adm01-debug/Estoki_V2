@@ -379,7 +379,7 @@ marcado.
 - [x] 110 — Criar TenantProvider com seletor de tenant consumindo useUserTenants — onda 1 — Alta
 - [x] 111 — Parametrizar o tenant do cadastro em vez de prender todo usuario novo ao tenant default — onda 1 — Alta
 - [x] 112 — Exigir papel nas demais rotas autenticadas sem guard, preservando perfil, ajuda e notificacoes — onda 1 — Alta
-- [ ] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta
+- [x] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta — verificado no replay (14/12/2026): policy `Solicitante ve o proprio ajuste` (migration 20261214036000); com 2 ajustes de operadores distintos, o solicitante ve 1 linha (a propria) e 0 sem a policy, o outro operador ve 1, e o admin continua vendo as 2. A prova expos que `audit_sensitive_row_change` quebrava todo INSERT/UPDATE/DELETE em ajustes_estoque e orders (`column "user_email" of relation "audit_log" does not exist` e `cannot cast type ajustes_estoque to jsonb`) — corrigido em 20261214037000.
 - [x] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
 - [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
 - [ ] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta
