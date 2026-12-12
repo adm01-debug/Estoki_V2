@@ -1,14 +1,27 @@
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import type { Produto, ProdutoInsert, ProdutoUpdate, ProdutoComEstoque } from "@/types/product";
 
 export const productService = {
-  async getAll(options?: { page?: number; pageSize?: number; search?: string; curva?: string }) {
-    const { page = 1, pageSize = 100, search, curva } = options || {};
+  async getAll(options?: {
+    page?: number;
+    pageSize?: number;
+    search?: string;
+    curva?: string;
+    incluirInativos?: boolean;
+  }) {
+    const { page = 1, pageSize = 100, search, curva, incluirInativos = false } = options || {};
     const from = (page - 1) * pageSize;
     const to = from + pageSize - 1;
 
     let query = supabase.from("produtos").select("*", { count: "exact" }).order("nome");
+
+    // Produto inativado sai do catalogo, mas continua existindo para nao quebrar lotes,
+    // movimentos e rastreamento que apontam para ele.
+    if (!incluirInativos) {
+      query = query.eq("ativo", true);
+    }
 
     const termo = (search || "").trim();
     if (termo) {
@@ -37,7 +50,10 @@ export const productService = {
   async contarPorCurva() {
     const curvas = ["A", "B", "C"] as const;
     const contar = async (curva?: string) => {
-      let query = supabase.from("produtos").select("id", { count: "exact", head: true });
+      let query = supabase
+        .from("produtos")
+        .select("id", { count: "exact", head: true })
+        .eq("ativo", true);
       if (curva) query = query.eq("curva_abc", curva);
       const { count, error } = await query;
       if (error) {
@@ -106,6 +122,29 @@ export const productService = {
       throw error;
     }
     return data as Produto[];
+  },
+
+  // Inativacao logica (etapa 119): antes daqui saia um `.delete()` fisico, que apagava o produto
+  // e deixava lotes/movimentos/rastreamento sem referencia. DELETE de produto agora e so de admin,
+  // pela policy `produtos_delete_admin`, e nao tem botao na UI.
+  async inativar(id: string) {
+    const resultado = await supabase
+      .from("produtos")
+      .update({ ativo: false })
+      .eq("id", id)
+      .select("id");
+    exigirLinhaAfetada(resultado, "inativar o produto");
+    return resultado.data?.[0] as { id: string };
+  },
+
+  async reativar(id: string) {
+    const resultado = await supabase
+      .from("produtos")
+      .update({ ativo: true })
+      .eq("id", id)
+      .select("id");
+    exigirLinhaAfetada(resultado, "reativar o produto");
+    return resultado.data?.[0] as { id: string };
   },
 
   async getHistory(produtoId: string) {

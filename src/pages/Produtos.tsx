@@ -49,6 +49,8 @@ export default function ProdutosPage() {
     () => searchParams.get("curva") ?? "todos"
   );
   const [page, setPage] = useState(1);
+  // Inativados saem do catalogo; o toggle deixa o admin/supervisor ver e reativar.
+  const [mostrarInativos, setMostrarInativos] = useState(false);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [selectedProduto, setSelectedProduto] = useState<Produto | null>(null);
   const [editingProduto, setEditingProduto] = useState<Produto | null>(null);
@@ -72,12 +74,15 @@ export default function ProdutosPage() {
     refetch,
     createProduto,
     updateProduto,
+    inativarProduto,
+    reativarProduto,
     stats,
   } = useProdutos({
     page,
     pageSize: PAGE_SIZE,
     search: debouncedSearch,
     curva: curvaFilter,
+    incluirInativos: mostrarInativos,
   });
 
   useEffect(() => {
@@ -269,6 +274,21 @@ export default function ProdutosPage() {
                   <SelectItem value="C">Curva C</SelectItem>
                 </SelectContent>
               </Select>
+              {podeEscrever && (
+                <Button
+                  size="sm"
+                  variant={mostrarInativos ? "default" : "outline"}
+                  className="gap-2"
+                  onClick={() => {
+                    setMostrarInativos((atual) => !atual);
+                    setPage(1);
+                  }}
+                  aria-pressed={mostrarInativos}
+                  data-testid="produtos-toggle-inativos"
+                >
+                  {mostrarInativos ? "Ocultar inativos" : "Mostrar inativos"}
+                </Button>
+              )}
               <SavedFiltersDropdown
                 entityType="produtos"
                 currentFilters={filtrosAtuais}
@@ -348,6 +368,25 @@ export default function ProdutosPage() {
                 }
               : undefined
           }
+          onInativar={
+            podeEscrever
+              ? (produto) => {
+                  inativarProduto.mutate(produto.id, {
+                    onSuccess: () => setSelectedProduto(null),
+                  });
+                }
+              : undefined
+          }
+          onReativar={
+            podeEscrever
+              ? (produto) => {
+                  reativarProduto.mutate(produto.id, {
+                    onSuccess: () => setSelectedProduto(null),
+                  });
+                }
+              : undefined
+          }
+          alternandoStatus={inativarProduto.isPending || reativarProduto.isPending}
         />
       </AppLayout>
     </>

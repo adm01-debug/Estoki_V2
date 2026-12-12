@@ -12,6 +12,7 @@ export interface UseProdutosOptions {
   pageSize?: number;
   search?: string;
   curva?: string;
+  incluirInativos?: boolean;
 }
 
 export const useProdutos = (options?: UseProdutosOptions) => {
@@ -19,6 +20,7 @@ export const useProdutos = (options?: UseProdutosOptions) => {
   const pageSize = options?.pageSize ?? 100;
   const search = options?.search ?? "";
   const curva = options?.curva ?? "todos";
+  const incluirInativos = options?.incluirInativos ?? false;
   const queryClient = useQueryClient();
   const { log } = useAuditLog();
   const subscriptionRef = useRef<any>(null);
@@ -53,8 +55,8 @@ export const useProdutos = (options?: UseProdutosOptions) => {
     error,
     refetch,
   } = useQuery({
-    queryKey: ["produtos", "lista", { page, pageSize, search, curva }],
-    queryFn: () => productService.getAll({ page, pageSize, search, curva }),
+    queryKey: ["produtos", "lista", { page, pageSize, search, curva, incluirInativos }],
+    queryFn: () => productService.getAll({ page, pageSize, search, curva, incluirInativos }),
   });
 
   const { data: contagem } = useQuery({
@@ -112,6 +114,30 @@ export const useProdutos = (options?: UseProdutosOptions) => {
     },
   });
 
+  const inativarProduto = useMutation({
+    mutationFn: productService.inativar,
+    onSuccess: (_data, id) => {
+      queryClient.invalidateQueries({ queryKey: ["produtos"] });
+      toast.success("Produto inativado!");
+      log.custom("update", "produtos", { detalhes: `Produto ${id} inativado`, id });
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Erro ao inativar produto");
+    },
+  });
+
+  const reativarProduto = useMutation({
+    mutationFn: productService.reativar,
+    onSuccess: (_data, id) => {
+      queryClient.invalidateQueries({ queryKey: ["produtos"] });
+      toast.success("Produto reativado!");
+      log.custom("update", "produtos", { detalhes: `Produto ${id} reativado`, id });
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Erro ao reativar produto");
+    },
+  });
+
   const stats = useMemo(
     () => ({
       total: contagem?.total ?? 0,
@@ -134,6 +160,8 @@ export const useProdutos = (options?: UseProdutosOptions) => {
     createProduto,
     updateProduto,
     bulkCreateProdutos,
+    inativarProduto,
+    reativarProduto,
     stats,
   };
 };

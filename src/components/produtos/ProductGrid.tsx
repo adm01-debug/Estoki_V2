@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 import { Package, Eye } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -72,6 +73,7 @@ export const ProductGrid = memo(({ produtos, loading, onSelect, getCurvaBadge }:
                   <div className="mb-1 flex items-center gap-2">
                     <p className="truncate font-semibold">{produto.nome}</p>
                     {getCurvaBadge(produto.curva_abc)}
+                    {!produto.ativo && <Badge variant="secondary">Inativo</Badge>}
                   </div>
                   <div className="flex gap-4 text-sm text-muted-foreground">
                     <span>SKU: {produto.sku}</span>
