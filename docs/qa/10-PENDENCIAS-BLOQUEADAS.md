@@ -40,3 +40,11 @@ todas exigem ler o estado real antes de escrever qualquer linha.
   disponíveis no plano atual; sem upgrade elas não sobem.
 - **`RESEND_API_KEY`** — os relatórios agendados por e-mail respondem "serviço indisponível" porque a
   credencial não existe como secret.
+- **As 9 Edge Functions de autenticação própria (`auth-login`, `auth-register`, `auth-logout`,
+  `auth-refresh-token`, `auth-reset-password`, `auth-change-password`, `auth-verify-email`,
+  `auth-2fa-setup`, `auth-2fa-verify`) — `nao estao implantadas` e `nenhuma e chamada pelo app`
+  (medicao de 2026-12-12: 93 publicadas no projeto, nenhuma dessas; zero referencias em `src/`).
+  O app autentica pelo GoTrue (`supabase.auth.*`). O gerador
+  `scripts/edge-functions/medir-decisoes.mjs` passou a marca-las como `removido`; **o codigo NAO foi
+  apagado** — apagar 9 funcoes de autenticacao de outro agente e decisao sua, nao de um gerador.
+  Enquanto nao houver decisao, elas ficam no repo como dívida documentada.
