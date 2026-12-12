@@ -465,9 +465,6 @@ export default function RomaneiosPage() {
                   </p>
                   <div className="flex items-baseline gap-2">
                     <p className={`text-2xl font-black ${s.color}`}>{s.value}</p>
-                    {s.trend && (
-                      <span className="text-[10px] font-bold text-green-500">{s.trend}</span>
-                    )}
                   </div>
                 </div>
               </CardContent>
