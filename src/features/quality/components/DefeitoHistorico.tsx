@@ -62,7 +62,8 @@ export function derivaHistoricoDefeitos(
       t.resultado === "reprovado" ||
       t.resultado === "parcial" ||
       t.resultado === "conserto" ||
-      t.resultado === "ressalva";
+      t.resultado === "ressalva" ||
+      t.resultado === "aprovado_parcial";
     if (!falhou) continue;
 
     const obs = (t.observacoes || "").toLowerCase();

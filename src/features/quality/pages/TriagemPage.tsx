@@ -226,7 +226,10 @@ export default function TriagemPage() {
     const aprovados = (items as any[]).filter((i) => i.resultado === "aprovado").length;
     const reprovados = (items as any[]).filter((i) => i.resultado === "reprovado").length;
     const retidosConserto = (items as any[]).filter(
-      (i) => i.resultado === "ressalva" || i.resultado === "triagem_conferencia"
+      (i) =>
+        i.resultado === "ressalva" ||
+        i.resultado === "aprovado_parcial" ||
+        i.resultado === "triagem_conferencia"
     ).length;
     const emGravacao = (items as any[]).filter((i) => i.status_producao === "em_gravacao").length;
     const emManuseio = (items as any[]).filter((i) => i.status_producao === "em_manuseio").length;

@@ -60,7 +60,10 @@ export const TriagemCharts = memo(function TriagemCharts({
         {
           name: "Ressalvas/Conserto",
           value: items.filter(
-            (i) => i.resultado === "ressalva" || i.resultado === "conferido_ressalva"
+            (i) =>
+              i.resultado === "ressalva" ||
+              i.resultado === "aprovado_parcial" ||
+              i.resultado === "conferido_ressalva"
           ).length,
           color: "hsl(var(--warning))",
         },
