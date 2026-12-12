@@ -173,6 +173,12 @@ leitura) e leia `inventario/estado/banco.json` na branch `automation/inventario-
    corpo / 145 com Zod / 0 faltando**. Os arquivos versionados foram regenerados junto desta medição,
    mas envelhecem a cada PR: rode.
 
+**Papel se controla por POLICY, não por GRANT** (etapa 260). Neste repositório a autorização vive nas
+policies com has_role() por tenant; o GRANT só transporta o verbo até a policy. Migration que cria
+policy de escrita precisa do GRANT do verbo correspondente a uthenticated — sem ele a policy é
+inalcançável e a tela falha com 403 mesmo para admin. Nunca escreva GRANT ALL (inclui TRUNCATE e
+REFERENCES) e nunca conceda nada a non nessas tabelas.
+
 ## Armadilhas (verificadas no código)
 
 1. **Credencial de produção em claro no repo:** `scripts/apply_rls_helper.cjs:18` tem a connection string
