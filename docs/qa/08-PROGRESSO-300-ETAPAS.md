@@ -538,7 +538,7 @@ marcado.
 - [ ] 263 — Restringir a admin e supervisor o UPDATE de trocas_devolucoes e declarar WITH CHECK — onda 3 — Media
 - [ ] 264 — Corrigir o UPDATE irrestrito de recebimentos e triagens com guarda de existência da tabela — onda 3 — Media
 - [x] 265 — Fazer o rls-audit falhar em policy FOR UPDATE sem WITH CHECK, com baseline das existentes — onda 3 — Media — verificado: `scripts/rls-audit.mjs:10,115` detecta UPDATE/ALL sem WITH CHECK; baseline previne regressao.
-- [ ] 266 — Trocar o EXISTS inline em user_roles por has_role() nas 12 policies de cadastros — onda 3 — Media
+- [x] 266 — Trocar o EXISTS inline em user_roles por has_role() nas 12 policies de cadastros — onda 3 — Media — `20261214035000`: as 12 policies de `categorias`/`armazens`/`clientes`/`serial_numbers` passaram a usar `has_role()`, que filtra o tenant do papel. Medido: admin do tenant B escrevia categoria do tenant A (INSERT 0 1) antes da migration e recebe violacao de RLS depois; admin global (`tenant_id` NULL) segue podendo
 - [x] 267 — Apagar os quatro services que consultam tabelas inexistentes e sem consumidor — onda 3 — Baixa
 - [x] 268 — Remover de stockService a transferencia que consulta a tabela inexistente location_stock — onda 3 — Baixa
 - [x] 269 — Apagar os services mortos analyticsService, stockService e locationService — onda 3 — Baixa
