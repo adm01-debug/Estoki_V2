@@ -286,6 +286,24 @@ leitura) e leia `inventario/estado/banco.json` na branch `automation/inventario-
    usa `--local` (`package.json:39`) — o que significa que regenerar tipos a partir do script oficial lê o
    stack **local**, não a produção.
 
+### Chaves únicas entre tenants (decisão da etapa 220, 12/12/2026)
+
+O plano pedia decidir duas `UNIQUE` globais. Só uma precisa mudar de escopo, e a diferença é a
+**origem do número**:
+
+- **`purchase_orders.order_number` — por tenant** desde
+  `20261216170000_CONS_purchase_order_number_por_tenant.sql` (`UNIQUE (tenant_id, order_number)`). O
+  número é gerado pelo próprio servidor (`create-purchase-order`: `PO-<epoch>` ou `PO-<hash da
+  Idempotency-Key>`), não vem de sistema externo — repetir entre tenants é legítimo, e com o UNIQUE
+  global o segundo tenant levava "registro duplicado". O replay da Idempotency-Key agora procura por
+  `(tenant_id, order_number)`: ali o cliente é `service_role`, que **ignora RLS**, então sem o filtro o
+  retry de um tenant recebia o pedido de outro.
+- **`shipments.tracking_number` — continua global.** A credencial de transportadora é uma só para o
+  projeto (`hasCredentials`/`correiosTrack` leem secret de ambiente) e o webhook da transportadora não
+  traz tenant: `carrier-webhooks/index.ts:91` acha a remessa pelo número sozinho. Reescrever por tenant
+  faria o mesmo webhook atualizar mais de uma remessa de uma vez.
+
+
 ## RLS e guardas de banco
 
 | Script                              | O que faz                                                                                                                                                                                                    | Falha quando                                                                                                                                                                                                                                                 |
