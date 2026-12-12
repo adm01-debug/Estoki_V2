@@ -97,6 +97,18 @@ const ROUTES: string[] = [
   "/transportadoras",
   "/triador",
   "/triagem",
+  // F261: rotas derivadas do router pelo teste `src/routes/__tests__/rotas-smoke-completas.test.ts`.
+  // Ele falha quando o router declara rota estatica que esta lista nao cobre.
+  "/admin",
+  "/admin/acesso-ip",
+  "/admin/auditoria-critica",
+  "/admin/backups",
+  "/admin/cobrancas",
+  "/admin/webhook-events",
+  "/estoque/seguranca",
+  "/inspecoes-qualidade",
+  "/pedidos-compra",
+  "/qualidade",
 ];
 
 // Injeta sessao fake no localStorage antes de qualquer render do app (ProtectedRoute).
