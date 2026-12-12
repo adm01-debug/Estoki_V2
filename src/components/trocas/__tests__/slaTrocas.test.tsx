@@ -5,8 +5,7 @@ import { SLA_DIAS_RESOLUCAO, slaDoRegistro } from "@/lib/slaTrocas";
 import { RegistroCard } from "../RegistroCard";
 import type { TrocaDevolucao } from "@/hooks/useTrocasDevolucoes";
 
-const diasAtras = (dias: number) =>
-  new Date(Date.now() - dias * 86_400_000).toISOString();
+const diasAtras = (dias: number) => new Date(Date.now() - dias * 86_400_000).toISOString();
 
 const registro = (over: Partial<TrocaDevolucao> = {}): TrocaDevolucao =>
   ({

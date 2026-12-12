@@ -3,6 +3,7 @@
 > **STATUS 16/12/2026: documento histórico, não é fila de trabalho.** Remedido na `main` `025086f3`: das
 > 290 linhas de etapa abaixo, **285 citam arquivos que já existem** no repositório atual e as **5 restantes
 > foram conferidas uma a uma** — nenhuma é trabalho pendente de verdade:
+>
 > - `E-070` — os contratos existem agrupados por arquivo em `supabase/functions/_shared/` (`agv.ts`, `nfe.ts`,
 >   `erp.ts`, `forecast.ts`…), não em um diretório `contracts/`.
 > - `E-104` — `supabase/config.toml` existe (2.646 bytes, com os blocos `[functions.*]`).

@@ -229,4 +229,3 @@ Verificação em produção depois do deploy: `net.http_post` com `x-cron-secret
 ⚠️ **Pendente de aprovação do dono (regra 8):** os **933** alertas já gravados continuam na tabela e
 aparecem em `/alertas`. Limpar é deleção de dado em produção; o critério seguro é remover os alertas de
 `estoque_minimo` cujo produto não tem posição em `estoque_posicao` nem limiar > 0.
-

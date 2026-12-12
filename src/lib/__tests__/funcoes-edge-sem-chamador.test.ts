@@ -74,7 +74,12 @@ const REGISTRO: Entrada[] = JSON.parse(
 
 /** Codigo do app, sem o proprio teste: o teste cita os slugs por definicao. */
 const CODIGO_DO_APP = arquivos(join(RAIZ, "src"), [".ts", ".tsx"])
-  .filter((caminho) => !caminho.endsWith(ESTE_ARQUIVO) && !caminho.endsWith(".test.ts") && !caminho.endsWith(".test.tsx"))
+  .filter(
+    (caminho) =>
+      !caminho.endsWith(ESTE_ARQUIVO) &&
+      !caminho.endsWith(".test.ts") &&
+      !caminho.endsWith(".test.tsx")
+  )
   .map(ler)
   .join("\n");
 
