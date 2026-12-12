@@ -52,6 +52,7 @@ const montarHook = () =>
     createProduto: criarProduto,
     updateProduto: { isPending: false, mutateAsync: vi.fn() },
     bulkCreateProdutos: { isPending: false, mutateAsync: vi.fn() },
+    inativarProduto: { isPending: false, mutateAsync: vi.fn() },
   });
 
 const renderizar = () =>

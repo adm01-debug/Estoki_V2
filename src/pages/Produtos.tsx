@@ -28,6 +28,16 @@ import { BulkImportDialog } from "@/components/produtos/BulkImportDialog";
 import { useDebounce } from "@/hooks/useDebounce";
 import { type ProdutoFormData } from "@/components/produtos/produtoSchema";
 import { exportRowsToCSV } from "@/lib/export";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const PAGE_SIZE = 50;
 
@@ -52,6 +62,7 @@ export default function ProdutosPage() {
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [selectedProduto, setSelectedProduto] = useState<Produto | null>(null);
   const [editingProduto, setEditingProduto] = useState<Produto | null>(null);
+  const [produtoAInativar, setProdutoAInativar] = useState<Produto | null>(null);
 
   const filtrosAtuais = useMemo(() => ({ search, curva: curvaFilter }), [search, curvaFilter]);
 
@@ -72,6 +83,7 @@ export default function ProdutosPage() {
     refetch,
     createProduto,
     updateProduto,
+    inativarProduto,
     stats,
   } = useProdutos({
     page,
@@ -348,7 +360,41 @@ export default function ProdutosPage() {
                 }
               : undefined
           }
+          onInativar={podeEscrever ? (produto) => setProdutoAInativar(produto) : undefined}
+          inativando={inativarProduto.isPending}
         />
+
+        <AlertDialog
+          open={!!produtoAInativar}
+          onOpenChange={(aberto) => {
+            if (!aberto) setProdutoAInativar(null);
+          }}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Inativar este produto?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {produtoAInativar?.nome} ({produtoAInativar?.sku}) sai do catalogo, mas o historico,
+                os lotes e o saldo em estoque continuam guardados. Nada e apagado e o cadastro pode
+                ser reativado depois.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={async () => {
+                  if (!produtoAInativar) return;
+                  const alvo = produtoAInativar;
+                  setProdutoAInativar(null);
+                  setSelectedProduto(null);
+                  await inativarProduto.mutateAsync(alvo.id).catch(() => undefined);
+                }}
+              >
+                Inativar
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </AppLayout>
     </>
   );

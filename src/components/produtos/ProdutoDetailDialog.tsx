@@ -24,6 +24,7 @@ import {
   RefreshCcw,
   Loader2,
   Pencil,
+  PackageX,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -35,9 +36,22 @@ interface Props {
   onClose: () => void;
   getCurvaBadge: (curva?: string | null) => ReactNode;
   onEdit?: (produto: Produto) => void;
+  /**
+   * Inativacao logica (etapa 119). Recebe o callback somente quem pode escrever em `produtos`
+   * (admin/supervisor); sem ele o botao nao aparece.
+   */
+  onInativar?: (produto: Produto) => void;
+  inativando?: boolean;
 }
 
-export function ProdutoDetailDialog({ produto, onClose, getCurvaBadge, onEdit }: Props) {
+export function ProdutoDetailDialog({
+  produto,
+  onClose,
+  getCurvaBadge,
+  onEdit,
+  onInativar,
+  inativando,
+}: Props) {
   const {
     data: historico,
     isLoading: loadingHist,
@@ -183,6 +197,22 @@ export function ProdutoDetailDialog({ produto, onClose, getCurvaBadge, onEdit }:
               >
                 <Pencil className="h-4 w-4" />
                 Editar produto
+              </Button>
+            )}
+            {onInativar && (
+              <Button
+                variant="outline"
+                className="gap-2 text-destructive hover:text-destructive"
+                onClick={() => onInativar(produto)}
+                disabled={inativando}
+                data-testid="produto-inativar"
+              >
+                {inativando ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <PackageX className="h-4 w-4" />
+                )}
+                Inativar produto
               </Button>
             )}
             <VersionHistory entityType="produtos" entityId={produto.id} />

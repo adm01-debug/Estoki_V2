@@ -48,6 +48,7 @@ describe("productService.getAll", () => {
     expect(mockSelect).toHaveBeenCalledWith("*", { count: "exact" });
     expect(mockOr).toHaveBeenCalledWith("nome.ilike.%mochila%,sku.ilike.%mochila%");
     expect(mockEq).toHaveBeenCalledWith("curva_abc", "A");
+    expect(mockEq).toHaveBeenCalledWith("ativo", true);
     expect(mockRange).toHaveBeenCalledWith(50, 99);
     expect(resultado.total).toBe(120);
   });
@@ -58,7 +59,9 @@ describe("productService.getAll", () => {
     await productService.getAll({ curva: "todos" });
 
     expect(mockOr).not.toHaveBeenCalled();
-    expect(mockEq).not.toHaveBeenCalled();
+    // Unico filtro sempre presente: o catalogo so lista SKU ativo (etapa 119).
+    expect(mockEq).toHaveBeenCalledTimes(1);
+    expect(mockEq).toHaveBeenCalledWith("ativo", true);
     expect(mockRange).toHaveBeenCalledWith(0, 99);
   });
 
@@ -109,5 +112,38 @@ describe("productService.contarPorCurva", () => {
     });
 
     await expect(productService.contarPorCurva()).rejects.toMatchObject({ message: "rls" });
+  });
+});
+
+describe("productService.inativar", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("troca o DELETE fisico por UPDATE ativo=false", async () => {
+    const mockUpdate = vi.fn();
+    const cadeia: any = { update: mockUpdate, eq: mockEq, select: mockSelect };
+    mockFrom.mockReturnValue(cadeia);
+    mockUpdate.mockReturnValue(cadeia);
+    mockEq.mockReturnValue(cadeia);
+    mockSelect.mockResolvedValue({ data: [{ id: "p1" }], error: null });
+
+    await expect(productService.inativar("p1")).resolves.toEqual({ id: "p1" });
+
+    expect(mockFrom).toHaveBeenCalledWith("produtos");
+    expect(mockUpdate).toHaveBeenCalledWith({ ativo: false });
+    expect(mockEq).toHaveBeenCalledWith("id", "p1");
+    expect(mockSelect).toHaveBeenCalledWith("id");
+  });
+
+  it("avisa quando a RLS bloqueia e nenhuma linha e afetada", async () => {
+    const cadeia: any = {
+      update: () => cadeia,
+      eq: () => cadeia,
+      select: async () => ({ data: [], error: null }),
+    };
+    mockFrom.mockReturnValue(cadeia);
+
+    await expect(productService.inativar("p1")).rejects.toThrow(/inativar o produto/);
   });
 });

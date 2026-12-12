@@ -64,6 +64,7 @@ const montarHook = (overrides: Record<string, unknown> = {}) => {
     stats: { total: 1, curvaA: 1, curvaB: 0, curvaC: 0 },
     createProduto: { isPending: false, mutateAsync: vi.fn() },
     updateProduto: { isPending: false, mutateAsync: vi.fn() },
+    inativarProduto: { isPending: false, mutateAsync: vi.fn() },
     ...overrides,
   });
 };

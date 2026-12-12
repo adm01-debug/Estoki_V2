@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { logger } from "@/utils/logger";
 import type { Produto, ProdutoInsert, ProdutoUpdate, ProdutoComEstoque } from "@/types/product";
 
@@ -24,6 +25,8 @@ export const productService = {
     if (curva && curva !== "todos") {
       query = query.eq("curva_abc", curva);
     }
+
+    query = query.eq("ativo", true);
 
     const { data, error, count } = await query.range(from, to);
 
@@ -106,6 +109,23 @@ export const productService = {
       throw error;
     }
     return data as Produto[];
+  },
+
+  /**
+   * Inativacao logica (etapa 119): DELETE fisico de produto apagava em cascata saldo por posicao,
+   * lotes e regras de reposicao. Agora o SKU sai do catalogo com `ativo = false` e continua
+   * visivel em detalhe e historico. DELETE fisico ficou reservado a admin (policy
+   * `produtos_delete_admin`, migration 20261205170000).
+   */
+  async inativar(id: string) {
+    const resultado = await supabase
+      .from("produtos")
+      .update({ ativo: false })
+      .eq("id", id)
+      .select("id");
+
+    exigirLinhaAfetada(resultado, "inativar o produto");
+    return { id };
   },
 
   async getHistory(produtoId: string) {

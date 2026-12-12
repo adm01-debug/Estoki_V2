@@ -112,6 +112,18 @@ export const useProdutos = (options?: UseProdutosOptions) => {
     },
   });
 
+  const inativarProduto = useMutation({
+    mutationFn: productService.inativar,
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["produtos"] });
+      toast.success("Produto inativado!");
+      log.custom("delete", "produtos", { detalhes: "Produto inativado", id: data.id });
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Erro ao inativar produto");
+    },
+  });
+
   const stats = useMemo(
     () => ({
       total: contagem?.total ?? 0,
@@ -134,6 +146,7 @@ export const useProdutos = (options?: UseProdutosOptions) => {
     createProduto,
     updateProduto,
     bulkCreateProdutos,
+    inativarProduto,
     stats,
   };
 };

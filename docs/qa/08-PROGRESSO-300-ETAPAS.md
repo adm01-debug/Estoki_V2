@@ -351,7 +351,7 @@ marcado.
 - [x] 082 ?— Adicionar ao rls-audit regra de baseline para CREATE POLICY sem clausula TO — onda 1 — Alta
 - [ ] 083 — Registrar nao confirmacao e tornar stock_movements e lot_movements append-only — onda 1 — Alta
 - [x] 084 — Declarar headers de segurança reais no vercel.json (CSP, frame-ancestors, nosniff, Referrer, Permissions) — onda 1 — Alta
-- [ ] 085 — Trocar ON DELETE CASCADE por RESTRICT nas FKs que apontam para produtos — onda 1 — Alta
+- [ ] 085 — Trocar ON DELETE CASCADE por RESTRICT nas FKs que apontam para produtos — onda 1 — Alta — migration `20261212090000_SEC_produtos_ativo_e_fk_restrict_085_118.sql` troca `ON DELETE CASCADE` por `RESTRICT` em `estoque_posicao.produto_id` e `regras_ponto_pedido.produto_id` (`lotes` ja foi em `20261204090100`). Conferido no replay em Postgres 16: `confdeltype = 'r'` nas tres FKs. DDL pendente de apply em producao (Regra 8).
 - [x] 086 — Remover a credencial do Bitrix24 embutida no codigo do frontend — onda 1 — Alta
 - [x] 087 — Criar _shared/auth.ts com requireUser e requireRole para Edge Functions — onda 1 — Alta
 - [x] 088 — Exigir papel admin nas acoes query_telemetry e cleanup_telemetry do external-db-bridge — onda 1 — Alta
@@ -384,8 +384,8 @@ marcado.
 - [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
 - [ ] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta
 - [x] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta
-- [ ] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta
-- [ ] 119 — Converter a exclusao de produto em inativacao logica no productService — onda 1 — Alta
+- [ ] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta — mesma migration cria `produtos.ativo boolean not null default true` + indice parcial `idx_produtos_ativo`; conferido no replay (coluna com default `true`, indice `WHERE ativo`). DELETE ja era so de admin desde `20261205170000` (F471), e o `FOR ALL` antigo de supervisor foi dropado em `20260619151639`: a migration nao o recria porque policies permissivas somam por OR. `types.ts` atualizado a mao (MCP Supabase indisponivel). DDL pendente de apply em producao (Regra 8).
+- [ ] 119 — Converter a exclusao de produto em inativacao logica no productService — onda 1 — Alta — `productService.delete` nao existia mais no codigo; no lugar entrou `productService.inativar` (`update({ ativo: false })` + `exigirLinhaAfetada`), `getAll` passou a filtrar `ativo = true` (`getById` continua vendo inativo, para detalhe e historico) e o botao `Inativar produto` foi ligado no `ProdutoDetailDialog` com confirmacao na `ProdutosPage`, visivel so para admin/supervisor. 19 testes verdes (`productService`, `ProdutosPage`, `ProdutosPapel`, `Produtos.barcode`), `tsc` limpo, eslint sem erro.
 - [x] 120 ?— Apagar os tres slots VITE_* de segredo de integracao em environment.ts — onda 1 — Alta
 - [x] 121 — Exigir JWT e fixar successUrl e cancelUrl no servidor em create-subscription — onda 1 — Alta
 - [x] 122 — Exigir JWT em create-payment-intent e escopar o rate limit por usuario — onda 1 — Alta
