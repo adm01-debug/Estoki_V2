@@ -20,6 +20,9 @@ const estado = {
 };
 vi.mock("@/hooks/useCompras", () => ({ useCompras: () => estado }));
 
+const papel = { podeGerenciar: true };
+vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ hasRole: () => papel.podeGerenciar }) }));
+
 const renderizar = () =>
   render(
     <HelmetProvider>
@@ -29,6 +32,7 @@ const renderizar = () =>
 
 describe("PedidosCompra", () => {
   beforeEach(() => {
+    papel.podeGerenciar = true;
     estado.pedidos.data = [];
     estado.fornecedores.data = [];
     estado.mudarStatus = mutacao();
@@ -37,6 +41,13 @@ describe("PedidosCompra", () => {
   it("mostra o estado vazio quando não há pedidos", () => {
     renderizar();
     expect(screen.getByText("compras.pedidos.vazio")).toBeInTheDocument();
+  });
+
+  it("bloqueia o cadastro de fornecedor para quem não é admin nem supervisor (etapa 259)", async () => {
+    papel.podeGerenciar = false;
+    renderizar();
+    await userEvent.click(screen.getByRole("tab", { name: "compras.abas.fornecedores" }));
+    expect(screen.getByRole("button", { name: "compras.fornecedor.novo" })).toBeDisabled();
   });
 
   it("lista o pedido com o fornecedor e dispara a mudança de status", async () => {

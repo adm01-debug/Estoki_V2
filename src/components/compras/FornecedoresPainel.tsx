@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAuth } from "@/hooks/useAuth";
 import { FornecedorDialog } from "@/components/compras/FornecedorDialog";
 import type { DadosFornecedor, Fornecedor } from "@/services/comprasService";
 
@@ -20,6 +21,8 @@ interface FornecedoresPainelProps {
   salvando: boolean;
   onSalvar: (dados: DadosFornecedor) => Promise<void>;
   onExcluir: (id: string) => Promise<void>;
+  /** Quando false, os botoes de escrita ficam desabilitados (policy exige admin/supervisor — etapa 259). */
+  podeGerenciar?: boolean;
 }
 
 export function FornecedoresPainel({
@@ -27,7 +30,12 @@ export function FornecedoresPainel({
   salvando,
   onSalvar,
   onExcluir,
+  podeGerenciar: podeGerenciarProp,
 }: FornecedoresPainelProps) {
+  const { hasRole } = useAuth();
+  // GUARD: a autoridade e a policy "Authenticated users can manage suppliers" (etapa 259).
+  // Este booleano so evita botao que falha com erro de permissao; hierarquico como a policy.
+  const podeGerenciar = podeGerenciarProp ?? hasRole("supervisor");
   const { t } = useTranslation();
   const [editando, setEditando] = useState<Fornecedor | null>(null);
   const [aberto, setAberto] = useState(false);
@@ -41,7 +49,7 @@ export function FornecedoresPainel({
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button onClick={() => abrir(null)} className="min-h-12">
+        <Button onClick={() => abrir(null)} className="min-h-12" disabled={!podeGerenciar}>
           <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
           {t("compras.fornecedor.novo")}
         </Button>
@@ -76,6 +84,7 @@ export function FornecedoresPainel({
                     size="icon"
                     aria-label={t("compras.fornecedor.editarAcao")}
                     onClick={() => abrir(f)}
+                    disabled={!podeGerenciar}
                   >
                     <Pencil className="h-4 w-4" />
                   </Button>
@@ -84,6 +93,7 @@ export function FornecedoresPainel({
                     size="icon"
                     aria-label={t("compras.fornecedor.excluir")}
                     onClick={() => setExcluindo(f)}
+                    disabled={!podeGerenciar}
                   >
                     <Trash2 className="h-4 w-4 text-destructive" />
                   </Button>
