@@ -5,6 +5,10 @@
 > mudar qualquer coisa — deixou de ser recomendação e passou a ser obrigatória: boa parte das etapas pode
 > já estar resolvida. Quando o código não corresponder ao descrito, registre no progresso e siga.
 >
+> **Verificação das 58 Altas em 13/12/2026:** `11-VERIFICACAO-ALTAS-2026-12-13.md` relê cada Alta no commit
+> `0f56793d` e registra o que já está resolvido (41), o que é parcial (6) e o que continua aberto (11).
+> Consulte-o antes de transformar qualquer "Alta" desta tabela em etapa.
+
 > Os arquivos `04-VERIFICACAO-INV183-192.md`, `05-VEREDITOS-INV273-283.md` e `auditoria-idx564-574.md`
 > desta mesma pasta são de outra auditoria, não desta.
 
