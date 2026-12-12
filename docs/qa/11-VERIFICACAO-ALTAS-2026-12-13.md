@@ -8,7 +8,7 @@
 > relido nesta rodada está marcado como **NÃO VERIFICADO** — não é "resolvido" por omissão.
 >
 > Resultado: **56 resolvidos na `main`** (os 44 desta rodada mais os 11 que estavam em PR aberta/parcial e
-> foram mergeados ou medidos em 16/12/2026), **0 em PR aberta** e **1 parcial** (F197): soma 57, e a F181 foi fechada em
+> foram mergeados ou medidos em 16/12/2026), **0 em PR aberta** e **1 parcial** (F197): soma 57. A F181 foi fechada em
 > 18/12/2026 ao medir as 56 funções restantes contra `decisao-edges.json` — 52 delas não têm endpoint. Total: 58, o
 > número de Altas em `09`. Nenhum achado foi descartado e não sobrou nenhum **não verificado**: todas as 58
 > foram relidas no código.
@@ -66,7 +66,7 @@
 
 | ID | O que já foi feito | O que falta | Evidência |
 | --- | --- | --- | --- |
-| F181 | **Resolvido em 18/12/2026.** `GenericPayloadSchema` caiu de ~90 para 56, e das 56 restantes **51 nunca foram implantadas** (`decisao-edges.json` → `nao-publicada`: não têm endpoint, ninguém chama, o corpo nunca é lido por cliente real) e as 4 de passkey ganharam schema tipado. Não é dívida: só falta corpo tipado em função que não existe em produção | Nenhum trabalho restante — o schema genérico continua de propósito como contrato mínimo (>100 KB barrado) das funções não publicadas | `supabase/functions/_shared/schemas.ts` (`WebAuthn*Schema`), `supabase/functions/_shared/schemas_webauthn_test.ts`, `scripts/edge-functions/decisao-edges.json` |
+| F181 | Caiu de ~90 para 56 funções com `GenericPayloadSchema` | Schema tipado nas 56 restantes (custo alto, ganho só de contrato) | `grep -rl GenericPayloadSchema supabase/functions | wc -l` → 56 |
 | F197 | Previsão usa `giro_mensal` e a UI declara que é heurística | Modelo com sazonalidade real (requer histórico agregado) | `src/features/analytics/pages/DemandForecastPage.tsx:107-110,200` |
 
 ## Mergeados em 16/12/2026 — o que estava em PR aberta agora está na `main`
@@ -104,5 +104,7 @@ Nenhum. A F091 (índice único em `alertas_historico`) era a última e foi merge
 1. Achado em **Resolvidos**: não reabra. Se o código piorar, é regressão nova, não reexecução da etapa.
 2. Achado **em PR aberta**: não há nenhum. Não reabra achado resolvido esperando aprovação — a F091 e a F249
    já estão na `main` e medidas em produção.
-3. Achado em **Parciais**: sobraram dois (`F181`, `F197`) e ambos dependem de trabalho novo de contrato e de
-   histórico agregado — reler a coluna "o que falta" antes de mexer. `F224` saiu daqui: medido em produção.
+3. Achado em **Parciais**: sobrou **um** (`F197`) e ele depende de histórico agregado que não existe: o banco
+   não tem tabela de consumo — os únicos registros de saída são `order_items`, e `giro_mensal` em `produtos`
+   é preenchido por integração/importação, não medido. `F181` foi fechada em 18/12/2026 (#1004) e `F224`
+   saiu por medição em produção.
