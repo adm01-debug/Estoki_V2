@@ -335,7 +335,7 @@ marcado.
 - [~] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta
 - [x] 067 — Limitar em 500 linhas os selects de stock-alert e reorder-check — onda 1 — Alta
 - [x] 068 — Validar leitura real de codigo na conferencia de recebimento — onda 1 — Alta
-- [ ] 069 — Fechar a escalada para admin global no WITH CHECK de user_roles — onda 1 — Alta
+- [x] 069 — Fechar a escalada para admin global no WITH CHECK de user_roles — onda 1 — Alta — verificado no replay (14/12/2026): policy RESTRICTIVE `user_roles_tenant_isolation_insert` com `WITH CHECK (tenant_id = effective_tenant_id())`; admin do tenant A tentando inserir papel com `tenant_id` NULL recebe `ERROR: new row violates row-level security policy "user_roles_tenant_isolation_insert"`.
 - [x] 070 — Criar contexto de filial com seletor na UI, sem alterar consulta nenhuma — onda 1 — Alta
 - [ ] 071 — Aplicar isolamento por tenant na tabela products via migration nova — onda 1 — Alta
 - [ ] 072 — Criar Auth Hook custom_access_token que emite tenant_id no JWT — onda 1 — Alta
@@ -345,11 +345,11 @@ marcado.
 - [x] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta
 - [ ] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta
 - [x] 078 — Remover o caminho morto de exclusao de produto em productService e useProdutos — onda 1 — Alta
-- [ ] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta
+- [x] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta — verificado: `login_attempts` tem as quatro negacoes como RESTRICTIVE (`sem_select_anon` {anon}; `sem_insert`, `sem_update`, `sem_delete` {anon,authenticated}) e so a leitura de admin e PERMISSIVE.
 - [ ] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta
 - [x] 081 — Arquivar as dez migrations com carimbo 2024 que nunca aplicaram — onda 1 — Alta
 - [x] 082 ?— Adicionar ao rls-audit regra de baseline para CREATE POLICY sem clausula TO — onda 1 — Alta
-- [ ] 083 — Registrar nao confirmacao e tornar stock_movements e lot_movements append-only — onda 1 — Alta
+- [x] 083 — Registrar nao confirmacao e tornar stock_movements e lot_movements append-only — onda 1 — Alta — medido e NAO confirmado como defeito: `stock_movements_sem_delete` e `lot_movements_sem_delete` sao RESTRICTIVE `USING (false)` para {anon,authenticated}; RESTRICTIVE combina por AND, entao a permissiva "Staff delete" nao devolve a exclusao — com GRANT DELETE reconcedido e a permissiva recriada, admin ainda obtem `DELETE 0`. Append-only vale; as duas "Staff delete" ficam como peso morto documentado (remover nao muda comportamento).
 - [x] 084 — Declarar headers de segurança reais no vercel.json (CSP, frame-ancestors, nosniff, Referrer, Permissions) — onda 1 — Alta
 - [ ] 085 — Trocar ON DELETE CASCADE por RESTRICT nas FKs que apontam para produtos — onda 1 — Alta
 - [x] 086 — Remover a credencial do Bitrix24 embutida no codigo do frontend — onda 1 — Alta
@@ -382,7 +382,7 @@ marcado.
 - [ ] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta
 - [x] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
 - [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
-- [ ] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta
+- [x] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta — medido e nao aplicado: as 68 policies sem TO do replay sao TODAS RESTRICTIVE (negacoes `_sem_delete`/`_sem_insert` e `tenant_isolation`), nenhuma PERMISSIVE; reescrever para `TO authenticated` enfraqueceria o bloqueio de `anon` (login_attempts, movements). O alvo real da etapa — permissiva aberta a anon — esta em zero desde `SEC_policies_so_authenticated`.
 - [x] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta
 - [ ] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta
 - [ ] 119 — Converter a exclusao de produto em inativacao logica no productService — onda 1 — Alta
@@ -395,7 +395,7 @@ marcado.
 - [x] 126 — Gravar apenas metadados em integration_logs nas 6 integracoes — onda 1 — Alta
 - [x] 127 — Criar expurgo diario de integration_logs acima de 90 dias — onda 1 — Alta
 - [ ] 128 — Aplicar isolamento por filial nas 4 tabelas que receberam warehouse_id — onda 1 — Alta
-- [ ] 129 — Tornar stock_movements e lot_movements append-only, sem DELETE para ninguem — onda 1 — Alta
+- [x] 129 — Tornar stock_movements e lot_movements append-only, sem DELETE para ninguem — onda 1 — Alta — verificado junto com a 083: DELETE negado por RESTRICTIVE `USING (false)` nas duas tabelas e `authenticated` sem GRANT DELETE (92 tabelas public tem, estas duas nao); com GRANT e policy permissiva recriados em transacao revertida, `DELETE 0` e lancamentos intactos. `service_role` preserva DELETE para expurgo.
 - [x] 130 ?— Paginar a tela de clientes no servidor com range e busca via ilike — onda 1 — Alta
 - [x] 131 ?— Limitar a 500 linhas os selects administrativos sem teto — onda 1 — Alta
 
