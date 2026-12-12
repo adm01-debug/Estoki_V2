@@ -346,7 +346,7 @@ marcado.
 - [ ] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta
 - [x] 078 — Remover o caminho morto de exclusao de produto em productService e useProdutos — onda 1 — Alta
 - [ ] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta
-- [ ] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta
+- [x] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta — verificado no replay (14/12/2026): antes, a unica policy de INSERT era `Only service role can insert audit logs` e `authenticated` tinha apenas SELECT -- insert como operador devolvia `permission denied for table audit_log`. Depois de `20261214043000`: operador grava a propria linha (com user_email e entity_label), tentar gravar `user_id` de outro operador e barrado por RLS (`new row violates row-level security policy`), a RPC `log_audit_event` devolve o id da linha gravada, e a leitura continua restrita (operador ve 0 linhas de auditoria alheia). O mesmo ensaio expos que `audit_log` nao tinha user_email/user_nome/entity_label (`column "user_email" of relation "audit_log" does not exist` em todo INSERT em ajustes_estoque e orders) e que `audit_sensitive_row_change` usava cast de registro para jsonb -- corrigidos em `20261214041000`/`20261214042000`; depois disso o INSERT em ajustes_estoque passa e gera 2 linhas de auditoria com entity_label.
 - [x] 081 — Arquivar as dez migrations com carimbo 2024 que nunca aplicaram — onda 1 — Alta
 - [x] 082 ?— Adicionar ao rls-audit regra de baseline para CREATE POLICY sem clausula TO — onda 1 — Alta
 - [ ] 083 — Registrar nao confirmacao e tornar stock_movements e lot_movements append-only — onda 1 — Alta
@@ -379,7 +379,7 @@ marcado.
 - [x] 110 — Criar TenantProvider com seletor de tenant consumindo useUserTenants — onda 1 — Alta
 - [x] 111 — Parametrizar o tenant do cadastro em vez de prender todo usuario novo ao tenant default — onda 1 — Alta
 - [x] 112 — Exigir papel nas demais rotas autenticadas sem guard, preservando perfil, ajuda e notificacoes — onda 1 — Alta
-- [ ] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta
+- [x] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta — verificado no replay (14/12/2026): policy `Solicitante ve o proprio ajuste` (migration 20261214036000); com 2 ajustes de operadores distintos, o solicitante ve 1 linha (a propria) e 0 sem a policy, o outro operador ve 1, e o admin continua vendo as 2. A prova expos que `audit_sensitive_row_change` quebrava todo INSERT/UPDATE/DELETE em ajustes_estoque e orders (`column "user_email" of relation "audit_log" does not exist` e `cannot cast type ajustes_estoque to jsonb`) — corrigido em 20261214037000.
 - [x] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
 - [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
 - [ ] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta
