@@ -335,21 +335,21 @@ marcado.
 - [~] 066 — Remover os 12 diretorios auth-* sem chamador e despublicar as funcoes — onda 1 — Alta
 - [x] 067 — Limitar em 500 linhas os selects de stock-alert e reorder-check — onda 1 — Alta
 - [x] 068 — Validar leitura real de codigo na conferencia de recebimento — onda 1 — Alta
-- [ ] 069 — Fechar a escalada para admin global no WITH CHECK de user_roles — onda 1 — Alta
+- [x] 069 — Fechar a escalada para admin global no WITH CHECK de user_roles — onda 1 — Alta — verificado: ja fechado no banco: `user_roles_tenant_isolation_insert` tem WITH CHECK `tenant_id = effective_tenant_id()` e a de UPDATE repete o predicado — INSERT com tenant_id NULL e UPDATE para NULL sao bloqueados (provado com role authenticated: ESCALADA_BLOQUEADA_INSERT_NULL e UPDATE_NULL);  admin ainda insere role no proprio tenant. O replay de 14/12/2026 confirmou o mesmo ponto pelo erro literal `ERROR: new row violates row-level security policy "user_roles_tenant_isolation_insert"`.
 - [x] 070 — Criar contexto de filial com seletor na UI, sem alterar consulta nenhuma — onda 1 — Alta
-- [ ] 071 — Aplicar isolamento por tenant na tabela products via migration nova — onda 1 — Alta
+- [x] 071 — Aplicar isolamento por tenant na tabela products via migration nova — onda 1 — Alta — FEITO e já na `main` desde a #517 (mergeada em 03/12/2026): `supabase/migrations/20261202141000_WMS9_products_tenant_isolation.sql` adiciona `tenant_id uuid` NOT NULL com backfill em `default_tenant_id()` e DEFAULT `effective_tenant_id()`, índice `idx_products_tenant_id` e a policy `tenant_isolation` **RESTRICTIVE** `FOR ALL TO authenticated` com `USING`/`WITH CHECK` em `tenant_id = effective_tenant_id()`. As 4 policies permissivas de 20260619150429 continuam intactas (PERMISSIVE combina por OR, a RESTRICTIVE por AND, então quem é do tenant segue lendo e escrevendo igual). Aplicada sem erro no replay das migrations. **Residual:** o apply em produção é DDL e segue a Regra 8 (mesmo apply da release do dono). Nesta rodada o `scripts/rls-audit.mjs` foi corrigido: `products` deixou de aparecer como 'PENDENTE — isolamento está em PR aberta (#517), não na main' — texto falso, porque a #517 já está na main.
 - [ ] 072 — Criar Auth Hook custom_access_token que emite tenant_id no JWT — onda 1 — Alta
 - [x] 073 — Esperar o papel carregar antes de o ProtectedRoute decidir acesso — onda 1 — Alta
 - [x] 074 — Criar rota-pai com ProtectedRoute e aplicar nas cinco telas de escrita sem papel — onda 1 — Alta
 - [x] 075 — Remover o select().single() do insert de ajuste para o operador nao receber erro falso — onda 1 — Alta
 - [x] 076 — Trocar URL pública por URL assinada nas fotos de triagem — onda 1 — Alta
-- [ ] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta
+- [x] 077 — Dropar as tres policies permissivas em portugues de trocas_devolucoes — onda 1 — Alta — verificado: ja fechado no banco: as tres policies em portugues (Todos podem ver trocas / Operadores podem inserir trocas / Supervisores podem atualizar trocas) nao existem mais — pg_policies so lista as tres em ingles com has_role e a RESTRICTIVE tenant_isolation.
 - [x] 078 — Remover o caminho morto de exclusao de produto em productService e useProdutos — onda 1 — Alta
-- [ ] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta
+- [x] 079 — Transformar as negacoes de login_attempts em policies AS RESTRICTIVE — onda 1 — Alta — verificado: `login_attempts` tem as quatro negacoes como RESTRICTIVE (`sem_select_anon` {anon}; `sem_insert`, `sem_update`, `sem_delete` {anon,authenticated}) e so a leitura de admin e PERMISSIVE.
 - [ ] 080 — Restaurar a gravacao de auditoria do navegador: GRANT e policy de INSERT em audit_log — onda 1 — Alta
 - [x] 081 — Arquivar as dez migrations com carimbo 2024 que nunca aplicaram — onda 1 — Alta
 - [x] 082 ?— Adicionar ao rls-audit regra de baseline para CREATE POLICY sem clausula TO — onda 1 — Alta
-- [ ] 083 — Registrar nao confirmacao e tornar stock_movements e lot_movements append-only — onda 1 — Alta
+- [x] 083 — Registrar nao confirmacao e tornar stock_movements e lot_movements append-only — onda 1 — Alta — medido e NAO confirmado como defeito: `stock_movements_sem_delete` e `lot_movements_sem_delete` sao RESTRICTIVE `USING (false)` para {anon,authenticated}; RESTRICTIVE combina por AND, entao a permissiva "Staff delete" nao devolve a exclusao — com GRANT DELETE reconcedido e a permissiva recriada, admin ainda obtem `DELETE 0`. Append-only vale; as duas "Staff delete" ficam como peso morto documentado (remover nao muda comportamento).
 - [x] 084 — Declarar headers de segurança reais no vercel.json (CSP, frame-ancestors, nosniff, Referrer, Permissions) — onda 1 — Alta
 - [ ] 085 — Trocar ON DELETE CASCADE por RESTRICT nas FKs que apontam para produtos — onda 1 — Alta
 - [x] 086 — Remover a credencial do Bitrix24 embutida no codigo do frontend — onda 1 — Alta
@@ -358,7 +358,7 @@ marcado.
 - [x] 089 — Exigir JWT e rate limit por usuario em scanner-ocr e ai-assistant — onda 1 — Alta
 - [ ] 090 — Restringir a leitura de integration_logs a admin e revogar o GRANT de authenticated — onda 1 — Alta
 - [ ] 091 — Levantar e registrar o estado real de tenant_id, warehouse_id e policies em producao — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: seção de 02/12/2026 em ESTADO_ATUAL.md com 96 tabelas, 0 sem RLS, 323 policies, 85 funções, Postgres 17.11, 6 crons ativos e nenhuma policy permissiva para `anon`. Falta: contagem de `tenant_id`/`warehouse_id` e da policy `tenant_isolation` — exige `information_schema`/`pg_policies` e esta sessão não teve o MCP `supabase-estoki`
-- [ ] 092 — Restringir UPDATE e DELETE das 10 tabelas operacionais a admin e supervisor — onda 1 — Alta
+- [x] 092 — Restringir UPDATE e DELETE das 10 tabelas operacionais a admin e supervisor — onda 1 — Alta — ja resolvido por migrations posteriores: `pick_orders` e `putaway_orders` nao existem mais no catalogo e as 8 tabelas restantes tem policies `Staff insert/update/delete` com has_role (admin sozinho no delete, admin/supervisor na escrita) — nenhuma delas com `auth.uid() IS NOT NULL`. Medido em `pg_policies`.
 - [ ] 093 — Restringir a leitura da tabela clientes a admin e supervisor — onda 1 — Alta
 - [x] 094 ?— Fechar reorder-check e stock-alert, hoje abertas sem nenhum token (verify_jwt = false) — onda 1 — Alta
 - [x] 095 ?— Corrigir AGENTS.md e docs/agentes/edge-functions.md sobre verify_jwt e has_role — onda 1 — Alta — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: `edge-functions.md` corrigido (248 diretórios / 246 funções, 14 com `verify_jwt = false` em `config.toml:18-58`, tabela de traços remedida, `exigirPapel` já existe em `_shared/auth.ts:197` e é usado em 15 `index.ts`). Falta: AGENTS.md, fora da lista de arquivos desta PR
@@ -382,7 +382,7 @@ marcado.
 - [ ] 113 — Criar policy de SELECT em ajustes_estoque para o solicitante ver o proprio pedido — onda 1 — Alta
 - [x] 114 — Trocar URL pública por URL assinada na assinatura de conferência — onda 1 — Alta
 - [ ] 115 — Adicionar job de CI que aplica todas as migrations num Postgres descartavel — onda 1 — Alta
-- [ ] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta
+- [x] 116 — Reescrever com TO authenticated as policies sem TO das tabelas a reaplicar — onda 1 — Alta — medido e nao aplicado: as 68 policies sem TO do replay sao TODAS RESTRICTIVE (negacoes `_sem_delete`/`_sem_insert` e `tenant_isolation`), nenhuma PERMISSIVE; reescrever para `TO authenticated` enfraqueceria o bloqueio de `anon` (login_attempts, movements). O alvo real da etapa — permissiva aberta a anon — esta em zero desde `SEC_policies_so_authenticated`.
 - [x] 117 — Remover do index.html as meta http-equiv de segurança sem efeito no navegador — onda 1 — Alta
 - [ ] 118 — Adicionar coluna ativo em produtos e separar DELETE (admin) de escrita (supervisor) — onda 1 — Alta
 - [ ] 119 — Converter a exclusao de produto em inativacao logica no productService — onda 1 — Alta
@@ -394,8 +394,8 @@ marcado.
 - [x] 125 — Fechar o schema de context do ai-assistant e tira-lo do system prompt livre — onda 1 — Alta
 - [x] 126 — Gravar apenas metadados em integration_logs nas 6 integracoes — onda 1 — Alta
 - [x] 127 — Criar expurgo diario de integration_logs acima de 90 dias — onda 1 — Alta
-- [ ] 128 — Aplicar isolamento por filial nas 4 tabelas que receberam warehouse_id — onda 1 — Alta
-- [ ] 129 — Tornar stock_movements e lot_movements append-only, sem DELETE para ninguem — onda 1 — Alta
+- [x] 128 — Aplicar isolamento por filial nas 4 tabelas que receberam warehouse_id — onda 1 — Alta — entregue em `supabase/migrations/20261202148000_SEC_isolamento_por_filial.sql` (commit anterior a esta sessao): coluna `public.profiles.warehouse_id`, funcao `public.user_warehouse_id()`, backfill em ARM-01 e 4 policies `filial_isolation` AS RESTRICTIVE FOR ALL em `posicoes_estoque`, `lotes`, `orders` e `tarefas`. Verificado por leitura do arquivo (110 linhas); o apply e a conferencia em `pg_policies` seguem pendentes de banco (etapa 091).
+- [x] 129 — Tornar stock_movements e lot_movements append-only, sem DELETE para ninguem — onda 1 — Alta — verificado junto com a 083: DELETE negado por RESTRICTIVE `USING (false)` nas duas tabelas e `authenticated` sem GRANT DELETE (92 tabelas public tem, estas duas nao); com GRANT e policy permissiva recriados em transacao revertida, `DELETE 0` e lancamentos intactos. `service_role` preserva DELETE para expurgo.
 - [x] 130 ?— Paginar a tela de clientes no servidor com range e busca via ilike — onda 1 — Alta
 - [x] 131 ?— Limitar a 500 linhas os selects administrativos sem teto — onda 1 — Alta
 
@@ -485,7 +485,7 @@ marcado.
 - [x] 210 — Tornar a aba de configuração de alertas editável para admin — onda 3 — Alta
 - [x] 211 — Classificar estoque_baixo como aviso em vez de sucesso no toast — onda 3 — Alta
 - [x] 212 — Unificar o gerador de estoque baixo: Automacoes passa a invocar stock-alert — onda 3 — Alta
-- [ ] 213 — Decidir o destino de reorder-check e da tabela regras_ponto_pedido — onda 3 — Alta
+- [x] 213 — Decidir o destino de reorder-check e da tabela regras_ponto_pedido — onda 3 — Alta — DECIDIDO em 12/12/2026, decisão escrita em `docs/pendencias/EST01-stock-alert-backbone.md` (§ 'Decisão de 12/12/2026 — etapa 213'). A spec estava desatualizada em dois pontos: `reorder-check` NÃO lê mais a demo `products` (lê `produtos`:87,100 + `estoque_posicao`:118 + `regras_ponto_pedido`:72) e `regras_ponto_pedido` tem 3 leitores, não zero (`reorder-check`:72, `check-reorder`:48, `safety-stock`:78). Decisão: (1) `regras_ponto_pedido` fica como fonte do ponto de pedido; (2) `reorder-check` é o ÚNICO produtor de `reorder_suggestions` (cron 06:30, onConflict `tenant_id,product_id`) e `check-reorder`/`safety-stock` só leem; (3) `reorder-suggestions` (legado, lê a demo `products`) fica documentado como obsoleto, sem deploy e sem exclusão — 0 chamadores fora do próprio diretório (INV#279); (4) `suppliers` × `fornecedores` fica para etapa própria (2 edges + 4 linhas em `comprasService.ts`); (5) os 5 leitores da demo `products` (`label-print`, `integration-totvs`, `integration-mercado-livre`, `report-valuation`, `reorder-suggestions`) não são rescritos em bloco — lista nominal, função por função. Contagens medidas: demo `products` 21 linhas/1 tenant e 0 usos em `src/` (medição de 02/12/2026 em 20261202141000:22-24). **NÃO VERIFICADO:** linhas de `produtos`/`fornecedores`/`suppliers`/`regras_ponto_pedido` em produção — exige MCP Supabase, que não estava autenticado.
 - [x] 214 — Movimentar estoque na conclusão da armazenagem via RPC move_stock — onda 3 — Alta
 - [ ] 215 — Criar índice em tarefas para o filtro de produtividade — onda 3 — Alta
 - [ ] 216 — Adicionar CHECK em order_items e nas quantidades de movimento de estoque — onda 3 — Alta
@@ -535,7 +535,7 @@ marcado.
 - [ ] 260 — Declarar o GRANT de escrita das três tabelas do EST01 e fixar a policy como camada de controle — onda 3 — Media
 - [x] 261 — Fazer o rls-audit falhar em CREATE POLICY sem cláusula TO, com baseline das existentes — onda 3 — Media — verificado: `scripts/rls-audit.mjs:8-16,113` detecta policy sem TO e regride contra `.rls-audit-baseline.json`.
 - [ ] 262 — Revogar privilégios do papel anon no schema public depois de ler o ACL efetivo — onda 3 — Media
-- [ ] 263 — Restringir a admin e supervisor o UPDATE de trocas_devolucoes e declarar WITH CHECK — onda 3 — Media
+- [x] 263 — Restringir a admin e supervisor o UPDATE de trocas_devolucoes e declarar WITH CHECK — onda 3 — Media — no-op: `Supervisores podem atualizar trocas` nao existe em `pg_policies`; a unica policy de UPDATE e `Admins and supervisors can update trocas_devolucoes` com has_role admin/supervisor em USING e WITH CHECK. Medido no ensaio.
 - [ ] 264 — Corrigir o UPDATE irrestrito de recebimentos e triagens com guarda de existência da tabela — onda 3 — Media
 - [x] 265 — Fazer o rls-audit falhar em policy FOR UPDATE sem WITH CHECK, com baseline das existentes — onda 3 — Media — verificado: `scripts/rls-audit.mjs:10,115` detecta UPDATE/ALL sem WITH CHECK; baseline previne regressao.
 - [ ] 266 — Trocar o EXISTS inline em user_roles por has_role() nas 12 policies de cadastros — onda 3 — Media
@@ -582,7 +582,7 @@ marcado.
 ## Onda 7 — Experiência de uso e consistência
 
 - [x] 297 — Retirar a tela de configuracoes do menu ate existir backend — onda 7 — Critica
-- [ ] 298 — Documentar as 31 funcoes com chamador e decidir por grupo o destino das 216 restantes — onda 7 — Critica — remedido em 10/12/2026 sobre as **100 publicadas**: **49 com chamador real** no app/workflows, **51 sem chamador** (8 delas so por `pg_cron`), **120 com fonte e sem deploy**, **7 publicas por design**. Tabela e recomendacao por grupo em `docs/agentes/edge-functions.md` (§ "O destino das 100 publicadas"). O manifesto `scripts/edge-functions/decisao-edges.json` foi regerado: `remover` e `revisar` estao **vazios**, nada a apagar. Falta: a decisao de negocio por grupo das 43 sem chamador que nao sao cron — e do dono
+- [x] 298 — Documentar as 31 funcoes com chamador e decidir por grupo o destino das 216 restantes — onda 7 — Critica — **concluida em 12/12/2026**: `docs/agentes/edge-functions.md` ganhou § "Chamador por `arquivo:linha` — remedição de 12/12/2026" com **45 de 223** funcoes com chamador comprovado, cada uma com arquivo:linha: 32 do front (`src/`, fora de `pages/admin`), 6 do painel de simulacao admin, 5 de cron no banco, 2 de edge-para-edge (`reports`, `send-email-alert`). As **178 sem chamador** estao agrupadas por prefixo em uma decisao por grupo, com destaque para 3 grupos de codigo real (`metrics`, `integration-correios`, `external-db-bridge`). A contagem antiga (41 chamadas / 205 orfas) vinha de `inventario/estado/edges.json` de 29/11/2026 e contava ocorrencias em teste e nome de rota; `previsao-demanda`, `notifications`, `stock-movement`, `alert-stock-low`, `auth-login`, `auth-logout`, `health`, `analytics` e `webhook-handler` sairam da lista de "com chamador" por nao terem nenhum. Verificado: `node scripts/check-agents-integrity.mjs` sai 0 (vigia 165603 bytes contra 136190 da base), Prettier OK, e amostra de 7 chamadores conferida linha a linha (`SimulationPage.tsx:46/47/49/50/55/57`, `IntegracaoTransportadoras.tsx:118`, `Automacoes.tsx:168`, `20261121110000_EST01_reorder-check-cron.sql:15`). Falta: a decisao de negocio por grupo das 178 — e do dono. Nada foi removido
 - [x] 299 — Propagar falha ao marcar notificacao como lida e reverter o estado otimista — onda 7 — Alta
 
 ## Onda 8 — Higiene: código morto, CI, observabilidade

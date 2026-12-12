@@ -74,9 +74,17 @@ const ISOLAMENTO_EXCECOES = {
     "isolada na própria migration (20261206235000: coluna tenant_id + policy tenant_isolation RESTRICTIVE)",
   // PENDENTE: sem tenant_id em nenhuma migration mergeada hoje (02/12/2026).
   audit_logs: "PENDENTE — tabela legada duplicada de audit_log (20240115000002); decidir se sai",
-  products: "PENDENTE — isolamento está em PR aberta (#517), não na main",
-  inventory_counts: "PENDENTE — isolamento está em PR aberta (#517), não na main",
-  inventory_count_items: "PENDENTE — filha de inventory_counts (20240115000003), mesma PR",
+  // A #517 entrou na main em 03/12/2026 e trouxe o isolamento de `products`
+  // (20261202141000:48, policy tenant_isolation RESTRICTIVE + tenant_id NOT NULL), mas a tabela
+  // nunca foi somada ao ARRAY `v_tabelas` da Fase 2 — e somar agora quebraria o replay, porque a
+  // Fase 2 roda antes de a coluna existir. Fica isenta com o motivo real, como entity_versions.
+  products:
+    "isolada na própria migration (20261202141000:48, policy tenant_isolation RESTRICTIVE)",
+  // A #517 fechou apenas o `anon` destas duas (20261202143000); `tenant_id` continua inexistente.
+  inventory_counts:
+    "PENDENTE — a #517 (20261202143000) só fechou o anon; ainda não tem tenant_id",
+  inventory_count_items:
+    "PENDENTE — filha de inventory_counts (20240115000003); a #517 só fechou o anon",
   notifications: "PENDENTE — Fase 3 (20240115000001)",
   recebimentos: "PENDENTE — Fase 3 (20251220114459)",
   triagens: "PENDENTE — Fase 3 (20251220114813)",
