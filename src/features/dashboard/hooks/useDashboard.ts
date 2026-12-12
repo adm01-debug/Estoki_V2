@@ -51,6 +51,31 @@ interface PostgrestCountResponse {
   error: any;
 }
 
+// F194: eventos de rastreamento que representam material entrando e saindo do armazem.
+// Usado na serie de 7 dias do dashboard — antes ela lia `metricas_dashboard`, tabela que
+// nenhum codigo escreve.
+const TIPOS_ENTRADA = [
+  "recebimento_nf",
+  "recebimento_entrada",
+  "devolucao",
+  "retorno_da_gravacao",
+  "retorno_do_manuseio",
+  "setor_conserto_entrada",
+] as const;
+
+const TIPOS_SAIDA = [
+  "saida_transporte",
+  "carregamento",
+  "separacao",
+  "expedicao_saida_conferencia",
+  "expedicao_saida_liberado",
+  "saida_para_gravacao",
+  "saida_para_manuseio",
+  "setor_conserto_saida",
+  "devolucao_fornecedor",
+  "perda_confirmada",
+] as const;
+
 /**
  * Data no formato aceito por colunas DATE, no fuso LOCAL do usuario.
  * `toISOString()` usa UTC e devolveria o dia seguinte a partir das 21h (BRT).
@@ -61,8 +86,7 @@ function formatDataLocal(date: Date): string {
   ).padStart(2, "0")}`;
 }
 
-async function getCount(query: PromiseLike<PostgrestCountResponse>): Promise<number> {
-  try {
+async function getCount(query: PromiseLike<PostgrestCountResponse>): Promise<number> {  try {
     const { count, error } = await query;
     if (error) {
       logger.error("Error in getCount", error);
@@ -189,11 +213,14 @@ export const useDashboard = () => {
 
         const seteDiasAtras = new Date();
         seteDiasAtras.setDate(seteDiasAtras.getDate() - 7);
-        const { data: metricasData } = await supabase
-          .from("metricas_dashboard")
-          .select("data, tipo, valor")
-          .gte("data", formatDataLocal(seteDiasAtras))
-          .order("data", { ascending: true });
+        // F194: `metricas_dashboard` nunca teve quem escrevesse nela (nenhuma edge, nenhum
+        // import, nenhum RPC) — o grafico de 7 dias mostrava zero em producao. A serie passa a
+        // sair dos eventos de rastreamento reais, que sao o registro de toda entrada e saida.
+        const { data: eventosRastreamento } = await supabase
+          .from("rastreamento_historico")
+          .select("data_evento, tipo_evento, quantidade")
+          .gte("data_evento", seteDiasAtras.toISOString())
+          .in("tipo_evento", [...TIPOS_ENTRADA, ...TIPOS_SAIDA]);
 
         const movimentacoes7dias: Movimentacao7Dias[] = [];
         for (let i = 6; i >= 0; i--) {
@@ -201,15 +228,18 @@ export const useDashboard = () => {
           d.setDate(d.getDate() - i);
           const dataStr = formatDataLocal(d);
           const diaLabel = d.toLocaleDateString("pt-BR", { weekday: "short" });
-          const entradas =
-            metricasData
-              ?.filter((m) => m.data === dataStr && m.tipo === "entrada")
-              .reduce((acc, m) => acc + m.valor, 0) || 0;
-          const saidas =
-            metricasData
-              ?.filter((m) => m.data === dataStr && m.tipo === "saida")
-              .reduce((acc, m) => acc + m.valor, 0) || 0;
-          movimentacoes7dias.push({ dia: diaLabel, entradas, saidas });
+          const doDia = (eventosRastreamento ?? []).filter(
+            (evento) => formatDataLocal(new Date(evento.data_evento)) === dataStr
+          );
+          const soma = (tipos: readonly string[]) =>
+            doDia
+              .filter((evento) => tipos.includes(evento.tipo_evento))
+              .reduce((acc, evento) => acc + (evento.quantidade ?? 0), 0);
+          movimentacoes7dias.push({
+            dia: diaLabel,
+            entradas: soma(TIPOS_ENTRADA),
+            saidas: soma(TIPOS_SAIDA),
+          });
         }
 
         const itensParados: ItemParado[] = agregados.itens_parados ?? [];
