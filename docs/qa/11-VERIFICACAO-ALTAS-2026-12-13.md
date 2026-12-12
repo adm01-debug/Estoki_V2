@@ -80,7 +80,7 @@
 | F175 | Edges "sem chamador" não estão publicadas (premissa não se sustenta); guarda nova com `decisao-edges.json` como SSOT | #969 | `src/lib/__tests__/funcoes-edge-sem-chamador.test.ts`, `scripts/edge-functions/decisao-edges.json` |
 | F194 | `metricas_dashboard` deixou de ser tabela só com leitor — a série sai de `rastreamento_historico` | #970 (`d70a8b57`) | `src/features/dashboard/hooks/useDashboard.ts:53-77` |
 | F198 | `warehouse_id` é preenchido e filtrado em 99 pontos — premissa não se sustenta | #970 (`d70a8b57`) | `grep -rn warehouse_id src` (99 fora de testes) |
-| F236 | `OcupacaoVisual` só varre a tabela inteira quando precisa | #970 (`d70a8b57`) | `src/pages/OcupacaoVisual.tsx:34-47` |
+| F236 | `OcupacaoVisual` só varre a tabela inteira quando precisa e a ordenação do mapa tem índice | #970 (`d70a8b57`) + #996 (`b5d8cb26`) | `src/pages/OcupacaoVisual.tsx:34-47`, `supabase/migrations/20261217110000_PERF_posicoes_mapa_ordem.sql` (aplicado em produção em 16/12/2026: `idx_posicoes_mapa_ordem` em `(tenant_id, porta_palete, secao, nivel)` |
 | F237 | Varredura de 18 contagens para com a aba oculta e relaxa para 2 min com realtime conectado | #926 | `src/features/analytics/hooks/useOperationalLive.ts:244` |
 | F239 | `ImportSection` deixou de fazer N+1 | #970 (`d70a8b57`) | `src/components/ImportExport/ImportSection.tsx:41-155` |
 | F240 | `RealtimeDashboardPage` parou de disparar 8 contagens por refresh | #970 (`d70a8b57`) | `src/features/analytics/pages/RealtimeDashboardPage.tsx:172-230` |
