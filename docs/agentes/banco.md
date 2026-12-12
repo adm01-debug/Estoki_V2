@@ -205,6 +205,17 @@ leitura) e leia `inventario/estado/banco.json` na branch `automation/inventario-
    — tabelas que `ESTADO_ATUAL.md:82-88` lista como nunca declaradas em migration, então provavelmente
    falha. Não rode.
 
+## Regra de GRANT × POLICY
+
+Neste repositório o **papel se controla por POLICY** (`has_role()`/`tenant_id`), não por GRANT. O `GRANT`
+acompanha exatamente os verbos que a policy cobre, só para o verbo chegar à policy; não concede acesso por
+si. Nunca use `GRANT ALL` (inclui `TRUNCATE` e `REFERENCES`) nem conceda nada a `anon`.
+
+O `ALTER DEFAULT PRIVILEGES` do Supabase já entrega `SELECT, INSERT, UPDATE, DELETE` a `authenticated` e
+`SELECT` a `anon` em toda tabela nova de `public`, então "o repo só deu SELECT" não prova nada sobre o
+acesso real: o que barra `anon` é a ausência de policy para ele (`tenant_isolation` é RESTRICTIVE e resolve
+`effective_tenant_id()` para nulo). Declare o GRANT que você quer, não confie no default.
+
 ## O que estes docs não respondem (saiba antes de prometer)
 
 - **Qual é o caminho sancionado para aplicar uma migration.** O fluxo é `arquivo → PR → merge → deploy do
