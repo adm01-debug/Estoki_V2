@@ -7,9 +7,10 @@
 > Método: cada achado foi relido no código atual (`arquivo:linha` na coluna de evidência). O que não foi
 > relido nesta rodada está marcado como **NÃO VERIFICADO** — não é "resolvido" por omissão.
 >
-> Resultado: **44 resolvidos na `main`**, **10 corrigidos em PR aberta** (a `main` não tem runner de CI, então
-> nada mergeia — ver seção própria) e **4 parciais** — soma 58, que é o número de Altas em `09`. Nenhum achado
-> foi descartado e não sobrou nenhum **não verificado**: todas as 58 foram relidas no código.
+> Resultado: **53 resolvidos na `main`** (os 44 desta rodada mais os 9 que estavam em PR aberta e foram
+> mergeados em 16/12/2026), **1 em PR aberta** — F091 (#925, migration de índice único aguardando
+> liberação) — e **4 parciais**: soma 58, o número de Altas em `09`. Nenhum achado foi descartado e não
+> sobrou nenhum **não verificado**: todas as 58 foram relidas no código.
 
 ## Resolvidos (evidência no código atual)
 
@@ -69,29 +70,34 @@
 | F224 | `warehouse_id` é preenchido em `tarefas`, `orders` e distribuição | Medir tabela por tabela as demais citadas (WMS-38) | `src/hooks/useTarefas.ts:41-45`, `orderService.ts:93-99` |
 | F249 | Guarda de 2FA no `ProtectedRoute` **e** enrollment completo (PR #915) | Nada no código — falta só o merge | `src/lib/exigeSegundoFator.ts`, `src/pages/Seguranca.tsx:75` |
 
-## Corrigidos em PR aberta — ainda não estão na `main`
+## Mergeados em 16/12/2026 — o que estava em PR aberta agora está na `main`
 
-O `origin/main` segue em `0f56793d` (mesmo commit da medição): o CI do repositório está sem runner
-(`actions/runners` → `total_count: 0`, cobrança inacessível), então **nenhuma PR mergeia**. Estas correções
-existem em branch e não devem ser refeitas — se a PR for fechada sem merge, o código volta a faltar.
+> Estas 9 correções existiam apenas em branch quando o documento foi escrito (a `main` estava em `0f56793d`
+> e o repositório não tinha runner de CI). Foram absorvidas pelos squash listados abaixo: não devem ser
+> refeitas. A branch original de cada uma continua preservada no remoto.
 
-| ID | Correção | PR | Evidência |
+| ID | Correção | Onde entrou | Evidência |
 | --- | --- | --- | --- |
-| F091 | Índice único parcial em `alertas_historico` + fallback linha a linha no `23505` | [#925](https://github.com/adm01-debug/Estoki_V2/pull/925) | `supabase/migrations/20261213230000_FIX_unique_alerta_aberto_produto_tipo.sql`, `supabase/functions/stock-alert/index.ts:72-92` |
-| F144 | SLA de trocas medido pelo prazo real do registro | [#923](https://github.com/adm01-debug/Estoki_V2/pull/923) | branch `claude/fix-sla-trocas-*` |
-| F175 | Edges "sem chamador" não estão publicadas (premissa não se sustenta); guarda nova com `decisao-edges.json` como SSOT | [#924](https://github.com/adm01-debug/Estoki_V2/pull/924) | `src/lib/__tests__/funcoes-edge-sem-chamador.test.ts`, `scripts/edge-functions/decisao-edges.json` |
-| F194 | `metricas_dashboard` deixou de ser tabela só com leitor | [#921](https://github.com/adm01-debug/Estoki_V2/pull/921) | branch `claude/*-f194-*` |
-| F198 | `warehouse_id` é preenchido e filtrado em 99 pontos — premissa não se sustenta | [#924](https://github.com/adm01-debug/Estoki_V2/pull/924) | `grep -rn warehouse_id src` (99 fora de testes) |
-| F236 | `OcupacaoVisual` só varre a tabela inteira quando precisa | [#918](https://github.com/adm01-debug/Estoki_V2/pull/918) | `src/pages/OcupacaoVisual.tsx:34-47` |
-| F237 | Varredura de 18 contagens para com a aba oculta e relaxa para 2 min com realtime conectado | [#926](https://github.com/adm01-debug/Estoki_V2/pull/926) | `src/features/analytics/hooks/useOperationalLive.ts:244` |
-| F239 | `ImportSection` deixou de fazer N+1 | [#922](https://github.com/adm01-debug/Estoki_V2/pull/922) | branch `claude/*-f239-*` |
-| F240 | `RealtimeDashboardPage` parou de disparar 8 contagens por refresh | [#919](https://github.com/adm01-debug/Estoki_V2/pull/919) | branch `claude/*-f240-*` |
-| F261 | Smoke de rotas derivado do router, não de lista fixa | [#920](https://github.com/adm01-debug/Estoki_V2/pull/920) | `tests/e2e/routes-smoke.spec.ts` |
+| F144 | SLA de trocas medido pelo prazo real do registro | #970 (`d70a8b57`) | `src/lib/slaTrocas.ts` |
+| F175 | Edges "sem chamador" não estão publicadas (premissa não se sustenta); guarda nova com `decisao-edges.json` como SSOT | #969 | `src/lib/__tests__/funcoes-edge-sem-chamador.test.ts`, `scripts/edge-functions/decisao-edges.json` |
+| F194 | `metricas_dashboard` deixou de ser tabela só com leitor — a série sai de `rastreamento_historico` | #970 (`d70a8b57`) | `src/features/dashboard/hooks/useDashboard.ts:53-77` |
+| F198 | `warehouse_id` é preenchido e filtrado em 99 pontos — premissa não se sustenta | #970 (`d70a8b57`) | `grep -rn warehouse_id src` (99 fora de testes) |
+| F236 | `OcupacaoVisual` só varre a tabela inteira quando precisa | #970 (`d70a8b57`) | `src/pages/OcupacaoVisual.tsx:34-47` |
+| F237 | Varredura de 18 contagens para com a aba oculta e relaxa para 2 min com realtime conectado | #926 | `src/features/analytics/hooks/useOperationalLive.ts:244` |
+| F239 | `ImportSection` deixou de fazer N+1 | #970 (`d70a8b57`) | `src/components/ImportExport/ImportSection.tsx:41-155` |
+| F240 | `RealtimeDashboardPage` parou de disparar 8 contagens por refresh | #970 (`d70a8b57`) | `src/features/analytics/pages/RealtimeDashboardPage.tsx:172-230` |
+| F261 | Smoke de rotas derivado do router, não de lista fixa | #970 (`d70a8b57`) | `src/routes/__tests__/rotas-smoke-completas.test.ts` |
+
+## Ainda em PR aberta
+
+| ID | Correção | PR | Por que ainda não está na `main` |
+| --- | --- | --- | --- |
+| F091 | Índice único parcial em `alertas_historico` + fallback linha a linha no `23505` | [#925](https://github.com/adm01-debug/Estoki_V2/pull/925) | traz migration (`20261213230000_FIX_unique_alerta_aberto_produto_tipo.sql`); DDL em produção depende de liberação |
 
 ## Como usar esta lista
 
 1. Achado em **Resolvidos**: não reabra. Se o código piorar, é regressão nova, não reexecução da etapa.
-2. Achado em **Corrigidos em PR aberta**: não reabra enquanto a PR estiver de pé; se ela for fechada sem
-   merge, o código volta a faltar e o achado reabre.
+2. Achado em **Ainda em PR aberta**: não reabra enquanto a PR estiver de pé. A única pendente é a F091, que
+   depende de DDL liberada em produção.
 3. Achado em **Parciais**: reler a coluna "o que falta" antes de mexer — é o único estado que ainda pede
    trabalho novo (`F181`, `F197`, `F224` dependem de contrato, histórico ou banco; `F249` só do merge).
