@@ -17,12 +17,15 @@ import { normalizarRota } from "./rotas";
 export function PluginHostPage() {
   const { pluginId = "", "*": splat = "" } = useParams();
 
-  const plugin: EstokiPlugin | undefined = pluginRegistry
-    .active()
-    .find((p) => p.id === pluginId);
+  const plugin: EstokiPlugin | undefined = pluginRegistry.active().find((p) => p.id === pluginId);
 
   if (!plugin) {
-    return <AvisoDePlugin titulo="Plugin nao encontrado" detalhe={`"${pluginId}" nao esta instalado ou nao foi ativado.`} />;
+    return (
+      <AvisoDePlugin
+        titulo="Plugin nao encontrado"
+        detalhe={`"${pluginId}" nao esta instalado ou nao foi ativado.`}
+      />
+    );
   }
 
   const rota = (plugin.routes ?? []).find((r) => normalizarRota(r.path) === normalizarRota(splat));

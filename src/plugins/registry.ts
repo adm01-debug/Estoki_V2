@@ -55,9 +55,7 @@ class PluginRegistry {
   };
 
   private notify() {
-    this.activeSnapshot = [...this.plugins.values()]
-      .filter((e) => e.active)
-      .map((e) => e.plugin);
+    this.activeSnapshot = [...this.plugins.values()].filter((e) => e.active).map((e) => e.plugin);
     for (const listener of this.listeners) listener();
   }
 

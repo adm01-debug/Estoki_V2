@@ -49,9 +49,7 @@ describe("Plugin host", () => {
     expect(caminhoDeRotaDePlugin("com.teste.menu", "/relatorio")).toBe(
       "plugins/com.teste.menu/relatorio"
     );
-    expect(caminhoDeRotaDePlugin("com.teste.menu", "painel")).toBe(
-      "plugins/com.teste.menu/painel"
-    );
+    expect(caminhoDeRotaDePlugin("com.teste.menu", "painel")).toBe("plugins/com.teste.menu/painel");
   });
 
   it("converte nav de plugin em item de sidebar com papel e icone", () => {
