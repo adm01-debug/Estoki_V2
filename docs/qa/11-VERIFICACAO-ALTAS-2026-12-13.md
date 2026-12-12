@@ -7,7 +7,7 @@
 > Método: cada achado foi relido no código atual (`arquivo:linha` na coluna de evidência). O que não foi
 > relido nesta rodada está marcado como **NÃO VERIFICADO** — não é "resolvido" por omissão.
 >
-> Resultado: **43 resolvidos**, **7 parciais**, **2 abertos com evidência** e **6 não verificados** — soma 58, que é
+> Resultado: **44 resolvidos**, **7 parciais**, **1 aberto com evidência** e **6 não verificados** — soma 58, que é
 > o número de Altas em `09`. Nenhum achado foi descartado.
 
 ## Resolvidos (evidência no código atual)
@@ -58,6 +58,8 @@
 | F667 | Envio de relatório agendado chama a edge `relatorios-agendados-enviar` | `src/pages/RelatoriosAgendados.tsx:128-137` |
 | F668 | `alerta-divergencia-fornecedor` exclui lote órfão e escopa por tenant | `supabase/functions/alerta-divergencia-fornecedor/index.ts:40-44` |
 
+| F194 | Série de 7 dias do dashboard deixou de ler `metricas_dashboard` (tabela sem escritor) e passou a somar os eventos reais de `rastreamento_historico` por dia, separando entradas e saídas por tipo de evento | `src/features/dashboard/hooks/useDashboard.ts:54-77,214-243`, teste em `src/features/dashboard/hooks/__tests__/useDashboard.test.tsx` |
+
 ## Parciais
 
 | ID | O que já foi feito | O que falta | Evidência |
@@ -75,7 +77,6 @@
 | ID | Problema | Onde | Correção |
 | --- | --- | --- | --- |
 | F091 | Deduplicação de alerta é read-then-insert na edge: duas execuções concorrentes criam o mesmo alerta duas vezes | `supabase/functions/stock-alert/index.ts:50-74` | Índice único parcial em `alertas_historico(tenant_id, produto_id, tipo)` para status aberto + `upsert ... ignoreDuplicates` |
-| F194 | `metricas_dashboard` só tem leitor; nada escreve nela | `src/features/dashboard/hooks/useDashboard.ts:193` | Popular via `calculate-kpis` ou remover a tabela e o leitor |
 
 ## Abertos não verificados nesta rodada
 
