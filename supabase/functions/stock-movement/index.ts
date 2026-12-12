@@ -79,6 +79,7 @@ async function aplicarDelta(
   posicaoId: string,
   loteId: string | null,
   delta: number,
+  operadorId: string | null,
 ): Promise<void> {
   if (loteId) {
     const { error } = await supabase.rpc("move_stock", {
@@ -86,7 +87,9 @@ async function aplicarDelta(
       p_from_posicao_id: delta < 0 ? posicaoId : null,
       p_to_posicao_id: delta > 0 ? posicaoId : null,
       p_quantidade: Math.abs(delta),
-      p_operador_id: null,
+      // Etapa 174: sob service_role auth.uid() e nulo; move_stock exige o operador da sessao
+      // validada por `usuarioDaSessao` — antes ia `null` e o RPC recusava toda movimentacao.
+      p_operador_id: operadorId,
       // Etapa 198: "entrada"/"saida" nao existem no enum tipo_evento_rastreamento.
       // move_stock usa o valor para atualizar lotes (+/- quantidade).
       p_tipo_evento: delta > 0 ? "recebimento_nf" : "separacao",
@@ -221,15 +224,15 @@ serve(async (req) => {
 
         const valor = Math.abs(quantidade);
         if (tipo === "transferencia") {
-          await aplicarDelta(supabase, produtoId, origem!, loteId, -valor);
-          await aplicarDelta(supabase, produtoId, destino!, loteId, valor);
+          await aplicarDelta(supabase, produtoId, origem!, loteId, -valor, autor);
+          await aplicarDelta(supabase, produtoId, destino!, loteId, valor, autor);
         } else if (tipo === "entrada") {
-          await aplicarDelta(supabase, produtoId, destino!, loteId, valor);
+          await aplicarDelta(supabase, produtoId, destino!, loteId, valor, autor);
         } else if (tipo === "saida") {
-          await aplicarDelta(supabase, produtoId, origem ?? destino!, loteId, -valor);
+          await aplicarDelta(supabase, produtoId, origem ?? destino!, loteId, -valor, autor);
         } else {
           const posicao = destino ?? origem!;
-          await aplicarDelta(supabase, produtoId, posicao, loteId, quantidade);
+          await aplicarDelta(supabase, produtoId, posicao, loteId, quantidade, autor);
         }
 
         await registrarTrilha(supabase, {

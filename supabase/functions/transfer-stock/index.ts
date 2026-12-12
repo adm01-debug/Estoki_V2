@@ -76,7 +76,9 @@ serve(async (req) => {
       p_to_posicao_id: toLocation,
       p_quantidade: quantity,
       p_operador_id: autor,
-      p_tipo_evento: "transferencia",
+      // Etapa 174: "transferencia" nao existe em tipo_evento_rastreamento e move_stock converte
+      // p_tipo_evento com cast — a chamada morria com 22P02 em todo movimento.
+      p_tipo_evento: "armazenamento",
       p_descricao: `Transferência de ${quantity} un (${productId})`,
     });
     if (erroMovimento) throw erroMovimento;
