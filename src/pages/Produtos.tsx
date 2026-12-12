@@ -14,6 +14,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Search, Plus, Filter, X, Download, AlertCircle } from "lucide-react";
 import { SavedFiltersDropdown } from "@/components/filters/SavedFiltersDropdown";
 import { useApplyDefaultSavedFilter } from "@/hooks/useSavedFilters";
@@ -51,6 +61,7 @@ export default function ProdutosPage() {
   const [page, setPage] = useState(1);
   // Inativados saem do catalogo; o toggle deixa o admin/supervisor ver e reativar.
   const [mostrarInativos, setMostrarInativos] = useState(false);
+  const [produtoAInativar, setProdutoAInativar] = useState<Produto | null>(null);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [selectedProduto, setSelectedProduto] = useState<Produto | null>(null);
   const [editingProduto, setEditingProduto] = useState<Produto | null>(null);
@@ -368,15 +379,7 @@ export default function ProdutosPage() {
                 }
               : undefined
           }
-          onInativar={
-            podeEscrever
-              ? (produto) => {
-                  inativarProduto.mutate(produto.id, {
-                    onSuccess: () => setSelectedProduto(null),
-                  });
-                }
-              : undefined
-          }
+          onInativar={podeEscrever ? (produto) => setProdutoAInativar(produto) : undefined}
           onReativar={
             podeEscrever
               ? (produto) => {
@@ -388,6 +391,38 @@ export default function ProdutosPage() {
           }
           alternandoStatus={inativarProduto.isPending || reativarProduto.isPending}
         />
+
+        <AlertDialog
+          open={!!produtoAInativar}
+          onOpenChange={(aberto) => {
+            if (!aberto) setProdutoAInativar(null);
+          }}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Inativar este produto?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {produtoAInativar?.nome} ({produtoAInativar?.sku}) sai do catalogo, mas o historico,
+                os lotes e o saldo em estoque continuam guardados. Nada e apagado e o cadastro pode
+                ser reativado depois.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={async () => {
+                  if (!produtoAInativar) return;
+                  const alvo = produtoAInativar;
+                  setProdutoAInativar(null);
+                  await inativarProduto.mutateAsync(alvo.id).catch(() => undefined);
+                  setSelectedProduto(null);
+                }}
+              >
+                Inativar
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </AppLayout>
     </>
   );
