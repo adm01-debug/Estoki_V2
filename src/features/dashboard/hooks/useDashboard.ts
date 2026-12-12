@@ -55,24 +55,16 @@ interface PostgrestCountResponse {
 // Usado na serie de 7 dias do dashboard — antes ela lia `metricas_dashboard`, tabela que
 // nenhum codigo escreve.
 const TIPOS_ENTRADA = [
+  // Valores que existem no enum `tipo_evento_rastreamento` (medido em producao: 14 rotulos).
+  // Os nomes que nao estao no enum fazem o PostgREST devolver 22P02 e derrubar a consulta.
   "recebimento_nf",
-  "recebimento_entrada",
   "devolucao",
-  "retorno_da_gravacao",
-  "retorno_do_manuseio",
-  "setor_conserto_entrada",
 ] as const;
 
 const TIPOS_SAIDA = [
+  // Saida definitiva do armazem. `separacao`/`carregamento`/`conferencia_expedicao` sao etapas
+  // intermediarias do mesmo material — somar todas multiplicaria a mesma saida.
   "saida_transporte",
-  "carregamento",
-  "separacao",
-  "expedicao_saida_conferencia",
-  "expedicao_saida_liberado",
-  "saida_para_gravacao",
-  "saida_para_manuseio",
-  "setor_conserto_saida",
-  "devolucao_fornecedor",
   "perda_confirmada",
 ] as const;
 
@@ -86,7 +78,8 @@ function formatDataLocal(date: Date): string {
   ).padStart(2, "0")}`;
 }
 
-async function getCount(query: PromiseLike<PostgrestCountResponse>): Promise<number> {  try {
+async function getCount(query: PromiseLike<PostgrestCountResponse>): Promise<number> {
+  try {
     const { count, error } = await query;
     if (error) {
       logger.error("Error in getCount", error);

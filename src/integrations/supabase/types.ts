@@ -6101,6 +6101,7 @@ export type Database = {
         | "entrega"
         | "devolucao"
         | "ajuste_estoque"
+        | "perda_confirmada"
       tipo_evento_rastreamento_v2:
         | "recebimento_entrada"
         | "triagem_conferencia"
@@ -6354,6 +6355,7 @@ export const Constants = {
         "entrega",
         "devolucao",
         "ajuste_estoque",
+        "perda_confirmada",
       ],
       tipo_evento_rastreamento_v2: [
         "recebimento_entrada",
