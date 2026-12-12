@@ -9,6 +9,7 @@ import {
   erro,
   erroInterno,
   metodoNaoPermitido,
+  naoImplementado,
 } from "../_shared/envelope.ts";
 import { CarrierLabelSchema } from "../_shared/schemas.ts";
 
@@ -20,8 +21,18 @@ import { CarrierLabelSchema } from "../_shared/schemas.ts";
  * usuário sempre caía em 404. Não há tabela de etiquetas: o rastreio pertence a
  * `shipments` (`tracking_number`, `carrier`, `current_status`,
  * `tracking_events`), que é o que a tela de rastreio lê.
+ *
+ * O que a função NÃO faz é emitir a etiqueta: antes ela gravava um
+ * `tracking_number` montado aqui (`<SIGLA><timestamp>BR`) e devolvia
+ * `status: "label_generated"`, como se a transportadora tivesse aceitado o envio.
+ * Codigo de rastreio nasce na transportadora — etiqueta só existe com a API dela.
  */
 type Cliente = any;
+
+/** Emissão real de etiqueta (rastreio + PDF junto à transportadora). */
+const PROVEDOR_ETIQUETA = Deno.env.get("CARRIER_LABEL_API_URL") ?? "";
+const FALTA_ETIQUETA =
+  "integrar a API de etiquetas da transportadora (CARRIER_LABEL_API_URL) para emitir rastreio real";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -55,8 +66,24 @@ serve(async (req) => {
     if (erroEnvio) throw erroEnvio;
     if (!envio) return erro(req, 404, CODIGOS.NOT_FOUND, `Envio ${shipment_id} não encontrado.`);
 
-    const trackingCode = envio.tracking_number ||
-      `${carrier.toUpperCase().substring(0, 2)}${Date.now()}BR`;
+    // Sem tracking real da transportadora, a unica saida seria inventar o codigo (`<SIGLA><ts>BR`),
+    // que e o que a funcao fazia. Etiqueta so nasce na transportadora: 501 ate a API existir.
+    if (!envio.tracking_number && !PROVEDOR_ETIQUETA) {
+      return naoImplementado(
+        req,
+        `Emissao de etiqueta ${carrier} indisponivel: sem integracao com a transportadora.`,
+        FALTA_ETIQUETA,
+      );
+    }
+    const trackingCode = envio.tracking_number;
+    if (!trackingCode) {
+      return erro(
+        req,
+        409,
+        CODIGOS.DEPENDENCY_ERROR,
+        `Envio ${shipment_id} ainda nao tem codigo de rastreio da transportadora.`,
+      );
+    }
     const agora = new Date().toISOString();
     const eventos = Array.isArray(envio.tracking_events) ? envio.tracking_events : [];
 
