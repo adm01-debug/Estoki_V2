@@ -7,7 +7,7 @@
 > Método: cada achado foi relido no código atual (`arquivo:linha` na coluna de evidência). O que não foi
 > relido nesta rodada está marcado como **NÃO VERIFICADO** — não é "resolvido" por omissão.
 >
-> Resultado: **44 resolvidos**, **7 parciais**, **1 aberto com evidência** e **6 não verificados** — soma 58, que é
+> Resultado: **47 resolvidos**, **7 parciais**, **1 aberto com evidência** e **3 não verificados** — soma 58, que é
 > o número de Altas em `09`. Nenhum achado foi descartado.
 
 ## Resolvidos (evidência no código atual)
@@ -60,6 +60,10 @@
 
 | F194 | Série de 7 dias do dashboard deixou de ler `metricas_dashboard` (tabela sem escritor) e passou a somar os eventos reais de `rastreamento_historico` por dia, separando entradas e saídas por tipo de evento | `src/features/dashboard/hooks/useDashboard.ts:54-77,214-243`, teste em `src/features/dashboard/hooks/__tests__/useDashboard.test.tsx` |
 
+| F016 | Ajuste aprovado aplica o delta no estoque por trigger e estorna ao desfazer; criar ajuste exige lote ou posição | `supabase/migrations/20261204090000_ajuste_estoque_delta_e_estorno.sql:13-70`, `src/hooks/useAdjustments.ts:115` |
+| F026 | Conferência grava o saldo na posição de destino (upsert com a chave composta correta) | `src/features/receiving/pages/ConferenciaRecebimento.tsx:398-416` |
+| F239 | Importação em lote: uma consulta de SKU e um INSERT por arquivo, com fallback linha a linha só quando o lote falha | `src/components/ImportExport/ImportSection.tsx:41-155`, teste em `src/components/ImportExport/__tests__/ImportSection.lote.test.tsx` |
+
 ## Parciais
 
 | ID | O que já foi feito | O que falta | Evidência |
@@ -80,8 +84,8 @@
 
 ## Abertos não verificados nesta rodada
 
-F016 (ajuste sem lote), F026 (conferência sem saldo), F144 (SLA de trocas), F175 (funções sem chamador),
-F198 (`warehouse_id` no dashboard), F239 (`ImportSection` N+1). Continuam listados como Alta em `09` até alguém reler a evidência.
+F144 (SLA de trocas), F175 (funções sem chamador) e F198 (`warehouse_id` no dashboard). Continuam listados
+como Alta em `09` até alguém reler a evidência.
 
 ## Como usar esta lista
 

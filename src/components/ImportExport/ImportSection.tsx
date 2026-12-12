@@ -43,11 +43,33 @@ export function ImportSection() {
       skipEmptyLines: true,
       complete: async (results) => {
         const importResult: ImportResult = { success: 0, errors: [], total: results.data.length };
+        const linhas: { indice: number; dados: Record<string, any> }[] = [];
 
-        for (let i = 0; i < results.data.length; i++) {
-          const row = results.data[i] as any;
+        // F239: normaliza todas as linhas antes de gravar e manda um INSERT so. Antes era um
+        // INSERT por linha da planilha (e uma consulta de SKU por linha em `lotes`), o que
+        // transformava uma importação de 500 linhas em ~1000 round-trips.
+        const skusLotes = new Set<string>();
+        if (templateId === "lotes") {
+          results.data.forEach((row: any) => {
+            if (row.produto_sku) skusLotes.add(String(row.produto_sku));
+          });
+        }
+        let mapaSkuProduto = new Map<string, string>();
+        if (skusLotes.size > 0) {
+          const { data: produtos, error: erroProdutos } = await supabase
+            .from("produtos")
+            .select("id, sku")
+            .in("sku", [...skusLotes]);
+          if (erroProdutos) {
+            setImporting(false);
+            toast.error(`Não foi possível consultar os SKUs: ${erroProdutos.message}`);
+            return;
+          }
+          mapaSkuProduto = new Map((produtos ?? []).map((produto) => [produto.sku, produto.id]));
+        }
+
+        results.data.forEach((row: any, i: number) => {
           try {
-            // Validações básicas
             if (templateId === "produtos" && (!row.sku || !row.nome)) {
               throw new Error("SKU e nome são obrigatórios");
             }
@@ -60,16 +82,10 @@ export function ImportSection() {
 
             const insertData = { ...row };
 
-            // Caso especial de lotes
             if (templateId === "lotes" && row.produto_sku) {
-              const { data: produto } = await supabase
-                .from("produtos")
-                .select("id")
-                .eq("sku", String(row.produto_sku))
-                .maybeSingle();
-
-              if (!produto) throw new Error(`Produto SKU "${row.produto_sku}" não encontrado`);
-              insertData.produto_id = produto.id;
+              const produtoId = mapaSkuProduto.get(String(row.produto_sku));
+              if (!produtoId) throw new Error(`Produto SKU "${row.produto_sku}" não encontrado`);
+              insertData.produto_id = produtoId;
               delete insertData.produto_sku;
               insertData.quantidade_inicial = Number(insertData.quantidade_inicial) || 0;
               insertData.quantidade_atual =
@@ -77,11 +93,9 @@ export function ImportSection() {
               insertData.data_recebimento = new Date().toISOString();
             }
 
-            // Limpeza de campos vazios e conversão numérica
             Object.keys(insertData).forEach((key) => {
               if (insertData[key] === "") delete insertData[key];
 
-              // Conversão automática para campos conhecidamente numéricos
               const numericFields = [
                 "estoque_minimo",
                 "estoque_maximo",
@@ -95,23 +109,43 @@ export function ImportSection() {
               }
             });
 
-            const { error } = await (supabase.from(template.table as any) as any).insert(
-              insertData
-            );
-            if (error) {
-              logger.error("Erro ao inserir registro durante importação", error, {
-                table: template.table,
-              });
-              throw error;
-            }
-            importResult.success++;
+            linhas.push({ indice: i, dados: insertData });
           } catch (err: any) {
             importResult.errors.push({
               row: i + 2,
               message: err.message || String(err),
             });
           }
+        });
+
+        if (linhas.length > 0) {
+          const { error } = await (supabase.from(template.table as any) as any).insert(
+            linhas.map((linha) => linha.dados)
+          );
+          if (!error) {
+            importResult.success = linhas.length;
+          } else {
+            logger.error("Erro ao inserir lote de importação", error, { table: template.table });
+            // Uma linha inválida derruba o INSERT inteiro: volta ao modo linha a linha para nao
+            // perder as válidas nem esconder qual delas falhou.
+            for (const linha of linhas) {
+              try {
+                const { error: erroLinha } = await (
+                  supabase.from(template.table as any) as any
+                ).insert(linha.dados);
+                if (erroLinha) throw erroLinha;
+                importResult.success++;
+              } catch (err: any) {
+                importResult.errors.push({
+                  row: linha.indice + 2,
+                  message: err.message || String(err),
+                });
+              }
+            }
+          }
         }
+
+        importResult.errors.sort((a, b) => a.row - b.row);
 
         setResult(importResult);
         setImporting(false);
