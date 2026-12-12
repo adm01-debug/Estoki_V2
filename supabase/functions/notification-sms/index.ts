@@ -1,22 +1,23 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
 import { exigirSessao } from "../_shared/auth.ts";
-import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { erroInterno, mensagemDeErro } from "../_shared/envelope.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { erroInterno, naoImplementado } from "../_shared/envelope.ts";
+
+/**
+ * Antes devolvia `success: true` com o proprio payload (eco generico): o front dava a mensagem por enviada e nada saia. Um envio que nao aconteceu precisa falhar, nao confirmar.
+ */
+const FALTA = "integrar provedor de SMS (ex.: Twilio/Zenvia)";
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const semSessao = await exigirSessao(req);
   if (semSessao) return semSessao;
+
   try {
-    const sb = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
-    return new Response(JSON.stringify({ ok: true, fn: "notification-sms" }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
-  } catch (e: unknown) {
-    return erroInterno(req, mensagemDeErro(e), "notification-sms");
+    return naoImplementado(req, "Envio de SMS indisponivel: sem provedor integrado.", FALTA);
+  } catch (error) {
+    return erroInterno(req, error, "notification-sms");
   }
 });
