@@ -9,6 +9,8 @@ import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
 import { NotificationCenter } from "@/components/notifications/NotificationCenter";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { UserMenu } from "@/components/layout/header/UserMenu";
+import { TenantSwitcher } from "@/components/layout/header/TenantSwitcher";
+import { FilialSwitcher } from "@/components/layout/header/FilialSwitcher";
 import { BackButton } from "@/components/molecules/navigation/BackButton";
 import { cn } from "@/lib/utils";
 import { WMSStatusBadge } from "@/components/common/WMSStatusBadge";
@@ -112,6 +114,14 @@ export const Header = memo(function Header({
           </div>
           <GlobalSearch />
           <RecentRoutes />
+          {/* F379: os dois seletores existiam em src/components/layout/header/ e so eram
+              montados pelo Header orfao daquela pasta (:129-130). O header vivo nunca
+              teve troca de unidade nem de filial: `useFilialAtual` alimenta 11 hooks de
+              dado e caia sempre na primeira filial em ordem de codigo. */}
+          <div className="hidden items-center gap-1 md:flex">
+            <TenantSwitcher />
+            <FilialSwitcher />
+          </div>
           <LanguageSwitcher />
           <div role="group" aria-label="Ações rápidas" className="flex items-center gap-0.5">
             <NotificationCenter />
