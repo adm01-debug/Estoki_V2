@@ -4,7 +4,7 @@ import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 
 import { SCANNER_OCR_PROMPT } from "../_shared/prompts.ts";
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
-import { erroInterno, semValidacao } from "../_shared/envelope.ts";
+import { erroInterno, erro, semValidacao, CODIGOS } from "../_shared/envelope.ts";
 import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
@@ -27,7 +27,15 @@ serve(async (req) => {
   if (!rl.ok) return rateLimitResponse(rl, req);
 
   try {
-    const lovableApiKey = Deno.env.get("LOVABLE_API_KEY")!;
+    // Sem a credencial, a chamada ao gateway morria em 401 e o usuario recebia "Erro na API de IA: 401"
+    // — mensagem que nao diz o que falta. O secret nao existe no projeto (medido em 13/12/2026), entao a
+    // funcao agora responde 503 com DEPENDENCY_ERROR em vez de 500 generico.
+    const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
+    if (!lovableApiKey) {
+      return erro(req, 503, CODIGOS.DEPENDENCY_ERROR, "OCR indisponivel: credencial de IA nao configurada", {
+        falta: "LOVABLE_API_KEY",
+      });
+    }
 
     const formData = await req.formData();
     const imageFile = formData.get("image") as File;
@@ -72,6 +80,10 @@ serve(async (req) => {
     const aiResponse = await fetchExterno("https://ai.gateway.lovable.dev/v1/chat/completions", {
       servico: "ocr",
       timeoutMs: 15000,
+      // O helper lanca ErroExterno em status != 2xx por padrao, entao o `if (!aiResponse.ok)` abaixo
+      // nunca rodava e um 429/403 do gateway virava 500 generico. Aqui a falha de terceiro responde
+      // 502 com o status real, que e o que a UI consegue explicar ao usuario.
+      falharEmErroHttp: false,
       method: "POST",
       headers: {
         Authorization: `Bearer ${lovableApiKey}`,
@@ -107,7 +119,7 @@ serve(async (req) => {
     if (!aiResponse.ok) {
       const errorText = await aiResponse.text();
       console.error("Erro AI Gateway:", errorText);
-      throw new Error(`Erro na API de IA: ${aiResponse.status}`);
+      return erro(req, 502, CODIGOS.DEPENDENCY_ERROR, `OCR indisponivel: gateway de IA respondeu ${aiResponse.status}`);
     }
 
     const aiData = await aiResponse.json();
