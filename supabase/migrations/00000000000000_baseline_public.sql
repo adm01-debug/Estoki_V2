@@ -2262,7 +2262,7 @@ BEGIN
   IF p_product_id IS NULL THEN
     RETURN 5;
   END IF;
-  SELECT coalesce(min_stock, 0) INTO v_min FROM public.products WHERE id = p_product_id;
+  SELECT coalesce(estoque_minimo, 0) INTO v_min FROM public.produtos WHERE id = p_product_id;
   RETURN coalesce(v_min, 0);
 END;
 $$;
@@ -2362,7 +2362,7 @@ BEGIN
     -- valor default global (usado como fallback pelo check-reorder)
     RETURN 10;
   END IF;
-  SELECT coalesce(reorder_point, 0) INTO v_point FROM public.products WHERE id = p_product_id;
+  SELECT coalesce(ponto_pedido, 0) INTO v_point FROM public.produtos WHERE id = p_product_id;
   RETURN coalesce(v_point, 0);
 END;
 $$;
@@ -6734,43 +6734,6 @@ CREATE TABLE public.posicoes_estoque (
 
 
 --
--- Name: products; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.products (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    sku text NOT NULL,
-    name text NOT NULL,
-    stock_quantity integer DEFAULT 0,
-    quality_status text DEFAULT 'pending'::text,
-    created_at timestamp with time zone DEFAULT now(),
-    updated_at timestamp with time zone DEFAULT now(),
-    supplier_id uuid,
-    current_stock integer DEFAULT 0 NOT NULL,
-    reorder_point integer DEFAULT 0 NOT NULL,
-    reorder_quantity integer DEFAULT 0 NOT NULL,
-    min_stock integer DEFAULT 0 NOT NULL,
-    safety_stock integer DEFAULT 0 NOT NULL,
-    avg_daily_sales integer DEFAULT 0 NOT NULL,
-    min_order_qty integer DEFAULT 1 NOT NULL,
-    active boolean DEFAULT true NOT NULL,
-    category text,
-    totvs_product_id text,
-    ml_item_id text,
-    erp_product_id text,
-    external_ref text,
-    tenant_id uuid DEFAULT public.effective_tenant_id() NOT NULL
-);
-
-
---
--- Name: COLUMN products.tenant_id; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.products.tenant_id IS 'Tenant dono da linha (etapa 071). NOT NULL com DEFAULT effective_tenant_id(), igual as 72 tabelas da Fase 2.';
-
-
---
 -- Name: produtos; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -8238,22 +8201,6 @@ ALTER TABLE ONLY public.posicoes_estoque
 
 ALTER TABLE ONLY public.posicoes_estoque
     ADD CONSTRAINT posicoes_estoque_tenant_codigo_key UNIQUE NULLS NOT DISTINCT (tenant_id, codigo);
-
-
---
--- Name: products products_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.products
-    ADD CONSTRAINT products_pkey PRIMARY KEY (id);
-
-
---
--- Name: products products_tenant_sku_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.products
-    ADD CONSTRAINT products_tenant_sku_key UNIQUE NULLS NOT DISTINCT (tenant_id, sku);
 
 
 --
@@ -10103,27 +10050,6 @@ CREATE INDEX idx_posicoes_zona ON public.posicoes_estoque USING btree (zona);
 
 
 --
--- Name: idx_products_sku; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_products_sku ON public.products USING btree (sku);
-
-
---
--- Name: idx_products_supplier_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_products_supplier_id ON public.products USING btree (supplier_id);
-
-
---
--- Name: idx_products_tenant_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_products_tenant_id ON public.products USING btree (tenant_id);
-
-
---
 -- Name: idx_produtos_ativo; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -11912,14 +11838,6 @@ ALTER TABLE ONLY public.feature_flags
 
 
 --
--- Name: products fk_products_supplier; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.products
-    ADD CONSTRAINT fk_products_supplier FOREIGN KEY (supplier_id) REFERENCES public.suppliers(id) ON DELETE SET NULL;
-
-
---
 -- Name: fornecedor_scores fornecedor_scores_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -12116,7 +12034,7 @@ ALTER TABLE ONLY public.inventario_contagens
 --
 
 ALTER TABLE ONLY public.inventory_lots
-    ADD CONSTRAINT inventory_lots_product_id_fkey FOREIGN KEY (product_id) REFERENCES public.products(id);
+    ADD CONSTRAINT inventory_lots_product_id_fkey FOREIGN KEY (product_id) REFERENCES public.produtos(id);
 
 
 --
@@ -12432,14 +12350,6 @@ ALTER TABLE ONLY public.posicoes_estoque
 
 
 --
--- Name: products products_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.products
-    ADD CONSTRAINT products_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id) ON DELETE RESTRICT;
-
-
---
 -- Name: produtos produtos_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -12548,7 +12458,7 @@ ALTER TABLE ONLY public.rastreamento_historico
 --
 
 ALTER TABLE ONLY public.receiving_items
-    ADD CONSTRAINT receiving_items_product_id_fkey FOREIGN KEY (product_id) REFERENCES public.products(id);
+    ADD CONSTRAINT receiving_items_product_id_fkey FOREIGN KEY (product_id) REFERENCES public.produtos(id);
 
 
 --
@@ -13538,13 +13448,6 @@ CREATE POLICY "Authenticated read lot_movements" ON public.lot_movements FOR SEL
 
 
 --
--- Name: products Authenticated read products; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY "Authenticated read products" ON public.products FOR SELECT TO authenticated USING (true);
-
-
---
 -- Name: purchase_orders Authenticated read purchase_orders; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -13871,13 +13774,6 @@ CREATE POLICY "Staff delete lot_movements" ON public.lot_movements FOR DELETE TO
 
 
 --
--- Name: products Staff delete products; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY "Staff delete products" ON public.products FOR DELETE TO authenticated USING (public.has_role(( SELECT auth.uid() AS uid), 'admin'::public.app_role));
-
-
---
 -- Name: purchase_orders Staff delete purchase_orders; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -13931,13 +13827,6 @@ CREATE POLICY "Staff insert locations" ON public.locations FOR INSERT TO authent
 --
 
 CREATE POLICY "Staff insert lot_movements" ON public.lot_movements FOR INSERT TO authenticated WITH CHECK ((public.has_role(( SELECT auth.uid() AS uid), 'admin'::public.app_role) OR public.has_role(( SELECT auth.uid() AS uid), 'supervisor'::public.app_role)));
-
-
---
--- Name: products Staff insert products; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY "Staff insert products" ON public.products FOR INSERT TO authenticated WITH CHECK ((public.has_role(( SELECT auth.uid() AS uid), 'admin'::public.app_role) OR public.has_role(( SELECT auth.uid() AS uid), 'supervisor'::public.app_role)));
 
 
 --
@@ -14015,13 +13904,6 @@ CREATE POLICY "Staff update locations" ON public.locations FOR UPDATE TO authent
 --
 
 CREATE POLICY "Staff update lot_movements" ON public.lot_movements FOR UPDATE TO authenticated USING ((public.has_role(( SELECT auth.uid() AS uid), 'admin'::public.app_role) OR public.has_role(( SELECT auth.uid() AS uid), 'supervisor'::public.app_role))) WITH CHECK ((public.has_role(( SELECT auth.uid() AS uid), 'admin'::public.app_role) OR public.has_role(( SELECT auth.uid() AS uid), 'supervisor'::public.app_role)));
-
-
---
--- Name: products Staff update products; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY "Staff update products" ON public.products FOR UPDATE TO authenticated USING ((public.has_role(( SELECT auth.uid() AS uid), 'admin'::public.app_role) OR public.has_role(( SELECT auth.uid() AS uid), 'supervisor'::public.app_role))) WITH CHECK ((public.has_role(( SELECT auth.uid() AS uid), 'admin'::public.app_role) OR public.has_role(( SELECT auth.uid() AS uid), 'supervisor'::public.app_role)));
 
 
 --
@@ -15014,12 +14896,6 @@ ALTER TABLE public.posicao_status_log ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.posicoes_estoque ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: products; Type: ROW SECURITY; Schema: public; Owner: -
---
-
-ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
-
---
 -- Name: produtos; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -15659,13 +15535,6 @@ CREATE POLICY tenant_isolation ON public.posicao_status_log AS RESTRICTIVE USING
 --
 
 CREATE POLICY tenant_isolation ON public.posicoes_estoque AS RESTRICTIVE USING ((tenant_id = public.effective_tenant_id())) WITH CHECK ((tenant_id = public.effective_tenant_id()));
-
-
---
--- Name: products tenant_isolation; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY tenant_isolation ON public.products AS RESTRICTIVE TO authenticated USING ((tenant_id = public.effective_tenant_id())) WITH CHECK ((tenant_id = public.effective_tenant_id()));
 
 
 --
@@ -17356,15 +17225,6 @@ GRANT ALL ON TABLE public.posicoes_estoque TO service_role;
 
 
 --
--- Name: TABLE products; Type: ACL; Schema: public; Owner: -
---
-
-GRANT SELECT,MAINTAIN ON TABLE public.products TO anon;
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.products TO authenticated;
-GRANT ALL ON TABLE public.products TO service_role;
-
-
---
 -- Name: TABLE produtos; Type: ACL; Schema: public; Owner: -
 --
 
@@ -17736,6 +17596,78 @@ ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON T
 ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON TABLES TO authenticated;
 ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON TABLES TO service_role;
 
+
+--
+-- Schema arquivo: tabelas retiradas de public sem apagar dado (ex.: demo products, 17/12/2026).
+--
+
+CREATE SCHEMA IF NOT EXISTS arquivo;
+
+--
+-- Name: products; Type: TABLE; Schema: arquivo; Owner: -
+--
+
+CREATE TABLE arquivo.products (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    sku text NOT NULL,
+    name text NOT NULL,
+    stock_quantity integer DEFAULT 0,
+    quality_status text DEFAULT 'pending'::text,
+    created_at timestamp with time zone DEFAULT now(),
+    updated_at timestamp with time zone DEFAULT now(),
+    supplier_id uuid,
+    current_stock integer DEFAULT 0 NOT NULL,
+    reorder_point integer DEFAULT 0 NOT NULL,
+    reorder_quantity integer DEFAULT 0 NOT NULL,
+    min_stock integer DEFAULT 0 NOT NULL,
+    safety_stock integer DEFAULT 0 NOT NULL,
+    avg_daily_sales integer DEFAULT 0 NOT NULL,
+    min_order_qty integer DEFAULT 1 NOT NULL,
+    active boolean DEFAULT true NOT NULL,
+    category text,
+    totvs_product_id text,
+    ml_item_id text,
+    erp_product_id text,
+    external_ref text,
+    tenant_id uuid DEFAULT public.effective_tenant_id() NOT NULL
+);
+
+COMMENT ON TABLE arquivo.products IS 'Demo do scaffold (22/05/2026), arquivada em 17/12/2026: nao usar. Catalogo real = public.produtos.';
+
+COMMENT ON COLUMN arquivo.products.tenant_id IS 'Tenant dono da linha (etapa 071). NOT NULL com DEFAULT effective_tenant_id(), igual as 72 tabelas da Fase 2.';
+
+ALTER TABLE ONLY arquivo.products
+    ADD CONSTRAINT products_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY arquivo.products
+    ADD CONSTRAINT products_tenant_sku_key UNIQUE NULLS NOT DISTINCT (tenant_id, sku);
+
+CREATE INDEX idx_products_sku ON arquivo.products USING btree (sku);
+
+CREATE INDEX idx_products_supplier_id ON arquivo.products USING btree (supplier_id);
+
+CREATE INDEX idx_products_tenant_id ON arquivo.products USING btree (tenant_id);
+
+ALTER TABLE ONLY arquivo.products
+    ADD CONSTRAINT fk_products_supplier FOREIGN KEY (supplier_id) REFERENCES public.suppliers(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY arquivo.products
+    ADD CONSTRAINT products_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id) ON DELETE RESTRICT;
+
+ALTER TABLE arquivo.products ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Authenticated read products" ON arquivo.products FOR SELECT TO authenticated USING (true);
+
+CREATE POLICY "Staff delete products" ON arquivo.products FOR DELETE TO authenticated USING (public.has_role(( SELECT auth.uid() AS uid), 'admin'::public.app_role));
+
+CREATE POLICY "Staff insert products" ON arquivo.products FOR INSERT TO authenticated WITH CHECK ((public.has_role(( SELECT auth.uid() AS uid), 'admin'::public.app_role) OR public.has_role(( SELECT auth.uid() AS uid), 'supervisor'::public.app_role)));
+
+CREATE POLICY "Staff update products" ON arquivo.products FOR UPDATE TO authenticated USING ((public.has_role(( SELECT auth.uid() AS uid), 'admin'::public.app_role) OR public.has_role(( SELECT auth.uid() AS uid), 'supervisor'::public.app_role))) WITH CHECK ((public.has_role(( SELECT auth.uid() AS uid), 'admin'::public.app_role) OR public.has_role(( SELECT auth.uid() AS uid), 'supervisor'::public.app_role)));
+
+CREATE POLICY tenant_isolation ON arquivo.products AS RESTRICTIVE TO authenticated USING ((tenant_id = public.effective_tenant_id())) WITH CHECK ((tenant_id = public.effective_tenant_id()));
+
+REVOKE ALL ON SCHEMA arquivo FROM anon, authenticated;
+REVOKE ALL ON ALL TABLES IN SCHEMA arquivo FROM anon, authenticated;
 
 --
 -- PostgreSQL database dump complete
