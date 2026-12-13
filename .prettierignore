@@ -32,3 +32,6 @@ src/integrations/supabase/types.ts
 # nao-alinhadas; o prettier alinha, entao qualquer rodada local derrubaria o
 # format:check. Mesmo motivo de inventario/estado e docs/contexto acima.
 .qa-report/migrations-replay.md
+# Gerado por scripts/dep-audit.mjs (npm run audit:deps). A tabela de achados sai
+# montada pelo gerador; reformatar na mao produziria diff em toda rodada.
+.qa-report/dep-audit.md
