@@ -249,9 +249,11 @@ jobs:
             'Branch `contexto` = branch padrao + 1 commit com a saida dos geradores. **Nunca abra PR' \
             'daqui** e nunca edite a mao: o workflow `contexto.yml` reescreve esta branch.' \
             'Comece em `docs/contexto/00-INDEX.md`.' > docs/contexto/README.md
-          # Sem isso a Vercel faria um preview deploy a cada publicacao desta branch.
-          printf '%s\n' '{"ignoreCommand":"exit 0","git":{"deploymentEnabled":{"contexto":false}}}' > vercel.json
-          git add -f -A docs/contexto vercel.json
+          # O `git.deploymentEnabled.contexto: false` ja vive no vercel.json da main, e e de la que a
+          # Vercel le a configuracao de deploy — reescrever o arquivo aqui so destruia as chaves
+          # (framework, buildCommand, outputDirectory, installCommand, rewrites, headers) na copia
+          # desta branch, sem impedir preview nenhum.
+          git add -f -A docs/contexto
           if [ "$HAS_OLD" = 1 ] && git diff --quiet --cached FETCH_HEAD -- && [ "$(git rev-parse FETCH_HEAD^ 2>/dev/null || true)" = "$SRC" ]; then
             echo "branch $BRANCH_CONTEXTO ja reflete este estado - nada a publicar"; exit 0
           fi
