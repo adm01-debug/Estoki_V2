@@ -10,12 +10,12 @@ A serie nao era replicavel. Aplicada em um Postgres vazio (imagem
 `public.ecr.aws/supabase/postgres:17.11.0.018`, o mesmo Postgres 17.11 de
 producao), ela parava em **34 arquivos** com erro, por quatro motivos:
 
-| motivo | exemplos |
-|---|---|
-| objetos que existem em producao e nao nascem de nenhuma migration (criados pelo dashboard/SQL editor) | `roles`, `ip_whitelist`, `user_devices`, `login_logs`, `produtos_sync_estado`, `conferencia.conferido_por` |
-| guards de estado global que so passam com o banco ja completo | `SEC_policies_so_authenticated`, `PERF_entity_versions_indice_fk`, `SEC266_policies_cadastro_dedup_has_role` |
-| guards de ambiente que exigem segredo no Vault | `vault.secrets.cron_secret`, `vault.secrets.service_role_key` |
-| objetos criados duas vezes na serie | `type tipo_registro_td`, `relation saved_filters` |
+| motivo                                                                                                | exemplos                                                                                                     |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| objetos que existem em producao e nao nascem de nenhuma migration (criados pelo dashboard/SQL editor) | `roles`, `ip_whitelist`, `user_devices`, `login_logs`, `produtos_sync_estado`, `conferencia.conferido_por`   |
+| guards de estado global que so passam com o banco ja completo                                         | `SEC_policies_so_authenticated`, `PERF_entity_versions_indice_fk`, `SEC266_policies_cadastro_dedup_has_role` |
+| guards de ambiente que exigem segredo no Vault                                                        | `vault.secrets.cron_secret`, `vault.secrets.service_role_key`                                                |
+| objetos criados duas vezes na serie                                                                   | `type tipo_registro_td`, `relation saved_filters`                                                            |
 
 ## O que substitui
 

@@ -18,21 +18,21 @@
 
 **Schema vivo (12/12/2026):**
 
-| Métrica                                       | Valor medido                                        |
-| --------------------------------------------- | --------------------------------------------------- |
-| Postgres                                      | **17.11**                                           |
-| Tabelas em `public`                           | **100**                                             |
-| Tabelas sem RLS                               | **0**                                               |
-| Tabelas com RLS e nenhuma policy              | **0**                                               |
-| Policies                                      | **329** (238 `PERMISSIVE` · 91 `RESTRICTIVE`)       |
-| Policies que citam o papel `anon`             | **6** — todas de negação, nenhuma concede acesso    |
-| Colunas `tenant_id`                           | **79** (78 `NOT NULL` com default; 1 nullable)      |
-| Colunas `warehouse_id`                        | **6**                                               |
-| Policies com `tenant` no nome                 | **86**                                              |
-| Funções em `public`                           | **124** (76 `SECURITY DEFINER`)                     |
-| `SECURITY DEFINER` sem `search_path` fixo     | **0**                                               |
-| Cron jobs                                     | **8**, todos ativos                                 |
-| Ledger `supabase_migrations.schema_migrations` | **402** registros, versão máxima `20261216160000`   |
+| Métrica                                        | Valor medido                                      |
+| ---------------------------------------------- | ------------------------------------------------- |
+| Postgres                                       | **17.11**                                         |
+| Tabelas em `public`                            | **100**                                           |
+| Tabelas sem RLS                                | **0**                                             |
+| Tabelas com RLS e nenhuma policy               | **0**                                             |
+| Policies                                       | **329** (238 `PERMISSIVE` · 91 `RESTRICTIVE`)     |
+| Policies que citam o papel `anon`              | **6** — todas de negação, nenhuma concede acesso  |
+| Colunas `tenant_id`                            | **79** (78 `NOT NULL` com default; 1 nullable)    |
+| Colunas `warehouse_id`                         | **6**                                             |
+| Policies com `tenant` no nome                  | **86**                                            |
+| Funções em `public`                            | **124** (76 `SECURITY DEFINER`)                   |
+| `SECURITY DEFINER` sem `search_path` fixo      | **0**                                             |
+| Cron jobs                                      | **8**, todos ativos                               |
+| Ledger `supabase_migrations.schema_migrations` | **402** registros, versão máxima `20261216160000` |
 
 Os 8 crons: `db-health-check` @hourly · `calculate-kpis-hourly` 5 \* · `dashboard-mv-refresh` 07:20 ·
 `produtos-sync-catalogo` \*/30 · `relatorios-agendados-enviar-hourly` 10 \* · `reorder-check-daily`

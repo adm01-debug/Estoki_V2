@@ -178,7 +178,8 @@ export default function SimulationPage() {
                   max={MAX_EVENTOS}
                 />
                 <p className="text-[10px] text-muted-foreground">
-                  Teto de {MAX_EVENTOS} eventos por rodada, para não estourar o rate limit do gateway.
+                  Teto de {MAX_EVENTOS} eventos por rodada, para não estourar o rate limit do
+                  gateway.
                 </p>
               </div>
               <Button
