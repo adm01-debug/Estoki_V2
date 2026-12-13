@@ -200,7 +200,7 @@
     "valid_previous_snapshot",
     "write"
    ],
-   "linhas": 1791,
+   "linhas": 1794,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -571,7 +571,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 172,
+   "usado_por": 173,
    "usado_por_modulos": [
     "components/ImportExport",
     "components/common",
@@ -608,6 +608,7 @@
     "pages/quality",
     "pages/serials",
     "pages/warehouses",
+    "plugins",
     "services"
    ],
    "coberto_por_testes": 31,
@@ -696,10 +697,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 3,
    "usado_por_modulos": [
     "features/analytics",
-    "hooks",
     "pages",
     "pages/admin"
    ],
@@ -1033,7 +1033,7 @@
     "normalizarCampos"
    ],
    "export_default": null,
-   "linhas": 135,
+   "linhas": 149,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1042,11 +1042,12 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 23,
+   "usado_por": 25,
    "usado_por_modulos": [
     "components/scanner",
     "features/inventory",
     "features/picking",
+    "features/quality",
     "features/shipping",
     "hooks",
     "lib",
@@ -2040,11 +2041,10 @@
     "sanitizeJSON",
     "sanitizePath",
     "sanitizeSQL",
-    "sanitizeURL",
-    "stripTags"
+    "sanitizeURL"
    ],
    "export_default": null,
-   "linhas": 136,
+   "linhas": 131,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -3221,7 +3221,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
     "features/analytics",
     "hooks"
@@ -3782,11 +3782,12 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_modulos": [
     "components/auth",
     "components/layout",
     "contexts",
+    "plugins",
     "services"
    ],
    "coberto_por_testes": 1,
@@ -3855,12 +3856,15 @@
    "exports": [
     "Batch",
     "BatchStatus",
+    "LoteMovimento",
     "batchService"
    ],
    "export_default": null,
-   "linhas": 116,
+   "linhas": 203,
    "tabelas": [
-    "lotes"
+    "lot_movements",
+    "lotes",
+    "stock_movements"
    ],
    "rpcs": [],
    "edges": [],
@@ -3869,8 +3873,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
+    "features/inventory",
     "services"
    ],
    "coberto_por_testes": 1,
@@ -4099,7 +4104,7 @@
     "movimentacaoService"
    ],
    "export_default": null,
-   "linhas": 210,
+   "linhas": 227,
    "tabelas": [
     "posicoes_estoque",
     "rastreamento_historico"
@@ -4583,7 +4588,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 58,
+   "usado_por": 59,
    "usado_por_modulos": [
     "components/ImportExport",
     "components/gamificacao",
@@ -4680,7 +4685,7 @@
     "validateNFeXML"
    ],
    "export_default": null,
-   "linhas": 348,
+   "linhas": 355,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

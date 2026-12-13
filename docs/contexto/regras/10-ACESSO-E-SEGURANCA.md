@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9c08f0e037` · branch `main` · 2026-12-13 00:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dce32b194f` · branch `main` · 2026-12-13 16:25 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -129,7 +129,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 295 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 286 arquivo(s)
 
 - `refs/edges-arquivadas/batch-import/index.ts`
 - `scripts/ai-context/cenarios.mjs`
@@ -169,7 +169,6 @@
 - `supabase/functions/auth-session-list/index.ts`
 - `supabase/functions/backend-health/index.ts`
 - `supabase/functions/backup-database/index.ts`
-- `supabase/functions/boleto-generate/index.ts`
 - `supabase/functions/broadcast-event/index.ts`
 - `supabase/functions/calculate-kpis/index.ts`
 - `supabase/functions/cancel-order/index.ts`
@@ -196,6 +195,7 @@
 - `supabase/functions/generate-pdf-report/index.ts`
 - `supabase/functions/generate-pick-list/index.ts`
 - `supabase/functions/gerar-desafios-diarios/index.ts`
+- `supabase/functions/grant-xp/index.ts`
 - `supabase/functions/health-check/index.ts`
 - `supabase/functions/import-data/index.ts`
 - `supabase/functions/import-products/index.ts`
@@ -222,16 +222,11 @@
 - `supabase/functions/merge-pdfs/index.ts`
 - `supabase/functions/mestres-sync/index.ts`
 - `supabase/functions/metrics/index.ts`
-- `supabase/functions/nfe-cancel/index.ts`
 - `supabase/functions/nfe-correct/index.ts`
 - `supabase/functions/nfe-distribution/index.ts`
 - `supabase/functions/nfe-import/index.ts`
 - `supabase/functions/nfe-manifest/index.ts`
-- `supabase/functions/nfe-process/index.ts`
 - `supabase/functions/nfe-validate/index.ts`
-- `supabase/functions/notification-push/index.ts`
-- `supabase/functions/notification-sms/index.ts`
-- `supabase/functions/notification-whatsapp/index.ts`
 - `supabase/functions/notifications/index.ts`
 - `supabase/functions/notify-slack/index.ts`
 - `supabase/functions/notify-user/index.ts`
@@ -240,7 +235,6 @@
 - `supabase/functions/packing-repack/index.ts`
 - `supabase/functions/packing-split/index.ts`
 - `supabase/functions/packing-start/index.ts`
-- `supabase/functions/payment-create/index.ts`
 - `supabase/functions/picking-assign/index.ts`
 - `supabase/functions/picking-batch/index.ts`
 - `supabase/functions/picking-cancel/index.ts`
@@ -254,7 +248,6 @@
 - `supabase/functions/process-queue/index.ts`
 - `supabase/functions/process-sales-order/index.ts`
 - `supabase/functions/produtos-sync/index.ts`
-- `supabase/functions/push-notification/index.ts`
 - `supabase/functions/quality-inspection/index.ts`
 - `supabase/functions/queue-add/index.ts`
 - `supabase/functions/queue-job/index.ts`
@@ -281,7 +274,14 @@
 - `supabase/functions/report-inventory/index.ts`
 - `supabase/functions/report-monthly/index.ts`
 - `supabase/functions/report-picking-performance/index.ts`
-- … +145 (lista completa em `context.json`)
+- `supabase/functions/report-receiving/index.ts`
+- `supabase/functions/report-shipping/index.ts`
+- `supabase/functions/report-supplier-performance/index.ts`
+- `supabase/functions/report-turnover/index.ts`
+- `supabase/functions/report-valuation/index.ts`
+- `supabase/functions/report-weekly/index.ts`
+- `supabase/functions/reports/index.ts`
+- … +136 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -419,7 +419,7 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated | execute | `import_nfe`, `log_audit_event`, `valida_lotes_romaneio_ativacao`, `incrementar_metrica_dashboard`, `descontar_pontos`, `log_audit_event`, `log_posicao_status_change`, `move_stock`, `registrar_checkin_diario`, `reset_login_attempts`, `check_login_lockout`, `collect_challenge_reward`, `validate_ean13`, `log_audit_event`, `descontar_pontos` … +42 |
 | grant | authenticated | insert | `audit_log` |
 | grant | authenticated | insert, update, delete | `feature_flags` |
-| grant | authenticated | select | `cadastros_contatos`, `cadastros_parceiros`, `colaboradores_espelho`, `entity_versions`, `integration_logs`, `job_queue`, `login_logs`, `produtos_sync_estado`, `webhook_events`, `tenants`, `db_health_snapshots`, `suppliers`, `reorder_suggestions`, `stock_alerts`, `integration_logs` … +8 |
+| grant | authenticated | select | `cadastros_contatos`, `cadastros_parceiros`, `colaboradores_espelho`, `entity_versions`, `integration_logs`, `job_queue`, `login_logs`, `produtos_sync_estado`, `webhook_events`, `webhook_events`, `tenants`, `db_health_snapshots`, `suppliers`, `reorder_suggestions`, `stock_alerts` … +9 |
 | grant | authenticated | select, insert | `entity_versions`, `setores_checkpoint` |
 | grant | authenticated | select, insert, update | `job_queue`, `inventario_config`, `alertas_config`, `recuperacao_materiais`, `convites_usuario` |
 | grant | authenticated | select, insert, update, delete | `suppliers`, `reorder_suggestions`, `stock_alerts`, `tenant_members`, `agv_devices`, `agv_missions`, `shipments`, `triagem_reprovacoes` |
@@ -428,7 +428,7 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated | select,insert,update | `lot_movements`, `stock_movements` |
 | grant | authenticated, anon, service_role | execute | `default_tenant_id`, `effective_tenant_id`, `effective_tenant_id` |
 | grant | authenticated, service_role | execute | `registrar_checkin_diario`, `collect_challenge_reward`, `has_role`, `get_user_role`, `has_role_v2`, `get_current_user_permissions`, `get_current_user_permissions`, `log_audit_event`, `log_audit_event`, `get_backend_health`, `check_db_alert_thresholds`, `current_tenant_id`, `is_tenant_member`, `is_tenant_admin`, `get_dashboard_metrics` … +20 |
-| grant | service_role | all | `aceitar_contagem_ciclica`, `effective_tenant_id`, `gamificacao_usuarios`, `adicionar_xp`, `ajustar_saldo_posicao`, `aplicar_ajuste_estoque`, `aplicar_aprovacao_movimentacao`, `attach_user_to_default_tenant`, `audit_sensitive_row_change`, `cancelar_onda_separacao`, `cancelar_tarefa_picking`, `check_db_alert_thresholds`, `check_login_lockout`, `collect_challenge_reward`, `concluir_tarefa_picking` … +196 |
+| grant | service_role | all | `aceitar_contagem_ciclica`, `effective_tenant_id`, `gamificacao_usuarios`, `adicionar_xp`, `ajustar_saldo_posicao`, `aplicar_ajuste_estoque`, `aplicar_aprovacao_movimentacao`, `attach_user_to_default_tenant`, `audit_sensitive_row_change`, `cancelar_onda_separacao`, `cancelar_tarefa_picking`, `check_db_alert_thresholds`, `check_login_lockout`, `collect_challenge_reward`, `concluir_tarefa_picking` … +197 |
 | grant | service_role | execute | `valida_lotes_romaneio_ativacao`, `adicionar_xp`, `adicionar_xp`, `descontar_pontos`, `private_utils.validate_ean13`, `private_utils.calculate_lockout_duration`, `check_login_lockout`, `record_failed_login`, `reset_login_attempts`, `incrementar_metrica_dashboard`, `transferir_estoque`, `get_user_role`, `has_role_v2`, `has_role`, `has_role_v2` … +32 |
 | grant | service_role | select | `mv_audit_daily`, `mv_alertas_severidade`, `mv_notificacoes_tipo`, `mv_audit_daily`, `mv_alertas_severidade`, `mv_notificacoes_tipo` |
 | grant | supabase_auth_admin | all | `custom_access_token_hook` |
@@ -439,7 +439,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | PUBLIC, anon | execute | `registrar_checkin_diario`, `collect_challenge_reward`, `collect_challenge_reward`, `registrar_checkin_diario`, `transferir_estoque`, `move_stock`, `incrementar_metrica_dashboard`, `log_audit_event`, `validate_ean13`, `get_backend_health`, `descontar_pontos`, `fechar_execute_anon_funcao_nova` |
 | revoke | PUBLIC, anon, authenticated | all | `attach_user_to_default_tenant`, `tg_user_roles_exige_admin` |
 | revoke | PUBLIC, anon, authenticated | execute | `adicionar_xp`, `handle_new_user`, `handle_triagem_completion`, `aplicar_ajuste_estoque`, `log_posicao_status_change`, `trigger_atualizar_conquistas`, `trigger_atualizar_desafios`, `trigger_notificacao_recebimento`, `trigger_xp_tarefa_completa`, `trigger_xp_triagem_completa`, `increment_version`, `update_updated_at_column`, `update_gamificacao_updated_at`, `adicionar_xp`, `descontar_pontos` … +13 |
-| revoke | anon | all | `import_nfe`, `entity_versions`, `registrar_versao_entidade`, `restore_entity_version`, `feature_flags`, `tocar_feature_flag`, `confirmar_armazenamento`, `transferir_estoque`, `triagem_reprovacoes`, `log_audit_event`, `convites_usuario`, `registrar_movimentacao_produto`, `get_backend_health`, `entity_versions`, `saved_filters` … +3 |
+| revoke | anon | all | `import_nfe`, `webhook_events`, `entity_versions`, `registrar_versao_entidade`, `restore_entity_version`, `feature_flags`, `tocar_feature_flag`, `confirmar_armazenamento`, `transferir_estoque`, `triagem_reprovacoes`, `log_audit_event`, `convites_usuario`, `registrar_movimentacao_produto`, `get_backend_health`, `entity_versions` … +4 |
 | revoke | anon | execute | `valida_lotes_romaneio_ativacao`, `public` |
 | revoke | anon | select | `integration_logs` |
 | revoke | anon, authenticated | all | `mv_audit_daily`, `mv_alertas_severidade`, `mv_notificacoes_tipo`, `produtos_sync_estado`, `mestres_sync_estado`, `cadastros_parceiros`, `cadastros_contatos`, `colaboradores_espelho` |

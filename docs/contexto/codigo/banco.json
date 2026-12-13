@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 330,
+ "migrations": 331,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -9071,7 +9071,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "lot-tracking"
    ],
@@ -11775,10 +11775,7 @@
    },
    "usada_no_front": 1,
    "usada_em_edges": [
-    "boleto-generate",
     "invoice-generate",
-    "nfe-process",
-    "payment-create",
     "pix-generate"
    ],
    "triggers": [
@@ -13991,7 +13988,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 10,
+   "usada_no_front": 11,
    "usada_em_edges": [
     "cleanup-sessions",
     "demand-forecast",
@@ -16795,7 +16792,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "reports"
    ],

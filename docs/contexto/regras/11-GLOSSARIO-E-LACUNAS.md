@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9c08f0e037` · branch `main` · 2026-12-13 00:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dce32b194f` · branch `main` · 2026-12-13 16:25 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -115,7 +115,7 @@
 | `user_devices` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `user_roles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `webauthn_challenges` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
-| `webhook_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
+| `webhook_events` | Eventos de webhook de ENTRADA: auditoria do payload cru e dedup por (source, external_id). Escrita so por service_role; leitura so por admin. | 7 colunas | migration |
 | `xp_historico` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `app_role` (enum) | operador, supervisor, admin |  | banco |
 | `motivo_td` (enum) | defeito, cor_errada, tamanho_errado, quantidade_errada, produto_errado, avaria_transporte, desistencia, outro |  | banco |
@@ -204,6 +204,7 @@
 | `UFS` (TS) | "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO", |  | `src/lib/validations/cadastros.ts` |
 | `ICONES_CATEGORIA` (TS) | "Tag", "Coffee", "Shirt", "Pen", "Book", "KeyRound", "Briefcase", "CupSoda", "Smartphone", "Package", "Box", "Gift", "Palette", "Laptop", "Home", |  | `src/lib/validations/cadastros.ts` |
 | `PERMISSOES_VALIDAS` (TS) | "read:estoque", "read:pedidos", "write:notificacoes", "invoke:ai", |  | `src/plugins/sdk.ts` |
+| `PluginRole` (TS) | admin \| supervisor \| operador |  | `src/plugins/host/permissaoDeRota.ts` |
 | `AuditAction` (TS) | create \| update \| delete \| view \| login \| logout \| export \| import \| approve \| reject \| transfer \| adjust \| bulk_create \| error |  | `src/services/auditService.ts` |
 | `AppRole` (TS) | operador \| supervisor \| admin |  | `src/services/authService.ts` |
 | `StatusPedido` (TS) | draft \| pending \| sent \| received \| cancelled |  | `src/services/comprasService.ts` |
@@ -262,6 +263,9 @@
 | `MetricType` (TS) | counter \| gauge \| histogram \| summary |  | `supabase/functions/_shared/prometheus.ts` |
 | `ModoRastreio` (TS) | real \| indisponivel |  | `supabase/functions/_shared/rastreio.ts` |
 | `MotivoRecusa` (TS) | ausente \| timestamp_ausente \| timestamp_invalido \| expirada \| invalida |  | `supabase/functions/_shared/webhooks.ts` |
+| `StatusVersao` (TS) | ativa \| depreciada |  | `supabase/functions/_shared/contracts/registry.ts` |
+| `OrigemVersao` (TS) | header \| header-ou-path |  | `supabase/functions/_shared/contracts/registry.ts` |
+| `EVENTOS_TRATADOS` (TS) | "checkout.session.completed", "checkout.session.expired", "payment_intent.succeeded", "payment_intent.payment_failed", "payment_intent.canceled", "charge.refunded", "invoice.paid", "invoice.payment_failed", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.dele … |  | `supabase/functions/_shared/contracts/webhooks/stripe-webhook.v1.ts` |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -294,7 +298,6 @@
 | status | valor `empty` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/wms/BinGrid.tsx` |
 | status | valor `available` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/wms/LocationPicker.tsx`<br>`compara:src/hooks/useSerialTracking.ts`<br>`escreve:src/components/wms/LocationPicker.tsx`<br>`escreve:src/hooks/useSerialTracking.ts` |
 | status | valor `occupied` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/wms/LocationPicker.tsx` |
-| status | valor `created` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/wms/ShipmentTracker.tsx`<br>`escreve:supabase/functions/create-shipment/index.ts` |
 | status | valor `crítico` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/features/inventory/components/MapaCalorOcupacao.tsx` |
 | status | valor `ideal` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/features/inventory/components/MapaCalorOcupacao.tsx` |
 | status | valor `alert` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/shipping/components/ExpedicaoTimeline.tsx`<br>`escreve:src/features/shipping/components/ExpedicaoTimeline.tsx` |
@@ -449,7 +452,7 @@
 - `shipments.current_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `stock_alerts.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `triagens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 98/110 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `gamificacao_usuarios`, `streaks_usuarios`, `agv_devices`, `agv_missions`, `ajustes_estoque`, `alertas_config`, `alertas_historico`, `analytics_events`, `aprovacoes_movimentacao`, `armazens`, `categorias`, `checkpoints_zona` …
+- 97/110 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `gamificacao_usuarios`, `streaks_usuarios`, `agv_devices`, `agv_missions`, `ajustes_estoque`, `alertas_config`, `alertas_historico`, `analytics_events`, `aprovacoes_movimentacao`, `armazens`, `categorias`, `checkpoints_zona` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes
