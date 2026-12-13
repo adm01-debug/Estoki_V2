@@ -1774,6 +1774,1034 @@ const PENDENCIAS = [
       "to_regclass('public.produtividade_operador') is null",
     dependencias: [],
   },
+  {
+    // QUAL: operador volta a LER a propria triagem (complemento da etapa 043). A
+    // 20260315152726 removeu "Authenticated users can view triage events" e nenhuma policy de
+    // SELECT para operador voltou no lugar; sem ela `concluir_triagem` responde "triagem nao
+    // encontrada" para o proprio operador. Prova: a policy de SELECT existe.
+    arquivo: "20261220130000_QUAL_operador_le_propria_triagem.sql",
+    nome: "operador_le_propria_triagem",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'eventos_triagem' " +
+      "and policyname = 'Operators can view own triage' and cmd = 'SELECT')",
+    dependencias: [
+      ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
+    ],
+  },
+  {
+    // Barramento de eventos do kit promo-tarefas 0.15.4: 5 tabelas, a view de saude da fila e as
+    // 7 funcoes `eventos_*`. Prova as tres coisas, porque o kit entrega as tres de uma vez.
+    arquivo: "20261221090000_INTEG_promo_eventos.sql",
+    nome: "promo_eventos",
+    aplicado:
+      "to_regclass('public.evento_destinos') is not null and " +
+      "to_regclass('public.outbox') is not null and " +
+      "to_regclass('public.outbox_entregas') is not null and " +
+      "to_regclass('public.evento_inbox') is not null and " +
+      "to_regclass('public.evento_publicacao_falha') is not null and " +
+      "to_regclass('public.evento_fila_saude') is not null and " +
+      "(select count(distinct p.proname) from pg_proc p " +
+      "join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' " +
+      "and p.proname in ('eventos_publicar','eventos_reservar_lote','eventos_finalizar'," +
+      "'eventos_receber','eventos_reenfileirar','eventos_reprocessar_entrada'," +
+      "'eventos_reenviar_janela')) = 7",
+    dependencias: [],
+  },
+  {
+    // `compra.emitida` do Supply vira lote previsto: 4 colunas de id em `lotes`, a tabela de erros
+    // do receptor, o indice unico por item e o gatilho que processa `evento_inbox`.
+    arquivo: "20261221100000_INTEG_lote_previsto_compra_emitida.sql",
+    nome: "lote_previsto_compra_emitida",
+    aplicado:
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'lotes' and column_name in ('supply_pedido_compra_id'," +
+      "'champions_pedido_id','champions_item_id','singu_fornecedor_id')) = 4 and " +
+      "to_regclass('public.evento_inbox_erros') is not null and " +
+      "to_regclass('public.lotes_compra_item_produto_uidx') is not null and " +
+      "exists (select 1 from pg_trigger " +
+      "where tgname = 'trg_evento_inbox_processar' and not tgisinternal) and " +
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'lote_previsto_de_compra_emitida')",
+    dependencias: [
+      ["public.evento_inbox", "to_regclass('public.evento_inbox') is not null"],
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      [
+        "public.eventos_receber",
+        "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+          "where n.nspname = 'public' and p.proname = 'eventos_receber')",
+      ],
+    ],
+  },
+  {
+    // `concluir_triagem` passa a publicar `triagem.ok`. Prova que a funcao nova existe E que o
+    // corpo vigente de `concluir_triagem` a chama: so a existencia das duas provaria nada, porque
+    // `concluir_triagem` ja existia antes desta migration.
+    arquivo: "20261221110000_INTEG_triagem_ok_publica.sql",
+    nome: "triagem_ok_publica",
+    aplicado:
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'publicar_triagem_ok') and " +
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'concluir_triagem' " +
+      "and coalesce(pg_get_functiondef(p.oid), '') ilike '%publicar_triagem_ok%')",
+    dependencias: [
+      [
+        "public.eventos_publicar",
+        "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+          "where n.nspname = 'public' and p.proname = 'eventos_publicar')",
+      ],
+      [
+        "public.concluir_triagem",
+        "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+          "where n.nspname = 'public' and p.proname = 'concluir_triagem')",
+      ],
+    ],
+  },
+  // ---------------------------------------------------------------------------
+  // Registro retroativo das 42 migrations de 12/12 a 20/12 que nunca entraram
+  // neste array. Sem isso o modo `ler` acusa "migration sem entrada" e o
+  // `aplicar` aborta antes de tocar em qualquer coisa -- foi o que travou as
+  // migrations do barramento (2026122*) por dias. Cada prova olha o efeito
+  // final no catalogo (objeto criado, policy criada, privilegio concedido,
+  // restricao aplicada), nunca o ledger de migrations.
+  // ---------------------------------------------------------------------------
+  {
+    // F028: import de NF-e passa a ser transacional e idempotente por chave de acesso.
+    arquivo: "20261212091000_F028_import_nfe_transacional_207.sql",
+    nome: "import_nfe_transacional",
+    aplicado: "to_regprocedure('public.import_nfe(jsonb)') is not null",
+    dependencias: [],
+  },
+  {
+    // F226: instalou a funcao do Auth Hook e a policy que deixa o hook ler tenant_members.
+    arquivo: "20261212092000_F226_auth_hook_tenant_claim_072.sql",
+    nome: "auth_hook_tenant_claim",
+    aplicado:
+      "to_regprocedure('public.custom_access_token_hook(jsonb)') is not null and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'tenant_members' and policyname = 'tenant_members_auth_hook_072')",
+    dependencias: [
+      ["public.tenant_members", "to_regclass('public.tenant_members') is not null"],
+    ],
+  },
+  {
+    // 077: remove a policy permissiva "Todos podem ver trocas" (leitura sem tenant).
+    // Prova negativa: ela nao existe mais. As duas policies recriadas no arquivo
+    // sao a versao correta e nao servem de prova.
+    arquivo: "20261212170000_SEC_drop_policies_permissivas_trocas_077.sql",
+    nome: "drop_policies_permissivas_trocas",
+    aplicado:
+      "not exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'trocas_devolucoes' and policyname = 'Todos podem ver trocas')",
+    dependencias: [
+      ["public.trocas_devolucoes", "to_regclass('public.trocas_devolucoes') is not null"],
+    ],
+  },
+  {
+    // 079: as 3 policies RESTRICTIVE de login_attempts (sem elas o "deny" nao nega nada).
+    arquivo: "20261212171000_SEC_login_attempts_restrictive_079.sql",
+    nome: "login_attempts_restrictive",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' " +
+      "and tablename = 'login_attempts' and permissive = 'RESTRICTIVE' " +
+      "and policyname in ('login_attempts_deny_insert', 'login_attempts_deny_update', " +
+      "'login_attempts_deny_delete')) = 3",
+    dependencias: [
+      ["public.login_attempts", "to_regclass('public.login_attempts') is not null"],
+    ],
+  },
+  {
+    // 080: usuario autenticado volta a poder inserir o proprio registro de auditoria.
+    arquivo: "20261212172000_SEC_audit_log_insert_authenticated_080.sql",
+    nome: "audit_log_insert_authenticated",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'audit_logs' " +
+      "and policyname = 'Authenticated users can create own audit logs')",
+    dependencias: [
+      ["public.audit_log", "to_regclass('public.audit_log') is not null"],
+    ],
+  },
+  {
+    // Unico de alerta aberto por (produto, tipo): sem ele o cron duplica alerta em aberto.
+    arquivo: "20261213230000_FIX_unique_alerta_aberto_produto_tipo.sql",
+    nome: "unique_alerta_aberto_produto_tipo",
+    aplicado:
+      "to_regclass('public.uq_alertas_aberto_produto_tipo') is not null",
+    dependencias: [
+      ["public.stock_alerts", "to_regclass('public.stock_alerts') is not null"],
+    ],
+  },
+  {
+    // SEC090: leitura de integration_logs restrita a admin.
+    arquivo: "20261214002000_SEC090_integration_logs_leitura_admin.sql",
+    nome: "integration_logs_leitura_admin",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'integration_logs' and policyname = 'integration_logs_read_admin')",
+    dependencias: [
+      ["public.integration_logs", "to_regclass('public.integration_logs') is not null"],
+    ],
+  },
+  {
+    // INF216: CHECKs de quantidade (6 constraints) que impedem movimento negativo.
+    arquivo: "20261214006000_INF216_integridade_qtd_movimento.sql",
+    nome: "integridade_qtd_movimento",
+    aplicado:
+      "(select count(*) from pg_constraint where contype = 'c' and conname in (" +
+      "'ck_order_items_quantidade_positiva', 'ck_order_items_atendida_ate_quantidade', " +
+      "'ck_stock_movements_quantity_positiva', 'ck_receiving_items_quantidades_nao_negativas', " +
+      "'ck_tarefas_quantidades_nao_negativas', " +
+      "'ck_eventos_picking_quantidades_nao_negativas')) = 6",
+    dependencias: [],
+  },
+  {
+    // SEC267: as 4 policies de gestao passam a checar papel por has_role (filtro de tenant).
+    arquivo: "20261214007000_SEC267_policies_papel_tenant_consciente.sql",
+    nome: "policies_papel_tenant_consciente",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' " +
+      "and qual ilike '%has_role%' and (" +
+      "(tablename = 'audit_logs' and policyname = 'Admins podem ver todos os logs') or " +
+      "(tablename = 'colaboradores_espelho' and policyname = 'colaboradores_espelho_select_gestao') or " +
+      "(tablename = 'orders' and policyname = 'Gestão para supervisores e admins'))) = 3",
+    dependencias: [],
+  },
+  {
+    // SEC262: anon perde INSERT/UPDATE/DELETE/TRUNCATE nas tabelas e nas futuras.
+    // Prova negativa pelo estado de grant, nao pela existencia de objeto.
+    arquivo: "20261214009000_SEC262_revoga_escrita_anon.sql",
+    nome: "revoga_escrita_anon",
+    aplicado:
+      "not exists (select 1 from information_schema.role_table_grants " +
+      "where table_schema = 'public' and grantee = 'anon' " +
+      "and privilege_type in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE'))",
+    dependencias: [],
+  },
+  {
+    // SEC: toda FK de produto_id para produtos em lotes/estoque_posicao/regras_ponto_pedido
+    // vira ON DELETE RESTRICT (apagar produto nao pode orfanizar estoque).
+    arquivo: "20261214018000_SEC_fk_produtos_restrict.sql",
+    nome: "fk_produtos_restrict",
+    aplicado:
+      "(select count(distinct c.conrelid) from pg_constraint c " +
+      "join pg_class cl on cl.oid = c.conrelid where c.contype = 'f' " +
+      "and cl.relname in ('lotes', 'estoque_posicao', 'regras_ponto_pedido') " +
+      "and c.confrelid = 'public.produtos'::regclass and c.confdeltype = 'r') = 3",
+    dependencias: [
+      ["public.produtos", "to_regclass('public.produtos') is not null"],
+    ],
+  },
+  {
+    // SEC270: as 3 policies de escrita de shipments por papel.
+    arquivo: "20261214019000_SEC270_shipments_policies_por_papel.sql",
+    nome: "shipments_policies_por_papel",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' " +
+      "and tablename = 'shipments' and policyname in ('shipments_delete_admin', " +
+      "'shipments_insert_tenant', 'shipments_update_tenant')) = 3",
+    dependencias: [
+      ["public.shipments", "to_regclass('public.shipments') is not null"],
+    ],
+  },
+  {
+    // SEC259: escrita de reorder_suggestions/stock_alerts restrita por papel.
+    arquivo: "20261214020000_SEC259_papel_reorder_stock.sql",
+    nome: "papel_reorder_stock",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' " +
+      "and policyname in ('reorder_suggestions_escrita_por_papel', " +
+      "'stock_alerts_escrita_por_papel')) = 2",
+    dependencias: [],
+  },
+  {
+    // SEC260: GRANT de escrita em suppliers/reorder_suggestions/stock_alerts para authenticated.
+    arquivo: "20261214021000_SEC260_grant_reorder_stock.sql",
+    nome: "grant_reorder_stock",
+    aplicado:
+      "has_table_privilege('authenticated', 'public.suppliers', 'INSERT') and " +
+      "has_table_privilege('authenticated', 'public.reorder_suggestions', 'INSERT') and " +
+      "has_table_privilege('authenticated', 'public.stock_alerts', 'INSERT')",
+    dependencias: [],
+  },
+  {
+    // WMS: coluna produtos.ativo (+ indice parcial e policy de delete para admin).
+    arquivo: "20261214029000_WMS_produtos_ativo.sql",
+    nome: "produtos_ativo",
+    aplicado:
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'produtos' and column_name = 'ativo') and " +
+      "to_regclass('public.idx_produtos_ativo') is not null and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'produtos' and policyname = 'produtos_delete_admin')",
+    dependencias: [
+      ["public.produtos", "to_regclass('public.produtos') is not null"],
+    ],
+  },
+  {
+    // INTEG217: dominio de eventos_triagem.resultado passa a ter CHECK.
+    arquivo: "20261214031000_INTEG217_eventos_triagem_resultado.sql",
+    nome: "eventos_triagem_resultado_check",
+    aplicado:
+      "exists (select 1 from pg_constraint where contype = 'c' " +
+      "and conname = 'ck_eventos_triagem_resultado')",
+    dependencias: [
+      ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
+    ],
+  },
+  {
+    // INTEG234: um lote nao pode estar em dois romaneios ativos.
+    arquivo: "20261214032000_INTEG234_romaneio_item_lote_exclusivo.sql",
+    nome: "romaneio_item_lote_exclusivo",
+    aplicado:
+      "exists (select 1 from pg_trigger where tgname = 'trg_romaneio_item_lote_exclusivo')",
+    dependencias: [
+      ["public.romaneio_itens", "to_regclass('public.romaneio_itens') is not null"],
+    ],
+  },
+  {
+    // RLS263/264: UPDATE sem WITH CHECK virou erro silencioso; as 3 policies foram recriadas.
+    arquivo: "20261214033000_RLS263_264_update_with_check.sql",
+    nome: "update_with_check",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' " +
+      "and policyname in ('Admins and supervisors can update trocas_devolucoes', " +
+      "'Operadores podem atualizar recebimentos', 'Operadores podem atualizar triagens')) = 3",
+    dependencias: [],
+  },
+  {
+    // SEC113: solicitante le o proprio pedido de ajuste.
+    arquivo: "20261214040000_SEC113_solicitante_ve_ajuste.sql",
+    nome: "solicitante_ve_ajuste",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and policyname = 'Solicitante ve o proprio ajuste')",
+    dependencias: [],
+  },
+  {
+    // AUDIT: indice por e-mail do autor para a tela de auditoria.
+    arquivo: "20261214041000_AUDIT_log_colunas_identidade.sql",
+    nome: "audit_log_colunas_identidade",
+    aplicado: "to_regclass('public.idx_audit_log_user_email') is not null",
+    dependencias: [
+      ["public.audit_log", "to_regclass('public.audit_log') is not null"],
+    ],
+  },
+  {
+    // AUDIT: funcao de diff de linhas sensiveis.
+    arquivo: "20261214042000_AUDIT_sensitive_row_change_colunas.sql",
+    nome: "audit_sensitive_row_change",
+    aplicado:
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'audit_sensitive_row_change')",
+    dependencias: [],
+  },
+  {
+    // AUDIT: usuario autenticado insere a propria auditoria.
+    arquivo: "20261214043000_AUDIT_insert_autenticado.sql",
+    nome: "audit_insert_autenticado",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and policyname = 'Usuario autenticado insere a propria auditoria')",
+    dependencias: [],
+  },
+  {
+    // ENUM: status_recebimento alinhado ao codigo (5 valores novos).
+    arquivo: "20261214044000_ENUM_status_recebimento_alinhado.sql",
+    nome: "status_recebimento_alinhado",
+    aplicado:
+      "(select count(*) from pg_enum e join pg_type t on t.oid = e.enumtypid " +
+      "where t.typname = 'status_recebimento' and e.enumlabel in ('em_transito', " +
+      "'recebido', 'em_conferencia', 'conferido', 'cancelado')) = 5",
+    dependencias: [],
+  },
+  {
+    // Colunas que o front/types ja usavam e nao existiam no banco.
+    arquivo: "20261214045000_FIX_colunas_ausentes_types_vs_repo.sql",
+    nome: "colunas_ausentes_types_vs_repo",
+    aplicado:
+      "(select count(*) from (values ('armazens', 'capacidade_total'), " +
+      "('armazens', 'responsavel_id'), ('clientes', 'cpf_cnpj'), " +
+      "('feature_flags', 'updated_by'), ('lotes', 'conferido_por'), " +
+      "('lotes', 'data_conferencia'), ('lotes', 'observacoes_conferencia'), " +
+      "('lotes', 'previsao_chegada'), ('lotes', 'quantidade_pedida'), " +
+      "('lotes', 'status'), ('serial_numbers', 'numero_serial'), " +
+      "('serial_numbers', 'posicao_id')) as v(t, c) " +
+      "join information_schema.columns col on col.table_schema = 'public' " +
+      "and col.table_name = v.t and col.column_name = v.c) = 12",
+    dependencias: [],
+  },
+  {
+    // WMS204/215: indices que sustentam o kanban e a produtividade do operador.
+    arquivo: "20261214046000_WMS204_215_indices_kanban_produtividade.sql",
+    nome: "indices_kanban_produtividade",
+    aplicado:
+      "to_regclass('public.idx_lotes_status_updated_at') is not null and " +
+      "to_regclass('public.idx_lotes_updated_at') is not null and " +
+      "to_regclass('public.idx_tarefas_operador_status_updated') is not null",
+    dependencias: [],
+  },
+  {
+    // FIX: documento sem codigo obrigatorio -- serial_numbers.codigo volta a aceitar NULL.
+    arquivo: "20261214047000_FIX_documento_sem_codigo_obrigatorio.sql",
+    nome: "documento_sem_codigo_obrigatorio",
+    aplicado:
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'serial_numbers' and column_name = 'codigo' " +
+      "and is_nullable = 'YES')",
+    dependencias: [],
+  },
+  {
+    // SEC266: cadastro dedup (clientes) e delete de serial por admin/supervisor.
+    arquivo: "20261216120000_SEC266_policies_cadastro_dedup_has_role.sql",
+    nome: "policies_cadastro_dedup_has_role",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' " +
+      "and policyname in ('clientes_select_staff', 'serial_numbers_delete_admin_supervisor')) = 2",
+    dependencias: [],
+  },
+  {
+    // WMS242: reativar romaneio precisa revalidar os lotes ja gravados.
+    arquivo: "20261216130000_WMS242_romaneio_ativacao_lote_unico.sql",
+    nome: "romaneio_ativacao_lote_unico",
+    aplicado:
+      "exists (select 1 from pg_trigger where tgname = 'trg_valida_lotes_romaneio_ativacao')",
+    dependencias: [
+      ["public.romaneios", "to_regclass('public.romaneios') is not null"],
+    ],
+  },
+  {
+    // SEC174: transferir_estoque resolve o tenant pelas posicoes, nunca pelo chamador.
+    // A funcao ja existia, entao a prova e o corpo vigente.
+    arquivo: "20261216140000_SEC174_transferir_estoque_escopo_tenant.sql",
+    nome: "transferir_estoque_escopo_tenant",
+    aplicado:
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'transferir_estoque' " +
+      "and p.prosrc ilike '%nunca do chamador%')",
+    dependencias: [],
+  },
+  {
+    // SEC174: move_stock aceita chamada service_role de edge (sem claim de tenant).
+    arquivo: "20261216150000_SEC174_move_stock_service_role.sql",
+    nome: "move_stock_service_role",
+    aplicado:
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'move_stock' " +
+      "and p.prosrc ilike '%Sem claim de tenant%')",
+    dependencias: [],
+  },
+  {
+    // SEC174: estoque_posicao e rastreamento passam a preencher tenant_id por trigger.
+    arquivo: "20261216160000_SEC174_tenant_id_contexto_insercao.sql",
+    nome: "tenant_id_contexto_insercao",
+    aplicado:
+      "exists (select 1 from pg_trigger where tgname = 'trg_estoque_posicao_fill_tenant') and " +
+      "exists (select 1 from pg_trigger where tgname = 'trg_rastreamento_fill_tenant')",
+    dependencias: [],
+  },
+  {
+    // CONS: order_number deixa de ser unico global e passa a ser unico por tenant.
+    arquivo: "20261216170000_CONS_purchase_order_number_por_tenant.sql",
+    nome: "purchase_order_number_por_tenant",
+    aplicado:
+      "exists (select 1 from pg_constraint where conname = 'purchase_orders_tenant_order_number_key') and " +
+      "not exists (select 1 from pg_constraint where conname = 'purchase_orders_order_number_key')",
+    dependencias: [
+      ["public.purchase_orders", "to_regclass('public.purchase_orders') is not null"],
+    ],
+  },
+  {
+    // FIX: reorder_suggestions.product_id ganha FK para produtos (CASCADE).
+    arquivo: "20261216170100_FIX_reorder_suggestions_fk_produto.sql",
+    nome: "reorder_suggestions_fk_produto",
+    aplicado:
+      "exists (select 1 from pg_constraint where contype = 'f' " +
+      "and conname = 'reorder_suggestions_product_id_fkey' and confdeltype = 'c')",
+    dependencias: [
+      ["public.reorder_suggestions", "to_regclass('public.reorder_suggestions') is not null"],
+    ],
+  },
+  {
+    // FIX: FK de lote/item de recebimento para produtos vira ON DELETE SET NULL.
+    arquivo: "20261216180000_FIX_fk_lotes_recebimento_produtos.sql",
+    nome: "fk_lotes_recebimento_produtos",
+    aplicado:
+      "(select count(*) from pg_constraint where contype = 'f' and confdeltype = 'n' " +
+      "and conname in ('inventory_lots_product_id_fkey', " +
+      "'receiving_items_product_id_fkey')) = 2",
+    dependencias: [],
+  },
+  {
+    // FEAT: ids externos de marketplace/ERP em produtos (+ uniques).
+    arquivo: "20261217090000_FEAT_produtos_ids_externos.sql",
+    nome: "produtos_ids_externos",
+    aplicado:
+      "to_regclass('public.produtos_ml_item_id_uidx') is not null and " +
+      "to_regclass('public.produtos_totvs_product_id_uidx') is not null and " +
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'produtos' and column_name in ('ml_item_id', 'totvs_product_id')) = 2",
+    dependencias: [
+      ["public.produtos", "to_regclass('public.produtos') is not null"],
+    ],
+  },
+  {
+    // FIX: get_reorder_point/get_min_stock_threshold passam a ler produtos com coalesce.
+    // Ambas ja existiam: prova pelo corpo vigente.
+    arquivo: "20261217100000_FIX_rpcs_estoque_e_arquivo_products.sql",
+    nome: "rpcs_estoque",
+    aplicado:
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'get_reorder_point' " +
+      "and p.prosrc ilike '%coalesce(ponto_pedido%') and " +
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'get_min_stock_threshold' " +
+      "and p.prosrc ilike '%coalesce(estoque_minimo%')",
+    dependencias: [],
+  },
+  {
+    // PERF: indice para o mapa de posicoes ordenado.
+    arquivo: "20261217110000_PERF_posicoes_mapa_ordem.sql",
+    nome: "posicoes_mapa_ordem",
+    aplicado: "to_regclass('public.idx_posicoes_mapa_ordem') is not null",
+    dependencias: [],
+  },
+  {
+    // SEC262b: fecha o default ACL -- tabelas novas criadas por postgres/supabase_admin
+    // nao podem nascer gravaveis por anon.
+    arquivo: "20261218121000_SEC262b_anon_truncate_e_default_acl.sql",
+    nome: "anon_truncate_e_default_acl",
+    aplicado:
+      "not exists (select 1 from information_schema.role_table_grants " +
+      "where table_schema = 'public' and grantee = 'anon' " +
+      "and privilege_type in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE')) and " +
+      "not exists (select 1 from pg_default_acl d join pg_namespace n on n.oid = d.defaclnamespace " +
+      "cross join lateral aclexplode(d.defaclacl) a join pg_roles r on r.oid = a.grantee " +
+      "where n.nspname = 'public' and d.defaclobjtype = 'r' and r.rolname = 'anon' " +
+      "and a.privilege_type in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE'))",
+    dependencias: [],
+  },
+  {
+    // SEC: isolamento por tenant nas tabelas de cadastros mestres.
+    arquivo: "20261218133000_SEC_cadastros_mestres_tenant_isolation.sql",
+    nome: "cadastros_mestres_tenant_isolation",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' " +
+      "and policyname = 'tenant_isolation' " +
+      "and tablename in ('cadastros_contatos', 'cadastros_parceiros')) = 2",
+    dependencias: [],
+  },
+  {
+    // INF baseline: webhook_events existia fora das migrations; entra no repo com
+    // tabela, unico de source+external_id, indice e policy de leitura para admin.
+    arquivo: "20261219091000_INF_baseline_webhook_events_mapa_ordem_e_ledger.sql",
+    nome: "baseline_webhook_events",
+    aplicado:
+      "to_regclass('public.webhook_events') is not null and " +
+      "to_regclass('public.idx_webhook_events_source_created') is not null and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'webhook_events' and policyname = 'webhook_events_leitura_admin')",
+    dependencias: [],
+  },
+  {
+    // PERF: repete o indice do mapa (idempotente) e garante a FK RESTRICT de produtos.
+    arquivo: "20261219130000_PERF_idx_posicoes_mapa_ordem_e_fk_produtos_restrict.sql",
+    nome: "idx_posicoes_mapa_ordem_e_fk_restrict",
+    aplicado:
+      "to_regclass('public.idx_posicoes_mapa_ordem') is not null and " +
+      "(select count(distinct c.conrelid) from pg_constraint c " +
+      "join pg_class cl on cl.oid = c.conrelid where c.contype = 'f' " +
+      "and cl.relname in ('lotes', 'estoque_posicao', 'regras_ponto_pedido') " +
+      "and c.confrelid = 'public.produtos'::regclass and c.confdeltype = 'r') = 3",
+    dependencias: [
+      ["public.produtos", "to_regclass('public.produtos') is not null"],
+    ],
+  },
+  {
+    // INF: registra no ledger as 3 migrations de 16/12 que foram aplicadas fora dele.
+    // Em replay (sem supabase_migrations) o proprio arquivo e no-op, e a prova
+    // tambem e falsa -- o CASE evita erro de tabela ausente.
+    arquivo: "20261220120000_INF_ledger_versoes_aplicadas_1617_1618.sql",
+    nome: "ledger_versoes_1617_1618",
+    aplicado:
+      "case when to_regclass('supabase_migrations.schema_migrations') is null then false " +
+      "else (select count(*) from supabase_migrations.schema_migrations " +
+      "where version in ('20261216170000', '20261216170100', '20261216180000')) = 3 end",
+    dependencias: [],
+  },
+  // ---------------------------------------------------------------------------
+  // Registro retroativo das 42 migrations de 12/12 a 20/12 que nunca entraram
+  // neste array. Sem isso o modo `ler` acusa "migration sem entrada" e o
+  // `aplicar` aborta antes de tocar em qualquer coisa -- foi o que travou as
+  // migrations do barramento (2026122*) por dias. Cada prova olha o efeito
+  // final no catalogo (objeto criado, policy criada, privilegio concedido,
+  // restricao aplicada), nunca o ledger de migrations.
+  // ---------------------------------------------------------------------------
+  {
+    // F028: import de NF-e passa a ser transacional e idempotente por chave de acesso.
+    arquivo: "20261212091000_F028_import_nfe_transacional_207.sql",
+    nome: "import_nfe_transacional",
+    aplicado: "to_regprocedure('public.import_nfe(jsonb)') is not null",
+    dependencias: [],
+  },
+  {
+    // F226: instalou a funcao do Auth Hook e a policy que deixa o hook ler tenant_members.
+    arquivo: "20261212092000_F226_auth_hook_tenant_claim_072.sql",
+    nome: "auth_hook_tenant_claim",
+    aplicado:
+      "to_regprocedure('public.custom_access_token_hook(jsonb)') is not null and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'tenant_members' and policyname = 'tenant_members_auth_hook_072')",
+    dependencias: [
+      ["public.tenant_members", "to_regclass('public.tenant_members') is not null"],
+    ],
+  },
+  {
+    // 077: remove a policy permissiva "Todos podem ver trocas" (leitura sem tenant).
+    // Prova negativa: ela nao existe mais. As duas policies recriadas no arquivo
+    // sao a versao correta e nao servem de prova.
+    arquivo: "20261212170000_SEC_drop_policies_permissivas_trocas_077.sql",
+    nome: "drop_policies_permissivas_trocas",
+    aplicado:
+      "not exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'trocas_devolucoes' and policyname = 'Todos podem ver trocas')",
+    dependencias: [
+      ["public.trocas_devolucoes", "to_regclass('public.trocas_devolucoes') is not null"],
+    ],
+  },
+  {
+    // 079: as 3 policies RESTRICTIVE de login_attempts (sem elas o "deny" nao nega nada).
+    arquivo: "20261212171000_SEC_login_attempts_restrictive_079.sql",
+    nome: "login_attempts_restrictive",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' " +
+      "and tablename = 'login_attempts' and permissive = 'RESTRICTIVE' " +
+      "and policyname in ('login_attempts_deny_insert', 'login_attempts_deny_update', " +
+      "'login_attempts_deny_delete')) = 3",
+    dependencias: [
+      ["public.login_attempts", "to_regclass('public.login_attempts') is not null"],
+    ],
+  },
+  {
+    // 080: usuario autenticado volta a poder inserir o proprio registro de auditoria.
+    arquivo: "20261212172000_SEC_audit_log_insert_authenticated_080.sql",
+    nome: "audit_log_insert_authenticated",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'audit_logs' " +
+      "and policyname = 'Authenticated users can create own audit logs')",
+    dependencias: [
+      ["public.audit_log", "to_regclass('public.audit_log') is not null"],
+    ],
+  },
+  {
+    // Unico de alerta aberto por (produto, tipo): sem ele o cron duplica alerta em aberto.
+    arquivo: "20261213230000_FIX_unique_alerta_aberto_produto_tipo.sql",
+    nome: "unique_alerta_aberto_produto_tipo",
+    aplicado:
+      "to_regclass('public.uq_alertas_aberto_produto_tipo') is not null",
+    dependencias: [
+      ["public.stock_alerts", "to_regclass('public.stock_alerts') is not null"],
+    ],
+  },
+  {
+    // SEC090: leitura de integration_logs restrita a admin.
+    arquivo: "20261214002000_SEC090_integration_logs_leitura_admin.sql",
+    nome: "integration_logs_leitura_admin",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'integration_logs' and policyname = 'integration_logs_read_admin')",
+    dependencias: [
+      ["public.integration_logs", "to_regclass('public.integration_logs') is not null"],
+    ],
+  },
+  {
+    // INF216: CHECKs de quantidade (6 constraints) que impedem movimento negativo.
+    arquivo: "20261214006000_INF216_integridade_qtd_movimento.sql",
+    nome: "integridade_qtd_movimento",
+    aplicado:
+      "(select count(*) from pg_constraint where contype = 'c' and conname in (" +
+      "'ck_order_items_quantidade_positiva', 'ck_order_items_atendida_ate_quantidade', " +
+      "'ck_stock_movements_quantity_positiva', 'ck_receiving_items_quantidades_nao_negativas', " +
+      "'ck_tarefas_quantidades_nao_negativas', " +
+      "'ck_eventos_picking_quantidades_nao_negativas')) = 6",
+    dependencias: [],
+  },
+  {
+    // SEC267: as 4 policies de gestao passam a checar papel por has_role (filtro de tenant).
+    arquivo: "20261214007000_SEC267_policies_papel_tenant_consciente.sql",
+    nome: "policies_papel_tenant_consciente",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' " +
+      "and qual ilike '%has_role%' and (" +
+      "(tablename = 'audit_logs' and policyname = 'Admins podem ver todos os logs') or " +
+      "(tablename = 'colaboradores_espelho' and policyname = 'colaboradores_espelho_select_gestao') or " +
+      "(tablename = 'orders' and policyname = 'Gestão para supervisores e admins'))) = 3",
+    dependencias: [],
+  },
+  {
+    // SEC262: anon perde INSERT/UPDATE/DELETE/TRUNCATE nas tabelas e nas futuras.
+    // Prova negativa pelo estado de grant, nao pela existencia de objeto.
+    arquivo: "20261214009000_SEC262_revoga_escrita_anon.sql",
+    nome: "revoga_escrita_anon",
+    aplicado:
+      "not exists (select 1 from information_schema.role_table_grants " +
+      "where table_schema = 'public' and grantee = 'anon' " +
+      "and privilege_type in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE'))",
+    dependencias: [],
+  },
+  {
+    // SEC: toda FK de produto_id para produtos em lotes/estoque_posicao/regras_ponto_pedido
+    // vira ON DELETE RESTRICT (apagar produto nao pode orfanizar estoque).
+    arquivo: "20261214018000_SEC_fk_produtos_restrict.sql",
+    nome: "fk_produtos_restrict",
+    aplicado:
+      "(select count(distinct c.conrelid) from pg_constraint c " +
+      "join pg_class cl on cl.oid = c.conrelid where c.contype = 'f' " +
+      "and cl.relname in ('lotes', 'estoque_posicao', 'regras_ponto_pedido') " +
+      "and c.confrelid = 'public.produtos'::regclass and c.confdeltype = 'r') = 3",
+    dependencias: [
+      ["public.produtos", "to_regclass('public.produtos') is not null"],
+    ],
+  },
+  {
+    // SEC270: as 3 policies de escrita de shipments por papel.
+    arquivo: "20261214019000_SEC270_shipments_policies_por_papel.sql",
+    nome: "shipments_policies_por_papel",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' " +
+      "and tablename = 'shipments' and policyname in ('shipments_delete_admin', " +
+      "'shipments_insert_tenant', 'shipments_update_tenant')) = 3",
+    dependencias: [
+      ["public.shipments", "to_regclass('public.shipments') is not null"],
+    ],
+  },
+  {
+    // SEC259: escrita de reorder_suggestions/stock_alerts restrita por papel.
+    arquivo: "20261214020000_SEC259_papel_reorder_stock.sql",
+    nome: "papel_reorder_stock",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' " +
+      "and policyname in ('reorder_suggestions_escrita_por_papel', " +
+      "'stock_alerts_escrita_por_papel')) = 2",
+    dependencias: [],
+  },
+  {
+    // SEC260: GRANT de escrita em suppliers/reorder_suggestions/stock_alerts para authenticated.
+    arquivo: "20261214021000_SEC260_grant_reorder_stock.sql",
+    nome: "grant_reorder_stock",
+    aplicado:
+      "has_table_privilege('authenticated', 'public.suppliers', 'INSERT') and " +
+      "has_table_privilege('authenticated', 'public.reorder_suggestions', 'INSERT') and " +
+      "has_table_privilege('authenticated', 'public.stock_alerts', 'INSERT')",
+    dependencias: [],
+  },
+  {
+    // WMS: coluna produtos.ativo (+ indice parcial e policy de delete para admin).
+    arquivo: "20261214029000_WMS_produtos_ativo.sql",
+    nome: "produtos_ativo",
+    aplicado:
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'produtos' and column_name = 'ativo') and " +
+      "to_regclass('public.idx_produtos_ativo') is not null and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'produtos' and policyname = 'produtos_delete_admin')",
+    dependencias: [
+      ["public.produtos", "to_regclass('public.produtos') is not null"],
+    ],
+  },
+  {
+    // INTEG217: dominio de eventos_triagem.resultado passa a ter CHECK.
+    arquivo: "20261214031000_INTEG217_eventos_triagem_resultado.sql",
+    nome: "eventos_triagem_resultado_check",
+    aplicado:
+      "exists (select 1 from pg_constraint where contype = 'c' " +
+      "and conname = 'ck_eventos_triagem_resultado')",
+    dependencias: [
+      ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
+    ],
+  },
+  {
+    // INTEG234: um lote nao pode estar em dois romaneios ativos.
+    arquivo: "20261214032000_INTEG234_romaneio_item_lote_exclusivo.sql",
+    nome: "romaneio_item_lote_exclusivo",
+    aplicado:
+      "exists (select 1 from pg_trigger where tgname = 'trg_romaneio_item_lote_exclusivo')",
+    dependencias: [
+      ["public.romaneio_itens", "to_regclass('public.romaneio_itens') is not null"],
+    ],
+  },
+  {
+    // RLS263/264: UPDATE sem WITH CHECK virou erro silencioso; as 3 policies foram recriadas.
+    arquivo: "20261214033000_RLS263_264_update_with_check.sql",
+    nome: "update_with_check",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' " +
+      "and policyname in ('Admins and supervisors can update trocas_devolucoes', " +
+      "'Operadores podem atualizar recebimentos', 'Operadores podem atualizar triagens')) = 3",
+    dependencias: [],
+  },
+  {
+    // SEC113: solicitante le o proprio pedido de ajuste.
+    arquivo: "20261214040000_SEC113_solicitante_ve_ajuste.sql",
+    nome: "solicitante_ve_ajuste",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and policyname = 'Solicitante ve o proprio ajuste')",
+    dependencias: [],
+  },
+  {
+    // AUDIT: indice por e-mail do autor para a tela de auditoria.
+    arquivo: "20261214041000_AUDIT_log_colunas_identidade.sql",
+    nome: "audit_log_colunas_identidade",
+    aplicado: "to_regclass('public.idx_audit_log_user_email') is not null",
+    dependencias: [
+      ["public.audit_log", "to_regclass('public.audit_log') is not null"],
+    ],
+  },
+  {
+    // AUDIT: funcao de diff de linhas sensiveis.
+    arquivo: "20261214042000_AUDIT_sensitive_row_change_colunas.sql",
+    nome: "audit_sensitive_row_change",
+    aplicado:
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'audit_sensitive_row_change')",
+    dependencias: [],
+  },
+  {
+    // AUDIT: usuario autenticado insere a propria auditoria.
+    arquivo: "20261214043000_AUDIT_insert_autenticado.sql",
+    nome: "audit_insert_autenticado",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and policyname = 'Usuario autenticado insere a propria auditoria')",
+    dependencias: [],
+  },
+  {
+    // ENUM: status_recebimento alinhado ao codigo (5 valores novos).
+    arquivo: "20261214044000_ENUM_status_recebimento_alinhado.sql",
+    nome: "status_recebimento_alinhado",
+    aplicado:
+      "(select count(*) from pg_enum e join pg_type t on t.oid = e.enumtypid " +
+      "where t.typname = 'status_recebimento' and e.enumlabel in ('em_transito', " +
+      "'recebido', 'em_conferencia', 'conferido', 'cancelado')) = 5",
+    dependencias: [],
+  },
+  {
+    // Colunas que o front/types ja usavam e nao existiam no banco.
+    arquivo: "20261214045000_FIX_colunas_ausentes_types_vs_repo.sql",
+    nome: "colunas_ausentes_types_vs_repo",
+    aplicado:
+      "(select count(*) from (values ('armazens', 'capacidade_total'), " +
+      "('armazens', 'responsavel_id'), ('clientes', 'cpf_cnpj'), " +
+      "('feature_flags', 'updated_by'), ('lotes', 'conferido_por'), " +
+      "('lotes', 'data_conferencia'), ('lotes', 'observacoes_conferencia'), " +
+      "('lotes', 'previsao_chegada'), ('lotes', 'quantidade_pedida'), " +
+      "('lotes', 'status'), ('serial_numbers', 'numero_serial'), " +
+      "('serial_numbers', 'posicao_id')) as v(t, c) " +
+      "join information_schema.columns col on col.table_schema = 'public' " +
+      "and col.table_name = v.t and col.column_name = v.c) = 12",
+    dependencias: [],
+  },
+  {
+    // WMS204/215: indices que sustentam o kanban e a produtividade do operador.
+    arquivo: "20261214046000_WMS204_215_indices_kanban_produtividade.sql",
+    nome: "indices_kanban_produtividade",
+    aplicado:
+      "to_regclass('public.idx_lotes_status_updated_at') is not null and " +
+      "to_regclass('public.idx_lotes_updated_at') is not null and " +
+      "to_regclass('public.idx_tarefas_operador_status_updated') is not null",
+    dependencias: [],
+  },
+  {
+    // FIX: documento sem codigo obrigatorio -- serial_numbers.codigo volta a aceitar NULL.
+    arquivo: "20261214047000_FIX_documento_sem_codigo_obrigatorio.sql",
+    nome: "documento_sem_codigo_obrigatorio",
+    aplicado:
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'serial_numbers' and column_name = 'codigo' " +
+      "and is_nullable = 'YES')",
+    dependencias: [],
+  },
+  {
+    // SEC266: cadastro dedup (clientes) e delete de serial por admin/supervisor.
+    arquivo: "20261216120000_SEC266_policies_cadastro_dedup_has_role.sql",
+    nome: "policies_cadastro_dedup_has_role",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' " +
+      "and policyname in ('clientes_select_staff', 'serial_numbers_delete_admin_supervisor')) = 2",
+    dependencias: [],
+  },
+  {
+    // WMS242: reativar romaneio precisa revalidar os lotes ja gravados.
+    arquivo: "20261216130000_WMS242_romaneio_ativacao_lote_unico.sql",
+    nome: "romaneio_ativacao_lote_unico",
+    aplicado:
+      "exists (select 1 from pg_trigger where tgname = 'trg_valida_lotes_romaneio_ativacao')",
+    dependencias: [
+      ["public.romaneios", "to_regclass('public.romaneios') is not null"],
+    ],
+  },
+  {
+    // SEC174: transferir_estoque resolve o tenant pelas posicoes, nunca pelo chamador.
+    // A funcao ja existia, entao a prova e o corpo vigente.
+    arquivo: "20261216140000_SEC174_transferir_estoque_escopo_tenant.sql",
+    nome: "transferir_estoque_escopo_tenant",
+    aplicado:
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'transferir_estoque' " +
+      "and p.prosrc ilike '%nunca do chamador%')",
+    dependencias: [],
+  },
+  {
+    // SEC174: move_stock aceita chamada service_role de edge (sem claim de tenant).
+    arquivo: "20261216150000_SEC174_move_stock_service_role.sql",
+    nome: "move_stock_service_role",
+    aplicado:
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'move_stock' " +
+      "and p.prosrc ilike '%Sem claim de tenant%')",
+    dependencias: [],
+  },
+  {
+    // SEC174: estoque_posicao e rastreamento passam a preencher tenant_id por trigger.
+    arquivo: "20261216160000_SEC174_tenant_id_contexto_insercao.sql",
+    nome: "tenant_id_contexto_insercao",
+    aplicado:
+      "exists (select 1 from pg_trigger where tgname = 'trg_estoque_posicao_fill_tenant') and " +
+      "exists (select 1 from pg_trigger where tgname = 'trg_rastreamento_fill_tenant')",
+    dependencias: [],
+  },
+  {
+    // CONS: order_number deixa de ser unico global e passa a ser unico por tenant.
+    arquivo: "20261216170000_CONS_purchase_order_number_por_tenant.sql",
+    nome: "purchase_order_number_por_tenant",
+    aplicado:
+      "exists (select 1 from pg_constraint where conname = 'purchase_orders_tenant_order_number_key') and " +
+      "not exists (select 1 from pg_constraint where conname = 'purchase_orders_order_number_key')",
+    dependencias: [
+      ["public.purchase_orders", "to_regclass('public.purchase_orders') is not null"],
+    ],
+  },
+  {
+    // FIX: reorder_suggestions.product_id ganha FK para produtos (CASCADE).
+    arquivo: "20261216170100_FIX_reorder_suggestions_fk_produto.sql",
+    nome: "reorder_suggestions_fk_produto",
+    aplicado:
+      "exists (select 1 from pg_constraint where contype = 'f' " +
+      "and conname = 'reorder_suggestions_product_id_fkey' and confdeltype = 'c')",
+    dependencias: [
+      ["public.reorder_suggestions", "to_regclass('public.reorder_suggestions') is not null"],
+    ],
+  },
+  {
+    // FIX: FK de lote/item de recebimento para produtos vira ON DELETE SET NULL.
+    arquivo: "20261216180000_FIX_fk_lotes_recebimento_produtos.sql",
+    nome: "fk_lotes_recebimento_produtos",
+    aplicado:
+      "(select count(*) from pg_constraint where contype = 'f' and confdeltype = 'n' " +
+      "and conname in ('inventory_lots_product_id_fkey', " +
+      "'receiving_items_product_id_fkey')) = 2",
+    dependencias: [],
+  },
+  {
+    // FEAT: ids externos de marketplace/ERP em produtos (+ uniques).
+    arquivo: "20261217090000_FEAT_produtos_ids_externos.sql",
+    nome: "produtos_ids_externos",
+    aplicado:
+      "to_regclass('public.produtos_ml_item_id_uidx') is not null and " +
+      "to_regclass('public.produtos_totvs_product_id_uidx') is not null and " +
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'produtos' and column_name in ('ml_item_id', 'totvs_product_id')) = 2",
+    dependencias: [
+      ["public.produtos", "to_regclass('public.produtos') is not null"],
+    ],
+  },
+  {
+    // FIX: get_reorder_point/get_min_stock_threshold passam a ler produtos com coalesce.
+    // Ambas ja existiam: prova pelo corpo vigente.
+    arquivo: "20261217100000_FIX_rpcs_estoque_e_arquivo_products.sql",
+    nome: "rpcs_estoque",
+    aplicado:
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'get_reorder_point' " +
+      "and p.prosrc ilike '%coalesce(ponto_pedido%') and " +
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'get_min_stock_threshold' " +
+      "and p.prosrc ilike '%coalesce(estoque_minimo%')",
+    dependencias: [],
+  },
+  {
+    // PERF: indice para o mapa de posicoes ordenado.
+    arquivo: "20261217110000_PERF_posicoes_mapa_ordem.sql",
+    nome: "posicoes_mapa_ordem",
+    aplicado: "to_regclass('public.idx_posicoes_mapa_ordem') is not null",
+    dependencias: [],
+  },
+  {
+    // SEC262b: fecha o default ACL -- tabelas novas criadas por postgres/supabase_admin
+    // nao podem nascer gravaveis por anon.
+    arquivo: "20261218121000_SEC262b_anon_truncate_e_default_acl.sql",
+    nome: "anon_truncate_e_default_acl",
+    aplicado:
+      "not exists (select 1 from information_schema.role_table_grants " +
+      "where table_schema = 'public' and grantee = 'anon' " +
+      "and privilege_type in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE')) and " +
+      "not exists (select 1 from pg_default_acl d join pg_namespace n on n.oid = d.defaclnamespace " +
+      "cross join lateral aclexplode(d.defaclacl) a join pg_roles r on r.oid = a.grantee " +
+      "where n.nspname = 'public' and d.defaclobjtype = 'r' and r.rolname = 'anon' " +
+      "and a.privilege_type in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE'))",
+    dependencias: [],
+  },
+  {
+    // SEC: isolamento por tenant nas tabelas de cadastros mestres.
+    arquivo: "20261218133000_SEC_cadastros_mestres_tenant_isolation.sql",
+    nome: "cadastros_mestres_tenant_isolation",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' " +
+      "and policyname = 'tenant_isolation' " +
+      "and tablename in ('cadastros_contatos', 'cadastros_parceiros')) = 2",
+    dependencias: [],
+  },
+  {
+    // INF baseline: webhook_events existia fora das migrations; entra no repo com
+    // tabela, unico de source+external_id, indice e policy de leitura para admin.
+    arquivo: "20261219091000_INF_baseline_webhook_events_mapa_ordem_e_ledger.sql",
+    nome: "baseline_webhook_events",
+    aplicado:
+      "to_regclass('public.webhook_events') is not null and " +
+      "to_regclass('public.idx_webhook_events_source_created') is not null and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'webhook_events' and policyname = 'webhook_events_leitura_admin')",
+    dependencias: [],
+  },
+  {
+    // PERF: repete o indice do mapa (idempotente) e garante a FK RESTRICT de produtos.
+    arquivo: "20261219130000_PERF_idx_posicoes_mapa_ordem_e_fk_produtos_restrict.sql",
+    nome: "idx_posicoes_mapa_ordem_e_fk_restrict",
+    aplicado:
+      "to_regclass('public.idx_posicoes_mapa_ordem') is not null and " +
+      "(select count(distinct c.conrelid) from pg_constraint c " +
+      "join pg_class cl on cl.oid = c.conrelid where c.contype = 'f' " +
+      "and cl.relname in ('lotes', 'estoque_posicao', 'regras_ponto_pedido') " +
+      "and c.confrelid = 'public.produtos'::regclass and c.confdeltype = 'r') = 3",
+    dependencias: [
+      ["public.produtos", "to_regclass('public.produtos') is not null"],
+    ],
+  },
+  {
+    // INF: registra no ledger as 3 migrations de 16/12 que foram aplicadas fora dele.
+    // Em replay (sem supabase_migrations) o proprio arquivo e no-op, e a prova
+    // tambem e falsa -- o CASE evita erro de tabela ausente.
+    arquivo: "20261220120000_INF_ledger_versoes_aplicadas_1617_1618.sql",
+    nome: "ledger_versoes_1617_1618",
+    aplicado:
+      "case when to_regclass('supabase_migrations.schema_migrations') is null then false " +
+      "else (select count(*) from supabase_migrations.schema_migrations " +
+      "where version in ('20261216170000', '20261216170100', '20261216180000')) = 3 end",
+    dependencias: [],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
