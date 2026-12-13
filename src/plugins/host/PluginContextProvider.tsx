@@ -29,7 +29,9 @@ export function PluginContextProvider({ children }: { children: ReactNode }) {
         else toast(msg);
       },
       invoke: async <T,>(name: string, body?: unknown) => {
-        const { data, error } = await supabase.functions.invoke(name, { body });
+        const { data, error } = await supabase.functions.invoke(name, {
+          body: body as Record<string, unknown> | undefined,
+        });
         if (error) throw error;
         return data as T;
       },
