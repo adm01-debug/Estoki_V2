@@ -50,3 +50,24 @@ Cada PR fechada teve o commit original preservado em tag `arquivo/<data>/<branch
   testes de integracao contra `localhost:54321` e **nao sao executados pela CI** (`qa.yml` roda so
   `_shared/` e `contract*.ts`). Estao obsoletos: `abc-analysis_test.ts` afirma `data.summary`/`data.analysis`,
   campos que o payload nunca teve. Decidir entre consertar ou remover e do dono.
+
+## 02:20 UTC — deploy em producao e fila do Actions
+
+- **CD - Deploy Vercel rodou mesmo assim**: o `main` da Vercel foi atualizado (header `last-modified`
+  `13 Dec 2026 02:13:31 GMT`) e serve o build de `35befdf93`. Conferido pelo hash do bundle: o
+  `index.html` local gerado a partir de `35befdf93` referencia `assets/entry-BftuVQH6.js` e esse arquivo
+  responde `200` em `https://estoki-v2.vercel.app/assets/entry-BftuVQH6.js`.
+- **Dominio**: `estoki-v2.vercel.app` = 200 (unico que serve o app); `estoki-main.vercel.app` = 404;
+  `estoki.lovable.app` = 200 (build fora da `main`).
+- **Fila do Actions**: 78 runs enfileirados e parados, nenhum executando. A limpeza anterior cancelou os
+  runs "presos", e cada cancel disparou `Notifica falha na main` em cadeia, reenfileirando mais. Nesta
+  rodada a fila foi drenada por completo (`queued=0`, `pending=0`, `completed=90`) e um dispatch novo de
+  `Tipos Supabase` (`49055138286`) ficou em `queued` sem relogio — sinal de ausencia de runner no lado do
+  GitHub (billing/concorrencia), nao de trava do workflow. Nada foi commitado so para reexecutar CI.
+- **CI da `main` em `35befdf93` continua sem registro verde**: por isso esta PR vai por squash (abaixo).
+
+## Como esta PR foi entregue
+
+A `main` tem `required_status_checks` nulo e `required_approving_review_count` 0, e a CI esta indisponivel
+por falta de runner. O conteudo desta PR e **somente documentacao** e nao altera comportamento; o diff
+contra a `main` foi conferido antes do squash.
