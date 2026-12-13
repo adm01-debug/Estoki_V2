@@ -57,7 +57,7 @@ interface AnalyticsEvent {
 }
 
 // Session ID único por sessão
-const sessionId = `session_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
+const sessionId = `session_${Date.now()}_${crypto.randomUUID().replace(/-/g, "").slice(0, 9)}`;
 
 // Fila de eventos para batch processing
 let eventQueue: AnalyticsEvent[] = [];

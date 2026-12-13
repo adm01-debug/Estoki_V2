@@ -1,6 +1,9 @@
 import React, { useState, useCallback } from "react";
 import { Upload, X, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+/** Preview so entra no DOM com esquema conhecido: `value` pode vir do banco. */
+const PREVIEW_SEGURO = /^(?:blob:|data:image\/|https:\/\/)/i;
 interface ImageUploadProps {
   onUpload: (files: File[]) => void;
   value?: string[];
@@ -40,7 +43,7 @@ export function ImageUpload({ onUpload, value = [], multiple, className }: Image
           {previews.map((src, i) => (
             <div key={i} className="relative">
               <img
-                src={src}
+                src={PREVIEW_SEGURO.test(src) ? src : ""}
                 alt={`Preview ${i + 1}`}
                 loading="lazy"
                 decoding="async"
