@@ -29,7 +29,7 @@ Ler antes de criar, alterar ou debugar qualquer função em `supabase/functions/
 
 ## `config.toml` — tudo que ele declara
 
-O arquivo tem **88 linhas** e declara `verify_jwt = false` para **21 funções** (`config.toml:15-88`,
+O arquivo tem **88 linhas** e declara `verify_jwt = false` para **21 funções** (`config.toml:19-88`,
 medido em 13/12/2026 — `grep -c '^verify_jwt = false$' supabase/config.toml` devolve 21; sobe com o
 tempo, o `grep -B1` que contava blocos `[functions.*]` dava 14/15 e perdia `calculate-kpis`, cujo bloco
 tem uma linha extra antes do `verify_jwt = false`).
