@@ -22,7 +22,7 @@ const MENSAGEM_CORTE = "O corte B precisa ser maior que o corte A";
 interface ProdutoDoLote {
   produto_id: string;
   quantidade_atual: number;
-  produto: { id: string; nome: string; sku: string; valor_unitario: number | null } | null;
+  produto: { id: string; nome: string; sku: string } | null;
 }
 
 serve(async (req) => {
@@ -45,58 +45,48 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    const consultar = (colunaDeValor: string) =>
-      supabase
-        .from("lotes")
-        .select(`produto_id, quantidade_atual, produto:produtos(id, nome, sku, ${colunaDeValor})`)
-        .gt("quantidade_atual", 0)
-        .limit(20000);
-
-    // O repo nao define preco em `produtos`; a coluna real de producao e uma destas.
-    let data: unknown[] | null = null;
-    let error: { message: string } | null = null;
-    for (const coluna of ["valor_unitario", "preco_venda", "preco_unitario"]) {
-      ({ data, error } = (await consultar(coluna)) as {
-        data: unknown[] | null;
-        error: { message: string } | null;
-      });
-      if (!error) break;
-    }
+    // `produtos` NAO tem coluna de preco em producao (nem valor_unitario, nem
+    // preco_venda, nem preco_unitario — medido nos tipos gerados do banco). O
+    // rodizio entre as tres sempre errava nas tres e a funcao devolvia 500 em
+    // toda chamada. A curva sai da unica magnitude que o schema tem: quantidade
+    // em estoque. O payload declara isso em `base`, sem fabricar valor.
+    const { data, error } = (await supabase
+      .from("lotes")
+      .select("produto_id, quantidade_atual, produto:produtos(id, nome, sku)")
+      .gt("quantidade_atual", 0)
+      .limit(20000)) as {
+      data: unknown[] | null;
+      error: { message: string } | null;
+    };
     if (error) throw error;
 
     const porProduto = new Map<
       string,
-      { id: string; nome: string; sku: string; valor: number; quantidade: number }
+      { id: string; nome: string; sku: string; quantidade: number }
     >();
     for (const lote of (data ?? []) as unknown as ProdutoDoLote[]) {
       const produto = lote.produto;
       if (!produto) continue;
-      const valor = ((produto as unknown as Record<string, number | null>).valor_unitario ??
-        (produto as unknown as Record<string, number | null>).preco_venda ??
-        (produto as unknown as Record<string, number | null>).preco_unitario ??
-        0) * lote.quantidade_atual;
       const atual = porProduto.get(produto.id);
       if (atual) {
-        atual.valor += valor;
         atual.quantidade += lote.quantidade_atual;
       } else {
         porProduto.set(produto.id, {
           id: produto.id,
           nome: produto.nome,
           sku: produto.sku,
-          valor,
           quantidade: lote.quantidade_atual,
         });
       }
     }
 
-    const ordenados = [...porProduto.values()].sort((x, y) => y.valor - x.valor);
-    const totalValor = ordenados.reduce((soma, p) => soma + p.valor, 0);
+    const ordenados = [...porProduto.values()].sort((x, y) => y.quantidade - x.quantidade);
+    const totalQuantidade = ordenados.reduce((soma, p) => soma + p.quantidade, 0);
 
     let acumulado = 0;
     const itens = ordenados.map((p) => {
-      acumulado += p.valor;
-      const percentualAcumulado = totalValor > 0 ? (acumulado / totalValor) * 100 : 0;
+      acumulado += p.quantidade;
+      const percentualAcumulado = totalQuantidade > 0 ? (acumulado / totalQuantidade) * 100 : 0;
       const classe = percentualAcumulado <= parsed.data.a
         ? "A"
         : percentualAcumulado <= parsed.data.b
@@ -107,28 +97,31 @@ serve(async (req) => {
         sku: p.sku,
         nome: p.nome,
         quantidade: p.quantidade,
-        valor_estoque: Number(p.valor.toFixed(2)),
         percentual_acumulado: Number(percentualAcumulado.toFixed(2)),
         classe,
       };
     });
 
-    const resumo: Record<string, { itens: number; valor: number }> = {
-      A: { itens: 0, valor: 0 },
-      B: { itens: 0, valor: 0 },
-      C: { itens: 0, valor: 0 },
+    const resumo: Record<string, { itens: number; quantidade: number }> = {
+      A: { itens: 0, quantidade: 0 },
+      B: { itens: 0, quantidade: 0 },
+      C: { itens: 0, quantidade: 0 },
     };
     for (const item of itens) {
       resumo[item.classe].itens += 1;
-      resumo[item.classe].valor += item.valor_estoque;
+      resumo[item.classe].quantidade += item.quantidade;
     }
 
     return new Response(
       JSON.stringify({
         success: true,
         function: "abc-analysis",
+        base: "quantidade",
+        aviso:
+          "Curva calculada por quantidade em estoque: o schema de producao nao " +
+          "tem preco unitario em `produtos`. Para curva por valor, criar a coluna.",
         total_produtos: itens.length,
-        valor_total: Number(totalValor.toFixed(2)),
+        quantidade_total: totalQuantidade,
         cortes: parsed.data,
         resumo,
         produtos: itens,
