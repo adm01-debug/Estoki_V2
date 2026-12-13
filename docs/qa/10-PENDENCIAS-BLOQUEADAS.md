@@ -1,22 +1,17 @@
 # 10 — Etapas que só o dono ou o banco destravam
 
-> Leitura em `main` (`0f56793d`), 12/12/2026. Complementa `08-PROGRESSO-300-ETAPAS.md`: as etapas abaixo
+> Leitura em `main` (`e51249cbc`), 13/12/2026. Complementa `08-PROGRESSO-300-ETAPAS.md`: as etapas abaixo
 > continuam `[ ]` porque **não há o que codificar sem uma decisão do dono ou sem leitura do banco de
 > produção**. Nenhuma delas está bloqueada por falta de implementação no repositório.
 
 ## A. Bloqueadas por credencial / acesso ao banco de produção
 
-O projeto é `ookjbflsnoefnsixrspc` (declarado em `supabase/config.toml:1`). O MCP Supabase desta sessão não
-está autenticado, e nenhuma das etapas abaixo pode ser executada contra `src/` ou `supabase/migrations/`:
-todas exigem ler o estado real antes de escrever qualquer linha.
-
-| Etapa | O que ela produz                                                                   | Primeira consulta que destrava                                                                                                               |
-| ----- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 091   | Registro do estado real de `tenant_id`, `warehouse_id` e policies                  | `select table_name, column_name from information_schema.columns where table_schema='public' and column_name in ('tenant_id','warehouse_id')` |
-| 174   | Corpo real de `move_stock` e `transferir_estoque` (ON CONFLICT sem alvo existente) | `pg_get_functiondef` das duas RPCs                                                                                                           |
-| 181   | `types.ts` regerado da produção                                                    | `supabase gen types typescript --project-id ookjbflsnoefnsixrspc`                                                                            |
-| 188   | Lista de migrations aplicadas vs presentes no repo                                 | `select version, name from supabase_migrations.schema_migrations`                                                                            |
-| 228   | Se as policies `USING (true)` de `profiles`/`user_roles` chegaram ao banco         | `select tablename, policyname, cmd, qual from pg_policies where tablename in ('profiles','user_roles')`                                      |
+O projeto é `ookjbflsnoefnsixrspc` (declarado em `supabase/config.toml:1`). **Esta seção está vazia desde
+13/12/2026**: há acesso ao Postgres de produção pelo pooler
+(`psql -h aws-0-ca-central-1.pooler.supabase.com -U postgres.ookjbflsnoefnsixrspc`) e as cinco etapas que
+dependiam dele foram medidas e fechadas — 091 (12/12), 181 (12/12), 188 (12/12), 228 (12/12) e 174 (16/12),
+todas com a evidência registrada em `08-PROGRESSO-300-ETAPAS.md`. O que resta fora do alcance de migration
+está na seção E.
 
 ## B. Bloqueadas por decisão do dono (dinheiro, arquitetura ou negócio)
 
@@ -29,22 +24,35 @@ todas exigem ler o estado real antes de escrever qualquer linha.
 
 ## C. Bloqueada por credencial de dump (não é o mesmo bloqueio de A)
 
-| Etapa | O que falta                                                                                                                                                                        | O que já está provado por leitura                                                                                                                                                                                                                                                                                                                                                                              |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 202   | `supabase db dump --schema public` do projeto de produção para gerar `00000000000000_baseline.sql`. Sem o dump, reconstruir o schema à mão é justamente o que está divergente hoje | O replay limpo do diretório aborta: `CREATE TYPE public.tipo_registro_td` aparece em `20251220120926_create_trocas_devolucoes.sql:3` e de novo em `20251220131534_db6fc727-...:2`; idem `status_registro_td`, `motivo_td` e `status_recebimento` (`20251220114459:5` contra `20251220131737:2`, com vocabulários diferentes). `lotes.status` nasce em `20251220131737:5-6`, depois do ponto onde o replay para |
+| Etapa | O que falta                                                                                                                                            | O que já está provado por leitura                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 202   | Nada: o dump foi obtido pelo pooler em 13/12/2026 e o baseline está na PR #1018 (`00000000000000_baseline_public.sql`), que aguarda o dono por ser DDL | O replay limpo do diretório aborta: `CREATE TYPE public.tipo_registro_td` aparece em `20251220120926_create_trocas_devolucoes.sql:3` e de novo em `20251220131534_db6fc727-...:2`; idem `status_registro_td`, `motivo_td` e `status_recebimento` (`20251220114459:5` contra `20251220131737:2`, com vocabulários diferentes). `lotes.status` nasce em `20251220131737:5-6`, depois do ponto onde o replay para. Medição de 13/12: ledger de `supabase_migrations.schema_migrations` com **448 versões**, a maior `20261219091000` |
 
 ## D. Fora do plano das 300 etapas, mas pendente de decisão sua
 
 - **Upgrade do plano Supabase** — `webhook-handler`, `webhook-receiver`, `shipping-track-webhook` e
-  `stripe-webhook` estão escritos e configurados, mas o projeto já usou os slots de Edge Function
-  disponíveis no plano atual; sem upgrade elas não sobem.
+  `stripe-webhook` estão escritos e configurados, mas o projeto está com **94 das 100** funções do plano
+  ocupadas (medição de 13/12: 94 `ACTIVE`, `grant-xp` publicada em 13/12). Criar slug novo consome slot.
 - **`RESEND_API_KEY`** — os relatórios agendados por e-mail respondem "serviço indisponível" porque a
   credencial não existe como secret.
 - **As 9 Edge Functions de autenticação própria (`auth-login`, `auth-register`, `auth-logout`,
   `auth-refresh-token`, `auth-reset-password`, `auth-change-password`, `auth-verify-email`,
   `auth-2fa-setup`, `auth-2fa-verify`) — `nao estao implantadas` e `nenhuma e chamada pelo app`
-  (medicao de 2026-12-12: 93 publicadas no projeto, nenhuma dessas; zero referencias em `src/`).
-  O app autentica pelo GoTrue (`supabase.auth.*`). O gerador
+  (medicao de 2026-12-13: 94 publicadas no projeto, nenhuma dessas; `auth-session-list` e
+  `auth-session-revoke` existem, mas sao de sessao e estao em uso). O app autentica pelo GoTrue
+  (`supabase.auth.*`). O gerador
   `scripts/edge-functions/medir-decisoes.mjs` passou a marca-las como `removido`; **o codigo NAO foi
   apagado** — apagar 9 funcoes de autenticacao de outro agente e decisao sua, nao de um gerador.
   Enquanto nao houver decisao, elas ficam no repo como dívida documentada.
+
+## E. Fora do alcance de migration (papel dono do schema)
+
+- **Default ACL de `supabase_admin` ainda dá escrita a `anon`.** Medição de 13/12 em
+  `pg_default_acl` para `public`/tabelas: `{postgres=arwdDxtm/supabase_admin,
+anon=arwdDxtm/supabase_admin, authenticated=arwdDxtm/supabase_admin,
+service_role=arwdDxtm/supabase_admin}`. Objeto novo criado por esse papel nasceria com
+  `SELECT/INSERT/UPDATE/DELETE/TRUNCATE` para `anon`. A migration `20261218121000_SEC262b` (PR #1003)
+  fecha o lado de `postgres` e cai em `RAISE WARNING` nesse ponto, porque `postgres` não é membro de
+  `supabase_admin`. Fechar exige `ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin`, que só o painel/`supabase_admin`
+  executa. Estado atual medido: `anon` tem **apenas SELECT** nas 85 tabelas existentes, então o buraco é
+  prospectivo (tabela futura criada nesse papel), não uma exposição atual.
