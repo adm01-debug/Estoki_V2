@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { useDemandForecast } from "../hooks/useDemandForecast";
+import { useDemandForecast, type DemandData } from "../hooks/useDemandForecast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import {
@@ -47,6 +48,11 @@ interface Produto {
   ponto_pedido: number | null;
 }
 
+/** Giro de 1 un/dia: único caso em que o sistema inventa número, e a tela avisa que é padrão. */
+const GIRO_PADRAO_MENSAL = 30;
+
+type OrigemGiro = "consumo" | "cadastro" | "padrao";
+
 interface Previsao {
   produto: Produto;
   estoqueAtual: number;
@@ -58,6 +64,8 @@ interface Previsao {
   tendencia: "alta" | "estavel" | "baixa";
   sugestaoCompra: number;
   urgencia: "critica" | "alta" | "media" | "baixa";
+  origemGiro: OrigemGiro;
+  giroBase: number;
   projecao: { dia: string; estoque: number; previsao: number }[];
 }
 
@@ -72,14 +80,62 @@ async function fetchProdutosPrevisao(): Promise<Produto[]> {
   return (data as Produto[]) || [];
 }
 
+interface ConsumoReal {
+  total60d: number;
+  ultimos30d: number;
+  anteriores30d: number;
+  eventos: number;
+  serie: { date: Date; quantity: number }[];
+}
+
+/**
+ * Saídas reais dos últimos 60 dias por produto (F197). Usa os mesmos dois `tipo_evento` que a
+ * Curva ABC soma (src/features/analytics/hooks/useCurvaABC.ts:186) e guarda a série para a
+ * tendência sair do movimento, não do mês do calendário.
+ */
+async function fetchConsumoReal(): Promise<Record<string, ConsumoReal>> {
+  const desde = new Date();
+  desde.setDate(desde.getDate() - 60);
+  // Paginado: `.limit(5000)` truncava em silêncio e a média saía de um subconjunto do período.
+  const paginado = await buscarPaginado((de, ate) =>
+    supabase
+      .from("rastreamento_historico")
+      .select("produto_id, quantidade, data_evento")
+      .gte("data_evento", desde.toISOString())
+      .in("tipo_evento", ["saida_transporte", "separacao"])
+      .order("id")
+      .range(de, ate)
+  );
+  if (paginado.truncado) {
+    toast.warning(
+      "Histórico de 60 dias acima do limite de leitura: a previsão pode estar subestimada."
+    );
+  }
+
+  const corte30d = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const resultado: Record<string, ConsumoReal> = {};
+  for (const mov of paginado.linhas) {
+    if (!mov.produto_id || !mov.data_evento) continue;
+    const dataEvento = new Date(mov.data_evento);
+    const quantidade = mov.quantidade || 0;
+    const atual = resultado[mov.produto_id] ?? {
+      total60d: 0,
+      ultimos30d: 0,
+      anteriores30d: 0,
+      eventos: 0,
+      serie: [],
+    };
+    resultado[mov.produto_id] = atual;
+    atual.total60d += quantidade;
+    atual.eventos += 1;
+    atual.serie.push({ date: dataEvento, quantity: quantidade });
+    if (dataEvento.getTime() >= corte30d) atual.ultimos30d += quantidade;
+    else atual.anteriores30d += quantidade;
+  }
+  return resultado;
+}
+
 export default function PrevisaoDemandaIA() {
-  const {
-    gerarPrevisaoIA,
-    loading: loadingIA,
-    previsoesIA,
-    resumoIA,
-    periodoIA,
-  } = useDemandForecast();
   const [selectedProduto, setSelectedProduto] = useState("");
   const [previsao, setPrevisao] = useState<Previsao | null>(null);
   const [loading, setLoading] = useState(false);
@@ -95,6 +151,31 @@ export default function PrevisaoDemandaIA() {
     staleTime: 1000 * 60 * 5,
   });
 
+  const { data: consumoReal = {} } = useQuery({
+    queryKey: ["previsao-consumo-real"],
+    queryFn: fetchConsumoReal,
+    staleTime: 1000 * 60 * 5,
+  });
+
+  const historicoSku = useMemo<DemandData[]>(
+    () =>
+      produtos.reduce<DemandData[]>((acc, p) => {
+        const consumo = consumoReal[p.id];
+        if (consumo && consumo.serie.length > 0) acc.push({ sku: p.sku, history: consumo.serie });
+        return acc;
+      }, []),
+    [produtos, consumoReal]
+  );
+
+  const {
+    gerarPrevisaoIA,
+    loading: loadingIA,
+    previsoesIA,
+    resumoIA,
+    periodoIA,
+    trend,
+  } = useDemandForecast(historicoSku);
+
   const calcularPrevisao = async (produto: Produto): Promise<Previsao> => {
     // Buscar estoque atual
     const { data: estoque, error: estoqueError } = await supabase
@@ -104,9 +185,16 @@ export default function PrevisaoDemandaIA() {
     if (estoqueError) throw estoqueError;
     const estoqueAtual = (estoque || []).reduce((s, e) => s + e.quantidade, 0);
 
-    // Usar giro mensal como base
-    // Fallback conservador (30 un/mês = 1 un/dia) quando giro não informado em produtos
-    const giro = produto.giro_mensal ?? 30;
+    // F197: consumo real dos últimos 60 dias manda; o giro do cadastro é o segundo critério e o
+    // padrão de 1 un/dia só entra quando os dois não existem. Com `?? 30`, giro zero (produto
+    // sem cadastro de giro) virava 30 un/mês e um produto parado ganhava previsão inventada.
+    const consumo = consumoReal[produto.id];
+    const giroConsumo = consumo && consumo.total60d > 0 ? consumo.total60d / 2 : 0;
+    const giroCadastro = Number(produto.giro_mensal) > 0 ? Number(produto.giro_mensal) : 0;
+    const giro =
+      giroConsumo > 0 ? giroConsumo : giroCadastro > 0 ? giroCadastro : GIRO_PADRAO_MENSAL;
+    const origemGiro: OrigemGiro =
+      giroConsumo > 0 ? "consumo" : giroCadastro > 0 ? "cadastro" : "padrao";
     const consumoDiario = giro / 30;
 
     // Variação sazonal simples
@@ -120,8 +208,22 @@ export default function PrevisaoDemandaIA() {
     const previsao60d = Math.round(consumoAjustado * 60);
     const previsao90d = Math.round(consumoAjustado * 90);
 
+    // F197: tendência vem da série de saídas (30 dias recentes contra os 30 anteriores); só cai
+    // no `trend` do hook quando não há janela anterior para comparar. Antes saía do fator
+    // sazonal do mês, então todo produto ficava "alta" em novembro só porque era novembro.
+    const tendenciaSerie = trend(produto.sku);
     const tendencia: "alta" | "estavel" | "baixa" =
-      fatorSazonal > 1.1 ? "alta" : fatorSazonal < 0.9 ? "baixa" : "estavel";
+      consumo && consumo.anteriores30d > 0
+        ? consumo.ultimos30d > consumo.anteriores30d * 1.1
+          ? "alta"
+          : consumo.ultimos30d < consumo.anteriores30d * 0.9
+            ? "baixa"
+            : "estavel"
+        : tendenciaSerie === "increasing"
+          ? "alta"
+          : tendenciaSerie === "decreasing"
+            ? "baixa"
+            : "estavel";
 
     const sugestaoCompra = Math.max(0, previsao30d - estoqueAtual + (produto.estoque_minimo || 0));
     const urgencia: "critica" | "alta" | "media" | "baixa" =
@@ -156,6 +258,8 @@ export default function PrevisaoDemandaIA() {
       previsao60d,
       previsao90d,
       tendencia,
+      origemGiro,
+      giroBase: Math.round(giro * 100) / 100,
       sugestaoCompra,
       urgencia,
       projecao,
@@ -234,9 +338,9 @@ export default function PrevisaoDemandaIA() {
             </Button>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
-            A estimativa do botão Prever é heurística: giro mensal do cadastro (padrão 30 un/mês
-            quando ausente) x fator sazonal médio do mês. Para previsão com IA use o botão Análise
-            Global IA.
+            A estimativa do botão Prever usa as saídas reais dos últimos 60 dias; sem movimento, o
+            giro mensal do cadastro; sem os dois, assume 1 un/dia e avisa no resultado. O fator
+            sazonal do mês ajusta o consumo. Para previsão com IA use o botão Análise Global IA.
           </p>
         </CardContent>
       </Card>
@@ -286,6 +390,14 @@ export default function PrevisaoDemandaIA() {
               </Card>
             ))}
           </div>
+
+          <p className="text-xs text-muted-foreground">
+            {previsao.origemGiro === "consumo"
+              ? `Base: ${previsao.giroBase} un/mês de saídas reais dos últimos 60 dias.`
+              : previsao.origemGiro === "cadastro"
+                ? `Base: giro mensal de ${previsao.giroBase} un cadastrado no produto (sem saída nos últimos 60 dias).`
+                : `Base: sem saídas e sem giro cadastrado — usando o padrão de ${previsao.giroBase} un/mês.`}
+          </p>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <Card className="glass-card">

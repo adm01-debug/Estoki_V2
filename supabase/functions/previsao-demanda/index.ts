@@ -16,6 +16,12 @@ interface PrevisaoDemanda {
   recomendacao: string;
 }
 
+/**
+ * Giro de 1 un/dia, usado só quando não há movimento nos últimos 3 meses nem giro no cadastro
+ * (F197). Devolver 0 fazia a tela de IA anunciar demanda nula para produto não cadastrado.
+ */
+const GIRO_PADRAO_MENSAL = 30;
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
@@ -101,7 +107,9 @@ serve(async (req) => {
       previsoes: produtos.map((p) => {
         const mov = metricas[p.id]?.total || 0;
         const giro = p.giro_mensal || 0;
-        const base = mov > 0 ? Math.round(mov / 3) : giro;
+        const base = mov > 0 ? Math.round(mov / 3) : giro > 0 ? giro : GIRO_PADRAO_MENSAL;
+        // Sem giro no cadastro a comparação era contra zero e todo produto caía em "aumentar".
+        const giroReferencia = giro > 0 ? giro : base;
         const tendencia: "alta" | "estavel" | "baixa" = p.curva_abc === "A"
           ? "alta"
           : p.curva_abc === "C"
@@ -113,9 +121,9 @@ serve(async (req) => {
           demanda_prevista: base,
           tendencia,
           confianca: mov > 0 ? 70 : 45,
-          recomendacao: base > giro * 1.2
+          recomendacao: base > giroReferencia * 1.2
             ? "Aumentar estoque de segurança"
-            : base < giro * 0.8
+            : base < giroReferencia * 0.8
             ? "Reduzir compras no próximo ciclo"
             : "Manter níveis atuais",
         } as PrevisaoDemanda;
@@ -222,7 +230,7 @@ Forneça previsões e recomendações práticas.`,
       previsoes = produtos.map((p) => ({
         produto_id: p.id,
         produto_nome: p.nome,
-        demanda_prevista: p.giro_mensal || 10,
+        demanda_prevista: p.giro_mensal || GIRO_PADRAO_MENSAL,
         tendencia: "estavel" as const,
         confianca: 60,
         recomendacao: "Manter níveis atuais de estoque",

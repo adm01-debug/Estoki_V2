@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { aiInvoke } from "@/lib/ai-invoke";
 
-interface DemandData {
+export interface DemandData {
   sku: string;
   history: { date: Date; quantity: number }[];
 }
@@ -33,8 +33,11 @@ export function useDemandForecast(data: DemandData[] = []) {
     (sku: string, periods = 3) => {
       const item = data.find((d) => d.sku === sku);
       if (!item) return 0;
+      if (item.history.length === 0) return 0;
       const recent = item.history.slice(-periods);
-      return recent.reduce((acc, h) => acc + h.quantity, 0) / periods;
+      // Divide pelo que existe na série, não pelo período pedido (F197): com 1 evento e
+      // periods=3 a média antiga caía para um terço do consumo real.
+      return recent.reduce((acc, h) => acc + h.quantity, 0) / recent.length;
     },
     [data]
   );
@@ -54,8 +57,11 @@ export function useDemandForecast(data: DemandData[] = []) {
     (sku: string) => {
       const item = data.find((d) => d.sku === sku);
       if (!item || item.history.length < 2) return "stable";
-      const first = item.history.slice(0, 3).reduce((a, h) => a + h.quantity, 0) / 3;
-      const last = item.history.slice(-3).reduce((a, h) => a + h.quantity, 0) / 3;
+      // Amostra menor em séries curtas: com 2 eventos, `slice(0, 3)` e `slice(-3)` pegavam
+      // o mesmo par e a tendência nunca saía de "stable".
+      const amostra = Math.max(1, Math.min(3, Math.floor(item.history.length / 2)));
+      const first = item.history.slice(0, amostra).reduce((a, h) => a + h.quantity, 0) / amostra;
+      const last = item.history.slice(-amostra).reduce((a, h) => a + h.quantity, 0) / amostra;
       if (last > first * 1.1) return "increasing";
       if (last < first * 0.9) return "decreasing";
       return "stable";
