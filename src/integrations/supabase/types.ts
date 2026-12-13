@@ -2734,6 +2734,8 @@ export type Database = {
       }
       lotes: {
         Row: {
+          champions_item_id: string | null
+          champions_pedido_id: string | null
           conferido_por: string | null
           created_at: string
           data_conferencia: string | null
@@ -2751,7 +2753,9 @@ export type Database = {
           quantidade_atual: number
           quantidade_inicial: number
           quantidade_pedida: number | null
+          singu_fornecedor_id: string | null
           status: Database["public"]["Enums"]["status_recebimento"]
+          supply_pedido_compra_id: string | null
           tenant_id: string
           updated_at: string
           version: number
@@ -2760,6 +2764,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          champions_item_id?: string | null
+          champions_pedido_id?: string | null
           conferido_por?: string | null
           created_at?: string
           data_conferencia?: string | null
@@ -2777,7 +2783,9 @@ export type Database = {
           quantidade_atual: number
           quantidade_inicial: number
           quantidade_pedida?: number | null
+          singu_fornecedor_id?: string | null
           status?: Database["public"]["Enums"]["status_recebimento"]
+          supply_pedido_compra_id?: string | null
           tenant_id?: string
           updated_at?: string
           version?: number
@@ -2785,6 +2793,8 @@ export type Database = {
           warehouse_id?: string | null
         }
         Update: {
+          champions_item_id?: string | null
+          champions_pedido_id?: string | null
           conferido_por?: string | null
           created_at?: string
           data_conferencia?: string | null
@@ -2802,7 +2812,9 @@ export type Database = {
           quantidade_atual?: number
           quantidade_inicial?: number
           quantidade_pedida?: number | null
+          singu_fornecedor_id?: string | null
           status?: Database["public"]["Enums"]["status_recebimento"]
+          supply_pedido_compra_id?: string | null
           tenant_id?: string
           updated_at?: string
           version?: number
