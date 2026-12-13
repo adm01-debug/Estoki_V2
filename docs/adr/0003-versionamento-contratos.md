@@ -67,9 +67,9 @@ teste de política (E-058) distingue esse caso do erro.
 
 Dois erros diferentes, de propósito:
 
-| Status | Código                | Significado                                     | O corpo foi lido? |
-| ------ | --------------------- | ----------------------------------------------- | ----------------- |
-| 400    | `UNSUPPORTED_VERSION` | O contrato que você pediu não existe aqui       | **Não**           |
+| Status | Código                | Significado                                      | O corpo foi lido? |
+| ------ | --------------------- | ------------------------------------------------ | ----------------- |
+| 400    | `UNSUPPORTED_VERSION` | O contrato que você pediu não existe aqui        | **Não**           |
 | 422    | `VALIDATION_ERROR`    | O contrato existe; seu corpo não cumpre o schema | Sim               |
 
 **Por quê não usar 422 para os dois:** a ação do cliente é oposta. No 422 ele corrige o payload; no
