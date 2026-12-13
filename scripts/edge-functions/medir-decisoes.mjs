@@ -4,7 +4,7 @@
 // Fonte: inventario/estado/banco.json (lista publicada medida na API), o fonte de
 // cada funcao em supabase/functions/<slug>/index.ts e inventario/estado/edges.json
 // (chamadores por pasta). Sem --escrever so imprime o resumo — nada e alterado.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const RAIZ = process.cwd();
@@ -137,7 +137,15 @@ for (const antiga of atual.funcoes) {
 }
 
 // Funcoes com fonte no repo e sem deploy entram como "nao-publicada" (ver semDeploy acima).
-for (const slug of semDeploy) {
+// O snapshot `banco.json` e a medicao da producao e fica velho a cada funcao nova: funcao
+// criada depois dele nao estava em `no_repo_sem_deploy` e ficava sem entrada no arquivo,
+// reprovando `src/lib/__tests__/funcoes-edge-sem-chamador.test.ts` (F175). Por isso o
+// conjunto e a uniao do snapshot com o que existe no disco agora.
+const comFonte = readdirSync(FUNCOES)
+  .filter((nome) => !nome.startsWith("_") && existsSync(join(FUNCOES, nome, "index.ts")))
+  .sort();
+
+for (const slug of new Set([...semDeploy, ...comFonte])) {
   if (porSlug.has(slug) || jaEmitido.has(slug)) continue;
   const anterior = atual.funcoes.find((f) => f.slug === slug);
   // "removido" com versao significa que ja esteve implantada e saiu de producao: e decisao

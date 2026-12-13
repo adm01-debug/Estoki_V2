@@ -152,10 +152,10 @@
       "max_worker_processes": "6"
     },
     "historico": {
-      "bytes": 1064960,
-      "linhas": 1783,
+      "bytes": 1073152,
+      "linhas": 1810,
       "mais_antigo": "2026-08-14T09:00:00Z",
-      "mais_de_7_dias": 941
+      "mais_de_7_dias": 963
     },
     "horas_paradas_7d": [],
     "jobs": [
@@ -183,7 +183,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 24,
-        "execucoes_7d": 141,
+        "execucoes_7d": 146,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "calculate-kpis-hourly",
@@ -245,7 +245,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 24,
-        "execucoes_7d": 141,
+        "execucoes_7d": 146,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "relatorios-agendados-enviar-hourly",
@@ -288,7 +288,7 @@
     ]
   },
   "edge_functions": {
-    "no_repo": 213,
+    "no_repo": 214,
     "no_repo_sem_deploy": [
       "agv-dispatch",
       "ai-classify",
@@ -782,6 +782,13 @@
         "status": "ACTIVE",
         "verify_jwt": true,
         "versao": 14
+      },
+      {
+        "atualizada_em": "2026-12-13T03:58Z",
+        "slug": "grant-xp",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 1
       },
       {
         "atualizada_em": "2026-12-04T18:57Z",
@@ -2486,6 +2493,10 @@
       "version": "20261202148000"
     },
     {
+      "name": "WEBHOOK_events",
+      "version": "20261202160000"
+    },
+    {
       "name": "sec_definir_papel_usuario",
       "version": "20261203090000"
     },
@@ -2726,12 +2737,60 @@
       "version": "20261210210000"
     },
     {
+      "name": "PERF_indices_lotes_tarefas_204_215",
+      "version": "20261211190000"
+    },
+    {
+      "name": "SEC_090_integration_logs_staff",
+      "version": "20261212080000"
+    },
+    {
+      "name": "SEC_113_ajuste_solicitante_ve_proprio",
+      "version": "20261212082000"
+    },
+    {
+      "name": "SEC_216_checks_quantidades",
+      "version": "20261212083000"
+    },
+    {
+      "name": "SEC_234_242_romaneio_lote_unico_ativo",
+      "version": "20261212084000"
+    },
+    {
+      "name": "SEC_259_suppliers_reorder_stock_papeis",
+      "version": "20261212085000"
+    },
+    {
+      "name": "SEC_264_recebimentos_triagens_update",
+      "version": "20261212086000"
+    },
+    {
+      "name": "SEC_266_cadastros_has_role",
+      "version": "20261212087000"
+    },
+    {
+      "name": "SEC_270_shipments_papeis_delete",
+      "version": "20261212088000"
+    },
+    {
+      "name": "SEC_produtos_ativo_e_fk_restrict_085_118",
+      "version": "20261212090000"
+    },
+    {
       "name": "F028_import_nfe_transacional_207",
       "version": "20261212091000"
     },
     {
       "name": "F226_auth_hook_tenant_claim_072",
       "version": "20261212092000"
+    },
+    {
+      "name": "SEC_trocas_update_supervisor_263",
+      "version": "20261212140000"
+    },
+    {
+      "name": "SEC_grant_est01_por_policy_260",
+      "version": "20261212160000"
     },
     {
       "name": "SEC_drop_policies_permissivas_trocas_077",
@@ -2746,8 +2805,24 @@
       "version": "20261212172000"
     },
     {
+      "name": "QUAL_eventos_triagem_resultado_check_217",
+      "version": "20261212190000"
+    },
+    {
+      "name": "SEC_revoga_escrita_anon_tabelas_262",
+      "version": "20261212193000"
+    },
+    {
+      "name": "PERF_posicoes_estoque_mapa_ordem",
+      "version": "20261213140000"
+    },
+    {
       "name": "FIX_unique_alerta_aberto_produto_tipo",
       "version": "20261213230000"
+    },
+    {
+      "name": "WMS242_lote_unico_romaneio_ativo",
+      "version": "20261214001000"
     },
     {
       "name": "SEC090_integration_logs_leitura_admin",
@@ -2762,8 +2837,44 @@
       "version": "20261214007000"
     },
     {
+      "name": "SEC077_259_policies_legado",
+      "version": "20261214008000"
+    },
+    {
       "name": "SEC262_revoga_escrita_anon",
       "version": "20261214009000"
+    },
+    {
+      "name": "ENUM_status_recebimento_alinhado",
+      "version": "20261214010000"
+    },
+    {
+      "name": "FIX_audit_log_colunas_identidade",
+      "version": "20261214011000"
+    },
+    {
+      "name": "FIX_colunas_ausentes_types_vs_repo",
+      "version": "20261214012000"
+    },
+    {
+      "name": "WMS204_215_indices_kanban_produtividade",
+      "version": "20261214013000"
+    },
+    {
+      "name": "FIX_documento_sem_codigo_obrigatorio",
+      "version": "20261214014000"
+    },
+    {
+      "name": "SEC113_ajustes_solicitante_ve_proprio",
+      "version": "20261214015000"
+    },
+    {
+      "name": "INT217_eventos_triagem_resultado_check",
+      "version": "20261214016000"
+    },
+    {
+      "name": "CAT118_produtos_ativo_e_delete_admin",
+      "version": "20261214017000"
     },
     {
       "name": "SEC_fk_produtos_restrict",
@@ -2782,8 +2893,36 @@
       "version": "20261214021000"
     },
     {
+      "name": "SEC264_update_recebimentos_triagens",
+      "version": "20261214022000"
+    },
+    {
+      "name": "SEC090_integration_logs_leitura_admin",
+      "version": "20261214023000"
+    },
+    {
+      "name": "SEC266_policies_has_role",
+      "version": "20261214024000"
+    },
+    {
+      "name": "SEC113_solicitante_ve_ajuste",
+      "version": "20261214025000"
+    },
+    {
+      "name": "FIX_audit_log_colunas_e_cast",
+      "version": "20261214026000"
+    },
+    {
+      "name": "ENUM_status_recebimento_alinhado",
+      "version": "20261214027000"
+    },
+    {
       "name": "WMS_produtos_ativo",
       "version": "20261214029000"
+    },
+    {
+      "name": "INTEG216_order_items_quantidades",
+      "version": "20261214030000"
     },
     {
       "name": "INTEG217_eventos_triagem_resultado",
@@ -2796,6 +2935,26 @@
     {
       "name": "RLS263_264_update_with_check",
       "version": "20261214033000"
+    },
+    {
+      "name": "SEC259_270_escrita_por_papel",
+      "version": "20261214034000"
+    },
+    {
+      "name": "SEC266_has_role_cadastros",
+      "version": "20261214035000"
+    },
+    {
+      "name": "SEC113_ajuste_solicitante_select",
+      "version": "20261214036000"
+    },
+    {
+      "name": "AUDIT_fix_audit_sensitive_row_change",
+      "version": "20261214037000"
+    },
+    {
+      "name": "FIX_lotes_colunas_status_conferencia",
+      "version": "20261214039000"
     },
     {
       "name": "SEC113_solicitante_ve_ajuste",
@@ -2828,6 +2987,10 @@
     {
       "name": "FIX_documento_sem_codigo_obrigatorio",
       "version": "20261214047000"
+    },
+    {
+      "name": "F466b_audit_log_colunas_trigger",
+      "version": "20261215050000"
     },
     {
       "name": "SEC266_policies_cadastro_dedup_has_role",
@@ -2868,9 +3031,13 @@
     {
       "name": "SEC_cadastros_mestres_tenant_isolation",
       "version": "20261218133000"
+    },
+    {
+      "name": "INF_baseline_webhook_events_mapa_ordem_e_ledger",
+      "version": "20261219091000"
     }
   ],
-  "medido_em": "2026-12-12T22:32:13Z",
+  "medido_em": "2026-12-13T04:00:34Z",
   "migrations_nao_aplicadas": {
     "criterio": ".sql de supabase/migrations/ sem registro correspondente no ledger de producao (casamento por versao igual, nome igual ou versao a menos de 120s, nessa ordem); medido=false quando a resposta do banco nao traz a lista do ledger -- ai nao se sabe, e lista vazia seria mentira",
     "ledger_fora_do_repo": [
@@ -3185,6 +3352,7 @@
       "20261202146000",
       "20261202147000",
       "20261202148000",
+      "20261202160000",
       "20261203090000",
       "20261203100000",
       "20261203101000",
@@ -3245,10 +3413,49 @@
       "20261210090000",
       "20261210190000",
       "20261210210000",
+      "20261211190000",
+      "20261212080000",
+      "20261212082000",
+      "20261212083000",
+      "20261212084000",
+      "20261212085000",
+      "20261212086000",
+      "20261212087000",
+      "20261212088000",
+      "20261212090000",
+      "20261212140000",
+      "20261212160000",
+      "20261212190000",
+      "20261212193000",
+      "20261213140000",
+      "20261214001000",
+      "20261214008000",
+      "20261214010000",
+      "20261214011000",
+      "20261214012000",
+      "20261214013000",
+      "20261214014000",
+      "20261214015000",
+      "20261214016000",
+      "20261214017000",
+      "20261214022000",
+      "20261214023000",
+      "20261214024000",
+      "20261214025000",
+      "20261214026000",
+      "20261214027000",
+      "20261214030000",
+      "20261214034000",
+      "20261214035000",
+      "20261214036000",
+      "20261214037000",
+      "20261214039000",
+      "20261215050000",
       "20261218121000",
-      "20261218133000"
+      "20261218133000",
+      "20261219091000"
     ],
-    "ledger_registros": 408,
+    "ledger_registros": 448,
     "lista": [
       "20261216170000_CONS_purchase_order_number_por_tenant.sql",
       "20261216170000_FIX_reorder_suggestions_fk_produto.sql",
@@ -3270,14 +3477,14 @@
     "cron_ativos": 8,
     "cron_jobs": 8,
     "funcoes_public": 124,
-    "ledger_registros": 408,
-    "ledger_versao_max": "20261218133000",
+    "ledger_registros": 448,
+    "ledger_versao_max": "20261219091000",
     "max_connections": 60,
     "policies": 326,
     "postgres": "17.11",
     "tabelas_public": 99,
     "tabelas_sem_rls": 0,
-    "tamanho_bytes": 53335731,
+    "tamanho_bytes": 53368499,
     "triggers_public": 70,
     "views_public": 3
   },
@@ -3585,7 +3792,7 @@
     {
       "bytes": 155648,
       "citada_no_banco": true,
-      "linhas": 501,
+      "linhas": 507,
       "linhas_exatas": true,
       "nome": "db_health_snapshots",
       "policies": 1,
@@ -4020,7 +4227,7 @@
     {
       "bytes": 65536,
       "citada_no_banco": false,
-      "linhas": 36,
+      "linhas": 37,
       "linhas_exatas": true,
       "nome": "metricas_operacionais",
       "policies": 2,
@@ -4148,7 +4355,7 @@
       "rls_forcado": false,
       "triggers": 1,
       "uso_no_codigo": {
-        "edges": 5,
+        "edges": 2,
         "src": 1
       }
     },
@@ -4224,11 +4431,11 @@
       "triggers": 2,
       "uso_no_codigo": {
         "edges": 4,
-        "src": 35
+        "src": 36
       }
     },
     {
-      "bytes": 23453696,
+      "bytes": 23470080,
       "citada_no_banco": true,
       "linhas": 21216,
       "linhas_exatas": true,
@@ -4329,7 +4536,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 7,
-        "src": 13
+        "src": 14
       }
     },
     {
