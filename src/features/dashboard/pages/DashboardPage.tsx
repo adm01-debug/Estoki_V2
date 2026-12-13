@@ -7,6 +7,7 @@ import { PageTransition } from "@/components/layout/PageTransition";
 import { useDashboard } from "../hooks/useDashboard";
 import { useAtividadeRecente } from "../hooks/useAtividadeRecente";
 import { useAuth } from "@/contexts/AuthContext";
+import { PluginSlot } from "@/plugins/host/PluginSlot";
 import { useRecebimentos } from "@/features/receiving/hooks/useRecebimentos";
 import { useEstoque } from "@/features/inventory/hooks/useEstoque";
 import { useRealtimeKPIs } from "@/features/analytics/hooks/useRealtimeKPIs";
@@ -180,6 +181,7 @@ export default function Dashboard() {
               loading={loadingAtividades}
               onSeeAll={() => navigate("/rastreabilidade")}
             />
+            <PluginSlot />
           </div>
         </Suspense>
       </motion.div>

@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useRoutePreload } from "@/hooks/useRoutePreload";
 import { useSidebarFavorites } from "@/hooks/useSidebarFavorites";
+import { useGruposDePlugins } from "@/plugins/host/menu";
 import { motion } from "framer-motion";
 import {
   SidebarNavButton,
@@ -63,10 +64,14 @@ export const Sidebar = memo(function Sidebar({
   // Rota fechada por papel (etapa 112) nao aparece no menu: o item levaria a "Acesso Negado".
   const allItems = filtrarPorFeature(filtrarPorPapel(getAllNavItems(), userRole));
   const mainItems = filtrarPorFeature(filtrarPorPapel(sidebarMainItems, userRole));
-  const grupos = filtrarGruposPorPapel(sidebarGroups, userRole).map((grupo) => ({
-    ...grupo,
-    items: filtrarPorFeature(grupo.items),
-  }));
+  const gruposPlugins = useGruposDePlugins();
+  const grupos = [
+    ...filtrarGruposPorPapel(sidebarGroups, userRole).map((grupo) => ({
+      ...grupo,
+      items: filtrarPorFeature(grupo.items),
+    })),
+    ...gruposPlugins,
+  ];
   const utilityItems = filtrarPorFeature(sidebarUtilityItems);
   const filteredItems = searchQuery
     ? allItems.filter((item) => item.label.toLowerCase().includes(searchQuery.toLowerCase()))
