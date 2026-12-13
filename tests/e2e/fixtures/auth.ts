@@ -156,9 +156,10 @@ function mockSupabaseNetwork(page: Page): void {
  * era a causa das 3 falhas de `basic-flow.spec.ts:33`, `:49` e
  * `stress.spec.ts:39` em TODOS os browsers.
  *
- * NAO entra no fixture `authenticatedPage` de proposito: `export-reports.spec.ts:33`
- * asserta justamente o "Acesso Negado" do usuario sem papel. Conceder por padrao
- * quebraria aquele teste. Quem precisa do modulo chama isto explicitamente.
+ * NAO entra no fixture `authenticatedPage` de proposito: `export-reports.spec.ts`
+ * asserta justamente a tela de acesso negado (perfil indefinido) do usuario sem
+ * papel. Conceder por padrao quebraria aquele teste. Quem precisa do modulo
+ * chama isto explicitamente.
  *
  * Chame DEPOIS de qualquer `page.route` de abort do proprio teste (a prioridade de
  * rota do Playwright e LIFO: o ultimo handler registrado ganha) e ANTES do `goto`

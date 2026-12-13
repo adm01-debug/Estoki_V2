@@ -55,12 +55,16 @@ authenticatedTest("a11y: skip link foca o conteúdo principal", async ({ authent
   const page = authenticatedPage;
   await page.goto("/", { waitUntil: "domcontentloaded" });
 
-  await page.keyboard.press("Tab");
-
   const skipLink = page.getByRole("link", {
     name: /^(Pular para conteúdo principal|Skip to main content)$/,
   });
+  // O layout monta depois da sessão mock. Tabular antes disso deixa o foco no
+  // <body> e o primeiro Tab se perde (falha intermitente em webkit/Mobile
+  // Safari no CI): esperar o link existir antes de tabular torna o teste
+  // determinístico.
   await expect(skipLink).toBeVisible({ timeout: 10_000 });
+
+  await page.keyboard.press("Tab");
   await expect(skipLink).toBeFocused();
 
   await page.keyboard.press("Enter");

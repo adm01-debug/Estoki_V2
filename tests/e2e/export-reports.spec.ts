@@ -5,8 +5,9 @@ import { test, expect } from "./fixtures/auth";
  *
  * A rota real é /admin/auditoria (AuditLogPage) e é protegida por
  * <ProtectedRoute allowedRoles={["admin"]}>. Em CI/sandbox sem sessão real,
- * o mock não possui role "admin", então o guard renderiza "Acesso Negado" —
- * comportamento CORRETO de segurança.
+ * o mock não possui role "admin", então o guard renderiza a tela de acesso
+ * negado — comportamento CORRETO de segurança. O título vem do i18n
+ * (`auth.perfilIndefinido.titulo`), então o CI em inglês mostra "Access denied".
  *
  * Este teste valida o guard de segurança (rota existe, não crasha e bloqueia
  * perfil não-admin). A geração dos arquivos (CSV/Excel/PDF) exige dados reais
@@ -29,10 +30,11 @@ test.describe("Fluxo crítico: exportação de relatórios (admin)", () => {
     });
     expect(resp?.status() ?? 200).toBeLessThan(500);
 
-    // O guard de segurança renderiza o estado esperado para mock sem admin
-    await expect(page.getByRole("heading", { name: "Acesso Negado" })).toBeVisible({
-      timeout: 10_000,
-    });
+    // O guard de segurança renderiza o estado esperado para mock sem admin.
+    // O texto é traduzido: pt-BR "Acesso negado", en "Access denied".
+    await expect(
+      page.getByRole("heading", { name: /^(Acesso negado|Access denied)$/i })
+    ).toBeVisible({ timeout: 10_000 });
 
     // Não caiu no Error Boundary global
     await expect(page.locator("text=/Something went wrong/i")).toHaveCount(0);
