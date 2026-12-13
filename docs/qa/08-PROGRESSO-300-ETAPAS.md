@@ -604,7 +604,7 @@ marcado.
 
 ## Onda 8 — Higiene: código morto, CI, observabilidade
 
-- [ ] 300 — Escolher o endereco oficial de producao e desligar os outros dois — onda 8 — Critica — PARCIAL em branch `claude/docs-fatos-falsos-261202-0730`: `deploy.md` corrigido (o `cd.yml` não cita mais Lovable; aponta só para `estoki-v2.vercel.app`) e registrada a pendência dos **dois** projetos Vercel que constroem toda PR — `estoki-v2` e `estoki-main` (bot da Vercel na PR #490, 02/12/2026). Escolher e desligar é do dono
+- [~] 300 — Escolher o endereco oficial de producao e desligar os outros dois — onda 8 — Critica — o dono ja escolheu (`estoki-v2.vercel.app`) e o doc de deploy registra a decisao em `docs/agentes/deploy.md` ("✅ Decidido (04/12/2026)", commit `012aa47f6`). Medicao de 13/12 por HTTP: `estoki-v2.vercel.app` = **200** (oficial, servindo), `estoki-main.vercel.app` = **404** (projeto apagado, parte da etapa cumprida) e `estoki.lovable.app` = **200** (ainda no ar, apontando para o projeto Supabase `mtnsslmweggrmmdcklya`). Falta so desligar o Lovable — e acao de conta do dono, nao de codigo; `https://estoki.lovable.app` segue na `ORIGENS_CONHECIDAS` de `supabase/functions/_shared/cors.ts:12` e sai junto
 
 ## Achados novos encontrados durante a execução
 
