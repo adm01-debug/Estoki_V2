@@ -10,6 +10,7 @@ import {
   semValidacao,
 } from "../_shared/envelope.ts";
 import { exigirSessao } from "../_shared/auth.ts";
+import { agregarPorProduto, classificarCurvaABC, type ProdutoDoLote } from "../_shared/abc.ts";
 
 /** Cortes da curva: A ate 80% do valor acumulado, B ate 95%, C o resto. */
 const CortesSchema = z.object({
@@ -18,12 +19,6 @@ const CortesSchema = z.object({
 });
 
 const MENSAGEM_CORTE = "O corte B precisa ser maior que o corte A";
-
-interface ProdutoDoLote {
-  produto_id: string;
-  quantidade_atual: number;
-  produto: { id: string; nome: string; sku: string } | null;
-}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -55,70 +50,23 @@ serve(async (req) => {
       .select("produto_id, quantidade_atual, produto:produtos(id, nome, sku)")
       .gt("quantidade_atual", 0)
       .limit(20000)) as {
-      data: unknown[] | null;
-      error: { message: string } | null;
-    };
+        data: unknown[] | null;
+        error: { message: string } | null;
+      };
     if (error) throw error;
 
-    const porProduto = new Map<
-      string,
-      { id: string; nome: string; sku: string; quantidade: number }
-    >();
-    for (const lote of (data ?? []) as unknown as ProdutoDoLote[]) {
-      const produto = lote.produto;
-      if (!produto) continue;
-      const atual = porProduto.get(produto.id);
-      if (atual) {
-        atual.quantidade += lote.quantidade_atual;
-      } else {
-        porProduto.set(produto.id, {
-          id: produto.id,
-          nome: produto.nome,
-          sku: produto.sku,
-          quantidade: lote.quantidade_atual,
-        });
-      }
-    }
-
-    const ordenados = [...porProduto.values()].sort((x, y) => y.quantidade - x.quantidade);
-    const totalQuantidade = ordenados.reduce((soma, p) => soma + p.quantidade, 0);
-
-    let acumulado = 0;
-    const itens = ordenados.map((p) => {
-      acumulado += p.quantidade;
-      const percentualAcumulado = totalQuantidade > 0 ? (acumulado / totalQuantidade) * 100 : 0;
-      const classe = percentualAcumulado <= parsed.data.a
-        ? "A"
-        : percentualAcumulado <= parsed.data.b
-        ? "B"
-        : "C";
-      return {
-        produto_id: p.id,
-        sku: p.sku,
-        nome: p.nome,
-        quantidade: p.quantidade,
-        percentual_acumulado: Number(percentualAcumulado.toFixed(2)),
-        classe,
-      };
-    });
-
-    const resumo: Record<string, { itens: number; quantidade: number }> = {
-      A: { itens: 0, quantidade: 0 },
-      B: { itens: 0, quantidade: 0 },
-      C: { itens: 0, quantidade: 0 },
-    };
-    for (const item of itens) {
-      resumo[item.classe].itens += 1;
-      resumo[item.classe].quantidade += item.quantidade;
-    }
+    const ordenados = agregarPorProduto((data ?? []) as unknown as ProdutoDoLote[]);
+    const { itens, quantidade_total: totalQuantidade, resumo } = classificarCurvaABC(
+      ordenados,
+      parsed.data,
+    );
 
     return new Response(
       JSON.stringify({
         success: true,
         function: "abc-analysis",
         base: "quantidade",
-        aviso:
-          "Curva calculada por quantidade em estoque: o schema de producao nao " +
+        aviso: "Curva calculada por quantidade em estoque: o schema de producao nao " +
           "tem preco unitario em `produtos`. Para curva por valor, criar a coluna.",
         total_produtos: itens.length,
         quantidade_total: totalQuantidade,
