@@ -221,12 +221,10 @@ describe("batchService", () => {
 
   it("updateQuantity registra a diferenca aplicada em stock_movements", async () => {
     const leitura = chain({
-      single: vi
-        .fn()
-        .mockResolvedValue({
-          data: { quantidade_atual: 10, version: 3, status: "recebido" },
-          error: null,
-        }),
+      single: vi.fn().mockResolvedValue({
+        data: { quantidade_atual: 10, version: 3, status: "recebido" },
+        error: null,
+      }),
     });
     (supabase.from as any).mockReturnValueOnce(leitura);
 
