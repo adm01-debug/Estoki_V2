@@ -113,9 +113,16 @@ class PluginRegistry {
     return [...this.plugins.values()].map((e) => e.plugin);
   }
 
-  active(): EstokiPlugin[] {
+  /**
+   * Arrow (como `subscribe`) porque e passada sem bind para
+   * `useSyncExternalStore` em `host/permissaoDeRota.ts`: como metodo comum,
+   * `this` chegava undefined e toda rota autenticada quebrava no
+   * ErrorBoundary com "Cannot read properties of undefined
+   * (reading 'activeSnapshot')".
+   */
+  active = (): EstokiPlugin[] => {
     return this.activeSnapshot;
-  }
+  };
 
   async dispatch(event: EstokiEvent) {
     if (!this.ctxFactory) return;
