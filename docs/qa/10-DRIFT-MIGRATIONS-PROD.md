@@ -389,3 +389,22 @@ versão órfã em produção (`20261210030000`) foi medida e está **superada** 
 então **nada do repositório se perdeu** e nada de produção ficou sem origem. `supabase db push` global continua
 impossível neste projeto — reexecutaria objetos sobre um schema que evoluiu por fora —, mas o ledger deixou
 de acusar dívida falsa.
+
+### Ledger: as tres versoes sem registro (medido em 2026-12-13)
+
+A conclusao acima falava em uma versao sem registro (etapa 266). A medicao de 13/12/2026, comparando
+`git ls-tree origin/main supabase/migrations/` com `supabase_migrations.schema_migrations` (448 linhas),
+encontrou **tres arquivos sem linha no ledger** e uma **colisao de prefixo**:
+
+| arquivo                                                    | versao           | prova no banco oficial                                                   | estado   |
+| ---------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------ | -------- |
+| `20261216170000_CONS_purchase_order_number_por_tenant.sql` | `20261216170000` | unique de `purchase_orders(tenant_id, numero_pedido)` existe             | aplicado |
+| `20261216170000_FIX_reorder_suggestions_fk_produto.sql`    | `20261216170000` | FK `reorder_suggestions_product_id_fkey` existe                          | aplicado |
+| `20261216180000_FIX_fk_lotes_recebimento_produtos.sql`     | `20261216180000` | FKs de `estoque_posicoes`/`regras_ponto_pedido` -> `produtos` (RESTRICT) | aplicado |
+
+Os dois arquivos com o mesmo prefixo brigavam pela mesma linha do ledger; `FIX_reorder_suggestions_fk_produto`
+passou a `20261216170100` (conteudo intacto) e a migration `20261220120000_INF_ledger_versoes_aplicadas_1617_1618.sql`
+registra as tres versoes com `WHERE NOT EXISTS` — idempotente e inerte em Postgres descartavel, onde
+`supabase_migrations` nao existe.
+
+Efeito: com o ledger completo, `db push` deixa de tentar reexecutar `ADD CONSTRAINT`/`CREATE INDEX` ja aplicados.
