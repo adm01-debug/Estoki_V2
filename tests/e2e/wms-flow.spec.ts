@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { test } from "./fixtures/auth";
+import { test, trilhaDeNavegacao } from "./fixtures/auth";
 
 /**
  * Smoke E2E do fluxo operacional crítico do WMS.
@@ -142,13 +142,13 @@ test("WMS: fluxo picking → expedição (navegação sequencial)", async ({
   await page.goto("/picking", { waitUntil: "domcontentloaded", timeout: 20_000 });
   // O título do Header fica oculto em viewports pequenas (hidden sm:block);
   // o breadcrumb é o shell estável e visível em todas as viewports.
-  const bc = page.getByRole("navigation", { name: /breadcrumb/i }).first();
+  const bc = trilhaDeNavegacao(page);
   await expect(bc).toBeVisible({ timeout: 15_000 });
   await expect(bc.getByText("Picking", { exact: true })).toBeVisible();
 
   // F346: /expedicao foi consolidada em /romaneios (tela unica).
   await page.goto("/romaneios", { waitUntil: "domcontentloaded", timeout: 20_000 });
-  const bc2 = page.getByRole("navigation", { name: /breadcrumb/i }).first();
+  const bc2 = trilhaDeNavegacao(page);
   await expect(bc2).toBeVisible({ timeout: 15_000 });
   await expect(bc2.getByText("Romaneios", { exact: true })).toBeVisible();
 

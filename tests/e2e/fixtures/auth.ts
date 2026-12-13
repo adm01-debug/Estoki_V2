@@ -235,3 +235,15 @@ export async function clickNavByTour(page: Page, tour: string): Promise<void> {
   // Fecha o drawer se abriu (overlay claro ou navegação fecha via handleNavigate).
   await page.waitForTimeout(300);
 }
+
+/**
+ * Breadcrumb do shell (`src/components/common/Breadcrumbs.tsx`), cujo
+ * `aria-label` vem de `navegacao.trilha` e portanto muda com o idioma:
+ * "Breadcrumb" (en), "Trilha de navegação" (pt-BR), "Ruta de navegación" (es).
+ * Casa os três para o teste não depender do locale em que o CI roda.
+ */
+export function trilhaDeNavegacao(page: Page) {
+  return page
+    .getByRole("navigation", { name: /^(breadcrumb|trilha de navegação|ruta de navegación)$/i })
+    .first();
+}
