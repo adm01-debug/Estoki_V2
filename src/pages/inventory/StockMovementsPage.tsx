@@ -17,6 +17,7 @@ import {
   ArrowRight,
   Clock,
   CalendarDays,
+  Plus,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -43,6 +44,7 @@ import {
 } from "@/components/ui/select";
 import { exportRowsToCSV } from "@/lib/export";
 import { SavedFiltersDropdown } from "@/components/filters/SavedFiltersDropdown";
+import { NovaMovimentacaoDialog } from "@/components/movimentacao/NovaMovimentacaoDialog";
 import { useApplyDefaultSavedFilter } from "@/hooks/useSavedFilters";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
@@ -63,6 +65,9 @@ export default function StockMovementsPage() {
   // F377: /movimentacao virou redirect para ca (F376) e levou junto o filtro por
   // periodo e os filtros salvos, que so existiam la. Trouxeram-se para a tela oficial.
   const [periodoFiltro, setPeriodoFiltro] = useState("todos");
+  // F378: a tela so lia o historico. O registro manual existia em
+  // src/components/movimentacao/ (tipo + detalhes) e nunca foi ligado a nenhuma tela.
+  const [novaAberta, setNovaAberta] = useState(false);
 
   const dataInicio = useMemo(() => {
     const dias = PERIODOS[periodoFiltro];
@@ -73,7 +78,9 @@ export default function StockMovementsPage() {
     return d;
   }, [periodoFiltro]);
 
-  const { movimentacoes, loading } = useMovimentacoes({ dataInicio });
+  const { movimentacoes, loading, registrarMovimentacao, refetch } = useMovimentacoes({
+    dataInicio,
+  });
 
   const filtrosAtuais = useMemo(
     () => ({ search: searchTerm, tipo: filtroTipo, periodo: periodoFiltro }),
@@ -206,6 +213,14 @@ export default function StockMovementsPage() {
                 onClick={handleExport}
               >
                 <Download className="h-4 w-4" />
+              </Button>
+              <Button
+                className="h-10 rounded-xl"
+                onClick={() => setNovaAberta(true)}
+                aria-label={t("movimentacoes.nova.abrir")}
+              >
+                <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+                {t("movimentacoes.nova.abrir")}
               </Button>
             </div>
           </div>
@@ -406,6 +421,13 @@ export default function StockMovementsPage() {
           </Card>
         </div>
       </PageTransition>
+
+      <NovaMovimentacaoDialog
+        open={novaAberta}
+        onOpenChange={setNovaAberta}
+        onRegistrar={registrarMovimentacao}
+        onRegistrada={() => refetch()}
+      />
 
       <Sheet open={Boolean(detalhe)} onOpenChange={(v) => !v && setDetalhe(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">

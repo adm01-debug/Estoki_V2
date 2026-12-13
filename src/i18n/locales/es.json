@@ -782,7 +782,19 @@
     "lote": "Lote",
     "posicao": "Ubicación",
     "operador": "Operador",
-    "descricao": "Descripción"
+    "descricao": "Descripción",
+    "nova": {
+      "titulo": "Nuevo movimiento",
+      "descricao": "Registre una ubicación, reubicación, preparación, expedición, devolución o ajuste manual.",
+      "produto": "Producto",
+      "abrir": "Nuevo movimiento",
+      "salvar": "Registrar",
+      "erroProduto": "Seleccione el producto",
+      "erroLocalizacao": "Indique la ubicación de destino",
+      "erroOrigem": "Indique la ubicación de origen",
+      "erroQuantidade": "La cantidad debe ser mayor que cero",
+      "erroDescricao": "Describa el movimiento con al menos 3 caracteres"
+    }
   },
   "perfil": {
     "alterarSenha": "Cambiar contraseña",
