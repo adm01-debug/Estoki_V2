@@ -11,7 +11,7 @@ import { ProdutividadeKPIs } from "@/components/produtividade/ProdutividadeKPIs"
 import { ProdutividadeDetalhes } from "@/components/produtividade/ProdutividadeDetalhes";
 
 export default function ProdutividadePage() {
-  const { operadores, metricas, loading, error, refetch, getRanking, getMetricasGerais } =
+  const { operadores, metricas, evolucao, loading, error, refetch, getRanking, getMetricasGerais } =
     useProdutividade();
 
   const [periodo, setPeriodo] = useState<"hoje" | "semana" | "mes">("semana");
@@ -39,21 +39,8 @@ export default function ProdutividadePage() {
     }));
   }, [ranking]);
 
-  // Dados para gráfico de evolução
-  const dadosEvolucao = useMemo(() => {
-    const dias = periodo === "hoje" ? 1 : periodo === "semana" ? 7 : 30;
-    const labels =
-      periodo === "hoje"
-        ? ["Manhã", "Tarde"]
-        : Array.from({ length: Math.min(dias, 7) }, (_, i) => `Dia ${i + 1}`);
-
-    // Distribui a média real do período por dia (sem inventar variação)
-    return labels.map((label) => ({
-      periodo: label,
-      triagens: Math.round(metricasGerais.totalTriagens / labels.length),
-      tarefas: Math.round(metricasGerais.totalTarefas / labels.length),
-    }));
-  }, [periodo, metricasGerais]);
+  // Evolução vem da série diária real do hook (triagens e tarefas por data), sem média dividida.
+  const dadosEvolucao = evolucao;
 
   // Dados para gráfico radar (operador selecionado)
   const dadosRadar = useMemo(() => {

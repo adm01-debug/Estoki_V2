@@ -186,6 +186,54 @@ describe("useProdutividade", () => {
     expect(banco.chamadas.filter((t) => t === "tarefas")).toHaveLength(1);
   });
 
+  it("evolucao vem das triagens e tarefas reais de cada dia, nao da media dividida", async () => {
+    banco.rows.eventos_triagem = [
+      {
+        id: "h1",
+        operador_id: "op1",
+        data_inicio: iso(5),
+        data_fim: iso(1),
+        resultado: "aprovado",
+      },
+      {
+        id: "h2",
+        operador_id: "op2",
+        data_inicio: iso(5),
+        data_fim: iso(2),
+        resultado: "aprovado",
+      },
+      {
+        id: "h3",
+        operador_id: "op2",
+        data_inicio: iso(5),
+        data_fim: iso(3),
+        resultado: "aprovado",
+      },
+    ];
+    banco.rows.tarefas = [
+      { id: "b1", operador_id: "op1", status: "concluida", updated_at: iso(10) },
+      { id: "b2", operador_id: "op2", status: "concluida", updated_at: iso(4) },
+    ];
+
+    const { result } = renderHook(() => useProdutividade());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    // Mes (padrao do hook): 30 pontos, um por data real, do mais antigo para hoje.
+    expect(result.current.evolucao).toHaveLength(30);
+    expect(result.current.evolucao[29].periodo).toBe("Hoje");
+    const hoje = result.current.evolucao[29];
+    expect(hoje.triagens).toBe(3);
+    // 1 tarefa do fixture em cada um dos dois operadores, ambas dentro do dia de hoje.
+    expect(hoje.tarefas).toBe(2);
+    // A serie nao e plana: os outros 29 dias nao repetem o total dividido.
+    const pontosComZero = result.current.evolucao.filter(
+      (p) => p.triagens === 0 && p.tarefas === 0
+    );
+    expect(pontosComZero).toHaveLength(29);
+    const total = result.current.evolucao.reduce((acc, p) => acc + p.triagens, 0);
+    expect(total).toBe(3);
+  });
+
   it("nao consulta nada quando nao ha operador, em vez de 3 `.in(coluna, [])`", async () => {
     banco.rows.profiles = [];
 
