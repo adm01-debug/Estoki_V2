@@ -16,7 +16,7 @@ export interface ContribuicaoDePlugin {
   widgets: NonNullable<EstokiPlugin["widgets"]>;
 }
 
-const VAZIO: ContribuicaoDePlugin[] = [];
+const VAZIO: EstokiPlugin[] = [];
 
 /**
  * Contribuicoes dos plugins ATIVOS (menu, rotas e widgets), filtrando pelos
