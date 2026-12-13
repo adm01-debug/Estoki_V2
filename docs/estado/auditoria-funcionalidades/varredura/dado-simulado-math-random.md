@@ -2,11 +2,13 @@
 
 [← índice](../README.md)
 
-Problemas encontrados varrendo o código (não dependem de documento). 17 vieram da varredura de 20/11 e foram reconferidos no HEAD; 1 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, só os que **continuam** no HEAD: 9.
+Problemas encontrados varrendo o código (não dependem de documento). 17 vieram da varredura de 20/11 e foram reconferidos no HEAD; 1 vieram da varredura do código novo (arquivos alterados desde 20/11). Abaixo, os 9 grupos, com o estado de fechamento em 261214 (`e51249cbc`): 8 resolvidos, 1 aceito parcial.
+
+> **Fechamento 261214:** V1 (#1056), V5 (#1057), V6/V7 (#1058), V8 (#1059), V3/V4 (#1060) e V2 fechados no código. V9 é parcial aceito: a edge deixou de inventar resultado e responde `501`, faltando só a decisão de agendar o `cron-daily`. Restam como NÃO VERIFICADO as secrets `CORREIOS_*` em produção.
 
 ### V1. /triagem: painel BI com 'Filtros Estratégicos', 'Exportar BI' e 'Aplicar Otimização' inertes e dados inventados
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (e51249cbc):** **RESOLVIDO** · confiança alta · #1056 — os 3 botões do painel ganharam onClick
 - **Problema:** Os 3 botões não têm onClick. A tendência de 7 dias usa Math.random, os fornecedores (Global Tech, LogisPrime...) são fixos, e 'OEE 96.8%', '2.4k inspeções/mês' e 'conformidade 99.2%' são literais.
 - **O que falta:**
   - Os 3 botões do painel (Filtros Estratégicos, Exportar BI, Aplicar Otimização) continuam sem onClick
@@ -18,7 +20,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 17 vieram
 
 ### V2. Correios: fallback silencioso para simulação com prazo aleatório quando credencial falta ou API falha
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (e51249cbc):** **RESOLVIDO no codigo** · confiança alta · alerta destrutivo quando a cotação volta em `mode: simulated` (secrets CORREIOS_* seguem NÃO VERIFICADAS)
 - **Problema:** carrier-quote-correios usa API real só se CORREIOS_USER/CORREIOS_TOKEN existirem; qualquer erro ou ausência cai em preço fixo calculado e prazo com Math.random, devolvendo 200 success:true (apenas campo mode='simulated'). Se as secrets estão setadas em produção é NÃO VERIFICADO.
 - **O que falta:**
   - Sem chamador em src (confirmado ainda vazio)
@@ -30,7 +32,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 17 vieram
 
 ### V3. Previsão de demanda na tela usa Math.random enquanto a edge demand-forecast (backtest real) não é chamada
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (e51249cbc):** **RESOLVIDO** · confiança alta · #1060 — backtest walk-forward decide a projeção
 - **Problema:** A rota /previsao-demanda (DemandForecastPage) calcula previsão local: giro_mensal ausente vira número sorteado e a curva projetada aplica ruído aleatório. A IA usa a edge previsao-demanda. A edge demand-forecast, que lê rastreamento_historico e faz backtest walk-forward com 5 modelos, não tem chamador.
 - **O que falta:**
   - Edge demand-forecast (backtest sobre histórico real) permanece sem qualquer chamador
@@ -42,7 +44,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 17 vieram
 
 ### V4. Previsão de demanda usa giro aleatório e não chama a edge demand-forecast
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (e51249cbc):** **RESOLVIDO** · confiança alta · #1060 — idem V3; a série diária real substitui o fator sazonal fixo
 - **Problema:** Sem giro_mensal (default 0 e nunca atualizado por código), a tela usa Math.random()*50+10 e aplica ruído aleatório na projeção. A IA chama 'previsao-demanda'; a edge 'demand-forecast' descrita em regras-dominio (90 dias, holdout 14) não tem chamador.
 - **O que falta:**
   - Edge 'demand-forecast' continua sem chamador em src/** ou supabase/functions/**
@@ -54,7 +56,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 17 vieram
 
 ### V5. Produtividade: gráfico de evolução com média dividida + ruído aleatório
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (e51249cbc):** **RESOLVIDO** · confiança alta · #1057 — evolução por dia real (30 dias, sem rótulo genérico)
 - **Problema:** dadosEvolucao divide o total do período igualmente entre rótulos genéricos ('Dia 1'..'Dia 7' ou 'Manhã/Tarde') e soma Math.random (±5 triagens, ±2 tarefas). Muda a cada recálculo; não reflete distribuição real por dia.
 - **O que falta:**
   - Agrupar triagens/tarefas por data real (data_fim/created_at) em vez de média dividida igualmente
@@ -66,7 +68,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 17 vieram
 
 ### V6. Rastreio de transportadora é simulado com Math.random
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (e51249cbc):** **RESOLVIDO** · confiança alta · #1058 — a tela chama `carrier-track`; modo simulado é declarado
 - **Problema:** /transportadoras gera eventos de rastreio com simularRastreio (entrega aleatória com Math.random() > 0.3, cidade aleatória) após setTimeout, e inventa o código 'BR...BR'. A edge carrier-track não é chamada.
 - **O que falta:**
   - Sem credenciais Correios ou carrier != 'correios', a edge ainda responde com eventos fixos (mode:'simulated')
@@ -77,7 +79,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 17 vieram
 
 ### V7. Rastreio de transportadoras na UI é 100% simulado com Math.random enquanto carrier-track (com modo real Correios) não é chamado
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (e51249cbc):** **RESOLVIDO** · confiança alta · #1058 — motivo do rastreio indisponível aparece na tela
 - **Problema:** A rota /transportadoras gera eventos de rastreio fictícios (cidades e status sorteados, código 'BR...BR' fabricado a partir do romaneio). Existe carrier-track com integração real via _shared/correios.ts quando há credenciais, mas a tela não o invoca. Além disso carrier-track grava em `shipments`, tabela não criada em migration nem presente em types.ts (a tabela real de expedição é romaneios).
 - **O que falta:**
   - Tela envia carrier 'auto'; edge só tem modo real para 'correios' — todo rastreio exibido hoje é fictício
@@ -91,7 +93,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 17 vieram
 
 ### V8. lot-tracking grava em inventory_lots/lot_movements, tabelas que a UI de lotes não lê
 
-- **Origem:** código novo (após 20/11) · **Hoje (37217c6):** **PARCIAL**
+- **Origem:** código novo (após 20/11) · **Hoje (e51249cbc):** **RESOLVIDO** · confiança alta · #1059 — trilha do lote na UI lê `lot_movements` + `stock_movements`
 - **Problema:** lot-tracking usa GenericPayloadSchema (schema genérico, não tipado por campo) e grava em inventory_lots/lot_movements (tabelas em inglês, existentes no schema). Mas a feature de lotes do app (src/services/batchService.ts, abcService.ts, fornecedorScoreService.ts, receivingService.ts) opera inteiramente sobre a tabela lotes (PT), e inventory_lots/lot_movements não aparecem em nenhum serviço/página de src/ (só no types.ts gerado). A edge e a UI de lotes vivem em esquemas de dados paralelos que nun
 - **O que falta:**
   - Migrar lot-tracking para a tabela lotes (como abc-analysis/create-lot/print-label já fazem) ou apontar a UI de rastreamento para inventory_lots/lot_movements — hoje nenhuma tela mostra o que essa edge grava
@@ -102,7 +104,7 @@ Problemas encontrados varrendo o código (não dependem de documento). 17 vieram
 
 ### V9. queue-process: fila sem worker agendado e com resultado simulado
 
-- **Hoje (37217c6):** **PARCIAL** · confiança alta
+- **Hoje (e51249cbc):** **ACEITO PARCIAL** · confiança alta · `queue-process` responde 501 honesto; agendamento do `cron-daily` é decisão de negócio pendente
 - **Problema:** job_queue existe, mas o único disparo do worker é cron-daily (não agendado). Mesmo rodando, não executa nada: send_email devolve {sent:true} sem enviar, sync_inventory devolve Math.random(). process-queue (nome alternativo) é stub de eco.
 - **O que falta:**
   - Fila ainda não tem worker agendado de produção (cron-daily não tem cron.schedule)

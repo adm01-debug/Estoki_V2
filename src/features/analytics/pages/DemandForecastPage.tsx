@@ -17,6 +17,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { toast } from "sonner";
+import { preverConsumoDiario, type ResultadoBacktest } from "../services/backtestDemanda";
 import { motion } from "framer-motion";
 import {
   Brain,
@@ -66,6 +67,8 @@ interface Previsao {
   urgencia: "critica" | "alta" | "media" | "baixa";
   origemGiro: OrigemGiro;
   giroBase: number;
+  /** Resultado do backtest walk-forward sobre a série diária real de saídas. */
+  backtest: ResultadoBacktest | null;
   projecao: { dia: string; estoque: number; previsao: number }[];
 }
 
@@ -195,13 +198,12 @@ export default function PrevisaoDemandaIA() {
       giroConsumo > 0 ? giroConsumo : giroCadastro > 0 ? giroCadastro : GIRO_PADRAO_MENSAL;
     const origemGiro: OrigemGiro =
       giroConsumo > 0 ? "consumo" : giroCadastro > 0 ? "cadastro" : "padrao";
-    const consumoDiario = giro / 30;
-
-    // Variação sazonal simples
-    const mesAtual = new Date().getMonth();
-    const fatorSazonal = [0.8, 0.85, 0.9, 1.0, 1.05, 1.1, 1.0, 0.95, 1.1, 1.15, 1.3, 1.4][mesAtual];
-
-    const consumoAjustado = consumoDiario * fatorSazonal;
+    // V3/V4: quando há série diária real, quem projeta é o backtest walk-forward (mesmo núcleo
+    // da edge `demand-forecast`), não a média do período multiplicada por um fator de calendário
+    // fixo. Sem histórico suficiente o backtest cai na média e a tela diz que é base simples.
+    const backtest =
+      consumo && consumo.serie.length > 0 ? preverConsumoDiario(consumo.serie) : null;
+    const consumoAjustado = backtest && !backtest.fallback ? backtest.previsaoDiaria : giro / 30;
     const diasAteRuptura = consumoAjustado > 0 ? Math.floor(estoqueAtual / consumoAjustado) : 999;
 
     const previsao30d = Math.round(consumoAjustado * 30);
@@ -260,6 +262,7 @@ export default function PrevisaoDemandaIA() {
       tendencia,
       origemGiro,
       giroBase: Math.round(giro * 100) / 100,
+      backtest,
       sugestaoCompra,
       urgencia,
       projecao,
@@ -391,6 +394,13 @@ export default function PrevisaoDemandaIA() {
             ))}
           </div>
 
+          {previsao.backtest && (
+            <p className="text-xs text-muted-foreground" data-testid="previsao-modelo">
+              {previsao.backtest.fallback
+                ? `Histórico curto (menos de 14 dias de saídas): projeção pela média diária do período, sem backtest.`
+                : `Modelo ${previsao.backtest.modelo} escolhido por backtest walk-forward de 14 dias sobre as saídas reais (erro médio ${(previsao.backtest.mape * 100).toFixed(1)}% em ${previsao.backtest.diasSerie} dias).`}
+            </p>
+          )}
           <p className="text-xs text-muted-foreground">
             {previsao.origemGiro === "consumo"
               ? `Base: ${previsao.giroBase} un/mês de saídas reais dos últimos 60 dias.`
