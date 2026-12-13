@@ -2,6 +2,11 @@ import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { TriagemCharts } from "../TriagemCharts";
 import "@testing-library/jest-dom";
+// O componente usa t(); sem a instância real o teste recebe a chave crua.
+// O detector de idioma segue o navigator do jsdom (en), então fixamos o pt-BR.
+import i18n from "@/i18n";
+
+i18n.changeLanguage("pt-BR");
 
 // recharts mede o container para desenhar; no jsdom nada renderiza sem este mock.
 vi.mock("recharts", () => ({

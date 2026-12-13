@@ -841,7 +841,11 @@
     "semLote": "sem lote",
     "nenhumaObservacao": "Nenhuma observação registrada.",
     "produtoDesconhecido": "Produto desconhecido",
-    "aprovarComRessalva": "Aprovar com ressalva"
+    "aprovarComRessalva": "Aprovar com ressalva",
+    "painel": {
+      "recomendacaoTitulo": "Otimize o Fluxo de Triagem",
+      "semTriagem": "Ainda não há triagem concluída nos últimos 7 dias."
+    }
   },
   "trocas": {
     "gerarCredito": "Gerar crédito",

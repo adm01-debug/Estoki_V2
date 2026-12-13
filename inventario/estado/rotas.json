@@ -2,10 +2,10 @@
   "format_version": 1,
   "fonte": "scripts/inventario/gerar-rotas.mjs (le src/App.tsx, src/routes/*.tsx, src/config/menu.ts e os imports de cada pagina)",
   "resumo": {
-    "urls": 98,
-    "telas": 94,
+    "urls": 101,
+    "telas": 96,
     "itens_de_menu": 17,
-    "hooks_distintos": 98,
+    "hooks_distintos": 107,
     "problemas": 0
   },
   "urls": [
@@ -35,6 +35,26 @@
       "arquivo": "src/pages/TwoFactorAuth.tsx",
       "declarada_em": "src/routes/publicRoutes.tsx",
       "protegida": false,
+      "papeis": [],
+      "permissao": null,
+      "redireciona": null
+    },
+    {
+      "caminho": "/admin",
+      "componente": null,
+      "arquivo": null,
+      "declarada_em": "src/routes/adminRoutes.tsx",
+      "protegida": false,
+      "papeis": [],
+      "permissao": null,
+      "redireciona": "/admin/usuarios"
+    },
+    {
+      "caminho": "/admin/acesso-ip",
+      "componente": "AcessoIpPage",
+      "arquivo": "src/pages/admin/AcessoIpPage.tsx",
+      "declarada_em": "src/routes/adminRoutes.tsx",
+      "protegida": true,
       "papeis": [],
       "permissao": null,
       "redireciona": null
@@ -193,6 +213,16 @@
       "caminho": "/admin/usuarios",
       "componente": "UsersPage",
       "arquivo": "src/pages/admin/UsersPage.tsx",
+      "declarada_em": "src/routes/adminRoutes.tsx",
+      "protegida": true,
+      "papeis": [],
+      "permissao": null,
+      "redireciona": null
+    },
+    {
+      "caminho": "/admin/webhook-events",
+      "componente": "WebhookEventsPage",
+      "arquivo": "src/pages/admin/WebhookEventsPage.tsx",
       "declarada_em": "src/routes/adminRoutes.tsx",
       "protegida": true,
       "papeis": [],
@@ -507,7 +537,7 @@
       "protegida": false,
       "papeis": [],
       "permissao": null,
-      "redireciona": null
+      "redireciona": "/dashboard"
     },
     {
       "caminho": "/governanca",
@@ -627,7 +657,7 @@
       "protegida": false,
       "papeis": [],
       "permissao": null,
-      "redireciona": null
+      "redireciona": "/dashboard"
     },
     {
       "caminho": "/monitor",
@@ -1028,8 +1058,12 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 4,
+      "arquivos_lidos": 7,
       "hooks": [
+        {
+          "nome": "useAuth",
+          "arquivo": "src/hooks/useAuth.ts"
+        },
         {
           "nome": "useMFA",
           "arquivo": "src/hooks/useMFA.ts"
@@ -1037,39 +1071,25 @@
       ],
       "buckets": [],
       "edges": [],
-      "rpcs": [],
+      "rpcs": [
+        "mfa_backup_codigo_consumir",
+        "mfa_backup_codigos_gravar",
+        "mfa_codigos_backup_contar"
+      ],
       "tabelas": [],
       "imports_quebrados": []
     },
     {
-      "id": "/admin/api",
-      "url": "/admin/api",
-      "componente": "ApiPortalPage",
-      "arquivo": "src/pages/admin/ApiPortalPage.tsx",
+      "id": "/admin/acesso-ip",
+      "url": "/admin/acesso-ip",
+      "componente": "AcessoIpPage",
+      "arquivo": "src/pages/admin/AcessoIpPage.tsx",
       "declarada_em": "src/routes/adminRoutes.tsx",
       "protegida": true,
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 1,
-      "hooks": [],
-      "buckets": [],
-      "edges": [],
-      "rpcs": [],
-      "tabelas": [],
-      "imports_quebrados": []
-    },
-    {
-      "id": "/admin/auditoria",
-      "url": "/admin/auditoria",
-      "componente": "AuditLogPage",
-      "arquivo": "src/pages/admin/AuditLogPage.tsx",
-      "declarada_em": "src/routes/adminRoutes.tsx",
-      "protegida": true,
-      "papeis": [],
-      "permissao": null,
-      "menu": null,
-      "arquivos_lidos": 215,
+      "arquivos_lidos": 225,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -1142,6 +1162,370 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
+        },
+        {
+          "nome": "useImportData",
+          "arquivo": "src/hooks/useImportData.ts"
+        },
+        {
+          "nome": "useInventoryCount",
+          "arquivo": "src/hooks/useInventoryCount.ts"
+        },
+        {
+          "nome": "useIpWhitelist",
+          "arquivo": "src/hooks/useIpWhitelist.ts"
+        },
+        {
+          "nome": "useKeyboardShortcuts",
+          "arquivo": "src/hooks/use-keyboard-shortcuts.ts"
+        },
+        {
+          "nome": "useKPIAlerts",
+          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
+        },
+        {
+          "nome": "useKPIsOperacionais",
+          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/useLocalStorage.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
+        },
+        {
+          "nome": "useMultiWarehouseDashboard",
+          "arquivo": "src/features/multiWarehouse/hooks/useMultiWarehouseDashboard.ts"
+        },
+        {
+          "nome": "useNavigationShortcuts",
+          "arquivo": "src/hooks/useNavigationShortcuts.ts"
+        },
+        {
+          "nome": "useNotificacaoPushAtiva",
+          "arquivo": "src/hooks/useNotificacaoPushAtiva.ts"
+        },
+        {
+          "nome": "usePageTransition",
+          "arquivo": "src/hooks/usePageTransition.ts"
+        },
+        {
+          "nome": "usePerformance",
+          "arquivo": "src/utils/performance.ts"
+        },
+        {
+          "nome": "usePermissions",
+          "arquivo": "src/hooks/usePermissions.ts"
+        },
+        {
+          "nome": "usePicking",
+          "arquivo": "src/features/picking/hooks/usePicking.ts"
+        },
+        {
+          "nome": "usePonteiroGrosso",
+          "arquivo": "src/hooks/useBreakpoint.ts"
+        },
+        {
+          "nome": "usePosicaoDetalhes",
+          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
+        },
+        {
+          "nome": "useProdutividade",
+          "arquivo": "src/hooks/useProdutividade.ts"
+        },
+        {
+          "nome": "useProdutosSyncEstado",
+          "arquivo": "src/hooks/useProdutosSyncEstado.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "usePushNotifications",
+          "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "useRanking",
+          "arquivo": "src/hooks/useRanking.ts"
+        },
+        {
+          "nome": "useRealtimeKPIs",
+          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
+        },
+        {
+          "nome": "useRecebimentos",
+          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
+        },
+        {
+          "nome": "useReducedMotion",
+          "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useRouteFocus",
+          "arquivo": "src/hooks/useRouteFocus.ts"
+        },
+        {
+          "nome": "useRoutePreload",
+          "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useRouteSideEffects",
+          "arquivo": "src/hooks/useRouteSideEffects.ts"
+        },
+        {
+          "nome": "useScanner",
+          "arquivo": "src/hooks/useScanner.ts"
+        },
+        {
+          "nome": "useSelecaoPersistida",
+          "arquivo": "src/hooks/useSelecaoPersistida.ts"
+        },
+        {
+          "nome": "useSidebarFavorites",
+          "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
+          "nome": "useStreaks",
+          "arquivo": "src/hooks/useStreaks.ts"
+        },
+        {
+          "nome": "useSwipeBack",
+          "arquivo": "src/hooks/useSwipeBack.ts"
+        },
+        {
+          "nome": "useSwipeGesture",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "useTableExport",
+          "arquivo": "src/hooks/useExport.ts"
+        },
+        {
+          "nome": "useTemDataRouter",
+          "arquivo": "src/hooks/useUnsavedChanges.ts"
+        },
+        {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
+          "nome": "useTitulosDeCrumb",
+          "arquivo": "src/components/common/BreadcrumbTitleContext.tsx"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTransitionContext",
+          "arquivo": "src/contexts/TransitionContext.tsx"
+        },
+        {
+          "nome": "useTriagemFotos",
+          "arquivo": "src/hooks/useTriagemFotos.ts"
+        },
+        {
+          "nome": "useTriagemTimer",
+          "arquivo": "src/hooks/useTriagemTimer.ts"
+        },
+        {
+          "nome": "useTriagens",
+          "arquivo": "src/features/quality/hooks/useTriagens.ts"
+        },
+        {
+          "nome": "useUnsavedChanges",
+          "arquivo": "src/hooks/useUnsavedChanges.ts"
+        }
+      ],
+      "buckets": [
+        "triagem-fotos"
+      ],
+      "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke"
+      ],
+      "rpcs": [
+        "cancelar_tarefa_picking",
+        "collect_challenge_reward",
+        "concluir_tarefa_picking",
+        "concluir_triagem",
+        "dashboard_agregados",
+        "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
+        "get_automacoes_saude",
+        "get_dashboard_metrics",
+        "get_multi_warehouse_dashboard",
+        "import_nfe",
+        "iniciar_tarefa_picking",
+        "log_audit_event",
+        "pular_item_picking",
+        "refresh_dashboard_materialized_views",
+        "registrar_checkin_diario",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
+      ],
+      "tabelas": [
+        "ajustes_estoque",
+        "alertas_historico",
+        "audit_log",
+        "conquistas_definicoes",
+        "conquistas_usuarios",
+        "db_health_snapshots",
+        "desafios_diarios",
+        "desafios_usuarios",
+        "estoque_posicao",
+        "eventos_picking",
+        "eventos_triagem",
+        "feature_flags",
+        "gamificacao_usuarios",
+        "integration_logs",
+        "inventario_contagens",
+        "ip_whitelist",
+        "lotes",
+        "metas_kpi",
+        "metricas_operacionais",
+        "notificacoes",
+        "ocorrencias_perda",
+        "permissions",
+        "posicao_status_log",
+        "posicoes_estoque",
+        "produtos",
+        "produtos_sync_estado",
+        "profiles",
+        "query_telemetry",
+        "rastreamento_historico",
+        "recuperacao_materiais",
+        "reorder_suggestions",
+        "role_permissions",
+        "setores_checkpoint",
+        "stock_movements",
+        "streaks_historico",
+        "streaks_usuarios",
+        "system_settings",
+        "tarefas",
+        "user_roles",
+        "xp_historico"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/admin/api",
+      "url": "/admin/api",
+      "componente": "ApiPortalPage",
+      "arquivo": "src/pages/admin/ApiPortalPage.tsx",
+      "declarada_em": "src/routes/adminRoutes.tsx",
+      "protegida": true,
+      "papeis": [],
+      "permissao": null,
+      "menu": null,
+      "arquivos_lidos": 1,
+      "hooks": [],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [],
+      "tabelas": [],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/admin/auditoria",
+      "url": "/admin/auditoria",
+      "componente": "AuditLogPage",
+      "arquivo": "src/pages/admin/AuditLogPage.tsx",
+      "declarada_em": "src/routes/adminRoutes.tsx",
+      "protegida": true,
+      "papeis": [],
+      "permissao": null,
+      "menu": null,
+      "arquivos_lidos": 219,
+      "hooks": [
+        {
+          "nome": "useAppLayoutState",
+          "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useAtividadeRecente",
+          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
+        },
+        {
+          "nome": "useAuditLog",
+          "arquivo": "src/hooks/useAuditLog.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useAvisoAoSair",
+          "arquivo": "src/hooks/useUnsavedChanges.ts"
+        },
+        {
+          "nome": "useBackNavigation",
+          "arquivo": "src/hooks/useBackNavigation.ts"
+        },
+        {
+          "nome": "useBackups",
+          "arquivo": "src/hooks/useBackups.ts"
+        },
+        {
+          "nome": "useConquistas",
+          "arquivo": "src/hooks/useConquistas.ts"
+        },
+        {
+          "nome": "useCurvaABC",
+          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
+        },
+        {
+          "nome": "useDashboard",
+          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
+        },
+        {
+          "nome": "useDemandForecast",
+          "arquivo": "src/features/analytics/hooks/useDemandForecast.ts"
+        },
+        {
+          "nome": "useDesafiosDiarios",
+          "arquivo": "src/hooks/useDesafiosDiarios.ts"
+        },
+        {
+          "nome": "useDocumentTitle",
+          "arquivo": "src/hooks/useDocumentTitle.ts"
+        },
+        {
+          "nome": "useDraft",
+          "arquivo": "src/hooks/useDraft.ts"
+        },
+        {
+          "nome": "useEstoque",
+          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
+        },
+        {
+          "nome": "useFeatureFlag",
+          "arquivo": "src/hooks/useFeatureFlag.ts"
+        },
+        {
+          "nome": "useFilialAtual",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
+          "nome": "useGamificacao",
+          "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -1288,6 +1672,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTitulosDeCrumb",
           "arquivo": "src/components/common/BreadcrumbTitleContext.tsx"
         },
@@ -1319,21 +1707,31 @@
       "buckets": [
         "triagem-fotos"
       ],
-      "edges": [],
+      "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke"
+      ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -1353,11 +1751,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "permissions",
         "posicao_status_log",
         "posicoes_estoque",
@@ -1390,7 +1786,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 215,
+      "arquivos_lidos": 219,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -1463,6 +1859,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -1609,6 +2009,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTitulosDeCrumb",
           "arquivo": "src/components/common/BreadcrumbTitleContext.tsx"
         },
@@ -1640,21 +2044,31 @@
       "buckets": [
         "triagem-fotos"
       ],
-      "edges": [],
+      "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke"
+      ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -1674,11 +2088,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "permissions",
         "posicao_status_log",
         "posicoes_estoque",
@@ -1734,7 +2146,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 215,
+      "arquivos_lidos": 219,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -1807,6 +2219,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -1953,6 +2369,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTitulosDeCrumb",
           "arquivo": "src/components/common/BreadcrumbTitleContext.tsx"
         },
@@ -1984,21 +2404,31 @@
       "buckets": [
         "triagem-fotos"
       ],
-      "edges": [],
+      "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke"
+      ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -2018,11 +2448,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "permissions",
         "posicao_status_log",
         "posicoes_estoque",
@@ -2073,7 +2501,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 223,
+      "arquivos_lidos": 227,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -2150,6 +2578,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -2300,6 +2732,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTitulosDeCrumb",
           "arquivo": "src/components/common/BreadcrumbTitleContext.tsx"
         },
@@ -2331,21 +2767,31 @@
       "buckets": [
         "triagem-fotos"
       ],
-      "edges": [],
+      "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke"
+      ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -2365,11 +2811,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "pagamentos",
         "permissions",
         "posicao_status_log",
@@ -2403,7 +2847,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 215,
+      "arquivos_lidos": 219,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -2476,6 +2920,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -2622,6 +3070,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTitulosDeCrumb",
           "arquivo": "src/components/common/BreadcrumbTitleContext.tsx"
         },
@@ -2653,21 +3105,31 @@
       "buckets": [
         "triagem-fotos"
       ],
-      "edges": [],
+      "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke"
+      ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -2687,11 +3149,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "permissions",
         "posicao_status_log",
         "posicoes_estoque",
@@ -2795,7 +3255,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 215,
+      "arquivos_lidos": 219,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -2868,6 +3328,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -3014,6 +3478,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTitulosDeCrumb",
           "arquivo": "src/components/common/BreadcrumbTitleContext.tsx"
         },
@@ -3045,21 +3513,31 @@
       "buckets": [
         "triagem-fotos"
       ],
-      "edges": [],
+      "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke"
+      ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -3079,11 +3557,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "permissions",
         "posicao_status_log",
         "posicoes_estoque",
@@ -3116,7 +3592,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 215,
+      "arquivos_lidos": 219,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -3189,6 +3665,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -3335,6 +3815,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTitulosDeCrumb",
           "arquivo": "src/components/common/BreadcrumbTitleContext.tsx"
         },
@@ -3366,21 +3850,31 @@
       "buckets": [
         "triagem-fotos"
       ],
-      "edges": [],
+      "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke"
+      ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -3400,11 +3894,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "permissions",
         "posicao_status_log",
         "posicoes_estoque",
@@ -3437,7 +3929,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 215,
+      "arquivos_lidos": 219,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -3510,6 +4002,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -3656,6 +4152,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTitulosDeCrumb",
           "arquivo": "src/components/common/BreadcrumbTitleContext.tsx"
         },
@@ -3687,21 +4187,31 @@
       "buckets": [
         "triagem-fotos"
       ],
-      "edges": [],
+      "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke"
+      ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -3721,11 +4231,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "permissions",
         "posicao_status_log",
         "posicoes_estoque",
@@ -3790,7 +4298,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 215,
+      "arquivos_lidos": 219,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -3863,6 +4371,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -4009,6 +4521,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTitulosDeCrumb",
           "arquivo": "src/components/common/BreadcrumbTitleContext.tsx"
         },
@@ -4040,21 +4556,31 @@
       "buckets": [
         "triagem-fotos"
       ],
-      "edges": [],
+      "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke"
+      ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -4074,11 +4600,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "permissions",
         "posicao_status_log",
         "posicoes_estoque",
@@ -4102,6 +4626,348 @@
       "imports_quebrados": []
     },
     {
+      "id": "/admin/webhook-events",
+      "url": "/admin/webhook-events",
+      "componente": "WebhookEventsPage",
+      "arquivo": "src/pages/admin/WebhookEventsPage.tsx",
+      "declarada_em": "src/routes/adminRoutes.tsx",
+      "protegida": true,
+      "papeis": [],
+      "permissao": null,
+      "menu": null,
+      "arquivos_lidos": 221,
+      "hooks": [
+        {
+          "nome": "useAppLayoutState",
+          "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useAtividadeRecente",
+          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
+        },
+        {
+          "nome": "useAuditLog",
+          "arquivo": "src/hooks/useAuditLog.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useAvisoAoSair",
+          "arquivo": "src/hooks/useUnsavedChanges.ts"
+        },
+        {
+          "nome": "useBackNavigation",
+          "arquivo": "src/hooks/useBackNavigation.ts"
+        },
+        {
+          "nome": "useBackups",
+          "arquivo": "src/hooks/useBackups.ts"
+        },
+        {
+          "nome": "useConquistas",
+          "arquivo": "src/hooks/useConquistas.ts"
+        },
+        {
+          "nome": "useCurvaABC",
+          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
+        },
+        {
+          "nome": "useDashboard",
+          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
+        },
+        {
+          "nome": "useDemandForecast",
+          "arquivo": "src/features/analytics/hooks/useDemandForecast.ts"
+        },
+        {
+          "nome": "useDesafiosDiarios",
+          "arquivo": "src/hooks/useDesafiosDiarios.ts"
+        },
+        {
+          "nome": "useDocumentTitle",
+          "arquivo": "src/hooks/useDocumentTitle.ts"
+        },
+        {
+          "nome": "useDraft",
+          "arquivo": "src/hooks/useDraft.ts"
+        },
+        {
+          "nome": "useEstoque",
+          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
+        },
+        {
+          "nome": "useFeatureFlag",
+          "arquivo": "src/hooks/useFeatureFlag.ts"
+        },
+        {
+          "nome": "useFilialAtual",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
+          "nome": "useGamificacao",
+          "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
+        },
+        {
+          "nome": "useImportData",
+          "arquivo": "src/hooks/useImportData.ts"
+        },
+        {
+          "nome": "useInventoryCount",
+          "arquivo": "src/hooks/useInventoryCount.ts"
+        },
+        {
+          "nome": "useKeyboardShortcuts",
+          "arquivo": "src/hooks/use-keyboard-shortcuts.ts"
+        },
+        {
+          "nome": "useKPIAlerts",
+          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
+        },
+        {
+          "nome": "useKPIsOperacionais",
+          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/useLocalStorage.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
+        },
+        {
+          "nome": "useMultiWarehouseDashboard",
+          "arquivo": "src/features/multiWarehouse/hooks/useMultiWarehouseDashboard.ts"
+        },
+        {
+          "nome": "useNavigationShortcuts",
+          "arquivo": "src/hooks/useNavigationShortcuts.ts"
+        },
+        {
+          "nome": "useNotificacaoPushAtiva",
+          "arquivo": "src/hooks/useNotificacaoPushAtiva.ts"
+        },
+        {
+          "nome": "usePageTransition",
+          "arquivo": "src/hooks/usePageTransition.ts"
+        },
+        {
+          "nome": "usePerformance",
+          "arquivo": "src/utils/performance.ts"
+        },
+        {
+          "nome": "usePermissions",
+          "arquivo": "src/hooks/usePermissions.ts"
+        },
+        {
+          "nome": "usePicking",
+          "arquivo": "src/features/picking/hooks/usePicking.ts"
+        },
+        {
+          "nome": "usePonteiroGrosso",
+          "arquivo": "src/hooks/useBreakpoint.ts"
+        },
+        {
+          "nome": "usePosicaoDetalhes",
+          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
+        },
+        {
+          "nome": "useProdutividade",
+          "arquivo": "src/hooks/useProdutividade.ts"
+        },
+        {
+          "nome": "useProdutosSyncEstado",
+          "arquivo": "src/hooks/useProdutosSyncEstado.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "usePushNotifications",
+          "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "useRanking",
+          "arquivo": "src/hooks/useRanking.ts"
+        },
+        {
+          "nome": "useRealtimeKPIs",
+          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
+        },
+        {
+          "nome": "useRecebimentos",
+          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
+        },
+        {
+          "nome": "useReducedMotion",
+          "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useRouteFocus",
+          "arquivo": "src/hooks/useRouteFocus.ts"
+        },
+        {
+          "nome": "useRoutePreload",
+          "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useRouteSideEffects",
+          "arquivo": "src/hooks/useRouteSideEffects.ts"
+        },
+        {
+          "nome": "useScanner",
+          "arquivo": "src/hooks/useScanner.ts"
+        },
+        {
+          "nome": "useSelecaoPersistida",
+          "arquivo": "src/hooks/useSelecaoPersistida.ts"
+        },
+        {
+          "nome": "useSidebarFavorites",
+          "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
+          "nome": "useStreaks",
+          "arquivo": "src/hooks/useStreaks.ts"
+        },
+        {
+          "nome": "useSwipeBack",
+          "arquivo": "src/hooks/useSwipeBack.ts"
+        },
+        {
+          "nome": "useSwipeGesture",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "useTableExport",
+          "arquivo": "src/hooks/useExport.ts"
+        },
+        {
+          "nome": "useTemDataRouter",
+          "arquivo": "src/hooks/useUnsavedChanges.ts"
+        },
+        {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
+          "nome": "useTitulosDeCrumb",
+          "arquivo": "src/components/common/BreadcrumbTitleContext.tsx"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTransitionContext",
+          "arquivo": "src/contexts/TransitionContext.tsx"
+        },
+        {
+          "nome": "useTriagemFotos",
+          "arquivo": "src/hooks/useTriagemFotos.ts"
+        },
+        {
+          "nome": "useTriagemTimer",
+          "arquivo": "src/hooks/useTriagemTimer.ts"
+        },
+        {
+          "nome": "useTriagens",
+          "arquivo": "src/features/quality/hooks/useTriagens.ts"
+        },
+        {
+          "nome": "useUnsavedChanges",
+          "arquivo": "src/hooks/useUnsavedChanges.ts"
+        },
+        {
+          "nome": "useWebhookEvents",
+          "arquivo": "src/hooks/useWebhookEvents.ts"
+        }
+      ],
+      "buckets": [
+        "triagem-fotos"
+      ],
+      "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke"
+      ],
+      "rpcs": [
+        "cancelar_tarefa_picking",
+        "collect_challenge_reward",
+        "concluir_tarefa_picking",
+        "concluir_triagem",
+        "dashboard_agregados",
+        "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
+        "get_automacoes_saude",
+        "get_dashboard_metrics",
+        "get_multi_warehouse_dashboard",
+        "import_nfe",
+        "iniciar_tarefa_picking",
+        "log_audit_event",
+        "pular_item_picking",
+        "refresh_dashboard_materialized_views",
+        "registrar_checkin_diario",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
+      ],
+      "tabelas": [
+        "ajustes_estoque",
+        "alertas_historico",
+        "audit_log",
+        "conquistas_definicoes",
+        "conquistas_usuarios",
+        "db_health_snapshots",
+        "desafios_diarios",
+        "desafios_usuarios",
+        "estoque_posicao",
+        "eventos_picking",
+        "eventos_triagem",
+        "feature_flags",
+        "gamificacao_usuarios",
+        "integration_logs",
+        "inventario_contagens",
+        "lotes",
+        "metas_kpi",
+        "metricas_operacionais",
+        "notificacoes",
+        "ocorrencias_perda",
+        "permissions",
+        "posicao_status_log",
+        "posicoes_estoque",
+        "produtos",
+        "produtos_sync_estado",
+        "profiles",
+        "query_telemetry",
+        "rastreamento_historico",
+        "recuperacao_materiais",
+        "reorder_suggestions",
+        "role_permissions",
+        "setores_checkpoint",
+        "stock_movements",
+        "streaks_historico",
+        "streaks_usuarios",
+        "system_settings",
+        "tarefas",
+        "user_roles",
+        "webhook_events",
+        "xp_historico"
+      ],
+      "imports_quebrados": []
+    },
+    {
       "id": "/ajuda",
       "url": "/ajuda",
       "componente": "HelpPage",
@@ -4111,7 +4977,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 180,
+      "arquivos_lidos": 184,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -4176,6 +5042,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -4346,12 +5216,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -4368,11 +5241,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -4398,7 +5269,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 402,
+      "arquivos_lidos": 421,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -4437,8 +5308,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -4493,6 +5372,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -4511,6 +5394,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -4709,6 +5596,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -4753,25 +5644,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -4801,12 +5703,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -4851,7 +5751,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 412,
+      "arquivos_lidos": 431,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -4890,8 +5790,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -4946,6 +5854,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -4964,6 +5876,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -5162,6 +6078,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -5206,25 +6126,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -5254,12 +6185,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -5329,7 +6258,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 402,
+      "arquivos_lidos": 421,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -5368,8 +6297,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -5424,6 +6361,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -5442,6 +6383,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -5640,6 +6585,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -5684,25 +6633,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -5732,12 +6692,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -5920,7 +6878,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 3,
+      "arquivos_lidos": 6,
       "hooks": [],
       "buckets": [],
       "edges": [],
@@ -6052,7 +7010,7 @@
         "rotulo": "Configurações",
         "icone": "Settings"
       },
-      "arquivos_lidos": 402,
+      "arquivos_lidos": 421,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -6091,8 +7049,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -6147,6 +7113,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -6165,6 +7135,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -6363,6 +7337,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -6407,25 +7385,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -6455,12 +7444,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -6505,7 +7492,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 179,
+      "arquivos_lidos": 183,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -6570,6 +7557,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -6740,12 +7731,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -6762,11 +7756,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -6795,7 +7787,7 @@
         "rotulo": "Dashboard",
         "icone": "LayoutDashboard"
       },
-      "arquivos_lidos": 403,
+      "arquivos_lidos": 422,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -6834,8 +7826,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -6890,6 +7890,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -6908,6 +7912,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -7106,6 +8114,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -7150,25 +8162,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -7198,12 +8221,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -7306,7 +8327,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 402,
+      "arquivos_lidos": 421,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -7345,8 +8366,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -7401,6 +8430,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -7419,6 +8452,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -7617,6 +8654,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -7661,25 +8702,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -7709,12 +8761,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -7786,7 +8836,7 @@
         "rotulo": "Estoque",
         "icone": "Package"
       },
-      "arquivos_lidos": 193,
+      "arquivos_lidos": 197,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -7851,6 +8901,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -8021,12 +9075,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -8043,11 +9100,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -8073,7 +9128,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 185,
+      "arquivos_lidos": 192,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -8144,6 +9199,10 @@
           "arquivo": "src/hooks/useGamificacao.ts"
         },
         {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
+        },
+        {
           "nome": "useImportData",
           "arquivo": "src/hooks/useImportData.ts"
         },
@@ -8230,6 +9289,10 @@
         {
           "nome": "useReducedMotion",
           "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useRegrasPontoPedido",
+          "arquivo": "src/features/inventory/hooks/useRegrasPontoPedido.ts"
         },
         {
           "nome": "useRouteFocus",
@@ -8312,12 +9375,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -8334,17 +9400,16 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
         "profiles",
         "rastreamento_historico",
         "recuperacao_materiais",
+        "regras_ponto_pedido",
         "setores_checkpoint",
         "streaks_historico",
         "streaks_usuarios",
@@ -8364,7 +9429,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 402,
+      "arquivos_lidos": 421,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -8403,8 +9468,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -8459,6 +9532,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -8477,6 +9554,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -8675,6 +9756,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -8719,25 +9804,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -8767,12 +9863,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -8817,7 +9911,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 402,
+      "arquivos_lidos": 421,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -8856,8 +9950,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -8912,6 +10014,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -8930,6 +10036,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -9128,6 +10238,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -9172,25 +10286,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -9220,12 +10345,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -9295,7 +10418,7 @@
         "rotulo": "Gamificação",
         "icone": "Trophy"
       },
-      "arquivos_lidos": 414,
+      "arquivos_lidos": 433,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -9334,8 +10457,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -9390,6 +10521,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -9408,6 +10543,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -9606,6 +10745,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -9650,25 +10793,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -9698,12 +10852,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -9790,7 +10942,7 @@
         "rotulo": "Hub Central",
         "icone": "RefreshCw"
       },
-      "arquivos_lidos": 403,
+      "arquivos_lidos": 421,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -9829,8 +10981,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -9885,6 +11045,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -9903,6 +11067,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -10101,6 +11269,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -10145,25 +11317,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -10193,12 +11376,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -10263,7 +11444,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 193,
+      "arquivos_lidos": 197,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -10328,6 +11509,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -10507,12 +11692,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -10531,11 +11719,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -10561,7 +11747,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 410,
+      "arquivos_lidos": 428,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -10600,8 +11786,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -10656,6 +11850,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -10674,6 +11872,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -10876,6 +12078,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -10920,6 +12126,10 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
@@ -10927,19 +12137,26 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -10971,12 +12188,10 @@
         "inventario_config",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -11021,7 +12236,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 179,
+      "arquivos_lidos": 183,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -11086,6 +12301,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -11256,12 +12475,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -11278,11 +12500,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -11308,11 +12528,15 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 182,
+      "arquivos_lidos": 194,
       "hooks": [
         {
           "nome": "useAppLayoutState",
           "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useApplyDefaultSavedFilter",
+          "arquivo": "src/hooks/useSavedFilters.ts"
         },
         {
           "nome": "useAtividadeRecente",
@@ -11347,6 +12571,10 @@
           "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
         },
         {
+          "nome": "useDebounce",
+          "arquivo": "src/hooks/useDebounce.ts"
+        },
+        {
           "nome": "useDemandForecast",
           "arquivo": "src/features/analytics/hooks/useDemandForecast.ts"
         },
@@ -11373,6 +12601,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -11479,6 +12711,10 @@
           "arquivo": "src/hooks/useRouteSideEffects.ts"
         },
         {
+          "nome": "useSavedFilters",
+          "arquivo": "src/hooks/useSavedFilters.ts"
+        },
+        {
           "nome": "useScanner",
           "arquivo": "src/hooks/useScanner.ts"
         },
@@ -11547,14 +12783,17 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
         "pular_item_picking",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -11571,17 +12810,16 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
         "profiles",
         "rastreamento_historico",
         "recuperacao_materiais",
+        "saved_filters",
         "setores_checkpoint",
         "streaks_historico",
         "streaks_usuarios",
@@ -11629,7 +12867,7 @@
         "rotulo": "KPIs",
         "icone": "BarChart3"
       },
-      "arquivos_lidos": 179,
+      "arquivos_lidos": 183,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -11694,6 +12932,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -11864,12 +13106,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -11886,11 +13131,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -11919,7 +13162,7 @@
         "rotulo": "Lotes",
         "icone": "ClipboardList"
       },
-      "arquivos_lidos": 411,
+      "arquivos_lidos": 430,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -11958,8 +13201,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -12014,6 +13265,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -12032,6 +13287,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -12230,6 +13489,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -12274,25 +13537,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -12322,12 +13596,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -12372,7 +13644,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 402,
+      "arquivos_lidos": 421,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -12411,8 +13683,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -12467,6 +13747,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -12485,6 +13769,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -12683,6 +13971,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -12727,25 +14019,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -12775,12 +14078,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -12863,7 +14164,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 181,
+      "arquivos_lidos": 185,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -12928,6 +14229,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -13106,12 +14411,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -13128,11 +14436,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -13158,7 +14464,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 402,
+      "arquivos_lidos": 421,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -13197,8 +14503,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -13253,6 +14567,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -13271,6 +14589,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -13469,6 +14791,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -13513,25 +14839,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -13561,12 +14898,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -13614,7 +14949,7 @@
         "rotulo": "Ondas",
         "icone": "Waves"
       },
-      "arquivos_lidos": 411,
+      "arquivos_lidos": 430,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -13653,8 +14988,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -13709,6 +15052,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -13727,6 +15074,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -13925,6 +15276,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -13969,25 +15324,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -14017,12 +15383,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -14067,7 +15431,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 188,
+      "arquivos_lidos": 192,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -14136,6 +15500,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -14306,12 +15674,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -14329,11 +15700,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "order_items",
         "orders",
         "posicao_status_log",
@@ -14361,8 +15730,12 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 9,
+      "arquivos_lidos": 10,
       "hooks": [
+        {
+          "nome": "useAuth",
+          "arquivo": "src/hooks/useAuth.ts"
+        },
         {
           "nome": "useCompras",
           "arquivo": "src/hooks/useCompras.ts"
@@ -14418,7 +15791,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 180,
+      "arquivos_lidos": 184,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -14483,6 +15856,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -14653,12 +16030,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -14675,11 +16055,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -14705,7 +16083,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 179,
+      "arquivos_lidos": 183,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -14770,6 +16148,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -14940,12 +16322,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -14962,11 +16347,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -14992,7 +16375,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 179,
+      "arquivos_lidos": 183,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -15057,6 +16440,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -15227,12 +16614,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -15249,11 +16639,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -15282,7 +16670,7 @@
         "rotulo": "Posições",
         "icone": "MapPin"
       },
-      "arquivos_lidos": 402,
+      "arquivos_lidos": 421,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -15321,8 +16709,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -15377,6 +16773,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -15395,6 +16795,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -15593,6 +16997,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -15637,25 +17045,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -15685,12 +17104,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -15735,7 +17152,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 179,
+      "arquivos_lidos": 183,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -15800,6 +17217,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -15970,12 +17391,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -15992,11 +17416,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -16022,7 +17444,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 402,
+      "arquivos_lidos": 421,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -16061,8 +17483,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -16117,6 +17547,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -16135,6 +17569,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -16333,6 +17771,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -16377,25 +17819,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -16425,12 +17878,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -16478,7 +17929,7 @@
         "rotulo": "Produtos",
         "icone": "Layers"
       },
-      "arquivos_lidos": 404,
+      "arquivos_lidos": 423,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -16517,8 +17968,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -16573,6 +18032,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -16591,6 +18054,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -16789,6 +18256,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -16833,25 +18304,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -16881,12 +18363,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -16931,7 +18411,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 181,
+      "arquivos_lidos": 185,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -16996,6 +18476,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -17170,12 +18654,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -17192,11 +18679,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -17222,7 +18707,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 181,
+      "arquivos_lidos": 185,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -17287,6 +18772,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -17461,12 +18950,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -17484,11 +18976,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -17514,7 +19004,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 402,
+      "arquivos_lidos": 421,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -17553,8 +19043,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -17609,6 +19107,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -17627,6 +19129,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -17825,6 +19331,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -17869,25 +19379,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -17917,12 +19438,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -17970,7 +19489,7 @@
         "rotulo": "Recebimento",
         "icone": "Truck"
       },
-      "arquivos_lidos": 188,
+      "arquivos_lidos": 192,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -18035,6 +19554,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -18205,12 +19728,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -18227,11 +19753,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -18257,7 +19781,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 189,
+      "arquivos_lidos": 193,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -18326,6 +19850,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -18496,12 +20024,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -18518,11 +20049,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -18548,7 +20077,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 189,
+      "arquivos_lidos": 193,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -18617,6 +20146,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -18787,12 +20320,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -18809,11 +20345,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -18842,7 +20376,7 @@
         "rotulo": "Relatórios",
         "icone": "FileText"
       },
-      "arquivos_lidos": 402,
+      "arquivos_lidos": 421,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -18881,8 +20415,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -18937,6 +20479,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -18955,6 +20501,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -19153,6 +20703,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -19197,25 +20751,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -19245,12 +20810,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -19318,7 +20881,7 @@
         "rotulo": "Romaneios",
         "icone": "TrendingUp"
       },
-      "arquivos_lidos": 411,
+      "arquivos_lidos": 430,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -19357,8 +20920,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -19413,6 +20984,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -19431,6 +21006,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -19629,6 +21208,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -19673,25 +21256,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -19721,12 +21315,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -19771,7 +21363,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 402,
+      "arquivos_lidos": 421,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -19810,8 +21402,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -19866,6 +21466,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -19884,6 +21488,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -20082,6 +21690,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -20126,25 +21738,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -20174,12 +21797,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -20224,7 +21845,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 20,
+      "arquivos_lidos": 25,
       "hooks": [
         {
           "nome": "useAuth",
@@ -20253,14 +21874,27 @@
         {
           "nome": "usePushNotifications",
           "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
+          "nome": "useWebAuthn",
+          "arquivo": "src/hooks/useWebAuthn.ts"
         }
       ],
       "buckets": [],
       "edges": [],
-      "rpcs": [],
+      "rpcs": [
+        "mfa_backup_codigo_consumir",
+        "mfa_backup_codigos_gravar",
+        "mfa_codigos_backup_contar"
+      ],
       "tabelas": [
         "geo_whitelist",
         "login_logs",
+        "passkey_credentials",
         "password_reset_requests",
         "permissions",
         "role_permissions",
@@ -20303,7 +21937,7 @@
         "rotulo": "Setor de Conserto",
         "icone": "Wrench"
       },
-      "arquivos_lidos": 404,
+      "arquivos_lidos": 423,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -20342,8 +21976,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -20398,6 +22040,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -20416,6 +22062,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -20618,6 +22268,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -20662,25 +22316,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -20710,12 +22375,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -20763,7 +22426,7 @@
         "rotulo": "Tarefas",
         "icone": "ListChecks"
       },
-      "arquivos_lidos": 402,
+      "arquivos_lidos": 421,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -20802,8 +22465,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -20858,6 +22529,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -20876,6 +22551,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -21074,6 +22753,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -21118,25 +22801,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -21166,12 +22860,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -21236,7 +22928,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 179,
+      "arquivos_lidos": 183,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -21301,6 +22993,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -21471,12 +23167,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -21493,11 +23192,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -21526,7 +23223,7 @@
         "rotulo": "Triagem",
         "icone": "FileSearch"
       },
-      "arquivos_lidos": 190,
+      "arquivos_lidos": 194,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -21591,6 +23288,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -21761,12 +23462,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -21783,11 +23487,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -21813,7 +23515,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 179,
+      "arquivos_lidos": 183,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -21878,6 +23580,10 @@
         {
           "nome": "useGamificacao",
           "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -22048,12 +23754,15 @@
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "dashboard_agregados",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "pular_item_picking",
-        "registrar_checkin_diario"
+        "registrar_checkin_diario",
+        "repescar_triagem"
       ],
       "tabelas": [
         "alertas_historico",
@@ -22070,11 +23779,9 @@
         "inventario_contagens",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
+        "ocorrencias_perda",
         "posicao_status_log",
         "posicoes_estoque",
         "produtos",
@@ -22100,7 +23807,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 407,
+      "arquivos_lidos": 426,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -22139,8 +23846,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -22195,6 +23910,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -22213,6 +23932,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -22411,6 +24134,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -22455,25 +24182,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -22503,12 +24241,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -22553,7 +24289,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 402,
+      "arquivos_lidos": 421,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -22592,8 +24328,16 @@
           "arquivo": "src/hooks/useBackups.ts"
         },
         {
+          "nome": "useBarcodeScanner",
+          "arquivo": "src/hooks/useBarcodeScanner.ts"
+        },
+        {
           "nome": "useCheckpointsZona",
           "arquivo": "src/hooks/useGovernanca.ts"
+        },
+        {
+          "nome": "useConquistaNotificacoes",
+          "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx"
         },
         {
           "nome": "useConquistas",
@@ -22648,6 +24392,10 @@
           "arquivo": "src/hooks/useFeatureFlag.ts"
         },
         {
+          "nome": "useFEFO",
+          "arquivo": "src/hooks/useFEFO.ts"
+        },
+        {
           "nome": "useFilialAtual",
           "arquivo": "src/contexts/TenantContext.tsx"
         },
@@ -22666,6 +24414,10 @@
         {
           "nome": "useGestaoTarefasPage",
           "arquivo": "src/hooks/useGestaoTarefasPage.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
         },
         {
           "nome": "useImportData",
@@ -22864,6 +24616,10 @@
           "arquivo": "src/hooks/useUnsavedChanges.ts"
         },
         {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -22908,25 +24664,36 @@
         "triagem-fotos"
       ],
       "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke",
+        "create-lot",
         "stock-alert"
       ],
       "rpcs": [
         "cancelar_tarefa_picking",
         "collect_challenge_reward",
         "concluir_tarefa_picking",
+        "concluir_triagem",
         "confirmar_armazenamento",
         "dashboard_agregados",
         "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
         "get_automacoes_saude",
         "get_dashboard_metrics",
         "get_multi_warehouse_dashboard",
+        "import_nfe",
         "iniciar_tarefa_picking",
         "log_audit_event",
         "move_stock",
+        "mover_status_devolucao",
         "pular_item_picking",
         "refresh_dashboard_materialized_views",
         "registrar_checkin_diario",
-        "registrar_movimentacao_produto"
+        "registrar_movimentacao_produto",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
       ],
       "tabelas": [
         "ajustes_estoque",
@@ -22956,12 +24723,10 @@
         "integration_logs",
         "inventario_contagens",
         "login_logs",
+        "lot_movements",
         "lotes",
         "metas_kpi",
-        "metricas_dashboard",
         "metricas_operacionais",
-        "nfe_documents",
-        "nfe_items",
         "notificacoes",
         "ocorrencias_perda",
         "ondas_separacao",
@@ -23055,6 +24820,7 @@
     "useAppLayoutState": {
       "arquivo": "src/hooks/useAppLayoutState.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -23064,6 +24830,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -23128,6 +24895,7 @@
         "/gamificacao",
         "/hub",
         "/inventario/:id",
+        "/inventory/movements",
         "/lotes",
         "/modo-offline",
         "/ocupacao",
@@ -23148,6 +24916,7 @@
     "useAtividadeRecente": {
       "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -23157,6 +24926,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -23210,6 +24980,7 @@
     "useAuditLog": {
       "arquivo": "src/hooks/useAuditLog.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -23220,6 +24991,7 @@
         "/admin/simulacao",
         "/admin/telemetria",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -23271,8 +25043,10 @@
       ]
     },
     "useAuth": {
-      "arquivo": "src/contexts/AuthContext.tsx",
+      "arquivo": "src/hooks/useAuth.ts",
       "telas": [
+        "/2fa",
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -23283,6 +25057,7 @@
         "/admin/simulacao",
         "/admin/telemetria",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -23314,6 +25089,7 @@
         "/ocupacao",
         "/ondas",
         "/pedidos",
+        "/pedidos-compra",
         "/pedidos/:id",
         "/perfil",
         "/picking",
@@ -23344,6 +25120,7 @@
     "useAvisoAoSair": {
       "arquivo": "src/hooks/useUnsavedChanges.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -23353,6 +25130,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -23407,6 +25185,7 @@
       "arquivo": "src/hooks/useBackNavigation.ts",
       "telas": [
         "/*",
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -23416,6 +25195,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -23470,6 +25250,7 @@
     "useBackups": {
       "arquivo": "src/hooks/useBackups.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -23479,6 +25260,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajustes",
         "/alertas",
         "/armazenamento",
@@ -23512,6 +25294,37 @@
       "telas": [
         "/recebimento/:id",
         "/recebimento/conferencia/:id"
+      ]
+    },
+    "useBarcodeScanner": {
+      "arquivo": "src/hooks/useBarcodeScanner.ts",
+      "telas": [
+        "/ajustes",
+        "/alertas",
+        "/armazenamento",
+        "/configuracoes",
+        "/dashboard",
+        "/divergencias",
+        "/etiquetas",
+        "/fornecedores",
+        "/gamificacao",
+        "/hub",
+        "/inventario/:id",
+        "/lotes",
+        "/modo-offline",
+        "/ocupacao",
+        "/ondas",
+        "/posicoes",
+        "/produtividade",
+        "/produtos",
+        "/rastreabilidade",
+        "/relatorios",
+        "/romaneios",
+        "/scanner",
+        "/setor-conserto",
+        "/tarefas",
+        "/trocas",
+        "/trocas-dashboard"
       ]
     },
     "useCheckpointsZona": {
@@ -23552,9 +25365,41 @@
         "/pedidos-compra"
       ]
     },
+    "useConquistaNotificacoes": {
+      "arquivo": "src/components/gamificacao/ConquistaNotificacoes.tsx",
+      "telas": [
+        "/ajustes",
+        "/alertas",
+        "/armazenamento",
+        "/configuracoes",
+        "/dashboard",
+        "/divergencias",
+        "/etiquetas",
+        "/fornecedores",
+        "/gamificacao",
+        "/hub",
+        "/inventario/:id",
+        "/lotes",
+        "/modo-offline",
+        "/ocupacao",
+        "/ondas",
+        "/posicoes",
+        "/produtividade",
+        "/produtos",
+        "/rastreabilidade",
+        "/relatorios",
+        "/romaneios",
+        "/scanner",
+        "/setor-conserto",
+        "/tarefas",
+        "/trocas",
+        "/trocas-dashboard"
+      ]
+    },
     "useConquistas": {
       "arquivo": "src/hooks/useConquistas.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -23564,6 +25409,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -23617,6 +25463,7 @@
     "useCurvaABC": {
       "arquivo": "src/features/analytics/hooks/useCurvaABC.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -23626,6 +25473,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -23711,6 +25559,7 @@
     "useDashboard": {
       "arquivo": "src/features/dashboard/hooks/useDashboard.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -23720,6 +25569,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -23785,6 +25635,7 @@
         "/gamificacao",
         "/hub",
         "/inventario/:id",
+        "/inventory/movements",
         "/lotes",
         "/modo-offline",
         "/ocupacao",
@@ -23806,6 +25657,7 @@
     "useDemandForecast": {
       "arquivo": "src/features/analytics/hooks/useDemandForecast.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -23815,6 +25667,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -23868,6 +25721,7 @@
     "useDesafiosDiarios": {
       "arquivo": "src/hooks/useDesafiosDiarios.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -23877,6 +25731,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -23992,6 +25847,7 @@
     "useDocumentTitle": {
       "arquivo": "src/hooks/useDocumentTitle.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -24001,6 +25857,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -24054,6 +25911,7 @@
     "useDraft": {
       "arquivo": "src/hooks/useDraft.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -24063,6 +25921,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -24116,6 +25975,7 @@
     "useEstoque": {
       "arquivo": "src/features/inventory/hooks/useEstoque.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -24125,6 +25985,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -24181,9 +26042,41 @@
         "/estoque/seguranca"
       ]
     },
+    "useFEFO": {
+      "arquivo": "src/hooks/useFEFO.ts",
+      "telas": [
+        "/ajustes",
+        "/alertas",
+        "/armazenamento",
+        "/configuracoes",
+        "/dashboard",
+        "/divergencias",
+        "/etiquetas",
+        "/fornecedores",
+        "/gamificacao",
+        "/hub",
+        "/inventario/:id",
+        "/lotes",
+        "/modo-offline",
+        "/ocupacao",
+        "/ondas",
+        "/posicoes",
+        "/produtividade",
+        "/produtos",
+        "/rastreabilidade",
+        "/relatorios",
+        "/romaneios",
+        "/scanner",
+        "/setor-conserto",
+        "/tarefas",
+        "/trocas",
+        "/trocas-dashboard"
+      ]
+    },
     "useFeatureFlag": {
       "arquivo": "src/hooks/useFeatureFlag.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -24194,6 +26087,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajustes",
         "/alertas",
         "/armazenamento",
@@ -24225,6 +26119,7 @@
     "useFilialAtual": {
       "arquivo": "src/contexts/TenantContext.tsx",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -24234,6 +26129,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -24351,6 +26247,7 @@
     "useGamificacao": {
       "arquivo": "src/hooks/useGamificacao.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -24360,6 +26257,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -24453,9 +26351,10 @@
         "/trocas-dashboard"
       ]
     },
-    "useImportData": {
-      "arquivo": "src/hooks/useImportData.ts",
+    "useGruposDePlugins": {
+      "arquivo": "src/plugins/host/menu.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -24465,6 +26364,71 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
+        "/ajuda",
+        "/ajustes",
+        "/alertas",
+        "/armazenamento",
+        "/configuracoes",
+        "/curva-abc",
+        "/dashboard",
+        "/divergencias",
+        "/estoque",
+        "/estoque/seguranca",
+        "/etiquetas",
+        "/fornecedores",
+        "/gamificacao",
+        "/hub",
+        "/inventario",
+        "/inventario/:id",
+        "/inventory",
+        "/inventory/movements",
+        "/kpis-operacionais",
+        "/lotes",
+        "/modo-offline",
+        "/notificacoes",
+        "/ocupacao",
+        "/ondas",
+        "/pedidos",
+        "/perfil",
+        "/picking",
+        "/picking/:taskId",
+        "/posicoes",
+        "/previsao-demanda",
+        "/produtividade",
+        "/produtos",
+        "/putaway",
+        "/qualidade",
+        "/rastreabilidade",
+        "/recebimento",
+        "/recebimento/:id",
+        "/recebimento/conferencia/:id",
+        "/relatorios",
+        "/romaneios",
+        "/scanner",
+        "/setor-conserto",
+        "/tarefas",
+        "/triador",
+        "/triagem",
+        "/triagem/:id",
+        "/trocas",
+        "/trocas-dashboard"
+      ]
+    },
+    "useImportData": {
+      "arquivo": "src/hooks/useImportData.ts",
+      "telas": [
+        "/admin/acesso-ip",
+        "/admin/auditoria",
+        "/admin/auditoria-critica",
+        "/admin/backups",
+        "/admin/cobrancas",
+        "/admin/configuracoes",
+        "/admin/roles",
+        "/admin/saude-backend",
+        "/admin/simulacao",
+        "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -24531,6 +26495,7 @@
     "useInventoryCount": {
       "arquivo": "src/hooks/useInventoryCount.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -24540,6 +26505,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -24590,9 +26556,16 @@
         "/trocas-dashboard"
       ]
     },
+    "useIpWhitelist": {
+      "arquivo": "src/hooks/useIpWhitelist.ts",
+      "telas": [
+        "/admin/acesso-ip"
+      ]
+    },
     "useKPIAlerts": {
       "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -24602,6 +26575,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -24655,6 +26629,7 @@
     "useKPIsOperacionais": {
       "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -24664,6 +26639,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -24749,6 +26725,7 @@
     "useKeyboardShortcuts": {
       "arquivo": "src/hooks/use-keyboard-shortcuts.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -24758,6 +26735,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -24811,6 +26789,7 @@
     "useLocalStorage": {
       "arquivo": "src/hooks/useLocalStorage.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -24820,6 +26799,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -24906,6 +26886,7 @@
     "useMediaQuery": {
       "arquivo": "src/hooks/useMediaQuery.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -24915,6 +26896,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -25000,6 +26982,7 @@
     "useMultiWarehouseDashboard": {
       "arquivo": "src/features/multiWarehouse/hooks/useMultiWarehouseDashboard.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -25009,6 +26992,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -25063,6 +27047,7 @@
     "useNavigationShortcuts": {
       "arquivo": "src/hooks/useNavigationShortcuts.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -25072,6 +27057,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -25125,6 +27111,7 @@
     "useNotificacaoPushAtiva": {
       "arquivo": "src/hooks/useNotificacaoPushAtiva.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -25134,6 +27121,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -25353,6 +27341,7 @@
     "usePageTransition": {
       "arquivo": "src/hooks/usePageTransition.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -25362,6 +27351,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -25421,6 +27411,7 @@
     "usePerformance": {
       "arquivo": "src/utils/performance.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -25430,6 +27421,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -25483,6 +27475,7 @@
     "usePermissions": {
       "arquivo": "src/hooks/usePermissions.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -25492,6 +27485,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajustes",
         "/alertas",
         "/armazenamento",
@@ -25524,6 +27518,7 @@
     "usePicking": {
       "arquivo": "src/features/picking/hooks/usePicking.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -25533,6 +27528,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -25586,6 +27582,7 @@
     "usePonteiroGrosso": {
       "arquivo": "src/hooks/useBreakpoint.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -25595,6 +27592,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -25648,6 +27646,7 @@
     "usePosicaoDetalhes": {
       "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -25657,6 +27656,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -25710,6 +27710,7 @@
     "useProdutividade": {
       "arquivo": "src/hooks/useProdutividade.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -25719,6 +27720,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -25803,6 +27805,7 @@
     "useProdutosSyncEstado": {
       "arquivo": "src/hooks/useProdutosSyncEstado.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -25813,6 +27816,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajustes",
         "/alertas",
         "/armazenamento",
@@ -25844,6 +27848,7 @@
     "usePullToRefresh": {
       "arquivo": "src/hooks/useTouchGestures.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -25853,6 +27858,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -25906,6 +27912,7 @@
     "usePushNotifications": {
       "arquivo": "src/hooks/usePushNotifications.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -25915,6 +27922,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -26007,6 +28015,7 @@
     "useRanking": {
       "arquivo": "src/hooks/useRanking.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -26016,6 +28025,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -26069,6 +28079,7 @@
     "useRealtimeKPIs": {
       "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -26078,6 +28089,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -26132,6 +28144,7 @@
     "useRecebimentos": {
       "arquivo": "src/features/receiving/hooks/useRecebimentos.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -26141,6 +28154,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -26200,6 +28214,7 @@
     "useReducedMotion": {
       "arquivo": "src/hooks/useReducedMotion.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -26209,6 +28224,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -26259,6 +28275,12 @@
         "/trocas-dashboard"
       ]
     },
+    "useRegrasPontoPedido": {
+      "arquivo": "src/features/inventory/hooks/useRegrasPontoPedido.ts",
+      "telas": [
+        "/estoque/seguranca"
+      ]
+    },
     "useRomaneios": {
       "arquivo": "src/features/shipping/hooks/useRomaneios.ts",
       "telas": [
@@ -26293,6 +28315,7 @@
     "useRouteFocus": {
       "arquivo": "src/hooks/useRouteFocus.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -26302,6 +28325,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -26355,6 +28379,7 @@
     "useRoutePreload": {
       "arquivo": "src/hooks/useRoutePreload.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -26364,6 +28389,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -26417,6 +28443,7 @@
     "useRouteSideEffects": {
       "arquivo": "src/hooks/useRouteSideEffects.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -26426,6 +28453,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -26490,6 +28518,7 @@
         "/gamificacao",
         "/hub",
         "/inventario/:id",
+        "/inventory/movements",
         "/lotes",
         "/modo-offline",
         "/ocupacao",
@@ -26510,6 +28539,7 @@
     "useScanner": {
       "arquivo": "src/hooks/useScanner.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -26519,6 +28549,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -26572,6 +28603,7 @@
     "useSelecaoPersistida": {
       "arquivo": "src/hooks/useSelecaoPersistida.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -26581,6 +28613,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -26634,6 +28667,7 @@
     "useSidebarFavorites": {
       "arquivo": "src/hooks/useSidebarFavorites.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -26643,6 +28677,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -26696,6 +28731,7 @@
     "useSpeechRecognition": {
       "arquivo": "src/hooks/useSpeechRecognition.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -26705,6 +28741,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -26758,6 +28795,7 @@
     "useStreaks": {
       "arquivo": "src/hooks/useStreaks.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -26767,6 +28805,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -26820,6 +28859,7 @@
     "useSwipeBack": {
       "arquivo": "src/hooks/useSwipeBack.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -26829,6 +28869,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -26882,6 +28923,7 @@
     "useSwipeGesture": {
       "arquivo": "src/hooks/useTouchGestures.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -26891,6 +28933,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -26944,6 +28987,7 @@
     "useTableExport": {
       "arquivo": "src/hooks/useExport.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -26953,6 +28997,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajustes",
         "/alertas",
         "/armazenamento",
@@ -27015,6 +29060,7 @@
     "useTemDataRouter": {
       "arquivo": "src/hooks/useUnsavedChanges.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -27024,6 +29070,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -27074,6 +29121,49 @@
         "/trocas-dashboard"
       ]
     },
+    "useTenant": {
+      "arquivo": "src/contexts/TenantContext.tsx",
+      "telas": [
+        "/admin/acesso-ip",
+        "/admin/auditoria",
+        "/admin/auditoria-critica",
+        "/admin/backups",
+        "/admin/cobrancas",
+        "/admin/configuracoes",
+        "/admin/roles",
+        "/admin/saude-backend",
+        "/admin/simulacao",
+        "/admin/usuarios",
+        "/admin/webhook-events",
+        "/ajustes",
+        "/alertas",
+        "/armazenamento",
+        "/configuracoes",
+        "/dashboard",
+        "/divergencias",
+        "/etiquetas",
+        "/fornecedores",
+        "/gamificacao",
+        "/hub",
+        "/inventario/:id",
+        "/lotes",
+        "/modo-offline",
+        "/ocupacao",
+        "/ondas",
+        "/posicoes",
+        "/produtividade",
+        "/produtos",
+        "/rastreabilidade",
+        "/relatorios",
+        "/romaneios",
+        "/scanner",
+        "/seguranca",
+        "/setor-conserto",
+        "/tarefas",
+        "/trocas",
+        "/trocas-dashboard"
+      ]
+    },
     "useTheme": {
       "arquivo": "src/contexts/ThemeContext.tsx",
       "telas": [
@@ -27109,6 +29199,7 @@
       "arquivo": "src/components/common/BreadcrumbTitleContext.tsx",
       "telas": [
         "/*",
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -27118,6 +29209,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -27171,6 +29263,7 @@
     "useToast": {
       "arquivo": "src/hooks/use-toast.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -27180,6 +29273,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -27233,6 +29327,7 @@
     "useTransitionContext": {
       "arquivo": "src/contexts/TransitionContext.tsx",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -27242,6 +29337,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -27295,6 +29391,7 @@
     "useTriagemFotos": {
       "arquivo": "src/hooks/useTriagemFotos.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -27304,6 +29401,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -27357,6 +29455,7 @@
     "useTriagemTimer": {
       "arquivo": "src/hooks/useTriagemTimer.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -27366,6 +29465,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -27419,6 +29519,7 @@
     "useTriagens": {
       "arquivo": "src/features/quality/hooks/useTriagens.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -27428,6 +29529,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -27512,6 +29614,7 @@
     "useUnsavedChanges": {
       "arquivo": "src/hooks/useUnsavedChanges.ts",
       "telas": [
+        "/admin/acesso-ip",
         "/admin/auditoria",
         "/admin/auditoria-critica",
         "/admin/backups",
@@ -27521,6 +29624,7 @@
         "/admin/saude-backend",
         "/admin/simulacao",
         "/admin/usuarios",
+        "/admin/webhook-events",
         "/ajuda",
         "/ajustes",
         "/alertas",
@@ -27601,6 +29705,18 @@
         "/tarefas",
         "/trocas",
         "/trocas-dashboard"
+      ]
+    },
+    "useWebAuthn": {
+      "arquivo": "src/hooks/useWebAuthn.ts",
+      "telas": [
+        "/seguranca"
+      ]
+    },
+    "useWebhookEvents": {
+      "arquivo": "src/hooks/useWebhookEvents.ts",
+      "telas": [
+        "/admin/webhook-events"
       ]
     }
   },
