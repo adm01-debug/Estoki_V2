@@ -782,7 +782,19 @@
     "lote": "Lote",
     "posicao": "Posição",
     "operador": "Operador",
-    "descricao": "Descrição"
+    "descricao": "Descrição",
+    "nova": {
+      "titulo": "Nova movimentação",
+      "descricao": "Registre uma alocação, remanejamento, separação, expedição, devolução ou ajuste manual.",
+      "produto": "Produto",
+      "abrir": "Nova movimentação",
+      "salvar": "Registrar",
+      "erroProduto": "Selecione o produto",
+      "erroLocalizacao": "Informe a posição de destino",
+      "erroOrigem": "Informe a posição de origem",
+      "erroQuantidade": "A quantidade deve ser maior que zero",
+      "erroDescricao": "Descreva a movimentação com pelo menos 3 caracteres"
+    }
   },
   "perfil": {
     "alterarSenha": "Alterar senha",

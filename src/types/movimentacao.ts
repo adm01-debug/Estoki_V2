@@ -39,6 +39,7 @@ export interface MovimentacaoInput {
   lote_id?: string;
   quantidade: number;
   localizacao?: string;
+  localizacao_origem?: string;
   descricao: string;
   from_posicao_id?: string;
   to_posicao_id?: string;

@@ -84,6 +84,23 @@ export const movimentacaoService = {
       if (pos) toPosicaoId = pos.id;
     }
 
+    // Mesma resolucao para a origem: a tela manual coleta o codigo da posicao
+    // (`localizacao_origem`), nao o UUID.
+    let fromPosicaoId = input.from_posicao_id || null;
+    if (!fromPosicaoId && input.localizacao_origem) {
+      const { data: pos } = await supabase
+        .from("posicoes_estoque")
+        .select("id")
+        .eq("codigo", input.localizacao_origem)
+        .maybeSingle();
+      if (pos) fromPosicaoId = pos.id;
+    }
+
+    // `transferencia` nao existe no enum `tipo_evento_rastreamento`
+    // (src/integrations/supabase/types.ts) — e rotulo de UI. Grava como
+    // `armazenamento`, como o caminho com lote ja fazia.
+    const tipoEvento = input.tipo === "transferencia" ? "armazenamento" : input.tipo;
+
     // V064: sem rede a chamada abaixo falharia e a movimentacao seria perdida.
     // Enfileira em `wms-pending-ops`; `syncPendingOps` reenvia quando a conexao volta.
     if (typeof navigator !== "undefined" && !navigator.onLine) {
@@ -95,18 +112,18 @@ export const movimentacaoService = {
       // Full move_stock RPC path
       const { error: rpcError } = await supabase.rpc("move_stock", {
         p_lote_id: input.lote_id,
-        p_from_posicao_id: input.from_posicao_id || null,
+        p_from_posicao_id: fromPosicaoId,
         p_to_posicao_id: toPosicaoId,
         p_quantidade: input.quantidade,
         p_operador_id: input.operador_id,
-        p_tipo_evento: input.tipo === "transferencia" ? "armazenamento" : input.tipo,
+        p_tipo_evento: tipoEvento,
         p_descricao: input.descricao,
       } as any);
       if (rpcError) {
         logger.error("Erro ao registrar movimentação via RPC", rpcError, { input });
         throw rpcError;
       }
-    } else if (input.produto_id && (toPosicaoId || input.from_posicao_id)) {
+    } else if (input.produto_id && (toPosicaoId || fromPosicaoId)) {
       // Sem lote: a aritmetica do saldo e do banco (RPC F707). O upsert que ficava
       // aqui gravava `quantidade: input.quantidade`, entao o DO UPDATE trocava o
       // saldo da posicao em vez de somar — entrada de 10 numa posicao com 50
@@ -118,10 +135,10 @@ export const movimentacaoService = {
         {
           p_produto_id: input.produto_id,
           p_quantidade: input.quantidade,
-          p_tipo: input.tipo,
+          p_tipo: tipoEvento,
           p_descricao: input.descricao,
           p_posicao_destino: toPosicaoId,
-          p_posicao_origem: input.from_posicao_id || null,
+          p_posicao_origem: fromPosicaoId,
         } as never
       );
       if (rpcError) {

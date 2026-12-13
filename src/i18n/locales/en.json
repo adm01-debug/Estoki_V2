@@ -782,7 +782,19 @@
     "lote": "Batch",
     "posicao": "Location",
     "operador": "Operator",
-    "descricao": "Description"
+    "descricao": "Description",
+    "nova": {
+      "titulo": "New movement",
+      "descricao": "Record a put-away, relocation, picking, shipping, return or manual adjustment.",
+      "produto": "Product",
+      "abrir": "New movement",
+      "salvar": "Record",
+      "erroProduto": "Select the product",
+      "erroLocalizacao": "Enter the destination location",
+      "erroOrigem": "Enter the source location",
+      "erroQuantidade": "Quantity must be greater than zero",
+      "erroDescricao": "Describe the movement with at least 3 characters"
+    }
   },
   "perfil": {
     "alterarSenha": "Change password",
