@@ -80,11 +80,6 @@ export const sanitizeFilename = (filename: string): string => {
     .slice(0, 255);
 };
 
-export const stripTags = (html: string): string => {
-  if (!html) return "";
-  return html.replace(/<[^>]*>/g, "");
-};
-
 export const escapeRegex = (str: string): string => {
   if (!str) return "";
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

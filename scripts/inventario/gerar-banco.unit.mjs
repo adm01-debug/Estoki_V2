@@ -167,7 +167,7 @@ test("sonda so descarta a funcao que responde 404", async () => {
   try {
     const achadas = await sondarPublicadas(["com-sessao", "inexistente", "health"]);
     assert.deepEqual(achadas, ["com-sessao", "health"]);
-    assert.ok(chamadas.includes("https://exemplo.supabase.co/functions/v1/com-sessao"));
+    assert.ok(chamadas.some((u) => u === "https://exemplo.supabase.co/functions/v1/com-sessao"));
   } finally {
     globalThis.fetch = original;
     if (anteriorUrl === undefined) delete process.env.SUPABASE_URL; else process.env.SUPABASE_URL = anteriorUrl;

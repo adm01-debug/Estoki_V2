@@ -272,7 +272,10 @@ def uslug(text: str, scope: str = "") -> str:
 
 def write(path: pathlib.Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content if content.endswith("\n") else content + "\n", encoding="utf-8")
+    # Ultima barreira antes do disco: o scrub do nivel da query nao cobre texto
+    # montado depois (banners, secoes da Management API). scrub e idempotente.
+    texto = scrub(content)
+    path.write_text(texto if texto.endswith("\n") else texto + "\n", encoding="utf-8")
 
 
 def redact(obj: Any) -> Any:
