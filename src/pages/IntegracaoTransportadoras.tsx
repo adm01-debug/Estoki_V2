@@ -35,6 +35,8 @@ interface Rastreio {
   /** `false` quando a transportadora não devolveu evento nenhum. Antes a função inventava
    * quatro eventos terminando em "Entregue ao destinatário"; hoje ela devolve lista vazia. */
   temRastreioReal: boolean;
+  /** Por que não há rastreio real (sem credencial, transportadora não respondeu...). */
+  motivoIndisponivel?: string;
 }
 
 interface RastreioEvento {
@@ -142,6 +144,10 @@ export default function IntegracaoTransportadoras() {
           status: "sem_rastreio",
           eventos: [],
           temRastreioReal: false,
+          motivoIndisponivel:
+            typeof err.details?.motivo === "string" && err.details.motivo
+              ? err.details.motivo
+              : err.message,
         };
       }
       throw err;
@@ -160,7 +166,11 @@ export default function IntegracaoTransportadoras() {
       if (novoRastreio.temRastreioReal) {
         toast.success("Rastreio atualizado!");
       } else {
-        toast.info("A transportadora não devolveu nenhum evento para este código.");
+        toast.info(
+          novoRastreio.motivoIndisponivel
+            ? `Sem rastreio real: ${novoRastreio.motivoIndisponivel}`
+            : "A transportadora não devolveu nenhum evento para este código."
+        );
       }
     } catch (err) {
       logger.error("Erro ao consultar rastreio:", err);
@@ -345,6 +355,11 @@ export default function IntegracaoTransportadoras() {
                   </div>
                 </CardHeader>
                 <CardContent>
+                  {!r.temRastreioReal && (
+                    <p className="mb-3 rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
+                      Sem rastreio real{r.motivoIndisponivel ? `: ${r.motivoIndisponivel}` : "."}
+                    </p>
+                  )}
                   <div className="relative space-y-4 pl-6">
                     <div className="absolute top-2 bottom-2 left-[9px] w-0.5 bg-border" />
                     {r.eventos.map((ev, j) => (

@@ -56,6 +56,31 @@ describe("invokeFn", () => {
     expect(erro.message).toBe("não encontrado");
   });
 
+  it("preserva os campos extras do corpo de erro em details (motivo do 503)", async () => {
+    invoke.mockResolvedValue({
+      data: null,
+      error: erroDe(
+        new Response(
+          JSON.stringify({
+            error: { code: "dependency_error", message: "Rastreio indisponível" },
+            details: {
+              mode: "indisponivel",
+              motivo: "credencial da transportadora nao configurada",
+            },
+          }),
+          { status: 503 }
+        )
+      ),
+    });
+    const erro = await invokeFn("carrier-track", {}).catch((e) => e);
+    expect(erro).toBeInstanceOf(EdgeHttpError);
+    expect(erro.status).toBe(503);
+    expect(erro.details).toMatchObject({
+      mode: "indisponivel",
+      motivo: "credencial da transportadora nao configurada",
+    });
+  });
+
   it("não quebra quando a resposta de erro não é JSON", async () => {
     invoke.mockResolvedValue({
       data: null,

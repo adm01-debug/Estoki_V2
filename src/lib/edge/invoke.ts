@@ -18,6 +18,8 @@ export interface CorpoErroEdge {
   details?: Record<string, string[]>;
   fields?: CampoInvalido[];
   request_id?: string;
+  /** Campos extras que a função manda junto do erro (ex.: `mode`/`motivo` do carrier-track). */
+  [extra: string]: unknown;
 }
 
 /** 422: JSON válido que viola o schema. Traz os campos para o formulário. */
@@ -38,13 +40,22 @@ export class EdgeHttpError extends Error {
   readonly status?: number;
   readonly requestId?: string;
   readonly functionName: string;
+  /** Corpo de erro inteiro: `details` carrega os campos extras que a função devolveu. */
+  readonly details?: Record<string, unknown>;
 
-  constructor(functionName: string, mensagem: string, status?: number, requestId?: string) {
+  constructor(
+    functionName: string,
+    mensagem: string,
+    status?: number,
+    requestId?: string,
+    details?: Record<string, unknown>
+  ) {
     super(mensagem);
     this.name = "EdgeHttpError";
     this.functionName = functionName;
     this.status = status;
     this.requestId = requestId;
+    this.details = details;
   }
 }
 
@@ -93,7 +104,9 @@ export async function invokeFn<
   const requestId = corpo?.request_id;
   const mensagem = mensagemDoCorpo(corpo);
 
-  if (campos.length > 0) {
+  // Só 422 é erro de campo. Um 503 (ex.: carrier-track sem credencial) traz `details` informativo
+  // e cairia em EdgeValidationError, escondendo `status` e o motivo de quem chamou.
+  if ((status === undefined || status === 422) && campos.length > 0) {
     throw new EdgeValidationError(campos, mensagem ?? "Payload inválido", requestId);
   }
 
@@ -101,7 +114,8 @@ export async function invokeFn<
     name,
     mensagem ?? (error as Error)?.message ?? `Falha ao chamar ${name}`,
     status,
-    requestId
+    requestId,
+    corpo?.details
   );
 }
 
