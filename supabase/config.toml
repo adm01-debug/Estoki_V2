@@ -91,3 +91,8 @@ verify_jwt = false
 # recusa qualquer POST sem assinatura HMAC valida (PROMO_EVENTOS_WEBHOOK_SECRETS).
 [functions.eventos-inbox]
 verify_jwt = false
+
+# Chamado pelo cron `eventos-despachante-1min` sem sessao; fechado no codigo pelo
+# header `x-cron-secret` (PROMO_EVENTOS_CRON_SECRET).
+[functions.eventos-despachante]
+verify_jwt = false
