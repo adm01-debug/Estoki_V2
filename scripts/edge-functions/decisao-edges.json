@@ -1,5 +1,5 @@
 {
-  "_medido_em": "2026-12-12T22:32:15Z",
+  "_medido_em": "2026-12-13T04:00:37Z",
   "_fonte": "inventario/estado/banco.json (publicadas) + supabase/functions/**/index.ts + inventario/estado/edges.json",
   "_gerado_por": "node scripts/edge-functions/medir-decisoes.mjs --escrever",
   "_criterios": {
@@ -859,6 +859,14 @@
       "verify_jwt": true,
       "versao": 14,
       "atualizada_em": "2026-12-04T18:49Z"
+    },
+    {
+      "slug": "grant-xp",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-12-13T03:58Z"
     },
     {
       "slug": "health",
