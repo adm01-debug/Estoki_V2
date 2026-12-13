@@ -35,6 +35,27 @@ do projeto apagado está fora do repo (`~/projetos/_docs/vercel/arquivo-20261204
 conta da Vercel e não pode seguir como origem confiável. Se aparecer um segundo projeto Vercel ligado a
 este repo, é duplicidade de novo — avise o dono, não trate como produção.
 
+### ✅ Verificado (13/12/2026) — produção está no HEAD da `main`
+
+- `https://estoki-v2.vercel.app/` responde **200** e serve o mesmo **conjunto** de chunks do build do CI
+  do commit `3dddeed71`: `sw.js` de produção e `sw.js` do artefato `dist-3dddeed71…` têm **260** nomes de
+  chunk cada e a diferença simétrica é **vazia**.
+- Hashes diferentes entre o build do Actions e o da Vercel **não** indicam código diferente: os valores de
+  `VITE_*` não são iguais nos dois lados, então o conteúdo muda e o hash muda. Comparar por hash gera falso
+  alarme de "produção defasada"; comparar por **nome de chunk** não.
+- **Como repetir sem token da Vercel:** `gh run download <run do cd.yml> -D /tmp/b` → ler
+  `dist-<sha>/sw.js`; baixar `https://estoki-v2.vercel.app/sw.js`; dos dois lados remover o hash com
+  `-[A-Za-z0-9_-]{8}\.js` e comparar as listas. Diferença simétrica vazia = produção é aquele build.
+- `https://estoki-main.vercel.app` responde **404** — o projeto saiu, como decidido em 04/12/2026.
+- O check `Vercel` de uma PR **só de docs** chega `Canceled by Ignored Build Step`; é o Ignored Build Step
+  da Vercel pulando um diff sem código, não falha de deploy.
+- Em 13/12/2026 os commits `edb8f132`, `0dc1208b` e `b3b30ca8` (13:16–13:18) trouxeram
+  `Canceled from the Vercel Dashboard` e o commit seguinte voltou a `Deployment has completed` — não era
+  cota nem billing, era cancelamento pelo painel.
+- `VERCEL_TOKEN` está **ausente**, confirmado no log do run `49140489242` (`VERCEL_TOKEN:` vazio →
+  `::warning::VERCEL_TOKEN ausente`). Por isso o dispatch `environment=production` do `cd.yml` só faz
+  smoke test em `https://estoki-v2.vercel.app` e cria a tag `release-*`; quem publica é a integração Git.
+
 **Há `vercel.json` na raiz** (6 linhas: `framework: vite`, `buildCommand`, `outputDirectory: dist`,
 `installCommand: npm ci` e o rewrite de SPA `/(.*)` → `/index.html`), desde os PRs #92 e #102 — a
 afirmação anterior, de que não existia, não vale mais. Não há `netlify.toml`, e o script
