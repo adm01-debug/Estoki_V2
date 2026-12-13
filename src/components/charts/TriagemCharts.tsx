@@ -391,18 +391,18 @@ export const TriagemCharts = memo(function TriagemCharts({
               {recomendacao.melhor ? (
                 <>
                   Nos últimos 7 dias a aprovação geral foi de <strong>{aprovacaoReal}%</strong> em{" "}
-                  <strong>{totalReal}</strong> triagem
-                  {totalReal === 1 ? "" : "s"}, com o melhor dia em{" "}
-                  <strong>{recomendacao.melhor.taxa}%</strong> ({recomendacao.melhor.dia}).{" "}
+                  <strong>{totalReal}</strong> {totalReal === 1 ? "triagem" : "triagens"}, com o
+                  melhor dia em <strong>{recomendacao.melhor.taxa}%</strong> (
+                  {recomendacao.melhor.dia}).{" "}
                 </>
               ) : (
                 <>{t("qualidade.painel.semTriagem")} </>
               )}
-              Há <strong>{recomendacao.emAberto}</strong> triagem
-              {recomendacao.emAberto === 1 ? "" : "s"} em aberto e{" "}
-              <strong>{recomendacao.reprovadas}</strong> reprovada
-              {recomendacao.reprovadas === 1 ? "" : "s"} no período — priorizar a fila em aberto é o
-              que mais eleva a aprovação.
+              Há <strong>{recomendacao.emAberto}</strong>{" "}
+              {recomendacao.emAberto === 1 ? "triagem" : "triagens"} em aberto e{" "}
+              <strong>{recomendacao.reprovadas}</strong>{" "}
+              {recomendacao.reprovadas === 1 ? "reprovada" : "reprovadas"} no período — priorizar a
+              fila em aberto é o que mais eleva a aprovação.
             </p>
           </div>
           <Button
