@@ -30,7 +30,7 @@ Evidencia coletada antes do merge:
 | PR | Pacote | Salto | Decisao |
 |---|---|---|---|
 | #1062 | `react-i18next` | 16.6.6 -> 18.0.3 | **resolvida**: entregue pela #1084 (`cfe5a2a1a`), que aplicou o bump sobre a `main` atual com apenas `package.json` e lockfile. Verificado com `npm ci` real: typecheck limpo, build ok (33.93s), **213 arquivos / 1120 testes** verde, deploy de producao `success` as 07:28:34Z. PR do bot fechada como redundante |
-| #1066 | `@capacitor/cli` | 8.6.3 -> 9.1.1 | nao avancar agora: dependencia apenas de desenvolvimento, sem consumidor no repositorio (sem scripts `cap`/`android`/`ios`, sem pastas nativas) e o `capacitor.config.ts` aponta para o projeto Lovable antigo. Depende da decisao de negocio "o Estoki tera app movel?" |
+| #1066 | `@capacitor/cli` | 8.6.3 -> 9.1.1 | **fechada sem merge** (07:29Z, por sessao paralela) com analise tecnica: CLI 9 exige `engines.node >= 24` e o repositorio/11 workflows usam Node 22; a PR subiria so o CLI, deixando `@capacitor/core`/`android`/`ios` em 8 (incompativel em `cap sync`). Upgrade v9 fica registrado como projeto coordenado. Continua valida a decisao de negocio "o Estoki tera app movel?" — a devDependency nao tem consumidor aqui (sem scripts `cap`/`android`/`ios`, sem pastas nativas) e o `capacitor.config.ts` aponta para o projeto Lovable antigo |
 
 ## PRs do Dependabot ja incorporadas (fechadas sem merge, com prova por pacote)
 
