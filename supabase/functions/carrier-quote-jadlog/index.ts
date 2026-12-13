@@ -32,9 +32,9 @@ serve(async (req) => {
       const weightPrice = weight * (service === "EXPRESSO" ? 2.8 : 2.0);
       const adValorem = (value || 0) * 0.003;
       const price = basePrice + weightPrice + adValorem;
-      const days = service === "EXPRESSO"
-        ? Math.floor(Math.random() * 2) + 1
-        : Math.floor(Math.random() * 4) + 3;
+      // Prazo por tabela fixa: `Math.random()` fazia a mesma cotacao mudar de prazo a cada
+      // chamada. Sem API da Jadlog nao ha prazo real -- a resposta declara `mode: "simulated"`.
+      const days = service === "EXPRESSO" ? 2 : 5;
       return {
         service,
         code: service === "EXPRESSO" ? "6" : "5",
@@ -46,7 +46,14 @@ serve(async (req) => {
     });
 
     return new Response(
-      JSON.stringify({ success: true, origin_zip, destination_zip, weight, quotes }),
+      JSON.stringify({
+        success: true,
+        mode: "simulated",
+        origin_zip,
+        destination_zip,
+        weight,
+        quotes,
+      }),
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error: unknown) {

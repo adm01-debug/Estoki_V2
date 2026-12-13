@@ -38,7 +38,11 @@ serve(async (req) => {
       })
       .sort((a: any, b: any) => parseFloat(a.price) - parseFloat(b.price));
 
-    return new Response(JSON.stringify({ success: true, quotes }), { headers });
+    // Preco por multiplicador fixo sobre peso/volume: nao veio de transportadora nenhuma.
+    // `mode` existe para o front nao apresentar tabela interna como cotacao real.
+    return new Response(JSON.stringify({ success: true, mode: "simulated", quotes }), {
+      headers,
+    });
   } catch (error: unknown) {
     return erroInterno(req, mensagemDeErro(error), "carrier-quote");
   }
