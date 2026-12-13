@@ -9,13 +9,13 @@ sem perguntar; cada decisão abaixo cita o estado medido em 02/12/2026 e o que m
 
 O repo tem **5 funções com nome de webhook**. Medido arquivo por arquivo:
 
-| Função                                   | Linhas | Auth hoje                                      | Resposta de sucesso hoje                 |
-| ---------------------------------------- | -----: | ---------------------------------------------- | ---------------------------------------- |
-| `webhook-handler/index.ts`               |    106 | HMAC + `exigirSegredo` (`:51-64`) **e** `exigirSessaoOuCron` (`:31`) | insere em `alertas_historico` (`:84-90`) |
-| `stripe-webhook/index.ts`                |     35 | `exigirSessao` (`:12-13`) — JWT de usuário      | eco do payload (`:23-31`)                |
-| `carrier-webhooks/index.ts`              |     49 | `Authorization` do chamador repassado (`:16-18`) | eco do payload                           |
-| `webhook-receiver/index.ts`              |     35 | `exigirSessao` (`:12-13`)                       | eco do payload (`:23-31`)                |
-| `shipping-track-webhook/index.ts`        |     35 | `exigirSessao` (`:12-13`)                       | eco do payload (`:23-31`)                |
+| Função                            | Linhas | Auth hoje                                                            | Resposta de sucesso hoje                 |
+| --------------------------------- | -----: | -------------------------------------------------------------------- | ---------------------------------------- |
+| `webhook-handler/index.ts`        |    106 | HMAC + `exigirSegredo` (`:51-64`) **e** `exigirSessaoOuCron` (`:31`) | insere em `alertas_historico` (`:84-90`) |
+| `stripe-webhook/index.ts`         |     35 | `exigirSessao` (`:12-13`) — JWT de usuário                           | eco do payload (`:23-31`)                |
+| `carrier-webhooks/index.ts`       |     49 | `Authorization` do chamador repassado (`:16-18`)                     | eco do payload                           |
+| `webhook-receiver/index.ts`       |     35 | `exigirSessao` (`:12-13`)                                            | eco do payload (`:23-31`)                |
+| `shipping-track-webhook/index.ts` |     35 | `exigirSessao` (`:12-13`)                                            | eco do payload (`:23-31`)                |
 
 Dois fatos que o plano original erra e que mudam o desenho (confirmados em
 `docs/qa/08-MEDICAO-PLANOS-190-E-200.md`, seção de fatos desatualizados):

@@ -9,11 +9,11 @@ padrão do header `Link; rel="deprecation"` (`DOC_DEPRECACAO_PADRAO`).
 
 Toda resposta de uma versão depreciada carrega três headers:
 
-| Header | Exemplo | Significado |
-| --- | --- | --- |
-| `Deprecation` | `@1735689600` | Instante em que a depreciação foi anunciada (RFC 9745). |
-| `Sunset` | `Wed, 01 Apr 2026 00:00:00 GMT` | Última data em que a versão é aceita (RFC 8594). |
-| `Link` | `<.../RUNBOOK-SUNSET.md>; rel="deprecation"` | Este documento. |
+| Header        | Exemplo                                      | Significado                                             |
+| ------------- | -------------------------------------------- | ------------------------------------------------------- |
+| `Deprecation` | `@1735689600`                                | Instante em que a depreciação foi anunciada (RFC 9745). |
+| `Sunset`      | `Wed, 01 Apr 2026 00:00:00 GMT`              | Última data em que a versão é aceita (RFC 8594).        |
+| `Link`        | `<.../RUNBOOK-SUNSET.md>; rel="deprecation"` | Este documento.                                         |
 
 Depois de `Sunset`, a versão deixa de existir no registry e a função passa a responder
 `400 UNSUPPORTED_VERSION`.
@@ -34,7 +34,7 @@ versoes: [
     doc: "https://github.com/adm01-debug/Estoki_V2/blob/main/docs/webhooks/stripe-v1-para-v2.md",
   },
   { versao: 2, schema: StripeEventoV2Schema },
-]
+];
 ```
 
 `doc` é opcional; sem ele o `Link` aponta para este runbook.
