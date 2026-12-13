@@ -1774,6 +1774,90 @@ const PENDENCIAS = [
       "to_regclass('public.produtividade_operador') is null",
     dependencias: [],
   },
+  {
+    // QUAL: operador volta a LER a propria triagem (complemento da etapa 043). A
+    // 20260315152726 removeu "Authenticated users can view triage events" e nenhuma policy de
+    // SELECT para operador voltou no lugar; sem ela `concluir_triagem` responde "triagem nao
+    // encontrada" para o proprio operador. Prova: a policy de SELECT existe.
+    arquivo: "20261220130000_QUAL_operador_le_propria_triagem.sql",
+    nome: "operador_le_propria_triagem",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'eventos_triagem' " +
+      "and policyname = 'Operators can view own triage' and cmd = 'SELECT')",
+    dependencias: [
+      ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
+    ],
+  },
+  {
+    // Barramento de eventos do kit promo-tarefas 0.15.4: 5 tabelas, a view de saude da fila e as
+    // 7 funcoes `eventos_*`. Prova as tres coisas, porque o kit entrega as tres de uma vez.
+    arquivo: "20261221090000_INTEG_promo_eventos.sql",
+    nome: "promo_eventos",
+    aplicado:
+      "to_regclass('public.evento_destinos') is not null and " +
+      "to_regclass('public.outbox') is not null and " +
+      "to_regclass('public.outbox_entregas') is not null and " +
+      "to_regclass('public.evento_inbox') is not null and " +
+      "to_regclass('public.evento_publicacao_falha') is not null and " +
+      "to_regclass('public.evento_fila_saude') is not null and " +
+      "(select count(distinct p.proname) from pg_proc p " +
+      "join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' " +
+      "and p.proname in ('eventos_publicar','eventos_reservar_lote','eventos_finalizar'," +
+      "'eventos_receber','eventos_reenfileirar','eventos_reprocessar_entrada'," +
+      "'eventos_reenviar_janela')) = 7",
+    dependencias: [],
+  },
+  {
+    // `compra.emitida` do Supply vira lote previsto: 4 colunas de id em `lotes`, a tabela de erros
+    // do receptor, o indice unico por item e o gatilho que processa `evento_inbox`.
+    arquivo: "20261221100000_INTEG_lote_previsto_compra_emitida.sql",
+    nome: "lote_previsto_compra_emitida",
+    aplicado:
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'lotes' and column_name in ('supply_pedido_compra_id'," +
+      "'champions_pedido_id','champions_item_id','singu_fornecedor_id')) = 4 and " +
+      "to_regclass('public.evento_inbox_erros') is not null and " +
+      "to_regclass('public.lotes_compra_item_produto_uidx') is not null and " +
+      "exists (select 1 from pg_trigger " +
+      "where tgname = 'trg_evento_inbox_processar' and not tgisinternal) and " +
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'lote_previsto_de_compra_emitida')",
+    dependencias: [
+      ["public.evento_inbox", "to_regclass('public.evento_inbox') is not null"],
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      [
+        "public.eventos_receber",
+        "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+          "where n.nspname = 'public' and p.proname = 'eventos_receber')",
+      ],
+    ],
+  },
+  {
+    // `concluir_triagem` passa a publicar `triagem.ok`. Prova que a funcao nova existe E que o
+    // corpo vigente de `concluir_triagem` a chama: so a existencia das duas provaria nada, porque
+    // `concluir_triagem` ja existia antes desta migration.
+    arquivo: "20261221110000_INTEG_triagem_ok_publica.sql",
+    nome: "triagem_ok_publica",
+    aplicado:
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'publicar_triagem_ok') and " +
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'concluir_triagem' " +
+      "and coalesce(pg_get_functiondef(p.oid), '') ilike '%publicar_triagem_ok%')",
+    dependencias: [
+      [
+        "public.eventos_publicar",
+        "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+          "where n.nspname = 'public' and p.proname = 'eventos_publicar')",
+      ],
+      [
+        "public.concluir_triagem",
+        "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+          "where n.nspname = 'public' and p.proname = 'concluir_triagem')",
+      ],
+    ],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
