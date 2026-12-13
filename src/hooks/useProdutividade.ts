@@ -34,12 +34,21 @@ export interface MetricaDiaria {
   tempoMedio: number;
 }
 
+export interface PontoEvolucao {
+  periodo: string;
+  triagens: number;
+  tarefas: number;
+}
+
 export function useProdutividade() {
   const filialAtual = useFilialAtual();
   const [operadores, setOperadores] = useState<Operador[]>([]);
   const [metricas, setMetricas] = useState<MetricaOperador[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Série diária real (triagens e tarefas por data). A tela somava o total do período e
+  // dividia pelos rótulos, produzindo uma linha reta que não reflete produtividade diária.
+  const [evolucao, setEvolucao] = useState<PontoEvolucao[]>([]);
 
   const fetchOperadores = useCallback(async () => {
     try {
@@ -95,11 +104,13 @@ export function useProdutividade() {
             break;
         }
 
+        const diasDoPeriodo = periodo === "hoje" ? 1 : periodo === "semana" ? 7 : 30;
         const ids = ops.map((o) => o.id);
 
         // Sem operador nao ha o que agregar: sair antes evita 3 round-trips com `.in(col, [])`.
         if (ids.length === 0) {
           setMetricas([]);
+          setEvolucao([]);
           return;
         }
 
@@ -122,7 +133,7 @@ export function useProdutividade() {
             // Produtividade e da filial atual; sem filial resolvida conta todas, como antes.
             const consulta = supabase
               .from("tarefas")
-              .select("id, operador_id")
+              .select("id, operador_id, updated_at")
               .in("operador_id", ids)
               .eq("status", "concluida")
               .gte("updated_at", dataInicio.toISOString());
@@ -200,6 +211,36 @@ export function useProdutividade() {
         metricasCalculadas.sort((a, b) => b.triagensRealizadas - a.triagensRealizadas);
 
         setMetricas(metricasCalculadas);
+
+        // Distribuição real por dia, direto das linhas já carregadas (sem consulta nova).
+        const chaveDia = (iso: string) => iso.slice(0, 10);
+        const triagensPorDia = new Map<string, number>();
+        const tarefasPorDia = new Map<string, number>();
+        triagensRes.linhas.forEach((t) => {
+          if (!t.data_fim) return;
+          const dia = chaveDia(t.data_fim);
+          triagensPorDia.set(dia, (triagensPorDia.get(dia) || 0) + 1);
+        });
+        tarefasRes.linhas.forEach((t) => {
+          const dia = chaveDia(t.updated_at);
+          tarefasPorDia.set(dia, (tarefasPorDia.get(dia) || 0) + 1);
+        });
+        const serie: PontoEvolucao[] = [];
+        for (let i = 0; i < diasDoPeriodo; i++) {
+          const dia = new Date();
+          dia.setDate(dia.getDate() - i);
+          dia.setHours(0, 0, 0, 0);
+          const chave = chaveDia(dia.toISOString());
+          const ehHoje = i === 0;
+          serie.push({
+            periodo: ehHoje
+              ? "Hoje"
+              : dia.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }),
+            triagens: triagensPorDia.get(chave) || 0,
+            tarefas: tarefasPorDia.get(chave) || 0,
+          });
+        }
+        setEvolucao(serie.reverse());
       } catch (err) {
         const message = err instanceof Error ? err.message : "Erro ao calcular métricas";
         setError(message);
@@ -337,6 +378,7 @@ export function useProdutividade() {
   return {
     operadores,
     metricas,
+    evolucao,
     loading,
     error,
     refetch: fetchMetricas,
