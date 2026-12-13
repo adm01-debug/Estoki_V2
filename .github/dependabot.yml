@@ -18,6 +18,12 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "react-dom"
         update-types: ["version-update:semver-major"]
+      # unzipper: GHSA-2756-j7rr-9464 aceito formalmente (docs/SECURITY.md §Dependencias,
+      # .dep-audit-allowlist.json). Nao ha correcao na linha 0.10.x e o unico caminho que o
+      # Dependabot acha rebaixaria exceljs 4.4.0 -> 1.7.0; a saida e subir exceljs quando ele
+      # atualizar a dependencia. Sem este ignore o job "Dependabot Updates" falha toda semana
+      # com security_update_not_possible.
+      - dependency-name: "unzipper"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
