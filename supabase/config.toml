@@ -26,6 +26,12 @@ verify_jwt = false
 [functions.carrier-track]
 verify_jwt = false
 
+[functions.eventos-inbox]
+# Receptor dos eventos assinados da malha Promo (RB-004): o Supply publica
+# `compra.emitida` assinado com `PROMO_EVENTOS_ESTOKI`. Chamado por maquina, sem sessao
+# de usuario; quem autentica e a assinatura HMAC no codigo (`_shared/promo-tarefas`).
+verify_jwt = false
+
 [functions.nfe-import]
 verify_jwt = false
 
