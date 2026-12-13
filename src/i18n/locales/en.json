@@ -841,7 +841,11 @@
     "semLote": "no batch",
     "nenhumaObservacao": "No notes recorded.",
     "produtoDesconhecido": "Unknown product",
-    "aprovarComRessalva": "Approve with remarks"
+    "aprovarComRessalva": "Approve with remarks",
+    "painel": {
+      "recomendacaoTitulo": "Streamline the Sorting Flow",
+      "semTriagem": "No sorting finished in the last 7 days."
+    }
   },
   "trocas": {
     "gerarCredito": "Generate credit",

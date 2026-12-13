@@ -1,4 +1,5 @@
 import { useMemo, memo } from "react";
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -70,6 +71,8 @@ export const TriagemCharts = memo(function TriagemCharts({
       ].filter((d) => d.value > 0),
     [items]
   );
+
+  const { t } = useTranslation();
 
   const trendData = useMemo(() => {
     // Tendência real dos últimos 7 dias, derivada das triagens registradas
@@ -381,7 +384,9 @@ export const TriagemCharts = memo(function TriagemCharts({
             <Badge className="rounded-full bg-primary px-3 text-[9px] font-black text-primary-foreground uppercase">
               Recomendação Estratégica
             </Badge>
-            <h4 className="text-lg font-black tracking-tight">Otimize o Fluxo de Triagem</h4>
+            <h4 className="text-lg font-black tracking-tight">
+              {t("qualidade.painel.recomendacaoTitulo")}
+            </h4>
             <p className="max-w-lg text-xs leading-relaxed text-muted-foreground">
               {recomendacao.melhor ? (
                 <>
@@ -391,7 +396,7 @@ export const TriagemCharts = memo(function TriagemCharts({
                   <strong>{recomendacao.melhor.taxa}%</strong> ({recomendacao.melhor.dia}).{" "}
                 </>
               ) : (
-                <>Ainda não há triagem concluída nos últimos 7 dias. </>
+                <>{t("qualidade.painel.semTriagem")} </>
               )}
               Há <strong>{recomendacao.emAberto}</strong> triagem
               {recomendacao.emAberto === 1 ? "" : "s"} em aberto e{" "}
