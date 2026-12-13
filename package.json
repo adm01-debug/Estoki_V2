@@ -156,7 +156,7 @@
   "devDependencies": {
     "supabase": "3.6.0",
     "@axe-core/playwright": "^4.14.0",
-    "@capacitor/cli": "^8.6.3",
+    "@capacitor/cli": "^9.1.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
     "@sentry/vite-plugin": "^11.14.0",
