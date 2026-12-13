@@ -166,8 +166,14 @@ exclui `supabase/**`) e **não rodam em nenhum workflow** — rode à mão com `
   `update-profile-nome-daily-v3` que o `ESTADO_ATUAL.md` citava como o único ativo **não existe**
   entre os 6 medidos. Antes de criar função que presuma cron, confira a chave `cron` do JSON (ou o
   banco), não esses dois documentos.
-- **Deploy é manual.** Nenhum workflow faz `supabase functions deploy`. Mudança em função só vale em
-  produção depois de publicada à mão — diga na PR se publicou ou não.
+- **Deploy é manual para quase tudo.** `.github/workflows/deploy-functions.yml` publica uma lista fixa
+  de 26 slugs em `PADRAO`; toda outra função só vale em produção depois de publicada à mão — diga na PR
+  se publicou ou não.
+- **`--use-api` é obrigatório no deploy manual.** Sem ele o CLI falha com `error: Integrity check failed
+for remote specifier` (há `deno.lock` na raiz e em `supabase/functions/`). O caminho que
+  funciona é `supabase functions deploy <slugs> --project-ref ookjbflsnoefnsixrspc --use-api --yes`
+  (bundling no servidor). Medido em 14/12/2026: 70 funções com fonte mais novo que o deploy foram
+  republicadas assim, 0 falhas.
 
 ## Contract test por função (`contract_test.ts`)
 
@@ -207,7 +213,9 @@ código = existe). **Os números mudam a cada deploy manual** — regere o inven
 esta lista como atual, e nunca planeje supondo que uma função daqui está no ar.
 
 - Funções com `index.ts` no repo: **214** (medido 14/12/2026)
-- Publicadas em produção: **100**
+- Publicadas em produção: **100** (inventário de 02/12) — remedido em 14/12/2026 pela Management API
+  (`GET /v1/projects/<ref>/functions`): **94 `ACTIVE`**, e **0 com fonte desatualizada** depois de
+  republicar as 70 atrasadas.
 - **No repo e sem deploy: 148** (respondem 404)
 - Publicadas sem código no repo: **1** — `check-permission` (saiu do repo no PR #487 e **continua
   publicada**; despublicar é decisão do dono)
@@ -468,7 +476,7 @@ histórico: o denominador mudou depois da etapa 066.
 - `queue-process` saiu desta lista na #513: hoje responde **501** pelo envelope em vez de marcar job
   `completed` com resultado fabricado, então não é mais código "real" nem casca.
 - **Nenhum plano pode supor qualquer função desta lista no ar.** Publicar uma delas é deploy manual
-  (`supabase functions deploy <nome>`) e troca 404 por 500 quando a tabela que ela usa não existe.
+  (`supabase functions deploy <nome> --use-api`) e troca 404 por 500 quando a tabela que ela usa não existe.
 
 ### As 206 sem chamador, por grupo de prefixo
 
