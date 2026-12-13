@@ -38,7 +38,6 @@ export function PluginHostPage() {
     );
   }
 
-  void canAccess; // a checagem de papel fica no ProtectedRoute, que tambem cobre 2FA
   return (
     <ProtectedRoute allowedRoles={rota.requiresRole ? [rota.requiresRole] : undefined}>
       {renderElemento(rota.element)}
