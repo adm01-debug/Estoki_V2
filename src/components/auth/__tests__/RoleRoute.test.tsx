@@ -12,11 +12,18 @@ const estadoAuth = {
   roleLoading: false,
 };
 
+const exigeSegundoFatorMock = vi.hoisted(() => vi.fn(async () => false));
+
+vi.mock("@/lib/exigeSegundoFator", () => ({
+  exigeSegundoFator: exigeSegundoFatorMock,
+}));
+
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({
     ...estadoAuth,
     canAccess: (permitidos: AppRole[]) =>
       estadoAuth.role !== null && permitidos.includes(estadoAuth.role),
+    refreshProfile: vi.fn(),
   }),
 }));
 
@@ -49,19 +56,19 @@ describe("RoleRoute", () => {
     expect(container.querySelector(".animate-spin")).not.toBeNull();
   });
 
-  it("nega acesso quando o papel nao esta na lista permitida", () => {
+  it("nega acesso quando o papel nao esta na lista permitida", async () => {
     estadoAuth.role = "operador";
     renderizar();
 
-    expect(screen.getByText("Acesso Negado")).toBeInTheDocument();
+    expect(await screen.findByText("Acesso Negado")).toBeInTheDocument();
     expect(screen.queryByTestId("rota-filha")).toBeNull();
   });
 
-  it("renderiza a rota filha quando o papel esta na lista permitida", () => {
+  it("renderiza a rota filha quando o papel esta na lista permitida", async () => {
     estadoAuth.role = "supervisor";
     renderizar();
 
-    expect(screen.getByTestId("rota-filha")).toBeInTheDocument();
+    expect(await screen.findByTestId("rota-filha")).toBeInTheDocument();
     expect(screen.queryByText("Acesso Negado")).toBeNull();
   });
 });
