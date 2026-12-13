@@ -359,10 +359,14 @@ const PROFILES_ISOLADO_POR_TENANT =
 // com tenant_id nullable faz a prova de 20261127090000 (TENANT_NOT_NULL) reprovar -- ela varre
 // toda coluna tenant_id nullable de tabela que tenha a policy `tenant_isolation`.
 const PRODUCTS_ISOLADO_POR_TENANT =
+  // `public.products` foi removida do schema (a tabela real e `produtos`). Sem o primeiro
+  // termo a entrada ficaria PENDENTE para sempre e, pior, o `dependencias` dela abortava
+  // todo `MODO=aplicar`; com tabela ausente nao ha o que isolar, entao a prova vale.
+  "to_regclass('public.products') is null or (" +
   "exists (select 1 from information_schema.columns where table_schema = 'public' " +
   "and table_name = 'products' and column_name = 'tenant_id' and is_nullable = 'NO') " +
   "and exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'products' " +
-  "and policyname = 'tenant_isolation' and permissive = 'RESTRICTIVE')";
+  "and policyname = 'tenant_isolation' and permissive = 'RESTRICTIVE'))";
 
 // 20261202142000: a migration so troca policy, entao a prova e negativa + positiva. Negativa:
 // nenhuma permissiva de SELECT/ALL em clientes com predicado `true` (era o "clientes_select_all").
@@ -1060,8 +1064,9 @@ const PENDENCIAS = [
     arquivo: "20261202141000_WMS9_products_tenant_isolation.sql",
     nome: "products_tenant_isolation",
     aplicado: PRODUCTS_ISOLADO_POR_TENANT,
+    // `public.products` saiu do schema: como dependencia ela so servia para abortar o apply
+    // inteiro ("aplicar criaria objeto quebrado"), e nao ha objeto a criar nessa tabela.
     dependencias: [
-      ["public.products", "to_regclass('public.products') is not null"],
       ["public.tenants", "to_regclass('public.tenants') is not null"],
       ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
       ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
@@ -1115,7 +1120,9 @@ const PENDENCIAS = [
     arquivo: "20261202146000_WMS9_unique_por_tenant_en.sql",
     nome: "unique_por_tenant_en",
     aplicado: UNIQUE_POR_TENANT_EN,
-    dependencias: [["public.products", "to_regclass('public.products') is not null"]],
+    // `unicaPorTenant()` ja ignora tabela que nao existe, entao `products` removida nao deixa a
+    // entrada pendente; manter a dependencia, porem, abortava todo `MODO=aplicar`.
+    dependencias: [],
   },
   {
     // Etapa 272: a RPC e SECURITY DEFINER (RLS nao vale dentro dela) e o corpo de
