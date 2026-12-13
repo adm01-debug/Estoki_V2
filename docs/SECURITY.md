@@ -173,3 +173,12 @@ Toda entrada da allowlist deve ser revisada a cada bump de major do tooling.
   há entrada de atacante neste fluxo. Não há versão corrigida publicada na linha 0.10.x e o
   override para 0.12.x troca a implementação interna (risco de quebrar importação de XLSX do
   usuário) — a correção correta é subir o `exceljs` quando ele atualizar a dependência.
+- **`glob` 7.2.3** (GHSA-c6wh-w8c3-cv3g, moderada) — `ignore` absoluto é montado colando
+  `root`/`cwd` na string do padrão; um caminho com `{`/`}` sofre brace-expansion e a exclusão
+  some. Todas as cópias vulneráveis (`archiver-utils`, `zip-stream`, `fstream`, `workbox-build`)
+  vêm de tooling de **build**: `workbox-build` roda no `vite build` (`vite-plugin-pwa`) para
+  gerar o service worker e o `archiver` do `exceljs` só é usado em Node, nunca no bundle do
+  navegador: o artefato publicado é estático e nenhuma cópia de `glob` entra nele. Corrigir as
+  cópias 7.x exigiria override forçado de `glob@14` dentro do `vite-plugin-pwa`/`exceljs`, o que
+  troca a API do glob do tooling de build — mesmo trade-off do `unzipper`: sobe quando
+  `vite-plugin-pwa`/`exceljs` atualizarem a dependência.

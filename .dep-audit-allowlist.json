@@ -13,5 +13,6 @@
     "https://github.com/advisories/GHSA-jmr9-qjv8-65gv",
     "https://github.com/advisories/GHSA-7pqw-9j4j-h8q3"
   ],
-  "unzipper": ["https://github.com/advisories/GHSA-2756-j7rr-9464"]
+  "unzipper": ["https://github.com/advisories/GHSA-2756-j7rr-9464"],
+  "glob": ["https://github.com/advisories/GHSA-c6wh-w8c3-cv3g"]
 }
