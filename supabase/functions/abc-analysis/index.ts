@@ -7,9 +7,10 @@ import {
   corpoValidado,
   erroInterno,
   metodoNaoPermitido,
+  semPermissao,
   semValidacao,
 } from "../_shared/envelope.ts";
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirSessao, tenantDaSessao } from "../_shared/auth.ts";
 import { agregarPorProduto, classificarCurvaABC, type ProdutoDoLote } from "../_shared/abc.ts";
 
 /** Cortes da curva: A ate 80% do valor acumulado, B ate 95%, C o resto. */
@@ -45,9 +46,19 @@ serve(async (req) => {
     // rodizio entre as tres sempre errava nas tres e a funcao devolvia 500 em
     // toda chamada. A curva sai da unica magnitude que o schema tem: quantidade
     // em estoque. O payload declara isso em `base`, sem fabricar valor.
+    // O client acima e `service_role` e ignora a policy RESTRICTIVE
+    // `tenant_isolation` de `public.lotes` (baseline_public.sql:15570:
+    // `tenant_id = public.effective_tenant_id()`). Sem o filtro explicito a
+    // funcao devolveria nome, SKU e estoque de TODOS os tenants para qualquer
+    // sessao autenticada (`exigirSessao` nao exige papel). Mesmo erro que
+    // `papeisDoUsuario` ja teve e corrigiu (_shared/auth.ts:154-159).
+    const tenantId = await tenantDaSessao(req);
+    if (!tenantId) return semPermissao(req, [], "Sessão sem tenant resolvido");
+
     const { data, error } = (await supabase
       .from("lotes")
       .select("produto_id, quantidade_atual, produto:produtos(id, nome, sku)")
+      .eq("tenant_id", tenantId)
       .gt("quantidade_atual", 0)
       .limit(20000)) as {
         data: unknown[] | null;
