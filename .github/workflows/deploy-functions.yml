@@ -72,7 +72,7 @@ jobs:
           PEDIDOS: ${{ inputs.slugs }}
         run: |
           set -euo pipefail
-          PADRAO="abc-analysis ai-assistant alert-expiration alerta-divergencia-fornecedor analytics calculate-kpis carrier-track check-reorder dashboard-stats export-data gerar-desafios-diarios health-check integration-amazon integration-ifood integration-mercado-livre integration-rappi integration-sap integration-totvs nfe-import previsao-demanda produtos-sync reorder-check safety-stock scanner-ocr send-email-alert stock-alert"
+          PADRAO="abc-analysis ai-assistant alert-expiration alerta-divergencia-fornecedor analytics calculate-kpis carrier-track check-reorder dashboard-stats export-data gerar-desafios-diarios health-check integration-amazon integration-ifood integration-mercado-livre integration-rappi integration-sap integration-totvs nfe-import previsao-demanda produtos-sync reorder-check safety-stock scanner-ocr send-email-alert stock-alert eventos-inbox eventos-despachante"
           if [ -z "${PEDIDOS// /}" ]; then
             SLUGS="$PADRAO"
           else
