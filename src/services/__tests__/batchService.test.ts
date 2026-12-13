@@ -170,4 +170,81 @@ describe("batchService", () => {
     await expect(batchService.updateQuantity("l1", -1)).rejects.toThrow(/Conflito/);
     expect(upd.update).toHaveBeenCalledTimes(3);
   });
+
+  it("getTrilha junta lot_movements e os ajustes do app, do mais novo para o mais antigo", async () => {
+    const externos = [
+      {
+        id: "m1",
+        movement_type: "transfer",
+        quantity: null,
+        to_location: "A-01",
+        created_at: "2026-12-01T10:00:00Z",
+      },
+    ];
+    const proprio = [
+      {
+        id: "s1",
+        type: "saida",
+        quantity: 4,
+        to_location: "lote LOTE-1",
+        created_at: "2026-12-02T10:00:00Z",
+      },
+    ];
+
+    // lot_movements: select -> eq -> order -> limit
+    const limitExternos = vi.fn().mockResolvedValue({ data: externos, error: null });
+    const chainExternos: any = {};
+    chainExternos.select = vi.fn().mockReturnValue(chainExternos);
+    chainExternos.eq = vi.fn().mockReturnValue(chainExternos);
+    chainExternos.order = vi.fn().mockReturnValue(chainExternos);
+    chainExternos.limit = limitExternos;
+
+    const limitProprios = vi.fn().mockResolvedValue({ data: proprio, error: null });
+    const chainProprios: any = {};
+    chainProprios.select = vi.fn().mockReturnValue(chainProprios);
+    chainProprios.eq = vi.fn().mockReturnValue(chainProprios);
+    chainProprios.order = vi.fn().mockReturnValue(chainProprios);
+    chainProprios.limit = limitProprios;
+
+    (supabase.from as any).mockImplementation((tabela: string) =>
+      tabela === "lot_movements" ? chainExternos : chainProprios
+    );
+
+    const trilha = await batchService.getTrilha("LOTE-1", "l1");
+
+    expect(supabase.from).toHaveBeenCalledWith("lot_movements");
+    expect(supabase.from).toHaveBeenCalledWith("stock_movements");
+    expect(chainProprios.eq).toHaveBeenCalledWith("from_location", "lotes.ajuste/l1");
+    expect(trilha.map((m) => m.id)).toEqual(["s1", "m1"]);
+    expect(trilha[0]).toMatchObject({ tipo: "saida", quantidade: 4 });
+  });
+
+  it("updateQuantity registra a diferenca aplicada em stock_movements", async () => {
+    const leitura = chain({
+      single: vi
+        .fn()
+        .mockResolvedValue({
+          data: { quantidade_atual: 10, version: 3, status: "recebido" },
+          error: null,
+        }),
+    });
+    (supabase.from as any).mockReturnValueOnce(leitura);
+
+    const stub = stubUpdate([
+      { data: [{ id: "l1", produto_id: "p1", numero_lote: "LOTE-1" }], error: null },
+    ]);
+    const movInsert = vi.fn().mockResolvedValue({ error: null });
+    (supabase.from as any).mockReturnValueOnce(stub).mockReturnValueOnce({ insert: movInsert });
+
+    const ok = await batchService.updateQuantity("l1", -4);
+
+    expect(ok).toBe(true);
+    expect(movInsert).toHaveBeenCalledWith({
+      type: "saida",
+      product_id: "p1",
+      quantity: 4,
+      from_location: "lotes.ajuste/l1",
+      to_location: "lote LOTE-1",
+    });
+  });
 });
