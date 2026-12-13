@@ -13,7 +13,7 @@ interface RoleRouteProps {
  *
  * Nao duplica a decisao de acesso: delega a `ProtectedRoute`, que ja trata
  * sessao ausente (redirect para /auth), carregamento (`loading` e `roleLoading`,
- * com spinner) e papel insuficiente (tela "Acesso Negado").
+ * com spinner) e papel insuficiente (redirect para /unauthorized).
  */
 export function RoleRoute({ allowedRoles }: RoleRouteProps) {
   return (

@@ -31,6 +31,7 @@ function renderizar() {
   return render(
     <MemoryRouter initialEntries={["/categorias"]}>
       <Routes>
+        <Route path="unauthorized" element={<p data-testid="sem-permissao" />} />
         <Route element={<RoleRoute allowedRoles={["admin", "supervisor"]} />}>
           <Route path="categorias" element={<p data-testid="rota-filha" />} />
         </Route>
@@ -52,15 +53,15 @@ describe("RoleRoute", () => {
     const { container } = renderizar();
 
     expect(screen.queryByTestId("rota-filha")).toBeNull();
-    expect(screen.queryByText("Acesso Negado")).toBeNull();
+    expect(screen.queryByTestId("sem-permissao")).toBeNull();
     expect(container.querySelector(".animate-spin")).not.toBeNull();
   });
 
-  it("nega acesso quando o papel nao esta na lista permitida", async () => {
+  it("manda para /unauthorized quando o papel nao esta na lista permitida", async () => {
     estadoAuth.role = "operador";
     renderizar();
 
-    expect(await screen.findByText("Acesso Negado")).toBeInTheDocument();
+    expect(await screen.findByTestId("sem-permissao")).toBeInTheDocument();
     expect(screen.queryByTestId("rota-filha")).toBeNull();
   });
 
@@ -69,6 +70,6 @@ describe("RoleRoute", () => {
     renderizar();
 
     expect(await screen.findByTestId("rota-filha")).toBeInTheDocument();
-    expect(screen.queryByText("Acesso Negado")).toBeNull();
+    expect(screen.queryByTestId("sem-permissao")).toBeNull();
   });
 });

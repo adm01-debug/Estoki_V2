@@ -353,7 +353,13 @@
     "hasAccount": "¿Ya tienes cuenta?",
     "signUp": "Crear cuenta",
     "signIn": "Acceder",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "perfilIndefinido": {
+      "titulo": "Acceso denegado",
+      "descricao": "No se pudo confirmar tu perfil de acceso.",
+      "perfisPermitidos": "Perfiles permitidos:",
+      "tentarDeNovo": "Intentar de nuevo"
+    }
   },
   "alerts": {
     "thresholdPlaceholder": "Definir umbral",

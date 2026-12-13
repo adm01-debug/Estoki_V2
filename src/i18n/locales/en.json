@@ -353,7 +353,13 @@
     "hasAccount": "Already have an account?",
     "signUp": "Sign Up",
     "signIn": "Sign In",
-    "signOut": "Sign Out"
+    "signOut": "Sign Out",
+    "perfilIndefinido": {
+      "titulo": "Access denied",
+      "descricao": "We could not confirm your access profile.",
+      "perfisPermitidos": "Allowed roles:",
+      "tentarDeNovo": "Try again"
+    }
   },
   "alerts": {
     "thresholdPlaceholder": "Set threshold",
