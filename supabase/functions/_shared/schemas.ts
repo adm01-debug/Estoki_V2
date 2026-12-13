@@ -1252,3 +1252,10 @@ export const LotTrackingSchema = z
     message: "consume exige quantity",
     path: ["quantity"],
   });
+
+// ── Bônus de XP por ação concluída ────────────────────────
+// A quantidade vem do servidor (`_shared/xp.ts`); o cliente só diz o que fez.
+export const GrantXpSchema = z.object({
+  tipo: z.enum(["triagem_aprovada"]),
+  referencia_id: z.string().uuid("Referência inválida").optional(),
+});

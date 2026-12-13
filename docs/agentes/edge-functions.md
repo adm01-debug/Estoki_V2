@@ -4,9 +4,9 @@ Ler antes de criar, alterar ou debugar qualquer função em `supabase/functions/
 
 ## Panorama
 
-- `supabase/functions/` tem **215 diretórios**: **213 funções** (as que têm `index.ts`) + `_shared/` +
-  `tests/`. Contado em 13/12/2026 com
-  `find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts | wc -l` → 213 (215 diretórios de
+- `supabase/functions/` tem **216 diretórios**: **214 funções** (as que têm `index.ts`) + `_shared/` +
+  `tests/`. Contado em 14/12/2026 com
+  `find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts | wc -l` → 214 (216 diretórios de
   primeiro nível menos `_shared/` e `tests/`). Histórico: 247 até `check-permission` sair (PR #487),
   246 em 02/12/2026, 222 até a etapa 066 remover 9 `auth-*` órfãs em 12/12/2026; se o número que você
   medir for outro, vale o seu.
@@ -46,23 +46,23 @@ uma linha extra no meio) de `verify_jwt = false`: `alert-expiration`, `calculate
 **Não copie trecho deste doc para o `config.toml`** — abra o arquivo: perder um bloco liga o JWT da
 plataforma no deploy seguinte e quebra o chamador.
 
-Logo: **as outras 192 funções herdam `verify_jwt = true`** — e isso **não** significa usuário
+Logo: **as outras 193 funções herdam `verify_jwt = true`** — e isso **não** significa usuário
 autenticado, porque o gateway aceita a chave publicável que vai no bundle do front. Quem decide é a
 guarda no código (`_shared/auth.ts`). As 21 com `false` são as que rodam antes do login (cerimônia
 WebAuthn) ou são chamadas por cron/webhook sem sessão; as 3 de cron (`reorder-check`, `stock-alert`,
 `alert-expiration`) passaram a exigir credencial na migration
 `20261126090000_SEC_edges-cron-com-credencial.sql`.
 
-## Padrão canônico (medido sobre os 213 `index.ts` em 13/12/2026)
+## Padrão canônico (medido sobre os 214 `index.ts` em 14/12/2026)
 
 | Traço                                                    | Quantas       | Comando (de dentro de `supabase/functions/`)              |
 | -------------------------------------------------------- | ------------- | --------------------------------------------------------- |
-| importam `../_shared/cors.ts`                            | 210 / 213     | `grep -l '_shared/cors.ts' */index.ts \| wc -l`           |
-| importam `_shared/schemas.ts` ou `_shared/validation.ts` | 149 / 213     | `grep -lE '_shared/(schemas\|validation)\.ts' */index.ts` |
+| importam `../_shared/cors.ts`                            | 211 / 214     | `grep -l '_shared/cors.ts' */index.ts \| wc -l`           |
+| importam `_shared/schemas.ts` ou `_shared/validation.ts` | 150 / 214     | `grep -lE '_shared/(schemas\|validation)\.ts' */index.ts` |
 | importam Zod direto de `deno.land`/`esm.sh`              | 54            | `grep -lE 'from .https://(deno.land\|esm.sh)[^"]*zod'`    |
-| usam `SERVICE_ROLE`                                      | **161 / 213** | `grep -l SERVICE_ROLE */index.ts \| wc -l`                |
-| casam `auth.getUser` ou `Authorization` no texto         | **57 / 213**  | `grep -lE 'auth\.getUser\|Authorization' */index.ts`      |
-| **leem o header `Authorization` da requisição**          | **21 / 213**  | `grep -lEi 'headers\.get\(.authorization' */index.ts`     |
+| usam `SERVICE_ROLE`                                      | **162 / 214** | `grep -l SERVICE_ROLE */index.ts \| wc -l`                |
+| casam `auth.getUser` ou `Authorization` no texto         | **57 / 214**  | `grep -lE 'auth\.getUser\|Authorization' */index.ts`      |
+| **leem o header `Authorization` da requisição**          | **21 / 214**  | `grep -lEi 'headers\.get\(.authorization' */index.ts`     |
 
 Referência mais completa: `supabase/functions/adjust-inventory/index.ts:1-16` (a `auth-login` que este
 doc citava foi removida do repo na etapa 066 em 12/12/2026). A sequência é:
@@ -76,8 +76,8 @@ doc citava foi removida do repo na etapa 066 em 12/12/2026). A sequência é:
 6. Cliente Supabase criado **por request**.
 7. `try/catch` devolvendo `{ error: error.message }`.
 
-**Risco estrutural a respeitar — remedido em 13/12/2026:** autenticação de usuário é a regra —
-**188/213** `index.ts` casam `exigirSessao`, `usuarioDaSessao`, `auth.getUser` ou `veioDoCron`
+**Risco estrutural a respeitar — remedido em 14/12/2026:** autenticação de usuário é a regra —
+**189/214** `index.ts` casam `exigirSessao`, `usuarioDaSessao`, `auth.getUser` ou `veioDoCron`
 (`grep -lE 'exigirSessao|usuarioDaSessao|auth\.getUser|veioDoCron' */index.ts | wc -l`). As sem guarda
 direta no `index.ts` incluem as `auth-*` públicas por desenho (`auth-login`, `auth-refresh-token`,
 `auth-reset-password`, `auth-verify-email`, `auth-change-password`), `health`, `batch-processor` e as 4
@@ -89,7 +89,7 @@ não existia `exigirPapel`/`requireRole` em `_shared/`, não vale mais. Mas ela 
 (`grep -lE 'exigirAdmin|exigirSupervisao' */index.ts | wc -l` → 20, medido em 13/12/2026), e
 `exigirPapel` genérico é usado em **0** `index.ts` (só em `_shared/auth_test.ts`), então em boa parte
 das administrativas sessão de qualquer usuário ainda passa. `service_role`, que **bypassa RLS**,
-segue sendo a regra (**161/213**).
+segue sendo a regra (**162/214**).
 `adjust-inventory` **já está guardada** (`index.ts:55` `exigirSessao`, `:70` `usuarioDaSessao`).
 Ao tocar numa função que usa service_role, confira se existe guard de papel/tenant no
 corpo; se não existir, não piore — e registre na PR.
@@ -100,7 +100,7 @@ corpo; se não existir, não piore — e registre na PR.
 sobrescritível pela env `APP_ORIGINS` (`cors.ts:19-25`); para origem desconhecida devolve a primeira
 da lista em vez de recusar (`cors.ts:31`).
 
-## `_shared/` — 68 arquivos
+## `_shared/` — 69 arquivos
 
 | Arquivo               | Exporta                                                                                                                                                |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -117,6 +117,7 @@ da lista em vez de recusar (`cors.ts:31`).
 | `forecast.ts`         | `naiveForecast`, `smaForecast`, `sesForecast`, `holtForecast`, `holtWintersAdditive`, `accuracy`, `walkForwardBacktest`, `autoForecast`, `bucketDaily` |
 | `tsp.ts`              | `nearestNeighbor`, `twoOpt`, `optimizeRoute`, `routeLength`, `manhattan`, `euclidean`, `locationToPoint`                                               |
 | `agv.ts`              | `buildVda5050Order()`, `dispatchOrder()` + tipos VDA 5050 (subset v2.0.0)                                                                              |
+| `xp.ts`               | `BONUS_XP`, `bonusPorTipo(tipo)` — a quantidade de XP é decidida no servidor, nunca pelo cliente                                                       |
 
 Testes Deno ao lado: `agv_test.ts`, `erp_test.ts`, `forecast_test.ts`, `inventory_test.ts`,
 `prometheus_test.ts`, `shared_test.ts`, `tsp_test.ts`. **Ficam fora do Vitest** (`vitest.config.ts`
@@ -136,8 +137,8 @@ exclui `supabase/**`) e **não rodam em nenhum workflow** — rode à mão com `
 ## Superfícies que exigem cuidado extra
 
 - **`metrics` e `external-db-bridge` NÃO ESTÃO PUBLICADAS.** As duas constam em
-  `inventario/estado/banco.json`, `edge_functions.no_repo_sem_deploy` (147 funções com código no
-  repo e sem deploy, medido 29/11/2026). O contrato abaixo é o do **código no repo**, não de rota
+  `inventario/estado/banco.json`, `edge_functions.no_repo_sem_deploy` (148 funções com código no
+  repo e sem deploy, medido 14/12/2026). O contrato abaixo é o do **código no repo**, não de rota
   no ar: chamar `/functions/v1/metrics` ou `/functions/v1/external-db-bridge` hoje não encontra
   função. Vale ao editar o código ou depois de publicar.
 - **`/functions/v1/metrics` nunca é público** (no código, não publicado): exige
@@ -205,9 +206,9 @@ Fonte: `inventario/estado/banco.json` gerado pelo workflow `inventario-estado`
 código = existe). **Os números mudam a cada deploy manual** — regere o inventário antes de tratar
 esta lista como atual, e nunca planeje supondo que uma função daqui está no ar.
 
-- Funções com `index.ts` no repo: **213** (medido 13/12/2026)
+- Funções com `index.ts` no repo: **214** (medido 14/12/2026)
 - Publicadas em produção: **100**
-- **No repo e sem deploy: 147** (respondem 404)
+- **No repo e sem deploy: 148** (respondem 404)
 - Publicadas sem código no repo: **1** — `check-permission` (saiu do repo no PR #487 e **continua
   publicada**; despublicar é decisão do dono)
 
@@ -444,8 +445,8 @@ próprio body com selo de sucesso; `auth` = guarda de sessão sem eco; `indefini
 três), cruzada com `inventario/estado/banco.json` e `inventario/estado/edges.json`. Nenhum `curl`
 manual: regere o inventário antes de usar estes números.
 
-Estado em 13/12/2026, com o guard atual: **55 cascas em 213 funções** (`node scripts/edge-stub-audit.mjs`
-→ `55 cascas em 213 funcoes`), 8 a menos que o baseline de 12/12/2026 (`.edge-stub-baseline.json`
+Estado em 14/12/2026, com o guard atual: **55 cascas em 214 funções** (`node scripts/edge-stub-audit.mjs`
+→ `55 cascas em 214 funcoes`), 8 a menos que o baseline de 12/12/2026 (`.edge-stub-baseline.json`
 declara `"total": 63`; saíram dele `nfe-cancel`, `notification-push`, `notification-sms`,
 `notification-whatsapp`, `push-notification`, `send-push`, `send-sms`, `send-whatsapp`). O guard
 congela as cascas no baseline e reprova casca nova ou casca publicada.
