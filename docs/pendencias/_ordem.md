@@ -70,6 +70,15 @@ Os 6 jobs `pg_cron` chamam **exatamente 4 edges**, todas publicadas e respondend
     a sincronização de cadastros mestres roda por outro caminho, então a falta dela não quebra tela — é dívida,
     não bloqueio. Ver `docs/qa/09` F699.
 
+### Revisao 12/12/2026 - as tres auditorias de `idx` estao em boa parte obsoletas
+
+As auditorias `AUDITORIA-idx632-642.md`, `AUDITORIA-idx698-709.md` e `AUDITORIA-idx783-793.md` foram
+relidas item por item no HEAD `4d199d74` e agora trazem o veredito com `arquivo:linha` no fim de cada
+arquivo. Resumo: **14 resolvidos, 6 obsoletos** (o arquivo citado saiu do repo), **2 parciais**,
+**4 vivos**, **1 mitigado** (INV#270 - a cotacao simulada passou a ser avisada na tela),
+**1 decisao do dono** (dominio oficial) e **2 nao reverificados** (INV#266 `.single()` e F402). Os vivos que restam sao perf/arquitetura (F244, F247, F394, F403) ou decisao do dono — nao ha bug
+de negocio aberto nessas tres listas.
+
 ## Regras herdadas (repo)
 
 - Migration aditiva somente. Nunca DROP/TRUNCATE massa em dados existentes. Toda mudança em branch própria claude/<tipo>-<slug>-<AAMMDD-HHMM> com PR. Regra 8 (workflows/infra) exige aprovação do dono para merge.
