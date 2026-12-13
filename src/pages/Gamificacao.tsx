@@ -8,6 +8,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
 import { useGamificacao } from "@/hooks/useGamificacao";
 import { useConquistas } from "@/hooks/useConquistas";
+import type { ConquistaCompleta } from "@/hooks/useConquistas";
+import {
+  ConquistaCelebracao,
+  requestNotificationPermission,
+  useConquistaNotificacoes,
+} from "@/components/gamificacao/ConquistaNotificacoes";
 import { useDesafiosDiarios } from "@/hooks/useDesafiosDiarios";
 import { useStreaks } from "@/hooks/useStreaks";
 import { XPBar } from "@/components/gamificacao/XPBar";
@@ -17,7 +23,8 @@ import { StreakResumo } from "@/components/gamificacao/StreakSystem";
 import { GamificacaoLoja } from "@/components/gamificacao/GamificacaoLoja";
 import { PlacarLideres } from "@/components/gamificacao/PlacarLideres";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Trophy, Star, Flame, Target, Zap, Medal, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Trophy, Star, Flame, Target, Zap, Medal, Loader2, Bell, BellRing } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ErrorState } from "@/components/common/AsyncStates";
 
@@ -51,6 +58,26 @@ export default function GamificacaoPage() {
     refetch: refetchStreaks,
   } = useStreaks();
   const [tab, setTab] = useState("visao-geral");
+
+  // F381: o aviso de conquista nova existia em
+  // src/components/gamificacao/ConquistaNotificacoes.tsx e nenhuma tela o
+  // importava: desbloquear conquista nao avisava ninguem, so aparecia na lista.
+  const [celebracao, setCelebracao] = useState<ConquistaCompleta | null>(null);
+  // Push so depois de gesto do usuario: o hook pede permissao na montagem
+  // (ConquistaNotificacoes.tsx:106-110) e prompt sem clique e bloqueado/penalizado
+  // pelos navegadores.
+  const [pushAtivo, setPushAtivo] = useState(
+    typeof Notification !== "undefined" && Notification.permission === "granted"
+  );
+
+  useConquistaNotificacoes(conquistas, {
+    showBrowserNotification: pushAtivo,
+    onNewAchievement: setCelebracao,
+  });
+
+  const ativarPush = async () => {
+    setPushAtivo(await requestNotificationPermission());
+  };
 
   const loading = loadingGamificacao || loadingConquistas || loadingDesafios || loadingStreaks;
 
@@ -122,6 +149,21 @@ export default function GamificacaoPage() {
                     <h2 className="text-2xl font-bold">Nível {perfil?.nivel || 1}</h2>
                     <p className="text-muted-foreground">{perfil?.xp_total || 0} XP Total</p>
                   </div>
+                  <Button
+                    type="button"
+                    variant={pushAtivo ? "secondary" : "outline"}
+                    size="sm"
+                    className="ml-auto"
+                    disabled={pushAtivo}
+                    onClick={ativarPush}
+                  >
+                    {pushAtivo ? (
+                      <BellRing className="mr-2 h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Bell className="mr-2 h-4 w-4" aria-hidden="true" />
+                    )}
+                    {pushAtivo ? "Avisos ativados" : "Avisar no navegador"}
+                  </Button>
                 </div>
                 <XPBar
                   xp={perfil?.xp_total || 0}
@@ -241,6 +283,10 @@ export default function GamificacaoPage() {
           </Tabs>
         </div>
       </PageTransition>
+
+      {celebracao && (
+        <ConquistaCelebracao conquista={celebracao} onClose={() => setCelebracao(null)} />
+      )}
     </AppLayout>
   );
 }
