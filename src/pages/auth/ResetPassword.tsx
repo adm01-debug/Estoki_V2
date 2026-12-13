@@ -6,6 +6,8 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { Box, Lock, Loader2 } from "lucide-react";
 import { BrandingContent } from "@/components/auth/BrandingContent";
+import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
+import { senhaAtendeRegras } from "@/components/auth/passwordRules";
 import { supabase } from "@/integrations/supabase/client";
 
 const ResetPasswordPage = () => {
@@ -14,8 +16,20 @@ const ResetPasswordPage = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // F380: a tela aceitava qualquer senha. O medidor existia em
+  // src/components/auth/PasswordStrengthMeter.tsx e nenhuma tela o importava.
+  const senhaOk = senhaAtendeRegras(password);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!senhaOk) {
+      toast({
+        title: "Senha fraca",
+        description: "Atenda aos 5 requisitos listados abaixo do campo",
+        variant: "destructive",
+      });
+      return;
+    }
     if (password !== confirmPassword) {
       toast({ title: "Erro", description: "As senhas não coincidem", variant: "destructive" });
       return;
@@ -60,7 +74,11 @@ const ResetPasswordPage = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="border-sidebar-border bg-sidebar-accent/60"
+                aria-describedby="password-forca"
               />
+              <div id="password-forca">
+                <PasswordStrengthMeter password={password} />
+              </div>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="confirm" className="text-sm font-medium text-sidebar-foreground/70">
@@ -77,7 +95,7 @@ const ResetPasswordPage = () => {
             <Button
               type="submit"
               className="h-11 w-full bg-primary font-semibold text-primary-foreground shadow-glow"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !senhaOk || password !== confirmPassword}
             >
               {isSubmitting ? (
                 <>
