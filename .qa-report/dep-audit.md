@@ -1,7 +1,7 @@
 # Auditoria de Dependências
 
 - Pacotes analisados: **1065**
-- Escopo: **produção + dev** · nível de bloqueio: **high**
+- Escopo: **produção** · nível de bloqueio: **moderate**
 - Achados: info=0 · low=0 · moderate=1 · high=1 · critical=0
 - Bloqueantes: **0** · aceitos em allowlist: **2**
 
