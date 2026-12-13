@@ -1090,6 +1090,26 @@
     "acoesLote": "Ações do lote",
     "liberarQuarentena": "Liberar da quarentena",
     "bloquearQuarentena": "Bloquear / Quarentena",
+    "trilha": {
+      "titulo": "Lot history",
+      "descricao": "Everything logged against this lot: integration movements and quantity adjustments made in the app.",
+      "carregando": "Loading history...",
+      "erro": "Could not load the history: {{mensagem}}",
+      "vazia": "No movement recorded for this lot.",
+      "quantidade": "{{count}} units",
+      "acao": "View lot history",
+      "tipo": {
+        "entrada": "Inbound",
+        "saida": "Outbound",
+        "entrada_estoque": "Stock inbound",
+        "saida_estoque": "Stock outbound",
+        "transfer": "Location transfer",
+        "consume": "Consumption",
+        "ajuste": "Adjustment",
+        "devolucao": "Return",
+        "perda": "Loss"
+      }
+    },
     "confirmarQuarentenaTitulo": "Enviar lote para quarentena?",
     "confirmarQuarentenaTexto": "O lote fica bloqueado para separação e expedição até ser liberado. O saldo não é alterado.",
     "enviarQuarentena": "Enviar para quarentena",

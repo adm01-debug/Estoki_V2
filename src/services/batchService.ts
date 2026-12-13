@@ -27,6 +27,18 @@ export interface Batch {
   status: BatchStatus;
 }
 
+/**
+ * Um lancamento do livro de conferencia do lote. `movement_type` e texto livre no banco;
+ * a UI traduz o que conhece e mostra o cru no resto.
+ */
+export interface LoteMovimento {
+  id: string;
+  tipo: string;
+  quantidade: number | null;
+  destino: string | null;
+  criadoEm: string;
+}
+
 /** Lote zerado = consumido, nao cancelado: `cancelado` no resto do sistema
  * significa recebimento abortado (F398). */
 function statusPersistido(qtde: number): StatusRecebimento {
@@ -79,10 +91,11 @@ export const batchService = {
     return toBatch(data as Lote);
   },
 
-  async updateQuantity(id: string, delta: number): Promise<void> {
+  async updateQuantity(id: string, delta: number): Promise<boolean> {
     // F401: leitura-modificacao-escrita em 3 round-trips perde baixa quando dois
     // operadores mexem no mesmo lote. `lotes.version` + gatilho `increment_version`
     // fazem a trava otimista: quem chegar com a versao velha nao altera nada.
+    // Devolve true quando o ajuste foi gravado e a diferenca entrou em stock_movements.
     for (let tentativa = 0; tentativa < TENTATIVAS_CONFLITO; tentativa++) {
       const { data: batchData, error: erroLeitura } = await supabase
         .from("lotes")
@@ -103,13 +116,87 @@ export const batchService = {
         .update({ quantidade_atual: newQty, status: statusPersistido(newQty) } as LoteUpdate)
         .eq("id", id)
         .eq("version", batchData.version)
-        .select("id");
+        .select("id, produto_id, numero_lote");
 
       if (error) throw error;
-      if (afetadas && afetadas.length > 0) return;
+      if (afetadas && afetadas.length > 0) {
+        await batchService.registrarMovimento(afetadas[0], delta);
+        return true;
+      }
       // zero linhas = outra operacao gravou no meio; rele e reaplica
     }
 
     throw new Error("Conflito ao atualizar o lote: tente novamente");
+  },
+
+  /**
+   * Registra a diferenca aplicada ao lote em `stock_movements`, com a origem
+   * `lotes.ajuste/<id>` que `getTrilha` le. Falha aqui nao desfaz o ajuste ja
+   * gravado: avisa no console e devolve false.
+   */
+  async registrarMovimento(
+    lote: { id: string; produto_id: string; numero_lote: string },
+    delta: number
+  ): Promise<boolean> {
+    if (delta === 0) return true;
+    const { error } = await supabase.from("stock_movements").insert({
+      type: delta > 0 ? "entrada" : "saida",
+      product_id: lote.produto_id,
+      quantity: Math.abs(delta),
+      from_location: `lotes.ajuste/${lote.id}`,
+      to_location: `lote ${lote.numero_lote}`,
+    });
+    if (error) {
+      console.error("[batchService] falha ao registrar movimento do lote:", error.message);
+      return false;
+    }
+    return true;
+  },
+
+  /**
+   * Trilha do lote: o que ja esta gravado em `lot_movements` (escrito pela edge
+   * `lot-tracking`, pelo numero do lote) MAIS as movimentacoes que o app registra
+   * para aposentar o lote (`lotes.ajuste` em `stock_movements`, pelo id).
+   */
+  async getTrilha(numeroLote: string, loteId?: string): Promise<LoteMovimento[]> {
+    const trilha: LoteMovimento[] = [];
+
+    const { data: externos, error: erroExternos } = await supabase
+      .from("lot_movements")
+      .select("id, movement_type, quantity, to_location, created_at")
+      .eq("lot_number", numeroLote)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (erroExternos) throw erroExternos;
+    for (const m of externos ?? []) {
+      trilha.push({
+        id: m.id,
+        tipo: m.movement_type,
+        quantidade: m.quantity ?? null,
+        destino: m.to_location ?? null,
+        criadoEm: m.created_at ?? "",
+      });
+    }
+
+    if (loteId) {
+      const { data: proprios, error: erroProprios } = await supabase
+        .from("stock_movements")
+        .select("id, type, quantity, to_location, created_at")
+        .eq("from_location", `lotes.ajuste/${loteId}`)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (erroProprios) throw erroProprios;
+      for (const m of proprios ?? []) {
+        trilha.push({
+          id: m.id,
+          tipo: m.type,
+          quantidade: m.quantity ?? null,
+          destino: m.to_location ?? null,
+          criadoEm: m.created_at ?? "",
+        });
+      }
+    }
+
+    return trilha.sort((a, b) => (a.criadoEm < b.criadoEm ? 1 : -1));
   },
 };

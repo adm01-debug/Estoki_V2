@@ -1090,6 +1090,26 @@
     "acoesLote": "Ações do lote",
     "liberarQuarentena": "Liberar da quarentena",
     "bloquearQuarentena": "Bloquear / Quarentena",
+    "trilha": {
+      "titulo": "Trilha do lote",
+      "descricao": "Tudo o que foi lançado contra este lote: movimentações da integração e ajustes de quantidade feitos no app.",
+      "carregando": "Carregando a trilha...",
+      "erro": "Não foi possível carregar a trilha: {{mensagem}}",
+      "vazia": "Nenhuma movimentação registrada para este lote.",
+      "quantidade": "{{count}} un.",
+      "acao": "Ver trilha do lote",
+      "tipo": {
+        "entrada": "Entrada",
+        "saida": "Saída",
+        "entrada_estoque": "Entrada em estoque",
+        "saida_estoque": "Saída de estoque",
+        "transfer": "Transferência de posição",
+        "consume": "Consumo",
+        "ajuste": "Ajuste",
+        "devolucao": "Devolução",
+        "perda": "Perda"
+      }
+    },
     "confirmarQuarentenaTitulo": "Enviar lote para quarentena?",
     "confirmarQuarentenaTexto": "O lote fica bloqueado para separação e expedição até ser liberado. O saldo não é alterado.",
     "enviarQuarentena": "Enviar para quarentena",

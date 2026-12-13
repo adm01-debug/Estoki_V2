@@ -52,6 +52,7 @@ import {
 } from "lucide-react";
 import { CopyButton } from "@/components/ui/copy-button";
 import { NovoLoteDialog } from "@/features/inventory/components/NovoLoteDialog";
+import { TrilhaLoteDialog } from "@/features/inventory/components/TrilhaLoteDialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -124,6 +125,7 @@ export default function LotesPage() {
   const { role } = useAuth();
   const podeAlterar = role === "admin" || role === "supervisor";
   const [confirmando, setConfirmando] = useState<{ lote: string; status: string } | null>(null);
+  const [verTrilha, setVerTrilha] = useState<{ id: string; numero_lote: string } | null>(null);
 
   // V056: a tela era somente leitura. Bloquear e quarentenar usam o enum
   // status_recebimento (que ja tem 'quarentena'); a RLS de lotes decide quem pode.
@@ -430,6 +432,14 @@ export default function LotesPage() {
                                 <DropdownMenuContent align="end">
                                   <DropdownMenuLabel>{t("lotes.acoesLote")}</DropdownMenuLabel>
                                   <DropdownMenuSeparator />
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      setVerTrilha({ id: lote.id, numero_lote: lote.numero_lote })
+                                    }
+                                  >
+                                    <Eye className="mr-2 h-4 w-4" />
+                                    {t("lotes.trilha.acao")}
+                                  </DropdownMenuItem>
                                   {lote.status === "quarentena" ? (
                                     <DropdownMenuItem
                                       onClick={() =>
@@ -464,6 +474,8 @@ export default function LotesPage() {
             )}
           </div>
         </div>
+
+        <TrilhaLoteDialog lote={verTrilha} onOpenChange={(v) => !v && setVerTrilha(null)} />
 
         <AlertDialog open={!!confirmando} onOpenChange={(v) => !v && setConfirmando(null)}>
           <AlertDialogContent>
