@@ -29,7 +29,7 @@ Evidencia coletada antes do merge:
 
 | PR | Pacote | Salto | Decisao |
 |---|---|---|---|
-| #1062 | `react-i18next` | 16.6.6 -> 18.0.3 | nao avancar agora: 1465 ocorrencias em 211 arquivos, sem aviso de seguranca; exige PR propria de migracao com codemod |
+| #1062 | `react-i18next` | 16.6.6 -> 18.0.3 | **resolvida**: entregue pela #1084 (`cfe5a2a1a`), que aplicou o bump sobre a `main` atual com apenas `package.json` e lockfile. Verificado com `npm ci` real: typecheck limpo, build ok (33.93s), **213 arquivos / 1120 testes** verde, deploy de producao `success` as 07:28:34Z. PR do bot fechada como redundante |
 | #1066 | `@capacitor/cli` | 8.6.3 -> 9.1.1 | nao avancar agora: dependencia apenas de desenvolvimento, sem consumidor no repositorio (sem scripts `cap`/`android`/`ios`, sem pastas nativas) e o `capacitor.config.ts` aponta para o projeto Lovable antigo. Depende da decisao de negocio "o Estoki tera app movel?" |
 
 ## PRs do Dependabot ja incorporadas (fechadas sem merge, com prova por pacote)
