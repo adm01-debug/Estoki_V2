@@ -1,7 +1,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { validateInput } from "../_shared/schemas.ts";
+import {
+  ehEventoTratado,
+  StripeEventoV1Schema,
+  type StripeEventoV1,
+} from "../_shared/contracts/webhooks/stripe-webhook.v1.ts";
 import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
 import {
   assinaturaRecusada,
@@ -37,7 +42,11 @@ serve(async (req) => {
     );
     if (!assinatura.ok) return assinaturaRecusada(req, assinatura);
 
-    const v = validateInput(GenericPayloadSchema, assinatura.evento);
+    // Contrato v1 (`_shared/contracts/webhooks/stripe-webhook.v1.ts`): antes era
+    // `GenericPayloadSchema` (`z.record(z.unknown())`), que aceitava qualquer objeto e nao
+    // distinguia evento da Stripe de lixo. O `.strict()` fica no envelope do evento — o
+    // `data.object` continua livre porque e o recurso da Stripe e muda sem aviso.
+    const v = validateInput<StripeEventoV1>(StripeEventoV1Schema, assinatura.evento);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -60,6 +69,9 @@ serve(async (req) => {
         function: "stripe-webhook",
         timestamp: new Date().toISOString(),
         duplicate: registro.duplicado,
+        // E-036: tipo fora de `EVENTOS_TRATADOS` e aceito com 200 e marcado `ignored`, nao com
+        // 4xx — a Stripe retenta 4xx por dias um evento que a gente so quer ignorar.
+        ignored: !ehEventoTratado(v.data.type),
         ...v.data,
       }),
       { headers },
