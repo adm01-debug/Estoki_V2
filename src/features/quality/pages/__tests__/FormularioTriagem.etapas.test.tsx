@@ -50,6 +50,13 @@ const { triagens, retornoTimer, retornoFotos } = vi.hoisted(() => {
 
 const updateTriagem = { mutateAsync: vi.fn() };
 
+// O crédito de XP não pode mais sair do browser: `adicionar_xp` tem o EXECUTE revogado
+// de `authenticated`, então a tela chama a edge `grant-xp` (service role).
+const { invokeFnXp } = vi.hoisted(() => ({
+  invokeFnXp: vi.fn(async () => ({ bonus: { quantidade: 50 } })),
+}));
+vi.mock("@/lib/edge/invoke", () => ({ invokeFn: invokeFnXp }));
+
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ user: { id: "user-teste" }, role: "operador" }),
 }));
@@ -204,6 +211,14 @@ describe("FormularioTriagem — etapa na URL e rascunho", () => {
         ]),
       })
     );
+
+    await vi.waitFor(() => {
+      expect(invokeFnXp).toHaveBeenCalledWith("grant-xp", {
+        tipo: "triagem_aprovada",
+        referencia_id: "triagem-1",
+      });
+    });
+
     retornoFotos.requisitosAtendidos = false;
   });
 

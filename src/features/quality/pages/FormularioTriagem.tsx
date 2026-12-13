@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { invokeFn } from "@/lib/edge/invoke";
+import { logger } from "@/utils/logger";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTriagens } from "../hooks/useTriagens";
 import { useTriagemTimer } from "@/hooks/useTriagemTimer";
@@ -434,18 +436,14 @@ export default function FormularioTriagem() {
           icon: <Trophy className="h-4 w-4 text-warning" />,
         });
         if (user) {
-          supabase
-            .rpc("adicionar_xp", {
-              p_user_id: user.id,
-              p_quantidade: 50,
-              p_tipo: "triagem_aprovada",
-              p_descricao: "Triagem aprovada",
-              p_referencia_id: id ?? undefined,
-            })
-            .then(({ data, error }) => {
-              if (error || !data) return;
-              setXpGanho(50);
-            });
+          // O EXECUTE de `adicionar_xp` é revogado de anon/authenticated (hardening),
+          // então o crédito passa por edge function com service role.
+          invokeFn<{ tipo: string; referencia_id?: string }, { bonus: { quantidade: number } }>(
+            "grant-xp",
+            { tipo: "triagem_aprovada", referencia_id: id ?? undefined }
+          )
+            .then((resposta) => setXpGanho(resposta?.bonus?.quantidade ?? 0))
+            .catch((erroXp) => logger.warn("Falha ao creditar XP da triagem", erroXp));
         }
         // U-137: com fila, quem decide o destino e o operador (botao "Proximo item"); sem fila,
         // volta sozinho — e com `replace`, para o Voltar nao reabrir o laudo ja finalizado (U-008).
