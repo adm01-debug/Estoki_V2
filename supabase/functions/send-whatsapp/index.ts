@@ -1,33 +1,27 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
-import { erroInterno, semValidacao } from "../_shared/envelope.ts";
+import { erroInterno, naoImplementado, semValidacao } from "../_shared/envelope.ts";
+
+/**
+ * Antes devolvia `success: true` com o proprio payload (eco generico): o front dava a mensagem por enviada e nada saia. Um envio que nao aconteceu precisa falhar, nao confirmar.
+ */
+const FALTA =
+  "integrar API do WhatsApp (ex.: Meta Cloud API/Evolution) com token e numero remetente";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const semSessao = await exigirSessao(req);
   if (semSessao) return semSessao;
-  const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
+
   try {
-    const raw = await req.json().catch(() => ({}));
-    const v = validateInput(GenericPayloadSchema, raw);
+    const v = validateInput(GenericPayloadSchema, await req.json().catch(() => ({})));
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
-    return new Response(
-      JSON.stringify({
-        success: true,
-        function: "send-whatsapp",
-        timestamp: new Date().toISOString(),
-        ...v.data,
-      }),
-      { headers },
-    );
+
+    return naoImplementado(req, "Envio de WhatsApp indisponivel: sem API integrada.", FALTA);
   } catch (error) {
     return erroInterno(req, error, "send-whatsapp");
   }

@@ -2,13 +2,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import {
-  CODIGOS,
-  corpoValidado,
-  erro,
-  erroInterno,
-  metodoNaoPermitido,
-} from "../_shared/envelope.ts";
+import { corpoValidado, erroInterno, naoImplementado } from "../_shared/envelope.ts";
 
 const SendEmailSchema = z.object({
   to: z.union([z.string().email(), z.array(z.string().email()).min(1)]),
@@ -17,11 +11,13 @@ const SendEmailSchema = z.object({
   template: z.string().max(100).optional(),
 });
 
-const jsonResponse = (body: unknown, status = 200, request?: Request) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { ...getCorsHeaders(request), "Content-Type": "application/json" },
-  });
+/**
+ * Antes so escrevia no log e respondia `{ success: true, message: "Email queued" }`. Nada era
+ * enfileirado nem enviado: o usuario lia "em fila" e o email nunca saia. As rotas que enviam de
+ * verdade sao `notification-email` e `send-email-alert` (Resend, RESEND_API_KEY).
+ */
+const FALTA =
+  "integrar provedor de email transacional (Resend ja usado por notification-email/send-email-alert)";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -31,23 +27,16 @@ Deno.serve(async (req) => {
   const semSessao = await exigirSessao(req);
   if (semSessao) return semSessao;
 
-  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
-
   try {
     const parsed = await corpoValidado(req, SendEmailSchema);
     if (!parsed.ok) return parsed.resposta;
 
-    const { to, subject } = parsed.data;
-
-    console.log(
-      `Email queued → to: ${Array.isArray(to) ? to.join(", ") : to}, subject: ${subject}`,
+    return naoImplementado(
+      req,
+      "Envio de email indisponivel: esta rota nao tem provedor integrado.",
+      FALTA,
     );
-
-    return jsonResponse({ success: true, message: "Email queued" }, 200, req);
   } catch (error) {
     return erroInterno(req, error, "send-email");
   }
 });
-
-// Reexportado para quem já importava o código de erro desta função.
-export { CODIGOS, erro };
