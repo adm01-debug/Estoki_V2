@@ -1,44 +1,52 @@
-## Fila (19/12, relógio UTC)
+# Fila de merge — resultado (19/12, relogio UTC)
 
-As DDL abaixo **nao sao mergeaveis por mim** (regra 8): todas ja estao aplicadas em
-producao e o que falta e o registro no repo. Ordem sugerida de merge — cada uma e
-independente das outras, mas a #1015 e a #1018 mexem no mesmo arquivo de baseline.
+Estado final do que esta pasta registrou quando a fila foi montada. **9 das 15 PRs abertas entraram na
+`main`; 6 continuam abertas e dependem do dono** (Regra 8: DDL e workflows).
 
-| Ordem | PR | O que resolve | Por que nessa posicao |
-|---|---|---|---|
-| 1 | #1029 | 3 erros de typecheck em `src/plugins/host/` | Sem ela **toda** PR fica vermelha em `Validate Codebase`, menos as de docs |
-| 2 | #1025 | 8 alertas de code scanning fora do SLA | Depende da #1029 para o job ficar verde |
-| 3 | #1026 | 5 alertas `actions/missing-workflow-permissions` | Regra 8 (`.github/workflows/**`); fecha o Branch Hygiene |
-| 4 | #1017 | allowlist de edges nao publicadas | Nao e DDL; depende da #1029 |
-| 5 | #1024 | F197 — previsao de demanda | Nao e DDL; depende da #1029 |
-| 6 | #1016 | contratos de webhook | Nao e DDL; depende da #1029 |
-| 7 | #1015 | baseline com `webhook_events` + 39 versoes no ledger | **DDL** — aplicar antes da #1018 (mesmo arquivo) |
-| 8 | #1018 | `public.products` sai do baseline | **DDL** — rebase sobre a #1015 se ela entrar antes |
-| 9 | #1019 | indices/FKs de producao sem historico | **DDL** |
-| 10 | #1003 | anon sem TRUNCATE e sem escrita no default ACL | **DDL** — ja aplicado em producao |
-| 11 | #1006 | isolamento de tenant nos cadastros mestre | **DDL** — ja aplicado em producao |
-| 12 | #1028 | `vercel.json` da branch `contexto` | Conteudo gerado; pode entrar a qualquer momento |
+## Entrou na `main` (squash, 02:00 UTC)
 
-## O que foi recuperado nesta rodada
+| PR | Commit | O que mudou |
+|---|---|---|
+| #1029 | `7440b94da` | 3 erros de typecheck em `src/plugins/host/` — era o que deixava **toda** PR vermelha |
+| #1031 | `cdc13d8a2` | `abc-analysis` parava de devolver 500 (colunas de preco inexistentes) |
+| #1025 | `00711656c` | 8 alertas de code scanning fora do SLA (W83) |
+| #1028 | `782cc2aa8` | `vercel.json` restaurado na branch `contexto` |
+| #1017 | `b51ee4933` | allowlist de edges "nao publicadas" zerada |
+| #1024 | `ae5fca850` | F197 — previsao de demanda por consumo real |
+| #1016 | `35befdf93` | registry de contratos de webhook versionado + ADRs |
+| #1030 | `dbd74eeea` | esta fila |
+| #1032 | `3b54f2b29` | baseline de strings PT/i18n recongelado (de outra sessao) |
 
-- **#1022 → #1025**, **#1023 → #1026**: pararam 6 dias. A #1022 foi reaplicada sobre a `main`
-  atual (typecheck sem erro novo, lint/prettier/vitest limpos); a #1023 foi reaplicada e passou
-  pelo `actionlint` (exit 0) com a auditoria do `GITHUB_TOKEN` refeita job a job.
-- **branch `contexto` → #1028**: o `vercel.json` dela tinha encolhido para
-  `{"ignoreCommand":"exit 0"}`, perdendo `framework`, `buildCommand`, `outputDirectory` e os 5
-  cabecalhos de seguranca. Restaurado da `main`; o commit antigo esta na tag
-  `arquivo/20261219-1800/contexto-4025de0e5` e a branch remota antiga foi apagada **depois** de
-  entrar na PR.
-- **#1021 → #1029**: a #1021 tinha sido fechada com um comentario dizendo que o merge em `6f2da47`
-  existia — **ele nao existe** (`git rev-parse 6f2da47` = bad revision, `git merge-base
-  --is-ancestor 45a833e9f origin/main` = falso). O conteudo foi reaplicado em branch nova.
-- **#1020 → #1021 → #1029**: mesma cadeia, cada elo fechado so depois de a tag confirmar a
-  preservacao do commit.
+Verificacao da `main` resultante (`35befdf93`): `tsc -p tsconfig.app.json` e `-p tsconfig.node.json`
+**0 erros**; `vitest run` **1099 testes passando**; `vite build` **OK**.
 
-## Nao perdido, mas fora do escopo
+## Continua aberta — depende do dono
 
-- Feature push (`send-push`, `push-notification`, `notification-push`): `push_subscriptions` nao
-  existe em producao nem em migration; as 3 edges devolvem `naoImplementado` de forma honesta.
-  Precisaria do par VAPID — feature nova, nao trabalho parcial.
-- 9 edges `auth-login/register/...`: nao existem no repositorio; so `auth-session-list` e
-  `auth-session-revoke` estao publicadas (401 com `Sessao obrigatoria`, vivas e guardadas).
+| PR | Escopo | Por que nao mergeei |
+|---|---|---|
+| #1003 | `anon` sem TRUNCATE + `pg_default_acl` | **DDL** (Regra 8) — ja aplicado em producao, falta o registro no repo |
+| #1006 | isolamento de tenant nas duas tabelas de cadastro mestre | **DDL** (Regra 8) — ja aplicado em producao |
+| #1015 | baseline com `webhook_events` + 39 versoes no ledger | **DDL** (Regra 8) |
+| #1018 | `public.products` sai do baseline | **DDL** (Regra 8) — mexe no mesmo arquivo da #1015 |
+| #1019 | indices/FKs de producao sem historico no repo | **DDL** (Regra 8) |
+| #1026 | `permissions: contents: read` nos 3 workflows | **Regra 8** (`.github/workflows/**`) |
+| #1033 | `contexto.yml` para de destruir o `vercel.json` da branch gerada | **Regra 8** |
+
+## Recuperacoes registradas nesta rodada
+
+Cada PR fechada teve o commit original preservado em tag `arquivo/<data>/<branch>` antes da exclusao:
+
+- **#1022 → #1025** (tag `arquivo/20261219-1700/fix-sla-code-scanning-261213-0145`)
+- **#1023 → #1026** (tag `arquivo/20261219-1740/ci-permissions-github-token-261213-0205`)
+- **#1027 → #1031** (tag `arquivo/20261219-1900/fix-abc-analysis-sem-preco-261213-0215`, arquivo identico
+  byte a byte — sha256 `332818c51bfa1472…`)
+- **branch `contexto` → #1028** (tag `arquivo/20261219-1800/contexto-4025de0e5`)
+- **#1021/#1020**: o SHA `6f2da47` usado antes nos corpos das PRs **nao existe**; o conteudo do typecheck
+  entrou de fato na #1029.
+
+## Divida conhecida, sem acao nesta rodada
+
+- `supabase/functions/tests/abc-analysis_test.ts`, `simulation_test.ts` e `webhook-handler_test.ts` sao
+  testes de integracao contra `localhost:54321` e **nao sao executados pela CI** (`qa.yml` roda so
+  `_shared/` e `contract*.ts`). Estao obsoletos: `abc-analysis_test.ts` afirma `data.summary`/`data.analysis`,
+  campos que o payload nunca teve. Decidir entre consertar ou remover e do dono.
