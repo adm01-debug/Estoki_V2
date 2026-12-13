@@ -16,13 +16,14 @@ const ESTE_ARQUIVO = "funcoes-edge-sem-chamador.test.ts";
 /** Chamadas do app para funcao que o inventario mediu como nunca publicada. Sao defeito vivo:
  *  o botao existe, o endpoint responde 404. Ficam listadas para a guarda nao acusar o mesmo
  *  problema todo dia — e porque consertar exige publicar a funcao (ou trocar o botao), decisao
- *  que depende de liberar slot no plano Supabase. */
-const APP_CHAMA_NAO_PUBLICADA = [
-  // src/pages/admin/UsersPage.tsx:206 — botao "convidar usuario" cai em 404
-  "admin-convidar-usuario",
-  // src/pages/Ondas.tsx — otimizacao de onda cai em 404
-  "wave-optimize",
-];
+ *  que depende de liberar slot no plano Supabase.
+ *
+ *  Vazia desde 19/12/2026: as duas entradas anteriores eram isencao morta. Medido em producao,
+ *  `POST /functions/v1/admin-convidar-usuario` e `/wave-optimize` respondem **401** (funcao
+ *  publicada recusando sessao), nao 404 — as duas foram implantadas e o inventario as classifica
+ *  como `mantem`. Isencao que nao corresponde a `nao-publicada` nunca falha, entao mascara a
+ *  proxima regressao em vez de sinalizar. Um item so entra aqui com o 404 medido. */
+const APP_CHAMA_NAO_PUBLICADA: string[] = [];
 
 type Decisao = "mantem" | "publica-por-design" | "nao-publicada" | "removido" | string;
 
