@@ -32,7 +32,7 @@ serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const lovableApiKey = Deno.env.get("LOVABLE_API_KEY")!;
+    const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const __raw = await req.json().catch(() => ({}));
@@ -131,10 +131,31 @@ serve(async (req) => {
       resumo: "Previsão heurística baseada em histórico e curva ABC (IA indisponível).",
     });
 
+    // Sem a credencial a chamada ia com `Bearer undefined` e voltava 401: um request externo por nada
+    // para cair no mesmo fallback. Responde o fallback heuristico direto, dizendo o motivo real.
+    if (!lovableApiKey) {
+      const fb = heuristicFallback();
+      return new Response(
+        JSON.stringify({
+          success: true,
+          fallback: true,
+          motivo_fallback: "LOVABLE_API_KEY ausente",
+          previsoes: fb.previsoes,
+          resumo: fb.resumo,
+          periodo: { inicio: dataInicio.toISOString(), fim: new Date().toISOString() },
+        }),
+        { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
+      );
+    }
+
     // Chamar Lovable AI para análise
     const aiResponse = await fetchExterno("https://ai.gateway.lovable.dev/v1/chat/completions", {
       servico: "openai",
       timeoutMs: 15000,
+      // O default do helper lanca ErroExterno em qualquer status != 2xx, o que tornava o bloco
+      // `if (!aiResponse.ok)` abaixo inalcancavel e mandava 403/429 para o catch (500). Aqui o
+      // fallback heuristico ja escrito depende desse bloco rodar.
+      falharEmErroHttp: false,
       method: "POST",
       headers: {
         Authorization: `Bearer ${lovableApiKey}`,

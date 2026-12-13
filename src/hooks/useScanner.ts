@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { aiInvoke } from "@/lib/ai-invoke";
+import { invokeFn } from "@/lib/edge/invoke";
 
 export interface ScanResult {
   id: string;
@@ -26,6 +26,18 @@ export interface OCRResult {
     lote?: string;
     quantidade?: number;
     produto?: string;
+  };
+}
+
+/** Resposta crua da edge `scanner-ocr` (spread do JSON pedido em `_shared/prompts.ts`). */
+interface ScannerOCRResponse {
+  success?: boolean;
+  textos_extraidos?: string[];
+  confianca?: number;
+  dados_estruturados?: {
+    numero_documento?: string;
+    codigos?: string[];
+    itens?: Array<{ descricao?: string; quantidade?: number }>;
   };
 }
 
@@ -175,31 +187,33 @@ export function useScanner(): UseScannerReturn {
     setError(null);
 
     try {
-      const {
-        data,
-        error: fnError,
-        circuitOpen,
-      } = await aiInvoke<any>("scanner-ocr", {
-        image: imageBase64,
-        extractData: true,
-      });
+      // A edge le `req.formData()`: mandar JSON nunca funcionou (o handler caia no ramo de erro de
+      // multipart). Tambem nao passa pelo `aiInvoke` porque ele so envia JSON + circuit breaker --
+      // mesma forma de chamada do componente ScannerOCR, que e o caminho vivo hoje.
+      const payload = imageBase64.replace(/^data:[^;]+;base64,/, "");
+      const bytes = Uint8Array.from(atob(payload), (char) => char.charCodeAt(0));
+      const formData = new FormData();
+      formData.append("image", new Blob([bytes], { type: "image/jpeg" }), "captura.jpg");
 
-      if (fnError) {
-        throw new Error(
-          circuitOpen
-            ? "OCR temporariamente indisponível (circuito aberto). Tente novamente em instantes."
-            : fnError.message || "Erro ao processar OCR"
-        );
-      }
+      const data = await invokeFn<FormData, ScannerOCRResponse>("scanner-ocr", formData);
 
       if (!data) {
         throw new Error("Nenhum resultado do OCR");
       }
 
+      // Contrato real da edge (_shared/prompts.ts SCANNER_OCR_PROMPT): o que o hook chamava de
+      // `text`/`confidence`/`extractedData` chega como `textos_extraidos`/`confianca`/`dados_estruturados`.
+      const estruturado = data.dados_estruturados ?? {};
+      const itens = estruturado.itens ?? [];
       const result: OCRResult = {
-        text: data.text || "",
-        confidence: data.confidence || 0,
-        extractedData: data.extractedData || {},
+        text: (data.textos_extraidos ?? []).join("\n"),
+        confidence: data.confianca ?? 0,
+        extractedData: {
+          pedido: estruturado.numero_documento,
+          lote: estruturado.codigos?.[0],
+          quantidade: itens.reduce((soma, item) => soma + (item.quantidade ?? 0), 0) || undefined,
+          produto: itens[0]?.descricao,
+        },
       };
 
       setOcrResult(result);

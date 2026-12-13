@@ -3,7 +3,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { AiAssistantSchema } from "../_shared/schemas.ts";
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
-import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
+import { corpoValidado, erroInterno, erro, CODIGOS } from "../_shared/envelope.ts";
 import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
 
 serve(async (req) => {
@@ -32,7 +32,12 @@ serve(async (req) => {
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
 
     if (!apiKey) {
-      throw new Error("LOVABLE_API_KEY not configured");
+      // O secret nao existe no projeto (medido em 13/12/2026: 12 secrets, nenhum de IA). Antes isto
+      // virava `erroInterno` 500 com "INTERNAL_ERROR", que a UI mostra como falha generica; 503 +
+      // DEPENDENCY_ERROR diz o que falta e o front repassa a mensagem ao usuario.
+      return erro(req, 503, CODIGOS.DEPENDENCY_ERROR, "Assistente indisponivel: credencial de IA nao configurada", {
+        falta: "LOVABLE_API_KEY",
+      });
     }
 
     const systemPrompt = `Você é o Assistente IA do ESTOKI WMS - um sistema de gestão de armazém.
