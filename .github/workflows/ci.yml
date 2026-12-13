@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [main, master, develop]
 
+# Least privilege para o GITHUB_TOKEN (CodeQL actions/missing-workflow-permissions).
+# Nenhum job deste arquivo usa o token para escrever; quem precisa de mais declara
+# no proprio job (ver `deploy_production` no cd.yml).
+permissions:
+  contents: read
+
 jobs:
   validate:
     name: Validate Codebase
