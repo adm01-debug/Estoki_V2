@@ -99,6 +99,19 @@ export const TriagemCharts = memo(function TriagemCharts({
   const aprovadasReal = items.filter((it) => it.resultado === "aprovado").length;
   const aprovacaoReal = totalReal > 0 ? Math.round((aprovadasReal / totalReal) * 100) : 0;
 
+  // Recomendação derivada dos números do próprio painel: a melhor taxa diária da semana
+  // (aprovadas / triagens do dia) e o ganho que a meta de aprovação ainda precisa.
+  const recomendacao = useMemo(() => {
+    const melhor = trendData.reduce<{ dia: string; taxa: number } | null>((acc, d) => {
+      if (d.volume === 0) return acc;
+      return !acc || d.performance > acc.taxa ? { dia: d.name, taxa: d.performance } : acc;
+    }, null);
+    const emAberto = items.filter((it) => !it.data_fim).length;
+    const reprovadas = items.filter((it) => it.resultado === "reprovado").length;
+    const diasComTriagem = trendData.filter((d) => d.volume > 0).length;
+    return { melhor, emAberto, reprovadas, diasComTriagem };
+  }, [items, trendData]);
+
   const statusData = useMemo(() => {
     const total = items.length || 1;
     const contagem: Record<string, number> = {};
@@ -370,9 +383,21 @@ export const TriagemCharts = memo(function TriagemCharts({
             </Badge>
             <h4 className="text-lg font-black tracking-tight">Otimize o Fluxo de Triagem</h4>
             <p className="max-w-lg text-xs leading-relaxed text-muted-foreground">
-              Baseado no histórico dos últimos 7 dias, fornecedores <strong>Platinum</strong>{" "}
-              apresentam conformidade de 99.2%. Recomendamos ativar o <strong>Fast-Track</strong>{" "}
-              para reduzir o Takt-Time médio em 15%.
+              {recomendacao.melhor ? (
+                <>
+                  Nos últimos 7 dias a aprovação geral foi de <strong>{aprovacaoReal}%</strong> em{" "}
+                  <strong>{totalReal}</strong> triagem
+                  {totalReal === 1 ? "" : "s"}, com o melhor dia em{" "}
+                  <strong>{recomendacao.melhor.taxa}%</strong> ({recomendacao.melhor.dia}).{" "}
+                </>
+              ) : (
+                <>Ainda não há triagem concluída nos últimos 7 dias. </>
+              )}
+              Há <strong>{recomendacao.emAberto}</strong> triagem
+              {recomendacao.emAberto === 1 ? "" : "s"} em aberto e{" "}
+              <strong>{recomendacao.reprovadas}</strong> reprovada
+              {recomendacao.reprovadas === 1 ? "" : "s"} no período — priorizar a fila em aberto é o
+              que mais eleva a aprovação.
             </p>
           </div>
           <Button
