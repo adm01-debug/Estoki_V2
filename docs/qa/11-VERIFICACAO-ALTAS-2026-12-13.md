@@ -7,8 +7,9 @@
 > Método: cada achado foi relido no código atual (`arquivo:linha` na coluna de evidência). O que não foi
 > relido nesta rodada está marcado como **NÃO VERIFICADO** — não é "resolvido" por omissão.
 >
-> Resultado: **56 resolvidos na `main`** (os 44 desta rodada mais os 11 que estavam em PR aberta/parcial e
-> foram mergeados ou medidos em 16/12/2026), **0 em PR aberta** e **1 parcial** (F197): soma 57. A F181 foi fechada em
+> Resultado: **57 resolvidos na `main`** (os 44 desta rodada mais os 11 que estavam em PR aberta/parcial e
+> foram mergeados ou medidos em 16/12/2026, mais a F197 em 19/12/2026 pela #1024), **0 em PR aberta** e
+> **0 parciais**: soma 57. A F181 foi fechada em
 > 18/12/2026 ao medir as 56 funções restantes contra `decisao-edges.json` — 52 delas não têm endpoint. Total: 58, o
 > número de Altas em `09`. Nenhum achado foi descartado e não sobrou nenhum **não verificado**: todas as 58
 > foram relidas no código.
@@ -64,10 +65,7 @@
 
 ## Parciais
 
-| ID   | O que já foi feito                                         | O que falta                                                       | Evidência                                                         |
-| ---- | ---------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
-| F181 | Caiu de ~90 para 56 funções com `GenericPayloadSchema`     | Schema tipado nas 56 restantes (custo alto, ganho só de contrato) | `grep -rl GenericPayloadSchema supabase/functions                 | wc -l` → 56 |
-| F197 | Previsão usa `giro_mensal` e a UI declara que é heurística | Modelo com sazonalidade real (requer histórico agregado)          | `src/features/analytics/pages/DemandForecastPage.tsx:107-110,200` |
+Nenhum. A F181 foi fechada em 18/12/2026 (#1004) e a F197 em 19/12/2026 (#1024).
 
 ## Mergeados em 16/12/2026 — o que estava em PR aberta agora está na `main`
 
@@ -104,7 +102,7 @@ Nenhum. A F091 (índice único em `alertas_historico`) era a última e foi merge
 1. Achado em **Resolvidos**: não reabra. Se o código piorar, é regressão nova, não reexecução da etapa.
 2. Achado **em PR aberta**: não há nenhum. Não reabra achado resolvido esperando aprovação — a F091 e a F249
    já estão na `main` e medidas em produção.
-3. Achado em **Parciais**: sobrou **um** (`F197`) e ele depende de histórico agregado que não existe: o banco
-   não tem tabela de consumo — os únicos registros de saída são `order_items`, e `giro_mensal` em `produtos`
-   é preenchido por integração/importação, não medido. `F181` foi fechada em 18/12/2026 (#1004) e `F224`
-   saiu por medição em produção.
+3. Achado em **Parciais**: hoje nenhum. A F197 saiu em 19/12/2026 (#1024) — a previsão passou a usar as
+   saídas reais de 60 dias de `rastreamento_historico`, a tendência saiu do mês do calendário e a edge
+   `previsao-demanda` foi alinhada (padrão 30 no lugar de 10). `F181` foi fechada em 18/12/2026 (#1004) e
+   `F224` saiu por medição em produção.
