@@ -2,204 +2,204 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9c08f0e037e6391341e6a60428a103889a9e3844",
+  "commit": "dce32b194fc20f3398462c44a7b08ed79959dbd8",
   "branch": "main",
-  "data_commit": "2026-12-12T19:04:32-03:00",
+  "data_commit": "2026-12-13T13:09:58-03:00",
   "remote": "https://github.com/adm01-debug/Estoki_V2",
   "ultimos_commits": [
    {
-    "sha": "9c08f0e",
-    "data": "2026-12-12",
-    "assunto": "fix(webauthn): payload tipado nas 4 funcoes de passkey (F181) (#1004)"
+    "sha": "dce32b1",
+    "data": "2026-12-13",
+    "assunto": "infra(migration): baseline com webhook_events e registra 39 versoes no ledger (#1015)"
    },
    {
-    "sha": "d7856f5",
-    "data": "2026-12-12",
-    "assunto": "chore(docs): mede as 45 branches de PRs fechados contra producao (#1002)"
+    "sha": "bf84cd1",
+    "data": "2026-12-13",
+    "assunto": "fix(docs): formata 17 e 18 no prettier e registra a limpeza dos agendamentos duplicados (#1089)"
    },
    {
-    "sha": "5dd438c",
-    "data": "2026-12-12",
-    "assunto": "fix(simulacao): cenario export-data envia o payload real da funcao (#1001)"
+    "sha": "d5fccb5",
+    "data": "2026-12-13",
+    "assunto": "docs(qa): registra o fechamento da #1066 e o motivo tecnico do capacitor (#1086)"
    },
    {
-    "sha": "b5d8cb2",
-    "data": "2026-12-12",
-    "assunto": "perf: indice cobre a ordenacao do mapa de ocupacao (F236) (#996)"
+    "sha": "2198d1f",
+    "data": "2026-12-13",
+    "assunto": "docs(qa): mede cron e edges em producao e corrige o registro do react-i18next (#1085)"
    },
    {
-    "sha": "63ae5ba",
-    "data": "2026-12-12",
-    "assunto": "chore(docs): fecha a medicao dos planos 190/200 e as altas F091, F224 e F249 (#1000)"
+    "sha": "cfe5a2a",
+    "data": "2026-12-13",
+    "assunto": "chore(deps): bump react-i18next de 16.5.8 para 18.0.3 (#1084)"
    },
    {
-    "sha": "025086f",
-    "data": "2026-12-12",
-    "assunto": "fix(alertas): ruptura so para produto controlado no WMS (#999)"
+    "sha": "8b1ea36",
+    "data": "2026-12-13",
+    "assunto": "docs(qa): registra estado dos alertas de dependencia e as decisoes dos bumps major (#1083)"
    },
    {
-    "sha": "9fdc2cf",
-    "data": "2026-12-12",
-    "assunto": "chore: registra a auditoria das 81 branches nao mergeadas (#998)"
+    "sha": "15f5fa1",
+    "data": "2026-12-13",
+    "assunto": "fix(deps): unzipper 0.12.5 fecha a falha alta de Zip Slip no exceljs (#1082)"
    },
    {
-    "sha": "afc5845",
-    "data": "2026-12-12",
-    "assunto": "feat: pede confirmacao antes de inativar produto (#997)"
+    "sha": "6e38d21",
+    "data": "2026-12-13",
+    "assunto": "fix(ia): 503 quando a credencial de IA nao existe e fallback do OCR ligado (#1081)"
    },
    {
-    "sha": "f9a4d45",
-    "data": "2026-12-12",
-    "assunto": "perf: mapa de ocupacao para de consultar com a aba em segundo plano (#995)"
+    "sha": "d7082c4",
+    "data": "2026-12-13",
+    "assunto": "docs(qa): remove pendencias 116 e 220 ja resolvidas e documenta LOVABLE_API_KEY ausente (#1080)"
    },
    {
-    "sha": "1e62840",
-    "data": "2026-12-12",
-    "assunto": "chore: tracker fecha a etapa 202 apos o baseline entrar no ledger (#994)"
+    "sha": "9b786f0",
+    "data": "2026-12-13",
+    "assunto": "docs(qa): audita as 58 PRs fechadas sem merge e prova zero perda (#1077)"
    },
    {
-    "sha": "8effe29",
-    "data": "2026-12-12",
-    "assunto": "fix: order_number de pedido de compra passa a ser unico por tenant (etapa 220) (#984)"
+    "sha": "95ca9c5",
+    "data": "2026-12-13",
+    "assunto": "chore(deps): bumps menores do Dependabot sem esperar o bot (#1078)"
    },
    {
-    "sha": "9b4e178",
-    "data": "2026-12-12",
-    "assunto": "infra: baseline do schema de producao (etapa 202) (#983)"
+    "sha": "ade523b",
+    "data": "2026-12-13",
+    "assunto": "docs(etapa300): decisao do dono e medicao de 13/12 (#1076)"
    },
    {
-    "sha": "374159c",
-    "data": "2026-12-12",
-    "assunto": "chore: regerar types.ts da producao apos as PRs 989-992 (#993)"
+    "sha": "4d96b3d",
+    "data": "2026-12-13",
+    "assunto": "docs(pendencias): fecha secao A e registra ACL de supabase_admin (#1073)"
    },
    {
-    "sha": "5eaf2a4",
-    "data": "2026-12-12",
-    "assunto": "fix: RPCs de estoque leem produtos e tabela demo products vai para o arquivo (#992)"
+    "sha": "c0e53e9",
+    "data": "2026-12-13",
+    "assunto": "docs(qa): auditoria das 127 branches sem perda (#1072)"
    },
    {
-    "sha": "a50bbe1",
-    "data": "2026-12-12",
-    "assunto": "feat: etapas 287 e 213 — leitores da demo products passam a usar produtos (#991)"
+    "sha": "d331089",
+    "data": "2026-12-13",
+    "assunto": "docs(edges): deploy exige --use-api e o workflow publica 26 slugs (#1071)"
    },
    {
-    "sha": "221cc05",
-    "data": "2026-12-12",
-    "assunto": "fix: FKs de inventory_lots e receiving_items apontam para produtos (#990)"
+    "sha": "529d8b6",
+    "data": "2026-12-13",
+    "assunto": "docs(backlog): item 13 fechado (#1070)"
    },
    {
-    "sha": "5f4c6b6",
-    "data": "2026-12-12",
-    "assunto": "fix: reorder_suggestions com FK para produtos e sem sugestao orfa (etapa 287) (#989)"
+    "sha": "d8966c3",
+    "data": "2026-12-13",
+    "assunto": "fix(seguranca): allowlist do glob e audit:deps:prod verde (#1068)"
    },
    {
-    "sha": "1e99bfe",
-    "data": "2026-12-12",
-    "assunto": "docs: registra a despublicacao das 9 auth-* em producao (etapa 066) (#988)"
+    "sha": "82dd2a4",
+    "data": "2026-12-13",
+    "assunto": "feat(previsao): backtest walk-forward e inventario de dados simulados (#1060)"
    },
    {
-    "sha": "155ea6e",
-    "data": "2026-12-12",
-    "assunto": "chore: remove 9 funcoes auth-* sem chamador (etapa 066) (#986)"
+    "sha": "3bd213f",
+    "data": "2026-12-13",
+    "assunto": "fix(gates): i18n hard-coded do TriagemCharts e rotas.json atualizado (#1069)"
    },
    {
-    "sha": "ac2d2a7",
-    "data": "2026-12-12",
-    "assunto": "chore: contrato OpenAPI sem as 9 auth-* mortas e contagem real no AGENTS.md (#987)"
+    "sha": "7289058",
+    "data": "2026-12-13",
+    "assunto": "fix(format): prettier do batchService.test.ts que derrubava Validate Codebase (#1074)"
    },
    {
-    "sha": "acf0fe0",
-    "data": "2026-12-12",
-    "assunto": "docs: fecha etapas 115, 138, 140, 147, 184 e 185 com evidencia de codigo (#985)"
+    "sha": "e51249c",
+    "data": "2026-12-13",
+    "assunto": "feat(lotes): trilha do lote na tela e registro do ajuste de quantidade (#1059)"
    },
    {
-    "sha": "5714c2f",
-    "data": "2026-12-12",
-    "assunto": "chore: regera types.ts da producao e corrige chamada de editar_usuario (etapa 181) (#982)"
+    "sha": "eae6779",
+    "data": "2026-12-13",
+    "assunto": "fix(transportadoras): mostra o motivo quando o rastreio nao e real (#1058)"
    },
    {
-    "sha": "63e0868",
-    "data": "2026-12-12",
-    "assunto": "docs: estado real do banco em producao e repo x ledger (etapas 091 e 188) (#981)"
+    "sha": "f6fd6cd",
+    "data": "2026-12-13",
+    "assunto": "fix(produtividade): evolucao por dia real em vez de media dividida (#1057)"
    },
    {
-    "sha": "c3b9619",
-    "data": "2026-12-12",
-    "assunto": "fix: escopo de tenant em transferir_estoque e historico de movimentacao (etapa 174) (#980)"
+    "sha": "619e52f",
+    "data": "2026-12-13",
+    "assunto": "chore(dependabot): ignorar unzipper, cujo advisory ja esta aceito formalmente (#1036)"
    },
    {
-    "sha": "9ceb0b7",
-    "data": "2026-12-12",
-    "assunto": "docs(banco): documenta a regra de GRANT x POLICY na tabela canonica de reorder/stock (#979)"
+    "sha": "55cb529",
+    "data": "2026-12-13",
+    "assunto": "fix(qualidade): recomendacao do painel de triagem calculada dos dados reais (#1056)"
    }
   ],
-  "arquivos_mudados_7d": 1184,
+  "arquivos_mudados_7d": 3011,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/migrations/_history",
-    "mudancas": 283
+    "mudancas": 284
    },
    {
     "pasta": "docs/estado/auditoria-funcionalidades",
-    "mudancas": 151
+    "mudancas": 153
    },
    {
     "pasta": "src/i18n/locales",
     "mudancas": 93
    },
    {
-    "pasta": "src/components/ui",
-    "mudancas": 89
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 90
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 82
+    "pasta": "src/components/ui",
+    "mudancas": 87
    },
    {
     "pasta": "src/features/inventory",
-    "mudancas": 65
-   },
-   {
-    "pasta": "src/components/common",
-    "mudancas": 59
+    "mudancas": 62
    },
    {
     "pasta": "src/components/layout",
-    "mudancas": 59
+    "mudancas": 56
    },
    {
-    "pasta": "src/pages/admin",
-    "mudancas": 53
-   },
-   {
-    "pasta": "src/components/forms",
-    "mudancas": 52
+    "pasta": "src/components/common",
+    "mudancas": 55
    },
    {
     "pasta": "docs/qa/08-PROGRESSO-300-ETAPAS.md",
-    "mudancas": 48
+    "mudancas": 52
+   },
+   {
+    "pasta": "src/components/forms",
+    "mudancas": 51
+   },
+   {
+    "pasta": "src/pages/admin",
+    "mudancas": 50
    },
    {
     "pasta": "src/features/quality",
-    "mudancas": 45
+    "mudancas": 46
    },
    {
     "pasta": "src/lib/schemas",
     "mudancas": 34
    },
    {
-    "pasta": "src/services/__tests__",
+    "pasta": "src/features/analytics",
     "mudancas": 32
    },
    {
-    "pasta": "docs/qa/03-ACHADOS.md",
-    "mudancas": 30
+    "pasta": "src/components/charts",
+    "mudancas": 28
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/08-PROGRESSO-300-ETAPAS.md",
-    "mudancas": 48
+    "mudancas": 52
    },
    {
     "arquivo": "src/i18n/locales/en.json",
@@ -212,10 +212,6 @@
    {
     "arquivo": "src/i18n/locales/pt-BR.json",
     "mudancas": 31
-   },
-   {
-    "arquivo": "docs/qa/03-ACHADOS.md",
-    "mudancas": 30
    },
    {
     "arquivo": "scripts/db-audit/aplicar-pendentes.mjs",
@@ -234,24 +230,40 @@
     "mudancas": 13
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarNavData.ts",
+    "arquivo": "package.json",
     "mudancas": 12
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 9
+    "mudancas": 11
    },
    {
-    "arquivo": "package.json",
-    "mudancas": 9
+    "arquivo": "src/components/layout/sidebar/sidebarNavData.ts",
+    "mudancas": 10
    },
    {
     "arquivo": "AGENTS.md",
     "mudancas": 8
    },
    {
-    "arquivo": "src/routes/wmsRoutes.tsx",
+    "arquivo": "docs/agentes/edge-functions.md",
     "mudancas": 8
+   },
+   {
+    "arquivo": "docs/qa/03-ACHADOS.md",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "docs/qa/11-VERIFICACAO-ALTAS-2026-12-13.md",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/_shared/schemas.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "docs/agentes/banco.md",
+    "mudancas": 7
    },
    {
     "arquivo": "src/features/shipping/services/shippingService.ts",
@@ -262,15 +274,11 @@
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/functions/_shared/schemas.ts",
-    "mudancas": 7
+    "arquivo": "docs/pendencias/_ordem.md",
+    "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/reorder-check/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "docs/agentes/banco.md",
+    "arquivo": "scripts/rls-audit.mjs",
     "mudancas": 6
    },
    {
@@ -282,30 +290,22 @@
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/stock-alert/index.ts",
+    "arquivo": "supabase/functions/reorder-check/index.ts",
     "mudancas": 6
    },
    {
-    "arquivo": ".github/workflows/qa.yml",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "docs/agentes/edge-functions.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "docs/estado/auditoria-funcionalidades/README.md",
-    "mudancas": 5
+    "arquivo": "supabase/functions/stock-alert/index.ts",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 292
+    "commits": 293
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 7
+    "commits": 6
    },
    {
     "autor": "github-actions[bot]",
@@ -314,24 +314,24 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2553,
-  "arquivos_codigo": 1848,
-  "linhas_codigo": 212244,
+  "arquivos_total": 2601,
+  "arquivos_codigo": 1876,
+  "linhas_codigo": 215419,
   "rotas": 102,
   "rotas_http_backend": 11,
   "vistas_por_id": 0,
   "itens_menu": 90,
   "modulos": 119,
-  "componentes": 657,
-  "hooks": 324,
-  "edge_functions": 214,
+  "componentes": 662,
+  "hooks": 327,
+  "edge_functions": 215,
   "tabelas": 114,
-  "migrations": 330,
+  "migrations": 331,
   "cron_jobs": 9,
-  "testes": 272,
+  "testes": 278,
   "workflows": 19,
   "scripts": 66,
-  "docs_md": 262
+  "docs_md": 279
  },
  "por_pasta": {
   "capacitor.config.ts": {
@@ -356,7 +356,7 @@
   },
   "scripts/ai-context": {
    "arquivos": 3,
-   "linhas": 1458
+   "linhas": 1459
   },
   "scripts/audit-zod.mjs": {
    "arquivos": 1,
@@ -396,7 +396,7 @@
   },
   "scripts/edge-functions": {
    "arquivos": 2,
-   "linhas": 337
+   "linhas": 345
   },
   "scripts/edge-stub-audit.mjs": {
    "arquivos": 1,
@@ -456,7 +456,7 @@
   },
   "scripts/rls-audit.mjs": {
    "arquivos": 1,
-   "linhas": 340
+   "linhas": 338
   },
   "scripts/rls-audit.test.mjs": {
    "arquivos": 1,
@@ -464,15 +464,15 @@
   },
   "scripts/supabase_snapshot": {
    "arquivos": 2,
-   "linhas": 2669
+   "linhas": 2672
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 90
+   "linhas": 99
   },
   "src/components": {
-   "arquivos": 587,
-   "linhas": 55034
+   "arquivos": 592,
+   "linhas": 55473
   },
   "src/config": {
    "arquivos": 10,
@@ -487,12 +487,12 @@
    "linhas": 921
   },
   "src/features": {
-   "arquivos": 156,
-   "linhas": 25482
+   "arquivos": 159,
+   "linhas": 25832
   },
   "src/hooks": {
    "arquivos": 312,
-   "linhas": 19102
+   "linhas": 19206
   },
   "src/i18n": {
    "arquivos": 2,
@@ -504,27 +504,27 @@
   },
   "src/lib": {
    "arquivos": 137,
-   "linhas": 8321
+   "linhas": 8361
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 87
   },
   "src/pages": {
-   "arquivos": 121,
-   "linhas": 29881
+   "arquivos": 122,
+   "linhas": 30047
   },
   "src/plugins": {
-   "arquivos": 4,
-   "linhas": 358
+   "arquivos": 15,
+   "linhas": 834
   },
   "src/routes": {
    "arquivos": 7,
-   "linhas": 1428
+   "linhas": 1429
   },
   "src/services": {
    "arquivos": 42,
-   "linhas": 4448
+   "linhas": 4627
   },
   "src/stores": {
    "arquivos": 1,
@@ -536,15 +536,15 @@
   },
   "src/types": {
    "arquivos": 26,
-   "linhas": 2018
+   "linhas": 2019
   },
   "src/utils": {
    "arquivos": 16,
-   "linhas": 1301
+   "linhas": 1308
   },
   "supabase/functions": {
-   "arquivos": 317,
-   "linhas": 29944
+   "arquivos": 325,
+   "linhas": 31337
   },
   "tests/e2e": {
    "arquivos": 13,
@@ -574,11 +574,11 @@
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
-   "linhas": 1791
+   "linhas": 1794
   },
   {
    "arquivo": "supabase/functions/_shared/schemas.ts",
-   "linhas": 1255
+   "linhas": 1261
   },
   {
    "arquivo": "scripts/graphify-local.mjs",
@@ -586,7 +586,7 @@
   },
   {
    "arquivo": "src/features/quality/pages/FormularioTriagem.tsx",
-   "linhas": 1074
+   "linhas": 1072
   },
   {
    "arquivo": "scripts/automation.mjs",
@@ -594,7 +594,7 @@
   },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linhas": 924
+   "linhas": 925
   },
   {
    "arquivo": "src/features/receiving/pages/ConferenciaRecebimento.tsx",
@@ -662,23 +662,23 @@
   }
  ],
  "qualidade": {
-  "any": 445,
-  "console_log": 134,
+  "any": 448,
+  "console_log": 133,
   "ts_ignore": 0,
   "eslint_disable": 1,
-  "todos": 11,
-  "arquivos_acima_500_linhas": 35
+  "todos": 12,
+  "arquivos_acima_500_linhas": 37
  },
  "todos": [
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linha": 188,
+   "linha": 189,
    "tipo": "TODO",
    "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(line); if (m) todos.push({ linha: ln, tipo: m[1], text"
   },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linha": 222,
+   "linha": 223,
    "tipo": "TODO",
    "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(l); return m ? { linha: i + 1, tipo: m[1], texto: m[2]"
   },
@@ -717,6 +717,12 @@
    "linha": 13,
    "tipo": "TODO",
    "texto": "responsável presente nas tarefas (inclui admin/supervisor); `null` sem nome. */"
+  },
+  {
+   "arquivo": "supabase/functions/_shared/contracts/registry_policy_test.ts",
+   "linha": 5,
+   "tipo": "TODO",
+   "texto": "contrato exportado por `contracts/webhooks/` (via"
   },
   {
    "arquivo": "supabase/functions/_shared/distribuicaoTarefas.ts",
@@ -799,6 +805,7 @@
    "generate-pick-list",
    "gerar-desafios-diarios",
    "get-permissions",
+   "grant-xp",
    "health",
    "health-check",
    "import-data",
@@ -931,7 +938,10 @@
    "wave-split"
   ],
   "edges_chamadas_sem_pasta": [
-   "contrato"
+   "contrato",
+   "pedido-brinquedo-v2",
+   "stripe-brinquedo",
+   "stripe-brinquedo-v2"
   ],
   "tabelas_sem_rls": [],
   "tabelas_usadas_sem_definicao": [
@@ -955,7 +965,6 @@
    "src/components/a11y/LiveRegion.tsx",
    "src/components/a11y/VisuallyHidden.tsx",
    "src/components/armazenamento/PosicaoStatusBadge.tsx",
-   "src/components/auth/PasswordStrengthMeter.tsx",
    "src/components/charts/Funnel.tsx",
    "src/components/charts/Gauge.tsx",
    "src/components/charts/Heatmap.tsx",
@@ -1015,7 +1024,6 @@
    "src/components/feedback/LoadingOverlay.tsx",
    "src/components/feedback/Message.tsx",
    "src/components/filters/FilterBar.tsx",
-   "src/components/gamificacao/ConquistaNotificacoes.tsx",
    "src/components/gamificacao/StreakIndicator.tsx",
    "src/components/InfiniteScrollList.tsx",
    "src/components/inventario/StatusCicloCard.tsx",
@@ -1037,9 +1045,7 @@
    "src/components/layout/Space.tsx",
    "src/components/layout/SplitPane.tsx",
    "src/components/layout/Stack.tsx",
-   "src/components/movimentacao/MovimentacaoDetalhesForm.tsx",
    "src/components/movimentacao/MovimentacaoHistorico.tsx",
-   "src/components/movimentacao/MovimentacaoTipoSelector.tsx",
    "src/components/navigation/ContextMenu.tsx",
    "src/components/navigation/Navbar.tsx",
    "src/components/navigation/Spotlight.tsx",
