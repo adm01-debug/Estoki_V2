@@ -22,6 +22,10 @@ export default defineConfig({
     // e não deve decidir contra qual servidor o teste roda.
     baseURL: process.env.PW_BASE_URL || "http://localhost:5173",
 
+    // pt-BR fixo: sem isto o i18next detecta o locale do navegador (en-US no CI) e a
+    // UI troca de idioma, quebrando asserções em português (ex.: "Acesso Negado").
+    locale: "pt-BR",
+
     /* Retém trace, vídeo e screenshot somente quando o teste falhar — essenciais para debug no CI */
     trace: "retain-on-failure",
     video: "retain-on-failure",
