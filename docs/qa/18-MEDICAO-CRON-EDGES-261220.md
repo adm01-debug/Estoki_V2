@@ -12,16 +12,16 @@ Conclusao: nenhum botao ou tela do sistema chama edge inexistente. As edges nao 
 
 ## 2. Cron: 8 jobs, todos ativos, todos apontando para edge existente
 
-| Job | Agenda | Tipo | Edge alvo | Deployada |
-|---|---|---|---|---|
-| `db-health-check` | `@hourly` | SQL (`check_db_alert_thresholds`) | — | — |
-| `produtos-sync-catalogo` | `*/30 * * * *` | `net.http_post` | `produtos-sync` | sim (v23) |
-| `reorder-check-daily` | `30 6 * * *` | `net.http_post` | `reorder-check` | sim (v27) |
-| `stock-alert-daily` | `45 6 * * *` | `net.http_post` | `stock-alert` | sim (v25) |
-| `alert-expiration-daily` | `0 7 * * *` | `net.http_post` | `alert-expiration` | sim (v22) |
-| `dashboard-mv-refresh` | `20 7 * * *` | SQL (refresh de MVs) | — | — |
-| `calculate-kpis-hourly` | `5 * * * *` | `net.http_post` | `calculate-kpis` | sim (v20) |
-| `relatorios-agendados-enviar-hourly` | `10 * * * *` | `net.http_post` | `relatorios-agendados-enviar` | sim (v5) |
+| Job                                  | Agenda         | Tipo                              | Edge alvo                     | Deployada |
+| ------------------------------------ | -------------- | --------------------------------- | ----------------------------- | --------- |
+| `db-health-check`                    | `@hourly`      | SQL (`check_db_alert_thresholds`) | —                             | —         |
+| `produtos-sync-catalogo`             | `*/30 * * * *` | `net.http_post`                   | `produtos-sync`               | sim (v23) |
+| `reorder-check-daily`                | `30 6 * * *`   | `net.http_post`                   | `reorder-check`               | sim (v27) |
+| `stock-alert-daily`                  | `45 6 * * *`   | `net.http_post`                   | `stock-alert`                 | sim (v25) |
+| `alert-expiration-daily`             | `0 7 * * *`    | `net.http_post`                   | `alert-expiration`            | sim (v22) |
+| `dashboard-mv-refresh`               | `20 7 * * *`   | SQL (refresh de MVs)              | —                             | —         |
+| `calculate-kpis-hourly`              | `5 * * * *`    | `net.http_post`                   | `calculate-kpis`              | sim (v20) |
+| `relatorios-agendados-enviar-hourly` | `10 * * * *`   | `net.http_post`                   | `relatorios-agendados-enviar` | sim (v5)  |
 
 Respostas registradas em `net._http_response` nos ultimos 7 dias: **21x HTTP 200** e **6x HTTP 503**. Nenhum timeout, nenhum erro de rede.
 
@@ -53,3 +53,16 @@ Consequencia pratica: no dia em que o provedor de e-mail for configurado, a roti
 ## 5. O que isso muda na decisao pendente
 
 A pendencia `RESEND_API_KEY` deixa de ser "configuracao opcional" e passa a ser **funcionalidade inerte**: automacao ligada, dado pronto, entrega zero. E decisao de custo (provedor de e-mail), nao de engenharia.
+
+## Limpeza dos agendamentos duplicados (13/12/2026)
+
+Autorizado pelo dono. `relatorios_agendados` tinha 15 linhas para apenas 3 configuracoes, todas
+criadas nas 5 rajadas de seed de 12/08 (14:49, 14:52, 14:55, 15:54, 15:57): 5 copias de
+"Movimentacao Diaria" (diaria, ativa), 5 de "Estoque por Zona" (semanal, ativa) e 5 de
+"Eficiencia Separadores" (mensal, inativa). Sem essa limpeza, quando o e-mail fosse configurado
+cada relatorio sairia cinco vezes para os mesmos destinatarios.
+
+- Backup integral das 15 linhas antes da exclusao: `files/BACKUP-relatorios_agendados-20261213.json`.
+- Excluidas 12 linhas, mantida 1 por (nome, tipo, frequencia) - a mais antiga de cada grupo.
+- Nenhuma tabela referencia `relatorios_agendados` (`pg_constraint.confrelid`): zero FK de entrada.
+- Resultado: 3 linhas (1 diaria ativa, 1 semanal ativa, 1 mensal inativa).
