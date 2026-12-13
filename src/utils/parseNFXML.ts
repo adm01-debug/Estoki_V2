@@ -222,8 +222,15 @@ function parseTotais(total: Element | undefined): NFeParsed["totais"] {
  * Parse um arquivo XML de NF-e e retorna os dados estruturados
  */
 export function parseNFeXML(xmlString: string): NFeParsed {
+  // Barreira antes do DOMParser: NF-e nao tem script, DOCTYPE nem entidade
+  // externa. Sem isto o XML escolhido pelo usuario entrava cru no parser.
+  const xmlSeguro = xmlString
+    .replace(/<!DOCTYPE[\s\S]*?>/gi, "")
+    .replace(/<!ENTITY[\s\S]*?>/gi, "")
+    .replace(/<\s*script\b[\s\S]*?<\s*\/\s*script\s*>/gi, "")
+    .replace(/<\s*\/?\s*script\b[^>]*>/gi, "");
   const parser = new DOMParser();
-  const xmlDoc = parser.parseFromString(xmlString, "text/xml");
+  const xmlDoc = parser.parseFromString(xmlSeguro, "text/xml");
 
   // Verificar erros de parsing
   const parseError = xmlDoc.getElementsByTagName("parsererror");
