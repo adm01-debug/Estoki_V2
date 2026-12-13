@@ -1,18 +1,11 @@
 import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { Check, X } from "lucide-react";
+import { rules } from "./passwordRules";
 
 interface PasswordStrengthMeterProps {
   password: string;
 }
-
-const rules = [
-  { label: "Mínimo 8 caracteres", test: (p: string) => p.length >= 8 },
-  { label: "Letra maiúscula", test: (p: string) => /[A-Z]/.test(p) },
-  { label: "Letra minúscula", test: (p: string) => /[a-z]/.test(p) },
-  { label: "Número", test: (p: string) => /[0-9]/.test(p) },
-  { label: "Caractere especial", test: (p: string) => /[!@#$%^&*(),.?":{}|<>]/.test(p) },
-];
 
 const strengthLevels = [
   { label: "Muito fraca", color: "bg-destructive", textColor: "text-destructive" },
