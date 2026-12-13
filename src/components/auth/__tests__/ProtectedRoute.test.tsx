@@ -25,12 +25,23 @@ vi.mock("@/contexts/AuthContext", () => ({
 
 import { ProtectedRoute } from "../ProtectedRoute";
 
+function SemPermissaoStub() {
+  const location = useLocation();
+  const estado = (location.state ?? {}) as { requiredRole?: string; from?: string };
+  return (
+    <div>
+      SEM_PERMISSAO_STUB:{estado.requiredRole}:{estado.from}
+    </div>
+  );
+}
+
 function renderGuard(allowedRoles?: ("operador" | "supervisor" | "admin")[]) {
   return render(
     <MemoryRouter initialEntries={["/interna"]}>
       <Routes>
         <Route path="/auth" element={<div>LOGIN_STUB</div>} />
         <Route path="/2fa" element={<div>TELA_2FA_STUB</div>} />
+        <Route path="/unauthorized" element={<SemPermissaoStub />} />
         <Route
           path="/interna"
           element={
@@ -56,10 +67,20 @@ describe("ProtectedRoute", () => {
     expect(await screen.findByText("CONTEUDO_PROTEGIDO")).toBeTruthy();
   });
 
-  it("nega com 'Acesso Negado' quando o papel nao esta na lista", async () => {
+  it("manda para /unauthorized com o papel exigido quando o papel nao esta na lista", async () => {
     Object.assign(authMock, { user: { id: "u1" }, role: "operador", loading: false });
+    window.history.pushState({}, "", "/interna");
     renderGuard(["admin", "supervisor"]);
-    expect(await screen.findByText("Acesso Negado")).toBeTruthy();
+    expect(await screen.findByText("SEM_PERMISSAO_STUB:admin, supervisor:/interna")).toBeTruthy();
+    expect(screen.queryByText("CONTEUDO_PROTEGIDO")).toBeNull();
+    window.history.pushState({}, "", "/");
+  });
+
+  it("papel indefinido fica na tela de recurso, sem ir para /unauthorized", async () => {
+    Object.assign(authMock, { user: { id: "u1" }, role: null, loading: false });
+    renderGuard(["admin"]);
+    expect(await screen.findByText("auth.perfilIndefinido.tentarDeNovo")).toBeTruthy();
+    expect(screen.queryByText(/SEM_PERMISSAO_STUB/)).toBeNull();
     expect(screen.queryByText("CONTEUDO_PROTEGIDO")).toBeNull();
   });
 

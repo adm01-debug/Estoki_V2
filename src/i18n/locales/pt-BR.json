@@ -353,7 +353,13 @@
     "hasAccount": "Já tem conta?",
     "signUp": "Criar conta",
     "signIn": "Acessar",
-    "signOut": "Sair"
+    "signOut": "Sair",
+    "perfilIndefinido": {
+      "titulo": "Acesso negado",
+      "descricao": "Não foi possível confirmar seu perfil de acesso.",
+      "perfisPermitidos": "Perfis permitidos:",
+      "tentarDeNovo": "Tentar de novo"
+    }
   },
   "alerts": {
     "thresholdPlaceholder": "Definir limiar",
