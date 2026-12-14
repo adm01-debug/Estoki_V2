@@ -4,6 +4,7 @@ import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import { eventosPlugin } from "@/plugins/host/eventos";
+import { z } from "zod";
 
 export interface Adjustment {
   id: string;
@@ -23,6 +24,23 @@ export interface Adjustment {
   produto?: { nome: string; sku: string };
   lote?: { numero_lote: string };
 }
+
+const AjusteInsertSchema = z
+  .object({
+    produto_id: z.string().uuid("Selecione um produto"),
+    lote_id: z.string().uuid().nullable(),
+    posicao_id: z.string().uuid().nullable(),
+    quantidade_anterior: z.number().int().min(0),
+    quantidade_nova: z.number().int().min(0, "A quantidade nova não pode ser negativa"),
+    motivo: z.string().min(1, "Informe o motivo"),
+    observacoes: z.string().optional(),
+  })
+  .refine((v) => v.lote_id !== null || v.posicao_id !== null, {
+    message: "Escolha o lote ou a posição que será ajustada",
+  })
+  .refine((v) => v.quantidade_nova !== v.quantidade_anterior, {
+    message: "A quantidade nova é igual à atual — não há ajuste a fazer",
+  });
 
 export function useAdjustments() {
   const { user } = useAuth();
@@ -45,7 +63,8 @@ export function useAdjustments() {
           lote:lotes(numero_lote)
         `
         )
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500);
 
       if (error) throw error;
       return data as (Adjustment & {
@@ -60,12 +79,16 @@ export function useAdjustments() {
       newAdj: Omit<Adjustment, "id" | "created_at" | "status" | "operador_id" | "diferenca">
     ) => {
       if (!user) throw new Error("Usuário não autenticado");
+      const parsed = AjusteInsertSchema.safeParse(newAdj);
+      if (!parsed.success) {
+        throw new Error(parsed.error.issues[0]?.message ?? "Ajuste inválido");
+      }
       // Sem `.select()`: o operador tem INSERT em ajustes_estoque mas nao tem SELECT
       // (a policy de leitura e de admin/supervisor). Pedir a linha de volta fazia o
       // insert ACEITO voltar vazio, `.single()` estourar e a tela mostrar erro falso.
       const { error } = await supabase
         .from("ajustes_estoque")
-        .insert([{ ...newAdj, operador_id: user.id }]);
+        .insert([{ ...parsed.data, operador_id: user.id }]);
       if (error) throw error;
     },
     onSuccess: () => {
