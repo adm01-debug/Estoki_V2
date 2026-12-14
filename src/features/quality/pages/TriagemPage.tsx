@@ -44,6 +44,7 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useTriagens } from "../hooks/useTriagens";
+import { IniciarTriagemDialog } from "../components/IniciarTriagemDialog";
 import { BasePageTemplate } from "@/components/templates/BasePageTemplate";
 import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
 import { haptics } from "@/utils/haptics";
@@ -249,15 +250,27 @@ export default function TriagemPage() {
     };
   }, [items]);
 
-  const handleIniciarTriagem = async () => {
+  const [dialogTriagem, setDialogTriagem] = useState(false);
+
+  // E-134: a triagem nasce a partir de um lote recebido, escolhido no dialogo — antes o
+  // evento era criado so com `operador_id` e ficava sem origem.
+  const handleIniciarTriagem = async (dados: {
+    lote_id: string;
+    quantidade_recebida: number | null;
+    fila: "programada" | "urgente" | "diaria" | "evento";
+  }) => {
     try {
       const {
         data: { user },
       } = await supabase.auth.getUser();
       const result = await createTriagem.mutateAsync({
+        lote_id: dados.lote_id,
+        quantidade_recebida: dados.quantidade_recebida,
+        fila: dados.fila,
         operador_id: user?.id,
       });
       if (result) {
+        setDialogTriagem(false);
         navigate(`/triagem/${result.id}`);
       }
     } catch (err) {
@@ -352,7 +365,7 @@ export default function TriagemPage() {
               className="glow-button h-10 gap-2 rounded-xl text-[10px] font-bold tracking-wider uppercase"
               onClick={() => {
                 haptics.medium();
-                handleIniciarTriagem();
+                setDialogTriagem(true);
               }}
             >
               <Play className="h-4 w-4" />{" "}
@@ -696,7 +709,7 @@ export default function TriagemPage() {
               className="glow-button h-14 w-14 rounded-full shadow-2xl shadow-primary/40"
               onClick={() => {
                 haptics.medium();
-                handleIniciarTriagem();
+                setDialogTriagem(true);
               }}
             >
               <Play className="h-6 w-6" />
@@ -763,6 +776,12 @@ export default function TriagemPage() {
             </div>
           )}
         </div>
+        <IniciarTriagemDialog
+          aberto={dialogTriagem}
+          onFechar={() => setDialogTriagem(false)}
+          salvando={createTriagem.isPending}
+          onConfirmar={handleIniciarTriagem}
+        />
       </BasePageTemplate>
     </AppLayout>
   );

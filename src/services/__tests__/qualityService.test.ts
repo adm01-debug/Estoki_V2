@@ -51,12 +51,24 @@ describe("qualityService", () => {
     const single = vi.fn().mockResolvedValue({ data: { id: "n1" }, error: null });
     const mock = chain({ single });
     (supabase.from as any).mockReturnValue(mock);
-    await qualityService.create({ lote_id: "l1", operador_id: "u1" });
+    const loteId = "11111111-1111-4111-8111-111111111111";
+    const operadorId = "22222222-2222-4222-8222-222222222222";
+    await qualityService.create({ lote_id: loteId, operador_id: operadorId });
     const payload = (mock.insert as any).mock.calls[0][0];
-    expect(payload.lote_id).toBe("l1");
-    expect(payload.operador_id).toBe("u1");
+    expect(payload.lote_id).toBe(loteId);
+    expect(payload.operador_id).toBe(operadorId);
     expect(typeof payload.data_inicio).toBe("string");
     expect(() => new Date(payload.data_inicio)).not.toThrow();
+  });
+
+  // E-134: sem lote a triagem nascia sem origem no laudo.
+  it("create recusa triagem sem lote", async () => {
+    const mock = chain();
+    (supabase.from as any).mockReturnValue(mock);
+    await expect(
+      qualityService.create({ operador_id: "22222222-2222-4222-8222-222222222222" } as never)
+    ).rejects.toThrow();
+    expect(mock.insert).not.toHaveBeenCalled();
   });
 
   it("update rejeita resultado fora do enum conhecido", async () => {
