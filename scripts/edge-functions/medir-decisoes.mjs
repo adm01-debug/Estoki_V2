@@ -28,6 +28,10 @@ const GUARDA =
   /\b(exigirSessao|exigirSessaoOuCron|exigirAdmin|veioDoInterno|veioDoCron|usuarioDaSessao|tokenDoBearer)\b/;
 // Delegacao de sessao: o cliente e criado com o Authorization do chamador e a RLS decide.
 const SESSAO_DO_CHAMADOR = /Authorization:\s*req\.headers\.get\(\s*["']Authorization["']/;
+// Barramento de eventos: a guarda mora nas fabricas de handler, nao no index.ts do slug.
+// `criarHandlerDespachante` recusa sem `x-cron-secret` == PROMO_EVENTOS_CRON_SECRET e
+// `criarHandlerRecebedor` exige a assinatura HMAC do emissor — medido em _shared/promo-tarefas/eventos.ts:195-196.
+const GUARDA_BARRAMENTO = /\bcriarHandler(Despachante|Recebedor)\b/;
 
 const banco = JSON.parse(readFileSync(join(RAIZ, "inventario/estado/banco.json"), "utf8"));
 const edges = JSON.parse(readFileSync(join(RAIZ, "inventario/estado/edges.json"), "utf8"));
@@ -59,7 +63,8 @@ function classificar(slug, src, total) {
   // o nome esta na lista de fluxo publico (auth-social-login devolve o proprio body).
   if (ECO.test(src) && !/\.from\(|\.rpc\(/.test(src) && total === 0) return "remover";
   if (ehPorDesign(slug, src)) return "publica-por-design";
-  if (GUARDA.test(src) || SESSAO_DO_CHAMADOR.test(src)) return "mantem";
+  if (GUARDA.test(src) || SESSAO_DO_CHAMADOR.test(src) || GUARDA_BARRAMENTO.test(src))
+    return "mantem";
   if (total > 0) return "precisa-guarda";
   return "revisar";
 }
@@ -90,7 +95,9 @@ for (const slug of [...porSlug.keys()].sort()) {
   const motivo = decididoAntes
     ? anterior.motivo
     : decisao === "mantem"
-      ? "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador"
+      ? GUARDA_BARRAMENTO.test(src ?? "")
+        ? "barramento de eventos: guarda x-cron-secret/assinatura nas fabricas de handler (_shared/promo-tarefas/eventos.ts)"
+        : "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador"
       : decisao === "publica-por-design"
         ? "existe para rodar antes de haver sessao (auth/login/fluxo publico)"
         : decisao === "precisa-guarda"
