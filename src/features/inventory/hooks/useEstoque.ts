@@ -103,13 +103,15 @@ export const useEstoque = (options?: { enableRealtime?: boolean; prefetch?: bool
   });
 
   const deletePosicao = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("posicoes_estoque").delete().eq("id", id);
-      if (error) throw error;
-    },
+    // A regra (recusar posição com saldo) fica no serviço; aqui só a chamada e o aviso.
+    mutationFn: (id: string) => inventoryService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["estoque-posicoes"] });
       toast({ title: "Sucesso", description: "Posição removida!" });
+    },
+    onError: (error: Error) => {
+      logger.error("Falha ao remover posição", error);
+      toast({ title: "Erro", description: error.message, variant: "destructive" });
     },
   });
 

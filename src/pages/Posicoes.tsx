@@ -17,6 +17,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEstoque } from "@/features/inventory/hooks/useEstoque";
 import { ErrorState } from "@/components/common/AsyncStates";
@@ -40,6 +50,7 @@ import {
   Unlock,
   Printer,
   PieChart,
+  Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -60,6 +71,7 @@ export default function PosicoesPage() {
     loading,
     error,
     updatePosicao,
+    deletePosicao,
     getEstatisticas,
     refetch,
   } = useEstoque();
@@ -69,6 +81,25 @@ export default function PosicoesPage() {
   };
 
   const clearSelection = () => setSelectedIds([]);
+
+  const [excluirId, setExcluirId] = useState<string | null>(null);
+  const codigoDaExclusao = useMemo(
+    () => rawPosicoes.find((p) => p.id === excluirId)?.codigo,
+    [rawPosicoes, excluirId]
+  );
+
+  // E-144: posição com saldo é recusada pelo serviço com a frase pronta para o operador.
+  const confirmarExclusao = async () => {
+    if (!excluirId) return;
+    try {
+      await deletePosicao.mutateAsync(excluirId);
+      clearSelection();
+    } catch {
+      // o toast de erro é do hook
+    } finally {
+      setExcluirId(null);
+    }
+  };
 
   const handleBulkUpdate = async (status: StatusPosicao) => {
     if (updatePosicao.isPending || selectedIds.length === 0) return;
@@ -226,6 +257,17 @@ export default function PosicoesPage() {
                 >
                   <Unlock className="h-3 w-3" />
                   Liberar
+                </Button>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  className="gap-1"
+                  disabled={selectedIds.length !== 1 || deletePosicao.isPending}
+                  title="Selecione uma posição para excluir"
+                  onClick={() => setExcluirId(selectedIds[0])}
+                >
+                  <Trash2 className="h-3 w-3" />
+                  Excluir
                 </Button>
               </motion.div>
             )}
@@ -418,6 +460,28 @@ export default function PosicoesPage() {
             </div>
           </div>
         </PageTransition>
+
+        <AlertDialog
+          open={excluirId !== null}
+          onOpenChange={(aberto) => {
+            if (!aberto) setExcluirId(null);
+          }}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Excluir posição?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {codigoDaExclusao
+                  ? `A posição ${codigoDaExclusao} será removida do cadastro do armazém. Posições com saldo são recusadas.`
+                  : "A posição será removida do cadastro do armazém."}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={confirmarExclusao}>Excluir</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         <PosicaoDetalhesDialog
           position={selectedPosicao}
