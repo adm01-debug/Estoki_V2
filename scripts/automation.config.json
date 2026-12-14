@@ -9,7 +9,8 @@
     "scripts/inventario/gerar-banco.unit.mjs",
     "scripts/inventario/coerencia.unit.mjs",
     "scripts/rls-audit.test.mjs",
-    "scripts/audit-queries.test.mjs"
+    "scripts/audit-queries.test.mjs",
+    "scripts/contract-inventory.test.mjs"
   ],
   "motor": ["sh", "scripts/maintenance/run.sh"],
   "motorConfig": "scripts/maintenance/config.json",
@@ -54,6 +55,13 @@
       "kind": "test",
       "files": ["scripts/audit-queries.mjs", "scripts/audit-queries.test.mjs"],
       "manual": ["node", "scripts/audit-queries.mjs"],
+      "triggers": ["manual", "PR"]
+    },
+    {
+      "id": "contract-inventory",
+      "kind": "test",
+      "files": ["scripts/contract-inventory.mjs", "scripts/contract-inventory.test.mjs"],
+      "manual": ["node", "scripts/contract-inventory.mjs"],
       "triggers": ["manual", "PR"]
     },
     {
