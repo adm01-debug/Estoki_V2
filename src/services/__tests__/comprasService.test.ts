@@ -66,9 +66,18 @@ describe("comprasService", () => {
   });
 
   it("propaga erro do banco ao mudar o status", async () => {
-    const eq = vi.fn().mockResolvedValue({ error: new Error("rls") });
+    const select = vi.fn().mockResolvedValue({ data: null, error: new Error("rls") });
+    const eq = vi.fn(() => ({ select }));
     vi.mocked(supabase.from).mockReturnValue({ update: () => ({ eq }) } as never);
     await expect(atualizarStatusPedido("1", "sent")).rejects.toThrow("rls");
     expect(eq).toHaveBeenCalledWith("id", "1");
+  });
+
+  it("recusa status quando nenhum pedido foi alterado (RLS ou pedido excluido)", async () => {
+    const select = vi.fn().mockResolvedValue({ data: [], error: null });
+    const eq = vi.fn(() => ({ select }));
+    vi.mocked(supabase.from).mockReturnValue({ update: () => ({ eq }) } as never);
+
+    await expect(atualizarStatusPedido("1", "sent")).rejects.toThrow(/nenhum pedido|permiss/i);
   });
 });

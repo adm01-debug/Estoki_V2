@@ -106,7 +106,13 @@ describe("shippingService — transicoes de status (V12)", () => {
 
     (supabase.from as any).mockImplementation((tabela: string) => {
       if (tabela !== "comprovantes_entrega") {
-        return { update: () => ({ eq: () => Promise.resolve({ error: null }) }) };
+        return {
+          update: () => ({
+            eq: () => ({
+              select: () => Promise.resolve({ data: [{ id: "rom-1" }], error: null }),
+            }),
+          }),
+        };
       }
       const chain: any = {
         select: () => chain,
@@ -117,7 +123,11 @@ describe("shippingService — transicoes de status (V12)", () => {
           Promise.resolve({ data: { id: "comp-1", status: "em_rota" }, error: null }),
         update: (payload: unknown) => {
           atualizados.push(payload);
-          return { eq: () => Promise.resolve({ error: null }) };
+          return {
+            eq: () => ({
+              select: () => Promise.resolve({ data: [{ id: "comp-1" }], error: null }),
+            }),
+          };
         },
         then: (resolve: any) =>
           resolve({ data: [{ romaneio_item_id: "item-1", status: "entregue" }], error: null }),
@@ -192,13 +202,12 @@ describe("shippingService — transicoes de status (V12)", () => {
             Promise.resolve({ data: { status: "em_transito", version: 2 }, error: null }),
           update: (payload: any) => {
             updates.push(payload);
-            return {
-              eq: () => ({
-                eq: () => ({
-                  select: () => Promise.resolve({ data: [{ id: "rom-1" }], error: null }),
-                }),
-              }),
+            // .eq() devolve a própria cadeia: sincronizarEntregasRealizadas fecha com um único eq.
+            const depoisDoEq: any = {
+              select: () => Promise.resolve({ data: [{ id: "rom-1" }], error: null }),
             };
+            depoisDoEq.eq = () => depoisDoEq;
+            return { eq: () => depoisDoEq };
           },
         };
         return chain;
@@ -219,7 +228,12 @@ describe("shippingService — transicoes de status (V12)", () => {
           Promise.resolve({ data: { id: "comp-1", status: "em_rota" }, error: null }),
         update: (payload: any) => {
           atualizados.push(payload);
-          return { eq: () => Promise.resolve({ error: null }) };
+          // 1 linha afetada: o update do comprovante agora confere o que foi gravado.
+          return {
+            eq: () => ({
+              select: () => Promise.resolve({ data: [{ id: "comp-1" }], error: null }),
+            }),
+          };
         },
         then: (resolve: any) =>
           resolve({ data: [{ romaneio_item_id: "item-1", status: "entregue" }], error: null }),

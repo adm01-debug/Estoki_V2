@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import type { PosicaoEstoque } from "@/types/inventory";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -156,11 +157,26 @@ export const inventoryService = {
       }
     }
 
-    const { error } = await supabase.from("posicoes_estoque").update(updates).in("id", ids);
+    // `.select("id")` + exigirLinhaAfetada: UPDATE barrado pela RLS voltava "sucesso" com 0
+    // linhas, e o log de status era gravado para uma mudanca que nao aconteceu.
+    const resultado = await supabase
+      .from("posicoes_estoque")
+      .update(updates)
+      .in("id", ids)
+      .select("id");
 
-    if (error) {
-      logger.error("Erro ao atualizar status de posiÃ§Ãµes", error, { ids, status });
-      throw error;
+    if (resultado.error) {
+      logger.error("Erro ao atualizar status de posições", resultado.error, { ids, status });
+      throw resultado.error;
+    }
+    // RLS bloqueada devolve 0 linhas como "sucesso"; e um lote parcial não pode passar por inteiro.
+    const afetadas = new Set((resultado.data ?? []).map((linha) => linha.id));
+    const naoAfetadas = ids.filter((posId) => !afetadas.has(posId));
+    if (naoAfetadas.length > 0) {
+      throw new Error(
+        `Sem permissão para alterar ${naoAfetadas.join(", ")}, ou a posição não existe mais. ` +
+          "Nenhuma dessas posições teve o status alterado."
+      );
     }
 
     const logs = ids.map((posId) => ({
@@ -193,11 +209,12 @@ export const inventoryService = {
       throw new Error("Posição com saldo não pode ser excluída. Transfira o estoque antes.");
     }
 
-    const { error } = await supabase.from("posicoes_estoque").delete().eq("id", id);
-    if (error) {
-      logger.error("Erro ao deletar posiÃ§Ã£o de estoque", error, { id });
-      throw error;
+    const resultado = await supabase.from("posicoes_estoque").delete().eq("id", id).select("id");
+    if (resultado.error) {
+      logger.error("Erro ao deletar posição de estoque", resultado.error, { id });
+      throw resultado.error;
     }
+    exigirLinhaAfetada(resultado, "excluir a posição de estoque");
   },
 
   async create(posicao: PosicaoInsert): Promise<PosicaoEstoque> {
