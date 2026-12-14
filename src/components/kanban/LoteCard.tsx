@@ -5,20 +5,27 @@ import { Eye } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { motion } from "framer-motion";
+import { memo } from "react";
 import { LoteKanban } from "./types";
 
 interface LoteCardProps {
   lote: LoteKanban;
-  onClick: () => void;
+  onLoteClick: (lote: LoteKanban) => void;
+  /** F244: coluna cheia desliga `layout` — medir centenas de cards a cada refetch travava a tela. */
+  animarLayout?: boolean;
 }
 
-export function LoteCard({ lote, onClick }: LoteCardProps) {
+export const LoteCard = memo(function LoteCard({
+  lote,
+  onLoteClick,
+  animarLayout = true,
+}: LoteCardProps) {
   const isOverdue = lote.data_validade && new Date(lote.data_validade) < new Date();
   const isDivergent = lote.quantidade_atual !== lote.quantidade_inicial;
 
   return (
     <motion.div
-      layout
+      layout={animarLayout}
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
@@ -26,7 +33,7 @@ export function LoteCard({ lote, onClick }: LoteCardProps) {
     >
       <Card
         className="group cursor-pointer transition-all hover:border-primary/30 hover:shadow-md"
-        onClick={onClick}
+        onClick={() => onLoteClick(lote)}
       >
         <CardContent className="space-y-2 p-3">
           <div className="flex items-start justify-between">
@@ -79,4 +86,4 @@ export function LoteCard({ lote, onClick }: LoteCardProps) {
       </Card>
     </motion.div>
   );
-}
+});
