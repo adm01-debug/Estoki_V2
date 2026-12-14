@@ -4,6 +4,7 @@ import { useEffect, useCallback, useMemo, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { inventoryService } from "@/services/inventoryService";
 import { logger } from "@/utils/logger";
+import { mensagemDeErro } from "@/lib/erroPermissao";
 import type { PosicaoEstoque, StatusPosicao, TipoPosicao, SaldoPosicao } from "@/types/inventory";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -98,7 +99,11 @@ export const useEstoque = (options?: { enableRealtime?: boolean; prefetch?: bool
     },
     onError: (error: Error) => {
       logger.error("Falha ao atualizar posição", error);
-      toast({ title: "Erro", description: "Falha ao atualizar posição", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: mensagemDeErro(error, "atualizar a posição"),
+        variant: "destructive",
+      });
     },
   });
 
