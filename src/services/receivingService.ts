@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { RecebimentoItem, LoteInsert, LoteUpdate } from "@/features/receiving/types";
 import { handleReceivingError } from "@/features/receiving/utils/receivingUtils";
 import { performanceService } from "@/utils/performance";
+import { eventosPlugin } from "@/plugins/host/eventos";
 
 /** Mesmas colunas de `lotes` (Database["public"]["Tables"]["lotes"]["Insert"]), já com os defaults aplicados. */
 const LoteInsertSchema = z.object({
@@ -73,6 +74,7 @@ export const receivingService = {
       const { data, error } = await supabase.from("lotes").insert(finalPayload).select().single();
 
       if (error) throw error;
+      eventosPlugin.loteRecebido(data.id, data.produto_id);
       performanceService.track("createRecebimento", performance.now() - startTime);
       return data as unknown as RecebimentoItem;
     } catch (error: unknown) {

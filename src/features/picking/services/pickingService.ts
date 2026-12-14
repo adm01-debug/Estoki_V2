@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
 import type { PickingTask } from "../types";
+import { eventosPlugin } from "@/plugins/host/eventos";
 
 export const pickingService = {
   /**
@@ -72,6 +73,7 @@ export const pickingService = {
         logger.error("Erro ao concluir tarefa de picking", error, { taskId, qty });
         throw error;
       }
+      eventosPlugin.pickingConfirmado(taskId, userId ?? "");
       return;
     }
 
