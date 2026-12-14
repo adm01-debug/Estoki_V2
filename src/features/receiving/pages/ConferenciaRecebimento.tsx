@@ -173,15 +173,18 @@ export default function ConferenciaRecebimento() {
     const volume = volumesAtualizados.find((v) => v.id === volumeId);
     if (!id) return;
 
-    const { error: erroVolumes } = await supabase
+    const resultadoVolumes = await supabase
       .from("lotes")
       // Coluna criada na migration F724; o tipo gerado do banco so a conhece depois de aplicada.
       .update({ volumes_conferencia: volumesAtualizados } as never)
-      .eq("id", id);
-    if (erroVolumes) {
+      .eq("id", id)
+      .select("id");
+    try {
+      exigirLinhaAfetada(resultadoVolumes, "gravar o handoff do volume");
+    } catch (erro) {
       toast({
         title: "Handoff não gravado",
-        description: erroVolumes.message,
+        description: erro instanceof Error ? erro.message : "Erro ao gravar o handoff",
         variant: "destructive",
       });
       return;

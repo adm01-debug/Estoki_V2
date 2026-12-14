@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { normalizeOcorrenciaStatus } from "@/components/governanca/GovernancaHelpers";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 // ── Cadeia de Custódia ──
 export function useCustodiaTransferencias() {
@@ -55,15 +56,16 @@ export function useCustodiaTransferencias() {
 
   const confirmarRecebimento = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const resultado = await supabase
         .from("custodia_transferencias")
         .update({
           assinatura_destino: true,
           status: "confirmado",
           confirmado_em: new Date().toISOString(),
         } as any)
-        .eq("id", id);
-      if (error) throw error;
+        .eq("id", id)
+        .select("id");
+      exigirLinhaAfetada(resultado, "confirmar o recebimento");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["custodia-transferencias"] });
@@ -236,7 +238,7 @@ export function useOcorrenciasPerda() {
       acao_corretiva?: string;
       investigado_por?: string;
     }) => {
-      const { error } = await supabase
+      const resultado = await supabase
         .from("ocorrencias_perda")
         .update({
           ...updates,
@@ -247,8 +249,9 @@ export function useOcorrenciasPerda() {
             ? { data_investigacao: new Date().toISOString(), investigado_por: user?.id }
             : {}),
         } as any)
-        .eq("id", id);
-      if (error) throw error;
+        .eq("id", id)
+        .select("id");
+      exigirLinhaAfetada(resultado, "atualizar a ocorrência");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ocorrencias-perda"] });

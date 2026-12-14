@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNotifications } from "@/contexts/NotificationContext";
 import { logger } from "@/utils/logger";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import type { Notificacao, ResultadoAcao } from "@/types/notifications";
 
 export type { Notificacao, ResultadoAcao, TipoNotificacao } from "@/types/notifications";
@@ -35,21 +36,23 @@ export function useNotificacoes() {
     try {
       const notif = notificacoes.find((n) => n.id === id);
       if (notif?.tipo === "alerta") {
-        const { error } = await supabase
+        const resultado = await supabase
           .from("alertas_historico")
           .update({
             status: "reconhecido",
             data_reconhecimento: new Date().toISOString(),
             reconhecido_por: user?.id,
           })
-          .eq("id", id);
-        if (error) throw error;
+          .eq("id", id)
+          .select("id");
+        exigirLinhaAfetada(resultado, "reconhecer o alerta");
       } else {
-        const { error } = await supabase
+        const resultado = await supabase
           .from("notificacoes")
           .update({ lida: true, data_leitura: new Date().toISOString() })
-          .eq("id", id);
-        if (error) throw error;
+          .eq("id", id)
+          .select("id");
+        exigirLinhaAfetada(resultado, "marcar a notificação como lida");
       }
 
       await refetch();
@@ -67,23 +70,25 @@ export function useNotificacoes() {
       const notifIds = naoLidas.filter((n) => n.tipo !== "alerta").map((n) => n.id);
 
       if (alertaIds.length > 0) {
-        const { error } = await supabase
+        const resultado = await supabase
           .from("alertas_historico")
           .update({
             status: "reconhecido",
             data_reconhecimento: new Date().toISOString(),
             reconhecido_por: user?.id,
           })
-          .in("id", alertaIds);
-        if (error) throw error;
+          .in("id", alertaIds)
+          .select("id");
+        exigirLinhaAfetada(resultado, "reconhecer os alertas selecionados", alertaIds.length);
       }
 
       if (notifIds.length > 0) {
-        const { error } = await supabase
+        const resultado = await supabase
           .from("notificacoes")
           .update({ lida: true, data_leitura: new Date().toISOString() })
-          .in("id", notifIds);
-        if (error) throw error;
+          .in("id", notifIds)
+          .select("id");
+        exigirLinhaAfetada(resultado, "marcar as notificações como lidas", notifIds.length);
       }
 
       await refetch();
@@ -99,15 +104,16 @@ export function useNotificacoes() {
       const notif = notificacoes.find((n) => n.id === id);
 
       if (notif?.tipo === "alerta") {
-        const { error } = await supabase
+        const resultado = await supabase
           .from("alertas_historico")
           .update({
             status: "resolvido",
             data_resolucao: new Date().toISOString(),
             resolvido_por: user?.id,
           })
-          .eq("id", id);
-        if (error) throw error;
+          .eq("id", id)
+          .select("id");
+        exigirLinhaAfetada(resultado, "resolver o alerta");
         await refetch();
       } else {
         // Notificacoes regulares nao sao apagadas, apenas saem da lista.
@@ -128,15 +134,16 @@ export function useNotificacoes() {
   const reabrirNotificacao = async (notificacao: Notificacao): Promise<ResultadoAcao> => {
     try {
       if (notificacao.tipo === "alerta") {
-        const { error } = await supabase
+        const resultado = await supabase
           .from("alertas_historico")
           .update({
             status: notificacao.lida ? "reconhecido" : "ativo",
             data_resolucao: null,
             resolvido_por: null,
           })
-          .eq("id", notificacao.id);
-        if (error) throw error;
+          .eq("id", notificacao.id)
+          .select("id");
+        exigirLinhaAfetada(resultado, "reabrir o alerta");
       } else {
         setOcultas((prev) => {
           const proximo = new Set(prev);

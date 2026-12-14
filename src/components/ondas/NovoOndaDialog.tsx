@@ -21,6 +21,7 @@ import { Plus, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { gerarCodigoOnda } from "@/lib/codigoOnda";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export function NovoOndaDialog({ onSuccess }: { onSuccess: () => void }) {
   const [open, setOpen] = useState(false);
@@ -60,6 +61,8 @@ export function NovoOndaDialog({ onSuccess }: { onSuccess: () => void }) {
     ondaId: string,
     escopo: { zona_alvo: string; rota: string }
   ) => {
+    // eslint-disable-next-line local/update-delete-exige-select -- a cadeia termina em
+    // `query.select("id")` abaixo; a regra só reconhece o select inline.
     let query = supabase
       .from("tarefas")
       .update({ onda_id: ondaId })
@@ -76,7 +79,12 @@ export function NovoOndaDialog({ onSuccess }: { onSuccess: () => void }) {
     const total = data?.length ?? 0;
 
     if (total > 0) {
-      await supabase.from("ondas_separacao").update({ total_tarefas: total }).eq("id", ondaId);
+      const resultado = await supabase
+        .from("ondas_separacao")
+        .update({ total_tarefas: total })
+        .eq("id", ondaId)
+        .select("id");
+      exigirLinhaAfetada(resultado, "gravar o total de tarefas da onda");
     }
     return total;
   };

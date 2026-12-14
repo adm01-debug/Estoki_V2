@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Database } from "@/integrations/supabase/types";
 import { logger } from "@/utils/logger";
 import { toast } from "sonner";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 type TableName = keyof Database["public"]["Tables"] | (string & {});
 
@@ -162,11 +163,12 @@ export function useCRUD<T extends BaseEntity>(config: CRUDConfig<T>) {
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       try {
-        const { error } = await supabase
+        const resultado = await supabase
           .from(tableName as any)
           .delete()
-          .eq("id", id);
-        if (error) throw error;
+          .eq("id", id)
+          .select("id");
+        exigirLinhaAfetada(resultado, "remover o registro");
         logger.info(`Registro removido de ${tableName}`, { id });
       } catch (error) {
         logger.error(`Erro ao remover registro de ${tableName}`, error, { id });
@@ -183,11 +185,12 @@ export function useCRUD<T extends BaseEntity>(config: CRUDConfig<T>) {
   const softDeleteMutation = useMutation({
     mutationFn: async (id: string) => {
       try {
-        const { error } = await supabase
+        const resultado = await supabase
           .from(tableName as any)
           .update({ [softDeleteColumn]: new Date().toISOString() } as any)
-          .eq("id", id);
-        if (error) throw error;
+          .eq("id", id)
+          .select("id");
+        exigirLinhaAfetada(resultado, "arquivar o registro");
         logger.info(`Registro arquivado em ${tableName}`, { id });
       } catch (error) {
         logger.error(`Erro ao arquivar registro em ${tableName}`, error, { id });
@@ -202,11 +205,12 @@ export function useCRUD<T extends BaseEntity>(config: CRUDConfig<T>) {
 
   const bulkDelete = async (ids: string[]) => {
     try {
-      const { error } = await supabase
+      const resultado = await supabase
         .from(tableName as any)
         .delete()
-        .in("id", ids);
-      if (error) throw error;
+        .in("id", ids)
+        .select("id");
+      exigirLinhaAfetada(resultado, "remover os registros selecionados", ids.length);
       queryClient.invalidateQueries({ queryKey });
       logger.info(`Exclusão em massa realizada em ${tableName}`, { count: ids.length });
       toast.success(`${ids.length} registros removidos!`);

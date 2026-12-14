@@ -231,6 +231,8 @@ export function useTrocasDevolucoes() {
       // a resolucao do primeiro sumia. Agora o UPDATE so pega linha que ainda esta no estado
       // que o usuario viu, e `exigirLinhaAfetada` transforma "0 linhas" em erro visivel.
       const statusAnterior = registros.find((r) => r.id === id)?.status;
+      // eslint-disable-next-line local/update-delete-exige-select -- a cadeia termina em
+      // `consulta.select("id")` abaixo; a regra só reconhece o select inline.
       let consulta = supabase
         .from("trocas_devolucoes")
         .update(updates as TablesUpdate<"trocas_devolucoes">)

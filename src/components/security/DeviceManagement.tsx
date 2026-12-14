@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { supabase } from "@/integrations/supabase/client";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { format, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
@@ -51,12 +52,13 @@ export const DeviceManagement: React.FC = () => {
 
   const toggleTrustMutation = useMutation({
     mutationFn: async ({ deviceId, isTrusted }: { deviceId: string; isTrusted: boolean }) => {
-      const { error } = await supabase
+      const resultado = await supabase
         .from("user_devices")
         .update({ is_trusted: isTrusted })
-        .eq("id", deviceId);
+        .eq("id", deviceId)
+        .select("id");
 
-      if (error) throw error;
+      exigirLinhaAfetada(resultado, "atualizar o dispositivo");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-devices-management"] });
@@ -69,9 +71,13 @@ export const DeviceManagement: React.FC = () => {
 
   const removeDeviceMutation = useMutation({
     mutationFn: async (deviceId: string) => {
-      const { error } = await supabase.from("user_devices").delete().eq("id", deviceId);
+      const resultado = await supabase
+        .from("user_devices")
+        .delete()
+        .eq("id", deviceId)
+        .select("id");
 
-      if (error) throw error;
+      exigirLinhaAfetada(resultado, "remover o dispositivo");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-devices-management"] });

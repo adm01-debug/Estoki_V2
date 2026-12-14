@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { CheckCircle2, XCircle, Clock, ShieldCheck, AlertTriangle, Package } from "lucide-react";
 import { motion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -55,7 +56,7 @@ export default function AprovacaoMovimentacoes() {
   });
 
   const handleDecisao = async (id: string, decisao: "aprovada" | "rejeitada") => {
-    const { error } = await supabase
+    const resultado = await supabase
       .from("aprovacoes_movimentacao")
       .update({
         status: decisao,
@@ -63,10 +64,13 @@ export default function AprovacaoMovimentacoes() {
         data_decisao: new Date().toISOString(),
         observacao_aprovador: observacao[id] || null,
       })
-      .eq("id", id);
+      .eq("id", id)
+      .select("id");
 
-    if (error) {
-      toast.error("Erro ao processar");
+    try {
+      exigirLinhaAfetada(resultado, "processar a aprovação");
+    } catch (erro) {
+      toast.error(erro instanceof Error ? erro.message : "Erro ao processar");
       return;
     }
     toast.success(

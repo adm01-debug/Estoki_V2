@@ -30,8 +30,18 @@ vi.mock("@/integrations/supabase/client", () => {
 
   const from = (tabela: string) => {
     let payload: Linha | null = null;
+    let idsAtualizados: string[] | null = null;
     const builder: Record<string, unknown> = {};
-    builder.select = () => builder;
+    // Só depois de update().in() o select devolve as linhas afetadas; nas leituras ele encadeia.
+    builder.select = () => {
+      if (!idsAtualizados) return builder;
+      const classe = payload?.curva_abc;
+      return Promise.resolve(
+        banco.falharUpdateEm.includes(classe)
+          ? { data: null, error: { message: "RLS" } }
+          : { data: idsAtualizados.map((id) => ({ id })), error: null }
+      );
+    };
     builder.gte = () => builder;
     builder.order = () => builder;
     builder.limit = () => builder;
@@ -46,11 +56,8 @@ vi.mock("@/integrations/supabase/client", () => {
     builder.in = (_coluna: string, ids: string[]) => {
       const classe = payload?.curva_abc;
       banco.updates.push({ curva_abc: classe, ids });
-      return Promise.resolve(
-        banco.falharUpdateEm.includes(classe)
-          ? { data: null, error: { message: "RLS" } }
-          : { data: null, error: null }
-      );
+      idsAtualizados = ids;
+      return builder;
     };
     builder.then = (resolve: (r: { data: Linha[]; error: null }) => unknown) =>
       resolve({ data: linhas(tabela), error: null });

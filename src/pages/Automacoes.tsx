@@ -22,6 +22,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { useTranslation } from "react-i18next";
 import { HorasLimiteInput } from "@/components/automacoes/HorasLimiteInput";
 import { useVerificarPedidosParados } from "@/hooks/useVerificarPedidosParados";
@@ -131,12 +132,13 @@ export default function Automacoes() {
 
           let blocked = 0;
           for (const lote of lotesVencidos || []) {
-            const { error: updateError } = await supabase
+            const resultadoLote = await supabase
               .from("lotes")
               .update({ status: "quarentena" as const })
-              .eq("id", lote.id);
+              .eq("id", lote.id)
+              .select("id");
 
-            if (!updateError) {
+            if (!resultadoLote.error && (resultadoLote.data ?? []).length > 0) {
               blocked++;
               if (user?.id) {
                 await supabase.from("notificacoes").insert({

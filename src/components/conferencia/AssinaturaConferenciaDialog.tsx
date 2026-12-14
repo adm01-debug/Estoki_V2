@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { AssinaturaDigital } from "./AssinaturaDigital";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { PenLine, Check, Upload } from "lucide-react";
 
 interface AssinaturaConferenciaDialogProps {
@@ -68,17 +69,17 @@ export function AssinaturaConferenciaDialog({
       // Grava o CAMINHO do arquivo, nao a URL assinada: a URL expira em 7 dias e o
       // registro ficaria com um link morto. O caminho nao expira e pode ser assinado
       // de novo quando a assinatura for exibida.
-      const { error: updateError } = await supabase
+      const resultado = await supabase
         .from("lotes")
         .update({
           observacoes_conferencia: `Assinatura digital registrada: ${fileName}`,
           data_conferencia: new Date().toISOString(),
         })
-        .eq("id", recebimentoId);
+        .eq("id", recebimentoId)
+        .select("id");
 
-      if (updateError) {
-        if (import.meta.env.DEV) console.warn("Aviso ao atualizar lote:", updateError);
-      }
+      // O arquivo subiu, mas se o lote não recebeu o caminho a assinatura não existe de fato.
+      exigirLinhaAfetada(resultado, "registrar a assinatura no lote");
 
       toast.success("Assinatura registrada com sucesso!");
       setOpen(false);

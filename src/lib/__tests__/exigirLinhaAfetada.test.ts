@@ -13,6 +13,14 @@ describe("exigirLinhaAfetada", () => {
       "Sem permissão"
     );
   });
+  it("exige o total esperado quando informado (lote parcial vira erro)", () => {
+    expect(() =>
+      exigirLinhaAfetada({ data: [{ id: "1" }], error: null }, "marcar como lidas", 3)
+    ).toThrow("Só 1 de 3 registro(s) foram afetados em marcar como lidas");
+    expect(() =>
+      exigirLinhaAfetada({ data: [{ id: "1" }, { id: "2" }], error: null }, "marcar", 2)
+    ).not.toThrow();
+  });
   it("repassa o erro do PostgREST", () => {
     const error = {
       message: "violação",

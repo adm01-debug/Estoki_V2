@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { Ciclo, TipoCiclo, StatusCiclo, Contagem, StatusContagem } from "./types";
 
 export const mapCiclo = (data: any): Ciclo => ({
@@ -59,7 +60,7 @@ export const updateCicloProgress = async (cicloId: string): Promise<void> => {
     const divergentes = contagens.filter((c) => c.recontagem_necessaria).length;
     const acuracidade = contados > 0 ? ((contados - divergentes) / contados) * 100 : 0;
 
-    await supabase
+    const resultado = await supabase
       .from("inventario_ciclos")
       .update({
         total_posicoes: total,
@@ -67,7 +68,9 @@ export const updateCicloProgress = async (cicloId: string): Promise<void> => {
         divergencias_encontradas: divergentes,
         acuracidade: Math.round(acuracidade * 100) / 100,
       })
-      .eq("id", cicloId);
+      .eq("id", cicloId)
+      .select("id");
+    exigirLinhaAfetada(resultado, "atualizar o progresso do ciclo");
   } catch (err) {
     if (import.meta.env.DEV) console.error("Erro ao atualizar progresso:", err);
   }
