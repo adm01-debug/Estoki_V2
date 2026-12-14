@@ -99,6 +99,26 @@ Os **4** sem equivalente, um a um:
 | `supabase/functions/auth-login/auth-login.test.ts`                   | obsoleto — a edge `auth-login` foi removida de propósito; teste de código morto                                                                          |
 | `supabase/functions/auth-register/auth-register.test.ts`             | obsoleto — idem                                                                                                                                          |
 
+## Fase 3 — varredura de código: nenhuma definição exclusiva
+
+Régua final, no nível do código: para cada branch, extrair das linhas que a `main` **não tem** em
+`src/**`, `supabase/functions/**` e `scripts/**` tudo que se parece com **definição nova** (função,
+const chamável, tipo exportado).
+
+| Fase                                                                  | Linhas de definição exclusivas | Onde caem                                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 22 branches recentes                                                  | 92                             | 100% do assunto webhook/eventos: `recordEvent`, `markProcessed`, `StripeEventoV1Schema`, `rateLimit(req, opcoesWebhook(...))`, `limiteDeCorpoExcedido` — **é o conteúdo da PR #1125** (arquivo `_shared/webhooks.ts`, `stripe-webhook/handler.ts`) |
+| 95 branches de quarentena (fora `stripe-webhook`/webhooks/rate-limit) | 25                             | consts locais de versões antigas (`supplierMap`, `belowReorder` em `reorder-check` — código que a `main` reescreveu para `produtos`), helpers privados de função, e **2 símbolos exportados**                                                      |
+
+Os dois símbolos exportados que apareceram como exclusivos foram conferidos na `main`:
+
+- `src/lib/offlineQueue.ts` → `enfileirarOp`: **existe** na `main` (`src/hooks/useOfflineCache.ts:6,105` e
+  `src/lib/__tests__/offlineQueue.test.ts:20`).
+- `src/features/inventory/components/NovoLoteDialog.tsx` → `NovoLoteDialog`: **existe** na `main`
+  (`src/pages/Lotes.tsx:54,344`).
+
+Nenhuma função, hook, tela ou edge function existe **apenas** em branch não mergeada.
+
 ## Conclusão
 
 - **Nenhuma branch contém trabalho de agente que a `main` não tenha ou não esteja recebendo agora.**
