@@ -9,6 +9,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { PROM_CONTENT_TYPE, PrometheusRegistry } from "../_shared/prometheus.ts";
 import { type Logger, withLogging } from "../_shared/logger.ts";
 import { CODIGOS, erro, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { adicionarWebhooksAoRegistry, agregarWebhooks, type WebhookEventRow } from "./webhooks.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -188,6 +189,16 @@ async function buildMetrics(log: Logger): Promise<string> {
     help: "Eventos de auditoria registrados (janela 24h)",
     type: "gauge",
   });
+
+  // --- Webhooks de entrada (24h): E-050 do PLANO_190 ---
+  // Um emissor que parou de mandar evento nao acendia nada; so dava para ver abrindo o painel.
+  const { data: webhookRows, error: webErr } = await admin
+    .from("webhook_events")
+    .select("source,status,signature_valid,recebido_em")
+    .gte("recebido_em", since)
+    .limit(5000);
+  if (webErr) log.warn("metrics.webhooks_failed", { error: webErr.message });
+  adicionarWebhooksAoRegistry(reg, agregarWebhooks((webhookRows ?? []) as WebhookEventRow[]));
 
   reg.add("estoki_metrics_scrape_duration_ms", Math.round(performance.now() - scrapeStart), {
     help: "Tempo de coleta deste scrape em milissegundos",
