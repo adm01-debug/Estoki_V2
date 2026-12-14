@@ -5,6 +5,15 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { CarrierWebhookSchema, validateInput } from "../_shared/schemas.ts";
 import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
+import { type Logger, withLogging } from "../_shared/logger.ts";
+import {
+  corpoExcedeLimite,
+  corpoGrandeDemais,
+  limiteDeCorpoExcedido,
+  opcoesWebhook,
+  rateLimit,
+  rateLimitResponse,
+} from "../_shared/rate-limit.ts";
 import {
   assinaturaRecusada,
   exigirSegredo,
@@ -15,11 +24,18 @@ import {
 } from "../_shared/webhooks.ts";
 import { lerCarrier, nomeSegredoCarrier } from "./resolver-carrier.ts";
 
-serve(async (req) => {
+serve(withLogging("carrier-webhooks", async (req: Request, log: Logger) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders(req) });
   }
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
+
+  // E-040: balde e teto de corpo iguais aos do stripe-webhook. Sem isto, a unica rota de webhook
+  // publicada aceitava corpo de qualquer tamanho, sem limite de taxa.
+  const limite = rateLimit(req, opcoesWebhook("carrier"));
+  if (!limite.ok) return rateLimitResponse(limite, req);
+  const corpoGrande = limiteDeCorpoExcedido(req);
+  if (corpoGrande) return corpoGrande;
 
   try {
     // F332 (docs/qa/03-ACHADOS.md): exigia auth.getUser() -- uma transportadora externa nunca
@@ -27,6 +43,11 @@ serve(async (req) => {
     // correta e a assinatura HMAC do corpo com um segredo combinado por transportadora
     // (CARRIER_WEBHOOK_SECRET_<CARRIER>), nao sessao de usuario.
     const corpoBruto = await req.text();
+    // `content-length` pode faltar (corpo em chunks): o teto duro e medido no texto ja lido.
+    if (corpoExcedeLimite(corpoBruto)) {
+      log.warn("webhook.corpo_grande_demais", { bytes: corpoBruto.length });
+      return corpoGrandeDemais(req);
+    }
     const carrier = lerCarrier(corpoBruto);
     if (!carrier) {
       return semValidacao(req, { carrier: ["obrigatorio para identificar a transportadora"] }, "Dados invalidos");
@@ -94,6 +115,12 @@ serve(async (req) => {
       if (erroShipment) console.error("[carrier-webhooks] falha ao atualizar shipments:", erroShipment);
     }
 
+    log.info("webhook.carrier", {
+      carrier,
+      external_id: externalId,
+      duplicado: registro.duplicado,
+    });
+
     const result = {
       success: true,
       function: "carrier-webhooks",
@@ -108,4 +135,4 @@ serve(async (req) => {
   } catch (error) {
     return erroInterno(req, error, "carrier-webhooks");
   }
-});
+}));
