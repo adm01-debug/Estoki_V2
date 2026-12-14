@@ -3,7 +3,9 @@ import { caminhoInterno, destinoPosLogin } from "../redirectPosLogin";
 
 describe("U-036 - destino pos-login", () => {
   it("usa o redirectTo interno que o guard montou", () => {
-    expect(destinoPosLogin("?redirectTo=%2Fpedidos%3Fstatus%3Daberto")).toBe("/pedidos?status=aberto");
+    expect(destinoPosLogin("?redirectTo=%2Fpedidos%3Fstatus%3Daberto")).toBe(
+      "/pedidos?status=aberto"
+    );
   });
 
   it("sem redirectTo cai na raiz", () => {
