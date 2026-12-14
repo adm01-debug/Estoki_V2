@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Loader2, PackageCheck, Printer } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,8 +12,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { PackingSlip } from "@/components/wms/PackingSlip";
+import { IniciarEmbalagemButton } from "./IniciarEmbalagemButton";
 import { supabase } from "@/integrations/supabase/client";
-import { invokeFn, mensagemParaUsuario } from "@/lib/edge/invoke";
+import { mensagemParaUsuario } from "@/lib/edge/invoke";
+import { imprimirElemento } from "@/lib/print";
 
 interface ItemEmbalagem {
   id: string;
@@ -34,6 +35,7 @@ interface Props {
     created_at: string | null;
     itens: ItemEmbalagem[] | null;
   };
+  /** admin/supervisor: mesmo papel que a RLS exige para escrever em orders e ler clientes. */
   podeIniciar: boolean;
 }
 
@@ -42,25 +44,11 @@ const STATUS_PARA_INICIAR = ["pendente", "em_separacao"];
 
 export function EmbalagemPedido({ pedido, podeIniciar }: Props) {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const [aberto, setAberto] = useState(false);
   const itens = pedido.itens ?? [];
   const totalPedido = itens.reduce((s, i) => s + (i.quantidade ?? 0), 0);
   const totalSeparado = itens.reduce((s, i) => s + (i.quantidade_atendida ?? 0), 0);
   const separado = itens.length > 0 && totalSeparado >= totalPedido;
-
-  const iniciar = useMutation({
-    mutationFn: () =>
-      invokeFn<{ order_id: string }, { codigo_embalagem: string }>("packing-start", {
-        order_id: pedido.id,
-      }),
-    onSuccess: (r) => {
-      toast.success(t("fluxo.embalagem.iniciada", { codigo: r.codigo_embalagem }));
-      void queryClient.invalidateQueries({ queryKey: ["pedido", pedido.id] });
-      void queryClient.invalidateQueries({ queryKey: ["pedidos"] });
-    },
-    onError: (erro) => toast.error(mensagemParaUsuario(erro)),
-  });
 
   const clienteQuery = useQuery({
     queryKey: ["romaneio-cliente", pedido.cliente_id],
@@ -77,21 +65,13 @@ export function EmbalagemPedido({ pedido, podeIniciar }: Props) {
   });
 
   if (podeIniciar && STATUS_PARA_INICIAR.includes(pedido.status) && separado) {
-    return (
-      <Button size="sm" onClick={() => iniciar.mutate()} disabled={iniciar.isPending}>
-        {iniciar.isPending ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <PackageCheck className="mr-2 h-4 w-4" />
-        )}
-        {t("fluxo.embalagem.iniciar")}
-      </Button>
-    );
+    return <IniciarEmbalagemButton pedidoId={pedido.id} />;
   }
 
-  if (!STATUS_COM_ROMANEIO.includes(pedido.status)) return null;
+  if (!podeIniciar || !STATUS_COM_ROMANEIO.includes(pedido.status)) return null;
 
   const cliente = clienteQuery.data;
+  const clienteSumiu = Boolean(pedido.cliente_id) && clienteQuery.isSuccess && !cliente;
   const semInfo = t("fluxo.embalagem.naoInformado");
 
   return (
@@ -114,29 +94,41 @@ export function EmbalagemPedido({ pedido, podeIniciar }: Props) {
             <Loader2 className="h-4 w-4 animate-spin" />
             {t("fluxo.embalagem.carregando")}
           </div>
-        ) : clienteQuery.isError ? (
-          <p className="text-sm text-destructive">{mensagemParaUsuario(clienteQuery.error)}</p>
+        ) : clienteQuery.isError || clienteSumiu ? (
+          <p className="text-sm text-destructive">
+            {clienteSumiu
+              ? t("fluxo.embalagem.semCliente")
+              : mensagemParaUsuario(clienteQuery.error)}
+          </p>
         ) : (
           <>
-            <PackingSlip
-              orderId={pedido.codigo}
-              orderDate={new Date(pedido.created_at ?? Date.now())}
-              customer={{
-                name: cliente?.nome ?? pedido.cliente_nome ?? semInfo,
-                address: cliente?.endereco ?? semInfo,
-                city: cliente?.cidade ?? "—",
-                state: cliente?.estado ?? "—",
-                zip: cliente?.cep ?? "—",
-                phone: cliente?.telefone ?? undefined,
-              }}
-              items={itens.map((i) => ({
-                sku: i.produto?.sku ?? "—",
-                name: i.produto?.nome ?? semInfo,
-                quantity: i.quantidade_atendida ?? i.quantidade,
-              }))}
-              notes={pedido.observacoes ?? undefined}
-            />
-            <Button className="print:hidden" onClick={() => window.print()}>
+            <div id="romaneio-embalagem">
+              <PackingSlip
+                orderId={pedido.codigo}
+                orderDate={new Date(pedido.created_at ?? Date.now())}
+                customer={{
+                  name: cliente?.nome ?? pedido.cliente_nome ?? semInfo,
+                  address: cliente?.endereco ?? semInfo,
+                  city: cliente?.cidade ?? "—",
+                  state: cliente?.estado ?? "—",
+                  zip: cliente?.cep ?? "—",
+                  phone: cliente?.telefone ?? undefined,
+                }}
+                items={itens.map((i) => ({
+                  sku: i.produto?.sku ?? "—",
+                  name: i.produto?.nome ?? semInfo,
+                  quantity: i.quantidade_atendida ?? i.quantidade,
+                }))}
+                notes={pedido.observacoes ?? undefined}
+              />
+            </div>
+            <Button
+              onClick={() =>
+                imprimirElemento("romaneio-embalagem", {
+                  titulo: t("fluxo.embalagem.romaneio"),
+                })
+              }
+            >
               <Printer className="mr-2 h-4 w-4" />
               {t("fluxo.embalagem.imprimir")}
             </Button>

@@ -654,7 +654,8 @@
       "descricao": "Remito de embalaje del pedido {{codigo}} para verificación e impresión.",
       "imprimir": "Imprimir remito",
       "carregando": "Cargando datos del cliente...",
-      "naoInformado": "No informado"
+      "naoInformado": "No informado",
+      "semCliente": "No se encontró el registro del cliente de este pedido; el remito quedaría sin dirección de entrega."
     },
     "picking": {
       "abrirScanner": "Abrir el lector de códigos",

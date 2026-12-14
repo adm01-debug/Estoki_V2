@@ -654,7 +654,8 @@
       "descricao": "Romaneio de embalagem do pedido {{codigo}} para conferência e impressão.",
       "imprimir": "Imprimir romaneio",
       "carregando": "Carregando dados do cliente...",
-      "naoInformado": "Não informado"
+      "naoInformado": "Não informado",
+      "semCliente": "O cadastro do cliente deste pedido não foi encontrado; o romaneio ficaria sem endereço de entrega."
     },
     "picking": {
       "abrirScanner": "Abrir o leitor de código",

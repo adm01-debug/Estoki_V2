@@ -5,12 +5,15 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@testing-library/jest-dom";
 import i18n from "@/i18n";
 import { invokeFn } from "@/lib/edge/invoke";
+import { imprimirElemento } from "@/lib/print";
 import { EmbalagemPedido } from "../EmbalagemPedido";
 
 vi.mock("@/lib/edge/invoke", async () => {
   const real = await vi.importActual<typeof import("@/lib/edge/invoke")>("@/lib/edge/invoke");
   return { ...real, invokeFn: vi.fn() };
 });
+
+vi.mock("@/lib/print", () => ({ imprimirElemento: vi.fn(() => true) }));
 
 vi.mock("@/integrations/supabase/client", () => {
   const maybeSingle = vi.fn().mockResolvedValue({
@@ -67,11 +70,15 @@ describe("EmbalagemPedido", () => {
     await waitFor(() =>
       expect(invokeFn).toHaveBeenCalledWith("packing-start", { order_id: pedido("x").id })
     );
+    // Depois do sucesso o botão trava até o refetch trazer o status novo (evita o 422 do 2º clique).
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Iniciar embalagem" })).toBeDisabled()
+    );
   });
 
-  it("sem permissão não mostra o botão de iniciar", () => {
-    const { container } = renderizar("em_separacao", false);
-    expect(container).toBeEmptyDOMElement();
+  it("sem permissão não mostra iniciar nem romaneio (RLS de clientes é só admin/supervisor)", () => {
+    expect(renderizar("em_separacao", false).container).toBeEmptyDOMElement();
+    expect(renderizar("embalagem", false).container).toBeEmptyDOMElement();
   });
 
   it("pedido em embalagem abre o romaneio com cliente e itens", async () => {
@@ -79,6 +86,7 @@ describe("EmbalagemPedido", () => {
     await userEvent.click(screen.getByRole("button", { name: "Romaneio" }));
     expect(await screen.findByText("Rua A, 10")).toBeInTheDocument();
     expect(screen.getByText("CAN-1")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Imprimir romaneio" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Imprimir romaneio" }));
+    expect(imprimirElemento).toHaveBeenCalledWith("romaneio-embalagem", { titulo: "Romaneio" });
   });
 });
