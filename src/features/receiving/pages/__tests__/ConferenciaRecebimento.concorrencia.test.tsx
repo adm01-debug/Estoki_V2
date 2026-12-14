@@ -69,6 +69,11 @@ vi.mock("@/integrations/supabase/client", () => {
       estado.filtros.push([coluna, valor]);
       return cadeia;
     },
+    // Etapa 058: guarda de transicao (so recebido/em_conferencia avancam).
+    in: (coluna: string, valores: unknown[]) => {
+      estado.filtros.push([coluna, valores]);
+      return cadeia;
+    },
     select: () => Promise.resolve({ data: estado.linhasAfetadas, error: null }),
   };
   return {
@@ -162,6 +167,8 @@ describe("ConferenciaRecebimento — lock otimista no salvamento", () => {
     expect(estado.filtros).toEqual([
       ["id", "lote-1"],
       ["version", 7],
+      // Etapa 058: so lote ainda em conferencia pode avancar para conferido/divergencia.
+      ["status", ["recebido", "em_conferencia"]],
     ]);
   });
 
