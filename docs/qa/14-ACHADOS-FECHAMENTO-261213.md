@@ -76,8 +76,11 @@ O `reorder-check` **roda e grava**: `reorder_suggestions` tem 10 linhas e a mais
 `verify_jwt`" não corresponde ao estado atual. `stock-alert` também grava: `alertas_historico` tem 1.314
 linhas de `estoque_minimo`, a última em 12/12 06:45:04.
 
-O que continua dependendo do dono é a **`RESEND_API_KEY`** — sem ela o envio de e-mail dos relatórios
-agendados não acontece, embora o job do cron termine com `succeeded` (o cron só dispara o HTTP).
+O que dependia do dono era a **`RESEND_API_KEY`** — sem ela o envio de e-mail dos relatórios agendados
+não acontecia, embora o job do cron terminasse com `succeeded` (o cron só dispara o HTTP).
+**Fechado em 14/12/2026:** `RESEND_API_KEY`, `RESEND_FROM` e `ALERT_EMAIL_TO` foram criados nos secrets,
+`send-email-alert` foi redeployada com o remetente do dominio verificado e a entrega está provada (HTTP 200,
+`last_event: delivered`, `relatorios-agendados-enviar` com `enviados: [2], falhas: []`).
 
 ## Conclusão
 

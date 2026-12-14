@@ -711,3 +711,19 @@ marcado.
 - **288** — supabase/functions/reorder-check/index.ts:57,91 — erros de suppliers checados (if (erroSuppliers) throw); .gt("ponto_pedido", 0) filtra candidatos; if (pontoDeclarado <= 0) return [] evita quantidades inventadas.
 
 **Saldo pos-rodada 8:** 207 feitas · 7 parciais · 83 pendentes · 3 invalidas (de 303 linhas unicas)
+
+## Rodada 10 — 14/12/2026 (main `6f74375b`) — 11 PRs mergeadas e e-mail ligado
+
+Registro por PR (o que cada uma passou a valer em producao). Numeros de etapa so quando a PR declara.
+
+- **#1144** — `20261224120000_FEAT_triagem_tempo_segundos.sql`: a triagem concluida grava `tempo_segundos` (etapas 193/208).
+- **#1145** — revoga `SELECT`/`USAGE` de `anon` no schema `public` e fecha a recaida com `ALTER DEFAULT PRIVILEGES ... REVOKE` (etapa 262).
+- **#1146** — policy RESTRICTIVE `filial_isolation` em `locations`, com a mesma expressao de `lotes`/`orders`/`posicoes_estoque`/`tarefas` (etapa 128).
+- **#1137** — cadastro e convite passam a gravar `tenant_id` do tenant certo (etapa 111).
+- **#1136** — `integration_logs` legivel apenas por admin do tenant (item 090).
+- **#1135** — escrita em `user_roles` exige admin do tenant (itens 069/266/274).
+- **#1128** — remove `ON DELETE CASCADE` de duas FKs de `produtos` e exige papel no INSERT de `trocas_devolucoes`.
+- **#1126** — agenda `alert-monitor`, `db-alert-monitor` e o expurgo de 90 dias.
+- **#1112** — `deploy-functions.yml` passa a publicar `eventos-inbox` e `eventos-despachante`.
+- **#1124** — `shipments` deixa de ser `USING (true)` (passa a tenant + papel operacional), `REVOKE SELECT FROM anon` em 6 tabelas, indice unico parcial `romaneio_itens(romaneio_id, lote_id)` e clamp de `order_items.quantidade_atendida` com `VALIDATE CONSTRAINT`.
+- **#1186** — e-mail transacional ligado: `RESEND_API_KEY`, `RESEND_FROM` e `ALERT_EMAIL_TO` nos secrets e `send-email-alert` redeployada; prova de entrega em `docs/qa/18-MEDICAO-CRON-EDGES-261220.md`.
