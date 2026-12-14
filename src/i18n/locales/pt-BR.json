@@ -1240,5 +1240,16 @@
       "erro": "Não foi possível carregar o setor de conserto.",
       "verItens": "Ver itens retidos"
     }
+  },
+  "triagemInicio": {
+    "titulo": "Iniciar triagem",
+    "lote": "Lote",
+    "escolherLote": "Escolha o lote recebido",
+    "carregandoLotes": "Carregando lotes…",
+    "quantidadeRecebida": "Quantidade recebida",
+    "quantidadeNegativa": "A quantidade não pode ser negativa."
+  },
+  "conferenciaRecebimento": {
+    "volumesRecebidos": "Volumes recebidos"
   }
 }
