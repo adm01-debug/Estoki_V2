@@ -647,6 +647,15 @@
       "colQuantidade": "Cantidad",
       "semPosicao": "Sin posición"
     },
+    "embalagem": {
+      "iniciar": "Iniciar embalaje",
+      "iniciada": "Embalaje iniciado: {{codigo}}",
+      "romaneio": "Remito",
+      "descricao": "Remito de embalaje del pedido {{codigo}} para verificación e impresión.",
+      "imprimir": "Imprimir remito",
+      "carregando": "Cargando datos del cliente...",
+      "naoInformado": "No informado"
+    },
     "picking": {
       "abrirScanner": "Abrir el lector de códigos",
       "tituloScanner": "Leer el código del producto",

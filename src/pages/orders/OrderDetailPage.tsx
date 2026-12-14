@@ -7,6 +7,7 @@ import { orderService } from "@/services/orderService";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { GerarListaSeparacaoDialog } from "./components/GerarListaSeparacaoDialog";
+import { EmbalagemPedido } from "./components/EmbalagemPedido";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -175,6 +176,7 @@ export default function OrderDetailPage() {
                 itens={itens}
               />
             )}
+          <EmbalagemPedido pedido={pedido} podeIniciar={hasRole("supervisor")} />
           <Badge variant={status?.variant ?? "secondary"}>{status?.label ?? pedido.status}</Badge>
           {pedido.prioridade != null && (
             <Badge variant="outline">Prioridade {pedido.prioridade}</Badge>

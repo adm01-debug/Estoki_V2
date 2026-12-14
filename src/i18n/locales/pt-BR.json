@@ -647,6 +647,15 @@
       "colQuantidade": "Quantidade",
       "semPosicao": "Sem posição"
     },
+    "embalagem": {
+      "iniciar": "Iniciar embalagem",
+      "iniciada": "Embalagem iniciada: {{codigo}}",
+      "romaneio": "Romaneio",
+      "descricao": "Romaneio de embalagem do pedido {{codigo}} para conferência e impressão.",
+      "imprimir": "Imprimir romaneio",
+      "carregando": "Carregando dados do cliente...",
+      "naoInformado": "Não informado"
+    },
     "picking": {
       "abrirScanner": "Abrir o leitor de código",
       "tituloScanner": "Ler o código do produto",
