@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
 import type { PickingTask } from "../types";
 import { eventosPlugin } from "@/plugins/host/eventos";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export const pickingService = {
   /**
@@ -81,14 +82,16 @@ export const pickingService = {
       return pickingService.cancelarTarefa(taskId);
     }
 
-    // Demais transicoes continuam via UPDATE simples
+    // Demais transicoes continuam via UPDATE simples, mas com `.select()`: UPDATE barrado pela
+    // RLS nao da erro no PostgREST, volta 0 linhas — e a tela dizia "atualizado" sem atualizar.
     const updates: any = { status, updated_at: new Date().toISOString() };
-    const { error } = await supabase.from("tarefas").update(updates).eq("id", taskId);
+    const resultado = await supabase.from("tarefas").update(updates).eq("id", taskId).select("id");
 
-    if (error) {
-      logger.error("Erro ao atualizar status da tarefa", error, { taskId, status });
-      throw error;
+    if (resultado.error) {
+      logger.error("Erro ao atualizar status da tarefa", resultado.error, { taskId, status });
+      throw resultado.error;
     }
+    exigirLinhaAfetada(resultado, "atualizar o status da tarefa");
   },
 
   /**

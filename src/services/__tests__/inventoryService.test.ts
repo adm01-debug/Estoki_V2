@@ -21,7 +21,11 @@ function montar({ status, saldos = null, erroUpdate = null, erroLog = null }: an
   const linhas = Object.entries(status).map(([id, valor]) => ({ id, status: valor }));
   const leitura = cadeia({ data: linhas, error: null });
   const saldo = cadeia({ data: saldos ?? [], error: null });
-  const update = cadeia({ error: erroUpdate });
+  // O UPDATE agora leva `.select("id")`: o resultado precisa trazer as linhas afetadas.
+  const update = cadeia({
+    data: Object.keys(status).map((id) => ({ id })),
+    error: erroUpdate,
+  });
   const log = { insert: vi.fn().mockResolvedValue({ error: erroLog }) };
 
   let leu = false;
@@ -93,6 +97,31 @@ describe("inventoryService.updateStatus", () => {
 
     expect(update.update).toHaveBeenCalledTimes(1);
     expect(log.insert).toHaveBeenCalledTimes(1);
+  });
+
+  it("recusa quando o UPDATE nao altera nenhuma posicao (RLS)", async () => {
+    const c: any = {};
+    for (const m of ["select", "update", "in", "eq"]) c[m] = vi.fn().mockReturnValue(c);
+    c.then = (ok: any, falha: any) => Promise.resolve({ data: [], error: null }).then(ok, falha);
+    const linhas = [{ id: "p1", status: "livre" }];
+    const leitura = cadeia({ data: linhas, error: null });
+    const saldo = cadeia({ data: [], error: null });
+    const log = { insert: vi.fn().mockResolvedValue({ error: null }) };
+    let leu = false;
+    (supabase.from as any).mockImplementation((tabela: string) => {
+      if (tabela === "posicao_status_log") return log;
+      if (tabela === "estoque_posicao") return saldo;
+      if (!leu) {
+        leu = true;
+        return leitura;
+      }
+      return c;
+    });
+
+    await expect(inventoryService.updateStatus(["p1"], "bloqueado")).rejects.toThrow(
+      /permiss|não existe|nao existe/i
+    );
+    expect(log.insert).not.toHaveBeenCalled();
   });
 
   it("propaga falha do log em vez de engolir", async () => {
