@@ -15,6 +15,15 @@ const TriagemUpdateSchema = z.object({
   fotos: z.array(z.string()).optional().nullable(),
 });
 
+/** E-134: triagem sem lote ficava sem origem no laudo; o lote e obrigatorio na entrada. */
+const TriagemInsertSchema = z.object({
+  lote_id: z.string().uuid("Triagem exige o lote de origem"),
+  operador_id: z.string().uuid().optional().nullable(),
+  produto_id: z.string().uuid().optional().nullable(),
+  quantidade_recebida: z.number().int().nonnegative().optional().nullable(),
+  fila: z.enum(["programada", "urgente", "diaria", "evento"]).optional(),
+});
+
 export const qualityService = {
   async getAll(): Promise<any[]> {
     const { data, error } = await supabase
@@ -39,10 +48,13 @@ export const qualityService = {
     return data || [];
   },
 
-  async create(triagem: { lote_id?: string; operador_id?: string }) {
+  async create(triagem: z.input<typeof TriagemInsertSchema>) {
+    // `data_inicio` mantem o default do banco quando o cliente nao manda nada; aqui ele e
+    // explicito para o timer da tela comecar do mesmo instante gravado.
+    const dados = TriagemInsertSchema.parse(triagem);
     const { data, error } = await supabase
       .from("eventos_triagem")
-      .insert({ ...triagem, data_inicio: new Date().toISOString() })
+      .insert({ ...dados, data_inicio: new Date().toISOString() })
       .select()
       .single();
 
