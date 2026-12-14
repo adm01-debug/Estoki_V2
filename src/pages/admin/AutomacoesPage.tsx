@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -180,8 +181,15 @@ export default function AutomacoesPage() {
 
   const alterarStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
-      const { error } = await supabase.from("reorder_suggestions").update({ status }).eq("id", id);
-      if (error) throw error;
+      // Etapa 285: `authenticated` tem GRANT UPDATE (status), mas a policy de UPDATE da tabela
+      // pode barrar e o PostgREST devolve "sucesso" com 0 linhas — a tela dizia "atualizada" sem
+      // ter mudado nada. `.select("id")` faz voltar a linha afetada e `exigirLinhaAfetada` barra.
+      const { data, error } = await supabase
+        .from("reorder_suggestions")
+        .update({ status })
+        .eq("id", id)
+        .select("id");
+      exigirLinhaAfetada({ data, error }, "alterar a sugestão de reposição");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["automacoes-reposicao"] });
