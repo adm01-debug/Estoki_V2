@@ -129,3 +129,29 @@ testeFuncionalObs, observacoes, checklist, amostragem })` numa transação só.
   cada, criadas em minutos seguidos em 10–12/08/2026, dados de demonstração).
 - Correção na PR #1188: índice único `(tenant_id, codigo)` + retry no 23505 em `NovoOndaDialog`. É DDL em
   produção e depende de aprovação do dono.
+
+## E-109 — Erros de banco mapeados para 409/403/404/422
+
+**Veredito: IMPLEMENTADO (era NAO_IMPLEMENTADO — "Sem `mapPgError`").**
+
+- `supabase/functions/_shared/envelope.ts:204` exporta `mapPgError`: `23505` → 409 `CONFLICT`, `42501` → 403
+  `FORBIDDEN`, `PGRST116` → 404 `NOT_FOUND`, `23514` → 422 `VALIDATION_ERROR`, com fallback por texto
+  (`duplicate key`, `permission denied`, `contains 0 rows`, `violates check constraint`).
+- `erroInterno` (`:240`) passa o erro pelo mapa, então o caminho de exceção não vira 500 genérico.
+- `deno test supabase/functions/_shared/envelope_test.ts` → 13/13 ok.
+- Continua aberto, como item separado, o passivo de 23 `catch` que devolvem `error.message` cru (E-021/E-107).
+
+## E-163 — Gestão de usuários (convidar, desativar, sessões)
+
+**Veredito: RESOLVIDO (era PARCIAL).**
+
+- Convite: `src/pages/admin/UsersPage.tsx:193-227` (`handleEnviarConvite`) invoca `admin-convidar-usuario`
+  (`:206`); o botão tem handler (`:606`). A edge está publicada e marcada `mantem` em
+  `scripts/edge-functions/decisao-edges.json`, cria `convites_usuario` + `auth.admin.createUser`, grava papel
+  escopado por tenant e vincula `tenant_members`.
+- Desativar/reativar: `handleAlterarStatus` (`:262`) grava `desativado_em`, com diálogo de confirmação
+  (`:648-670`); o status exibido vem do banco (`:104`), não é mais literal.
+- Sessões: `auth-session-list` (`:290`) e `auth-session-revoke` (`:314,336`) são edges reais
+  (`decisao-edges.json:257,265`).
+- A guarda de admin do convite passou a ser por tenant (PR #1196): antes `has_role` global deixava admin de
+  outro tenant convidar.
