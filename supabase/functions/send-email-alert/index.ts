@@ -86,7 +86,10 @@ Deno.serve(async (req) => {
         Authorization: `Bearer ${resendKey}`,
       },
       body: JSON.stringify({
-        from: "ESTOKI WMS <onboarding@resend.dev>",
+        // Remetente configuravel: `onboarding@resend.dev` e o sandbox do Resend e so entrega
+        // para o dono da conta. Com dominio verificado, RESEND_FROM troca por
+        // "ESTOKI WMS <no-reply@dominio>" sem redeploy de codigo.
+        from: Deno.env.get("RESEND_FROM") ?? "ESTOKI WMS <onboarding@resend.dev>",
         to: destinatarios,
         subject: subject || `[ESTOKI] Alerta - ${tipo || "Sistema"}`,
         html: html || `<h2>Alerta do ESTOKI WMS</h2><p>Tipo: ${tipo}</p>`,
