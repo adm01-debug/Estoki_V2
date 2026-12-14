@@ -35,6 +35,7 @@ import {
 import { MovimentacaoCard } from "@/components/rastreabilidade/MovimentacaoCard";
 import { BuscaProdutoTab } from "@/components/rastreabilidade/BuscaProdutoTab";
 import { ErrorState } from "@/components/common/AsyncStates";
+import { RastreabilidadeKPIs } from "@/components/rastreabilidade/RastreabilidadeKPIs";
 
 export default function RastreabilidadePage() {
   const { movimentacoes, loading, error, refetch, getMovimentacoesPorProduto } = useMovimentacoes();
@@ -109,6 +110,8 @@ export default function RastreabilidadePage() {
             <h2 className="text-lg font-semibold">Rastreabilidade</h2>
             <p className="text-sm text-muted-foreground">Histórico completo de movimentações</p>
           </div>
+
+          <RastreabilidadeKPIs stats={stats} />
 
           {/* Dashboard de Fluxo Promo Brindes */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
