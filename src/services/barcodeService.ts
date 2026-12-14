@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { Database } from "@/integrations/supabase/types";
 import { logger } from "@/utils/logger";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 type Produto = Database["public"]["Tables"]["produtos"]["Row"];
 
@@ -49,12 +50,13 @@ export const barcodeService = {
 
   async associateBarcode(productId: string, barcode: string): Promise<void> {
     try {
-      const { error } = await supabase
+      const resultado = await supabase
         .from("produtos")
         .update({ barcode } as ProdutoUpdate)
-        .eq("id", productId);
+        .eq("id", productId)
+        .select("id");
 
-      if (error) throw error;
+      exigirLinhaAfetada(resultado, "associar o código de barras ao produto");
       logger.info("Código de barras associado com sucesso", { productId, barcode });
     } catch (error) {
       logger.error("Erro ao associar código de barras", error, { productId, barcode });

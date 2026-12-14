@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { invokeFn } from "@/lib/edge/invoke";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export type StatusPedido = "draft" | "pending" | "sent" | "received" | "cancelled";
 
@@ -76,18 +77,22 @@ export async function salvarFornecedor(dados: DadosFornecedor): Promise<void> {
     email: dados.email.trim() || null,
     lead_time_days: dados.lead_time_days,
   };
-  const { error } = dados.id
-    ? await supabase
-        .from("suppliers")
-        .update({ ...linha, updated_at: new Date().toISOString() })
-        .eq("id", dados.id)
-    : await supabase.from("suppliers").insert(linha);
+  if (dados.id) {
+    const resultado = await supabase
+      .from("suppliers")
+      .update({ ...linha, updated_at: new Date().toISOString() })
+      .eq("id", dados.id)
+      .select("id");
+    exigirLinhaAfetada(resultado, "salvar o fornecedor");
+    return;
+  }
+  const { error } = await supabase.from("suppliers").insert(linha);
   if (error) throw error;
 }
 
 export async function excluirFornecedor(id: string): Promise<void> {
-  const { error } = await supabase.from("suppliers").delete().eq("id", id);
-  if (error) throw error;
+  const resultado = await supabase.from("suppliers").delete().eq("id", id).select("id");
+  exigirLinhaAfetada(resultado, "excluir o fornecedor");
 }
 
 export async function listarPedidos(): Promise<PedidoCompra[]> {
@@ -117,9 +122,10 @@ export async function criarPedido(novo: NovoPedido): Promise<void> {
 }
 
 export async function atualizarStatusPedido(id: string, status: StatusPedido): Promise<void> {
-  const { error } = await supabase
+  const resultado = await supabase
     .from("purchase_orders")
     .update({ status, updated_at: new Date().toISOString() })
-    .eq("id", id);
-  if (error) throw error;
+    .eq("id", id)
+    .select("id");
+  exigirLinhaAfetada(resultado, "atualizar o status do pedido de compra");
 }
