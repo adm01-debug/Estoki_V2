@@ -198,3 +198,14 @@ src/services/__tests__/stockService.test.ts` → nenhum resultado: nenhum assert
 | 793 | F404 - log de status sem erro e sem status anterior       | **RESOLVIDO**        | commit `5400d83f` (#663) + `src/services/inventoryService.ts:138-150`                                                           |
 
 **Estado:** 5 resolvidos, 1 obsoleto, 2 vivos (F394, F403), 1 parcial, 1 nao reverificado.
+
+## Reverificação de 14/12/2026 — F394 já foi implementado
+
+`idx 783` **não** é mais `nao_implementado`. Medido na ponta atual da `main`:
+
+- `scripts/db-audit/psql-safe.mjs:37-45` — `PGOPTIONS_LEITURA = '-c default_transaction_read_only=on --'`
+  é injetado no `env` do filho `psql`, e o `--` no fim descarta qualquer `PGOPTIONS` herdado do runner.
+- `scripts/db-audit/psql-safe.test.mjs:123-141` — 2 testes cobrem exatamente o caso do achado, inclusive
+  `PGOPTIONS` herdado não sobrescrevendo o read-only.
+
+Os demais itens desta faixa **não foram reverificados** nesta rodada.

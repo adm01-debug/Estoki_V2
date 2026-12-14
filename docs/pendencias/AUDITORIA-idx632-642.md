@@ -157,3 +157,13 @@ item e **obsoleto** (nao "resolvido por teste"): nao ha como regredir algo que s
 | 642 | F253 - scripts exigem `SERVICE_ROLE_KEY`                     | **OBSOLETO**              | idem - sem scripts `.cjs`, a divergencia de nome de env nao existe                                                                                                                    |
 
 **Estado:** 4 resolvidos, 4 obsoletos, 2 vivos (F244 perf; F247 decisao de arquitetura).
+
+## Reverificação de 14/12/2026 — F243 já foi implementado
+
+`idx 632` **não** é mais `nao_implementado`. Medido na ponta atual da `main`:
+
+- `vite.config.ts:147` — `globIgnores: [` existe, junto de `maximumFileSizeToCacheInBytes: 5 * 1024 * 1024`
+  (`:141`) e `globPatterns` (`:142`). O precache deixou de levar todo chunk.
+
+Os outros 9 itens desta faixa **não foram reverificados** nesta rodada — o texto acima continua sendo a
+medição de 28/11.
