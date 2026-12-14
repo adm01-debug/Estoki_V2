@@ -155,3 +155,62 @@ testeFuncionalObs, observacoes, checklist, amostragem })` numa transação só.
   (`decisao-edges.json:257,265`).
 - A guarda de admin do convite passou a ser por tenant (PR #1196): antes `has_role` global deixava admin de
   outro tenant convidar.
+
+## Bloco webhooks/contratos — E-027, E-034, E-041, E-051, E-052, E-058, E-075, E-076
+
+Releitura feita porque o B1 foi medido em 05/12 e o pacote de contratos entrou depois. Oito itens que
+estavam marcados como `NAO_IMPLEMENTADO` já têm código na `main`; só **E-034** (parcial) e **E-057** (aberto)
+seguem pendentes.
+
+### E-027 — ADR de webhooks → **RESOLVIDO**
+
+`docs/adr/0002-webhooks.md` existe e responde as sete decisões que o item pedia: entrada × saída (`:36`),
+HMAC-SHA256 com janela de 5 min (`:46`), idempotência (`:80`), persistir antes de processar (`:112`), por que
+não há `tenant_id` (`:129`), versionamento (`:143`) e por que `webhook-handler` não é genérico (`:162`).
+
+### E-034 — Schemas estritos por webhook → **PARCIAL**
+
+`supabase/functions/_shared/contracts/webhooks/stripe-webhook.v1.ts` existe com o schema estrito e o porquê de
+cada escolha (por que não há v2, por que `type` não é enum fechado). Falta só `CarrierWebhookSchema`, que
+continua em `_shared/schemas.ts` (import em `carrier-webhooks/index.ts:6`, uso em `:75-76`) e não migrou para
+`contracts/webhooks/`.
+
+### E-041 — `withLogging` + `x-request-id` nos webhooks → **RESOLVIDO**
+
+`withLogging` está em **5 de 5** webhooks (`webhook-receiver`, `carrier-webhooks`, `webhook-handler`,
+`shipping-track-webhook`, `stripe-webhook/handler.ts`) e também em `metrics`, `cron-daily`, `cron-weekly` e
+`db-alert-monitor`. O `x-request-id` sai em toda resposta por `_shared/logger.ts:85` e em toda resposta de erro
+por `_shared/envelope.ts:77`; coberto por `_shared/http_test.ts:34` e `_shared/testing/error_contract_test.ts:58,79`.
+
+### E-051 — Política de versionamento (ADR) → **RESOLVIDO**
+
+`docs/adr/0003-versionamento-contratos.md`.
+
+### E-052 — Registry de contratos versionados → **RESOLVIDO**
+
+`_shared/contracts/registry.ts` com `HEADER_VERSAO_CONTRATO` (`X-Estoki-Contract-Version`),
+`CODIGO_VERSAO_NAO_SUPORTADA` (`UNSUPPORTED_VERSION`), `DOC_DEPRECACAO_PADRAO` (→ `docs/webhooks/RUNBOOK-SUNSET.md`),
+`MARCA_CONTRATO`, `resolveVersion`, `aplicarUpcasts` e `comHeadersDeVersao`. Testes ao lado: `registry_test.ts`
+e `registry_policy_test.ts`.
+
+### E-058 — Teste "v1 nunca quebra sem Sunset" → **RESOLVIDO**
+
+`_shared/contracts/registry_policy_test.ts` declara o item no cabeçalho (`:2`) e cobre: política do diretório
+(`:118`), nomes de contrato únicos (`:131`), varredura não vazia (`:148`), Sunset no passado reprova (`:175`),
+default não pode ser a versão mais nova (`:200`), contrato de versão única aprovado (`:220`), upcast obrigatório
+para versão não canônica (`:230`) e canônica depreciada reprovada (`:250`).
+
+### E-057 — Golden files de compatibilidade → **continua NAO_IMPLEMENTADO**
+
+`find supabase/functions -iname "*golden*" -o -iname "compat*"` não retorna nada e `CONTRIBUTING.md` não cita
+golden. A compatibilidade é exercitada por testes de registry (E-058), não por arquivos dourados v1/v2 — é o
+que ainda falta para fechar o item.
+
+### E-075 — `send-email-alert` com `parseBody` → **RESOLVIDO**
+
+`send-email-alert/index.ts:5` importa `parseBody` de `_shared/http.ts`, usa em `:35` com `EmailAlertSchema`
+(`_shared/schemas.ts:7`). O `safeParse` local com 400 montado à mão saiu.
+
+### E-076 — WebAuthn fora do `GenericPayloadSchema` → **RESOLVIDO**
+
+`grep -rn GenericPayloadSchema supabase/functions/webauthn-*/index.ts` → zero ocorrências nas 4 funções.
