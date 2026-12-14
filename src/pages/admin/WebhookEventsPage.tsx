@@ -17,13 +17,46 @@ import {
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/common/AsyncStates";
-import { useWebhookEvents, type WebhookEvent } from "@/hooks/useWebhookEvents";
+import { toast } from "@/hooks/use-toast";
+import {
+  useWebhookEvents,
+  reprocessarEvento,
+  type WebhookEvent,
+} from "@/hooks/useWebhookEvents";
+
+const VARIANTE_STATUS: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+  processado: "secondary",
+  erro: "destructive",
+  ignorado: "outline",
+  recebido: "outline",
+};
 
 export default function WebhookEventsPage() {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const { eventos, total, pageSize, isLoading, isError, refetch } = useWebhookEvents(page);
+  const [reprocessando, setReprocessando] = useState<string | null>(null);
   const totalPaginas = Math.max(1, Math.ceil(total / pageSize));
+
+  const reprocessar = async (evento: WebhookEvent) => {
+    setReprocessando(evento.id);
+    try {
+      await reprocessarEvento(evento.id);
+      toast({
+        title: t("webhookEvents.replay.sucesso.titulo"),
+        description: t("webhookEvents.replay.sucesso.descricao"),
+      });
+      await refetch();
+    } catch (err: unknown) {
+      toast({
+        title: t("webhookEvents.replay.erro.titulo"),
+        description: err instanceof Error ? err.message : t("webhookEvents.replay.erro.descricao"),
+        variant: "destructive",
+      });
+    } finally {
+      setReprocessando(null);
+    }
+  };
 
   return (
     <AppLayout title={t("webhookEvents.titulo")} showBack>
@@ -54,6 +87,7 @@ export default function WebhookEventsPage() {
                       <TableHead>{t("webhookEvents.colunas.tipo")}</TableHead>
                       <TableHead>{t("webhookEvents.colunas.externalId")}</TableHead>
                       <TableHead>{t("webhookEvents.colunas.processado")}</TableHead>
+                      <TableHead>{t("webhookEvents.colunas.acoes")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -72,11 +106,32 @@ export default function WebhookEventsPage() {
                           {evento.external_id ?? "—"}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={evento.processed_at ? "secondary" : "outline"}>
-                            {evento.processed_at
-                              ? t("webhookEvents.processado.sim")
-                              : t("webhookEvents.processado.nao")}
+                          <Badge
+                            variant={
+                              VARIANTE_STATUS[evento.status ?? ""] ??
+                              (evento.processed_at ? "secondary" : "outline")
+                            }
+                          >
+                            {evento.status
+                              ? t(`webhookEvents.status.${evento.status}`)
+                              : evento.processed_at
+                                ? t("webhookEvents.processado.sim")
+                                : t("webhookEvents.processado.nao")}
                           </Badge>
+                        </TableCell>
+                        <TableCell>
+                          {evento.status === "erro" && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              disabled={reprocessando === evento.id}
+                              onClick={() => void reprocessar(evento)}
+                            >
+                              {reprocessando === evento.id
+                                ? t("webhookEvents.replay.enviando")
+                                : t("webhookEvents.replay.acao")}
+                            </Button>
+                          )}
                         </TableCell>
                       </TableRow>
                     ))}
