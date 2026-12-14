@@ -225,6 +225,29 @@ sem filtro refazia as **203** queries do app, inclusive as de telas que o usuár
 `index.html:58-61` é **falso positivo**: são `dns-prefetch`/`preconnect` do Supabase, corretos. Falta migrar as
 203 telas para a fábrica — dívida de padronização, não bug.
 
+### E-035..E-039 — Contract tests dos webhooks → **E-036 e E-039 RESOLVIDO; E-035/E-037/E-038 PARCIAL (26/12, PR #1210)**
+
+O único contract test de webhook existente era **teatro**: `webhook-handler/contract.test.ts` redefinia um
+`WebhookSchema` local com zod e chamava um `mockProcess` que nunca importava a função — passava verde com o
+handler quebrado. Havia outros dois na mesma linha: `webhook-handler/index.test.ts` (mesmo mock de schema) e
+`tests/webhook-handler_test.ts` (fazia `fetch` em `localhost:54321`, stack inexistente, e aceitava **401 como
+sucesso** no caso de payload inválido). Os três foram apagados; as assertivas de schema que tentavam provar
+(evento vazio, evento > 200, `data` com default `{}`, `event_id`) agora usam o `WebhookEventSchema` real.
+
+- **E-036 `stripe-webhook` — RESOLVIDO.** 4 testes HTTP reais: GET **405** `Allow: POST`; POST sem
+  `stripe-signature` **401 `UNAUTHORIZED`**; assinatura inválida **401**; sem `STRIPE_WEBHOOK_SECRET`
+  **503 `DEPENDENCY_ERROR`**. O caso 503 é o que protege o negócio: se virasse 200 o Stripe pararia de reenviar
+  e o pagamento se perderia em silêncio.
+- **E-039 `webhook-handler` — RESOLVIDO.** 7 testes: GET e POST sem sessão **401**, inclusive com corpo fora do
+  contrato — prova que a guarda de sessão vem **antes** da validação (o mock escondia exatamente isso).
+- **E-035/E-037/E-038 — PARCIAL.** Contrato de schema exercitado (`CarrierWebhookSchema` com `.strict()`;
+  `GenericPayloadSchema` com teto de 100 KB). O HTTP não é exercitável hoje: essas três funções registram o
+  `serve()` do std@0.168 e o harness `_shared/testing/contract.ts` só desvia `Deno.serve`.
+
+**Prova red:** teste descartável esperando 405 no GET do `webhook-handler` falhou com `AssertionError: Values are
+not equal` (a `Response` real é 401) — confirma que a asserção mede o handler e não um mock.
+Suítes: contract tests **84 passed**; `_shared` **435 passed**; `deno fmt --check` limpo.
+
 ### E-075 — `send-email-alert` com `parseBody` → **RESOLVIDO**
 
 `send-email-alert/index.ts:5` importa `parseBody` de `_shared/http.ts`, usa em `:35` com `EmailAlertSchema`
