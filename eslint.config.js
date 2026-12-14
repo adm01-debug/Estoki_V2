@@ -3,6 +3,7 @@ import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import globals from "globals";
+import updateDeleteExigeSelect from "./eslint-rules/update-delete-exige-select.js";
 
 export default tseslint.config(
   {
@@ -32,6 +33,15 @@ export default tseslint.config(
         "warn",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
+    },
+  },
+  {
+    // E-111: cadeia de UPDATE/DELETE no Supabase precisa de .select() para saber
+    // se alguma linha foi afetada. Regra local em eslint-rules/.
+    files: ["src/**/*.{ts,tsx}"],
+    plugins: { local: { rules: { "update-delete-exige-select": updateDeleteExigeSelect } } },
+    rules: {
+      "local/update-delete-exige-select": "warn",
     },
   },
   {
