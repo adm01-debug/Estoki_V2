@@ -513,7 +513,7 @@ export default function TriagemPage() {
             open={confirmarUrgencia}
             onOpenChange={setConfirmarUrgencia}
             onConfirm={priorizarSelecionadas}
-            title="Priorizar triagens selecionadas"
+            title={t("qualidade.acoesMassa.priorizarTitulo")}
             description={`${selectedIds.length} triagem(ns) passam para a fila urgente e sobem no topo da lista.`}
             confirmLabel="Priorizar"
             variant="warning"

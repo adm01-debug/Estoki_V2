@@ -862,6 +862,9 @@
     "painel": {
       "recomendacaoTitulo": "Optimiza el Flujo de Triaje",
       "semTriagem": "Aún no hay triaje finalizado en los últimos 7 días."
+    },
+    "acoesMassa": {
+      "priorizarTitulo": "Priorizar triajes seleccionados"
     }
   },
   "trocas": {

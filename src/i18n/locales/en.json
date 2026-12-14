@@ -862,6 +862,9 @@
     "painel": {
       "recomendacaoTitulo": "Streamline the Sorting Flow",
       "semTriagem": "No sorting finished in the last 7 days."
+    },
+    "acoesMassa": {
+      "priorizarTitulo": "Prioritize selected sorting records"
     }
   },
   "trocas": {
