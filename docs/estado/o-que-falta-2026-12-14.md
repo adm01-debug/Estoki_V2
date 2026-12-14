@@ -26,12 +26,41 @@ sete documentos menores), sobram **287 itens adicionais**, a maioria (197) class
 inventado como se fosse real. A área mais afetada é estoque/inventário (76 itens), seguida de
 segurança/acesso (45) e infraestrutura/deploy (41).
 
-**O que pesa mais no negócio continua sendo o mesmo de duas semanas atrás: o repositório está
-público e a senha do banco de produção ainda não foi rotacionada.** Ver seção 1 abaixo.
+**Incidente ao vivo, descoberto ao escrever este documento: todo deploy para a Vercel está saindo
+`BLOCKED` desde 00:32 UTC de hoje — nenhum commit da `main` chega a produção há mais de 3 horas.**
+Ver seção 1 abaixo, agora o item de maior urgência, à frente até do repositório público.
 
 ## O que mais pesa no negócio
 
-### 1. Repositório público com senha de produção no histórico — ainda não rotacionada
+### 1. Deploy de produção travado agora — todo deploy na Vercel sai BLOCKED desde 00:32 UTC
+
+Confirmado ao vivo via API da Vercel (equipe `promo-brindes-2027`, projeto `estoki-v2`,
+`prj_ieFhclSWA3KUvArgWbzHYBkx2Nd8`) nesta sessão, às 03:30 UTC de hoje (14/12/2026):
+
+- **Toda tentativa de deploy desde 00:32 UTC sai com `state: "BLOCKED"`** — não só a desta sessão: os
+  10 deploys mais recentes do projeto, de PRs e de pushes diretos na `main` de pelo menos 3 sessões
+  diferentes, estão todos bloqueados, inclusive os dois últimos com `target: "production"` (commits
+  `3c3e204a` e `41ea55d0`, a própria ponta atual da `main`).
+- O objeto do projeto na Vercel reporta **`"live": false`**.
+- **Nenhum código mergeado na `main` desde o commit `48590bd5` (23:48:54 UTC de 13/12) chegou a
+  produção.** Isso inclui pelo menos 17 commits seguintes, vários deles `feat`/`fix` de produto (painel
+  de rastreabilidade, romaneio de embalagem, eventos de plugin), não só documentação.
+- `estoki-v2.vercel.app` continua respondendo porque o domínio serve o **último build que ficou
+  pronto antes do bloqueio** — o smoke test do `cd.yml` (`deploy_staging`) só confirma que o domínio
+  devolve 200, não que o conteúdo é o atual; ele não teria como detectar essa defasagem.
+- Gasto de "Build CPU Minutes" da equipe nos últimos 5 dias: **US$ 29,08 cobrados / US$ 49,04
+  efetivos, em 104 builds** — o maior item de custo do período, de longe. É um indício consistente com
+  o bloqueio ser por limite de gasto/cobrança da Vercel, mas a API não me devolveu o motivo exato do
+  `BLOCKED` nem dados de cobrança além dos agregados por serviço; a razão precisa só aparece no
+  painel da Vercel (Settings → Billing, ou o próprio banner na página do projeto).
+- **Não tentei destravar isso.** Pausar/despausar projeto, mudar plano ou método de pagamento é
+  decisão sua — e eu não tenho um botão seguro de "desbloquear" aqui, só o diagnóstico.
+
+**Ação: entre no painel da Vercel (time `promo-brindes-2027`, projeto `estoki-v2`) e veja o aviso de
+bloqueio na tela de deploys ou em Billing.** É provavelmente excesso de minutos de build ou um
+problema de cobrança — ambos se resolvem no painel, não no código.
+
+### 2. Repositório público com senha de produção no histórico — ainda não rotacionada
 
 Confirmado ao vivo nesta sessão (`gh api repos/adm01-debug/Estoki_V2` → `"private": false,
 "visibility": "public"`). A senha do papel `postgres` do projeto `ookjbflsnoefnsixrspc` esteve em
@@ -42,7 +71,7 @@ virou urgência") e como decisão do dono (item SEC-01 / etapa `032` do plano de
 nas duas semanas entre a minha auditoria de 28/11 e hoje**: é a mesma exposição, com o mesmo remédio
 (tornar o repo privado + rotacionar a senha no painel do Supabase), ainda esperando por você.
 
-### 2. Bitrix24: token de webhook de produção ainda hardcoded no bundle público
+### 3. Bitrix24: token de webhook de produção ainda hardcoded no bundle público
 
 `src/config/bitrix24-client.ts:11` tem a URL completa do webhook do Bitrix24 de produção
 (`promobrindes.bitrix24.com.br/rest/1/...`) escrita no código-fonte, em um arquivo morto (só
@@ -50,7 +79,7 @@ alcançável por um barril que `src/main.tsx` não importa). Como você já deci
 ecossistema, isto não é um alvo de hardening — é lixo a remover: apagar o arquivo também apaga o
 token exposto. Baixo risco, baixo esforço, ação concreta (ver Próximos passos).
 
-### 3. Capacidade de runner do GitHub Actions esgota intermitentemente
+### 4. Capacidade de runner do GitHub Actions esgota intermitentemente
 
 Medido ao vivo: no HEAD atual da `main`, os checks de build/typecheck/lint/testes terminaram
 `success`, mas `Playwright E2E (build)`, `Deploy to Vercel (staging preview)` e o bot de issues
@@ -61,7 +90,7 @@ produção continua funcionando (a Vercel publica direto pela integração Git, 
 então não é um bloqueio de produção como seria em outro repositório — mas é um buraco real no
 controle de qualidade: PR pode entrar na `main` sem o Quality Gate ter rodado de fato.
 
-### 4. Seis migrations escritas, nunca aplicadas em produção — travadas pela Regra 8
+### 5. Seis migrations escritas, nunca aplicadas em produção — travadas pela Regra 8
 
 Existem no repositório, prontas, aguardando só a aprovação do dono para aplicar (DDL exige
 confirmação explícita, por design):
@@ -78,7 +107,7 @@ confirmação explícita, por design):
 **Responda `APROVADO` para este grupo e eu aplico as seis** (dry-run com ROLLBACK primeiro, como de
 praxe).
 
-### 5. Movimentação de estoque: aprovar não move saldo, e upsert sem lote sobrescreve
+### 6. Movimentação de estoque: aprovar não move saldo, e upsert sem lote sobrescreve
 
 Dois achados de auditoria adversarial ainda abertos, no caminho mais sensível do sistema:
 `src/pages/AprovacaoMovimentacoes.tsx:57-66` só troca o status da movimentação para "aprovado" —
