@@ -21,6 +21,10 @@ globalThis.ResizeObserver ??= class {
 } as unknown as typeof ResizeObserver;
 
 const createAdjustment = vi.fn(() => Promise.resolve({}));
+const updateStatus = vi.fn();
+
+// A lista de ajustes vem daqui para o teste poder injetar um pendente.
+let lista: Record<string, unknown>[] = [];
 
 const lotes = [
   {
@@ -43,12 +47,12 @@ vi.mock("@/contexts/AuthContext", () => ({
 }));
 vi.mock("@/hooks/useAdjustments", () => ({
   useAdjustments: () => ({
-    adjustments: [],
+    adjustments: lista,
     isLoading: false,
     isError: false,
     refetch: vi.fn(),
     createAdjustment: { mutateAsync: createAdjustment, isPending: false },
-    updateStatus: { mutate: vi.fn(), isPending: false },
+    updateStatus: { mutate: updateStatus, isPending: false },
   }),
 }));
 
@@ -79,7 +83,11 @@ const renderPagina = () => {
 };
 
 describe("AjustesEstoque — lote obrigatorio", () => {
-  beforeEach(() => createAdjustment.mockClear());
+  beforeEach(() => {
+    createAdjustment.mockClear();
+    updateStatus.mockClear();
+    lista = [];
+  });
 
   it("nao envia ajuste sem lote escolhido", async () => {
     const usuario = userEvent.setup();
@@ -97,5 +105,58 @@ describe("AjustesEstoque — lote obrigatorio", () => {
     // produto escolhido, lote ainda nao: o envio continua bloqueado
     await waitFor(() => expect(enviar).toBeDisabled());
     expect(createAdjustment).not.toHaveBeenCalled();
+  });
+});
+
+describe("AjustesEstoque — aprovacao confirmada", () => {
+  beforeEach(() => {
+    updateStatus.mockClear();
+    lista = [
+      {
+        id: "adj-1",
+        produto_id: "prod-1",
+        lote_id: "lote-1",
+        posicao_id: null,
+        quantidade_anterior: 7,
+        quantidade_nova: 5,
+        diferenca: -2,
+        motivo: "quebra",
+        observacoes: null,
+        status: "pendente",
+        operador_id: "user-2",
+        created_at: "2026-12-01T10:00:00Z",
+        produto: { nome: "Fone", sku: "FONE-1" },
+        lote: { numero_lote: "LOTE-A" },
+      },
+    ];
+  });
+
+  it("so chama a aprovacao depois da confirmacao", async () => {
+    const usuario = userEvent.setup();
+    renderPagina();
+
+    const aprovar = await screen.findByRole("button", { name: "Aprovar ajuste" });
+    await usuario.click(aprovar);
+
+    // clicou no icone: nada foi aplicado ainda, e o dialogo pede confirmacao
+    expect(updateStatus).not.toHaveBeenCalled();
+    expect(await screen.findByText(/Aprovar este ajuste\?/)).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole("button", { name: /^Aprovar$/ }));
+    await waitFor(() =>
+      expect(updateStatus).toHaveBeenCalledWith({ id: "adj-1", status: "aprovado" })
+    );
+  });
+
+  it("cancelar fecha a confirmacao sem mexer no ajuste", async () => {
+    const usuario = userEvent.setup();
+    renderPagina();
+
+    await usuario.click(await screen.findByRole("button", { name: "Rejeitar ajuste" }));
+    expect(await screen.findByText(/Rejeitar este ajuste\?/)).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole("button", { name: /^Cancelar$/ }));
+    await waitFor(() => expect(screen.queryByText(/Rejeitar este ajuste\?/)).toBeNull());
+    expect(updateStatus).not.toHaveBeenCalled();
   });
 });
