@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export type IpPermitido = Omit<Tables<"ip_whitelist">, "ip_address"> & { ip_address: string };
 
@@ -44,12 +45,16 @@ export const ipWhitelistService = {
   },
 
   async alternar(id: string, ativo: boolean): Promise<void> {
-    const { error } = await supabase.from("ip_whitelist").update({ is_active: ativo }).eq("id", id);
-    if (error) throw error;
+    const resultado = await supabase
+      .from("ip_whitelist")
+      .update({ is_active: ativo })
+      .eq("id", id)
+      .select("id");
+    exigirLinhaAfetada(resultado, "alterar o IP da lista");
   },
 
   async excluir(id: string): Promise<void> {
-    const { error } = await supabase.from("ip_whitelist").delete().eq("id", id);
-    if (error) throw error;
+    const resultado = await supabase.from("ip_whitelist").delete().eq("id", id).select("id");
+    exigirLinhaAfetada(resultado, "excluir o IP da lista");
   },
 };
