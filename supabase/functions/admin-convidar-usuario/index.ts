@@ -110,6 +110,21 @@ serve(async (req) => {
 
     const userId = criado.user.id;
 
+    // Etapa 111: vincular o novo usuario ao mesmo tenant do admin que convidou.
+    // handle_new_user nao insere em tenant_members, entao sem isso o usuario
+    // fica sem tenant e cai no default — divergencia de isolamento.
+    // A resolucao vem antes do papel: `has_role()` considera `tenant_id IS NULL`
+    // como papel valido em QUALQUER tenant, entao gravar o papel sem tenant
+    // transformava o convidado em supervisor/admin global.
+    const { data: tenantRow } = await admin
+      .from("tenant_members")
+      .select("tenant_id")
+      .eq("user_id", ator)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .single();
+    const tenantId: string | null = tenantRow?.tenant_id ?? null;
+
     // O trigger handle_new_user cria o profile; garantimos o papel pedido.
     const { error: papelGravado } = await admin.rpc("definir_papel_usuario", {
       _user_id: userId,
@@ -118,26 +133,21 @@ serve(async (req) => {
     if (papelGravado) {
       // definir_papel_usuario exige auth.uid(); no service role nao ha sessao,
       // entao a gravacao direta abaixo e o caminho efetivo.
-      await admin.from("user_roles").delete().eq("user_id", userId);
-      await admin.from("user_roles").insert({ user_id: userId, role });
+      // Escopo por tenant: um delete sem tenant apagava os papeis do usuario
+      // em todos os tenants dele.
+      const remocao = admin.from("user_roles").delete().eq("user_id", userId);
+      await (tenantId ? remocao.eq("tenant_id", tenantId) : remocao.is("tenant_id", null));
+      await admin
+        .from("user_roles")
+        .insert({ user_id: userId, role, tenant_id: tenantId });
     }
 
     await admin.from("profiles").update({ nome }).eq("id", userId);
 
-    // Etapa 111: vincular o novo usuario ao mesmo tenant do admin que convidou.
-    // handle_new_user nao insere em tenant_members, entao sem isso o usuario
-    // fica sem tenant e cai no default — divergencia de isolamento.
-    const { data: tenantRow } = await admin
-      .from("tenant_members")
-      .select("tenant_id")
-      .eq("user_id", ator)
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .single();
-    if (tenantRow?.tenant_id) {
+    if (tenantId) {
       await admin
         .from("tenant_members")
-        .upsert({ tenant_id: tenantRow.tenant_id, user_id: userId, papel: "member" });
+        .upsert({ tenant_id: tenantId, user_id: userId, papel: "member" });
     }
     await admin
       .from("convites_usuario")
