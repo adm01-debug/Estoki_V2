@@ -192,8 +192,44 @@ Deno.test("webhook-replay: evento com erro e reenviado assinado para o handler o
     assertStringIncludes(headers.get("x-webhook-signature") ?? "", "");
     assertEquals((headers.get("x-webhook-timestamp") ?? "").length > 0, true);
     assertEquals(headers.get("x-estoki-replay"), evento().id);
+    // `webhook-handler` exige sessao ou cron antes do HMAC; o replay repassa o que o chamador tinha.
+    assertEquals((headers.get("x-cron-secret") ?? "").length > 0, true);
     // O payload volta cru, sem reembrulho: o handler reconstroi o envelope dele.
     assertEquals(capturado.init?.body, JSON.stringify(evento().payload));
+  });
+});
+
+Deno.test("webhook-replay: reenvio leva o Authorization do admin que pediu o replay", async () => {
+  await comEnv(ENV_BASE, async () => {
+    const capturado: { init?: RequestInit } = {};
+    const res = await processarReplay(
+      requisicao(
+        { event_id: evento().id },
+        { headers: { Authorization: "Bearer sessao-do-admin" } },
+      ),
+      createLogger("webhook-replay", requisicao({})),
+      {
+        cliente: clienteCom(evento()),
+        seams: {
+          resolverUsuario: () => Promise.resolve("user-admin"),
+          resolverTenant: () => Promise.resolve("tenant-1"),
+          lerPapeis: () => Promise.resolve(["admin"]),
+        },
+        enviar: (_url, init) => {
+          capturado.init = init;
+          return Promise.resolve(
+            new Response(JSON.stringify({ success: true }), {
+              status: 200,
+              headers: { "Content-Type": "application/json" },
+            }),
+          );
+        },
+      } satisfies OpcoesReplay,
+    );
+
+    assertEquals(res.status, 200);
+    const headers = new Headers(capturado.init?.headers);
+    assertEquals(headers.get("authorization"), "Bearer sessao-do-admin");
   });
 });
 

@@ -4,7 +4,7 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirAdmin } from "../_shared/auth.ts";
+import { exigirAdmin, type SeamsAutorizacao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   CODIGOS,
@@ -48,6 +48,8 @@ export interface OpcoesReplay {
   /** Reenvio para o handler. Injetavel para o teste nao depender de rede. */
   enviar?: (url: URL, init: RequestInit) => Promise<Response>;
   lerEnv?: (nome: string) => string | undefined;
+  /** Costuras da guarda de papel: o teste exercita o caminho de sessao sem consultar o banco. */
+  seams?: SeamsAutorizacao;
 }
 
 /**
@@ -98,7 +100,7 @@ export async function processarReplay(
 ): Promise<Response> {
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
-  const aut = await exigirAdmin(req);
+  const aut = await exigirAdmin(req, opcoes.seams);
   if (aut instanceof Response) return aut;
 
   let corpo: unknown;
@@ -185,6 +187,15 @@ export async function processarReplay(
       "Content-Type": "application/json",
       "x-estoki-replay": evento.id,
     });
+
+    // `webhook-handler` roda `exigirSessaoOuCron` ANTES de validar o HMAC, entao o reenvio
+    // precisa levar a credencial que aquele handler aceita. Repassar o `Authorization` do
+    // chamador nao amplia nada: quem chegou aqui ja passou por `exigirAdmin`. O `x-cron-secret`
+    // cobre o replay disparado por cron, que nao tem sessao.
+    const autorizacao = req.headers.get("authorization");
+    if (autorizacao) headers.set("authorization", autorizacao);
+    const cronSecret = req.headers.get("x-cron-secret");
+    if (cronSecret) headers.set("x-cron-secret", cronSecret);
 
     if (destino.assinatura) {
       const nomeSegredo = destino.porTransportadora
