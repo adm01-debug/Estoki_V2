@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { MFAVerify } from "@/components/MFAVerify";
 import { useMFA } from "@/hooks/useMFA";
+import { caminhoInterno } from "@/lib/redirectPosLogin";
 
 export default function TwoFactorAuth() {
   const navigate = useNavigate();
@@ -10,7 +11,10 @@ export default function TwoFactorAuth() {
   const [factorId, setFactorId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const returnTo = (location.state as { returnTo?: string } | null)?.returnTo || "/dashboard";
+  const returnTo =
+    caminhoInterno((location.state as { returnTo?: string } | null)?.returnTo) ||
+    caminhoInterno(new URLSearchParams(location.search).get("redirectTo")) ||
+    "/dashboard";
 
   useEffect(() => {
     checkMFAStatus();
