@@ -1,26 +1,16 @@
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
-
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
+import { parseBody } from "../_shared/http.ts";
 import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
+import { EmailAlertSchema } from "../_shared/schemas.ts";
 
 const jsonResponse = (body: unknown, status = 200, request?: Request) =>
   new Response(JSON.stringify(body), {
     status,
     headers: { ...getCorsHeaders(request), "Content-Type": "application/json" },
   });
-
-const EmailAlertSchema = z.object({
-  // `to` so e aceito de chamada INTERNA (service_role/cron, ex.: relatorios-agendados-enviar
-  // repassando `relatorios_agendados.destinatarios`); chamada externa (sessao admin) nunca escolhe
-  // destinatario -- ver ALERT_EMAIL_TO abaixo.
-  to: z.union([z.string().email(), z.array(z.string().email()).min(1)]).optional(),
-  subject: z.string().min(1).max(500).optional(),
-  html: z.string().max(100000).optional(),
-  tipo: z.string().max(100).optional(),
-});
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -40,16 +30,12 @@ Deno.serve(async (req) => {
   if (!rl.ok) return rateLimitResponse(rl, req);
 
   try {
-    const parsed = EmailAlertSchema.safeParse(await req.json());
-    if (!parsed.success) {
-      return jsonResponse(
-        { error: "Validation failed", details: parsed.error.flatten().fieldErrors },
-        400,
-        req,
-      );
-    }
+    // Contrato unico de validacao (E-014/E-075): erro de schema sai no envelope padrao
+    // (`VALIDATION_ERROR` + fieldErrors), igual as outras funcoes.
+    const corpo = await parseBody(req, EmailAlertSchema);
+    if (!corpo.ok) return corpo.resposta;
 
-    const { to, subject, html, tipo } = parsed.data;
+    const { to, subject, html, tipo } = corpo.data;
 
     const resendKey = Deno.env.get("RESEND_API_KEY");
     if (!resendKey) {
