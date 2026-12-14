@@ -13,6 +13,7 @@ const TriagemUpdateSchema = z.object({
   operador_id: z.string().optional().nullable(),
   produto_id: z.string().optional().nullable(),
   fotos: z.array(z.string()).optional().nullable(),
+  fila: z.enum(["programada", "urgente", "diaria", "evento"]).optional(),
 });
 
 /** E-134: triagem sem lote ficava sem origem no laudo; o lote e obrigatorio na entrada. */
@@ -46,6 +47,51 @@ export const qualityService = {
       throw error;
     }
     return data || [];
+  },
+
+  async getById(id: string) {
+    const { data, error } = await supabase
+      .from("eventos_triagem")
+      .select(
+        `
+        *,
+        lotes (
+          quantidade_inicial,
+          numero_lote,
+          produtos (nome, sku)
+        )
+      `
+      )
+      .eq("id", id)
+      .single();
+
+    if (error) {
+      logger.error("Erro ao buscar triagem", error, { id });
+      throw error;
+    }
+    return data;
+  },
+
+  /**
+   * E-136: acao em massa sobre as triagens selecionadas (ex.: priorizar a fila).
+   * Valida os ids e o payload antes de tocar no banco; lista vazia nao vira UPDATE sem WHERE.
+   */
+  async atualizarVarias(ids: string[], updates: z.input<typeof TriagemUpdateSchema>) {
+    const alvos = z.array(z.string().uuid()).min(1, "Selecione ao menos uma triagem").parse(ids);
+    const dados = TriagemUpdateSchema.parse(updates);
+    if (!Object.keys(dados).length) throw new Error("Nada para atualizar");
+
+    const { data, error } = await supabase
+      .from("eventos_triagem")
+      .update(dados)
+      .in("id", alvos)
+      .select();
+
+    if (error) {
+      logger.error("Erro ao atualizar triagens em massa", error, { quantidade: alvos.length });
+      throw error;
+    }
+    return { atualizadas: data?.length ?? 0, linhas: data ?? [] };
   },
 
   async create(triagem: z.input<typeof TriagemInsertSchema>) {
