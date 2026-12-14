@@ -46,7 +46,10 @@ const LoginPage = () => {
       toast({ title: "Erro no login", description: msg, variant: "destructive" });
     } else {
       if (await exigeSegundoFator()) {
-        navigate("/2fa", { replace: true, state: { returnTo: destinoPosLogin(window.location.search) } });
+        navigate("/2fa", {
+          replace: true,
+          state: { returnTo: destinoPosLogin(window.location.search) },
+        });
         setIsSubmitting(false);
         return;
       }
