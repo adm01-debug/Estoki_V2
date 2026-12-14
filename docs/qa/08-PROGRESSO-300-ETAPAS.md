@@ -716,7 +716,7 @@ marcado.
 
 Registro por PR (o que cada uma passou a valer em producao). Numeros de etapa so quando a PR declara.
 
-- **#1144** — `20000000000000`… `20261224120000_FEAT_triagem_tempo_segundos.sql`: a triagem concluida grava `tempo_segundos` (etapas 193/208).
+- **#1144** — `20261224120000_FEAT_triagem_tempo_segundos.sql`: a triagem concluida grava `tempo_segundos` (etapas 193/208).
 - **#1145** — revoga `SELECT`/`USAGE` de `anon` no schema `public` e fecha a recaida com `ALTER DEFAULT PRIVILEGES ... REVOKE` (etapa 262).
 - **#1146** — policy RESTRICTIVE `filial_isolation` em `locations`, com a mesma expressao de `lotes`/`orders`/`posicoes_estoque`/`tarefas` (etapa 128).
 - **#1137** — cadastro e convite passam a gravar `tenant_id` do tenant certo (etapa 111).
