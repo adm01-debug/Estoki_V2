@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { Database } from "@/integrations/supabase/types";
 
 export interface Alert {
@@ -36,12 +37,13 @@ export const alertService = {
 
   async markAsRead(id: string): Promise<void> {
     try {
-      const { error } = await supabase
+      const resultado = await supabase
         .from("notificacoes")
         .update({ lida: true } as NotificacaoUpdate)
-        .eq("id", id);
+        .eq("id", id)
+        .select("id");
 
-      if (error) throw error;
+      exigirLinhaAfetada(resultado, "marcar o alerta como lido");
       logger.debug("Alerta marcado como lido", { id });
     } catch (error) {
       logger.error("Erro ao marcar alerta como lido", error, { id });

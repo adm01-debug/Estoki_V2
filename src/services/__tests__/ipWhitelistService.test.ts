@@ -57,7 +57,8 @@ describe("ipWhitelistService", () => {
   });
 
   it("alterna e exclui pelo id", async () => {
-    const eq = vi.fn().mockResolvedValue({ error: null });
+    const select = vi.fn().mockResolvedValue({ data: [{ id: "a" }], error: null });
+    const eq = vi.fn().mockReturnValue({ select });
     const update = vi.fn().mockReturnValue({ eq });
     const del = vi.fn().mockReturnValue({ eq });
     vi.mocked(supabase.from).mockReturnValue({ update, delete: del } as never);
@@ -65,5 +66,17 @@ describe("ipWhitelistService", () => {
     expect(update).toHaveBeenCalledWith({ is_active: false });
     await ipWhitelistService.excluir("a");
     expect(eq).toHaveBeenCalledWith("id", "a");
+    expect(select).toHaveBeenCalledWith("id");
+  });
+
+  it("não dá sucesso quando a RLS bloqueia alternar ou excluir", async () => {
+    const select = vi.fn().mockResolvedValue({ data: [], error: null });
+    const eq = vi.fn().mockReturnValue({ select });
+    vi.mocked(supabase.from).mockReturnValue({
+      update: vi.fn().mockReturnValue({ eq }),
+      delete: vi.fn().mockReturnValue({ eq }),
+    } as never);
+    await expect(ipWhitelistService.alternar("a", false)).rejects.toThrow(/Sem permissão/);
+    await expect(ipWhitelistService.excluir("a")).rejects.toThrow(/Sem permissão/);
   });
 });

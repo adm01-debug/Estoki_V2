@@ -120,8 +120,8 @@ export const orderService = {
       if (itemsError) {
         // Sem desfazer, o pedido ficaria criado e vazio, e a tela diria que a criação falhou.
         try {
-          await supabase.from("order_items").delete().eq("order_id", newOrder.id);
-          await supabase.from("orders").delete().eq("id", newOrder.id);
+          await supabase.from("order_items").delete().eq("order_id", newOrder.id).select("id");
+          await supabase.from("orders").delete().eq("id", newOrder.id).select("id");
         } catch (erroLimpeza) {
           logger.error("Falha ao desfazer pedido sem itens", erroLimpeza, { orderId: newOrder.id });
         }
