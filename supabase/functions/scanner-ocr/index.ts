@@ -44,11 +44,15 @@ serve(async (req) => {
       throw new Error("Nenhuma imagem fornecida");
     }
 
-    // Teto de tamanho. Duas razoes, as duas medidas neste arquivo:
+    // Teto de tamanho. Tres razoes, as duas primeiras medidas neste arquivo:
     // 1. a conversao abaixo monta a base64 inteira na memoria da instancia antes de chegar na IA;
-    // 2. o payload vai inteiro para o gateway pago, e foto de celular passa de 10 MB com facilidade.
-    // 8 MB cobre foto de nota fiscal com folga. Erro de entrada e 422 pelo envelope, nao excecao.
-    const LIMITE_BYTES = 8 * 1024 * 1024;
+    // 2. o payload vai inteiro para o gateway pago, entao byte grande e dinheiro gasto sem ganho de
+    //    leitura — o OCR nao usa mais que ~1600 px de lado;
+    // 3. a base64 cresce 4/3 sobre o binario: 8 MB de imagem viram ~10,7 MB de corpo JSON.
+    // O front (`src/lib/comprimirImagem.ts`) reduz para 1600 px / JPEG 0.82 antes de subir, entao
+    // 4 MB aqui aceita foto de celular ja otimizada e barra o que chegou cru. Erro de entrada e 422
+    // pelo envelope, nao excecao.
+    const LIMITE_BYTES = 4 * 1024 * 1024;
     if (imageFile.size > LIMITE_BYTES) {
       return semValidacao(
         req,

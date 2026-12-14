@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeFn } from "@/lib/edge/invoke";
+import { comprimirImagem, LIMITE_IMAGEM_BYTES } from "@/lib/comprimirImagem";
 
 export interface ScanResult {
   id: string;
@@ -192,8 +193,18 @@ export function useScanner(): UseScannerReturn {
       // mesma forma de chamada do componente ScannerOCR, que e o caminho vivo hoje.
       const payload = imageBase64.replace(/^data:[^;]+;base64,/, "");
       const bytes = Uint8Array.from(atob(payload), (char) => char.charCodeAt(0));
+      // Etapa 124: mesma compressao do ScannerOCR — captura de camera chega grande e a edge
+      // rejeita acima do teto; comprimir aqui mantem a leitura funcionando com foto de celular.
+      const file = await comprimirImagem(new File([bytes], "captura.jpg", { type: "image/jpeg" }));
+      if (file.size > LIMITE_IMAGEM_BYTES) {
+        throw new Error(
+          `Imagem de ${(file.size / 1024 / 1024).toFixed(1)} MB excede o limite de ${
+            LIMITE_IMAGEM_BYTES / 1024 / 1024
+          } MB`
+        );
+      }
       const formData = new FormData();
-      formData.append("image", new Blob([bytes], { type: "image/jpeg" }), "captura.jpg");
+      formData.append("image", file);
 
       const data = await invokeFn<FormData, ScannerOCRResponse>("scanner-ocr", formData);
 
