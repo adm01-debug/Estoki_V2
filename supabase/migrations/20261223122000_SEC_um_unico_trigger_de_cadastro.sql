@@ -25,3 +25,37 @@ DROP FUNCTION IF EXISTS public.attach_user_to_default_tenant();
 -- handle_new_user + convite, que agora escrevem com ON CONFLICT DO NOTHING.
 CREATE UNIQUE INDEX IF NOT EXISTS tenant_members_tenant_user_uidx
   ON public.tenant_members (tenant_id, user_id);
+
+-- `handle_new_user()` grava `user_roles` mesmo quando `default_tenant_id()` é NULL. Como
+-- `has_role()` aceita `tenant_id IS NULL` em qualquer tenant, um cadastro sem tenant default virava
+-- `operador` global. O corpo abaixo é o mesmo já medido em produção, com a única mudança de escopar
+-- o papel ao tenant resolvido. Preservados: nome, assinatura, SECURITY DEFINER, search_path,
+-- profiles ON CONFLICT, tenant_members ON CONFLICT e RETURN NEW.
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_tenant uuid;
+BEGIN
+  v_tenant := public.default_tenant_id();
+
+  INSERT INTO public.profiles (id, nome, email)
+  VALUES (NEW.id, NEW.raw_user_meta_data ->> 'nome', NEW.email)
+  ON CONFLICT (id) DO NOTHING;
+
+  IF v_tenant IS NOT NULL THEN
+    INSERT INTO public.tenant_members (tenant_id, user_id, papel)
+    VALUES (v_tenant, NEW.id, 'member')
+    ON CONFLICT (tenant_id, user_id) DO NOTHING;
+
+    INSERT INTO public.user_roles (user_id, role, tenant_id)
+    VALUES (NEW.id, 'operador', v_tenant)
+    ON CONFLICT (user_id, role, tenant_id) DO NOTHING;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
