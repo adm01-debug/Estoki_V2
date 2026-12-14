@@ -8,17 +8,19 @@
 
 1. `git for-each-ref --no-merged=origin/main refs/remotes/origin` → **117** branches fora da `main`
    (de **2.787** branches remotas; o resto já está contido na `main`).
-2. **95** dessas 117 são as de quarentena `arquivo/2026-12-18/*` — já tagueadas e enviadas ao GitHub pelo
-   lote de preservação; ficam intocadas por definição (a tag é a prova de preservação).
-3. Restaram **22** branches para comparar **byte a byte**. Para cada uma:
+2. **95** dessas 117 são o lote de quarentena `arquivo/2026-12-18/local/*`; **22** são branches recentes.
+   Ambas as fases abaixo usam a mesma régua:
    - `git diff --name-only origin/main...<branch>` → arquivos que a branch **introduziu** desde o merge-base;
-   - `git diff --quiet origin/main <branch> -- <arquivo>` → o conteúdo desse arquivo **hoje** é idêntico
-     ao da `main`? (comparação de conteúdo, não de histórico: squash engana);
-   - quando diferiu, leitura do diff linha a linha para decidir se a `main` é **superconjunto** (avançou
-     depois) ou se a branch tem trecho exclusivo.
-4. Onde a branch tem trecho exclusivo, checagem de PR aberta cobrindo aquele conteúdo.
+   - `git diff --quiet origin/main <branch> -- <arquivo>` → o conteúdo desse arquivo **hoje** é idêntico ao
+     da `main`? (comparação de conteúdo, não de histórico: squash engana);
+   - quando diferiu, `git diff --numstat origin/main <branch> -- <arquivo>`: se a coluna de linhas que a
+     `main` **não tem** é `0`, a `main` é superconjunto da branch (avançou depois) → nada exclusivo.
+3. **Armadilha medida:** migration aplicada sai do caminho original e passa a viver em
+   `supabase/migrations/_history/<timestamp>[<sufixo>]_<nome>.sql`. Comparar por caminho exato gera
+   **76 falsos positivos** ("a main não tem essa migration") — todas estavam no `_history/` com sufixo
+   (`_0001`, `0001`, etc.). Depois de considerar isso, sobraram **4** arquivos sem equivalente.
 
-## Resultado: 22 branches, **0 trabalho perdido**
+## Fase 1 — as 22 branches recentes: **0 trabalho perdido**
 
 | Branch                                                       | Arquivos introduzidos | Ainda diferem | Veredito                                                                                           |
 | ------------------------------------------------------------ | --------------------- | ------------- | -------------------------------------------------------------------------------------------------- |
@@ -45,36 +47,61 @@
 | `copilot/chore-registra-migrations-historicas-261214-2230`   | 1                     | 1             | superada — `main` avançou depois (versão maior do script)                                          |
 | `claude/fix-e2e-guard-i18n-skip-link-261213-1744`            | 3                     | 1             | superada — `main` avançou depois                                                                   |
 
-## As 6 superadas, com a prova
+### As 6 superadas, com a prova
 
-### `feat-rastreabilidade-kpis` (claude e copilot) — melhoria **reaproveitada**, não perdida
+**`feat-rastreabilidade-kpis` (claude e copilot) — melhoria reaproveitada, não perdida.** A branch
+substituía o componente `FluxoOperacionalPainel` por um painel escrito dentro da página, com etapas e
+horários fixos no código (`"10:00"`, `"11:30"`, `"14:00"`, `"Agora"`) — protótipo com dado mock. A `main`
+tem o mesmo painel, do mesmo autor, **terminado**: `src/components/rastreabilidade/FluxoOperacionalPainel.tsx`
+(99 linhas) lê `useFluxoHoje()` (dado real), tem carregamento, erro, tradução por `t("rastreabilidadePainel.*")`
+e embute o `ConsertoRetidosCard`; o teste `RastreabilidadeKPIs.test.tsx` já é idêntico à `main`. Trocar pela
+versão da branch seria regressão (mock no lugar de dado real).
 
-A branch substituía o componente `FluxoOperacionalPainel` por um painel escrito **dentro** da página, com
-etapas e horários fixos no código (`"10:00"`, `"11:30"`, `"14:00"`, `"Agora"`) — um protótipo com dado mock.
-
-A `main` tem o mesmo painel, do mesmo autor, **terminado**: `src/components/rastreabilidade/FluxoOperacionalPainel.tsx`
-(99 linhas) lê `useFluxoHoje()` (dado real), tem estado de carregamento, estado de erro, tradução por
-`t("rastreabilidadePainel.*")` e embute o `ConsertoRetidosCard`. O arquivo de teste
-(`RastreabilidadeKPIs.test.tsx`) já é idêntico à `main`.
-
-Veredito: a intenção da branch (painel de fluxo do dia na tela de rastreabilidade) está entregue, em versão
-superior. Trocar pela versão da branch seria **regressão** (mock no lugar de dado real).
-
-### `feat-eventos-compra-emitida` — a `main` tem 3 linhas que a branch não tem
-
-Diff a favor da `main` nos 3 arquivos que ainda diferem: `[functions.eventos-despachante] verify_jwt = false`
+**`feat-eventos-compra-emitida` — a `main` tem 3 itens que a branch não tem:** `[functions.eventos-despachante] verify_jwt = false`
 no `config.toml`, o índice `outbox_entregas_evento_idx` na migration `20261221090000_INTEG_promo_eventos.sql`
-e o `decisao-edges.json` (artefato gerado, regerado depois). A branch é um retrato anterior; a `main` contém
-tudo que ela tem, mais esses três itens.
+e o `decisao-edges.json` (artefato gerado, regerado depois).
 
-### `chore-registra-migrations-historicas`, `fix-e2e-guard-i18n-skip-link`
+**`chore-registra-migrations-historicas` e `fix-e2e-guard-i18n-skip-link`:** a `main` avançou depois
+(`aplicar-pendentes.mjs` maior, `tests/e2e/fixtures/auth.ts` com 12 linhas a mais). Nada exclusivo na branch.
 
-Mesma direção: a `main` avançou depois da branch (`aplicar-pendentes.mjs` com mais conteúdo,
-`tests/e2e/fixtures/auth.ts` com 12 linhas a mais). Nada exclusivo na branch.
+## Fase 2 — as 95 branches de quarentena: **0 trabalho perdido**
 
-## Branches de quarentena
+| Medida                                                   | Resultado |
+| -------------------------------------------------------- | --------- |
+| Branches de quarentena `arquivo/2026-12-18/local/*`      | 95        |
+| Com ao menos um arquivo tendo linha que a `main` não tem | 79        |
+| Pares (branch, arquivo) nessa condição                   | 343       |
+| Desses, arquivos sem o mesmo caminho na `main`           | 76        |
+| Sem equivalente nem por renomeação em `_history/`        | **4**     |
 
-As 95 `arquivo/2026-12-18/*` não foram tocadas. Elas existem justamente para que nenhum conteúdo saia do
-GitHub sem prova; a remoção, quando acontecer, é decisão à parte e depende de a `main` conter o conteúdo
-(listado nos lotes de resgate anteriores em `docs/estado/RESGATE-BRANCHES-261202.md` e
-`docs/estado/FECHAMENTO-BRANCHES-261205.md`).
+Os **339** pares restantes são arquivos que existem na `main` em versão posterior: a branch introduziu o
+arquivo, a `main` recebeu a mesma mudança e evoluiu depois (i18n, `types.ts`, `aplicar-pendentes.mjs`,
+`package.json`/`lock`, baselines de CI e os docs de progresso são os casos mais comuns — a `main` sempre
+com mais conteúdo).
+
+Os **76** "sem o mesmo caminho" eram migration renumerada/arquivada:
+
+| Arquivo da branch                                                                                            | Onde está na `main`                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `supabase/migrations/20261206140000_F029_bater_troca_devolucao_no_estoque.sql`                               | `supabase/migrations/_history/` (mesmo nome) + `baseline_public.sql`                                                                                                                     |
+| `supabase/migrations/20261209172800_SEC_sessoes_usuario_rpc.sql`                                             | `_history/` idem — RPCs `sessoes_do_usuario`, `revogar_sessoes_usuario`                                                                                                                  |
+| `supabase/migrations/20261206235000_RB100_triagem_quantidades_e_grupos.sql`                                  | `_history/` idem — `concluir_triagem`, `repescar_triagem`, `triagem_evento_ok`                                                                                                           |
+| `20261207120000_V008_convite_editar_desativar_usuario.sql` (2 branches)                                      | `_history/20261207120001_V008_...` (`editar_usuario`, `definir_status_usuario`)                                                                                                          |
+| `20261207130000_V016_resetar_operacoes_wms.sql` (2 branches)                                                 | `_history/20261207130001_V016_...` (`resetar_operacoes_wms`)                                                                                                                             |
+| 36 edge functions `auth-*`, `bulk-*`, `batch-processor`, `cache-invalidate`, `cte-import`, `danfe-generate`… | **removidas de propósito** pela limpeza de edges mortas (`edges-obsoletas.yml`): a `main` hoje tem `auth-session-list`, `auth-session-revoke` e as `webauthn-*`, não as 20 stubs de auth |
+
+Os **4** sem equivalente, um a um:
+
+| Arquivo                                                              | Veredito                                                                                                                                                 |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `supabase/functions/stripe-webhook/handler.ts` (323 linhas)          | **em curso** na PR #1125, que reintroduz exatamente esse arquivo                                                                                         |
+| `supabase/migrations/20261202160000_WEBHOOK_events.sql` (198 linhas) | **em curso** na PR #1125 (`20261222100000_SEC_webhook_events_retomada.sql`, mesmo assunto: `webhook_event_registrar`, `webhook_event_marcar_processado`) |
+| `supabase/functions/auth-login/auth-login.test.ts`                   | obsoleto — a edge `auth-login` foi removida de propósito; teste de código morto                                                                          |
+| `supabase/functions/auth-register/auth-register.test.ts`             | obsoleto — idem                                                                                                                                          |
+
+## Conclusão
+
+- **Nenhuma branch contém trabalho de agente que a `main` não tenha ou não esteja recebendo agora.**
+- O único trabalho parcial **vivo** achado nesta varredura (webhook/eventos) já está em PR aberta (#1125),
+  de outro agente — não se toca em branch alheia.
+- Nenhuma branch foi apagada; as 95 de quarentena continuam no remoto como prova.
