@@ -647,6 +647,16 @@
       "colQuantidade": "Quantity",
       "semPosicao": "No position"
     },
+    "embalagem": {
+      "iniciar": "Start packing",
+      "iniciada": "Packing started: {{codigo}}",
+      "romaneio": "Packing slip",
+      "descricao": "Packing slip for order {{codigo}}, for checking and printing.",
+      "imprimir": "Print packing slip",
+      "carregando": "Loading customer data...",
+      "naoInformado": "Not provided",
+      "semCliente": "The customer record for this order was not found; the packing slip would have no delivery address."
+    },
     "picking": {
       "abrirScanner": "Open the barcode reader",
       "tituloScanner": "Scan the product code",
