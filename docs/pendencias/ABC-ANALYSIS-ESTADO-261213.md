@@ -79,10 +79,10 @@ obsolescência que ainda não existe.
 
 O §2 descreve uma medição de 13/12. Em 14/12 o estado real é outro: o deploy rodou.
 
-| Evidência | Valor medido |
-| --- | --- |
-| `GET /v1/projects/ookjbflsnoefnsixrspc/functions` → `abc-analysis` | `version 19`, `updated_at 1797139425536` (13/12), `verify_jwt true` |
-| workflow `deploy-functions.yml` em `main` | run 49025330583 **success** (12/12 20:57Z); 49055900862 cancelado (13/12 02:21Z) |
+| Evidência                                                                    | Valor medido                                                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/projects/ookjbflsnoefnsixrspc/functions` → `abc-analysis`           | `version 19`, `updated_at 1797139425536` (13/12), `verify_jwt true`                                                                                                                                                              |
+| workflow `deploy-functions.yml` em `main`                                    | run 49025330583 **success** (12/12 20:57Z); 49055900862 cancelado (13/12 02:21Z)                                                                                                                                                 |
 | corpo publicado (`GET .../functions/abc-analysis/body`, eszip 793 KB) contém | `const tenantId = await tenantDaSessao(req);`, `if (!tenantId) return semPermissao(req, [], "Sessão sem tenant resolvido")`, `.eq("tenant_id", tenantId)` e o próprio comentário da #1040 (`papeisDoUsuario ja teve e corrigiu`) |
 
 Ou seja: **o filtro de tenant da #1040 está no ar**. O token do CLI (`~/.supabase/access-token`) de fato não

@@ -28,43 +28,43 @@ git show origin/main:arquivo | grep -Fqx "<linha exata da branch>"
 
 ## `all/heads` — 22 refs, 12 branches (06–08/12/2026): nada perdido
 
-| branch | conteúdo | prova na `main` |
-|---|---|---|
-| `feat-sync-mestres-singu-dp-261206-1520` | `mestres-sync/index.ts`, migrations `SYNC_mestres_singu_dp`, `WMS9_fase2` | arquivo presente; migrations byte-idênticas em `_history` |
-| `feat-triagem-quantidades-261206-2345` | `triagemConclusao.ts`, `GruposReprovacaoCard.tsx`, `RB100` | presentes; `RB100` da `main` = branch + `F724` (melhoria) |
-| `chore-varredura-corrige-v1-v40-261208-1630` | doc de varredura | 19/19 linhas |
-| `feat-botoes-inertes-261207-1130` | `admin-convidar-usuario`, `offlineQueue.ts`, migrations `handle_new_user`, `V008`, `V016`, `F724` | presentes; `V008` da `main` tem `REVOKE ... FROM anon` extra; `handle_new_user` difere só em 1 palavra de comentário |
-| `feat-estorno-trocas-261207-0400` | `F029` | byte-idêntica |
-| `feat-fefo-sugestao-lote-261208-1300` | `sugestaoLote.ts`, `useFEFO`, `romaneiopdf` | presentes |
-| `feat-ondas-planejar-otimizar-261208-1500` | `_shared/ondaRota.ts`, `wave-optimize` | presentes |
-| `feat-page-view-ga4-261208-2000` | `PageViewTracker.tsx` | presente; remoção dos `hoc/*` foi intencional (sem chamador) |
-| `feat-todo-fixme-mfa-sw-261207-0800` | `F725`, `CodigosDeRecuperacao`, `mfaCodigosBackup`, `filaOfflineIdb`, `register-sw` | presentes; `F725` byte-idêntica |
-| `feat-v12-transicoes-romaneio-entrega-261208-1610` | `state-machines` + testes | presentes |
-| `fix-truncate-authenticated-261207-0510` | `SEC_revoke_truncate_authenticated` | byte-idêntica |
-| `fix-upstream-25-mkt-261208-2300` | `08-PROGRESSO-300-ETAPAS.md` | 49/55 linhas |
+| branch                                             | conteúdo                                                                                          | prova na `main`                                                                                                      |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `feat-sync-mestres-singu-dp-261206-1520`           | `mestres-sync/index.ts`, migrations `SYNC_mestres_singu_dp`, `WMS9_fase2`                         | arquivo presente; migrations byte-idênticas em `_history`                                                            |
+| `feat-triagem-quantidades-261206-2345`             | `triagemConclusao.ts`, `GruposReprovacaoCard.tsx`, `RB100`                                        | presentes; `RB100` da `main` = branch + `F724` (melhoria)                                                            |
+| `chore-varredura-corrige-v1-v40-261208-1630`       | doc de varredura                                                                                  | 19/19 linhas                                                                                                         |
+| `feat-botoes-inertes-261207-1130`                  | `admin-convidar-usuario`, `offlineQueue.ts`, migrations `handle_new_user`, `V008`, `V016`, `F724` | presentes; `V008` da `main` tem `REVOKE ... FROM anon` extra; `handle_new_user` difere só em 1 palavra de comentário |
+| `feat-estorno-trocas-261207-0400`                  | `F029`                                                                                            | byte-idêntica                                                                                                        |
+| `feat-fefo-sugestao-lote-261208-1300`              | `sugestaoLote.ts`, `useFEFO`, `romaneiopdf`                                                       | presentes                                                                                                            |
+| `feat-ondas-planejar-otimizar-261208-1500`         | `_shared/ondaRota.ts`, `wave-optimize`                                                            | presentes                                                                                                            |
+| `feat-page-view-ga4-261208-2000`                   | `PageViewTracker.tsx`                                                                             | presente; remoção dos `hoc/*` foi intencional (sem chamador)                                                         |
+| `feat-todo-fixme-mfa-sw-261207-0800`               | `F725`, `CodigosDeRecuperacao`, `mfaCodigosBackup`, `filaOfflineIdb`, `register-sw`               | presentes; `F725` byte-idêntica                                                                                      |
+| `feat-v12-transicoes-romaneio-entrega-261208-1610` | `state-machines` + testes                                                                         | presentes                                                                                                            |
+| `fix-truncate-authenticated-261207-0510`           | `SEC_revoke_truncate_authenticated`                                                               | byte-idêntica                                                                                                        |
+| `fix-upstream-25-mkt-261208-2300`                  | `08-PROGRESSO-300-ETAPAS.md`                                                                      | 49/55 linhas                                                                                                         |
 
 ## `all/autosave` — 17 refs (10–13/11/2026): nada perdido
 
-| branch | situação | prova |
-|---|---|---|
-| `env-supabase-vercel-261113` | preservado, forma melhor | `vite.config.ts:87-95` (`envCarregado` + `Object.assign`) |
-| `fix-branch-hygiene` | preservado | 4/4 linhas |
-| `fix-cd-release-tag` | preservado | 2/2 |
-| `fix-inventario-estado` | preservado | 6/6 |
-| `seguranca-workflows` | preservado | 24/25 |
-| `rls-falso-sucesso-261113` | preservado, forma melhor | `exigirLinhaAfetada` em 5+ arquivos; as telas viraram soft delete (`CustomersPage.tsx:118-150`) |
-| `fix-qa-gate-261112-1333` | superado | meta do branch (branches 7 / statements 5) < `vitest.config.ts:30-33` (6/8/5/6) |
-| `seriais-codigo-261113` | **branch estava errada** | branch usou `serial_numbers.codigo`; produção tem `numero_serial` — `SerialsPage.tsx:10-13` documenta |
-| `types-zero-261112` | **branch estava errada** | branch adivinhou `clientes.cnpj_cpf`, `categorias.codigo`, `armazens.capacidade_total_kg/m3`; produção: `cpf_cnpj`, sem `codigo` (tem `icone`), `capacidade_total` |
-| `dependabot/globals-17.13.0` | superado | `package.json` em `^17.15.0` |
-| `infra-cd-vercel-261113-0856` | preservado | `vercel.json:5` `installCommand: npm ci` |
-| `fix-cd-prebuilt` | intenção preservada, **conferir** | `cd.yml` hoje não usa `--prebuilt=false` nem `&#124;&#124; true` (escopo atual `promo-brindes-2027`) — se a CLI voltar a exigir, reaplicar |
-| `hermes-h261110-estoki-automacao-local` | preservado | 5.075/5.200 linhas; `scripts/graphify-local.mjs` presente com import list maior |
+| branch                                  | situação                          | prova                                                                                                                                                              |
+| --------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `env-supabase-vercel-261113`            | preservado, forma melhor          | `vite.config.ts:87-95` (`envCarregado` + `Object.assign`)                                                                                                          |
+| `fix-branch-hygiene`                    | preservado                        | 4/4 linhas                                                                                                                                                         |
+| `fix-cd-release-tag`                    | preservado                        | 2/2                                                                                                                                                                |
+| `fix-inventario-estado`                 | preservado                        | 6/6                                                                                                                                                                |
+| `seguranca-workflows`                   | preservado                        | 24/25                                                                                                                                                              |
+| `rls-falso-sucesso-261113`              | preservado, forma melhor          | `exigirLinhaAfetada` em 5+ arquivos; as telas viraram soft delete (`CustomersPage.tsx:118-150`)                                                                    |
+| `fix-qa-gate-261112-1333`               | superado                          | meta do branch (branches 7 / statements 5) < `vitest.config.ts:30-33` (6/8/5/6)                                                                                    |
+| `seriais-codigo-261113`                 | **branch estava errada**          | branch usou `serial_numbers.codigo`; produção tem `numero_serial` — `SerialsPage.tsx:10-13` documenta                                                              |
+| `types-zero-261112`                     | **branch estava errada**          | branch adivinhou `clientes.cnpj_cpf`, `categorias.codigo`, `armazens.capacidade_total_kg/m3`; produção: `cpf_cnpj`, sem `codigo` (tem `icone`), `capacidade_total` |
+| `dependabot/globals-17.13.0`            | superado                          | `package.json` em `^17.15.0`                                                                                                                                       |
+| `infra-cd-vercel-261113-0856`           | preservado                        | `vercel.json:5` `installCommand: npm ci`                                                                                                                           |
+| `fix-cd-prebuilt`                       | intenção preservada, **conferir** | `cd.yml` hoje não usa `--prebuilt=false` nem `&#124;&#124; true` (escopo atual `promo-brindes-2027`) — se a CLI voltar a exigir, reaplicar                         |
+| `hermes-h261110-estoki-automacao-local` | preservado                        | 5.075/5.200 linhas; `scripts/graphify-local.mjs` presente com import list maior                                                                                    |
 
 ## Conclusão
 
 **Nenhuma das 22 refs de `all/heads` e das 17 de `all/autosave` contém trabalho ausente da
-`main`.** As duas que divergem por mérito (`seriais-codigo`, `types-zero`) estão *erradas*
+`main`.** As duas que divergem por mérito (`seriais-codigo`, `types-zero`) estão _erradas_
 em relação ao schema real de produção — a `main` é a versão correta. Nada foi apagado: os
 refs continuam no GitHub e podem ser reauditados a qualquer momento com o método acima.
 

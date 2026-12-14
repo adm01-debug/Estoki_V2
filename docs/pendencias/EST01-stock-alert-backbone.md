@@ -66,13 +66,13 @@ A spec da etapa 213 (`docs/qa/07-PLANO-300-ETAPAS.md:4769`) partia de um fato qu
 
 Medido em `ookjbflsnoefnsixrspc` (`information_schema`):
 
-| Objeto | Estado real |
-| --- | --- |
-| `public.products` (demo) | **não existe mais** (tabela removida) |
-| `suppliers` | existe |
-| `stock_alerts` | existe |
-| `reorder_suggestions` | existe |
-| `regras_ponto_pedido` | existe (3 leitores, ver decisão da etapa 213) |
+| Objeto                                | Estado real                                                                                                                                  |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public.products` (demo)              | **não existe mais** (tabela removida)                                                                                                        |
+| `suppliers`                           | existe                                                                                                                                       |
+| `stock_alerts`                        | existe                                                                                                                                       |
+| `reorder_suggestions`                 | existe                                                                                                                                       |
+| `regras_ponto_pedido`                 | existe (3 leitores, ver decisão da etapa 213)                                                                                                |
 | FK `products.supplier_id → suppliers` | **0** — pendência sem objeto: a tabela que a motivava foi removida, e `produtos` referencia fornecedor por `fornecedor`, não por `suppliers` |
 
 Consequência: (1) a FK que faltava não tem onde ser criada e não é necessária; (2) `alert-stock-low`, que
