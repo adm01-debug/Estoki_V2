@@ -9,7 +9,8 @@
     "scripts/inventario/gerar-banco.unit.mjs",
     "scripts/inventario/coerencia.unit.mjs",
     "scripts/rls-audit.test.mjs",
-    "scripts/audit-queries.test.mjs"
+    "scripts/audit-queries.test.mjs",
+    "scripts/smoke-webhooks.test.mjs"
   ],
   "motor": ["sh", "scripts/maintenance/run.sh"],
   "motorConfig": "scripts/maintenance/config.json",
@@ -54,6 +55,13 @@
       "kind": "test",
       "files": ["scripts/audit-queries.mjs", "scripts/audit-queries.test.mjs"],
       "manual": ["node", "scripts/audit-queries.mjs"],
+      "triggers": ["manual", "PR"]
+    },
+    {
+      "id": "smoke-webhooks",
+      "kind": "test",
+      "files": ["scripts/smoke-webhooks.mjs", "scripts/smoke-webhooks.test.mjs"],
+      "manual": ["node", "scripts/smoke-webhooks.mjs"],
       "triggers": ["manual", "PR"]
     },
     {
