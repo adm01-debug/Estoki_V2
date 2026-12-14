@@ -11,6 +11,8 @@ interface AuthContextType {
   role: AppRole | null;
   loading: boolean;
   roleLoading: boolean;
+  /** A leitura do papel falhou (rede/500) apos as tentativas — nao e "sem papel cadastrado". */
+  roleError: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<{ error: Error | null }>;
   updateProfile: (
@@ -30,6 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<AppRole | null>(null);
   const [loading, setLoading] = useState(true);
   const [roleLoading, setRoleLoading] = useState(false);
+  const [roleError, setRoleError] = useState(false);
 
   const fetchUserData = useCallback(async (userId: string) => {
     setRoleLoading(true);
@@ -37,9 +40,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { profile: userProfile, role: userRole } = await authService.getUserData(userId);
       if (userProfile) setProfile(userProfile);
       if (userRole) setRole(userRole);
+      setRoleError(authService.ultimaLeituraDePapelFalhou);
       return { profile: userProfile, role: userRole };
     } catch (error) {
       logger.error("Erro ao sincronizar dados do usuário:", error);
+      setRoleError(true);
       return { profile: null, role: null };
     } finally {
       setRoleLoading(false);
@@ -163,6 +168,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         role,
         loading,
         roleLoading,
+        roleError,
         signIn,
         signOut,
         updateProfile,

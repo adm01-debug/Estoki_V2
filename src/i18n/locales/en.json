@@ -357,6 +357,7 @@
     "perfilIndefinido": {
       "titulo": "Access denied",
       "descricao": "We could not confirm your access profile.",
+      "descricaoErro": "We could not read your permissions (network or database). This is usually temporary — try again.",
       "perfisPermitidos": "Allowed roles:",
       "tentarDeNovo": "Try again"
     }
