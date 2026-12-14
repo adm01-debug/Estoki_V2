@@ -61,7 +61,15 @@ vi.mock("@/integrations/supabase/client", () => {
   return { supabase: { from: vi.fn(from) } };
 });
 
-const agora = Date.now();
+// Ancora ao meio-dia local do dia corrente, nao em Date.now(): o hook agrupa por dia e os
+// fixtures usam "N minutos atras". Com Date.now() puro, um run que comeca nos primeiros
+// minutos depois da meia-noite joga iso(10) para o dia anterior e o balde "Hoje" fica com
+// 1 das 2 tarefas — era o CI vermelho todo dia por volta de 21h de Brasilia.
+const agora = (() => {
+  const meioDia = new Date();
+  meioDia.setHours(12, 0, 0, 0);
+  return meioDia.getTime();
+})();
 const iso = (minutosAtras: number) => new Date(agora - minutosAtras * 60_000).toISOString();
 
 describe("useProdutividade", () => {
