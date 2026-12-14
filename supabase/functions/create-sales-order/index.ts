@@ -90,10 +90,17 @@ serve(async (req) => {
     );
 
     if (erroItens) {
-      // Sem o desfazer, o pedido ficaria criado e vazio.
-      await supabase.from("order_items").delete().eq("order_id", pedido.id);
-      await supabase.from("orders").delete().eq("id", pedido.id);
-      throw erroItens;
+      // Sem o desfazer, o pedido ficaria criado e vazio. O erro da limpeza entra no mesmo
+      // throw: pedido vazio e erro de insercao continuam sendo a mesma falha para o chamador.
+      const { error: erroLimpezaItens } = await supabase
+        .from("order_items")
+        .delete()
+        .eq("order_id", pedido.id);
+      const { error: erroLimpezaPedido } = await supabase.from("orders").delete().eq(
+        "id",
+        pedido.id,
+      );
+      throw erroItens ?? erroLimpezaItens ?? erroLimpezaPedido;
     }
 
     return new Response(

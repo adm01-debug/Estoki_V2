@@ -130,7 +130,13 @@ serve(async (req) => {
 
     if (nfeData.items) {
       // Clear existing items if re-importing
-      await supabase.from("nfe_items").delete().eq("nfe_id", nfe.id);
+      // Reimportar apaga os itens antigos antes de gravar os novos; se o delete falhar em
+      // silencio o insert duplica os itens da nota.
+      const { error: erroLimpeza } = await supabase
+        .from("nfe_items")
+        .delete()
+        .eq("nfe_id", nfe.id);
+      if (erroLimpeza) throw erroLimpeza;
 
       const itemsToInsert = nfeData.items.map((item: any) => ({
         nfe_id: nfe.id,
