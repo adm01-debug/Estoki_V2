@@ -31,10 +31,16 @@ export default function SimulationPage() {
     setReport(null);
     try {
       const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
-      // As edges exigem sessao (supabase/functions/_shared/auth.ts): a chave
-      // publica nao basta, entao o teste roda com o JWT do usuario logado.
+      // As edges exigem sessao (supabase/functions/_shared/auth.ts): a chave publica nao basta,
+      // entao o teste roda com o JWT do usuario logado. Sem sessao nao ha o que simular: cair na
+      // chave publica gastava 200 requisicoes para receber 401 e reportar 200 falhas falsas.
       const { data: sessao } = await supabase.auth.getSession();
-      const TOKEN = sessao.session?.access_token ?? SUPABASE_KEY;
+      const TOKEN = sessao.session?.access_token;
+      if (!TOKEN) {
+        toast.error("Sessão expirada: entre novamente para rodar o simulador.");
+        setLoading(false);
+        return;
+      }
 
       type Scenario = {
         name: string;
