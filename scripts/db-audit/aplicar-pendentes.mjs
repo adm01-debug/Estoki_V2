@@ -1259,14 +1259,21 @@ const PENDENCIAS = [
     ],
   },  {
     // 20261205140000 (F467): audit_log deixa de aceitar INSERT de usuario autenticado.
-    // Prova: nao ha policy de INSERT/ALL para anon/authenticated e o grant de INSERT sumiu.
+    // Este efeito foi REVERTIDO de proposito por 20261214043000_AUDIT_insert_autenticado.sql
+    // (o navegador precisa gravar a propria auditoria, com `user_id = auth.uid()`). A prova antiga
+    // exigia o estado intermediario e ficaria PENDENTE para sempre. Prova do estado final: nem
+    // `public` nem `anon` podem inserir, e a policy de INSERT de `authenticated` amarra auth.uid().
+    // (A entrada ficou sem `arquivo`/`nome` por engano numa edicao anterior.)
     arquivo: "20261205140000_F467_audit_log_insert_sem_public.sql",
     nome: "audit_log_insert_sem_public",
     aplicado:
       "not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'audit_log' " +
-      "and cmd in ('INSERT','ALL') and ('public' = any(roles) or 'authenticated' = any(roles) or 'anon' = any(roles))) " +
+      "and cmd in ('INSERT','ALL') and ('public' = any(roles) or 'anon' = any(roles))) " +
       "and not exists (select 1 from information_schema.role_table_grants where table_schema = 'public' " +
-      "and table_name = 'audit_log' and privilege_type = 'INSERT' and grantee in ('anon','authenticated'))",
+      "and table_name = 'audit_log' and privilege_type = 'INSERT' and grantee in ('anon','public')) " +
+      "and exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'audit_log' " +
+      "and cmd = 'INSERT' and coalesce(with_check, '') ilike '%auth.uid()%' " +
+      "and coalesce(with_check, '') ilike '%user_id%')",
     dependencias: [["public.audit_log", "to_regclass('public.audit_log') is not null"]],
   },
   {
@@ -1917,8 +1924,10 @@ const PENDENCIAS = [
     arquivo: "20261212172000_SEC_audit_log_insert_authenticated_080.sql",
     nome: "audit_log_insert_authenticated",
     aplicado:
+      // Producao chama a tabela de `audit_log`; `audit_logs` so existe no schema do repo, entao a
+      // prova antiga nunca ficaria verdadeira e a entrada aparecia PENDENTE para sempre.
       "exists (select 1 from pg_policies where schemaname = 'public' " +
-      "and tablename = 'audit_logs' " +
+      "and tablename = 'audit_log' " +
       "and policyname = 'Authenticated users can create own audit logs')",
     dependencias: [
       ["public.audit_log", "to_regclass('public.audit_log') is not null"],
@@ -1958,15 +1967,18 @@ const PENDENCIAS = [
     dependencias: [],
   },
   {
-    // SEC267: as 4 policies de gestao passam a checar papel por has_role (filtro de tenant).
+    // SEC267: as policies de gestao passam a checar papel por has_role (filtro de tenant).
+    // A migration lista 4 tabelas, mas `audit_logs` so existe no schema do repo: em producao a
+    // tabela e' `audit_log` e a policy equivalente (`View own or admin audit logs`) ja usa
+    // has_role. Exigir a policy de `audit_logs` travaria a leitura para sempre, entao a prova
+    // cobre as duas tabelas que a migration realmente reescreve aqui.
     arquivo: "20261214007000_SEC267_policies_papel_tenant_consciente.sql",
     nome: "policies_papel_tenant_consciente",
     aplicado:
       "(select count(*) from pg_policies where schemaname = 'public' " +
       "and qual ilike '%has_role%' and (" +
-      "(tablename = 'audit_logs' and policyname = 'Admins podem ver todos os logs') or " +
       "(tablename = 'colaboradores_espelho' and policyname = 'colaboradores_espelho_select_gestao') or " +
-      "(tablename = 'orders' and policyname = 'Gestão para supervisores e admins'))) = 3",
+      "(tablename = 'orders' and policyname = 'Gestão para supervisores e admins'))) = 2",
     dependencias: [],
   },
   {
@@ -2063,12 +2075,21 @@ const PENDENCIAS = [
   },
   {
     // RLS263/264: UPDATE sem WITH CHECK virou erro silencioso; as 3 policies foram recriadas.
+    // `recebimentos` e `triagens` nao existem em producao: a migration tem guarda de existencia e
+    // PULA essas duas, logo exigir as policies delas deixaria esta entrada PENDENTE para sempre.
+    // A prova exige a policy de trocas (a que sempre existe) e so cobra as outras se a tabela existir.
     arquivo: "20261214033000_RLS263_264_update_with_check.sql",
     nome: "update_with_check",
     aplicado:
       "(select count(*) from pg_policies where schemaname = 'public' " +
-      "and policyname in ('Admins and supervisors can update trocas_devolucoes', " +
-      "'Operadores podem atualizar recebimentos', 'Operadores podem atualizar triagens')) = 3",
+      "and policyname = 'Admins and supervisors can update trocas_devolucoes' " +
+      "and with_check ilike '%has_role%') = 1 " +
+      "and (to_regclass('public.recebimentos') is null or exists (" +
+      "select 1 from pg_policies where schemaname = 'public' and tablename = 'recebimentos' " +
+      "and policyname = 'Operadores podem atualizar recebimentos')) " +
+      "and (to_regclass('public.triagens') is null or exists (" +
+      "select 1 from pg_policies where schemaname = 'public' and tablename = 'triagens' " +
+      "and policyname = 'Operadores podem atualizar triagens'))",
     dependencias: [],
   },
   {
@@ -2145,12 +2166,15 @@ const PENDENCIAS = [
   },
   {
     // FIX: documento sem codigo obrigatorio -- serial_numbers.codigo volta a aceitar NULL.
+    // O defeito e' a coluna ser obrigatoria em tabela cujo app nunca envia esse campo. Em producao
+    // `codigo` nem existe (a coluna real e' numero_serial), entao exigir a existencia dela deixaria
+    // a entrada PENDENTE para sempre. A prova e' o estado correto: `codigo` nao e' NOT NULL.
     arquivo: "20261214047000_FIX_documento_sem_codigo_obrigatorio.sql",
     nome: "documento_sem_codigo_obrigatorio",
     aplicado:
-      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
-      "and table_name = 'serial_numbers' and column_name = 'codigo' " +
-      "and is_nullable = 'YES')",
+      "not exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name in ('clientes', 'serial_numbers') and column_name = 'codigo' " +
+      "and is_nullable = 'NO')",
     dependencias: [],
   },
   {
@@ -2269,8 +2293,12 @@ const PENDENCIAS = [
     dependencias: [],
   },
   {
-    // SEC262b: fecha o default ACL -- tabelas novas criadas por postgres/supabase_admin
-    // nao podem nascer gravaveis por anon.
+    // SEC262b: fecha o default ACL -- tabelas novas criadas por postgres nao podem nascer
+    // gravaveis por anon.
+    // O default ACL de `supabase_admin` fica de fora de proposito: a conexao das migrations e'
+    // `postgres`, que nao e' membro de `supabase_admin`, entao `alter default privileges` da'
+    // "permission denied" e esse dono so se corrige pelo painel (docs/qa/10-PENDENCIAS-BLOQUEADAS.md).
+    // Exigir o ACL de supabase_admin limpo tornaria esta prova impossivel de satisfazer.
     arquivo: "20261218121000_SEC262b_anon_truncate_e_default_acl.sql",
     nome: "anon_truncate_e_default_acl",
     aplicado:
@@ -2278,6 +2306,7 @@ const PENDENCIAS = [
       "where table_schema = 'public' and grantee = 'anon' " +
       "and privilege_type in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE')) and " +
       "not exists (select 1 from pg_default_acl d join pg_namespace n on n.oid = d.defaclnamespace " +
+      "join pg_roles dono on dono.oid = d.defaclrole and dono.rolname = 'postgres' " +
       "cross join lateral aclexplode(d.defaclacl) a join pg_roles r on r.oid = a.grantee " +
       "where n.nspname = 'public' and d.defaclobjtype = 'r' and r.rolname = 'anon' " +
       "and a.privilege_type in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE'))",
@@ -2310,7 +2339,9 @@ const PENDENCIAS = [
     arquivo: "20261219130000_PERF_idx_posicoes_mapa_ordem_e_fk_produtos_restrict.sql",
     nome: "idx_posicoes_mapa_ordem_e_fk_restrict",
     aplicado:
-      "to_regclass('public.idx_posicoes_mapa_ordem') is not null and " +
+      "to_regclass('public.posicoes_estoque') is not null and exists (select 1 from pg_indexes " +
+      "where schemaname = 'public' and tablename = 'posicoes_estoque' " +
+      "and indexname = 'idx_posicoes_mapa_ordem') and " +
       "(select count(distinct c.conrelid) from pg_constraint c " +
       "join pg_class cl on cl.oid = c.conrelid where c.contype = 'f' " +
       "and cl.relname in ('lotes', 'estoque_posicao', 'regras_ponto_pedido') " +
@@ -2519,13 +2550,27 @@ async function main() {
     return;
   }
 
-  const depsFaltando = Object.entries(antes.dependencias).filter(([, ok]) => !ok);
+  // `colunas_faltando` e global (o app espera essas colunas em qualquer ordem de aplicacao).
+  // As dependencias, nao: uma migration do proprio lote cria a tabela que a seguinte usa
+  // (`20261221090000` cria `evento_inbox`/`eventos_receber`/`eventos_publicar`, que a
+  // `20261221100000` referencia). Checar tudo antes de comecar recusava o lote inteiro por
+  // dependencia que ele mesmo satisfazia, entao a checagem passou para dentro do loop.
   const colunasFaltando = antes.colunas_faltando ?? [];
-  if (depsFaltando.length || colunasFaltando.length) {
-    throw new Error("dependencias ausentes no banco: aplicar criaria objeto quebrado (nada foi aplicado)");
+  if (colunasFaltando.length) {
+    throw new Error("colunas ausentes no banco: aplicar criaria objeto quebrado (nada foi aplicado)");
   }
 
   for (const p of faltando) {
+    // Estado fresco por migration: uma migration anterior do lote pode ter criado a dependencia.
+    const agora = await lerEstado();
+    if (agora.aplicado[p.nome]) {
+      console.log(`ja aplicado no lote ${p.arquivo}`);
+      continue;
+    }
+    const deps = p.dependencias.filter(([rotulo]) => !agora.dependencias[rotulo]).map(([rotulo]) => rotulo);
+    if (deps.length) {
+      throw new Error(`dependencias ausentes para ${p.arquivo}: ${deps.join(", ")} (nada foi aplicado)`);
+    }
     const sql = fs.readFileSync(path.join(RAIZ, "supabase/migrations", p.arquivo), "utf8");
     // BEGIN/COMMIT explicitos: a migration inteira entra ou nao entra, inclusive as policies.
     await chamarApi("/database/query", { method: "POST", body: JSON.stringify({ query: `BEGIN;\n${sql}\nCOMMIT;` }) });
