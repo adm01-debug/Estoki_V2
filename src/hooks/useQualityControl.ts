@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export interface QualityInspection {
   id: string;
@@ -47,7 +48,14 @@ export function useQualityControl() {
 
       // Se rejeitado, atualiza o status do lote
       if (inspection.resultado === "rejeitado") {
-        await supabase.from("lotes").update({ status: "divergencia" }).eq("id", inspection.lote_id);
+        const resultado = await supabase
+          .from("lotes")
+          .update({ status: "divergencia" })
+          .eq("id", inspection.lote_id)
+          .select("id");
+        // A inspeção já está gravada; se o lote não virar divergência, a quarentena não acontece
+        // e a tela diria "salvo com sucesso". Falhar aqui é o comportamento correto.
+        exigirLinhaAfetada(resultado, "marcar o lote como divergência");
       }
     },
     onSuccess: () => {

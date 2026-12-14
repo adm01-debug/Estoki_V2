@@ -6,6 +6,7 @@ import { ptBR } from "date-fns/locale";
 import { Eye, EyeOff, Flag, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { featureFlags } from "@/lib/featureFlags";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -65,8 +66,12 @@ export default function FeatureFlagsPage() {
 
   const alternar = useMutation({
     mutationFn: async ({ key, enabled }: { key: string; enabled: boolean }) => {
-      const { error } = await supabase.from("feature_flags").update({ enabled }).eq("key", key);
-      if (error) throw error;
+      const resultado = await supabase
+        .from("feature_flags")
+        .update({ enabled })
+        .eq("key", key)
+        .select("key");
+      exigirLinhaAfetada(resultado, "alterar a flag");
       return { key, enabled };
     },
     onSuccess: ({ key, enabled }) => {
@@ -79,8 +84,12 @@ export default function FeatureFlagsPage() {
 
   const alternarVisibilidade = useMutation({
     mutationFn: async ({ key, active }: { key: string; active: boolean }) => {
-      const { error } = await supabase.from("feature_flags").update({ active }).eq("key", key);
-      if (error) throw error;
+      const resultado = await supabase
+        .from("feature_flags")
+        .update({ active })
+        .eq("key", key)
+        .select("key");
+      exigirLinhaAfetada(resultado, "alterar a visibilidade da flag");
       return { key, active };
     },
     onSuccess: ({ key, active }) => {
@@ -94,8 +103,8 @@ export default function FeatureFlagsPage() {
 
   const excluir = useMutation({
     mutationFn: async (key: string) => {
-      const { error } = await supabase.from("feature_flags").delete().eq("key", key);
-      if (error) throw error;
+      const resultado = await supabase.from("feature_flags").delete().eq("key", key).select("key");
+      exigirLinhaAfetada(resultado, "remover a flag");
       return key;
     },
     onSuccess: (key) => {

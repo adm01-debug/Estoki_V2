@@ -6,6 +6,7 @@ import { Ciclo, TipoCiclo, StatusCiclo, Contagem, StatusContagem } from "./types
 import { mapCiclo, mapContagem, updateCicloProgress } from "./utils";
 import { INVENTARIO_CONFIG_PADRAO, divergenciaExcedeTolerancia } from "@/hooks/useInventarioConfig";
 import { canTransition } from "@/lib/state-machines";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export function useInventarioCiclico() {
   const [ciclos, setCiclos] = useState<Ciclo[]>([]);
@@ -307,7 +308,7 @@ export function useInventarioCiclico() {
       );
       const newStatus: StatusContagem = divergencia ? "divergencia" : "concluido";
 
-      const { error: updateError } = await supabase
+      const resultado = await supabase
         .from("inventario_contagens")
         .update({
           quantidade_contada: quantidadeContada,
@@ -317,9 +318,10 @@ export function useInventarioCiclico() {
           data_contagem: new Date().toISOString(),
           observacoes: observacao,
         })
-        .eq("id", contagem.id);
+        .eq("id", contagem.id)
+        .select("id");
 
-      if (updateError) throw updateError;
+      exigirLinhaAfetada(resultado, "registrar a contagem");
 
       await updateCicloProgress(cicloId);
 

@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { Bookmark, Save, Trash2, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 interface SavedFiltersManagerProps {
   modulo: string;
@@ -84,11 +85,12 @@ export function SavedFiltersManager({
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const resultado = await supabase
         .from("saved_filters" as any)
         .delete()
-        .eq("id", id);
-      if (error) throw error;
+        .eq("id", id)
+        .select("id");
+      exigirLinhaAfetada(resultado, "remover o filtro");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["saved-filters", modulo] });

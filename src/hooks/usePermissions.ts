@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useTenant } from "@/contexts/TenantContext";
 import { toast } from "sonner";
 import { highestRole } from "@/utils/role";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 interface Permission {
   id: string;
@@ -120,12 +121,13 @@ export function usePermissions() {
         );
 
         if (existingPermission) {
-          const { error } = await supabase
+          const resultado = await supabase
             .from("role_permissions")
             .update({ granted, granted_at: new Date().toISOString() })
-            .eq("id", existingPermission.id);
+            .eq("id", existingPermission.id)
+            .select("id");
 
-          if (error) throw error;
+          exigirLinhaAfetada(resultado, "alterar a permissão");
 
           setRolePermissions((prev) =>
             prev.map((rp) => (rp.id === existingPermission.id ? { ...rp, granted } : rp))
@@ -166,14 +168,17 @@ export function usePermissions() {
           );
 
           if (existingPermission) {
-            await supabase
+            const resultado = await supabase
               .from("role_permissions")
               .update({ granted: update.granted, granted_at: new Date().toISOString() })
-              .eq("id", existingPermission.id);
+              .eq("id", existingPermission.id)
+              .select("id");
+            exigirLinhaAfetada(resultado, "alterar a permissão");
           } else {
-            await supabase
+            const { error } = await supabase
               .from("role_permissions")
               .insert({ role, permission_id: update.permissionId, granted: update.granted });
+            if (error) throw error;
           }
         }
 

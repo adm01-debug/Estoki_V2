@@ -4,6 +4,7 @@ import { LotesCharts } from "@/components/charts/WMSModuleCharts";
 import { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { SEO } from "@/components/common/SEO";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -131,8 +132,8 @@ export default function LotesPage() {
   // status_recebimento (que ja tem 'quarentena'); a RLS de lotes decide quem pode.
   const alterarStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: "quarentena" | "conferido" }) => {
-      const { error: erroUpdate } = await supabase.from("lotes").update({ status }).eq("id", id);
-      if (erroUpdate) throw erroUpdate;
+      const resultado = await supabase.from("lotes").update({ status }).eq("id", id).select("id");
+      exigirLinhaAfetada(resultado, "alterar o status do lote");
     },
     onSuccess: (_d, v) => {
       toast.success(

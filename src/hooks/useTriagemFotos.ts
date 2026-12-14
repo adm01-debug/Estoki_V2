@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export interface FotoTriagem {
   id: string;
@@ -141,12 +142,13 @@ export function useTriagemFotos(options: UseTriagemFotosOptions = {}) {
       if (urls.length === 0) return true;
 
       try {
-        const { error } = await supabase
+        const resultado = await supabase
           .from("eventos_triagem")
           .update({ fotos: urls })
-          .eq("id", triagemId);
+          .eq("id", triagemId)
+          .select("id");
 
-        if (error) throw error;
+        exigirLinhaAfetada(resultado, "salvar as fotos da triagem");
         return true;
       } catch (err) {
         if (import.meta.env.DEV) console.error("Erro ao salvar fotos na triagem:", err);

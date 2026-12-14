@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { invokeFn } from "@/lib/edge/invoke";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 interface PasskeyCredential {
   id: string;
@@ -264,9 +265,13 @@ export function useWebAuthn() {
   const deletePasskey = useCallback(
     async (id: string) => {
       try {
-        const { error } = await supabase.from("passkey_credentials").delete().eq("id", id);
+        const resultado = await supabase
+          .from("passkey_credentials")
+          .delete()
+          .eq("id", id)
+          .select("id");
 
-        if (error) throw error;
+        exigirLinhaAfetada(resultado, "remover a passkey");
 
         toast.success("Passkey removida com sucesso");
         await fetchPasskeys();

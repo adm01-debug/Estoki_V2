@@ -16,6 +16,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { invokeFn } from "@/lib/edge/invoke";
 import { toast } from "sonner";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { Calendar, Clock, Mail, Plus, Trash2, Send } from "lucide-react";
 import {
   Dialog,
@@ -103,11 +104,14 @@ export default function RelatoriosAgendados() {
   };
 
   const toggleAtivo = async (id: string, ativo: boolean) => {
-    const { error } = await supabase
+    const resultado = await supabase
       .from("relatorios_agendados")
       .update({ ativo: !ativo } as any)
-      .eq("id", id);
-    if (error) {
+      .eq("id", id)
+      .select("id");
+    try {
+      exigirLinhaAfetada(resultado, "alterar o agendamento");
+    } catch {
       toast.error("Não foi possível alterar o agendamento");
       return;
     }
@@ -116,8 +120,14 @@ export default function RelatoriosAgendados() {
 
   const handleDelete = async (id: string) => {
     setRelatorioParaExcluir(null);
-    const { error } = await supabase.from("relatorios_agendados").delete().eq("id", id);
-    if (error) {
+    const resultado = await supabase
+      .from("relatorios_agendados")
+      .delete()
+      .eq("id", id)
+      .select("id");
+    try {
+      exigirLinhaAfetada(resultado, "remover o relatório");
+    } catch {
       toast.error("Não foi possível remover o relatório");
       return;
     }
