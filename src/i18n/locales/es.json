@@ -1240,5 +1240,16 @@
       "erro": "No se pudo cargar el sector de reparación.",
       "verItens": "Ver artículos retenidos"
     }
+  },
+  "triagemInicio": {
+    "titulo": "Iniciar triaje",
+    "lote": "Lote",
+    "escolherLote": "Elige el lote recibido",
+    "carregandoLotes": "Cargando lotes…",
+    "quantidadeRecebida": "Cantidad recibida",
+    "quantidadeNegativa": "La cantidad no puede ser negativa."
+  },
+  "conferenciaRecebimento": {
+    "volumesRecebidos": "Volúmenes recibidos"
   }
 }

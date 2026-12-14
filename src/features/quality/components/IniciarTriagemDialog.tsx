@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useTranslation } from "react-i18next";
 import { useLotesParaTriagem } from "../hooks/useLotesParaTriagem";
 
 export type FilaTriagem = "programada" | "urgente" | "diaria" | "evento";
@@ -48,6 +49,7 @@ export function IniciarTriagemDialog({
   salvando = false,
   onConfirmar,
 }: IniciarTriagemDialogProps) {
+  const { t } = useTranslation();
   const { data: lotes, isLoading, error } = useLotesParaTriagem(aberto);
   const [loteId, setLoteId] = useState("");
   const [quantidade, setQuantidade] = useState("");
@@ -76,7 +78,7 @@ export function IniciarTriagemDialog({
     <Dialog open={aberto} onOpenChange={(novo) => !novo && onFechar()}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Iniciar triagem</DialogTitle>
+          <DialogTitle>{t("triagemInicio.titulo")}</DialogTitle>
           <DialogDescription>
             Toda triagem precisa estar ligada ao lote que chegou — é o que dá origem ao laudo e ao
             saldo.
@@ -85,10 +87,10 @@ export function IniciarTriagemDialog({
 
         <div className="space-y-4">
           <div>
-            <Label htmlFor="triagem-lote">Lote</Label>
+            <Label htmlFor="triagem-lote">{t("triagemInicio.lote")}</Label>
             <Select value={loteId} onValueChange={setLoteId}>
               <SelectTrigger id="triagem-lote" className="mt-1">
-                <SelectValue placeholder="Escolha o lote recebido" />
+                <SelectValue placeholder={t("triagemInicio.escolherLote")} />
               </SelectTrigger>
               <SelectContent>
                 {(lotes ?? []).map((candidato) => (
@@ -100,7 +102,11 @@ export function IniciarTriagemDialog({
                 ))}
               </SelectContent>
             </Select>
-            {isLoading && <p className="mt-1 text-xs text-muted-foreground">Carregando lotes…</p>}
+            {isLoading && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t("triagemInicio.carregandoLotes")}
+              </p>
+            )}
             {error && (
               <p className="mt-1 text-xs text-destructive">
                 Não foi possível carregar os lotes: {(error as Error).message}
@@ -116,7 +122,7 @@ export function IniciarTriagemDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="triagem-quantidade">Quantidade recebida</Label>
+              <Label htmlFor="triagem-quantidade">{t("triagemInicio.quantidadeRecebida")}</Label>
               <Input
                 id="triagem-quantidade"
                 type="number"
@@ -126,7 +132,9 @@ export function IniciarTriagemDialog({
                 className="mt-1"
               />
               {!quantidadeValida && (
-                <p className="mt-1 text-xs text-destructive">A quantidade não pode ser negativa.</p>
+                <p className="mt-1 text-xs text-destructive">
+                  {t("triagemInicio.quantidadeNegativa")}
+                </p>
               )}
             </div>
             <div>
