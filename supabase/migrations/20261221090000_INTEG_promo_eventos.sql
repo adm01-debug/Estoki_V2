@@ -129,6 +129,9 @@ do $$ begin
 end $$;
 -- O índice da vez passa a cobrir 'erro' (o `if not exists` não corrige o antigo).
 drop index if exists public.outbox_entregas_vez_idx;
+-- (evento_id) atende a FK outbox_entregas_evento_id_fkey: sem indice, cada exclusao de
+-- linha em `outbox` varre `outbox_entregas` inteira para achar as filhas.
+create index if not exists outbox_entregas_evento_idx on public.outbox_entregas (evento_id);
 create index if not exists outbox_entregas_vez_idx on public.outbox_entregas (proxima_tentativa_em)
   where status in ('pendente', 'enviando', 'erro');
 
