@@ -73,13 +73,19 @@ const REGISTRO: Entrada[] = JSON.parse(
   ler(join(RAIZ, "scripts/edge-functions/decisao-edges.json")) || '{"funcoes":[]}'
 ).funcoes;
 
-/** Codigo do app, sem o proprio teste: o teste cita os slugs por definicao. */
+/** Codigo do app, sem o proprio teste: o teste cita os slugs por definicao.
+ *
+ *  `src/lib/edge/contracts.ts` tambem sai: e o mapa de versao de contrato por slug, nao
+ *  chamada. Sem retirar, declarar o contrato de uma funcao nao publicada vira "o app chama"
+ *  e a guarda acusa o proprio registro que a E-061/E-062 criou. A deteccao continua sendo
+ *  por mencao literal do slug no codigo, entao chamada em qualquer outro arquivo segue pega. */
 const CODIGO_DO_APP = arquivos(join(RAIZ, "src"), [".ts", ".tsx"])
   .filter(
     (caminho) =>
       !caminho.endsWith(ESTE_ARQUIVO) &&
       !caminho.endsWith(".test.ts") &&
-      !caminho.endsWith(".test.tsx")
+      !caminho.endsWith(".test.tsx") &&
+      !caminho.endsWith("lib/edge/contracts.ts")
   )
   .map(ler)
   .join("\n");
