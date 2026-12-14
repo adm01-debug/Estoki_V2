@@ -7,6 +7,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 
 import {
   EdgeHttpError,
+  EdgeRateLimitError,
   EdgeValidationError,
   fieldErrorsToForm,
   invokeFn,
@@ -130,6 +131,50 @@ describe("fieldErrorsToForm", () => {
     expect(n).toBe(2);
     expect(setError).toHaveBeenCalledWith("email", { type: "server", message: "inválido" });
     expect(setError).toHaveBeenCalledWith("endereco", { type: "server", message: "obrigatório" });
+  });
+});
+
+describe("invokeFn em 429", () => {
+  function resposta429(corpo: unknown, comHeader: boolean) {
+    const headers = comHeader
+      ? { "Retry-After": "45", "Content-Type": "application/json" }
+      : { "Content-Type": "application/json" };
+    return new Response(JSON.stringify(corpo), { status: 429, headers });
+  }
+
+  it("lança EdgeRateLimitError com o retry_after_seconds do corpo", async () => {
+    invoke.mockResolvedValue({
+      data: null,
+      error: erroDe(
+        resposta429(
+          {
+            error: "rate_limited",
+            message: "Too many requests. Try again later.",
+            retry_after_seconds: 30,
+          },
+          false
+        )
+      ),
+    });
+    const erro = await invokeFn("previsao-demanda", {}).catch((e) => e);
+    expect(erro).toBeInstanceOf(EdgeRateLimitError);
+    expect(erro.retryAfterSegundos).toBe(30);
+    expect(erro.message).toBe("Too many requests. Try again later.");
+  });
+
+  it("cai no header Retry-After quando o corpo não traz o número", async () => {
+    invoke.mockResolvedValue({
+      data: null,
+      error: erroDe(resposta429({ error: "rate_limited" }, true)),
+    });
+    const erro = await invokeFn("previsao-demanda", {}).catch((e) => e);
+    expect(erro).toBeInstanceOf(EdgeRateLimitError);
+    expect(erro.retryAfterSegundos).toBe(45);
+  });
+
+  it("mensagemParaUsuario diz quanto tempo esperar", () => {
+    const msg = mensagemParaUsuario(new EdgeRateLimitError("f", "Muitas chamadas.", 12));
+    expect(msg).toBe("Muitas chamadas. Tente de novo em 12s.");
   });
 });
 

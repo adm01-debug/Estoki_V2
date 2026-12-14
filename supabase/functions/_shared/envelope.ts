@@ -16,6 +16,7 @@
 import type { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { getCorsHeaders } from "./cors.ts";
+import { ErroExterno } from "./fetch-resiliente.ts";
 import { requestIdFrom } from "./logger.ts";
 
 export const CODIGOS = {
@@ -150,10 +151,26 @@ function ehDesenvolvimento(): boolean {
 /**
  * Resposta para exceção não tratada: 500 para qualquer falha inesperada.
  * `ErroPublico` escapa dessa regra e responde com o próprio status.
+ *
+ * `ErroExterno` (falha de terceiro, de `fetchExterno`) também escapa: 504 quando foi timeout e
+ * 502 nas demais (5xx ou rede). Antes caía em 500, e um provedor lento ficava indistinguível de bug
+ * nosso — nem o log nem o front sabiam se era para tentar de novo.
  */
 export function erroInterno(req: Request, error: unknown, funcao: string): Response {
   if (error instanceof ErroPublico) {
     return erro(req, error.status, error.codigo, error.message);
+  }
+
+  if (error instanceof ErroExterno) {
+    const status = error.status === 504 ? 504 : 502;
+    console.error(`[${funcao}] terceiro ${error.servico} respondeu ${error.status}:`, error.detalhe);
+    return erro(
+      req,
+      status,
+      CODIGOS.DEPENDENCY_ERROR,
+      `${error.servico} indisponível no momento`,
+      { servico: error.servico, status_externo: [String(error.status)] },
+    );
   }
 
   console.error(`[${funcao}] erro não tratado:`, error);

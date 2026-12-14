@@ -15,6 +15,9 @@ export interface CampoInvalido {
 
 export interface CorpoErroEdge {
   error?: string | { code?: string; message?: string };
+  /** Mensagem legível no nível do corpo. O 429 do rate limit manda `error: "rate_limited"` +
+   *  `message`, e `error` sozinho é o código, não a frase. */
+  message?: string;
   details?: Record<string, string[]>;
   fields?: CampoInvalido[];
   request_id?: string;
@@ -59,6 +62,26 @@ export class EdgeHttpError extends Error {
   }
 }
 
+/** 429: a função recusa por excesso de chamadas num intervalo. Traz quanto esperar. */
+export class EdgeRateLimitError extends Error {
+  readonly functionName: string;
+  readonly retryAfterSegundos?: number;
+  readonly requestId?: string;
+
+  constructor(
+    functionName: string,
+    mensagem: string,
+    retryAfterSegundos?: number,
+    requestId?: string
+  ) {
+    super(mensagem);
+    this.name = "EdgeRateLimitError";
+    this.functionName = functionName;
+    this.retryAfterSegundos = retryAfterSegundos;
+    this.requestId = requestId;
+  }
+}
+
 function mensagemDoCorpo(corpo: CorpoErroEdge | null): string | undefined {
   const e = corpo?.error;
   if (typeof e === "string") return e;
@@ -77,15 +100,36 @@ export function normalizarCampos(corpo: CorpoErroEdge | null): CampoInvalido[] {
 }
 
 /** Lê o corpo JSON de uma resposta de erro sem estourar se não for JSON. */
-async function lerCorpo(erro: unknown): Promise<{ corpo: CorpoErroEdge | null; status?: number }> {
+async function lerCorpo(
+  erro: unknown
+): Promise<{ corpo: CorpoErroEdge | null; status?: number; retryAfter?: number }> {
   const contexto = (erro as { context?: unknown })?.context;
   if (!contexto || typeof (contexto as Response).json !== "function") return { corpo: null };
   const resposta = contexto as Response;
+  const retryAfter = segundosDoRetryAfter(resposta);
   try {
-    return { corpo: (await resposta.json()) as CorpoErroEdge, status: resposta.status };
+    return {
+      corpo: (await resposta.json()) as CorpoErroEdge,
+      status: resposta.status,
+      retryAfter,
+    };
   } catch {
-    return { corpo: null, status: resposta.status };
+    return { corpo: null, status: resposta.status, retryAfter };
   }
+}
+
+/**
+ * Quanto esperar num 429. `_shared/rate-limit.ts:rateLimitResponse` manda o número no header
+ * `Retry-After` e no corpo (`retry_after_seconds`); o header vem primeiro porque continua legível
+ * quando o corpo do erro não é JSON.
+ */
+function segundosDoRetryAfter(resposta: Response): number | undefined {
+  const header = resposta.headers.get("Retry-After");
+  if (header) {
+    const n = Number.parseInt(header, 10);
+    if (Number.isFinite(n) && n >= 0) return n;
+  }
+  return undefined;
 }
 
 /**
@@ -99,10 +143,26 @@ export async function invokeFn<
   const { data, error } = await supabase.functions.invoke(name, { body });
   if (!error) return data as TOut;
 
-  const { corpo, status } = await lerCorpo(error);
+  const { corpo, status, retryAfter } = await lerCorpo(error);
   const campos = normalizarCampos(corpo);
   const requestId = corpo?.request_id;
   const mensagem = mensagemDoCorpo(corpo);
+
+  // 429 antes de qualquer outra leitura: o corpo de rate limit não tem `details` de campo, e sem
+  // este ramo a tela mostrava só "Too many requests. Try again later." sem dizer por quanto tempo.
+  if (status === 429) {
+    const doCorpo = Number(corpo?.retry_after_seconds);
+    const texto =
+      typeof corpo?.message === "string" && corpo.message.trim()
+        ? corpo.message
+        : (mensagem ?? "Muitas chamadas em pouco tempo.");
+    throw new EdgeRateLimitError(
+      name,
+      texto,
+      Number.isFinite(doCorpo) ? doCorpo : retryAfter,
+      requestId
+    );
+  }
 
   // Só 422 é erro de campo. Um 503 (ex.: carrier-track sem credencial) traz `details` informativo
   // e cairia em EdgeValidationError, escondendo `status` e o motivo de quem chamou.
@@ -140,6 +200,13 @@ export function fieldErrorsToForm(
 /** Mensagem pronta para toast quando o erro não é de campo. */
 export function mensagemParaUsuario(erro: unknown): string {
   if (erro instanceof EdgeValidationError) return erro.message;
+  if (erro instanceof EdgeRateLimitError) {
+    const espera =
+      erro.retryAfterSegundos && erro.retryAfterSegundos > 0
+        ? ` Tente de novo em ${erro.retryAfterSegundos}s.`
+        : " Tente de novo em instantes.";
+    return `${erro.message}${espera}`;
+  }
   if (erro instanceof EdgeHttpError) {
     const id = erro.requestId ? ` (ref. ${erro.requestId})` : "";
     return `${erro.message}${id}`;

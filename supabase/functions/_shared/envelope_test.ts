@@ -1,5 +1,12 @@
 import { assertEquals, assertNotEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { CODIGOS, naoImplementado, semPermissao, semSessao } from "./envelope.ts";
+import {
+  CODIGOS,
+  erroInterno,
+  naoImplementado,
+  semPermissao,
+  semSessao,
+} from "./envelope.ts";
+import { ErroExterno } from "./fetch-resiliente.ts";
 
 const pedido = () => new Request("https://exemplo.test/x", { method: "POST" });
 
@@ -43,4 +50,32 @@ Deno.test("501 nao se confunde com 401 nem com 403", async () => {
   assertEquals(c.code, CODIGOS.FORBIDDEN);
   assertNotEquals(a.code, b.code);
   assertNotEquals(a.code, c.code);
+});
+
+// E-107: falha de terceiro tem de sair como 502/504, nao como 500. Sem isto, provedor lento ficava
+// indistinguivel de bug nosso e o front pedia "erro interno" em vez de "tente de novo".
+Deno.test("erroInterno mapeia timeout do terceiro (504) para 504", async () => {
+  const res = erroInterno(pedido(), new ErroExterno("openai", 504, "sem resposta em 10000ms"), "x");
+  assertEquals(res.status, 504);
+  const corpo = await res.json();
+  assertEquals(corpo.success, false);
+  assertEquals(corpo.code, CODIGOS.DEPENDENCY_ERROR);
+  assertEquals(corpo.error, "openai indisponível no momento");
+  assertEquals(corpo.details?.servico, "openai");
+});
+
+Deno.test("erroInterno mapeia 5xx do terceiro para 502 e nao vaza o corpo de terceiro", async () => {
+  const res = erroInterno(
+    pedido(),
+    new ErroExterno("correios", 503, "token=segredo no corpo"),
+    "x",
+  );
+  assertEquals(res.status, 502);
+  const texto = await res.text();
+  assertEquals(texto.includes("segredo"), false);
+});
+
+Deno.test("erroInterno continua 500 para excecao desconhecida", async () => {
+  const res = erroInterno(pedido(), new Error("boom"), "x");
+  assertEquals(res.status, 500);
 });

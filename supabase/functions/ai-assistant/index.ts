@@ -5,6 +5,7 @@ import { AiAssistantSchema } from "../_shared/schemas.ts";
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
 import { corpoValidado, erroInterno, erro, CODIGOS } from "../_shared/envelope.ts";
 import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -57,7 +58,11 @@ Suas capacidades:
 Responda de forma concisa, direta e acionável. Use emojis para destacar pontos importantes.
 Quando possível, forneça números específicos e ações concretas.`;
 
-    const response = await fetch("https://ai.lovable.dev/v1/chat/completions", {
+    // E-107: `fetch` cru sem timeout travava a funcao ate o limite da plataforma; `fetchExterno`
+    // dá `AbortController` e converte estouro em `ErroExterno` 504 (mapeado em `erroInterno`).
+    const response = await fetchExterno("https://ai.lovable.dev/v1/chat/completions", {
+      servico: "lovable-ai",
+      timeoutMs: 30_000,
       method: "POST",
       headers: {
         "Content-Type": "application/json",
