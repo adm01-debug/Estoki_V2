@@ -521,7 +521,7 @@ export default function EstoquePage() {
               </motion.div>
             </div>
             <div className="lg:col-span-1">
-              <MapaCalorOcupacao />
+              <MapaCalorOcupacao posicoes={safePositions} />
             </div>
           </div>
 
