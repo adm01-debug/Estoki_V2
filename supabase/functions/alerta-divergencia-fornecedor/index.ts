@@ -5,6 +5,8 @@ import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { erroInterno } from "../_shared/envelope.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
+import { AlertaDivergenciaFornecedorSchema, validateInput } from "../_shared/schemas.ts";
+import { semValidacao } from "../_shared/envelope.ts";
 
 interface DivergenciaFornecedor {
   tenantId: string;
@@ -24,6 +26,17 @@ serve(async (req) => {
   if (recusaSemSessao) return recusaSemSessao;
 
   try {
+    // O corpo diz QUAL fornecedor a tela escolheu. Sem ele a analise continua valendo para
+    // todos (comportamento antigo), mas com ele o alerta/e-mail sai so para o escolhido —
+    // antes o parametro era ignorado e a tela avisava um fornecedor enquanto todos recebiam.
+    const corpo = await req.json().catch(() => ({}));
+    const validacao = validateInput<{ fornecedor?: string }>(
+      AlertaDivergenciaFornecedorSchema,
+      corpo ?? {},
+    );
+    if (!validacao.success) return semValidacao(req, validacao.details);
+    const fornecedorFiltro = validacao.data.fornecedor?.trim().toLowerCase() ?? null;
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
@@ -94,6 +107,9 @@ serve(async (req) => {
 
     for (const chave in fornecedorMetricas) {
       const metricas = fornecedorMetricas[chave];
+      if (fornecedorFiltro && metricas.fornecedor.trim().toLowerCase() !== fornecedorFiltro) {
+        continue;
+      }
       metricas.taxaDivergencia = metricas.totalLotes > 0
         ? metricas.lotesComDivergencia / metricas.totalLotes
         : 0;
@@ -160,7 +176,7 @@ serve(async (req) => {
 
       const taxaPercentual = (fornecedor.taxaDivergencia * 100).toFixed(1);
 
-      await supabase.from("notificacoes").insert({
+      const { error: erroNotificacao } = await supabase.from("notificacoes").insert({
         tenant_id: fornecedor.tenantId,
         tipo: "alerta_fornecedor",
         titulo: "⚠️ Alerta de Fornecedor",
@@ -168,6 +184,9 @@ serve(async (req) => {
           `${fornecedor.fornecedor} tem ${taxaPercentual}% de divergência nos últimos 30 dias`,
         referencia_tipo: "fornecedor",
       });
+      if (erroNotificacao) {
+        console.error(`Erro ao criar notificacao para ${fornecedor.fornecedor}:`, erroNotificacao);
+      }
     }
 
     // Envia o alerta por e-mail para o fornecedor (suppliers.email). Sem isso a UI dizia
@@ -235,7 +254,9 @@ serve(async (req) => {
     const response = {
       success: true,
       analisados: lotes?.length || 0,
-      fornecedoresAnalisados: Object.keys(fornecedorMetricas).length,
+      fornecedoresAnalisados: Object.values(fornecedorMetricas).filter((m) =>
+        !fornecedorFiltro || m.fornecedor.trim().toLowerCase() === fornecedorFiltro
+      ).length,
       fornecedoresCriticos: fornecedoresCriticos.length,
       alertasCriados: alertasCriados.length,
       emailsEnviados,
