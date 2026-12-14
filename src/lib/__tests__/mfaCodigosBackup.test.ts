@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
   TOTAL_CODIGOS_BACKUP,
   codigoBackupValido,
@@ -35,5 +35,13 @@ describe("codigos de recuperacao do MFA", () => {
 
   it("o lote tem o tamanho anunciado na tela", () => {
     expect(TOTAL_CODIGOS_BACKUP).toBe(10);
+  });
+
+  it("sem gerador injetado, o codigo nao sai do Math.random", () => {
+    const espiao = vi.spyOn(Math, "random");
+    const codigo = gerarCodigoBackup();
+    expect(espiao).not.toHaveBeenCalled();
+    expect(codigo).toMatch(/^[A-Z2-9]{5}-[A-Z2-9]{5}$/);
+    espiao.mockRestore();
   });
 });

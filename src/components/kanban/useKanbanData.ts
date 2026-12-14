@@ -40,7 +40,7 @@ export function useKanbanData() {
   const reagendamentoRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     const channel = supabase
-      .channel(`kanban-lotes-realtime-${Math.random().toString(36).slice(2)}`)
+      .channel(`kanban-lotes-realtime-${crypto.randomUUID()}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "lotes" }, () => {
         if (reagendamentoRef.current) clearTimeout(reagendamentoRef.current);
         reagendamentoRef.current = setTimeout(() => {

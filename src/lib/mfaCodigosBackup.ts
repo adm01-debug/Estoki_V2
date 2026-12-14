@@ -14,7 +14,18 @@ const ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const TAMANHO = 10;
 export const TOTAL_CODIGOS_BACKUP = 10;
 
-export function gerarCodigoBackup(aleatorio: () => number = Math.random): string {
+/**
+ * Math.random nao serve para segredo: e previsivel o bastante para reduzir o
+ * espaco de busca de um codigo de recuperacao. O gerador padrao sai do CSPRNG
+ * do navegador; o parametro continua injetavel para teste.
+ */
+function aleatorioCripto(): number {
+  const bytes = new Uint32Array(1);
+  crypto.getRandomValues(bytes);
+  return bytes[0] / 2 ** 32;
+}
+
+export function gerarCodigoBackup(aleatorio: () => number = aleatorioCripto): string {
   let saida = "";
   for (let i = 0; i < TAMANHO; i++) {
     saida += ALFABETO[Math.floor(aleatorio() * ALFABETO.length)];
@@ -45,7 +56,7 @@ export async function gerarHashCodigo(codigo: string): Promise<string> {
  * Um lote novo substitui o anterior — os codigos velhos param de funcionar.
  */
 export async function gerarCodigosBackup(
-  aleatorio: () => number = Math.random
+  aleatorio: () => number = aleatorioCripto
 ): Promise<{ codigos: string[]; erro: string | null }> {
   const codigos = Array.from({ length: TOTAL_CODIGOS_BACKUP }, () => gerarCodigoBackup(aleatorio));
   const hashes = await Promise.all(codigos.map((codigo) => gerarHashCodigo(codigo)));
