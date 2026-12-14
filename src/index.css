@@ -467,7 +467,9 @@
     --secondary-foreground: 220 10% 85%;
 
     --muted: 220 25% 12%;
-    --muted-foreground: 220 10% 50%;
+    /* AA: 220 10% 56% sobre --card 8% = 5.45:1 e sobre --muted 12% = 4.99:1
+       (antes 50% = 4.40:1 e 4.02:1, reprovava nos dois fundos onde o token e usado) */
+    --muted-foreground: 220 10% 56%;
 
     /* Status brilhantes: 7:1+ sobre superfícies escuras (#0d1016/#15171f) */
     --success: 160 84% 39%;
