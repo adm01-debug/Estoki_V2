@@ -462,7 +462,8 @@
       "origem": "Origen",
       "tipo": "Tipo",
       "externalId": "ID externo",
-      "processado": "Procesado"
+      "processado": "Procesado",
+      "acoes": "Acciones"
     },
     "processado": {
       "sim": "Sí",
@@ -474,7 +475,25 @@
       "titulo": "Aún no hay eventos de webhook",
       "descricao": "Los eventos aparecen aquí en cuanto llegue la primera entrega."
     },
-    "erro": "No fue posible cargar los eventos de webhook."
+    "erro": "No fue posible cargar los eventos de webhook.",
+    "status": {
+      "recebido": "Recibido",
+      "processado": "Procesado",
+      "erro": "Fallo",
+      "ignorado": "Ignorado"
+    },
+    "replay": {
+      "acao": "Reprocesar",
+      "enviando": "Reenviando...",
+      "sucesso": {
+        "titulo": "Evento reenviado",
+        "descricao": "El handler de origen aceptó el evento de nuevo."
+      },
+      "erro": {
+        "titulo": "No se pudo reprocesar",
+        "descricao": "El reenvío fue rechazado."
+      }
+    }
   },
   "acessoIp": {
     "titulo": "Acceso por IP",

@@ -17,7 +17,8 @@ import {
 import {
   assinaturaRecusada,
   exigirSegredo,
-  registrarEventoOuDuplicado,
+  markProcessed,
+  recordEvent,
   SegredoAusente,
   semSegredoConfigurado,
   verificarHmacSha256,
@@ -50,7 +51,11 @@ serve(withLogging("carrier-webhooks", async (req: Request, log: Logger) => {
     }
     const carrier = lerCarrier(corpoBruto);
     if (!carrier) {
-      return semValidacao(req, { carrier: ["obrigatorio para identificar a transportadora"] }, "Dados invalidos");
+      return semValidacao(
+        req,
+        { carrier: ["obrigatorio para identificar a transportadora"] },
+        "Dados invalidos",
+      );
     }
 
     let segredo: string;
@@ -91,12 +96,17 @@ serve(withLogging("carrier-webhooks", async (req: Request, log: Logger) => {
     // substituto: a MESMA notificacao reenviada chega com os tres iguais; uma nova notificacao
     // do mesmo rastreio (status seguinte) tem occurred_at diferente, entao nao colide.
     // Sem tracking_code/occurred_at nao ha o que compor: so grava para auditoria, sem dedupe.
-    const externalId = tracking_code && occurred_at ? `${tracking_code}:${event}:${occurred_at}` : null;
-    const registro = await registrarEventoOuDuplicado(supabase, {
+    const externalId = tracking_code && occurred_at
+      ? `${tracking_code}:${event}:${occurred_at}`
+      : null;
+    // E-043: a linha nasce antes do efeito (`recebido`) e e fechada no fim, para o replay
+    // administrativo ter o que reprocessar quando a atualizacao do rastreio falhar.
+    const registro = await recordEvent(supabase, {
       source: "carrier-webhooks",
       externalId,
       eventType: event,
       payload: validation.data,
+      signatureValid: true,
     });
 
     // Atualiza o rastreio existente (nunca cria: sem tenant_id no payload da transportadora,
@@ -112,7 +122,13 @@ serve(withLogging("carrier-webhooks", async (req: Request, log: Logger) => {
         .eq("tracking_number", tracking_code);
       // Best-effort: webhook_events ja guardou o evento. Nao achar o shipment (nunca criado
       // por aqui) ou erro de rede nao pode fazer a transportadora reenviar o evento inteiro.
-      if (erroShipment) console.error("[carrier-webhooks] falha ao atualizar shipments:", erroShipment);
+      if (erroShipment) {
+        console.error("[carrier-webhooks] falha ao atualizar shipments:", erroShipment);
+      }
+      await markProcessed(supabase, registro.id, {
+        status: erroShipment ? "erro" : "processado",
+        erro: erroShipment?.message ?? null,
+      });
     }
 
     log.info("webhook.carrier", {

@@ -9,6 +9,9 @@ export interface WebhookEvent {
   payload: unknown;
   processed_at: string | null;
   created_at: string;
+  status?: "recebido" | "processado" | "erro" | "ignorado" | null;
+  erro?: string | null;
+  tentativas?: number | null;
 }
 
 const PAGE_SIZE = 50;
@@ -40,4 +43,17 @@ export function useWebhookEvents(page: number) {
     isError,
     refetch,
   };
+}
+
+/**
+ * E-043: reenvio administrativo. A edge webhook-replay le o evento com service_role,
+ * recusa replay de evento ja concluido (409) e reenvia o payload cru assinado para o
+ * handler da origem. A guarda de papel (admin do tenant) fica na propria edge.
+ */
+export async function reprocessarEvento(eventId: string): Promise<void> {
+  const { data, error } = await supabase.functions.invoke("webhook-replay", {
+    body: { event_id: eventId },
+  });
+  if (error) throw error;
+  if (data?.error) throw new Error(String(data.error));
 }
