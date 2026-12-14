@@ -66,3 +66,24 @@ cada relatorio sairia cinco vezes para os mesmos destinatarios.
 - Excluidas 12 linhas, mantida 1 por (nome, tipo, frequencia) - a mais antiga de cada grupo.
 - Nenhuma tabela referencia `relatorios_agendados` (`pg_constraint.confrelid`): zero FK de entrada.
 - Resultado: 3 linhas (1 diaria ativa, 1 semanal ativa, 1 mensal inativa).
+
+## Fechamento em 14/12/2026: e-mail ligado e entrega comprovada
+
+- Secrets criados no projeto (`POST /v1/projects/ookjbflsnoefnsixrspc/secrets`, HTTP 201): `RESEND_API_KEY`
+  (conta Resend da Promo), `RESEND_FROM = "ESTOKI WMS <no-reply@promobrindes.com.br>"` (dominio
+  `promobrindes.com.br` verificado e com envio habilitado em `GET https://api.resend.com/domains`) e
+  `ALERT_EMAIL_TO = ti@promobrindes.com.br`.
+- **Causa do 502 do `send-email-alert` era o codigo em producao, nao a chave.** `supabase functions download`
+  mostrou que a versao publicada ainda tinha `from: "ESTOKI WMS <onboarding@resend.dev>"` fixo
+  (sandbox do Resend) e nenhum `parseBody`/`EmailAlertSchema`; `onboarding@resend.dev` contra dominio
+  verificado e recusado pelo Resend. Redeploy de `send-email-alert` com o codigo da `main` corrigiu.
+- **Prova 1 (edge):** `POST /functions/v1/send-email-alert` com o segredo do cron → **HTTP 200**
+  `{"success":true,"id":"01a27546-5a56-7d52-9ae0-a36d93b03ed9"}`; `GET https://api.resend.com/emails/<id>`
+  → `last_event: "delivered"`, `from: ESTOKI WMS <no-reply@promobrindes.com.br>`, `to: [ti@promobrindes.com.br]`.
+- **Prova 2 (rotina):** `POST /functions/v1/relatorios-agendados-enviar` com o segredo do cron →
+  `{"success":true,"enviados":["3f9229a5-…","277f6c1b-…"],"falhas":[],"nao_configurados":[],"total":2,"copias_agrupadas":0}`
+  e `relatorios_agendados.ultimo_envio` de "Movimentacao Diaria" e "Estoque por Zona" em
+  `2026-12-14 15:58Z`. O `copias_agrupadas: 0` confirma que a limpeza de 13/12 eliminou as duplicatas.
+- Autenticacao do teste: o gateway responde 401 antes do codigo quando so vai a chave publicavel —
+  por isso a medicao usa `Authorization: Bearer <service_role>` + `x-cron-secret`, exatamente como o
+  `net.http_post` dos jobs em `cron.job`.

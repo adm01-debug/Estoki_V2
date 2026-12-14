@@ -44,11 +44,14 @@ está na seção E.
 - **Upgrade do plano Supabase** — `webhook-handler`, `webhook-receiver`, `shipping-track-webhook` e
   `stripe-webhook` estão escritos e configurados, mas o projeto está com **94 das 100** funções do plano
   ocupadas (medição de 13/12: 94 `ACTIVE`, `grant-xp` publicada em 13/12). Criar slug novo consome slot.
-- **`RESEND_API_KEY`** — os relatórios agendados por e-mail respondem "serviço indisponível" porque a
-  credencial não existe como secret.
-- **`RESEND_FROM`** — opcional: com domínio verificado no Resend, define o remetente
-  (`ESTOKI WMS <no-reply@dominio>`). Sem ele, `send-email-alert` usa `onboarding@resend.dev`, o sandbox
-  do Resend, que só entrega para o dono da conta.
+- **`RESEND_API_KEY` / `RESEND_FROM` / `ALERT_EMAIL_TO` — RESOLVIDO em 14/12/2026.** As três credenciais
+  foram criadas nos secrets do projeto e `send-email-alert` foi redeployada com o contrato atual
+  (`RESEND_FROM` configurável). Prova de entrega: `POST /functions/v1/send-email-alert` → **HTTP 200**
+  (`{"success":true,"id":"01a27546-…"}`) e a consulta `GET https://api.resend.com/emails/<id>` devolveu
+  `last_event: "delivered"` com `from: ESTOKI WMS <no-reply@promobrindes.com.br>`. A rotina
+  `relatorios-agendados-enviar` rodou e devolveu `{"enviados":[2 ids],"falhas":[],"copias_agrupadas":0}`
+  com `ultimo_envio` das duas linhas ativas atualizado. `ALERT_EMAIL_TO = ti@promobrindes.com.br`
+  (destino já usado como destinatário dos relatórios ativos).
 - **`LOVABLE_API_KEY`** — `scanner-ocr` (OCR de nota fiscal), `previsao-demanda` (previsão de demanda) e
   `ai-assistant` (assistente) chamam `https://ai.gateway.lovable.dev` com essa credencial. Medição de
   13/12/2026 via Management API (`GET /v1/projects/ookjbflsnoefnsixrspc/secrets`): o projeto tem **12
