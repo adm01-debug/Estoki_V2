@@ -114,6 +114,20 @@ describe("useInventoryCount — consulta enviada ao banco (etapas 224/247)", () 
     expect(porMetodo("limit")).toEqual([500]);
   });
 
+  it("filtra a janela de 24 horas que a lista anuncia", async () => {
+    renderInventoryCount();
+
+    await waitFor(() => expect(chamadas.map((c) => c.metodo)).toContain("gte"));
+
+    const gte = chamadas.find((c) => c.metodo === "gte")?.args ?? [];
+    expect(gte[0]).toBe("created_at");
+    const desde = new Date(String(gte[1])).getTime();
+    const decorrido = Date.now() - desde;
+    // 24h de janela, com folga para o tempo do teste
+    expect(decorrido).toBeGreaterThan(24 * 60 * 60 * 1000 - 60000);
+    expect(decorrido).toBeLessThan(24 * 60 * 60 * 1000 + 60000);
+  });
+
   it("agrega as linhas do banco por SKU antes de entregar a tela", async () => {
     resposta.atual = {
       data: [
@@ -133,5 +147,24 @@ describe("useInventoryCount — consulta enviada ao banco (etapas 224/247)", () 
       variance: -2,
     });
     expect(result.current.getTotalVariance()).toBe(-2);
+  });
+});
+
+describe("useInventoryCount — ultima atualizacao real", () => {
+  beforeEach(() => {
+    chamadas.length = 0;
+    resposta.atual = {
+      data: [{ quantidade_sistema: 2, quantidade_contada: 2, produto: { sku: "SKU-1" } }],
+      error: null,
+    };
+  });
+
+  it("informa o instante da leitura em vez de inventar a hora atual", async () => {
+    const { result } = renderInventoryCount();
+
+    await waitFor(() => expect(result.current.items).toHaveLength(1));
+
+    expect(result.current.dataUpdatedAt).toBeInstanceOf(Date);
+    expect(result.current.dataUpdatedAt!.getTime()).toBeLessThanOrEqual(Date.now());
   });
 });
