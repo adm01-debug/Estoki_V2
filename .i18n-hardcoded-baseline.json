@@ -1,6 +1,6 @@
 {
-  "total": 1534,
-  "generatedAt": "2026-12-14T10:21:37.518Z",
+  "total": 1538,
+  "generatedAt": "2026-12-14T10:58:08.191Z",
   "perFile": {
     "src/components/BulkActionsBar.tsx": 2,
     "src/components/DataImporter.tsx": 4,
@@ -263,7 +263,7 @@
     "src/pages/ModoOffline.tsx": 3,
     "src/pages/OcupacaoVisual.tsx": 3,
     "src/pages/Ondas.tsx": 15,
-    "src/pages/Posicoes.tsx": 21,
+    "src/pages/Posicoes.tsx": 25,
     "src/pages/Produtividade.tsx": 6,
     "src/pages/Produtos.tsx": 12,
     "src/pages/Rastreabilidade.tsx": 12,
