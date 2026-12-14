@@ -31,4 +31,7 @@ Cada item tem `numero` (bate com o número da etapa em `07-PLANO-300-ETAPAS.md`)
 3. **Atacar os 50 itens `sem_dono`** um a um, cada um com sua branch/PR, seguindo as regras do próprio
    `07-PLANO-300-ETAPAS.md`.
 
-Esta preservação é só o resgate do dado bruto — a análise e a ação continuam pendentes.
+Status em 14/12/2026: as duas triagens foram remedidas contra o código e a produção. Resultado e evidência
+por item em `STATUS-MEDIDO-14-12-2026.md` (60 itens `dono_pendente`) e
+`STATUS-MEDIDO-SEM-DONO-14-12-2026.md` (50 itens `sem_dono`). O que segue aberto está listado nas seções
+finais dos dois documentos.
