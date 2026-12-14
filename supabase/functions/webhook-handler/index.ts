@@ -2,7 +2,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
-import { getCorsHeaders } from "../_shared/cors.ts";
 import { validateInput, WebhookEventSchema } from "../_shared/schemas.ts";
 import { type Logger, withLogging } from "../_shared/logger.ts";
 import {
@@ -27,15 +26,14 @@ import {
   verificarHmacSha256,
 } from "../_shared/webhooks.ts";
 
-const jsonResponse = (body: unknown, status = 200, request?: Request) =>
+// E-048: webhook de entrada nao atende navegador -- sem CORS, so Content-Type.
+const jsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...getCorsHeaders(request), "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json" },
   });
 
 Deno.serve(withLogging("webhook-handler", async (req: Request, log: Logger) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-
   const semSessao = await exigirSessaoOuCron(req);
   if (semSessao) return semSessao;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
@@ -67,7 +65,7 @@ Deno.serve(withLogging("webhook-handler", async (req: Request, log: Logger) => {
     // devolvia `{ error }` solto, sem o envelope de erro que os clientes sabem ler.
     if (corpoExcedeLimite(corpoBruto)) {
       log.warn("webhook.corpo_grande_demais", { bytes: corpoBruto.length });
-      return jsonResponse({ error: "Payload too large" }, 413, req);
+      return jsonResponse({ error: "Payload too large" }, 413);
     }
 
     const assinatura = await verificarHmacSha256(req, corpoBruto, segredo);
@@ -102,7 +100,7 @@ Deno.serve(withLogging("webhook-handler", async (req: Request, log: Logger) => {
       payload: data,
     });
     if (registro.duplicado) {
-      return jsonResponse({ success: true, event, duplicate: true }, 200, req);
+      return jsonResponse({ success: true, event, duplicate: true }, 200);
     }
 
     // Using service role to ensure system logging works even without session
@@ -119,13 +117,12 @@ Deno.serve(withLogging("webhook-handler", async (req: Request, log: Logger) => {
       return jsonResponse(
         { success: false, error: "Logging failed", details: insertError.message },
         500,
-        req,
       );
     }
 
-    return jsonResponse({ success: true, event, received: new Date().toISOString() }, 200, req);
+    return jsonResponse({ success: true, event, received: new Date().toISOString() }, 200);
   } catch (error) {
     console.error("webhook-handler error:", error);
-    return jsonResponse({ error: "Internal server error" }, 500, req);
+    return jsonResponse({ error: "Internal server error" }, 500);
   }
 }));
