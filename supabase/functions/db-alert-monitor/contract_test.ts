@@ -15,8 +15,7 @@ Deno.test("db-alert-monitor: fuzz de 400 cenários", () => {
     const walLimitMb = i % 7 === 0 ? -i : (i % 5 === 0 ? 64 + i : i * 13);
     const rollbackRatio = i % 11 === 0 ? 1.5 : (i % 3 === 0 ? 0.001 : (i % 100) / 100);
     const res = DbAlertMonitorSchema.safeParse({ walLimitMb, rollbackRatio });
-    const esperado =
-      Number.isInteger(walLimitMb) && walLimitMb >= 64 && walLimitMb <= 102400 &&
+    const esperado = Number.isInteger(walLimitMb) && walLimitMb >= 64 && walLimitMb <= 102400 &&
       rollbackRatio >= 0.001 && rollbackRatio <= 1;
     assertEquals(res.success, esperado, `cenário ${i}: ${walLimitMb}/${rollbackRatio}`);
     res.success ? ok++ : rejected++;
