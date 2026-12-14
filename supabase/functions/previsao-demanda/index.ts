@@ -6,6 +6,7 @@ import { PrevisaoDemandaSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
+import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
 
 interface PrevisaoDemanda {
   produto_id: string;
@@ -28,6 +29,11 @@ serve(async (req) => {
   }
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
+
+  // E-085: esta funcao chama o gateway de IA pago (LOVABLE_API_KEY) e era a unica paga sem teto —
+  // um retry em `useEffect` ou botao sem `disabled` virava fatura. `RateLimitPresets.ia` = 15/min.
+  const rl = rateLimit(req, { key: "previsao-demanda", ...RateLimitPresets.ia });
+  if (!rl.ok) return rateLimitResponse(rl, req);
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
