@@ -74,3 +74,37 @@ export function resumir(result: unknown): ResumoIntegracao {
 
   return { ok: result !== null && result !== undefined, item_count: null, external_ids };
 }
+
+/**
+ * Grava o desfecho de uma rodada de cron em `integration_logs` (etapa 156).
+ *
+ * `get_automacoes_saude` le `cron.job_run_details`, que registra que o `net.http_post` saiu — nao
+ * o que a edge respondeu. Sem esta linha, cron que devolve 500 todo dia aparece saudavel na tela.
+ * Best-effort por contrato: log nunca pode derrubar a rodada.
+ */
+export async function registrarRodadaCron(
+  // `unknown` + cast: importar o tipo do supabase-js aqui so para um insert obrigaria toda edge
+  // que ja tem o client a bater com os genericos da tabela, e o insert e best-effort de proposito.
+  supabase: unknown,
+  funcao: string,
+  desfecho: { ok: boolean; detalhe?: Record<string, unknown>; erro?: string },
+): Promise<void> {
+  const client = supabase as {
+    from: (tabela: string) => { insert: (valor: Record<string, unknown>) => Promise<unknown> };
+  };
+  try {
+    await client.from("integration_logs").insert({
+      integration: funcao,
+      action: "run",
+      request: { action: "run" },
+      response: {
+        ok: desfecho.ok,
+        ...desfecho.detalhe,
+        ...(desfecho.erro ? { error: desfecho.erro } : {}),
+      },
+      status: desfecho.ok ? "success" : "error",
+    });
+  } catch {
+    // intencional: log best-effort
+  }
+}
