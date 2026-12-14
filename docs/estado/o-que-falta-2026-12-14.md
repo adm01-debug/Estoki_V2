@@ -165,8 +165,9 @@ fim desta mensagem já traz os 3 de maior impacto em formato de menu.
   `orders`/`ajustes_estoque` (só o corte entre tenants é forçado; dentro do tenant, o papel ainda não
   distingue). Decidir se o operador deve poder escrever pedido/ajuste é mudança de modelo, não bug.
 - **Upgrade do plano Supabase** (ou consolidar funções) — o projeto está perto do teto de funções
-  deployadas; `RESEND_API_KEY` ausente deixa os relatórios agendados sem entrega; `LOVABLE_API_KEY`
-  ausente deixa scanner de OCR, previsão de demanda por IA e assistente inoperantes.
+  deployadas; `LOVABLE_API_KEY` ausente deixa scanner de OCR, previsão de demanda por IA e assistente
+  inoperantes. (`RESEND_API_KEY` deixou de ser pendência em 14/12/2026: os três secrets de e-mail foram
+  criados e a entrega está provada — ver `docs/qa/18-MEDICAO-CRON-EDGES-261220.md`.)
 
 ## Como este número foi montado
 
