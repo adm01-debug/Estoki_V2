@@ -1212,5 +1212,32 @@
   },
   "clientes": {
     "pagina": "Page {{atual}} of {{total}}"
+  },
+  "rastreabilidadePainel": {
+    "titulo": "Today's operational flow",
+    "erro": "Could not load today's events.",
+    "eventos_zero": "0 events",
+    "eventos_one": "{{count}} event",
+    "eventos_other": "{{count}} events",
+    "total_zero": "No events recorded today",
+    "total_one": "{{count}} event recorded today",
+    "total_other": "{{count}} events recorded today",
+    "totalLimite_other": "{{count}}+ events recorded today (count limited to the {{count}} most recent)",
+    "totalLimite_one": "{{count}}+ events recorded today",
+    "etapas": {
+      "entrada": "Inbound",
+      "triagem": "Sorting",
+      "armazenagem": "Storage",
+      "separacao": "Picking",
+      "expedicao": "Shipping",
+      "entrega": "Delivery"
+    },
+    "conserto": {
+      "titulo": "Repair Sector",
+      "retidas": "Items held",
+      "descricao": "Items under recovery awaiting repair or write-off.",
+      "erro": "Could not load the repair sector.",
+      "verItens": "View held items"
+    }
   }
 }
