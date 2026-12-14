@@ -19,6 +19,10 @@ const PATTERN = /\b(TODO|FIXME|XXX|HACK|PENDING)\b/;
 const ALLOWLIST = new Set([
   "20251230000001_create_audit_log_table.sql",
   "20251230000002_create_feature_flags_table.sql",
+  // O comentario de cabecalho descreve o defeito que a propria migration corrige
+  // ("abortam TODO INSERT/UPDATE/DELETE"). A palavra e portugues, nao marcador
+  // acionavel, e a migration e append-only — o reparo e aqui, nao no arquivo.
+  "20261214042000_AUDIT_sensitive_row_change_colunas.sql",
 ]);
 
 let violations = 0;
