@@ -10,6 +10,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { erroInterno } from "../_shared/envelope.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 const LIMITE = Number(Deno.env.get("FUNCTION_SLOTS_LIMIT") ?? "100");
 
@@ -26,7 +27,8 @@ serve(async (req) => {
     const base = Deno.env.get("SUPABASE_URL");
     const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!base || !key) throw new Error("SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY ausentes");
-    const resp = await fetch(`${base}/functions/v1`, {
+    const resp = await fetchExterno(`${base}/functions/v1`, {
+      servico: "supabase-gateway",
       headers: { Authorization: `Bearer ${key}`, apikey: key },
     });
     if (!resp.ok) throw new Error(`gateway ${resp.status}`);
