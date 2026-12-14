@@ -1212,5 +1212,32 @@
   },
   "clientes": {
     "pagina": "Página {{atual}} de {{total}}"
+  },
+  "rastreabilidadePainel": {
+    "titulo": "Fluxo operacional de hoje",
+    "erro": "Não foi possível carregar os eventos de hoje.",
+    "eventos_zero": "0 eventos",
+    "eventos_one": "{{count}} evento",
+    "eventos_other": "{{count}} eventos",
+    "total_zero": "Nenhum evento registrado hoje",
+    "total_one": "{{count}} evento registrado hoje",
+    "total_other": "{{count}} eventos registrados hoje",
+    "totalLimite_other": "{{count}}+ eventos registrados hoje (contagem limitada aos {{count}} mais recentes)",
+    "totalLimite_one": "{{count}}+ eventos registrados hoje",
+    "etapas": {
+      "entrada": "Entrada",
+      "triagem": "Triagem",
+      "armazenagem": "Armazenagem",
+      "separacao": "Separação",
+      "expedicao": "Expedição",
+      "entrega": "Entrega"
+    },
+    "conserto": {
+      "titulo": "Setor de Conserto",
+      "retidas": "Peças retidas",
+      "descricao": "Itens em recuperação aguardando conserto ou baixa.",
+      "erro": "Não foi possível carregar o setor de conserto.",
+      "verItens": "Ver itens retidos"
+    }
   }
 }
