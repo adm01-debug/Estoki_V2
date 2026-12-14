@@ -3,7 +3,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CarrierWebhookSchema, validateInput } from "../_shared/schemas.ts";
+import { validateInput } from "../_shared/schemas.ts";
+import { comHeadersDeVersao, resolveVersion } from "../_shared/contracts/registry.ts";
+import { ContratoCarrierWebhooks } from "../_shared/contracts/webhooks/carrier-webhooks.v1.ts";
 import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
 import { type Logger, withLogging } from "../_shared/logger.ts";
 import {
@@ -50,7 +52,11 @@ serve(withLogging("carrier-webhooks", async (req: Request, log: Logger) => {
     }
     const carrier = lerCarrier(corpoBruto);
     if (!carrier) {
-      return semValidacao(req, { carrier: ["obrigatorio para identificar a transportadora"] }, "Dados invalidos");
+      return semValidacao(
+        req,
+        { carrier: ["obrigatorio para identificar a transportadora"] },
+        "Dados invalidos",
+      );
     }
 
     let segredo: string;
@@ -72,8 +78,11 @@ serve(withLogging("carrier-webhooks", async (req: Request, log: Logger) => {
         return null;
       }
     })();
-    const validation = validateInput<z.infer<typeof CarrierWebhookSchema>>(
-      CarrierWebhookSchema,
+    const versaoContrato = resolveVersion(req, ContratoCarrierWebhooks);
+    if (!versaoContrato.ok) return versaoContrato.resposta;
+
+    const validation = validateInput<z.infer<typeof ContratoCarrierWebhooks.versoes[0]["schema"]>>(
+      versaoContrato.data.versao.schema,
       raw,
     );
     if (!validation.success) {
@@ -91,7 +100,9 @@ serve(withLogging("carrier-webhooks", async (req: Request, log: Logger) => {
     // substituto: a MESMA notificacao reenviada chega com os tres iguais; uma nova notificacao
     // do mesmo rastreio (status seguinte) tem occurred_at diferente, entao nao colide.
     // Sem tracking_code/occurred_at nao ha o que compor: so grava para auditoria, sem dedupe.
-    const externalId = tracking_code && occurred_at ? `${tracking_code}:${event}:${occurred_at}` : null;
+    const externalId = tracking_code && occurred_at
+      ? `${tracking_code}:${event}:${occurred_at}`
+      : null;
     const registro = await registrarEventoOuDuplicado(supabase, {
       source: "carrier-webhooks",
       externalId,
@@ -112,7 +123,9 @@ serve(withLogging("carrier-webhooks", async (req: Request, log: Logger) => {
         .eq("tracking_number", tracking_code);
       // Best-effort: webhook_events ja guardou o evento. Nao achar o shipment (nunca criado
       // por aqui) ou erro de rede nao pode fazer a transportadora reenviar o evento inteiro.
-      if (erroShipment) console.error("[carrier-webhooks] falha ao atualizar shipments:", erroShipment);
+      if (erroShipment) {
+        console.error("[carrier-webhooks] falha ao atualizar shipments:", erroShipment);
+      }
     }
 
     log.info("webhook.carrier", {
@@ -129,9 +142,12 @@ serve(withLogging("carrier-webhooks", async (req: Request, log: Logger) => {
       timestamp: new Date().toISOString(),
     };
 
-    return new Response(JSON.stringify(result), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return comHeadersDeVersao(
+      new Response(JSON.stringify(result), {
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      }),
+      versaoContrato.data.versao,
+    );
   } catch (error) {
     return erroInterno(req, error, "carrier-webhooks");
   }
