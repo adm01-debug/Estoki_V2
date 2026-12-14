@@ -12,7 +12,7 @@ vi.mock("@/utils/logger", () => ({
 
 function cadeia(resultado: unknown) {
   const c: any = {};
-  for (const m of ["select", "update", "in", "eq"]) c[m] = vi.fn().mockReturnValue(c);
+  for (const m of ["select", "update", "in", "eq", "delete"]) c[m] = vi.fn().mockReturnValue(c);
   c.then = (ok: any, falha: any) => Promise.resolve(resultado).then(ok, falha);
   return c;
 }
@@ -101,5 +101,32 @@ describe("inventoryService.updateStatus", () => {
     await expect(
       inventoryService.updateStatus(["p1"], "bloqueado", undefined, "op-1")
     ).rejects.toThrow(/rls/);
+  });
+});
+
+describe("inventoryService.delete (E-144)", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("recusa excluir posição com saldo", async () => {
+    const saldo = cadeia({ data: [{ quantidade: 3 }], error: null });
+    const del = cadeia({ error: null });
+    (supabase.from as any).mockImplementation((tabela: string) =>
+      tabela === "estoque_posicao" ? saldo : del
+    );
+
+    await expect(inventoryService.delete("p1")).rejects.toThrow(/saldo/i);
+    expect(del.delete).not.toHaveBeenCalled();
+  });
+
+  it("exclui posição sem saldo", async () => {
+    const saldo = cadeia({ data: [{ quantidade: 0 }], error: null });
+    const del = cadeia({ error: null });
+    (supabase.from as any).mockImplementation((tabela: string) =>
+      tabela === "estoque_posicao" ? saldo : del
+    );
+
+    await inventoryService.delete("p1");
+
+    expect(del.eq).toHaveBeenCalledWith("id", "p1");
   });
 });
