@@ -41,3 +41,31 @@ Deno.test("webhook-handler: corpo inválido sem sessão continua 401 (guarda ant
     await fn.parar();
   }
 });
+
+// --- Contrato de schema (o que os 2 testes apagados tentavam provar com um zod local) ---
+// Eles definiam o schema à mão; aqui é o `WebhookEventSchema` que a função de fato usa.
+
+Deno.test("webhook-handler: evento vazio é recusado pelo WebhookEventSchema real", async () => {
+  const { WebhookEventSchema, validateInput } = await import("../_shared/schemas.ts");
+  assertEquals(validateInput(WebhookEventSchema, { event: "" }).success, false);
+});
+
+Deno.test("webhook-handler: evento acima de 200 caracteres é recusado", async () => {
+  const { WebhookEventSchema, validateInput } = await import("../_shared/schemas.ts");
+  assertEquals(validateInput(WebhookEventSchema, { event: "a".repeat(201) }).success, false);
+});
+
+Deno.test("webhook-handler: payload válido passa e `data` ganha default {}", async () => {
+  const { WebhookEventSchema, validateInput } = await import("../_shared/schemas.ts");
+  const v = validateInput(WebhookEventSchema, { event: "order.created" });
+  assertEquals(v.success, true);
+  assertEquals((v as { data?: { data?: unknown } }).data?.data, {});
+});
+
+Deno.test("webhook-handler: event_id do emissor é aceito (detecta retry do mesmo evento)", async () => {
+  const { WebhookEventSchema, validateInput } = await import("../_shared/schemas.ts");
+  assertEquals(
+    validateInput(WebhookEventSchema, { event: "order.created", event_id: "evt_abc" }).success,
+    true,
+  );
+});
