@@ -1311,6 +1311,16 @@ export const LotTrackingSchema = z
     path: ["quantity"],
   });
 
+// ── Alerta de divergência por fornecedor ──────────────────
+// A tela escolhe UM fornecedor e envia tambem `divergencias`/`metricas` (usados so para
+// exibir o resultado). Corpo vazio = analisa todos, que e como a funcao sempre rodou:
+// antes o `fornecedor` era descartado em silencio e o alerta saia para todo mundo.
+export const AlertaDivergenciaFornecedorSchema = z
+  .object({
+    fornecedor: z.string().trim().min(1, "Fornecedor obrigatório").max(160).optional(),
+  })
+  .passthrough();
+
 // ── Bônus de XP por ação concluída ────────────────────────
 // A quantidade vem do servidor (`_shared/xp.ts`); o cliente só diz o que fez.
 export const GrantXpSchema = z.object({
