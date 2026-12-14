@@ -66,9 +66,10 @@ serve(async (req) => {
         const weightPrice = weight * (service === "SEDEX" ? 2.5 : 1.8);
         const volumePrice = ((length * width * height) / 6000) * (service === "SEDEX" ? 1.2 : 0.9);
         const price = basePrice + weightPrice + volumePrice;
-        const days = service === "SEDEX"
-          ? Math.floor(Math.random() * 3) + 1
-          : Math.floor(Math.random() * 5) + 5;
+        // Prazo por tabela fixa, como em `carrier-quote-jadlog`: `Math.random()` fazia a mesma
+        // cotacao devolver prazo diferente a cada chamada. Sem credencial dos Correios nao ha
+        // prazo real — a resposta ja declara `mode: "simulated"`.
+        const days = service === "SEDEX" ? 2 : 6;
         return {
           service,
           code: service === "SEDEX" ? "04014" : "04510",
