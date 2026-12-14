@@ -170,6 +170,23 @@ export async function concluirTriagem(p: ParametrosConcluir): Promise<RetornoCon
   return data as unknown as RetornoConcluir;
 }
 
+/**
+ * Etapas 193/208: grava o tempo do cronometro na triagem ja concluida.
+ *
+ * Best-effort de proposito: se a migration ainda nao estiver aplicada (funcao ausente) ou a
+ * RLS nao alcancar a linha, o tempo simplesmente nao e registrado — a conclusao em si ja
+ * aconteceu em `concluir_triagem` e nao pode falhar por causa de uma metrica.
+ */
+export async function registrarTempoTriagem(triagemId: string, segundos: number): Promise<number> {
+  if (!Number.isFinite(segundos) || segundos < 0) return 0;
+  const { data, error } = await supabase.rpc(
+    "registrar_tempo_triagem" as never,
+    { p_triagem_id: triagemId, p_segundos: Math.round(segundos) } as never
+  );
+  if (error) return 0;
+  return typeof data === "number" ? data : 0;
+}
+
 export async function repescarTriagem(triagemId: string): Promise<string> {
   const { data, error } = await supabase.rpc(
     "repescar_triagem" as never,
