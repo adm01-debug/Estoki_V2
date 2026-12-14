@@ -50,6 +50,85 @@ function contarItensConcluidos(comprovantes: ComprovanteResumo[]): number {
   ).size;
 }
 
+/**
+ * E-149: `romaneio_itens` nao tem coluna de status — um item so esta resolvido
+ * quando existe comprovante de entrega concluido para ele.
+ */
+async function resolverItens(romaneioId: string): Promise<{
+  total: number;
+  concluidos: number;
+  todosEntregues: boolean;
+}> {
+  const { data: itens, error: itensError } = await supabase
+    .from("romaneio_itens")
+    .select("id")
+    .eq("romaneio_id", romaneioId);
+
+  if (itensError) {
+    logger.error("Erro ao buscar itens do romaneio", itensError, { romaneioId });
+    throw itensError;
+  }
+
+  const { data: comprovantes, error: comprovantesError } = await supabase
+    .from("comprovantes_entrega")
+    .select("romaneio_item_id, status")
+    .eq("romaneio_id", romaneioId);
+
+  if (comprovantesError) {
+    logger.error("Erro ao buscar comprovantes do romaneio", comprovantesError, { romaneioId });
+    throw comprovantesError;
+  }
+
+  const total = itens?.length ?? 0;
+  const linhas = (comprovantes || []) as ComprovanteResumo[];
+  const concluidos = contarItensConcluidos(linhas);
+  const todosEntregues =
+    total > 0 &&
+    concluidos === total &&
+    linhas.every((c) => c.romaneio_item_id && c.status === "entregue");
+
+  return { total, concluidos, todosEntregues };
+}
+
+/**
+ * E-149: nenhuma tela fecha o romaneio — o ultimo item entregue precisa levar o
+ * romaneio a "entregue"/"parcial", senao o status final e inalcancavel.
+ */
+async function fecharRomaneioSeCompleto(romaneioId: string): Promise<void> {
+  try {
+    const { data: atual, error } = await supabase
+      .from("romaneios")
+      .select("status")
+      .eq("id", romaneioId)
+      .single();
+
+    if (error || !atual) {
+      logger.error("Erro ao ler romaneio para fechamento automatico", error, { romaneioId });
+      return;
+    }
+    if (atual.status !== "confirmado" && atual.status !== "em_transito") return;
+
+    const { total, concluidos, todosEntregues } = await resolverItens(romaneioId);
+    if (total === 0 || concluidos < total) return;
+
+    const alvo: StatusRomaneio = todosEntregues ? "entregue" : "parcial";
+    if (!canTransition("romaneio", atual.status, alvo)) return;
+
+    const { error: updateError } = await supabase
+      .from("romaneios")
+      .update({ status: alvo, data_retorno: new Date().toISOString() })
+      .eq("id", romaneioId)
+      .eq("status", atual.status);
+
+    if (updateError) {
+      logger.error("Erro ao fechar romaneio automaticamente", updateError, { romaneioId, alvo });
+    }
+  } catch (err) {
+    // a entrega ja foi gravada; falhar aqui nao pode derrubar o registro
+    logger.error("Erro ao avaliar fechamento automatico do romaneio", err, { romaneioId });
+  }
+}
+
 async function sincronizarEntregasRealizadas(romaneioId: string): Promise<void> {
   const { data, error } = await supabase
     .from("comprovantes_entrega")
@@ -71,6 +150,8 @@ async function sincronizarEntregasRealizadas(romaneioId: string): Promise<void> 
   if (updateError) {
     logger.error("Erro ao atualizar entregas realizadas", updateError, { romaneioId, concluidos });
   }
+
+  await fecharRomaneioSeCompleto(romaneioId);
 }
 
 export const shippingService = {
@@ -255,7 +336,7 @@ export const shippingService = {
   async atualizarStatus(id: string, status: StatusRomaneio): Promise<void> {
     const { data: atual, error: fetchError } = await supabase
       .from("romaneios")
-      .select("status")
+      .select("status, version")
       .eq("id", id)
       .single();
 
@@ -264,7 +345,7 @@ export const shippingService = {
       throw fetchError;
     }
     if (!atual) {
-      throw new Error("Romaneio n?o encontrado");
+      throw new Error("Romaneio não encontrado");
     }
     if (!canTransition("romaneio", atual.status, status)) {
       const permitidos = getNextStatuses("romaneio", atual.status);
@@ -273,6 +354,16 @@ export const shippingService = {
           ? `Romaneio com status "${atual.status}" não pode ir para "${status}". Permitido: ${permitidos.join(", ")}`
           : `Romaneio com status "${atual.status}" não aceita mais mudança de status`
       );
+    }
+
+    if (status === "entregue") {
+      const { total, concluidos } = await resolverItens(id);
+      if (total > 0 && concluidos < total) {
+        throw new Error(
+          `${total - concluidos} de ${total} itens ainda estão sem entrega registrada. ` +
+            `Registre a entrega de cada item ou finalize como "parcial".`
+        );
+      }
     }
 
     const updates: TablesUpdate<"romaneios"> = { status };
@@ -286,15 +377,16 @@ export const shippingService = {
       .from("romaneios")
       .update(updates)
       .eq("id", id)
-      .select("id")
-      .single();
+      // lock otimista: trg_romaneios_version incrementa `version` a cada update
+      .eq("version", atual.version)
+      .select("id");
 
     if (error) {
       logger.error("Erro ao atualizar status do romaneio", error, { id, status });
       throw error;
     }
-    if (!data) {
-      throw new Error("Romaneio não encontrado ou sem permissão para atualizar o status");
+    if (!data || data.length === 0) {
+      throw new Error("Romaneio alterado por outro usuário; recarregue a lista e tente de novo");
     }
 
     // Etapa 162: ao despachar, baixar estoque via move_stock para cada item com lote_id
