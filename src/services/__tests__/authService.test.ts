@@ -59,4 +59,23 @@ describe("authService.getRole fail-closed", () => {
     // F402: trava a tabela consultada, nao so o retorno
     expect(supabase.from).toHaveBeenCalledWith("user_roles");
   });
+
+  // Etapa 101: a tela precisa distinguir "nao consegui ler" de "nao tem papel".
+  it("marca falha de leitura quando as tentativas esgotam", async () => {
+    const mock = roleChain({
+      eq: vi.fn().mockResolvedValue({ data: null, error: new Error("500 do PostgREST") }),
+    });
+    (supabase.from as any).mockReturnValue(mock);
+    await expect(authService.getRole("user-1")).resolves.toBeNull();
+    expect(authService.ultimaLeituraDePapelFalhou).toBe(true);
+  });
+
+  it("nao marca falha de leitura quando o usuario simplesmente nao tem papel", async () => {
+    const mock = roleChain({
+      eq: vi.fn().mockResolvedValue({ data: [], error: null }),
+    });
+    (supabase.from as any).mockReturnValue(mock);
+    await expect(authService.getRole("user-1")).resolves.toBeNull();
+    expect(authService.ultimaLeituraDePapelFalhou).toBe(false);
+  });
 });

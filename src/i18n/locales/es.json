@@ -357,6 +357,7 @@
     "perfilIndefinido": {
       "titulo": "Acceso denegado",
       "descricao": "No se pudo confirmar tu perfil de acceso.",
+      "descricaoErro": "No pudimos leer tus permisos (red o base de datos). Suele ser temporal — inténtalo de nuevo.",
       "perfisPermitidos": "Perfiles permitidos:",
       "tentarDeNovo": "Intentar de nuevo"
     }

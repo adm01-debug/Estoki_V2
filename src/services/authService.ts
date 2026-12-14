@@ -19,6 +19,12 @@ const ROLE_RETRY_MS = 200;
 const esperar = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export const authService = {
+  /**
+   * true quando a ultima leitura de papel esgotou as tentativas por erro (rede/500/RLS),
+   * false quando a leitura funcionou — inclusive quando o usuario simplesmente nao tem papel.
+   */
+  ultimaLeituraDePapelFalhou: false,
+
   async getProfile(userId: string): Promise<Profile | null> {
     if (!userId) return null;
     try {
@@ -55,11 +61,18 @@ export const authService = {
           .eq("user_id", userId);
 
         if (error) throw error;
-        return (highestRole((data ?? []).map((r) => r.role)) as AppRole) || null;
+        const papel = (highestRole((data ?? []).map((r) => r.role)) as AppRole) || null;
+        // Distingue "leu e nao tem papel" de "nao conseguiu ler": a tela precisa dizer
+        // "sem permissao cadastrada" (falar com o admin) e nao "erro, tente de novo".
+        authService.ultimaLeituraDePapelFalhou = false;
+        return papel;
       } catch (e) {
         const ultima = tentativa === ROLE_TENTATIVAS;
         logger.error("Erro ao buscar permissões do usuário", e, { userId, tentativa, ultima });
-        if (ultima) return null;
+        if (ultima) {
+          authService.ultimaLeituraDePapelFalhou = true;
+          return null;
+        }
         await esperar(ROLE_RETRY_MS * tentativa);
       }
     }

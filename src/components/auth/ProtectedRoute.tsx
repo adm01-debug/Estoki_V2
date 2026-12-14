@@ -15,7 +15,7 @@ interface ProtectedRouteProps {
 
 export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
   const { t } = useTranslation();
-  const { user, role, loading, roleLoading, canAccess, refreshProfile } = useAuth();
+  const { user, role, loading, roleLoading, roleError, canAccess, refreshProfile } = useAuth();
   const [recarregando, setRecarregando] = useState(false);
   // null = ainda verificando o segundo fator; evita liberar a tela antes da resposta
   const [segundoFatorPendente, setSegundoFatorPendente] = useState<boolean | null>(null);
@@ -96,7 +96,13 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
           <h1 className="text-2xl font-bold text-destructive">
             {t("auth.perfilIndefinido.titulo")}
           </h1>
-          <p className="text-muted-foreground">{t("auth.perfilIndefinido.descricao")}</p>
+          {/* Etapa 101: "nao consegui ler o papel" e "nao tem papel cadastrado" pedem acoes
+              diferentes — a primeira e falha transitoria, a segunda e cadastro faltando. */}
+          <p className="text-muted-foreground">
+            {t(
+              roleError ? "auth.perfilIndefinido.descricaoErro" : "auth.perfilIndefinido.descricao"
+            )}
+          </p>
           <p className="text-sm text-muted-foreground">
             {t("auth.perfilIndefinido.perfisPermitidos")}{" "}
             <strong className="capitalize">{allowedRoles.join(", ")}</strong>

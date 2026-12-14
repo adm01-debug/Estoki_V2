@@ -357,6 +357,7 @@
     "perfilIndefinido": {
       "titulo": "Acesso negado",
       "descricao": "Não foi possível confirmar seu perfil de acesso.",
+      "descricaoErro": "Falha ao ler suas permissões (rede ou banco). Isso costuma ser passageiro — tente de novo.",
       "perfisPermitidos": "Perfis permitidos:",
       "tentarDeNovo": "Tentar de novo"
     }
