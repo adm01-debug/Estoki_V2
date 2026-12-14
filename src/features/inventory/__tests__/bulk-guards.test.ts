@@ -31,6 +31,8 @@ describe("atualização em massa não dispara duas vezes", () => {
 
   it("Posicoes trata a falha do clique em massa com aviso", () => {
     const fonte = read("src/pages/Posicoes.tsx");
-    expect(fonte).toMatch(/catch \{[\s\S]{0,200}toast\.error\(/);
+    // `catch {` ou `catch (err) {`: a guarda e sobre avisar o operador, nao sobre a sintaxe do
+    // catch. A versao E-141 captura o erro para mostrar a mensagem real da recusa.
+    expect(fonte).toMatch(/catch\s*(\([^)]*\))?\s*\{[\s\S]{0,200}toast\.error\(/);
   });
 });
