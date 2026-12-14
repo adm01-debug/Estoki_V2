@@ -1240,5 +1240,16 @@
       "erro": "Could not load the repair sector.",
       "verItens": "View held items"
     }
+  },
+  "triagemInicio": {
+    "titulo": "Start sorting",
+    "lote": "Batch",
+    "escolherLote": "Choose the received batch",
+    "carregandoLotes": "Loading batches…",
+    "quantidadeRecebida": "Received quantity",
+    "quantidadeNegativa": "Quantity cannot be negative."
+  },
+  "conferenciaRecebimento": {
+    "volumesRecebidos": "Received volumes"
   }
 }
