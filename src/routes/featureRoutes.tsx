@@ -152,12 +152,17 @@ export const featureRoutes = (
         /configuracoes e preferencia PESSOAL e nao toca o banco (le e grava so localStorage,
         Configuracoes.tsx:55 e :71), e e aberta pelo menu do usuario
         (components/layout/header/UserMenu.tsx:80), que nao filtra papel. */}
+    {/* E-188: /configuracoes lia e gravava parâmetros do sistema sem guarda de papel —
+        qualquer operador logado abria a tela. A RLS já barrava a escrita, mas a leitura
+        de configuração ficava aberta. */}
     <Route
       path="configuracoes"
       element={
         <RouteErrorBoundary>
           <Suspense fallback={<RouteLoadingFallback type="form" />}>
-            <Configuracoes />
+            <ProtectedRoute allowedRoles={["admin", "supervisor"]}>
+              <Configuracoes />
+            </ProtectedRoute>
           </Suspense>
         </RouteErrorBoundary>
       }
