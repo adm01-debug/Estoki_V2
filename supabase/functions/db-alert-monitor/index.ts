@@ -4,12 +4,13 @@
  * Mede WAL, taxa de rollbacks e deadlocks via RPC `check_db_alert_thresholds`
  * (SECURITY DEFINER) e grava alertas em `alertas_historico` com dedupe de 6h.
  *
- * Auth: `Authorization: Bearer <METRICS_TOKEN>` (scheduler externo) OU JWT admin.
- * Nunca público — expõe forma operacional do banco.
+ * Auth: `x-cron-secret` (pg_cron interno), `Authorization: Bearer <METRICS_TOKEN>`
+ * (scheduler externo) OU JWT admin. Nunca público — expõe forma operacional do banco.
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { type Logger, withLogging } from "../_shared/logger.ts";
+import { veioDoCron } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { erroInterno } from "../_shared/envelope.ts";
 
@@ -48,6 +49,11 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 async function authorize(req: Request): Promise<boolean> {
+  // Cron interno (job `db-alert-monitor-5min`): mesmo par de headers de
+  // `reorder-check`/`stock-alert`. Sem isto o job tomaria 401 porque o Bearer
+  // que vem do Vault não é a mesma cópia que a função vê em `SUPABASE_SERVICE_ROLE_KEY`
+  // (defeito medido no F713 para `relatorios-agendados-enviar`).
+  if (veioDoCron(req)) return true;
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   if (!token) return false;
   if (METRICS_TOKEN && safeEqual(token, METRICS_TOKEN)) return true;
