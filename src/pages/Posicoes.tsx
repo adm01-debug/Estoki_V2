@@ -84,7 +84,7 @@ export default function PosicoesPage() {
 
   const [excluirId, setExcluirId] = useState<string | null>(null);
   const codigoDaExclusao = useMemo(
-    () => rawPosicoes.find((p) => p.id === excluirId)?.codigo,
+    () => (rawPosicoes ?? []).find((p) => p.id === excluirId)?.codigo,
     [rawPosicoes, excluirId]
   );
 
