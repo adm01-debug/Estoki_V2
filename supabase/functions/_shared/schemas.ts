@@ -1327,3 +1327,17 @@ export const GrantXpSchema = z.object({
   tipo: z.enum(["triagem_aprovada"]),
   referencia_id: z.string().uuid("Referência inválida").optional(),
 });
+
+// --- E-mail transacional (send-email-alert) ----------------
+// Chamada interna (service_role/cron) escolhe `to`; sessao admin nao escolhe (a funcao forca
+// ALERT_EMAIL_TO). `.strict()`: campo fora do contrato e recusado em vez de ignorado em silencio --
+// os dois chamadores atuais (alerta-divergencia-fornecedor e relatorios-agendados-enviar) mandam
+// exatamente to/subject/html/tipo.
+export const EmailAlertSchema = z
+  .object({
+    to: z.union([z.string().email("E-mail invalido"), z.array(z.string().email("E-mail invalido")).min(1)]).optional(),
+    subject: z.string().trim().min(1, "Assunto obrigatorio").max(200, "Assunto muito longo").optional(),
+    html: z.string().max(100000).optional(),
+    tipo: z.enum(["divergencia_fornecedor", "relatorio_agendado"]).optional(),
+  })
+  .strict();
