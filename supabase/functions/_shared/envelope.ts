@@ -12,6 +12,9 @@
  *     só vai para o log, nunca para o cliente (evita vazar nome de tabela).
  *
  * Erro de negócio esperado dentro do `try` deve ser lançado como `ErroPublico`.
+ *
+ * Erro vindo do banco nao vira 500 generico: `mapPgError` traduz o codigo do Postgres
+ * (23505/42501/PGRST116/23514) em 409/403/404/422, para o front poder dizer o que fazer.
  */
 import type { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
@@ -36,6 +39,9 @@ export const CODIGOS = {
    *  endpoint inacabado diga a verdade em vez de responder `success: true` com o eco do corpo —
    *  que é o que faz o front comemorar uma ação que nunca aconteceu. */
   NOT_IMPLEMENTED: "NOT_IMPLEMENTED",
+  /** O dado enviado colide com um registro que ja existe (violacao de unicidade, 23505).
+   *  Distinto de VALIDATION_ERROR: o corpo esta bem formado, mas o estado do banco recusa. */
+  CONFLICT: "CONFLICT",
 } as const;
 
 export type CodigoErro = (typeof CODIGOS)[keyof typeof CODIGOS];
@@ -143,6 +149,64 @@ export class ErroPublico extends Error {
   }
 }
 
+export interface ErroPostgresMapeado {
+  status: number;
+  codigo: CodigoErro;
+  /** Mensagem segura para o cliente: nunca cita tabela, coluna ou SQL. */
+  mensagem: string;
+  /** Codigo cru do Postgres/via PostgREST, para o log e para o suporte. */
+  codigoPostgres: string;
+}
+
+const MAPA_PG: Record<string, Omit<ErroPostgresMapeado, "codigoPostgres">> = {
+  // violacao de unicidade: documento/pedido com o mesmo numero ja existe
+  "23505": { status: 409, codigo: CODIGOS.CONFLICT, mensagem: "Registro já existe com esses dados" },
+  // privilegio insuficiente / RLS: a sessao existe, o papel nao alcanca a tabela
+  "42501": {
+    status: 403,
+    codigo: CODIGOS.FORBIDDEN,
+    mensagem: "Sem permissão para alterar este registro",
+  },
+  // PostgREST `.single()` com zero linhas
+  PGRST116: { status: 404, codigo: CODIGOS.NOT_FOUND, mensagem: "Registro não encontrado" },
+  // CHECK violation: valor viola regra de cadastro (quantidade negativa, status invalido)
+  "23514": {
+    status: 422,
+    codigo: CODIGOS.VALIDATION_ERROR,
+    mensagem: "Valor não aceito por uma regra do cadastro",
+  },
+};
+
+/**
+ * Codigo Postgres de um `catch`. O client do Supabase entrega `code`, mas em parte dos
+ * caminhos so chega o texto (o erro atravessou `JSON.stringify` ou veio de `.rpc`), entao
+ * o texto tambem entra na busca -- mesma estrategia de `ehViolacaoDeUnicidade`.
+ */
+function codigoPostgresDe(error: unknown): string | null {
+  if (!error || typeof error !== "object") return null;
+  const e = error as { code?: unknown; message?: unknown; details?: unknown; hint?: unknown };
+  if (typeof e.code === "string" && Object.hasOwn(MAPA_PG, e.code)) return e.code;
+
+  const texto = `${e.message ?? ""} ${e.details ?? ""} ${e.hint ?? ""}`;
+  if (/duplicate key value|already exists/i.test(texto)) return "23505";
+  if (/violates row-level security|permission denied|insufficient privilege/i.test(texto)) {
+    return "42501";
+  }
+  if (/PGRST116|contains 0 rows|no rows returned/i.test(texto)) return "PGRST116";
+  if (/violates check constraint/i.test(texto)) return "23514";
+  return null;
+}
+
+/**
+ * Traduz erro do banco em status HTTP decidivel pelo front (E-109 do PLANO_190).
+ * `null` quando o erro nao e do banco -- quem chamou segue o fluxo normal (500).
+ */
+export function mapPgError(error: unknown): ErroPostgresMapeado | null {
+  const codigoPostgres = codigoPostgresDe(error);
+  if (!codigoPostgres) return null;
+  return { ...MAPA_PG[codigoPostgres], codigoPostgres };
+}
+
 function ehDesenvolvimento(): boolean {
   const ambiente = Deno.env.get("ENVIRONMENT") ?? Deno.env.get("DENO_ENV") ?? "";
   return ambiente === "development" || ambiente === "dev";
@@ -171,6 +235,16 @@ export function erroInterno(req: Request, error: unknown, funcao: string): Respo
       `${error.servico} indisponível no momento`,
       { servico: error.servico, status_externo: [String(error.status)] },
     );
+  }
+
+  const pg = mapPgError(error);
+  if (pg) {
+    // 23505/42501/PGRST116/23514 nao sao bug nosso: o status diz ao front o que fazer
+    // (corrigir o dado, pedir acesso, recarregar) em vez de "erro interno" para tudo.
+    console.error(`[${funcao}] erro do banco ${pg.codigoPostgres}:`, error);
+    return erro(req, pg.status, pg.codigo, pg.mensagem, {
+      codigo_postgres: [pg.codigoPostgres],
+    });
   }
 
   console.error(`[${funcao}] erro não tratado:`, error);
