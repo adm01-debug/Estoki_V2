@@ -5,7 +5,7 @@ importadores); sem `npm run build`, sem acesso a produção e sem alterar códig
 `B1-plano190.md`.
 
 Itens relidos: E-042, E-048, E-125, E-127, E-130, E-133, E-134, E-138, E-139, E-140, E-141, E-144, E-145
-(e E-162, medido e endereçado em PR próprio).
+(e E-162, medido e endereçado em PR próprio). Rodada 26/12: E-034, E-042 (ampliado), E-043, E-049, E-064, E-116.
 
 ## E-125 — Remover código morto/duplicado do picking
 
@@ -256,3 +256,57 @@ Suítes: contract tests **84 passed**; `_shared` **435 passed**; `deno fmt --che
 ### E-076 — WebAuthn fora do `GenericPayloadSchema` → **RESOLVIDO**
 
 `grep -rn GenericPayloadSchema supabase/functions/webauthn-*/index.ts` → zero ocorrências nas 4 funções.
+
+### E-043 — Reprocessamento idempotente (`webhook-replay`) → **RESOLVIDO (26/12, PR #1212)**
+
+Antes: `ls supabase/functions/webhook-replay` → inexistente. Agora existe a função inteira, com painel admin
+ligado a ela (`WebhookEventsPage` → botão `Reprocessar` só em `status === "erro"`).
+
+- `reprocessar.ts`: lê o evento por `event_id`; recusa **404** se não existe, **409** se já
+  `processado`/`ignorado`/`recebido` (reprocessar evento em trânsito duplicaria efeito), **422** se a origem não
+  tem handler.
+- **Ponto medido que quase quebrou**: `webhook-handler/index.ts:40` roda `exigirSessaoOuCron` **antes** do HMAC.
+  O replay chama a função de dentro do servidor, sem sessão de usuário — então repassa o `authorization` do admin
+  que pediu o replay e o `x-cron-secret` quando presente. Não amplia privilégio: o chamador já passou por
+  `exigirAdmin`.
+- Reassina com `x-estoki-replay` para o HMAC do destino validar; `AbortSignal.timeout(20_000)`.
+- `contract_test.ts`: **13 testes** sem rede. Prova red/green feita: removendo o repasse do `authorization` →
+  `12 passed | 1 failed`; restaurado → `13 passed | 0 failed`.
+- `config.toml`: `[functions.webhook-replay] verify_jwt = false` (a guarda é `exigirAdmin` no código).
+
+### E-049 — Documentação por webhook → **RESOLVIDO (26/12, PR #1213)**
+
+`docs/webhooks/` já tinha `RUNBOOK-SUNSET.md`; faltava a doc por webhook. Entraram `README.md` (tabela dos 5
+webhooks + 8 regras comuns + exemplo `openssl` + versionamento) e um arquivo por função: `stripe.md`,
+`webhook-handler.md`, `carrier-webhooks.md`, `webhook-receiver.md`, `shipping-track-webhook.md`.
+
+Duas precisões que a leitura do código obrigou: idempotência **não** vale para `webhook-receiver` nem
+`shipping-track-webhook` (não gravam `webhook_events`), e `status='erro'` do carrier só é marcado quando há
+`tracking_code`. `npx prettier --check docs/webhooks` limpo.
+
+### E-064 — Runbook de sunset → **RESOLVIDO (já estava em `main`)**
+
+`docs/webhooks/RUNBOOK-SUNSET.md` tem 87 linhas e está em `main` desde 13/12. O veredito anterior do B1
+("`docs/webhooks/` inexistente") estava errado — não faltava documento, faltava medir.
+
+### E-042 — Painel de eventos de webhook → **RESOLVIDO, ampliado (26/12, PR #1212)**
+
+A página já existia (o B1 dizia o contrário): `src/pages/admin/WebhookEventsPage.tsx`, rota em
+`adminRoutes.tsx:141` com `ProtectedRoute allowedRoles={["admin"]}` e menu em `sidebarNavData.ts:332`. O que
+faltava era usar o que a migration `20261222100000_SEC_webhook_events_retomada.sql` acrescentou: `status`,
+`erro`, `tentativas`. Entraram a coluna `status` (`recebido/processado/erro/ignorado`) e o botão
+**Reprocessar** (só em `erro`), com toast de sucesso/erro.
+
+### E-034 — Schemas estritos por webhook → **PARCIAL (3 de 5, PR #1211)**
+
+`_shared/contracts/webhooks/` passa a ter `stripe-webhook.v1.ts`, `carrier-webhooks.v1.ts` e
+`webhook-handler.v1.ts`, mais um `index.ts` que **não** reexporta (reexportar duplicaria o contrato em
+`descobrirContratos` e dispararia a guarda de nome repetido). `webhook-receiver` e `shipping-track-webhook`
+continuam em `GenericPayloadSchema` porque o payload deles é aberto por design — e a unificação dos dois é a
+E-032, que depende de ADR. Por isso PARCIAL, não RESOLVIDO.
+
+### E-116 — Padronizar `Deno.serve` e versão da std → **NAO_IMPLEMENTADO (recontado em `main`, 26/12)**
+
+`std@0.168` em **203** arquivos de `supabase/functions/`; `Deno.serve` em **27** das **216** pastas com
+`index.ts` — 189 ainda usam o `serve()` antigo, que sobe servidor real e por isso quebra o harness de contract
+test (`servir()` desvia só `Deno.serve`; com `serve()` dá `AddrInUse`). Codemod por lotes, não em uma PR.
