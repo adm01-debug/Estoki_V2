@@ -159,8 +159,7 @@ testeFuncionalObs, observacoes, checklist, amostragem })` numa transação só.
 ## Bloco webhooks/contratos — E-027, E-034, E-041, E-051, E-052, E-058, E-075, E-076
 
 Releitura feita porque o B1 foi medido em 05/12 e o pacote de contratos entrou depois. Oito itens que
-estavam marcados como `NAO_IMPLEMENTADO` já têm código na `main`; só **E-034** (parcial) e **E-057** (aberto)
-seguem pendentes.
+estavam marcados como `NAO_IMPLEMENTADO` já têm código na `main`; só **E-034** (parcial) segue pendente.
 
 ### E-027 — ADR de webhooks → **RESOLVIDO**
 
@@ -200,11 +199,31 @@ e `registry_policy_test.ts`.
 default não pode ser a versão mais nova (`:200`), contrato de versão única aprovado (`:220`), upcast obrigatório
 para versão não canônica (`:230`) e canônica depreciada reprovada (`:250`).
 
-### E-057 — Golden files de compatibilidade → **continua NAO_IMPLEMENTADO**
+### E-057 — Golden files de compatibilidade → **RESOLVIDO (26/12, PR #1206)**
 
-`find supabase/functions -iname "*golden*" -o -iname "compat*"` não retorna nada e `CONTRIBUTING.md` não cita
-golden. A compatibilidade é exercitada por testes de registry (E-058), não por arquivos dourados v1/v2 — é o
-que ainda falta para fechar o item.
+`_shared/contracts/golden/stripe-webhook.v1/` tem **13 envelopes válidos** (todo evento de `EVENTOS_TRATADOS`,
+mais um tipo não tratado e um de conta conectada) e **7 inválidos**, um por decisão do contrato. `compat_test.ts`
+roda **23 testes** e reprova se algum evento tratado ficar sem golden — o buraco real era esse: um campo novo que
+a Stripe acrescente ao `Event` levava 422 em todo evento (envelope `.strict()`) e nenhum teste antigo percebia.
+Prova red: trocar `created: z.number().int()` por `z.string().datetime()` dá **7 passed / 16 failed**.
+`golden/LEIAME.md` fixa a regra: golden válido que passa a falhar é a Stripe mudando contra nós — nunca relaxar o
+golden.
+
+### E-091 — Inventário executável função × contrato → **RESOLVIDO (26/12, PR #1207)**
+
+`scripts/contract-inventory.mjs` cruza as **216** pastas de função, os contratos do registry e
+`decisao-edges.json`, e gera `docs/contratos/INVENTARIO.md`. `--check` reprova contrato órfão (nome sem função),
+versão duplicada e versão depreciada sem sunset. O número que importa do primeiro inventário: **1 de 216 funções
+tem contrato** — só `stripe-webhook` (v1, ativa, e não publicada).
+
+### E-189 — Camada de dados e performance → **PARCIAL (26/12, PR #1208)**
+
+`src/lib/queryKeys.ts` nasceu com as **35 raízes WMS reais** (`lotes-list`, `ondas-list`, `produtos-busca`…) e
+`ehChaveWms`; `WMSStatusBadge.tsx:26` passa a invalidar só o domínio de estoque — antes um `invalidateQueries()`
+sem filtro refazia as **203** queries do app, inclusive as de telas que o usuário não estava vendo. O
+`HelmetProvider` duplo aninhado (`main.tsx` + `AppProviders.tsx`) foi reduzido a um. A ref "fixa" de
+`index.html:58-61` é **falso positivo**: são `dns-prefetch`/`preconnect` do Supabase, corretos. Falta migrar as
+203 telas para a fábrica — dívida de padronização, não bug.
 
 ### E-075 — `send-email-alert` com `parseBody` → **RESOLVIDO**
 
