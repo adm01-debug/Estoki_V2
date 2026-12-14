@@ -346,6 +346,11 @@ export default function ConferenciaRecebimento() {
         } as never)
         .eq("id", id)
         .eq("version", recebimento.version)
+        // Guarda de TRANSICAO (etapa 058), alem do lock de versao: lote ja conferido, bloqueado
+        // ou descartado nao volta para conferido/divergencia. O `.in` faz o UPDATE afetar 0
+        // linhas nesse caso, e `exigirLinhaAfetada` transforma isso em erro na tela em vez de
+        // reescrever silenciosamente um lote fechado.
+        .in("status", ["recebido", "em_conferencia"])
         .select("id");
 
       exigirLinhaAfetada(resultadoLote, "salvar a conferencia");
