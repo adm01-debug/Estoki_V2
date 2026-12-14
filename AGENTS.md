@@ -191,7 +191,7 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 - `i18n:hardcoded` falha em regressão contra o baseline congelado (o `total` de `.i18n-hardcoded-baseline.json`, não repetido aqui)
   (`.i18n-hardcoded-baseline.json`).
 - Cobertura mede só `src/services/**`, `src/features/**/services/**`, `src/lib/**`
-  (`vitest.config.ts:20`), thresholds `12/55/25/12`: `components/`, `pages/` e `hooks/` ficam fora —
+  (`vitest.config.ts:20`), thresholds reais `6/8/5/6` (lines/branches/functions/statements): `components/` e `pages/` ficam fora —
   cobertura verde não cobre a UI.
 - **`npm ci` NÃO está quebrado** (medido em 02/12/2026, Node 22.23.5 + npm 10.9.9): resolve e instala
   1.332 pacotes em ~20s. A afirmação anterior, de que abortava em `#loadPeerSet` por peer do
