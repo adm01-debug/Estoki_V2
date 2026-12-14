@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PosicaoEstoque, StatusPosicao } from "../hooks/useEstoque";
+import { selecionarPosicoesLivres } from "../lib/sugestaoPosicoes";
 import { differenceInDays } from "date-fns";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Package, Calendar, AlertTriangle, Sparkles } from "lucide-react";
@@ -55,14 +56,22 @@ export const EstoqueMapaTab = memo(
               size="sm"
               className="gap-2 border-primary/20 bg-primary/5 text-primary hover:bg-primary/10"
               onClick={() => {
-                const suggested =
-                  ruas.length > 0 ? `Rua ${ruas[0]}, Nível 1` : "em posições livres da Zona A";
-                toast.success(`IA: Melhores posições sugeridas para recebimento: ${suggested}.`, {
-                  icon: <Sparkles className="h-4 w-4 text-primary" />,
-                });
+                // Antes este botão anunciava "IA" e devolvia sempre a primeira rua da tela, sem
+                // ler nenhuma posição. Agora lista posições realmente `livre` no filtro atual.
+                const livres = selecionarPosicoesLivres(filteredPositions, 3);
+                if (!livres.length) {
+                  toast.info("Nenhuma posição livre no filtro atual.", {
+                    description: "Ajuste a busca ou limpe o filtro para ver sugestões.",
+                  });
+                  return;
+                }
+                toast.success(
+                  `Posições livres para receber: ${livres.map((p) => p.codigo).join(", ")}.`,
+                  { description: "Sugestão tirada do cadastro de posições, não de IA." }
+                );
               }}
             >
-              <Sparkles className="h-4 w-4" /> Sugestão IA
+              <Sparkles className="h-4 w-4" /> Posições livres
             </Button>
           </div>
           <div className="flex items-center gap-2">
