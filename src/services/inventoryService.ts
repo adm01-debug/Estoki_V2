@@ -116,7 +116,7 @@ export const inventoryService = {
     // F404: sem o status anterior o log nao permite reconstruir a mudanca.
     const { data: anteriores, error: erroLeitura } = await supabase
       .from("posicoes_estoque")
-      .select("id, status")
+      .select("id, status, codigo")
       .in("id", ids);
 
     if (erroLeitura) {
@@ -127,6 +127,34 @@ export const inventoryService = {
     const statusAnterior = new Map(
       (anteriores || []).map((p: { id: string; status: string | null }) => [p.id, p.status])
     );
+
+    // E-141: liberar posicao com saldo deixa o sistema dizendo "livre" onde ainda tem
+    // mercadoria — o enderecamento passa a oferecer um endereco ocupado. Recusa antes de gravar.
+    if (status === "livre") {
+      const { data: saldos, error: erroSaldos } = await supabase
+        .from("estoque_posicao")
+        .select("posicao_id, quantidade")
+        .in("posicao_id", ids);
+
+      if (erroSaldos) {
+        logger.error("Erro ao ler saldo das posições a liberar", erroSaldos, { ids });
+        throw erroSaldos;
+      }
+
+      const codigos = new Map(
+        (anteriores || []).map((p: { id: string; codigo?: string | null }) => [p.id, p.codigo])
+      );
+      const comSaldo = (saldos || [])
+        .filter((s: { posicao_id: string; quantidade: number | null }) => Number(s.quantidade) > 0)
+        .map((s: { posicao_id: string }) => codigos.get(s.posicao_id) ?? s.posicao_id);
+
+      if (comSaldo.length > 0) {
+        throw new Error(
+          `Posição com saldo não pode ficar livre: ${comSaldo.join(", ")}. ` +
+            "Transfira o estoque antes de liberar."
+        );
+      }
+    }
 
     const { error } = await supabase.from("posicoes_estoque").update(updates).in("id", ids);
 
