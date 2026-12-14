@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
+import { eventosPlugin } from "@/plugins/host/eventos";
 
 export interface Adjustment {
   id: string;
@@ -100,11 +101,14 @@ export function useAdjustments() {
         })
         .eq("id", id)
         .eq("status", "pendente")
-        .select("id");
+        .select("id, produto_id, diferenca");
       exigirLinhaAfetada(resultado, `${status === "aprovado" ? "aprovar" : "rejeitar"} o ajuste`);
       return resultado.data?.[0] ?? null;
     },
-    onSuccess: (_, variables) => {
+    onSuccess: (ajuste, variables) => {
+      if (variables.status === "aprovado" && ajuste) {
+        eventosPlugin.estoqueAjustado(ajuste.produto_id, ajuste.diferenca ?? 0);
+      }
       queryClient.invalidateQueries({ queryKey: ["adjustments"] });
       queryClient.invalidateQueries({ queryKey: ["inventory"] });
       toast({

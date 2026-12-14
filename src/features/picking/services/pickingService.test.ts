@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { pickingService } from "./pickingService";
 import { supabase } from "@/integrations/supabase/client";
+import { eventosPlugin } from "@/plugins/host/eventos";
+
+vi.mock("@/plugins/host/eventos", () => ({
+  eventosPlugin: { pickingConfirmado: vi.fn() },
+}));
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: vi.fn(), rpc: vi.fn() },
@@ -88,6 +93,7 @@ describe("pickingService", () => {
       p_quantidade: 5,
       p_codigo_lido: null,
     });
+    expect(eventosPlugin.pickingConfirmado).toHaveBeenCalledWith("t1", "user-1");
   });
 
   it("updateTaskStatus exige quantidade ao concluir", async () => {
