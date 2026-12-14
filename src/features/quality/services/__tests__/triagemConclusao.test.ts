@@ -6,6 +6,7 @@ import {
   MOTIVOS_REPROVACAO,
   ordemFila,
   podeRepescar,
+  registrarTempoTriagem,
   relatorioTriagem,
   repescarTriagem,
   validarConclusao,
@@ -115,5 +116,32 @@ describe("RB-100 · regras da conclusao da triagem", () => {
   it("erro da RPC sobe para a tela", async () => {
     rpc.mockResolvedValue({ data: null, error: new Error("triagem ja concluida") });
     await expect(repescarTriagem("t1")).rejects.toThrow("triagem ja concluida");
+  });
+});
+
+describe("etapas 193/208 - tempo da triagem", () => {
+  beforeEach(() => rpc.mockReset());
+
+  it("registra o tempo arredondado na triagem concluida", async () => {
+    rpc.mockResolvedValue({ data: 1, error: null });
+    await expect(registrarTempoTriagem("t1", 92.6)).resolves.toBe(1);
+    expect(rpc).toHaveBeenCalledWith("registrar_tempo_triagem", {
+      p_triagem_id: "t1",
+      p_segundos: 93,
+    });
+  });
+
+  it("volta 0 sem chamar o banco quando o tempo e invalido", async () => {
+    await expect(registrarTempoTriagem("t1", Number.NaN)).resolves.toBe(0);
+    await expect(registrarTempoTriagem("t1", -5)).resolves.toBe(0);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("nao estoura quando a funcao ainda nao existe no banco", async () => {
+    rpc.mockResolvedValue({
+      data: null,
+      error: new Error("Could not find the function public.registrar_tempo_triagem"),
+    });
+    await expect(registrarTempoTriagem("t1", 30)).resolves.toBe(0);
   });
 });
