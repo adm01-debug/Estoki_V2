@@ -1,3 +1,4 @@
+import { eventosPlugin } from "@/plugins/host/eventos";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -442,7 +443,11 @@ export default function FormularioTriagem() {
             "grant-xp",
             { tipo: "triagem_aprovada", referencia_id: id ?? undefined }
           )
-            .then((resposta) => setXpGanho(resposta?.bonus?.quantidade ?? 0))
+            .then((resposta) => {
+              const xp = resposta?.bonus?.quantidade ?? 0;
+              setXpGanho(xp);
+              if (xp > 0) eventosPlugin.xpGanho(user.id, xp, "triagem_aprovada");
+            })
             .catch((erroXp) => logger.warn("Falha ao creditar XP da triagem", erroXp));
         }
         // U-137: com fila, quem decide o destino e o operador (botao "Proximo item"); sem fila,
