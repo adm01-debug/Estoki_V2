@@ -5,7 +5,9 @@
 > **E-109**, **E-125**, **E-127**, **E-130**, **E-133**, **E-134**, **E-138**, **E-139**, **E-140**, **E-141**,
 > **E-144**, **E-145**, **E-163**, **E-168**, **E-188** (ver `docs/qa/19-VEREDITOS-B1-261224.md`).
 > Os totais do bloco "Resumo" abaixo são da régua de 05/12 e não foram recalculados; a contagem por linha hoje é
-> **29 RESOLVIDO · 3 IMPLEMENTADO · 77 PARCIAL · 36 NAO_IMPLEMENTADO · 2 COM_FALHA** (147 linhas).
+> **34 RESOLVIDO · 3 IMPLEMENTADO · 79 PARCIAL · 29 NAO_IMPLEMENTADO · 2 COM_FALHA** (147 linhas).
+> Re-medição 26/12/2026: fechados **E-050, E-059, E-060, E-061, E-062** (telemetria/contratos/alerta de versão — PRs #1200, #1201, #1202, #1203)
+> e **E-046, E-113** como PARCIAL (script + testes prontos; o job de CI é workflow e depende do dono — PRs #1204, #1205).
 
 ## Resumo
 
