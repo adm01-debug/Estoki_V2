@@ -149,7 +149,7 @@ describe("inventoryService.delete (E-144)", () => {
 
   it("exclui posição sem saldo", async () => {
     const saldo = cadeia({ data: [{ quantidade: 0 }], error: null });
-    const del = cadeia({ error: null });
+    const del = cadeia({ data: [{ id: "p1" }], error: null });
     (supabase.from as any).mockImplementation((tabela: string) =>
       tabela === "estoque_posicao" ? saldo : del
     );
@@ -157,5 +157,15 @@ describe("inventoryService.delete (E-144)", () => {
     await inventoryService.delete("p1");
 
     expect(del.eq).toHaveBeenCalledWith("id", "p1");
+  });
+
+  it("recusa quando a RLS bloqueia a exclusão (0 linhas)", async () => {
+    const saldo = cadeia({ data: [{ quantidade: 0 }], error: null });
+    const del = cadeia({ data: [], error: null });
+    (supabase.from as any).mockImplementation((tabela: string) =>
+      tabela === "estoque_posicao" ? saldo : del
+    );
+
+    await expect(inventoryService.delete("p1")).rejects.toThrow(/Sem permissão/);
   });
 });
