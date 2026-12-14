@@ -46,6 +46,9 @@ está na seção E.
   ocupadas (medição de 13/12: 94 `ACTIVE`, `grant-xp` publicada em 13/12). Criar slug novo consome slot.
 - **`RESEND_API_KEY`** — os relatórios agendados por e-mail respondem "serviço indisponível" porque a
   credencial não existe como secret.
+- **`RESEND_FROM`** — opcional: com domínio verificado no Resend, define o remetente
+  (`ESTOKI WMS <no-reply@dominio>`). Sem ele, `send-email-alert` usa `onboarding@resend.dev`, o sandbox
+  do Resend, que só entrega para o dono da conta.
 - **`LOVABLE_API_KEY`** — `scanner-ocr` (OCR de nota fiscal), `previsao-demanda` (previsão de demanda) e
   `ai-assistant` (assistente) chamam `https://ai.gateway.lovable.dev` com essa credencial. Medição de
   13/12/2026 via Management API (`GET /v1/projects/ookjbflsnoefnsixrspc/secrets`): o projeto tem **12
