@@ -33,20 +33,20 @@
 -- Dependencia: barramento de eventos (20261221090000), que cria `evento_destinos`
 -- e `eventos_publicar`. Este arquivo ordena depois dele (24150000 > 21090000).
 --
--- Enquanto o ambiente nao tiver o barramento, o bloco abaixo aborta apenas a si
--- mesmo, e o resto do arquivo roda como no-op -- e o que mantem o gate de replay
--- (que aplica os arquivos numa ordem so de nome, contra um Postgres vazio) sem
--- regressao. No banco com barramento o bloco nao aborta e tudo abaixo executa.
-do $barramento$
-begin
-  if to_regclass('public.evento_destinos') is null
-     or to_regprocedure('public.eventos_publicar(text,text,jsonb,jsonb,text,integer)') is null then
-    raise exception 'barramento de eventos ausente: ocorrencia.aberta (RN-34) vira no-op'
-      using errcode = 'P0002';
-  end if;
-end
-$barramento$;
+-- O gate de replay aplica os arquivos contra um Postgres vazio, em ordem de nome,
+-- e para no primeiro erro. Para que este arquivo nunca aborte o gate enquanto o
+-- barramento ainda nao entrou, cada objeto e criado dentro de um `if` que verifica
+-- `to_regclass('public.evento_destinos')`. No banco com barramento (producao) a
+-- condicao e verdadeira e tudo e criado normalmente.
 
+do $rn34$
+begin
+  if to_regclass('public.evento_destinos') is null then
+    raise notice 'barramento de eventos ausente: ocorrencia.aberta (RN-34) nao aplicado';
+    return;
+  end if;
+
+  execute $ddl$
 -- 1. Publicar o ocorrencia.aberta de um lote ---------------------------------------
 -- Devolve o evento_id publicado, ou null quando nao publicou (sem ids, sem
 -- destino, erro). SECURITY DEFINER porque `eventos_publicar` e so do service_role.
@@ -55,7 +55,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = ''
-as $fn$
+as $oc$b
 declare
   v_lote    record;
   v_motivo  text;
@@ -117,7 +117,7 @@ begin
   end;
   return v_id;                                         -- null = sem destino ativo (o kit registra)
 end
-$fn$;
+$oc$b;
 
 comment on function public.publicar_ocorrencia_aberta(uuid) is
   'RN-34: publica ocorrencia.aberta v1 quando o lote entra em divergencia. Lote sem ids registra em evento_publicacao_falha e nao publica.';
@@ -131,14 +131,14 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $fn$
+as $oc$b
 begin
   if new.status = 'divergencia' and old.status is distinct from new.status then
     perform public.publicar_ocorrencia_aberta(new.id);
   end if;
   return new;
 end;
-$fn$;
+$oc$b;
 
 comment on function public.a2_publica_ocorrencia_aberta() is
   'RN-34: gatilho de lotes. Publica ocorrencia.aberta ao entrar em divergencia; nunca derruba o recebimento.';
@@ -159,4 +159,6 @@ update public.evento_destinos
            from unnest(tipos || array['ocorrencia.aberta']::text[]) as t
        )
  where nome = 'supply'
-   and not ('ocorrencia.aberta' = any (tipos));
+   and not ('ocorrencia.aberta' = any (tipos));  $ddl$;
+end
+$rn34$;
