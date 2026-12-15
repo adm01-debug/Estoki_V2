@@ -393,13 +393,13 @@ const INVENTORY_COUNTS_SEM_ANON =
   "and p.tablename = t.tabela " +
   "and ('anon' = any (p.roles) or 'public' = any (p.roles))))";
 
-// 20261202144000: CREATE OR REPLACE de funcao que JA existe desde 20260723151620, entao
-// `to_regprocedure(...) is not null` passaria sem a migration ter rodado. A prova e o corpo vigente
-// ler o slug do metadado, mais o trigger de auth.users continuar no lugar.
+// 20261202144000: a migration cadastrou o segundo trigger de auth.users, que a 20261223122000
+// removeu de proposito (`DROP TRIGGER` + `DROP FUNCTION`) para o cadastro ter um unico caminho.
+// A prova e o estado final, mesmo criterio de 20261126090000: o trigger parametrizado nao existe
+// mais e o vinculo default continua em handle_new_user().
 const ATTACH_USER_LE_TENANT_SLUG =
-  "coalesce(pg_get_functiondef(to_regprocedure('public.attach_user_to_default_tenant()')), '') " +
-  "like '%tenant_slug%' " +
-  "and exists (select 1 from pg_trigger where tgname = 'trg_attach_user_default_tenant' " +
+  "to_regprocedure('public.attach_user_to_default_tenant()') is null " +
+  "and exists (select 1 from pg_trigger where tgname = 'on_auth_user_created' " +
   "and not tgisinternal)";
 
 /**
@@ -2238,12 +2238,14 @@ const PENDENCIAS = [
     ],
   },
   {
-    // FIX: reorder_suggestions.product_id ganha FK para produtos (CASCADE).
+    // FIX: reorder_suggestions.product_id ganha FK para produtos. Criada em CASCADE aqui e
+    // endurecida para RESTRICT em 20261222130000 (apagar produto nao pode apagar sugestao em
+    // silencio), entao a prova segue o estado final.
     arquivo: "20261216170100_FIX_reorder_suggestions_fk_produto.sql",
     nome: "reorder_suggestions_fk_produto",
     aplicado:
       "exists (select 1 from pg_constraint where contype = 'f' " +
-      "and conname = 'reorder_suggestions_product_id_fkey' and confdeltype = 'c')",
+      "and conname = 'reorder_suggestions_product_id_fkey' and confdeltype = 'r')",
     dependencias: [
       ["public.reorder_suggestions", "to_regclass('public.reorder_suggestions') is not null"],
     ],
@@ -2519,10 +2521,22 @@ const PENDENCIAS = [
   {
     arquivo: "20261224140000_SEC_filial_isolation_locations.sql",
     nome: "filial_isolation_locations",
+    // Criou a policy sem AS RESTRICTIVE; a 20261225180000 recria restritiva. Prova o estado final.
     aplicado:
       "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'locations' " +
       "and policyname = 'filial_isolation' and permissive = 'RESTRICTIVE')",
     dependencias: [
+      ["public.user_warehouse_id()", "to_regprocedure('public.user_warehouse_id()') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261225180000_SEC_filial_isolation_restrictiva.sql",
+    nome: "filial_isolation_restrictiva",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'locations' " +
+      "and policyname = 'filial_isolation' and permissive = 'RESTRICTIVE')",
+    dependencias: [
+      ["public.locations", "to_regclass('public.locations') is not null"],
       ["public.user_warehouse_id()", "to_regprocedure('public.user_warehouse_id()') is not null"],
       ["public.has_role", EXISTE_HAS_ROLE],
     ],
