@@ -5,7 +5,7 @@ import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { PrevisaoDemandaSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
-import { fetchExterno } from "../_shared/fetch-resiliente.ts";
+import { fetchIA, lerChaveIA, NOME_CHAVE_IA } from "../_shared/ai-provider.ts";
 import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
 
 interface PrevisaoDemanda {
@@ -30,7 +30,7 @@ serve(async (req) => {
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
 
-  // E-085: esta funcao chama o gateway de IA pago (LOVABLE_API_KEY) e era a unica paga sem teto —
+  // E-085: esta funcao chama o provedor de IA pago e era a unica paga sem teto —
   // um retry em `useEffect` ou botao sem `disabled` virava fatura. `RateLimitPresets.ia` = 15/min.
   const rl = rateLimit(req, { key: "previsao-demanda", ...RateLimitPresets.ia });
   if (!rl.ok) return rateLimitResponse(rl, req);
@@ -38,7 +38,7 @@ serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
+    const chaveIA = lerChaveIA();
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const __raw = await req.json().catch(() => ({}));
@@ -139,13 +139,13 @@ serve(async (req) => {
 
     // Sem a credencial a chamada ia com `Bearer undefined` e voltava 401: um request externo por nada
     // para cair no mesmo fallback. Responde o fallback heuristico direto, dizendo o motivo real.
-    if (!lovableApiKey) {
+    if (!chaveIA) {
       const fb = heuristicFallback();
       return new Response(
         JSON.stringify({
           success: true,
           fallback: true,
-          motivo_fallback: "LOVABLE_API_KEY ausente",
+          motivo_fallback: `${NOME_CHAVE_IA} ausente`,
           previsoes: fb.previsoes,
           resumo: fb.resumo,
           periodo: { inicio: dataInicio.toISOString(), fim: new Date().toISOString() },
@@ -154,21 +154,16 @@ serve(async (req) => {
       );
     }
 
-    // Chamar Lovable AI para análise
-    const aiResponse = await fetchExterno("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      servico: "openai",
+    // Análise pelo provedor de IA (ver _shared/ai-provider.ts) para a análise
+    const aiResponse = await fetchIA({
+      servico: "previsao-ia",
       timeoutMs: 15000,
       // O default do helper lanca ErroExterno em qualquer status != 2xx, o que tornava o bloco
       // `if (!aiResponse.ok)` abaixo inalcancavel e mandava 403/429 para o catch (500). Aqui o
       // fallback heuristico ja escrito depende desse bloco rodar.
       falharEmErroHttp: false,
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${lovableApiKey}`,
-        "Content-Type": "application/json",
-      },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
         messages: [
           {
             role: "system",
@@ -216,7 +211,7 @@ Forneça previsões e recomendações práticas.`,
         JSON.stringify({
           success: true,
           fallback: true,
-          motivo_fallback: `AI Gateway ${aiResponse.status}`,
+          motivo_fallback: `Provedor de IA ${aiResponse.status}`,
           previsoes: fb.previsoes,
           resumo: fb.resumo,
           periodo: { inicio: dataInicio.toISOString(), fim: new Date().toISOString() },
