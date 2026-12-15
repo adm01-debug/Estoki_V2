@@ -4,13 +4,19 @@
  *
  * O openapi.json (350 KB, editado a mao) declarava 200/400/401/429 e um
  * schema Error = { error, code?, details? } que nao bate com nenhuma
- * funcao. Depois do E-013/E-019 toda funcao responde 422 com
- * { error: { code, message }, fields[], request_id }.
+ * funcao. O openapi.json gerado por uma versao anterior deste script tambem
+ * mentia: dizia `{ error: { code, message }, fields[], request_id }`, que nao
+ * existe em lugar nenhum.
  *
- * Este gerador:
- *  - cria components.schemas.ValidationError e FieldError
- *  - cria components.responses.ValidationError
+ * A verdade esta em `_shared/envelope.ts`: `ErroEnvelope` e
+ * `{ success: false, error: string, code: CodigosErro, details?: Record<string, string[]> }`,
+ * onde `CodigosErro` sao as chaves de `CODIGOS`. Este gerador le a edge e
+ * escreve o schema a partir dela:
+ *  - components.schemas.Error e o ErroEnvelope real (454 respostas apontam para ele)
+ *  - components.schemas.ValidationError e o mesmo envelope com `code` fixo e `details` obrigatorio
+ *  - components.responses.ValidationError
  *  - garante 422 em todo path cujo metodo declare requestBody
+ *  - `--check` tambem reprova drift: codigo novo em `CODIGOS` sem entrar no enum
  *  - e idempotente: rodar duas vezes nao muda o arquivo
  *
  * Uso:
@@ -23,40 +29,68 @@ import { readFileSync, writeFileSync } from "node:fs";
 const ARQ = "src/contracts/openapi.json";
 const METODOS = ["get", "post", "put", "patch", "delete", "head", "options"];
 
-const FIELD_ERROR = {
-  type: "object",
-  required: ["path"],
-  properties: {
-    path: { type: "string", description: "Campo que falhou na validacao" },
-    code: { type: "string", description: "Codigo do zod, ex.: too_small" },
-    message: { type: "string" },
-  },
-};
+const ENVELOPE = "supabase/functions/_shared/envelope.ts";
 
-const VALIDATION_ERROR = {
-  type: "object",
-  required: ["error"],
-  properties: {
-    error: {
-      type: "object",
-      required: ["code", "message"],
-      properties: {
-        code: { type: "string", example: "validation_error" },
-        message: { type: "string", example: "Payload invalido" },
+/**
+ * Le as chaves de `CODIGOS` direto da edge. Sem essa leitura, o enum do contrato
+ * vira uma copia que envelhece calada: a edge ganha um codigo novo e o cliente
+ * que valida contra o openapi recusa a resposta legitima.
+ */
+export function codigosDoEnvelope(fonte = readFileSync(ENVELOPE, "utf8")) {
+  const bloco = fonte.match(/export const CODIGOS = \{([\s\S]*?)\} as const;/);
+  if (!bloco) throw new Error(`nao achei CODIGOS em ${ENVELOPE}`);
+  const codigos = [...bloco[1].matchAll(/^ {2}([A-Z][A-Z0-9_]*):/gm)].map((m) => m[1]);
+  if (codigos.length === 0) throw new Error(`CODIGOS sem chave em ${ENVELOPE}`);
+  return codigos;
+}
+
+function erroEnvelope(codigos) {
+  return {
+    type: "object",
+    required: ["success", "error", "code"],
+    additionalProperties: false,
+    description: "Envelope de erro real das Edge Functions (_shared/envelope.ts)",
+    properties: {
+      success: { type: "boolean", enum: [false] },
+      error: {
+        type: "string",
+        description: "Mensagem legivel; nunca carrega nome de tabela nem causa interna",
+      },
+      code: {
+        type: "string",
+        enum: codigos,
+        description:
+          "Codigo estavel do envelope. INTERNAL_ERROR e DEPENDENCY_ERROR sao falha do servidor; os demais o front consegue tratar",
+      },
+      details: {
+        type: "object",
+        description: "Campo -> mensagens; so aparece em VALIDATION_ERROR",
+        additionalProperties: { type: "array", items: { type: "string" } },
       },
     },
-    fields: { type: "array", items: { $ref: "#/components/schemas/FieldError" } },
-    details: {
-      type: "object",
-      description: "Mapa campo -> mensagens (compatibilidade com validateInput)",
-      additionalProperties: { type: "array", items: { type: "string" } },
+  };
+}
+
+function validationError(codigos) {
+  const base = erroEnvelope(codigos);
+  return {
+    ...base,
+    required: ["success", "error", "code", "details"],
+    properties: {
+      ...base.properties,
+      code: { type: "string", enum: ["VALIDATION_ERROR"] },
+      details: {
+        type: "object",
+        description: "Campo que falhou -> mensagens do zod",
+        additionalProperties: { type: "array", items: { type: "string" } },
+      },
     },
-    request_id: { type: "string", description: "Correlaciona com o log da funcao" },
-  },
-};
+  };
+}
 
 const RESP_422 = {
-  description: "JSON valido que viola o schema (envelope de validacao)",
+  description:
+    "JSON valido que viola o schema (envelope de validacao: success=false, code=VALIDATION_ERROR)",
   content: {
     "application/json": { schema: { $ref: "#/components/schemas/ValidationError" } },
   },
@@ -66,7 +100,7 @@ function metodos(objeto) {
   return METODOS.filter((m) => objeto[m] && typeof objeto[m] === "object");
 }
 
-export function gerar(doc) {
+export function gerar(doc, codigos = codigosDoEnvelope()) {
   const componentes = (doc.components ??= {});
   componentes.schemas ??= {};
   componentes.responses ??= {};
@@ -74,12 +108,17 @@ export function gerar(doc) {
   let mudancas = 0;
   const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-  if (!igual(componentes.schemas.FieldError, FIELD_ERROR)) {
-    componentes.schemas.FieldError = FIELD_ERROR;
+  // `fields` e `request_id` nunca existiram no envelope; `FieldError` sai com eles.
+  if (componentes.schemas.FieldError !== undefined) {
+    delete componentes.schemas.FieldError;
     mudancas += 1;
   }
-  if (!igual(componentes.schemas.ValidationError, VALIDATION_ERROR)) {
-    componentes.schemas.ValidationError = VALIDATION_ERROR;
+  if (!igual(componentes.schemas.Error, erroEnvelope(codigos))) {
+    componentes.schemas.Error = erroEnvelope(codigos);
+    mudancas += 1;
+  }
+  if (!igual(componentes.schemas.ValidationError, validationError(codigos))) {
+    componentes.schemas.ValidationError = validationError(codigos);
     mudancas += 1;
   }
   if (!igual(componentes.responses.ValidationError, RESP_422)) {
@@ -104,6 +143,37 @@ export function gerar(doc) {
   return { mudancas, comBody, adicionados };
 }
 
+/**
+ * `JSON.stringify(doc, null, 2)` expande todo array em uma linha por item. O openapi.json
+ * foi escrito a mao com arrays curtos na mesma linha (`"tags": ["Estoque"]`, `"enum": [...]`)
+ * e reformatar tudo gerava 212 linhas de churn de puro espaco a cada `--apply`. Serializa
+ * mantendo array de primitivo curto em linha unica; o diff fica so no que mudou de verdade.
+ */
+export function serializar(valor, nivel = 0) {
+  const pad = "  ".repeat(nivel);
+  const filhoPad = "  ".repeat(nivel + 1);
+  const primitivo = (v) => v === null || ["string", "number", "boolean"].includes(typeof v);
+
+  if (primitivo(valor)) return JSON.stringify(valor);
+
+  if (Array.isArray(valor)) {
+    if (valor.length === 0) return "[]";
+    if (valor.every(primitivo)) {
+      const linha = `[${valor.map((v) => JSON.stringify(v)).join(", ")}]`;
+      if (linha.length + pad.length <= 100) return linha;
+    }
+    const itens = valor.map((v) => `${filhoPad}${serializar(v, nivel + 1)}`);
+    return `[\n${itens.join(",\n")}\n${pad}]`;
+  }
+
+  const chaves = Object.keys(valor);
+  if (chaves.length === 0) return "{}";
+  const itens = chaves.map(
+    (k) => `${filhoPad}${JSON.stringify(k)}: ${serializar(valor[k], nivel + 1)}`
+  );
+  return `{\n${itens.join(",\n")}\n${pad}}`;
+}
+
 function principal() {
   const args = process.argv.slice(2);
   const aplicar = args.includes("--apply");
@@ -125,7 +195,7 @@ function principal() {
     `${aplicar ? "APLICADO" : "SIMULACAO"} — ${adicionados} respostas 422 em ${comBody} operacoes com body; ${mudancas} schemas`
   );
   if (aplicar && mudancas + adicionados > 0) {
-    writeFileSync(ARQ, `${JSON.stringify(doc, null, 2)}\n`);
+    writeFileSync(ARQ, `${serializar(doc)}\n`);
     console.log(`gravado ${ARQ}`);
   }
 }

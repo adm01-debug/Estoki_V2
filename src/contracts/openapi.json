@@ -12655,7 +12655,7 @@
         }
       },
       "ValidationError": {
-        "description": "JSON valido que viola o schema (envelope de validacao)",
+        "description": "JSON valido que viola o schema (envelope de validacao: success=false, code=VALIDATION_ERROR)",
         "content": {
           "application/json": {
             "schema": {
@@ -12680,17 +12680,43 @@
       },
       "Error": {
         "type": "object",
-        "required": ["error"],
+        "required": ["success", "error", "code"],
+        "additionalProperties": false,
+        "description": "Envelope de erro real das Edge Functions (_shared/envelope.ts)",
         "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [false]
+          },
           "error": {
-            "type": "string"
+            "type": "string",
+            "description": "Mensagem legivel; nunca carrega nome de tabela nem causa interna"
           },
           "code": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "INVALID_JSON",
+              "METHOD_NOT_ALLOWED",
+              "NOT_FOUND",
+              "INTERNAL_ERROR",
+              "DEPENDENCY_ERROR",
+              "UNAUTHORIZED",
+              "FORBIDDEN",
+              "NOT_IMPLEMENTED",
+              "CONFLICT"
+            ],
+            "description": "Codigo estavel do envelope. INTERNAL_ERROR e DEPENDENCY_ERROR sao falha do servidor; os demais o front consegue tratar"
           },
           "details": {
             "type": "object",
-            "additionalProperties": true
+            "description": "Campo -> mensagens; so aparece em VALIDATION_ERROR",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         }
       },
@@ -12908,60 +12934,33 @@
           }
         }
       },
-      "FieldError": {
+      "ValidationError": {
         "type": "object",
-        "required": ["path"],
+        "required": ["success", "error", "code", "details"],
+        "additionalProperties": false,
+        "description": "Envelope de erro real das Edge Functions (_shared/envelope.ts)",
         "properties": {
-          "path": {
+          "success": {
+            "type": "boolean",
+            "enum": [false]
+          },
+          "error": {
             "type": "string",
-            "description": "Campo que falhou na validacao"
+            "description": "Mensagem legivel; nunca carrega nome de tabela nem causa interna"
           },
           "code": {
             "type": "string",
-            "description": "Codigo do zod, ex.: too_small"
-          },
-          "message": {
-            "type": "string"
-          }
-        }
-      },
-      "ValidationError": {
-        "type": "object",
-        "required": ["error"],
-        "properties": {
-          "error": {
-            "type": "object",
-            "required": ["code", "message"],
-            "properties": {
-              "code": {
-                "type": "string",
-                "example": "validation_error"
-              },
-              "message": {
-                "type": "string",
-                "example": "Payload invalido"
-              }
-            }
-          },
-          "fields": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FieldError"
-            }
+            "enum": ["VALIDATION_ERROR"]
           },
           "details": {
             "type": "object",
-            "description": "Mapa campo -> mensagens (compatibilidade com validateInput)",
+            "description": "Campo que falhou -> mensagens do zod",
             "additionalProperties": {
               "type": "array",
               "items": {
                 "type": "string"
               }
             }
-          },
-          "request_id": {
-            "type": "string",
-            "description": "Correlaciona com o log da funcao"
           }
         }
       }
