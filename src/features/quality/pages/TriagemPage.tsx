@@ -43,7 +43,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useTriagens } from "../hooks/useTriagens";
+import { qualityService } from "@/services/qualityService";
 import { IniciarTriagemDialog } from "../components/IniciarTriagemDialog";
 import { BasePageTemplate } from "@/components/templates/BasePageTemplate";
 import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
@@ -76,6 +84,71 @@ export default function TriagemPage() {
   const clearSelection = () => setSelectedIds([]);
 
   const items = triagens || [];
+
+  // E-136: acoes em massa das triagens selecionadas. Antes o botao "Acoes" so disparava
+  // haptics.error() e nao fazia nada -- selecao existia sem nenhuma acao.
+  const [confirmarUrgencia, setConfirmarUrgencia] = useState(false);
+  const [priorizando, setPriorizando] = useState(false);
+
+  const selecionadas = useMemo(
+    () => (items as any[]).filter((item) => selectedIds.includes(item.id)),
+    [items, selectedIds]
+  );
+
+  const exportarSelecionadas = useCallback(() => {
+    if (!selecionadas.length) {
+      toast.info("Nenhuma triagem selecionada");
+      return;
+    }
+    haptics.light();
+    const rows = selecionadas.map((t: any) => [
+      t.id,
+      t.lote_id ?? "",
+      t.lotes?.numero_lote ?? "",
+      t.lotes?.produtos?.nome ?? "",
+      t.lotes?.produtos?.sku ?? "",
+      t.fila ?? "",
+      statusConfig[getStatus(t)].label,
+      t.resultado ?? "",
+      formatDate(t.data_inicio),
+      formatDate(t.data_fim),
+    ]);
+    exportRowsToCSV(
+      [
+        "ID",
+        "Lote",
+        "Numero do lote",
+        "Produto",
+        "SKU",
+        "Fila",
+        "Status",
+        "Resultado",
+        "Inicio",
+        "Fim",
+      ],
+      rows,
+      `triagens_selecionadas_${new Date().toISOString().split("T")[0]}`
+    );
+    toast.success(`${rows.length} triagem(ns) exportada(s)`);
+  }, [selecionadas]);
+
+  const priorizarSelecionadas = useCallback(async () => {
+    if (!selecionadas.length) return;
+    setPriorizando(true);
+    try {
+      const { atualizadas } = await qualityService.atualizarVarias(selectedIds, {
+        fila: "urgente",
+      });
+      await refetch();
+      clearSelection();
+      toast.success(`${atualizadas} triagem(ns) marcada(s) como urgente`);
+    } catch {
+      toast.error("Falha ao priorizar as triagens selecionadas");
+    } finally {
+      setPriorizando(false);
+      setConfirmarUrgencia(false);
+    }
+  }, [selecionadas, selectedIds, refetch]);
 
   const [searchTerm, setSearchTerm] = useState(searchParams.get("q") || "");
   const [statusFilter, setStatusFilter] = useState<string>(searchParams.get("status") || "todos");
@@ -405,18 +478,47 @@ export default function TriagemPage() {
                 >
                   Limpar
                 </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-8 rounded-lg border-destructive/20 bg-background text-[10px] font-bold text-destructive uppercase"
-                  onClick={() => haptics.error()}
-                >
-                  <Trash2 className="mr-1.5 h-3 w-3" />
-                  Ações
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-8 rounded-lg border-primary/20 bg-background text-[10px] font-bold text-primary uppercase"
+                      onClick={() => haptics.light()}
+                    >
+                      <Trash2 className="mr-1.5 h-3 w-3" />
+                      Ações
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-60">
+                    <DropdownMenuItem onClick={exportarSelecionadas}>
+                      <Download className="mr-2 h-4 w-4" />
+                      Exportar selecionadas (CSV)
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setConfirmarUrgencia(true)}>
+                      <Zap className="mr-2 h-4 w-4" />
+                      Priorizar como urgente
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={clearSelection}>
+                      <CheckSquare className="mr-2 h-4 w-4" />
+                      Limpar seleção
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </motion.div>
             )}
           </AnimatePresence>
+
+          <ConfirmDialog
+            open={confirmarUrgencia}
+            onOpenChange={setConfirmarUrgencia}
+            onConfirm={priorizarSelecionadas}
+            title={t("qualidade.acoesMassa.priorizarTitulo")}
+            description={`${selectedIds.length} triagem(ns) passam para a fila urgente e sobem no topo da lista.`}
+            confirmLabel="Priorizar"
+            variant="warning"
+            isLoading={priorizando}
+          />
 
           <PullToRefreshIndicator
             pullDistance={pullDistance}
