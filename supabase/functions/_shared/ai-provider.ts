@@ -115,11 +115,40 @@ export async function fetchIA(
   }
 
   const { corpo, headers } = traduzirCorpo(corpoOpenAI, chave);
-  const resposta = await fetchExterno(ENDPOINT_IA, {
-    ...opcoes,
-    headers,
-    body: JSON.stringify(corpo),
-  });
+  let resposta: Response;
+  try {
+    resposta = await fetchExterno(ENDPOINT_IA, {
+      ...opcoes,
+      headers,
+      body: JSON.stringify(corpo),
+    });
+  } catch (erro) {
+    // `fetchExterno` rejeita quando o provedor devolve erro HTTP; sem isto a edge
+    // perde o motivo (saldo, credencial) e mostra so "indisponivel".
+    const status = (erro as { status?: number }).status;
+    const detalhe = (erro as { detalhe?: string }).detalhe ?? "";
+    if (status === 400 && /credit balance/i.test(detalhe)) {
+      return new Response(
+        JSON.stringify({
+          error: "Sem saldo na conta do provedor de IA",
+          motivo: "saldo",
+          provider_status: 400,
+        }),
+        { status: 402, headers: { "content-type": "application/json" } },
+      );
+    }
+    if (status === 401 || status === 403) {
+      return new Response(
+        JSON.stringify({
+          error: "Credencial de IA recusada pelo provedor",
+          motivo: "credencial",
+          provider_status: status,
+        }),
+        { status: 402, headers: { "content-type": "application/json" } },
+      );
+    }
+    throw erro;
+  }
 
   if (!resposta.ok) return resposta;
 
