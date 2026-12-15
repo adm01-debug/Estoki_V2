@@ -3,7 +3,12 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { validateInput, WebhookEventSchema } from "../_shared/schemas.ts";
+import { validateInput } from "../_shared/schemas.ts";
+import { comHeadersDeVersao, resolveVersion } from "../_shared/contracts/registry.ts";
+import {
+  ContratoWebhookHandler,
+  type WebhookEventoV1,
+} from "../_shared/contracts/webhooks/webhook-handler.v1.ts";
 import { type Logger, withLogging } from "../_shared/logger.ts";
 import {
   corpoExcedeLimite,
@@ -45,6 +50,12 @@ Deno.serve(withLogging("webhook-handler", async (req: Request, log: Logger) => {
   if (!rl.ok) return rateLimitResponse(rl, req);
 
   try {
+    // E-034: negociacao de versao do contrato. Sem header = versao mais antiga ativa (1), entao
+    // emissor atual nao muda de comportamento; versao inexistente recebe 400 UNSUPPORTED_VERSION
+    // antes de o corpo ser lido.
+    const versaoContrato = resolveVersion(req, ContratoWebhookHandler);
+    if (!versaoContrato.ok) return versaoContrato.resposta;
+
     // Autenticacao do webhook. O codigo anterior era
     //   if (webhookSecret && providedSecret !== webhookSecret) { 401 }
     // e tinha dois furos: (1) sem WEBHOOK_SECRET no ambiente a condicao curto-circuitava e NAO
@@ -80,8 +91,8 @@ Deno.serve(withLogging("webhook-handler", async (req: Request, log: Logger) => {
       return erro(req, 400, CODIGOS.INVALID_JSON, "Corpo não é JSON válido");
     }
 
-    const validado = validateInput<z.infer<typeof WebhookEventSchema>>(
-      WebhookEventSchema,
+    const validado = validateInput<WebhookEventoV1>(
+      versaoContrato.data.versao.schema,
       corpoJson,
     );
     if (!validado.success) return semValidacao(req, validado.details, "Dados inválidos");
@@ -102,7 +113,10 @@ Deno.serve(withLogging("webhook-handler", async (req: Request, log: Logger) => {
       payload: data,
     });
     if (registro.duplicado) {
-      return jsonResponse({ success: true, event, duplicate: true }, 200, req);
+      return comHeadersDeVersao(
+        jsonResponse({ success: true, event, duplicate: true }, 200, req),
+        versaoContrato.data.versao,
+      );
     }
 
     // Using service role to ensure system logging works even without session
@@ -123,7 +137,10 @@ Deno.serve(withLogging("webhook-handler", async (req: Request, log: Logger) => {
       );
     }
 
-    return jsonResponse({ success: true, event, received: new Date().toISOString() }, 200, req);
+    return comHeadersDeVersao(
+      jsonResponse({ success: true, event, received: new Date().toISOString() }, 200, req),
+      versaoContrato.data.versao,
+    );
   } catch (error) {
     console.error("webhook-handler error:", error);
     return jsonResponse({ error: "Internal server error" }, 500, req);
