@@ -122,6 +122,8 @@ describe("ImportarNFDialog Ã¢â‚¬â€ etapa 207", () => {
       serie: "1",
       valor_total: 100.5,
       emitente: { cnpj: "12345678000190", razao_social: "Fornecedor 207" },
+      // E-130: o XML de origem acompanha o documento (sem ele a nota fica sem rastro fiscal).
+      xml_content: "<xml/>",
     });
     expect(args.p_payload.itens).toEqual([
       {
