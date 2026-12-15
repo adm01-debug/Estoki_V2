@@ -2521,10 +2521,22 @@ const PENDENCIAS = [
   {
     arquivo: "20261224140000_SEC_filial_isolation_locations.sql",
     nome: "filial_isolation_locations",
+    // Criou a policy sem AS RESTRICTIVE; a 20261225180000 recria restritiva. Prova o estado final.
     aplicado:
       "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'locations' " +
       "and policyname = 'filial_isolation' and permissive = 'RESTRICTIVE')",
     dependencias: [
+      ["public.user_warehouse_id()", "to_regprocedure('public.user_warehouse_id()') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261225180000_SEC_filial_isolation_restrictiva.sql",
+    nome: "filial_isolation_restrictiva",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'locations' " +
+      "and policyname = 'filial_isolation' and permissive = 'RESTRICTIVE')",
+    dependencias: [
+      ["public.locations", "to_regclass('public.locations') is not null"],
       ["public.user_warehouse_id()", "to_regprocedure('public.user_warehouse_id()') is not null"],
       ["public.has_role", EXISTE_HAS_ROLE],
     ],
