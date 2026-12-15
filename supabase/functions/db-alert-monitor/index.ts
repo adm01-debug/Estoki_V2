@@ -13,6 +13,13 @@ import { type Logger, withLogging } from "../_shared/logger.ts";
 import { veioDoCron } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { erroInterno } from "../_shared/envelope.ts";
+import { ContratoStripeWebhook } from "../_shared/contracts/webhooks/stripe-webhook.v1.ts";
+import {
+  alertasDeVersaoDepreciada,
+  type EventoVersaoRow,
+  funcaoDaOrigem,
+  normalizarVersao,
+} from "./versoes.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -71,6 +78,35 @@ async function authorize(req: Request): Promise<boolean> {
   return (roles ?? []).some((r: { role: string }) => r.role === "admin");
 }
 
+/**
+ * Versoes depreciadas com evento nas ultimas 24h, gravadas em `alertas_historico` pela mesma RPC do
+ * monitor (dedupe de 6h por `codigo`). Devolve o rotulo do alerta para o `alerts_created`.
+ */
+async function versoesDepreciadasComTrafego(): Promise<string[]> {
+  const desde = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { data: rows, error } = await adminClient()
+    .from("webhook_events")
+    .select("source,version")
+    .eq("source", "stripe")
+    .gte("recebido_em", desde)
+    .limit(5000);
+  if (error) throw new Error(error.message);
+
+  const porVersao = new Map<string, number>();
+  for (const row of (rows ?? []) as EventoVersaoRow[]) {
+    const v = normalizarVersao(row.version);
+    porVersao.set(v, (porVersao.get(v) ?? 0) + 1);
+  }
+
+  const alertas = alertasDeVersaoDepreciada(
+    funcaoDaOrigem("stripe"),
+    [...porVersao].map(([versao, total]) => ({ versao, total })),
+    ContratoStripeWebhook.versoes,
+    new Date(),
+  );
+  return alertas.map((a) => a.codigo + ":" + a.dados.versao);
+}
+
 const handler = async (req: Request, log: Logger): Promise<Response> => {
   const cors = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -102,6 +138,17 @@ const handler = async (req: Request, log: Logger): Promise<Response> => {
 
   const result = data as Record<string, unknown>;
   const created = (result?.alerts_created as string[]) ?? [];
+
+  // E-060: versao de contrato depreciada que continua recebendo evento. Falha aqui nao derruba o
+  // monitor de banco — sao sinais independentes e o resto do resultado ja foi gravado pela RPC.
+  try {
+    const versoes = await versoesDepreciadasComTrafego();
+    created.push(...versoes);
+  } catch (e) {
+    log.warn("db_alert.contract_versions_failed", {
+      error: e instanceof Error ? e.message : String(e),
+    });
+  }
   log[created.length ? "warn" : "info"]("db_alert.checked", {
     wal_mb: result?.wal_mb,
     rollback_ratio: result?.rollback_ratio,
