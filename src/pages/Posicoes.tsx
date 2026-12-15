@@ -101,34 +101,15 @@ export default function PosicoesPage() {
     }
   };
 
-  // E-141: bloquear/liberar altera o endereçamento de um lote inteiro e nao tem desfazer.
-  // O clique agora abre confirmacao dizendo quantas posicoes e quantas tem saldo — as com
-  // saldo sao recusadas pelo servico na hora de liberar, e o operador precisa saber antes.
-  const [statusPendente, setStatusPendente] = useState<StatusPosicao | null>(null);
-  const pedirBulkUpdate = (status: StatusPosicao) => {
+  const handleBulkUpdate = async (status: StatusPosicao) => {
     if (updatePosicao.isPending || selectedIds.length === 0) return;
-    setStatusPendente(status);
-  };
-  const confirmarBulkUpdate = async () => {
-    const status = statusPendente;
-    if (!status) return;
     try {
       await updatePosicao.mutateAsync({ ids: selectedIds, status });
       clearSelection();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Não foi possível atualizar as posições");
-    } finally {
-      setStatusPendente(null);
+    } catch {
+      toast.error("Não foi possível atualizar as posições selecionadas");
     }
   };
-  const selecionadas = useMemo(
-    () => (rawPosicoes ?? []).filter((p) => selectedIds.includes(p.id)),
-    [rawPosicoes, selectedIds]
-  );
-  const comSaldo = useMemo(
-    () => selecionadas.filter((p) => (p.saldos ?? []).some((s) => Number(s.quantidade) > 0)).length,
-    [selecionadas]
-  );
 
   const handleExportEtiquetas = async () => {
     if (selectedIds.length === 0) return;
@@ -262,7 +243,7 @@ export default function PosicoesPage() {
                   variant="outline"
                   className="gap-1"
                   disabled={updatePosicao.isPending}
-                  onClick={() => pedirBulkUpdate("bloqueado")}
+                  onClick={() => handleBulkUpdate("bloqueado")}
                 >
                   <Lock className="h-3 w-3" />
                   Bloquear
@@ -272,7 +253,7 @@ export default function PosicoesPage() {
                   variant="outline"
                   className="gap-1"
                   disabled={updatePosicao.isPending}
-                  onClick={() => pedirBulkUpdate("livre")}
+                  onClick={() => handleBulkUpdate("livre")}
                 >
                   <Unlock className="h-3 w-3" />
                   Liberar
@@ -498,36 +479,6 @@ export default function PosicoesPage() {
             <AlertDialogFooter>
               <AlertDialogCancel>Cancelar</AlertDialogCancel>
               <AlertDialogAction onClick={confirmarExclusao}>Excluir</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-
-        <AlertDialog
-          open={statusPendente !== null}
-          onOpenChange={(aberto) => {
-            if (!aberto) setStatusPendente(null);
-          }}
-        >
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>
-                {statusPendente === "bloqueado" ? "Bloquear" : "Liberar"} {selectedIds.length}{" "}
-                posição(ões)?
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                {statusPendente === "bloqueado"
-                  ? "As posições deixam de receber endereçamento até serem liberadas."
-                  : "As posições voltam a receber endereçamento."}
-                {statusPendente === "livre" && comSaldo > 0
-                  ? ` ${comSaldo} das selecionadas ainda têm saldo e serão recusadas: transfira o estoque antes de liberar.`
-                  : ""}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancelar</AlertDialogCancel>
-              <AlertDialogAction onClick={confirmarBulkUpdate}>
-                {statusPendente === "bloqueado" ? "Bloquear" : "Liberar"}
-              </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
