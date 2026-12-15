@@ -18,11 +18,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/common/AsyncStates";
 import { toast } from "@/hooks/use-toast";
-import {
-  useWebhookEvents,
-  reprocessarEvento,
-  type WebhookEvent,
-} from "@/hooks/useWebhookEvents";
+import { useWebhookEvents, reprocessarEvento, type WebhookEvent } from "@/hooks/useWebhookEvents";
 
 const VARIANTE_STATUS: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
   processado: "secondary",
