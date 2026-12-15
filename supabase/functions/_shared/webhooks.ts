@@ -83,7 +83,7 @@ export async function assinarHmacSha256(mensagem: string, segredo: string): Prom
     enc.encode(segredo),
     { name: "HMAC", hash: "SHA-256" },
     false,
-    ["sign"]
+    ["sign"],
   );
   const bytes = new Uint8Array(await crypto.subtle.sign("HMAC", chave, enc.encode(mensagem)));
   return Array.from(bytes)
@@ -96,7 +96,12 @@ export async function assinarHmacSha256(mensagem: string, segredo: string): Prom
 export const mensagemAssinada = (timestamp: string, corpoBruto: string) =>
   `${timestamp}.${corpoBruto}`;
 
-export type MotivoRecusa = "ausente" | "timestamp_ausente" | "timestamp_invalido" | "expirada" | "invalida";
+export type MotivoRecusa =
+  | "ausente"
+  | "timestamp_ausente"
+  | "timestamp_invalido"
+  | "expirada"
+  | "invalida";
 
 export type ResultadoAssinatura =
   | { ok: true }
@@ -123,7 +128,7 @@ export async function verificarHmacSha256(
   req: Request,
   corpoBruto: string,
   segredo: string,
-  opcoes: OpcoesVerificacao = {}
+  opcoes: OpcoesVerificacao = {},
 ): Promise<ResultadoAssinatura> {
   const nomeHeader = opcoes.header ?? HEADER_ASSINATURA;
   const nomeTimestamp = opcoes.headerTimestamp ?? HEADER_TIMESTAMP;
@@ -165,7 +170,10 @@ export async function verificarHmacSha256(
 
 /** 401 para assinatura recusada. O `motivo` vai no corpo; o detalhe fica só no log, para não
  *  ensinar um atacante a ajustar a tentativa. */
-export function assinaturaRecusada(req: Request, resultado: { motivo: MotivoRecusa; detalhe: string }): Response {
+export function assinaturaRecusada(
+  req: Request,
+  resultado: { motivo: MotivoRecusa; detalhe: string },
+): Response {
   console.warn(`[webhooks] assinatura recusada (${resultado.motivo}): ${resultado.detalhe}`);
   return erro(req, 401, CODIGOS.UNAUTHORIZED, "Assinatura do webhook inválida", {
     motivo: resultado.motivo,
@@ -192,7 +200,7 @@ export interface EventoWebhook {
  */
 export async function registrarEventoOuDuplicado(
   supabase: SupabaseClient,
-  evento: EventoWebhook
+  evento: EventoWebhook,
 ): Promise<{ duplicado: boolean; id: string | null }> {
   const { data, error } = await supabase
     .from("webhook_events")
@@ -242,7 +250,7 @@ export type StatusFinal = Exclude<StatusEvento, "recebido">;
 export interface ClienteEventos {
   rpc(
     nome: string,
-    args?: Record<string, unknown>
+    args?: Record<string, unknown>,
   ): PromiseLike<{ data: unknown; error: { message: string } | null }>;
 }
 
@@ -291,7 +299,7 @@ function primeiraLinha(data: unknown): Record<string, unknown> | null {
  */
 export async function recordEvent(
   supabase: ClienteEventos,
-  entrada: EntradaEvento
+  entrada: EntradaEvento,
 ): Promise<EventoRegistrado> {
   const externalId = entrada.externalId ?? null;
   const version = entrada.version ?? "v1";
@@ -325,8 +333,8 @@ export async function recordEvent(
           version,
           signature_valid: entrada.signatureValid ?? null,
           duplicado,
-        })
-      )
+        }),
+      ),
     );
     return { id, duplicado };
   } catch (e) {
@@ -365,7 +373,7 @@ export interface EventoMarcado {
 export async function markProcessed(
   supabase: ClienteEventos,
   id: string,
-  marcacao: MarcacaoEvento
+  marcacao: MarcacaoEvento,
 ): Promise<EventoMarcado> {
   try {
     const { data, error } = await supabase.rpc("webhook_event_marcar_processado", {
@@ -404,4 +412,35 @@ export function falhaPersistencia(req: Request, falha: FalhaEventoWebhook): Resp
   return erro(req, 503, CODIGOS.DEPENDENCY_ERROR, "Não foi possível registrar o evento", {
     operacao: falha.operacao,
   });
+}
+
+// =============================================================================================
+// Resolucao da transportadora a partir do corpo (E-043: compartilhado com o replay)
+// =============================================================================================
+
+/**
+ * Nome da transportadora do corpo bruto do webhook, antes de qualquer validacao de schema.
+ *
+ * Vive aqui, e nao em `carrier-webhooks/`, porque o replay (E-043) precisa da MESMA regra para
+ * escolher o segredo. Duas implementacoes divergiriam na normalizacao e o replay assinaria com
+ * uma variavel de ambiente que o handler nao le.
+ */
+export function lerCarrier(corpoBruto: string): string {
+  let bruto: unknown;
+  try {
+    bruto = JSON.parse(corpoBruto);
+  } catch {
+    return "";
+  }
+  if (!bruto || typeof bruto !== "object") return "";
+  const valor = (bruto as Record<string, unknown>).carrier;
+  return typeof valor === "string" ? valor.trim() : "";
+}
+
+/** Nome da variavel de ambiente com o segredo desta transportadora. So caracteres ASCII
+ *  seguros para nome de env var — uma transportadora com nome "estranho" no corpo nao deve
+ *  conseguir sondar nomes de variavel arbitrarios. */
+export function nomeSegredoCarrier(carrier: string): string {
+  const normalizado = carrier.toUpperCase().replace(/[^A-Z0-9]/g, "_");
+  return `CARRIER_WEBHOOK_SECRET_${normalizado}`;
 }
