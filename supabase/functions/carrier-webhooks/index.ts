@@ -2,8 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
-import { validateInput } from "../_shared/schemas.ts";
+import { CarrierWebhookSchema, validateInput } from "../_shared/schemas.ts";
 import { comHeadersDeVersao, resolveVersion } from "../_shared/contracts/registry.ts";
 import { ContratoCarrierWebhooks } from "../_shared/contracts/webhooks/carrier-webhooks.v1.ts";
 import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
@@ -19,7 +18,8 @@ import {
 import {
   assinaturaRecusada,
   exigirSegredo,
-  registrarEventoOuDuplicado,
+  markProcessed,
+  recordEvent,
   SegredoAusente,
   semSegredoConfigurado,
   verificarHmacSha256,
@@ -27,9 +27,8 @@ import {
 import { lerCarrier, nomeSegredoCarrier } from "./resolver-carrier.ts";
 
 serve(withLogging("carrier-webhooks", async (req: Request, log: Logger) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: getCorsHeaders(req) });
-  }
+  // E-048: webhook de transportadora e chamada maquina-a-maquina (HMAC no corpo), nunca fetch
+  // de navegador. Servir CORS aqui so daria a qualquer site a resposta refletida; OPTIONS vira 405.
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
 
   // E-040: balde e teto de corpo iguais aos do stripe-webhook. Sem isto, a unica rota de webhook
@@ -103,11 +102,14 @@ serve(withLogging("carrier-webhooks", async (req: Request, log: Logger) => {
     const externalId = tracking_code && occurred_at
       ? `${tracking_code}:${event}:${occurred_at}`
       : null;
-    const registro = await registrarEventoOuDuplicado(supabase, {
+    // E-043: a linha nasce antes do efeito (`recebido`) e e fechada no fim, para o replay
+    // administrativo ter o que reprocessar quando a atualizacao do rastreio falhar.
+    const registro = await recordEvent(supabase, {
       source: "carrier-webhooks",
       externalId,
       eventType: event,
       payload: validation.data,
+      signatureValid: true,
     });
 
     // Atualiza o rastreio existente (nunca cria: sem tenant_id no payload da transportadora,
@@ -126,6 +128,10 @@ serve(withLogging("carrier-webhooks", async (req: Request, log: Logger) => {
       if (erroShipment) {
         console.error("[carrier-webhooks] falha ao atualizar shipments:", erroShipment);
       }
+      await markProcessed(supabase, registro.id, {
+        status: erroShipment ? "erro" : "processado",
+        erro: erroShipment?.message ?? null,
+      });
     }
 
     log.info("webhook.carrier", {
@@ -144,7 +150,7 @@ serve(withLogging("carrier-webhooks", async (req: Request, log: Logger) => {
 
     return comHeadersDeVersao(
       new Response(JSON.stringify(result), {
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json" },
       }),
       versaoContrato.data.versao,
     );

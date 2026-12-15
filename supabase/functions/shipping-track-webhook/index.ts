@@ -1,7 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
 import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
 import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
 import { type Logger, withLogging } from "../_shared/logger.ts";
@@ -22,7 +21,8 @@ import {
 } from "../_shared/webhooks.ts";
 
 serve(withLogging("shipping-track-webhook", async (req: Request, log: Logger) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+  // E-048: webhook de entrada e chamada maquina-a-maquina (HMAC no corpo), nunca fetch de
+  // navegador -- servir CORS aqui so daria a qualquer site a resposta refletida. OPTIONS vira 405.
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
 
   // E-040: mesmo balde e mesmo teto de corpo das outras entradas. Sem isto, esta rota aceitava
@@ -32,7 +32,7 @@ serve(withLogging("shipping-track-webhook", async (req: Request, log: Logger) =>
   const corpoGrande = limiteDeCorpoExcedido(req);
   if (corpoGrande) return corpoGrande;
 
-  const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
+  const headers = { "Content-Type": "application/json" };
   try {
     // F665: webhook de entrada nao pode depender de sessao de usuario -- quem chama e o provedor.
     // A autenticacao e a assinatura HMAC sobre `timestamp + corpo bruto`, com segredo proprio.
