@@ -1,5 +1,5 @@
 {
-  "_medido_em": "2026-12-14T02:08:12Z",
+  "_medido_em": "2026-12-15T17:52:47Z",
   "_fonte": "inventario/estado/banco.json (publicadas) + supabase/functions/**/index.ts + inventario/estado/edges.json",
   "_gerado_por": "node scripts/edge-functions/medir-decisoes.mjs --escrever",
   "_criterios": {
@@ -2121,6 +2121,14 @@
     },
     {
       "slug": "webhook-receiver",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "webhook-replay",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
       "verify_jwt": null,

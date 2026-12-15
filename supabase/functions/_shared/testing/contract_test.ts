@@ -1,11 +1,16 @@
 /**
  * Testa o próprio harness contra `webhook-handler` (que usa `Deno.serve`),
  * exercitando a `Response` real por HTTP — não um mock.
+ *
+ * O caso de CORS usa `health`: depois do E-048 os webhooks de entrada deixaram de servir
+ * CORS de propósito (OPTIONS vira 405), então eles não servem mais para provar o reflexo de
+ * origem. `get-permissions` é a edge de navegador que continua servindo e carrega sem env.
  */
 import { assertEquals } from "std/assert";
 import { expectSemSessao, servir } from "./contract.ts";
 
 const FN = new URL("../../webhook-handler/index.ts", import.meta.url).href;
+const FN_CORS = new URL("../../get-permissions/index.ts", import.meta.url).href;
 
 Deno.test("harness: servir() sobe a função capturada numa porta efêmera", async () => {
   const fn = await servir(FN);
@@ -18,7 +23,7 @@ Deno.test("harness: servir() sobe a função capturada numa porta efêmera", asy
 });
 
 Deno.test("harness: OPTIONS devolve CORS sem exigir sessão", async () => {
-  const fn = await servir(FN);
+  const fn = await servir(FN_CORS);
   try {
     const res = await fn.request({
       method: "OPTIONS",

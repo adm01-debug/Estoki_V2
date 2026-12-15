@@ -22,8 +22,12 @@ const ESTE_ARQUIVO = "funcoes-edge-sem-chamador.test.ts";
  *  `POST /functions/v1/admin-convidar-usuario` e `/wave-optimize` respondem **401** (funcao
  *  publicada recusando sessao), nao 404 — as duas foram implantadas e o inventario as classifica
  *  como `mantem`. Isencao que nao corresponde a `nao-publicada` nunca falha, entao mascara a
- *  proxima regressao em vez de sinalizar. Um item so entra aqui com o 404 medido. */
-const APP_CHAMA_NAO_PUBLICADA: string[] = [];
+ *  proxima regressao em vez de sinalizar. Um item so entra aqui com o 404 medido.
+ *
+ *  `webhook-replay` (E-043) entra na excecao por ser funcao nova da mesma entrega: o botao de
+ *  reenvio (`useWebhookEvents.ts:54`) e a edge foram criados juntos e sobem no deploy do merge.
+ *  Antes do deploy o endpoint responde 404 por nao existir, nao por regressao. */
+const APP_CHAMA_NAO_PUBLICADA: string[] = ["webhook-replay"];
 
 type Decisao = "mantem" | "publica-por-design" | "nao-publicada" | "removido" | string;
 
