@@ -30,6 +30,23 @@
 --     Supply.
 -- =============================================================================
 
+-- Dependencia: barramento de eventos (20261221090000), que cria `evento_destinos`
+-- e `eventos_publicar`. Este arquivo ordena depois dele (24150000 > 21090000).
+--
+-- Enquanto o ambiente nao tiver o barramento, o bloco abaixo aborta apenas a si
+-- mesmo, e o resto do arquivo roda como no-op -- e o que mantem o gate de replay
+-- (que aplica os arquivos numa ordem so de nome, contra um Postgres vazio) sem
+-- regressao. No banco com barramento o bloco nao aborta e tudo abaixo executa.
+do $barramento$
+begin
+  if to_regclass('public.evento_destinos') is null
+     or to_regprocedure('public.eventos_publicar(text,text,jsonb,jsonb,text,integer)') is null then
+    raise exception 'barramento de eventos ausente: ocorrencia.aberta (RN-34) vira no-op'
+      using errcode = 'P0002';
+  end if;
+end
+$barramento$;
+
 -- 1. Publicar o ocorrencia.aberta de um lote ---------------------------------------
 -- Devolve o evento_id publicado, ou null quando nao publicou (sem ids, sem
 -- destino, erro). SECURITY DEFINER porque `eventos_publicar` e so do service_role.
