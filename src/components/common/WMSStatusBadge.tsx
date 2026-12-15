@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, RefreshCw, Wifi, WifiOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
+import { ehChaveWms } from "@/lib/queryKeys";
 import { toast } from "sonner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -19,7 +20,9 @@ export function WMSStatusBadge() {
 
     setIsSyncing(true);
     try {
-      await queryClient.invalidateQueries();
+      // So o dominio de estoque: `invalidateQueries()` sem filtro refazia as 203 queries do app,
+      // inclusive as de tela que o usuario nem esta vendo (E-189).
+      await queryClient.invalidateQueries({ predicate: (q) => ehChaveWms(q.queryKey) });
       setLastSync(new Date());
       toast.success("Dados sincronizados com sucesso");
     } catch (error) {
