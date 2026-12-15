@@ -93,34 +93,48 @@ export function NovoOndaDialog({ onSuccess }: { onSuccess: () => void }) {
     setSaving(true);
     try {
       let codigo = formData.codigo.trim();
-
-      for (let tentativa = 0; tentativa < 5; tentativa++) {
-        if (!(await codigoJaExiste(codigo))) break;
-        codigo = gerarCodigoOnda();
-      }
+      let criada: { id: string } | null = null;
 
       // F351: a onda nasce ja com as tarefas do escopo vinculadas. Antes ela era
       // criada vazia e nenhum codigo gravava tarefas.onda_id, entao o progresso
       // ficava 0/0 e a onda nunca saia de 'pendente'.
-      const { data: criada, error } = await supabase
-        .from("ondas_separacao")
-        .insert([
-          {
-            ...formData,
-            codigo,
-            status: "pendente",
-            data_criacao: new Date().toISOString(),
-            total_tarefas: 0,
-            tarefas_concluidas: 0,
-          },
-        ])
-        .select("id")
-        .single();
+      //
+      // E-162: `ondas_separacao.codigo` e unico por tenant. O SELECT acima nao basta,
+      // porque outro operador pode inserir entre ele e o INSERT; nesse caso o banco
+      // recusa com 23505 e aqui o codigo e regerado em vez de mostrar "Erro ao criar onda".
+      for (let tentativa = 0; tentativa < 5; tentativa++) {
+        if (await codigoJaExiste(codigo)) {
+          codigo = gerarCodigoOnda();
+          continue;
+        }
 
-      if (error) throw error;
+        const { data, error } = await supabase
+          .from("ondas_separacao")
+          .insert([
+            {
+              ...formData,
+              codigo,
+              status: "pendente",
+              data_criacao: new Date().toISOString(),
+              total_tarefas: 0,
+              tarefas_concluidas: 0,
+            },
+          ])
+          .select("id")
+          .single();
+
+        if (!error) {
+          criada = data;
+          break;
+        }
+        if (error.code !== "23505") throw error;
+        codigo = gerarCodigoOnda();
+      }
+
+      if (!criada) throw new Error("Nenhum código de onda livre nas 5 tentativas");
 
       let vinculadas = 0;
-      if (criada?.id) {
+      if (criada.id) {
         try {
           vinculadas = await vincularTarefasDoEscopo(criada.id, formData);
         } catch (erroVinculo) {
