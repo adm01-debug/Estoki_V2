@@ -462,7 +462,8 @@
       "origem": "Source",
       "tipo": "Type",
       "externalId": "External ID",
-      "processado": "Processed"
+      "processado": "Processed",
+      "acoes": "Actions"
     },
     "processado": {
       "sim": "Yes",
@@ -474,7 +475,25 @@
       "titulo": "No webhook events yet",
       "descricao": "Events appear here as soon as the first delivery arrives."
     },
-    "erro": "Could not load the webhook events."
+    "erro": "Could not load the webhook events.",
+    "status": {
+      "recebido": "Received",
+      "processado": "Processed",
+      "erro": "Failed",
+      "ignorado": "Ignored"
+    },
+    "replay": {
+      "acao": "Replay",
+      "enviando": "Replaying...",
+      "sucesso": {
+        "titulo": "Event replayed",
+        "descricao": "The origin handler accepted the event again."
+      },
+      "erro": {
+        "titulo": "Could not replay",
+        "descricao": "The replay was refused."
+      }
+    }
   },
   "acessoIp": {
     "titulo": "IP access",

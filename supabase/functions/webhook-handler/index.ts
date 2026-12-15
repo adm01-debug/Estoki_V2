@@ -26,7 +26,8 @@ import {
 import {
   assinaturaRecusada,
   exigirSegredo,
-  registrarEventoOuDuplicado,
+  markProcessed,
+  recordEvent,
   SegredoAusente,
   semSegredoConfigurado,
   verificarHmacSha256,
@@ -106,11 +107,16 @@ Deno.serve(withLogging("webhook-handler", async (req: Request, log: Logger) => {
 
     // Idempotencia (etapa E-028/E-033): com event_id, retry do mesmo emissor nao duplica o
     // registro em alertas_historico nem reprocessa o evento.
-    const registro = await registrarEventoOuDuplicado(supabase, {
+    //
+    // E-043: a linha nasce ANTES do efeito (`recebido`) e e fechada depois. Antes, a linha so
+    // existia depois do insert em `alertas_historico`; se ele falhasse, o evento sumia sem
+    // rastro e o replay nao tinha o que reprocessar.
+    const registro = await recordEvent(supabase, {
       source: "webhook-handler",
       externalId: event_id ?? null,
       eventType: event,
       payload: data,
+      signatureValid: true,
     });
     if (registro.duplicado) {
       return comHeadersDeVersao(
@@ -130,6 +136,11 @@ Deno.serve(withLogging("webhook-handler", async (req: Request, log: Logger) => {
 
     if (insertError) {
       console.error("Error inserting webhook history:", insertError);
+      // E-043: fecha a linha como `erro` para o replay administrativo poder reprocessar.
+      await markProcessed(supabase, registro.id, {
+        status: "erro",
+        erro: insertError.message,
+      });
       return jsonResponse(
         { success: false, error: "Logging failed", details: insertError.message },
         500,
@@ -137,10 +148,15 @@ Deno.serve(withLogging("webhook-handler", async (req: Request, log: Logger) => {
       );
     }
 
+<<<<<<< HEAD
     return comHeadersDeVersao(
       jsonResponse({ success: true, event, received: new Date().toISOString() }, 200, req),
       versaoContrato.data.versao,
     );
+=======
+    await markProcessed(supabase, registro.id, { status: "processado" });
+    return jsonResponse({ success: true, event, received: new Date().toISOString() }, 200, req);
+>>>>>>> 8e6d9958f (feat(webhooks): replay administrativo de evento de webhook (E-043))
   } catch (error) {
     console.error("webhook-handler error:", error);
     return jsonResponse({ error: "Internal server error" }, 500, req);

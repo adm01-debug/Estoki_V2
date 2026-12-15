@@ -9,11 +9,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { PROM_CONTENT_TYPE, PrometheusRegistry } from "../_shared/prometheus.ts";
 import { type Logger, withLogging } from "../_shared/logger.ts";
 import { CODIGOS, erro, metodoNaoPermitido } from "../_shared/envelope.ts";
-<<<<<<< HEAD
 import { agregarContratos, type EventoVersaoRow } from "./contratos.ts";
-=======
-import { adicionarWebhooksAoRegistry, agregarWebhooks, type WebhookEventRow } from "./webhooks.ts";
->>>>>>> e07e6d647 (feat(metrics): publicar metricas de webhooks de entrada (E-050 do PLANO_190))
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -194,7 +190,6 @@ async function buildMetrics(log: Logger): Promise<string> {
     type: "gauge",
   });
 
-<<<<<<< HEAD
   // --- Versao de contrato por origem (24h): E-059 do PLANO_190 ---
   // Antes de aposentar uma versao (RUNBOOK-SUNSET) o dado que decide e este: se o rotulo da versao
   // velha ainda aparece, o sunset quebra alguem. So a coluna `version` de `webhook_events` sobrevive
@@ -212,17 +207,6 @@ async function buildMetrics(log: Logger): Promise<string> {
       labels: { funcao: c.funcao, versao: c.versao },
     });
   }
-=======
-  // --- Webhooks de entrada (24h): E-050 do PLANO_190 ---
-  // Um emissor que parou de mandar evento nao acendia nada; so dava para ver abrindo o painel.
-  const { data: webhookRows, error: webErr } = await admin
-    .from("webhook_events")
-    .select("source,status,signature_valid,recebido_em")
-    .gte("recebido_em", since)
-    .limit(5000);
-  if (webErr) log.warn("metrics.webhooks_failed", { error: webErr.message });
-  adicionarWebhooksAoRegistry(reg, agregarWebhooks((webhookRows ?? []) as WebhookEventRow[]));
->>>>>>> e07e6d647 (feat(metrics): publicar metricas de webhooks de entrada (E-050 do PLANO_190))
 
   reg.add("estoki_metrics_scrape_duration_ms", Math.round(performance.now() - scrapeStart), {
     help: "Tempo de coleta deste scrape em milissegundos",
