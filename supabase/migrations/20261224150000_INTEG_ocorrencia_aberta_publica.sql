@@ -80,8 +80,13 @@ begin
   if nullif(btrim(v_lote.champions_pedido_id), '') is null then v_faltam := v_faltam || 'champions_pedido_id'::text; end if;
   if nullif(btrim(v_lote.champions_item_id), '') is null then v_faltam := v_faltam || 'champions_item_id'::text; end if;
   if array_length(v_faltam, 1) is not null then
-    insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
-    values ('ocorrencia.aberta', v_chave, 'estoki', 'sem_ids:' || array_to_string(v_faltam, ','));
+    -- O registro de diagnostico nunca pode derrubar o recebimento: se o proprio
+    -- INSERT falhar, a transicao de status do lote segue normalmente.
+    begin
+      insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
+      values ('ocorrencia.aberta', v_chave, 'estoki', 'sem_ids:' || array_to_string(v_faltam, ','));
+    exception when others then null;
+    end;
     return null;
   end if;
 
@@ -111,8 +116,11 @@ begin
     ));
     v_id := public.eventos_publicar('ocorrencia.aberta', 'estoki', v_dados, v_ids, v_chave, 1);
   exception when others then
-    insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
-    values ('ocorrencia.aberta', v_chave, 'estoki', left('erro:' || sqlstate || ':' || sqlerrm, 500));
+    begin
+      insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
+      values ('ocorrencia.aberta', v_chave, 'estoki', left('erro:' || sqlstate || ':' || sqlerrm, 500));
+    exception when others then null;
+    end;
     return null;
   end;
   return v_id;                                         -- null = sem destino ativo (o kit registra)
