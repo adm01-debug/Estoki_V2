@@ -2,8 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
-import { validateInput } from "../_shared/schemas.ts";
+import { CarrierWebhookSchema, validateInput } from "../_shared/schemas.ts";
 import { comHeadersDeVersao, resolveVersion } from "../_shared/contracts/registry.ts";
 import { ContratoCarrierWebhooks } from "../_shared/contracts/webhooks/carrier-webhooks.v1.ts";
 import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
@@ -27,9 +26,8 @@ import {
 import { lerCarrier, nomeSegredoCarrier } from "./resolver-carrier.ts";
 
 serve(withLogging("carrier-webhooks", async (req: Request, log: Logger) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: getCorsHeaders(req) });
-  }
+  // E-048: webhook de transportadora e chamada maquina-a-maquina (HMAC no corpo), nunca fetch
+  // de navegador. Servir CORS aqui so daria a qualquer site a resposta refletida; OPTIONS vira 405.
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
 
   // E-040: balde e teto de corpo iguais aos do stripe-webhook. Sem isto, a unica rota de webhook
@@ -144,7 +142,7 @@ serve(withLogging("carrier-webhooks", async (req: Request, log: Logger) => {
 
     return comHeadersDeVersao(
       new Response(JSON.stringify(result), {
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json" },
       }),
       versaoContrato.data.versao,
     );
