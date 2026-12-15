@@ -2361,7 +2361,202 @@ const PENDENCIAS = [
       "else (select count(*) from supabase_migrations.schema_migrations " +
       "where version in ('20261216170000', '20261216170100', '20261216180000')) = 3 end",
     dependencias: [],
-  },];
+  },
+  {
+    arquivo: "20261221120000_SEC_shipments_select_por_tenant.sql",
+    nome: "shipments_select_por_tenant",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'shipments' " +
+      "and policyname = 'shipments_select_tenant') " +
+      "and not exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'shipments' and policyname = 'shipments_select_authenticated')",
+    dependencias: [
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261221130000_SEC_fecha_anon_nas_tabelas_de_leitura.sql",
+    nome: "anon_sem_select_leitura",
+    // Prova negativa: anon nao pode ler nenhuma das 6 tabelas citadas. O grant de public
+    // foi revogado; a ACL default de tabela nao da nada a PUBLIC, por isso relacl nulo
+    // conta como fechado.
+    aplicado:
+      "not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace " +
+      "cross join lateral aclexplode(coalesce(c.relacl, acldefault('r', c.relowner))) a " +
+      "join pg_roles r on r.oid = a.grantee where n.nspname = 'public' " +
+      "and c.relname in ('clientes','suppliers','reorder_suggestions','stock_alerts','shipments','trocas_devolucoes') " +
+      "and r.rolname = 'anon' and a.privilege_type = 'SELECT')",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261221140000_CONS_romaneio_itens_lote_unico.sql",
+    nome: "romaneio_itens_lote_unico",
+    aplicado: "to_regclass('public.romaneio_itens_romaneio_lote_uidx') is not null",
+    dependencias: [
+      ["public.romaneio_itens", "to_regclass('public.romaneio_itens') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261221150000_DATA_order_items_atendida_clamp.sql",
+    nome: "order_items_atendida_clamp",
+    // A constraint existia desde o baseline; o que esta migration entrega e a validacao.
+    aplicado:
+      "exists (select 1 from pg_constraint where conname = 'ck_order_items_atendida_ate_quantidade' " +
+      "and conrelid = to_regclass('public.order_items') and convalidated)",
+    dependencias: [
+      ["public.order_items", "to_regclass('public.order_items') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261221170000_CRON_alert_monitor_diario.sql",
+    nome: "cron_alert_monitor_diario",
+    aplicado: "exists (select 1 from cron.job where jobname = 'alert-monitor-daily')",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261221180000_CRON_db_alert_monitor_5min.sql",
+    nome: "cron_db_alert_monitor_5min",
+    aplicado: "exists (select 1 from cron.job where jobname = 'db-alert-monitor-5min')",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261221190000_CRON_cleanup_old_data_diario.sql",
+    nome: "cron_cleanup_old_data_diario",
+    aplicado: "exists (select 1 from cron.job where jobname = 'cleanup-old-data-daily')",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261222100000_SEC_webhook_events_retomada.sql",
+    nome: "webhook_events_retomada",
+    // A migration e aditiva: a tabela ja existia; o que ela acrescenta sao as colunas de estado.
+    aplicado:
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'webhook_events' and column_name in ('status','tentativas','recebido_em','processado_em')) = 4",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261222130000_FIX_fks_produtos_sem_cascade.sql",
+    nome: "fks_produtos_restrict",
+    aplicado:
+      "(select count(*) from pg_constraint where conname in " +
+      "('reorder_suggestions_product_id_fkey','serial_numbers_produto_id_fkey') " +
+      "and confrelid = to_regclass('public.produtos') and confdeltype = 'r') = 2",
+    dependencias: [
+      ["public.produtos", "to_regclass('public.produtos') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261222131000_SEC_trocas_insert_exige_papel.sql",
+    nome: "trocas_insert_exige_papel",
+    // A migration reescreve o WITH CHECK da policy que ja existia: a prova e o papel exigido,
+    // nao a existencia da policy (que era verdadeira antes).
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'trocas_devolucoes' " +
+      "and policyname = 'Operadores podem inserir trocas' and with_check like '%has_role%')",
+    dependencias: [
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
+    arquivo: "20261223120000_SEC_user_roles_escrita_admin_do_tenant.sql",
+    nome: "user_roles_admin_do_tenant",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' and tablename = 'user_roles' " +
+      "and policyname in ('user_roles_insert_admin_do_tenant','user_roles_update_admin_do_tenant'," +
+      "'user_roles_delete_admin_do_tenant')) = 3",
+    dependencias: [
+      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
+    arquivo: "20261223121000_SEC_integration_logs_leitura_so_admin.sql",
+    nome: "integration_logs_leitura_admin",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' and tablename = 'integration_logs' " +
+      "and policyname in ('integration_logs_escrita_do_tenant','integration_logs_update_do_tenant'," +
+      "'integration_logs_delete_do_tenant')) = 3 " +
+      "and not exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'integration_logs' and policyname = 'tenant_isolation')",
+    dependencias: [
+      ["public.integration_logs", "to_regclass('public.integration_logs') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261223122000_SEC_um_unico_trigger_de_cadastro.sql",
+    nome: "um_unico_trigger_cadastro",
+    aplicado:
+      "not exists (select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid " +
+      "join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'auth' " +
+      "and c.relname = 'users' and t.tgname = 'trg_attach_user_default_tenant') " +
+      "and to_regprocedure('public.attach_user_to_default_tenant()') is null " +
+      "and exists (select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid " +
+      "join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'auth' " +
+      "and c.relname = 'users' and t.tgname = 'on_auth_user_created')",
+    dependencias: [
+      ["auth.users", "to_regclass('auth.users') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261224120000_FEAT_triagem_tempo_segundos.sql",
+    nome: "triagem_tempo_segundos",
+    aplicado: "to_regprocedure('public.registrar_tempo_triagem(uuid,integer)') is not null",
+    dependencias: [
+      ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261224130000_SEC_revoga_select_anon_public.sql",
+    nome: "revoga_select_anon_public",
+    // Estado final, nao o do arquivo: nenhuma tabela/visao de public legivel por anon.
+    aplicado:
+      "not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace " +
+      "cross join lateral aclexplode(coalesce(c.relacl, acldefault('r', c.relowner))) a " +
+      "join pg_roles r on r.oid = a.grantee where n.nspname = 'public' " +
+      "and c.relkind in ('r','v','m','p','f') and r.rolname = 'anon' and a.privilege_type = 'SELECT')",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261224140000_SEC_filial_isolation_locations.sql",
+    nome: "filial_isolation_locations",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'locations' " +
+      "and policyname = 'filial_isolation' and permissive = 'RESTRICTIVE')",
+    dependencias: [
+      ["public.user_warehouse_id()", "to_regprocedure('public.user_warehouse_id()') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
+    arquivo: "20261224150000_INTEG_ocorrencia_aberta_publica.sql",
+    nome: "ocorrencia_aberta_do_lote",
+    aplicado:
+      "exists (select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid " +
+      "join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' " +
+      "and c.relname = 'lotes' and t.tgname = 'a2_publica_ocorrencia_aberta') " +
+      "and to_regprocedure('public.publicar_ocorrencia_aberta(uuid)') is not null " +
+      "and exists (select 1 from public.evento_destinos where nome = 'supply' " +
+      "and 'ocorrencia.aberta' = any (tipos))",
+    dependencias: [
+      ["public.evento_destinos", "to_regclass('public.evento_destinos') is not null"],
+      ["public.eventos_publicar", "to_regprocedure('public.eventos_publicar(text,text,jsonb,jsonb,text,integer)') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261224151000_INTEG_ocorrencia_aberta_da_ocorrencia.sql",
+    nome: "ocorrencia_aberta_da_ocorrencia",
+    aplicado:
+      "exists (select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid " +
+      "join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' " +
+      "and c.relname = 'ocorrencias_perda' and t.tgname = 'ocorrencia_aberta_da_ocorrencia') " +
+      "and to_regprocedure('public.publicar_ocorrencia_aberta_da_ocorrencia(uuid)') is not null",
+    dependencias: [
+      ["public.ocorrencias_perda", "to_regclass('public.ocorrencias_perda') is not null"],
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      ["public.eventos_publicar", "to_regprocedure('public.eventos_publicar(text,text,jsonb,jsonb,text,integer)') is not null"],
+    ],
+  },
+];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
 // (110 argumentos) e 79 dependencias (158) a consulta estourava o limite e a leitura morria em
