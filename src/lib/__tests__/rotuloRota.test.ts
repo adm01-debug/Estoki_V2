@@ -1,18 +1,24 @@
-import { rotuloDaRota } from "../rotuloRota";
+import { describe, expect, it } from "vitest";
+import { rotuloDaRota } from "@/lib/rotuloRota";
 
-/** U-097: o título do documento precisa variar por rota mesmo sem `title` da página. */
+// E-184: telas que não declaram `title` no AppLayout dependem deste rótulo.
 describe("rotuloDaRota", () => {
-  it("usa o último segmento legível", () => {
-    expect(rotuloDaRota("/estoque")).toBe("Estoque");
-    expect(rotuloDaRota("/curva-abc")).toBe("Curva abc");
+  it("usa o nome do menu, com acento, quando a rota está lá", () => {
+    expect(rotuloDaRota("/configuracoes")).toBe("Configurações");
+    expect(rotuloDaRota("/movimentacao")).toBe("Movimentação");
+    expect(rotuloDaRota("/posicoes")).toBe("Posições");
   });
 
-  it("pula segmento que parece id", () => {
-    expect(rotuloDaRota("/picking/5566")).toBe("Picking");
-    expect(rotuloDaRota("/picking/8f14e45fceea167a5a36dedd4bea2543")).toBe("Picking");
+  it("casa subrota com o item de menu mais longo", () => {
+    expect(rotuloDaRota("/estoque/seguranca")).toBe("Estoque");
   });
 
-  it("devolve vazio na raiz", () => {
+  it("mantém o slug humanizado para rota fora do menu", () => {
+    expect(rotuloDaRota("/relatorios-agendados")).toBe("Relatorios agendados");
+  });
+
+  it("ignora segmento que parece id", () => {
+    expect(rotuloDaRota("/triagem/123")).toBe("Triagem");
     expect(rotuloDaRota("/")).toBe("");
   });
 });
