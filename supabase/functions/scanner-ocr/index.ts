@@ -6,7 +6,7 @@ import { SCANNER_OCR_PROMPT } from "../_shared/prompts.ts";
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
 import { CODIGOS, erro, erroInterno } from "../_shared/envelope.ts";
 import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
-import { fetchExterno } from "../_shared/fetch-resiliente.ts";
+import { fetchIA, lerChaveIA, NOME_CHAVE_IA } from "../_shared/ai-provider.ts";
 import { parseMultipart } from "../_shared/http.ts";
 
 // Teto de tamanho. Tres razoes, as duas primeiras medidas neste arquivo:
@@ -40,18 +40,17 @@ serve(async (req) => {
   if (!rl.ok) return rateLimitResponse(rl, req);
 
   try {
-    // Sem a credencial, a chamada ao gateway morria em 401 e o usuario recebia "Erro na API de IA: 401"
-    // — mensagem que nao diz o que falta. O secret nao existe no projeto (medido em 13/12/2026), entao a
-    // funcao agora responde 503 com DEPENDENCY_ERROR em vez de 500 generico.
-    const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
-    if (!lovableApiKey) {
+    // Sem a credencial, a chamada ao provedor morre em 401 e o usuario recebe "Erro na API de IA: 401"
+    // — mensagem que nao diz o que falta. A funcao responde 503 com DEPENDENCY_ERROR em vez de 500.
+    const chaveIA = lerChaveIA();
+    if (!chaveIA) {
       return erro(
         req,
         503,
         CODIGOS.DEPENDENCY_ERROR,
         "OCR indisponivel: credencial de IA nao configurada",
         {
-          falta: "LOVABLE_API_KEY",
+          falta: NOME_CHAVE_IA,
         },
       );
     }
@@ -81,21 +80,16 @@ serve(async (req) => {
       base64Image += btoa(String.fromCharCode(...bloco));
     }
 
-    // Usar Gemini Vision para OCR
-    const aiResponse = await fetchExterno("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    // OCR pela visao do provedor de IA (ver _shared/ai-provider.ts)
+    const aiResponse = await fetchIA({
       servico: "ocr",
       timeoutMs: 15000,
       // O helper lanca ErroExterno em status != 2xx por padrao, entao o `if (!aiResponse.ok)` abaixo
-      // nunca rodava e um 429/403 do gateway virava 500 generico. Aqui a falha de terceiro responde
+      // nunca rodava e um 429/403 do provedor virava 500 generico. Aqui a falha de terceiro responde
       // 502 com o status real, que e o que a UI consegue explicar ao usuario.
       falharEmErroHttp: false,
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${lovableApiKey}`,
-        "Content-Type": "application/json",
-      },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
         messages: [
           {
             role: "user",
@@ -123,7 +117,7 @@ serve(async (req) => {
 
     if (!aiResponse.ok) {
       const errorText = await aiResponse.text();
-      console.error("Erro AI Gateway:", errorText);
+      console.error("Erro do provedor de IA:", errorText);
       return erro(
         req,
         502,

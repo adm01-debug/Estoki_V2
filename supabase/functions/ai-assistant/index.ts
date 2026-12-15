@@ -5,7 +5,7 @@ import { AiAssistantSchema } from "../_shared/schemas.ts";
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
 import { corpoValidado, erroInterno, erro, CODIGOS } from "../_shared/envelope.ts";
 import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
-import { fetchExterno } from "../_shared/fetch-resiliente.ts";
+import { fetchIA, lerChaveIA, NOME_CHAVE_IA } from "../_shared/ai-provider.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -30,14 +30,14 @@ serve(async (req) => {
     const corpo = await corpoValidado(req, AiAssistantSchema);
     if (!corpo.ok) return corpo.resposta;
     const { message, context } = corpo.data;
-    const apiKey = Deno.env.get("LOVABLE_API_KEY");
+    const chaveIA = lerChaveIA();
 
-    if (!apiKey) {
+    if (!chaveIA) {
       // O secret nao existe no projeto (medido em 13/12/2026: 12 secrets, nenhum de IA). Antes isto
       // virava `erroInterno` 500 com "INTERNAL_ERROR", que a UI mostra como falha generica; 503 +
       // DEPENDENCY_ERROR diz o que falta e o front repassa a mensagem ao usuario.
       return erro(req, 503, CODIGOS.DEPENDENCY_ERROR, "Assistente indisponivel: credencial de IA nao configurada", {
-        falta: "LOVABLE_API_KEY",
+        falta: NOME_CHAVE_IA,
       });
     }
 
@@ -60,16 +60,11 @@ Quando possível, forneça números específicos e ações concretas.`;
 
     // E-107: `fetch` cru sem timeout travava a funcao ate o limite da plataforma; `fetchExterno`
     // dá `AbortController` e converte estouro em `ErroExterno` 504 (mapeado em `erroInterno`).
-    const response = await fetchExterno("https://ai.lovable.dev/v1/chat/completions", {
-      servico: "lovable-ai",
+    const response = await fetchIA({
+      servico: "assistente-ia",
       timeoutMs: 30_000,
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: systemPrompt },
           {
