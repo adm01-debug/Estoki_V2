@@ -6,6 +6,12 @@
  * usuário via só "Failed to send a request to the Edge Function".
  */
 import { supabase } from "@/integrations/supabase/client";
+import {
+  CODIGO_VERSAO_NAO_SUPORTADA,
+  ehVersaoNaoSuportada,
+  HEADER_VERSAO_CONTRATO,
+  versaoDoContrato,
+} from "./contracts";
 
 export interface CampoInvalido {
   path: string;
@@ -45,13 +51,16 @@ export class EdgeHttpError extends Error {
   readonly functionName: string;
   /** Corpo de erro inteiro: `details` carrega os campos extras que a função devolveu. */
   readonly details?: Record<string, unknown>;
+  /** `error.code` do envelope, quando a função manda um (ex.: `UNSUPPORTED_VERSION`). */
+  readonly code?: string;
 
   constructor(
     functionName: string,
     mensagem: string,
     status?: number,
     requestId?: string,
-    details?: Record<string, unknown>
+    details?: Record<string, unknown>,
+    code?: string
   ) {
     super(mensagem);
     this.name = "EdgeHttpError";
@@ -59,6 +68,7 @@ export class EdgeHttpError extends Error {
     this.status = status;
     this.requestId = requestId;
     this.details = details;
+    this.code = code;
   }
 }
 
@@ -140,7 +150,11 @@ export async function invokeFn<
   TIn extends Record<string, unknown> | FormData = Record<string, unknown>,
   TOut = unknown,
 >(name: string, body?: TIn): Promise<TOut> {
-  const { data, error } = await supabase.functions.invoke(name, { body });
+  const versao = versaoDoContrato(name);
+  const { data, error } = await supabase.functions.invoke(name, {
+    body,
+    ...(versao ? { headers: { [HEADER_VERSAO_CONTRATO]: versao } } : {}),
+  });
   if (!error) return data as TOut;
 
   const { corpo, status, retryAfter } = await lerCorpo(error);
@@ -170,12 +184,28 @@ export async function invokeFn<
     throw new EdgeValidationError(campos, mensagem ?? "Payload inválido", requestId);
   }
 
+  const codigo = typeof corpo?.error === "object" ? corpo.error?.code : undefined;
+
+  // 400 UNSUPPORTED_VERSION: o front pediu uma versao que a funcao nao fala mais. Sem esta frase o
+  // usuario via so o codigo cru e o suporte demorava a ligar os pontos com o deploy.
+  if (ehVersaoNaoSuportada(codigo)) {
+    throw new EdgeHttpError(
+      name,
+      `A versão ${versao ?? "do contrato"} de ${name} não é mais aceita pelo servidor. Atualize a página.`,
+      status,
+      requestId,
+      corpo?.details,
+      CODIGO_VERSAO_NAO_SUPORTADA
+    );
+  }
+
   throw new EdgeHttpError(
     name,
     mensagem ?? (error as Error)?.message ?? `Falha ao chamar ${name}`,
     status,
     requestId,
-    corpo?.details
+    corpo?.details,
+    codigo
   );
 }
 
