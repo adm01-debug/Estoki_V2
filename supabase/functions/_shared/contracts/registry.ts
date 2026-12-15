@@ -110,7 +110,10 @@ export function defineContract(definicao: DefinicaoContrato): Contrato {
   const ids = versoes.map((v) => v.versao);
   const duplicadas = ids.filter((id, i) => ids.indexOf(id) !== i);
   if (duplicadas.length) {
-    throw erroDeDefinicao(nome, `versao declarada duas vezes: ${[...new Set(duplicadas)].join(", ")}.`);
+    throw erroDeDefinicao(
+      nome,
+      `versao declarada duas vezes: ${[...new Set(duplicadas)].join(", ")}.`,
+    );
   }
   if (ids.some((id) => !id.trim())) throw erroDeDefinicao(nome, "versao com identificador vazio.");
 
@@ -121,29 +124,46 @@ export function defineContract(definicao: DefinicaoContrato): Contrato {
     const numeros = ids.map(Number);
     const crescente = numeros.every((n, i) => i === 0 || n > numeros[i - 1]);
     if (!crescente) {
-      throw erroDeDefinicao(nome, `versoes devem ser declaradas da mais antiga para a mais nova (recebido: ${ids.join(", ")}).`);
+      throw erroDeDefinicao(
+        nome,
+        `versoes devem ser declaradas da mais antiga para a mais nova (recebido: ${
+          ids.join(", ")
+        }).`,
+      );
     }
   }
 
   for (const v of versoes) {
     if (v.status === "depreciada") {
       if (!v.sunset) {
-        throw erroDeDefinicao(nome, `versao ${v.versao} esta depreciada sem "sunset"; sem data o emissor nunca sabe ate quando pode mandar.`);
+        throw erroDeDefinicao(
+          nome,
+          `versao ${v.versao} esta depreciada sem "sunset"; sem data o emissor nunca sabe ate quando pode mandar.`,
+        );
       }
       if (Number.isNaN(new Date(v.sunset).getTime())) {
-        throw erroDeDefinicao(nome, `versao ${v.versao} tem "sunset" que nao e data ISO: ${v.sunset}.`);
+        throw erroDeDefinicao(
+          nome,
+          `versao ${v.versao} tem "sunset" que nao e data ISO: ${v.sunset}.`,
+        );
       }
     }
   }
 
   const canonica = versoes[versoes.length - 1];
   if (canonica.status !== "ativa") {
-    throw erroDeDefinicao(nome, `a versao mais nova (${canonica.versao}) e o formato interno canonico e nao pode estar depreciada.`);
+    throw erroDeDefinicao(
+      nome,
+      `a versao mais nova (${canonica.versao}) e o formato interno canonico e nao pode estar depreciada.`,
+    );
   }
 
   for (const v of versoes.slice(0, -1)) {
     if (typeof v.upcast !== "function") {
-      throw erroDeDefinicao(nome, `versao ${v.versao} nao e a canonica (${canonica.versao}) e precisa declarar "upcast".`);
+      throw erroDeDefinicao(
+        nome,
+        `versao ${v.versao} nao e a canonica (${canonica.versao}) e precisa declarar "upcast".`,
+      );
     }
   }
 

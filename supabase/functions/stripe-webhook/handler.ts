@@ -36,10 +36,17 @@ import {
   ContratoStripeWebhook,
   ehEventoTratado,
   ORIGEM_STRIPE,
-  StripeEventoV1Schema,
   type StripeEventoV1,
+  StripeEventoV1Schema,
 } from "../_shared/contracts/webhooks/stripe-webhook.v1.ts";
-import { aplicarUpcasts, comHeadersDeVersao, resolveVersion } from "../_shared/contracts/registry.ts";
+import {
+  aplicarUpcasts,
+  comHeadersDeVersao,
+  HEADER_VERSAO_CONTRATO,
+  resolveVersion,
+  versaoNoPath,
+} from "../_shared/contracts/registry.ts";
+import { registrarVersaoAtendida } from "../_shared/contracts/telemetria.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   CODIGOS,
@@ -60,13 +67,13 @@ import {
 import {
   assinaturaRecusada,
   type ClienteEventos,
-  falhaPersistencia,
+  exigirSegredo,
   FalhaEventoWebhook,
+  falhaPersistencia,
   markProcessed,
   recordEvent,
   SegredoAusente,
   semSegredoConfigurado,
-  exigirSegredo,
 } from "../_shared/webhooks.ts";
 
 /** Header em que a Stripe manda `t=<unix>,v1=<hmac>`. */
@@ -158,6 +165,16 @@ function sucesso(req: Request, corpo: RespostaSucesso): Response {
  * Monta o handler. `fabrica` existe para o contract test injetar o cliente do banco; em producao
  * o default cria o cliente `service_role` por requisicao.
  */
+/**
+ * Versao que a requisicao recusada pediu. `resolveVersion` ja barrou, entao a resposta nao carrega
+ * detalhe; o header e a fonte, e o path so quando o contrato aceita `-v<N>` no sufixo.
+ */
+export function versaoVersaoRecusada(req: Request): string {
+  const doHeader = (req.headers.get(HEADER_VERSAO_CONTRATO) ?? "").trim();
+  if (doHeader) return doHeader;
+  return versaoNoPath(req.url) ?? "desconhecida";
+}
+
 export function criarHandler(
   fabrica: FabricaCliente = criarClienteServico,
 ): (req: Request) => Promise<Response> {
@@ -176,7 +193,13 @@ export function criarHandler(
     // ADR 0003, decisao 5: a Stripe nao manda header customizado, entao o contrato aceita a versao
     // tambem pelo sufixo `-v<N>` do path. Sem header e sem sufixo, cai no default (versao "1").
     const versao = resolveVersion(req, ContratoStripeWebhook);
-    if (!versao.ok) return versao.resposta;
+    if (!versao.ok) {
+      // E-059: uma origem pedindo versao morta conta na serie — e o que mostra quem ficou para tras
+      // depois de um sunset.
+      registrarVersaoAtendida(ContratoStripeWebhook, versaoVersaoRecusada(req));
+      return versao.resposta;
+    }
+    registrarVersaoAtendida(ContratoStripeWebhook, versao.data);
     const comVersao = (resposta: Response) => comHeadersDeVersao(resposta, versao.data.versao);
 
     try {

@@ -154,7 +154,10 @@ Deno.test("versao depreciada responde com Deprecation, Sunset e Link", () => {
   assertEquals(r.data.headers["Sunset"], sunsetHttpDate(versaoUm.sunset ?? ""));
   // Sunset e HTTP-date (RFC 1123), nao ISO.
   assertStringIncludes(r.data.headers["Sunset"], "GMT");
-  assertEquals(r.data.headers["Link"], '<https://exemplo.test/docs/depreciacao>; rel="deprecation"');
+  assertEquals(
+    r.data.headers["Link"],
+    '<https://exemplo.test/docs/depreciacao>; rel="deprecation"',
+  );
   assertEquals(r.data.headers[HEADER_VERSAO_CONTRATO], "1");
 });
 

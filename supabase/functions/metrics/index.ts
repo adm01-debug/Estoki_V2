@@ -9,6 +9,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { PROM_CONTENT_TYPE, PrometheusRegistry } from "../_shared/prometheus.ts";
 import { type Logger, withLogging } from "../_shared/logger.ts";
 import { CODIGOS, erro, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { agregarContratos, type EventoVersaoRow } from "./contratos.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -188,6 +189,24 @@ async function buildMetrics(log: Logger): Promise<string> {
     help: "Eventos de auditoria registrados (janela 24h)",
     type: "gauge",
   });
+
+  // --- Versao de contrato por origem (24h): E-059 do PLANO_190 ---
+  // Antes de aposentar uma versao (RUNBOOK-SUNSET) o dado que decide e este: se o rotulo da versao
+  // velha ainda aparece, o sunset quebra alguem. So a coluna `version` de `webhook_events` sobrevive
+  // ao isolate em que o webhook rodou.
+  const { data: versoesRows, error: verErr } = await admin
+    .from("webhook_events")
+    .select("source,version")
+    .gte("recebido_em", since)
+    .limit(5000);
+  if (verErr) log.warn("metrics.contract_versions_failed", { error: verErr.message });
+  for (const c of agregarContratos((versoesRows ?? []) as EventoVersaoRow[])) {
+    reg.add("estoki_contract_requests_total", c.total, {
+      help: "Eventos de webhook recebidos por funcao e versao de contrato (janela de 24h).",
+      type: "counter",
+      labels: { funcao: c.funcao, versao: c.versao },
+    });
+  }
 
   reg.add("estoki_metrics_scrape_duration_ms", Math.round(performance.now() - scrapeStart), {
     help: "Tempo de coleta deste scrape em milissegundos",

@@ -45,7 +45,11 @@ Deno.test("stripe-webhook: recusa assinatura válida de OUTRO segredo", async ()
 
 Deno.test("stripe-webhook: recusa corpo alterado depois de assinado", async () => {
   const header = await assinar(CORPO);
-  const corpoAlterado = JSON.stringify({ id: "evt_teste123", type: "payment_intent.succeeded", data: { adulterado: true } });
+  const corpoAlterado = JSON.stringify({
+    id: "evt_teste123",
+    type: "payment_intent.succeeded",
+    data: { adulterado: true },
+  });
   const r = await verificarAssinaturaStripe(corpoAlterado, header, SEGREDO);
   assertEquals(r.ok, false);
   if (!r.ok) assertEquals(r.motivo, "invalida");
