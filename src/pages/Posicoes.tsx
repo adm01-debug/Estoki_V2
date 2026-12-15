@@ -27,6 +27,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEstoque } from "@/features/inventory/hooks/useEstoque";
 import { ErrorState } from "@/components/common/AsyncStates";
@@ -502,35 +503,27 @@ export default function PosicoesPage() {
           </AlertDialogContent>
         </AlertDialog>
 
-        <AlertDialog
+        <ConfirmDialog
           open={statusPendente !== null}
           onOpenChange={(aberto) => {
             if (!aberto) setStatusPendente(null);
           }}
-        >
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>
-                {statusPendente === "bloqueado" ? "Bloquear" : "Liberar"} {selectedIds.length}{" "}
-                posição(ões)?
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                {statusPendente === "bloqueado"
-                  ? "As posições deixam de receber endereçamento até serem liberadas."
-                  : "As posições voltam a receber endereçamento."}
-                {statusPendente === "livre" && comSaldo > 0
-                  ? ` ${comSaldo} das selecionadas ainda têm saldo e serão recusadas: transfira o estoque antes de liberar.`
-                  : ""}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancelar</AlertDialogCancel>
-              <AlertDialogAction onClick={confirmarBulkUpdate}>
-                {statusPendente === "bloqueado" ? "Bloquear" : "Liberar"}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+          onConfirm={confirmarBulkUpdate}
+          isLoading={updatePosicao.isPending}
+          variant={statusPendente === "livre" && comSaldo > 0 ? "warning" : "default"}
+          confirmLabel={statusPendente === "bloqueado" ? "Bloquear" : "Liberar"}
+          title={`${statusPendente === "bloqueado" ? "Bloquear" : "Liberar"} ${selectedIds.length} posição(ões)?`}
+          description={[
+            statusPendente === "bloqueado"
+              ? "As posições deixam de receber endereçamento até serem liberadas."
+              : "As posições voltam a receber endereçamento.",
+            statusPendente === "livre" && comSaldo > 0
+              ? `${comSaldo} das selecionadas ainda têm saldo e serão recusadas: transfira o estoque antes de liberar.`
+              : null,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        />
 
         <PosicaoDetalhesDialog
           position={selectedPosicao}
