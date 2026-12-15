@@ -10,9 +10,17 @@
 -- publicou o evento, então a retenção nunca acontecia — o saldo do fabricado
 -- ficava só no comentário do código.
 --
+-- Esta camada cobre o caso que a 20261224150000 nao alcanca: a perda/avaria que o
+-- operador registra em `ocorrencias_perda` DEPOIS da conferencia (lote ja
+-- `conferido`, ou divergencia que apareceu no manuseio). A 20261224150000 publica
+-- na transicao do lote para `divergencia`, com chave `ocorrencia:lote:<id>`; esta
+-- usa chave `ocorrencia:<ocorrencia_id>` e `dados.ocorrencia_id` = a ocorrencia,
+-- entao as duas correntes convivem no Supply sem se sobrescrever (a idempotencia
+-- la e por `tenant+origem+ocorrencia_id`) e cada uma tem o seu motivo real.
+--
 -- Regras (mesmo padrão do `triagem.ok`, 20261221110000):
 --   * nasce na mesma transação do fato: gatilho AFTER INSERT em
---     `ocorrencias_perda` chama `publicar_ocorrencia_aberta(id)`;
+--     `ocorrencias_perda` chama `publicar_ocorrencia_aberta_da_ocorrencia(id)`;
 --   * só publica ocorrência que casou com lote previsto e tem os ids da corrente
 --     (`supply_pedido_compra_id` e `champions_item_id`, os obrigatórios do
 --     contrato). Ocorrência de lote manual/antigo (sem ids) NÃO publica: a
@@ -41,7 +49,7 @@
 -- Devolve o evento_id publicado, ou null quando não publicou (sem lote, sem ids,
 -- sem destino, erro). SECURITY DEFINER porque `eventos_publicar` é só do
 -- service_role e quem chama é a sessão do operador (INSERT em ocorrencias_perda).
-CREATE OR REPLACE FUNCTION public.publicar_ocorrencia_aberta(p_ocorrencia_id uuid)
+CREATE OR REPLACE FUNCTION public.publicar_ocorrencia_aberta_da_ocorrencia(p_ocorrencia_id uuid)
 RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -133,26 +141,26 @@ BEGIN
 END
 $fn$;
 
-COMMENT ON FUNCTION public.publicar_ocorrencia_aberta(uuid) IS
+COMMENT ON FUNCTION public.publicar_ocorrencia_aberta_da_ocorrencia(uuid) IS
   'RN-34: publica ocorrencia.aberta v1 a partir da ocorrencia e dos ids do lote previsto. Lote sem OC da corrente registra em evento_publicacao_falha e nao publica.';
 
 -- 2. Gatilho: a ocorrência nasce e o evento sai na mesma transação --------------
-CREATE OR REPLACE FUNCTION public.tg_ocorrencia_aberta_publica()
+CREATE OR REPLACE FUNCTION public.tg_ocorrencia_aberta_da_ocorrencia()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
 AS $fn$
 BEGIN
-  PERFORM public.publicar_ocorrencia_aberta(NEW.id);
+  PERFORM public.publicar_ocorrencia_aberta_da_ocorrencia(NEW.id);
   RETURN NULL;
 END
 $fn$;
 
-DROP TRIGGER IF EXISTS ocorrencia_aberta_publica ON public.ocorrencias_perda;
-CREATE TRIGGER ocorrencia_aberta_publica
+DROP TRIGGER IF EXISTS ocorrencia_aberta_da_ocorrencia ON public.ocorrencias_perda;
+CREATE TRIGGER ocorrencia_aberta_da_ocorrencia
   AFTER INSERT ON public.ocorrencias_perda
-  FOR EACH ROW EXECUTE FUNCTION public.tg_ocorrencia_aberta_publica();
+  FOR EACH ROW EXECUTE FUNCTION public.tg_ocorrencia_aberta_da_ocorrencia();
 
 -- 3. Destino: o Supply passa a assinar também `ocorrencia.aberta` ---------------
 -- Linha que já existe mantém url/segredo (o dono pode ter trocado a chave); só
@@ -170,6 +178,6 @@ ON CONFLICT (nome) DO UPDATE
 -- 4. Privilégios ----------------------------------------------------------------
 -- authenticated NÃO executa nenhuma das duas: quem dispara é o gatilho (que roda
 -- como o dono da função, SECURITY DEFINER).
-REVOKE ALL ON FUNCTION public.publicar_ocorrencia_aberta(uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.publicar_ocorrencia_aberta(uuid) TO service_role;
-REVOKE ALL ON FUNCTION public.tg_ocorrencia_aberta_publica() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.publicar_ocorrencia_aberta_da_ocorrencia(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.publicar_ocorrencia_aberta_da_ocorrencia(uuid) TO service_role;
+REVOKE ALL ON FUNCTION public.tg_ocorrencia_aberta_da_ocorrencia() FROM PUBLIC, anon, authenticated;
