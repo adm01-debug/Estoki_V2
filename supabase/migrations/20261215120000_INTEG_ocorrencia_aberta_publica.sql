@@ -50,10 +50,9 @@ declare
 begin
   select l.supply_pedido_compra_id, l.champions_pedido_id, l.champions_item_id,
          l.singu_fornecedor_id, l.numero_lote, l.fornecedor, l.quantidade_pedida,
-         l.quantidade_inicial, l.quantidade_atual, l.nf_entrada, t.tenant_id
+         l.quantidade_inicial, l.quantidade_atual, l.nf_entrada, l.tenant_id
     into v_lote
     from public.lotes l
-    join public.tenants t on t.id = l.tenant_id
    where l.id = p_lote_id;
 
   if not found then
