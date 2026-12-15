@@ -1,16 +1,21 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AnimatePresence } from "framer-motion";
+import { memo } from "react";
 import { LoteCard } from "./LoteCard";
 import { LoteKanban, KanbanColumnConfig } from "./types";
+
+/** F244: acima deste tamanho o custo de medir `layout` por card supera o ganho da animação. */
+export const LIMITE_ANIMACAO_LAYOUT = 40;
 
 interface KanbanColumnProps {
   column: KanbanColumnConfig & { items: LoteKanban[] };
   onLoteClick: (lote: LoteKanban) => void;
 }
 
-export function KanbanColumn({ column, onLoteClick }: KanbanColumnProps) {
+export const KanbanColumn = memo(function KanbanColumn({ column, onLoteClick }: KanbanColumnProps) {
   const Icon = column.icon;
+  const animarLayout = column.items.length <= LIMITE_ANIMACAO_LAYOUT;
 
   return (
     <div className="w-72 shrink-0">
@@ -33,7 +38,12 @@ export function KanbanColumn({ column, onLoteClick }: KanbanColumnProps) {
               <p className="py-6 text-center text-xs text-muted-foreground">Nenhum lote</p>
             ) : (
               column.items.map((lote) => (
-                <LoteCard key={lote.id} lote={lote} onClick={() => onLoteClick(lote)} />
+                <LoteCard
+                  key={lote.id}
+                  lote={lote}
+                  onLoteClick={onLoteClick}
+                  animarLayout={animarLayout}
+                />
               ))
             )}
           </AnimatePresence>
@@ -41,4 +51,4 @@ export function KanbanColumn({ column, onLoteClick }: KanbanColumnProps) {
       </Card>
     </div>
   );
-}
+});

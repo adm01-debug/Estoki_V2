@@ -3,9 +3,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useFilialAtual } from "@/contexts/TenantContext";
 import { canTransition } from "@/lib/state-machines";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database, TablesInsert } from "@/integrations/supabase/types";
 
 type StatusTarefa = Database["public"]["Enums"]["status_tarefa"];
+type NovaTarefa = Omit<TablesInsert<"tarefas">, "warehouse_id"> & {
+  warehouse_id?: TablesInsert<"tarefas">["warehouse_id"] | null;
+};
 
 export const useTarefas = () => {
   const queryClient = useQueryClient();
@@ -36,9 +39,11 @@ export const useTarefas = () => {
   });
 
   const createTarefa = useMutation({
-    mutationFn: async (nova: Record<string, unknown>) => {
+    // Tipado por TablesInsert<"tarefas"> (etapa 157): com Record<string, unknown> um nome de
+    // coluna errado passava no TypeScript e só quebrava em runtime no PostgREST.
+    mutationFn: async (nova: NovaTarefa) => {
       // Tarefa sem filial nasce invisivel para a propria lista: recusa em vez de gravar nulo.
-      const warehouseId = (nova.warehouse_id as string | null | undefined) ?? filialAtual;
+      const warehouseId = nova.warehouse_id ?? filialAtual;
       if (!warehouseId) throw new Error("Nenhuma filial selecionada para a tarefa");
       const { data, error } = await supabase
         .from("tarefas")

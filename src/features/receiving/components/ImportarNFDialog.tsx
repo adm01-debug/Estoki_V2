@@ -34,6 +34,9 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [nfeData, setNfeData] = useState<NFeParsed | null>(null);
+  // E-130: o XML original e o rastro fiscal do documento; guardar aqui permite enviar
+  // `xml_content` na RPC (antes chegava vazio e a nota ficava sem o arquivo de origem).
+  const [xmlTexto, setXmlTexto] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -60,6 +63,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
       }
 
       const parsed = parseNFeXML(text);
+      setXmlTexto(text);
       setNfeData(parsed);
       toast.success("NF-e carregada com sucesso!");
     } catch (err) {
@@ -110,6 +114,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
             razao_social: nfeData.emitente.razaoSocial,
           },
           valor_total: nfeData.totais.valorTotal,
+          xml_content: xmlTexto,
           itens: nfeData.produtos.map((produto) => ({
             codigo: produto.codigo,
             ean: produto.ean || null,
@@ -126,6 +131,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
       toast.success(`${nfeData.produtos.length} itens da NF-e nÃ‚Âº ${nfeData.numero} importados!`);
       setOpen(false);
       setNfeData(null);
+      setXmlTexto("");
       onSuccess?.();
     } catch (err) {
       toast.error(
@@ -138,6 +144,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
 
   const handleReset = () => {
     setNfeData(null);
+    setXmlTexto("");
     setError(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";

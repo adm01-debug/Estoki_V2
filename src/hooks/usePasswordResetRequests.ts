@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ROUTES } from "@/constants/routes";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export interface PasswordResetRequest {
   id: string;
@@ -104,7 +105,7 @@ export function usePasswordResetRequests() {
     } = await supabase.auth.getUser();
     if (!user) return false;
 
-    const { error } = await supabase
+    const resultado = await supabase
       .from("password_reset_requests")
       .update({
         status: "aprovado",
@@ -112,9 +113,12 @@ export function usePasswordResetRequests() {
         aprovado_em: new Date().toISOString(),
         observacao_admin: observacao,
       })
-      .eq("id", id);
+      .eq("id", id)
+      .select("id");
 
-    if (error) {
+    try {
+      exigirLinhaAfetada(resultado, "aprovar a solicitação");
+    } catch {
       toast.error("Erro ao aprovar solicitação");
       return false;
     }
@@ -144,7 +148,7 @@ export function usePasswordResetRequests() {
     } = await supabase.auth.getUser();
     if (!user) return false;
 
-    const { error } = await supabase
+    const resultado = await supabase
       .from("password_reset_requests")
       .update({
         status: "rejeitado",
@@ -152,9 +156,12 @@ export function usePasswordResetRequests() {
         aprovado_em: new Date().toISOString(),
         observacao_admin: observacao,
       })
-      .eq("id", id);
+      .eq("id", id)
+      .select("id");
 
-    if (error) {
+    try {
+      exigirLinhaAfetada(resultado, "rejeitar a solicitação");
+    } catch {
       toast.error("Erro ao rejeitar solicitação");
       return false;
     }

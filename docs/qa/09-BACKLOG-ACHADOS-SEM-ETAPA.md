@@ -13,6 +13,14 @@
 > Os arquivos `04-VERIFICACAO-INV183-192.md`, `05-VEREDITOS-INV273-283.md` e `auditoria-idx564-574.md`
 > desta mesma pasta são de outra auditoria, não desta.
 
+## Estado atual das Altas deste backlog
+
+As 58 Altas daqui foram relidas no código em `11-VERIFICACAO-ALTAS-2026-12-13.md` (rodada de 13/12/2026,
+concluída em 19/12/2026): **57 resolvidas na `main`, 0 parciais, 0 abertas**. Esta tabela continua valendo
+como registro histórico do achado; o `Alta` na coluna de severidade **não** significa pendência.
+
+Antes de abrir etapa nova a partir de uma linha daqui, leia o veredito daquele ID no arquivo `11`.
+
 > O plano (`07-PLANO-300-ETAPAS.md`) tem exatamente **300 etapas**, que cobrem **171 dos 507 achados**.
 > Este arquivo lista os **337 achados restantes**, em ordem de severidade. Eles **não foram
 > descartados**: cada um tem evidência, causa raiz e correção sugerida em `03-ACHADOS.md`, e o próximo

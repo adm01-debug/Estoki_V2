@@ -516,14 +516,72 @@ export const CarrierRatesCacheSchema = z.object({
   ttlSeconds: z.number().int().min(1).max(86400 * 30).optional(),
 });
 
-export const CarrierWebhookSchema = z.object({
-  carrier: z.string().min(2).max(40),
-  event: z.string().min(1).max(80),
-  tracking_code: z.string().min(3).max(80).optional(),
-  status: z.string().max(80).optional(),
-  occurred_at: z.string().max(60).optional(),
-  payload: z.record(z.any()).optional(),
-});
+/**
+ * Status que o rastreio da transportadora pode informar (etapa E-034 do PLANO_190).
+ *
+ * Antes eram `z.string().max(80)`: qualquer texto passava e ia direto para
+ * `shipments.current_status`, que o painel exibe. Um erro de digitacao do provedor ("entrgue")
+ * virava status valido no banco, e nenhuma tela conseguia classificar o envio.
+ *
+ * Valor fora da lista e recusado com 422 — o evento NAO e gravado — porque a alternativa seria
+ * gravar um status que o sistema nao sabe interpretar. Quando uma transportadora nova passar a
+ * usar outro vocabulario, o caminho e acrescentar o valor aqui (com teste), nao afrouxar o campo.
+ */
+export const STATUS_RASTREIO_CARRIER = [
+  "postado",
+  "coletado",
+  "em_transito",
+  "saiu_para_entrega",
+  "tentativa_entrega",
+  "entregue",
+  "devolvido",
+  "extraviado",
+  "cancelado",
+] as const;
+
+/** Data/hora da ocorrencia em ISO-8601 com fuso. Sem fuso o horario e ambiguo, e o dedupe do
+ *  `carrier-webhooks` (tracking+evento+occurred_at) passaria a colidir entre envios iguais em
+ *  fusos diferentes. */
+const dataHoraComFuso = z
+  .string()
+  .max(60)
+  .datetime({ offset: true })
+  .refine((valor) => Number.isFinite(Date.parse(valor)), {
+    message: "occurred_at invalido para o calendario",
+  });
+
+/** `.strict()` de proposito: um campo com erro de digitacao (`trackingCode` em vez de
+ *  `tracking_code`) era aceito e descartado em silencio — o rastreio nunca era atualizado e
+ *  ninguem percebia que o payload estava errado. */
+export const CarrierWebhookSchema = z
+  .object({
+    carrier: z
+      .string()
+      .min(2)
+      .max(40)
+      .regex(
+        /^[a-z0-9][a-z0-9_-]*$/i,
+        "carrier deve ter so letras, numeros, hifen e underline",
+      ),
+    event: z
+      .string()
+      .min(1)
+      .max(80)
+      .regex(
+        /^[a-z0-9][a-z0-9_.:-]*$/i,
+        "event deve ter so letras, numeros e . _ : -",
+      ),
+    tracking_code: z
+      .string()
+      .min(3)
+      .max(80)
+      .regex(/^[A-Za-z0-9][A-Za-z0-9._/-]*$/, "tracking_code com caractere invalido")
+      .optional(),
+    status: z.enum(STATUS_RASTREIO_CARRIER).optional(),
+    occurred_at: dataHoraComFuso.optional(),
+    payload: z.record(z.any()).optional(),
+  })
+  .strict();
 
 // Sem `.default()` de proposito: a funcao APAGA linhas. Com default, uma chamada
 // com corpo vazio (ou `{}`) apagava 90 dias de alertas_historico e notificacoes
@@ -1253,9 +1311,33 @@ export const LotTrackingSchema = z
     path: ["quantity"],
   });
 
+// ── Alerta de divergência por fornecedor ──────────────────
+// A tela escolhe UM fornecedor e envia tambem `divergencias`/`metricas` (usados so para
+// exibir o resultado). Corpo vazio = analisa todos, que e como a funcao sempre rodou:
+// antes o `fornecedor` era descartado em silencio e o alerta saia para todo mundo.
+export const AlertaDivergenciaFornecedorSchema = z
+  .object({
+    fornecedor: z.string().trim().min(1, "Fornecedor obrigatório").max(160).optional(),
+  })
+  .passthrough();
+
 // ── Bônus de XP por ação concluída ────────────────────────
 // A quantidade vem do servidor (`_shared/xp.ts`); o cliente só diz o que fez.
 export const GrantXpSchema = z.object({
   tipo: z.enum(["triagem_aprovada"]),
   referencia_id: z.string().uuid("Referência inválida").optional(),
 });
+
+// --- E-mail transacional (send-email-alert) ----------------
+// Chamada interna (service_role/cron) escolhe `to`; sessao admin nao escolhe (a funcao forca
+// ALERT_EMAIL_TO). `.strict()`: campo fora do contrato e recusado em vez de ignorado em silencio --
+// os dois chamadores atuais (alerta-divergencia-fornecedor e relatorios-agendados-enviar) mandam
+// exatamente to/subject/html/tipo.
+export const EmailAlertSchema = z
+  .object({
+    to: z.union([z.string().email("E-mail invalido"), z.array(z.string().email("E-mail invalido")).min(1)]).optional(),
+    subject: z.string().trim().min(1, "Assunto obrigatorio").max(200, "Assunto muito longo").optional(),
+    html: z.string().max(100000).optional(),
+    tipo: z.enum(["divergencia_fornecedor", "relatorio_agendado"]).optional(),
+  })
+  .strict();

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export interface InventarioConfig {
   id: string | null;
@@ -91,11 +92,12 @@ export function useInventarioConfig() {
         updated_by: user?.id ?? null,
       };
       if (existe) {
-        const { error } = await supabase
+        const resultado = await supabase
           .from("inventario_config")
           .update(payload)
-          .eq("id", config.id as string);
-        if (error) throw error;
+          .eq("id", config.id as string)
+          .select("id");
+        exigirLinhaAfetada(resultado, "salvar a configuração de inventário");
       } else {
         const { error } = await supabase.from("inventario_config").insert([payload]);
         if (error) throw error;

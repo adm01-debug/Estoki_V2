@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFilialAtual } from "@/contexts/TenantContext";
 import { toast } from "sonner";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export interface PutawayTask {
   id: string;
@@ -76,9 +77,13 @@ export function usePutaway() {
         updates.quantidade_executada = qty;
       }
 
-      const { error } = await supabase.from("tarefas").update(updates).eq("id", taskId);
+      const resultado = await supabase
+        .from("tarefas")
+        .update(updates)
+        .eq("id", taskId)
+        .select("id");
 
-      if (error) throw error;
+      exigirLinhaAfetada(resultado, "atualizar a tarefa");
 
       // Se concluiu, atualizar estoque
       if (status === "concluida" && qty) {
@@ -96,11 +101,12 @@ export function usePutaway() {
           if (destinoSelectErr) throw destinoSelectErr;
 
           if (estoqueDestino) {
-            const { error: destinoUpdateErr } = await supabase
+            const resultadoDestino = await supabase
               .from("estoque_posicao")
               .update({ quantidade: estoqueDestino.quantidade + qty })
-              .eq("id", estoqueDestino.id);
-            if (destinoUpdateErr) throw destinoUpdateErr;
+              .eq("id", estoqueDestino.id)
+              .select("id");
+            exigirLinhaAfetada(resultadoDestino, "somar o saldo na posição de destino");
           } else {
             const { error: destinoInsertErr } = await supabase.from("estoque_posicao").insert({
               produto_id: task.produto_id,
@@ -123,17 +129,19 @@ export function usePutaway() {
             if (estoqueOrigem) {
               const novaQtd = estoqueOrigem.quantidade - qty;
               if (novaQtd <= 0) {
-                const { error: origemDeleteErr } = await supabase
+                const resultadoOrigemDelete = await supabase
                   .from("estoque_posicao")
                   .delete()
-                  .eq("id", estoqueOrigem.id);
-                if (origemDeleteErr) throw origemDeleteErr;
+                  .eq("id", estoqueOrigem.id)
+                  .select("id");
+                exigirLinhaAfetada(resultadoOrigemDelete, "zerar a posição de origem");
               } else {
-                const { error: origemUpdateErr } = await supabase
+                const resultadoOrigemUpdate = await supabase
                   .from("estoque_posicao")
                   .update({ quantidade: novaQtd })
-                  .eq("id", estoqueOrigem.id);
-                if (origemUpdateErr) throw origemUpdateErr;
+                  .eq("id", estoqueOrigem.id)
+                  .select("id");
+                exigirLinhaAfetada(resultadoOrigemUpdate, "baixar o saldo da posição de origem");
               }
             }
           }

@@ -353,7 +353,14 @@
     "hasAccount": "Já tem conta?",
     "signUp": "Criar conta",
     "signIn": "Acessar",
-    "signOut": "Sair"
+    "signOut": "Sair",
+    "perfilIndefinido": {
+      "titulo": "Acesso negado",
+      "descricao": "Não foi possível confirmar seu perfil de acesso.",
+      "descricaoErro": "Falha ao ler suas permissões (rede ou banco). Isso costuma ser passageiro — tente de novo.",
+      "perfisPermitidos": "Perfis permitidos:",
+      "tentarDeNovo": "Tentar de novo"
+    }
   },
   "alerts": {
     "thresholdPlaceholder": "Definir limiar",
@@ -641,6 +648,16 @@
       "colQuantidade": "Quantidade",
       "semPosicao": "Sem posição"
     },
+    "embalagem": {
+      "iniciar": "Iniciar embalagem",
+      "iniciada": "Embalagem iniciada: {{codigo}}",
+      "romaneio": "Romaneio",
+      "descricao": "Romaneio de embalagem do pedido {{codigo}} para conferência e impressão.",
+      "imprimir": "Imprimir romaneio",
+      "carregando": "Carregando dados do cliente...",
+      "naoInformado": "Não informado",
+      "semCliente": "O cadastro do cliente deste pedido não foi encontrado; o romaneio ficaria sem endereço de entrega."
+    },
     "picking": {
       "abrirScanner": "Abrir o leitor de código",
       "tituloScanner": "Ler o código do produto",
@@ -845,6 +862,9 @@
     "painel": {
       "recomendacaoTitulo": "Otimize o Fluxo de Triagem",
       "semTriagem": "Ainda não há triagem concluída nos últimos 7 dias."
+    },
+    "acoesMassa": {
+      "priorizarTitulo": "Priorizar triagens selecionadas"
     }
   },
   "trocas": {
@@ -1196,5 +1216,43 @@
   },
   "clientes": {
     "pagina": "Página {{atual}} de {{total}}"
+  },
+  "rastreabilidadePainel": {
+    "titulo": "Fluxo operacional de hoje",
+    "erro": "Não foi possível carregar os eventos de hoje.",
+    "eventos_zero": "0 eventos",
+    "eventos_one": "{{count}} evento",
+    "eventos_other": "{{count}} eventos",
+    "total_zero": "Nenhum evento registrado hoje",
+    "total_one": "{{count}} evento registrado hoje",
+    "total_other": "{{count}} eventos registrados hoje",
+    "totalLimite_other": "{{count}}+ eventos registrados hoje (contagem limitada aos {{count}} mais recentes)",
+    "totalLimite_one": "{{count}}+ eventos registrados hoje",
+    "etapas": {
+      "entrada": "Entrada",
+      "triagem": "Triagem",
+      "armazenagem": "Armazenagem",
+      "separacao": "Separação",
+      "expedicao": "Expedição",
+      "entrega": "Entrega"
+    },
+    "conserto": {
+      "titulo": "Setor de Conserto",
+      "retidas": "Peças retidas",
+      "descricao": "Itens em recuperação aguardando conserto ou baixa.",
+      "erro": "Não foi possível carregar o setor de conserto.",
+      "verItens": "Ver itens retidos"
+    }
+  },
+  "triagemInicio": {
+    "titulo": "Iniciar triagem",
+    "lote": "Lote",
+    "escolherLote": "Escolha o lote recebido",
+    "carregandoLotes": "Carregando lotes…",
+    "quantidadeRecebida": "Quantidade recebida",
+    "quantidadeNegativa": "A quantidade não pode ser negativa."
+  },
+  "conferenciaRecebimento": {
+    "volumesRecebidos": "Volumes recebidos"
   }
 }

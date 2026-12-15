@@ -353,7 +353,14 @@
     "hasAccount": "Already have an account?",
     "signUp": "Sign Up",
     "signIn": "Sign In",
-    "signOut": "Sign Out"
+    "signOut": "Sign Out",
+    "perfilIndefinido": {
+      "titulo": "Access denied",
+      "descricao": "We could not confirm your access profile.",
+      "descricaoErro": "We could not read your permissions (network or database). This is usually temporary — try again.",
+      "perfisPermitidos": "Allowed roles:",
+      "tentarDeNovo": "Try again"
+    }
   },
   "alerts": {
     "thresholdPlaceholder": "Set threshold",
@@ -641,6 +648,16 @@
       "colQuantidade": "Quantity",
       "semPosicao": "No position"
     },
+    "embalagem": {
+      "iniciar": "Start packing",
+      "iniciada": "Packing started: {{codigo}}",
+      "romaneio": "Packing slip",
+      "descricao": "Packing slip for order {{codigo}}, for checking and printing.",
+      "imprimir": "Print packing slip",
+      "carregando": "Loading customer data...",
+      "naoInformado": "Not provided",
+      "semCliente": "The customer record for this order was not found; the packing slip would have no delivery address."
+    },
     "picking": {
       "abrirScanner": "Open the barcode reader",
       "tituloScanner": "Scan the product code",
@@ -845,6 +862,9 @@
     "painel": {
       "recomendacaoTitulo": "Streamline the Sorting Flow",
       "semTriagem": "No sorting finished in the last 7 days."
+    },
+    "acoesMassa": {
+      "priorizarTitulo": "Prioritize selected sorting records"
     }
   },
   "trocas": {
@@ -1196,5 +1216,43 @@
   },
   "clientes": {
     "pagina": "Page {{atual}} of {{total}}"
+  },
+  "rastreabilidadePainel": {
+    "titulo": "Today's operational flow",
+    "erro": "Could not load today's events.",
+    "eventos_zero": "0 events",
+    "eventos_one": "{{count}} event",
+    "eventos_other": "{{count}} events",
+    "total_zero": "No events recorded today",
+    "total_one": "{{count}} event recorded today",
+    "total_other": "{{count}} events recorded today",
+    "totalLimite_other": "{{count}}+ events recorded today (count limited to the {{count}} most recent)",
+    "totalLimite_one": "{{count}}+ events recorded today",
+    "etapas": {
+      "entrada": "Inbound",
+      "triagem": "Sorting",
+      "armazenagem": "Storage",
+      "separacao": "Picking",
+      "expedicao": "Shipping",
+      "entrega": "Delivery"
+    },
+    "conserto": {
+      "titulo": "Repair Sector",
+      "retidas": "Items held",
+      "descricao": "Items under recovery awaiting repair or write-off.",
+      "erro": "Could not load the repair sector.",
+      "verItens": "View held items"
+    }
+  },
+  "triagemInicio": {
+    "titulo": "Start sorting",
+    "lote": "Batch",
+    "escolherLote": "Choose the received batch",
+    "carregandoLotes": "Loading batches…",
+    "quantidadeRecebida": "Received quantity",
+    "quantidadeNegativa": "Quantity cannot be negative."
+  },
+  "conferenciaRecebimento": {
+    "volumesRecebidos": "Received volumes"
   }
 }

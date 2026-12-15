@@ -42,7 +42,7 @@ const apagar = vi.fn();
 function construtorContagem(total: number) {
   return {
     select: vi.fn(() => ({ lt: vi.fn(() => contar()) })),
-    delete: vi.fn(() => ({ lt: vi.fn(() => apagar()) })),
+    delete: vi.fn(() => ({ lt: vi.fn(() => ({ select: vi.fn(() => apagar()) })) })),
     total,
   };
 }

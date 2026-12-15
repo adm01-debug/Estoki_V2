@@ -3,8 +3,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { erroInterno, metodoNaoPermitido, semPermissao, semValidacao } from "../_shared/envelope.ts";
-import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+import { erroInterno, metodoNaoPermitido, semSessao, semValidacao } from "../_shared/envelope.ts";
+import { exigirAdmin } from "../_shared/auth.ts";
 
 /**
  * V008/V018: cria o usuario convidado em auth.users e registra o convite em
@@ -30,26 +30,23 @@ function gerarSenha(): string {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
   try {
-    const ator = await usuarioDaSessao(req);
+    // A1 026: `has_role()` global deixava admin de QUALQUER tenant passar por esta guarda.
+    // `exigirAdmin` confere o papel no tenant da propria sessao e ja devolve o tenantId.
+    const aut = await exigirAdmin(req);
+    if (aut instanceof Response) return aut;
+    // Convite precisa de um humano identificado: chamada interna (service role) nao tem autor
+    // nem tenant para vincular o convidado.
+    if (!aut.userId || aut.interno) return semSessao(req);
+    const ator = aut.userId;
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
-
-    if (!ator) return semPermissao(req, ["admin"]);
-    const { data: ehAdmin, error: papelErro } = await admin.rpc("has_role", {
-      _user_id: ator,
-      _role: "admin",
-    });
-    if (papelErro) throw papelErro;
-    if (!ehAdmin) return semPermissao(req, ["admin"]);
 
     let corpo: unknown;
     try {
@@ -110,6 +107,16 @@ serve(async (req) => {
 
     const userId = criado.user.id;
 
+    // Etapa 111: vincular o novo usuario ao mesmo tenant do admin que convidou.
+    // handle_new_user nao insere em tenant_members, entao sem isso o usuario
+    // fica sem tenant e cai no default — divergencia de isolamento.
+    // A resolucao vem antes do papel: `has_role()` considera `tenant_id IS NULL`
+    // como papel valido em QUALQUER tenant, entao gravar o papel sem tenant
+    // transformava o convidado em supervisor/admin global.
+    // O tenant vem da guarda (`effective_tenant_id` da sessao), o mesmo escopo em que o
+    // papel de admin foi conferido — convidar para outro tenant deixaria de ser possivel.
+    const tenantId: string = aut.tenantId!;
+
     // O trigger handle_new_user cria o profile; garantimos o papel pedido.
     const { error: papelGravado } = await admin.rpc("definir_papel_usuario", {
       _user_id: userId,
@@ -118,26 +125,21 @@ serve(async (req) => {
     if (papelGravado) {
       // definir_papel_usuario exige auth.uid(); no service role nao ha sessao,
       // entao a gravacao direta abaixo e o caminho efetivo.
-      await admin.from("user_roles").delete().eq("user_id", userId);
-      await admin.from("user_roles").insert({ user_id: userId, role });
+      // Escopo por tenant: um delete sem tenant apagava os papeis do usuario
+      // em todos os tenants dele.
+      const remocao = admin.from("user_roles").delete().eq("user_id", userId);
+      await (tenantId ? remocao.eq("tenant_id", tenantId) : remocao.is("tenant_id", null));
+      await admin
+        .from("user_roles")
+        .insert({ user_id: userId, role, tenant_id: tenantId });
     }
 
     await admin.from("profiles").update({ nome }).eq("id", userId);
 
-    // Etapa 111: vincular o novo usuario ao mesmo tenant do admin que convidou.
-    // handle_new_user nao insere em tenant_members, entao sem isso o usuario
-    // fica sem tenant e cai no default — divergencia de isolamento.
-    const { data: tenantRow } = await admin
-      .from("tenant_members")
-      .select("tenant_id")
-      .eq("user_id", ator)
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .single();
-    if (tenantRow?.tenant_id) {
+    if (tenantId) {
       await admin
         .from("tenant_members")
-        .upsert({ tenant_id: tenantRow.tenant_id, user_id: userId, papel: "member" });
+        .upsert({ tenant_id: tenantId, user_id: userId, papel: "member" });
     }
     await admin
       .from("convites_usuario")

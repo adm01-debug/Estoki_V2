@@ -1,15 +1,52 @@
+import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Flame, TrendingUp, Info } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import type { PosicaoEstoque } from "../types";
 
-export function MapaCalorOcupacao() {
-  const zonas = [
-    { nome: "ZONA A (Gravação)", ocupacao: 92, status: "crítico" },
-    { nome: "ZONA B (Estoque Seco)", ocupacao: 45, status: "ideal" },
-    { nome: "ZONA C (Manuseio)", ocupacao: 78, status: "alerta" },
-    { nome: "ZONA D (Expedição)", ocupacao: 30, status: "livre" },
-  ];
+interface ZonaPressao {
+  nome: string;
+  ocupacao: number;
+  total: number;
+  ocupadas: number;
+}
+
+/** Grupos fisicos de uma posicao, do mais especifico para o mais generico. */
+function zonaDaPosicao(p: PosicaoEstoque): string {
+  return p.zona?.trim() || p.secao?.trim() || (p.tipo === "box" ? "Boxes" : "Porta-paletes");
+}
+
+function zonaDePressao(posicoes: PosicaoEstoque[]): ZonaPressao[] {
+  const grupos = new Map<string, { total: number; ocupadas: number }>();
+  for (const posicao of posicoes) {
+    const nome = zonaDaPosicao(posicao);
+    const atual = grupos.get(nome) ?? { total: 0, ocupadas: 0 };
+    atual.total += 1;
+    if (posicao.status === "ocupado" || posicao.status === "reservado") atual.ocupadas += 1;
+    grupos.set(nome, atual);
+  }
+  return [...grupos.entries()]
+    .map(([nome, { total, ocupadas }]) => ({
+      nome,
+      total,
+      ocupadas,
+      ocupacao: total > 0 ? Math.round((ocupadas / total) * 100) : 0,
+    }))
+    .sort((a, b) => b.ocupacao - a.ocupacao || b.total - a.total)
+    .slice(0, 6);
+}
+
+/**
+ * Ocupacao real das zonas fisicas, calculada das `posicoes` carregadas pela pagina.
+ * Antes eram quatro porcentagens fixas no codigo (92/45/78/30) com o mesmo texto de
+ * sugestao sempre, entao o painel nunca refletia o armazem.
+ */
+export function MapaCalorOcupacao({ posicoes = [] }: { posicoes?: PosicaoEstoque[] }) {
+  const zonas = useMemo(() => zonaDePressao(posicoes), [posicoes]);
+
+  const critica = zonas.find((z) => z.ocupacao > 85);
+  const maisLivre = [...zonas].reverse().find((z) => z.ocupacao < 60);
 
   return (
     <Card className="overflow-hidden border-none bg-linear-to-br from-card to-card/50 shadow-xl">
@@ -26,7 +63,9 @@ export function MapaCalorOcupacao() {
         {zonas.map((zona) => (
           <div key={zona.nome} className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold">{zona.nome}</span>
+              <span className="font-semibold">
+                {zona.nome} · {zona.ocupadas}/{zona.total}
+              </span>
               <div className="flex items-center gap-2">
                 <span
                   className={
@@ -52,13 +91,22 @@ export function MapaCalorOcupacao() {
           </div>
         ))}
 
-        <div className="flex items-start gap-2 rounded-lg border border-primary/10 bg-primary/5 p-2 pt-2">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+        {critica && maisLivre && (
+          <div className="flex items-start gap-2 rounded-lg border border-primary/10 bg-primary/5 p-2 pt-2">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+            <p className="text-[10px] leading-relaxed text-muted-foreground">
+              <span className="font-bold text-primary">Sugestão:</span> {critica.nome} está em{" "}
+              {critica.ocupacao}% ({critica.ocupadas}/{critica.total}) — redirecionar novas entradas
+              para {maisLivre.nome}, com {maisLivre.ocupacao}%.
+            </p>
+          </div>
+        )}
+
+        {zonas.length === 0 && (
           <p className="text-[10px] leading-relaxed text-muted-foreground">
-            <span className="font-bold text-primary">Sugestão:</span> Redirecionar novos volumes da
-            Gravação para a Zona B para evitar gargalos na conferência.
+            Sem posições cadastradas para medir a ocupação por zona.
           </p>
-        </div>
+        )}
       </CardContent>
     </Card>
   );

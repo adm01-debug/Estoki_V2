@@ -15,9 +15,14 @@ export const notificacaoService = {
   },
 
   async marcarComoLida(id: string) {
-    const { error } = await supabase.from("notificacoes").update({ lida: true }).eq("id", id);
-    if (error) return false;
-    return true;
+    const resultado = await supabase
+      .from("notificacoes")
+      .update({ lida: true })
+      .eq("id", id)
+      .select("id");
+    if (resultado.error) return false;
+    // 0 linhas = notificação de outro usuário ou já removida; a tela não pode dizer "lida".
+    return (resultado.data ?? []).length > 0;
   },
 
   async marcarTodasComoLidas(userId: string) {
@@ -25,7 +30,9 @@ export const notificacaoService = {
       .from("notificacoes")
       .update({ lida: true })
       .eq("user_id", userId)
-      .eq("lida", false);
+      .eq("lida", false)
+      .select("id");
+    // Sem não lidas o resultado é vazio e isso é normal: aqui só o erro importa.
     if (error) throw error;
   },
 

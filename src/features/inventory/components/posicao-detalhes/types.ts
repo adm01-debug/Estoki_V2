@@ -26,7 +26,8 @@ export interface LoteDetalhes {
 export interface EstoquePosicaoDetalhes {
   id: string;
   quantidade: number;
-  data_entrada: string;
+  // estoque_posicao.data_entrada aceita nulo no banco; o diálogo já trata a ausência.
+  data_entrada: string | null;
   produto: ProdutoDetalhes;
   lote?: LoteDetalhes;
 }

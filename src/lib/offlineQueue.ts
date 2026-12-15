@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 /**
  * V064 — fila de operacoes feitas sem conexao.
@@ -93,11 +94,17 @@ async function executarOp(op: PendingOp): Promise<boolean> {
     const { error } = await supabase.from(op.table as any).insert(op.data as any);
     return !error;
   }
-  const { error } = await supabase
+  const resultado = await supabase
     .from(op.table as any)
     .update(op.data as any)
-    .eq("id", op.data.id);
-  return !error;
+    .eq("id", op.data.id)
+    .select("id");
+  try {
+    exigirLinhaAfetada(resultado, "sincronizar a operação offline");
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Reenvia a fila. Devolve quantas ficaram pendentes (falha de rede ou de negocio). */

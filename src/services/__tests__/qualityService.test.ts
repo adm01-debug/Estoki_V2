@@ -16,6 +16,7 @@ function chain(overrides: Record<string, any> = {}) {
     insert: vi.fn().mockReturnThis(),
     update: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
+    in: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
     limit: vi.fn().mockReturnThis(),
     single: vi.fn(),
@@ -51,18 +52,72 @@ describe("qualityService", () => {
     const single = vi.fn().mockResolvedValue({ data: { id: "n1" }, error: null });
     const mock = chain({ single });
     (supabase.from as any).mockReturnValue(mock);
-    await qualityService.create({ lote_id: "l1", operador_id: "u1" });
+    const loteId = "11111111-1111-4111-8111-111111111111";
+    const operadorId = "22222222-2222-4222-8222-222222222222";
+    await qualityService.create({ lote_id: loteId, operador_id: operadorId });
     const payload = (mock.insert as any).mock.calls[0][0];
-    expect(payload.lote_id).toBe("l1");
-    expect(payload.operador_id).toBe("u1");
+    expect(payload.lote_id).toBe(loteId);
+    expect(payload.operador_id).toBe(operadorId);
     expect(typeof payload.data_inicio).toBe("string");
     expect(() => new Date(payload.data_inicio)).not.toThrow();
+  });
+
+  // E-134: sem lote a triagem nascia sem origem no laudo.
+  it("create recusa triagem sem lote", async () => {
+    const mock = chain();
+    (supabase.from as any).mockReturnValue(mock);
+    await expect(
+      qualityService.create({ operador_id: "22222222-2222-4222-8222-222222222222" } as never)
+    ).rejects.toThrow();
+    expect(mock.insert).not.toHaveBeenCalled();
   });
 
   it("update rejeita resultado fora do enum conhecido", async () => {
     const mock = chain();
     (supabase.from as any).mockReturnValue(mock);
     await expect(qualityService.update("n3", { resultado: "indefinido" })).rejects.toThrow();
+    expect(mock.update).not.toHaveBeenCalled();
+  });
+
+  // E-136: a tela pede uma triagem isolada (link direto do detalhe).
+  it("getById busca uma triagem pela chave", async () => {
+    const single = vi.fn().mockResolvedValue({ data: { id: "t9" }, error: null });
+    const mock = chain({ single });
+    (supabase.from as any).mockReturnValue(mock);
+    const out = await qualityService.getById("t9");
+    expect(out).toEqual({ id: "t9" });
+    expect(mock.eq).toHaveBeenCalledWith("id", "t9");
+  });
+
+  it("atualizarVarias faz UPDATE so nos ids selecionados", async () => {
+    const ids = ["11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"];
+    const select = vi
+      .fn()
+      .mockResolvedValue({ data: [{ id: ids[0] }, { id: ids[1] }], error: null });
+    const mock = chain({ select });
+    (supabase.from as any).mockReturnValue(mock);
+    const out = await qualityService.atualizarVarias(ids, { fila: "urgente" });
+    expect(out.atualizadas).toBe(2);
+    expect(mock.update).toHaveBeenCalledWith({ fila: "urgente" });
+    expect(mock.in).toHaveBeenCalledWith("id", ids);
+  });
+
+  // Sem ids o UPDATE sairia sem filtro e atingiria a tabela inteira.
+  it("atualizarVarias recusa selecao vazia sem tocar no banco", async () => {
+    const mock = chain();
+    (supabase.from as any).mockReturnValue(mock);
+    await expect(qualityService.atualizarVarias([], { fila: "urgente" })).rejects.toThrow();
+    expect(mock.update).not.toHaveBeenCalled();
+  });
+
+  it("atualizarVarias recusa fila fora do enum", async () => {
+    const mock = chain();
+    (supabase.from as any).mockReturnValue(mock);
+    await expect(
+      qualityService.atualizarVarias(["11111111-1111-4111-8111-111111111111"], {
+        fila: "amanha",
+      } as never)
+    ).rejects.toThrow();
     expect(mock.update).not.toHaveBeenCalled();
   });
 

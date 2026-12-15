@@ -37,11 +37,17 @@ export function agregarContagensPorSku(linhas: readonly ContagemPorSku[]): Count
   return Array.from(porSku.values());
 }
 
+// A lista da tela diz "contagens das ultimas 24 horas": o filtro precisa existir na query,
+// senao a frase e falsa e o numero de itens so cresce com o historico inteiro.
+const JANELA_CONTAGEM_MS = 24 * 60 * 60 * 1000;
+
 async function fetchContagens(): Promise<CountItem[]> {
+  const desde = new Date(Date.now() - JANELA_CONTAGEM_MS).toISOString();
   const { data, error } = await supabase
     .from("inventario_contagens")
     .select("quantidade_sistema, quantidade_contada, produto:produtos(sku)")
     .not("quantidade_contada", "is", null)
+    .gte("created_at", desde)
     .order("created_at", { ascending: false })
     .limit(500);
   if (error) throw error;
@@ -51,7 +57,13 @@ async function fetchContagens(): Promise<CountItem[]> {
 
 export function useInventoryCount() {
   const queryClient = useQueryClient();
-  const { data: items = [] } = useQuery({
+  const {
+    data: items = [],
+    isLoading,
+    isError,
+    refetch,
+    dataUpdatedAt,
+  } = useQuery({
     queryKey: ["inventory-count-items"],
     queryFn: fetchContagens,
     staleTime: 1000 * 60 * 5,
@@ -71,7 +83,12 @@ export function useInventoryCount() {
     getAccuracy: () => accuracy,
     // Sessão completa quando existe contagem e nenhum item ficou divergente.
     isComplete: items.length > 0 && totalVariance === 0,
-    setIsComplete: () => {},
+    // "Última atualização" era inventada com new Date(): passa a ser o instante em que a
+    // contagem foi realmente lida do banco (null antes da primeira leitura).
+    dataUpdatedAt: dataUpdatedAt > 0 ? new Date(dataUpdatedAt) : null,
+    isLoading,
+    isError,
+    refetch,
     // Descarta o cache de contagens: a próxima leitura volta ao banco.
     clear: () => {
       void queryClient.invalidateQueries({ queryKey: ["inventory-count-items"] });

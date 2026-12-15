@@ -156,10 +156,12 @@ export default function AdminTelemetriaPage() {
 
   const confirmarLimpeza = async () => {
     setLimpando(true);
+    // Limpeza em massa: 0 linhas é resultado normal (não havia nada abaixo do corte).
     const { error } = await supabase
       .from("query_telemetry")
       .delete()
-      .lt("created_at", limpezaLimite);
+      .lt("created_at", limpezaLimite)
+      .select("id");
     setLimpando(false);
     setLimpezaAberta(false);
     if (error) {

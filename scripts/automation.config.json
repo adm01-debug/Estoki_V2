@@ -8,7 +8,8 @@
     "scripts/graphify-local.unit.mjs",
     "scripts/inventario/gerar-banco.unit.mjs",
     "scripts/inventario/coerencia.unit.mjs",
-    "scripts/rls-audit.test.mjs"
+    "scripts/rls-audit.test.mjs",
+    "scripts/audit-queries.test.mjs"
   ],
   "motor": ["sh", "scripts/maintenance/run.sh"],
   "motorConfig": "scripts/maintenance/config.json",
@@ -47,6 +48,13 @@
       ],
       "manual": ["node", "scripts/automation.mjs", "test"],
       "triggers": ["manual", "precommit", "prepush", "PR", "pushmain"]
+    },
+    {
+      "id": "audit-queries",
+      "kind": "test",
+      "files": ["scripts/audit-queries.mjs", "scripts/audit-queries.test.mjs"],
+      "manual": ["node", "scripts/audit-queries.mjs"],
+      "triggers": ["manual", "PR"]
     },
     {
       "id": "legacy-2d0cbf086c974ae4",

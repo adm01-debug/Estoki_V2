@@ -8,9 +8,9 @@
    "src/components (2)"
   ],
   "componentes": [
-   "src/components (477)",
+   "src/components (478)",
    "src/pages (88)",
-   "src/features (82)"
+   "src/features (83)"
   ],
   "hooks": [
    "src/hooks (283)",
@@ -23,7 +23,7 @@
    "src/utils (12)"
   ],
   "testes": [
-   "co-localizado (__tests__) (201)",
+   "co-localizado (__tests__) (207)",
    "co-localizado (*.test) (41)",
    "outro (17)"
   ],
@@ -40,7 +40,7 @@
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (88%)",
+  "componentes": "PascalCase (89%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (95%)",
   "edge_functions": "kebab-case (97%)",
@@ -48,7 +48,7 @@
  },
  "barrels_index": 25,
  "extensao_componentes": [
-  ".tsx (657)"
+  ".tsx (662)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -69,11 +69,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
-   "fix(webauthn): payload tipado nas 4 funcoes de passkey (F181) (#1004)",
-   "chore(docs): mede as 45 branches de PRs fechados contra producao (#1002)",
-   "fix(simulacao): cenario export-data envia o payload real da funcao (#1001)",
-   "perf: indice cobre a ordenacao do mapa de ocupacao (F236) (#996)",
-   "chore(docs): fecha a medicao dos planos 190/200 e as altas F091, F224 e F249 (#1000)"
+   "infra(migration): baseline com webhook_events e registra 39 versoes no ledger (#1015)",
+   "fix(docs): formata 17 e 18 no prettier e registra a limpeza dos agendamentos duplicados (#1089)",
+   "docs(qa): registra o fechamento da #1066 e o motivo tecnico do capacitor (#1086)",
+   "docs(qa): mede cron e edges em producao e corrige o registro do react-i18next (#1085)",
+   "chore(deps): bump react-i18next de 16.5.8 para 18.0.3 (#1084)"
   ]
  },
  "pr_template": null,

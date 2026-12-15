@@ -24,6 +24,7 @@ interface ConferenciaFormProps {
   observacoes: string;
   setObservacoes: (val: string) => void;
   quantidadeEsperada: number;
+  onNumeroVolumesChange: (total: number) => void;
   handleVolumeChange: (id: number, qtd: number) => void;
   handleVolumeConfirm: (id: number) => void;
   handleVolumeIntegrityChange?: (id: number, integridade: "ok" | "avaiado" | "critico") => void;
@@ -43,6 +44,7 @@ export function ConferenciaForm({
   observacoes,
   setObservacoes,
   quantidadeEsperada,
+  onNumeroVolumesChange,
   handleVolumeChange,
   handleVolumeConfirm,
   handleVolumeIntegrityChange,
@@ -53,18 +55,32 @@ export function ConferenciaForm({
   return (
     <div className="space-y-4">
       <div>
+        <Label htmlFor="volume-count">Volumes recebidos</Label>
+        <Input
+          id="volume-count"
+          type="number"
+          min={1}
+          max={200}
+          value={volumes.length}
+          onChange={(e) => onNumeroVolumesChange(Number(e.target.value))}
+          className="mt-1 max-w-32"
+        />
+        <p className="mt-1 text-xs text-muted-foreground">
+          Informe quantos volumes chegaram fisicamente — nada é estimado pelo sistema.
+        </p>
+      </div>
+
+      <div>
         <Label htmlFor="quantidade">Quantidade Conferida</Label>
-        {volumes.length > 1 && (
-          <VolumeContagem
-            volumes={volumes}
-            onVolumeChange={handleVolumeChange}
-            onVolumeConfirm={handleVolumeConfirm}
-            onVolumeIntegrityChange={handleVolumeIntegrityChange}
-            onVolumeHandoff={handleVolumeHandoff}
-            totalEsperado={quantidadeEsperada}
-            className="mb-4"
-          />
-        )}
+        <VolumeContagem
+          volumes={volumes}
+          onVolumeChange={handleVolumeChange}
+          onVolumeConfirm={handleVolumeConfirm}
+          onVolumeIntegrityChange={handleVolumeIntegrityChange}
+          onVolumeHandoff={handleVolumeHandoff}
+          totalEsperado={quantidadeEsperada}
+          className="mb-4"
+        />
         <Input
           id="quantidade"
           type="number"

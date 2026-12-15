@@ -98,7 +98,11 @@ describe("shippingService", () => {
       return {
         update: (payload: any) => {
           updates.push(payload);
-          return { eq: () => Promise.resolve({ error: null }) };
+          return {
+            eq: () => ({
+              select: () => Promise.resolve({ data: [{ id: "rom-1" }], error: null }),
+            }),
+          };
         },
       };
     });
@@ -134,7 +138,9 @@ describe("shippingService", () => {
             return {
               eq: (_col: string, valor: string) => {
                 atualizados.push({ id: valor });
-                return Promise.resolve({ error: null });
+                return {
+                  select: () => Promise.resolve({ data: [{ id: valor }], error: null }),
+                };
               },
             };
           },
@@ -142,7 +148,13 @@ describe("shippingService", () => {
         };
         return chain;
       }
-      return { update: () => ({ eq: () => Promise.resolve({ error: null }) }) };
+      return {
+        update: () => ({
+          eq: () => ({
+            select: () => Promise.resolve({ data: [{ id: "rom-1" }], error: null }),
+          }),
+        }),
+      };
     });
 
     await shippingService.registrarEntrega("rom-1", "item-1", "recusado");

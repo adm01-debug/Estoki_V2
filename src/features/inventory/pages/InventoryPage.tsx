@@ -14,7 +14,7 @@ import {
 } from "@/features/inventory/components/inventory-page/InventorySessionList";
 
 export default function InventoryPage() {
-  const { items, getAccuracy, getTotalVariance } = useInventoryCount();
+  const { items, getAccuracy, getTotalVariance, dataUpdatedAt } = useInventoryCount();
   const [query, setQuery] = useState("");
   const [filtro, setFiltro] = useState<FiltroDivergencia>("todos");
   const navigate = useNavigate();
@@ -43,7 +43,15 @@ export default function InventoryPage() {
               </h1>
               <div className="flex items-center gap-2 text-[10px] font-bold tracking-widest text-muted-foreground/60 uppercase">
                 <Clock className="h-3.5 w-3.5" />
-                Última atualização: {new Date().toLocaleTimeString()}
+                Última atualização:{" "}
+                {dataUpdatedAt
+                  ? dataUpdatedAt.toLocaleString("pt-BR", {
+                      day: "2-digit",
+                      month: "2-digit",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })
+                  : "aguardando a primeira leitura"}
               </div>
             </div>
             <div className="flex items-center gap-2">

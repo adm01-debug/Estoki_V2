@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { subDays } from "date-fns";
 import {
   MetricaOperacional,
@@ -61,7 +62,7 @@ export function useKPIsOperacionais(diasIniciais: number = 30): UseKPIsOperacion
   const salvarMetaMutation = useMutation({
     mutationFn: async (meta: Partial<MetaKPI>) => {
       if (meta.id) {
-        const { error } = await supabase
+        const resultado = await supabase
           .from("metas_kpi")
           .update({
             nome: meta.nome,
@@ -72,8 +73,9 @@ export function useKPIsOperacionais(diasIniciais: number = 30): UseKPIsOperacion
             unidade: meta.unidade,
             ativo: meta.ativo,
           })
-          .eq("id", meta.id);
-        if (error) throw error;
+          .eq("id", meta.id)
+          .select("id");
+        exigirLinhaAfetada(resultado, "salvar a meta");
       } else {
         if (!meta.nome || !meta.tipo || !meta.metrica || meta.valor_meta === undefined) {
           throw new Error("Campos obrigatórios faltando");
@@ -97,8 +99,8 @@ export function useKPIsOperacionais(diasIniciais: number = 30): UseKPIsOperacion
 
   const excluirMetaMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("metas_kpi").delete().eq("id", id);
-      if (error) throw error;
+      const resultado = await supabase.from("metas_kpi").delete().eq("id", id).select("id");
+      exigirLinhaAfetada(resultado, "excluir a meta");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["metas-kpi"] });

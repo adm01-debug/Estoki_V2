@@ -55,6 +55,16 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { ErrorState } from "@/components/common/AsyncStates";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function AjustesEstoquePage() {
   const { t } = useTranslation();
@@ -65,6 +75,12 @@ export default function AjustesEstoquePage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   // V020/V041: o olho dos ajustes ja decididos nao abria nada.
   const [detalhe, setDetalhe] = useState<Adjustment | null>(null);
+  // Aprovar/rejeitar mexe no saldo do lote: antes um clique na lixeira-irmã aplicava
+  // (ou recusava) o ajuste sem nenhuma confirmação.
+  const [confirmacao, setConfirmacao] = useState<{
+    ajuste: Adjustment;
+    status: "aprovado" | "rejeitado";
+  } | null>(null);
 
   // New Adjustment Form State
   const [newAdj, setNewAdj] = useState<{
@@ -325,6 +341,7 @@ export default function AjustesEstoquePage() {
                           <Input
                             id="qtd-atual"
                             type="number"
+                            min={0}
                             value={newAdj.quantidade_anterior}
                             onChange={(e) =>
                               setNewAdj({
@@ -339,6 +356,7 @@ export default function AjustesEstoquePage() {
                           <Input
                             id="nova-qtd"
                             type="number"
+                            min={0}
                             value={newAdj.quantidade_nova}
                             onChange={(e) =>
                               setNewAdj({ ...newAdj, quantidade_nova: parseInt(e.target.value) })
@@ -465,7 +483,7 @@ export default function AjustesEstoquePage() {
                                   disabled={updateStatus.isPending}
                                   className="text-success hover:bg-success/10 hover:text-success"
                                   onClick={() =>
-                                    updateStatus.mutate({ id: adj.id, status: "aprovado" })
+                                    setConfirmacao({ ajuste: adj, status: "aprovado" })
                                   }
                                 >
                                   <CheckCircle2 className="h-4 w-4" />
@@ -477,7 +495,7 @@ export default function AjustesEstoquePage() {
                                   disabled={updateStatus.isPending}
                                   className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                                   onClick={() =>
-                                    updateStatus.mutate({ id: adj.id, status: "rejeitado" })
+                                    setConfirmacao({ ajuste: adj, status: "rejeitado" })
                                   }
                                 >
                                   <XCircle className="h-4 w-4" />
@@ -511,6 +529,44 @@ export default function AjustesEstoquePage() {
           </div>
         </PageTransition>
       </AppLayout>
+
+      <AlertDialog
+        open={!!confirmacao}
+        onOpenChange={(v) => {
+          if (!v) setConfirmacao(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirmacao?.status === "aprovado"
+                ? "Aprovar este ajuste?"
+                : "Rejeitar este ajuste?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmacao?.status === "aprovado"
+                ? "A aprovação aplica a diferença no saldo do lote ou da posição."
+                : "A rejeição encerra o pedido sem mexer no saldo."}
+              {confirmacao
+                ? ` Produto ${confirmacao.ajuste.produto?.nome ?? confirmacao.ajuste.produto_id.slice(0, 8)}, diferença de ${confirmacao.ajuste.diferenca > 0 ? "+" : ""}${confirmacao.ajuste.diferenca}.`
+                : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={updateStatus.isPending}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={updateStatus.isPending}
+              onClick={() => {
+                if (!confirmacao) return;
+                updateStatus.mutate({ id: confirmacao.ajuste.id, status: confirmacao.status });
+                setConfirmacao(null);
+              }}
+            >
+              {confirmacao?.status === "aprovado" ? "Aprovar" : "Rejeitar"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Dialog open={!!detalhe} onOpenChange={(v) => !v && setDetalhe(null)}>
         <DialogContent className="sm:max-w-[520px]">

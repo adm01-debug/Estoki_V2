@@ -22,11 +22,12 @@ import { PageHeader } from "@/components/ui/page-header";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { useTranslation } from "react-i18next";
 import { HorasLimiteInput } from "@/components/automacoes/HorasLimiteInput";
 import { useVerificarPedidosParados } from "@/hooks/useVerificarPedidosParados";
 import { HORAS_PADRAO, horasValidas } from "@/services/pedidosParadosService";
-import { mensagemParaUsuario } from "@/lib/edge/invoke";
+import { invokeFn, mensagemParaUsuario } from "@/lib/edge/invoke";
 
 interface Workflow {
   id: string;
@@ -131,12 +132,13 @@ export default function Automacoes() {
 
           let blocked = 0;
           for (const lote of lotesVencidos || []) {
-            const { error: updateError } = await supabase
+            const resultadoLote = await supabase
               .from("lotes")
               .update({ status: "quarentena" as const })
-              .eq("id", lote.id);
+              .eq("id", lote.id)
+              .select("id");
 
-            if (!updateError) {
+            if (!resultadoLote.error && (resultadoLote.data ?? []).length > 0) {
               blocked++;
               if (user?.id) {
                 await supabase.from("notificacoes").insert({
@@ -165,16 +167,28 @@ export default function Automacoes() {
             toast.error("Gerar alertas de estoque é ação de administrador");
             break;
           }
-          const { data, error } = await supabase.functions.invoke("stock-alert");
-          if (error) {
-            toast.error(`Não foi possível gerar os alertas: ${error.message}`);
-            break;
-          }
-          const r = data as {
+          // E-024 do PLANO_190: a chamada passa por `invokeFn`, que lê o corpo do erro. Antes,
+          // `functions.invoke` cru mostrava só "Failed to send a request" e escondia o motivo
+          // real (403 de papel, 503 de configuração, 429 de limite).
+          let r: {
             alerts_created?: number;
             low_stock?: number;
             out_of_stock?: number;
-          } | null;
+          } | null = null;
+          try {
+            r = await invokeFn<
+              Record<string, unknown>,
+              {
+                alerts_created?: number;
+                low_stock?: number;
+                out_of_stock?: number;
+              }
+            >("stock-alert", {});
+          } catch (erro) {
+            logger.error("Falha ao gerar alertas de estoque", erro);
+            toast.error(`Não foi possível gerar os alertas: ${mensagemParaUsuario(erro)}`);
+            break;
+          }
           toast.success(`${r?.alerts_created ?? 0} alertas criados`, {
             description: `Abaixo do mínimo: ${r?.low_stock ?? 0} · Zerados: ${r?.out_of_stock ?? 0}`,
           });

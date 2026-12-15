@@ -4,9 +4,22 @@ import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 
 import { SCANNER_OCR_PROMPT } from "../_shared/prompts.ts";
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
-import { erroInterno, erro, semValidacao, CODIGOS } from "../_shared/envelope.ts";
+import { CODIGOS, erro, erroInterno } from "../_shared/envelope.ts";
 import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
+import { parseMultipart } from "../_shared/http.ts";
+
+// Teto de tamanho. Tres razoes, as duas primeiras medidas neste arquivo:
+// 1. a conversao abaixo monta a base64 inteira na memoria da instancia antes de chegar na IA;
+// 2. o payload vai inteiro para o gateway pago, entao byte grande e dinheiro gasto sem ganho de
+//    leitura — o OCR nao usa mais que ~1600 px de lado;
+// 3. a base64 cresce 4/3 sobre o binario: 8 MB de imagem viram ~10,7 MB de corpo JSON.
+// O front (`src/lib/comprimirImagem.ts`) reduz para 1600 px / JPEG 0.82 antes de subir, entao
+// 4 MB aqui aceita foto de celular ja otimizada e barra o que chegou cru.
+const LIMITE_BYTES = 4 * 1024 * 1024;
+// Mesmos formatos que `comprimirImagem.ts` produz e que o gateway aceita; PDF e planilha
+// chegavam aqui como `image` e gastavam chamada paga para voltar erro do modelo.
+const TIPOS_IMAGEM_OCR = ["image/jpeg", "image/png", "image/webp"];
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -32,36 +45,28 @@ serve(async (req) => {
     // funcao agora responde 503 com DEPENDENCY_ERROR em vez de 500 generico.
     const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!lovableApiKey) {
-      return erro(req, 503, CODIGOS.DEPENDENCY_ERROR, "OCR indisponivel: credencial de IA nao configurada", {
-        falta: "LOVABLE_API_KEY",
-      });
-    }
-
-    const formData = await req.formData();
-    const imageFile = formData.get("image") as File;
-
-    if (!imageFile) {
-      throw new Error("Nenhuma imagem fornecida");
-    }
-
-    // Teto de tamanho. Duas razoes, as duas medidas neste arquivo:
-    // 1. a conversao abaixo monta a base64 inteira na memoria da instancia antes de chegar na IA;
-    // 2. o payload vai inteiro para o gateway pago, e foto de celular passa de 10 MB com facilidade.
-    // 8 MB cobre foto de nota fiscal com folga. Erro de entrada e 422 pelo envelope, nao excecao.
-    const LIMITE_BYTES = 8 * 1024 * 1024;
-    if (imageFile.size > LIMITE_BYTES) {
-      return semValidacao(
+      return erro(
         req,
+        503,
+        CODIGOS.DEPENDENCY_ERROR,
+        "OCR indisponivel: credencial de IA nao configurada",
         {
-          image: [
-            `Imagem de ${(imageFile.size / 1024 / 1024).toFixed(1)} MB excede o limite de ${
-              LIMITE_BYTES / 1024 / 1024
-            } MB`,
-          ],
+          falta: "LOVABLE_API_KEY",
         },
-        "Imagem muito grande",
       );
     }
+
+    // `parseMultipart` (que ja existia em `_shared/http.ts` com testes) cuida do que o
+    // `req.formData()` da mao nao fazia: MIME recusado responde 422, arquivo acima do teto
+    // responde **413** (corpo valido, problema e tamanho) e o campo `image` ausente vira 422
+    // com o nome do campo, em vez de excecao generica.
+    const upload = await parseMultipart(req, {
+      obrigatorios: ["image"],
+      tipos: TIPOS_IMAGEM_OCR,
+      tamanhoMaximo: LIMITE_BYTES,
+    });
+    if (!upload.ok) return upload.resposta;
+    const imageFile = upload.data.arquivos.get("image")!;
 
     console.log("Processando imagem para OCR:", imageFile.name, imageFile.size);
 
@@ -119,7 +124,12 @@ serve(async (req) => {
     if (!aiResponse.ok) {
       const errorText = await aiResponse.text();
       console.error("Erro AI Gateway:", errorText);
-      return erro(req, 502, CODIGOS.DEPENDENCY_ERROR, `OCR indisponivel: gateway de IA respondeu ${aiResponse.status}`);
+      return erro(
+        req,
+        502,
+        CODIGOS.DEPENDENCY_ERROR,
+        `OCR indisponivel: gateway de IA respondeu ${aiResponse.status}`,
+      );
     }
 
     const aiData = await aiResponse.json();

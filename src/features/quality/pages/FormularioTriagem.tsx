@@ -1,3 +1,4 @@
+import { eventosPlugin } from "@/plugins/host/eventos";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -58,6 +59,7 @@ import { RepairControlWorkflow } from "../components/formulario/RepairControlWor
 import { consertoService } from "../services/consertoService";
 import {
   concluirTriagem,
+  registrarTempoTriagem,
   relatorioTriagem,
   somaReprovada,
   validarConclusao,
@@ -372,7 +374,8 @@ export default function FormularioTriagem() {
     }
 
     setSubmitting(true);
-    pararTimer();
+    // Etapas 193/208: o cronometro existia so para exibir. Guarda o tempo final antes de parar.
+    const segundosTriagem = pararTimer();
 
     try {
       if (fotos.length > 0) {
@@ -398,6 +401,9 @@ export default function FormularioTriagem() {
             }
           : null,
       });
+      // Etapa 193: tempo do cronometro vai depois da conclusao (a funcao so grava em triagem
+      // com `data_fim`). Best-effort: nao bloqueia nem falha a conclusao.
+      void registrarTempoTriagem(id, segundosTriagem);
       void refetch?.();
       setHasChanges(false);
 
@@ -442,7 +448,11 @@ export default function FormularioTriagem() {
             "grant-xp",
             { tipo: "triagem_aprovada", referencia_id: id ?? undefined }
           )
-            .then((resposta) => setXpGanho(resposta?.bonus?.quantidade ?? 0))
+            .then((resposta) => {
+              const xp = resposta?.bonus?.quantidade ?? 0;
+              setXpGanho(xp);
+              if (xp > 0) eventosPlugin.xpGanho(user.id, xp, "triagem_aprovada");
+            })
             .catch((erroXp) => logger.warn("Falha ao creditar XP da triagem", erroXp));
         }
         // U-137: com fila, quem decide o destino e o operador (botao "Proximo item"); sem fila,

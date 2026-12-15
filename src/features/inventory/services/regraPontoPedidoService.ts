@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 /**
  * regras_ponto_pedido e a decisao do comprador por produto: ponto de pedido, estoque
@@ -38,17 +39,19 @@ export const regraPontoPedidoService = {
 
   /** Upsert pela chave natural: uma regra por produto. */
   async salvar(dados: DadosRegra): Promise<void> {
-    const { error } = await supabase
+    const resultado = await supabase
       .from("regras_ponto_pedido")
-      .upsert({ ...dados, updated_at: new Date().toISOString() }, { onConflict: "produto_id" });
-    if (error) throw error;
+      .upsert({ ...dados, updated_at: new Date().toISOString() }, { onConflict: "produto_id" })
+      .select("produto_id");
+    exigirLinhaAfetada(resultado, "salvar a regra de ponto de pedido");
   },
 
   async remover(produtoId: string): Promise<void> {
-    const { error } = await supabase
+    const resultado = await supabase
       .from("regras_ponto_pedido")
       .delete()
-      .eq("produto_id", produtoId);
-    if (error) throw error;
+      .eq("produto_id", produtoId)
+      .select("produto_id");
+    exigirLinhaAfetada(resultado, "remover a regra de ponto de pedido");
   },
 };

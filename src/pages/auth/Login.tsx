@@ -9,6 +9,7 @@ import { loginSchema } from "@/components/auth/authSchema";
 import { BrandingContent } from "@/components/auth/BrandingContent";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { exigeSegundoFator } from "@/lib/exigeSegundoFator";
+import { destinoPosLogin } from "@/lib/redirectPosLogin";
 
 const LoginPage = () => {
   const navigate = useNavigate();
@@ -20,7 +21,7 @@ const LoginPage = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (!loading && user) navigate("/", { replace: true });
+    if (!loading && user) navigate(destinoPosLogin(window.location.search), { replace: true });
   }, [user, loading, navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -45,12 +46,15 @@ const LoginPage = () => {
       toast({ title: "Erro no login", description: msg, variant: "destructive" });
     } else {
       if (await exigeSegundoFator()) {
-        navigate("/2fa", { replace: true });
+        navigate("/2fa", {
+          replace: true,
+          state: { returnTo: destinoPosLogin(window.location.search) },
+        });
         setIsSubmitting(false);
         return;
       }
       toast({ title: "Login realizado!", description: "Bem-vindo ao sistema" });
-      navigate("/", { replace: true });
+      navigate(destinoPosLogin(window.location.search), { replace: true });
     }
     setIsSubmitting(false);
   };

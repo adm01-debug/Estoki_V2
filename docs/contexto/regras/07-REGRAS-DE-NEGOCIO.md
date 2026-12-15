@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9c08f0e037` · branch `main` · 2026-12-13 00:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dce32b194f` · branch `main` · 2026-12-13 16:25 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1052,6 +1052,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `aprovada` | compara | `src/pages/AprovacaoMovimentacoes.tsx` |
 | `status` | `aprovado` | compara, escreve | `src/components/charts/TriagemCharts.tsx`<br>`src/components/security/PasswordResetApproval.tsx`<br>`src/features/quality/components/AmostragemProgresso.tsx`<br>`src/hooks/useAdjustments.ts`<br>`src/hooks/usePasswordResetRequests.ts`<br>… +3 |
 | `status` | `armazenado` | escreve | `src/types/estoque.ts` |
+| `status` | `ativa` | compara, escreve | `supabase/functions/_shared/contracts/registry.ts`<br>`supabase/functions/_shared/contracts/registry_policy_test.ts`<br>`supabase/functions/_shared/contracts/registry_test.ts`<br>`supabase/functions/_shared/contracts/webhooks/stripe-webhook.v1.ts` |
 | `status` | `ativo` | compara, escreve, filtra | `src/components/alertas/AlertasHistoricoTable.tsx`<br>`src/features/analytics/hooks/useOperationalLive.ts`<br>`src/features/analytics/pages/RealtimeDashboardPage.tsx`<br>`src/hooks/useNotificationOperations.ts`<br>`src/pages/admin/UsersPage.tsx`<br>… +7 |
 | `status` | `atribuida` | compara, escreve | `src/components/tarefas/TarefaCard.tsx`<br>`supabase/functions/_shared/distribuicaoTarefas.ts` |
 | `status` | `available` | compara, escreve | `src/components/wms/LocationPicker.tsx`<br>`src/hooks/useSerialTracking.ts`<br>`src/types/wms.ts` |
@@ -1073,6 +1074,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `danger` | compara, escreve | `src/features/dashboard/components/IndexAtividade.tsx`<br>`src/features/dashboard/hooks/useAtividadeRecente.ts`<br>`src/lib/statusColors.ts` |
 | `status` | `degraded` | compara | `src/components/dashboard/SystemHealthHUD.tsx` |
 | `status` | `delivered` | compara | `src/pages/IntegracaoTransportadoras.tsx` |
+| `status` | `depreciada` | compara, escreve | `supabase/functions/_shared/contracts/registry.ts`<br>`supabase/functions/_shared/contracts/registry_policy_test.ts`<br>`supabase/functions/_shared/contracts/registry_test.ts` |
 | `status` | `desconhecido` | escreve | `src/hooks/useScanner.ts` |
 | `status` | `dismissed` | escreve | `src/pages/admin/AutomacoesPage.tsx` |
 | `status` | `dispatched` | escreve | `supabase/functions/agv-dispatch/index.ts` |
@@ -1124,8 +1126,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `parcial` | compara | `src/features/shipping/services/shippingService.ts` |
 | `status` | `parsing` | compara | `src/components/DataImporter.tsx`<br>`src/hooks/useImportData.ts` |
 | `status` | `pass` | escreve | `supabase/functions/health-check/index.ts` |
-| `status` | `pendente` | compara, escreve, filtra | `refs/edges-arquivadas/batch-import/index.ts`<br>`src/components/governanca/CustodiaTab.tsx`<br>`src/components/ondas/NovoOndaDialog.tsx`<br>`src/components/security/PasswordResetApproval.tsx`<br>`src/components/tarefas/TarefaCard.tsx`<br>… +32 |
-| `status` | `pending` | compara, escreve | `src/components/wms/CycleCountCard.tsx`<br>`src/features/shipping/components/ExpedicaoTimeline.tsx`<br>`src/pages/Rastreabilidade.tsx`<br>`src/pages/admin/AutomacoesPage.tsx`<br>`src/types/reports.ts`<br>… +5 |
+| `status` | `pendente` | compara, escreve, filtra | `refs/edges-arquivadas/batch-import/index.ts`<br>`src/components/governanca/CustodiaTab.tsx`<br>`src/components/ondas/NovoOndaDialog.tsx`<br>`src/components/security/PasswordResetApproval.tsx`<br>`src/components/tarefas/TarefaCard.tsx`<br>… +30 |
+| `status` | `pending` | compara, escreve | `src/components/wms/CycleCountCard.tsx`<br>`src/features/shipping/components/ExpedicaoTimeline.tsx`<br>`src/pages/Rastreabilidade.tsx`<br>`src/pages/admin/AutomacoesPage.tsx`<br>`src/types/reports.ts`<br>… +4 |
 | `status` | `planned` | escreve | `src/types/wms.ts` |
 | `status` | `postado` | compara | `src/pages/IntegracaoTransportadoras.tsx` |
 | `status` | `posted` | compara, escreve | `src/pages/IntegracaoTransportadoras.tsx`<br>`supabase/functions/_shared/rastreio_test.ts` |
@@ -1193,6 +1195,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tipo` | `embalagem` | escreve | `src/features/quality/components/DefeitoHistorico.tsx` |
 | `tipo` | `entrada` | compara, escreve, filtra | `src/components/governanca/CheckpointsTab.tsx`<br>`src/hooks/useGovernanca.ts`<br>`src/types/armazenamento.ts`<br>`supabase/functions/stock-movement/index.ts` |
 | `tipo` | `entrega` | compara | `src/pages/Rastreabilidade.tsx`<br>`src/pages/Relatorios.tsx` |
+| `tipo` | `error` | compara | `src/plugins/host/PluginContextProvider.tsx` |
 | `tipo` | `estoque` | escreve | `src/pages/RelatoriosAgendados.tsx` |
 | `tipo` | `estoque_maximo` | escreve | `supabase/functions/_shared/alertas.ts`<br>`supabase/functions/_shared/alertas_test.ts` |
 | `tipo` | `estoque_minimo` | compara, escreve, filtra | `supabase/functions/_shared/alertas.ts`<br>`supabase/functions/_shared/alertas_test.ts`<br>`supabase/functions/stock-alert/index.ts` |
@@ -1232,12 +1235,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tipo` | `stable` | compara, escreve | `src/features/analytics/hooks/useKPIsOperacionais/index.ts`<br>`src/features/analytics/pages/KPIsPage.tsx` |
 | `tipo` | `streak` | escreve | `supabase/functions/gerar-desafios-diarios/index.ts` |
 | `tipo` | `string` | compara | `src/pages/GestaoTarefas.tsx`<br>`src/pages/inventory/StockMovementsPage.tsx` |
+| `tipo` | `success` | compara | `src/plugins/host/PluginContextProvider.tsx` |
 | `tipo` | `tamanho_errado` | escreve | `src/features/quality/components/DefeitoHistorico.tsx` |
 | `tipo` | `tarefa` | escreve | `supabase/functions/gerar-desafios-diarios/index.ts` |
 | `tipo` | `texto` | escreve | `src/types/relatorios.ts` |
 | `tipo` | `todos` | escreve | `src/pages/GestaoTarefas.tsx`<br>`src/pages/inventory/StockMovementsPage.tsx` |
 | `tipo` | `transferencia` | compara, escreve | `src/hooks/useMovimentacoes.ts`<br>`src/lib/offlineQueue.ts`<br>`src/services/movimentacaoService.ts`<br>`supabase/functions/stock-movement/index.ts` |
 | `tipo` | `triagem` | compara, escreve | `src/features/analytics/hooks/useOperationalLive.ts`<br>`src/pages/Scanner.tsx`<br>`supabase/functions/gerar-desafios-diarios/index.ts` |
+| `tipo` | `triagem_aprovada` | escreve | `src/features/quality/pages/FormularioTriagem.tsx` |
 | `tipo` | `triagens` | escreve | `src/types/produtividade.ts` |
 | `tipo` | `troca` | compara, escreve | `src/components/trocas-page/DetalheRegistroDialog.tsx`<br>`src/components/trocas/TipoBadge.tsx`<br>`src/components/trocas/TrocaRegistroItem.tsx`<br>`src/hooks/useTrocasDevolucoes.ts`<br>`src/pages/DashboardTrocas.tsx`<br>… +1 |
 | `tipo` | `up` | compara, escreve | `src/features/analytics/hooks/useKPIsOperacionais/index.ts`<br>`src/features/analytics/hooks/useKPIsOperacionais/types.ts`<br>`src/features/analytics/pages/KPIsPage.tsx` |
@@ -1253,8 +1258,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `role` | `user` | compara, escreve | `src/pages/AssistenteIA.tsx`<br>`supabase/functions/ai-assistant/index.ts`<br>`supabase/functions/ai-classify/index.ts`<br>`supabase/functions/ai-completion/index.ts`<br>`supabase/functions/ai-summarize/index.ts`<br>… +3 |
 | `ultimo_status` | `failed` | compara | `src/pages/admin/AutomacoesPage.tsx` |
 | `current_status` | `delivered` | compara | `supabase/functions/carrier-label/index.ts` |
-| `current_status` | `label_generated` | escreve | `supabase/functions/carrier-label/index.ts` |
-| `current_status` | `manifested` | escreve | `supabase/functions/shipping-manifest/index.ts` |
+| … +2 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1347,6 +1351,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | UFS | "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO", | `src/lib/validations/cadastros.ts` |
 | ICONES_CATEGORIA | "Tag", "Coffee", "Shirt", "Pen", "Book", "KeyRound", "Briefcase", "CupSoda", "Smartphone", "Package", "Box", "Gift", "Palette", "Laptop", "Home", | `src/lib/validations/cadastros.ts` |
 | PERMISSOES_VALIDAS | "read:estoque", "read:pedidos", "write:notificacoes", "invoke:ai", | `src/plugins/sdk.ts` |
+| PluginRole | admin \| supervisor \| operador | `src/plugins/host/permissaoDeRota.ts` |
 | AuditAction | create \| update \| delete \| view \| login \| logout \| export \| import \| approve \| reject \| transfer \| adjust \| bulk_create \| error | `src/services/auditService.ts` |
 | AppRole | operador \| supervisor \| admin | `src/services/authService.ts` |
 | StatusPedido | draft \| pending \| sent \| received \| cancelled | `src/services/comprasService.ts` |
@@ -1405,6 +1410,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | MetricType | counter \| gauge \| histogram \| summary | `supabase/functions/_shared/prometheus.ts` |
 | ModoRastreio | real \| indisponivel | `supabase/functions/_shared/rastreio.ts` |
 | MotivoRecusa | ausente \| timestamp_ausente \| timestamp_invalido \| expirada \| invalida | `supabase/functions/_shared/webhooks.ts` |
+| StatusVersao | ativa \| depreciada | `supabase/functions/_shared/contracts/registry.ts` |
+| OrigemVersao | header \| header-ou-path | `supabase/functions/_shared/contracts/registry.ts` |
+| EVENTOS_TRATADOS | "checkout.session.completed", "checkout.session.expired", "payment_intent.succeeded", "payment_intent.payment_failed", "payment_intent.canceled", "charge.refunded", "invoice.paid", "invoice.payment_failed", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.dele … | `supabase/functions/_shared/contracts/webhooks/stripe-webhook.v1.ts` |
 
 ## F. Validações de entrada
 
@@ -2001,6 +2009,46 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   [ "lotes", "tarefas", "notificacoes", "alertas_historico", "produtos", "produtos_precos", "posicoes_estoque", "estoque_posicao", "ondas_separacao", "eventos_picking", "eventos_triagem", "romaneios", "romaneio_itens", "orders", "order_items", "rastreamento_historico", "inspecoes_qualidade", "saved_filters", "metricas_dashboard", "metricas_operacionais", ]
   ```
+- **Amostra1** (`supabase/functions/_shared/contracts/registry_policy_test.ts`, z.object):
+  ```ts
+  { a: z.string() }
+  ```
+- **Amostra2** (`supabase/functions/_shared/contracts/registry_policy_test.ts`, z.object):
+  ```ts
+  { a: z.string(), b: z.string() }
+  ```
+- **PedidoV1** (`supabase/functions/_shared/contracts/registry_test.ts`, z.object):
+  ```ts
+  { cliente: z.string(), total: z.number() }
+  ```
+- **PedidoV2** (`supabase/functions/_shared/contracts/registry_test.ts`, z.object):
+  ```ts
+  { cliente: z.string(), total: z.number(), moeda: z.string(), }
+  ```
+- **V1** (`supabase/functions/_shared/contracts/registry_test.ts`, z.object):
+  ```ts
+  { nome: z.string() }
+  ```
+- **V2** (`supabase/functions/_shared/contracts/registry_test.ts`, z.object):
+  ```ts
+  { nome: z.string(), apelido: z.string() }
+  ```
+- **V3** (`supabase/functions/_shared/contracts/registry_test.ts`, z.object):
+  ```ts
+  { nome: z.string(), apelido: z.string(), ativo: z.boolean() }
+  ```
+- **StripeRequisicaoOrigemSchema** (`supabase/functions/_shared/contracts/webhooks/stripe-webhook.v1.ts`, z.object):
+  ```ts
+  { id: z.string().max(255).nullable().optional(), idempotency_key: z.string().max(255).nullable().optional(), }
+  ```
+- **StripeDadosEventoSchema** (`supabase/functions/_shared/contracts/webhooks/stripe-webhook.v1.ts`, z.object):
+  ```ts
+  { object: z.record(z.unknown()), previous_attributes: z.record(z.unknown()).nullable().optional(), }
+  ```
+- **StripeEventoV1Schema** (`supabase/functions/_shared/contracts/webhooks/stripe-webhook.v1.ts`, z.object):
+  ```ts
+  { id: z.string().regex(PADRAO_ID_EVENTO, "id de evento da Stripe deve comecar com evt_"), object: z.literal("event"), type: z .string() .max(100) .regex(PADRAO_TIPO_EVENTO, "type deve ser um event type da Stripe, ex. invoice.paid"), api_version: z.string().max(32).nullable().optional(), created: z.number().int().nonnegative(), data: StripeDadosEventoSchema, livemode: z.boolean(), pending_webhooks: z.number().int().nonnegative().optional(), request: StripeRequisicaoOrigemSchema.nullable().optional(), account: z.string().max(255).optional(), }
+  ```
 - **Filtro** (`supabase/functions/_shared/testing/consulta_test.ts`, z.object):
   ```ts
   { limite: z.coerce.number().int().min(1).max(100).default(20), status: z.enum(["ativo", "inativo"]).optional(), }
@@ -2283,6 +2331,10 @@ _nenhum item encontrado_
   ```
   const convertido: Partial<InventarioConfigEditavel> = {}; for (const campo of CAMPOS) { const valor = Number(form[campo.chave]); if ( !Number.isFinite(valor) || valor < campo.min || (campo.max !== undefined && valor > campo.max) ) { return `${campo.rotulo} precisa estar entre ${campo.min} e ${campo.max ?? "sem limite"}.`; } convertido[campo.chave] = valor; } return convertido as InventarioConfigEditavel;
   ```
+- **validar()** — `src/components/movimentacao/NovaMovimentacaoDialog.tsx`
+  ```
+  const erros: Record<string, string> = {}; if (!produtoId) erros.produto_id = t("movimentacoes.nova.erroProduto"); if (!formData.localizacao.trim()) erros.localizacao = t("movimentacoes.nova.erroLocalizacao"); if (exigeOrigem && !formData.localizacao_origem.trim()) erros.localizacao_origem = t("movimentacoes.nova.erroOrigem"); if (!formData.quantidade || formData.quantidade < 1) erros.quantidade = t("movimentacoes.nova.erroQuantidade"); if (formData.descricao.trim().length < 3) erros.descricao = …
+  ```
 - **gerarCodigo()** — `src/components/produtos/ProdutoFormDialog.tsx`
   ```
   if (gerandoRef.current) return; gerandoRef.current = true; setGerando(true); try { form.setValue("barcode", await barcodeService.generateBarcode("EAN13"), { shouldDirty: true, shouldValidate: true, }); } catch { toast.error(t("produtos.form.erroGerarBarcode")); } finally { gerandoRef.current = false; setGerando(false); }
@@ -2313,7 +2365,7 @@ _nenhum item encontrado_
   ```
 - **calcularPrevisao(produto: Produto)** — `src/features/analytics/pages/DemandForecastPage.tsx`
   ```
-  // Buscar estoque atual const { data: estoque, error: estoqueError } = await supabase .from("estoque_posicao") .select("quantidade") .eq("produto_id", produto.id); if (estoqueError) throw estoqueError; const estoqueAtual = (estoque || []).reduce((s, e) => s + e.quantidade, 0); // Usar giro mensal como base // Fallback conservador (30 un/mês = 1 un/dia) quando giro não informado em produtos const giro = produto.giro_mensal ?? 30; const consumoDiario = giro / 30; // Variação sazonal simples const …
+  // Buscar estoque atual const { data: estoque, error: estoqueError } = await supabase .from("estoque_posicao") .select("quantidade") .eq("produto_id", produto.id); if (estoqueError) throw estoqueError; const estoqueAtual = (estoque || []).reduce((s, e) => s + e.quantidade, 0); // F197: consumo real dos últimos 60 dias manda; o giro do cadastro é o segundo critério e o // padrão de 1 un/dia só entra quando os dois não existem. Com `?? 30`, giro zero (produto // sem cadastro de giro) virava 30 un/ …
   ```
 - **recarregarFeedAgrupado()** — `src/features/analytics/pages/RealtimeDashboardPage.tsx`
   ```
@@ -2599,14 +2651,6 @@ _nenhum item encontrado_
   ```
   const bytes = new Uint8Array(24); crypto.getRandomValues(bytes); return Array.from(bytes, (b) => b.toString(36).padStart(2, "0")).join("") + "Aa1!";
   ```
-- **generateBarcode(amount: number, dueDate: string)** — `supabase/functions/boleto-generate/index.ts`
-  ```
-  const bank = "237"; // Bradesco const currency = "9"; const dueFactor = Math.floor( (new Date(dueDate).getTime() - new Date("1997-10-07").getTime()) / 86400000, ); const value = String(Math.floor(amount * 100)).padStart(10, "0"); return `${bank}${currency}${dueFactor}${value}${Date.now().toString().slice(-15)}`;
-  ```
-- **generateDigitableLine(barcode: string)** — `supabase/functions/boleto-generate/index.ts`
-  ```
-  const parts = [ barcode.substring(0, 5) + "." + barcode.substring(5, 10), barcode.substring(10, 15) + "." + barcode.substring(15, 21), barcode.substring(21, 26) + "." + barcode.substring(26, 32), barcode.substring(32, 33), barcode.substring(33, 47), ]; return parts.join(" ");
-  ```
 - **validateTelemetryPayload(payload: unknown)** — `supabase/functions/external-db-bridge/index.ts`
   ```
   valid: boolean; error?: string; data?: TelemetryPayload;
@@ -2649,8 +2693,6 @@ _nenhum item encontrado_
 | Trecho | Arquivo |
 |---|---|
 | `r = size * 0.4;` | `src/components/charts/Radar.tsx` |
-| `apresentam conformidade de 99.2%. Recomendamos ativar o <strong>Fast-Track</strong>{" "}` | `src/components/charts/TriagemCharts.tsx` |
-| `para reduzir o Takt-Time médio em 15%.` | `src/components/charts/TriagemCharts.tsx` |
 | `/** Tempo entre chegar a 100% e sair de cena. */` | `src/components/common/GlobalLoadingBar.tsx` |
 | `// U-061: só completa para 100% quando os contadores zeram; antes disso para em 90%.` | `src/components/common/GlobalLoadingBar.tsx` |
 | `transition={{ delay: index * 0.1 }}` | `src/components/dashboard/DashboardActivityFeed.tsx` |
@@ -2672,6 +2714,7 @@ _nenhum item encontrado_
 | `const threshold = meta.valor_meta * 0.9;` | `src/features/analytics/hooks/useKPIsOperacionais/index.ts` |
 | `15%, C = 5%. Atualizar grava o resultado em produtos.curva_abc` | `src/features/analytics/pages/ABCAnalysisPage.tsx` |
 | `Classificação por movimento acumulado dos últimos 30 dias: A = 80% das saídas, B =` | `src/features/analytics/pages/ABCAnalysisPage.tsx` |
+| `: consumo.ultimos30d < consumo.anteriores30d * 0.9` | `src/features/analytics/pages/DemandForecastPage.tsx` |
 | `transition={{ delay: i * 0.03 }}` | `src/features/analytics/pages/RealtimeDashboardPage.tsx` |
 | `transition={{ delay: i * 0.05 }}` | `src/features/analytics/pages/RealtimeDashboardPage.tsx` |
 | `transition={{ duration: 0.3, delay: index * 0.08 }}` | `src/features/dashboard/components/IndexKPIs.tsx` |
@@ -2721,7 +2764,7 @@ _nenhum item encontrado_
 | `const tax = subtotal * 0.05; // 5% tax example` | `supabase/functions/invoice-generate/index.ts` |
 | `totalCofins += valor * 0.076;` | `supabase/functions/nfe-process/index.ts` |
 | `totalPis += valor * 0.0165;` | `supabase/functions/nfe-process/index.ts` |
-| `: base < giro * 0.8` | `supabase/functions/previsao-demanda/index.ts` |
+| `: base < giroReferencia * 0.8` | `supabase/functions/previsao-demanda/index.ts` |
 | `const p50 = durations[Math.floor(durations.length * 0.5)] ?? 0;` | `supabase/functions/simulation-test/index.ts` |
 | `const p95 = durations[Math.floor(durations.length * 0.95)] ?? 0;` | `supabase/functions/simulation-test/index.ts` |
 | `const p99 = durations[Math.floor(durations.length * 0.99)] ?? 0;` | `supabase/functions/simulation-test/index.ts` |
@@ -2752,6 +2795,8 @@ _nenhum item encontrado_
 | `SIDEBAR_WIDTH_MOBILE` | `"18rem"` | `src/components/ui/sidebar.tsx` |
 | `CHAVE_TENANT` | `"estoki.tenant-atual"` | `src/contexts/TenantContext.tsx` |
 | `CHAVE_FILIAL` | `"estoki.filial-atual"` | `src/contexts/TenantContext.tsx` |
+| `GIRO_PADRAO_MENSAL` | `30` | `src/features/analytics/pages/DemandForecastPage.tsx` |
+| `HISTORICO_MINIMO_DIAS` | `14` | `src/features/analytics/services/backtestDemanda.ts` |
 | `POR_PAGINA` | `20` | `src/features/inventory/components/seguranca/TabelaSeguranca.tsx` |
 | `MOTIVO_MINIMO` | `3` | `src/features/picking/components/ExcecaoPickingDialog.tsx` |
 | `SEM_FOTO` | `"__sem_foto__"` | `src/features/quality/components/formulario/GruposReprovacaoCard.tsx` |
@@ -2843,6 +2888,12 @@ _nenhum item encontrado_
 | `TOLERANCIA_SEGUNDOS` | `300` | `supabase/functions/_shared/webhooks.ts` |
 | `SEGREDO` | `"segredo-de-teste-nao-usado-em-producao"` | `supabase/functions/_shared/webhooks_test.ts` |
 | `AGORA` | `1` | `supabase/functions/_shared/webhooks_test.ts` |
+| `HEADER_VERSAO_CONTRATO` | `"X-Estoki-Contract-Version"` | `supabase/functions/_shared/contracts/registry.ts` |
+| `CODIGO_VERSAO_NAO_SUPORTADA` | `"UNSUPPORTED_VERSION"` | `supabase/functions/_shared/contracts/registry.ts` |
+| `MARCA_CONTRATO` | `"estoki.contrato.v1"` | `supabase/functions/_shared/contracts/registry.ts` |
+| `DIA` | `24` | `supabase/functions/_shared/contracts/registry_policy_test.ts` |
+| `DIA` | `24` | `supabase/functions/_shared/contracts/registry_test.ts` |
+| `ORIGEM_STRIPE` | `"stripe"` | `supabase/functions/_shared/contracts/webhooks/stripe-webhook.v1.ts` |
 | `MENSAGEM_CORTE` | `"O corte B precisa ser maior que o corte A"` | `supabase/functions/abc-analysis/index.ts` |
 | `LIMITE_HORAS` | `26` | `supabase/functions/alert-monitor/index.ts` |
 | `LIMITE_PEDIDOS` | `500` | `supabase/functions/alert-pending-orders/index.ts` |
@@ -2861,6 +2912,10 @@ _nenhum item encontrado_
 | `LOTE_DESTINO` | `200` | `supabase/functions/mestres-sync/index.ts` |
 | `LIMITE_PADRAO` | `5000` | `supabase/functions/mestres-sync/index.ts` |
 | `LIMITE_MAXIMO` | `20000` | `supabase/functions/mestres-sync/index.ts` |
+| `FALTA` | `"integrar web-push (chaves VAPID)"` | `supabase/functions/notification-push/index.ts` |
+| `FALTA` | `"integrar provedor de SMS (ex.: Twilio/Zenvia)"` | `supabase/functions/notification-sms/index.ts` |
+| `FALTA` | `"integrar API do WhatsApp (Meta Cloud API/Evolution)"` | `supabase/functions/notification-whatsapp/index.ts` |
+| `GIRO_PADRAO_MENSAL` | `30` | `supabase/functions/previsao-demanda/index.ts` |
 | `PAGINA_ORIGEM` | `500` | `supabase/functions/produtos-sync/index.ts` |
 | `LOTE_DESTINO` | `200` | `supabase/functions/produtos-sync/index.ts` |
 | `LIMITE_PADRAO` | `5000` | `supabase/functions/produtos-sync/index.ts` |
@@ -2915,6 +2970,7 @@ _nenhum item encontrado_
 | `const safety = setTimeout(() => { if (mounted) { setLoading((prev) => { if (prev) logger.warn("Auth safety net triggered: forcing loading=false"); return false; …` | `src/contexts/AuthContext.tsx` |
 | `setTimeout(() => setToasts((t) => t.filter((toast) => toast.id !== id)), 5000);` | `src/contexts/ToastContext.tsx` |
 | `5 * 60 * 1000` | `src/features/analytics/hooks/useKPIAlerts.ts` |
+| `const corte30d = Date.now() - 30 * 24 * 60 * 60 * 1000;` | `src/features/analytics/pages/DemandForecastPage.tsx` |
 | `setTimeout(() => setIsUpdating(false), 1000);` | `src/features/analytics/pages/KPIsPage.tsx` |
 | `.gte("created_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())` | `src/features/dashboard/hooks/useDashboard.ts` |
 | `gcTime: 5 * 60 * 1000,` | `src/features/dashboard/hooks/useDashboard.ts` |
@@ -2948,6 +3004,8 @@ _nenhum item encontrado_
 | `return { from: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString(), to };` | `src/pages/admin/AdminTelemetriaPage.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/pages/admin/AutomacoesPage.tsx` |
 | `setTimeout(() => { document.body.removeChild(el); }, 1000);` | `src/utils/accessibility.ts` |
+| `const DIA = 24 * 60 * 60 * 1000;` | `supabase/functions/_shared/contracts/registry_policy_test.ts` |
+| `const DIA = 24 * 60 * 60 * 1000;` | `supabase/functions/_shared/contracts/registry_test.ts` |
 | `(24 * 60 * 60 * 1000),` | `supabase/functions/alert-expiration/index.ts` |
 | `Date.now() + days_threshold * 24 * 60 * 60 * 1000,` | `supabase/functions/alert-expiration/index.ts` |
 | `const limiteHoras = LIMITE_HORAS * 60 * 60 * 1000; // ms` | `supabase/functions/alert-monitor/index.ts` |
@@ -3009,6 +3067,7 @@ _nenhum item encontrado_
 | 5 | `src/features/analytics/hooks/useOperationalLive.ts` |
 | 500 | `src/features/analytics/hooks/useKPIsOperacionais/index.ts` |
 | 500 | `src/features/analytics/pages/DemandForecastPage.tsx` |
+| 5000 | `src/features/analytics/pages/DemandForecastPage.tsx` |
 | 12 | `src/features/analytics/pages/RealtimeDashboardPage.tsx` |
 | 8 | `src/features/analytics/pages/RealtimeDashboardPage.tsx` |
 | 10 | `src/features/dashboard/components/SystemHealthMonitor.tsx` |
@@ -3056,6 +3115,7 @@ _nenhum item encontrado_
 | 200 | `src/pages/admin/AutomacoesPage.tsx` |
 | 500 | `src/pages/admin/UsersPage.tsx` |
 | 5 | `src/pages/warehouses/WarehouseDetailPage.tsx` |
+| 100 | `src/services/batchService.ts` |
 | 500 | `src/services/batchService.ts` |
 | 500 | `src/services/comprasService.ts` |
 | 2000 | `src/services/fornecedorScoreService.ts` |
@@ -3229,6 +3289,7 @@ _nenhum item encontrado_
 | ⚠️ Atenção: ${kpi.nome} | `src/features/analytics/hooks/useKPIAlerts.ts` |
 | 🚨 Alerta Crítico: ${kpi.nome} | `src/features/analytics/hooks/useKPIAlerts.ts` |
 | Campos obrigatórios faltando | `src/features/analytics/hooks/useKPIsOperacionais/index.ts` |
+| Histórico de 60 dias acima do limite de leitura: a previsão pode estar subestimada. | `src/features/analytics/pages/DemandForecastPage.tsx` |
 | Produto não encontrado na lista carregada | `src/features/analytics/pages/DemandForecastPage.tsx` |
 | Selecione um produto | `src/features/analytics/pages/DemandForecastPage.tsx` |
 | Erro ao excluir meta | `src/features/analytics/pages/KPIsPage.tsx` |
@@ -3239,6 +3300,7 @@ _nenhum item encontrado_
 | Selecione o produto | `src/features/inventory/components/NovoLoteDialog.tsx` |
 | A posição ${codigo} já está cadastrada | `src/features/inventory/components/PortaPaleteForm.tsx` |
 | Informe o porta-palete | `src/features/inventory/components/PortaPaleteForm.tsx` |
+|  className= | `src/features/inventory/components/TrilhaLoteDialog.tsx` |
 |  className= | `src/features/inventory/components/seguranca/ParametrosSegurancaForm.tsx` |
 |  className= | `src/features/inventory/components/seguranca/RegraPontoPedidoDialog.tsx` |
 | Falha ao atualizar posição | `src/features/inventory/hooks/useEstoque.ts` |
@@ -3397,9 +3459,7 @@ _nenhum item encontrado_
 | IA em modo degradado. | `src/pages/AssistenteIA.tsx` |
 | Erro no login | `src/pages/Auth.tsx` |
 | Falha ao entrar com Google | `src/pages/Auth.tsx` |
-|  (e da configuração em           // Configurações > Alertas). Esta tela mantinha uma segunda régua, mais frouxa           // ( | `src/pages/Automacoes.tsx` |
-| );           if (error) {             toast.error( | `src/pages/Automacoes.tsx` |
-| … +473 linhas — lista completa em `context.json` | |
+| … +488 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3446,6 +3506,7 @@ _nenhum item encontrado_
 | `supervisor` | `src/pages/AprovacaoMovimentacoes.tsx` |
 | `user` | `src/pages/AssistenteIA.tsx` |
 | `admin` | `src/pages/Automacoes.tsx` |
+| `granted` | `src/pages/Gamificacao.tsx` |
 | `admin` | `src/pages/InventarioCicloDetalhe.tsx` |
 | `supervisor` | `src/pages/InventarioCicloDetalhe.tsx` |
 | `admin` | `src/pages/Lotes.tsx` |
@@ -3493,7 +3554,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/_history/20261207250000_F721_aceitar_contagem_ciclica.sql` |
 | `supervisor` | `supabase/migrations/_history/20261207250000_F721_aceitar_contagem_ciclica.sql` |
 
-## K. Testes como especificação (1428 testes em 256 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1459 testes em 262 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3501,12 +3562,12 @@ _nenhum item encontrado_
 | `scripts/db-audit/check-catalog-fresh.test.mjs` | 18 | aceita conjuntos identicos em ordem diferente · falha quando surge coluna nova no banco · falha quando o tipo de uma coluna muda · falha quando a nulabilidade de uma coluna muda … |
 | `src/lib/csv.test.ts` | 18 | parseCsv · quebra CSV simples · mantem virgula dentro de campo entre aspas · trata aspas escapadas como aspas literal … |
 | `src/lib/__tests__/export.test.ts` | 16 | rowsToCSV · escapa aspas duplas dobrando o caractere dentro das aspas · escapa virgula, ponto e virgula e quebra de linha · neutraliza formula ao abrir no Excel … |
+| `src/lib/edge/__tests__/invoke.test.ts` | 16 | invokeFn · devolve o corpo quando não há erro · lança EdgeValidationError com os campos do 422 · lança EdgeHttpError quando o corpo não tem campos … |
 | `src/lib/validations/__tests__/cadastros.test.ts` | 16 | cnpjValido / cpfValido · aceita CNPJ e CPF com dígito verificador correto · recusa dígito verificador errado, sequência repetida e tamanho inválido · armazemSchema … |
 | `scripts/db-audit/check-grants-fresh.test.mjs` | 15 | aceita baselines identicas · ignora mudanca so em metadados (generated_at/note/how_to_regenerate) · falha quando um grant novo aparece no banco (anon_execute) · falha quando um grant e removido do banco (anon_table_select) … |
 | `scripts/db-audit/check-manifest-fresh.test.mjs` | 15 | aceita manifesto identico apesar da ordem e do generated_at · detecta objeto novo na secao  · detecta alteracao de default pelo hash · detecta constraint removida do banco … |
 | `src/features/picking/pages/__tests__/PickingPage.fluxo.test.tsx` | 15 | PickingPage — fluxo de coleta · U-148: ordena a fila por prioridade e depois pela rota (corredor numerico) · U-148: mostra a proxima posicao da rota no card · U-014: iniciar a tarefa navega para a URL da execucao … |
 | `src/features/quality/services/__tests__/consertoService.test.ts` | 15 | validarResultado · aceita recuperação parcial que fecha a conta · recusa soma acima do que entrou no setor · recusa resultado vazio … |
-| `src/lib/edge/__tests__/invoke.test.ts` | 15 | invokeFn · devolve o corpo quando não há erro · lança EdgeValidationError com os campos do 422 · lança EdgeHttpError quando o corpo não tem campos … |
 | `src/services/__tests__/fornecedorScoreService.test.ts` | 15 | calcularMetricasPorFornecedor · só mede pontualidade nos lotes que têm previsão de chegada · conta divergência pelo status do lote · agrupa triagens por lote e trata conserto/reprovado como problema … |
 | `supabase/functions/health-check/index.test.ts` | 15 | health-check returns 200 · health-check returns valid response body · health-check handles OPTIONS (CORS) · calculate-kpis returns JSON with KPI fields … |
 | `src/features/picking/services/pickingService.test.ts` | 14 | pickingService · getTasks normaliza produto/posição ausentes · getTasks propaga erros do banco · getTasks filtra por warehouse_id quando a filial vem do chamador … |
@@ -3523,6 +3584,7 @@ _nenhum item encontrado_
 | `src/features/inventory/pages/__tests__/EstoqueSegurancaPage.test.tsx` | 10 | EstoqueSegurancaPage · lista produtos abaixo do ponto com a quantidade sugerida · mostra estado vazio quando nada está abaixo do ponto · avisa quantos produtos estão sem giro mensal … |
 | `src/hooks/__tests__/useBackNavigation.test.tsx` | 10 | useBackNavigation · sem history.state (aba aberta direto na URL) sobe para o pai da rota · com idx=0 (primeira entrada da sessao) nao chama navigate(-1) · com idx=3 volta pelo historico, sem recalcular pai … |
 | `src/hooks/__tests__/useNavigationShortcuts.test.tsx` | 10 | useNavigationShortcuts · navega com Alt+H quando o foco esta fora de campos · nao captura mais Ctrl+letra nem Cmd+letra, que pertencem ao navegador · nao dispara enquanto o usuario digita em input … |
+| `src/services/__tests__/batchService.test.ts` | 10 | batchService · createBatch grava apenas status do enum do banco · updateQuantity zera o lote sem marcar como cancelado · updateQuantity recusa deixar o lote negativo … |
 | `src/services/__tests__/distribuicaoTarefasService.test.ts` | 10 | distribuicaoTarefasService · listarOperadores chama picking-assign (listar_operadores) e valida a resposta · listarOperadores devolve o mapa de responsáveis e envia a filial quando existe · atribuirTarefa e distribuirAutomaticamente enviam warehouse_id só com filial … |
 | `src/services/__tests__/movimentacaoService.test.ts` | 10 | movimentacaoService · getAll pagina, normaliza campos aninhados e retorna total · getAll recorta por período quando dataInicio/dataFim são informadas · getAll sem período não filtra por data … |
 | `scripts/db-audit/psql-safe.test.mjs` | 9 | forwards flags/args to psql without the connection string in argv · propagates psql stdin (heredoc), stdout and stderr, and its exit code · propagates a non-zero psql exit code unchanged · derives PGHOST/PGPORT/PGUSER/PGDATABASE/PGPASSFILE from DESTINO_URL and never leaks DESTINO_URL to the child … |
@@ -3543,7 +3605,6 @@ _nenhum item encontrado_
 | `src/lib/navigation/__tests__/sugerirRota.test.ts` | 8 | distanciaEdicao · devolve 0 para strings iguais e o tamanho quando uma e vazia · conta uma troca de caractere como distancia 1 · sugerirRota … |
 | `src/lib/schemas/__tests__/pedidoFormSchema.test.ts` | 8 | podeTransicionar · permite o fluxo normal do pedido · permite cancelar antes do envio e voltar uma etapa · bloqueia pular etapas e sair de estados finais … |
 | `src/pages/__tests__/GestaoTarefasDistribuicao.test.tsx` | 8 | GestaoTarefas - distribuição aos operadores · supervisor vê o operador de cada tarefa, a coluna Atribuída e o botão de distribuir · mostra o nome de responsável admin/supervisor (fora do rodízio) e rótulo neutro sem nome, nunca UUID · o seletor de uma tarefa de admin mostra o nome dele em vez de ficar vazio … |
-| `src/services/__tests__/batchService.test.ts` | 8 | batchService · createBatch grava apenas status do enum do banco · updateQuantity zera o lote sem marcar como cancelado · updateQuantity recusa deixar o lote negativo … |
 | `src/services/__tests__/ipWhitelistService.test.ts` | 8 | ipValido · aceita %s · recusa %s · ipWhitelistService … |
 | `scripts/rls-audit.test.mjs` | 7 | tabela com RLS e sem nenhuma policy reprova (etapa 109) · policy nova sem cláusula TO reprova e é nomeada com arquivo e linha (etapa 261) · policy nova FOR UPDATE sem WITH CHECK reprova (etapa 265) · passivo congelado no baseline não reprova, e comentário não conta como policy … |
 | `src/components/ImportExport/__tests__/ExportButton.test.tsx` | 7 | ExportButton · renderiza label default  · respeita a prop disabled · exibe spinner e texto  … |
@@ -3565,11 +3626,13 @@ _nenhum item encontrado_
 | `src/components/forms/__tests__/RichTextEditor.test.tsx` | 6 | RichTextEditor (forms) · renderiza o conteúdo inicial e a barra de formatação · botão de negrito executa o comando sem erro · barra reflete o negrito ativo no cursor (re-render por transação) … |
 | `src/components/inventario/__tests__/InventarioConfigTab.test.tsx` | 6 | InventarioConfigTab · mostra os valores gravados no banco, nao as constantes do codigo · grava a tolerancia editada na tabela inventario_config · nao deixa quem nao e admin editar … |
 | `src/config/__tests__/supabaseEnvAlias.test.ts` | 6 | aliasSupabaseEnv · usa os nomes da integração quando faltam as VITE_* · nunca sobrescreve VITE_* já definidas · prefere a publishable à anon legada e ignora valores vazios … |
+| `src/features/analytics/services/__tests__/backtestDemanda.test.ts` | 6 | preverConsumoDiario · usa o backtest walk-forward e escolhe um modelo quando a série é longa · zero-fill de dias sem saída: o buraco de 5 dias entra na série como 0 · reflete queda recente no consumo em vez de repetir a média cheia … |
 | `src/features/dashboard/hooks/__tests__/useDashboard.test.tsx` | 6 | useDashboard hook · should fetch and return dashboard metrics · monta a serie de 7 dias com os eventos reais de rastreamento (F194) · filtra entradas, saidas e triagens pelo inicio do dia local … |
 | `src/features/quality/components/__tests__/amostragemUtils.test.ts` | 6 | avaliarAmostragem · reprova no proprio numero de rejeite (Ac=0 / Re=1 com 1 defeito) · aprova quando os defeitos ficam no limite de aceite · marca limite entre aceite e rejeite (Ac=1 / Re=3 com 2 defeitos) … |
 | `src/features/receiving/components/__tests__/ResumoRevisaoConferencia.test.tsx` | 6 | ResumoRevisaoConferencia (U-139) · mostra zero de diferenca quando bate com o esperado · mostra o delta negativo da quantidade quando falta item · mostra o delta positivo com sinal explicito … |
 | `src/features/shipping/services/__tests__/shippingService.getRomaneios.test.ts` | 6 | shippingService.getRomaneios · limita a consulta a 500 romaneios · ignora o campo status do item (coluna inexistente em romaneio_itens) e usa pendente · usa o status do comprovante mais recente do item … |
 | `src/features/shipping/services/__tests__/shippingService.transicoes.test.ts` | 6 | shippingService — transicoes de status (V12) · recusa entregar de novo um romaneio ja entregue · recusa pular do cancelado para em transito · confirma a transicao permitida confirmado -> em_transito … |
+| `src/hooks/__tests__/useProdutividade.test.tsx` | 6 | useProdutividade · mantem as metricas por operador e nao perde quem nao tem gamificacao · faz 5 consultas no total, nao 3 por operador · agrega todas as paginas: a triagem 501 nao e perdida nem some do operador … |
 | `src/hooks/__tests__/useScrollRestoration.test.tsx` | 6 | useScrollRestoration · vai ao topo ao abrir uma tela nova (PUSH) · restaura a posição guardada no Voltar (POP) · assume o controle do scroll do navegador … |
 | `src/hooks/__tests__/useTriagemTimer.test.ts` | 6 | useTriagemTimer (F419) · conta o tempo real do relogio, nao o numero de ticks · nao atrasa quando a aba fica em segundo plano e o setInterval e estrangulado · desconta o tempo pausado … |
 | `src/lib/__tests__/flowTelemetry.test.ts` | 6 | flowTelemetry (U-166) · emite flow_start, flow_step e flow_finish como eventos · mede a duracao entre start e finish e guarda a amostra · devolve null quando o inicio nao foi registrado (recarregou no meio) … |
@@ -3604,7 +3667,6 @@ _nenhum item encontrado_
 | `src/hooks/__tests__/useIndexedDB.test.tsx` | 5 | useIndexedDB (F418) · fecha a conexao que realmente foi aberta ao desmontar · fecha a conexao quando o banco e trocado · grava, le e remove o registro … |
 | `src/hooks/__tests__/useNotificacaoPushAtiva.test.ts` | 5 | useNotificacaoPushAtiva · assume ativo quando ainda nao ha preferencia gravada · desliga quando o operador desmarcou o switch · acompanha o aviso de configuracao alterada sem recarregar a pagina … |
 | `src/hooks/__tests__/useNotificationOperations.test.ts` | 5 | useNotificationOperations — linha afetada no UPDATE de lida · markAsRead propaga erro quando notificacoes e alertas_historico afetam 0 linhas · markAsRead resolve sem cair no fallback quando notificacoes afeta 1 linha · markAsRead cai no fallback de alertas_historico e resolve quando esse afeta 1 linha … |
-| `src/hooks/__tests__/useProdutividade.test.tsx` | 5 | useProdutividade · mantem as metricas por operador e nao perde quem nao tem gamificacao · faz 5 consultas no total, nao 3 por operador · agrega todas as paginas: a triagem 501 nao e perdida nem some do operador … |
 | `src/hooks/__tests__/useSelecaoPersistida.test.tsx` | 5 | useSelecaoPersistida · começa vazia e grava na sessão · restaura a seleção gravada ao montar de novo · aceita atualização por função e limpa a chave quando esvazia … |
 | `src/hooks/__tests__/useTrocasDevolucoes.sucesso-falso.test.tsx` | 5 | useTrocasDevolucoes — sucesso falso em UPDATE de 0 linhas · atualizarStatus devolve false e avisa quando a RLS barra (0 linhas) · atualizarStatus devolve true e confirma quando a linha e gravada · atualizarStatus grava analisado_por quando o status sai de aberto … |
 | `src/hooks/useInventarioCiclico/__tests__/registrarContagem.test.ts` | 5 | registrarContagem — contagem fantasma (etapa 133) · busca o saldo real em estoque_posicao e cria a contagem quando a posicao nao tem linha no ciclo · propaga erro do select em vez de fabricar uma linha · explica o caso de dois lotes em vez de repassar o texto do PostgREST … |
@@ -3617,8 +3679,10 @@ _nenhum item encontrado_
 | `src/pages/__tests__/OndasRota.test.tsx` | 5 | Ondas — planejar e otimizar rota · planejar chama wave-planning e avisa quantas ondas nasceram · sem tarefa pendente avisa em vez de comemorar onda criada · otimizar rota abre o dialogo com a sequencia devolvida pela funcao … |
 | `src/pages/__tests__/ProdutosPapel.test.tsx` | 5 | ProdutosPage — acoes de escrita por papel · esconde  · mostra  · nao oferece  … |
 | `src/pages/admin/__tests__/AcessoIpPage.test.tsx` | 5 | AcessoIpPage · mostra o aviso de que a lista ainda não bloqueia o login · mostra erro com tentar novamente · lista os IPs cadastrados … |
+| `src/pages/auth/__tests__/ResetPassword.test.tsx` | 5 | ResetPassword · barra senha que nao cumpre as 5 regras · barra quando a confirmacao nao bate · aceita senha que cumpre as 5 regras e chama o Supabase … |
 | `src/pages/customers/__tests__/CustomerDetailPage.test.tsx` | 5 | CustomerDetailPage · mostra o cadastro do cliente buscado por id · lista os pedidos vinculados ao cliente · avisa quando o cliente não existe … |
 | `src/pages/warehouses/__tests__/WarehousesPage.test.tsx` | 5 | WarehousesPage — desativação (soft delete) · desativa com update ativo=false em vez de apagar a linha · bloqueia a desativação quando há posições ocupadas e não chama update · bloqueia a desativação quando há tarefas em aberto e pedidos em andamento … |
+| `src/plugins/__tests__/host.test.tsx` | 5 | Plugin host · monta caminho da rota dentro do prefixo de plugin · converte nav de plugin em item de sidebar com papel e icone · entrega evento de dominio ao handler do plugin ativo … |
 | `src/services/__tests__/authService.test.ts` | 5 | authService.getRole fail-closed · retorna null quando o banco falha (nao libera operador) · retorna null quando usuario nao tem role cadastrada · tenta de novo e devolve a role quando a 1a leitura falha por erro transitorio … |
 | `src/utils/__tests__/role.test.ts` | 5 | highestRole · escolhe a role de maior poder entre tenants · devolve null quando nao ha role · ignora valores desconhecidos … |
 | `supabase/functions/create-sales-order/contract.test.ts` | 5 | Contract: create-sales-order - valid payload · Contract: create-sales-order - empty items · Contract: create-sales-order - invalid customerId · Contract: create-sales-order - negative quantity … |
@@ -3636,12 +3700,14 @@ _nenhum item encontrado_
 | `src/components/common/__tests__/ProdutoSearchSelect.test.tsx` | 4 | ProdutoSearchSelect · busca no servidor, 50 por vez, em vez de carregar o catalogo inteiro · escolher devolve id e produto · termo digitado vira filtro por nome ou SKU, sem caracteres que quebram o filtro |
 | `src/components/common/__tests__/async-states.dom.test.tsx` | 4 | estados de tela (E-181) · erro e anunciado como alert e o botao repete a busca · erro sem onRetry nao mostra botao morto · vazio e carregamento sao anunciados (role=status) |
 | `src/components/common/__tests__/page-states-lote3.test.ts` | 4 | estados de tela nas paginas de estoque (E-181 lote 3) · %s trata erro com nova tentativa · %s nao recarrega a pagina inteira como retry · %s tem estado de carregamento e lista |
+| `src/components/gamificacao/__tests__/ConquistaNotificacoes.test.tsx` | 4 | useConquistaNotificacoes · avisa a conquista desbloqueada que ainda nao foi notificada · nao avisa de novo o que ja esta no localStorage · nao avisa nada com enabled false |
 | `src/components/integracoes/__tests__/CatalogoMestreCard.test.tsx` | 4 | CatalogoMestreCard · mostra o resumo da ultima execucao e o cursor guardado · avisa quando o catalogo nunca foi sincronizado · mostra o erro quando a leitura do estado falha |
 | `src/components/inventario/__tests__/AceitarContagemDialog.test.tsx` | 4 | AceitarContagemDialog · so confirma com justificativa de ao menos 5 caracteres · mantem aberto quando a acao falha · nao renderiza sem contagem |
 | `src/components/inventario/__tests__/CicloCard.test.tsx` | 4 | CicloCard · usa a meta configurada em vez do limite fixo de 98 · fica ambar ate 3 pontos abaixo da meta e vermelho abaixo disso · acompanha a meta quando ela muda |
 | `src/components/kpis-page/KPIMetasTable.test.tsx` | 4 | KPIMetasTable — exclusão com confirmação (E-156) · não exclui ao clicar na lixeira: pede confirmação primeiro · exclui somente depois de confirmar · cancelar fecha o diálogo sem excluir |
 | `src/components/layout/sidebar/__tests__/SidebarAccordionGroup.test.tsx` | 4 | SidebarAccordionGroup · anuncia o grupo fechado com aria-expanded=false · ao abrir, liga aria-expanded=true e aria-controls ao conteudo no DOM · abre ja expandido quando a rota atual esta no grupo |
 | `src/components/mobile/__tests__/viewport-mobile.test.ts` | 4 | viewport mobile (E-179) · nao usa vh/screen em altura de tela (so dvh) · o breakpoint mobile nao colide com o md do Tailwind (768px) · a casca do app usa min-h-dvh e mantem a navegacao mobile montada |
+| `src/components/movimentacao/__tests__/NovaMovimentacaoDialog.test.tsx` | 4 | NovaMovimentacaoDialog · nao registra quando o formulario esta vazio · registra a alocacao com produto, origem, destino, quantidade e descricao · nao exige origem em tipo que nao e remanejamento |
 | `src/components/navigation/__tests__/Stepper.keyboard.test.tsx` | 4 | Stepper por teclado · expõe cada passo como botão e marca o atual com aria-current · Tab alcança os passos e Enter/Espaço disparam onChange · sem onChange os passos ficam desabilitados (nada de clique morto) |
 | `src/components/notification/__tests__/notificationHelpers.test.ts` | 4 | getTipoSeveridade · nao trata falta de estoque como sucesso · mantem os tipos antigos e cai em info no desconhecido · mapSeveridade continua traduzindo a severidade do banco |
 | `src/components/produtos/__tests__/ProductGrid.test.tsx` | 4 | ProductGrid · should display skeletons when loading prop is true · should display product list when loading is false and products are provided · should display empty state when no products and not loading |
@@ -3697,6 +3763,7 @@ _nenhum item encontrado_
 | `src/components/__tests__/dialogos-enter.test.ts` | 3 | diálogos de criação: Enter envia e ação não é ambígua · %s tem form com onSubmit e submit explícito · %s não deixa botão sem type dentro do form |
 | `src/components/admin/__tests__/AuditoriaEnterpriseViewer.caminhos.test.ts` | 3 | AuditoriaEnterpriseViewer · cita ao menos 20 caminhos · %s existe no repositorio |
 | `src/components/auth/__tests__/rotas-admin-guard.test.ts` | 3 | contrato de acesso das rotas administrativas · o arquivo tem rotas admin/* para conferir · toda rota admin/* exige admin |
+| `src/components/charts/__tests__/TriagemCharts.recomendacao.test.tsx` | 3 | TriagemCharts — recomendação estratégica · deriva a recomendação das triagens reais e não de literais fixos · avisa quando não há triagem concluída no período |
 | `src/components/common/__tests__/PageViewTracker.test.tsx` | 3 | PageViewTracker · envia page_view na entrada e a cada troca de rota · nao quebra quando o GA4 nao esta configurado |
 | `src/components/common/__tests__/ProximoItemFila.test.tsx` | 3 | ProximoItemFila (U-137/U-138) · oferece o proximo item como acao principal e a lista como secundaria · com fila vazia mostra so o retorno a lista |
 | `src/components/forms/__tests__/MarkdownEditor.test.tsx` | 3 | MarkdownEditor.parseMarkdown · converte markdown básico em html permitido · remove script e atributos de evento mesmo antes da sanitiza??o |
@@ -3747,7 +3814,7 @@ _nenhum item encontrado_
 | `supabase/functions/create-shipment/create-shipment.test.ts` | 2 | CreateShipmentSchema validation - Valid inputs · CreateShipmentSchema validation - Invalid inputs |
 | `supabase/functions/inventory-reserve/inventory-reserve.test.ts` | 2 | InventoryReserveSchema validation - Valid inputs · InventoryReserveSchema validation - Invalid inputs |
 | `supabase/functions/nfe-import/nfe-import.test.ts` | 2 | NfeImportSchema validation - Valid inputs · NfeImportSchema validation - Invalid inputs |
-| `supabase/functions/tests/abc-analysis_test.ts` | 2 | abc-analysis: should require POST method · abc-analysis: should calculate with default period |
+| `supabase/functions/tests/xp_test.ts` | 2 | bonusPorTipo devolve a quantidade e a descricao do tipo pedido · todo tipo de bonus tem quantidade positiva e descricao |
 | `tests/e2e/export-reports.spec.ts` | 2 | Fluxo crítico: exportação de relatórios (admin) · rota /admin/auditoria existe e bloqueia perfil sem role admin |
 | `tests/e2e/wms-flow.spec.ts` | 2 | WMS: rota ${route.path} renderiza sem crash · WMS: fluxo picking → expedição (navegação sequencial) |
 | `tests/e2e/a11y-private.spec.ts` | 1 | a11y privada: ${route} sem violação critical/serious |
@@ -3781,6 +3848,8 @@ _nenhum item encontrado_
 | `invoke(` | `src/lib/edge/invoke.ts` |
 | `invoke(` | `src/pages/Automacoes.tsx` |
 | `invoke(` | `src/pages/admin/UsersPage.tsx` |
+| `notify` | `src/plugins/registry.ts` |
+| `invoke(` | `src/plugins/host/PluginContextProvider.tsx` |
 | `notify` | `src/utils/performance.ts` |
 | `.add("m"` | `supabase/functions/_shared/prometheus_test.ts` |
 | `.add("x"` | `supabase/functions/_shared/prometheus_test.ts` |
@@ -3843,6 +3912,7 @@ _nenhum item encontrado_
 | * Classifica a carteira por giro acumulado, o Pareto 80/15/5 da regra de dominio | `src/features/analytics/hooks/useCurvaABC.ts` |
 | Paginado e ordenado, nao `.limit(500)`: `giroTotal` abaixo e o denominador dos cortes 80/95 e | `src/features/analytics/hooks/useCurvaABC.ts` |
 | Um UPDATE por classe (no maximo 3), so para os produtos cuja classe mudou em relacao ao que | `src/features/analytics/hooks/useCurvaABC.ts` |
+| Paginado: `.limit(5000)` truncava em silêncio e a média saía de um subconjunto do período. | `src/features/analytics/pages/DemandForecastPage.tsx` |
 | F343: os graficos e o estoque parado vinham de paginas de dados (`.limit(2000)` sem | `src/features/dashboard/hooks/useDashboard.ts` |
 | ORDER BY e `.limit(50)`), entao divergiam do KPI por COUNT e "Itens Parados" saturava | `src/features/dashboard/hooks/useDashboard.ts` |
 | deve ser guardada a partir do peso e da rotatividade do item (F421). | `src/features/inventory/enderecamento.ts` |
@@ -3904,12 +3974,17 @@ _nenhum item encontrado_
 | $/, "Telefone aceita apenas números, espaços, ( ) + -"), | `src/lib/validations/cadastros.ts` |
 | [0-9A-Fa-f]{6}$/, "Cor deve estar no formato #RRGGBB"), | `src/lib/validations/cadastros.ts` |
 | A regra de alerta é da edge function `stock-alert` (e da configuração em | `src/pages/Automacoes.tsx` |
+| Push so depois de gesto do usuario: o hook pede permissao na montagem | `src/pages/Gamificacao.tsx` |
 | V056: a tela era somente leitura. Bloquear e quarentenar usam o enum | `src/pages/Lotes.tsx` |
 | (wmsRoutes.tsx:119-146): quem nao pode conferir vai para a lista, nao para "Acesso Negado". | `src/pages/Scanner.tsx` |
 | ").limit(500); | `src/pages/admin/UsersPage.tsx` |
 | permissao para ler `auth.sessions`. | `src/pages/admin/UsersPage.tsx` |
 | perdeu a permissao; o update ainda e validado pela RLS. | `src/pages/notifications/NotificationsPage.tsx` |
 | Validação real do local: o destino precisa conferir com o sugerido | `src/pages/putaway/PutawayPage.tsx` |
+| as entradas abaixo. O registry recusa permissao nao concedida e versao | `src/plugins/host/catalogo.ts` |
+| * Deliberadamente nao lanca: uma integracao de plugin quebrada nao pode | `src/plugins/host/eventos.ts` |
+| derrubar o fluxo de negocio que emitiu o evento. O registry ja isola cada | `src/plugins/host/eventos.ts` |
+| papeis que o usuario atual alcanca. Item de plugin passa pela mesma regra de | `src/plugins/host/permissaoDeRota.ts` |
 | * Status de negocio do lote. `esgotado` e derivado de `quantidade_atual = 0` | `src/services/batchService.ts` |
 | * Atribui até `limite` tarefas pendentes sem operador ao operador de menor carga | `src/services/distribuicaoTarefasService.ts` |
 | (a edge escolhe; as `limite` tarefas vão para o MESMO operador). | `src/services/distribuicaoTarefasService.ts` |
@@ -3917,6 +3992,7 @@ _nenhum item encontrado_
 | * Id do pedido quando o alerta foi gerado pela regra de pedido parado; senão `null`. */ | `src/services/pedidosParadosService.ts` |
 | * Gera props de acessibilidade para botões com apenas ícone | `src/utils/accessibility.ts` |
 | * Extrai apenas os produtos do XML para importação rápida | `src/utils/parseNFXML.ts` |
+| unica parte da funcao com regra de negocio e ficava inline. A funcao escolhe | `supabase/functions/_shared/abc.ts` |
 | Sem linha em alertas_config a regra continua valendo (comportamento historico); a | `supabase/functions/_shared/alertas.ts` |
 | ter `estoque_minimo` configurado. Antes nao gerava alerta nenhum: a regra exigia | `supabase/functions/_shared/alertas.ts` |
 | `minimo > 0`, e `out_of_stock` ficava so como metrica da resposta da funcao. | `supabase/functions/_shared/alertas.ts` |
@@ -3966,6 +4042,20 @@ _nenhum item encontrado_
 | * REGRA DESTA CAMADA: o caminho sem segredo configurado RECUSA. `exigirSegredo` lança, e o | `supabase/functions/_shared/webhooks.ts` |
 | secrets set X=""` não deve virar "autenticação desligada". | `supabase/functions/_shared/webhooks.ts` |
 | que impede replay — reenviar a requisição antiga mantém o timestamp antigo, que expira. */ | `supabase/functions/_shared/webhooks.ts` |
+| - header ausente = versao mais ANTIGA ativa, nunca a mais nova (cliente velho nao pode | `supabase/functions/_shared/contracts/registry.ts` |
+| validacao de corpo: 422 e "o corpo nao casa com o schema", 400 aqui e "nao existe o contrato | `supabase/functions/_shared/contracts/registry.ts` |
+| a declaracao violar a politica do ADR 0003. Cada regra abaixo existe porque sua ausencia e um | `supabase/functions/_shared/contracts/registry.ts` |
+| depreciacao so quando a versao esta depreciada, para o emissor descobrir o prazo sem ler doc. | `supabase/functions/_shared/contracts/registry.ts` |
+| definido dentro de um `_test.ts` nao pode cair na varredura de politica. | `supabase/functions/_shared/contracts/registry.ts` |
+| nao tem prazo e o emissor antigo quebra sem aviso (ou ja quebrou); | `supabase/functions/_shared/contracts/registry_policy_test.ts` |
+| 2. o default de um contrato nao pode ser a versao mais nova enquanto houver versao ativa mais | `supabase/functions/_shared/contracts/registry_policy_test.ts` |
+| 3. a canonica nao pode estar depreciada e toda versao nao canonica tem de ter `upcast`. | `supabase/functions/_shared/contracts/registry_policy_test.ts` |
+| Regra 2, na forma correta: o default e a mais antiga ATIVA. Contrato de versao unica tem | `supabase/functions/_shared/contracts/registry_policy_test.ts` |
+| regra pega o caso, inclusive se alguem trocar o calculo do default amanha. | `supabase/functions/_shared/contracts/registry_policy_test.ts` |
+| Sem depreciacao, nenhum dos tres headers de prazo aparece. | `supabase/functions/_shared/contracts/registry_test.ts` |
+| Injetar header nao pode mexer no corpo nem no status. | `supabase/functions/_shared/contracts/registry_test.ts` |
+| 400 e proposital e diferente do 422 de validacao de corpo: o corpo nem foi lido. | `supabase/functions/_shared/contracts/registry_test.ts` |
+| Stripe reenviaria por dias um evento que a gente so quer ignorar. A validacao de formato fica | `supabase/functions/_shared/contracts/webhooks/stripe-webhook.v1.ts` |
 | x/fn?limite=5"), Filtro); | `supabase/functions/_shared/testing/consulta_test.ts` |
 | x/fn?limite=0&status=xyz"), Filtro); | `supabase/functions/_shared/testing/consulta_test.ts` |
 | * O adaptador deve converter o retorno legado no envelope 422 do E-013, sem | `supabase/functions/_shared/testing/validate_compat_test.ts` |
@@ -3977,6 +4067,10 @@ _nenhum item encontrado_
 | Mínimo de lotes para gerar alerta | `supabase/functions/alerta-divergencia-fornecedor/index.ts` |
 | Vivem aqui, e não numa função própria, porque o projeto está no limite de funções do plano. | `supabase/functions/backup-database/index.ts` |
 | ").limit(50000); | `supabase/functions/backup-database/index.ts` |
+| * Ate 12/12/2026 esta rota montava um "codigo de barras" com banco fixo (237), fator de vencimento | `supabase/functions/boleto-generate/index.ts` |
+| * Regra: emissao de boleto exige convenio bancario (API do banco ou gateway). Sem isso, a rota diz | `supabase/functions/boleto-generate/index.ts` |
+| Prazo por tabela fixa: `Math.random()` fazia a mesma cotacao mudar de prazo a cada | `supabase/functions/carrier-quote-jadlog/index.ts` |
+| chamada. Sem API da Jadlog nao ha prazo real -- a resposta declara `mode: "simulated"`. | `supabase/functions/carrier-quote-jadlog/index.ts` |
 | isso o `.limit(2)`/recusa de ambiguidade abaixo continuam necessarios mesmo com RLS na escrita. | `supabase/functions/carrier-track/index.ts` |
 | UNIQUE, entao no maximo 1 linha casa. | `supabase/functions/carrier-webhooks/index.ts` |
 | por aqui) ou erro de rede nao pode fazer a transportadora reenviar o evento inteiro. | `supabase/functions/carrier-webhooks/index.ts` |
@@ -4001,6 +4095,7 @@ _nenhum item encontrado_
 | best-effort: log nao pode quebrar a integracao */ } | `supabase/functions/integration-sap/index.ts` |
 | best-effort: log nao pode quebrar a integracao */ } | `supabase/functions/integration-totvs/index.ts` |
 | "modo":"incremental"\|"completo","limite":5000} | `supabase/functions/mestres-sync/index.ts` |
+| * Cancelamento de NF-e exige transmissao a SEFAZ com certificado A1 — nada disso existe aqui, e antes a rota apenas ecoava o payload com `success: true`. | `supabase/functions/nfe-cancel/index.ts` |
 | `validation.data` é tipado pelo genérico de `validateInput`, que não infere o | `supabase/functions/nfe-import/index.ts` |
 | service_role (ignora RLS), então sessão de operador não pode redistribuir as | `supabase/functions/picking-assign/index.ts` |
 | numa função própria porque o projeto está no limite de funções do plano. `operadores` = | `supabase/functions/picking-assign/index.ts` |

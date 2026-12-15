@@ -5,6 +5,13 @@ import { HelmetProvider } from "react-helmet-async";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AutomacoesPage from "@/pages/admin/AutomacoesPage";
 
+const { toastError, toastSuccess } = vi.hoisted(() => ({
+  toastError: vi.fn(),
+  toastSuccess: vi.fn(),
+}));
+
+vi.mock("sonner", () => ({ toast: { success: toastSuccess, error: toastError } }));
+
 const updateMock = vi.fn();
 
 const logs = [
@@ -97,7 +104,11 @@ const tabela = (nome: string) => {
   chain.eq = vi.fn(() => chain);
   chain.limit = vi.fn(() => Promise.resolve(resultado));
   chain.update = updateMock.mockImplementation(() => ({
-    eq: vi.fn(() => Promise.resolve({ data: null, error: null })),
+    // `.select("id")` no fim do update: devolver a linha e obrigatorio desde a etapa 285
+    // (`exigirLinhaAfetada`), senao a tela reporta "sem permissao" em todo update.
+    eq: vi.fn(() => ({
+      select: vi.fn(() => Promise.resolve({ data: [{ id: "sugestao-1" }], error: null })),
+    })),
   }));
   return chain;
 };
@@ -123,6 +134,8 @@ const renderPagina = () => {
 describe("AutomacoesPage", () => {
   beforeEach(() => {
     updateMock.mockClear();
+    toastError.mockClear();
+    toastSuccess.mockClear();
   });
 
   it("mostra os totais de execucoes, falhas e sugestoes pendentes", async () => {
@@ -159,5 +172,28 @@ describe("AutomacoesPage", () => {
     await waitFor(() =>
       expect(updateMock).toHaveBeenCalledWith(expect.objectContaining({ status: "approved" }))
     );
+    await waitFor(() => expect(toastSuccess).toHaveBeenCalled());
+  });
+
+  // Etapa 285: RLS bloqueando o UPDATE nao gera erro no PostgREST (0 linhas, "sucesso").
+  // Sem a checagem a tela mostrava "Sugestao de reposicao atualizada" sem ter alterado nada.
+  it("avisa quando a aprovacao nao altera nenhuma linha", async () => {
+    const usuario = userEvent.setup();
+    updateMock.mockImplementationOnce(() => ({
+      eq: vi.fn(() => ({
+        select: vi.fn(() => Promise.resolve({ data: [], error: null })),
+      })),
+    }));
+    renderPagina();
+
+    await waitFor(() => expect(screen.getAllByText("Fone Bluetooth").length).toBeGreaterThan(0));
+    await usuario.click(screen.getAllByRole("button", { name: "Aprovar" })[0]);
+
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith(
+        expect.stringContaining("Sem permissão para alterar a sugestão de reposição")
+      )
+    );
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 });

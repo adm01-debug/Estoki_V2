@@ -7,10 +7,15 @@ import type { PostgrestError } from "@supabase/supabase-js";
  */
 export function exigirLinhaAfetada(
   resultado: { data: unknown[] | null; error: PostgrestError | null },
-  acao: string
+  acao: string,
+  esperadas?: number
 ): void {
   if (resultado.error) throw resultado.error;
-  if (!resultado.data || resultado.data.length === 0) {
+  const afetadas = resultado.data?.length ?? 0;
+  if (afetadas === 0) {
     throw new Error(`Sem permissão para ${acao}, ou o registro não existe mais.`);
+  }
+  if (esperadas !== undefined && afetadas !== esperadas) {
+    throw new Error(`Só ${afetadas} de ${esperadas} registro(s) foram afetados em ${acao}.`);
   }
 }

@@ -10,6 +10,7 @@ import { loginSchema } from "@/components/auth/authSchema";
 import { BrandingContent } from "@/components/auth/BrandingContent";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { exigeSegundoFator } from "@/lib/exigeSegundoFator";
+import { destinoPosLogin } from "@/lib/redirectPosLogin";
 
 const AuthPage = () => {
   const navigate = useNavigate();
@@ -24,9 +25,7 @@ const AuthPage = () => {
 
   useEffect(() => {
     if (!loading && user) {
-      const params = new URLSearchParams(window.location.search);
-      const redirectTo = params.get("redirectTo") || "/";
-      navigate(redirectTo, { replace: true });
+      navigate(destinoPosLogin(window.location.search), { replace: true });
     }
   }, [user, loading, navigate]);
 
@@ -52,12 +51,15 @@ const AuthPage = () => {
       toast({ title: "Erro no login", description: msg, variant: "destructive" });
     } else {
       if (await exigeSegundoFator()) {
-        navigate("/2fa", { replace: true });
+        navigate("/2fa", {
+          replace: true,
+          state: { returnTo: destinoPosLogin(window.location.search) },
+        });
         setIsSubmitting(false);
         return;
       }
       toast({ title: "Login realizado!", description: "Bem-vindo ao sistema" });
-      navigate("/", { replace: true });
+      navigate(destinoPosLogin(window.location.search), { replace: true });
     }
     setIsSubmitting(false);
   };
@@ -72,7 +74,7 @@ const AuthPage = () => {
         toast({ title: "Erro", description: "Falha ao entrar com Google", variant: "destructive" });
       }
       if (result.redirected) return;
-      navigate("/", { replace: true });
+      navigate(destinoPosLogin(window.location.search), { replace: true });
     } catch {
       toast({ title: "Erro", description: "Falha ao entrar com Google", variant: "destructive" });
     } finally {

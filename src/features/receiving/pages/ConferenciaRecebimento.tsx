@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Check,
@@ -81,25 +81,47 @@ export default function ConferenciaRecebimento() {
 
   const quantidadeEsperada = recebimento?.quantidade_pedida || recebimento?.quantidade_inicial || 0;
 
+  // E-128: um lote só carrega volumes uma vez — refetch da lista não pode zerar a contagem.
+  const volumesCarregadosDe = useRef<string | null>(null);
   useEffect(() => {
-    if (recebimento && quantidadeEsperada > 0) {
-      const numVolumes = Math.max(1, Math.ceil(quantidadeEsperada / 100));
-      const qtdPorVolume = Math.ceil(quantidadeEsperada / numVolumes);
-
-      const newVolumes: VolumeData[] = Array.from({ length: numVolumes }, (_, i) => ({
-        id: i + 1,
-        numero: String(i + 1).padStart(2, "0"),
-        qtdEsperada:
-          i === numVolumes - 1
-            ? quantidadeEsperada - qtdPorVolume * (numVolumes - 1)
-            : qtdPorVolume,
+    if (!recebimento) return;
+    if (volumesCarregadosDe.current === recebimento.id) return;
+    volumesCarregadosDe.current = recebimento.id;
+    // E-128: a quantidade de volumes é uma informação física (NF-e/romaneio/contagem do
+    // operador), não uma divisão da quantidade esperada por 100. Se o lote já guardou os
+    // volumes conferidos, retoma deles; senão começa com um volume sem esperado declarado.
+    const guardados = (recebimento as { volumes_conferencia?: unknown }).volumes_conferencia;
+    if (Array.isArray(guardados) && guardados.length > 0) {
+      setVolumes(guardados as VolumeData[]);
+      return;
+    }
+    setVolumes([
+      {
+        id: 1,
+        numero: "01",
+        qtdEsperada: null,
         qtdContada: null,
         conferido: false,
-      }));
+      },
+    ]);
+  }, [recebimento]);
 
-      setVolumes(newVolumes);
-    }
-  }, [recebimento, quantidadeEsperada]);
+  // E-128: quem declara o número de volumes é o operador (o que chegou de fato). Aumentar a
+  // lista preserva os volumes já contados; diminuir descarta os que sobraram.
+  const handleNumeroVolumes = (novoTotal: number) => {
+    setHasChanges(true);
+    setVolumes((prev) => {
+      const total = Math.min(200, Math.max(1, Math.trunc(novoTotal) || 1));
+      return Array.from({ length: total }, (_, i) => {
+        const existente = prev[i];
+        const id = i + 1;
+        const numero = String(id).padStart(2, "0");
+        return existente
+          ? { ...existente, id, numero }
+          : { id, numero, qtdEsperada: null, qtdContada: null, conferido: false };
+      });
+    });
+  };
 
   const handleVolumeChange = (volumeId: number, qtdContada: number) => {
     setHasChanges(true);
@@ -151,15 +173,18 @@ export default function ConferenciaRecebimento() {
     const volume = volumesAtualizados.find((v) => v.id === volumeId);
     if (!id) return;
 
-    const { error: erroVolumes } = await supabase
+    const resultadoVolumes = await supabase
       .from("lotes")
       // Coluna criada na migration F724; o tipo gerado do banco so a conhece depois de aplicada.
       .update({ volumes_conferencia: volumesAtualizados } as never)
-      .eq("id", id);
-    if (erroVolumes) {
+      .eq("id", id)
+      .select("id");
+    try {
+      exigirLinhaAfetada(resultadoVolumes, "gravar o handoff do volume");
+    } catch (erro) {
       toast({
         title: "Handoff não gravado",
-        description: erroVolumes.message,
+        description: erro instanceof Error ? erro.message : "Erro ao gravar o handoff",
         variant: "destructive",
       });
       return;
@@ -346,6 +371,11 @@ export default function ConferenciaRecebimento() {
         } as never)
         .eq("id", id)
         .eq("version", recebimento.version)
+        // Guarda de TRANSICAO (etapa 058), alem do lock de versao: lote ja conferido, bloqueado
+        // ou descartado nao volta para conferido/divergencia. O `.in` faz o UPDATE afetar 0
+        // linhas nesse caso, e `exigirLinhaAfetada` transforma isso em erro na tela em vez de
+        // reescrever silenciosamente um lote fechado.
+        .in("status", ["recebido", "em_conferencia"])
         .select("id");
 
       exigirLinhaAfetada(resultadoLote, "salvar a conferencia");
@@ -358,7 +388,7 @@ export default function ConferenciaRecebimento() {
           (v) => v.integridade === "avaiado" || v.integridade === "critico"
         );
         const volumesComFalta = volumes.filter(
-          (v) => v.conferido && v.qtdEsperada > (v.qtdContada ?? 0)
+          (v) => v.conferido && v.qtdEsperada !== null && v.qtdEsperada > (v.qtdContada ?? 0)
         );
         const descricaoEvento = [
           `Conferencia: ${quantidadeConferida}/${quantidadeEsperada} un`,
@@ -762,6 +792,7 @@ export default function ConferenciaRecebimento() {
           observacoes={observacoes}
           setObservacoes={setObservacoes}
           quantidadeEsperada={quantidadeEsperada}
+          onNumeroVolumesChange={handleNumeroVolumes}
           handleVolumeChange={handleVolumeChange}
           handleVolumeConfirm={handleVolumeConfirm}
           handleVolumeIntegrityChange={handleVolumeIntegrityChange}

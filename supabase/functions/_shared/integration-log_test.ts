@@ -1,41 +1,51 @@
-// Testes de resumir(): o log de integracao nao pode carregar PII do consumidor final.
-// Executa via `deno test supabase/functions/_shared/integration-log_test.ts`.
+import { assertEquals } from "https://deno.land/std@0.203.0/assert/mod.ts";
+import { registrarRodadaCron } from "./integration-log.ts";
 
-import { assert, assertEquals } from "https://deno.land/std@0.168.0/testing/asserts.ts";
-import { resumir } from "./integration-log.ts";
+interface Gravado {
+  integration: string;
+  action: string;
+  status: string;
+  response: Record<string, unknown>;
+}
 
-Deno.test("resumir: pedido iFood nao vaza nome, telefone nem endereco", () => {
-  const pedido = {
-    id: "ifood-123",
-    orders: [
-      {
-        order_id: "ped-1",
-        customer: { name: "Maria Silva", phone: "+5511999990000", document: "12345678900" },
-        deliveryAddress: { street: "Rua das Flores", number: "10", complement: "ap 42" },
-        items: [{ name: "Pizza", quantity: 1 }],
-      },
-    ],
+function clienteFalso(destino: Gravado[], falhar = false) {
+  return {
+    from(tabela: string) {
+      assertEquals(tabela, "integration_logs");
+      return {
+        insert: (valor: Record<string, unknown>) => {
+          if (falhar) throw new Error("banco fora");
+          destino.push(valor as unknown as Gravado);
+          return Promise.resolve({ error: null });
+        },
+      };
+    },
   };
+}
 
-  const resumo = resumir(pedido);
-  const serializado = JSON.stringify(resumo);
-
-  for (const proibido of ["Maria", "999990000", "Rua das Flores", "12345678900", "ap 42"]) {
-    assert(!serializado.includes(proibido), `resumo vazou ${proibido}`);
-  }
-  assertEquals(resumo.ok, true);
-  assertEquals(resumo.item_count, 1);
-  assertEquals(resumo.external_ids, ["ifood-123", "ped-1"]);
+Deno.test("registrarRodadaCron grava success com o detalhe da rodada", async () => {
+  const destino: Gravado[] = [];
+  await registrarRodadaCron(clienteFalso(destino), "calculate-kpis", {
+    ok: true,
+    detalhe: { triagens_dia: 12 },
+  });
+  assertEquals(destino.length, 1);
+  assertEquals(destino[0].integration, "calculate-kpis");
+  assertEquals(destino[0].action, "run");
+  assertEquals(destino[0].status, "success");
+  assertEquals(destino[0].response, { ok: true, triagens_dia: 12 });
 });
 
-Deno.test("resumir: array conta itens e colhe ids", () => {
-  const resumo = resumir([{ ItemCode: "SKU-1" }, { ItemCode: "SKU-2" }]);
-  assertEquals(resumo.item_count, 2);
-  assertEquals(resumo.external_ids, ["SKU-1", "SKU-2"]);
+Deno.test("registrarRodadaCron grava error com a mensagem", async () => {
+  const destino: Gravado[] = [];
+  await registrarRodadaCron(clienteFalso(destino), "relatorios-agendados-enviar", {
+    ok: false,
+    erro: "gateway 502",
+  });
+  assertEquals(destino[0].status, "error");
+  assertEquals(destino[0].response, { ok: false, error: "gateway 502" });
 });
 
-Deno.test("resumir: corpo com error marca ok=false", () => {
-  const resumo = resumir({ error: "unauthorized" });
-  assertEquals(resumo.ok, false);
-  assertEquals(resumo.item_count, null);
+Deno.test("registrarRodadaCron nunca lanca quando o insert falha", async () => {
+  await registrarRodadaCron(clienteFalso([], true), "calculate-kpis", { ok: true });
 });

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import type {
   Romaneio,
   RomaneioInput,
@@ -50,6 +51,85 @@ function contarItensConcluidos(comprovantes: ComprovanteResumo[]): number {
   ).size;
 }
 
+/**
+ * E-149: `romaneio_itens` nao tem coluna de status — um item so esta resolvido
+ * quando existe comprovante de entrega concluido para ele.
+ */
+async function resolverItens(romaneioId: string): Promise<{
+  total: number;
+  concluidos: number;
+  todosEntregues: boolean;
+}> {
+  const { data: itens, error: itensError } = await supabase
+    .from("romaneio_itens")
+    .select("id")
+    .eq("romaneio_id", romaneioId);
+
+  if (itensError) {
+    logger.error("Erro ao buscar itens do romaneio", itensError, { romaneioId });
+    throw itensError;
+  }
+
+  const { data: comprovantes, error: comprovantesError } = await supabase
+    .from("comprovantes_entrega")
+    .select("romaneio_item_id, status")
+    .eq("romaneio_id", romaneioId);
+
+  if (comprovantesError) {
+    logger.error("Erro ao buscar comprovantes do romaneio", comprovantesError, { romaneioId });
+    throw comprovantesError;
+  }
+
+  const total = itens?.length ?? 0;
+  const linhas = (comprovantes || []) as ComprovanteResumo[];
+  const concluidos = contarItensConcluidos(linhas);
+  const todosEntregues =
+    total > 0 &&
+    concluidos === total &&
+    linhas.every((c) => c.romaneio_item_id && c.status === "entregue");
+
+  return { total, concluidos, todosEntregues };
+}
+
+/**
+ * E-149: nenhuma tela fecha o romaneio — o ultimo item entregue precisa levar o
+ * romaneio a "entregue"/"parcial", senao o status final e inalcancavel.
+ */
+async function fecharRomaneioSeCompleto(romaneioId: string): Promise<void> {
+  try {
+    const { data: atual, error } = await supabase
+      .from("romaneios")
+      .select("status")
+      .eq("id", romaneioId)
+      .single();
+
+    if (error || !atual) {
+      logger.error("Erro ao ler romaneio para fechamento automatico", error, { romaneioId });
+      return;
+    }
+    if (atual.status !== "confirmado" && atual.status !== "em_transito") return;
+
+    const { total, concluidos, todosEntregues } = await resolverItens(romaneioId);
+    if (total === 0 || concluidos < total) return;
+
+    const alvo: StatusRomaneio = todosEntregues ? "entregue" : "parcial";
+    if (!canTransition("romaneio", atual.status, alvo)) return;
+
+    const { error: updateError } = await supabase
+      .from("romaneios")
+      .update({ status: alvo, data_retorno: new Date().toISOString() })
+      .eq("id", romaneioId)
+      .eq("status", atual.status);
+
+    if (updateError) {
+      logger.error("Erro ao fechar romaneio automaticamente", updateError, { romaneioId, alvo });
+    }
+  } catch (err) {
+    // a entrega ja foi gravada; falhar aqui nao pode derrubar o registro
+    logger.error("Erro ao avaliar fechamento automatico do romaneio", err, { romaneioId });
+  }
+}
+
 async function sincronizarEntregasRealizadas(romaneioId: string): Promise<void> {
   const { data, error } = await supabase
     .from("comprovantes_entrega")
@@ -63,14 +143,29 @@ async function sincronizarEntregasRealizadas(romaneioId: string): Promise<void> 
 
   const concluidos = contarItensConcluidos((data || []) as ComprovanteResumo[]);
 
-  const { error: updateError } = await supabase
+  const resultado = await supabase
     .from("romaneios")
     .update({ entregas_realizadas: concluidos })
-    .eq("id", romaneioId);
+    .eq("id", romaneioId)
+    .select("id");
 
-  if (updateError) {
-    logger.error("Erro ao atualizar entregas realizadas", updateError, { romaneioId, concluidos });
+  if (resultado.error) {
+    logger.error("Erro ao atualizar entregas realizadas", resultado.error, {
+      romaneioId,
+      concluidos,
+    });
+    return;
   }
+
+  // Romaneio sumiu entre a leitura e o recálculo: a contagem ficaria presa no valor antigo.
+  if (!resultado.data?.length) {
+    logger.error("Romaneio nao encontrado ao sincronizar entregas realizadas", undefined, {
+      romaneioId,
+      concluidos,
+    });
+  }
+
+  await fecharRomaneioSeCompleto(romaneioId);
 }
 
 export const shippingService = {
@@ -255,7 +350,7 @@ export const shippingService = {
   async atualizarStatus(id: string, status: StatusRomaneio): Promise<void> {
     const { data: atual, error: fetchError } = await supabase
       .from("romaneios")
-      .select("status")
+      .select("status, version")
       .eq("id", id)
       .single();
 
@@ -264,7 +359,7 @@ export const shippingService = {
       throw fetchError;
     }
     if (!atual) {
-      throw new Error("Romaneio n?o encontrado");
+      throw new Error("Romaneio não encontrado");
     }
     if (!canTransition("romaneio", atual.status, status)) {
       const permitidos = getNextStatuses("romaneio", atual.status);
@@ -273,6 +368,16 @@ export const shippingService = {
           ? `Romaneio com status "${atual.status}" não pode ir para "${status}". Permitido: ${permitidos.join(", ")}`
           : `Romaneio com status "${atual.status}" não aceita mais mudança de status`
       );
+    }
+
+    if (status === "entregue") {
+      const { total, concluidos } = await resolverItens(id);
+      if (total > 0 && concluidos < total) {
+        throw new Error(
+          `${total - concluidos} de ${total} itens ainda estão sem entrega registrada. ` +
+            `Registre a entrega de cada item ou finalize como "parcial".`
+        );
+      }
     }
 
     const updates: TablesUpdate<"romaneios"> = { status };
@@ -286,15 +391,16 @@ export const shippingService = {
       .from("romaneios")
       .update(updates)
       .eq("id", id)
-      .select("id")
-      .single();
+      // lock otimista: trg_romaneios_version incrementa `version` a cada update
+      .eq("version", atual.version)
+      .select("id");
 
     if (error) {
       logger.error("Erro ao atualizar status do romaneio", error, { id, status });
       throw error;
     }
-    if (!data) {
-      throw new Error("Romaneio não encontrado ou sem permissão para atualizar o status");
+    if (!data || data.length === 0) {
+      throw new Error("Romaneio alterado por outro usuário; recarregue a lista e tente de novo");
     }
 
     // Etapa 162: ao despachar, baixar estoque via move_stock para cada item com lote_id
@@ -434,18 +540,29 @@ export const shippingService = {
       observacoes: dados?.observacoes,
     };
 
-    const { error: comprovanteError } = comprovanteExistente
-      ? await supabase
-          .from("comprovantes_entrega")
-          .update(payload)
-          .eq("id", comprovanteExistente.id)
-      : await supabase
-          .from("comprovantes_entrega")
-          .insert({ romaneio_id: romaneioId, romaneio_item_id: itemId, ...payload });
+    if (comprovanteExistente) {
+      const resultado = await supabase
+        .from("comprovantes_entrega")
+        .update(payload)
+        .eq("id", comprovanteExistente.id)
+        .select("id");
 
-    if (comprovanteError) {
-      logger.error("Erro ao registrar comprovante de entrega", comprovanteError);
-      throw comprovanteError;
+      if (resultado.error) {
+        logger.error("Erro ao registrar comprovante de entrega", resultado.error);
+        throw resultado.error;
+      }
+      // Comprovante apagado entre a leitura e a gravação: sem esta guarda a entrega
+      // era dada como registrada e o romaneio ficava sem comprovante.
+      exigirLinhaAfetada(resultado, "registrar o comprovante de entrega");
+    } else {
+      const { error: comprovanteError } = await supabase
+        .from("comprovantes_entrega")
+        .insert({ romaneio_id: romaneioId, romaneio_item_id: itemId, ...payload });
+
+      if (comprovanteError) {
+        logger.error("Erro ao registrar comprovante de entrega", comprovanteError);
+        throw comprovanteError;
+      }
     }
 
     await sincronizarEntregasRealizadas(romaneioId);
@@ -492,14 +609,21 @@ export const shippingService = {
       throw error;
     }
 
-    await supabase
+    const resultadoTotais = await supabase
       .from("romaneios")
       .update({
         total_entregas: (rom.total_entregas ?? 0) + 1,
         total_volumes: (rom.total_volumes ?? 0) + (item.quantidade || 0),
         total_peso_kg: parseFloat(((rom.total_peso_kg ?? 0) + (item.peso_kg || 0)).toFixed(3)),
       })
-      .eq("id", romaneioId);
+      .eq("id", romaneioId)
+      .select("id");
+
+    if (resultadoTotais.error) {
+      logger.error("Erro ao atualizar totais do romaneio", resultadoTotais.error, { romaneioId });
+      throw resultadoTotais.error;
+    }
+    exigirLinhaAfetada(resultadoTotais, "atualizar os totais do romaneio");
 
     return data as RomaneioItemRow;
   },
@@ -521,19 +645,24 @@ export const shippingService = {
       .eq("id", itemId)
       .single();
 
-    const { error } = await supabase
+    const resultadoRemocao = await supabase
       .from("romaneio_itens")
       .delete()
       .eq("id", itemId)
-      .eq("romaneio_id", romaneioId);
+      .eq("romaneio_id", romaneioId)
+      .select("id");
 
-    if (error) {
-      logger.error("Erro ao remover item do romaneio", error, { romaneioId, itemId });
-      throw error;
+    if (resultadoRemocao.error) {
+      logger.error("Erro ao remover item do romaneio", resultadoRemocao.error, {
+        romaneioId,
+        itemId,
+      });
+      throw resultadoRemocao.error;
     }
+    exigirLinhaAfetada(resultadoRemocao, "remover o item do romaneio");
 
     if (itemRow) {
-      await supabase
+      const resultadoTotais = await supabase
         .from("romaneios")
         .update({
           total_entregas: Math.max(0, (rom.total_entregas ?? 0) - 1),
@@ -542,7 +671,16 @@ export const shippingService = {
             Math.max(0, (rom.total_peso_kg ?? 0) - (itemRow.peso_kg || 0)).toFixed(3)
           ),
         })
-        .eq("id", romaneioId);
+        .eq("id", romaneioId)
+        .select("id");
+
+      if (resultadoTotais.error) {
+        logger.error("Erro ao recalcular totais apos remover item", resultadoTotais.error, {
+          romaneioId,
+        });
+        throw resultadoTotais.error;
+      }
+      exigirLinhaAfetada(resultadoTotais, "recalcular os totais do romaneio");
     }
   },
 };

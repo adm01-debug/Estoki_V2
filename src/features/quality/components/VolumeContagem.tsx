@@ -19,7 +19,8 @@ import { cn } from "@/lib/utils";
 export interface VolumeData {
   id: number;
   numero: string;
-  qtdEsperada: number;
+  /** E-128: só existe quando a origem declarou quanto cada volume traz; `null` = não informado. */
+  qtdEsperada: number | null;
   qtdContada: number | null;
   conferido: boolean;
   integridade?: "ok" | "avaiado" | "critico";
@@ -69,8 +70,9 @@ export function VolumeContagem({
         bg: "bg-destructive/10",
         icon: <AlertCircle className="h-4 w-4 text-destructive" />,
       };
-    const diff = (volume.qtdContada || 0) - volume.qtdEsperada;
-    if (volume.integridade === "avaiado" || diff !== 0)
+    // E-128: sem quantidade esperada declarada não há delta — nada de comparar com zero.
+    const diff = volume.qtdEsperada === null ? null : (volume.qtdContada || 0) - volume.qtdEsperada;
+    if (volume.integridade === "avaiado" || (diff !== null && diff !== 0))
       return {
         color: "border-warning",
         bg: "bg-warning/10",
@@ -230,7 +232,8 @@ export function VolumeContagem({
                       )}
                     </div>
                     <div className="text-[11px] font-medium tracking-tight text-muted-foreground uppercase">
-                      Esperado: {volume.qtdEsperada} un
+                      Esperado:{" "}
+                      {volume.qtdEsperada === null ? "não informado" : `${volume.qtdEsperada} un`}
                     </div>
                   </div>
                 </div>

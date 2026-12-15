@@ -92,7 +92,7 @@ export default function PickingPage() {
     skipTask,
     isUpdating,
     isExcecao,
-  } = usePicking();
+  } = usePicking({ enableRealtime: true });
   const [scannedCode, setScannedCode] = useState("");
   const [confirmQty, setConfirmQty] = useState<number | "">("");
   const [searchTerm, setSearchTerm] = useState("");
@@ -514,7 +514,7 @@ export default function PickingPage() {
                         <div className="flex items-center gap-2">
                           <Badge
                             className={
-                              task.prioridade === "urgente"
+                              task.prioridade === "urgente" || task.prioridade === "critica"
                                 ? "bg-destructive"
                                 : task.prioridade === "alta"
                                   ? "bg-warning"

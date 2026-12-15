@@ -14,27 +14,11 @@ import {
 import { useMovimentacoes } from "@/hooks/useMovimentacoes";
 import { Search, History, Loader2, Filter } from "lucide-react";
 import { tipoLabels } from "@/components/rastreabilidade/constants";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import { Badge as UIContextBadge } from "@/components/ui/badge";
-import {
-  Clock,
-  CheckCircle2,
-  AlertTriangle,
-  ClipboardList,
-  Timer,
-  ArrowRight,
-  Package,
-  PenTool,
-  Truck,
-  Boxes,
-  Wrench,
-  History as HistoryIcon,
-} from "lucide-react";
 import { MovimentacaoCard } from "@/components/rastreabilidade/MovimentacaoCard";
 import { BuscaProdutoTab } from "@/components/rastreabilidade/BuscaProdutoTab";
 import { ErrorState } from "@/components/common/AsyncStates";
+import { RastreabilidadeKPIs } from "@/components/rastreabilidade/RastreabilidadeKPIs";
+import { FluxoOperacionalPainel } from "@/components/rastreabilidade/FluxoOperacionalPainel";
 
 export default function RastreabilidadePage() {
   const { movimentacoes, loading, error, refetch, getMovimentacoesPorProduto } = useMovimentacoes();
@@ -110,101 +94,9 @@ export default function RastreabilidadePage() {
             <p className="text-sm text-muted-foreground">Histórico completo de movimentações</p>
           </div>
 
-          {/* Dashboard de Fluxo Promo Brindes */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
-            {/* Resumo de Progresso */}
-            <Card className="lg:col-span-3">
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-sm font-bold tracking-wider uppercase">
-                  <Timer className="h-4 w-4 text-primary" />
-                  Timeline Operacional: Ciclo de Personalização
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="relative pt-8 pb-4">
-                  {/* Linha de Conexão */}
-                  <div className="absolute top-[52px] right-[10%] left-[10%] -z-10 h-0.5 bg-muted-foreground/20" />
+          <RastreabilidadeKPIs stats={stats} />
 
-                  <div className="relative flex items-start justify-between">
-                    {[
-                      { label: "Entrada", icon: Truck, status: "complete", date: "10:00" },
-                      { label: "Triagem", icon: ClipboardList, status: "complete", date: "11:30" },
-                      { label: "Pallet", icon: Boxes, status: "complete", date: "14:00" },
-                      { label: "Gravação", icon: PenTool, status: "current", date: "Agora" },
-                      { label: "Manuseio", icon: Package, status: "pending" },
-                      { label: "Expedição", icon: CheckCircle2, status: "pending" },
-                    ].map((step, i) => (
-                      <div key={i} className="group flex flex-col items-center gap-2">
-                        <div
-                          className={`flex h-10 w-10 items-center justify-center rounded-full border-2 transition-all ${
-                            step.status === "complete"
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : step.status === "current"
-                                ? "animate-pulse border-primary bg-background text-primary"
-                                : "border-muted-foreground/20 bg-muted text-muted-foreground"
-                          } `}
-                        >
-                          <step.icon className="h-5 w-5" />
-                        </div>
-                        <div className="text-center">
-                          <p
-                            className={`text-[10px] font-bold tracking-tight uppercase ${step.status === "pending" ? "text-muted-foreground" : "text-foreground"}`}
-                          >
-                            {step.label}
-                          </p>
-                          {step.date && (
-                            <p className="text-[9px] text-muted-foreground">{step.date}</p>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-6 rounded-xl border border-dashed border-muted-foreground/20 bg-muted/30 p-3">
-                  <div className="mb-2 flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase">
-                      Ocupação do Setor: Gravação
-                    </span>
-                    <span className="text-[10px] font-bold text-primary">75% Capacidade</span>
-                  </div>
-                  <Progress value={75} className="h-1.5" />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Alertas e Perdas */}
-            <Card className="border-destructive/20 bg-destructive/5">
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-sm font-bold text-destructive uppercase">
-                  <AlertTriangle className="h-4 w-4" />
-                  Setor de Conserto
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <div className="mb-1 flex items-end justify-between">
-                    <p className="text-2xl font-black tracking-tighter text-destructive">12</p>
-                    <p className="text-[10px] font-bold text-destructive/60 uppercase">
-                      Peças Retidas
-                    </p>
-                  </div>
-                  <p className="text-[10px] leading-tight text-muted-foreground">
-                    Itens em recuperação (zíper, costura, defeitos leves).
-                  </p>
-                </div>
-                <div className="border-t border-destructive/10 pt-4">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-8 w-full rounded-lg border-destructive/20 text-[10px] font-bold text-destructive uppercase hover:bg-destructive/10"
-                  >
-                    Ver Itens Retidos
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          <FluxoOperacionalPainel />
 
           {/* Tabs */}
           <Tabs value={tab} onValueChange={setTab} className="space-y-4">

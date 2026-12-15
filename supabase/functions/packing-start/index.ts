@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+import { exigirSupervisao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   CODIGOS,
@@ -27,9 +27,15 @@ const STATUS_PERMITIDOS = ["em_separacao", "pendente"];
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
+  // Usa service_role: o papel e o tenant vêm da sessão e filtram toda leitura/escrita,
+  // como em generate-pick-list (a RLS de orders só deixa admin/supervisor escrever).
+  const aut = await exigirSupervisao(req);
+  if (aut instanceof Response) return aut;
+  if (!aut.userId || !aut.tenantId) {
+    return erro(req, 403, CODIGOS.FORBIDDEN, "Iniciar embalagem exige um usuário com tenant.");
+  }
+  const tenantId = aut.tenantId;
 
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
@@ -46,12 +52,13 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
-    const autor = (await usuarioDaSessao(req)) ?? packer_id ?? null;
+    const autor = aut.userId ?? packer_id ?? null;
 
     const { data: pedido, error: erroPedido } = await supabase
       .from("orders")
       .select("id, codigo, status, cliente_nome")
       .eq("id", order_id)
+      .eq("tenant_id", tenantId)
       .maybeSingle();
     if (erroPedido) throw erroPedido;
     if (!pedido) return erro(req, 404, CODIGOS.NOT_FOUND, `Pedido ${order_id} não encontrado.`);
@@ -78,7 +85,8 @@ serve(async (req) => {
     const { data: itens, error: erroItens } = await supabase
       .from("order_items")
       .select("id, produto_id, quantidade, quantidade_atendida")
-      .eq("order_id", order_id);
+      .eq("order_id", order_id)
+      .eq("tenant_id", tenantId);
     if (erroItens) throw erroItens;
 
     const separado = (itens ?? []).reduce(
@@ -107,7 +115,8 @@ serve(async (req) => {
     const { error: erroUpdate } = await supabase
       .from("orders")
       .update({ status: "embalagem", updated_at: agora })
-      .eq("id", order_id);
+      .eq("id", order_id)
+      .eq("tenant_id", tenantId);
     if (erroUpdate) throw erroUpdate;
 
     const codigoEmbalagem = `PCK-${pedido.codigo ?? order_id.slice(0, 8)}-${
@@ -115,6 +124,7 @@ serve(async (req) => {
     }`;
 
     await supabase.from("audit_log").insert({
+      tenant_id: tenantId,
       action: "packing_started",
       entity_type: "order",
       entity_id: order_id,

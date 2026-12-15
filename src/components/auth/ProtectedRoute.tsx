@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { exigeSegundoFator } from "@/lib/exigeSegundoFator";
@@ -13,7 +14,8 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
-  const { user, role, loading, roleLoading, canAccess, refreshProfile } = useAuth();
+  const { t } = useTranslation();
+  const { user, role, loading, roleLoading, roleError, canAccess, refreshProfile } = useAuth();
   const [recarregando, setRecarregando] = useState(false);
   // null = ainda verificando o segundo fator; evita liberar a tela antes da resposta
   const [segundoFatorPendente, setSegundoFatorPendente] = useState<boolean | null>(null);
@@ -68,31 +70,47 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
   }
 
   if (allowedRoles && !canAccess(allowedRoles)) {
+    // Papel definido e insuficiente: vai para /unauthorized. A pagina existia em
+    // src/pages/Unauthorized.tsx, com i18n e saidas (voltar, login, inicio), e
+    // nada no sistema levava a ela; esta tela inline a substituia sem traducao e
+    // sem saida.
+    if (role) {
+      return (
+        <Navigate
+          to="/unauthorized"
+          state={{
+            requiredRole: allowedRoles.join(", "),
+            from: `${window.location.pathname}${window.location.search}`,
+          }}
+          replace
+        />
+      );
+    }
     // Papel nulo nao e so "perfil sem permissao": a leitura de user_roles pode ter
     // falhado (rede, 500, RLS) e `getRole` e fail-closed. Sem recurso na tela, o
-    // usuario legitimo ficava preso aqui ate recarregar a pagina na mao.
-    const papelIndefinido = !role;
+    // usuario legitimo ficava preso aqui ate recarregar a pagina na mao — por isso
+    // este caso fica aqui, com "Tentar de novo", em vez de ir para /unauthorized.
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background p-4">
         <div className="space-y-4 text-center">
-          <h1 className="text-2xl font-bold text-destructive">Acesso Negado</h1>
+          <h1 className="text-2xl font-bold text-destructive">
+            {t("auth.perfilIndefinido.titulo")}
+          </h1>
+          {/* Etapa 101: "nao consegui ler o papel" e "nao tem papel cadastrado" pedem acoes
+              diferentes — a primeira e falha transitoria, a segunda e cadastro faltando. */}
           <p className="text-muted-foreground">
-            {papelIndefinido
-              ? "Não foi possível confirmar seu perfil de acesso."
-              : "Você não tem permissão para acessar esta página."}
+            {t(
+              roleError ? "auth.perfilIndefinido.descricaoErro" : "auth.perfilIndefinido.descricao"
+            )}
           </p>
           <p className="text-sm text-muted-foreground">
-            Seu perfil atual: <strong className="capitalize">{role || "Não definido"}</strong>
+            {t("auth.perfilIndefinido.perfisPermitidos")}{" "}
+            <strong className="capitalize">{allowedRoles.join(", ")}</strong>
           </p>
-          <p className="text-sm text-muted-foreground">
-            Perfis permitidos: <strong className="capitalize">{allowedRoles?.join(", ")}</strong>
-          </p>
-          {papelIndefinido && (
-            <Button variant="outline" onClick={tentarDeNovo} disabled={recarregando}>
-              {recarregando && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Tentar de novo
-            </Button>
-          )}
+          <Button variant="outline" onClick={tentarDeNovo} disabled={recarregando}>
+            {recarregando && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {t("auth.perfilIndefinido.tentarDeNovo")}
+          </Button>
         </div>
       </div>
     );

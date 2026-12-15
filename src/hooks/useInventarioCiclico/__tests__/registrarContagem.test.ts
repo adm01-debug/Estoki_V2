@@ -14,13 +14,19 @@ const toast = vi.hoisted(() => vi.fn());
 vi.mock("@/integrations/supabase/client", () => {
   const criarChain = (tabela: string): PromiseLike<Resposta> => {
     const resposta = () => respostas.get(tabela) ?? { data: null, error: null };
+    // UPDATE/DELETE/INSERT agora fecham com .select("id"): devolvem a linha afetada.
+    let escrita = false;
     const chain: PromiseLike<Resposta> = new Proxy({} as PromiseLike<Resposta>, {
       get(_alvo, prop) {
         if (prop === "then") {
+          const base = resposta();
           return (onFulfilled: (r: Resposta) => unknown) =>
-            Promise.resolve(resposta()).then(onFulfilled);
+            Promise.resolve(
+              escrita ? { data: [{ id: "linha-afetada" }], error: base.error } : base
+            ).then(onFulfilled);
         }
         metodosChamados.push(`${tabela}.${String(prop)}`);
+        if (prop === "update" || prop === "delete" || prop === "insert") escrita = true;
         return () => chain;
       },
     });

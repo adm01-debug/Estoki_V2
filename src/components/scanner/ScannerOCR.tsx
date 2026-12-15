@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { invokeFn } from "@/lib/edge/invoke";
+import { comprimirImagem, LIMITE_IMAGEM_BYTES } from "@/lib/comprimirImagem";
 import { toast } from "sonner";
 import { Camera, Upload, FileText, Loader2, Copy, Check, RotateCcw } from "lucide-react";
 
@@ -29,12 +30,24 @@ export function ScannerOCR() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
-  const processImage = async (file: File) => {
+  const processImage = async (arquivoOriginal: File) => {
     setLoading(true);
     setResult(null);
 
     try {
-      // Preview
+      // Etapa 124: foto de celular chega com varios MB. Comprime antes de enviar — a edge monta a
+      // base64 inteira em memoria e o gateway de IA e pago por token, entao imagem grande nao
+      // melhora a leitura (1600 px de lado ja resolvem nota fiscal) e so custa dinheiro.
+      const file = await comprimirImagem(arquivoOriginal);
+      if (file.size > LIMITE_IMAGEM_BYTES) {
+        throw new Error(
+          `Imagem de ${(file.size / 1024 / 1024).toFixed(1)} MB continua acima de ${
+            LIMITE_IMAGEM_BYTES / 1024 / 1024
+          } MB depois de otimizada`
+        );
+      }
+
+      // Preview (da imagem otimizada: e ela que vai ser lida, entao a previa mostra o que a IA ve)
       const reader = new FileReader();
       reader.onload = (e) => setImagePreview(e.target?.result as string);
       reader.readAsDataURL(file);

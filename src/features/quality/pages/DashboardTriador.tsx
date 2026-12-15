@@ -23,6 +23,8 @@ import {
   ClipboardCheck,
   History,
   ShieldCheck,
+  AlertTriangle,
+  RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
@@ -75,11 +77,20 @@ export default function DashboardTriadorPage() {
   const [loadingHist, setLoadingHist] = useState(false);
   const [recentHistory, setRecentHistory] = useState<HistoricoTriagem[]>([]);
   const [triagensHoje, setTriagensHoje] = useState(0);
+  // E-137: falha de leitura era engolida e o painel mostrava zeros como se fossem dados reais.
+  const [erroAtividade, setErroAtividade] = useState<string | null>(null);
+  // E-137: "sincronizado" só quando o realtime confirma a assinatura; antes o painel
+  // parecia ao vivo mesmo com o canal caído.
+  const [realtimeAtivo, setRealtimeAtivo] = useState(false);
 
   const loadHistorico = async () => {
     if (!user?.id) return;
     setLoadingHist(true);
-    const data = await getMetricasDiarias(user.id, 7);
+    const data = await getMetricasDiarias(user.id, 7).catch((erro: unknown) => {
+      logger.error("Falha ao carregar o historico do triador", erro);
+      setErroAtividade("Nao foi possivel carregar o historico de triagens.");
+      return [];
+    });
     setSemanalData(
       data.map((d: { data: string; triagens: number }) => ({
         dia: new Date(d.data + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }),
@@ -91,7 +102,7 @@ export default function DashboardTriadorPage() {
 
   const loadRecentActivity = async () => {
     if (!user?.id) return;
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("eventos_triagem")
       .select("id, data_fim, resultado")
       .eq("operador_id", user.id)
@@ -99,18 +110,28 @@ export default function DashboardTriadorPage() {
       .order("data_fim", { ascending: false })
       .limit(5);
 
-    if (data) setRecentHistory(data);
+    if (error) {
+      logger.error("Falha ao carregar as ultimas triagens", error);
+      setErroAtividade("Nao foi possivel carregar as ultimas triagens.");
+      return;
+    }
+    setRecentHistory(data ?? []);
   };
 
   const loadTriagensHoje = async () => {
     if (!user?.id) return;
     const hojeStr = new Date().toISOString().split("T")[0];
-    const { count } = await supabase
+    const { count, error } = await supabase
       .from("eventos_triagem")
       .select("*", { count: "exact", head: true })
       .eq("operador_id", user.id)
       .gte("data_fim", hojeStr);
 
+    if (error) {
+      logger.error("Falha ao contar as triagens de hoje", error);
+      setErroAtividade("Nao foi possivel contar as triagens de hoje.");
+      return;
+    }
     setTriagensHoje(count || 0);
   };
 
@@ -122,7 +143,7 @@ export default function DashboardTriadorPage() {
       .on(
         "postgres_changes",
         {
-          event: "INSERT",
+          event: "*",
           schema: "public",
           table: "eventos_triagem",
           filter: `operador_id=eq.${user.id}`,
@@ -134,13 +155,14 @@ export default function DashboardTriadorPage() {
           loadTriagensHoje();
         }
       )
-      .subscribe();
+      .subscribe((status) => setRealtimeAtivo(status === "SUBSCRIBED"));
 
     loadHistorico();
     loadRecentActivity();
     loadTriagensHoje();
 
     return () => {
+      setRealtimeAtivo(false);
       supabase.removeChannel(channel);
     };
   }, [user?.id, getMetricasDiarias, refetchProdutividade]);
@@ -166,6 +188,30 @@ export default function DashboardTriadorPage() {
   return (
     <AppLayout title="Meu Dashboard" showBack>
       <div className="space-y-6 p-4">
+        {(erroAtividade || !realtimeAtivo) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
+            <span className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-warning" />
+              {erroAtividade ??
+                "Atualizacao automatica desconectada: os numeros nao mudam sem recarregar."}
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1"
+              onClick={() => {
+                setErroAtividade(null);
+                refetchProdutividade();
+                void loadHistorico();
+                void loadRecentActivity();
+                void loadTriagensHoje();
+              }}
+            >
+              <RefreshCw className="h-3 w-3" />
+              Atualizar agora
+            </Button>
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* Header com XP e Nível */}
           <Card className="border-primary/20 bg-linear-to-r from-primary/10 to-primary/5 lg:col-span-2">

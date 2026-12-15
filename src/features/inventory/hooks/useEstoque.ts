@@ -4,6 +4,7 @@ import { useEffect, useCallback, useMemo, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { inventoryService } from "@/services/inventoryService";
 import { logger } from "@/utils/logger";
+import { mensagemDeErro } from "@/lib/erroPermissao";
 import type { PosicaoEstoque, StatusPosicao, TipoPosicao, SaldoPosicao } from "@/types/inventory";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -98,18 +99,24 @@ export const useEstoque = (options?: { enableRealtime?: boolean; prefetch?: bool
     },
     onError: (error: Error) => {
       logger.error("Falha ao atualizar posição", error);
-      toast({ title: "Erro", description: "Falha ao atualizar posição", variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: mensagemDeErro(error, "atualizar a posição"),
+        variant: "destructive",
+      });
     },
   });
 
   const deletePosicao = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("posicoes_estoque").delete().eq("id", id);
-      if (error) throw error;
-    },
+    // A regra (recusar posição com saldo) fica no serviço; aqui só a chamada e o aviso.
+    mutationFn: (id: string) => inventoryService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["estoque-posicoes"] });
       toast({ title: "Sucesso", description: "Posição removida!" });
+    },
+    onError: (error: Error) => {
+      logger.error("Falha ao remover posição", error);
+      toast({ title: "Erro", description: error.message, variant: "destructive" });
     },
   });
 

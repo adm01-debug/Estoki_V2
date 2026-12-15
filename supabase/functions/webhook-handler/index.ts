@@ -3,8 +3,19 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { validateInput, WebhookEventSchema } from "../_shared/schemas.ts";
-import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
+import { validateInput } from "../_shared/schemas.ts";
+import { comHeadersDeVersao, resolveVersion } from "../_shared/contracts/registry.ts";
+import {
+  ContratoWebhookHandler,
+  type WebhookEventoV1,
+} from "../_shared/contracts/webhooks/webhook-handler.v1.ts";
+import { type Logger, withLogging } from "../_shared/logger.ts";
+import {
+  corpoExcedeLimite,
+  opcoesWebhook,
+  rateLimit,
+  rateLimitResponse,
+} from "../_shared/rate-limit.ts";
 import {
   CODIGOS,
   erro,
@@ -27,21 +38,23 @@ const jsonResponse = (body: unknown, status = 200, request?: Request) =>
     headers: { ...getCorsHeaders(request), "Content-Type": "application/json" },
   });
 
-Deno.serve(async (req) => {
+Deno.serve(withLogging("webhook-handler", async (req: Request, log: Logger) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const semSessao = await exigirSessaoOuCron(req);
   if (semSessao) return semSessao;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
-  const rl = rateLimit(req, { key: "webhook-handler", ...RateLimitPresets.webhook });
+  // E-040: o balde passa a ser o mesmo dos outros webhooks (`webhook:interno:<ip>`), e o teto
+  // de corpo deixa de ser um 1 MB medido a mao no `content-length` ausente.
+  const rl = rateLimit(req, opcoesWebhook("interno"));
   if (!rl.ok) return rateLimitResponse(rl, req);
 
   try {
-    // Check body size (max 1MB)
-    const contentLength = req.headers.get("content-length");
-    if (contentLength && parseInt(contentLength) > 1024 * 1024) {
-      return jsonResponse({ error: "Payload too large" }, 413, req);
-    }
+    // E-034: negociacao de versao do contrato. Sem header = versao mais antiga ativa (1), entao
+    // emissor atual nao muda de comportamento; versao inexistente recebe 400 UNSUPPORTED_VERSION
+    // antes de o corpo ser lido.
+    const versaoContrato = resolveVersion(req, ContratoWebhookHandler);
+    if (!versaoContrato.ok) return versaoContrato.resposta;
 
     // Autenticacao do webhook. O codigo anterior era
     //   if (webhookSecret && providedSecret !== webhookSecret) { 401 }
@@ -61,6 +74,12 @@ Deno.serve(async (req) => {
     // A assinatura e sobre BYTES: o corpo tem de ser lido como texto antes de qualquer parse.
     // Reserializar o JSON mudaria espacos e ordem de chave e invalidaria assinatura legitima.
     const corpoBruto = await req.text();
+    // Teto de 256 KB medido no texto ja lido: `content-length` pode faltar e o 1 MB anterior
+    // devolvia `{ error }` solto, sem o envelope de erro que os clientes sabem ler.
+    if (corpoExcedeLimite(corpoBruto)) {
+      log.warn("webhook.corpo_grande_demais", { bytes: corpoBruto.length });
+      return jsonResponse({ error: "Payload too large" }, 413, req);
+    }
 
     const assinatura = await verificarHmacSha256(req, corpoBruto, segredo);
     if (!assinatura.ok) return assinaturaRecusada(req, assinatura);
@@ -72,8 +91,8 @@ Deno.serve(async (req) => {
       return erro(req, 400, CODIGOS.INVALID_JSON, "Corpo não é JSON válido");
     }
 
-    const validado = validateInput<z.infer<typeof WebhookEventSchema>>(
-      WebhookEventSchema,
+    const validado = validateInput<WebhookEventoV1>(
+      versaoContrato.data.versao.schema,
       corpoJson,
     );
     if (!validado.success) return semValidacao(req, validado.details, "Dados inválidos");
@@ -94,7 +113,10 @@ Deno.serve(async (req) => {
       payload: data,
     });
     if (registro.duplicado) {
-      return jsonResponse({ success: true, event, duplicate: true }, 200, req);
+      return comHeadersDeVersao(
+        jsonResponse({ success: true, event, duplicate: true }, 200, req),
+        versaoContrato.data.versao,
+      );
     }
 
     // Using service role to ensure system logging works even without session
@@ -115,9 +137,12 @@ Deno.serve(async (req) => {
       );
     }
 
-    return jsonResponse({ success: true, event, received: new Date().toISOString() }, 200, req);
+    return comHeadersDeVersao(
+      jsonResponse({ success: true, event, received: new Date().toISOString() }, 200, req),
+      versaoContrato.data.versao,
+    );
   } catch (error) {
     console.error("webhook-handler error:", error);
     return jsonResponse({ error: "Internal server error" }, 500, req);
   }
-});
+}));

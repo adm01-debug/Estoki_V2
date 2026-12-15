@@ -4,6 +4,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
+import { registrarRodadaCron } from "../_shared/integration-log.ts";
 import { montarHtmlRelatorio, proximoEnvio, relatorioDoTipo } from "../_shared/relatorios.ts";
 
 /**
@@ -44,14 +45,16 @@ Deno.serve(async (req) => {
 
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
+  // Client fora do try: o catch grava o desfecho em `integration_logs` (etapa 156) e para isso
+  // precisa do client. Cron que falha em silencio era invisivel na tela de automacoes.
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+
   try {
     const corpo = await req.json().catch(() => ({}));
     const idSolicitado = typeof corpo?.id === "string" ? corpo.id : null;
-
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
 
     let consulta = supabase.from("relatorios_agendados").select("*").eq("ativo", true);
     if (idSolicitado) {
@@ -205,6 +208,15 @@ Deno.serve(async (req) => {
       ? (enviados.length === 0 ? 500 : 200)
       : (naoConfigurados.length > 0 ? 503 : 200);
 
+    await registrarRodadaCron(supabase, "relatorios-agendados-enviar", {
+      ok: falhas.length === 0,
+      detalhe: {
+        enviados: enviados.length,
+        falhas: falhas.length,
+        nao_configurados: naoConfigurados.length,
+      },
+    });
+
     return new Response(
       JSON.stringify({
         success: falhas.length === 0,
@@ -217,6 +229,10 @@ Deno.serve(async (req) => {
       { status, headers },
     );
   } catch (error) {
+    await registrarRodadaCron(supabase, "relatorios-agendados-enviar", {
+      ok: false,
+      erro: error instanceof Error ? error.message : String(error),
+    });
     return erroInterno(req, error, "relatorios-agendados-enviar");
   }
 });

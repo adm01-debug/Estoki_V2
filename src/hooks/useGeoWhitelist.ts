@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export interface GeoWhitelistEntry {
   id: string;
@@ -88,9 +89,11 @@ export function useGeoWhitelist() {
   };
 
   const removeCountry = async (id: string) => {
-    const { error } = await supabase.from("geo_whitelist").delete().eq("id", id);
+    const resultado = await supabase.from("geo_whitelist").delete().eq("id", id).select("id");
 
-    if (error) {
+    try {
+      exigirLinhaAfetada(resultado, "remover o país");
+    } catch {
       toast.error("Erro ao remover país");
       return false;
     }
@@ -101,12 +104,15 @@ export function useGeoWhitelist() {
   };
 
   const toggleActive = async (id: string, isActive: boolean) => {
-    const { error } = await supabase
+    const resultado = await supabase
       .from("geo_whitelist")
       .update({ is_active: isActive })
-      .eq("id", id);
+      .eq("id", id)
+      .select("id");
 
-    if (error) {
+    try {
+      exigirLinhaAfetada(resultado, "atualizar o país");
+    } catch {
       toast.error("Erro ao atualizar status");
       return false;
     }

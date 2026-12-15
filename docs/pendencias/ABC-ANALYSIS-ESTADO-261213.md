@@ -34,7 +34,7 @@ FROM public.lotes WHERE quantidade_atual > 0;
 O `aviso` no payload continua declarando `base: "quantidade"`, e a nota de que a curva por valor exige coluna
 de preço continua correta (`produtos` não tem `valor_unitario`, `preco_venda` nem `preco_unitario`).
 
-## 2. Deploy das edges está bloqueado nesta máquina
+## 2. Deploy das edges está bloqueado nesta máquina — ⚠ SUPERADO, ver §4
 
 `supabase functions deploy abc-analysis` **falhou**:
 
@@ -74,3 +74,17 @@ antes de qualquer `--delete`.
 
 Mantidos de propósito: são intenção registrada por outro agente e não custam CI. Apagar exigiria prova de
 obsolescência que ainda não existe.
+
+## 4. Medição de 14/12/2026 — a versão publicada **já é** a da `main`
+
+O §2 descreve uma medição de 13/12. Em 14/12 o estado real é outro: o deploy rodou.
+
+| Evidência                                                                    | Valor medido                                                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/projects/ookjbflsnoefnsixrspc/functions` → `abc-analysis`           | `version 19`, `updated_at 1797139425536` (13/12), `verify_jwt true`                                                                                                                                                              |
+| workflow `deploy-functions.yml` em `main`                                    | run 49025330583 **success** (12/12 20:57Z); 49055900862 cancelado (13/12 02:21Z)                                                                                                                                                 |
+| corpo publicado (`GET .../functions/abc-analysis/body`, eszip 793 KB) contém | `const tenantId = await tenantDaSessao(req);`, `if (!tenantId) return semPermissao(req, [], "Sessão sem tenant resolvido")`, `.eq("tenant_id", tenantId)` e o próprio comentário da #1040 (`papeisDoUsuario ja teve e corrigiu`) |
+
+Ou seja: **o filtro de tenant da #1040 está no ar**. O token do CLI (`~/.supabase/access-token`) de fato não
+serve, mas `SUPABASE_ACCESS_TOKEN` com o token do projeto funciona (`functions list`, `.../body`) — foi assim
+que a prova foi feita. Nada pendente de deploy nesta função; o §2 fica só como histórico do bloqueio.

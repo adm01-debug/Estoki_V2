@@ -26,7 +26,7 @@ interface PosicaoDetalhesDialogProps {
 
 export function PosicaoDetalhesDialog({ position, onClose }: PosicaoDetalhesDialogProps) {
   const shouldReduceMotion = useReducedMotion();
-  const { detalhes, loading, history, loadingHistory } = usePosicaoDetalhes(position);
+  const { detalhes, erroDetalhes, loading, history, loadingHistory } = usePosicaoDetalhes(position);
 
   if (!position) return null;
 
@@ -86,6 +86,19 @@ export function PosicaoDetalhesDialog({ position, onClose }: PosicaoDetalhesDial
               </div>
             )}
 
+            {!loading && erroDetalhes && (
+              <div className="flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{erroDetalhes}</span>
+              </div>
+            )}
+
+            {!loading && !erroDetalhes && position.status === "ocupado" && !detalhes && (
+              <p className="text-center text-sm text-muted-foreground italic">
+                Nenhum saldo registrado nesta posição.
+              </p>
+            )}
+
             {!loading && detalhes?.produto && (
               <ProdutoInfoCard detalhes={detalhes} diasArmazenado={diasArmazenado} />
             )}
@@ -96,19 +109,19 @@ export function PosicaoDetalhesDialog({ position, onClose }: PosicaoDetalhesDial
             {position.status === "livre" && (
               <div className="py-8 text-center text-muted-foreground">
                 <Package className="mx-auto mb-3 h-12 w-12 opacity-50" />
-                <p>Posição disponível para armazenamento</p>
+                <p>PosiÃ§Ã£o disponÃ­vel para armazenamento</p>
               </div>
             )}
             {position.status === "reservado" && (
               <div className="py-8 text-center text-warning">
                 <Clock className="mx-auto mb-3 h-12 w-12 opacity-50" />
-                <p>Posição reservado para recebimento</p>
+                <p>PosiÃ§Ã£o reservado para recebimento</p>
               </div>
             )}
             {position.status === "bloqueado" && (
               <div className="py-8 text-center text-destructive">
                 <AlertTriangle className="mx-auto mb-3 h-12 w-12 opacity-50" />
-                <p>Posição bloqueado para uso</p>
+                <p>PosiÃ§Ã£o bloqueado para uso</p>
               </div>
             )}
 
@@ -116,7 +129,7 @@ export function PosicaoDetalhesDialog({ position, onClose }: PosicaoDetalhesDial
               <div className="mb-3 flex items-center gap-2">
                 <History className="h-4 w-4 text-muted-foreground" />
                 <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                  Últimas Alterações
+                  Ãšltimas AlteraÃ§Ãµes
                 </span>
               </div>
               <div className="space-y-3">

@@ -176,3 +176,14 @@ evidência lida neste checkout (`arquivo:linha`) — nenhum item foi promovido n
 | 709 | INV#272 - `produtos` sem policy `FOR DELETE`                        | **RESOLVIDO**        | baseline `:15029-15032` cria `produtos_delete_admin` (`FOR DELETE`, `TO authenticated`, `has_role(admin)`); confirmada em producao (`pg_policy.polcmd='d'`)                                                                                                                                                                                                                                                                                 |
 
 **Estado:** 5 resolvidos, 1 obsoleto, 1 parcial, 1 mitigado (INV#270), 1 decisao do dono, 1 nao reverificado.
+
+## Reverificação de 14/12/2026 — F419 já foi implementado
+
+`idx 698` **não** é mais `nao_implementado`. Medido na ponta atual da `main`:
+
+- `src/hooks/useTriagemTimer.ts:41-45` — `calcularDecorrido()` soma `acumuladoMsRef + (Date.now() - inicio)`;
+  o `setInterval` (`:123-126`) só redesenha. O comentário `F419` está em `:27-29`.
+- `:127-131` — `visibilitychange` e `focus` forçam `tick()` na volta da aba em segundo plano.
+- `src/hooks/__tests__/useTriagemTimer.test.ts` — 4 testes descrevendo `F419`.
+
+Os demais itens desta faixa **não foram reverificados** nesta rodada.

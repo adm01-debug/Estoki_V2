@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import { Decimal } from "decimal.js";
 import { supabase } from "@/integrations/supabase/client";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export type ClassificacaoABC = "A" | "B" | "C";
 
@@ -275,11 +276,14 @@ export function useCurvaABC() {
         const ids = mudaram.filter((p) => p.classificacao_final === classe).map((p) => p.id);
         if (ids.length === 0) continue;
 
-        const { error: updateError } = await supabase
+        const resultado = await supabase
           .from("produtos")
           .update({ curva_abc: classe })
-          .in("id", ids);
-        if (updateError) throw new ErroGravacaoParcialABC(gravadas);
+          .in("id", ids)
+          .select("id");
+        if (resultado.error || (resultado.data ?? []).length !== ids.length) {
+          throw new ErroGravacaoParcialABC(gravadas);
+        }
         gravadas.push(classe);
       }
 

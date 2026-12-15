@@ -157,3 +157,31 @@ item e **obsoleto** (nao "resolvido por teste"): nao ha como regredir algo que s
 | 642 | F253 - scripts exigem `SERVICE_ROLE_KEY`                     | **OBSOLETO**              | idem - sem scripts `.cjs`, a divergencia de nome de env nao existe                                                                                                                    |
 
 **Estado:** 4 resolvidos, 4 obsoletos, 2 vivos (F244 perf; F247 decisao de arquitetura).
+
+## Reverificação de 14/12/2026 — F243 já foi implementado
+
+`idx 632` **não** é mais `nao_implementado`. Medido na ponta atual da `main`:
+
+- `vite.config.ts:147` — `globIgnores: [` existe, junto de `maximumFileSizeToCacheInBytes: 5 * 1024 * 1024`
+  (`:141`) e `globPatterns` (`:142`). O precache deixou de levar todo chunk.
+
+Os outros 9 itens desta faixa **não foram reverificados** nesta rodada — o texto acima continua sendo a
+medição de 28/11.
+
+## F244 (idx 633) — implementado em 14/12/2026
+
+O Kanban de lotes montava até 500 cards `motion.div layout` e refazia a consulta a cada evento realtime.
+Medido na ponta da `main` (`a4fea4877`) e corrigido em:
+
+- `src/components/kanban/useKanbanData.ts:7-8` — `JANELA_REAGENDAMENTO_MS = 800`; o listener realtime
+  (`:46-56`) agora agrupa os eventos numa janela única em vez de chamar `refetch()` por evento.
+- `src/components/kanban/LoteCard.tsx:15-27` — `memo(...)` e `animarLayout` como prop; a identidade do
+  `lote` e do handler deixam de forçar redesenho de todos os cards.
+- `src/components/kanban/KanbanColumn.tsx:7-24` — `memo(...)` + `LIMITE_ANIMACAO_LAYOUT = 40`: acima disso
+  o card desliga `layout` da framer-motion (a medição de layout por card é o custo que travava a coluna).
+- `src/components/kanban/__tests__/LoteCard.test.tsx` — 3 testes; o de re-render falha se o `memo` sair
+  (medido: 2 renders em vez de 1).
+
+Virtualização de linha (janela de cards visíveis) **não** entrou: o container da coluna já limita a altura
+com `overflow-y-auto` e a comparação `lote` por identidade cobre o caso de uso atual. Reabrir se o volume
+passar de ~500 lotes ativos por coluna.

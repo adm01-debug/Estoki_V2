@@ -156,9 +156,10 @@ function mockSupabaseNetwork(page: Page): void {
  * era a causa das 3 falhas de `basic-flow.spec.ts:33`, `:49` e
  * `stress.spec.ts:39` em TODOS os browsers.
  *
- * NAO entra no fixture `authenticatedPage` de proposito: `export-reports.spec.ts:33`
- * asserta justamente o "Acesso Negado" do usuario sem papel. Conceder por padrao
- * quebraria aquele teste. Quem precisa do modulo chama isto explicitamente.
+ * NAO entra no fixture `authenticatedPage` de proposito: `export-reports.spec.ts`
+ * asserta justamente a tela de acesso negado (perfil indefinido) do usuario sem
+ * papel. Conceder por padrao quebraria aquele teste. Quem precisa do modulo
+ * chama isto explicitamente.
  *
  * Chame DEPOIS de qualquer `page.route` de abort do proprio teste (a prioridade de
  * rota do Playwright e LIFO: o ultimo handler registrado ganha) e ANTES do `goto`
@@ -233,4 +234,16 @@ export async function clickNavByTour(page: Page, tour: string): Promise<void> {
   await link.click();
   // Fecha o drawer se abriu (overlay claro ou navegação fecha via handleNavigate).
   await page.waitForTimeout(300);
+}
+
+/**
+ * Breadcrumb do shell (`src/components/common/Breadcrumbs.tsx`), cujo
+ * `aria-label` vem de `navegacao.trilha` e portanto muda com o idioma:
+ * "Breadcrumb" (en), "Trilha de navegação" (pt-BR), "Ruta de navegación" (es).
+ * Casa os três para o teste não depender do locale em que o CI roda.
+ */
+export function trilhaDeNavegacao(page: Page) {
+  return page
+    .getByRole("navigation", { name: /^(breadcrumb|trilha de navegação|ruta de navegación)$/i })
+    .first();
 }

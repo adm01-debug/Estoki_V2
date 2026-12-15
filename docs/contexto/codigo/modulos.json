@@ -28,6 +28,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -54,6 +55,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventoryCount",
@@ -83,6 +85,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -167,6 +171,7 @@
     "integration_logs",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -206,7 +211,6 @@
     "xp_historico"
    ],
    "rpcs": [
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -554,9 +558,9 @@
   },
   {
    "modulo": "components/auth",
-   "arquivos": 6,
+   "arquivos": 7,
    "testes": 3,
-   "linhas": 438,
+   "linhas": 447,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -602,6 +606,7 @@
    "importado_por_outros_modulos": [
     "pages",
     "pages/auth",
+    "plugins",
     "routes"
    ],
    "depende_de_modulos": [
@@ -691,8 +696,8 @@
   {
    "modulo": "components/charts",
    "arquivos": 23,
-   "testes": 0,
-   "linhas": 1909,
+   "testes": 1,
+   "linhas": 1939,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -725,6 +730,7 @@
    "pacotes_externos": [
     "framer-motion",
     "lucide-react",
+    "react-i18next",
     "recharts"
    ]
   },
@@ -845,6 +851,7 @@
    "importado_por_outros_modulos": [
     "components/gamificacao",
     "components/layout",
+    "components/movimentacao",
     "components/ocupacao",
     "components/organisms",
     "components/produtos",
@@ -1443,7 +1450,7 @@
    "modulo": "components/forms",
    "arquivos": 46,
    "testes": 3,
-   "linhas": 3099,
+   "linhas": 3102,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1529,7 +1536,7 @@
   {
    "modulo": "components/gamificacao",
    "arquivos": 15,
-   "testes": 0,
+   "testes": 1,
    "linhas": 2051,
    "itens_menu": [],
    "telas": [],
@@ -2057,6 +2064,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -2083,6 +2091,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventoryCount",
@@ -2113,6 +2122,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -2196,6 +2207,7 @@
     "integration_logs",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -2235,7 +2247,6 @@
     "xp_historico"
    ],
    "rpcs": [
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -2348,7 +2359,8 @@
     "pages/orders",
     "pages/profile",
     "pages/putaway",
-    "pages/quality"
+    "pages/quality",
+    "plugins"
    ],
    "depende_de_modulos": [
     "components/a11y",
@@ -2465,37 +2477,51 @@
   },
   {
    "modulo": "components/movimentacao",
-   "arquivos": 4,
-   "testes": 0,
-   "linhas": 289,
+   "arquivos": 5,
+   "testes": 1,
+   "linhas": 436,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 3,
-   "hooks_locais": [],
+   "componentes": 4,
+   "hooks_locais": [
+    "useDebounce"
+   ],
    "hooks_definidos": [],
    "edges": [],
-   "tabelas": [],
+   "tabelas": [
+    "produtos"
+   ],
    "rpcs": [],
    "buckets": [],
    "canais_realtime": [],
-   "env": [],
+   "env": [
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_URL"
+   ],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "alert",
+    "combobox"
+   ],
    "diretos": {
     "edges": [],
     "tabelas": [],
     "rpcs": []
    },
-   "importado_por_outros_modulos": [],
+   "importado_por_outros_modulos": [
+    "pages/inventory"
+   ],
    "depende_de_modulos": [
+    "components/common",
     "components/ui",
     "lib",
     "types"
    ],
    "pacotes_externos": [
     "date-fns",
-    "lucide-react"
+    "lucide-react",
+    "react-i18next"
    ]
   },
   {
@@ -2786,7 +2812,7 @@
    "modulo": "components/organisms",
    "arquivos": 4,
    "testes": 1,
-   "linhas": 655,
+   "linhas": 670,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2807,6 +2833,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -2833,6 +2860,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventoryCount",
@@ -2862,6 +2890,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -2945,6 +2975,7 @@
     "integration_logs",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -2984,7 +3015,6 @@
     "xp_historico"
    ],
    "rpcs": [
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -3095,6 +3125,7 @@
     "contexts",
     "hooks",
     "lib",
+    "plugins",
     "utils"
    ],
    "pacotes_externos": [
@@ -4073,7 +4104,8 @@
     "pages/putaway",
     "pages/quality",
     "pages/serials",
-    "pages/warehouses"
+    "pages/warehouses",
+    "plugins"
    ],
    "depende_de_modulos": [
     "components/molecules",
@@ -4484,7 +4516,8 @@
     "pages/auth",
     "pages/notifications",
     "pages/orders",
-    "pages/profile"
+    "pages/profile",
+    "plugins"
    ],
    "depende_de_modulos": [
     "components/notification",
@@ -4531,9 +4564,9 @@
   },
   {
    "modulo": "features/analytics",
-   "arquivos": 16,
-   "testes": 4,
-   "linhas": 3343,
+   "arquivos": 17,
+   "testes": 5,
+   "linhas": 3533,
    "itens_menu": [
     "Curva ABC",
     "KPIs",
@@ -4564,6 +4597,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -4590,6 +4624,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventoryCount",
@@ -4619,6 +4654,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -4709,6 +4746,7 @@
     "integration_logs",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -4748,7 +4786,6 @@
     "xp_historico"
    ],
    "rpcs": [
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -4894,7 +4931,7 @@
    "modulo": "features/dashboard",
    "arquivos": 10,
    "testes": 2,
-   "linhas": 1686,
+   "linhas": 1688,
    "itens_menu": [],
    "telas": [
     "/"
@@ -4909,6 +4946,8 @@
     "useEstoque",
     "useFilialAtual",
     "usePageTransition",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "useRealtimeKPIs",
     "useRecebimentos",
     "useReducedMotion",
@@ -4999,6 +5038,7 @@
     "features/receiving",
     "integrations/supabase",
     "lib",
+    "plugins",
     "utils"
    ],
    "pacotes_externos": [
@@ -5010,9 +5050,9 @@
   },
   {
    "modulo": "features/inventory",
-   "arquivos": 42,
+   "arquivos": 43,
    "testes": 5,
-   "linhas": 5260,
+   "linhas": 5350,
    "itens_menu": [
     "Estoque",
     "Estoque de Segurança",
@@ -5026,7 +5066,7 @@
     "/inventory"
    ],
    "rotas_http": [],
-   "componentes": 32,
+   "componentes": 33,
    "hooks_locais": [
     "useAdjustments",
     "useAppLayoutState",
@@ -5043,6 +5083,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -5070,6 +5111,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventarioCiclico",
@@ -5101,6 +5143,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -5192,6 +5236,7 @@
     "inventario_config",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -5233,7 +5278,6 @@
    ],
    "rpcs": [
     "aceitar_contagem_ciclica",
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -5477,6 +5521,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -5503,6 +5548,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventoryCount",
@@ -5532,6 +5578,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -5617,6 +5665,7 @@
     "integration_logs",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -5656,7 +5705,6 @@
     "xp_historico"
    ],
    "rpcs": [
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -5791,7 +5839,7 @@
    "modulo": "features/quality",
    "arquivos": 29,
    "testes": 4,
-   "linhas": 5985,
+   "linhas": 5983,
    "itens_menu": [
     "Painel do Triador",
     "Triagem"
@@ -5819,6 +5867,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -5845,6 +5894,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventoryCount",
@@ -5874,6 +5924,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -5960,6 +6012,7 @@
     "integration_logs",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -5999,7 +6052,6 @@
     "xp_historico"
    ],
    "rpcs": [
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -6100,7 +6152,6 @@
      "setores_checkpoint"
     ],
     "rpcs": [
-     "adicionar_xp",
      "concluir_triagem",
      "repescar_triagem"
     ]
@@ -6126,6 +6177,7 @@
     "hooks",
     "integrations/supabase",
     "lib",
+    "lib/edge",
     "services",
     "types",
     "utils"
@@ -6174,6 +6226,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -6200,6 +6253,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventoryCount",
@@ -6229,6 +6283,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -6314,6 +6370,7 @@
     "integration_logs",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -6353,7 +6410,6 @@
     "xp_historico"
    ],
    "rpcs": [
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -6581,7 +6637,7 @@
    "modulo": "hooks",
    "arquivos": 282,
    "testes": 0,
-   "linhas": 15966,
+   "linhas": 16022,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6621,6 +6677,7 @@
     "useCompass",
     "useCompras",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCookie",
     "useCookies",
@@ -6677,6 +6734,7 @@
     "useGeofencing",
     "useGeolocation",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useHotkey",
     "useIdle",
@@ -6748,6 +6806,8 @@
     "usePicking",
     "usePickingOptimization",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePortal",
     "usePosicaoDetalhes",
@@ -7200,6 +7260,7 @@
     "inventario_contagens",
     "ip_whitelist",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -7244,7 +7305,6 @@
    ],
    "rpcs": [
     "aceitar_contagem_ciclica",
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -7734,6 +7794,7 @@
     "pages/quality",
     "pages/serials",
     "pages/warehouses",
+    "plugins",
     "services",
     "types"
    ],
@@ -7746,7 +7807,7 @@
    "modulo": "lib",
    "arquivos": 63,
    "testes": 1,
-   "linhas": 4125,
+   "linhas": 4120,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7767,6 +7828,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -7793,6 +7855,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventoryCount",
@@ -7822,6 +7885,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -7905,6 +7970,7 @@
     "integration_logs",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -7944,7 +8010,6 @@
     "xp_historico"
    ],
    "rpcs": [
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -8261,7 +8326,7 @@
    "modulo": "lib/edge",
    "arquivos": 1,
    "testes": 1,
-   "linhas": 135,
+   "linhas": 149,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -8288,6 +8353,7 @@
     "components/scanner",
     "features/inventory",
     "features/picking",
+    "features/quality",
     "features/shipping",
     "hooks",
     "lib",
@@ -8438,7 +8504,7 @@
    "modulo": "pages",
    "arquivos": 44,
    "testes": 0,
-   "linhas": 13588,
+   "linhas": 13648,
    "itens_menu": [
     "Ajustes de Estoque",
     "Alertas",
@@ -8544,6 +8610,7 @@
     "useClipboard",
     "useCompras",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -8570,6 +8637,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventarioCiclico",
@@ -8601,6 +8669,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -8687,6 +8757,7 @@
     "inventario_config",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -8729,7 +8800,6 @@
    ],
    "rpcs": [
     "aceitar_contagem_ciclica",
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -8954,7 +9024,7 @@
    "modulo": "pages/admin",
    "arquivos": 25,
    "testes": 10,
-   "linhas": 6626,
+   "linhas": 6627,
    "itens_menu": [
     "Acesso por IP",
     "Auditoria",
@@ -9013,6 +9083,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -9039,6 +9110,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventoryCount",
@@ -9070,6 +9142,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -9155,6 +9229,7 @@
     "inventario_contagens",
     "ip_whitelist",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -9196,7 +9271,6 @@
     "xp_historico"
    ],
    "rpcs": [
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -9356,8 +9430,8 @@
   {
    "modulo": "pages/auth",
    "arquivos": 4,
-   "testes": 1,
-   "linhas": 431,
+   "testes": 2,
+   "linhas": 449,
    "itens_menu": [],
    "telas": [
     "/auth/forgot-password",
@@ -9567,6 +9641,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -9593,6 +9668,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventoryCount",
@@ -9622,6 +9698,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -9705,6 +9783,7 @@
     "integration_logs",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -9744,7 +9823,6 @@
     "xp_historico"
    ],
    "rpcs": [
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -9858,7 +9936,7 @@
    "modulo": "pages/inventory",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 463,
+   "linhas": 485,
    "itens_menu": [
     "Movimentação",
     "Movimentações de Estoque",
@@ -9885,6 +9963,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -9911,6 +9990,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventoryCount",
@@ -9940,6 +10020,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -10023,6 +10105,7 @@
     "integration_logs",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -10062,7 +10145,6 @@
     "xp_historico"
    ],
    "rpcs": [
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -10166,6 +10248,7 @@
    "depende_de_modulos": [
     "components/filters",
     "components/layout",
+    "components/movimentacao",
     "components/ui",
     "hooks",
     "lib"
@@ -10207,6 +10290,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -10233,6 +10317,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventoryCount",
@@ -10262,6 +10347,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -10345,6 +10432,7 @@
     "integration_logs",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -10384,7 +10472,6 @@
     "xp_historico"
    ],
    "rpcs": [
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -10531,6 +10618,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -10558,6 +10646,7 @@
     "useGeoWhitelist",
     "useGerarListaSeparacao",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventoryCount",
@@ -10587,6 +10676,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -10672,6 +10763,7 @@
     "integration_logs",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -10711,7 +10803,6 @@
     "xp_historico"
    ],
    "rpcs": [
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -10863,6 +10954,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -10889,6 +10981,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventoryCount",
@@ -10918,6 +11011,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -11001,6 +11096,7 @@
     "integration_logs",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -11040,7 +11136,6 @@
     "xp_historico"
    ],
    "rpcs": [
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -11183,6 +11278,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -11209,6 +11305,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventoryCount",
@@ -11238,6 +11335,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -11321,6 +11420,7 @@
     "integration_logs",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -11360,7 +11460,6 @@
     "xp_historico"
    ],
    "rpcs": [
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -11501,6 +11600,7 @@
     "useCheckpointsZona",
     "useClipboard",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -11527,6 +11627,7 @@
     "useGamificacao",
     "useGeoWhitelist",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventoryCount",
@@ -11556,6 +11657,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -11641,6 +11744,7 @@
     "integration_logs",
     "inventario_contagens",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -11680,7 +11784,6 @@
     "xp_historico"
    ],
    "rpcs": [
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -11917,31 +12020,85 @@
   },
   {
    "modulo": "plugins",
-   "arquivos": 3,
-   "testes": 1,
-   "linhas": 238,
+   "arquivos": 13,
+   "testes": 2,
+   "linhas": 637,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 0,
-   "hooks_locais": [],
-   "hooks_definidos": [],
+   "componentes": 3,
+   "hooks_locais": [
+    "useAuth",
+    "useCurrentTenant",
+    "useFilialAtual",
+    "useGruposDePlugins",
+    "usePluginContext",
+    "usePluginContribuicoes",
+    "useTenant",
+    "useUserTenants"
+   ],
+   "hooks_definidos": [
+    "useGruposDePlugins",
+    "usePluginContribuicoes",
+    "usePluginContext"
+   ],
    "edges": [],
-   "tabelas": [],
-   "rpcs": [],
+   "tabelas": [
+    "armazens",
+    "profiles",
+    "tenant_members",
+    "user_roles"
+   ],
+   "rpcs": [
+    "current_tenant_id"
+   ],
    "buckets": [],
    "canais_realtime": [],
-   "env": [],
-   "flags": [],
-   "papeis": [],
+   "env": [
+    "DEV",
+    "PROD",
+    "VITE_API_URL",
+    "VITE_APP_ENV",
+    "VITE_ENABLE_GAMIFICATION",
+    "VITE_ENABLE_OFFLINE_MODE",
+    "VITE_ENABLE_PWA",
+    "VITE_GA_ID",
+    "VITE_SENTRY_DSN",
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "ENABLE_GAMIFICATION",
+    "ENABLE_OFFLINE_MODE",
+    "ENABLE_PWA"
+   ],
+   "papeis": [
+    "admin",
+    "operador",
+    "owner"
+   ],
    "diretos": {
     "edges": [],
     "tabelas": [],
     "rpcs": []
    },
-   "importado_por_outros_modulos": [],
-   "depende_de_modulos": [],
-   "pacotes_externos": []
+   "importado_por_outros_modulos": [
+    "components/organisms",
+    "features/dashboard"
+   ],
+   "depende_de_modulos": [
+    "components/auth",
+    "components/layout",
+    "components/ui",
+    "contexts",
+    "integrations/supabase",
+    "services"
+   ],
+   "pacotes_externos": [
+    "lucide-react",
+    "react-router-dom",
+    "sonner"
+   ]
   },
   {
    "modulo": "routes",
@@ -11970,6 +12127,7 @@
     "useClipboard",
     "useCompras",
     "useConfirmation",
+    "useConquistaNotificacoes",
     "useConquistas",
     "useCurrentTenant",
     "useCurvaABC",
@@ -11998,6 +12156,7 @@
     "useGeoWhitelist",
     "useGerarListaSeparacao",
     "useGestaoTarefasPage",
+    "useGruposDePlugins",
     "useHaptics",
     "useImportData",
     "useInventarioCiclico",
@@ -12031,6 +12190,8 @@
     "usePermissions",
     "usePicking",
     "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
     "usePonteiroGrosso",
     "usePosicaoDetalhes",
     "useProdutividade",
@@ -12122,6 +12283,7 @@
     "inventario_contagens",
     "ip_whitelist",
     "login_logs",
+    "lot_movements",
     "lotes",
     "metas_kpi",
     "metricas_operacionais",
@@ -12167,7 +12329,6 @@
    ],
    "rpcs": [
     "aceitar_contagem_ciclica",
-    "adicionar_xp",
     "cancelar_tarefa_picking",
     "collect_challenge_reward",
     "concluir_tarefa_picking",
@@ -12326,7 +12487,7 @@
    "modulo": "services",
    "arquivos": 23,
    "testes": 0,
-   "linhas": 2387,
+   "linhas": 2491,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -12344,6 +12505,7 @@
     "fornecedor_scores",
     "gamificacao_usuarios",
     "ip_whitelist",
+    "lot_movements",
     "lotes",
     "notificacoes",
     "order_items",
@@ -12355,6 +12517,7 @@
     "profiles",
     "purchase_orders",
     "rastreamento_historico",
+    "stock_movements",
     "suppliers",
     "user_roles",
     "xp_historico"
@@ -12397,6 +12560,7 @@
      "fornecedor_scores",
      "gamificacao_usuarios",
      "ip_whitelist",
+     "lot_movements",
      "lotes",
      "notificacoes",
      "order_items",
@@ -12408,6 +12572,7 @@
      "profiles",
      "purchase_orders",
      "rastreamento_historico",
+     "stock_movements",
      "suppliers",
      "user_roles",
      "xp_historico"
@@ -12434,7 +12599,8 @@
     "hooks",
     "pages",
     "pages/admin",
-    "pages/orders"
+    "pages/orders",
+    "plugins"
    ],
    "depende_de_modulos": [
     "features/quality",
@@ -12538,7 +12704,7 @@
    "modulo": "types",
    "arquivos": 26,
    "testes": 0,
-   "linhas": 2018,
+   "linhas": 2019,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -12582,7 +12748,7 @@
    "modulo": "utils",
    "arquivos": 12,
    "testes": 0,
-   "linhas": 1153,
+   "linhas": 1160,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

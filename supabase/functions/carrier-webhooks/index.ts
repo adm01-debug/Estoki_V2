@@ -3,8 +3,19 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CarrierWebhookSchema, validateInput } from "../_shared/schemas.ts";
+import { validateInput } from "../_shared/schemas.ts";
+import { comHeadersDeVersao, resolveVersion } from "../_shared/contracts/registry.ts";
+import { ContratoCarrierWebhooks } from "../_shared/contracts/webhooks/carrier-webhooks.v1.ts";
 import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
+import { type Logger, withLogging } from "../_shared/logger.ts";
+import {
+  corpoExcedeLimite,
+  corpoGrandeDemais,
+  limiteDeCorpoExcedido,
+  opcoesWebhook,
+  rateLimit,
+  rateLimitResponse,
+} from "../_shared/rate-limit.ts";
 import {
   assinaturaRecusada,
   exigirSegredo,
@@ -15,11 +26,18 @@ import {
 } from "../_shared/webhooks.ts";
 import { lerCarrier, nomeSegredoCarrier } from "./resolver-carrier.ts";
 
-serve(async (req) => {
+serve(withLogging("carrier-webhooks", async (req: Request, log: Logger) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders(req) });
   }
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
+
+  // E-040: balde e teto de corpo iguais aos do stripe-webhook. Sem isto, a unica rota de webhook
+  // publicada aceitava corpo de qualquer tamanho, sem limite de taxa.
+  const limite = rateLimit(req, opcoesWebhook("carrier"));
+  if (!limite.ok) return rateLimitResponse(limite, req);
+  const corpoGrande = limiteDeCorpoExcedido(req);
+  if (corpoGrande) return corpoGrande;
 
   try {
     // F332 (docs/qa/03-ACHADOS.md): exigia auth.getUser() -- uma transportadora externa nunca
@@ -27,9 +45,18 @@ serve(async (req) => {
     // correta e a assinatura HMAC do corpo com um segredo combinado por transportadora
     // (CARRIER_WEBHOOK_SECRET_<CARRIER>), nao sessao de usuario.
     const corpoBruto = await req.text();
+    // `content-length` pode faltar (corpo em chunks): o teto duro e medido no texto ja lido.
+    if (corpoExcedeLimite(corpoBruto)) {
+      log.warn("webhook.corpo_grande_demais", { bytes: corpoBruto.length });
+      return corpoGrandeDemais(req);
+    }
     const carrier = lerCarrier(corpoBruto);
     if (!carrier) {
-      return semValidacao(req, { carrier: ["obrigatorio para identificar a transportadora"] }, "Dados invalidos");
+      return semValidacao(
+        req,
+        { carrier: ["obrigatorio para identificar a transportadora"] },
+        "Dados invalidos",
+      );
     }
 
     let segredo: string;
@@ -51,8 +78,11 @@ serve(async (req) => {
         return null;
       }
     })();
-    const validation = validateInput<z.infer<typeof CarrierWebhookSchema>>(
-      CarrierWebhookSchema,
+    const versaoContrato = resolveVersion(req, ContratoCarrierWebhooks);
+    if (!versaoContrato.ok) return versaoContrato.resposta;
+
+    const validation = validateInput<z.infer<typeof ContratoCarrierWebhooks.versoes[0]["schema"]>>(
+      versaoContrato.data.versao.schema,
       raw,
     );
     if (!validation.success) {
@@ -70,7 +100,9 @@ serve(async (req) => {
     // substituto: a MESMA notificacao reenviada chega com os tres iguais; uma nova notificacao
     // do mesmo rastreio (status seguinte) tem occurred_at diferente, entao nao colide.
     // Sem tracking_code/occurred_at nao ha o que compor: so grava para auditoria, sem dedupe.
-    const externalId = tracking_code && occurred_at ? `${tracking_code}:${event}:${occurred_at}` : null;
+    const externalId = tracking_code && occurred_at
+      ? `${tracking_code}:${event}:${occurred_at}`
+      : null;
     const registro = await registrarEventoOuDuplicado(supabase, {
       source: "carrier-webhooks",
       externalId,
@@ -91,8 +123,16 @@ serve(async (req) => {
         .eq("tracking_number", tracking_code);
       // Best-effort: webhook_events ja guardou o evento. Nao achar o shipment (nunca criado
       // por aqui) ou erro de rede nao pode fazer a transportadora reenviar o evento inteiro.
-      if (erroShipment) console.error("[carrier-webhooks] falha ao atualizar shipments:", erroShipment);
+      if (erroShipment) {
+        console.error("[carrier-webhooks] falha ao atualizar shipments:", erroShipment);
+      }
     }
+
+    log.info("webhook.carrier", {
+      carrier,
+      external_id: externalId,
+      duplicado: registro.duplicado,
+    });
 
     const result = {
       success: true,
@@ -102,10 +142,13 @@ serve(async (req) => {
       timestamp: new Date().toISOString(),
     };
 
-    return new Response(JSON.stringify(result), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return comHeadersDeVersao(
+      new Response(JSON.stringify(result), {
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      }),
+      versaoContrato.data.versao,
+    );
   } catch (error) {
     return erroInterno(req, error, "carrier-webhooks");
   }
-});
+}));

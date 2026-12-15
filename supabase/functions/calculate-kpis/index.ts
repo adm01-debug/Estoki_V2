@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { erroInterno, mensagemDeErro } from "../_shared/envelope.ts";
+import { registrarRodadaCron } from "../_shared/integration-log.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -14,11 +15,13 @@ Deno.serve(async (req) => {
   const recusaSemSessao = await exigirSessaoOuCron(req);
   if (recusaSemSessao) return recusaSemSessao;
 
-  try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
+  // Client fora do try: o catch precisa dele para gravar o desfecho em `integration_logs`
+  // (etapa 156) — cron que devolve 500 todo dia nao aparece em `cron.job_run_details`.
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const supabase = createClient(supabaseUrl, supabaseKey);
 
+  try {
     const hoje = new Date().toISOString().split("T")[0];
 
     const { data: eventos } = await supabase
@@ -72,10 +75,17 @@ Deno.serve(async (req) => {
     );
     if (erroGravacao) throw erroGravacao;
 
+    await registrarRodadaCron(supabase, "calculate-kpis", {
+      ok: true,
+      detalhe: { triagens_dia: totalTriagens, posicoes_totais: totalPosicoes },
+    });
+
     return new Response(JSON.stringify(kpis), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error: unknown) {
-    return erroInterno(req, mensagemDeErro(error), "calculate-kpis");
+    const mensagem = mensagemDeErro(error);
+    await registrarRodadaCron(supabase, "calculate-kpis", { ok: false, erro: mensagem });
+    return erroInterno(req, mensagem, "calculate-kpis");
   }
 });
