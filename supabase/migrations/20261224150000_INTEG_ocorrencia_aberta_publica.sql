@@ -55,7 +55,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = ''
-as $oc$b
+as $oc$
 declare
   v_lote    record;
   v_motivo  text;
@@ -117,7 +117,7 @@ begin
   end;
   return v_id;                                         -- null = sem destino ativo (o kit registra)
 end
-$oc$b;
+$oc$;
 
 comment on function public.publicar_ocorrencia_aberta(uuid) is
   'RN-34: publica ocorrencia.aberta v1 quando o lote entra em divergencia. Lote sem ids registra em evento_publicacao_falha e nao publica.';
@@ -131,14 +131,14 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $oc$b
+as $oc$
 begin
   if new.status = 'divergencia' and old.status is distinct from new.status then
     perform public.publicar_ocorrencia_aberta(new.id);
   end if;
   return new;
 end;
-$oc$b;
+$oc$;
 
 comment on function public.a2_publica_ocorrencia_aberta() is
   'RN-34: gatilho de lotes. Publica ocorrencia.aberta ao entrar em divergencia; nunca derruba o recebimento.';
