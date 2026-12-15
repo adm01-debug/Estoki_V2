@@ -1,0 +1,19 @@
+{
+  "id": "evt_1QaBcDeFgHiJkLmV",
+  "object": "event",
+  "api_version": "2024-06-20",
+  "created": 1735000000,
+  "data": {
+    "object": {
+      "id": "cus_Qa1B2c3D4e5",
+      "object": "customer"
+    }
+  },
+  "livemode": false,
+  "pending_webhooks": 1,
+  "request": {
+    "id": null,
+    "idempotency_key": null
+  },
+  "type": "customer.created"
+}

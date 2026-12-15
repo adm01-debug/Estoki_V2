@@ -1,0 +1,25 @@
+{
+  "id": "evt_1QaBcDeFgHiJkLmU",
+  "object": "event",
+  "api_version": "2024-06-20",
+  "created": 1735000000,
+  "data": {
+    "object": {
+      "id": "ch_3Qa1B2c3D4e5F6g7",
+      "object": "charge",
+      "amount": 15000,
+      "amount_refunded": 5000,
+      "currency": "brl",
+      "refunded": false,
+      "payment_intent": "pi_3Qa1B2c3D4e5F6g7"
+    }
+  },
+  "livemode": false,
+  "pending_webhooks": 1,
+  "request": {
+    "id": null,
+    "idempotency_key": null
+  },
+  "type": "charge.refunded",
+  "account": "acct_1Qa1B2c3D4e5"
+}
