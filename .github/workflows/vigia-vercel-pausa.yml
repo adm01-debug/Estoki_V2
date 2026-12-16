@@ -80,13 +80,13 @@ jobs:
           while IFS='|' read -r nome url; do
             [ -z "$nome" ] && continue
             corpo=$(mktemp)
-            codigo=$(curl -sL -o "$corpo" -w '%{http_code}' --max-time 30 "$url" || echo "000")
+            codigo=$(curl -sL -o "$corpo" -w '%{http_code}' --max-time 30 --retry 1 "$url") || codigo="000"
             motivo=$(grep -o 'DEPLOYMENT_PAUSED' "$corpo" | head -1 || true)
             rm -f "$corpo"
             echo "| $nome | $url | $codigo | ${motivo:--} |" >> "$GITHUB_STEP_SUMMARY"
             if [ "$codigo" = "503" ] && [ -n "$motivo" ]; then
               pausados="$pausados $nome"
-            elif [ "$codigo" = "000" ] || [ "$codigo" -ge 500 ]; then
+            elif [ "$codigo" = "000" ] || [ "$codigo" -ge 500 ] || [ "$codigo" = "404" ]; then
               fora="$fora $nome($codigo)"
             fi
           done <<< "$SISTEMAS"
@@ -162,7 +162,7 @@ jobs:
               falhou=1
               continue
             fi
-            codigo=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 30 "$url" || echo "000")
+            codigo=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 30 --retry 1 "$url") || codigo="000"
             echo "$nome ($url) -> HTTP $codigo"
             case "$codigo" in
               200|301|302) ;;
