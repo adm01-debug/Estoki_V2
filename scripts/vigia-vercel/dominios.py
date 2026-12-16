@@ -17,6 +17,15 @@ Uso: dominios.py <projetos.json>   ->   uma linha "nome|https://dominio"
 import json
 import sys
 
+# Projetos que existem na conta mas nao sao sistema de cliente: medi-los faria o
+# vigia acusar queda todos os dias e esconder uma pausa de verdade. Cada um aqui
+# e uma decisao, com o porque.
+DESATIVADOS = {
+    # 16/12/2026: ultimo deploy em ERROR, `supabasesnapshot.vercel.app` e
+    # `supabase-snapshot.vercel.app` respondem 404. Resto de ferramenta interna.
+    "supabase_snapshot",
+}
+
 
 def dominio(projeto):
     alvos = (projeto.get("targets") or {}).get("production") or {}
@@ -40,6 +49,8 @@ def main():
     with open(sys.argv[1], encoding="utf-8") as arquivo:
         projetos = json.load(arquivo).get("projects", [])
     for projeto in sorted(projetos, key=lambda p: p["name"]):
+        if projeto["name"] in DESATIVADOS:
+            continue
         host = dominio(projeto)
         if host:
             print(f"{projeto['name']}|https://{host}")
