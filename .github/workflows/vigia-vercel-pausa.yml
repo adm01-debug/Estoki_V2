@@ -69,6 +69,33 @@ jobs:
     name: Verificar e despausar
     runs-on: ubuntu-latest
     steps:
+      - name: Descobrir o dominio de producao de cada sistema
+        id: dominios
+        env:
+          TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          ORG: ${{ vars.VERCEL_ORG_ID }}
+          RESERVA: ${{ env.SISTEMAS }}
+        run: |
+          set -u
+          # A lista escrita a mao envelhece calada: `promo-design-v2` chegou a medir
+          # `supply.gift.app.br` e o proprio Promo Design ficou sem ninguem olhando.
+          # A API ja sabe qual apelido de producao cada projeto serve, entao ela manda.
+          # Sem token, cai na lista de reserva e o log avisa (nunca finjo que medi tudo).
+          if [ -z "${TOKEN:-}" ] || [ -z "${ORG:-}" ]; then
+            echo "::warning::VERCEL_TOKEN/VERCEL_ORG_ID ausentes - medindo pela lista de reserva, que pode estar desatualizada."
+            printf '%s\n' "$RESERVA" > "$RUNNER_TEMP/sistemas.txt"
+          else
+            curl -sf -H "Authorization: Bearer $TOKEN" "https://api.vercel.com/v9/projects?teamId=$ORG&limit=100" \
+              > "$RUNNER_TEMP/projetos.json"
+            python3 scripts/vigia-vercel/dominios.py "$RUNNER_TEMP/projetos.json" > "$RUNNER_TEMP/sistemas.txt"
+            echo "sistemas descobertos pela API: $(grep -c . "$RUNNER_TEMP/sistemas.txt")"
+          fi
+          {
+            echo "sistemas<<FIM"
+            cat "$RUNNER_TEMP/sistemas.txt"
+            echo "FIM"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Medir os sistemas
         id: medir
         run: |
@@ -89,7 +116,7 @@ jobs:
             elif [ "$codigo" = "000" ] || [ "$codigo" -ge 500 ] || [ "$codigo" = "404" ]; then
               fora="$fora $nome($codigo)"
             fi
-          done <<< "$SISTEMAS"
+          done <<< "${{ steps.dominios.outputs.sistemas }}"
           echo "pausados=$pausados" >> "$GITHUB_OUTPUT"
           echo "fora=$fora" >> "$GITHUB_OUTPUT"
           echo "pausados:${pausados:- nenhum}"
