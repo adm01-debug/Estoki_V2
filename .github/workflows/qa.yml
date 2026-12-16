@@ -235,7 +235,12 @@ jobs:
         # O baseline de `supabase/migrations` e um dump do Postgres 17 de producao e
         # comeca com `SET transaction_timeout`, que nao existe no 16 — no 16 o replay
         # aborta na primeira linha. Mantenha alinhado com o major do banco real.
-        image: postgres:17-alpine
+        #
+        # O pull vem do espelho oficial do Docker Hub mantido pelo Google, nao do
+        # registry-1.docker.io: o Hub aplica limite anonimo por IP e devolve 429
+        # "failed to fetch oauth token" no meio da PR, derrubando o check sem
+        # relacao com o codigo (visto em 16/12, 2x seguidas na #1248).
+        image: mirror.gcr.io/library/postgres:17-alpine
         env:
           POSTGRES_PASSWORD: ensaio
           POSTGRES_DB: ensaio
