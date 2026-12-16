@@ -44,7 +44,7 @@ env:
     departamento-pessoal-v3|https://dp.gift.app.br
     zapp-web-v2|https://app.zappweb.app.br
     promo-champions-v2-1|https://champions.gift.app.br
-    promo-design-v2|https://supply.gift.app.br
+    promo-design-v2|https://promo-design-v2.vercel.app
     hello-v3|https://hello.gift.app.br
     task-gifts-v2|https://taskgifts.gift.app.br
     brindes-sicoob-v2|https://sicoob.gift.app.br
