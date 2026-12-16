@@ -415,7 +415,7 @@ async function sincronizarParceiros(
       const lote = linhas.slice(i, i + LOTE_DESTINO);
       const { error: erroUpsert } = await admin
         .from("cadastros_parceiros")
-        .upsert(lote, { onConflict: "origem,origem_id,papel" });
+        .upsert(lote.map((l) => ({ ...l, tenant_id: tenantId })), { onConflict: "origem,origem_id,papel" });
       if (erroUpsert) throw new Error(`upsert em cadastros_parceiros falhou: ${erroUpsert.message}`);
       replicados += lote.length;
     }
@@ -424,7 +424,7 @@ async function sincronizarParceiros(
     if (contatos.length > 0) {
       const { error: erroContatos } = await admin
         .from("cadastros_contatos")
-        .upsert(contatos, { onConflict: "origem,origem_id" });
+        .upsert(contatos.map((c) => ({ ...c, tenant_id: tenantId })), { onConflict: "origem,origem_id" });
       if (erroContatos) throw new Error(`upsert em cadastros_contatos falhou: ${erroContatos.message}`);
       contatosGravados += contatos.length;
     }
@@ -507,7 +507,7 @@ async function sincronizarColaboradores(
       const lote = linhas.slice(i, i + LOTE_DESTINO);
       const { error: erroUpsert } = await admin
         .from("colaboradores_espelho")
-        .upsert(lote, { onConflict: "origem,origem_id" });
+        .upsert(lote.map((l) => ({ ...l, tenant_id: tenantId })), { onConflict: "origem,origem_id" });
       if (erroUpsert) throw new Error(`upsert em colaboradores_espelho falhou: ${erroUpsert.message}`);
       replicados += lote.length;
     }
@@ -571,6 +571,7 @@ serve(async (req) => {
     });
   } catch (erro) {
     const mensagem = erro instanceof Error ? erro.message : String(erro);
-    return erroInterno(req, mensagem, "mestres-sync");
+    console.error("[mestres-sync] DIAG:", mensagem, (erro as Error)?.stack);
+    return new Response(JSON.stringify({ diag: mensagem }), { status: 500, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } });
   }
 });
