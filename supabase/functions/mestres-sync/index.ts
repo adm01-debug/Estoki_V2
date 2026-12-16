@@ -92,7 +92,8 @@ type ColaboradorDp = {
   id: string;
   empresa_id: string;
   matricula: string | null;
-  nome: string;
+  nome_completo: string | null;
+  nome_nascimento: string | null;
   nome_social: string | null;
   cpf: string | null;
   email: string | null;
@@ -100,10 +101,10 @@ type ColaboradorDp = {
   telefone: string | null;
   celular: string | null;
   data_admissao: string;
-  data_demissao: string | null;
+  data_desligamento: string | null;
   tipo_contrato: string | null;
   cargo_id: string | null;
-  departamento_id: string | null;
+  departamento: string | null;
   updated_at: string | null;
 };
 
@@ -115,6 +116,18 @@ function criarAdmin() {
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
   );
+}
+
+/**
+ * Sob service_role nao existe auth.uid(), entao o DEFAULT effective_tenant_id()
+ * da coluna resolve para NULL e o NOT NULL derruba a gravacao. Mesmo padrao do
+ * F006 em alert-expiration: o tenant vem explicito, nunca do DEFAULT.
+ */
+async function resolverTenantId(admin: ReturnType<typeof criarAdmin>): Promise<string> {
+  const { data, error } = await admin.rpc("default_tenant_id");
+  if (error) throw new Error(`nao resolveu o tenant padrao: ${error.message}`);
+  if (!data) throw new Error("default_tenant_id() devolveu vazio: nenhum tenant cadastrado");
+  return data as string;
 }
 
 function configuracaoDaOrigem(prefixo: string): { url: string; chave: string } {
@@ -281,8 +294,8 @@ async function buscarColaboradores(
   tamanho: number
 ): Promise<ColaboradorDp[]> {
   const selecao =
-    "id,empresa_id,matricula,nome,nome_social,cpf,email,email_pessoal,telefone,celular," +
-    "data_admissao,data_demissao,tipo_contrato,cargo_id,departamento_id,updated_at";
+    "id,empresa_id,matricula,nome_completo,nome_nascimento,nome_social,cpf,email,email_pessoal," +
+    "telefone,celular,data_admissao,data_desligamento,tipo_contrato,cargo_id,departamento,updated_at";
   const partes = [
     `select=${selecao}`,
     "order=updated_at.asc,id.asc",
@@ -338,11 +351,13 @@ async function gravarCursor(
   tema: Tema,
   origem: string,
   cursor: Cursor,
-  resultado: Resultado
+  resultado: Resultado,
+  tenantId: string
 ) {
   const { error } = await admin.from("mestres_sync_estado").upsert(
     {
       tema,
+      tenant_id: tenantId,
       origem,
       origem_atualizada_ate: cursor?.atualizadoAte ?? null,
       origem_id: cursor?.id ?? null,
@@ -359,7 +374,8 @@ async function sincronizarParceiros(
   admin: ReturnType<typeof criarAdmin>,
   tema: Exclude<Tema, "colaboradores">,
   modo: "incremental" | "completo",
-  limite: number
+  limite: number,
+  tenantId: string
 ): Promise<Resultado> {
   const inicio = Date.now();
   const papel = TEMAS_SINGU[tema];
@@ -400,7 +416,7 @@ async function sincronizarParceiros(
       const lote = linhas.slice(i, i + LOTE_DESTINO);
       const { error: erroUpsert } = await admin
         .from("cadastros_parceiros")
-        .upsert(lote, { onConflict: "origem,origem_id,papel" });
+        .upsert(lote.map((l) => ({ ...l, tenant_id: tenantId })), { onConflict: "origem,origem_id,papel" });
       if (erroUpsert) throw new Error(`upsert em cadastros_parceiros falhou: ${erroUpsert.message}`);
       replicados += lote.length;
     }
@@ -409,7 +425,7 @@ async function sincronizarParceiros(
     if (contatos.length > 0) {
       const { error: erroContatos } = await admin
         .from("cadastros_contatos")
-        .upsert(contatos, { onConflict: "origem,origem_id" });
+        .upsert(contatos.map((c) => ({ ...c, tenant_id: tenantId })), { onConflict: "origem,origem_id" });
       if (erroContatos) throw new Error(`upsert em cadastros_contatos falhou: ${erroContatos.message}`);
       contatosGravados += contatos.length;
     }
@@ -427,14 +443,15 @@ async function sincronizarParceiros(
     duracao_ms: Date.now() - inicio,
   };
   const cursorSalvo = cursorAvancou(ultimoCursor, guardado) ? ultimoCursor : guardado;
-  await gravarCursor(admin, tema, "singu", cursorSalvo, resultado);
+  await gravarCursor(admin, tema, "singu", cursorSalvo, resultado, tenantId);
   return resultado;
 }
 
 async function sincronizarColaboradores(
   admin: ReturnType<typeof criarAdmin>,
   modo: "incremental" | "completo",
-  limite: number
+  limite: number,
+  tenantId: string
 ): Promise<Resultado> {
   const inicio = Date.now();
   const origem = configuracaoDaOrigem("DP");
@@ -469,17 +486,17 @@ async function sincronizarColaboradores(
       origem_atualizada_em: c.updated_at ?? new Date(0).toISOString(),
       empresa_origem_id: c.empresa_id,
       matricula: limpar(c.matricula),
-      nome: limpar(c.nome_social) ?? c.nome,
+      nome: limpar(c.nome_social) ?? limpar(c.nome_completo) ?? c.nome_nascimento ?? "(sem nome)",
       nome_social: limpar(c.nome_social),
       cpf: (c.cpf ?? "").replace(/\D/g, "") || null,
       email: limpar(c.email) ?? limpar(c.email_pessoal),
       telefone: limpar(c.celular) ?? limpar(c.telefone),
       cargo: c.cargo_id ? cargos.get(c.cargo_id) ?? null : null,
-      departamento: c.departamento_id ? departamentos.get(c.departamento_id) ?? null : null,
+      departamento: limpar(c.departamento),
       data_admissao: c.data_admissao,
-      data_demissao: c.data_demissao,
+      data_demissao: c.data_desligamento,
       tipo_contrato: limpar(c.tipo_contrato),
-      ativo: !c.data_demissao,
+      ativo: !c.data_desligamento,
     }));
 
     for (const colaborador of colaboradores) {
@@ -491,6 +508,7 @@ async function sincronizarColaboradores(
       const lote = linhas.slice(i, i + LOTE_DESTINO);
       const { error: erroUpsert } = await admin
         .from("colaboradores_espelho")
+        // colaboradores_espelho e a unica das 4 tabelas sem coluna tenant_id.
         .upsert(lote, { onConflict: "origem,origem_id" });
       if (erroUpsert) throw new Error(`upsert em colaboradores_espelho falhou: ${erroUpsert.message}`);
       replicados += lote.length;
@@ -509,7 +527,7 @@ async function sincronizarColaboradores(
     duracao_ms: Date.now() - inicio,
   };
   const cursorSalvo = cursorAvancou(ultimoCursor, guardado) ? ultimoCursor : guardado;
-  await gravarCursor(admin, "colaboradores", "dp", cursorSalvo, resultado);
+  await gravarCursor(admin, "colaboradores", "dp", cursorSalvo, resultado, tenantId);
   return resultado;
 }
 
@@ -522,6 +540,7 @@ serve(async (req) => {
   const admin = criarAdmin();
 
   try {
+    const tenantId = await resolverTenantId(admin);
     const bruto = await req.json().catch(() => ({}));
     const validado = validateInput<CorpoMestresSync>(MestresSyncSchema, bruto);
     if (!validado.success) {
@@ -544,8 +563,8 @@ serve(async (req) => {
     for (const atual of temas) {
       resultados.push(
         atual === "colaboradores"
-          ? await sincronizarColaboradores(admin, modo, limite)
-          : await sincronizarParceiros(admin, atual, modo, limite)
+          ? await sincronizarColaboradores(admin, modo, limite, tenantId)
+          : await sincronizarParceiros(admin, atual, modo, limite, tenantId)
       );
     }
 
