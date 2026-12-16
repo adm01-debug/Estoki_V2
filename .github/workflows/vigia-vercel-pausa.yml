@@ -33,36 +33,36 @@ concurrency:
 
 env:
   SISTEMAS: |
-          estoki-v2|https://estoki.gift.app.br
-          promo-gifts-v4|https://promogifts.com.br
-          promo-finance-v2|https://finance.gift.app.br
-          fast-gravacoes-v2|https://fast.gift.app.br
-          loggi-flow-v2|https://loggi.gift.app.br
-          singu-v2|https://singu.gift.app.br
-          sentinela-v2|https://sentinela-v2.vercel.app
-          promo-lux-v2|https://promolux.gift.app.br
-          departamento-pessoal-v3|https://dp.gift.app.br
-          zapp-web-v2|https://app.zappweb.app.br
-          promo-champions-v2-1|https://champions.gift.app.br
-          promo-design-v2|https://supply.gift.app.br
-          hello-v3|https://hello.gift.app.br
-          task-gifts-v2|https://taskgifts.gift.app.br
-          brindes-sicoob-v2|https://sicoob.gift.app.br
-          fator-x-v2|https://fatorx.gift.app.br
-          lalamove-v2-pro|https://lalamove-v2-pro.vercel.app
-          promo-brindes-v1|https://promo-brindes-v1.vercel.app
-          sales-machine-v1|https://sales-machine-v1.vercel.app
-          match-v2|https://match-v2.vercel.app
-          visao-v2|https://visao-v2-kappa.vercel.app
-          brindes-web-v1|https://brindes-web-v1.vercel.app
-          lalamove-v2|https://lalamove-v2.vercel.app
-          promo-supply-v2|https://promo-supply-v2.vercel.app
-          promo-brindes-premium-v1|https://promo-brindes-premium-v1.vercel.app
-          fuxico-v2|https://fuxico-v2.vercel.app
-          multiplixe-v2|https://multiplixe-v2.vercel.app
-          my-place-v2|https://my-place-v2.vercel.app
-          people-hub-v2|https://people-hub-v2.vercel.app
-          zapp-web|https://zapp-web-theta.vercel.app
+    estoki-v2|https://estoki.gift.app.br
+    promo-gifts-v4|https://promogifts.com.br
+    promo-finance-v2|https://finance.gift.app.br
+    fast-gravacoes-v2|https://fast.gift.app.br
+    loggi-flow-v2|https://loggi.gift.app.br
+    singu-v2|https://singu.gift.app.br
+    sentinela-v2|https://sentinela-v2.vercel.app
+    promo-lux-v2|https://promolux.gift.app.br
+    departamento-pessoal-v3|https://dp.gift.app.br
+    zapp-web-v2|https://app.zappweb.app.br
+    promo-champions-v2-1|https://champions.gift.app.br
+    promo-design-v2|https://supply.gift.app.br
+    hello-v3|https://hello.gift.app.br
+    task-gifts-v2|https://taskgifts.gift.app.br
+    brindes-sicoob-v2|https://sicoob.gift.app.br
+    fator-x-v2|https://fatorx.gift.app.br
+    lalamove-v2-pro|https://lalamove-v2-pro.vercel.app
+    promo-brindes-v1|https://promo-brindes-v1.vercel.app
+    sales-machine-v1|https://sales-machine-v1.vercel.app
+    match-v2|https://match-v2.vercel.app
+    visao-v2|https://visao-v2-kappa.vercel.app
+    brindes-web-v1|https://brindes-web-v1.vercel.app
+    lalamove-v2|https://lalamove-v2.vercel.app
+    promo-supply-v2|https://promo-supply-v2.vercel.app
+    promo-brindes-premium-v1|https://promo-brindes-premium-v1.vercel.app
+    fuxico-v2|https://fuxico-v2.vercel.app
+    multiplixe-v2|https://multiplixe-v2.vercel.app
+    my-place-v2|https://my-place-v2.vercel.app
+    people-hub-v2|https://people-hub-v2.vercel.app
+    zapp-web|https://zapp-web-theta.vercel.app
 
 jobs:
   verificar:
