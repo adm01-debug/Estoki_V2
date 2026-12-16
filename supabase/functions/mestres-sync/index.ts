@@ -117,6 +117,18 @@ function criarAdmin() {
   );
 }
 
+/**
+ * Sob service_role nao existe auth.uid(), entao o DEFAULT effective_tenant_id()
+ * da coluna resolve para NULL e o NOT NULL derruba a gravacao. Mesmo padrao do
+ * F006 em alert-expiration: o tenant vem explicito, nunca do DEFAULT.
+ */
+async function resolverTenantId(admin: ReturnType<typeof criarAdmin>): Promise<string> {
+  const { data, error } = await admin.rpc("default_tenant_id");
+  if (error) throw new Error(`nao resolveu o tenant padrao: ${error.message}`);
+  if (!data) throw new Error("default_tenant_id() devolveu vazio: nenhum tenant cadastrado");
+  return data as string;
+}
+
 function configuracaoDaOrigem(prefixo: string): { url: string; chave: string } {
   const url = (Deno.env.get(`${prefixo}_SUPABASE_URL`) ?? "").replace(/\/+$/, "");
   const chave = Deno.env.get(`${prefixo}_SERVICE_KEY`) ?? "";
@@ -338,11 +350,13 @@ async function gravarCursor(
   tema: Tema,
   origem: string,
   cursor: Cursor,
-  resultado: Resultado
+  resultado: Resultado,
+  tenantId: string
 ) {
   const { error } = await admin.from("mestres_sync_estado").upsert(
     {
       tema,
+      tenant_id: tenantId,
       origem,
       origem_atualizada_ate: cursor?.atualizadoAte ?? null,
       origem_id: cursor?.id ?? null,
@@ -359,7 +373,8 @@ async function sincronizarParceiros(
   admin: ReturnType<typeof criarAdmin>,
   tema: Exclude<Tema, "colaboradores">,
   modo: "incremental" | "completo",
-  limite: number
+  limite: number,
+  tenantId: string
 ): Promise<Resultado> {
   const inicio = Date.now();
   const papel = TEMAS_SINGU[tema];
@@ -427,14 +442,15 @@ async function sincronizarParceiros(
     duracao_ms: Date.now() - inicio,
   };
   const cursorSalvo = cursorAvancou(ultimoCursor, guardado) ? ultimoCursor : guardado;
-  await gravarCursor(admin, tema, "singu", cursorSalvo, resultado);
+  await gravarCursor(admin, tema, "singu", cursorSalvo, resultado, tenantId);
   return resultado;
 }
 
 async function sincronizarColaboradores(
   admin: ReturnType<typeof criarAdmin>,
   modo: "incremental" | "completo",
-  limite: number
+  limite: number,
+  tenantId: string
 ): Promise<Resultado> {
   const inicio = Date.now();
   const origem = configuracaoDaOrigem("DP");
@@ -509,7 +525,7 @@ async function sincronizarColaboradores(
     duracao_ms: Date.now() - inicio,
   };
   const cursorSalvo = cursorAvancou(ultimoCursor, guardado) ? ultimoCursor : guardado;
-  await gravarCursor(admin, "colaboradores", "dp", cursorSalvo, resultado);
+  await gravarCursor(admin, "colaboradores", "dp", cursorSalvo, resultado, tenantId);
   return resultado;
 }
 
@@ -522,6 +538,7 @@ serve(async (req) => {
   const admin = criarAdmin();
 
   try {
+    const tenantId = await resolverTenantId(admin);
     const bruto = await req.json().catch(() => ({}));
     const validado = validateInput<CorpoMestresSync>(MestresSyncSchema, bruto);
     if (!validado.success) {
@@ -544,8 +561,8 @@ serve(async (req) => {
     for (const atual of temas) {
       resultados.push(
         atual === "colaboradores"
-          ? await sincronizarColaboradores(admin, modo, limite)
-          : await sincronizarParceiros(admin, atual, modo, limite)
+          ? await sincronizarColaboradores(admin, modo, limite, tenantId)
+          : await sincronizarParceiros(admin, atual, modo, limite, tenantId)
       );
     }
 
