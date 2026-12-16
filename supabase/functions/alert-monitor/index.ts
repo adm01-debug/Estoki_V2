@@ -63,13 +63,15 @@ serve(async (req) => {
           ? `Função ${funcao} não executou com sucesso nas últimas ${horasAtraso}h (limite: ${LIMITE_HORAS}h)`
           : `Função ${funcao} nunca executou com sucesso`;
 
+        // tipo/severidade/status sao enums (sistema|critico|ativo) e o detalhe
+        // vai em dados_contexto, a unica coluna jsonb do alertas_historico.
         const { error } = await supabase.from("alertas_historico").insert({
-          tipo: "monitor_cron",
+          tipo: "sistema",
           titulo: `Alerta de monitor: ${funcao} parado`,
           mensagem,
-          severidade: "critical",
-          status: "pendente",
-          metadata: {
+          severidade: "critico",
+          status: "ativo",
+          dados_contexto: {
             funcao,
             ultima_execucao: ultima,
             horas_atraso: horasAtraso,
