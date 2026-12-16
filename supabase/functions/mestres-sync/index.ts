@@ -508,7 +508,8 @@ async function sincronizarColaboradores(
       const lote = linhas.slice(i, i + LOTE_DESTINO);
       const { error: erroUpsert } = await admin
         .from("colaboradores_espelho")
-        .upsert(lote.map((l) => ({ ...l, tenant_id: tenantId })), { onConflict: "origem,origem_id" });
+        // colaboradores_espelho e a unica das 4 tabelas sem coluna tenant_id.
+        .upsert(lote, { onConflict: "origem,origem_id" });
       if (erroUpsert) throw new Error(`upsert em colaboradores_espelho falhou: ${erroUpsert.message}`);
       replicados += lote.length;
     }
@@ -572,7 +573,6 @@ serve(async (req) => {
     });
   } catch (erro) {
     const mensagem = erro instanceof Error ? erro.message : String(erro);
-    console.error("[mestres-sync] DIAG:", mensagem, (erro as Error)?.stack);
-    return new Response(JSON.stringify({ diag: mensagem }), { status: 500, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } });
+    return erroInterno(req, mensagem, "mestres-sync");
   }
 });
