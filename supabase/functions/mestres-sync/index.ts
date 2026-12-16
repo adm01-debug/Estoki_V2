@@ -92,7 +92,8 @@ type ColaboradorDp = {
   id: string;
   empresa_id: string;
   matricula: string | null;
-  nome: string;
+  nome_completo: string | null;
+  nome_nascimento: string | null;
   nome_social: string | null;
   cpf: string | null;
   email: string | null;
@@ -100,10 +101,10 @@ type ColaboradorDp = {
   telefone: string | null;
   celular: string | null;
   data_admissao: string;
-  data_demissao: string | null;
+  data_desligamento: string | null;
   tipo_contrato: string | null;
   cargo_id: string | null;
-  departamento_id: string | null;
+  departamento: string | null;
   updated_at: string | null;
 };
 
@@ -293,8 +294,8 @@ async function buscarColaboradores(
   tamanho: number
 ): Promise<ColaboradorDp[]> {
   const selecao =
-    "id,empresa_id,matricula,nome,nome_social,cpf,email,email_pessoal,telefone,celular," +
-    "data_admissao,data_demissao,tipo_contrato,cargo_id,departamento_id,updated_at";
+    "id,empresa_id,matricula,nome_completo,nome_nascimento,nome_social,cpf,email,email_pessoal," +
+    "telefone,celular,data_admissao,data_desligamento,tipo_contrato,cargo_id,departamento,updated_at";
   const partes = [
     `select=${selecao}`,
     "order=updated_at.asc,id.asc",
@@ -485,17 +486,17 @@ async function sincronizarColaboradores(
       origem_atualizada_em: c.updated_at ?? new Date(0).toISOString(),
       empresa_origem_id: c.empresa_id,
       matricula: limpar(c.matricula),
-      nome: limpar(c.nome_social) ?? c.nome,
+      nome: limpar(c.nome_social) ?? limpar(c.nome_completo) ?? c.nome_nascimento ?? "(sem nome)",
       nome_social: limpar(c.nome_social),
       cpf: (c.cpf ?? "").replace(/\D/g, "") || null,
       email: limpar(c.email) ?? limpar(c.email_pessoal),
       telefone: limpar(c.celular) ?? limpar(c.telefone),
       cargo: c.cargo_id ? cargos.get(c.cargo_id) ?? null : null,
-      departamento: c.departamento_id ? departamentos.get(c.departamento_id) ?? null : null,
+      departamento: limpar(c.departamento),
       data_admissao: c.data_admissao,
-      data_demissao: c.data_demissao,
+      data_demissao: c.data_desligamento,
       tipo_contrato: limpar(c.tipo_contrato),
-      ativo: !c.data_demissao,
+      ativo: !c.data_desligamento,
     }));
 
     for (const colaborador of colaboradores) {
