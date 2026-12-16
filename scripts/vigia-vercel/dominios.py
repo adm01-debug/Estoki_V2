@@ -20,7 +20,13 @@ import sys
 
 def dominio(projeto):
     alvos = (projeto.get("targets") or {}).get("production") or {}
-    apelidos = list(alvos.get("alias") or [])
+    # O alias de branch (`-git-main-`, `-git-juca1-`) muda a cada branch e o
+    # coringa (`*.dominio`) nem resolve por curl: os dois saem da escolha.
+    apelidos = [
+        a
+        for a in (alvos.get("alias") or [])
+        if a and not a.startswith("*.") and "-git-" not in a
+    ]
     proprios = [a for a in apelidos if not a.endswith(".vercel.app")]
     if proprios:
         return sorted(proprios)[0]
