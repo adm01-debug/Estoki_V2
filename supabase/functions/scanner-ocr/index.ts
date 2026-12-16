@@ -118,12 +118,16 @@ serve(async (req) => {
     if (!aiResponse.ok) {
       const errorText = await aiResponse.text();
       console.error("Erro do provedor de IA:", errorText);
-      return erro(
-        req,
-        502,
-        CODIGOS.DEPENDENCY_ERROR,
-        `OCR indisponivel: gateway de IA respondeu ${aiResponse.status}`,
-      );
+      // 402 vem do adapter: saldo ou credencial, nao falha do documento enviado.
+      let motivo = `OCR indisponivel: gateway de IA respondeu ${aiResponse.status}`;
+      try {
+        const d = JSON.parse(errorText) as { motivo?: string; error?: string };
+        if (d?.motivo === "saldo") motivo = "OCR indisponivel: sem saldo no provedor de IA";
+        else if (d?.motivo === "credencial") motivo = "OCR indisponivel: credencial de IA recusada";
+      } catch {
+        // corpo nao-JSON: mantem a mensagem com o status
+      }
+      return erro(req, 502, CODIGOS.DEPENDENCY_ERROR, motivo);
     }
 
     const aiData = await aiResponse.json();

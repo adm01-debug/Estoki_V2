@@ -101,6 +101,35 @@ function traduzirCorpo(corpo: CorpoOpenAI, chave: string) {
  * Em erro devolve a resposta crua da Anthropic (o texto de erro que a edge ja loga).
  * Em sucesso devolve `{ choices: [{ message: { content } }] }`.
  */
+
+/**
+ * Traduz falha do provedor que nao e do pedido (saldo, credencial) em 402.
+ * Devolve `null` quando o erro e do pedido e deve seguir o fluxo normal.
+ */
+function traduzirFalhaProvedor(status: number | undefined, detalhe: string): Response | null {
+  if (status === 400 && /credit balance/i.test(detalhe)) {
+    return new Response(
+      JSON.stringify({
+        error: "Sem saldo na conta do provedor de IA",
+        motivo: "saldo",
+        provider_status: 400,
+      }),
+      { status: 402, headers: { "content-type": "application/json" } },
+    );
+  }
+  if (status === 401 || status === 403) {
+    return new Response(
+      JSON.stringify({
+        error: "Credencial de IA recusada pelo provedor",
+        motivo: "credencial",
+        provider_status: status,
+      }),
+      { status: 402, headers: { "content-type": "application/json" } },
+    );
+  }
+  return null;
+}
+
 export async function fetchIA(
   opcoes: Omit<OpcoesFetchExterno, "headers" | "body"> & { body?: BodyInit | null },
 ): Promise<Response> {
@@ -125,32 +154,22 @@ export async function fetchIA(
   } catch (erro) {
     // `fetchExterno` rejeita quando o provedor devolve erro HTTP; sem isto a edge
     // perde o motivo (saldo, credencial) e mostra so "indisponivel".
-    const status = (erro as { status?: number }).status;
-    const detalhe = (erro as { detalhe?: string }).detalhe ?? "";
-    if (status === 400 && /credit balance/i.test(detalhe)) {
-      return new Response(
-        JSON.stringify({
-          error: "Sem saldo na conta do provedor de IA",
-          motivo: "saldo",
-          provider_status: 400,
-        }),
-        { status: 402, headers: { "content-type": "application/json" } },
-      );
-    }
-    if (status === 401 || status === 403) {
-      return new Response(
-        JSON.stringify({
-          error: "Credencial de IA recusada pelo provedor",
-          motivo: "credencial",
-          provider_status: status,
-        }),
-        { status: 402, headers: { "content-type": "application/json" } },
-      );
-    }
+    const traduzido = traduzirFalhaProvedor(
+      (erro as { status?: number }).status,
+      (erro as { detalhe?: string }).detalhe ?? "",
+    );
+    if (traduzido) return traduzido;
     throw erro;
   }
 
-  if (!resposta.ok) return resposta;
+  if (!resposta.ok) {
+    // Quem chama com `falharEmErroHttp: false` recebe a resposta crua e nao passa
+    // pelo catch acima: traduz aqui tambem, senao saldo/credencial ficam invisiveis.
+    const detalhe = await resposta.clone().text().catch(() => "");
+    const traduzido = traduzirFalhaProvedor(resposta.status, detalhe);
+    if (traduzido) return traduzido;
+    return resposta;
+  }
 
   const dados = await resposta.json();
   const texto = Array.isArray(dados?.content)
