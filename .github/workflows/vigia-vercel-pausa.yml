@@ -1,0 +1,107 @@
+# docs:
+#   gatilho: a cada 20 min e workflow_dispatch. Nao roda em pull_request.
+#   faz: mede o HTTP publico de cada sistema servido pela Vercel da Promo. Se a resposta for
+#     503 com `x-vercel-error: DEPLOYMENT_PAUSED`, o projeto foi pausado pela propria Vercel
+#     (medido em 16/12/2026: estoki-v2, promo-lux-v2 e sentinela-v2 pausados na madrugada de 15/12,
+#     todos respondendo 503 por horas sem ninguem notar).
+#   cura: chama `POST /v9/projects/{id}/unpause` da API da Vercel — endpoint que nao esta na
+#     documentacao e nao existe no CLI (`vercel project --help` nao tem despause; `vercel promote`
+#     devolve 409 porque o deployment de producao ja e o atual). Exige o secret VERCEL_TOKEN.
+#   prova (o job falha se nao bater): o codigo 200 depois do despause; se o token faltar, avisa
+#     e sai verde sem fingir que curou.
+# nao-e-bug:
+#   - sem-token: avisa e sai verde; o alarme de pausa continua valendo, so nao ha cura automatica
+#   - 302: alias secundario redirecionando para o principal e comportamento normal, nao falha
+name: Vigia de pausa na Vercel
+
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vigia-vercel-pausa
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    name: Verificar e despausar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Medir os sistemas
+        id: medir
+        run: |
+          set -u
+          pausados=""
+          for linha in \
+            "estoki-v2|prj_ieFhclSWA3KUvArgWbzHYBkx2Nd8|https://estoki-v2.vercel.app" \
+            "promo-lux-v2||https://promo-lux-v2.vercel.app" \
+            "sentinela-v2||https://sentinela-v2.vercel.app"
+          do
+            nome=$(echo "$linha" | cut -d'|' -f1)
+            url=$(echo "$linha" | cut -d'|' -f3)
+            corpo=$(mktemp)
+            codigo=$(curl -s -o "$corpo" -w '%{http_code}' --max-time 30 "$url" || echo "000")
+            motivo=$(grep -o 'DEPLOYMENT_PAUSED' "$corpo" | head -1 || true)
+            rm -f "$corpo"
+            echo "$nome -> HTTP $codigo ${motivo:+($motivo)}"
+            if [ "$codigo" = "503" ] && [ -n "$motivo" ]; then
+              pausados="$pausados $nome"
+            fi
+          done
+          echo "pausados=$pausados" >> "$GITHUB_OUTPUT"
+
+      - name: Despausar quem estiver pausado
+        id: despausar
+        if: steps.medir.outputs.pausados != ''
+        env:
+          TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          ORG: ${{ vars.VERCEL_ORG_ID }}
+          PAUSADOS: ${{ steps.medir.outputs.pausados }}
+        run: |
+          set -eu
+          if [ -z "${TOKEN:-}" ]; then
+            echo "::warning::Sistemas pausados:${PAUSADOS} - falta o secret VERCEL_TOKEN, sem cura automatica"
+            exit 0
+          fi
+          api="https://api.vercel.com"
+          projetos=$(curl -s -H "Authorization: Bearer $TOKEN" "$api/v9/projects?teamId=$ORG&limit=100")
+          for nome in $PAUSADOS; do
+            id=$(echo "$projetos" | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)
+          for p in d.get('projects',[]):
+              if p.get('name')=='$nome':
+                  print(p['id']); break
+          ")
+            if [ -z "$id" ]; then
+              echo "::error::projeto $nome nao encontrado na conta"
+              exit 1
+            fi
+            curl -s -X POST -H "Authorization: Bearer $TOKEN" "$api/v9/projects/$id/unpause?teamId=$ORG" > /dev/null
+            estado=$(curl -s -H "Authorization: Bearer $TOKEN" "$api/v9/projects/$id?teamId=$ORG" \
+              | python3 -c "import json,sys;print(json.load(sys.stdin).get('paused'))")
+            echo "$nome despausado, paused=$estado"
+            if [ "$estado" != "False" ]; then
+              echo "::error::nao foi possivel despausar $nome"
+              exit 1
+            fi
+          done
+          echo "curou=sim" >> "$GITHUB_OUTPUT"
+
+      - name: Provar que voltou
+        if: steps.medir.outputs.pausados != '' && steps.despausar.outputs.curou == 'sim'
+        run: |
+          set -u
+          sleep 25
+          for url in https://estoki-v2.vercel.app https://promo-lux-v2.vercel.app https://sentinela-v2.vercel.app; do
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$url" || echo "000")
+            echo "$url -> HTTP $codigo"
+            case "$codigo" in
+              200|301|302) ;;
+              *) echo "::error::$url segue fora do ar (HTTP $codigo)"; exit 1 ;;
+            esac
+          done
