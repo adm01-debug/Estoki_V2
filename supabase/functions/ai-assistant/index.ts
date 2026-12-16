@@ -83,6 +83,24 @@ Quando possível, forneça números específicos e ações concretas.`;
 
     if (!response.ok) {
       const error = await response.text();
+      const corpoErro = (() => {
+        try {
+          return JSON.parse(error) as { motivo?: string; error?: string };
+        } catch {
+          return {} as { motivo?: string; error?: string };
+        }
+      })();
+      // 402 vem do adapter quando o problema e do provedor e nao do pedido:
+      // saldo ou credencial. Dizer so "indisponivel" esconde que a fatura parou.
+      if (response.status === 402) {
+        return erro(
+          req,
+          503,
+          CODIGOS.DEPENDENCY_ERROR,
+          corpoErro.error ?? "Assistente sem credito no provedor de IA",
+          { falta: corpoErro.motivo ?? "saldo", provedor: "anthropic" },
+        );
+      }
       throw new Error(`AI API error: ${response.status} - ${error}`);
     }
 

@@ -206,12 +206,21 @@ Forneça previsões e recomendações práticas.`,
     if (!aiResponse.ok) {
       const errorText = await aiResponse.text();
       console.error("Erro AI Gateway:", aiResponse.status, errorText.slice(0, 200));
+      // 402 vem do adapter: saldo ou credencial do provedor, nao do pedido.
+      let motivo = `Provedor de IA ${aiResponse.status}`;
+      try {
+        const d = JSON.parse(errorText) as { motivo?: string };
+        if (d?.motivo === "saldo") motivo = "Sem saldo no provedor de IA";
+        else if (d?.motivo === "credencial") motivo = "Credencial de IA recusada";
+      } catch {
+        // corpo nao-JSON: mantem o status
+      }
       const fb = heuristicFallback();
       return new Response(
         JSON.stringify({
           success: true,
           fallback: true,
-          motivo_fallback: `Provedor de IA ${aiResponse.status}`,
+          motivo_fallback: motivo,
           previsoes: fb.previsoes,
           resumo: fb.resumo,
           periodo: { inicio: dataInicio.toISOString(), fim: new Date().toISOString() },

@@ -172,3 +172,43 @@ Deno.test("lerChaveIA le ANTHROPIC_API_KEY e nao LOVABLE_API_KEY", () => {
     devolver();
   }
 });
+
+Deno.test("fetchIA traduz saldo esgotado em 402 motivo=saldo", async () => {
+  const devolver = comChave("chave-de-teste");
+  capturar(() =>
+    new Response(
+      JSON.stringify({
+        type: "error",
+        error: {
+          type: "invalid_request_error",
+          message: "Your credit balance is too low to access the Anthropic API.",
+        },
+      }),
+      { status: 400 },
+    )
+  );
+  try {
+    const r = await fetchIA({ servico: "teste", body: JSON.stringify({ messages: [] }) });
+    assertEquals(r.status, 402);
+    const corpo = await r.json();
+    assertEquals(corpo.motivo, "saldo");
+    assertEquals(corpo.provider_status, 400);
+  } finally {
+    restaurar();
+    devolver();
+  }
+});
+
+Deno.test("fetchIA traduz credencial recusada em 402 motivo=credencial", async () => {
+  const devolver = comChave("chave-de-teste");
+  capturar(() => new Response(JSON.stringify({ error: "unauthorized" }), { status: 401 }));
+  try {
+    const r = await fetchIA({ servico: "teste", body: JSON.stringify({ messages: [] }) });
+    assertEquals(r.status, 402);
+    const corpo = await r.json();
+    assertEquals(corpo.motivo, "credencial");
+  } finally {
+    restaurar();
+    devolver();
+  }
+});
