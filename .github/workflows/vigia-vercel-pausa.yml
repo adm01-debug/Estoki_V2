@@ -1,17 +1,21 @@
 # docs:
 #   gatilho: a cada 20 min e workflow_dispatch. Nao roda em pull_request.
-#   faz: mede o HTTP publico de cada sistema servido pela Vercel da Promo. Se a resposta for
-#     503 com `x-vercel-error: DEPLOYMENT_PAUSED`, o projeto foi pausado pela propria Vercel
-#     (medido em 16/12/2026: estoki-v2, promo-lux-v2 e sentinela-v2 pausados na madrugada de 15/12,
-#     todos respondendo 503 por horas sem ninguem notar).
-#   cura: chama `POST /v9/projects/{id}/unpause` da API da Vercel — endpoint que nao esta na
-#     documentacao e nao existe no CLI (`vercel project --help` nao tem despause; `vercel promote`
-#     devolve 409 porque o deployment de producao ja e o atual). Exige o secret VERCEL_TOKEN.
-#   prova (o job falha se nao bater): o codigo 200 depois do despause; se o token faltar, avisa
-#     e sai verde sem fingir que curou.
+#   faz: mede o HTTP publico de TODOS os sistemas servidos pela Vercel da Promo (32 projetos,
+#     dominio real de cada um) e despausa quem a Vercel pausou.
+#   por que existe: em 15/12/2026 a Vercel pausou 14 projetos da conta no mesmo instante
+#     (14:45 UTC) e outros 4 em 14/12; ao todo 18 projetos, 15 deles com dominio oficial no ar,
+#     respondendo 503 `DEPLOYMENT_PAUSED` por mais de um dia sem ninguem notar. O painel nao
+#     denuncia: o deployment de producao segue READY/PROMOTED e a pausa e do PROJETO.
+#   dominio: cada sistema e medido pelo dominio que o cliente realmente usa (ex.: estoki.gift.app.br),
+#     nao pelo `<projeto>.vercel.app`. Medido em 16/12/2026: loggi-flow-v2 e zapp-web-v2 respondem
+#     503 no `.vercel.app` mas 200 no dominio real — medir o alias errado gerava alarme falso.
+#   cura: `POST /v9/projects/{id}/unpause` — endpoint fora da documentacao e do CLI. Exige o
+#     secret VERCEL_TOKEN. Sem o secret, o job fica VERMELHO (alarme), nunca verde fingindo.
+#   curado-sem-deploy: se o projeto pausado nao tem deploy de producao READY, despausar nao traz
+#     nada de volta; o job avisa e falha explicando que e preciso um novo deploy.
 # nao-e-bug:
-#   - sem-token: avisa e sai verde; o alarme de pausa continua valendo, so nao ha cura automatica
-#   - 302: alias secundario redirecionando para o principal e comportamento normal, nao falha
+#   - 302: alias secundario redirecionando para o principal, comportamento normal
+#   - 404 DEPLOYMENT_NOT_FOUND: projeto sem deploy de producao (supabase_snapshot, zapp_web_v3)
 name: Vigia de pausa na Vercel
 
 on:
@@ -36,23 +40,29 @@ jobs:
         run: |
           set -u
           pausados=""
-          for linha in \
-            "estoki-v2|prj_ieFhclSWA3KUvArgWbzHYBkx2Nd8|https://estoki-v2.vercel.app" \
-            "promo-lux-v2||https://promo-lux-v2.vercel.app" \
-            "sentinela-v2||https://sentinela-v2.vercel.app"
-          do
-            nome=$(echo "$linha" | cut -d'|' -f1)
-            url=$(echo "$linha" | cut -d'|' -f3)
+          fora=""
+          tabela=$(mktemp)
+          while IFS='|' read -r nome url; do
+            [ -z "$nome" ] && continue
             corpo=$(mktemp)
-            codigo=$(curl -s -o "$corpo" -w '%{http_code}' --max-time 30 "$url" || echo "000")
+            codigo=$(curl -sL -o "$corpo" -w '%{http_code}' --max-time 30 "$url" || echo "000")
             motivo=$(grep -o 'DEPLOYMENT_PAUSED' "$corpo" | head -1 || true)
             rm -f "$corpo"
-            echo "$nome -> HTTP $codigo ${motivo:+($motivo)}"
+            printf '| %s | %s | %s | %s |\n' "$nome" "$url" "$codigo" "${motivo:--}" >> "$tabela"
             if [ "$codigo" = "503" ] && [ -n "$motivo" ]; then
               pausados="$pausados $nome"
+            elif [ "$codigo" = "000" ] || [ "$codigo" -ge 500 ]; then
+              fora="$fora $nome($codigo)"
             fi
-          done
+          done <<< "$SISTEMAS"
+          echo "| Sistema | Dominio | HTTP | Erro |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- | --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+          cat "$tabela" >> "$GITHUB_STEP_SUMMARY"
+          rm -f "$tabela"
           echo "pausados=$pausados" >> "$GITHUB_OUTPUT"
+          echo "fora=$fora" >> "$GITHUB_OUTPUT"
+          echo "pausados:${pausados:- nenhum}"
+          echo "fora-do-ar:${fora:- nenhum}"
 
       - name: Despausar quem estiver pausado
         id: despausar
@@ -63,12 +73,13 @@ jobs:
           PAUSADOS: ${{ steps.medir.outputs.pausados }}
         run: |
           set -eu
-          if [ -z "${TOKEN:-}" ]; then
-            echo "::warning::Sistemas pausados:${PAUSADOS} - falta o secret VERCEL_TOKEN, sem cura automatica"
-            exit 0
+          if [ -z "${TOKEN:-}" ] || [ -z "${ORG:-}" ]; then
+            echo "::error::Sistemas pausados:${PAUSADOS} - cadastre os secrets VERCEL_TOKEN e VERCEL_ORG_ID para a cura automatica"
+            exit 1
           fi
           api="https://api.vercel.com"
           projetos=$(curl -s -H "Authorization: Bearer $TOKEN" "$api/v9/projects?teamId=$ORG&limit=100")
+          sem_deploy=""
           for nome in $PAUSADOS; do
             id=$(echo "$projetos" | python3 -c "
           import json,sys
@@ -81,6 +92,12 @@ jobs:
               echo "::error::projeto $nome nao encontrado na conta"
               exit 1
             fi
+            estado_deploy=$(curl -s -H "Authorization: Bearer $TOKEN" "$api/v9/projects/$id?teamId=$ORG" | python3 -c "
+          import json,sys
+          p=json.load(sys.stdin)
+          t=p.get('targets',{}).get('production',{})
+          print(t.get('id') or t.get('readyState') or '')
+          ")
             curl -s -X POST -H "Authorization: Bearer $TOKEN" "$api/v9/projects/$id/unpause?teamId=$ORG" > /dev/null
             estado=$(curl -s -H "Authorization: Bearer $TOKEN" "$api/v9/projects/$id?teamId=$ORG" \
               | python3 -c "import json,sys;print(json.load(sys.stdin).get('paused'))")
@@ -89,19 +106,66 @@ jobs:
               echo "::error::nao foi possivel despausar $nome"
               exit 1
             fi
+            if [ -z "$estado_deploy" ]; then
+              sem_deploy="$sem_deploy $nome"
+            fi
           done
           echo "curou=sim" >> "$GITHUB_OUTPUT"
+          if [ -n "$sem_deploy" ]; then
+            echo "::error::despausado mas sem deploy de producao, precisa de um novo deploy:$sem_deploy"
+            exit 1
+          fi
 
       - name: Provar que voltou
         if: steps.medir.outputs.pausados != '' && steps.despausar.outputs.curou == 'sim'
         run: |
           set -u
           sleep 25
-          for url in https://estoki-v2.vercel.app https://promo-lux-v2.vercel.app https://sentinela-v2.vercel.app; do
-            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$url" || echo "000")
-            echo "$url -> HTTP $codigo"
+          falhou=0
+          for nome in ${{ steps.medir.outputs.pausados }}; do
+            url=$(grep "^$nome|" <<'LISTA' | cut -d'|' -f2)
+estoki-v2|https://estoki.gift.app.br
+promo-gifts-v4|https://promogifts.com.br
+promo-finance-v2|https://finance.gift.app.br
+fast-gravacoes-v2|https://fast.gift.app.br
+loggi-flow-v2|https://loggi.gift.app.br
+singu-v2|https://singu.gift.app.br
+sentinela-v2|https://sentinela-v2.vercel.app
+promo-lux-v2|https://promolux.gift.app.br
+departamento-pessoal-v3|https://dp.gift.app.br
+zapp-web-v2|https://zappweb.gift.app.br
+promo-champions-v2-1|https://champions.gift.app.br
+promo-design-v2|https://supply.gift.app.br
+hello-v3|https://hello.gift.app.br
+task-gifts-v2|https://taskgifts.gift.app.br
+brindes-sicoob-v2|https://sicoob.gift.app.br
+fator-x-v2|https://fatorx.gift.app.br
+lalamove-v2-pro|https://lalamove-v2-pro.vercel.app
+promo-brindes-v1|https://promo-brindes-v1.vercel.app
+sales-machine-v1|https://sales-machine-v1.vercel.app
+match-v2|https://match-v2.vercel.app
+visao-v2|https://visao-v2-kappa.vercel.app
+brindes-web-v1|https://brindes-web-v1.vercel.app
+lalamove-v2|https://lalamove-v2.vercel.app
+promo-supply-v2|https://promo-supply-v2.vercel.app
+promo-brindes-premium-v1|https://promo-brindes-premium-v1.vercel.app
+fuxico-v2|https://fuxico-v2.vercel.app
+multiplixe-v2|https://multiplixe-v2.vercel.app
+my-place-v2|https://my-place-v2.vercel.app
+people-hub-v2|https://people-hub-v2.vercel.app
+zapp-web|https://zapp-web-theta.vercel.app
+LISTA
+            codigo=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 30 "$url" || echo "000")
+            echo "$nome ($url) -> HTTP $codigo"
             case "$codigo" in
               200|301|302) ;;
-              *) echo "::error::$url segue fora do ar (HTTP $codigo)"; exit 1 ;;
+              *) echo "::error::$nome segue fora do ar (HTTP $codigo)"; falhou=1 ;;
             esac
           done
+          exit $falhou
+
+      - name: Reportar o que caiu sem ser por pausa
+        if: steps.medir.outputs.fora != ''
+        run: echo "::error::fora do ar sem ser pausa:${FORA} - veja a tabela no resumo do job" 
+        env:
+          FORA: ${{ steps.medir.outputs.fora }}
