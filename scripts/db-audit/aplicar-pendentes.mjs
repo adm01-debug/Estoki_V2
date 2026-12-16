@@ -2570,6 +2570,38 @@ const PENDENCIAS = [
       ["public.eventos_publicar", "to_regprocedure('public.eventos_publicar(text,text,jsonb,jsonb,text,integer)') is not null"],
     ],
   },
+  {
+    arquivo: "20261224152000_CONS_ondas_separacao_codigo_por_tenant.sql",
+    nome: "ondas_separacao_codigo_por_tenant",
+    aplicado: "to_regclass('public.ondas_separacao_tenant_codigo_key') is not null",
+    dependencias: [["public.ondas_separacao", "to_regclass('public.ondas_separacao') is not null"]],
+  },
+  {
+    arquivo: "20261224153000_INTEG_rn34_perda_nao_derruba_ocorrencia.sql",
+    nome: "rn34_perda_nao_derruba_ocorrencia",
+    // A #1242 recria a mesma funcao; esta prova vale para o corpo que a deixa
+    // chamando o publicador dentro do bloco protegido.
+    aplicado:
+      "to_regprocedure('public.tg_ocorrencia_aberta_da_ocorrencia()') is not null " +
+      "and pg_get_functiondef('public.tg_ocorrencia_aberta_da_ocorrencia()'::regprocedure) ilike '%RN-34%'",
+    dependencias: [
+      ["public.ocorrencias_perda", "to_regclass('public.ocorrencias_perda') is not null"],
+      ["public.publicar_ocorrencia_aberta_da_ocorrencia", "to_regprocedure('public.publicar_ocorrencia_aberta_da_ocorrencia(uuid)') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261225190000_FIX_user_roles_auditoria_tenant_id.sql",
+    nome: "user_roles_auditoria_tenant_id",
+    aplicado:
+      "to_regprocedure('public.tg_user_roles_auditoria()') is not null " +
+      "and pg_get_functiondef('public.tg_user_roles_auditoria()'::regprocedure) like '%tenant_members%'",
+    dependencias: [
+      ["public.audit_log", "to_regclass('public.audit_log') is not null"],
+      ["public.tenant_members", "to_regclass('public.tenant_members') is not null"],
+      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
+      ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
+    ],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
