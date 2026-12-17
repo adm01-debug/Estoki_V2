@@ -131,6 +131,19 @@ Ordem de prioridade por impacto de negócio. O estado abaixo é o do momento des
 | A15 | Captura de foto in-app (`camera/PhotoCapture.tsx`)                                                                                                 | `features/quality/.../FotosLoteObrigatorias.tsx:127` | pendente                                                                                                                                                                                  |
 | A16 | Logo da transportadora (`wms/CarrierLogo.tsx`)                                                                                                     | `pages/Romaneios.tsx:713`                            | pendente                                                                                                                                                                                  |
 
+### Re-scan com os 4 itens ligados aplicados
+
+Grafo rodado de novo numa árvore local com as 4 branches mescladas (nada publicado nessa árvore):
+
+| Métrica            | Antes |                           Depois |
+| ------------------ | ----: | -------------------------------: |
+| Arquivos em `src/` |  1497 | 1499 (2 arquivos de teste novos) |
+| Alcançáveis        |   712 |                              716 |
+| Órfãos             |   547 |                              543 |
+
+`AlertIndicator.tsx`, `SerialNumber.tsx`, `AdvancedSearch.tsx` e `ExpirationWarning.tsx` passaram a
+**alcançáveis** — nenhum dos quatro continua órfão.
+
 ## Tabela completa (547 arquivos)
 
 |   # | Arquivo                                                 | Cat. | Evidência                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Origem                                                                                                  |
