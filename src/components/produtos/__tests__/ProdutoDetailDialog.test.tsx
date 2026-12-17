@@ -28,7 +28,9 @@ const base = {
 
 const renderDialog = (produto: Produto) =>
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
       <ProdutoDetailDialog produto={produto} onClose={() => {}} getCurvaBadge={() => null} />
     </QueryClientProvider>
   );
