@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SEO } from "@/components/common/SEO";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
@@ -18,6 +17,7 @@ import { useRealtimeKPIs } from "../hooks/useRealtimeKPIs";
 import { useKPIAlerts } from "../hooks/useKPIAlerts";
 import { useKPIsOperacionais, MetaKPI } from "../hooks/useKPIsOperacionais";
 import { KPICardWithAlert } from "@/components/kpis/KPICardWithAlert";
+import { AlertIndicator } from "@/components/kpis/AlertIndicator";
 import { KPIMetaDialog } from "@/components/kpis-page/KPIMetaDialog";
 import {
   KPIEvolucaoCharts,
@@ -36,11 +36,11 @@ import {
   Activity,
   Wifi,
   RefreshCw,
-  AlertTriangle,
   ArrowUp,
   ArrowDown,
   Settings,
 } from "lucide-react";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -50,8 +50,10 @@ export default function KPIsOperacionais() {
   const [editingMeta, setEditingMeta] = useState<MetaKPI | null>(null);
   const [lastUpdate, setLastUpdate] = useState<Date>(new Date());
   const [isUpdating, setIsUpdating] = useState(false);
-  const [alertsEnabled] = useState(true);
-  const [soundEnabled] = useState(true);
+  // U-ALERTA: a preferencia e do usuario e precisa sobreviver a navegacao — antes era
+  // `useState(true)` sem setter, entao nao havia como desligar aviso nem som.
+  const [alertsEnabled, setAlertsEnabled] = useLocalStorage("kpis.alertasVisuais", true);
+  const [soundEnabled, setSoundEnabled] = useLocalStorage("kpis.alertasSonoros", true);
 
   const dias = periodoFiltro === "7d" ? 7 : periodoFiltro === "30d" ? 30 : 90;
   const {
@@ -67,7 +69,7 @@ export default function KPIsOperacionais() {
     excluirMeta,
     calcularVariacao,
   } = useKPIsOperacionais(dias);
-  const { criticalAlerts, hasCriticalAlerts } = useKPIAlerts({
+  const { checkKPIs, criticalAlerts } = useKPIAlerts({
     enabled: alertsEnabled,
     soundEnabled,
   });
@@ -139,6 +141,56 @@ export default function KPIsOperacionais() {
   const getMetaValue = (metrica: string) =>
     metas.find((m) => m.metrica === metrica)?.valor_meta || 0;
 
+  // KPIs monitorados: sem esta lista o `checkKPIs` do `useKPIAlerts` nunca era chamado,
+  // entao nem o aviso (toast/som) nem a contagem de alertas criticos saiam do lugar.
+  const kpisMonitorados = useMemo(
+    () => [
+      {
+        metrica: "itens_triados",
+        nome: "Itens Triados",
+        valorAtual: kpisConsolidados.totalItensTriados,
+        valorMeta: getMetaValue("itens_triados"),
+      },
+      {
+        metrica: "taxa_aprovacao",
+        nome: "Taxa de Aprovação",
+        valorAtual: kpisConsolidados.taxaAprovacao,
+        valorMeta: getMetaValue("taxa_aprovacao"),
+        unidade: "%",
+      },
+      {
+        metrica: "pedidos_separados",
+        nome: "Pedidos Separados",
+        valorAtual: kpisConsolidados.pedidosSeparados,
+        valorMeta: getMetaValue("pedidos_separados"),
+      },
+      {
+        metrica: "acuracidade_picking",
+        nome: "Acuracidade Picking",
+        valorAtual: kpisConsolidados.acuracidadePicking,
+        valorMeta: getMetaValue("acuracidade_picking"),
+        unidade: "%",
+      },
+      {
+        // Tempo menor e melhor: `invertido` inverte o lado da meta no calculo do alerta.
+        metrica: "tempo_medio_triagem",
+        nome: "Tempo Médio Triagem",
+        valorAtual: kpisConsolidados.tempoMedioTriagem,
+        valorMeta: getMetaValue("tempo_medio_triagem"),
+        invertido: true,
+        unidade: " min",
+      },
+    ],
+    // `kpisConsolidados` e memoizado no hook e `metas` so muda quando a consulta volta.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [kpisConsolidados, metas]
+  );
+
+  useEffect(() => {
+    if (loading) return;
+    checkKPIs(kpisMonitorados);
+  }, [checkKPIs, kpisMonitorados, loading]);
+
   const variacaoTriagem = calcularVariacao("itens_triados");
   const variacaoPicking = calcularVariacao("pedidos_separados");
   const variacaoRecebimento = calcularVariacao("volumes_recebidos");
@@ -195,12 +247,13 @@ export default function KPIsOperacionais() {
                     <SelectItem value="90d">90 dias</SelectItem>
                   </SelectContent>
                 </Select>
-                {hasCriticalAlerts && (
-                  <Badge variant="destructive" className="animate-pulse">
-                    <AlertTriangle className="mr-1 h-3 w-3" />
-                    {criticalAlerts.length} Alertas
-                  </Badge>
-                )}
+                <AlertIndicator
+                  criticalCount={criticalAlerts.length}
+                  alertsEnabled={alertsEnabled}
+                  onAlertsToggle={() => setAlertsEnabled((atual) => !atual)}
+                  soundEnabled={soundEnabled}
+                  onSoundToggle={() => setSoundEnabled((atual) => !atual)}
+                />
                 <Button aria-label="Atualizar" variant="outline" size="icon" onClick={refetch}>
                   <RefreshCw className={`h-4 w-4 ${isUpdating ? "animate-spin" : ""}`} />
                 </Button>
