@@ -31,6 +31,7 @@ import type { ReactNode } from "react";
 
 import type { Produto } from "@/types/product";
 import { VersionHistory } from "@/components/versioning";
+import { BarcodeDisplay } from "@/components/wms/BarcodeDisplay";
 
 interface Props {
   produto: Produto | null;
@@ -130,6 +131,22 @@ export function ProdutoDetailDialog({
                   <div className="border-t pt-2">
                     <span className="text-sm text-muted-foreground">Fornecedor Principal</span>
                     <p className="mt-1 text-sm font-medium">{produto.fornecedor_principal}</p>
+                  </div>
+                )}
+
+                {produto.barcode && (
+                  <div className="border-t pt-2">
+                    <span className="text-sm text-muted-foreground">Código de Barras</span>
+                    <div className="mt-1 flex justify-center rounded-lg bg-muted/50 p-2">
+                      <BarcodeDisplay
+                        value={produto.barcode}
+                        format={produto.barcode.length === 13 ? "EAN13" : "CODE128"}
+                        height={56}
+                        width={1.5}
+                        fontSize={11}
+                        className="max-w-full rounded"
+                      />
+                    </div>
                   </div>
                 )}
               </div>
