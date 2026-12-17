@@ -100,7 +100,7 @@ jobs:
         if: steps.medir.outputs.pausados != ''
         env:
           TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          ORG: ${{ vars.VERCEL_ORG_ID }}
+          ORG: ${{ secrets.VERCEL_ORG_ID }}
           PAUSADOS: ${{ steps.medir.outputs.pausados }}
         run: |
           set -eu
