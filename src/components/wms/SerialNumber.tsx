@@ -20,10 +20,7 @@ interface SerialNumberProps {
  * (`00000000000000_baseline_public.sql:7138`, default `disponivel`). Status fora desta
  * lista cai no `padrao` e aparece cru, em vez de quebrar a tela.
  */
-const statusConfig: Record<
-  string,
-  { label: string; icon: typeof CheckCircle; color: string }
-> = {
+const statusConfig: Record<string, { label: string; icon: typeof CheckCircle; color: string }> = {
   disponivel: { label: "Disponível", icon: CheckCircle, color: "border-success text-success" },
   reservado: { label: "Reservado", icon: Clock, color: "border-warning text-warning" },
   expedido: { label: "Expedido", icon: CheckCircle, color: "border-info text-info" },

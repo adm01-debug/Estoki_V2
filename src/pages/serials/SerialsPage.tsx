@@ -34,7 +34,9 @@ export default function SerialsPage() {
       // O lote vem pela FK `serial_numbers_lote_id_fkey` e e o que faltava na tela.
       const { data, error } = await supabase
         .from("serial_numbers")
-        .select("id, numero_serial, produto_id, lote_id, status, produtos(nome), lotes(numero_lote)")
+        .select(
+          "id, numero_serial, produto_id, lote_id, status, produtos(nome), lotes(numero_lote)"
+        )
         .order("numero_serial")
         .limit(500);
       if (error) throw error;
@@ -91,9 +93,7 @@ export default function SerialsPage() {
                 {s.produtos?.nome && (
                   <p className="text-xs text-muted-foreground">{s.produtos.nome}</p>
                 )}
-                <p className="text-xs text-muted-foreground">
-                  Lote: {s.lotes?.numero_lote ?? "—"}
-                </p>
+                <p className="text-xs text-muted-foreground">Lote: {s.lotes?.numero_lote ?? "—"}</p>
               </CardContent>
             </Card>
           ))}
