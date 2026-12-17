@@ -11,7 +11,7 @@
 #     app.zappweb.app.br). Por isso o dominio vem da API (scripts/vigia-vercel/dominios.py); a
 #     lista abaixo e so reserva para quando faltar token. Em 17/12/2026 essa lista apontava
 #     `promo-design-v2` para `supply.gift.app.br` e o proprio Promo Design ficou sem ninguem medindo.
-#   cura: POST /v9/projects/{id}/unpause — endpoint fora da documentacao e do CLI. Exige os secrets
+#   cura: POST /v9/projects/{id}/unpause â€” endpoint fora da documentacao e do CLI. Exige os secrets
 #     VERCEL_TOKEN e VERCEL_ORG_ID. Faltando, o job fica VERMELHO (alarme), nunca verde fingindo.
 #   curado-sem-deploy: projeto pausado sem deploy de producao nao volta so por despausar; o job
 #     avisa e falha dizendo que e preciso um novo deploy.
@@ -80,12 +80,12 @@ jobs:
         id: dominios
         env:
           TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          ORG: ${{ vars.VERCEL_ORG_ID }}
+          ORG: ${{ secrets.VERCEL_ORG_ID }}
           RESERVA: ${{ env.SISTEMAS }}
         run: |
           set -u
-          # A lista escrita a mao envelhece calada, entao a API da Vercel — que ja sabe qual
-          # apelido de producao cada projeto serve — manda. Sem token, cai na lista de reserva
+          # A lista escrita a mao envelhece calada, entao a API da Vercel â€” que ja sabe qual
+          # apelido de producao cada projeto serve â€” manda. Sem token, cai na lista de reserva
           # e o log avisa (nunca finjo que medi tudo).
           if [ -z "${TOKEN:-}" ] || [ -z "${ORG:-}" ]; then
             echo "::warning::VERCEL_TOKEN/VERCEL_ORG_ID ausentes - medindo pela lista de reserva, que pode estar desatualizada."
