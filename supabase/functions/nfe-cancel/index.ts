@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -10,7 +10,7 @@ import { erroInterno, naoImplementado, semValidacao } from "../_shared/envelope.
  */
 const FALTA = "certificado A1 + transmissao de evento de cancelamento a SEFAZ";
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const semSessao = await exigirSessao(req);

@@ -7,14 +7,14 @@
  *
  * Resposta: { publicadas, limite, livre, noTeto }
  */
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { erroInterno } from "../_shared/envelope.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 const LIMITE = Number(Deno.env.get("FUNCTION_SLOTS_LIMIT") ?? "100");
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
   if (req.method !== "GET" && req.method !== "POST") {

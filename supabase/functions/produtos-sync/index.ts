@@ -18,7 +18,7 @@
  * Chamada: cron (header `x-cron-secret`) ou usuario logado.
  * Corpo: {"modo":"incremental"|"completo","limite":5000}
  */
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -245,7 +245,7 @@ async function buscarPagina(
   return (await resposta.json()) as Variante[];
 }
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const recusa = await exigirSessaoOuCron(req);

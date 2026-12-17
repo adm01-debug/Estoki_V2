@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSupervisao } from "../_shared/auth.ts";
@@ -27,7 +27,7 @@ const LIMITE_PEDIDOS = 500;
 // `orders.status` é o enum `order_status`: "aberto" não existe e faria o PostgREST recusar a consulta inteira.
 const STATUS_PARADOS = ["pendente", "em_separacao"];
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 

@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao } from "../_shared/auth.ts";
@@ -34,7 +34,7 @@ const PROVEDOR_ETIQUETA = Deno.env.get("CARRIER_LABEL_API_URL") ?? "";
 const FALTA_ETIQUETA =
   "integrar a API de etiquetas da transportadora (CARRIER_LABEL_API_URL) para emitir rastreio real";
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
