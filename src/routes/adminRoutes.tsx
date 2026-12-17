@@ -24,6 +24,7 @@ const ObservabilidadePage = lazy(() => import("@/pages/admin/ObservabilidadePage
 const FeatureFlagsPage = lazy(() => import("@/pages/admin/FeatureFlagsPage"));
 const CobrancasPage = lazy(() => import("@/pages/admin/CobrancasPage"));
 const AcessoIpPage = lazy(() => import("@/pages/admin/AcessoIpPage"));
+const MalhaEventosPage = lazy(() => import("@/pages/admin/MalhaEventosPage"));
 
 export const adminRoutes = (
   <>
@@ -132,6 +133,18 @@ export const adminRoutes = (
           <Suspense fallback={<RouteLoadingFallback type="table" />}>
             <ProtectedRoute allowedRoles={["admin"]}>
               <AuditLogPage />
+            </ProtectedRoute>
+          </Suspense>
+        </RouteErrorBoundary>
+      }
+    />
+    <Route
+      path="admin/eventos"
+      element={
+        <RouteErrorBoundary>
+          <Suspense fallback={<RouteLoadingFallback type="dashboard" />}>
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <MalhaEventosPage />
             </ProtectedRoute>
           </Suspense>
         </RouteErrorBoundary>
