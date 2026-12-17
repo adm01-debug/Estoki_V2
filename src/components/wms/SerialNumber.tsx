@@ -4,10 +4,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Hash, CheckCircle, XCircle, Clock, RotateCcw, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type SerialStatus = "available" | "reserved" | "sold" | "returned" | "damaged";
 interface SerialNumberProps {
   serial: string;
-  status: SerialStatus;
+  /** Valor cru de `serial_numbers.status` (texto livre no banco, default `disponivel`). */
+  status: string;
   productName?: string;
   lotNumber?: string;
   showTooltip?: boolean;
@@ -15,12 +15,24 @@ interface SerialNumberProps {
   className?: string;
 }
 
-const statusConfig = {
-  available: { label: "Disponível", icon: CheckCircle, color: "border-green-500 text-green-700" },
-  reserved: { label: "Reservado", icon: Clock, color: "border-yellow-500 text-yellow-700" },
-  sold: { label: "Vendido", icon: CheckCircle, color: "border-blue-500 text-blue-700" },
-  returned: { label: "Devolvido", icon: RotateCcw, color: "border-orange-500 text-orange-700" },
-  damaged: { label: "Avariado", icon: AlertTriangle, color: "border-red-500 text-red-700" },
+/**
+ * Chaves em pt-BR porque `serial_numbers.status` guarda o texto em pt-BR
+ * (`00000000000000_baseline_public.sql:7138`, default `disponivel`). Status fora desta
+ * lista cai no `padrao` e aparece cru, em vez de quebrar a tela.
+ */
+const statusConfig: Record<
+  string,
+  { label: string; icon: typeof CheckCircle; color: string }
+> = {
+  disponivel: { label: "Disponível", icon: CheckCircle, color: "border-success text-success" },
+  reservado: { label: "Reservado", icon: Clock, color: "border-warning text-warning" },
+  expedido: { label: "Expedido", icon: CheckCircle, color: "border-info text-info" },
+  devolvido: { label: "Devolvido", icon: RotateCcw, color: "border-warning text-warning" },
+  descartado: {
+    label: "Descartado",
+    icon: AlertTriangle,
+    color: "border-destructive text-destructive",
+  },
 };
 
 export function SerialNumber({
@@ -32,7 +44,11 @@ export function SerialNumber({
   onClick,
   className,
 }: SerialNumberProps) {
-  const config = statusConfig[status];
+  const config = statusConfig[status] ?? {
+    label: status,
+    icon: XCircle,
+    color: "border-muted-foreground text-muted-foreground",
+  };
   const Icon = config.icon;
   const content = (
     <Badge
