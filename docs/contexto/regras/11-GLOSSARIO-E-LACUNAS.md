@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dce32b194f` · branch `main` · 2026-12-13 16:25 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `62eb4e195e` · branch `main` · 2026-12-17 11:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -15,6 +15,7 @@
 | `analytics_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `aprovacoes_movimentacao` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
 | `armazens` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
+| `arquivo.products` | Demo do scaffold (22/05/2026), arquivada em 17/12/2026: nao usar. Catalogo real = public.produtos. | 22 colunas | migration |
 | `audit_log` | Dedicated audit log table for tracking all system events | 15 colunas | migration |
 | `cadastros_contatos` | Espelho de contatos (pessoas) das empresas do Singu. | 15 colunas | migration |
 | `cadastros_parceiros` | Espelho de clientes/fornecedores/transportadoras do Singu. A origem e a unica verdade. | 17 colunas | migration |
@@ -32,6 +33,10 @@
 | `desafios_usuarios` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `entity_versions` | Historico imutavel de versoes por entidade. Populado pelo trigger registrar_versao_entidade apenas quando ha sessao humana. | 11 colunas | migration |
 | `estoque_posicao` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `evento_destinos` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
+| `evento_inbox` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
+| `evento_inbox_erros` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
+| `evento_publicacao_falha` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `eventos_picking` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `eventos_triagem` | _(sem COMMENT ON TABLE — significado não documentado)_ | 24 colunas | migration |
 | `feature_flags` | Flags de funcionalidade lidas por src/lib/featureFlags.ts. Leitura: authenticated. Escrita: admin. | 7 colunas | migration |
@@ -55,7 +60,7 @@
 | `login_attempts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `login_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `lot_movements` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
-| `lotes` | _(sem COMMENT ON TABLE — significado não documentado)_ | 23 colunas | migration |
+| `lotes` | _(sem COMMENT ON TABLE — significado não documentado)_ | 27 colunas | migration |
 | `mestres_sync_estado` | Cursor da sincronizacao dos cadastros-mestre para o WMS (edge mestres-sync). | 10 colunas | migration |
 | `metas_kpi` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `metricas_dashboard` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
@@ -71,6 +76,8 @@
 | `ondas_separacao` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
 | `order_items` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `orders` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `outbox` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
+| `outbox_entregas` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `pagamentos` | Registro unico de cobrancas geradas pelas edges pix-generate, boleto-generate, payment-create, invoice-generate e nfe-process. | 18 colunas | migration |
 | `passkey_credentials` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `password_reset_requests` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
@@ -115,7 +122,7 @@
 | `user_devices` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `user_roles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `webauthn_challenges` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
-| `webhook_events` | Eventos de webhook de ENTRADA: auditoria do payload cru e dedup por (source, external_id). Escrita so por service_role; leitura so por admin. | 7 colunas | migration |
+| `webhook_events` | Eventos de webhook de ENTRADA: idempotencia por (source, external_id), estado do processamento e auditoria do payload cru. Escrita so por service_role; leitura so por admin. Ver docs/adr/0002-webhooks.md. | 7 colunas | migration |
 | `xp_historico` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `app_role` (enum) | operador, supervisor, admin |  | banco |
 | `motivo_td` (enum) | defeito, cor_errada, tamanho_errado, quantidade_errada, produto_errado, avaria_transporte, desistencia, outro |  | banco |
@@ -139,18 +146,15 @@
 | `tipo_registro_td` (enum) | troca, devolucao |  | banco |
 | `tipo_tarefa` (enum) | separacao, armazenagem, transferencia, inventario, expedicao, recebimento, triagem, manutencao |  | banco |
 | `tipo_embalagem` (enum) | original, plastica, generica |  | banco |
-| `StatusPosicao` (TS) | livre \| ocupado \| reservado \| bloqueado |  | `src/components/armazenamento/PosicaoStatusBadge.tsx` |
 | `StatusRecebimento` (TS) | aguardando \| em_transito \| recebido \| em_conferencia \| conferido \| divergencia \| cancelado |  | `src/components/conferencia/types.ts` |
 | `TipoEmbalagem` (TS) | original \| plastica \| generica |  | `src/components/conferencia/types.ts` |
 | `FonteData` (TS) | lotes \| entregas |  | `src/components/etiquetas/types.ts` |
 | `TamanhoEtiqueta` (TS) | 10x15 \| 10x7 \| 8x5 |  | `src/components/etiquetas/types.ts` |
-| `StatusCiclo` (TS) | planejado \| em_andamento \| concluido \| cancelado |  | `src/components/inventario/StatusCicloCard.tsx` |
 | `Trend` (TS) | up \| down \| stable |  | `src/components/kpis/KPITrendIndicator.tsx` |
 | `FeatureDeAmbiente` (TS) | gamification \| offlineMode |  | `src/components/layout/sidebar/sidebarNavData.ts` |
 | `ViewMode` (TS) | rack \| grid \| heatmap |  | `src/components/ocupacao/types.ts` |
 | `SortMode` (TS) | codigo \| status \| ocupacao |  | `src/components/ocupacao/types.ts` |
 | `UIStatus` (TS) | pendente \| em_analise \| autorizado \| enviado \| recebido \| concluido \| recusado |  | `src/components/trocas/StatusBadge.tsx` |
-| `TrendDirection` (TS) | up \| down \| neutral |  | `src/components/ui/stats-card.tsx` |
 | `EventCategory` (TS) | USER = "user", INVENTORY = "inventory", RECEIVING = "receiving", SHIPPING = "shipping", PICKING = "picking", ERROR = "error", PERFORMANCE = "performance", |  | `src/config/analytics.ts` |
 | `EventAction` (TS) | // User LOGIN = "login", LOGOUT = "logout", PAGE_VIEW = "page_view", // Inventory STOCK_UPDATE = "stock_update", INVENTORY_COUNT = "inventory_count", LOW_STOCK_ALERT = "low_stock_alert", // Receiving RECEIPT_CREATED = "receipt_created", RECEIPT_COMPLETED = "receipt_completed", // Shipping SHIPMENT_C … |  | `src/config/analytics.ts` |
 | `Environment` (TS) | development \| staging \| production |  | `src/config/environment.ts` |
@@ -161,9 +165,11 @@
 | `StatusPosicao` (TS) | livre \| ocupado \| reservado \| bloqueado |  | `src/features/inventory/types/index.ts` |
 | `TipoPosicao` (TS) | porta_palete \| box |  | `src/features/inventory/types/index.ts` |
 | `ModoExcecaoPicking` (TS) | cancelar \| pular |  | `src/features/picking/components/ExcecaoPickingDialog.tsx` |
+| `FilaTriagem` (TS) | programada \| urgente \| diaria \| evento |  | `src/features/quality/components/IniciarTriagemDialog.tsx` |
 | `MetodoAmostragem` (TS) | raiz_quadrada \| aql_normal \| aql_rigoroso \| aql_reduzido |  | `src/features/quality/components/amostragemUtils.ts` |
 | `StatusAmostragem` (TS) | em_andamento \| rejeitado \| aprovado \| limite |  | `src/features/quality/components/amostragemUtils.ts` |
 | `StatusTriagem` (TS) | em_andamento \| aprovado \| ressalva \| reprovado |  | `src/features/quality/components/formulario/constants.ts` |
+| `STATUS_LOTE_APTO_TRIAGEM` (TS) | "recebido", "em_conferencia", "conferido", "divergencia", |  | `src/features/quality/hooks/useLotesParaTriagem.ts` |
 | `STATUS_CONSERTO` (TS) | "em_recuperacao", "recuperado", "sucata" |  | `src/features/quality/services/consertoService.ts` |
 | `ResultadoConclusao` (TS) | aprovado \| aprovado_parcial \| reprovado |  | `src/features/quality/services/triagemConclusao.ts` |
 | `MOTIVOS_REPROVACAO` (TS) | "risco", "mancha", "amassado", "quebrado", "faltando_pecas", "cor_diferente", "tamanho_incorreto", "rachadura", "rasgado_perfurado", "modelo_diferente", "ziper", "embalagem", "outro", |  | `src/features/quality/services/triagemConclusao.ts` |
@@ -182,7 +188,9 @@
 | `BadgeRarity` (TS) | comum \| raro \| epico \| lendario |  | `src/hooks/useConquistas.ts` |
 | `BadgeCategory` (TS) | produtividade \| qualidade \| consistencia \| especial \| sazonal |  | `src/hooks/useConquistas.ts` |
 | `ExportFormat` (TS) | csv \| xlsx \| pdf |  | `src/hooks/useExportData.ts` |
+| `EtapaFluxo` (TS) | entrada \| triagem \| armazenagem \| separacao \| expedicao \| entrega |  | `src/hooks/useFluxoHoje.ts` |
 | `ImportStatus` (TS) | idle \| parsing \| validating \| importing \| complete \| error |  | `src/hooks/useImportData.ts` |
+| `StatusEntrega` (TS) | pendente \| enviando \| erro \| entregue \| morto |  | `src/hooks/useMalhaEventos.ts` |
 | `CategoriaAtalho` (TS) | navegacao \| acoes \| ajuda \| gestos |  | `src/hooks/useNavigationShortcuts.ts` |
 | `PeriodoRanking` (TS) | semanal \| mensal \| geral |  | `src/hooks/useRanking.ts` |
 | `SortDirection` (TS) | asc \| desc |  | `src/hooks/useTable.ts` |
@@ -262,10 +270,20 @@
 | `LogLevel` (TS) | debug \| info \| warn \| error |  | `supabase/functions/_shared/logger.ts` |
 | `MetricType` (TS) | counter \| gauge \| histogram \| summary |  | `supabase/functions/_shared/prometheus.ts` |
 | `ModoRastreio` (TS) | real \| indisponivel |  | `supabase/functions/_shared/rastreio.ts` |
+| `STATUS_RASTREIO_CARRIER` (TS) | "postado", "coletado", "em_transito", "saiu_para_entrega", "tentativa_entrega", "entregue", "devolvido", "extraviado", "cancelado", |  | `supabase/functions/_shared/schemas.ts` |
 | `MotivoRecusa` (TS) | ausente \| timestamp_ausente \| timestamp_invalido \| expirada \| invalida |  | `supabase/functions/_shared/webhooks.ts` |
+| `STATUS_EVENTO` (TS) | "recebido", "processado", "erro", "ignorado" |  | `supabase/functions/_shared/webhooks.ts` |
 | `StatusVersao` (TS) | ativa \| depreciada |  | `supabase/functions/_shared/contracts/registry.ts` |
 | `OrigemVersao` (TS) | header \| header-ou-path |  | `supabase/functions/_shared/contracts/registry.ts` |
 | `EVENTOS_TRATADOS` (TS) | "checkout.session.completed", "checkout.session.expired", "payment_intent.succeeded", "payment_intent.payment_failed", "payment_intent.canceled", "charge.refunded", "invoice.paid", "invoice.payment_failed", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.dele … |  | `supabase/functions/_shared/contracts/webhooks/stripe-webhook.v1.ts` |
+| `MotivoAssinatura` (TS) | sem_segredo \| sem_assinatura \| carimbo_invalido \| fora_da_janela \| assinatura_invalida |  | `supabase/functions/_shared/promo-tarefas/assinatura.ts` |
+| `Dialeto` (TS) | kit \| corpo |  | `supabase/functions/_shared/promo-tarefas/assinatura.ts` |
+| `ModoAssinatura` (TS) | estrito \| transicao |  | `supabase/functions/_shared/promo-tarefas/assinatura.ts` |
+| `TIPOS_COM_CICLO` (TS) | 'os.fechada', 'triagem.ok', 'gravacao.concluida' |  | `supabase/functions/_shared/promo-tarefas/chaveNegocio.ts` |
+| `KEYWORDS_SUPORTADAS` (TS) | '$schema', '$id', 'title', 'description', 'type', 'required', 'properties', 'additionalProperties', 'items', 'minItems', 'enum', 'minLength', 'minimum', 'format', |  | `supabase/functions/_shared/promo-tarefas/contrato.ts` |
+| `FORMATOS_SUPORTADOS` (TS) | 'uuid', 'date-time' |  | `supabase/functions/_shared/promo-tarefas/contrato.ts` |
+| `ModoEnvelope` (TS) | v1 \| v2 |  | `supabase/functions/_shared/promo-tarefas/envelope.ts` |
+| `ModoContrato` (TS) | off \| avisar \| exigir |  | `supabase/functions/_shared/promo-tarefas/eventos.ts` |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -286,20 +304,17 @@
 
 | Tipo | Problema | Onde |
 |---|---|---|
-| status | valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/common/PresenceAvatars.tsx`<br>`compara:src/features/analytics/pages/RealtimeDashboardPage.tsx`<br>`compara:src/hooks/usePresence.ts`<br>`compara:src/hooks/useRealtime.ts` |
+| status | valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/common/PresenceAvatars.tsx`<br>`compara:src/features/analytics/pages/RealtimeDashboardPage.tsx`<br>`compara:src/features/quality/pages/DashboardTriador.tsx`<br>`compara:src/hooks/usePresence.ts` |
 | status | valor `optimal` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/dashboard/SystemHealthHUD.tsx` |
 | status | valor `degraded` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/dashboard/SystemHealthHUD.tsx` |
-| status | valor `current` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/data/Timeline.tsx`<br>`compara:src/features/shipping/components/ExpedicaoTimeline.tsx`<br>`compara:src/pages/Rastreabilidade.tsx`<br>`escreve:src/features/shipping/components/ExpedicaoTimeline.tsx` |
+| status | valor `current` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/data/Timeline.tsx`<br>`compara:src/features/shipping/components/ExpedicaoTimeline.tsx`<br>`escreve:src/features/shipping/components/ExpedicaoTimeline.tsx` |
 | status | valor `loading` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/display/OptimizedImage.tsx` |
 | status | valor `loaded` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/display/OptimizedImage.tsx` |
 | status | valor `investigacao` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/governanca/OcorrenciasTab.tsx`<br>`compara:src/hooks/useGovernanca.ts`<br>`escreve:src/components/governanca/OcorrenciasTab.tsx` |
 | status | valor `encerrado` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useGovernanca.ts`<br>`escreve:src/components/governanca/OcorrenciasTab.tsx` |
 | status | valor `incomplete` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/security/SecurityOverview.tsx` |
-| status | valor `empty` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/wms/BinGrid.tsx` |
 | status | valor `available` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/wms/LocationPicker.tsx`<br>`compara:src/hooks/useSerialTracking.ts`<br>`escreve:src/components/wms/LocationPicker.tsx`<br>`escreve:src/hooks/useSerialTracking.ts` |
 | status | valor `occupied` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/wms/LocationPicker.tsx` |
-| status | valor `crítico` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/features/inventory/components/MapaCalorOcupacao.tsx` |
-| status | valor `ideal` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/features/inventory/components/MapaCalorOcupacao.tsx` |
 | status | valor `alert` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/shipping/components/ExpedicaoTimeline.tsx`<br>`escreve:src/features/shipping/components/ExpedicaoTimeline.tsx` |
 | status | valor `desconhecido` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/useScanner.ts` |
 | status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/AlertasInteligentes.tsx`<br>`compara:src/pages/GestaoTarefas.tsx`<br>`compara:src/pages/Lotes.tsx`<br>`compara:src/pages/Romaneios.tsx` |
@@ -312,12 +327,13 @@
 | status | valor `out_for_delivery` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/IntegracaoTransportadoras.tsx`<br>`escreve:supabase/functions/_shared/rastreio_test.ts` |
 | status | valor `transito` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/IntegracaoTransportadoras.tsx` |
 | status | valor `in_transit` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/IntegracaoTransportadoras.tsx`<br>`escreve:supabase/functions/_shared/rastreio_test.ts` |
-| status | valor `postado` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/IntegracaoTransportadoras.tsx` |
 | status | valor `posted` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/IntegracaoTransportadoras.tsx`<br>`escreve:supabase/functions/_shared/rastreio_test.ts` |
 | status | valor `dismissed` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/pages/admin/AutomacoesPage.tsx` |
 | status | valor `imported` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/types/integrations.ts`<br>`escreve:supabase/functions/nfe-import/index.ts` |
 | status | valor `planned` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/types/wms.ts` |
 | status | valor `otimizada` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/_shared/ondaRota.ts`<br>`escreve:supabase/functions/wave-optimize/index.ts` |
+| status | valor `entrgue` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/_shared/schemas_carrier_strict_test.ts` |
+| status | valor `status_que_nao_existe` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/_shared/contracts/webhooks/contratos_test.ts` |
 | status | valor `label_generated` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/carrier-label/index.ts`<br>`escreve:supabase/functions/shipping-label/index.ts` |
 | status | valor `shipped` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/create-shipment/index.ts`<br>`escreve:supabase/functions/shipping-label/index.ts` |
 | status | valor `healthy` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/health-check/index.ts`<br>`escreve:supabase/functions/health/index.ts` |
@@ -329,8 +345,6 @@
 | status | valor `scan` para `step` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/MFAEnroll.tsx` |
 | status | valor `blocked` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/common/LeaveGuard.tsx`<br>`compara:src/hooks/useNavigationGuard.ts` |
 | status | valor `installed` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/pwa/UpdatePrompt.tsx`<br>`compara:src/lib/register-sw.ts` |
-| status | valor `expanded` para `state` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/ui/sidebar.tsx` |
-| status | valor `collapsed` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/ui/sidebar.tsx` |
 | status | valor `suspended` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/analytics/hooks/useKPIAlerts.ts` |
 | status | valor `HALF_OPEN` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/circuit-breaker.ts`<br>`escreve:src/lib/circuit-breaker.ts` |
 | status | valor `CLOSED` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/circuit-breaker.ts`<br>`compara:src/pages/admin/CircuitBreakersPage.tsx`<br>`escreve:src/lib/circuit-breaker.ts`<br>`escreve:src/pages/admin/CircuitBreakersPage.tsx` |
@@ -343,7 +357,12 @@
 | coluna | coluna `full_name` usada no código não existe no schema de `profiles` |  |
 | coluna | coluna `product_id` usada no código não existe no schema de `order_items` |  |
 | coluna | coluna `quantity` usada no código não existe no schema de `order_items` |  |
-| tabela | tabela `a` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
+| coluna | coluna `recebido_em` usada no código não existe no schema de `webhook_events` |  |
+| coluna | coluna `signature_valid` usada no código não existe no schema de `webhook_events` |  |
+| coluna | coluna `status` usada no código não existe no schema de `webhook_events` |  |
+| coluna | coluna `version` usada no código não existe no schema de `webhook_events` |  |
+| tabela | tabela `a` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs`<br>`scripts/audit-queries.test.mjs` |
+| tabela | tabela `b` usada no código não existe nas migrations/types do repo | `scripts/audit-queries.test.mjs` |
 | tabela | tabela `backups` usada no código não existe nas migrations/types do repo | `scripts/inventario/coerencia.unit.mjs`<br>`supabase/functions/backup-database/index.ts`<br>`supabase/functions/merge-pdfs/index.ts` |
 | tabela | tabela `contacts` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `dashboard_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
@@ -351,6 +370,7 @@
 | tabela | tabela `fantasma` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
 | tabela | tabela `fixture_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `ghost_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
+| tabela | tabela `movimentacoes` usada no código não existe nas migrations/types do repo | `scripts/audit-queries.test.mjs` |
 | tabela | tabela `payments` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `runtime_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `sales_orders` usada no código não existe nas migrations/types do repo | `scripts/inventario/coerencia.unit.mjs` |
@@ -361,6 +381,7 @@
 | tabela | tabela `tabela_nova` usada no código não existe nas migrations/types do repo | `scripts/inventario/coerencia.unit.mjs` |
 | tabela | tabela `tools_runtime` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `tx` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
+| tabela | tabela `x` usada no código não existe nas migrations/types do repo | `scripts/audit-queries.test.mjs` |
 | tenant | `analytics_events` não tem coluna `tenant_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `colaboradores_espelho` não tem coluna `tenant_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `convites_usuario` não tem coluna `tenant_id` (isolamento por tenant pode estar incompleto) |  |
@@ -377,6 +398,12 @@
 | tenant | `user_devices` não tem coluna `tenant_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `webauthn_challenges` não tem coluna `tenant_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `webhook_events` não tem coluna `tenant_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `evento_destinos` não tem coluna `tenant_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `outbox` não tem coluna `tenant_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `outbox_entregas` não tem coluna `tenant_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `evento_inbox` não tem coluna `tenant_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `evento_publicacao_falha` não tem coluna `tenant_id` (isolamento por tenant pode estar incompleto) |  |
+| tenant | `evento_inbox_erros` não tem coluna `tenant_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `notifications` não tem coluna `tenant_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `inventory_counts` não tem coluna `tenant_id` (isolamento por tenant pode estar incompleto) |  |
 | tenant | `inventory_count_items` não tem coluna `tenant_id` (isolamento por tenant pode estar incompleto) |  |
@@ -404,8 +431,12 @@
 | rpc | RPC `nome` chamada mas não definida nas migrations/types | `scripts/supabase_snapshot/snapshot.py` |
 | rpc | RPC `r1` chamada mas não definida nas migrations/types | `scripts/ai-context/cenarios.mjs` |
 | rpc | RPC `runtime_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
+| rpc | RPC `tarefas_api_atualizar` chamada mas não definida nas migrations/types | `supabase/functions/_shared/promo-tarefas/bancoSupabase.ts` |
+| rpc | RPC `tarefas_api_listar` chamada mas não definida nas migrations/types | `supabase/functions/_shared/promo-tarefas/bancoSupabase.ts` |
+| rpc | RPC `tarefas_processar_evento` chamada mas não definida nas migrations/types | `supabase/functions/_shared/promo-tarefas/bancoSupabase.ts` |
 | rpc | RPC `tools_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
 | rpc | RPC `x` chamada mas não definida nas migrations/types | `scripts/inventario/gerar-rotas.mjs` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `scripts/audit-queries.mjs` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `scripts/inventario/gerar-banco.mjs` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `scripts/regras_negocio/generate.py` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/components/ImportExport/ExportSection.tsx` |
@@ -441,7 +472,6 @@
 - `ocorrencias_perda.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `posicao_status_log.status_anterior` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `posicao_status_log.status_novo` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `products.quality_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `purchase_orders.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `receiving_items.quality_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `receiving_items.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -451,8 +481,10 @@
 - `setores_checkpoint.status_integridade` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `shipments.current_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `stock_alerts.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `arquivo.products.quality_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `triagens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 97/110 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `gamificacao_usuarios`, `streaks_usuarios`, `agv_devices`, `agv_missions`, `ajustes_estoque`, `alertas_config`, `alertas_historico`, `analytics_events`, `aprovacoes_movimentacao`, `armazens`, `categorias`, `checkpoints_zona` …
+- `products.quality_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- 103/117 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `gamificacao_usuarios`, `streaks_usuarios`, `agv_devices`, `agv_missions`, `ajustes_estoque`, `alertas_config`, `alertas_historico`, `analytics_events`, `aprovacoes_movimentacao`, `armazens`, `categorias`, `checkpoints_zona` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

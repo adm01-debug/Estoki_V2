@@ -3,29 +3,29 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (78)",
+   "src/pages (79)",
    "src/features (16)",
    "src/components (2)"
   ],
   "componentes": [
-   "src/components (478)",
-   "src/pages (88)",
-   "src/features (83)"
+   "src/components (377)",
+   "src/pages (91)",
+   "src/features (79)"
   ],
   "hooks": [
-   "src/hooks (283)",
-   "src/features (19)",
-   "src/components (8)"
+   "src/hooks (285)",
+   "src/features (20)",
+   "src/contexts (7)"
   ],
   "servicos_logica": [
-   "src/lib (109)",
-   "src/services (23)",
+   "src/lib (80)",
+   "src/services (21)",
    "src/utils (12)"
   ],
   "testes": [
-   "co-localizado (__tests__) (207)",
-   "co-localizado (*.test) (41)",
-   "outro (17)"
+   "co-localizado (__tests__) (232)",
+   "co-localizado (*.test) (51)",
+   "outro (16)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -40,15 +40,15 @@
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (89%)",
+  "componentes": "PascalCase (92%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (95%)",
+  "servicos": "camelCase (94%)",
   "edge_functions": "kebab-case (97%)",
   "tabelas": "snake_case (79%)"
  },
- "barrels_index": 25,
+ "barrels_index": 21,
  "extensao_componentes": [
-  ".tsx (662)"
+  ".tsx (559)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -69,11 +69,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
-   "infra(migration): baseline com webhook_events e registra 39 versoes no ledger (#1015)",
-   "fix(docs): formata 17 e 18 no prettier e registra a limpeza dos agendamentos duplicados (#1089)",
-   "docs(qa): registra o fechamento da #1066 e o motivo tecnico do capacitor (#1086)",
-   "docs(qa): mede cron e edges em producao e corrige o registro do react-i18next (#1085)",
-   "chore(deps): bump react-i18next de 16.5.8 para 18.0.3 (#1084)"
+   "feat(eventos): resgata o painel da malha de eventos orfao (#1269)",
+   "fix(sync): mestres-sync aceita o schema antigo do DP (#1252)",
+   "feat(inventory): barra de nivel de estoque na tabela de seguranca (#1266)",
+   "chore(limpeza): remove 149 arquivos órfãos verificados um a um (#1265)",
+   "chore(format): passa Prettier na auditoria dos órfãos de src (#1268)"
   ]
  },
  "pr_template": null,
