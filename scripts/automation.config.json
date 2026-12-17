@@ -626,6 +626,14 @@
       "manual": ["node", "scripts/edge-functions/medir-stubs.mjs"],
       "triggers": ["manual"],
       "reason": "Classifica cada edge function em real/stub/auth e detecta uso do envelope de erro; gera inventario/estado/edges-por-tipo.json, consumido pelos numeros do PLANO_190. Roda a mao quando o conjunto de edges mudar."
+    },
+    {
+      "id": "vigia-vercel-dominios",
+      "kind": "legacy",
+      "files": ["scripts/vigia-vercel/dominios.py"],
+      "manual": ["python3", "scripts/vigia-vercel/dominios.py"],
+      "triggers": ["manual"],
+      "reason": "Le os dominios de producao da conta Vercel em /v9/projects (todos os projetos, paginado); sem token cai na lista de reserva escrita no proprio workflow."
     }
   ],
   "ci": [
