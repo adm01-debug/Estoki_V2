@@ -1335,9 +1335,20 @@ export const GrantXpSchema = z.object({
 // exatamente to/subject/html/tipo.
 export const EmailAlertSchema = z
   .object({
-    to: z.union([z.string().email("E-mail invalido"), z.array(z.string().email("E-mail invalido")).min(1)]).optional(),
-    subject: z.string().trim().min(1, "Assunto obrigatorio").max(200, "Assunto muito longo").optional(),
+    to: z.union([
+      z.string().email("E-mail invalido"),
+      z.array(z.string().email("E-mail invalido")).min(1),
+    ]).optional(),
+    subject: z.string().trim().min(1, "Assunto obrigatorio").max(200, "Assunto muito longo")
+      .optional(),
     html: z.string().max(100000).optional(),
     tipo: z.enum(["divergencia_fornecedor", "relatorio_agendado"]).optional(),
+  })
+  .strict();
+
+/** Corpo da edge `webhook-replay` (E-043): reprocessa UM evento de `webhook_events`. */
+export const ReplaySchema = z
+  .object({
+    event_id: z.string().uuid(),
   })
   .strict();

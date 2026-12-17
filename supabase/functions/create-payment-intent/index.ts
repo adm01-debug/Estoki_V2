@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import Stripe from "https://esm.sh/stripe@13.0.0?target=deno";
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
@@ -6,7 +6,7 @@ import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { CreatePaymentIntentSchema, validateInput } from "../_shared/schemas.ts";
 import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const semSessao = await exigirSessao(req);

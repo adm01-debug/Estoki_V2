@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
@@ -7,7 +7,7 @@ import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
 // OBSOLETO desde a etapa 213: `reorder-check` (cron diario 06:30) e o unico produtor de
 // `reorder_suggestions`. Esta funcao fica mantida por decisao registrada em
 // docs/pendencias/EST01-stock-alert-backbone.md — nao agendar, nao virar segunda regra.
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const semSessao = await exigirSessao(req);

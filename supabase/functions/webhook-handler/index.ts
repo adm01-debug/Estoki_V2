@@ -2,8 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
-import { getCorsHeaders } from "../_shared/cors.ts";
-import { validateInput } from "../_shared/schemas.ts";
+import { validateInput, WebhookEventSchema } from "../_shared/schemas.ts";
 import { comHeadersDeVersao, resolveVersion } from "../_shared/contracts/registry.ts";
 import {
   ContratoWebhookHandler,
@@ -26,21 +25,21 @@ import {
 import {
   assinaturaRecusada,
   exigirSegredo,
-  registrarEventoOuDuplicado,
+  markProcessed,
+  recordEvent,
   SegredoAusente,
   semSegredoConfigurado,
   verificarHmacSha256,
 } from "../_shared/webhooks.ts";
 
-const jsonResponse = (body: unknown, status = 200, request?: Request) =>
+// E-048: webhook de entrada nao atende navegador -- sem CORS, so Content-Type.
+const jsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...getCorsHeaders(request), "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json" },
   });
 
 Deno.serve(withLogging("webhook-handler", async (req: Request, log: Logger) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-
   const semSessao = await exigirSessaoOuCron(req);
   if (semSessao) return semSessao;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
@@ -78,7 +77,7 @@ Deno.serve(withLogging("webhook-handler", async (req: Request, log: Logger) => {
     // devolvia `{ error }` solto, sem o envelope de erro que os clientes sabem ler.
     if (corpoExcedeLimite(corpoBruto)) {
       log.warn("webhook.corpo_grande_demais", { bytes: corpoBruto.length });
-      return jsonResponse({ error: "Payload too large" }, 413, req);
+      return jsonResponse({ error: "Payload too large" }, 413);
     }
 
     const assinatura = await verificarHmacSha256(req, corpoBruto, segredo);
@@ -106,15 +105,20 @@ Deno.serve(withLogging("webhook-handler", async (req: Request, log: Logger) => {
 
     // Idempotencia (etapa E-028/E-033): com event_id, retry do mesmo emissor nao duplica o
     // registro em alertas_historico nem reprocessa o evento.
-    const registro = await registrarEventoOuDuplicado(supabase, {
+    //
+    // E-043: a linha nasce ANTES do efeito (`recebido`) e e fechada depois. Antes, a linha so
+    // existia depois do insert em `alertas_historico`; se ele falhasse, o evento sumia sem
+    // rastro e o replay nao tinha o que reprocessar.
+    const registro = await recordEvent(supabase, {
       source: "webhook-handler",
       externalId: event_id ?? null,
       eventType: event,
       payload: data,
+      signatureValid: true,
     });
     if (registro.duplicado) {
       return comHeadersDeVersao(
-        jsonResponse({ success: true, event, duplicate: true }, 200, req),
+        jsonResponse({ success: true, event, duplicate: true }, 200),
         versaoContrato.data.versao,
       );
     }
@@ -130,19 +134,24 @@ Deno.serve(withLogging("webhook-handler", async (req: Request, log: Logger) => {
 
     if (insertError) {
       console.error("Error inserting webhook history:", insertError);
+      // E-043: fecha a linha como `erro` para o replay administrativo poder reprocessar.
+      await markProcessed(supabase, registro.id, {
+        status: "erro",
+        erro: insertError.message,
+      });
       return jsonResponse(
         { success: false, error: "Logging failed", details: insertError.message },
         500,
-        req,
       );
     }
 
+    await markProcessed(supabase, registro.id, { status: "processado" });
     return comHeadersDeVersao(
-      jsonResponse({ success: true, event, received: new Date().toISOString() }, 200, req),
+      jsonResponse({ success: true, event, received: new Date().toISOString() }, 200),
       versaoContrato.data.versao,
     );
   } catch (error) {
     console.error("webhook-handler error:", error);
-    return jsonResponse({ error: "Internal server error" }, 500, req);
+    return jsonResponse({ error: "Internal server error" }, 500);
   }
 }));

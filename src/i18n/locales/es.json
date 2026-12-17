@@ -462,7 +462,8 @@
       "origem": "Origen",
       "tipo": "Tipo",
       "externalId": "ID externo",
-      "processado": "Procesado"
+      "processado": "Procesado",
+      "acoes": "Acciones"
     },
     "processado": {
       "sim": "Sí",
@@ -474,7 +475,25 @@
       "titulo": "Aún no hay eventos de webhook",
       "descricao": "Los eventos aparecen aquí en cuanto llegue la primera entrega."
     },
-    "erro": "No fue posible cargar los eventos de webhook."
+    "erro": "No fue posible cargar los eventos de webhook.",
+    "status": {
+      "recebido": "Recibido",
+      "processado": "Procesado",
+      "erro": "Fallo",
+      "ignorado": "Ignorado"
+    },
+    "replay": {
+      "acao": "Reprocesar",
+      "enviando": "Reenviando...",
+      "sucesso": {
+        "titulo": "Evento reenviado",
+        "descricao": "El handler de origen aceptó el evento de nuevo."
+      },
+      "erro": {
+        "titulo": "No se pudo reprocesar",
+        "descricao": "El reenvío fue rechazado."
+      }
+    }
   },
   "acessoIp": {
     "titulo": "Acceso por IP",
@@ -1254,5 +1273,96 @@
   },
   "conferenciaRecebimento": {
     "volumesRecebidos": "Volúmenes recibidos"
+  },
+  "malhaEventos": {
+    "titulo": "Malla de eventos",
+    "descricao": "Cola de integración entre los sistemas: lo publicado a cada destino, lo que llegó de fuera y lo que falló.",
+    "abas": {
+      "saude": "Salud de la cola",
+      "saidas": "Salidas",
+      "entradas": "Entradas"
+    },
+    "colunas": {
+      "tipo": "Tipo",
+      "destino": "Destino",
+      "status": "Estado",
+      "tentativas": "Intentos",
+      "proximaTentativa": "Próximo intento",
+      "ultimoErro": "Último error",
+      "acoes": "Acciones",
+      "origem": "Origen",
+      "recebidoEm": "Recibido el",
+      "processado": "Procesado"
+    },
+    "status": {
+      "pendente": "Pendiente",
+      "enviando": "Enviando",
+      "erro": "Con error",
+      "entregue": "Entregado",
+      "morto": "Cola muerta"
+    },
+    "processado": {
+      "sim": "Sí",
+      "nao": "Pendiente"
+    },
+    "destino": {
+      "ativo": "Activo",
+      "inativo": "Inactivo"
+    },
+    "filtro": {
+      "todos": "Todos los estados",
+      "soPendentes": "Solo pendientes"
+    },
+    "semTipo": "sin evento",
+    "saude": {
+      "erro": "No se pudo cargar la salud de la cola.",
+      "entradasTotal": "Eventos recibidos",
+      "entradasPendentes": "Recibidos sin procesar",
+      "errosEntrada": "Errores de procesamiento",
+      "semDestino": "Publicaciones sin destino",
+      "pendentes": "Pendientes",
+      "comErro": "Con error",
+      "mortos": "Cola muerta",
+      "idadeMinutos": "Más antiguo (min)",
+      "vazio": {
+        "titulo": "Ningún destino configurado",
+        "descricao": "Registra un destino en evento_destinos para que la malla empiece a publicar."
+      }
+    },
+    "saidas": {
+      "erro": "No se pudieron cargar las salidas.",
+      "vazio": {
+        "titulo": "Ninguna entrega en este rango",
+        "descricao": "Cambia el filtro de estado o publica un evento para ver las entregas aquí."
+      }
+    },
+    "entradas": {
+      "erro": "No se pudieron cargar las entradas.",
+      "vazio": {
+        "titulo": "Ningún evento recibido",
+        "descricao": "Los eventos aparecen aquí en cuanto otro sistema publique hacia Estoki."
+      }
+    },
+    "acoes": {
+      "atualizar": "Actualizar",
+      "reenfileirar": "Reencolar",
+      "reprocessar": "Reprocesar",
+      "reenviarJanela": "Reenviar ventana",
+      "falhou": "La acción falló",
+      "reenfileirado": "Entrega devuelta a la cola",
+      "reprocessado": "Entrada reprocesada",
+      "reprocessadoOk": "El procesador aceptó el evento.",
+      "reprocessadoNada": "Nada cambió: el evento no estaba procesado o no hay procesador para su tipo.",
+      "afetados": "{{count}} registro(s) afectado(s)."
+    },
+    "janela": {
+      "titulo": "Reenviar por ventana de tiempo",
+      "descricao": "Devuelve a la cola todo lo ya entregado al destino en el intervalo. El destino deduplica por evento, así que nada se duplica.",
+      "escolhaDestino": "Elige el destino",
+      "de": "Desde",
+      "ate": "Hasta",
+      "confirmar": "Reenviar",
+      "enviada": "Ventana reenviada"
+    }
   }
 }

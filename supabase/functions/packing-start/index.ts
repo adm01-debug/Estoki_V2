@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSupervisao } from "../_shared/auth.ts";
@@ -25,7 +25,7 @@ type Cliente = any;
 
 const STATUS_PERMITIDOS = ["em_separacao", "pendente"];
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
   // Usa service_role: o papel e o tenant vêm da sessão e filtram toda leitura/escrita,

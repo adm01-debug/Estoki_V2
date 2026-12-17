@@ -9,7 +9,7 @@
  * Resposta: { alertas_criados: number, verificados: string[], ultima_execucao: Record }
  */
 
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -18,7 +18,37 @@ import { mensagemDeErro } from "../_shared/envelope.ts";
 const LIMITE_HORAS = 26;
 const FUNCOES_MONITORADAS = ["reorder-check", "stock-alert"] as const;
 
-serve(async (req) => {
+/**
+ * Linha gravada em `alertas_historico`.
+ *
+ * Os valores sao os do enum de producao e o detalhe vai em `dados_contexto`:
+ * a versao anterior mandava `tipo: "monitor_cron"`, `severidade: "critical"`,
+ * `status: "pendente"` e uma coluna `metadata`, que nao existem na tabela — todo
+ * INSERT era recusado e o vigia nunca criava alerta.
+ */
+export function linhaDoAlerta(
+  funcao: string,
+  mensagem: string,
+  contexto: Record<string, unknown>,
+): {
+  tipo: string;
+  titulo: string;
+  mensagem: string;
+  severidade: string;
+  status: string;
+  dados_contexto: Record<string, unknown>;
+} {
+  return {
+    tipo: "sistema",
+    titulo: `Alerta de monitor: ${funcao} parado`,
+    mensagem,
+    severidade: "critico",
+    status: "ativo",
+    dados_contexto: { funcao, ...contexto },
+  };
+}
+
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const recusa = await exigirSessaoOuCron(req);
@@ -63,19 +93,13 @@ serve(async (req) => {
           ? `Função ${funcao} não executou com sucesso nas últimas ${horasAtraso}h (limite: ${LIMITE_HORAS}h)`
           : `Função ${funcao} nunca executou com sucesso`;
 
-        const { error } = await supabase.from("alertas_historico").insert({
-          tipo: "monitor_cron",
-          titulo: `Alerta de monitor: ${funcao} parado`,
-          mensagem,
-          severidade: "critical",
-          status: "pendente",
-          metadata: {
-            funcao,
+        const { error } = await supabase
+          .from("alertas_historico")
+          .insert(linhaDoAlerta(funcao, mensagem, {
             ultima_execucao: ultima,
             horas_atraso: horasAtraso,
             limite_horas: LIMITE_HORAS,
-          },
-        });
+          }));
 
         if (!error) alertasCriados.push(funcao);
       }

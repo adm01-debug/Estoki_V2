@@ -84,6 +84,12 @@ verify_jwt = false
 [functions.stripe-webhook]
 verify_jwt = false
 
+# E-043: reenvio administrativo de evento de webhook. Chamado pelo painel admin
+# (sessao Supabase) e pelo cron (x-cron-secret), nunca por terceiro: exigirAdmin em
+# reprocessar.ts barra quem nao e admin do tenant antes de qualquer leitura.
+[functions.webhook-replay]
+verify_jwt = false
+
 [functions.webauthn-register-verify]
 verify_jwt = false
 

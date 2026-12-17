@@ -15,15 +15,23 @@ import {
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { memo } from "react";
-import { DashboardKPIs as DashboardKPIsInterface } from "@/features/dashboard/hooks/useDashboard";
+import {
+  DashboardKPIs as DashboardKPIsInterface,
+  Movimentacao7Dias,
+} from "@/features/dashboard/hooks/useDashboard";
+import { Sparkline } from "./Sparkline";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Progress } from "@/components/ui/progress";
 
 interface DashboardKPIsProps {
   kpis: DashboardKPIsInterface;
+  movimentacoes7dias?: Movimentacao7Dias[];
 }
 
-export const DashboardKPIs = memo(function DashboardKPIs({ kpis }: DashboardKPIsProps) {
+export const DashboardKPIs = memo(function DashboardKPIs({
+  kpis,
+  movimentacoes7dias = [],
+}: DashboardKPIsProps) {
   const safeKpis = kpis || {
     totalPosicoes: 0,
     posicoesOcupadas: 0,
@@ -136,6 +144,25 @@ export const DashboardKPIs = memo(function DashboardKPIs({ kpis }: DashboardKPIs
                 </div>
               </div>
             </div>
+            {movimentacoes7dias.length >= 2 && (
+              <div className="flex flex-col items-end gap-1" data-testid="sparkline-7dias">
+                <Sparkline
+                  data={movimentacoes7dias.map((m) => m.entradas)}
+                  color="hsl(var(--success))"
+                  height={24}
+                  width={72}
+                />
+                <Sparkline
+                  data={movimentacoes7dias.map((m) => m.saidas)}
+                  color="hsl(var(--destructive))"
+                  height={24}
+                  width={72}
+                />
+                <span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">
+                  7 dias
+                </span>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

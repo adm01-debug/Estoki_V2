@@ -2,15 +2,16 @@
   "alertas": [
     {
       "detalhe": [
-        "order_items.ck_order_items_atendida_ate_quantidade (c)"
-      ],
-      "tipo": "constraint_nao_validada"
-    },
-    {
-      "detalhe": [
         "db-health-check (19.6% em 7d)"
       ],
       "tipo": "cron_falhando"
+    },
+    {
+      "detalhe": [
+        "alert-monitor-daily",
+        "cleanup-old-data-daily"
+      ],
+      "tipo": "cron_sem_execucao"
     },
     {
       "detalhe": [
@@ -141,18 +142,13 @@
         "wave-merge",
         "wave-split",
         "webhook-handler",
-        "webhook-receiver"
+        "webhook-receiver",
+        "webhook-replay"
       ],
       "tipo": "edge_sem_deploy"
     }
   ],
-  "constraints_nao_validadas": [
-    {
-      "constraint": "ck_order_items_atendida_ate_quantidade",
-      "tabela": "order_items",
-      "tipo": "c"
-    }
-  ],
+  "constraints_nao_validadas": [],
   "cron": {
     "config": {
       "cron.max_running_jobs": "32",
@@ -160,10 +156,10 @@
       "max_worker_processes": "6"
     },
     "historico": {
-      "bytes": 1155072,
-      "linhas": 1938,
+      "bytes": 2891776,
+      "linhas": 4908,
       "mais_antigo": "2026-08-14T09:00:00Z",
-      "mais_de_7_dias": 1056
+      "mais_de_7_dias": 1290
     },
     "horas_paradas_7d": [],
     "jobs": [
@@ -179,6 +175,22 @@
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "alert-expiration-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "0 9 * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": null,
+        "execucoes_24h": 0,
+        "execucoes_7d": 0,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "alert-monitor-daily",
         "startup_timeout_7d": 0,
         "taxa_falha_7d_pct": 0,
         "ultima_falha": null
@@ -200,6 +212,22 @@
         "ultima_falha": null
       },
       {
+        "agenda": "15 3 * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": null,
+        "execucoes_24h": 0,
+        "execucoes_7d": 0,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "cleanup-old-data-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
         "agenda": "20 7 * * *",
         "ativo": true,
         "chama": [],
@@ -214,12 +242,28 @@
         "ultima_falha": null
       },
       {
+        "agenda": "*/5 * * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 32,
+        "execucoes_7d": 32,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "db-alert-monitor-5min",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
         "agenda": "@hourly",
         "ativo": true,
         "chama": [
           "public.check_db_alert_thresholds"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 1,
         "execucoes_24h": 24,
         "execucoes_7d": 168,
         "falhas_24h": 0,
@@ -235,9 +279,9 @@
         "chama": [
           "net.http_post"
         ],
-        "duracao_max_s_7d": 0,
-        "execucoes_24h": 13,
-        "execucoes_7d": 13,
+        "duracao_max_s_7d": 2,
+        "execucoes_24h": 1440,
+        "execucoes_7d": 2717,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "eventos-despachante-1min",
@@ -312,7 +356,7 @@
     ]
   },
   "edge_functions": {
-    "no_repo": 216,
+    "no_repo": 217,
     "no_repo_sem_deploy": [
       "agv-dispatch",
       "ai-classify",
@@ -433,7 +477,8 @@
       "wave-merge",
       "wave-split",
       "webhook-handler",
-      "webhook-receiver"
+      "webhook-receiver",
+      "webhook-replay"
     ],
     "publicadas": [
       {
@@ -441,672 +486,672 @@
         "slug": "abc-analysis",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 19
+        "versao": 22
       },
       {
         "atualizada_em": "2026-12-13T05:23Z",
         "slug": "adjust-inventory",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-12T22:26Z",
         "slug": "admin-convidar-usuario",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 2
+        "versao": 5
       },
       {
         "atualizada_em": "2026-12-13T07:09Z",
         "slug": "ai-assistant",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 20
+        "versao": 23
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "ai-classification",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "ai-embedding",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "ai-sentiment",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "ai-summarize",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "ai-translate",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-10T22:11Z",
         "slug": "alert-expiration",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 23
+        "versao": 26
       },
       {
         "atualizada_em": "2026-12-07T03:57Z",
         "slug": "alert-pending-orders",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "alert-productivity",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 16
+        "versao": 19
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "alert-quality",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 16
+        "versao": 19
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "alert-sla-breach",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 16
+        "versao": 19
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "alert-stock-low",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-07T02:39Z",
         "slug": "alerta-divergencia-fornecedor",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 20
+        "versao": 23
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "analytics",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 19
+        "versao": 22
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "audit-log",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-10T14:17Z",
         "slug": "auth-session-list",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-10T14:17Z",
         "slug": "auth-session-revoke",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "backend-health",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 18
+        "versao": 21
       },
       {
         "atualizada_em": "2026-12-07T04:20Z",
         "slug": "backup-database",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 7
+        "versao": 10
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "boleto-generate",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "broadcast-event",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "cache",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "calculate-kpis",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 21
+        "versao": 24
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "calculate-shipping",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "cancel-order",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "carrier-book",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 16
+        "versao": 19
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "carrier-cancel",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 16
+        "versao": 19
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "carrier-label",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "carrier-quote",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "carrier-quote-correios",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "carrier-quote-jadlog",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "carrier-rates-cache",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 16
+        "versao": 19
       },
       {
         "atualizada_em": "2026-12-10T02:11Z",
         "slug": "carrier-track",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 19
+        "versao": 22
       },
       {
         "atualizada_em": "2026-12-11T13:19Z",
         "slug": "carrier-webhooks",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 16
+        "versao": 19
       },
       {
         "atualizada_em": "2026-12-11T01:41Z",
         "slug": "check-reorder",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 19
+        "versao": 22
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "cleanup-old-data",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "cleanup-sessions",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "complete-job",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "create-customer",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "create-lot",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "create-payment-intent",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "create-purchase-order",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "create-sales-order",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "cycle-count",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-07T02:39Z",
         "slug": "dashboard-stats",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 20
+        "versao": 23
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "db-alert-monitor",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 16
+        "versao": 19
       },
       {
         "atualizada_em": "2026-12-14T01:57Z",
         "slug": "eventos-despachante",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 1
+        "versao": 4
       },
       {
         "atualizada_em": "2026-12-14T01:57Z",
         "slug": "eventos-inbox",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 1
+        "versao": 4
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "export-data",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 19
+        "versao": 22
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "generate-pick-list",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:23Z",
         "slug": "gerar-desafios-diarios",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 20
+        "versao": 23
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "get-permissions",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 16
+        "versao": 19
       },
       {
         "atualizada_em": "2026-12-13T03:58Z",
         "slug": "grant-xp",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 2
+        "versao": 5
       },
       {
         "atualizada_em": "2026-12-13T05:23Z",
         "slug": "health",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 17
+        "versao": 20
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "health-check",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 24
+        "versao": 27
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "integration-amazon",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 22
+        "versao": 25
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "integration-ifood",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 21
+        "versao": 24
       },
       {
         "atualizada_em": "2026-12-12T19:47Z",
         "slug": "integration-mercado-livre",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 21
+        "versao": 24
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "integration-rappi",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 21
+        "versao": 24
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "integration-sap",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 20
+        "versao": 23
       },
       {
         "atualizada_em": "2026-12-12T19:47Z",
         "slug": "integration-totvs",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 20
+        "versao": 23
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "inventory-reserve",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-11T01:00Z",
         "slug": "lot-tracking",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 4
+        "versao": 7
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "nfe-import",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 19
+        "versao": 22
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "notifications",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "notify-user",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "packing-start",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-07T04:20Z",
         "slug": "picking-assign",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-11T01:00Z",
         "slug": "picking-confirm",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-07T04:01Z",
         "slug": "picking-optimize",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T07:09Z",
         "slug": "previsao-demanda",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 21
+        "versao": 24
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "print-label",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-07T02:31Z",
         "slug": "produtos-sync",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 24
+        "versao": 27
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "receiving-putaway",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 6
+        "versao": 9
       },
       {
         "atualizada_em": "2026-12-09T18:42Z",
         "slug": "relatorios-agendados-enviar",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 6
+        "versao": 9
       },
       {
         "atualizada_em": "2026-12-10T23:02Z",
         "slug": "reorder-check",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 28
+        "versao": 31
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "report-daily",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 3
+        "versao": 6
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "reports",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-10T23:02Z",
         "slug": "safety-stock",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 20
+        "versao": 23
       },
       {
         "atualizada_em": "2026-12-13T07:09Z",
         "slug": "scanner-ocr",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 22
+        "versao": 25
       },
       {
-        "atualizada_em": "2026-12-13T05:24Z",
+        "atualizada_em": "2026-12-14T15:53Z",
         "slug": "send-email-alert",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 21
+        "versao": 25
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "shipping-manifest",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-12T21:56Z",
         "slug": "stock-alert",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 26
+        "versao": 29
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "stock-movement",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "transfer-stock",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "upload-image",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-12T22:26Z",
         "slug": "wave-optimize",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 2
+        "versao": 5
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "wave-planning",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "wave-release",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 5
+        "versao": 8
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "webauthn-auth-options",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 19
+        "versao": 22
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "webauthn-auth-verify",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 19
+        "versao": 22
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "webauthn-register-options",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 19
+        "versao": 22
       },
       {
         "atualizada_em": "2026-12-13T05:24Z",
         "slug": "webauthn-register-verify",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 19
+        "versao": 22
       }
     ],
     "publicadas_sem_codigo_no_repo": []
@@ -1114,12 +1159,12 @@
   "fonte": "scripts/inventario/banco.sql + GET /functions + .from() em src/ e supabase/functions/ (scripts/inventario/gerar-banco.mjs)",
   "format_version": 1,
   "funcoes": [
+    "a2_publica_ocorrencia_aberta",
     "aceitar_contagem_ciclica",
     "adicionar_xp",
     "ajustar_saldo_posicao",
     "aplicar_ajuste_estoque",
     "aplicar_aprovacao_movimentacao",
-    "attach_user_to_default_tenant",
     "audit_sensitive_row_change",
     "cancelar_onda_separacao",
     "cancelar_tarefa_picking",
@@ -1194,6 +1239,8 @@
     "mover_status_devolucao",
     "posicao_retorno_devolucao",
     "processar_evento_recebido",
+    "publicar_ocorrencia_aberta",
+    "publicar_ocorrencia_aberta_da_ocorrencia",
     "publicar_triagem_ok",
     "pular_item_picking",
     "record_failed_login",
@@ -1201,6 +1248,7 @@
     "registrar_checkin_diario",
     "registrar_devolucao",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "registrar_versao_entidade",
     "repescar_triagem",
     "reprocessar_evento_recebido",
@@ -1225,6 +1273,7 @@
     "sync_member_role_to_user_roles",
     "sync_posicao_status_por_saldo",
     "tg_estoque_posicao_fill_tenant",
+    "tg_ocorrencia_aberta_da_ocorrencia",
     "tg_rastreamento_fill_tenant",
     "tg_user_roles_auditoria",
     "tg_user_roles_exige_admin",
@@ -1245,6 +1294,8 @@
     "update_updated_at_column",
     "user_warehouse_id",
     "valida_lotes_romaneio_ativacao",
+    "webhook_event_marcar_processado",
+    "webhook_event_registrar",
     "word_similarity",
     "word_similarity_commutator_op",
     "word_similarity_dist_commutator_op",
@@ -3113,9 +3164,85 @@
     {
       "name": "triagem_ok_publica",
       "version": "20261221110000"
+    },
+    {
+      "name": "shipments_select_por_tenant",
+      "version": "20261221120000"
+    },
+    {
+      "name": "anon_sem_select_leitura",
+      "version": "20261221130000"
+    },
+    {
+      "name": "romaneio_itens_lote_unico",
+      "version": "20261221140000"
+    },
+    {
+      "name": "order_items_atendida_clamp",
+      "version": "20261221150000"
+    },
+    {
+      "name": "cron_alert_monitor_diario",
+      "version": "20261221170000"
+    },
+    {
+      "name": "cron_db_alert_monitor_5min",
+      "version": "20261221180000"
+    },
+    {
+      "name": "cron_cleanup_old_data_diario",
+      "version": "20261221190000"
+    },
+    {
+      "name": "SEC_webhook_events_retomada",
+      "version": "20261222100000"
+    },
+    {
+      "name": "fks_produtos_restrict",
+      "version": "20261222130000"
+    },
+    {
+      "name": "trocas_insert_exige_papel",
+      "version": "20261222131000"
+    },
+    {
+      "name": "user_roles_admin_do_tenant",
+      "version": "20261223120000"
+    },
+    {
+      "name": "integration_logs_leitura_admin",
+      "version": "20261223121000"
+    },
+    {
+      "name": "um_unico_trigger_cadastro",
+      "version": "20261223122000"
+    },
+    {
+      "name": "triagem_tempo_segundos",
+      "version": "20261224120000"
+    },
+    {
+      "name": "revoga_select_anon_public",
+      "version": "20261224130000"
+    },
+    {
+      "name": "filial_isolation_locations",
+      "version": "20261224140000"
+    },
+    {
+      "name": "INTEG_ocorrencia_aberta_publica",
+      "version": "20261224150000"
+    },
+    {
+      "name": "INTEG_ocorrencia_aberta_da_ocorrencia",
+      "version": "20261224151000"
+    },
+    {
+      "name": "filial_isolation_restrictiva",
+      "version": "20261225180000"
     }
   ],
-  "medido_em": "2026-12-14T02:06:58Z",
+  "medido_em": "2026-12-15T23:10:52Z",
   "migrations_nao_aplicadas": {
     "criterio": ".sql de supabase/migrations/ sem registro correspondente no ledger de producao (casamento por versao igual, nome igual ou versao a menos de 120s, nessa ordem); medido=false quando a resposta do banco nao traz a lista do ledger -- ai nao se sabe, e lista vazia seria mentira",
     "ledger_fora_do_repo": [
@@ -3530,13 +3657,15 @@
       "20261214039000",
       "20261215050000"
     ],
-    "ledger_registros": 455,
+    "ledger_registros": 474,
     "lista": [
       "20261219130000_PERF_idx_posicoes_mapa_ordem_e_fk_produtos_restrict.sql",
-      "20261220120000_INF_ledger_versoes_aplicadas_1617_1618.sql"
+      "20261220120000_INF_ledger_versoes_aplicadas_1617_1618.sql",
+      "20261224152000_CONS_ondas_separacao_codigo_por_tenant.sql",
+      "20261224153000_INTEG_rn34_perda_nao_derruba_ocorrencia.sql"
     ],
     "medido": true,
-    "migrations_no_repo": 47
+    "migrations_no_repo": 68
   },
   "migrations_orfas": {
     "criterio": "migration de supabase/migrations/ cuja tabela/funcao nao existe no banco (view fica de fora: o inventario nao guarda nome de view)",
@@ -3573,18 +3702,18 @@
   },
   "policies_anon_permissivas": [],
   "resumo": {
-    "cron_ativos": 9,
-    "cron_jobs": 9,
-    "funcoes_public": 136,
-    "ledger_registros": 455,
-    "ledger_versao_max": "20261221110000",
+    "cron_ativos": 12,
+    "cron_jobs": 12,
+    "funcoes_public": 142,
+    "ledger_registros": 474,
+    "ledger_versao_max": "20261225180000",
     "max_connections": 60,
-    "policies": 333,
+    "policies": 334,
     "postgres": "17.11",
     "tabelas_public": 105,
     "tabelas_sem_rls": 0,
-    "tamanho_bytes": 54818483,
-    "triggers_public": 72,
+    "tamanho_bytes": 57480883,
+    "triggers_public": 74,
     "views_public": 4
   },
   "tabelas": [
@@ -3651,7 +3780,7 @@
     {
       "bytes": 1269760,
       "citada_no_banco": true,
-      "linhas": 1326,
+      "linhas": 1332,
       "linhas_exatas": true,
       "nome": "alertas_historico",
       "policies": 3,
@@ -3825,7 +3954,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 4
+        "src": 5
       }
     },
     {
@@ -3889,9 +4018,9 @@
       }
     },
     {
-      "bytes": 155648,
+      "bytes": 163840,
       "citada_no_banco": true,
-      "linhas": 529,
+      "linhas": 574,
       "linhas_exatas": true,
       "nome": "db_health_snapshots",
       "policies": 1,
@@ -3960,7 +4089,7 @@
       "triggers": 4,
       "uso_no_codigo": {
         "edges": 26,
-        "src": 16
+        "src": 18
       }
     },
     {
@@ -4050,7 +4179,7 @@
       "triggers": 2,
       "uso_no_codigo": {
         "edges": 2,
-        "src": 19
+        "src": 21
       }
     },
     {
@@ -4161,15 +4290,15 @@
     {
       "bytes": 49152,
       "citada_no_banco": false,
-      "linhas": 19,
+      "linhas": 25,
       "linhas_exatas": true,
       "nome": "integration_logs",
-      "policies": 2,
+      "policies": 4,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 11,
+        "edges": 12,
         "src": 2
       }
     },
@@ -4269,7 +4398,7 @@
       "linhas": 384,
       "linhas_exatas": true,
       "nome": "locations",
-      "policies": 5,
+      "policies": 6,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -4324,7 +4453,7 @@
       }
     },
     {
-      "bytes": 286720,
+      "bytes": 294912,
       "citada_no_banco": true,
       "linhas": 37,
       "linhas_exatas": true,
@@ -4332,10 +4461,10 @@
       "policies": 5,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 3,
+      "triggers": 4,
       "uso_no_codigo": {
         "edges": 9,
-        "src": 37
+        "src": 38
       }
     },
     {
@@ -4386,7 +4515,7 @@
     {
       "bytes": 65536,
       "citada_no_banco": false,
-      "linhas": 38,
+      "linhas": 39,
       "linhas_exatas": true,
       "nome": "metricas_operacionais",
       "policies": 2,
@@ -4445,14 +4574,14 @@
     },
     {
       "bytes": 114688,
-      "citada_no_banco": false,
+      "citada_no_banco": true,
       "linhas": 18,
       "linhas_exatas": true,
       "nome": "ocorrencias_perda",
       "policies": 4,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 1,
+      "triggers": 2,
       "uso_no_codigo": {
         "edges": 0,
         "src": 6
@@ -4504,7 +4633,7 @@
       }
     },
     {
-      "bytes": 32768,
+      "bytes": 65536,
       "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
@@ -4519,7 +4648,7 @@
       }
     },
     {
-      "bytes": 32768,
+      "bytes": 65536,
       "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
@@ -4620,13 +4749,13 @@
       "triggers": 2,
       "uso_no_codigo": {
         "edges": 4,
-        "src": 36
+        "src": 35
       }
     },
     {
-      "bytes": 24535040,
+      "bytes": 24543232,
       "citada_no_banco": true,
-      "linhas": 21216,
+      "linhas": 21247,
       "linhas_exatas": true,
       "nome": "produtos",
       "policies": 6,
@@ -4834,7 +4963,7 @@
       }
     },
     {
-      "bytes": 131072,
+      "bytes": 139264,
       "citada_no_banco": true,
       "linhas": 40,
       "linhas_exatas": true,
@@ -4845,7 +4974,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 7
+        "src": 8
       }
     },
     {
@@ -4860,7 +4989,7 @@
       "triggers": 3,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 15
+        "src": 17
       }
     },
     {
@@ -5029,7 +5158,7 @@
       }
     },
     {
-      "bytes": 114688,
+      "bytes": 131072,
       "citada_no_banco": true,
       "linhas": 15,
       "linhas_exatas": true,
@@ -5039,7 +5168,7 @@
       "rls_forcado": false,
       "triggers": 1,
       "uso_no_codigo": {
-        "edges": 2,
+        "edges": 1,
         "src": 1
       }
     },
@@ -5109,7 +5238,7 @@
       "linhas": 7,
       "linhas_exatas": true,
       "nome": "user_roles",
-      "policies": 9,
+      "policies": 5,
       "rls": true,
       "rls_forcado": false,
       "triggers": 2,
@@ -5134,17 +5263,17 @@
       }
     },
     {
-      "bytes": 32768,
-      "citada_no_banco": false,
+      "bytes": 114688,
+      "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "webhook_events",
-      "policies": 1,
+      "policies": 3,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 1,
+        "edges": 4,
         "src": 1
       }
     },

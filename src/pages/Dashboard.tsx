@@ -174,7 +174,7 @@ const DashboardPage = () => {
               </ModuleErrorBoundary>
 
               <ModuleErrorBoundary moduleName="Métricas Operacionais">
-                {kpis && <DashboardKPIs kpis={kpis} />}
+                {kpis && <DashboardKPIs kpis={kpis} movimentacoes7dias={movimentacoes7dias} />}
               </ModuleErrorBoundary>
 
               <ModuleErrorBoundary moduleName="Gráficos Analíticos">

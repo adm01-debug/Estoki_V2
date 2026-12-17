@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -24,7 +24,7 @@ import { corpoValidado, erroInterno, naoImplementado } from "../_shared/envelope
  * `completed` ou `failed`, e nenhuma tentativa é queimada. Quando houver executor de verdade por
  * `job_type`, ele entra aqui e só então o job pode mudar de status.
  */
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
   }

@@ -13,11 +13,9 @@ export { useSoftDelete } from "@/hooks/useSoftDelete";
 
 // Components
 export { DataImporter } from "@/components/DataImporter";
-export { SavedFiltersDropdown } from "@/components/SavedFiltersDropdown";
 export { SearchInput } from "@/components/SearchInput";
 export { BulkActionsBar } from "@/components/BulkActionsBar";
 export { DuplicateButton } from "@/components/DuplicateButton";
-export { VersionHistory } from "@/components/VersionHistory";
 
 // Utilities
 export { importCSV, generateCSVTemplate } from "@/lib/csvImporter";

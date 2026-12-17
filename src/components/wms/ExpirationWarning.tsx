@@ -41,10 +41,18 @@ export function ExpirationWarning({
     status = "OK";
   }
 
+  // Texto montado em variavel (e nao escrito solto no JSX) para o badge dizer de que lado
+  // da data estamos: "3d atrás" sozinho nao distingue vencido de recem-recebido.
+  const texto = showDays
+    ? diffDays < 0
+      ? `Vencido há ${Math.abs(diffDays)}d`
+      : `Vence em ${diffDays}d`
+    : status;
+
   return (
-    <Badge variant={variant} className={cn("gap-1", className)}>
+    <Badge variant={variant} className={cn("gap-1", className)} title={status}>
       {showIcon && <Icon className="h-3 w-3" />}
-      {showDays ? (diffDays < 0 ? `${Math.abs(diffDays)}d atrás` : `${diffDays}d`) : status}
+      {texto}
     </Badge>
   );
 }

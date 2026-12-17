@@ -462,7 +462,8 @@
       "origem": "Origem",
       "tipo": "Tipo",
       "externalId": "ID externo",
-      "processado": "Processado"
+      "processado": "Processado",
+      "acoes": "Ações"
     },
     "processado": {
       "sim": "Sim",
@@ -474,7 +475,25 @@
       "titulo": "Nenhum evento de webhook ainda",
       "descricao": "Os eventos aparecem aqui assim que a primeira entrega chegar."
     },
-    "erro": "Não foi possível carregar os eventos de webhook."
+    "erro": "Não foi possível carregar os eventos de webhook.",
+    "status": {
+      "recebido": "Recebido",
+      "processado": "Processado",
+      "erro": "Falhou",
+      "ignorado": "Ignorado"
+    },
+    "replay": {
+      "acao": "Reprocessar",
+      "enviando": "Reenviando...",
+      "sucesso": {
+        "titulo": "Evento reenviado",
+        "descricao": "O handler da origem aceitou o evento novamente."
+      },
+      "erro": {
+        "titulo": "Nao foi possivel reprocessar",
+        "descricao": "O reenvio foi recusado."
+      }
+    }
   },
   "acessoIp": {
     "titulo": "Acesso por IP",
@@ -1254,5 +1273,96 @@
   },
   "conferenciaRecebimento": {
     "volumesRecebidos": "Volumes recebidos"
+  },
+  "malhaEventos": {
+    "titulo": "Malha de eventos",
+    "descricao": "Fila de integração entre os sistemas: o que foi publicado para cada destino, o que chegou de fora e o que falhou.",
+    "abas": {
+      "saude": "Saúde da fila",
+      "saidas": "Saídas",
+      "entradas": "Entradas"
+    },
+    "colunas": {
+      "tipo": "Tipo",
+      "destino": "Destino",
+      "status": "Status",
+      "tentativas": "Tentativas",
+      "proximaTentativa": "Próxima tentativa",
+      "ultimoErro": "Último erro",
+      "acoes": "Ações",
+      "origem": "Origem",
+      "recebidoEm": "Recebido em",
+      "processado": "Processado"
+    },
+    "status": {
+      "pendente": "Pendente",
+      "enviando": "Enviando",
+      "erro": "Com erro",
+      "entregue": "Entregue",
+      "morto": "Fila morta"
+    },
+    "processado": {
+      "sim": "Sim",
+      "nao": "Pendente"
+    },
+    "destino": {
+      "ativo": "Ativo",
+      "inativo": "Inativo"
+    },
+    "filtro": {
+      "todos": "Todos os status",
+      "soPendentes": "Só pendentes"
+    },
+    "semTipo": "sem evento",
+    "saude": {
+      "erro": "Não foi possível carregar a saúde da fila.",
+      "entradasTotal": "Eventos recebidos",
+      "entradasPendentes": "Recebidos sem processar",
+      "errosEntrada": "Erros de processamento",
+      "semDestino": "Publicações sem destino",
+      "pendentes": "Pendentes",
+      "comErro": "Com erro",
+      "mortos": "Fila morta",
+      "idadeMinutos": "Mais antigo (min)",
+      "vazio": {
+        "titulo": "Nenhum destino configurado",
+        "descricao": "Cadastre um destino na tabela evento_destinos para a malha começar a publicar."
+      }
+    },
+    "saidas": {
+      "erro": "Não foi possível carregar as saídas.",
+      "vazio": {
+        "titulo": "Nenhuma entrega nesta faixa",
+        "descricao": "Troque o filtro de status ou publique um evento para ver as entregas aqui."
+      }
+    },
+    "entradas": {
+      "erro": "Não foi possível carregar as entradas.",
+      "vazio": {
+        "titulo": "Nenhum evento recebido",
+        "descricao": "Os eventos aparecem aqui assim que outro sistema publicar para o Estoki."
+      }
+    },
+    "acoes": {
+      "atualizar": "Atualizar",
+      "reenfileirar": "Reenfileirar",
+      "reprocessar": "Reprocessar",
+      "reenviarJanela": "Reenviar janela",
+      "falhou": "A ação falhou",
+      "reenfileirado": "Entrega devolvida para a fila",
+      "reprocessado": "Entrada reprocessada",
+      "reprocessadoOk": "O processador aceitou o evento.",
+      "reprocessadoNada": "Nada mudou: o evento não estava processado ou não tem processador para o tipo.",
+      "afetados": "{{count}} registro(s) afetado(s)."
+    },
+    "janela": {
+      "titulo": "Reenviar por janela de tempo",
+      "descricao": "Devolve para a fila o que já foi entregue ao destino no intervalo. O destino deduplica por evento, então nada duplica.",
+      "escolhaDestino": "Escolha o destino",
+      "de": "De",
+      "ate": "Até",
+      "confirmar": "Reenviar",
+      "enviada": "Janela reenviada"
+    }
   }
 }

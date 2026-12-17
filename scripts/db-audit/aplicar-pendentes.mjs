@@ -393,13 +393,13 @@ const INVENTORY_COUNTS_SEM_ANON =
   "and p.tablename = t.tabela " +
   "and ('anon' = any (p.roles) or 'public' = any (p.roles))))";
 
-// 20261202144000: CREATE OR REPLACE de funcao que JA existe desde 20260723151620, entao
-// `to_regprocedure(...) is not null` passaria sem a migration ter rodado. A prova e o corpo vigente
-// ler o slug do metadado, mais o trigger de auth.users continuar no lugar.
+// 20261202144000: a migration cadastrou o segundo trigger de auth.users, que a 20261223122000
+// removeu de proposito (`DROP TRIGGER` + `DROP FUNCTION`) para o cadastro ter um unico caminho.
+// A prova e o estado final, mesmo criterio de 20261126090000: o trigger parametrizado nao existe
+// mais e o vinculo default continua em handle_new_user().
 const ATTACH_USER_LE_TENANT_SLUG =
-  "coalesce(pg_get_functiondef(to_regprocedure('public.attach_user_to_default_tenant()')), '') " +
-  "like '%tenant_slug%' " +
-  "and exists (select 1 from pg_trigger where tgname = 'trg_attach_user_default_tenant' " +
+  "to_regprocedure('public.attach_user_to_default_tenant()') is null " +
+  "and exists (select 1 from pg_trigger where tgname = 'on_auth_user_created' " +
   "and not tgisinternal)";
 
 /**
@@ -2238,12 +2238,14 @@ const PENDENCIAS = [
     ],
   },
   {
-    // FIX: reorder_suggestions.product_id ganha FK para produtos (CASCADE).
+    // FIX: reorder_suggestions.product_id ganha FK para produtos. Criada em CASCADE aqui e
+    // endurecida para RESTRICT em 20261222130000 (apagar produto nao pode apagar sugestao em
+    // silencio), entao a prova segue o estado final.
     arquivo: "20261216170100_FIX_reorder_suggestions_fk_produto.sql",
     nome: "reorder_suggestions_fk_produto",
     aplicado:
       "exists (select 1 from pg_constraint where contype = 'f' " +
-      "and conname = 'reorder_suggestions_product_id_fkey' and confdeltype = 'c')",
+      "and conname = 'reorder_suggestions_product_id_fkey' and confdeltype = 'r')",
     dependencias: [
       ["public.reorder_suggestions", "to_regclass('public.reorder_suggestions') is not null"],
     ],
@@ -2361,7 +2363,246 @@ const PENDENCIAS = [
       "else (select count(*) from supabase_migrations.schema_migrations " +
       "where version in ('20261216170000', '20261216170100', '20261216180000')) = 3 end",
     dependencias: [],
-  },];
+  },
+  {
+    arquivo: "20261221120000_SEC_shipments_select_por_tenant.sql",
+    nome: "shipments_select_por_tenant",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'shipments' " +
+      "and policyname = 'shipments_select_tenant') " +
+      "and not exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'shipments' and policyname = 'shipments_select_authenticated')",
+    dependencias: [
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261221130000_SEC_fecha_anon_nas_tabelas_de_leitura.sql",
+    nome: "anon_sem_select_leitura",
+    // Prova negativa: anon nao pode ler nenhuma das 6 tabelas citadas. O grant de public
+    // foi revogado; a ACL default de tabela nao da nada a PUBLIC, por isso relacl nulo
+    // conta como fechado.
+    aplicado:
+      "not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace " +
+      "cross join lateral aclexplode(coalesce(c.relacl, acldefault('r', c.relowner))) a " +
+      "join pg_roles r on r.oid = a.grantee where n.nspname = 'public' " +
+      "and c.relname in ('clientes','suppliers','reorder_suggestions','stock_alerts','shipments','trocas_devolucoes') " +
+      "and r.rolname = 'anon' and a.privilege_type = 'SELECT')",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261221140000_CONS_romaneio_itens_lote_unico.sql",
+    nome: "romaneio_itens_lote_unico",
+    aplicado: "to_regclass('public.romaneio_itens_romaneio_lote_uidx') is not null",
+    dependencias: [
+      ["public.romaneio_itens", "to_regclass('public.romaneio_itens') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261221150000_DATA_order_items_atendida_clamp.sql",
+    nome: "order_items_atendida_clamp",
+    // A constraint existia desde o baseline; o que esta migration entrega e a validacao.
+    aplicado:
+      "exists (select 1 from pg_constraint where conname = 'ck_order_items_atendida_ate_quantidade' " +
+      "and conrelid = to_regclass('public.order_items') and convalidated)",
+    dependencias: [
+      ["public.order_items", "to_regclass('public.order_items') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261221170000_CRON_alert_monitor_diario.sql",
+    nome: "cron_alert_monitor_diario",
+    aplicado: "exists (select 1 from cron.job where jobname = 'alert-monitor-daily')",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261221180000_CRON_db_alert_monitor_5min.sql",
+    nome: "cron_db_alert_monitor_5min",
+    aplicado: "exists (select 1 from cron.job where jobname = 'db-alert-monitor-5min')",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261221190000_CRON_cleanup_old_data_diario.sql",
+    nome: "cron_cleanup_old_data_diario",
+    aplicado: "exists (select 1 from cron.job where jobname = 'cleanup-old-data-daily')",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261222100000_SEC_webhook_events_retomada.sql",
+    nome: "webhook_events_retomada",
+    // A migration e aditiva: a tabela ja existia; o que ela acrescenta sao as colunas de estado.
+    aplicado:
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'webhook_events' and column_name in ('status','tentativas','recebido_em','processado_em')) = 4",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261222130000_FIX_fks_produtos_sem_cascade.sql",
+    nome: "fks_produtos_restrict",
+    aplicado:
+      "(select count(*) from pg_constraint where conname in " +
+      "('reorder_suggestions_product_id_fkey','serial_numbers_produto_id_fkey') " +
+      "and confrelid = to_regclass('public.produtos') and confdeltype = 'r') = 2",
+    dependencias: [
+      ["public.produtos", "to_regclass('public.produtos') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261222131000_SEC_trocas_insert_exige_papel.sql",
+    nome: "trocas_insert_exige_papel",
+    // A migration reescreve o WITH CHECK da policy que ja existia: a prova e o papel exigido,
+    // nao a existencia da policy (que era verdadeira antes).
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'trocas_devolucoes' " +
+      "and policyname = 'Operadores podem inserir trocas' and with_check like '%has_role%')",
+    dependencias: [
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
+    arquivo: "20261223120000_SEC_user_roles_escrita_admin_do_tenant.sql",
+    nome: "user_roles_admin_do_tenant",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' and tablename = 'user_roles' " +
+      "and policyname in ('user_roles_insert_admin_do_tenant','user_roles_update_admin_do_tenant'," +
+      "'user_roles_delete_admin_do_tenant')) = 3",
+    dependencias: [
+      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
+    arquivo: "20261223121000_SEC_integration_logs_leitura_so_admin.sql",
+    nome: "integration_logs_leitura_admin",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' and tablename = 'integration_logs' " +
+      "and policyname in ('integration_logs_escrita_do_tenant','integration_logs_update_do_tenant'," +
+      "'integration_logs_delete_do_tenant')) = 3 " +
+      "and not exists (select 1 from pg_policies where schemaname = 'public' " +
+      "and tablename = 'integration_logs' and policyname = 'tenant_isolation')",
+    dependencias: [
+      ["public.integration_logs", "to_regclass('public.integration_logs') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261223122000_SEC_um_unico_trigger_de_cadastro.sql",
+    nome: "um_unico_trigger_cadastro",
+    aplicado:
+      "not exists (select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid " +
+      "join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'auth' " +
+      "and c.relname = 'users' and t.tgname = 'trg_attach_user_default_tenant') " +
+      "and to_regprocedure('public.attach_user_to_default_tenant()') is null " +
+      "and exists (select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid " +
+      "join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'auth' " +
+      "and c.relname = 'users' and t.tgname = 'on_auth_user_created')",
+    dependencias: [
+      ["auth.users", "to_regclass('auth.users') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261224120000_FEAT_triagem_tempo_segundos.sql",
+    nome: "triagem_tempo_segundos",
+    aplicado: "to_regprocedure('public.registrar_tempo_triagem(uuid,integer)') is not null",
+    dependencias: [
+      ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261224130000_SEC_revoga_select_anon_public.sql",
+    nome: "revoga_select_anon_public",
+    // Estado final, nao o do arquivo: nenhuma tabela/visao de public legivel por anon.
+    aplicado:
+      "not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace " +
+      "cross join lateral aclexplode(coalesce(c.relacl, acldefault('r', c.relowner))) a " +
+      "join pg_roles r on r.oid = a.grantee where n.nspname = 'public' " +
+      "and c.relkind in ('r','v','m','p','f') and r.rolname = 'anon' and a.privilege_type = 'SELECT')",
+    dependencias: [],
+  },
+  {
+    arquivo: "20261224140000_SEC_filial_isolation_locations.sql",
+    nome: "filial_isolation_locations",
+    // Criou a policy sem AS RESTRICTIVE; a 20261225180000 recria restritiva. Prova o estado final.
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'locations' " +
+      "and policyname = 'filial_isolation' and permissive = 'RESTRICTIVE')",
+    dependencias: [
+      ["public.user_warehouse_id()", "to_regprocedure('public.user_warehouse_id()') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261225180000_SEC_filial_isolation_restrictiva.sql",
+    nome: "filial_isolation_restrictiva",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'locations' " +
+      "and policyname = 'filial_isolation' and permissive = 'RESTRICTIVE')",
+    dependencias: [
+      ["public.locations", "to_regclass('public.locations') is not null"],
+      ["public.user_warehouse_id()", "to_regprocedure('public.user_warehouse_id()') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
+    arquivo: "20261224150000_INTEG_ocorrencia_aberta_publica.sql",
+    nome: "ocorrencia_aberta_do_lote",
+    aplicado:
+      "exists (select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid " +
+      "join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' " +
+      "and c.relname = 'lotes' and t.tgname = 'a2_publica_ocorrencia_aberta') " +
+      "and to_regprocedure('public.publicar_ocorrencia_aberta(uuid)') is not null " +
+      "and exists (select 1 from public.evento_destinos where nome = 'supply' " +
+      "and 'ocorrencia.aberta' = any (tipos))",
+    dependencias: [
+      ["public.evento_destinos", "to_regclass('public.evento_destinos') is not null"],
+      ["public.eventos_publicar", "to_regprocedure('public.eventos_publicar(text,text,jsonb,jsonb,text,integer)') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261224151000_INTEG_ocorrencia_aberta_da_ocorrencia.sql",
+    nome: "ocorrencia_aberta_da_ocorrencia",
+    aplicado:
+      "exists (select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid " +
+      "join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' " +
+      "and c.relname = 'ocorrencias_perda' and t.tgname = 'ocorrencia_aberta_da_ocorrencia') " +
+      "and to_regprocedure('public.publicar_ocorrencia_aberta_da_ocorrencia(uuid)') is not null",
+    dependencias: [
+      ["public.ocorrencias_perda", "to_regclass('public.ocorrencias_perda') is not null"],
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      ["public.eventos_publicar", "to_regprocedure('public.eventos_publicar(text,text,jsonb,jsonb,text,integer)') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261224152000_CONS_ondas_separacao_codigo_por_tenant.sql",
+    nome: "ondas_separacao_codigo_por_tenant",
+    aplicado: "to_regclass('public.ondas_separacao_tenant_codigo_key') is not null",
+    dependencias: [["public.ondas_separacao", "to_regclass('public.ondas_separacao') is not null"]],
+  },
+  {
+    arquivo: "20261224153000_INTEG_rn34_perda_nao_derruba_ocorrencia.sql",
+    nome: "rn34_perda_nao_derruba_ocorrencia",
+    // A #1242 recria a mesma funcao; esta prova vale para o corpo que a deixa
+    // chamando o publicador dentro do bloco protegido.
+    aplicado:
+      "to_regprocedure('public.tg_ocorrencia_aberta_da_ocorrencia()') is not null " +
+      "and pg_get_functiondef('public.tg_ocorrencia_aberta_da_ocorrencia()'::regprocedure) ilike '%RN-34%'",
+    dependencias: [
+      ["public.ocorrencias_perda", "to_regclass('public.ocorrencias_perda') is not null"],
+      ["public.publicar_ocorrencia_aberta_da_ocorrencia", "to_regprocedure('public.publicar_ocorrencia_aberta_da_ocorrencia(uuid)') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261225190000_FIX_user_roles_auditoria_tenant_id.sql",
+    nome: "user_roles_auditoria_tenant_id",
+    aplicado:
+      "to_regprocedure('public.tg_user_roles_auditoria()') is not null " +
+      "and pg_get_functiondef('public.tg_user_roles_auditoria()'::regprocedure) like '%tenant_members%'",
+    dependencias: [
+      ["public.audit_log", "to_regclass('public.audit_log') is not null"],
+      ["public.tenant_members", "to_regclass('public.tenant_members') is not null"],
+      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
+      ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
+    ],
+  },
+];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
 // (110 argumentos) e 79 dependencias (158) a consulta estourava o limite e a leitura morria em

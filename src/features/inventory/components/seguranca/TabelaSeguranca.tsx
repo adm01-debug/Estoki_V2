@@ -14,6 +14,7 @@ import {
 import type { ProdutoSeguranca } from "../../services/estoqueSegurancaService";
 import type { RegraPontoPedido } from "../../services/regraPontoPedidoService";
 import { RegraPontoPedidoDialog } from "./RegraPontoPedidoDialog";
+import { StockLevelIndicator } from "@/components/wms/StockLevelIndicator";
 
 const POR_PAGINA = 20;
 
@@ -67,7 +68,18 @@ export function TabelaSeguranca({ produtos, regras }: Props) {
                   </Badge>
                 )}
               </TableCell>
-              <TableCell className="text-right tabular-nums">{p.estoque_atual}</TableCell>
+              <TableCell className="text-right tabular-nums">
+                <div className="flex items-center justify-end gap-2">
+                  <span>{p.estoque_atual}</span>
+                  <StockLevelIndicator
+                    current={p.estoque_atual}
+                    minimum={p.estoque_seguranca}
+                    maximum={p.estoque_maximo ?? Math.max(p.ponto_pedido, p.estoque_atual) * 2}
+                    reorderPoint={p.ponto_pedido}
+                    className="w-24"
+                  />
+                </div>
+              </TableCell>
               <TableCell className="text-right tabular-nums">{p.estoque_seguranca}</TableCell>
               <TableCell className="text-right tabular-nums">{p.ponto_pedido}</TableCell>
               <TableCell className="text-right font-semibold tabular-nums">
