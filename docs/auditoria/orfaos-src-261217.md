@@ -158,6 +158,50 @@ ORFAO       src/components/dashboard/KPICard.tsx          (reclassificado B)
 Nenhum item A ligado continua órfão. `dashboard/KPICard.tsx` segue órfão de propósito: duplica o
 `KPIItem` interno de `DashboardKPIs.tsx:148`, que é a UI viva.
 
+## Limpeza das categorias B e C
+
+Autorizada pelo dono em 17/12/2026. A varredura por grafo diz o que é inalcançável; antes de apagar,
+13 agentes rodaram uma verificação **adversarial** — cada um tentando _provar que o arquivo ainda é
+usado_: `rg` do basename, de cada export e do caminho relativo no repo inteiro (não só `src/`), mais
+busca por `import()` com template, `require` dinâmico, `import.meta.glob`, `vi.mock` literal, registro
+por string em `vite.config.ts` / `tailwind.config.ts` / `vitest.config.ts` / `playwright.config.ts` /
+`package.json` / `index.html` / `public/`, e barril cujo re-export é consumido por arquivo vivo.
+Regra: na dúvida, não apaga.
+
+| Lote                                                            | Verificados | Confirmados removíveis | Barrados |
+| --------------------------------------------------------------- | ----------: | ---------------------: | -------: |
+| C (morto) em `components/forms`, `components/ui`, `lib/schemas` |         112 |                    101 |       11 |
+| B (duplicata)                                                   |          55 |                     48 |        7 |
+| **Total**                                                       |     **167** |                **149** |   **18** |
+
+Removidos na PR [#1265](https://github.com/adm01-debug/Estoki_V2/pull/1265): 149 arquivos, 11.287
+linhas, mais as linhas de re-export dos 16 barris que apontavam para eles. Nenhum arquivo vivo
+alterado. Suíte inteira passa (236 arquivos, 1246 testes); CSS do bundle caiu de 32,93 kB para
+29,99 kB gzipped; `main entry` não muda, porque código inalcançável nunca entrou no bundle.
+
+### Os 18 que a verificação barrou
+
+| Arquivo                          | Categoria   | Por que ficou                                                                                                                                          |
+| -------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `forms/MarkdownEditor.tsx`       | C (vivo)    | src/components/forms/**tests**/MarkdownEditor.test.tsx:2 → `import { parseMarkdown } from "../MarkdownEditor";` e usa em :8 e :14. O export `parseMark |
+| `forms/RichTextEditor.tsx`       | C (vivo)    | src/components/forms/**tests**/RichTextEditor.test.tsx:3 — `import { RichTextEditor as FormRichTextEditor } from "../RichTextEditor";`. Esse teste rod |
+| `forms/SearchInput.tsx`          | C (vivo)    | src/components/forms/**tests**/field-labels.dom.test.tsx:3 — `import { SearchInput } from "../SearchInput";`, teste coberto por vitest.config.ts:14. A |
+| `forms/TextareaCounter.tsx`      | C (vivo)    | src/components/forms/**tests**/field-labels.dom.test.tsx:4 — `import { TextareaCounter } from "../TextareaCounter";`, incluído pelo vitest (vitest.con |
+| `ui/chart.tsx`                   | C (incerto) | Nenhum uso funcional: `rg -n "\bChartContainer\b/\bChartTooltip\b/\bChartLegend\b/\bChartStyle\b/\bChartConfig\b" src/ scripts/ supabase/ tests/ .gith |
+| `ui/date-time-picker.tsx`        | C (vivo)    | rg -n "ui/date-time-picker" --glob '!node_modules' → src/components/forms/**tests**/field-labels.dom.test.tsx:5: import { DateTimePicker } from "@/com |
+| `ui/editor/RichTextEditor.tsx`   | C (vivo)    | rg -n "ui/editor/RichTextEditor" --glob '!node_modules' → src/components/forms/**tests**/RichTextEditor.test.tsx:4: import { RichTextEditor as UiRichT |
+| `ui/keyboard-shortcuts-help.tsx` | C (vivo)    | rg -n 'from "\.\.?/(keyboard-shortcuts-help)"' src/ → src/components/ui/**tests**/keyboard-shortcuts-help.test.tsx:4: import { KeyboardShortcutsHelp } |
+| `ui/skeleton-card.tsx`           | C (incerto) | `rg -n "ui/skeleton-card" .` → src/components/kpi/KPIGrid.tsx:2 `import { SkeletonCard } from "@/components/ui/skeleton-card";` (uso em KPIGrid.tsx:30 |
+| `ui/slider.tsx`                  | C (incerto) | `rg -n "ui/slider" src/` → src/components/forms/ImageCropper.tsx:3 e src/components/forms/ColorInput.tsx:4 (`import { Slider } from "@/components/ui/s |
+| `ui/toggle.tsx`                  | C (vivo)    | src/components/ui/editor/RichTextEditor.tsx:4 `import { Toggle } from "@/components/ui/toggle";` com uso em 35-63; e esse editor é importado por um te |
+| `common/SavedFiltersManager.tsx` | B           | TESTE VIVO LE O ARQUIVO DO DISCO: src/components/**tests**/dialogos-enter.test.ts:12 lista "src/components/common/SavedFiltersManager.tsx" no array DI |
+| `constants/status.ts`            | B           | src/components/ui/status-badge.tsx:5 (`import { STATUS_CONFIG } from "@/constants/status";`, usado nas linhas 7, 27 e 48). Remover status.ts sozinho q |
+| `ui/status-badge.tsx`            | B           | 3 arquivos importam este arquivo e quebrariam o typecheck se ele sair sozinho: src/features/inventory/components/PosicaoCard.tsx:3, src/features/recei |
+| `hooks/use-export.ts`            | B           | src/components/ui/data-table-advanced.tsx:17 (`import { useExport } from "@/hooks/use-export";`, usado em :79) importa este arquivo de verdade. Apagar |
+| `pages/Movimentacao.tsx`         | B           | src/components/common/**tests**/page-states-lote3.test.ts:11 lista "pages/Movimentacao.tsx" em PAGES e faz `readFileSync(join(ROOT, page))` nas 3 suit |
+| `services/gamificacaoService.ts` | B           | src/services/**tests**/gamificacaoService.test.ts importa o orfao em :2 (`import { gamificacaoService } from "../gamificacaoService";`) e o exercita e |
+| `services/relatorioService.ts`   | B           | src/services/**tests**/relatorioService.test.ts importa o orfao em :2 (`import { relatorioService } from "../relatorioService";`) e o chama em :26. Ap |
+
 ## Tabela completa (547 arquivos)
 
 |   # | Arquivo                                                 | Cat. | Evidência                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Origem                                                                                                  |
