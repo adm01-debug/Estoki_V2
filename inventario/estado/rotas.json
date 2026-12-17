@@ -2,10 +2,10 @@
   "format_version": 1,
   "fonte": "scripts/inventario/gerar-rotas.mjs (le src/App.tsx, src/routes/*.tsx, src/config/menu.ts e os imports de cada pagina)",
   "resumo": {
-    "urls": 101,
-    "telas": 96,
+    "urls": 102,
+    "telas": 97,
     "itens_de_menu": 17,
-    "hooks_distintos": 109,
+    "hooks_distintos": 116,
     "problemas": 0
   },
   "urls": [
@@ -133,6 +133,16 @@
       "caminho": "/admin/configuracoes",
       "componente": "AdminSettingsPage",
       "arquivo": "src/pages/admin/SettingsPage.tsx",
+      "declarada_em": "src/routes/adminRoutes.tsx",
+      "protegida": true,
+      "papeis": [],
+      "permissao": null,
+      "redireciona": null
+    },
+    {
+      "caminho": "/admin/eventos",
+      "componente": "MalhaEventosPage",
+      "arquivo": "src/pages/admin/MalhaEventosPage.tsx",
       "declarada_em": "src/routes/adminRoutes.tsx",
       "protegida": true,
       "papeis": [],
@@ -1089,7 +1099,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 232,
+      "arquivos_lidos": 233,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -1454,7 +1464,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 226,
+      "arquivos_lidos": 227,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -1796,7 +1806,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 226,
+      "arquivos_lidos": 227,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -2161,7 +2171,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 226,
+      "arquivos_lidos": 227,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -2521,7 +2531,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 234,
+      "arquivos_lidos": 235,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -2872,7 +2882,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 226,
+      "arquivos_lidos": 227,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -3205,6 +3215,376 @@
       "imports_quebrados": []
     },
     {
+      "id": "/admin/eventos",
+      "url": "/admin/eventos",
+      "componente": "MalhaEventosPage",
+      "arquivo": "src/pages/admin/MalhaEventosPage.tsx",
+      "declarada_em": "src/routes/adminRoutes.tsx",
+      "protegida": true,
+      "papeis": [],
+      "permissao": null,
+      "menu": null,
+      "arquivos_lidos": 234,
+      "hooks": [
+        {
+          "nome": "useAcoesMalhaEventos",
+          "arquivo": "src/hooks/useAcoesMalhaEventos.ts"
+        },
+        {
+          "nome": "useAppLayoutState",
+          "arquivo": "src/hooks/useAppLayoutState.ts"
+        },
+        {
+          "nome": "useAtividadeRecente",
+          "arquivo": "src/features/dashboard/hooks/useAtividadeRecente.ts"
+        },
+        {
+          "nome": "useAuditLog",
+          "arquivo": "src/hooks/useAuditLog.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useAvisoAoSair",
+          "arquivo": "src/hooks/useUnsavedChanges.ts"
+        },
+        {
+          "nome": "useBackNavigation",
+          "arquivo": "src/hooks/useBackNavigation.ts"
+        },
+        {
+          "nome": "useBackups",
+          "arquivo": "src/hooks/useBackups.ts"
+        },
+        {
+          "nome": "useConquistas",
+          "arquivo": "src/hooks/useConquistas.ts"
+        },
+        {
+          "nome": "useCurvaABC",
+          "arquivo": "src/features/analytics/hooks/useCurvaABC.ts"
+        },
+        {
+          "nome": "useDashboard",
+          "arquivo": "src/features/dashboard/hooks/useDashboard.ts"
+        },
+        {
+          "nome": "useDemandForecast",
+          "arquivo": "src/features/analytics/hooks/useDemandForecast.ts"
+        },
+        {
+          "nome": "useDesafiosDiarios",
+          "arquivo": "src/hooks/useDesafiosDiarios.ts"
+        },
+        {
+          "nome": "useDocumentTitle",
+          "arquivo": "src/hooks/useDocumentTitle.ts"
+        },
+        {
+          "nome": "useDraft",
+          "arquivo": "src/hooks/useDraft.ts"
+        },
+        {
+          "nome": "useEntradasEventos",
+          "arquivo": "src/hooks/useMalhaEventos.ts"
+        },
+        {
+          "nome": "useEstoque",
+          "arquivo": "src/features/inventory/hooks/useEstoque.ts"
+        },
+        {
+          "nome": "useFeatureFlag",
+          "arquivo": "src/hooks/useFeatureFlag.ts"
+        },
+        {
+          "nome": "useFilialAtual",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
+          "nome": "useGamificacao",
+          "arquivo": "src/hooks/useGamificacao.ts"
+        },
+        {
+          "nome": "useGruposDePlugins",
+          "arquivo": "src/plugins/host/menu.ts"
+        },
+        {
+          "nome": "useImportData",
+          "arquivo": "src/hooks/useImportData.ts"
+        },
+        {
+          "nome": "useInventoryCount",
+          "arquivo": "src/hooks/useInventoryCount.ts"
+        },
+        {
+          "nome": "useKeyboardShortcuts",
+          "arquivo": "src/hooks/use-keyboard-shortcuts.ts"
+        },
+        {
+          "nome": "useKPIAlerts",
+          "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts"
+        },
+        {
+          "nome": "useKPIsOperacionais",
+          "arquivo": "src/features/analytics/hooks/useKPIsOperacionais.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/useLocalStorage.ts"
+        },
+        {
+          "nome": "useLotesParaTriagem",
+          "arquivo": "src/features/quality/hooks/useLotesParaTriagem.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
+        },
+        {
+          "nome": "useMultiWarehouseDashboard",
+          "arquivo": "src/features/multiWarehouse/hooks/useMultiWarehouseDashboard.ts"
+        },
+        {
+          "nome": "useNavigationShortcuts",
+          "arquivo": "src/hooks/useNavigationShortcuts.ts"
+        },
+        {
+          "nome": "useNotificacaoPushAtiva",
+          "arquivo": "src/hooks/useNotificacaoPushAtiva.ts"
+        },
+        {
+          "nome": "usePageTransition",
+          "arquivo": "src/hooks/usePageTransition.ts"
+        },
+        {
+          "nome": "usePerformance",
+          "arquivo": "src/utils/performance.ts"
+        },
+        {
+          "nome": "usePermissions",
+          "arquivo": "src/hooks/usePermissions.ts"
+        },
+        {
+          "nome": "usePicking",
+          "arquivo": "src/features/picking/hooks/usePicking.ts"
+        },
+        {
+          "nome": "usePonteiroGrosso",
+          "arquivo": "src/hooks/useBreakpoint.ts"
+        },
+        {
+          "nome": "usePosicaoDetalhes",
+          "arquivo": "src/features/inventory/hooks/usePosicaoDetalhes.ts"
+        },
+        {
+          "nome": "useProdutividade",
+          "arquivo": "src/hooks/useProdutividade.ts"
+        },
+        {
+          "nome": "useProdutosSyncEstado",
+          "arquivo": "src/hooks/useProdutosSyncEstado.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "usePushNotifications",
+          "arquivo": "src/hooks/usePushNotifications.ts"
+        },
+        {
+          "nome": "useRanking",
+          "arquivo": "src/hooks/useRanking.ts"
+        },
+        {
+          "nome": "useRealtimeKPIs",
+          "arquivo": "src/features/analytics/hooks/useRealtimeKPIs.ts"
+        },
+        {
+          "nome": "useRecebimentos",
+          "arquivo": "src/features/receiving/hooks/useRecebimentos.ts"
+        },
+        {
+          "nome": "useReducedMotion",
+          "arquivo": "src/hooks/useReducedMotion.ts"
+        },
+        {
+          "nome": "useReenfileirar",
+          "arquivo": "src/hooks/useMalhaEventos.ts"
+        },
+        {
+          "nome": "useReenviarJanela",
+          "arquivo": "src/hooks/useMalhaEventos.ts"
+        },
+        {
+          "nome": "useReprocessarEntrada",
+          "arquivo": "src/hooks/useMalhaEventos.ts"
+        },
+        {
+          "nome": "useResumoEventos",
+          "arquivo": "src/hooks/useMalhaEventos.ts"
+        },
+        {
+          "nome": "useRouteFocus",
+          "arquivo": "src/hooks/useRouteFocus.ts"
+        },
+        {
+          "nome": "useRoutePreload",
+          "arquivo": "src/hooks/useRoutePreload.ts"
+        },
+        {
+          "nome": "useRouteSideEffects",
+          "arquivo": "src/hooks/useRouteSideEffects.ts"
+        },
+        {
+          "nome": "useSaidasEventos",
+          "arquivo": "src/hooks/useMalhaEventos.ts"
+        },
+        {
+          "nome": "useScanner",
+          "arquivo": "src/hooks/useScanner.ts"
+        },
+        {
+          "nome": "useSelecaoPersistida",
+          "arquivo": "src/hooks/useSelecaoPersistida.ts"
+        },
+        {
+          "nome": "useSidebarFavorites",
+          "arquivo": "src/hooks/useSidebarFavorites.ts"
+        },
+        {
+          "nome": "useSpeechRecognition",
+          "arquivo": "src/hooks/useSpeechRecognition.ts"
+        },
+        {
+          "nome": "useStreaks",
+          "arquivo": "src/hooks/useStreaks.ts"
+        },
+        {
+          "nome": "useSwipeBack",
+          "arquivo": "src/hooks/useSwipeBack.ts"
+        },
+        {
+          "nome": "useSwipeGesture",
+          "arquivo": "src/hooks/useTouchGestures.ts"
+        },
+        {
+          "nome": "useTableExport",
+          "arquivo": "src/hooks/useExport.ts"
+        },
+        {
+          "nome": "useTemDataRouter",
+          "arquivo": "src/hooks/useUnsavedChanges.ts"
+        },
+        {
+          "nome": "useTenant",
+          "arquivo": "src/contexts/TenantContext.tsx"
+        },
+        {
+          "nome": "useTitulosDeCrumb",
+          "arquivo": "src/components/common/BreadcrumbTitleContext.tsx"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useTransitionContext",
+          "arquivo": "src/contexts/TransitionContext.tsx"
+        },
+        {
+          "nome": "useTriagemFotos",
+          "arquivo": "src/hooks/useTriagemFotos.ts"
+        },
+        {
+          "nome": "useTriagemTimer",
+          "arquivo": "src/hooks/useTriagemTimer.ts"
+        },
+        {
+          "nome": "useTriagens",
+          "arquivo": "src/features/quality/hooks/useTriagens.ts"
+        },
+        {
+          "nome": "useUnsavedChanges",
+          "arquivo": "src/hooks/useUnsavedChanges.ts"
+        }
+      ],
+      "buckets": [
+        "triagem-fotos"
+      ],
+      "edges": [
+        "admin-convidar-usuario",
+        "auth-session-list",
+        "auth-session-revoke"
+      ],
+      "rpcs": [
+        "cancelar_tarefa_picking",
+        "collect_challenge_reward",
+        "concluir_tarefa_picking",
+        "concluir_triagem",
+        "dashboard_agregados",
+        "definir_papel_usuario",
+        "definir_status_usuario",
+        "editar_usuario",
+        "get_automacoes_saude",
+        "get_dashboard_metrics",
+        "get_multi_warehouse_dashboard",
+        "import_nfe",
+        "iniciar_tarefa_picking",
+        "log_audit_event",
+        "pular_item_picking",
+        "refresh_dashboard_materialized_views",
+        "registrar_checkin_diario",
+        "registrar_tempo_triagem",
+        "repescar_triagem",
+        "resetar_operacoes_wms"
+      ],
+      "tabelas": [
+        "ajustes_estoque",
+        "alertas_historico",
+        "audit_log",
+        "conquistas_definicoes",
+        "conquistas_usuarios",
+        "db_health_snapshots",
+        "desafios_diarios",
+        "desafios_usuarios",
+        "estoque_posicao",
+        "eventos_picking",
+        "eventos_triagem",
+        "feature_flags",
+        "gamificacao_usuarios",
+        "integration_logs",
+        "inventario_contagens",
+        "lotes",
+        "metas_kpi",
+        "metricas_operacionais",
+        "notificacoes",
+        "ocorrencias_perda",
+        "permissions",
+        "posicao_status_log",
+        "posicoes_estoque",
+        "produtos",
+        "produtos_sync_estado",
+        "profiles",
+        "query_telemetry",
+        "rastreamento_historico",
+        "recuperacao_materiais",
+        "reorder_suggestions",
+        "role_permissions",
+        "setores_checkpoint",
+        "stock_movements",
+        "streaks_historico",
+        "streaks_usuarios",
+        "system_settings",
+        "tarefas",
+        "user_roles",
+        "xp_historico"
+      ],
+      "imports_quebrados": []
+    },
+    {
       "id": "/admin/funcionalidades",
       "url": "/admin/funcionalidades",
       "componente": "FeatureFlagsPage",
@@ -3285,7 +3665,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 226,
+      "arquivos_lidos": 227,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -3627,7 +4007,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 226,
+      "arquivos_lidos": 227,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -3969,7 +4349,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 226,
+      "arquivos_lidos": 227,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -4343,7 +4723,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 226,
+      "arquivos_lidos": 227,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -4685,7 +5065,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 228,
+      "arquivos_lidos": 229,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -5033,7 +5413,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 191,
+      "arquivos_lidos": 192,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -5330,7 +5710,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 430,
+      "arquivos_lidos": 433,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -5820,7 +6200,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 440,
+      "arquivos_lidos": 443,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -6335,7 +6715,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 430,
+      "arquivos_lidos": 433,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -7093,7 +7473,7 @@
         "rotulo": "Configurações",
         "icone": "Settings"
       },
-      "arquivos_lidos": 430,
+      "arquivos_lidos": 433,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -7583,7 +7963,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 190,
+      "arquivos_lidos": 191,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -7883,7 +8263,7 @@
         "rotulo": "Dashboard",
         "icone": "LayoutDashboard"
       },
-      "arquivos_lidos": 431,
+      "arquivos_lidos": 435,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -8431,7 +8811,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 430,
+      "arquivos_lidos": 433,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -8948,7 +9328,7 @@
         "rotulo": "Estoque",
         "icone": "Package"
       },
-      "arquivos_lidos": 204,
+      "arquivos_lidos": 205,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -9245,7 +9625,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 199,
+      "arquivos_lidos": 200,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -9551,7 +9931,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 430,
+      "arquivos_lidos": 433,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -10041,7 +10421,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 430,
+      "arquivos_lidos": 433,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -10556,7 +10936,7 @@
         "rotulo": "Gamificação",
         "icone": "Trophy"
       },
-      "arquivos_lidos": 442,
+      "arquivos_lidos": 445,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -11088,7 +11468,7 @@
         "rotulo": "Hub Central",
         "icone": "RefreshCw"
       },
-      "arquivos_lidos": 430,
+      "arquivos_lidos": 433,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -11598,7 +11978,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 204,
+      "arquivos_lidos": 205,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -11906,7 +12286,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 437,
+      "arquivos_lidos": 440,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -12403,7 +12783,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 190,
+      "arquivos_lidos": 191,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -12700,7 +13080,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 201,
+      "arquivos_lidos": 202,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -13044,7 +13424,7 @@
         "rotulo": "KPIs",
         "icone": "BarChart3"
       },
-      "arquivos_lidos": 190,
+      "arquivos_lidos": 192,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -13344,7 +13724,7 @@
         "rotulo": "Lotes",
         "icone": "ClipboardList"
       },
-      "arquivos_lidos": 439,
+      "arquivos_lidos": 442,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -13834,7 +14214,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 430,
+      "arquivos_lidos": 433,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -14362,7 +14742,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 192,
+      "arquivos_lidos": 193,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -14667,7 +15047,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 430,
+      "arquivos_lidos": 433,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -15160,7 +15540,7 @@
         "rotulo": "Ondas",
         "icone": "Waves"
       },
-      "arquivos_lidos": 439,
+      "arquivos_lidos": 442,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -15650,7 +16030,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 198,
+      "arquivos_lidos": 199,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -16016,7 +16396,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 191,
+      "arquivos_lidos": 192,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -16313,7 +16693,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 190,
+      "arquivos_lidos": 191,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -16610,7 +16990,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 190,
+      "arquivos_lidos": 191,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -16910,7 +17290,7 @@
         "rotulo": "Posições",
         "icone": "MapPin"
       },
-      "arquivos_lidos": 430,
+      "arquivos_lidos": 433,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -17400,7 +17780,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 190,
+      "arquivos_lidos": 191,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -17697,7 +18077,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 430,
+      "arquivos_lidos": 433,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -18190,7 +18570,7 @@
         "rotulo": "Produtos",
         "icone": "Layers"
       },
-      "arquivos_lidos": 432,
+      "arquivos_lidos": 436,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -18680,7 +19060,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 192,
+      "arquivos_lidos": 193,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -18981,7 +19361,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 192,
+      "arquivos_lidos": 193,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -19283,7 +19663,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 432,
+      "arquivos_lidos": 435,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -19780,7 +20160,7 @@
         "rotulo": "Recebimento",
         "icone": "Truck"
       },
-      "arquivos_lidos": 199,
+      "arquivos_lidos": 200,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -20077,7 +20457,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 199,
+      "arquivos_lidos": 200,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -20378,7 +20758,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 199,
+      "arquivos_lidos": 200,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -20682,7 +21062,7 @@
         "rotulo": "Relatórios",
         "icone": "FileText"
       },
-      "arquivos_lidos": 430,
+      "arquivos_lidos": 433,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -21195,7 +21575,7 @@
         "rotulo": "Romaneios",
         "icone": "TrendingUp"
       },
-      "arquivos_lidos": 439,
+      "arquivos_lidos": 442,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -21685,7 +22065,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 430,
+      "arquivos_lidos": 433,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -22244,7 +22624,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 2,
+      "arquivos_lidos": 4,
       "hooks": [],
       "buckets": [],
       "edges": [],
@@ -22267,7 +22647,7 @@
         "rotulo": "Setor de Conserto",
         "icone": "Wrench"
       },
-      "arquivos_lidos": 432,
+      "arquivos_lidos": 435,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -22764,7 +23144,7 @@
         "rotulo": "Tarefas",
         "icone": "ListChecks"
       },
-      "arquivos_lidos": 430,
+      "arquivos_lidos": 433,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -23274,7 +23654,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 190,
+      "arquivos_lidos": 191,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -23574,7 +23954,7 @@
         "rotulo": "Triagem",
         "icone": "FileSearch"
       },
-      "arquivos_lidos": 201,
+      "arquivos_lidos": 202,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -23871,7 +24251,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 190,
+      "arquivos_lidos": 191,
       "hooks": [
         {
           "nome": "useAppLayoutState",
@@ -24168,7 +24548,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 435,
+      "arquivos_lidos": 438,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -24658,7 +25038,7 @@
       "papeis": [],
       "permissao": null,
       "menu": null,
-      "arquivos_lidos": 430,
+      "arquivos_lidos": 433,
       "hooks": [
         {
           "nome": "useAdjustments",
@@ -25163,6 +25543,12 @@
     }
   ],
   "hooks": {
+    "useAcoesMalhaEventos": {
+      "arquivo": "src/hooks/useAcoesMalhaEventos.ts",
+      "telas": [
+        "/admin/eventos"
+      ]
+    },
     "useAdjustments": {
       "arquivo": "src/hooks/useAdjustments.ts",
       "telas": [
@@ -25203,6 +25589,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -25299,6 +25686,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -25363,6 +25751,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -25429,6 +25818,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -25503,6 +25893,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -25568,6 +25959,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -25633,6 +26025,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -25782,6 +26175,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -25846,6 +26240,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -25942,6 +26337,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -26040,6 +26436,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -26104,6 +26501,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -26230,6 +26628,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -26294,6 +26693,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -26349,6 +26749,12 @@
         "/trocas-dashboard"
       ]
     },
+    "useEntradasEventos": {
+      "arquivo": "src/hooks/useMalhaEventos.ts",
+      "telas": [
+        "/admin/eventos"
+      ]
+    },
     "useEstoque": {
       "arquivo": "src/features/inventory/hooks/useEstoque.ts",
       "telas": [
@@ -26358,6 +26764,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -26459,6 +26866,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/funcionalidades",
         "/admin/roles",
         "/admin/saude-backend",
@@ -26502,6 +26910,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -26661,6 +27070,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -26768,6 +27178,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -26832,6 +27243,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -26909,6 +27321,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -26979,6 +27392,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -27043,6 +27457,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -27139,6 +27554,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -27203,6 +27619,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -27267,6 +27684,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -27364,6 +27782,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -27460,6 +27879,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -27525,6 +27945,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -27589,6 +28010,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -27819,6 +28241,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -27889,6 +28312,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -27953,6 +28377,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -27996,6 +28421,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -28060,6 +28486,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -28124,6 +28551,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -28188,6 +28616,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -28283,6 +28712,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/integracoes",
         "/admin/roles",
         "/admin/saude-backend",
@@ -28326,6 +28756,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -28390,6 +28821,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -28493,6 +28925,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -28557,6 +28990,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -28622,6 +29056,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -28693,6 +29128,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -28748,10 +29184,34 @@
         "/trocas-dashboard"
       ]
     },
+    "useReenfileirar": {
+      "arquivo": "src/hooks/useMalhaEventos.ts",
+      "telas": [
+        "/admin/eventos"
+      ]
+    },
+    "useReenviarJanela": {
+      "arquivo": "src/hooks/useMalhaEventos.ts",
+      "telas": [
+        "/admin/eventos"
+      ]
+    },
     "useRegrasPontoPedido": {
       "arquivo": "src/features/inventory/hooks/useRegrasPontoPedido.ts",
       "telas": [
         "/estoque/seguranca"
+      ]
+    },
+    "useReprocessarEntrada": {
+      "arquivo": "src/hooks/useMalhaEventos.ts",
+      "telas": [
+        "/admin/eventos"
+      ]
+    },
+    "useResumoEventos": {
+      "arquivo": "src/hooks/useMalhaEventos.ts",
+      "telas": [
+        "/admin/eventos"
       ]
     },
     "useRomaneios": {
@@ -28794,6 +29254,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -28858,6 +29319,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -28922,6 +29384,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -28977,6 +29440,12 @@
         "/trocas-dashboard"
       ]
     },
+    "useSaidasEventos": {
+      "arquivo": "src/hooks/useMalhaEventos.ts",
+      "telas": [
+        "/admin/eventos"
+      ]
+    },
     "useSavedFilters": {
       "arquivo": "src/hooks/useSavedFilters.ts",
       "telas": [
@@ -29018,6 +29487,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -29082,6 +29552,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -29146,6 +29617,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -29210,6 +29682,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -29274,6 +29747,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -29338,6 +29812,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -29402,6 +29877,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -29466,6 +29942,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -29539,6 +30016,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -29603,6 +30081,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -29678,6 +30157,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -29742,6 +30222,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -29806,6 +30287,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -29870,6 +30352,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -29934,6 +30417,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -29998,6 +30482,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
@@ -30093,6 +30578,7 @@
         "/admin/backups",
         "/admin/cobrancas",
         "/admin/configuracoes",
+        "/admin/eventos",
         "/admin/roles",
         "/admin/saude-backend",
         "/admin/simulacao",
