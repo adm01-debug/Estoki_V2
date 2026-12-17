@@ -105,6 +105,7 @@ const ROUTES: string[] = [
   "/admin/backups",
   "/admin/cobrancas",
   "/admin/webhook-events",
+  "/admin/eventos",
   "/estoque/seguranca",
   "/inspecoes-qualidade",
   "/pedidos-compra",
