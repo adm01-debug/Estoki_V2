@@ -1,1 +1,0 @@
-export { RecebimentoCard } from "./RecebimentoCard";
