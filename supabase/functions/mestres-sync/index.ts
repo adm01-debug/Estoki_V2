@@ -92,6 +92,8 @@ type ColaboradorDp = {
   id: string;
   empresa_id: string;
   matricula: string | null;
+  /** O DP trocou `nome` por `nome_completo`; `nome` segue aceito como fallback de origem antiga. */
+  nome: string | null;
   nome_completo: string | null;
   nome_nascimento: string | null;
   nome_social: string | null;
@@ -101,9 +103,12 @@ type ColaboradorDp = {
   telefone: string | null;
   celular: string | null;
   data_admissao: string;
+  data_demissao: string | null;
+  /** Coluna atual do DP; `data_demissao` fica aceito como fallback de origem antiga. */
   data_desligamento: string | null;
   tipo_contrato: string | null;
   cargo_id: string | null;
+  departamento_id: string | null;
   departamento: string | null;
   updated_at: string | null;
 };
@@ -296,6 +301,8 @@ async function buscarColaboradores(
   const selecao =
     "id,empresa_id,matricula,nome_completo,nome_nascimento,nome_social,cpf,email,email_pessoal," +
     "telefone,celular,data_admissao,data_desligamento,tipo_contrato,cargo_id,departamento,updated_at";
+  // A selecao acima segue o schema atual. Se a origem voltar a expor o schema antigo, o
+  // fallback de leitura abaixo cobre `nome`, `data_demissao` e `departamento_id`.
   const partes = [
     `select=${selecao}`,
     "order=updated_at.asc,id.asc",
@@ -486,17 +493,19 @@ async function sincronizarColaboradores(
       origem_atualizada_em: c.updated_at ?? new Date(0).toISOString(),
       empresa_origem_id: c.empresa_id,
       matricula: limpar(c.matricula),
-      nome: limpar(c.nome_social) ?? limpar(c.nome_completo) ?? c.nome_nascimento ?? "(sem nome)",
+      nome: limpar(c.nome_social) ?? limpar(c.nome_completo) ?? limpar(c.nome) ??
+        c.nome_nascimento ?? "(sem nome)",
       nome_social: limpar(c.nome_social),
       cpf: (c.cpf ?? "").replace(/\D/g, "") || null,
       email: limpar(c.email) ?? limpar(c.email_pessoal),
       telefone: limpar(c.celular) ?? limpar(c.telefone),
       cargo: c.cargo_id ? cargos.get(c.cargo_id) ?? null : null,
-      departamento: limpar(c.departamento),
+      departamento: limpar(c.departamento) ??
+        (c.departamento_id ? departamentos.get(c.departamento_id) ?? null : null),
       data_admissao: c.data_admissao,
-      data_demissao: c.data_desligamento,
+      data_demissao: c.data_desligamento ?? c.data_demissao,
       tipo_contrato: limpar(c.tipo_contrato),
-      ativo: !c.data_desligamento,
+      ativo: !(c.data_desligamento ?? c.data_demissao),
     }));
 
     for (const colaborador of colaboradores) {
