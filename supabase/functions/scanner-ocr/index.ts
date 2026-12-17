@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 
@@ -21,7 +21,7 @@ const LIMITE_BYTES = 4 * 1024 * 1024;
 // chegavam aqui como `image` e gastavam chamada paga para voltar erro do modelo.
 const TIPOS_IMAGEM_OCR = ["image/jpeg", "image/png", "image/webp"];
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
   }

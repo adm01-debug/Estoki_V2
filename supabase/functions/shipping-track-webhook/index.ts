@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
@@ -20,7 +20,7 @@ import {
   verificarHmacSha256,
 } from "../_shared/webhooks.ts";
 
-serve(withLogging("shipping-track-webhook", async (req: Request, log: Logger) => {
+Deno.serve(withLogging("shipping-track-webhook", async (req: Request, log: Logger) => {
   // E-048: webhook de entrada e chamada maquina-a-maquina (HMAC no corpo), nunca fetch de
   // navegador -- servir CORS aqui so daria a qualquer site a resposta refletida. OPTIONS vira 405.
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);

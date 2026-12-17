@@ -12,7 +12,7 @@
 //
 // Guarda: `exigirAdmin` (papel por tenant), nao so sessao — a funcao usa
 // service_role, que ignora RLS.
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -179,7 +179,7 @@ async function entradas(supabase: Cliente, p: Extract<Payload, { action: "entrad
   };
 }
 
-serve(
+Deno.serve(
   withLogging("eventos-painel", async (req: Request, log: Logger) => {
     if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
     if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);

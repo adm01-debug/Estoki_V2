@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -7,7 +7,7 @@ import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { LotTrackingSchema, validateInput } from "../_shared/schemas.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   // Escrita de lote com service role: sem sessao, qualquer portador da chave publica mexia no estoque.

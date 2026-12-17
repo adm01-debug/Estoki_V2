@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -11,7 +11,7 @@ const json = (req: Request, corpo: unknown, status = 200) =>
     headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
   });
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   // Insercao de lote: exige sessao, como as demais edges de escrita.
   const semSessao = await exigirSessao(req);
