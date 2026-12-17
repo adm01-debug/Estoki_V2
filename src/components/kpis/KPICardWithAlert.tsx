@@ -1,9 +1,9 @@
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { CheckCircle2, XCircle, AlertTriangle, LucideIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { CheckCircle2, XCircle, AlertTriangle, ArrowUp, ArrowDown, LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { KPITrendIndicator } from "./KPITrendIndicator";
 
 interface KPICardWithAlertProps {
   title: string;
@@ -81,14 +81,26 @@ export function KPICardWithAlert({
                 ) : (
                   <AlertTriangle className="h-3 w-3 text-amber-500" />
                 )}
-                {/* Variacao 0 nao renderizava nada: o card ficava sem sinal de tendencia e o
-                    usuario nao sabia se faltou dado ou se o indicador esta parado. */}
-                {tendencia !== undefined && (
-                  <KPITrendIndicator
-                    trend={tendencia > 0 ? "up" : tendencia < 0 ? "down" : "stable"}
-                    value={Number(Math.abs(tendencia).toFixed(1))}
-                    invertido={invertido}
-                  />
+                {tendencia !== undefined && tendencia !== 0 && (
+                  <Badge
+                    variant="outline"
+                    className={cn(
+                      invertido
+                        ? tendencia < 0
+                          ? "text-green-500"
+                          : "text-destructive"
+                        : tendencia > 0
+                          ? "text-green-500"
+                          : "text-destructive"
+                    )}
+                  >
+                    {tendencia > 0 ? (
+                      <ArrowUp className="mr-1 h-3 w-3" />
+                    ) : (
+                      <ArrowDown className="mr-1 h-3 w-3" />
+                    )}
+                    {Math.abs(tendencia).toFixed(1)}%
+                  </Badge>
                 )}
               </div>
             </div>

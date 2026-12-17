@@ -31,7 +31,6 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command";
-import { SearchHighlight } from "@/components/search/AdvancedSearch";
 import { SkeletonPulse } from "./PageSkeleton";
 
 interface SearchResult {
@@ -179,13 +178,6 @@ export function GlobalSearchDialog({ open, onOpenChange }: GlobalSearchDialogPro
         )}
         <CommandEmpty>{!loading && "Nenhum resultado encontrado."}</CommandEmpty>
 
-        {/* O minimo de 2 caracteres era silencioso (`:85`): com 1 letra a lista zerava sem dizer por que. */}
-        {query.length === 1 && (
-          <div className="px-4 py-3 text-xs text-muted-foreground">
-            Digite pelo menos 2 caracteres para buscar no banco.
-          </div>
-        )}
-
         {!query && recentSearches.length > 0 && (
           <CommandGroup heading="Buscas Recentes">
             {recentSearches.map((term) => (
@@ -213,13 +205,10 @@ export function GlobalSearchDialog({ open, onOpenChange }: GlobalSearchDialogPro
         )}
 
         {results.length > 0 && (
-          <CommandGroup heading={`Resultados do Banco (${results.length})`}>
+          <CommandGroup heading="Resultados do Banco">
             {results.map((result) => (
               <CommandItem
                 key={`${result.type}-${result.id}`}
-                // `value` explicito: o titulo agora e renderizado por <SearchHighlight>, e sem
-                // isso o cmdk passaria a derivar o valor de filtro do texto quebrado em <mark>.
-                value={`${result.title} ${result.subtitle}`}
                 onSelect={() => onSelect(typeConfig[result.type].route, result.title)}
                 className="mx-2 my-0.5 flex cursor-pointer items-center gap-3 rounded-xl py-3"
               >
@@ -230,16 +219,8 @@ export function GlobalSearchDialog({ open, onOpenChange }: GlobalSearchDialogPro
                   })()}
                 </div>
                 <div className="flex flex-col">
-                  <SearchHighlight
-                    text={result.title}
-                    searchTerm={debouncedQuery}
-                    className="text-sm font-medium"
-                  />
-                  <SearchHighlight
-                    text={result.subtitle}
-                    searchTerm={debouncedQuery}
-                    className="text-xs text-muted-foreground"
-                  />
+                  <span className="text-sm font-medium">{result.title}</span>
+                  <span className="text-xs text-muted-foreground">{result.subtitle}</span>
                 </div>
                 <CommandShortcut>{typeConfig[result.type].label}</CommandShortcut>
               </CommandItem>

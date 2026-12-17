@@ -51,7 +51,6 @@ import {
   ShieldCheck,
   Lock,
 } from "lucide-react";
-import { ExpirationWarning } from "@/components/wms/ExpirationWarning";
 import { CopyButton } from "@/components/ui/copy-button";
 import { NovoLoteDialog } from "@/features/inventory/components/NovoLoteDialog";
 import { TrilhaLoteDialog } from "@/features/inventory/components/TrilhaLoteDialog";
@@ -383,15 +382,13 @@ export default function LotesPage() {
                                   <CopyButton text={lote.numero_lote} className="h-6 w-6" />
                                 </div>
                                 <Badge variant={cfg.variant}>{cfg.label}</Badge>
-                                {/* F-ORFAO: o badge so aparecia com diasValidade >= 0, entao lote
-                                    JA vencido ficava sem marca nenhuma na lista — mesmo sendo
-                                    contado no card "vencendo" (`:181-183`, que usa <= 30). */}
-                                {diasValidade !== null && diasValidade <= 30 && (
-                                  <ExpirationWarning
-                                    expirationDate={new Date(lote.data_validade as string)}
-                                    className="text-xs"
-                                  />
-                                )}
+                                {diasValidade !== null &&
+                                  diasValidade <= 30 &&
+                                  diasValidade >= 0 && (
+                                    <Badge variant="destructive" className="text-xs">
+                                      Vence em {diasValidade}d
+                                    </Badge>
+                                  )}
                               </div>
                               <div className="flex items-center gap-1 text-sm text-muted-foreground">
                                 <span className="truncate">

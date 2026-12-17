@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -108,7 +108,7 @@ export function SearchHighlight({ text, searchTerm, className }: SearchHighlight
     <span className={className}>
       {parts.map((part, i) =>
         regex.test(part) ? (
-          <mark key={i} className="rounded bg-warning/25 px-0.5 text-foreground">
+          <mark key={i} className="rounded bg-yellow-200 px-0.5 dark:bg-yellow-800">
             {part}
           </mark>
         ) : (
