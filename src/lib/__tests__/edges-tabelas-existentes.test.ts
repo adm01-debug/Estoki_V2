@@ -20,7 +20,10 @@ const FUNCTIONS = resolve(RAIZ, "supabase/functions");
 function tabelasDoBanco(): Set<string> {
   const fonte = readFileSync(TYPES, "utf8");
   const inicio = fonte.indexOf("Tables: {");
-  const fim = fonte.indexOf("Views: {", inicio);
+  // Views entram junto: `.from("evento_fila_saude")` consulta uma VIEW que existe no
+  // banco, e lendo so o bloco `Tables` a guarda a acusava de inexistente (falso
+  // positivo). O corte agora e em `Functions: {`, depois de Tables e Views.
+  const fim = fonte.indexOf("Functions: {", inicio);
   const bloco = fonte.slice(inicio, fim);
   return new Set([...bloco.matchAll(/^ {6}([a-z0-9_]+): \{/gm)].map((m) => m[1]));
 }

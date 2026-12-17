@@ -1273,5 +1273,96 @@
   },
   "conferenciaRecebimento": {
     "volumesRecebidos": "Received volumes"
+  },
+  "malhaEventos": {
+    "titulo": "Event mesh",
+    "descricao": "Integration queue between systems: what was published to each destination, what came in, and what failed.",
+    "abas": {
+      "saude": "Queue health",
+      "saidas": "Outbound",
+      "entradas": "Inbound"
+    },
+    "colunas": {
+      "tipo": "Type",
+      "destino": "Destination",
+      "status": "Status",
+      "tentativas": "Attempts",
+      "proximaTentativa": "Next attempt",
+      "ultimoErro": "Last error",
+      "acoes": "Actions",
+      "origem": "Source",
+      "recebidoEm": "Received at",
+      "processado": "Processed"
+    },
+    "status": {
+      "pendente": "Pending",
+      "enviando": "Sending",
+      "erro": "Failing",
+      "entregue": "Delivered",
+      "morto": "Dead letter"
+    },
+    "processado": {
+      "sim": "Yes",
+      "nao": "Pending"
+    },
+    "destino": {
+      "ativo": "Active",
+      "inativo": "Inactive"
+    },
+    "filtro": {
+      "todos": "All statuses",
+      "soPendentes": "Pending only"
+    },
+    "semTipo": "no event",
+    "saude": {
+      "erro": "Could not load queue health.",
+      "entradasTotal": "Events received",
+      "entradasPendentes": "Received, not processed",
+      "errosEntrada": "Processing errors",
+      "semDestino": "Publications with no destination",
+      "pendentes": "Pending",
+      "comErro": "Failing",
+      "mortos": "Dead letter",
+      "idadeMinutos": "Oldest (min)",
+      "vazio": {
+        "titulo": "No destination configured",
+        "descricao": "Add a destination to evento_destinos so the mesh starts publishing."
+      }
+    },
+    "saidas": {
+      "erro": "Could not load outbound deliveries.",
+      "vazio": {
+        "titulo": "No delivery in this range",
+        "descricao": "Change the status filter or publish an event to see deliveries here."
+      }
+    },
+    "entradas": {
+      "erro": "Could not load inbound events.",
+      "vazio": {
+        "titulo": "No event received",
+        "descricao": "Events show up here as soon as another system publishes to Estoki."
+      }
+    },
+    "acoes": {
+      "atualizar": "Refresh",
+      "reenfileirar": "Requeue",
+      "reprocessar": "Reprocess",
+      "reenviarJanela": "Resend window",
+      "falhou": "The action failed",
+      "reenfileirado": "Delivery sent back to the queue",
+      "reprocessado": "Inbound event reprocessed",
+      "reprocessadoOk": "The processor accepted the event.",
+      "reprocessadoNada": "Nothing changed: the event was not processed, or no processor handles its type.",
+      "afetados": "{{count}} record(s) affected."
+    },
+    "janela": {
+      "titulo": "Resend by time window",
+      "descricao": "Sends back to the queue everything already delivered to the destination in the range. The destination deduplicates by event, so nothing is duplicated.",
+      "escolhaDestino": "Pick the destination",
+      "de": "From",
+      "ate": "To",
+      "confirmar": "Resend",
+      "enviada": "Window resent"
+    }
   }
 }

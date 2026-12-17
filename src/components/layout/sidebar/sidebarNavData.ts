@@ -330,6 +330,7 @@ export const sidebarAdminItems: NavItem[] = [
   { path: "/admin/cobrancas", icon: Receipt, label: "Cobranças" },
   { path: "/admin/acesso-ip", icon: ShieldCheck, label: "Acesso por IP" },
   { path: "/admin/webhook-events", icon: Webhook, label: "Eventos de Webhook" },
+  { path: "/admin/eventos", icon: Radio, label: "Malha de Eventos" },
 ];
 
 export const sidebarUtilityItems: NavItem[] = [

@@ -1,9 +1,9 @@
 # edge-stub-audit
 
-Gerado em 2026-12-14T02:08:29.720Z.
+Gerado em 2026-12-17T09:26:55.488Z.
 
-- funções medidas: 216
-- cascas hoje: 55 (baseline: 63)
+- funções medidas: 218
+- cascas hoje: 54 (baseline: 63)
 - cascas publicadas: 0
 
 ## Cascas novas (reprovam)
@@ -24,3 +24,4 @@ _nenhuma_
 - send-push
 - send-sms
 - send-whatsapp
+- stripe-webhook
