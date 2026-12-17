@@ -1,8 +1,32 @@
 {
-  "total_referencias": 2,
-  "total_tabelas": 1,
+  "total_referencias": 9,
+  "total_tabelas": 8,
   "generatedAt": "2026-12-11T11:05:00.000Z",
   "tabelas": {
-    "backups": ["backup-database", "merge-pdfs"]
+    "backups": [
+      "backup-database",
+      "merge-pdfs"
+    ],
+    "evento_destinos": [
+      "eventos-painel"
+    ],
+    "evento_fila_saude": [
+      "eventos-painel"
+    ],
+    "evento_inbox": [
+      "eventos-painel"
+    ],
+    "evento_inbox_erros": [
+      "eventos-painel"
+    ],
+    "evento_publicacao_falha": [
+      "eventos-painel"
+    ],
+    "outbox": [
+      "eventos-painel"
+    ],
+    "outbox_entregas": [
+      "eventos-painel"
+    ]
   }
 }
