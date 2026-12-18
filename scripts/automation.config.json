@@ -412,6 +412,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/inventario-estado.yml, scripts/inventario/mudou-conteudo.mjs. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-vigia-dominios-api",
+      "kind": "legacy",
+      "files": ["scripts/vigia-vercel/dominios.py"],
+      "manual": ["python3", "scripts/vigia-vercel/dominios.py"],
+      "triggers": ["manual"],
+      "reason": "Lido pelo passo de descoberta de dominio do .github/workflows/vigia-vercel-pausa.yml; o dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-56b5f90d4f8afc35",
       "kind": "legacy",
       "files": ["scripts/inventario/gerar-repo.mjs"],

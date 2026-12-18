@@ -8,8 +8,10 @@
 #     de producao segue READY/PROMOTED, porque a pausa e do PROJETO, nao do deployment.
 #   dominio: medir o alias '.vercel.app' gera alarme falso. Medido em 16/12/2026: loggi-flow-v2 e
 #     zapp-web-v2 devolvem 503 no '.vercel.app' e 200 no dominio real (loggi.gift.app.br,
-#     app.zappweb.app.br). Por isso a lista abaixo usa o dominio de producao de cada sistema.
-#   cura: POST /v9/projects/{id}/unpause — endpoint fora da documentacao e do CLI. Exige os secrets
+#     app.zappweb.app.br). Por isso o dominio vem da API (scripts/vigia-vercel/dominios.py); a
+#     lista abaixo e so reserva para quando faltar token. Em 17/12/2026 essa lista apontava
+#     `promo-design-v2` para `supply.gift.app.br` e o proprio Promo Design ficou sem ninguem medindo.
+#   cura: POST /v9/projects/{id}/unpause â€” endpoint fora da documentacao e do CLI. Exige os secrets
 #     VERCEL_TOKEN e VERCEL_ORG_ID. Faltando, o job fica VERMELHO (alarme), nunca verde fingindo.
 #   curado-sem-deploy: projeto pausado sem deploy de producao nao volta so por despausar; o job
 #     avisa e falha dizendo que e preciso um novo deploy.
@@ -69,6 +71,43 @@ jobs:
     name: Verificar e despausar
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/vigia-vercel
+          sparse-checkout-cone-mode: false
+
+      - name: Descobrir o dominio de producao de cada sistema
+        id: dominios
+        env:
+          TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          ORG: ${{ secrets.VERCEL_ORG_ID }}
+          RESERVA: ${{ env.SISTEMAS }}
+        run: |
+          set -u
+          # A lista escrita a mao envelhece calada, entao a API da Vercel â€” que ja sabe qual
+          # apelido de producao cada projeto serve â€” manda. Sem token, cai na lista de reserva
+          # e o log avisa (nunca finjo que medi tudo).
+          if [ -z "${TOKEN:-}" ] || [ -z "${ORG:-}" ]; then
+            echo "::warning::VERCEL_TOKEN/VERCEL_ORG_ID ausentes - medindo pela lista de reserva, que pode estar desatualizada."
+            printf '%s\n' "$RESERVA" > "$RUNNER_TEMP/sistemas.txt"
+          elif ! curl -sf -H "Authorization: Bearer $TOKEN" "https://api.vercel.com/v9/projects?teamId=$ORG&limit=100" \
+            > "$RUNNER_TEMP/projetos.json"; then
+            echo "::warning::API da Vercel nao respondeu - medindo pela lista de reserva."
+            printf '%s\n' "$RESERVA" > "$RUNNER_TEMP/sistemas.txt"
+          else
+            python3 scripts/vigia-vercel/dominios.py "$RUNNER_TEMP/projetos.json" > "$RUNNER_TEMP/sistemas.txt"
+            echo "sistemas descobertos pela API: $(grep -c . "$RUNNER_TEMP/sistemas.txt")"
+          fi
+          if [ ! -s "$RUNNER_TEMP/sistemas.txt" ]; then
+            echo "::warning::nenhum sistema descoberto - medindo pela lista de reserva."
+            printf '%s\n' "$RESERVA" > "$RUNNER_TEMP/sistemas.txt"
+          fi
+          {
+            echo "sistemas<<FIM"
+            cat "$RUNNER_TEMP/sistemas.txt"
+            echo "FIM"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Medir os sistemas
         id: medir
         run: |
@@ -89,7 +128,7 @@ jobs:
             elif [ "$codigo" = "000" ] || [ "$codigo" -ge 500 ] || [ "$codigo" = "404" ]; then
               fora="$fora $nome($codigo)"
             fi
-          done <<< "$SISTEMAS"
+          done <<< "${{ steps.dominios.outputs.sistemas }}"
           echo "pausados=$pausados" >> "$GITHUB_OUTPUT"
           echo "fora=$fora" >> "$GITHUB_OUTPUT"
           echo "pausados:${pausados:- nenhum}"
@@ -100,7 +139,7 @@ jobs:
         if: steps.medir.outputs.pausados != ''
         env:
           TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          ORG: ${{ vars.VERCEL_ORG_ID }}
+          ORG: ${{ secrets.VERCEL_ORG_ID }}
           PAUSADOS: ${{ steps.medir.outputs.pausados }}
         run: |
           set -eu
@@ -156,7 +195,7 @@ jobs:
           sleep 25
           falhou=0
           for nome in $PAUSADOS; do
-            url=$(echo "$SISTEMAS" | grep "^$nome|" | cut -d'|' -f2)
+            url=$(echo "${{ steps.dominios.outputs.sistemas }}" | grep "^$nome|" | cut -d'|' -f2)
             if [ -z "$url" ]; then
               echo "::error::sem dominio cadastrado para $nome"
               falhou=1
