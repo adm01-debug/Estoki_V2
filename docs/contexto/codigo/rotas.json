@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 102,
+  "urls": 103,
   "rotas_http_backend": 11,
   "vistas_por_id": 0,
-  "itens_menu": 90,
-  "lazy": 105
+  "itens_menu": 91,
+  "lazy": 106
  },
  "urls": [
   {
@@ -61,6 +61,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -81,6 +82,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -121,6 +123,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -200,6 +203,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -218,6 +222,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -250,6 +255,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -379,6 +385,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -386,14 +393,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -431,7 +437,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -501,6 +507,7 @@
    "tabelas": [
     "armazens",
     "db_health_snapshots",
+    "estoque_posicao",
     "eventos_triagem",
     "lotes",
     "posicao_status_log",
@@ -529,7 +536,7 @@
    "papeis": [
     "owner"
    ],
-   "arquivos_puxados": 58
+   "arquivos_puxados": 60
   },
   {
    "protegida": false,
@@ -634,7 +641,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 20
+   "arquivos_puxados": 21
   },
   {
    "protegida": false,
@@ -717,6 +724,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -738,6 +746,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -778,6 +787,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -857,6 +867,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -876,6 +887,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -908,6 +920,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -1038,6 +1051,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -1045,14 +1059,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -1090,7 +1103,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 586
+   "arquivos_puxados": 607
   },
   {
    "protegida": true,
@@ -1181,6 +1194,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -1201,6 +1215,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -1241,6 +1256,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -1320,6 +1336,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -1338,6 +1355,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -1370,6 +1388,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -1499,6 +1518,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -1506,14 +1526,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -1551,7 +1570,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -1610,6 +1629,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -1630,6 +1650,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -1670,6 +1691,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -1749,6 +1771,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -1767,6 +1790,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -1799,6 +1823,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -1928,6 +1953,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -1935,14 +1961,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -1980,7 +2005,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -2022,7 +2047,7 @@
     "alert",
     "status"
    ],
-   "arquivos_puxados": 15
+   "arquivos_puxados": 16
   },
   {
    "protegida": true,
@@ -2081,6 +2106,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -2101,6 +2127,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -2141,6 +2168,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -2220,6 +2248,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -2238,6 +2267,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -2270,6 +2300,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -2399,6 +2430,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -2406,14 +2438,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -2451,7 +2482,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -2485,7 +2516,7 @@
     "ENABLE_PWA"
    ],
    "papeis": [],
-   "arquivos_puxados": 11
+   "arquivos_puxados": 12
   },
   {
    "protegida": true,
@@ -2544,6 +2575,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -2564,6 +2596,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -2605,6 +2638,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -2684,6 +2718,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -2702,6 +2737,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -2735,6 +2771,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -2865,6 +2902,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -2872,14 +2910,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -2917,7 +2954,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 587
+   "arquivos_puxados": 608
   },
   {
    "protegida": true,
@@ -2976,6 +3013,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -2996,6 +3034,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -3036,6 +3075,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -3115,6 +3155,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -3133,6 +3174,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -3165,6 +3207,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -3294,6 +3337,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -3301,14 +3345,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -3346,7 +3389,456 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
+  },
+  {
+   "protegida": true,
+   "wrappers": [
+    "RouteErrorBoundary",
+    "Suspense",
+    "RouteLoadingFallback",
+    "ProtectedRoute"
+   ],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/admin/eventos",
+   "componente": "MalhaEventosPage",
+   "arquivo": "src/pages/admin/MalhaEventosPage.tsx",
+   "definida_em": "src/routes/adminRoutes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useAcoesMalhaEventos",
+    "useAdjustments",
+    "useAppLayoutState",
+    "useApplyDefaultSavedFilter",
+    "useArrowNavigation",
+    "useAtividadeRecente",
+    "useAuditLog",
+    "useAuth",
+    "useAvisoAoSair",
+    "useBackNavigation",
+    "useBackups",
+    "useBarcodeScanner",
+    "useBlocker",
+    "useBreakpoint",
+    "useCallback",
+    "useCheckpointsZona",
+    "useClipboard",
+    "useConfirmation",
+    "useConquistaNotificacoes",
+    "useConquistas",
+    "useContext",
+    "useCurrentTenant",
+    "useCurvaABC",
+    "useCustodiaTransferencias",
+    "useDashboard",
+    "useDebounce",
+    "useDemandForecast",
+    "useDesafiosDiarios",
+    "useDistribuicaoTarefas",
+    "useDivergencias",
+    "useDocumentTitle",
+    "useDraft",
+    "useEffect",
+    "useEntityVersions",
+    "useEntradasEventos",
+    "useErrorHandler",
+    "useEstoque",
+    "useFEFO",
+    "useFeatureFlag",
+    "useFeatureFlagsLigadas",
+    "useFilialAtual",
+    "useFluxoHoje",
+    "useFontScale",
+    "useFormContext",
+    "useFormField",
+    "useFornecedores",
+    "useGamificacao",
+    "useGeoWhitelist",
+    "useGestaoTarefasPage",
+    "useGruposDePlugins",
+    "useHaptics",
+    "useId",
+    "useImportData",
+    "useInventoryCount",
+    "useKPIAlerts",
+    "useKPIsOperacionais",
+    "useKanbanData",
+    "useKeyboardShortcut",
+    "useKeyboardShortcuts",
+    "useLocalStorage",
+    "useLocation",
+    "useLongPress",
+    "useLotesParaTriagem",
+    "useMFA",
+    "useMediaQuery",
+    "useMemo",
+    "useMovimentacoes",
+    "useMultiWarehouseDashboard",
+    "useMutation",
+    "useNavigate",
+    "useNavigationShortcuts",
+    "useNavigationType",
+    "useNotificacaoPushAtiva",
+    "useNotificacoes",
+    "useNotificationOperations",
+    "useNotificationRealtime",
+    "useNotifications",
+    "useOcorrenciasPerda",
+    "useOfflineCache",
+    "useOperationalLive",
+    "usePageTransition",
+    "useParams",
+    "usePasswordResetRequests",
+    "usePerformance",
+    "usePermissions",
+    "usePicking",
+    "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
+    "usePonteiroGrosso",
+    "usePosicaoDetalhes",
+    "useProdutividade",
+    "useProdutos",
+    "useProdutosSyncEstado",
+    "useProfileMap",
+    "usePullToRefresh",
+    "usePushNotifications",
+    "usePutaway",
+    "useQuery",
+    "useQueryClient",
+    "useRanking",
+    "useRealtimeKPIs",
+    "useRecebimentos",
+    "useRecuperacaoMateriais",
+    "useReducedMotion",
+    "useReenfileirar",
+    "useReenviarJanela",
+    "useRef",
+    "useRegistrarTituloCrumb",
+    "useReprocessarEntrada",
+    "useResumoEventos",
+    "useRomaneios",
+    "useRotasRecentes",
+    "useRouteFocus",
+    "useRoutePreload",
+    "useRouteSideEffects",
+    "useSaidasEventos",
+    "useSavedFilters",
+    "useScanner",
+    "useSearchParams",
+    "useSelecaoPersistida",
+    "useSensor",
+    "useSensors",
+    "useSidebarFavorites",
+    "useSortable",
+    "useSound",
+    "useSpeechRecognition",
+    "useState",
+    "useStreaks",
+    "useSwipeBack",
+    "useSwipeGesture",
+    "useSyncExternalStore",
+    "useTarefas",
+    "useTemDataRouter",
+    "useTenant",
+    "useTheme",
+    "useTituloCrumb",
+    "useTitulosDeCrumb",
+    "useToast",
+    "useTransitionContext",
+    "useTranslation",
+    "useTriagemFotos",
+    "useTriagemTimer",
+    "useTriagens",
+    "useTrocasDevolucoes",
+    "useUnsavedChanges",
+    "useUserPreferences",
+    "useUserTenants",
+    "useVerificarPedidosParados",
+    "useVirtualizer",
+    "useWebAuthn"
+   ],
+   "hooks_locais": [
+    "useAcoesMalhaEventos",
+    "useAdjustments",
+    "useAppLayoutState",
+    "useApplyDefaultSavedFilter",
+    "useArrowNavigation",
+    "useAtividadeRecente",
+    "useAuditLog",
+    "useAuth",
+    "useAvisoAoSair",
+    "useBackNavigation",
+    "useBackups",
+    "useBarcodeScanner",
+    "useBreakpoint",
+    "useCheckpointsZona",
+    "useClipboard",
+    "useConfirmation",
+    "useConquistaNotificacoes",
+    "useConquistas",
+    "useCurrentTenant",
+    "useCurvaABC",
+    "useCustodiaTransferencias",
+    "useDashboard",
+    "useDebounce",
+    "useDemandForecast",
+    "useDesafiosDiarios",
+    "useDistribuicaoTarefas",
+    "useDivergencias",
+    "useDocumentTitle",
+    "useDraft",
+    "useEntityVersions",
+    "useEntradasEventos",
+    "useErrorHandler",
+    "useEstoque",
+    "useFEFO",
+    "useFeatureFlag",
+    "useFeatureFlagsLigadas",
+    "useFilialAtual",
+    "useFluxoHoje",
+    "useFontScale",
+    "useFormContext",
+    "useFormField",
+    "useFornecedores",
+    "useGamificacao",
+    "useGeoWhitelist",
+    "useGestaoTarefasPage",
+    "useGruposDePlugins",
+    "useHaptics",
+    "useImportData",
+    "useInventoryCount",
+    "useKPIAlerts",
+    "useKPIsOperacionais",
+    "useKanbanData",
+    "useKeyboardShortcut",
+    "useKeyboardShortcuts",
+    "useLocalStorage",
+    "useLongPress",
+    "useLotesParaTriagem",
+    "useMFA",
+    "useMediaQuery",
+    "useMovimentacoes",
+    "useMultiWarehouseDashboard",
+    "useNavigationShortcuts",
+    "useNotificacaoPushAtiva",
+    "useNotificacoes",
+    "useNotificationOperations",
+    "useNotificationRealtime",
+    "useNotifications",
+    "useOcorrenciasPerda",
+    "useOfflineCache",
+    "useOperationalLive",
+    "usePageTransition",
+    "usePasswordResetRequests",
+    "usePerformance",
+    "usePermissions",
+    "usePicking",
+    "usePinchZoom",
+    "usePluginContext",
+    "usePluginContribuicoes",
+    "usePonteiroGrosso",
+    "usePosicaoDetalhes",
+    "useProdutividade",
+    "useProdutos",
+    "useProdutosSyncEstado",
+    "usePullToRefresh",
+    "usePushNotifications",
+    "usePutaway",
+    "useRanking",
+    "useRealtimeKPIs",
+    "useRecebimentos",
+    "useRecuperacaoMateriais",
+    "useReducedMotion",
+    "useReenfileirar",
+    "useReenviarJanela",
+    "useRegistrarTituloCrumb",
+    "useReprocessarEntrada",
+    "useResumoEventos",
+    "useRomaneios",
+    "useRotasRecentes",
+    "useRouteFocus",
+    "useRoutePreload",
+    "useRouteSideEffects",
+    "useSaidasEventos",
+    "useSavedFilters",
+    "useScanner",
+    "useSelecaoPersistida",
+    "useSidebarFavorites",
+    "useSound",
+    "useSpeechRecognition",
+    "useStreaks",
+    "useSwipeBack",
+    "useSwipeGesture",
+    "useTarefas",
+    "useTemDataRouter",
+    "useTenant",
+    "useTheme",
+    "useTituloCrumb",
+    "useTitulosDeCrumb",
+    "useToast",
+    "useTransitionContext",
+    "useTriagemFotos",
+    "useTriagemTimer",
+    "useTriagens",
+    "useTrocasDevolucoes",
+    "useUnsavedChanges",
+    "useUserPreferences",
+    "useUserTenants",
+    "useVerificarPedidosParados",
+    "useWebAuthn"
+   ],
+   "tabelas": [
+    "ajustes_estoque",
+    "alertas_config",
+    "alertas_historico",
+    "aprovacoes_movimentacao",
+    "armazens",
+    "audit_log",
+    "categorias",
+    "checkpoints_zona",
+    "clientes",
+    "comprovantes_entrega",
+    "conquistas_definicoes",
+    "conquistas_usuarios",
+    "custodia_transferencias",
+    "db_health_snapshots",
+    "desafios_diarios",
+    "desafios_usuarios",
+    "entity_versions",
+    "estoque_posicao",
+    "eventos_picking",
+    "eventos_triagem",
+    "feature_flags",
+    "fornecedor_scores",
+    "gamificacao_loja",
+    "gamificacao_transacoes",
+    "gamificacao_usuarios",
+    "geo_whitelist",
+    "integration_logs",
+    "inventario_contagens",
+    "login_logs",
+    "lot_movements",
+    "lotes",
+    "metas_kpi",
+    "metricas_operacionais",
+    "notificacoes",
+    "ocorrencias_perda",
+    "ondas_separacao",
+    "order_items",
+    "orders",
+    "passkey_credentials",
+    "password_reset_requests",
+    "permissions",
+    "posicao_status_log",
+    "posicoes_estoque",
+    "produtos",
+    "produtos_sync_estado",
+    "profiles",
+    "query_telemetry",
+    "rastreamento_historico",
+    "recuperacao_materiais",
+    "relatorios_agendados",
+    "reorder_suggestions",
+    "role_permissions",
+    "romaneio_itens",
+    "romaneios",
+    "saved_filters",
+    "serial_numbers",
+    "setores_checkpoint",
+    "stock_movements",
+    "streaks_historico",
+    "streaks_usuarios",
+    "system_settings",
+    "tarefas",
+    "tenant_members",
+    "trocas_devolucoes",
+    "user_devices",
+    "user_roles",
+    "xp_historico"
+   ],
+   "rpcs": [
+    "cancelar_tarefa_picking",
+    "collect_challenge_reward",
+    "concluir_tarefa_picking",
+    "concluir_triagem",
+    "confirmar_armazenamento",
+    "current_tenant_id",
+    "dashboard_agregados",
+    "definir_papel_usuario",
+    "definir_status_usuario",
+    "editar_usuario",
+    "get_automacoes_saude",
+    "get_dashboard_metrics",
+    "get_multi_warehouse_dashboard",
+    "import_nfe",
+    "iniciar_tarefa_picking",
+    "log_audit_event",
+    "mfa_backup_codigo_consumir",
+    "mfa_backup_codigos_gravar",
+    "mfa_codigos_backup_contar",
+    "move_stock",
+    "mover_status_devolucao",
+    "pular_item_picking",
+    "refresh_dashboard_materialized_views",
+    "registrar_checkin_diario",
+    "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
+    "repescar_triagem",
+    "resetar_operacoes_wms"
+   ],
+   "edges": [
+    "admin-convidar-usuario",
+    "auth-session-list",
+    "auth-session-revoke",
+    "create-lot"
+   ],
+   "canais_realtime": [
+    "alertas_inteligentes_page",
+    "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
+    "inventory-changes-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
+    "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
+    "movements-changes-${Math.random().toString(36).slice(2)}",
+    "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
+    "products-changes-${Math.random().toString(36).slice(2)}",
+    "realtime-dashboard",
+    "realtime_alertas-${Math.random().toString(36).slice(2)}",
+    "realtime_notificacoes-${Math.random().toString(36).slice(2)}",
+    "receiving-changes-${Math.random().toString(36).slice(2)}",
+    "romaneios-changes-${Math.random().toString(36).slice(2)}",
+    "triagem-changes-${Math.random().toString(36).slice(2)}",
+    "user-triage-updates-${user.id}"
+   ],
+   "flags": [
+    "ENABLE_GAMIFICATION",
+    "ENABLE_OFFLINE_MODE",
+    "ENABLE_PWA",
+    "ui.beta_badge"
+   ],
+   "papeis": [
+    "admin",
+    "alert",
+    "assistant",
+    "button",
+    "combobox",
+    "dialog",
+    "group",
+    "list",
+    "listitem",
+    "operador",
+    "owner",
+    "progressbar",
+    "region",
+    "status",
+    "supervisor",
+    "textbox",
+    "user"
+   ],
+   "arquivos_puxados": 608
   },
   {
    "protegida": true,
@@ -3392,7 +3884,7 @@
     "alert",
     "status"
    ],
-   "arquivos_puxados": 15
+   "arquivos_puxados": 16
   },
   {
    "protegida": true,
@@ -3428,7 +3920,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 12
+   "arquivos_puxados": 13
   },
   {
    "protegida": true,
@@ -3526,6 +4018,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -3546,6 +4039,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -3586,6 +4080,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -3665,6 +4160,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -3683,6 +4179,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -3715,6 +4212,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -3844,6 +4342,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -3851,14 +4350,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -3896,7 +4394,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -3955,6 +4453,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -3975,6 +4474,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -4015,6 +4515,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -4094,6 +4595,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -4112,6 +4614,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -4144,6 +4647,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -4273,6 +4777,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -4280,14 +4785,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -4325,7 +4829,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -4384,6 +4888,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -4404,6 +4909,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -4444,6 +4950,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -4523,6 +5030,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -4541,6 +5049,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -4573,6 +5082,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -4702,6 +5212,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -4709,14 +5220,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -4754,7 +5264,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -4867,6 +5377,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -4887,6 +5398,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -4927,6 +5439,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -5006,6 +5519,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -5024,6 +5538,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -5056,6 +5571,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -5185,6 +5701,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -5192,14 +5709,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -5237,7 +5753,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -5296,6 +5812,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -5316,6 +5833,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -5356,6 +5874,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -5436,6 +5955,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -5454,6 +5974,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -5486,6 +6007,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -5617,6 +6139,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -5625,13 +6148,13 @@
     "auth-session-list",
     "auth-session-revoke",
     "create-lot",
-    "stock-alert"
+    "webhook-replay"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -5669,7 +6192,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 582
+   "arquivos_puxados": 603
   },
   {
    "protegida": false,
@@ -5727,6 +6250,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -5747,6 +6271,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -5787,6 +6312,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -5866,6 +6392,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -5884,6 +6411,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -5916,6 +6444,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -6045,6 +6574,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -6052,14 +6582,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -6097,7 +6626,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -6155,6 +6684,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -6175,6 +6705,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -6215,6 +6746,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -6294,6 +6826,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -6312,6 +6845,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -6344,6 +6878,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -6473,6 +7008,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -6480,14 +7016,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -6525,7 +7060,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -6584,6 +7119,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -6604,6 +7140,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -6644,6 +7181,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -6723,6 +7261,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -6741,6 +7280,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -6773,6 +7313,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -6902,6 +7443,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -6909,14 +7451,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -6954,7 +7495,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -7004,7 +7545,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 16
+   "arquivos_puxados": 17
   },
   {
    "protegida": false,
@@ -7062,6 +7603,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -7082,6 +7624,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -7122,6 +7665,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -7201,6 +7745,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -7219,6 +7764,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -7251,6 +7797,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -7380,6 +7927,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -7387,14 +7935,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -7432,7 +7979,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -7561,7 +8108,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 22
+   "arquivos_puxados": 23
   },
   {
    "protegida": true,
@@ -7664,7 +8211,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 17
+   "arquivos_puxados": 18
   },
   {
    "protegida": false,
@@ -7769,9 +8316,7 @@
     "user_roles"
    ],
    "rpcs": [],
-   "edges": [
-    "stock-alert"
-   ],
+   "edges": [],
    "canais_realtime": [],
    "flags": [
     "ENABLE_GAMIFICATION",
@@ -7781,7 +8326,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 26
   },
   {
    "protegida": false,
@@ -7892,11 +8437,12 @@
    "arquivos_puxados": 8
   },
   {
-   "protegida": false,
+   "protegida": true,
    "wrappers": [
     "RouteErrorBoundary",
     "Suspense",
-    "RouteLoadingFallback"
+    "RouteLoadingFallback",
+    "ProtectedRoute"
    ],
    "pai": null,
    "indice": false,
@@ -7947,6 +8493,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -7967,6 +8514,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -8007,6 +8555,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -8086,6 +8635,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -8104,6 +8654,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -8136,6 +8687,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -8265,6 +8817,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -8272,14 +8825,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -8317,7 +8869,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -8376,6 +8928,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -8396,6 +8949,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -8436,6 +8990,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -8515,6 +9070,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -8533,6 +9089,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -8565,6 +9122,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -8694,6 +9252,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -8701,14 +9260,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -8746,7 +9304,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -8804,6 +9362,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -8824,6 +9383,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -8864,6 +9424,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -8943,6 +9504,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -8961,6 +9523,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -8993,6 +9556,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -9122,6 +9686,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -9129,14 +9694,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -9174,7 +9738,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -9340,6 +9904,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -9360,6 +9925,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -9400,6 +9966,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -9479,6 +10046,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -9497,6 +10065,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -9529,6 +10098,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -9658,6 +10228,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -9665,14 +10236,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -9710,7 +10280,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -9807,6 +10377,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -9827,6 +10398,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -9867,6 +10439,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -9946,6 +10519,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -9964,6 +10538,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -9996,6 +10571,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -10125,6 +10701,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -10132,14 +10709,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -10177,7 +10753,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -10237,6 +10813,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -10257,6 +10834,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -10297,6 +10875,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -10378,6 +10957,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -10396,6 +10976,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -10428,6 +11009,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRegrasPontoPedido",
@@ -10559,6 +11141,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -10566,14 +11149,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -10611,7 +11193,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 589
+   "arquivos_puxados": 611
   },
   {
    "protegida": false,
@@ -10669,6 +11251,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -10689,6 +11272,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -10729,6 +11313,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -10808,6 +11393,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -10826,6 +11412,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -10858,6 +11445,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -10987,6 +11575,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -10994,14 +11583,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -11039,7 +11627,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -11122,6 +11710,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -11142,6 +11731,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -11182,6 +11772,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -11261,6 +11852,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -11279,6 +11871,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -11311,6 +11904,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -11440,6 +12034,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -11447,14 +12042,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -11492,7 +12086,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -11589,6 +12183,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -11609,6 +12204,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -11649,6 +12245,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -11728,6 +12325,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -11746,6 +12344,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -11778,6 +12377,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -11907,6 +12507,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -11914,14 +12515,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -11959,7 +12559,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -12013,7 +12613,7 @@
     "ENABLE_PWA"
    ],
    "papeis": [],
-   "arquivos_puxados": 22
+   "arquivos_puxados": 23
   },
   {
    "protegida": false,
@@ -12071,6 +12671,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -12091,6 +12692,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -12131,6 +12733,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -12210,6 +12813,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -12228,6 +12832,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -12260,6 +12865,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -12389,6 +12995,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -12396,14 +13003,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -12441,7 +13047,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -12566,6 +13172,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -12588,6 +13195,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -12628,6 +13236,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -12707,6 +13316,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -12727,6 +13337,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -12759,6 +13370,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -12891,6 +13503,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -12898,14 +13511,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -12943,7 +13555,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 593
+   "arquivos_puxados": 614
   },
   {
    "protegida": true,
@@ -13002,6 +13614,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -13024,6 +13637,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -13064,6 +13678,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -13143,6 +13758,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -13163,6 +13779,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -13195,6 +13812,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -13327,6 +13945,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -13334,14 +13953,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -13379,7 +13997,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 587
+   "arquivos_puxados": 608
   },
   {
    "protegida": true,
@@ -13438,6 +14056,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -13458,6 +14077,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -13498,6 +14118,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -13577,6 +14198,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -13595,6 +14217,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -13627,6 +14250,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -13756,6 +14380,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -13763,14 +14388,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -13808,7 +14432,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -13867,6 +14491,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -13887,6 +14512,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -13927,6 +14553,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -14006,6 +14633,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -14024,6 +14652,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -14056,6 +14685,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -14185,6 +14815,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -14192,14 +14823,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -14237,7 +14867,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -14271,7 +14901,7 @@
    "rpcs": [],
    "edges": [],
    "canais_realtime": [
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}"
+    "kanban-lotes-realtime-${crypto.randomUUID()}"
    ],
    "flags": [],
    "papeis": [
@@ -14337,6 +14967,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -14357,6 +14988,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -14397,6 +15029,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -14476,6 +15109,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -14494,6 +15128,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -14526,6 +15161,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -14655,6 +15291,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -14662,14 +15299,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -14707,7 +15343,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -14765,6 +15401,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -14785,6 +15422,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -14825,6 +15463,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -14904,6 +15543,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -14922,6 +15562,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -14954,6 +15595,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -15083,6 +15725,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -15090,14 +15733,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -15135,7 +15777,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -15194,6 +15836,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -15214,6 +15857,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -15254,6 +15898,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -15333,6 +15978,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -15351,6 +15997,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -15383,6 +16030,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -15512,6 +16160,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -15519,14 +16168,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -15564,7 +16212,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -15714,6 +16362,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -15734,6 +16383,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -15774,6 +16424,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -15853,6 +16504,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -15871,6 +16523,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -15903,6 +16556,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -16032,6 +16686,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -16039,14 +16694,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -16084,7 +16738,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -16142,6 +16796,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -16162,6 +16817,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -16202,6 +16858,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -16281,6 +16938,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -16299,6 +16957,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -16331,6 +16990,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -16460,6 +17120,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -16467,14 +17128,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -16512,7 +17172,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -16571,6 +17231,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -16591,6 +17252,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -16631,6 +17293,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -16710,6 +17373,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -16728,6 +17392,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -16760,6 +17425,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -16889,6 +17555,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -16896,14 +17563,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -16941,7 +17607,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -16999,6 +17665,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -17019,6 +17686,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -17059,6 +17727,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -17138,6 +17807,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -17156,6 +17826,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -17188,6 +17859,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -17317,6 +17989,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -17324,14 +17997,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -17369,7 +18041,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -17422,7 +18094,7 @@
     "alert",
     "supervisor"
    ],
-   "arquivos_puxados": 30
+   "arquivos_puxados": 32
   },
   {
    "protegida": false,
@@ -17459,6 +18131,7 @@
    ],
    "tabelas": [
     "armazens",
+    "clientes",
     "order_items",
     "orders",
     "profiles",
@@ -17477,7 +18150,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 25
+   "arquivos_puxados": 31
   },
   {
    "protegida": false,
@@ -17535,6 +18208,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -17555,6 +18229,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -17595,6 +18270,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -17674,6 +18350,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -17692,6 +18369,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -17724,6 +18402,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -17853,6 +18532,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -17860,14 +18540,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -17905,7 +18584,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -17963,6 +18642,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -17983,6 +18663,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -18023,6 +18704,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -18102,6 +18784,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -18120,6 +18803,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -18152,6 +18836,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -18281,6 +18966,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -18288,14 +18974,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -18333,7 +19018,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -18391,6 +19076,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -18411,6 +19097,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -18451,6 +19138,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -18530,6 +19218,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -18548,6 +19237,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -18580,6 +19270,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -18709,6 +19400,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -18716,14 +19408,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -18761,7 +19452,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -18820,6 +19511,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -18840,6 +19532,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -18880,6 +19573,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -18959,6 +19653,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -18977,6 +19672,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -19009,6 +19705,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -19138,6 +19835,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -19145,14 +19843,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -19190,7 +19887,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -19249,6 +19946,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -19269,6 +19967,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -19309,6 +20008,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -19388,6 +20088,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -19406,6 +20107,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -19438,6 +20140,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -19567,6 +20270,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -19574,14 +20278,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -19619,7 +20322,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -19678,6 +20381,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -19698,6 +20402,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -19738,6 +20443,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -19817,6 +20523,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -19835,6 +20542,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -19867,6 +20575,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -19996,6 +20705,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -20003,14 +20713,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -20048,7 +20757,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -20106,6 +20815,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -20126,6 +20836,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -20166,6 +20877,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -20245,6 +20957,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -20263,6 +20976,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -20295,6 +21009,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -20424,6 +21139,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -20431,14 +21147,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -20476,7 +21191,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -20534,6 +21249,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -20554,6 +21270,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -20594,6 +21311,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -20673,6 +21391,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -20691,6 +21410,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -20723,6 +21443,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -20852,6 +21573,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -20859,14 +21581,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -20904,7 +21625,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -20962,6 +21683,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -20982,6 +21704,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -21023,6 +21746,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -21102,6 +21826,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -21120,6 +21845,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -21153,6 +21879,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -21283,6 +22010,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -21290,14 +22018,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -21335,7 +22062,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 582
+   "arquivos_puxados": 603
   },
   {
    "protegida": true,
@@ -21394,6 +22121,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -21414,6 +22142,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -21454,6 +22183,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -21533,6 +22263,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -21551,6 +22282,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -21583,6 +22315,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -21712,6 +22445,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -21719,14 +22453,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -21764,7 +22497,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -21822,6 +22555,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -21842,6 +22576,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -21882,6 +22617,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -21961,6 +22697,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -21979,6 +22716,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -22011,6 +22749,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -22140,6 +22879,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -22147,14 +22887,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -22192,7 +22931,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -22252,6 +22991,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -22272,6 +23012,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -22312,6 +23053,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -22392,6 +23134,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -22410,6 +23153,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -22442,6 +23186,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -22571,6 +23316,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -22578,14 +23324,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -22623,7 +23368,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 590
+   "arquivos_puxados": 611
   },
   {
    "protegida": true,
@@ -22683,6 +23428,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -22703,6 +23449,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -22743,6 +23490,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -22823,6 +23571,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -22841,6 +23590,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -22873,6 +23623,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -23002,6 +23753,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -23009,14 +23761,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -23054,7 +23805,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 590
+   "arquivos_puxados": 611
   },
   {
    "protegida": true,
@@ -23113,6 +23864,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -23133,6 +23885,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -23173,6 +23926,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -23252,6 +24006,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -23270,6 +24025,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -23302,6 +24058,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -23431,6 +24188,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -23438,14 +24196,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -23483,7 +24240,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -23516,7 +24273,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 14
+   "arquivos_puxados": 16
   },
   {
    "protegida": false,
@@ -23574,6 +24331,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -23594,6 +24352,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -23634,6 +24393,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -23713,6 +24473,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -23731,6 +24492,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -23763,6 +24525,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -23892,6 +24655,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -23899,14 +24663,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -23944,7 +24707,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -24002,6 +24765,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -24022,6 +24786,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -24062,6 +24827,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -24141,6 +24907,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -24159,6 +24926,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -24191,6 +24959,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -24320,6 +25089,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -24327,14 +25097,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -24372,7 +25141,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -24463,7 +25232,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 53
+   "arquivos_puxados": 55
   },
   {
    "protegida": false,
@@ -24497,7 +25266,7 @@
     "alert",
     "status"
    ],
-   "arquivos_puxados": 9
+   "arquivos_puxados": 11
   },
   {
    "protegida": false,
@@ -24555,6 +25324,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -24575,6 +25345,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -24695,6 +25466,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -24713,6 +25485,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -24875,6 +25648,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -24882,14 +25656,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -24927,7 +25700,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 582
+   "arquivos_puxados": 602
   },
   {
    "protegida": false,
@@ -24985,6 +25758,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -25005,6 +25779,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -25045,6 +25820,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -25124,6 +25900,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -25142,6 +25919,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -25174,6 +25952,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -25303,6 +26082,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -25310,14 +26090,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -25355,7 +26134,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -25395,7 +26174,7 @@
     "alert",
     "status"
    ],
-   "arquivos_puxados": 18
+   "arquivos_puxados": 19
   },
   {
    "protegida": false,
@@ -25453,6 +26232,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -25473,6 +26253,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -25513,6 +26294,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -25592,6 +26374,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -25610,6 +26393,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -25642,6 +26426,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -25771,6 +26556,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -25778,14 +26564,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -25823,7 +26608,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -25881,6 +26666,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -25901,6 +26687,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -25941,6 +26728,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -26020,6 +26808,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -26038,6 +26827,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -26070,6 +26860,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -26199,6 +26990,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -26206,14 +26998,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -26251,7 +27042,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": false,
@@ -26309,6 +27100,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -26329,6 +27121,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -26369,6 +27162,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -26448,6 +27242,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -26466,6 +27261,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -26498,6 +27294,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -26627,6 +27424,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -26634,14 +27432,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -26679,7 +27476,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -26738,6 +27535,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -26758,6 +27556,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -26798,6 +27597,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -26877,6 +27677,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -26895,6 +27696,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -26927,6 +27729,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -27056,6 +27859,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -27063,14 +27867,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -27108,7 +27911,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -27167,6 +27970,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -27187,6 +27991,7 @@
     "useLocalStorage",
     "useLocation",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMemo",
@@ -27227,6 +28032,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRef",
     "useRegistrarTituloCrumb",
@@ -27306,6 +28112,7 @@
     "useFeatureFlag",
     "useFeatureFlagsLigadas",
     "useFilialAtual",
+    "useFluxoHoje",
     "useFontScale",
     "useFormContext",
     "useFormField",
@@ -27324,6 +28131,7 @@
     "useKeyboardShortcuts",
     "useLocalStorage",
     "useLongPress",
+    "useLotesParaTriagem",
     "useMFA",
     "useMediaQuery",
     "useMovimentacoes",
@@ -27356,6 +28164,7 @@
     "useRanking",
     "useRealtimeKPIs",
     "useRecebimentos",
+    "useRecuperacaoMateriais",
     "useReducedMotion",
     "useRegistrarTituloCrumb",
     "useRomaneios",
@@ -27485,6 +28294,7 @@
     "refresh_dashboard_materialized_views",
     "registrar_checkin_diario",
     "registrar_movimentacao_produto",
+    "registrar_tempo_triagem",
     "repescar_triagem",
     "resetar_operacoes_wms"
    ],
@@ -27492,14 +28302,13 @@
     "admin-convidar-usuario",
     "auth-session-list",
     "auth-session-revoke",
-    "create-lot",
-    "stock-alert"
+    "create-lot"
    ],
    "canais_realtime": [
     "alertas_inteligentes_page",
     "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
     "inventory-changes-${Math.random().toString(36).slice(2)}",
-    "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+    "kanban-lotes-realtime-${crypto.randomUUID()}",
     "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
     "movements-changes-${Math.random().toString(36).slice(2)}",
     "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -27537,7 +28346,7 @@
     "textbox",
     "user"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -28197,6 +29006,15 @@
    "resolve_para": "src/pages/Lotes.tsx"
   },
   {
+   "rotulo": "Malha de Eventos",
+   "destino": "/admin/eventos",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarNavData.ts",
+   "resolve_para": "src/pages/admin/MalhaEventosPage.tsx"
+  },
+  {
    "rotulo": "Meu Perfil",
    "destino": "/perfil",
    "grupo": null,
@@ -28668,6 +29486,7 @@
   "KanbanPipeline": "src/pages/KanbanPipeline.tsx",
   "Login": "src/pages/auth/Login.tsx",
   "Lotes": "src/pages/Lotes.tsx",
+  "MalhaEventosPage": "src/pages/admin/MalhaEventosPage.tsx",
   "ModoOffline": "src/pages/ModoOffline.tsx",
   "MultiWarehouseDashboardPage": "src/features/multiWarehouse/pages/MultiWarehouseDashboardPage.tsx",
   "NotFound": "src/pages/NotFound.tsx",

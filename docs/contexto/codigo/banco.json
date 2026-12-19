@@ -8,12 +8,12 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 331,
+ "migrations": 392,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "52 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "69 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_trgm",
@@ -213,11 +213,13 @@
   ]
  },
  "views": [
+  "evento_fila_saude",
   "mv_alertas_severidade",
   "mv_audit_daily",
   "mv_notificacoes_tipo"
  ],
  "funcoes": [
+  "a2_publica_ocorrencia_aberta",
   "aceitar_contagem_ciclica",
   "adicionar_xp",
   "ajustar_saldo_posicao",
@@ -246,6 +248,14 @@
   "editar_usuario",
   "effective_tenant_id",
   "ensure_single_default_filter",
+  "evento_inbox_ao_receber",
+  "eventos_finalizar",
+  "eventos_publicar",
+  "eventos_receber",
+  "eventos_reenfileirar",
+  "eventos_reenviar_janela",
+  "eventos_reprocessar_entrada",
+  "eventos_reservar_lote",
   "fechar_execute_anon_funcao_nova",
   "fn_romaneio_item_lote_exclusivo",
   "get_automacoes_saude",
@@ -271,6 +281,7 @@
   "is_tenant_member",
   "log_audit_event",
   "log_posicao_status_change",
+  "lote_previsto_de_compra_emitida",
   "marcar_lote_inspecao_rejeitada",
   "mfa_backup_codigo_consumir",
   "mfa_backup_codigos_gravar",
@@ -278,25 +289,33 @@
   "move_stock",
   "mover_status_devolucao",
   "posicao_retorno_devolucao",
+  "processar_evento_recebido",
+  "publicar_ocorrencia_aberta",
+  "publicar_ocorrencia_aberta_da_ocorrencia",
+  "publicar_triagem_ok",
   "pular_item_picking",
   "record_failed_login",
   "refresh_dashboard_materialized_views",
   "registrar_checkin_diario",
   "registrar_devolucao",
   "registrar_movimentacao_produto",
+  "registrar_tempo_triagem",
   "registrar_versao_entidade",
   "release_expired_reservations",
   "repescar_triagem",
+  "reprocessar_evento_recebido",
   "reset_login_attempts",
   "resetar_operacoes_wms",
   "restore_entity_version",
   "revogar_sessoes_usuario",
+  "romaneio_item_lote_em_romaneio_ativo",
   "sessoes_do_usuario",
   "set_system_settings_updated_at",
   "sincronizar_onda_separacao",
   "sync_member_role_to_user_roles",
   "sync_posicao_status_por_saldo",
   "tg_estoque_posicao_fill_tenant",
+  "tg_ocorrencia_aberta_da_ocorrencia",
   "tg_rastreamento_fill_tenant",
   "tg_user_roles_auditoria",
   "tg_user_roles_exige_admin",
@@ -315,8 +334,11 @@
   "update_saved_filters_updated_at",
   "update_updated_at_column",
   "user_warehouse_id",
+  "valida_lote_unico_romaneio_ativo",
   "valida_lotes_romaneio_ativacao",
-  "validate_ean13"
+  "validate_ean13",
+  "webhook_event_marcar_processado",
+  "webhook_event_registrar"
  ],
  "triggers": [
   {
@@ -474,6 +496,20 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "trg_evento_inbox_processar",
+   "quando": "after",
+   "evento": "insert",
+   "tabela": "evento_inbox",
+   "funcao": "evento_inbox_ao_receber"
+  },
+  {
+   "nome": "trg_evento_inbox_reprocessar",
+   "quando": "after",
+   "evento": "update of processado_em",
+   "tabela": "evento_inbox",
+   "funcao": "evento_inbox_ao_receber"
+  },
+  {
    "nome": "tr_eventos_triagem_updated_at",
    "quando": "before",
    "evento": "update",
@@ -551,6 +587,13 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "a2_publica_ocorrencia_aberta",
+   "quando": "after",
+   "evento": "update of status",
+   "tabela": "lotes",
+   "funcao": "a2_publica_ocorrencia_aberta"
+  },
+  {
    "nome": "tr_lotes_updated_at",
    "quando": "before",
    "evento": "update",
@@ -591,6 +634,13 @@
    "evento": "update",
    "tabela": "nfe_documents",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "ocorrencia_aberta_da_ocorrencia",
+   "quando": "after",
+   "evento": "insert",
+   "tabela": "ocorrencias_perda",
+   "funcao": "tg_ocorrencia_aberta_da_ocorrencia"
   },
   {
    "nome": "update_ocorrencias_updated_at",
@@ -881,10 +931,22 @@
    "chama_edge": "alert-expiration"
   },
   {
+   "nome": "alert-monitor-daily",
+   "agenda": "0 9 * * *",
+   "migration": "20261221170000_CRON_alert_monitor_diario.sql",
+   "chama_edge": "alert-monitor"
+  },
+  {
    "nome": "calculate-kpis-hourly",
    "agenda": "5 * * * *",
    "migration": "20261207170000_F712_cron_calculate_kpis.sql",
    "chama_edge": "calculate-kpis"
+  },
+  {
+   "nome": "cleanup-old-data-daily",
+   "agenda": "15 3 * * *",
+   "migration": "20261221190000_CRON_cleanup_old_data_diario.sql",
+   "chama_edge": "cleanup-old-data"
   },
   {
    "nome": "dashboard-mv-refresh",
@@ -892,9 +954,21 @@
    "migration": "20261126194000_OBS_refresh_mv_dashboard_cron.sql"
   },
   {
+   "nome": "db-alert-monitor-5min",
+   "agenda": "*/5 * * * *",
+   "migration": "20261221180000_CRON_db_alert_monitor_5min.sql",
+   "chama_edge": "db-alert-monitor"
+  },
+  {
    "nome": "db-health-check",
    "agenda": "@hourly",
    "migration": "20261120185000_906555fff2864c878a2c604d14ac6c69.sql"
+  },
+  {
+   "nome": "eventos-despachante-1min",
+   "agenda": "* * * * *",
+   "migration": "20261221110000_INTEG_triagem_ok_publica.sql",
+   "chama_edge": "eventos-despachante"
   },
   {
    "nome": "mestres-sync-cadastros",
@@ -1479,6 +1553,12 @@
      "nome": "Ajustes são visíveis para admins e supervisores",
      "comando": "select",
      "para": "public",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "ajustes_estoque_select_operador_proprio",
+     "comando": "select",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -2521,6 +2601,224 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "arquivo.products": {
+   "colunas": {
+    "active": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "avg_daily_sales": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "category": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "current_stock": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "erp_product_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "external_ref": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "min_order_qty": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    },
+    "min_stock": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "ml_item_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "name": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "quality_status": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": "'pending'::text",
+     "ref": null
+    },
+    "reorder_point": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "reorder_quantity": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "safety_stock": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "sku": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "stock_quantity": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "supplier_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tenant_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": "public.effective_tenant_id()",
+     "ref": null
+    },
+    "totvs_product_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Authenticated read products",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Staff delete products",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Staff insert products",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Staff update products",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tenant_isolation",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "restrictive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_products_sku",
+     "colunas": "sku",
+     "unico": false
+    },
+    {
+     "nome": "idx_products_supplier_id",
+     "colunas": "supplier_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_products_tenant_id",
+     "colunas": "tenant_id",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "supplier_id->suppliers",
+    "tenant_id->tenants"
+   ],
+   "criada_em": "00000000000000_baseline_public.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "audit_log": {
    "colunas": {
     "action": {
@@ -2916,12 +3214,23 @@
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "tenant_isolation",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "restrictive"
     }
    ],
    "indices": [
     {
      "nome": "idx_cadastros_contatos_empresa",
      "colunas": "empresa_origem_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_cadastros_contatos_tenant",
+     "colunas": "tenant_id",
      "unico": false
     }
    ],
@@ -3087,6 +3396,12 @@
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "tenant_isolation",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "restrictive"
     }
    ],
    "indices": [
@@ -3713,7 +4028,7 @@
     ],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [],
    "triggers": [
     "trg_clientes_updated_at",
@@ -5431,7 +5746,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 11,
+   "usada_no_front": 12,
    "usada_em_edges": [
     "adjust-inventory",
     "alert-stock-low",
@@ -5458,6 +5773,325 @@
     "trg_estoque_posicao_version",
     "update_estoque_posicao_updated_at"
    ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "evento_destinos": {
+   "colunas": {
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "max_tentativas": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "7",
+     "ref": null
+    },
+    "nome": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "nome_chave": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'ativa'",
+     "ref": null
+    },
+    "segredo_env": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tipos": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'",
+     "ref": null
+    },
+    "url": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "evento_destinos_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261221090000_INTEG_promo_eventos.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [
+    "eventos-painel"
+   ],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "evento_inbox": {
+   "colunas": {
+    "dados": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "ids": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "ocorrido_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "processado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "recebido_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "evento_inbox_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "evento_inbox_tipo_idx",
+     "colunas": "tipo, recebido_em",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261221090000_INTEG_promo_eventos.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [
+    "eventos-painel"
+   ],
+   "triggers": [
+    "trg_evento_inbox_processar",
+    "trg_evento_inbox_reprocessar"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "evento_inbox_erros": {
+   "colunas": {
+    "erro": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": "evento_inbox"
+    },
+    "primeiro_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "resolvido_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tentativas": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "ultimo_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "evento_inbox_erros_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [
+    "evento_id->evento_inbox"
+   ],
+   "criada_em": "20261221100000_INTEG_lote_previsto_compra_emitida.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [
+    "eventos-painel"
+   ],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "evento_publicacao_falha": {
+   "colunas": {
+    "chave_negocio": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "bigserial",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "evento_publicacao_falha_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "evento_publicacao_falha_vez_idx",
+     "colunas": "criado_em desc",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261221090000_INTEG_promo_eventos.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [
+    "eventos-painel"
+   ],
+   "triggers": [],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -5779,6 +6413,13 @@
      "default": null,
      "ref": null
     },
+    "tempo_segundos": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "tenant_id": {
      "tipo": "uuid",
      "nn": true,
@@ -5844,6 +6485,12 @@
     {
      "nome": "Operators can update own open triage",
      "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Operators can view own triage",
+     "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -5941,7 +6588,9 @@
     "updated_at": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "tempo_segundos"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 11,
@@ -6997,22 +7646,34 @@
    "rls": true,
    "policies": [
     {
+     "nome": "integration_logs_delete_do_tenant",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "integration_logs_escrita_do_tenant",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "integration_logs_read_admin",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "integration_logs_read_authenticated",
+     "nome": "integration_logs_select_staff",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "tenant_isolation",
-     "comando": "all",
-     "para": "public",
-     "tipo": "restrictive"
+     "nome": "integration_logs_update_do_tenant",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
     }
    ],
    "indices": [
@@ -7042,6 +7703,7 @@
    },
    "usada_no_front": 1,
    "usada_em_edges": [
+    "_shared",
     "alert-expiration",
     "alert-monitor",
     "cleanup-old-data",
@@ -8590,6 +9252,12 @@
      "tipo": "permissive"
     },
     {
+     "nome": "filial_isolation",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "restrictive"
+    },
+    {
      "nome": "Staff delete locations",
      "comando": "delete",
      "para": "authenticated",
@@ -9081,6 +9749,20 @@
   },
   "lotes": {
    "colunas": {
+    "champions_item_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "champions_pedido_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "conferido_por": {
      "tipo": "uuid",
      "nn": false,
@@ -9200,11 +9882,25 @@
      "default": null,
      "ref": null
     },
+    "singu_fornecedor_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "status": {
      "tipo": "public",
      "nn": true,
      "pk": false,
      "default": "'aguardando'",
+     "ref": null
+    },
+    "supply_pedido_compra_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     },
     "tenant_id": {
@@ -9331,6 +10027,11 @@
      "nome": "idx_lotes_warehouse",
      "colunas": "warehouse_id",
      "unico": false
+    },
+    {
+     "nome": "lotes_compra_item_produto_uidx",
+     "colunas": "supply_pedido_compra_id, champions_item_id, produto_id",
+     "unico": true
     }
    ],
    "fks": [
@@ -9340,6 +10041,8 @@
    ],
    "criada_em": "00000000000000_baseline_public.sql",
    "colunas_types": {
+    "champions_item_id": "string | null",
+    "champions_pedido_id": "string | null",
     "conferido_por": "string | null",
     "created_at": "string",
     "data_conferencia": "string | null",
@@ -9357,7 +10060,9 @@
     "quantidade_atual": "number",
     "quantidade_inicial": "number",
     "quantidade_pedida": "number | null",
+    "singu_fornecedor_id": "string | null",
     "status": "Database[\"public\"][\"Enums\"][\"status_recebimento\"]",
+    "supply_pedido_compra_id": "string | null",
     "tenant_id": "string",
     "updated_at": "string",
     "version": "number",
@@ -9368,7 +10073,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 24,
+   "usada_no_front": 25,
    "usada_em_edges": [
     "abc-analysis",
     "adjust-inventory",
@@ -9379,6 +10084,7 @@
     "reports"
    ],
    "triggers": [
+    "a2_publica_ocorrencia_aberta",
     "tr_lotes_updated_at",
     "trg_lotes_version",
     "trigger_notificacao_lote_status"
@@ -10669,7 +11375,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 6,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "alerta-divergencia-fornecedor",
     "cleanup-old-data",
@@ -11081,6 +11787,7 @@
    "usada_no_front": 3,
    "usada_em_edges": [],
    "triggers": [
+    "ocorrencia_aberta_da_ocorrencia",
     "update_ocorrencias_updated_at"
    ],
    "sem_rls": false,
@@ -11244,6 +11951,11 @@
      "nome": "idx_ondas_separacao_tenant_id",
      "colunas": "tenant_id",
      "unico": false
+    },
+    {
+     "nome": "ondas_separacao_tenant_codigo_key",
+     "colunas": "tenant_id, codigo",
+     "unico": true
     }
    ],
    "fks": [
@@ -11583,6 +12295,189 @@
     "trg_audit_orders",
     "update_orders_updated_at"
    ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "outbox": {
+   "colunas": {
+    "chave_unica": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "dados": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "ids": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "ocorrido_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "versao": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "outbox_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "outbox_tipo_chave_idx",
+     "colunas": "tipo, chave_unica",
+     "unico": true
+    },
+    {
+     "nome": "outbox_tipo_idx",
+     "colunas": "tipo, ocorrido_em",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261221090000_INTEG_promo_eventos.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [
+    "eventos-painel"
+   ],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "outbox_entregas": {
+   "colunas": {
+    "destino": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "evento_destinos"
+    },
+    "entregue_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "outbox"
+    },
+    "proxima_tentativa_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "reservado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'pendente'",
+     "ref": null
+    },
+    "tentativas": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "ultimo_erro": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "outbox_entregas_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "outbox_entregas_evento_idx",
+     "colunas": "evento_id",
+     "unico": false
+    },
+    {
+     "nome": "outbox_entregas_vez_idx",
+     "colunas": "proxima_tentativa_em",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "destino->evento_destinos",
+    "evento_id->outbox"
+   ],
+   "criada_em": "20261221090000_INTEG_promo_eventos.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [
+    "eventos-painel"
+   ],
+   "triggers": [],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -12511,7 +13406,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 20,
+   "usada_no_front": 19,
    "usada_em_edges": [
     "calculate-kpis",
     "print-label",
@@ -12709,24 +13604,6 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Staff delete products",
-     "comando": "delete",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Staff insert products",
-     "comando": "insert",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Staff update products",
-     "comando": "update",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "tenant_isolation",
      "comando": "all",
      "para": "authenticated",
@@ -12734,11 +13611,6 @@
     }
    ],
    "indices": [
-    {
-     "nome": "idx_products_sku",
-     "colunas": "sku",
-     "unico": false
-    },
     {
      "nome": "idx_products_supplier_id",
      "colunas": "supplier_id",
@@ -12754,7 +13626,7 @@
     "supplier_id->suppliers",
     "tenant_id->tenants"
    ],
-   "criada_em": "00000000000000_baseline_public.sql",
+   "criada_em": "20260522135907_d6535911-4dd9-4eed-9112-efc0ed8e5940.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -13988,7 +14860,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 11,
+   "usada_no_front": 12,
    "usada_em_edges": [
     "cleanup-sessions",
     "demand-forecast",
@@ -15168,14 +16040,26 @@
      "tipo": "permissive"
     },
     {
+     "nome": "reorder_suggestions_delete_staff",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "reorder_suggestions_escrita_por_papel",
      "comando": "all",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "reorder_suggestions_tenant",
-     "comando": "all",
+     "nome": "reorder_suggestions_insert_staff",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "reorder_suggestions_update_staff",
+     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -15488,6 +16372,11 @@
      "nome": "idx_romaneio_itens_tenant_id",
      "colunas": "tenant_id",
      "unico": false
+    },
+    {
+     "nome": "romaneio_itens_romaneio_lote_uidx",
+     "colunas": "romaneio_id, lote_id",
+     "unico": true
     }
    ],
    "fks": [
@@ -16447,7 +17336,7 @@
      "tipo": "permissive"
     },
     {
-     "nome": "shipments_insert_tenant",
+     "nome": "shipments_insert_staff",
      "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
@@ -16459,7 +17348,13 @@
      "tipo": "permissive"
     },
     {
-     "nome": "shipments_update_tenant",
+     "nome": "shipments_select_tenant",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "shipments_update_staff",
      "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
@@ -16580,14 +17475,26 @@
      "tipo": "permissive"
     },
     {
+     "nome": "stock_alerts_delete_staff",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "stock_alerts_escrita_por_papel",
      "comando": "all",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "stock_alerts_tenant",
-     "comando": "all",
+     "nome": "stock_alerts_insert_staff",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "stock_alerts_update_staff",
+     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -17653,6 +18560,11 @@
      "unico": false
     },
     {
+     "nome": "idx_tarefas_operador_status_updated_at",
+     "colunas": "operador_id, status, updated_at desc",
+     "unico": false
+    },
+    {
      "nome": "idx_tarefas_pendentes",
      "colunas": "operador_id, prioridade, created_at DESC",
      "unico": false
@@ -17818,6 +18730,11 @@
      "nome": "idx_tenant_members_user",
      "colunas": "user_id",
      "unico": false
+    },
+    {
+     "nome": "tenant_members_tenant_user_uidx",
+     "colunas": "tenant_id, user_id",
+     "unico": true
     }
    ],
    "fks": [
@@ -18541,20 +19458,8 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Admins and supervisors can update trocas_devolucoes",
-     "comando": "update",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Operadores podem inserir trocas",
      "comando": "insert",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Supervisores podem atualizar trocas",
-     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -18868,6 +19773,18 @@
      "tipo": "permissive"
     },
     {
+     "nome": "user_roles_delete_admin_do_tenant",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "user_roles_insert_admin_do_tenant",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "user_roles_tenant_isolation_delete",
      "comando": "delete",
      "para": "authenticated",
@@ -18890,6 +19807,12 @@
      "comando": "update",
      "para": "authenticated",
      "tipo": "restrictive"
+    },
+    {
+     "nome": "user_roles_update_admin_do_tenant",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
     },
     {
      "nome": "View own or admin roles",
@@ -19090,6 +20013,13 @@
      "default": "now()",
      "ref": null
     },
+    "erro": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "event_type": {
      "tipo": "text",
      "nn": true,
@@ -19118,8 +20048,29 @@
      "default": "'{}'::jsonb",
      "ref": null
     },
+    "processado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "processed_at": {
      "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "recebido_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "signature_valid": {
+     "tipo": "boolean",
      "nn": false,
      "pk": false,
      "default": null,
@@ -19131,6 +20082,27 @@
      "pk": false,
      "default": null,
      "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'recebido'",
+     "ref": null
+    },
+    "tentativas": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "version": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'v1'",
+     "ref": null
     }
    },
    "rls": true,
@@ -19140,6 +20112,18 @@
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "webhook_events_select_admin",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "webhook_events_sem_escrita_de_usuario",
+     "comando": "all",
+     "para": "authenticated, anon",
+     "tipo": "restrictive"
     }
    ],
    "indices": [
@@ -19152,6 +20136,21 @@
      "nome": "webhook_events_source_external_id_key",
      "colunas": "source, external_id",
      "unico": true
+    },
+    {
+     "nome": "webhook_events_source_external_id_uidx",
+     "colunas": "source, external_id",
+     "unico": true
+    },
+    {
+     "nome": "webhook_events_source_recebido_em_idx",
+     "colunas": "source, recebido_em desc",
+     "unico": false
+    },
+    {
+     "nome": "webhook_events_status_idx",
+     "colunas": "status",
+     "unico": false
     }
    ],
    "fks": [],
@@ -19166,12 +20165,23 @@
     "source": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "version",
+     "signature_valid",
+     "status",
+     "erro",
+     "tentativas",
+     "recebido_em",
+     "processado_em"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 1,
    "usada_em_edges": [
-    "_shared"
+    "_shared",
+    "db-alert-monitor",
+    "metrics",
+    "webhook-replay"
    ],
    "triggers": [],
    "sem_rls": false,
@@ -19359,7 +20369,7 @@
   {
    "nome": "default_tenant_id",
    "definida": true,
-   "usada_em": 3
+   "usada_em": 4
   },
   {
    "nome": "definir_papel_usuario",
@@ -19382,6 +20392,36 @@
    "usada_em": 1
   },
   {
+   "nome": "eventos_finalizar",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "eventos_receber",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "eventos_reenfileirar",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "eventos_reenviar_janela",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "eventos_reprocessar_entrada",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "eventos_reservar_lote",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "get_automacoes_saude",
    "definida": true,
    "usada_em": 1
@@ -19398,11 +20438,6 @@
   },
   {
    "nome": "get_multi_warehouse_dashboard",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
-   "nome": "has_role",
    "definida": true,
    "usada_em": 1
   },
@@ -19477,7 +20512,17 @@
    "usada_em": 2
   },
   {
+   "nome": "registrar_tempo_triagem",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "repescar_triagem",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "reprocessar_evento_recebido",
    "definida": true,
    "usada_em": 1
   },
@@ -19497,7 +20542,32 @@
    "usada_em": 1
   },
   {
+   "nome": "tarefas_api_atualizar",
+   "definida": false,
+   "usada_em": 1
+  },
+  {
+   "nome": "tarefas_api_listar",
+   "definida": false,
+   "usada_em": 1
+  },
+  {
+   "nome": "tarefas_processar_evento",
+   "definida": false,
+   "usada_em": 1
+  },
+  {
    "nome": "transferir_estoque",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "webhook_event_marcar_processado",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "webhook_event_registrar",
    "definida": true,
    "usada_em": 1
   }

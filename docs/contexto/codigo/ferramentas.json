@@ -3,14 +3,14 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1808)",
-   "SQL (340)",
-   "Markdown (279)",
-   "JavaScript (67)",
-   "JSON (47)",
-   "YAML (20)",
+   "TypeScript (1748)",
+   "SQL (406)",
+   "Markdown (298)",
+   "JavaScript (74)",
+   "JSON (67)",
+   "YAML (21)",
    "Shell (11)",
-   "Python (5)"
+   "Python (6)"
   ],
   "linguagem_principal": "TypeScript",
   "framework": "React",
@@ -89,6 +89,9 @@
    "maintenance:check": "sh scripts/maintenance/run.sh check --root . --ref origin/main",
    "maintenance:doctor": "sh scripts/maintenance/run.sh doctor --root .",
    "maintenance:heal": "sh scripts/maintenance/run.sh heal --root . --ref origin/main",
+   "openapi:apply": "node scripts/gen-openapi.mjs --apply",
+   "openapi:check": "node scripts/gen-openapi.mjs --check",
+   "openapi:test": "node --test scripts/gen-openapi.test.mjs",
    "prepare": "echo 'skip husky'",
    "preview": "vite preview",
    "qa:all": "npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run size && npm run qa:rls && npm run audit:deps",
@@ -98,6 +101,7 @@
    "qa:rls": "node scripts/rls-audit.mjs",
    "release": "semantic-release",
    "size": "size-limit",
+   "smoke:webhooks": "node scripts/smoke-webhooks.mjs",
    "test": "vitest",
    "test:coverage": "vitest run --coverage",
    "test:e2e": "playwright test",
@@ -105,6 +109,7 @@
    "test:e2e:ui": "playwright test --ui",
    "test:edge": "find supabase/functions -name \"contract*.ts\" -not -path \"*/_shared/*\" -print0 | xargs -0 deno test --config supabase/functions/deno.json --allow-all --node-modules-dir=none",
    "test:maintenance": "node --test scripts/maintenance/maintenance.unit.mjs",
+   "test:scripts": "node --test scripts/smoke-webhooks.test.mjs scripts/gen-openapi.test.mjs scripts/graphify-local.unit.mjs",
    "test:ui": "vitest --ui",
    "test:watch": "vitest --watch",
    "type-check": "npm run typecheck",
@@ -240,7 +245,9 @@
     "deploy_staging",
     "deploy_production"
    ],
-   "permissoes": [],
+   "permissoes": [
+    "contents: read"
+   ],
    "scripts_usados": [],
    "npm_scripts": [
     "build",
@@ -275,7 +282,9 @@
     "validate",
     "e2e-tests"
    ],
-   "permissoes": [],
+   "permissoes": [
+    "contents: read"
+   ],
    "scripts_usados": [],
    "npm_scripts": [
     "build",
@@ -481,7 +490,9 @@
    "jobs": [
     "login-real"
    ],
-   "permissoes": [],
+   "permissoes": [
+    "contents: read"
+   ],
    "scripts_usados": [],
    "npm_scripts": [],
    "secrets": [
@@ -757,6 +768,35 @@
     "actions/setup-node",
     "actions/upload-artifact"
    ]
+  },
+  {
+   "arquivo": ".github/workflows/vigia-vercel-pausa.yml",
+   "nome": "Vigia de pausa na Vercel",
+   "gatilhos": [
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "crons": [
+    "*/20 * * * *"
+   ],
+   "branches": [],
+   "jobs": [
+    "verificar"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [
+    "scripts/vigia-vercel/dominios.py"
+   ],
+   "npm_scripts": [],
+   "secrets": [
+    "VERCEL_ORG_ID",
+    "VERCEL_TOKEN"
+   ],
+   "actions": [
+    "actions/checkout"
+   ]
   }
  ],
  "hooks_git": [],
@@ -855,15 +895,19 @@
  "docs_em_subpastas": [
   {
    "pasta": "docs/estado",
-   "arquivos_md": 161
+   "arquivos_md": 166
   },
   {
    "pasta": "docs/qa",
-   "arquivos_md": 49
+   "arquivos_md": 53
   },
   {
    "pasta": "docs/pendencias",
    "arquivos_md": 18
+  },
+  {
+   "pasta": "docs/webhooks",
+   "arquivos_md": 8
   },
   {
    "pasta": "docs/contexto",
@@ -878,15 +922,15 @@
    "arquivos_md": 3
   },
   {
+   "pasta": "docs/auditoria",
+   "arquivos_md": 2
+  },
+  {
    "pasta": "docs/history",
    "arquivos_md": 2
   },
   {
-   "pasta": "docs/auditoria",
-   "arquivos_md": 1
-  },
-  {
-   "pasta": "docs/webhooks",
+   "pasta": "docs/contratos",
    "arquivos_md": 1
   }
  ],
@@ -942,16 +986,22 @@
    "ERP_ALLOWED_HOSTS",
    "ERP_SIMULATION",
    "FUNCTION_SLOTS_LIMIT",
-   "LOVABLE_API_KEY",
    "MERCHANT_NAME",
    "METRICS_TOKEN",
    "OPENAI_API_KEY",
    "PIX_KEY",
+   "PROMO_EVENTOS_ASSINATURA",
+   "PROMO_EVENTOS_CONTRATO",
+   "PROMO_EVENTOS_CRON_SECRET",
+   "PROMO_EVENTOS_ENVELOPE",
+   "PROMO_EVENTOS_WEBHOOK_SECRETS",
    "RESEND_API_KEY",
+   "RESEND_FROM",
    "SLACK_WEBHOOK_URL",
    "SRC_SERVICE_KEY",
    "SRC_SUPABASE_URL",
    "STRIPE_SECRET_KEY",
+   "STRIPE_WEBHOOK_SECRET",
    "SUPABASE_ANON_KEY",
    "SUPABASE_PUBLISHABLE_KEY",
    "SUPABASE_SERVICE_ROLE_KEY",
@@ -999,6 +1049,7 @@
    "SUPABASE_MANAGEMENT_TOKEN",
    "SUPABASE_PUBLISHABLE_KEY",
    "SUPABASE_URL",
+   "VERCEL_ORG_ID",
    "VERCEL_TOKEN",
    "VITE_SUPABASE_ANON_KEY",
    "json"
@@ -1061,7 +1112,7 @@
    {
     "pacote": "@sentry/react",
     "servico": "Sentry",
-    "versao": "^11.4.0"
+    "versao": "^11.27.0"
    },
    {
     "pacote": "@supabase/supabase-js",
@@ -1104,7 +1155,7 @@
     "arquivos": 3
    },
    {
-    "host": "ai.gateway.lovable.dev",
+    "host": "api.anthropic.com",
     "arquivos": 2
    },
    {
@@ -1124,15 +1175,7 @@
     "arquivos": 2
    },
    {
-    "host": "viacep.com.br",
-    "arquivos": 2
-   },
-   {
     "host": "agv.local",
-    "arquivos": 1
-   },
-   {
-    "host": "ai.lovable.dev",
     "arquivos": 1
    },
    {
@@ -1141,10 +1184,6 @@
    },
    {
     "host": "api.mercadolibre.com",
-    "arquivos": 1
-   },
-   {
-    "host": "api.pwnedpasswords.com",
     "arquivos": 1
    },
    {
@@ -1185,6 +1224,10 @@
    },
    {
     "host": "estoki.test",
+    "arquivos": 1
+   },
+   {
+    "host": "exemplo.invalid",
     "arquivos": 1
    },
    {
@@ -1244,6 +1287,10 @@
     "arquivos": 1
    },
    {
+    "host": "projeto.supabase.co",
+    "arquivos": 1
+   },
+   {
     "host": "registry.npmjs.org",
     "arquivos": 1
    },
@@ -1260,7 +1307,15 @@
     "arquivos": 1
    },
    {
+    "host": "site-falso.example",
+    "arquivos": 1
+   },
+   {
     "host": "teste.supabase.co",
+    "arquivos": 1
+   },
+   {
+    "host": "viacep.com.br",
     "arquivos": 1
    },
    {
@@ -1283,12 +1338,15 @@
   "env_de_integracao": [
    "CORREIOS_TOKEN",
    "CRON_SECRET",
-   "LOVABLE_API_KEY",
    "METRICS_TOKEN",
    "OPENAI_API_KEY",
+   "PROMO_EVENTOS_CRON_SECRET",
+   "PROMO_EVENTOS_WEBHOOK_SECRETS",
    "RESEND_API_KEY",
+   "RESEND_FROM",
    "SLACK_WEBHOOK_URL",
    "STRIPE_SECRET_KEY",
+   "STRIPE_WEBHOOK_SECRET",
    "VITE_SENTRY_DSN",
    "WEBHOOK_SECRET"
   ],
@@ -1297,6 +1355,8 @@
    "calculate-kpis",
    "carrier-track",
    "carrier-webhooks",
+   "eventos-despachante",
+   "eventos-inbox",
    "mestres-sync",
    "nfe-import",
    "previsao-demanda",
@@ -1313,14 +1373,15 @@
    "webauthn-register-options",
    "webauthn-register-verify",
    "webhook-handler",
-   "webhook-receiver"
+   "webhook-receiver",
+   "webhook-replay"
   ],
   "realtime": [
    "${table}-toast",
    "alertas_inteligentes_page",
    "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
    "inventory-changes-${Math.random().toString(36).slice(2)}",
-   "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+   "kanban-lotes-realtime-${crypto.randomUUID()}",
    "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
    "movements-changes-${Math.random().toString(36).slice(2)}",
    "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
@@ -1346,7 +1407,7 @@
    },
    {
     "papel": "alert",
-    "ocorrencias": 18
+    "ocorrencias": 17
    },
    {
     "papel": "operador",
@@ -1354,22 +1415,34 @@
    },
    {
     "papel": "status",
-    "ocorrencias": 8
+    "ocorrencias": 11
    },
    {
     "papel": "user",
-    "ocorrencias": 8
-   },
-   {
-    "papel": "group",
-    "ocorrencias": 6
+    "ocorrencias": 9
    },
    {
     "papel": "dialog",
     "ocorrencias": 4
    },
    {
+    "papel": "group",
+    "ocorrencias": 4
+   },
+   {
+    "papel": "system",
+    "ocorrencias": 4
+   },
+   {
+    "papel": "assistant",
+    "ocorrencias": 3
+   },
+   {
     "papel": "combobox",
+    "ocorrencias": 3
+   },
+   {
+    "papel": "member",
     "ocorrencias": 3
    },
    {
@@ -1389,19 +1462,7 @@
     "ocorrencias": 2
    },
    {
-    "papel": "member",
-    "ocorrencias": 2
-   },
-   {
     "papel": "owner",
-    "ocorrencias": 2
-   },
-   {
-    "papel": "region",
-    "ocorrencias": 2
-   },
-   {
-    "papel": "system",
     "ocorrencias": 2
    },
    {
@@ -1417,10 +1478,6 @@
     "ocorrencias": 1
    },
    {
-    "papel": "assistant",
-    "ocorrencias": 1
-   },
-   {
     "papel": "cliente",
     "ocorrencias": 1
    },
@@ -1429,19 +1486,7 @@
     "ocorrencias": 1
    },
    {
-    "papel": "link",
-    "ocorrencias": 1
-   },
-   {
     "papel": "menuitem",
-    "ocorrencias": 1
-   },
-   {
-    "papel": "navigation",
-    "ocorrencias": 1
-   },
-   {
-    "papel": "presentation",
     "ocorrencias": 1
    },
    {
@@ -1449,7 +1494,7 @@
     "ocorrencias": 1
    },
    {
-    "papel": "separator",
+    "papel": "region",
     "ocorrencias": 1
    }
   ],
@@ -1463,14 +1508,12 @@
     ]
    }
   ],
-  "rpcs_de_autorizacao": [
-   "has_role"
-  ],
+  "rpcs_de_autorizacao": [],
   "guards": [
    "src/components/auth/ProtectedRoute.tsx",
    "src/components/common/LeaveGuard.tsx"
   ],
-  "rotas_protegidas": 48,
+  "rotas_protegidas": 50,
   "rotas_publicas": [
    "/",
    "/",
@@ -1488,7 +1531,6 @@
    "/categorias",
    "/clientes",
    "/clientes/:id",
-   "/configuracoes",
    "/dashboard",
    "/dashboard-gerencial",
    "/dashboard-realtime",
@@ -1686,7 +1728,6 @@
   "entrada": "src/main.tsx",
   "providers": [
    "BrowserRouter",
-   "HelmetProvider",
    "PluginContextProvider",
    "RouteErrorBoundary"
   ]
