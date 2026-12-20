@@ -38,7 +38,7 @@ export const helloBaseUrl = (): string => {
  */
 export const buildHelloChamadaUrl = (
   telefone: string | null | undefined,
-  opcoes: { ref?: string | null; nome?: string | null } = {},
+  opcoes: { ref?: string | null; nome?: string | null } = {}
 ): string | null => {
   const numero = normalizarTelefone(telefone);
   if (!numero) return null;

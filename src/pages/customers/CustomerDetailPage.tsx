@@ -3,7 +3,16 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { ArrowLeft, CalendarDays, Mail, MapPin, MessageCircle, Phone, ShoppingCart, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  ShoppingCart,
+  Users,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -105,11 +114,11 @@ export default function CustomerDetailPage() {
   // ai o botao simplesmente nao aparece.
   const urlChamada = useMemo(
     () => buildHelloChamadaUrl(cliente?.telefone, { ref: cliente?.id, nome: cliente?.nome }),
-    [cliente?.telefone, cliente?.id, cliente?.nome],
+    [cliente?.telefone, cliente?.id, cliente?.nome]
   );
   const urlConversa = useMemo(
     () => buildZappConversaUrl(cliente?.telefone, { ref: cliente?.id }),
-    [cliente?.telefone, cliente?.id],
+    [cliente?.telefone, cliente?.id]
   );
 
   if (!id) {
@@ -197,7 +206,9 @@ export default function CustomerDetailPage() {
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <Phone className="h-4 w-4 shrink-0 text-muted-foreground" />
-              <span>{cliente.telefone ? formatPhone(cliente.telefone) : "Telefone não informado"}</span>
+              <span>
+                {cliente.telefone ? formatPhone(cliente.telefone) : "Telefone não informado"}
+              </span>
               {urlChamada ? (
                 <Button asChild size="sm" variant="outline" className="h-7 px-2">
                   <a href={urlChamada} target="_blank" rel="noopener noreferrer">

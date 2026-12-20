@@ -42,7 +42,7 @@ const TEXTO_MAX = 2000;
  */
 export const buildZappConversaUrl = (
   telefone: string | null | undefined,
-  opcoes: { ref?: string | null; texto?: string | null } = {},
+  opcoes: { ref?: string | null; texto?: string | null } = {}
 ): string | null => {
   const numero = normalizarTelefone(telefone);
   if (!numero) return null;
