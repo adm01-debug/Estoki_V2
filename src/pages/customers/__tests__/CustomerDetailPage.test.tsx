@@ -75,6 +75,45 @@ describe("CustomerDetailPage", () => {
     expect(supabase.from).toHaveBeenCalledWith("clientes");
   });
 
+  it("leva o telefone do cliente ao Hello e ao Zapp, nao ao aparelho de quem clica", async () => {
+    respostas.clientes = { data: CLIENTE, error: null };
+    respostas.orders = { data: [], error: null };
+
+    renderPagina();
+
+    const ligar = await screen.findByRole("link", { name: /ligar/i });
+    const conversa = screen.getByRole("link", { name: /whatsapp/i });
+
+    const chamada = new URL(ligar.getAttribute("href") as string);
+    expect(chamada.pathname).toBe("/calls");
+    expect(chamada.searchParams.get("tel")).toBe("551134567890");
+    expect(chamada.searchParams.get("origem")).toBe("estoki");
+    expect(chamada.searchParams.get("ref")).toBe(CLIENTE.id);
+
+    const inbox = new URL(conversa.getAttribute("href") as string);
+    expect(inbox.searchParams.get("view")).toBe("inbox");
+    expect(inbox.searchParams.get("telefone")).toBe("551134567890");
+    expect(inbox.searchParams.get("origem")).toBe("estoki");
+
+    // Nenhum dos dois pode virar discador local nem WhatsApp pessoal.
+    for (const el of [ligar, conversa]) {
+      const href = el.getAttribute("href") as string;
+      expect(href.startsWith("tel:")).toBe(false);
+      expect(href).not.toContain("wa.me");
+    }
+  });
+
+  it("esconde os botoes quando o telefone do cliente esta incompleto", async () => {
+    respostas.clientes = { data: { ...CLIENTE, telefone: "1134" }, error: null };
+    respostas.orders = { data: [], error: null };
+
+    renderPagina();
+
+    await screen.findByText("Promo Brindes Ltda");
+    expect(screen.queryByRole("link", { name: /ligar/i })).toBeNull();
+    expect(screen.queryByRole("link", { name: /whatsapp/i })).toBeNull();
+  });
+
   it("lista os pedidos vinculados ao cliente", async () => {
     respostas.clientes = { data: CLIENTE, error: null };
     respostas.orders = {
