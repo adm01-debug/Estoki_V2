@@ -151,7 +151,7 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 
 - Vite 5 + React 18 + TS strict (`src/`), Tailwind + shadcn/ui, TanStack Query, Zod, i18next
   (pt-BR/en/es), Supabase (`supabase/functions/` Deno, `supabase/migrations/`), Vitest
-  (`src/**/__tests__/`), Playwright (`tests/e2e/`), Capacitor (PoC). **Node 20+**, `npm ci` no CI.
+  (`src/**/__tests__/`), Playwright (`tests/e2e/`), Capacitor (PoC). **Node 22+** (`package.json` `engines.node: >=22`; todos os workflows fixam 22, exceto `automation-local.yml`, que usa 24), `npm ci` no CI.
 - `npm run dev` sobe em **http://localhost:8080** (`vite.config.ts:40`), não 5173.
 - `npx vitest run <caminho>`; `npm run typecheck`; `npx eslint <arquivos>`; `npm run test:e2e`;
   `npm run qa:rls`; `npm run audit:deps`. `npm run qa:all` **não** é o CI (falta `i18n:*` e `audit:zod`).
@@ -160,7 +160,7 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 - Convenção de código e de commit: skill `estoki-v2` (`.claude/skills/estoki-v2/SKILL.md`) — token
   semântico obrigatório, componente ≤ 150 linhas, sem `any`, texto em `t()`, `.limit(500)`.
 - **Não ampliar `manualChunks`** em `vite.config.ts`: separar mais já causou o crash de produção
-  `Cannot read properties of undefined (reading 'forwardRef')` (`vite.config.ts:189-194`).
+  `Cannot read properties of undefined (reading 'forwardRef')` (`vite.config.ts:255-268`).
 
 ## Qualidade e guardas
 
