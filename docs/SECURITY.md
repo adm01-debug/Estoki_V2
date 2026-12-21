@@ -150,6 +150,7 @@ Scripts: `npm run audit:deps` e `npm run audit:deps:prod`. Job `deps` no
 | `brace-expansion@1/@2/@5`           | 1.1.16/2.1.2/5.0.8 | 1.1.22/2.1.8/5.0.13 (override) | DoS por recursão/arrays intermediários (GHSA-rgw5/qhr7/6jf4)                         |
 | `fast-uri`                          | 3.1.4              | 3.1.9 (override)               | 6 advisories: SSRF via IPv6/percent-encoding, authority injection                    |
 | `nanoid@3` (transitivo)             | 3.3.16             | 3.3.20 (override)              | loop infinito quando size = 0                                                        |
+| `plist` (transitivo)                | 3.1.1              | 5.2.2 (override)               | GHSA-rwwr-mcmf-whxp / CVE-2026-124078: OOM com plist binario de <200 bytes           |
 
 ### Advisories aceitos formalmente (`.dep-audit-allowlist.json`)
 
