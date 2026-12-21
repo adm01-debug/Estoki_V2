@@ -40,6 +40,27 @@ Deno.test("cors: estoki-main (projeto Vercel apagado) nao e refletido", () => {
   );
 });
 
+Deno.test("cors: dominios do Lovable nao sao mais refletidos", () => {
+  // A publicacao oficial e estoki-v2.vercel.app (.github/workflows/cd.yml). Os enderecos
+  // Lovable ficaram orfaos na allowlist desde a migracao: id-preview--... e um preview do
+  // projeto antigo e compra-vibe-connect.lovable.app nem e um app nosso. Deixar os dois ali
+  // permitia que essas origens chamassem as 239 edges em nome do usuario.
+  comAppOrigins(null);
+  for (
+    const origem of [
+      "https://estoki.lovable.app",
+      "https://id-preview--0b6dd81f-1d9c-4b9d-85ea-f3b4f874dadd.lovable.app",
+      "https://compra-vibe-connect.lovable.app",
+    ]
+  ) {
+    assert(!origensPermitidas().includes(origem), `${origem} ainda esta na lista padrao`);
+    assert(
+      getCorsHeaders(pedido(origem))["Access-Control-Allow-Origin"] !== origem,
+      `${origem} ainda e refletida`,
+    );
+  }
+});
+
 Deno.test("cors: sem Origin nao vaza origem arbitraria", () => {
   comAppOrigins(null);
   assertEquals(getCorsHeaders(pedido())["Access-Control-Allow-Origin"], origensPermitidas()[0]);
