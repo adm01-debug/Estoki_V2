@@ -122,7 +122,7 @@ export default function RomaneiosPage() {
     error,
     refetch,
     criandoRomaneio,
-  } = useRomaneios();
+  } = useRomaneios({ enableRealtime: true });
   const [filtroStatus, setFiltroStatus] = useState<string>("todos");
   const [busca, setBusca] = useState("");
 
