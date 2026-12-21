@@ -97,12 +97,16 @@ interface SearchHighlightProps {
 }
 
 export function SearchHighlight({ text, searchTerm, className }: SearchHighlightProps) {
+  // `text` pode chegar nulo (campo opcional do registro). Sem esta guarda o componente
+  // estoura com "Cannot read properties of undefined (reading 'split')" e derruba a tela
+  // inteira, porque a busca global mostra registros de tabelas diferentes.
+  const texto = text ?? "";
   if (!searchTerm || searchTerm.length < 2) {
-    return <span className={className}>{text}</span>;
+    return <span className={className}>{texto}</span>;
   }
 
   const regex = new RegExp(`(${escapeRegExp(searchTerm)})`, "gi");
-  const parts = text.split(regex);
+  const parts = texto.split(regex);
 
   return (
     <span className={className}>
