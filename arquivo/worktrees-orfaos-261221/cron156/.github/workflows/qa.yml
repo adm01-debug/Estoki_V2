@@ -1,0 +1,278 @@
+name: QA Checklist (PR)
+
+on:
+  pull_request:
+    branches: [main, master, develop]
+
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    name: Quality Gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      # Nao depende de node_modules: roda antes do install e sobrevive a quebra do `npm ci`. Por isso
+      # tambem e a PRIMEIRA linha do gate final: o `Install` nao tem continue-on-error, entao quando o
+      # `npm ci` quebra os demais steps ficam `skipped` e o primeiro `fail` do bloco dispara.
+      - name: Integridade das instruções para agentes
+        id: agents_md
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          AGENTS_MD_BASE=FETCH_HEAD node scripts/check-agents-integrity.mjs
+        continue-on-error: true
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        id: lint
+        run: npm run lint
+        continue-on-error: true
+
+      - name: Type-check
+        id: typecheck
+        run: npm run typecheck
+        continue-on-error: true
+
+      - name: Unit tests
+        id: test
+        run: npm run test:coverage
+        continue-on-error: true
+
+      - name: Publicar cobertura
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: .qa-report/coverage/
+          retention-days: 14
+
+      - name: Build (com análise de bundle)
+        id: build
+        env:
+          ANALYZE: "true"
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://ookjbflsnoefnsixrspc.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'sb_publishable_lBoxcGwOv0lccSjiahKbng_0XD1m9RO' }}
+        run: npm run build
+        continue-on-error: true
+
+      - name: Bundle budget (size-limit)
+        id: size
+        run: npx size-limit
+        continue-on-error: true
+
+      - name: RLS audit
+        id: rls
+        run: node scripts/rls-audit.mjs
+        continue-on-error: true
+
+      - name: Zod coverage (Edge Functions)
+        id: zod
+        run: node scripts/audit-zod.mjs
+        continue-on-error: true
+
+      - name: Casca nas Edge Functions (anti-regressão)
+        id: edge-stub
+        run: node scripts/edge-stub-audit.mjs
+        continue-on-error: true
+
+      - name: i18n parity
+        id: i18n
+        run: node scripts/i18n-check.mjs
+        continue-on-error: true
+
+      - name: i18n hardcoded (anti-regressão)
+        id: i18n_hard
+        run: node scripts/i18n-hardcoded-check.mjs
+        continue-on-error: true
+
+      - name: Migrations TODO guard
+        id: migrations_todo
+        run: node scripts/migrations-todo-check.mjs
+        continue-on-error: true
+
+      # 9 arquivos supabase/functions/_shared/*_test.ts existiam sem nenhum workflow que os
+      # executasse: 49 testes de auth, erp, forecast, tsp, inventory, prometheus, agv, shared e
+      # webauthn nunca foram gate. --node-modules-dir=none porque a raiz tem package.json.
+      - name: Instalar Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.8
+
+      - name: Testes das Edge Functions (deno)
+        id: deno
+        run: |
+          # E-004/E-006: --config aponta para supabase/functions/deno.json (import map,
+          # lint, test.include). O deno 2.9 nao descobre esse arquivo por conta propria
+          # quando a raiz do repo tem outro contexto.
+          CFG=supabase/functions/deno.json
+          deno check --config "$CFG" supabase/functions/_shared/*.ts
+          deno test --config "$CFG" --allow-all --node-modules-dir=none supabase/functions/_shared/
+          # contract*: contrato HTTP de cada funcao, gerado por scripts/gen-contract-test.mjs (E-006).
+          find supabase/functions -name 'contract*.ts' -not -path '*/_shared/*' -print0 \
+            | xargs -0 deno test --config "$CFG" --allow-all --node-modules-dir=none
+
+      - name: E2E smoke (Playwright)
+        id: e2e
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test tests/e2e/routes-smoke.spec.ts --project=chromium --reporter=list
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://ookjbflsnoefnsixrspc.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'sb_publishable_lBoxcGwOv0lccSjiahKbng_0XD1m9RO' }}
+
+      - name: Security (npm audit)
+        id: security
+        run: npm audit --omit=dev --audit-level=high | tee .qa-report/security.md || true
+        continue-on-error: true
+
+      - name: Auditoria de dependências (advisories + allowlist)
+        id: deps
+        run: node scripts/dep-audit.mjs --level=high
+        continue-on-error: true
+
+      - name: Gerar relatório consolidado
+        if: always()
+        env:
+          QA_LINT_STATUS: ${{ steps.lint.outcome }}
+          QA_TYPECHECK_STATUS: ${{ steps.typecheck.outcome }}
+          QA_TEST_STATUS: ${{ steps.test.outcome }}
+          QA_BUILD_STATUS: ${{ steps.build.outcome }}
+          QA_SIZE_STATUS: ${{ steps.size.outcome }}
+          QA_RLS_STATUS: ${{ steps.rls.outcome }}
+          QA_SECURITY_STATUS: ${{ steps.security.outcome }}
+        run: node scripts/qa-report.mjs
+
+      - name: Publicar análise de bundle
+        if: always() && hashFiles('dist/stats.html') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: bundle-analysis
+          path: dist/stats.html
+          retention-days: 14
+
+      - name: Publicar QA report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: qa-report
+          path: .qa-report/
+          retention-days: 14
+
+      - name: Comentar no PR
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('fs');
+            const path = '.qa-report/summary.md';
+            if (!fs.existsSync(path)) return;
+            const body = fs.readFileSync(path, 'utf8');
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const prev = comments.find(c => c.user.type === 'Bot' && c.body.startsWith('## 🧪 QA Report'));
+            if (prev) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                comment_id: prev.id, body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: context.issue.number, body,
+              });
+            }
+
+      - name: Falhar se qualquer verificação crítica quebrou
+        if: always()
+        run: |
+          set -e
+          fail() { echo "❌ $1 falhou"; exit 1; }
+          [ "${{ steps.agents_md.outcome }}" = "success" ] || fail "integridade das instruções para agentes"
+          [ "${{ steps.lint.outcome }}"      = "success" ] || fail "lint"
+          [ "${{ steps.typecheck.outcome }}" = "success" ] || fail "typecheck"
+          [ "${{ steps.test.outcome }}"      = "success" ] || fail "unit tests"
+          [ "${{ steps.build.outcome }}"     = "success" ] || fail "build"
+          [ "${{ steps.size.outcome }}"      = "success" ] || fail "size-limit (orcamento de bundle)"
+          [ "${{ steps.rls.outcome }}"       = "success" ] || fail "rls-audit"
+          [ "${{ steps['edge-stub'].outcome }}" = "success" ] || fail "casca de edge function"
+          [ "${{ steps.i18n_hard.outcome }}" = "success" ] || fail "i18n hardcoded"
+          [ "${{ steps.deno.outcome }}"       = "success" ] || fail "deno test (edge functions)"
+          [ "${{ steps.deps.outcome }}"      = "success" ] || fail "dep-audit"
+          [ "${{ steps.e2e.outcome }}"       = "success" ] || fail "e2e smoke"
+          echo "✅ Quality gate aprovado"
+
+  # Etapa 115 do plano das 300. As 212 migrations deste repo nunca foram reexecutadas
+  # num banco vazio, entao "a pasta reconstroi o schema" era hipotese. Aqui e medido a
+  # cada PR. Hoje 40 das 212 abortam (ordenacao e duplicata sem guarda); limpar as 40 e
+  # a etapa 002 (baseline) e nao cabe num gate. O que este job impede e PIORAR: migration
+  # nova que nao replaya derruba o CI, e arquivo que sai da lista exige atualizar o
+  # baseline — mesmo mecanismo do i18n:hardcoded.
+  migrations:
+    name: Replay das migrations (Postgres descartável)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    services:
+      postgres:
+        # O baseline de `supabase/migrations` e um dump do Postgres 17 de producao e
+        # comeca com `SET transaction_timeout`, que nao existe no 16 — no 16 o replay
+        # aborta na primeira linha. Mantenha alinhado com o major do banco real.
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: ensaio
+          POSTGRES_DB: ensaio
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: ensaio
+      PGDATABASE: ensaio
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+
+      # Reusa o instalador endurecido que o db-manifesto.yml ja usa: ele ignora os
+      # repositorios de terceiros do runner, que ja derrubaram job por espelho ruim.
+      - name: Cliente psql
+        run: sudo bash scripts/ci/install-postgresql-client.sh
+
+      - name: Replay (falha só em regressão contra o baseline)
+        run: node scripts/ci/migrations-replay.mjs --continuar --check
+
+      - name: Publicar relatório
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: migrations-replay
+          path: .qa-report/migrations-replay.md
+          if-no-files-found: ignore

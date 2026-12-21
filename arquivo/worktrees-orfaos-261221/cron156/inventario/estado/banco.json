@@ -1,0 +1,5174 @@
+{
+  "alertas": [
+    {
+      "detalhe": [
+        "order_items.ck_order_items_atendida_ate_quantidade (c)"
+      ],
+      "tipo": "constraint_nao_validada"
+    },
+    {
+      "detalhe": [
+        "db-health-check (19.6% em 7d)"
+      ],
+      "tipo": "cron_falhando"
+    },
+    {
+      "detalhe": [
+        "rpc:tarefas_api_atualizar",
+        "rpc:tarefas_api_listar",
+        "rpc:tarefas_processar_evento"
+      ],
+      "tipo": "objeto_citado_sem_banco"
+    },
+    {
+      "detalhe": [
+        "agv-dispatch",
+        "ai-classify",
+        "ai-completion",
+        "alert-monitor",
+        "create-shipment",
+        "cron-daily",
+        "cron-weekly",
+        "demand-forecast",
+        "edi-process",
+        "external-db-bridge",
+        "function-slots",
+        "generate-pdf-report",
+        "import-data",
+        "import-products",
+        "integration-correios",
+        "inventory-batch-adjust",
+        "inventory-count",
+        "inventory-reconcile",
+        "inventory-release",
+        "inventory-snapshot",
+        "inventory-sync",
+        "inventory-transfer",
+        "inventory-valuation",
+        "invoice-generate",
+        "kpi-calculator",
+        "label-print",
+        "location-utilization",
+        "merge-pdfs",
+        "mestres-sync",
+        "metrics",
+        "nfe-cancel",
+        "nfe-correct",
+        "nfe-distribution",
+        "nfe-manifest",
+        "nfe-process",
+        "nfe-validate",
+        "notification-email",
+        "notification-push",
+        "notification-sms",
+        "notification-whatsapp",
+        "notify-slack",
+        "packing-cancel",
+        "packing-confirm",
+        "packing-repack",
+        "packing-split",
+        "parse-excel",
+        "parse-pdf",
+        "payment-create",
+        "picking-batch",
+        "picking-cancel",
+        "picking-skip",
+        "picking-split",
+        "pix-generate",
+        "process-queue",
+        "process-sales-order",
+        "push-notification",
+        "quality-inspection",
+        "queue-add",
+        "queue-job",
+        "queue-process",
+        "queue-retry",
+        "rate-limit",
+        "rate-limiter",
+        "receive-purchase-order",
+        "receiving-cancel",
+        "receiving-confirm",
+        "receiving-create",
+        "receiving-inspect",
+        "receiving-reject",
+        "register-serial",
+        "release-stock",
+        "reorder-suggestions",
+        "report-custom",
+        "report-export-excel",
+        "report-export-pdf",
+        "report-inventory",
+        "report-inventory-accuracy",
+        "report-monthly",
+        "report-picking-performance",
+        "report-receiving",
+        "report-shipping",
+        "report-supplier-performance",
+        "report-turnover",
+        "report-valuation",
+        "report-weekly",
+        "reserve-stock",
+        "return-order",
+        "scan-barcode",
+        "schedule-task",
+        "scheduler-cleanup",
+        "scheduler-daily-tasks",
+        "scheduler-reports",
+        "scheduler-sync",
+        "search-locations",
+        "search-orders",
+        "search-products",
+        "send-email",
+        "send-push",
+        "send-sms",
+        "send-whatsapp",
+        "shipping-cancel",
+        "shipping-label",
+        "shipping-pod",
+        "shipping-rate",
+        "shipping-track-webhook",
+        "simulation-test",
+        "stripe-webhook",
+        "sync-external-api",
+        "sync-inventory",
+        "track-shipment",
+        "upload-file",
+        "upload-multiple",
+        "validate-data",
+        "validate-ean",
+        "warehouse-metrics",
+        "wave-cancel",
+        "wave-merge",
+        "wave-split",
+        "webhook-handler",
+        "webhook-receiver"
+      ],
+      "tipo": "edge_sem_deploy"
+    }
+  ],
+  "constraints_nao_validadas": [
+    {
+      "constraint": "ck_order_items_atendida_ate_quantidade",
+      "tabela": "order_items",
+      "tipo": "c"
+    }
+  ],
+  "cron": {
+    "config": {
+      "cron.max_running_jobs": "32",
+      "cron.use_background_workers": "off",
+      "max_worker_processes": "6"
+    },
+    "historico": {
+      "bytes": 1155072,
+      "linhas": 1938,
+      "mais_antigo": "2026-08-14T09:00:00Z",
+      "mais_de_7_dias": 1056
+    },
+    "horas_paradas_7d": [],
+    "jobs": [
+      {
+        "agenda": "0 7 * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 7,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "alert-expiration-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "5 * * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 1,
+        "execucoes_24h": 24,
+        "execucoes_7d": 168,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "calculate-kpis-hourly",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "20 7 * * *",
+        "ativo": true,
+        "chama": [],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 7,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "dashboard-mv-refresh",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "@hourly",
+        "ativo": true,
+        "chama": [
+          "public.check_db_alert_thresholds"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 24,
+        "execucoes_7d": 168,
+        "falhas_24h": 0,
+        "falhas_7d": 33,
+        "nome": "db-health-check",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 19.6,
+        "ultima_falha": "2026-12-11T04:00:00Z"
+      },
+      {
+        "agenda": "* * * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 13,
+        "execucoes_7d": 13,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "eventos-despachante-1min",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "*/30 * * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 48,
+        "execucoes_7d": 336,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "produtos-sync-catalogo",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "10 * * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 24,
+        "execucoes_7d": 168,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "relatorios-agendados-enviar-hourly",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "30 6 * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 7,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "reorder-check-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "45 6 * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 7,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "stock-alert-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      }
+    ]
+  },
+  "edge_functions": {
+    "no_repo": 216,
+    "no_repo_sem_deploy": [
+      "agv-dispatch",
+      "ai-classify",
+      "ai-completion",
+      "alert-monitor",
+      "create-shipment",
+      "cron-daily",
+      "cron-weekly",
+      "demand-forecast",
+      "edi-process",
+      "external-db-bridge",
+      "function-slots",
+      "generate-pdf-report",
+      "import-data",
+      "import-products",
+      "integration-correios",
+      "inventory-batch-adjust",
+      "inventory-count",
+      "inventory-reconcile",
+      "inventory-release",
+      "inventory-snapshot",
+      "inventory-sync",
+      "inventory-transfer",
+      "inventory-valuation",
+      "invoice-generate",
+      "kpi-calculator",
+      "label-print",
+      "location-utilization",
+      "merge-pdfs",
+      "mestres-sync",
+      "metrics",
+      "nfe-cancel",
+      "nfe-correct",
+      "nfe-distribution",
+      "nfe-manifest",
+      "nfe-process",
+      "nfe-validate",
+      "notification-email",
+      "notification-push",
+      "notification-sms",
+      "notification-whatsapp",
+      "notify-slack",
+      "packing-cancel",
+      "packing-confirm",
+      "packing-repack",
+      "packing-split",
+      "parse-excel",
+      "parse-pdf",
+      "payment-create",
+      "picking-batch",
+      "picking-cancel",
+      "picking-skip",
+      "picking-split",
+      "pix-generate",
+      "process-queue",
+      "process-sales-order",
+      "push-notification",
+      "quality-inspection",
+      "queue-add",
+      "queue-job",
+      "queue-process",
+      "queue-retry",
+      "rate-limit",
+      "rate-limiter",
+      "receive-purchase-order",
+      "receiving-cancel",
+      "receiving-confirm",
+      "receiving-create",
+      "receiving-inspect",
+      "receiving-reject",
+      "register-serial",
+      "release-stock",
+      "reorder-suggestions",
+      "report-custom",
+      "report-export-excel",
+      "report-export-pdf",
+      "report-inventory",
+      "report-inventory-accuracy",
+      "report-monthly",
+      "report-picking-performance",
+      "report-receiving",
+      "report-shipping",
+      "report-supplier-performance",
+      "report-turnover",
+      "report-valuation",
+      "report-weekly",
+      "reserve-stock",
+      "return-order",
+      "scan-barcode",
+      "schedule-task",
+      "scheduler-cleanup",
+      "scheduler-daily-tasks",
+      "scheduler-reports",
+      "scheduler-sync",
+      "search-locations",
+      "search-orders",
+      "search-products",
+      "send-email",
+      "send-push",
+      "send-sms",
+      "send-whatsapp",
+      "shipping-cancel",
+      "shipping-label",
+      "shipping-pod",
+      "shipping-rate",
+      "shipping-track-webhook",
+      "simulation-test",
+      "stripe-webhook",
+      "sync-external-api",
+      "sync-inventory",
+      "track-shipment",
+      "upload-file",
+      "upload-multiple",
+      "validate-data",
+      "validate-ean",
+      "warehouse-metrics",
+      "wave-cancel",
+      "wave-merge",
+      "wave-split",
+      "webhook-handler",
+      "webhook-receiver"
+    ],
+    "publicadas": [
+      {
+        "atualizada_em": "2026-12-13T05:23Z",
+        "slug": "abc-analysis",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 19
+      },
+      {
+        "atualizada_em": "2026-12-13T05:23Z",
+        "slug": "adjust-inventory",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-12T22:26Z",
+        "slug": "admin-convidar-usuario",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 2
+      },
+      {
+        "atualizada_em": "2026-12-13T07:09Z",
+        "slug": "ai-assistant",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 20
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "ai-classification",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "ai-embedding",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "ai-sentiment",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "ai-summarize",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "ai-translate",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-10T22:11Z",
+        "slug": "alert-expiration",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 23
+      },
+      {
+        "atualizada_em": "2026-12-07T03:57Z",
+        "slug": "alert-pending-orders",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "alert-productivity",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 16
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "alert-quality",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 16
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "alert-sla-breach",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 16
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "alert-stock-low",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-07T02:39Z",
+        "slug": "alerta-divergencia-fornecedor",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 20
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "analytics",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 19
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "audit-log",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-10T14:17Z",
+        "slug": "auth-session-list",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-10T14:17Z",
+        "slug": "auth-session-revoke",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "backend-health",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 18
+      },
+      {
+        "atualizada_em": "2026-12-07T04:20Z",
+        "slug": "backup-database",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 7
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "boleto-generate",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "broadcast-event",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "cache",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "calculate-kpis",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 21
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "calculate-shipping",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "cancel-order",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "carrier-book",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 16
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "carrier-cancel",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 16
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "carrier-label",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "carrier-quote",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "carrier-quote-correios",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "carrier-quote-jadlog",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "carrier-rates-cache",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 16
+      },
+      {
+        "atualizada_em": "2026-12-10T02:11Z",
+        "slug": "carrier-track",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 19
+      },
+      {
+        "atualizada_em": "2026-12-11T13:19Z",
+        "slug": "carrier-webhooks",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 16
+      },
+      {
+        "atualizada_em": "2026-12-11T01:41Z",
+        "slug": "check-reorder",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 19
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "cleanup-old-data",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "cleanup-sessions",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "complete-job",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "create-customer",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "create-lot",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "create-payment-intent",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "create-purchase-order",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "create-sales-order",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "cycle-count",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-07T02:39Z",
+        "slug": "dashboard-stats",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 20
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "db-alert-monitor",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 16
+      },
+      {
+        "atualizada_em": "2026-12-14T01:57Z",
+        "slug": "eventos-despachante",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 1
+      },
+      {
+        "atualizada_em": "2026-12-14T01:57Z",
+        "slug": "eventos-inbox",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 1
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "export-data",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 19
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "generate-pick-list",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:23Z",
+        "slug": "gerar-desafios-diarios",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 20
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "get-permissions",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 16
+      },
+      {
+        "atualizada_em": "2026-12-13T03:58Z",
+        "slug": "grant-xp",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 2
+      },
+      {
+        "atualizada_em": "2026-12-13T05:23Z",
+        "slug": "health",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 17
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "health-check",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 24
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "integration-amazon",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 22
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "integration-ifood",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 21
+      },
+      {
+        "atualizada_em": "2026-12-12T19:47Z",
+        "slug": "integration-mercado-livre",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 21
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "integration-rappi",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 21
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "integration-sap",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 20
+      },
+      {
+        "atualizada_em": "2026-12-12T19:47Z",
+        "slug": "integration-totvs",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 20
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "inventory-reserve",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-11T01:00Z",
+        "slug": "lot-tracking",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 4
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "nfe-import",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 19
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "notifications",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "notify-user",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "packing-start",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-07T04:20Z",
+        "slug": "picking-assign",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-11T01:00Z",
+        "slug": "picking-confirm",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-07T04:01Z",
+        "slug": "picking-optimize",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T07:09Z",
+        "slug": "previsao-demanda",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 21
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "print-label",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-07T02:31Z",
+        "slug": "produtos-sync",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 24
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "receiving-putaway",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 6
+      },
+      {
+        "atualizada_em": "2026-12-09T18:42Z",
+        "slug": "relatorios-agendados-enviar",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 6
+      },
+      {
+        "atualizada_em": "2026-12-10T23:02Z",
+        "slug": "reorder-check",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 28
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "report-daily",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 3
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "reports",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-10T23:02Z",
+        "slug": "safety-stock",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 20
+      },
+      {
+        "atualizada_em": "2026-12-13T07:09Z",
+        "slug": "scanner-ocr",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 22
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "send-email-alert",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 21
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "shipping-manifest",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-12T21:56Z",
+        "slug": "stock-alert",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 26
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "stock-movement",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "transfer-stock",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "upload-image",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-12T22:26Z",
+        "slug": "wave-optimize",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 2
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "wave-planning",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "wave-release",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 5
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "webauthn-auth-options",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 19
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "webauthn-auth-verify",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 19
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "webauthn-register-options",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 19
+      },
+      {
+        "atualizada_em": "2026-12-13T05:24Z",
+        "slug": "webauthn-register-verify",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 19
+      }
+    ],
+    "publicadas_sem_codigo_no_repo": []
+  },
+  "fonte": "scripts/inventario/banco.sql + GET /functions + .from() em src/ e supabase/functions/ (scripts/inventario/gerar-banco.mjs)",
+  "format_version": 1,
+  "funcoes": [
+    "aceitar_contagem_ciclica",
+    "adicionar_xp",
+    "ajustar_saldo_posicao",
+    "aplicar_ajuste_estoque",
+    "aplicar_aprovacao_movimentacao",
+    "attach_user_to_default_tenant",
+    "audit_sensitive_row_change",
+    "cancelar_onda_separacao",
+    "cancelar_tarefa_picking",
+    "check_db_alert_thresholds",
+    "check_login_lockout",
+    "collect_challenge_reward",
+    "concluir_tarefa_picking",
+    "concluir_triagem",
+    "confirmar_armazenamento",
+    "current_tenant_id",
+    "custom_access_token_hook",
+    "dashboard_agregados",
+    "default_tenant_id",
+    "definir_papel_usuario",
+    "definir_status_usuario",
+    "descontar_pontos",
+    "editar_usuario",
+    "effective_tenant_id",
+    "evento_inbox_ao_receber",
+    "eventos_finalizar",
+    "eventos_publicar",
+    "eventos_receber",
+    "eventos_reenfileirar",
+    "eventos_reenviar_janela",
+    "eventos_reprocessar_entrada",
+    "eventos_reservar_lote",
+    "fechar_execute_anon_funcao_nova",
+    "fn_romaneio_item_lote_exclusivo",
+    "get_automacoes_saude",
+    "get_backend_health",
+    "get_current_user_permissions",
+    "get_dashboard_metrics",
+    "get_min_stock_threshold",
+    "get_multi_warehouse_dashboard",
+    "get_reorder_point",
+    "get_user_role",
+    "gin_extract_query_trgm",
+    "gin_extract_value_trgm",
+    "gin_trgm_consistent",
+    "gin_trgm_triconsistent",
+    "gtrgm_compress",
+    "gtrgm_consistent",
+    "gtrgm_decompress",
+    "gtrgm_distance",
+    "gtrgm_in",
+    "gtrgm_options",
+    "gtrgm_out",
+    "gtrgm_penalty",
+    "gtrgm_picksplit",
+    "gtrgm_same",
+    "gtrgm_union",
+    "handle_new_user",
+    "has_role",
+    "has_role_v2",
+    "import_nfe",
+    "increment_filter_usage",
+    "increment_version",
+    "incrementar_metrica_dashboard",
+    "iniciar_onda_separacao",
+    "iniciar_tarefa_picking",
+    "inspecionar_recebimento",
+    "is_tenant_admin",
+    "is_tenant_member",
+    "log_audit_event",
+    "log_posicao_status_change",
+    "lote_previsto_de_compra_emitida",
+    "marcar_lote_inspecao_rejeitada",
+    "mfa_backup_codigo_consumir",
+    "mfa_backup_codigos_gravar",
+    "mfa_codigos_backup_contar",
+    "move_stock",
+    "mover_status_devolucao",
+    "posicao_retorno_devolucao",
+    "processar_evento_recebido",
+    "publicar_triagem_ok",
+    "pular_item_picking",
+    "record_failed_login",
+    "refresh_dashboard_materialized_views",
+    "registrar_checkin_diario",
+    "registrar_devolucao",
+    "registrar_movimentacao_produto",
+    "registrar_versao_entidade",
+    "repescar_triagem",
+    "reprocessar_evento_recebido",
+    "reset_login_attempts",
+    "resetar_operacoes_wms",
+    "restore_entity_version",
+    "revogar_sessoes_usuario",
+    "sessoes_do_usuario",
+    "set_limit",
+    "set_system_settings_updated_at",
+    "show_limit",
+    "show_trgm",
+    "similarity",
+    "similarity_dist",
+    "similarity_op",
+    "sincronizar_onda_separacao",
+    "strict_word_similarity",
+    "strict_word_similarity_commutator_op",
+    "strict_word_similarity_dist_commutator_op",
+    "strict_word_similarity_dist_op",
+    "strict_word_similarity_op",
+    "sync_member_role_to_user_roles",
+    "sync_posicao_status_por_saldo",
+    "tg_estoque_posicao_fill_tenant",
+    "tg_rastreamento_fill_tenant",
+    "tg_user_roles_auditoria",
+    "tg_user_roles_exige_admin",
+    "tocar_feature_flag",
+    "touch_pagamentos_updated_at",
+    "transferir_estoque",
+    "triagem_evento_ok",
+    "trigger_atualizar_conquistas",
+    "trigger_atualizar_desafios",
+    "trigger_notificacao_recebimento",
+    "trigger_xp_tarefa_completa",
+    "trigger_xp_triagem_completa",
+    "unaccent",
+    "unaccent",
+    "unaccent_init",
+    "unaccent_lexize",
+    "update_gamificacao_updated_at",
+    "update_updated_at_column",
+    "user_warehouse_id",
+    "valida_lotes_romaneio_ativacao",
+    "word_similarity",
+    "word_similarity_commutator_op",
+    "word_similarity_dist_commutator_op",
+    "word_similarity_dist_op",
+    "word_similarity_op"
+  ],
+  "funcoes_definer_sem_guarda": [
+    {
+      "anon": true,
+      "args": "",
+      "authenticated": true,
+      "chamada_por": [
+        "check_db_alert_thresholds (definer)",
+        "effective_tenant_id (definer)",
+        "handle_new_user (definer)",
+        "registrar_versao_entidade (definer)"
+      ],
+      "nome": "default_tenant_id",
+      "service_role": true
+    },
+    {
+      "anon": true,
+      "args": "_tenant_id uuid, _user_id uuid",
+      "authenticated": true,
+      "chamada_por": [],
+      "nome": "is_tenant_admin",
+      "service_role": true
+    },
+    {
+      "anon": true,
+      "args": "_tenant_id uuid, _user_id uuid",
+      "authenticated": true,
+      "chamada_por": [
+        "move_stock (definer)",
+        "transferir_estoque (definer)"
+      ],
+      "nome": "is_tenant_member",
+      "service_role": true
+    }
+  ],
+  "funcoes_executaveis_anon": [
+    "current_tenant_id",
+    "default_tenant_id",
+    "effective_tenant_id",
+    "is_tenant_admin",
+    "is_tenant_member"
+  ],
+  "funcoes_security_definer_sem_search_path": [],
+  "ledger": [
+    {
+      "name": "baseline_public",
+      "version": "00000000000000"
+    },
+    {
+      "name": "be18c84e-38e4-4274-bec8-f15d12e7fefe",
+      "version": "20251216141003"
+    },
+    {
+      "name": "afc93161-7ab4-4423-a7d8-ec95b41272e9",
+      "version": "20251216141010"
+    },
+    {
+      "name": "52c599ec-7e02-4b42-9164-1542337d24f0",
+      "version": "20251216155903"
+    },
+    {
+      "name": "32595229-5a1f-47ac-b397-6f6efefc149e",
+      "version": "20251216160741"
+    },
+    {
+      "name": "95eefea7-eb4a-44b6-bb2d-4cba5d09e1bb",
+      "version": "20251216161138"
+    },
+    {
+      "name": "fa29eba2-ada4-4094-bacd-834357f7de93",
+      "version": "20251216161833"
+    },
+    {
+      "name": "9c79ef99-3503-4fdf-ad96-34eba3110e3a",
+      "version": "20251216162229"
+    },
+    {
+      "name": "42f9a4a2-757b-4174-91ae-38b11ef4a658",
+      "version": "20251216164246"
+    },
+    {
+      "name": "640f1b8d-95e3-4d8b-8714-04cc69867b4b",
+      "version": "20251220110629"
+    },
+    {
+      "name": "981c4c2f-f461-411f-8dac-32098966b562",
+      "version": "20251220111527"
+    },
+    {
+      "name": "f5175ffd-0e6b-497b-97cf-57b47936fe3c",
+      "version": "20251220112337"
+    },
+    {
+      "name": "create_recebimentos_table",
+      "version": "20251220114459"
+    },
+    {
+      "name": "create_triagens_table",
+      "version": "20251220114813"
+    },
+    {
+      "name": "create_trocas_devolucoes",
+      "version": "20251220120926"
+    },
+    {
+      "name": "83b33197-59d7-427f-9e7d-3f733c4b4e88",
+      "version": "20251220123220"
+    },
+    {
+      "name": "db6fc727-11ce-4564-950a-f265c5c097e0",
+      "version": "20251220131534"
+    },
+    {
+      "name": "519dad07-0fa6-4fae-a817-4733b51ee14b",
+      "version": "20251220131737"
+    },
+    {
+      "name": "e118b4c9-e942-4d36-bb8b-907e694c3667",
+      "version": "20251220133014"
+    },
+    {
+      "name": "a981702d-8541-4938-aa5b-3cfbb0774992",
+      "version": "20251220143942"
+    },
+    {
+      "name": "create_audit_log_table",
+      "version": "20251230000001"
+    },
+    {
+      "name": "create_feature_flags_table",
+      "version": "20251230000002"
+    },
+    {
+      "name": "create_saved_filters_table",
+      "version": "20251231000001"
+    },
+    {
+      "name": "create_entity_versions_table",
+      "version": "20251231000002"
+    },
+    {
+      "name": "61fac196-4d1d-4b54-9db4-68ba0a722a42",
+      "version": "20251231124632"
+    },
+    {
+      "name": "8be970af-f96c-4f78-89b4-8749a55de59a",
+      "version": "20251231130323"
+    },
+    {
+      "name": "d6a36859-ee10-4f12-9245-999848b4026d",
+      "version": "20251231131107"
+    },
+    {
+      "name": "5a31fa3a-e3e6-4850-93e6-d3b6b82c5d12",
+      "version": "20251231131407"
+    },
+    {
+      "name": "57fe7e7b-3b22-48bd-bcef-c33181bf960e",
+      "version": "20251231132442"
+    },
+    {
+      "name": "3cea05b9-d9f1-4337-b037-1efaff67cdf8",
+      "version": "20251231133108"
+    },
+    {
+      "name": "80980d25-8670-417e-8c43-8d94bc529b2e",
+      "version": "20260315142013"
+    },
+    {
+      "name": "04742597-2888-4264-9c0f-07418253cc0a",
+      "version": "20260315150034"
+    },
+    {
+      "name": "5575178e-04b4-45fe-a25c-7f5b3ca49077",
+      "version": "20260315152726"
+    },
+    {
+      "name": "5a134b63-cca2-4ec7-a3e1-e1f66bbb6ff4",
+      "version": "20260315220450"
+    },
+    {
+      "name": "fb3f390b-68b7-4dcf-a6e6-0dd0036bbe60",
+      "version": "20260317184851"
+    },
+    {
+      "name": "922d6054-37f3-476c-b141-40fe9b09645c",
+      "version": "20260317202521"
+    },
+    {
+      "name": "32955c5d-6166-4281-a6a5-5de4e421d7ce",
+      "version": "20260317214736"
+    },
+    {
+      "name": "eba763e3-4ed6-47d3-a81e-978955f1bbee",
+      "version": "20260317222315"
+    },
+    {
+      "name": "2deb04fd-97c5-43ca-8528-ada5034faa67",
+      "version": "20260317222353"
+    },
+    {
+      "name": "4e442954-b2bb-4e1f-b8a4-89c405c41caf",
+      "version": "20260317222408"
+    },
+    {
+      "name": "f93a02ea-2ffa-42de-8998-904fb4cee86e",
+      "version": "20260317222422"
+    },
+    {
+      "name": "5882d6e9-6e70-41d8-9a33-7cb2f7ced73c",
+      "version": "20260317222825"
+    },
+    {
+      "name": "2b997bf8-1edb-400c-b958-6ccb2be15c7b",
+      "version": "20260317223100"
+    },
+    {
+      "name": "ac2332bc-ab5d-4b8c-a333-61865244f08c",
+      "version": "20260317223432"
+    },
+    {
+      "name": "03b7dedd-9336-4ce5-9c4f-7fd456822457",
+      "version": "20260317223746"
+    },
+    {
+      "name": "5c2deaa6-28a9-4c42-b5ea-7acc9bba739c",
+      "version": "20260317224322"
+    },
+    {
+      "name": "5ac10ea6-f95c-4d81-ba99-b8698309e3d6",
+      "version": "20260317225622"
+    },
+    {
+      "name": "019ca5cb-86b8-4c75-9531-290b955c4c3d",
+      "version": "20260323120938"
+    },
+    {
+      "name": "066ea6a3-4e9b-48cc-8b7f-ff776d0050c0",
+      "version": "20260404152649"
+    },
+    {
+      "name": "2b6cdcc4-d965-4c4d-8f23-9396231ddadb",
+      "version": "20260404154739"
+    },
+    {
+      "name": "90b0de67-5953-4348-83ef-f43b89cd5110",
+      "version": "20260404154748"
+    },
+    {
+      "name": "b3c30eff-510b-4f05-91dc-cb37d503d4eb",
+      "version": "20260404155145"
+    },
+    {
+      "name": "58dc4d10-0fa0-4f63-b599-58ed3026facf",
+      "version": "20260404160244"
+    },
+    {
+      "name": "aeeb7832-7e91-45c4-9c52-36786ee9b906",
+      "version": "20260404160346"
+    },
+    {
+      "name": "5364d028-26a8-4118-b008-b70954208e98",
+      "version": "20260404160612"
+    },
+    {
+      "name": "93df655e-2434-4cfb-9275-ed7a3d587d2a",
+      "version": "20260404160621"
+    },
+    {
+      "name": "0d70a088-6977-4f0e-aa27-f09a6dfa3dd3",
+      "version": "20260404160700"
+    },
+    {
+      "name": "41a9f3c2-438f-453d-8a57-1a9bc2e0f9b4",
+      "version": "20260404160737"
+    },
+    {
+      "name": "0e015f41-b30c-46ee-abbd-31b8636303d1",
+      "version": "20260404160815"
+    },
+    {
+      "name": "95e75722-21d6-45e5-8c81-c795d0514125",
+      "version": "20260404160950"
+    },
+    {
+      "name": "eefc2a75-1b2a-446c-90a1-dee10e84c4e8",
+      "version": "20260404161033"
+    },
+    {
+      "name": "73440046-873d-4585-afdb-f9e553a2c5f3",
+      "version": "20260404161204"
+    },
+    {
+      "name": "a4688b8f-ecd0-43c7-b26e-7a72e1f3394e",
+      "version": "20260405111312"
+    },
+    {
+      "name": "b9deae89-3bcf-46ef-84ae-348e1b6088ac",
+      "version": "20260405111355"
+    },
+    {
+      "name": "5adb35be-a9b3-4d6b-8115-26f2d93925e4",
+      "version": "20260405113017"
+    },
+    {
+      "name": null,
+      "version": "20260512154025"
+    },
+    {
+      "name": "f6e87c7d-35b1-41d9-9cee-b45e216c3279",
+      "version": "20260512154028"
+    },
+    {
+      "name": null,
+      "version": "20260512154359"
+    },
+    {
+      "name": "e6a926c0-7cb0-4327-8272-cbbcb8030f78",
+      "version": "20260512154401"
+    },
+    {
+      "name": null,
+      "version": "20260512162850"
+    },
+    {
+      "name": "259744d5-019f-4d46-a661-f617be7355d2",
+      "version": "20260512162853"
+    },
+    {
+      "name": null,
+      "version": "20260512174931"
+    },
+    {
+      "name": "e668fb50-a788-4a81-8f37-6c071e42fb6e",
+      "version": "20260512174934"
+    },
+    {
+      "name": null,
+      "version": "20260512175154"
+    },
+    {
+      "name": "0b1e5e11-0681-4fd3-b23d-e93c9d248dd6",
+      "version": "20260512175156"
+    },
+    {
+      "name": null,
+      "version": "20260512175223"
+    },
+    {
+      "name": "da3abfa7-9242-450f-b0e6-007c4d9ee375",
+      "version": "20260512175225"
+    },
+    {
+      "name": null,
+      "version": "20260512180114"
+    },
+    {
+      "name": "3205b2c7-9a11-48f3-b9b2-e5ed6a3ae7b9",
+      "version": "20260512180116"
+    },
+    {
+      "name": null,
+      "version": "20260512184348"
+    },
+    {
+      "name": "7521ec5d-dede-4abe-af59-a1a559379106",
+      "version": "20260512184350"
+    },
+    {
+      "name": null,
+      "version": "20260512184406"
+    },
+    {
+      "name": "2787b9aa-8cc5-49a3-86b3-f20b007b4b95",
+      "version": "20260512184408"
+    },
+    {
+      "name": null,
+      "version": "20260512191301"
+    },
+    {
+      "name": "f45b7ac0-59d1-4047-861a-9908726062f2",
+      "version": "20260512191304"
+    },
+    {
+      "name": null,
+      "version": "20260512191835"
+    },
+    {
+      "name": "f5adf735-91d3-42eb-ad33-5df7971ca664",
+      "version": "20260512191837"
+    },
+    {
+      "name": null,
+      "version": "20260512193748"
+    },
+    {
+      "name": "e5fcb1fd-f193-4ba6-a6d6-781e544b9a92",
+      "version": "20260512193751"
+    },
+    {
+      "name": null,
+      "version": "20260512213300"
+    },
+    {
+      "name": "322cd0fe-5712-4da3-96a3-6a0d598b883b",
+      "version": "20260512213303"
+    },
+    {
+      "name": null,
+      "version": "20260513140131"
+    },
+    {
+      "name": "415e8ffb-e33e-407b-a9ee-996af6aee255",
+      "version": "20260513140135"
+    },
+    {
+      "name": null,
+      "version": "20260513191532"
+    },
+    {
+      "name": "43ec03c9-2c3b-43e8-baa2-25506b598d75",
+      "version": "20260513191534"
+    },
+    {
+      "name": null,
+      "version": "20260513191847"
+    },
+    {
+      "name": "cf991444-9a15-4486-94cd-3d43a5f8c14d",
+      "version": "20260513191848"
+    },
+    {
+      "name": null,
+      "version": "20260513191946"
+    },
+    {
+      "name": "b8986fae-d0ff-4b3e-802f-56f6df6f1f6b",
+      "version": "20260513191947"
+    },
+    {
+      "name": null,
+      "version": "20260515143029"
+    },
+    {
+      "name": "945240eb-ed05-4e45-bd28-3b136fe97649",
+      "version": "20260515143030"
+    },
+    {
+      "name": null,
+      "version": "20260515144648"
+    },
+    {
+      "name": "78c67800-4aac-4ed3-b0c7-50a01e9ee3b6",
+      "version": "20260515144649"
+    },
+    {
+      "name": null,
+      "version": "20260516140929"
+    },
+    {
+      "name": "06010ed1-5d32-4d8d-9c17-6c2c9a3a68b6",
+      "version": "20260516140930"
+    },
+    {
+      "name": null,
+      "version": "20260516141405"
+    },
+    {
+      "name": "c4b86d53-6670-4edd-87b9-8b6f9750c1fe",
+      "version": "20260516141406"
+    },
+    {
+      "name": null,
+      "version": "20260517130723"
+    },
+    {
+      "name": "ce0a1234-45a0-40c5-90a4-d9b4318a68fc",
+      "version": "20260517130725"
+    },
+    {
+      "name": null,
+      "version": "20260519161330"
+    },
+    {
+      "name": "5e98c9d7-a46b-4cbc-810a-515bd8ac62e4",
+      "version": "20260519161332"
+    },
+    {
+      "name": null,
+      "version": "20260519173949"
+    },
+    {
+      "name": "11901ebe-750d-49ab-acd9-a0f944dc31ac",
+      "version": "20260519173951"
+    },
+    {
+      "name": null,
+      "version": "20260519174113"
+    },
+    {
+      "name": "d6f7e171-f96f-44ba-aa92-5e663db37eb5",
+      "version": "20260519174114"
+    },
+    {
+      "name": null,
+      "version": "20260519174136"
+    },
+    {
+      "name": "131fa22a-461d-4e85-9815-b44fda8638e3",
+      "version": "20260519174137"
+    },
+    {
+      "name": null,
+      "version": "20260519174224"
+    },
+    {
+      "name": "c28d71d5-708f-42b1-9300-97ef1ecdd54c",
+      "version": "20260519174225"
+    },
+    {
+      "name": null,
+      "version": "20260519174246"
+    },
+    {
+      "name": "f82a4d3a-42ce-4f4f-966b-034df2664e90",
+      "version": "20260519174247"
+    },
+    {
+      "name": null,
+      "version": "20260519174314"
+    },
+    {
+      "name": "f285d96c-116e-4423-86f2-06005b023329",
+      "version": "20260519174315"
+    },
+    {
+      "name": "create_cadastros_tables",
+      "version": "20260520120000"
+    },
+    {
+      "name": null,
+      "version": "20260521103247"
+    },
+    {
+      "name": "ac506458-f9b6-4a80-b501-91b5d21a6c4c",
+      "version": "20260521103249"
+    },
+    {
+      "name": null,
+      "version": "20260522135905"
+    },
+    {
+      "name": "d6535911-4dd9-4eed-9112-efc0ed8e5940",
+      "version": "20260522135907"
+    },
+    {
+      "name": null,
+      "version": "20260522141940"
+    },
+    {
+      "name": "17dd4f70-30b6-4ecb-a540-81c4ca564a44",
+      "version": "20260522141942"
+    },
+    {
+      "name": null,
+      "version": "20260522150303"
+    },
+    {
+      "name": "c91848b9-ad97-4820-ad38-dfdd040be84a",
+      "version": "20260522150305"
+    },
+    {
+      "name": null,
+      "version": "20260522151809"
+    },
+    {
+      "name": "fa914833-cc0e-404b-988f-73094af06cf3",
+      "version": "20260522151811"
+    },
+    {
+      "name": null,
+      "version": "20260531123939"
+    },
+    {
+      "name": "6a67e103-f200-4e50-a035-02cf2546e07c",
+      "version": "20260531123940"
+    },
+    {
+      "name": null,
+      "version": "20260531125119"
+    },
+    {
+      "name": "59015d9b-23c6-463b-a314-f807c5b7602c",
+      "version": "20260531125120"
+    },
+    {
+      "name": null,
+      "version": "20260619145955"
+    },
+    {
+      "name": "5d74c594-96c1-4e81-848b-52808469f596",
+      "version": "20260619145956"
+    },
+    {
+      "name": null,
+      "version": "20260619150427"
+    },
+    {
+      "name": "bd079333-b6ad-46bc-90a1-a8292d5abecb",
+      "version": "20260619150429"
+    },
+    {
+      "name": null,
+      "version": "20260619150506"
+    },
+    {
+      "name": "cbb22a07-a6a7-43c3-8886-21b56a6ad915",
+      "version": "20260619150507"
+    },
+    {
+      "name": null,
+      "version": "20260619150657"
+    },
+    {
+      "name": "fa74c9a2-c344-4ee0-b464-05056e6f49c0",
+      "version": "20260619150658"
+    },
+    {
+      "name": null,
+      "version": "20260619150919"
+    },
+    {
+      "name": "322af6f6-8d6b-46f0-b213-fe999435edc1",
+      "version": "20260619150921"
+    },
+    {
+      "name": null,
+      "version": "20260619151320"
+    },
+    {
+      "name": "3c8f5a19-45f9-4e3c-86f0-793d9d4c052e",
+      "version": "20260619151321"
+    },
+    {
+      "name": null,
+      "version": "20260619151449"
+    },
+    {
+      "name": "bcf6e38e-31ce-4e4c-83e4-e4fe783a80ef",
+      "version": "20260619151450"
+    },
+    {
+      "name": null,
+      "version": "20260619151559"
+    },
+    {
+      "name": "0ea37dcb-f583-4127-b038-94f7b27b3ba7",
+      "version": "20260619151600"
+    },
+    {
+      "name": null,
+      "version": "20260619151637"
+    },
+    {
+      "name": "16c56f29-0f9d-46ca-8897-dbbb2a087fc2",
+      "version": "20260619151639"
+    },
+    {
+      "name": null,
+      "version": "20260619152033"
+    },
+    {
+      "name": "0550e51e-8155-46a7-a362-b07422016f27",
+      "version": "20260619152035"
+    },
+    {
+      "name": null,
+      "version": "20260619152231"
+    },
+    {
+      "name": "4fd2a7f7-c390-4ec6-a225-19c25c2c4dc2",
+      "version": "20260619152232"
+    },
+    {
+      "name": null,
+      "version": "20260619152500"
+    },
+    {
+      "name": "70584e7e-872a-4130-af8a-c174642ab11a",
+      "version": "20260619152502"
+    },
+    {
+      "name": null,
+      "version": "20260619153601"
+    },
+    {
+      "name": "2ef12eef-3253-40dd-adaa-f52b5a194d38",
+      "version": "20260619153602"
+    },
+    {
+      "name": null,
+      "version": "20260619183228"
+    },
+    {
+      "name": "f9687bf2-124a-4e6c-b216-4c8b5bf9eef2",
+      "version": "20260619183230"
+    },
+    {
+      "name": null,
+      "version": "20260619183457"
+    },
+    {
+      "name": "a8f96720-766a-415e-92aa-fcc75e932fad",
+      "version": "20260619183459"
+    },
+    {
+      "name": null,
+      "version": "20260619201507"
+    },
+    {
+      "name": "d5557536-26d7-4286-828b-8e84c1ec773d",
+      "version": "20260619201509"
+    },
+    {
+      "name": "18c4c09b-cff2-4e08-9ad2-1305266cddc8",
+      "version": "20260712221346"
+    },
+    {
+      "name": "20260712221346_18c4c09b-cff2-4e08-9ad2-1305266cddc8",
+      "version": "20260712221349"
+    },
+    {
+      "name": "7a435ddf-56fc-4028-9278-b25ae89c61b7",
+      "version": "20260712221606"
+    },
+    {
+      "name": "20260712221606_7a435ddf-56fc-4028-9278-b25ae89c61b7",
+      "version": "20260712221607"
+    },
+    {
+      "name": "1c79c221-9294-4335-8f50-b4681a2570d2",
+      "version": "20260712221844"
+    },
+    {
+      "name": "20260712221844_1c79c221-9294-4335-8f50-b4681a2570d2",
+      "version": "20260712221845"
+    },
+    {
+      "name": "df467d81-33ae-40a6-8a68-bba66a0acf12",
+      "version": "20260712222109"
+    },
+    {
+      "name": "20260712222109_df467d81-33ae-40a6-8a68-bba66a0acf12",
+      "version": "20260712222111"
+    },
+    {
+      "name": "18df344b-aaa0-428d-a1fc-e08349f41f48",
+      "version": "20260712222326"
+    },
+    {
+      "name": "20260712222326_18df344b-aaa0-428d-a1fc-e08349f41f48",
+      "version": "20260712222330"
+    },
+    {
+      "name": "834d08bb-8703-422d-aeaf-ae5c6bd443c4",
+      "version": "20260712222551"
+    },
+    {
+      "name": "20260712222551_834d08bb-8703-422d-aeaf-ae5c6bd443c4",
+      "version": "20260712222552"
+    },
+    {
+      "name": "625661f5-6323-4a17-936b-8ac9a64ddb27",
+      "version": "20260712222818"
+    },
+    {
+      "name": "20260712222818_625661f5-6323-4a17-936b-8ac9a64ddb27",
+      "version": "20260712222822"
+    },
+    {
+      "name": "4a76e5e0-3a25-43d6-8283-b700a8a659a5",
+      "version": "20260712223703"
+    },
+    {
+      "name": "20260712223703_4a76e5e0-3a25-43d6-8283-b700a8a659a5",
+      "version": "20260712223706"
+    },
+    {
+      "name": "ca8dfdf7-578a-43e8-a1fa-80fe5aa0bb16",
+      "version": "20260712232041"
+    },
+    {
+      "name": "20260712232041_ca8dfdf7-578a-43e8-a1fa-80fe5aa0bb16",
+      "version": "20260712232046"
+    },
+    {
+      "name": "87a3f433-9ad6-44e5-94f5-723ed0c00a07",
+      "version": "20260712232217"
+    },
+    {
+      "name": "20260712232217_87a3f433-9ad6-44e5-94f5-723ed0c00a07",
+      "version": "20260712232219"
+    },
+    {
+      "name": "63eaf038-eefe-407c-b988-8a0bc0a5f8c6",
+      "version": "20260712232307"
+    },
+    {
+      "name": "20260712232307_63eaf038-eefe-407c-b988-8a0bc0a5f8c6",
+      "version": "20260712232314"
+    },
+    {
+      "name": "8728739b-7868-466a-9995-e6a3a88b1917",
+      "version": "20260712232442"
+    },
+    {
+      "name": "20260712232442_8728739b-7868-466a-9995-e6a3a88b1917",
+      "version": "20260712232444"
+    },
+    {
+      "name": "1ebdfcbc-00e4-4985-9d07-2623fca0aa82",
+      "version": "20260713102242"
+    },
+    {
+      "name": "20260713102242_1ebdfcbc-00e4-4985-9d07-2623fca0aa82",
+      "version": "20260713102243"
+    },
+    {
+      "name": "09833c38-e0d9-4435-8687-7df227b97c37",
+      "version": "20260713104838"
+    },
+    {
+      "name": "20260713104838_09833c38-e0d9-4435-8687-7df227b97c37",
+      "version": "20260713104839"
+    },
+    {
+      "name": "d20b30b3-1da0-4d49-8d8c-9f69eb8f2f9f",
+      "version": "20260713104923"
+    },
+    {
+      "name": "20260713104923_d20b30b3-1da0-4d49-8d8c-9f69eb8f2f9f",
+      "version": "20260713104925"
+    },
+    {
+      "name": "36c810d8-e085-40c0-b7ac-2439f814f664",
+      "version": "20260713105124"
+    },
+    {
+      "name": "20260713105124_36c810d8-e085-40c0-b7ac-2439f814f664",
+      "version": "20260713105127"
+    },
+    {
+      "name": "8576d8a3-2e45-418c-8b39-fa3c979db81c",
+      "version": "20260713105204"
+    },
+    {
+      "name": "20260713105204_8576d8a3-2e45-418c-8b39-fa3c979db81c",
+      "version": "20260713105206"
+    },
+    {
+      "name": "d9d31578-c39f-4e12-94dc-dfd638e13e55",
+      "version": "20260713105350"
+    },
+    {
+      "name": "20260713105350_d9d31578-c39f-4e12-94dc-dfd638e13e55",
+      "version": "20260713105352"
+    },
+    {
+      "name": "865dfc58-538d-4fb7-8566-837286eeeef8",
+      "version": "20260713105443"
+    },
+    {
+      "name": "20260713105443_865dfc58-538d-4fb7-8566-837286eeeef8",
+      "version": "20260713105445"
+    },
+    {
+      "name": "713da96b-72bf-412d-a27d-7c8beceb2f97",
+      "version": "20260713105554"
+    },
+    {
+      "name": "20260713105554_713da96b-72bf-412d-a27d-7c8beceb2f97",
+      "version": "20260713105557"
+    },
+    {
+      "name": "a8d08ecb-f6a5-4dbd-b127-e19accb90d2f",
+      "version": "20260713105700"
+    },
+    {
+      "name": "20260713105700_a8d08ecb-f6a5-4dbd-b127-e19accb90d2f",
+      "version": "20260713105702"
+    },
+    {
+      "name": "26be9f48-73b8-468f-8ce2-afe952a40ae5",
+      "version": "20260713105810"
+    },
+    {
+      "name": "20260713105810_26be9f48-73b8-468f-8ce2-afe952a40ae5",
+      "version": "20260713105812"
+    },
+    {
+      "name": "ebc44c79-e831-405f-a2c8-5f309e379057",
+      "version": "20260713122433"
+    },
+    {
+      "name": "20260713122433_ebc44c79-e831-405f-a2c8-5f309e379057",
+      "version": "20260713122435"
+    },
+    {
+      "name": "d237c146-04f9-4680-8f86-442fae1a02b3",
+      "version": "20260713122452"
+    },
+    {
+      "name": "20260713122452_d237c146-04f9-4680-8f86-442fae1a02b3",
+      "version": "20260713122453"
+    },
+    {
+      "name": "e57887ba-fe8a-4524-b11b-15731f1c1a47",
+      "version": "20260713124545"
+    },
+    {
+      "name": "20260713124545_e57887ba-fe8a-4524-b11b-15731f1c1a47",
+      "version": "20260713124547"
+    },
+    {
+      "name": "a6b3e6c5-6198-4344-be9b-27cfdd9170a6",
+      "version": "20260715150837"
+    },
+    {
+      "name": "20260715150837_a6b3e6c5-6198-4344-be9b-27cfdd9170a6",
+      "version": "20260715150838"
+    },
+    {
+      "name": "a42205e5-9fb6-427d-be59-c270912f0366",
+      "version": "20260715150859"
+    },
+    {
+      "name": "20260715150859_a42205e5-9fb6-427d-be59-c270912f0366",
+      "version": "20260715150901"
+    },
+    {
+      "name": "804d6330-54cb-4cd2-876b-d6eb2fa585c6",
+      "version": "20260715174652"
+    },
+    {
+      "name": "20260715174652_804d6330-54cb-4cd2-876b-d6eb2fa585c6",
+      "version": "20260715174655"
+    },
+    {
+      "name": "1610e522-0ec7-43d5-93ed-38c625a19cb0",
+      "version": "20260715174907"
+    },
+    {
+      "name": "20260715174907_1610e522-0ec7-43d5-93ed-38c625a19cb0",
+      "version": "20260715174909"
+    },
+    {
+      "name": "f05c7df1-16ec-4eb2-bede-01d6dd3fb627",
+      "version": "20260715174925"
+    },
+    {
+      "name": "20260715174925_f05c7df1-16ec-4eb2-bede-01d6dd3fb627",
+      "version": "20260715174928"
+    },
+    {
+      "name": "23bbed71-fd85-4ffb-a059-01ac6868420a",
+      "version": "20260715181401"
+    },
+    {
+      "name": "20260715181401_23bbed71-fd85-4ffb-a059-01ac6868420a",
+      "version": "20260715181404"
+    },
+    {
+      "name": "f5a04e04-21b9-449f-858b-d364e3162e33",
+      "version": "20260723151620"
+    },
+    {
+      "name": "20260723151620_f5a04e04-21b9-449f-858b-d364e3162e33",
+      "version": "20260723151623"
+    },
+    {
+      "name": "cbc1631c-2a8f-43fe-832b-18563a710c15",
+      "version": "20260723153520"
+    },
+    {
+      "name": "20260723153520_cbc1631c-2a8f-43fe-832b-18563a710c15",
+      "version": "20260723153521"
+    },
+    {
+      "name": "46412ce8-6c5c-4fd6-99a5-44c0e1e5b2e8",
+      "version": "20260723162825"
+    },
+    {
+      "name": "20260723162825_46412ce8-6c5c-4fd6-99a5-44c0e1e5b2e8",
+      "version": "20260723162827"
+    },
+    {
+      "name": "32dcb402-05e3-478d-b5e1-e89efa0baba5",
+      "version": "20260726161300"
+    },
+    {
+      "name": "20260726161300_32dcb402-05e3-478d-b5e1-e89efa0baba5",
+      "version": "20260726161303"
+    },
+    {
+      "name": "d9e2dad7-6254-4fc2-a1ec-3490475ef55d",
+      "version": "20260726161907"
+    },
+    {
+      "name": "20260726161907_d9e2dad7-6254-4fc2-a1ec-3490475ef55d",
+      "version": "20260726161908"
+    },
+    {
+      "name": "906555fff2864c878a2c604d14ac6c69",
+      "version": "20261120185000"
+    },
+    {
+      "name": "EST01_stock-alert-backbone",
+      "version": "20261121090000"
+    },
+    {
+      "name": "EST01_reorder-check-cron",
+      "version": "20261121110000"
+    },
+    {
+      "name": null,
+      "version": "20261121120000"
+    },
+    {
+      "name": null,
+      "version": "20261121130000"
+    },
+    {
+      "name": null,
+      "version": "20261121161500"
+    },
+    {
+      "name": null,
+      "version": "20261121170237"
+    },
+    {
+      "name": "20261121201000_QUAL01_carrier_track_shipments",
+      "version": "20261121201000"
+    },
+    {
+      "name": "SEC rls policies EST01",
+      "version": "20261121210700"
+    },
+    {
+      "name": "WMS38_multi_filial_dashboard",
+      "version": "20261122100000"
+    },
+    {
+      "name": "WMS9_fix_tenant_trigger_e_backfill",
+      "version": "20261122132000"
+    },
+    {
+      "name": "WMS9_fase2_tenant_isolation",
+      "version": "20261122134000"
+    },
+    {
+      "name": "WMS9_fase3_rbac_por_tenant",
+      "version": "20261122141000"
+    },
+    {
+      "name": "WMS9_fase3b_isola_user_roles",
+      "version": "20261122150000"
+    },
+    {
+      "name": "WMS9_restaura_trigger_handle_new_user",
+      "version": "20261122220000"
+    },
+    {
+      "name": "system_settings",
+      "version": "20261123080000"
+    },
+    {
+      "name": "picking_rpc",
+      "version": "20261123100000"
+    },
+    {
+      "name": "revoke_anon_execute",
+      "version": "20261124120000"
+    },
+    {
+      "name": "mv_revoke_anon",
+      "version": "20261124130000"
+    },
+    {
+      "name": "guarda_xp_pontos",
+      "version": "20261125120000"
+    },
+    {
+      "name": "SEC_edges-cron-com-credencial",
+      "version": "20261126090000"
+    },
+    {
+      "name": "SEC_cron-header-x-cron-secret",
+      "version": "20261126120000"
+    },
+    {
+      "name": "CAT_produtos-sync",
+      "version": "20261126130000"
+    },
+    {
+      "name": "SEC_login_rpc_service_role",
+      "version": "20261126140000"
+    },
+    {
+      "name": "indices_fk",
+      "version": "20261126150000"
+    },
+    {
+      "name": "dedup_indices",
+      "version": "20261126160000"
+    },
+    {
+      "name": "privilegios_finais",
+      "version": "20261126170000"
+    },
+    {
+      "name": "anon_sem_escrita",
+      "version": "20261126180000"
+    },
+    {
+      "name": "cron_timeout_pgnet",
+      "version": "20261126190000"
+    },
+    {
+      "name": "obs_refresh_mv_dashboard_cron",
+      "version": "20261126194000"
+    },
+    {
+      "name": "AUT_reorder_status_grant",
+      "version": "20261126201000"
+    },
+    {
+      "name": "aut_saude_crons",
+      "version": "20261126220000"
+    },
+    {
+      "name": "tenant_not_null",
+      "version": "20261127090000"
+    },
+    {
+      "name": "entity_versions",
+      "version": "20261127200000"
+    },
+    {
+      "name": "entity_versions_indice_fk",
+      "version": "20261127210000"
+    },
+    {
+      "name": "policies_so_authenticated",
+      "version": "20261127230000"
+    },
+    {
+      "name": "estoque_posicao_chave_upsert",
+      "version": "20261128100000"
+    },
+    {
+      "name": "move_stock_chave_upsert",
+      "version": "20261128230000"
+    },
+    {
+      "name": "move_stock_cast_enum",
+      "version": "20261129000000"
+    },
+    {
+      "name": "sec_anon_todas_funcoes",
+      "version": "20261129100000"
+    },
+    {
+      "name": "sec_anon_preserva_authenticated",
+      "version": "20261129150000"
+    },
+    {
+      "name": "feature_flags",
+      "version": "20261130090000"
+    },
+    {
+      "name": "sec_anon_autoprotecao_funcoes",
+      "version": "20261130095000"
+    },
+    {
+      "name": "feature_flags_indice_fk",
+      "version": "20261130096000"
+    },
+    {
+      "name": "produtos_sync_estado_leitura",
+      "version": "20261130100000"
+    },
+    {
+      "name": "inventario_config",
+      "version": "20261130110000"
+    },
+    {
+      "name": "alertas_config",
+      "version": "20261130120000"
+    },
+    {
+      "name": "setor_conserto",
+      "version": "20261130130000"
+    },
+    {
+      "name": "pagamentos_registro",
+      "version": "20261130140000"
+    },
+    {
+      "name": "restaura_execute_has_role",
+      "version": "20261202030000"
+    },
+    {
+      "name": "SEC_policies_legadas_tabela_roles",
+      "version": "20261202031000"
+    },
+    {
+      "name": "fecha_anon_e_denies_restritivos",
+      "version": "20261202032000"
+    },
+    {
+      "name": "transferir_estoque_chave_upsert",
+      "version": "20261202040000"
+    },
+    {
+      "name": "pagamentos_anon_e_tenant",
+      "version": "20261202120000"
+    },
+    {
+      "name": "move_stock_guarda_tenant_filial",
+      "version": "20261202130000"
+    },
+    {
+      "name": "confirmar_armazenamento",
+      "version": "20261202131000"
+    },
+    {
+      "name": "livro_razao_append_only",
+      "version": "20261202132000"
+    },
+    {
+      "name": "transferir_estoque_upsert_e_colunas",
+      "version": "20261202133000"
+    },
+    {
+      "name": "integridade_saldo_nao_negativo",
+      "version": "20261202134000"
+    },
+    {
+      "name": "ajustes_estoque_vocabulario",
+      "version": "20261202135000"
+    },
+    {
+      "name": "aplicar_ajuste_estoque_delta",
+      "version": "20261202136000"
+    },
+    {
+      "name": "profiles_tenant_isolation",
+      "version": "20261202140000"
+    },
+    {
+      "name": "products_tenant_isolation",
+      "version": "20261202141000"
+    },
+    {
+      "name": "clientes_leitura_staff",
+      "version": "20261202142000"
+    },
+    {
+      "name": "SEC_inventory_counts_fecha_anon",
+      "version": "20261202143000"
+    },
+    {
+      "name": "attach_user_tenant_parametrizado",
+      "version": "20261202144000"
+    },
+    {
+      "name": "unique_por_tenant_core",
+      "version": "20261202145000"
+    },
+    {
+      "name": "unique_por_tenant_en",
+      "version": "20261202146000"
+    },
+    {
+      "name": "multi_warehouse_dashboard_por_tenant",
+      "version": "20261202147000"
+    },
+    {
+      "name": "isolamento_por_filial",
+      "version": "20261202148000"
+    },
+    {
+      "name": "WEBHOOK_events",
+      "version": "20261202160000"
+    },
+    {
+      "name": "sec_definir_papel_usuario",
+      "version": "20261203090000"
+    },
+    {
+      "name": "qual_operador_update_triagem",
+      "version": "20261203100000"
+    },
+    {
+      "name": "sec_user_roles_exige_admin",
+      "version": "20261203101000"
+    },
+    {
+      "name": "SEC_log_audit_event_authenticated",
+      "version": "20261203102000"
+    },
+    {
+      "name": "ajuste_estoque_delta_e_estorno",
+      "version": "20261204090000"
+    },
+    {
+      "name": "lotes_produto_fk_restrict",
+      "version": "20261204090100"
+    },
+    {
+      "name": "indice_fk_profiles_warehouse",
+      "version": "20261205090000"
+    },
+    {
+      "name": "dedup_indice_recuperacao_lote",
+      "version": "20261205100000"
+    },
+    {
+      "name": "SEC_effective_tenant_sem_fallback_F469",
+      "version": "20261205110000"
+    },
+    {
+      "name": "FIX_handle_new_user_tenant_id",
+      "version": "20261205111000"
+    },
+    {
+      "name": "relatorios_agendados_cron",
+      "version": "20261205120000"
+    },
+    {
+      "name": "bucket_backups",
+      "version": "20261205130000"
+    },
+    {
+      "name": "audit_log_insert_sem_public",
+      "version": "20261205140000"
+    },
+    {
+      "name": "F670_rpcs_picking_onda_devolucao",
+      "version": "20261205150000"
+    },
+    {
+      "name": "escrita_forjada_login_logs_job_queue_flags",
+      "version": "20261205160000"
+    },
+    {
+      "name": "F471_delete_produtos_admin",
+      "version": "20261205170000"
+    },
+    {
+      "name": "F466_baseline_ip_whitelist_login_logs_user_devices",
+      "version": "20261205171000"
+    },
+    {
+      "name": "F140_trocas_quantidade_positiva",
+      "version": "20261205172000"
+    },
+    {
+      "name": "F016_ajuste_estoque_por_posicao",
+      "version": "20261205173000"
+    },
+    {
+      "name": "F343_dashboard_agregados",
+      "version": "20261206090000"
+    },
+    {
+      "name": "F351_ondas_vinculo_e_fechamento",
+      "version": "20261206120000"
+    },
+    {
+      "name": "f029_bater_troca_devolucao",
+      "version": "20261206140000"
+    },
+    {
+      "name": "sync_mestres_singu_dp",
+      "version": "20261206160000"
+    },
+    {
+      "name": "rb100_triagem_quantidades_grupos",
+      "version": "20261206235000"
+    },
+    {
+      "name": "F467b_log_audit_event_security_definer",
+      "version": "20261207120000"
+    },
+    {
+      "name": "V008_convite_editar_desativar_usuario",
+      "version": "20261207120001"
+    },
+    {
+      "name": "F707_registrar_movimentacao_produto",
+      "version": "20261207130000"
+    },
+    {
+      "name": "V016_resetar_operacoes_wms",
+      "version": "20261207130001"
+    },
+    {
+      "name": "F708_get_backend_health_sem_anon",
+      "version": "20261207140000"
+    },
+    {
+      "name": "F709_aprovacao_movimentacao_aplica_estoque",
+      "version": "20261207150000"
+    },
+    {
+      "name": "F711_isolamento_tenant_policies",
+      "version": "20261207160000"
+    },
+    {
+      "name": "F712_cron_calculate_kpis",
+      "version": "20261207170000"
+    },
+    {
+      "name": "F713_cron_relatorios_x_cron_secret",
+      "version": "20261207180000"
+    },
+    {
+      "name": "F715_pedidos_compra",
+      "version": "20261207190000"
+    },
+    {
+      "name": "F716_saude_crons_resultado_http",
+      "version": "20261207200000"
+    },
+    {
+      "name": "F717_versionamento_entity_versions_tenant",
+      "version": "20261207210000"
+    },
+    {
+      "name": "F718_eventos_triagem_updated_at",
+      "version": "20261207220000"
+    },
+    {
+      "name": "F719_posicao_status_sincroniza_saldo",
+      "version": "20261207230000"
+    },
+    {
+      "name": "F720_inspecao_rejeitada_marca_lote",
+      "version": "20261207240000"
+    },
+    {
+      "name": "F721_aceitar_contagem_ciclica",
+      "version": "20261207250000"
+    },
+    {
+      "name": "F722_saved_filters_alinha_schema",
+      "version": "20261207260000"
+    },
+    {
+      "name": "F723_realtime_publica_tabelas_operacionais",
+      "version": "20261207270000"
+    },
+    {
+      "name": "eventos_triagem_quantidades_checklist",
+      "version": "20261207280000"
+    },
+    {
+      "name": "f725_mfa_codigos_backup",
+      "version": "20261207290000"
+    },
+    {
+      "name": "SEC_revoke_truncate_authenticated",
+      "version": "20261208090000"
+    },
+    {
+      "name": "backfill_tenant_id_nulo",
+      "version": "20261208120000"
+    },
+    {
+      "name": "FIX_consolidar_reorder_duplicata_nula",
+      "version": "20261209120000"
+    },
+    {
+      "name": null,
+      "version": "20261209140000"
+    },
+    {
+      "name": "sec_sessoes_usuario_rpc",
+      "version": "20261209172800"
+    },
+    {
+      "name": "transferir_estoque_recebe_user_id",
+      "version": "20261210001000"
+    },
+    {
+      "name": "SEC_triagem_reprovacoes_tenant_isolation_endurecer",
+      "version": "20261210020000"
+    },
+    {
+      "name": "trocas_devolucoes_aberto_por_default",
+      "version": "20261210021000"
+    },
+    {
+      "name": "watchdog_cron_alerta_26h",
+      "version": "20261210030000"
+    },
+    {
+      "name": "remove_tabelas_mortas",
+      "version": "20261210050000"
+    },
+    {
+      "name": "inventario_contagens_insert_operador",
+      "version": "20261210060000"
+    },
+    {
+      "name": "webhook_events",
+      "version": "20261210070000"
+    },
+    {
+      "name": "webhook_events_fecha_truncate",
+      "version": "20261210080000"
+    },
+    {
+      "name": "integration_logs_tenant_id_nullable",
+      "version": "20261210090000"
+    },
+    {
+      "name": "check_db_alert_thresholds_watchdog_26h",
+      "version": "20261210190000"
+    },
+    {
+      "name": "CONS_devolucao_item_ativo_unica",
+      "version": "20261210210000"
+    },
+    {
+      "name": "PERF_indices_lotes_tarefas_204_215",
+      "version": "20261211190000"
+    },
+    {
+      "name": "SEC_090_integration_logs_staff",
+      "version": "20261212080000"
+    },
+    {
+      "name": "SEC_113_ajuste_solicitante_ve_proprio",
+      "version": "20261212082000"
+    },
+    {
+      "name": "SEC_216_checks_quantidades",
+      "version": "20261212083000"
+    },
+    {
+      "name": "SEC_234_242_romaneio_lote_unico_ativo",
+      "version": "20261212084000"
+    },
+    {
+      "name": "SEC_259_suppliers_reorder_stock_papeis",
+      "version": "20261212085000"
+    },
+    {
+      "name": "SEC_264_recebimentos_triagens_update",
+      "version": "20261212086000"
+    },
+    {
+      "name": "SEC_266_cadastros_has_role",
+      "version": "20261212087000"
+    },
+    {
+      "name": "SEC_270_shipments_papeis_delete",
+      "version": "20261212088000"
+    },
+    {
+      "name": "SEC_produtos_ativo_e_fk_restrict_085_118",
+      "version": "20261212090000"
+    },
+    {
+      "name": "F028_import_nfe_transacional_207",
+      "version": "20261212091000"
+    },
+    {
+      "name": "F226_auth_hook_tenant_claim_072",
+      "version": "20261212092000"
+    },
+    {
+      "name": "SEC_trocas_update_supervisor_263",
+      "version": "20261212140000"
+    },
+    {
+      "name": "SEC_grant_est01_por_policy_260",
+      "version": "20261212160000"
+    },
+    {
+      "name": "SEC_drop_policies_permissivas_trocas_077",
+      "version": "20261212170000"
+    },
+    {
+      "name": "SEC_login_attempts_restrictive_079",
+      "version": "20261212171000"
+    },
+    {
+      "name": "SEC_audit_log_insert_authenticated_080",
+      "version": "20261212172000"
+    },
+    {
+      "name": "QUAL_eventos_triagem_resultado_check_217",
+      "version": "20261212190000"
+    },
+    {
+      "name": "SEC_revoga_escrita_anon_tabelas_262",
+      "version": "20261212193000"
+    },
+    {
+      "name": "PERF_posicoes_estoque_mapa_ordem",
+      "version": "20261213140000"
+    },
+    {
+      "name": "FIX_unique_alerta_aberto_produto_tipo",
+      "version": "20261213230000"
+    },
+    {
+      "name": "WMS242_lote_unico_romaneio_ativo",
+      "version": "20261214001000"
+    },
+    {
+      "name": "SEC090_integration_logs_leitura_admin",
+      "version": "20261214002000"
+    },
+    {
+      "name": "INF216_integridade_qtd_movimento",
+      "version": "20261214006000"
+    },
+    {
+      "name": "SEC267_policies_papel_tenant_consciente",
+      "version": "20261214007000"
+    },
+    {
+      "name": "SEC077_259_policies_legado",
+      "version": "20261214008000"
+    },
+    {
+      "name": "SEC262_revoga_escrita_anon",
+      "version": "20261214009000"
+    },
+    {
+      "name": "ENUM_status_recebimento_alinhado",
+      "version": "20261214010000"
+    },
+    {
+      "name": "FIX_audit_log_colunas_identidade",
+      "version": "20261214011000"
+    },
+    {
+      "name": "FIX_colunas_ausentes_types_vs_repo",
+      "version": "20261214012000"
+    },
+    {
+      "name": "WMS204_215_indices_kanban_produtividade",
+      "version": "20261214013000"
+    },
+    {
+      "name": "FIX_documento_sem_codigo_obrigatorio",
+      "version": "20261214014000"
+    },
+    {
+      "name": "SEC113_ajustes_solicitante_ve_proprio",
+      "version": "20261214015000"
+    },
+    {
+      "name": "INT217_eventos_triagem_resultado_check",
+      "version": "20261214016000"
+    },
+    {
+      "name": "CAT118_produtos_ativo_e_delete_admin",
+      "version": "20261214017000"
+    },
+    {
+      "name": "SEC_fk_produtos_restrict",
+      "version": "20261214018000"
+    },
+    {
+      "name": "SEC270_shipments_policies_por_papel",
+      "version": "20261214019000"
+    },
+    {
+      "name": "SEC259_papel_reorder_stock",
+      "version": "20261214020000"
+    },
+    {
+      "name": "SEC260_grant_reorder_stock",
+      "version": "20261214021000"
+    },
+    {
+      "name": "SEC264_update_recebimentos_triagens",
+      "version": "20261214022000"
+    },
+    {
+      "name": "SEC090_integration_logs_leitura_admin",
+      "version": "20261214023000"
+    },
+    {
+      "name": "SEC266_policies_has_role",
+      "version": "20261214024000"
+    },
+    {
+      "name": "SEC113_solicitante_ve_ajuste",
+      "version": "20261214025000"
+    },
+    {
+      "name": "FIX_audit_log_colunas_e_cast",
+      "version": "20261214026000"
+    },
+    {
+      "name": "ENUM_status_recebimento_alinhado",
+      "version": "20261214027000"
+    },
+    {
+      "name": "WMS_produtos_ativo",
+      "version": "20261214029000"
+    },
+    {
+      "name": "INTEG216_order_items_quantidades",
+      "version": "20261214030000"
+    },
+    {
+      "name": "INTEG217_eventos_triagem_resultado",
+      "version": "20261214031000"
+    },
+    {
+      "name": "INTEG234_romaneio_item_lote_exclusivo",
+      "version": "20261214032000"
+    },
+    {
+      "name": "RLS263_264_update_with_check",
+      "version": "20261214033000"
+    },
+    {
+      "name": "SEC259_270_escrita_por_papel",
+      "version": "20261214034000"
+    },
+    {
+      "name": "SEC266_has_role_cadastros",
+      "version": "20261214035000"
+    },
+    {
+      "name": "SEC113_ajuste_solicitante_select",
+      "version": "20261214036000"
+    },
+    {
+      "name": "AUDIT_fix_audit_sensitive_row_change",
+      "version": "20261214037000"
+    },
+    {
+      "name": "FIX_lotes_colunas_status_conferencia",
+      "version": "20261214039000"
+    },
+    {
+      "name": "SEC113_solicitante_ve_ajuste",
+      "version": "20261214040000"
+    },
+    {
+      "name": "AUDIT_log_colunas_identidade",
+      "version": "20261214041000"
+    },
+    {
+      "name": "AUDIT_sensitive_row_change_colunas",
+      "version": "20261214042000"
+    },
+    {
+      "name": "AUDIT_insert_autenticado",
+      "version": "20261214043000"
+    },
+    {
+      "name": "ENUM_status_recebimento_alinhado",
+      "version": "20261214044000"
+    },
+    {
+      "name": "FIX_colunas_ausentes_types_vs_repo",
+      "version": "20261214045000"
+    },
+    {
+      "name": "WMS204_215_indices_kanban_produtividade",
+      "version": "20261214046000"
+    },
+    {
+      "name": "FIX_documento_sem_codigo_obrigatorio",
+      "version": "20261214047000"
+    },
+    {
+      "name": "F466b_audit_log_colunas_trigger",
+      "version": "20261215050000"
+    },
+    {
+      "name": "SEC266_policies_cadastro_dedup_has_role",
+      "version": "20261216120000"
+    },
+    {
+      "name": "WMS242_romaneio_ativacao_lote_unico",
+      "version": "20261216130000"
+    },
+    {
+      "name": "SEC174_transferir_estoque_escopo_tenant",
+      "version": "20261216140000"
+    },
+    {
+      "name": "SEC174_move_stock_service_role",
+      "version": "20261216150000"
+    },
+    {
+      "name": "SEC174_tenant_id_contexto_insercao",
+      "version": "20261216160000"
+    },
+    {
+      "name": "CONS_purchase_order_number_por_tenant",
+      "version": "20261216170000"
+    },
+    {
+      "name": "FIX_reorder_suggestions_fk_produto",
+      "version": "20261216170100"
+    },
+    {
+      "name": "FIX_fk_lotes_recebimento_produtos",
+      "version": "20261216180000"
+    },
+    {
+      "name": "FEAT_produtos_ids_externos",
+      "version": "20261217090000"
+    },
+    {
+      "name": "FIX_rpcs_estoque_e_arquivo_products",
+      "version": "20261217100000"
+    },
+    {
+      "name": "PERF_posicoes_mapa_ordem",
+      "version": "20261217110000"
+    },
+    {
+      "name": "SEC262b_anon_truncate_e_default_acl",
+      "version": "20261218121000"
+    },
+    {
+      "name": "SEC_cadastros_mestres_tenant_isolation",
+      "version": "20261218133000"
+    },
+    {
+      "name": "INF_baseline_webhook_events_mapa_ordem_e_ledger",
+      "version": "20261219091000"
+    },
+    {
+      "name": "operador_le_propria_triagem",
+      "version": "20261220130000"
+    },
+    {
+      "name": "promo_eventos",
+      "version": "20261221090000"
+    },
+    {
+      "name": "lote_previsto_compra_emitida",
+      "version": "20261221100000"
+    },
+    {
+      "name": "triagem_ok_publica",
+      "version": "20261221110000"
+    }
+  ],
+  "medido_em": "2026-12-14T02:06:58Z",
+  "migrations_nao_aplicadas": {
+    "criterio": ".sql de supabase/migrations/ sem registro correspondente no ledger de producao (casamento por versao igual, nome igual ou versao a menos de 120s, nessa ordem); medido=false quando a resposta do banco nao traz a lista do ledger -- ai nao se sabe, e lista vazia seria mentira",
+    "ledger_fora_do_repo": [
+      "20251216141003",
+      "20251216141010",
+      "20251216155903",
+      "20251216160741",
+      "20251216161138",
+      "20251216161833",
+      "20251216162229",
+      "20251216164246",
+      "20251220110629",
+      "20251220111527",
+      "20251220112337",
+      "20251220114459",
+      "20251220114813",
+      "20251220120926",
+      "20251220123220",
+      "20251220131534",
+      "20251220131737",
+      "20251220133014",
+      "20251220143942",
+      "20251230000001",
+      "20251230000002",
+      "20251231000001",
+      "20251231000002",
+      "20251231124632",
+      "20251231130323",
+      "20251231131107",
+      "20251231131407",
+      "20251231132442",
+      "20251231133108",
+      "20260315142013",
+      "20260315150034",
+      "20260315152726",
+      "20260315220450",
+      "20260317184851",
+      "20260317202521",
+      "20260317214736",
+      "20260317222315",
+      "20260317222353",
+      "20260317222408",
+      "20260317222422",
+      "20260317222825",
+      "20260317223100",
+      "20260317223432",
+      "20260317223746",
+      "20260317224322",
+      "20260317225622",
+      "20260323120938",
+      "20260404152649",
+      "20260404154739",
+      "20260404154748",
+      "20260404155145",
+      "20260404160244",
+      "20260404160346",
+      "20260404160612",
+      "20260404160621",
+      "20260404160700",
+      "20260404160737",
+      "20260404160815",
+      "20260404160950",
+      "20260404161033",
+      "20260404161204",
+      "20260405111312",
+      "20260405111355",
+      "20260405113017",
+      "20260512154025",
+      "20260512154028",
+      "20260512154359",
+      "20260512154401",
+      "20260512162850",
+      "20260512162853",
+      "20260512174931",
+      "20260512174934",
+      "20260512175154",
+      "20260512175156",
+      "20260512175223",
+      "20260512175225",
+      "20260512180114",
+      "20260512180116",
+      "20260512184348",
+      "20260512184350",
+      "20260512184406",
+      "20260512184408",
+      "20260512191301",
+      "20260512191304",
+      "20260512191835",
+      "20260512191837",
+      "20260512193748",
+      "20260512193751",
+      "20260512213300",
+      "20260512213303",
+      "20260513140131",
+      "20260513140135",
+      "20260513191532",
+      "20260513191534",
+      "20260513191847",
+      "20260513191848",
+      "20260513191946",
+      "20260513191947",
+      "20260515143029",
+      "20260515143030",
+      "20260515144648",
+      "20260515144649",
+      "20260516140929",
+      "20260516140930",
+      "20260516141405",
+      "20260516141406",
+      "20260517130723",
+      "20260517130725",
+      "20260519161330",
+      "20260519161332",
+      "20260519173949",
+      "20260519173951",
+      "20260519174113",
+      "20260519174114",
+      "20260519174136",
+      "20260519174137",
+      "20260519174224",
+      "20260519174225",
+      "20260519174246",
+      "20260519174247",
+      "20260519174314",
+      "20260519174315",
+      "20260520120000",
+      "20260521103247",
+      "20260521103249",
+      "20260522135905",
+      "20260522135907",
+      "20260522141940",
+      "20260522141942",
+      "20260522150303",
+      "20260522150305",
+      "20260522151809",
+      "20260522151811",
+      "20260531123939",
+      "20260531123940",
+      "20260531125119",
+      "20260531125120",
+      "20260619145955",
+      "20260619145956",
+      "20260619150427",
+      "20260619150429",
+      "20260619150506",
+      "20260619150507",
+      "20260619150657",
+      "20260619150658",
+      "20260619150919",
+      "20260619150921",
+      "20260619151320",
+      "20260619151321",
+      "20260619151449",
+      "20260619151450",
+      "20260619151559",
+      "20260619151600",
+      "20260619151637",
+      "20260619151639",
+      "20260619152033",
+      "20260619152035",
+      "20260619152231",
+      "20260619152232",
+      "20260619152500",
+      "20260619152502",
+      "20260619153601",
+      "20260619153602",
+      "20260619183228",
+      "20260619183230",
+      "20260619183457",
+      "20260619183459",
+      "20260619201507",
+      "20260619201509",
+      "20260712221346",
+      "20260712221349",
+      "20260712221606",
+      "20260712221607",
+      "20260712221844",
+      "20260712221845",
+      "20260712222109",
+      "20260712222111",
+      "20260712222326",
+      "20260712222330",
+      "20260712222551",
+      "20260712222552",
+      "20260712222818",
+      "20260712222822",
+      "20260712223703",
+      "20260712223706",
+      "20260712232041",
+      "20260712232046",
+      "20260712232217",
+      "20260712232219",
+      "20260712232307",
+      "20260712232314",
+      "20260712232442",
+      "20260712232444",
+      "20260713102242",
+      "20260713102243",
+      "20260713104838",
+      "20260713104839",
+      "20260713104923",
+      "20260713104925",
+      "20260713105124",
+      "20260713105127",
+      "20260713105204",
+      "20260713105206",
+      "20260713105350",
+      "20260713105352",
+      "20260713105443",
+      "20260713105445",
+      "20260713105554",
+      "20260713105557",
+      "20260713105700",
+      "20260713105702",
+      "20260713105810",
+      "20260713105812",
+      "20260713122433",
+      "20260713122435",
+      "20260713122452",
+      "20260713122453",
+      "20260713124545",
+      "20260713124547",
+      "20260715150837",
+      "20260715150838",
+      "20260715150859",
+      "20260715150901",
+      "20260715174652",
+      "20260715174655",
+      "20260715174907",
+      "20260715174909",
+      "20260715174925",
+      "20260715174928",
+      "20260715181401",
+      "20260715181404",
+      "20260723151620",
+      "20260723151623",
+      "20260723153520",
+      "20260723153521",
+      "20260723162825",
+      "20260723162827",
+      "20260726161300",
+      "20260726161303",
+      "20260726161907",
+      "20260726161908",
+      "20261120185000",
+      "20261121090000",
+      "20261121110000",
+      "20261121120000",
+      "20261121130000",
+      "20261121161500",
+      "20261121170237",
+      "20261121201000",
+      "20261121210700",
+      "20261122100000",
+      "20261122132000",
+      "20261122134000",
+      "20261122141000",
+      "20261122150000",
+      "20261122220000",
+      "20261123080000",
+      "20261123100000",
+      "20261124120000",
+      "20261124130000",
+      "20261125120000",
+      "20261126090000",
+      "20261126120000",
+      "20261126130000",
+      "20261126140000",
+      "20261126150000",
+      "20261126160000",
+      "20261126170000",
+      "20261126180000",
+      "20261126190000",
+      "20261126194000",
+      "20261126201000",
+      "20261126220000",
+      "20261127090000",
+      "20261127200000",
+      "20261127210000",
+      "20261127230000",
+      "20261128100000",
+      "20261128230000",
+      "20261129000000",
+      "20261129100000",
+      "20261129150000",
+      "20261130090000",
+      "20261130095000",
+      "20261130096000",
+      "20261130100000",
+      "20261130110000",
+      "20261130120000",
+      "20261130130000",
+      "20261130140000",
+      "20261202030000",
+      "20261202031000",
+      "20261202032000",
+      "20261202040000",
+      "20261202120000",
+      "20261202130000",
+      "20261202131000",
+      "20261202132000",
+      "20261202133000",
+      "20261202134000",
+      "20261202135000",
+      "20261202136000",
+      "20261202140000",
+      "20261202141000",
+      "20261202142000",
+      "20261202143000",
+      "20261202144000",
+      "20261202145000",
+      "20261202146000",
+      "20261202147000",
+      "20261202148000",
+      "20261202160000",
+      "20261203090000",
+      "20261203100000",
+      "20261203101000",
+      "20261203102000",
+      "20261204090000",
+      "20261204090100",
+      "20261205090000",
+      "20261205100000",
+      "20261205110000",
+      "20261205111000",
+      "20261205120000",
+      "20261205130000",
+      "20261205140000",
+      "20261205150000",
+      "20261205160000",
+      "20261205170000",
+      "20261205171000",
+      "20261205172000",
+      "20261205173000",
+      "20261206090000",
+      "20261206120000",
+      "20261206140000",
+      "20261206160000",
+      "20261206235000",
+      "20261207120000",
+      "20261207120001",
+      "20261207130000",
+      "20261207130001",
+      "20261207140000",
+      "20261207150000",
+      "20261207160000",
+      "20261207170000",
+      "20261207180000",
+      "20261207190000",
+      "20261207200000",
+      "20261207210000",
+      "20261207220000",
+      "20261207230000",
+      "20261207240000",
+      "20261207250000",
+      "20261207260000",
+      "20261207270000",
+      "20261207280000",
+      "20261207290000",
+      "20261208090000",
+      "20261208120000",
+      "20261209120000",
+      "20261209140000",
+      "20261209172800",
+      "20261210001000",
+      "20261210020000",
+      "20261210021000",
+      "20261210030000",
+      "20261210050000",
+      "20261210060000",
+      "20261210070000",
+      "20261210080000",
+      "20261210090000",
+      "20261210190000",
+      "20261210210000",
+      "20261211190000",
+      "20261212080000",
+      "20261212082000",
+      "20261212083000",
+      "20261212084000",
+      "20261212085000",
+      "20261212086000",
+      "20261212087000",
+      "20261212088000",
+      "20261212090000",
+      "20261212140000",
+      "20261212160000",
+      "20261212190000",
+      "20261212193000",
+      "20261213140000",
+      "20261214001000",
+      "20261214008000",
+      "20261214010000",
+      "20261214011000",
+      "20261214012000",
+      "20261214013000",
+      "20261214014000",
+      "20261214015000",
+      "20261214016000",
+      "20261214017000",
+      "20261214022000",
+      "20261214023000",
+      "20261214024000",
+      "20261214025000",
+      "20261214026000",
+      "20261214027000",
+      "20261214030000",
+      "20261214034000",
+      "20261214035000",
+      "20261214036000",
+      "20261214037000",
+      "20261214039000",
+      "20261215050000"
+    ],
+    "ledger_registros": 455,
+    "lista": [
+      "20261219130000_PERF_idx_posicoes_mapa_ordem_e_fk_produtos_restrict.sql",
+      "20261220120000_INF_ledger_versoes_aplicadas_1617_1618.sql"
+    ],
+    "medido": true,
+    "migrations_no_repo": 47
+  },
+  "migrations_orfas": {
+    "criterio": "migration de supabase/migrations/ cuja tabela/funcao nao existe no banco (view fica de fora: o inventario nao guarda nome de view)",
+    "lista": []
+  },
+  "objetos_citados_sem_banco": {
+    "criterio": "tabela/RPC citada em src/ ou em edge publicada que o banco nao tem; motivo preenchido = codigo morto conhecido",
+    "lista": [
+      {
+        "arquivos": [
+          "supabase/functions/_shared/promo-tarefas/bancoSupabase.ts"
+        ],
+        "motivo": null,
+        "nome": "tarefas_api_atualizar",
+        "tipo": "rpc"
+      },
+      {
+        "arquivos": [
+          "supabase/functions/_shared/promo-tarefas/bancoSupabase.ts"
+        ],
+        "motivo": null,
+        "nome": "tarefas_api_listar",
+        "tipo": "rpc"
+      },
+      {
+        "arquivos": [
+          "supabase/functions/_shared/promo-tarefas/bancoSupabase.ts"
+        ],
+        "motivo": null,
+        "nome": "tarefas_processar_evento",
+        "tipo": "rpc"
+      }
+    ]
+  },
+  "policies_anon_permissivas": [],
+  "resumo": {
+    "cron_ativos": 9,
+    "cron_jobs": 9,
+    "funcoes_public": 136,
+    "ledger_registros": 455,
+    "ledger_versao_max": "20261221110000",
+    "max_connections": 60,
+    "policies": 333,
+    "postgres": "17.11",
+    "tabelas_public": 105,
+    "tabelas_sem_rls": 0,
+    "tamanho_bytes": 54818483,
+    "triggers_public": 72,
+    "views_public": 4
+  },
+  "tabelas": [
+    {
+      "bytes": 49152,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "agv_devices",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 3,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 57344,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "agv_missions",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 4,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 147456,
+      "citada_no_banco": true,
+      "linhas": 4,
+      "linhas_exatas": true,
+      "nome": "ajustes_estoque",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 3,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 65536,
+      "citada_no_banco": false,
+      "linhas": 8,
+      "linhas_exatas": true,
+      "nome": "alertas_config",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 2
+      }
+    },
+    {
+      "bytes": 1269760,
+      "citada_no_banco": true,
+      "linhas": 1326,
+      "linhas_exatas": true,
+      "nome": "alertas_historico",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 15,
+        "src": 12
+      }
+    },
+    {
+      "bytes": 24576,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "analytics_events",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 131072,
+      "citada_no_banco": false,
+      "linhas": 25,
+      "linhas_exatas": true,
+      "nome": "aprovacoes_movimentacao",
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 2
+      }
+    },
+    {
+      "bytes": 114688,
+      "citada_no_banco": true,
+      "linhas": 4,
+      "linhas_exatas": true,
+      "nome": "armazens",
+      "policies": 6,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 2,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 9
+      }
+    },
+    {
+      "bytes": 327680,
+      "citada_no_banco": true,
+      "linhas": 83,
+      "linhas_exatas": true,
+      "nome": "audit_log",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 14,
+        "src": 2
+      }
+    },
+    {
+      "bytes": 40960,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "cadastros_contatos",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 49152,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "cadastros_parceiros",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 65536,
+      "citada_no_banco": false,
+      "linhas": 8,
+      "linhas_exatas": true,
+      "nome": "categorias",
+      "policies": 6,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 2,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 5
+      }
+    },
+    {
+      "bytes": 98304,
+      "citada_no_banco": false,
+      "linhas": 24,
+      "linhas_exatas": true,
+      "nome": "checkpoints_zona",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 98304,
+      "citada_no_banco": false,
+      "linhas": 6,
+      "linhas_exatas": true,
+      "nome": "clientes",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 2,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 7
+      }
+    },
+    {
+      "bytes": 40960,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "colaboradores_espelho",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 40960,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "comprovantes_entrega",
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 65536,
+      "citada_no_banco": true,
+      "linhas": 7,
+      "linhas_exatas": true,
+      "nome": "conquistas_definicoes",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 3
+      }
+    },
+    {
+      "bytes": 73728,
+      "citada_no_banco": true,
+      "linhas": 4,
+      "linhas_exatas": true,
+      "nome": "conquistas_usuarios",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 24576,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "convites_usuario",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 3,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 81920,
+      "citada_no_banco": false,
+      "linhas": 30,
+      "linhas_exatas": true,
+      "nome": "custodia_transferencias",
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 3
+      }
+    },
+    {
+      "bytes": 155648,
+      "citada_no_banco": true,
+      "linhas": 529,
+      "linhas_exatas": true,
+      "nome": "db_health_snapshots",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 1
+      }
+    },
+    {
+      "bytes": 49152,
+      "citada_no_banco": true,
+      "linhas": 40,
+      "linhas_exatas": true,
+      "nome": "desafios_diarios",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 3,
+        "src": 2
+      }
+    },
+    {
+      "bytes": 40960,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "desafios_usuarios",
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 3
+      }
+    },
+    {
+      "bytes": 131072,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "entity_versions",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 2
+      }
+    },
+    {
+      "bytes": 139264,
+      "citada_no_banco": true,
+      "linhas": 6,
+      "linhas_exatas": true,
+      "nome": "estoque_posicao",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 4,
+      "uso_no_codigo": {
+        "edges": 26,
+        "src": 16
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": true,
+      "linhas": 2,
+      "linhas_exatas": true,
+      "nome": "evento_destinos",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 24576,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "evento_inbox",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 2,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 16384,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "evento_inbox_erros",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 24576,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "evento_publicacao_falha",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 57344,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "eventos_picking",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 5
+      }
+    },
+    {
+      "bytes": 188416,
+      "citada_no_banco": true,
+      "linhas": 12,
+      "linhas_exatas": true,
+      "nome": "eventos_triagem",
+      "policies": 6,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 2,
+      "uso_no_codigo": {
+        "edges": 2,
+        "src": 19
+      }
+    },
+    {
+      "bytes": 81920,
+      "citada_no_banco": false,
+      "linhas": 13,
+      "linhas_exatas": true,
+      "nome": "feature_flags",
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 6
+      }
+    },
+    {
+      "bytes": 65536,
+      "citada_no_banco": false,
+      "linhas": 5,
+      "linhas_exatas": true,
+      "nome": "fornecedor_scores",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 2
+      }
+    },
+    {
+      "bytes": 49152,
+      "citada_no_banco": false,
+      "linhas": 4,
+      "linhas_exatas": true,
+      "nome": "gamificacao_loja",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 1
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "gamificacao_transacoes",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 2
+      }
+    },
+    {
+      "bytes": 73728,
+      "citada_no_banco": true,
+      "linhas": 6,
+      "linhas_exatas": true,
+      "nome": "gamificacao_usuarios",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 8
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "geo_whitelist",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 98304,
+      "citada_no_banco": false,
+      "linhas": 25,
+      "linhas_exatas": true,
+      "nome": "inspecoes_qualidade",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 2
+      }
+    },
+    {
+      "bytes": 49152,
+      "citada_no_banco": false,
+      "linhas": 19,
+      "linhas_exatas": true,
+      "nome": "integration_logs",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 11,
+        "src": 2
+      }
+    },
+    {
+      "bytes": 98304,
+      "citada_no_banco": false,
+      "linhas": 12,
+      "linhas_exatas": true,
+      "nome": "inventario_ciclos",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 10
+      }
+    },
+    {
+      "bytes": 57344,
+      "citada_no_banco": false,
+      "linhas": 1,
+      "linhas_exatas": true,
+      "nome": "inventario_config",
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 196608,
+      "citada_no_banco": true,
+      "linhas": 40,
+      "linhas_exatas": true,
+      "nome": "inventario_contagens",
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 2,
+      "uso_no_codigo": {
+        "edges": 2,
+        "src": 6
+      }
+    },
+    {
+      "bytes": 98304,
+      "citada_no_banco": false,
+      "linhas": 5,
+      "linhas_exatas": true,
+      "nome": "inventory_lots",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 4,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 81920,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "ip_whitelist",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 40960,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "job_queue",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 3,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 180224,
+      "citada_no_banco": false,
+      "linhas": 384,
+      "linhas_exatas": true,
+      "nome": "locations",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "login_attempts",
+      "policies": 8,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 98304,
+      "citada_no_banco": false,
+      "linhas": 18,
+      "linhas_exatas": true,
+      "nome": "login_logs",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 3
+      }
+    },
+    {
+      "bytes": 24576,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "lot_movements",
+      "policies": 6,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 3,
+        "src": 1
+      }
+    },
+    {
+      "bytes": 286720,
+      "citada_no_banco": true,
+      "linhas": 37,
+      "linhas_exatas": true,
+      "nome": "lotes",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 3,
+      "uso_no_codigo": {
+        "edges": 9,
+        "src": 37
+      }
+    },
+    {
+      "bytes": 16384,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "mestres_sync_estado",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 2,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 49152,
+      "citada_no_banco": false,
+      "linhas": 7,
+      "linhas_exatas": true,
+      "nome": "metas_kpi",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 65536,
+      "citada_no_banco": true,
+      "linhas": 14,
+      "linhas_exatas": true,
+      "nome": "metricas_dashboard",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 65536,
+      "citada_no_banco": false,
+      "linhas": 38,
+      "linhas_exatas": true,
+      "nome": "metricas_operacionais",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 2
+      }
+    },
+    {
+      "bytes": 65536,
+      "citada_no_banco": true,
+      "linhas": 1,
+      "linhas_exatas": true,
+      "nome": "nfe_documents",
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 3,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 65536,
+      "citada_no_banco": true,
+      "linhas": 1,
+      "linhas_exatas": true,
+      "nome": "nfe_items",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 2,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 196608,
+      "citada_no_banco": true,
+      "linhas": 18,
+      "linhas_exatas": true,
+      "nome": "notificacoes",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 8,
+        "src": 15
+      }
+    },
+    {
+      "bytes": 114688,
+      "citada_no_banco": false,
+      "linhas": 18,
+      "linhas_exatas": true,
+      "nome": "ocorrencias_perda",
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 6
+      }
+    },
+    {
+      "bytes": 81920,
+      "citada_no_banco": true,
+      "linhas": 12,
+      "linhas_exatas": true,
+      "nome": "ondas_separacao",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 2,
+      "uso_no_codigo": {
+        "edges": 5,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 73728,
+      "citada_no_banco": false,
+      "linhas": 30,
+      "linhas_exatas": true,
+      "nome": "order_items",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 8,
+        "src": 3
+      }
+    },
+    {
+      "bytes": 147456,
+      "citada_no_banco": true,
+      "linhas": 5,
+      "linhas_exatas": true,
+      "nome": "orders",
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 2,
+      "uso_no_codigo": {
+        "edges": 13,
+        "src": 10
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "outbox",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "outbox_entregas",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 40960,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "pagamentos",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 2,
+        "src": 1
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "passkey_credentials",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 5,
+        "src": 2
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "password_reset_requests",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 7
+      }
+    },
+    {
+      "bytes": 65536,
+      "citada_no_banco": true,
+      "linhas": 27,
+      "linhas_exatas": true,
+      "nome": "permissions",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 1
+      }
+    },
+    {
+      "bytes": 155648,
+      "citada_no_banco": true,
+      "linhas": 149,
+      "linhas_exatas": true,
+      "nome": "posicao_status_log",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 2
+      }
+    },
+    {
+      "bytes": 286720,
+      "citada_no_banco": true,
+      "linhas": 164,
+      "linhas_exatas": true,
+      "nome": "posicoes_estoque",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 2,
+      "uso_no_codigo": {
+        "edges": 4,
+        "src": 36
+      }
+    },
+    {
+      "bytes": 24535040,
+      "citada_no_banco": true,
+      "linhas": 21216,
+      "linhas_exatas": true,
+      "nome": "produtos",
+      "policies": 6,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 2,
+      "uso_no_codigo": {
+        "edges": 31,
+        "src": 33
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": true,
+      "linhas": 1,
+      "linhas_exatas": true,
+      "nome": "produtos_sync_estado",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 2,
+        "src": 1
+      }
+    },
+    {
+      "bytes": 49152,
+      "citada_no_banco": true,
+      "linhas": 8,
+      "linhas_exatas": true,
+      "nome": "profiles",
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 7,
+        "src": 6
+      }
+    },
+    {
+      "bytes": 73728,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "purchase_orders",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 2,
+        "src": 2
+      }
+    },
+    {
+      "bytes": 81920,
+      "citada_no_banco": false,
+      "linhas": 1,
+      "linhas_exatas": true,
+      "nome": "quality_inspections",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "query_telemetry",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 5,
+        "src": 3
+      }
+    },
+    {
+      "bytes": 311296,
+      "citada_no_banco": true,
+      "linhas": 500,
+      "linhas_exatas": true,
+      "nome": "rastreamento_historico",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 7,
+        "src": 15
+      }
+    },
+    {
+      "bytes": 40960,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "receiving_items",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 6,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 49152,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "receivings",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 8,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 57344,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "recuperacao_materiais",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "regras_ponto_pedido",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 3,
+        "src": 3
+      }
+    },
+    {
+      "bytes": 49152,
+      "citada_no_banco": false,
+      "linhas": 3,
+      "linhas_exatas": true,
+      "nome": "relatorios_agendados",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 2,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 114688,
+      "citada_no_banco": false,
+      "linhas": 10,
+      "linhas_exatas": true,
+      "nome": "reorder_suggestions",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 2
+      }
+    },
+    {
+      "bytes": 90112,
+      "citada_no_banco": true,
+      "linhas": 60,
+      "linhas_exatas": true,
+      "nome": "role_permissions",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 5
+      }
+    },
+    {
+      "bytes": 131072,
+      "citada_no_banco": true,
+      "linhas": 40,
+      "linhas_exatas": true,
+      "nome": "romaneio_itens",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 7
+      }
+    },
+    {
+      "bytes": 98304,
+      "citada_no_banco": true,
+      "linhas": 25,
+      "linhas_exatas": true,
+      "nome": "romaneios",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 3,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 15
+      }
+    },
+    {
+      "bytes": 81920,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "saved_filters",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 10
+      }
+    },
+    {
+      "bytes": 139264,
+      "citada_no_banco": false,
+      "linhas": 25,
+      "linhas_exatas": true,
+      "nome": "serial_numbers",
+      "policies": 7,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 2,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 1
+      }
+    },
+    {
+      "bytes": 57344,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "setores_checkpoint",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 1
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "shipments",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 12,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 40960,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "stock_alerts",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 2,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 98304,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "stock_movements",
+      "policies": 6,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 3,
+        "src": 3
+      }
+    },
+    {
+      "bytes": 24576,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "streaks_historico",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 1
+      }
+    },
+    {
+      "bytes": 73728,
+      "citada_no_banco": true,
+      "linhas": 1,
+      "linhas_exatas": true,
+      "nome": "streaks_usuarios",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 1
+      }
+    },
+    {
+      "bytes": 49152,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "suppliers",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 3,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "system_settings",
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 5
+      }
+    },
+    {
+      "bytes": 286720,
+      "citada_no_banco": true,
+      "linhas": 66,
+      "linhas_exatas": true,
+      "nome": "tarefas",
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 3,
+      "uso_no_codigo": {
+        "edges": 15,
+        "src": 22
+      }
+    },
+    {
+      "bytes": 114688,
+      "citada_no_banco": true,
+      "linhas": 15,
+      "linhas_exatas": true,
+      "nome": "tenant_members",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 2,
+        "src": 1
+      }
+    },
+    {
+      "bytes": 81920,
+      "citada_no_banco": true,
+      "linhas": 1,
+      "linhas_exatas": true,
+      "nome": "tenants",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "triagem_reprovacoes",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 114688,
+      "citada_no_banco": true,
+      "linhas": 30,
+      "linhas_exatas": true,
+      "nome": "trocas_devolucoes",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 40960,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "user_devices",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 106496,
+      "citada_no_banco": true,
+      "linhas": 7,
+      "linhas_exatas": true,
+      "nome": "user_roles",
+      "policies": 9,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 2,
+      "uso_no_codigo": {
+        "edges": 9,
+        "src": 6
+      }
+    },
+    {
+      "bytes": 24576,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "webauthn_challenges",
+      "policies": 5,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 6,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "webhook_events",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 1
+      }
+    },
+    {
+      "bytes": 81920,
+      "citada_no_banco": true,
+      "linhas": 28,
+      "linhas_exatas": true,
+      "nome": "xp_historico",
+      "policies": 2,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 2,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 2
+      }
+    }
+  ],
+  "tabelas_orfas": {
+    "criterio": "0 linhas + nao citada em funcao/view do banco + nenhum .from() em src/ ou supabase/functions/",
+    "lista": []
+  },
+  "tabelas_sem_pk": [],
+  "triggers_desabilitados": [],
+  "views_sem_security_invoker": []
+}

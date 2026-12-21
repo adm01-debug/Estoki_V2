@@ -1,0 +1,80 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+export interface CountItem {
+  sku: string;
+  expected: number;
+  counted: number;
+  variance: number;
+}
+
+export interface ContagemPorSku {
+  quantidade_sistema: number | null;
+  quantidade_contada: number | null;
+  produto: { sku: string | null } | null;
+}
+
+/**
+ * Soma todas as contagens de cada SKU: cada linha de inventario_contagens e uma
+ * posicao contada, nao um SKU. Linhas sem produto ficam fora porque poluiriam a
+ * acuracidade com um SKU inexistente.
+ */
+export function agregarContagensPorSku(linhas: readonly ContagemPorSku[]): CountItem[] {
+  const porSku = new Map<string, CountItem>();
+
+  for (const linha of linhas) {
+    const sku = linha.produto?.sku;
+    if (!sku) continue;
+
+    const item = porSku.get(sku) ?? { sku, expected: 0, counted: 0, variance: 0 };
+    item.expected += linha.quantidade_sistema ?? 0;
+    item.counted += linha.quantidade_contada ?? 0;
+    item.variance = item.counted - item.expected;
+    porSku.set(sku, item);
+  }
+
+  return Array.from(porSku.values());
+}
+
+async function fetchContagens(): Promise<CountItem[]> {
+  const { data, error } = await supabase
+    .from("inventario_contagens")
+    .select("quantidade_sistema, quantidade_contada, produto:produtos(sku)")
+    .not("quantidade_contada", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(500);
+  if (error) throw error;
+
+  return agregarContagensPorSku(data ?? []);
+}
+
+export function useInventoryCount() {
+  const queryClient = useQueryClient();
+  const { data: items = [] } = useQuery({
+    queryKey: ["inventory-count-items"],
+    queryFn: fetchContagens,
+    staleTime: 1000 * 60 * 5,
+  });
+
+  const totalVariance = useMemo(() => items.reduce((acc, i) => acc + i.variance, 0), [items]);
+
+  const accuracy = useMemo(() => {
+    const total = items.reduce((acc, i) => acc + i.expected, 0);
+    const matched = items.filter((i) => i.variance === 0).reduce((acc, i) => acc + i.expected, 0);
+    return total > 0 ? (matched / total) * 100 : 0;
+  }, [items]);
+
+  return {
+    items,
+    getTotalVariance: () => totalVariance,
+    getAccuracy: () => accuracy,
+    // Sessão completa quando existe contagem e nenhum item ficou divergente.
+    isComplete: items.length > 0 && totalVariance === 0,
+    setIsComplete: () => {},
+    // Descarta o cache de contagens: a próxima leitura volta ao banco.
+    clear: () => {
+      void queryClient.invalidateQueries({ queryKey: ["inventory-count-items"] });
+    },
+  };
+}

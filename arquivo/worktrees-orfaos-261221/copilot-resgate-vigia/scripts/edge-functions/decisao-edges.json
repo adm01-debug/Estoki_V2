@@ -1,0 +1,2139 @@
+{
+  "_medido_em": "2026-12-15T17:52:47Z",
+  "_fonte": "inventario/estado/banco.json (publicadas) + supabase/functions/**/index.ts + inventario/estado/edges.json",
+  "_gerado_por": "node scripts/edge-functions/medir-decisoes.mjs --escrever",
+  "_criterios": {
+    "publica-por-design": "existe para rodar antes de haver sessao (auth/health/webauthn)",
+    "mantem": "index.ts verifica a sessao (exigirSessao/exigirSessaoOuCron/usuarioDaSessao/getUser/veioDoCron/veioDoInterno)",
+    "precisa-guarda": "sem guarda e chamada pelo app",
+    "remover": "sem guarda, sem chamador no repo (remocao exige autorizacao)",
+    "sem-codigo-no-repo": "publicada em producao sem fonte versionado",
+    "nao-publicada": "tem fonte no repo e nunca foi implantada: nenhum endpoint publico, nenhum chamador no app; publicado so consome slot do plano",
+    "revisar": "sem guarda detectavel e sem chamador no repo: decisao manual pendente (nao remover por atacado)",
+    "removido": "ja removida de producao; prova ao vivo: HTTP 404 com a chave publica"
+  },
+  "funcoes": [
+    {
+      "slug": "abc-analysis",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 19,
+      "atualizada_em": "2026-12-13T05:23Z"
+    },
+    {
+      "slug": "adjust-inventory",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-13T05:23Z"
+    },
+    {
+      "slug": "admin-convidar-usuario",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 2,
+      "atualizada_em": "2026-12-12T22:26Z"
+    },
+    {
+      "slug": "agv-dispatch",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "ai-assistant",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 20,
+      "atualizada_em": "2026-12-13T07:09Z"
+    },
+    {
+      "slug": "ai-classification",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "ai-classify",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "ai-completion",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "ai-embedding",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "ai-sentiment",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "ai-summarize",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "ai-translate",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "alert-expiration",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": false,
+      "versao": 23,
+      "atualizada_em": "2026-12-10T22:11Z"
+    },
+    {
+      "slug": "alert-monitor",
+      "decisao": "removido",
+      "motivo": "stub de eco (devolve o proprio body com selo de sucesso), nao le nem escreve o WMS e nao tem chamador no repo",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-11-28T22:39Z"
+    },
+    {
+      "slug": "alert-pending-orders",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-07T03:57Z"
+    },
+    {
+      "slug": "alert-productivity",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 16,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "alert-quality",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 16,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "alert-sla-breach",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 16,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "alert-stock-low",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "alerta-divergencia-fornecedor",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 20,
+      "atualizada_em": "2026-12-07T02:39Z"
+    },
+    {
+      "slug": "analytics",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 19,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "audit-log",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "auth-2fa-setup",
+      "decisao": "removido",
+      "motivo": "exige sessao no proprio codigo | nao estava publicada na remedicao de 2026-12-12",
+      "verify_jwt": true,
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:26Z"
+    },
+    {
+      "slug": "auth-2fa-verify",
+      "decisao": "removido",
+      "motivo": "exige sessao no proprio codigo | nao estava publicada na remedicao de 2026-12-12",
+      "verify_jwt": true,
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:26Z"
+    },
+    {
+      "slug": "auth-change-password",
+      "decisao": "removido",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico) | nao estava publicada na remedicao de 2026-12-12",
+      "verify_jwt": true,
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:26Z"
+    },
+    {
+      "slug": "auth-login",
+      "decisao": "removido",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico) | nao estava publicada na remedicao de 2026-12-12",
+      "verify_jwt": true,
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:26Z"
+    },
+    {
+      "slug": "auth-logout",
+      "decisao": "removido",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador | nao estava publicada na remedicao de 2026-12-12",
+      "verify_jwt": true,
+      "versao": 2,
+      "atualizada_em": "2026-12-04T18:26Z"
+    },
+    {
+      "slug": "auth-refresh-token",
+      "decisao": "removido",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico) | nao estava publicada na remedicao de 2026-12-12",
+      "verify_jwt": true,
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:26Z"
+    },
+    {
+      "slug": "auth-register",
+      "decisao": "removido",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico) | nao estava publicada na remedicao de 2026-12-12",
+      "verify_jwt": true,
+      "versao": 16,
+      "atualizada_em": "2026-12-04T18:26Z"
+    },
+    {
+      "slug": "auth-reset-password",
+      "decisao": "removido",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico) | nao estava publicada na remedicao de 2026-12-12",
+      "verify_jwt": true,
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:26Z"
+    },
+    {
+      "slug": "auth-session-list",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-10T14:17Z"
+    },
+    {
+      "slug": "auth-session-revoke",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-10T14:17Z"
+    },
+    {
+      "slug": "auth-social-login",
+      "decisao": "removido",
+      "motivo": "stub de eco (devolve o proprio body com selo de sucesso), nao le nem escreve o WMS e nao tem chamador no repo",
+      "verify_jwt": true,
+      "versao": 13,
+      "atualizada_em": "2026-08-11T20:21Z"
+    },
+    {
+      "slug": "auth-verify-email",
+      "decisao": "removido",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico) | nao estava publicada na remedicao de 2026-12-12",
+      "verify_jwt": true,
+      "versao": 14,
+      "atualizada_em": "2026-12-04T18:51Z"
+    },
+    {
+      "slug": "backend-health",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 18,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "backup-database",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 7,
+      "atualizada_em": "2026-12-07T04:20Z"
+    },
+    {
+      "slug": "batch-import",
+      "decisao": "removido",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador | nao estava publicada na remedicao de 2026-12-10",
+      "verify_jwt": true,
+      "versao": 2,
+      "atualizada_em": "2026-11-29T00:55Z"
+    },
+    {
+      "slug": "batch-processor",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "boleto-generate",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "broadcast-event",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "bulk-delete",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "bulk-insert",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "bulk-update",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "bulk-upsert",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "cache",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "cache-invalidate",
+      "decisao": "removido",
+      "motivo": "stub de eco (devolve o proprio body com selo de sucesso), nao le nem escreve o WMS e nao tem chamador no repo",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-11-28T22:39Z"
+    },
+    {
+      "slug": "calculate-kpis",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": false,
+      "versao": 21,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "calculate-shipping",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "cancel-order",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "carrier-book",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 16,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "carrier-cancel",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 16,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "carrier-label",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "carrier-quote",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "carrier-quote-correios",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "carrier-quote-jadlog",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "carrier-rates-cache",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 16,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "carrier-track",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": false,
+      "versao": 19,
+      "atualizada_em": "2026-12-10T02:11Z"
+    },
+    {
+      "slug": "carrier-webhooks",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": false,
+      "versao": 16,
+      "atualizada_em": "2026-12-11T13:19Z"
+    },
+    {
+      "slug": "check-permission",
+      "decisao": "removido",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador | nao estava publicada na remedicao de 2026-12-10",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-11-28T22:39Z"
+    },
+    {
+      "slug": "check-reorder",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 19,
+      "atualizada_em": "2026-12-11T01:41Z"
+    },
+    {
+      "slug": "cleanup-old-data",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "cleanup-sessions",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "complete-job",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "create-customer",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "create-lot",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "create-payment-intent",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "create-purchase-order",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "create-sales-order",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "create-shipment",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "create-subscription",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "cron-daily",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "cron-weekly",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "cte-import",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "cycle-count",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "danfe-generate",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "dashboard-stats",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 20,
+      "atualizada_em": "2026-12-07T02:39Z"
+    },
+    {
+      "slug": "data-migration",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "db-alert-monitor",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 16,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "delete-file",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "demand-forecast",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "download-file",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "edi-process",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "eventos-despachante",
+      "decisao": "mantem",
+      "motivo": "barramento de eventos: guarda x-cron-secret/assinatura nas fabricas de handler (_shared/promo-tarefas/eventos.ts)",
+      "verify_jwt": false,
+      "versao": 1,
+      "atualizada_em": "2026-12-14T01:57Z"
+    },
+    {
+      "slug": "eventos-inbox",
+      "decisao": "mantem",
+      "motivo": "barramento de eventos: guarda x-cron-secret/assinatura nas fabricas de handler (_shared/promo-tarefas/eventos.ts)",
+      "verify_jwt": false,
+      "versao": 1,
+      "atualizada_em": "2026-12-14T01:57Z"
+    },
+    {
+      "slug": "expiration-check",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "export-data",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 19,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "export-pdf",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "export-products",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "external-db-bridge",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "function-slots",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "generate-barcode",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "generate-csv",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "generate-excel",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "generate-pdf-report",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "generate-pick-list",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "generate-putaway-list",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "generate-report",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "generate-sku",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "gerar-desafios-diarios",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 20,
+      "atualizada_em": "2026-12-13T05:23Z"
+    },
+    {
+      "slug": "get-permissions",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 16,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "grant-xp",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 2,
+      "atualizada_em": "2026-12-13T03:58Z"
+    },
+    {
+      "slug": "health",
+      "decisao": "publica-por-design",
+      "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
+      "verify_jwt": true,
+      "versao": 17,
+      "atualizada_em": "2026-12-13T05:23Z"
+    },
+    {
+      "slug": "health-check",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 24,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "import-csv",
+      "decisao": "removido",
+      "motivo": "sem guarda, nenhum chamador em src/, versao 1 de 2026-08-11; pode existir chamador externo (automacao/webhook) que o repo nao revela, por isso a remocao passa por autorizacao explicita; REMOVIDA de producao em 25/11/2026 (edges-obsoletas modo=aplicar); prova: HTTP 404 com a chave publica",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-08-11",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true
+    },
+    {
+      "slug": "import-data",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "import-products",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "integration-accounting",
+      "decisao": "removido",
+      "motivo": "casca vazia de 20 linhas: devolve {ok:true} sem executar nada; nenhum chamador no repo nem no app (grep repo-wide em 25/11/2026); respondia HTTP 200 com a chave publica. Rollback: o fonte permanece no repo",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-11-21",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true,
+      "endpoint_vivo_em": "2026-11-25"
+    },
+    {
+      "slug": "integration-amazon",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": false,
+      "versao": 22,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "integration-correios",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "integration-ecommerce",
+      "decisao": "removido",
+      "motivo": "casca vazia de 20 linhas: devolve {ok:true} sem executar nada; nenhum chamador no repo nem no app (grep repo-wide em 25/11/2026); respondia HTTP 200 com a chave publica. Rollback: o fonte permanece no repo",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-11-21",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true,
+      "endpoint_vivo_em": "2026-11-25"
+    },
+    {
+      "slug": "integration-erp",
+      "decisao": "removido",
+      "motivo": "casca vazia de 20 linhas: devolve {ok:true} sem executar nada; nenhum chamador no repo nem no app (grep repo-wide em 25/11/2026); respondia HTTP 200 com a chave publica. Rollback: o fonte permanece no repo",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-11-21",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true,
+      "endpoint_vivo_em": "2026-11-25"
+    },
+    {
+      "slug": "integration-ifood",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 21,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "integration-marketplace",
+      "decisao": "removido",
+      "motivo": "casca vazia de 20 linhas: devolve {ok:true} sem executar nada; nenhum chamador no repo nem no app (grep repo-wide em 25/11/2026); respondia HTTP 200 com a chave publica. Rollback: o fonte permanece no repo",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-11-21",
+      "guarda_no_codigo": false,
+      "chamada_pelo_app": false,
+      "exige_autorizacao": true,
+      "endpoint_vivo_em": "2026-11-25"
+    },
+    {
+      "slug": "integration-mercado-livre",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 21,
+      "atualizada_em": "2026-12-12T19:47Z"
+    },
+    {
+      "slug": "integration-rappi",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 21,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "integration-sap",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 20,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "integration-totvs",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": true,
+      "versao": 20,
+      "atualizada_em": "2026-12-12T19:47Z"
+    },
+    {
+      "slug": "inventory-batch-adjust",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "inventory-count",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "inventory-reconcile",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "inventory-release",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "inventory-reserve",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "inventory-snapshot",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "inventory-sync",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "inventory-transfer",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "inventory-valuation",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "invoice-generate",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "kpi-calculator",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "label-print",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "location-utilization",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "lot-tracking",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 4,
+      "atualizada_em": "2026-12-11T01:00Z"
+    },
+    {
+      "slug": "merge-pdfs",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "mestres-sync",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "metrics",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "nfe-cancel",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "nfe-correct",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "nfe-distribution",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "nfe-import",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": false,
+      "versao": 19,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "nfe-manifest",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "nfe-process",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "nfe-validate",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "notification-email",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "notification-push",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "notification-sms",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "notification-whatsapp",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "notifications",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "notify-slack",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "notify-user",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "packing-cancel",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "packing-confirm",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "packing-repack",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "packing-split",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "packing-start",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "parse-excel",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "parse-pdf",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "payment-create",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "picking-assign",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-07T04:20Z"
+    },
+    {
+      "slug": "picking-batch",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "picking-cancel",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "picking-confirm",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-11T01:00Z"
+    },
+    {
+      "slug": "picking-optimize",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-07T04:01Z"
+    },
+    {
+      "slug": "picking-skip",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "picking-split",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "pix-generate",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "previsao-demanda",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": false,
+      "versao": 21,
+      "atualizada_em": "2026-12-13T07:09Z"
+    },
+    {
+      "slug": "print-label",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "process-queue",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "process-sales-order",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "produtos-sync",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": false,
+      "versao": 24,
+      "atualizada_em": "2026-12-07T02:31Z"
+    },
+    {
+      "slug": "push-notification",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "quality-inspection",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "queue-add",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "queue-job",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "queue-process",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "queue-retry",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "rate-limit",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "rate-limiter",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "receive-purchase-order",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "receiving-cancel",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "receiving-confirm",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "receiving-create",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "receiving-inspect",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "receiving-putaway",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 6,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "receiving-reject",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "register-serial",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "relatorios-agendados-enviar",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 6,
+      "atualizada_em": "2026-12-09T18:42Z"
+    },
+    {
+      "slug": "release-stock",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "reorder-check",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": false,
+      "versao": 28,
+      "atualizada_em": "2026-12-10T23:02Z"
+    },
+    {
+      "slug": "reorder-suggestions",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "report-custom",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "report-daily",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 3,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "report-export-excel",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "report-export-pdf",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "report-inventory",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "report-inventory-accuracy",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "report-monthly",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "report-picking-performance",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "report-receiving",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "report-shipping",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "report-supplier-performance",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "report-turnover",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "report-valuation",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "report-weekly",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "reports",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "reserve-stock",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "return-order",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "safety-stock",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": false,
+      "versao": 20,
+      "atualizada_em": "2026-12-10T23:02Z"
+    },
+    {
+      "slug": "scan-barcode",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "scanner-ocr",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": false,
+      "versao": 22,
+      "atualizada_em": "2026-12-13T07:09Z"
+    },
+    {
+      "slug": "schedule-task",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "scheduler-cleanup",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "scheduler-daily-tasks",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "scheduler-reports",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "scheduler-sync",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "search-locations",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "search-orders",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "search-products",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "send-email",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "send-email-alert",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": false,
+      "versao": 21,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "send-push",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "send-sms",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "send-whatsapp",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "shipping-cancel",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "shipping-label",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "shipping-manifest",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "shipping-pod",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "shipping-rate",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "shipping-track-webhook",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "simulation-test",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "stock-alert",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": false,
+      "versao": 26,
+      "atualizada_em": "2026-12-12T21:56Z"
+    },
+    {
+      "slug": "stock-movement",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "stripe-webhook",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "sync-external-api",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "sync-inventory",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "track-shipment",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "transfer-stock",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "upload-file",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "upload-image",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "upload-multiple",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "validate-data",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "validate-ean",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "warehouse-metrics",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "wave-cancel",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "wave-merge",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "wave-optimize",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 2,
+      "atualizada_em": "2026-12-12T22:26Z"
+    },
+    {
+      "slug": "wave-planning",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "wave-release",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": true,
+      "versao": 5,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "wave-split",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "webauthn-auth-options",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": false,
+      "versao": 19,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "webauthn-auth-verify",
+      "decisao": "mantem",
+      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
+      "verify_jwt": false,
+      "versao": 19,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "webauthn-register-options",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": false,
+      "versao": 19,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "webauthn-register-verify",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo",
+      "verify_jwt": false,
+      "versao": 19,
+      "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "webhook-handler",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "webhook-receiver",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "webhook-replay",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    }
+  ]
+}

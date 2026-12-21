@@ -1,0 +1,858 @@
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  Check,
+  AlertTriangle,
+  Package,
+  Loader2,
+  QrCode,
+  TrendingUp,
+  History,
+  BarChart3,
+  Filter,
+  Download,
+  Info,
+  ShieldCheck,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { mensagemDeErro } from "@/lib/erroPermissao";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AppLayout } from "@/components/layout/AppLayout";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { useBalanca } from "@/hooks/useBalanca";
+import { useRecebimentos } from "../hooks/useRecebimentos";
+import { Progress } from "@/components/ui/progress";
+import { supabase } from "@/integrations/supabase/client";
+import { BalancaCard } from "@/components/conferencia/BalancaCard";
+import { ConferenciaForm } from "@/components/conferencia/ConferenciaForm";
+import { statusConfig } from "@/components/conferencia/conferenciaHelpers";
+import { PersistentStepper } from "@/components/molecules/navigation/PersistentStepper";
+import { LeaveGuard } from "@/components/common/LeaveGuard";
+import { ProximoItemFila } from "@/components/common/ProximoItemFila";
+import { RetomarRascunhoBanner } from "@/components/common/RetomarRascunhoBanner";
+import { ResumoRevisaoConferencia } from "../components/ResumoRevisaoConferencia";
+import { AssinaturaConferenciaDialog } from "@/components/conferencia/AssinaturaConferenciaDialog";
+import { useDraft } from "@/hooks/useDraft";
+import { flowFinish, flowStart, flowStep } from "@/lib/flowTelemetry";
+import { Recebimento, TipoEmbalagem, VolumeData } from "@/components/conferencia/types";
+import { Mic, MicOff, Printer } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { BarcodeScanner } from "@/components/scanner/BarcodeScanner";
+import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
+
+export default function ConferenciaRecebimento() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { toast } = useToast();
+  const { recebimentos, isLoading } = useRecebimentos();
+  const balanca = useBalanca();
+
+  const [recebimento, setRecebimento] = useState<Recebimento | null>(null);
+  const [quantidadeConferida, setQuantidadeConferida] = useState(0);
+  const [pesoConferido, setPesoConferido] = useState(0);
+  const [tipoEmbalagem, setTipoEmbalagem] = useState<TipoEmbalagem>("original");
+  const [observacoes, setObservacoes] = useState("");
+  const [salvando, setSalvando] = useState(false);
+  // U-017: a etapa de validacao vive em `?etapa=`. Antes `itemScanned`/`locationScanned` eram
+  // estado local, entao recarregar a pagina no meio da conferencia devolvia o operador ao scan.
+  const etapaInicial = Number.parseInt(searchParams.get("etapa") ?? "", 10);
+  const validacaoFeita = Number.isFinite(etapaInicial) && etapaInicial >= 1;
+  const [itemScanned, setItemScanned] = useState(validacaoFeita);
+  const [locationScanned, setLocationScanned] = useState(validacaoFeita);
+  const [posicaoDestinoId, setPosicaoDestinoId] = useState<string | null>(null);
+  const [volumes, setVolumes] = useState<VolumeData[]>([]);
+  // F344: o botao de scan so virava um booleano. Agora abre o leitor real e o codigo lido
+  // e comparado com o SKU/EAN do produto do lote e com o codigo da posicao.
+  const [scannerAlvo, setScannerAlvo] = useState<"produto" | "posicao" | null>(null);
+  const [codigoProdutoLido, setCodigoProdutoLido] = useState<string | null>(null);
+  const [codigoPosicaoLido, setCodigoPosicaoLido] = useState<string | null>(null);
+  const [hasChanges, setHasChanges] = useState(false);
+  const [concluida, setConcluida] = useState(false);
+
+  const quantidadeEsperada = recebimento?.quantidade_pedida || recebimento?.quantidade_inicial || 0;
+
+  useEffect(() => {
+    if (recebimento && quantidadeEsperada > 0) {
+      const numVolumes = Math.max(1, Math.ceil(quantidadeEsperada / 100));
+      const qtdPorVolume = Math.ceil(quantidadeEsperada / numVolumes);
+
+      const newVolumes: VolumeData[] = Array.from({ length: numVolumes }, (_, i) => ({
+        id: i + 1,
+        numero: String(i + 1).padStart(2, "0"),
+        qtdEsperada:
+          i === numVolumes - 1
+            ? quantidadeEsperada - qtdPorVolume * (numVolumes - 1)
+            : qtdPorVolume,
+        qtdContada: null,
+        conferido: false,
+      }));
+
+      setVolumes(newVolumes);
+    }
+  }, [recebimento, quantidadeEsperada]);
+
+  const handleVolumeChange = (volumeId: number, qtdContada: number) => {
+    setHasChanges(true);
+    setVolumes((prev) => prev.map((v) => (v.id === volumeId ? { ...v, qtdContada } : v)));
+  };
+
+  const handleVolumeConfirm = (volumeId: number) => {
+    setVolumes((prev) =>
+      prev.map((v) =>
+        v.id === volumeId ? { ...v, conferido: true, integridade: v.integridade || "ok" } : v
+      )
+    );
+    setVolumes((prevVolumes) => {
+      const updatedVolumes = prevVolumes.map((v) =>
+        v.id === volumeId ? { ...v, conferido: true, integridade: v.integridade || "ok" } : v
+      );
+      const total = updatedVolumes.reduce(
+        (acc, v) => acc + (v.conferido ? v.qtdContada || 0 : 0),
+        0
+      );
+      setQuantidadeConferida(total);
+      return updatedVolumes;
+    });
+  };
+
+  const handleVolumeIntegrityChange = (
+    volumeId: number,
+    integridade: "ok" | "avaiado" | "critico"
+  ) => {
+    setHasChanges(true);
+    setVolumes((prev) => prev.map((v) => (v.id === volumeId ? { ...v, integridade } : v)));
+  };
+
+  // F724: o handoff era so estado React. Agora grava os volumes no lote e cria o evento em
+  // `eventos_triagem`, que e a fila que a triagem le.
+  const handleVolumeHandoff = async (volumeId: number) => {
+    setHasChanges(true);
+    const volumesAtualizados = volumes.map((v) =>
+      v.id === volumeId
+        ? {
+            ...v,
+            handoffConfirmado: true,
+            timestampHandoff: v.timestampHandoff ?? new Date().toISOString(),
+          }
+        : v
+    );
+    setVolumes(volumesAtualizados);
+
+    const volume = volumesAtualizados.find((v) => v.id === volumeId);
+    if (!id) return;
+
+    const { error: erroVolumes } = await supabase
+      .from("lotes")
+      // Coluna criada na migration F724; o tipo gerado do banco so a conhece depois de aplicada.
+      .update({ volumes_conferencia: volumesAtualizados } as never)
+      .eq("id", id);
+    if (erroVolumes) {
+      toast({
+        title: "Handoff não gravado",
+        description: erroVolumes.message,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const { error: erroEvento } = await supabase.from("eventos_triagem").insert({
+      lote_id: id,
+      produto_id: recebimento?.produto_id ?? null,
+      observacoes: `Volume ${volumeId} liberado da conferência (${volume?.qtdContada ?? 0} un., integridade ${volume?.integridade ?? "ok"}).`,
+    });
+    if (erroEvento) {
+      toast({
+        title: "Evento de triagem não criado",
+        description: erroEvento.message,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    toast({
+      title: "Volume Liberado",
+      description: `Volume ${volumeId} encaminhado para triagem.`,
+    });
+  };
+
+  useEffect(() => {
+    if (id && recebimentos && recebimentos.length > 0) {
+      const rec = recebimentos.find((r) => r.id === id);
+      if (rec) {
+        setRecebimento(rec as unknown as Recebimento);
+        setQuantidadeConferida(rec.quantidade_atual || 0);
+        setObservacoes(rec.observacoes_conferencia || "");
+      }
+    }
+  }, [id, recebimentos]);
+
+  const confirmarCodigoProduto = useCallback(
+    async (codigo: string) => {
+      const lido = codigo.trim();
+      if (!lido || !recebimento?.produto_id) {
+        toast({
+          title: "Não foi possível validar",
+          description: "Lote sem produto vinculado para conferência.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const { data: produto, error } = await supabase
+        .from("produtos")
+        .select("sku, barcode")
+        .eq("id", recebimento.produto_id)
+        .maybeSingle();
+
+      if (error || !produto) {
+        toast({
+          title: "Não foi possível validar",
+          description: "Produto do lote não encontrado. Verifique a conexão e tente de novo.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const esperados = [produto.sku, produto.barcode]
+        .filter((v): v is string => Boolean(v))
+        .map((v) => v.trim().toUpperCase());
+      if (!esperados.length) {
+        setCodigoProdutoLido(lido);
+        setItemScanned(true);
+        toast({
+          title: "Item Validado",
+          description: "Produto sem SKU/EAN cadastrado: código registrado na conferência.",
+        });
+        return;
+      }
+
+      if (!esperados.includes(lido.toUpperCase())) {
+        toast({
+          title: "Código não corresponde ao produto",
+          description: `Lido "${lido}", esperado ${esperados.join(" ou ")}.`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      setCodigoProdutoLido(lido);
+      setItemScanned(true);
+      toast({ title: "Item Validado", description: "Código do produto conferido com sucesso." });
+    },
+    [recebimento?.produto_id, toast]
+  );
+
+  const confirmarCodigoPosicao = useCallback(
+    async (codigo: string) => {
+      const lido = codigo.trim();
+      if (!lido) return;
+
+      const { data: posicao, error } = await supabase
+        .from("posicoes_estoque")
+        .select("id, codigo, status")
+        .eq("codigo", lido)
+        .maybeSingle();
+
+      if (error || !posicao) {
+        toast({
+          title: "Posição não encontrada",
+          description: `Nenhuma posição com o código "${lido}".`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (posicao.status !== "livre" && posicao.status !== "ocupado") {
+        toast({
+          title: "Posição indisponível",
+          description: `A posição ${posicao.codigo} está ${posicao.status}.`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      setCodigoPosicaoLido(lido);
+      setPosicaoDestinoId(posicao.id);
+      setLocationScanned(true);
+      toast({
+        title: "Local Validado",
+        description: `Posição de destino ${posicao.codigo} confirmada.`,
+      });
+    },
+    [toast]
+  );
+
+  const handleSalvar = async () => {
+    if (!recebimento || !id) return;
+
+    if (!itemScanned) {
+      toast({
+        title: "Item não validado",
+        description: "É necessário escanear o produto para garantir a acuracidade.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!locationScanned) {
+      toast({
+        title: "Local não validado",
+        description: "Escaneie a etiqueta da posição de triagem/estoque.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSalvando(true);
+    try {
+      const novoStatus = quantidadeConferida === quantidadeEsperada ? "conferido" : "divergencia";
+      // Lock otimista: sem .eq("version") duas conferencias simultaneas sobrescreviam uma a
+      // outra, e um UPDATE barrado pela RLS voltava "sucesso" com 0 linhas.
+      const resultadoLote = await supabase
+        .from("lotes")
+        .update({
+          quantidade_atual: quantidadeConferida,
+          // Prova de que o produto e a posicao foram lidos de verdade, nao apenas sinalizados.
+          observacoes_conferencia: [
+            observacoes,
+            codigoProdutoLido && `Scan produto: ${codigoProdutoLido}`,
+            codigoPosicaoLido && `Scan posicao: ${codigoPosicaoLido}`,
+          ]
+            .filter(Boolean)
+            .join(" | "),
+          status: novoStatus,
+          data_conferencia: new Date().toISOString(),
+          // F724: volumes conferidos (quantidade + integridade) ficam no lote, nao so na tela.
+          volumes_conferencia: volumes.map((v) => ({
+            id: v.id,
+            numero: v.numero,
+            qtdEsperada: v.qtdEsperada,
+            qtdContada: v.qtdContada,
+            conferido: v.conferido,
+            integridade: v.integridade ?? null,
+            handoffConfirmado: v.handoffConfirmado ?? false,
+            timestampHandoff: v.timestampHandoff ?? null,
+          })),
+        } as never)
+        .eq("id", id)
+        .eq("version", recebimento.version)
+        .select("id");
+
+      exigirLinhaAfetada(resultadoLote, "salvar a conferencia");
+
+      // etapa 106: elo de rastreabilidade da conferencia na timeline do lote. Mesmas colunas
+      // que `move_stock` usa para gravar em rastreamento_historico; falha aqui e so aviso,
+      // o dado primario (acima, em `lotes`) ja foi salvo.
+      try {
+        const volumesComAvaria = volumes.filter(
+          (v) => v.integridade === "avaiado" || v.integridade === "critico"
+        );
+        const volumesComFalta = volumes.filter(
+          (v) => v.conferido && v.qtdEsperada > (v.qtdContada ?? 0)
+        );
+        const descricaoEvento = [
+          `Conferencia: ${quantidadeConferida}/${quantidadeEsperada} un`,
+          volumesComAvaria.length > 0 &&
+            `avaria nos volumes ${volumesComAvaria.map((v) => v.numero).join(", ")}`,
+          volumesComFalta.length > 0 &&
+            `falta nos volumes ${volumesComFalta.map((v) => v.numero).join(", ")}`,
+        ]
+          .filter(Boolean)
+          .join(" | ");
+
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        const { error: erroRastreamento } = await supabase.from("rastreamento_historico").insert({
+          tipo_evento: "conferencia",
+          produto_id: recebimento.produto_id,
+          lote_id: id,
+          quantidade: quantidadeConferida,
+          localizacao: codigoPosicaoLido,
+          descricao: descricaoEvento,
+          operador_id: user?.id ?? null,
+        });
+        if (erroRastreamento) {
+          console.error(
+            "Falha ao registrar evento de conferencia em rastreamento_historico",
+            erroRastreamento
+          );
+        }
+      } catch (erroRastreamento) {
+        console.error(
+          "Falha ao registrar evento de conferencia em rastreamento_historico",
+          erroRastreamento
+        );
+      }
+
+      // F026: registrar estoque na posicao de destino quando disponivel
+      if (posicaoDestinoId && recebimento?.produto_id && quantidadeConferida > 0) {
+        const { error: estoqueError } = await supabase.from("estoque_posicao").upsert(
+          {
+            produto_id: recebimento.produto_id,
+            posicao_id: posicaoDestinoId,
+            lote_id: id,
+            quantidade: quantidadeConferida,
+            data_entrada: new Date().toISOString(),
+          },
+          // Precisa casar com a UNIQUE (posicao_id, produto_id, lote_id) de estoque_posicao;
+          // com a chave de 2 colunas o upsert falhava com 42P10 e o saldo nao era gravado.
+          { onConflict: "posicao_id,produto_id,lote_id" }
+        );
+
+        if (estoqueError) throw estoqueError;
+      }
+
+      setHasChanges(false);
+      // U-128: gravado no banco, o rascunho local nao serve mais.
+      rascunho.descartar();
+      flowFinish("conferencia", id, novoStatus);
+      // U-008/U-138: em vez de voltar direto para a lista (sem `replace`, o que deixava o
+      // Voltar do navegador reabrir a conferencia ja salva), oferece o proximo lote da fila.
+      setConcluida(true);
+      if (!proximoRecebimento) navigate("/recebimento", { replace: true });
+    } catch (erro) {
+      toast({
+        title: "Erro ao salvar",
+        description: mensagemDeErro(erro, "salvar a conferencia"),
+        variant: "destructive",
+      });
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  const {
+    transcript,
+    isListening,
+    start: iniciarVoz,
+    stop: pararVoz,
+    isSupported: vozSuportada,
+  } = useSpeechRecognition();
+
+  // F344: o "reconhecimento" era um setTimeout que inventava "50 unidades". Agora usa a Web
+  // Speech API de verdade: a quantidade dita (numero ou palavra) preenche o proximo volume
+  // pendente. Sem suporte no navegador o botao nao aparece.
+  const numeroDitado = useMemo(() => {
+    const texto = transcript
+      .toLowerCase()
+      .replace(/\b(adicionar|somar|contar|conferir|volume|caixa|unidades?)\b/g, " ")
+      .trim();
+    const digitos = texto.match(/\d+/);
+    if (digitos) return Number(digitos[0]);
+    const palavras: Record<string, number> = {
+      zero: 0,
+      um: 1,
+      uma: 1,
+      dois: 2,
+      duas: 2,
+      tres: 3,
+      quatro: 4,
+      cinco: 5,
+      seis: 6,
+      sete: 7,
+      oito: 8,
+      nove: 9,
+      dez: 10,
+      onze: 11,
+      doze: 12,
+      treze: 13,
+      quatorze: 14,
+      catorze: 14,
+      quinze: 15,
+      dezesseis: 16,
+      dezessete: 17,
+      dezoito: 18,
+      dezenove: 19,
+      vinte: 20,
+      trinta: 30,
+      quarenta: 40,
+      cinquenta: 50,
+      sessenta: 60,
+      setenta: 70,
+      oitenta: 80,
+      noventa: 90,
+      cem: 100,
+      cento: 100,
+    };
+    const achado = texto.split(/\s+/).find((t) => palavras[t] !== undefined);
+    return achado ? palavras[achado] : null;
+  }, [transcript]);
+
+  useEffect(() => {
+    if (!isListening || numeroDitado === null) return;
+    const alvo = volumes.find((v) => !v.conferido);
+    if (!alvo) {
+      pararVoz();
+      return;
+    }
+    pararVoz();
+    handleVolumeChange(alvo.id, numeroDitado);
+    toast({
+      title: "Quantidade reconhecida",
+      description: `Volume ${alvo.numero}: ${numeroDitado} unidade(s).`,
+    });
+    // handleVolumeChange e estavel o bastante: volumes e lidos a cada render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [transcript, isListening, numeroDitado, pararVoz]);
+
+  const toggleVoice = () => {
+    if (!isListening) {
+      iniciarVoz();
+      toast({
+        title: "Comando de Voz Ativado",
+        description: "Diga a quantidade do volume (ex: 'Dez')",
+      });
+    } else {
+      pararVoz();
+    }
+  };
+
+  const progresso = quantidadeEsperada > 0 ? (quantidadeConferida / quantidadeEsperada) * 100 : 0;
+  const temDivergencia = quantidadeConferida !== quantidadeEsperada && quantidadeConferida > 0;
+
+  const currentStep = useMemo(() => {
+    if (!itemScanned || !locationScanned) return 0;
+    const allVolumesConferidos = volumes.every((v) => v.conferido);
+    const allHandoffs = volumes.every((v) => v.handoffConfirmado);
+    if (!allVolumesConferidos) return 1;
+    if (!allHandoffs) return 2;
+    return 3;
+  }, [itemScanned, locationScanned, volumes]);
+
+  const volumesFaltantes = useMemo(() => {
+    return volumes.filter((v) => v.conferido && v.integridade === "critico").length;
+  }, [volumes]);
+
+  const volumesNaoEncontrados = useMemo(() => {
+    return volumes.filter((v) => !v.conferido).length;
+  }, [volumes]);
+
+  const steps = [
+    { id: 1, label: "Validação", description: "Escanear item e local" },
+    { id: 2, label: "Conferência", description: "Conferir volumes e integridade" },
+    { id: 3, label: "Handoff", description: "Liberar para Triagem" },
+    { id: 4, label: "Finalização", description: "Confirmar dados" },
+  ];
+
+  // U-017: espelha a etapa derivada na URL, para o recarregamento cair na mesma fase.
+  useEffect(() => {
+    if (searchParams.get("etapa") === String(currentStep)) return;
+    setSearchParams(
+      (atual) => {
+        const params = new URLSearchParams(atual);
+        params.set("etapa", String(currentStep));
+        return params;
+      },
+      { replace: true, preventScrollReset: true }
+    );
+  }, [currentStep, searchParams, setSearchParams]);
+
+  // U-166: inicio e cada etapa do fluxo de conferencia.
+  useEffect(() => {
+    if (id) flowStart("conferencia", id);
+  }, [id]);
+
+  useEffect(() => {
+    if (!id) return;
+    flowStep("conferencia", currentStep, steps[currentStep]?.label ?? String(currentStep));
+    // `steps` e literal reconstruido a cada render; depender dele reemitiria o evento sem troca.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentStep, id]);
+
+  // U-128: rascunho local da conferencia (quantidade, peso, embalagem, volumes, observacoes).
+  const dadosRascunho = useMemo(
+    () => ({ quantidadeConferida, pesoConferido, tipoEmbalagem, observacoes, volumes }),
+    [quantidadeConferida, pesoConferido, tipoEmbalagem, observacoes, volumes]
+  );
+
+  const rascunho = useDraft(id ? `conferencia:${id}` : null, dadosRascunho);
+
+  const aplicarRascunho = useCallback(() => {
+    const dados = rascunho.rascunhoSalvo?.dados;
+    if (!dados) return;
+    setQuantidadeConferida(dados.quantidadeConferida ?? 0);
+    setPesoConferido(dados.pesoConferido ?? 0);
+    setTipoEmbalagem(dados.tipoEmbalagem ?? "original");
+    setObservacoes(dados.observacoes ?? "");
+    if (Array.isArray(dados.volumes) && dados.volumes.length > 0) setVolumes(dados.volumes);
+    setHasChanges(true);
+    rascunho.ignorarRascunho();
+  }, [rascunho]);
+
+  // U-138: proximo lote da fila = proximo recebimento que ainda pede conferencia.
+  const proximoRecebimento = useMemo(
+    () =>
+      (recebimentos as unknown as Recebimento[] | undefined)?.find(
+        (candidato) =>
+          candidato.id !== id &&
+          ["recebido", "em_conferencia", "divergencia"].includes(candidato.status)
+      ) ?? null,
+    [recebimentos, id]
+  );
+
+  if (isLoading) {
+    return (
+      <AppLayout title="Conferência" showBack>
+        <div className="flex h-64 items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      </AppLayout>
+    );
+  }
+
+  if (!recebimento) {
+    return (
+      <AppLayout title="Conferência" showBack>
+        <div className="p-4 text-center">
+          <AlertTriangle className="mx-auto mb-4 h-12 w-12 text-warning" />
+          <h2 className="text-xl font-bold">Recebimento não encontrado</h2>
+          <Button onClick={() => navigate("/recebimento")} className="mt-4">
+            Voltar
+          </Button>
+        </div>
+      </AppLayout>
+    );
+  }
+
+  return (
+    <AppLayout title="Conferência de Recebimento" showBack>
+      <LeaveGuard hasChanges={hasChanges && !concluida} />
+      <PersistentStepper steps={steps} currentStep={currentStep} />
+      <div className="mx-auto mt-4 max-w-4xl space-y-6 p-4">
+        {rascunho.rascunhoSalvo && !concluida && (
+          <RetomarRascunhoBanner
+            salvoEm={rascunho.rascunhoSalvo.salvoEm}
+            onRetomar={aplicarRascunho}
+            onDescartar={rascunho.descartar}
+          />
+        )}
+        <div className="flex items-start justify-between">
+          <div>
+            <h2 className="flex items-center gap-2 text-xl font-bold">
+              <Package className="h-5 w-5" />
+              Lote: {recebimento.numero_lote}
+            </h2>
+            <p className="text-muted-foreground">{recebimento.fornecedor}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            {vozSuportada && (
+              <Button
+                aria-label={isListening ? "Desativar comando de voz" : "Ativar comando de voz"}
+                variant={isListening ? "default" : "outline"}
+                size="icon"
+                onClick={toggleVoice}
+                className={isListening ? "animate-pulse" : ""}
+              >
+                {isListening ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+              </Button>
+            )}
+            <Badge className={statusConfig[recebimento.status]?.color || "bg-muted"}>
+              {statusConfig[recebimento.status]?.label || recebimento.status}
+            </Badge>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <BalancaCard onPesoCapturado={setPesoConferido} balanca={balanca} />
+          <Card className="border-primary/20 bg-primary/5">
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-sm font-medium">
+                <QrCode className="h-4 w-4" />
+                Validação de Fluxo
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 gap-3">
+                <Button
+                  variant={itemScanned ? "secondary" : "outline"}
+                  className={cn(
+                    "h-12 justify-between px-4 transition-all",
+                    itemScanned && "border-success/40 bg-success/20 text-success"
+                  )}
+                  onClick={() => setScannerAlvo("produto")}
+                >
+                  <div className="flex items-center gap-2">
+                    <QrCode className="h-5 w-5" />
+                    <span className="font-bold">Escanear Produto (SKU/EAN)</span>
+                  </div>
+                  {itemScanned && <Check className="h-5 w-5 animate-in zoom-in" />}
+                </Button>
+                <Button
+                  variant={locationScanned ? "secondary" : "outline"}
+                  className={cn(
+                    "h-12 justify-between px-4 transition-all",
+                    locationScanned && "border-success/40 bg-success/20 text-success"
+                  )}
+                  onClick={() => setScannerAlvo("posicao")}
+                >
+                  <div className="flex items-center gap-2">
+                    <QrCode className="h-5 w-5" />
+                    <span className="font-bold">Escanear Endereço/Posição</span>
+                  </div>
+                  {locationScanned && <Check className="h-5 w-5 animate-in zoom-in" />}
+                </Button>
+              </div>
+              <p className="text-[10px] leading-tight font-medium text-muted-foreground">
+                <Info className="mr-1 inline h-3 w-3" />A validação física é obrigatória para evitar
+                erros de troca de mercadoria ou endereçamento indevido no WMS.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4 rounded-lg bg-muted/50 p-4">
+          <div>
+            <p className="text-sm text-muted-foreground">Produto</p>
+            <p className="font-medium">{recebimento.produto_nome || recebimento.produto_id}</p>
+          </div>
+          <div>
+            <p className="text-sm text-muted-foreground">Quantidade Esperada</p>
+            <p className="font-medium">{quantidadeEsperada} unidades</p>
+          </div>
+          {recebimento.pedido_compra && (
+            <div>
+              <p className="text-sm text-muted-foreground">Pedido de Compra</p>
+              <p className="font-medium">{recebimento.pedido_compra}</p>
+            </div>
+          )}
+          <div>
+            <p className="text-sm text-muted-foreground">Data Prevista</p>
+            <p className="font-medium">{recebimento.previsao_chegada || "Não informada"}</p>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          {(volumesNaoEncontrados > 0 || volumesFaltantes > 0) && (
+            <div className="flex animate-pulse items-start gap-3 rounded-2xl border border-destructive/20 bg-destructive/10 p-4">
+              <AlertTriangle className="mt-0.5 h-5 w-5 text-destructive" />
+              <div>
+                <p className="text-sm font-black tracking-tighter text-destructive uppercase">
+                  Atenção: Inconsistência Detectada
+                </p>
+                <p className="text-xs font-medium text-destructive/80">
+                  {volumesNaoEncontrados > 0 &&
+                    `${volumesNaoEncontrados} volume(s) ainda não foram localizados no pátio. `}
+                  {volumesFaltantes > 0 &&
+                    `${volumesFaltantes} volume(s) marcados com avaria crítica.`}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <ConferenciaForm
+          volumes={volumes}
+          quantidadeConferida={quantidadeConferida}
+          setQuantidadeConferida={setQuantidadeConferida}
+          pesoConferido={pesoConferido}
+          setPesoConferido={setPesoConferido}
+          tipoEmbalagem={tipoEmbalagem}
+          setTipoEmbalagem={setTipoEmbalagem}
+          observacoes={observacoes}
+          setObservacoes={setObservacoes}
+          quantidadeEsperada={quantidadeEsperada}
+          handleVolumeChange={handleVolumeChange}
+          handleVolumeConfirm={handleVolumeConfirm}
+          handleVolumeIntegrityChange={handleVolumeIntegrityChange}
+          handleVolumeHandoff={handleVolumeHandoff}
+          balancaConectada={balanca.conectada}
+          leituraBalanca={balanca.leitura}
+        />
+
+        {/* U-139: recapitula o que vai ser gravado, com o delta contra o esperado, antes do submit. */}
+        {!concluida && (
+          <ResumoRevisaoConferencia
+            quantidadeConferida={quantidadeConferida}
+            quantidadeEsperada={quantidadeEsperada}
+            pesoConferido={pesoConferido}
+            // `lotes` nao guarda peso esperado (ver `Recebimento` em conferencia/types.ts:15-37),
+            // logo o delta de peso fica em branco em vez de comparar com um numero inventado.
+            pesoEsperado={null}
+            tipoEmbalagem={tipoEmbalagem}
+            volumesConferidos={volumes.filter((volume) => volume.conferido).length}
+            volumesTotal={volumes.length}
+          />
+        )}
+
+        <Dialog
+          open={scannerAlvo !== null}
+          onOpenChange={(aberto) => !aberto && setScannerAlvo(null)}
+        >
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>
+                {scannerAlvo === "produto" ? "Escanear Produto" : "Escanear Posição"}
+              </DialogTitle>
+              <DialogDescription>
+                {scannerAlvo === "produto"
+                  ? "Aponte para o código SKU/EAN do produto do lote."
+                  : "Aponte para a etiqueta da posição de destino."}
+              </DialogDescription>
+            </DialogHeader>
+            {scannerAlvo === "produto" ? (
+              <BarcodeScanner
+                autoStart
+                onScan={(codigo) => {
+                  setScannerAlvo(null);
+                  void confirmarCodigoProduto(codigo);
+                }}
+              />
+            ) : (
+              <BarcodeScanner
+                autoStart
+                onScan={(codigo) => {
+                  setScannerAlvo(null);
+                  void confirmarCodigoPosicao(codigo);
+                }}
+              />
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {concluida ? (
+          <ProximoItemFila
+            className="pt-4"
+            descricaoProximo={
+              proximoRecebimento ? (proximoRecebimento.numero_lote ?? proximoRecebimento.id) : null
+            }
+            onProximo={() =>
+              proximoRecebimento &&
+              navigate(`/recebimento/conferencia/${proximoRecebimento.id}`, { replace: true })
+            }
+            onVoltarLista={() => navigate("/recebimento", { replace: true })}
+          />
+        ) : (
+          <div className="flex gap-3 pt-4">
+            <Button variant="outline" onClick={() => navigate("/recebimento")} className="flex-1">
+              Cancelar
+            </Button>
+            <AssinaturaConferenciaDialog recebimentoId={id ?? ""} />
+            <Button
+              onClick={handleSalvar}
+              disabled={salvando || quantidadeConferida === 0}
+              className="flex-1"
+            >
+              {salvando ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Check className="mr-2 h-4 w-4" />
+              )}
+              {temDivergencia ? "Registrar Divergência" : "Confirmar Conferência"}
+            </Button>
+          </div>
+        )}
+      </div>
+    </AppLayout>
+  );
+}

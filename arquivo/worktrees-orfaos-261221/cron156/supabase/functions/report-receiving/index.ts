@@ -1,0 +1,55 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { corpoValidado, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { exigirSessao } from "../_shared/auth.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
+
+const RelatorioPeriodoSchema = z.object({
+  start_date: z.string().max(40).optional(),
+  end_date: z.string().max(40).optional(),
+  limit: z.coerce.number().int().min(1).max(10000).default(1000),
+});
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+  const recusaSemSessao = await exigirSessao(req);
+  if (recusaSemSessao) return recusaSemSessao;
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
+
+  const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
+
+  try {
+    const parsed = await corpoValidado(req, RelatorioPeriodoSchema);
+    if (!parsed.ok) return parsed.resposta;
+
+    // Contrato do relatorio ja existe na funcao `reports` (action receiving_performance);
+    // esta funcao so o expoe com nome proprio. Nenhuma regra duplicada.
+    const resposta = await fetchExterno(`${Deno.env.get("SUPABASE_URL")}/functions/v1/reports`, {
+      servico: "reports",
+      timeoutMs: 15000,
+      falharEmErroHttp: false,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+      },
+      body: JSON.stringify({ report: "receiving_performance", params: parsed.data }),
+    });
+
+    const corpo = await resposta.json().catch(() => null);
+    if (!resposta.ok || !corpo?.success) {
+      console.error(`[report-receiving] reports respondeu ${resposta.status}`);
+      return erroInterno(req, new Error("relatorio indisponivel"), "report-receiving");
+    }
+
+    return new Response(
+      JSON.stringify({ success: true, function: "report-receiving", data: corpo.data }),
+      { headers },
+    );
+  } catch (error) {
+    return erroInterno(req, error, "report-receiving");
+  }
+});

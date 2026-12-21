@@ -1,0 +1,659 @@
+@import "tailwindcss";
+
+@plugin "tailwindcss-animate";
+
+@custom-variant dark (&:is(.dark *));
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= --theme(--breakpoint-sm)) {
+    max-width: none;
+  }
+  @media (width >= 640px) {
+    max-width: 640px;
+  }
+  @media (width >= 768px) {
+    max-width: 768px;
+  }
+  @media (width >= 1024px) {
+    max-width: 1024px;
+  }
+  @media (width >= 1280px) {
+    max-width: 1280px;
+  }
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
+
+@theme {
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-bright: hsl(var(--primary-bright));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+
+  --color-info: hsl(var(--info));
+  --color-info-foreground: hsl(var(--info-foreground));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-fade-in: fade-in 0.3s ease-out;
+  --animate-slide-in-bottom: slide-in-bottom 0.3s ease-out;
+  --animate-glow-pulse: glow-pulse 3s ease-in-out infinite;
+
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif;
+
+  --shadow-glow-sm: 0 0 10px hsl(var(--primary) / 0.2);
+  --shadow-glow: 0 0 20px hsl(var(--primary) / 0.3);
+  --shadow-glow-lg: 0 0 40px hsl(var(--primary) / 0.3);
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes slide-in-bottom {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  @keyframes glow-pulse {
+    0%,
+    100% {
+      opacity: 0.4;
+    }
+    50% {
+      opacity: 0.8;
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  /*
+    O Tailwind v4 tambem mudou o cursor padrao de <button> para `default` e a
+    cor de placeholder para o texto atual a 50%. Restaura o que a v3 fazia.
+  */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400, currentcolor);
+  }
+}
+
+@utility content-visibility-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 5000px;
+}
+
+@utility glass-card {
+  /* Glass morphism card */
+  @apply rounded-xl border border-border/50 bg-card/80 shadow-lg backdrop-blur-xl;
+  transition:
+    transform 0.2s cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1);
+
+  &:hover {
+    @apply border-primary/20 shadow-xl;
+    transform: translateY(-2px);
+  }
+}
+
+@utility kpi-card {
+  /* KPI Cards with glow effect */
+  @apply relative overflow-hidden rounded-2xl border border-border/40 bg-card/90 p-4 shadow-xs backdrop-blur-xs transition-all duration-300;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, hsl(var(--primary)), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, hsl(var(--primary) / 0.05) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  &:hover {
+    @apply border-primary/40 shadow-xl;
+    box-shadow:
+      0 8px 32px hsl(var(--primary) / 0.1),
+      0 0 0 1px hsl(var(--primary) / 0.1);
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+
+  &:hover::after {
+    opacity: 1;
+  }
+}
+
+@utility gradient-text {
+  /* Gradient text */
+  background: linear-gradient(135deg, hsl(var(--primary)), hsl(30 100% 60%));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@utility glow-button {
+  /* Glow button */
+  @apply relative overflow-hidden;
+  box-shadow: 0 0 20px hsl(var(--primary) / 0.3);
+
+  &:hover {
+    box-shadow: 0 0 30px hsl(var(--primary) / 0.5);
+  }
+}
+
+@utility status-aguardando {
+  /* Status Badges */
+  @apply border border-warning/20 bg-warning/10 text-warning;
+}
+
+@utility status-ok {
+  @apply border border-success/20 bg-success/10 text-success;
+}
+
+@utility status-divergencia {
+  @apply border border-destructive/20 bg-destructive/10 text-destructive;
+}
+
+@utility status-triagem {
+  @apply border border-info/20 bg-info/10 text-info;
+}
+
+@utility list-item-card {
+  /* List Items */
+  @apply rounded-lg border-l-4 border-l-primary bg-card p-4 shadow-xs transition-all duration-200 hover:shadow-md;
+}
+
+@utility menu-button {
+  /* Menu Buttons */
+  @apply flex items-center gap-4 rounded-2xl border border-border/40 bg-card/80 p-4 shadow-xs backdrop-blur-xs transition-all duration-300;
+
+  &:hover {
+    @apply border-primary/30 shadow-xl;
+    box-shadow: 0 8px 24px hsl(var(--primary) / 0.08);
+  }
+
+  &:active {
+    @apply scale-[0.98];
+  }
+}
+
+@utility position-livre {
+  /* Position indicators */
+  @apply border-2 border-dashed border-border bg-muted;
+}
+
+@utility position-ocupado {
+  @apply border-2 border-success bg-success/20;
+}
+
+@utility position-reservado {
+  @apply border-2 border-warning bg-warning/20;
+}
+
+@utility position-bloqueado {
+  @apply border-2 border-destructive bg-destructive/20;
+}
+
+@utility sidebar-active-glow {
+  /* Sidebar glow indicator */
+  box-shadow:
+    inset 3px 0 0 hsl(var(--primary)),
+    0 0 12px hsl(var(--primary) / 0.15);
+}
+
+@utility ambient-bg {
+  /* Ambient background gradient */
+  position: relative;
+
+  &::before {
+    content: "";
+    position: fixed;
+    top: -50%;
+    right: -20%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(ellipse, hsl(var(--primary) / 0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+}
+
+@utility animate-fade-in {
+  /* Animations */
+  animation: fade-in 0.5s ease-out forwards;
+  opacity: 0;
+}
+
+@utility shimmer {
+  background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.1), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+@utility animate-bounce-subtle {
+  animation: bounce-subtle 3s infinite ease-in-out;
+}
+
+@utility shadow-glow-sm {
+  box-shadow: 0 0 15px hsl(var(--primary) / 0.2);
+}
+
+@utility touch-friendly {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+@utility safe-area-bottom {
+  padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+}
+
+@utility safe-area-top {
+  padding-top: max(0.25rem, env(safe-area-inset-top));
+}
+
+@utility content-auto {
+  /* Performance: skip rendering of off-screen sections */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 500px;
+}
+
+@utility gpu-accelerated {
+  /* GPU acceleration for animated elements */
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+/* ESTOKI WMS - Premium Dark Design System
+   Inspired by modern SaaS aesthetics: deep blacks, warm amber accents, glassmorphism
+*/
+
+@layer base {
+  :root {
+    --background: 220 20% 97%;
+    --foreground: 220 25% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 25% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 25% 10%;
+
+    /* AA: #b84f0a sobre branco = 5.03:1; texto branco sobre ele = 5.03:1 */
+    --primary: 24 90% 37%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 220 20% 25%;
+
+    --muted: 220 14% 96%;
+    /* AA: #656c7b ≥ 4.71:1 sobre as superfícies claras do app (pior caso #ebf4f3) */
+    --muted-foreground: 220 10% 44%;
+
+    --accent: 24 90% 37%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 24 95% 53%;
+
+    --radius: 0.75rem;
+
+    /* Status Colors
+       AA no modo claro: #09714b = 5.40:1 sobre branco e 5.40:1 de texto branco sobre ele;
+       #9f5704 = 5.38:1 sobre branco. O modo escuro sobrescreve com os tons brilhantes. */
+    --success: 158 85% 24%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 32 95% 32%;
+    --warning-foreground: 0 0% 100%;
+
+    --info: 217 91% 60%;
+    --info-foreground: 0 0% 100%;
+
+    /* Sidebar - Dark even in light mode for contrast */
+    --sidebar-background: 220 25% 7%;
+    --sidebar-foreground: 220 10% 85%;
+    --sidebar-primary: 24 95% 53%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 25% 12%;
+    --sidebar-accent-foreground: 220 10% 90%;
+    --sidebar-border: 220 20% 14%;
+    --sidebar-ring: 24 95% 53%;
+
+    /* Largura do sidebar fixo (consumida em AppLayout.tsx); valor unico,
+       nao varia por tema. */
+    --sidebar-w: 280px;
+    --sidebar-w-collapsed: 70px;
+
+    /* Custom */
+    --kpi-card: 0 0% 100%;
+    --kpi-icon-bg: 24 95% 95%;
+
+    /* Amber autoral: text-safe em superfícies escuras (6.89:1 sobre #0d1016) */
+    --primary-bright: 24 95% 53%;
+
+    /* Glow */
+    --glow-primary: 24 95% 53%;
+    --glow-secondary: 30 100% 45%;
+
+    /* Focus and Interactive */
+    --focus-ring: 24 95% 53% / 0.5;
+    --selection: 24 95% 53% / 0.15;
+  }
+
+  .dark {
+    --background: 220 25% 5%;
+    --foreground: 220 10% 95%;
+
+    --card: 220 25% 8%;
+    --card-foreground: 220 10% 95%;
+
+    --popover: 220 25% 8%;
+    --popover-foreground: 220 10% 95%;
+
+    --primary: 24 95% 53%;
+    /* AA: #08090d sobre #f97015 = 6.89:1 (antes branco = 2.85:1) */
+    --primary-foreground: 220 25% 5%;
+
+    --secondary: 220 25% 12%;
+    --secondary-foreground: 220 10% 85%;
+
+    --muted: 220 25% 12%;
+    --muted-foreground: 220 10% 50%;
+
+    /* Status brilhantes: 7:1+ sobre superfícies escuras (#0d1016/#15171f) */
+    --success: 160 84% 39%;
+    --warning: 38 92% 50%;
+
+    --accent: 24 95% 53%;
+    --accent-foreground: 220 25% 5%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 20% 14%;
+    --input: 220 20% 14%;
+    --ring: 24 95% 53%;
+
+    --sidebar-background: 220 30% 4%;
+    --sidebar-foreground: 220 10% 85%;
+    --sidebar-primary: 24 95% 53%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 25% 10%;
+    --sidebar-accent-foreground: 220 10% 90%;
+    --sidebar-border: 220 20% 10%;
+    --sidebar-ring: 24 95% 53%;
+
+    --kpi-card: 220 25% 8%;
+    --kpi-icon-bg: 24 95% 15%;
+
+    /* Chart colors for dark mode */
+    --chart-success: 160 70% 50%;
+    --chart-danger: 0 70% 60%;
+    --chart-warning: 38 85% 55%;
+    --chart-info: 217 85% 65%;
+    --chart-accent: 24 90% 55%;
+    --chart-neutral: 220 10% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  ::selection {
+    background-color: hsl(var(--selection));
+    color: inherit;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family:
+      "Inter",
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      sans-serif;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Typography Scale — Premium SaaS */
+  h1,
+  .h1 {
+    @apply text-3xl font-extrabold tracking-tight md:text-4xl;
+    letter-spacing: -0.025em;
+  }
+
+  h2,
+  .h2 {
+    @apply text-2xl font-bold tracking-tight md:text-3xl;
+    letter-spacing: -0.02em;
+  }
+
+  h3,
+  .h3 {
+    @apply text-xl font-bold;
+    letter-spacing: -0.015em;
+  }
+
+  h4,
+  .h4 {
+    @apply text-lg font-semibold;
+    letter-spacing: -0.01em;
+  }
+
+  .text-display {
+    @apply text-4xl font-extrabold md:text-5xl;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+
+  .text-caption {
+    @apply text-xs text-muted-foreground;
+    letter-spacing: 0.01em;
+  }
+
+  .text-overline {
+    @apply text-[10px] font-bold tracking-[0.2em] text-muted-foreground uppercase;
+  }
+}
+
+@layer components {
+  /* Performance: Smooth scrolling and hardware acceleration */
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  @keyframes bounce-subtle {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+}
+
+/* Reduced Motion — Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-ping,
+  .animate-pulse,
+  .animate-spin,
+  .animate-bounce {
+    animation: none !important;
+  }
+
+  .shimmer {
+    animation: none !important;
+  }
+}
+
+/* Enhanced Focus Visible — Accessibility */
+:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px hsl(var(--focus-ring));
+}
+
+/* Remove default outline for mouse clicks */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* U-107 — Escala de tipografia (acessibilidade)
+   O atributo `data-font-scale` e escrito no <html> por src/lib/fontScale.ts.
+   Tudo o que o Tailwind mede em `rem` acompanha; medidas em `px` (ainda o caso
+   da largura da sidebar) nao acompanham ate a U-106 converte-las. */
+html {
+  font-size: 16px;
+}
+
+html[data-font-scale="lg"] {
+  font-size: 18px;
+}
+
+html[data-font-scale="xl"] {
+  font-size: 20px;
+}

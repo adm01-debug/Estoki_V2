@@ -1,0 +1,207 @@
+# docs:
+#   gatilho: a cada 20 min e workflow_dispatch. Nao roda em pull_request.
+#   faz: mede o HTTP publico de TODOS os sistemas servidos pela Vercel da Promo (30 projetos com
+#     dominio vivo) pelo dominio que o cliente realmente usa, e despausa quem a Vercel pausou.
+#   por que existe: em 15/12/2026 a Vercel pausou 14 projetos da conta no mesmo instante (14:45 UTC)
+#     e outros 4 em 14/12. Ao todo 18 projetos, 15 deles com dominio oficial, respondendo 503
+#     'DEPLOYMENT_PAUSED' por mais de um dia sem ninguem notar. O painel nao denuncia: o deployment
+#     de producao segue READY/PROMOTED, porque a pausa e do PROJETO, nao do deployment.
+#   dominio: medir o alias '.vercel.app' gera alarme falso. Medido em 16/12/2026: loggi-flow-v2 e
+#     zapp-web-v2 devolvem 503 no '.vercel.app' e 200 no dominio real (loggi.gift.app.br,
+#     app.zappweb.app.br). Por isso a lista abaixo usa o dominio de producao de cada sistema.
+#   cura: POST /v9/projects/{id}/unpause — endpoint fora da documentacao e do CLI. Exige os secrets
+#     VERCEL_TOKEN e VERCEL_ORG_ID. Faltando, o job fica VERMELHO (alarme), nunca verde fingindo.
+#   curado-sem-deploy: projeto pausado sem deploy de producao nao volta so por despausar; o job
+#     avisa e falha dizendo que e preciso um novo deploy.
+# nao-e-bug:
+#   - 302: alias secundario redirecionando para o principal, comportamento normal
+#   - 404 DEPLOYMENT_NOT_FOUND: projeto sem deploy de producao (supabase_snapshot, zapp_web_v3),
+#     por isso nao estao na lista
+name: Vigia de pausa na Vercel
+
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vigia-vercel-pausa
+  cancel-in-progress: false
+
+env:
+  # Reserva para quando o VERCEL_TOKEN nao estiver cadastrado: saiu de
+  # /v9/projects (16/12/2026), nao de digitacao. Ficar sem token agora so
+  # deixa o vigia menos esperto (nao cura sozinho), nao cego.
+  SISTEMAS: |
+    brindes-sicoob-v2|https://sicoob.gift.app.br
+    brindes-web-v1|https://brindes-web-v1-promo-brindes-2027.vercel.app
+    departamento-pessoal-v3|https://dp.gift.app.br
+    estoki-v2|https://estoki.gift.app.br
+    fast-gravacoes-v2|https://fast.gift.app.br
+    fator-x-v2|https://fator-x-v2-promo-brindes-2027.vercel.app
+    fuxico-v2|https://fuxico-v2-promo-brindes-2027.vercel.app
+    hello-v3|https://hello-v3-promo-brindes-2027.vercel.app
+    lalamove-v2|https://lalamove-v2-promo-brindes-2027.vercel.app
+    lalamove-v2-pro|https://lalamove-v2-pro-promo-brindes-2027.vercel.app
+    loggi-flow-v2|https://loggi.gift.app.br
+    match-v2|https://match-v2-promo-brindes-2027.vercel.app
+    multiplixe-v2|https://multiplixe-v2-promo-brindes-2027.vercel.app
+    my-place-v2|https://my-place-v2-juca1.vercel.app
+    people-hub-v2|https://people-hub-v2-promo-brindes-2027.vercel.app
+    promo-brindes-premium-v1|https://promo-brindes-premium-v1-juca1.vercel.app
+    promo-champions-v2-1|https://champions.gift.app.br
+    promo-design-v2|https://promo-design-v2-promo-brindes-2027.vercel.app
+    promo-finance-v2|https://finance.gift.app.br
+    promo-gifts-v4|https://promogifts.com.br
+    promo-lux-v2|https://promo-lux-v2-promo-brindes-2027.vercel.app
+    promo-supply-v2|https://promo-supply-v2-promo-brindes-2027.vercel.app
+    sales-machine-v1|https://sales-machine-v1-promo-brindes-2027.vercel.app
+    sentinela-v2|https://sentinela-v2-promo-brindes-2027.vercel.app
+    singu-v2|https://singu.gift.app.br
+    task-gifts-v2|https://taskgifts.gift.app.br
+    visao-v2|https://visao-v2-kappa.vercel.app
+    zapp-web|https://zapp-web-juca1.vercel.app
+    zapp-web-v2|https://app.zappweb.app.br
+
+jobs:
+  verificar:
+    name: Verificar e despausar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descobrir o dominio de producao de cada sistema
+        id: dominios
+        env:
+          TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          ORG: ${{ vars.VERCEL_ORG_ID }}
+          RESERVA: ${{ env.SISTEMAS }}
+        run: |
+          set -u
+          # A lista escrita a mao envelhece calada: `promo-design-v2` chegou a medir
+          # `supply.gift.app.br` e o proprio Promo Design ficou sem ninguem olhando.
+          # A API ja sabe qual apelido de producao cada projeto serve, entao ela manda.
+          # Sem token, cai na lista de reserva e o log avisa (nunca finjo que medi tudo).
+          if [ -z "${TOKEN:-}" ] || [ -z "${ORG:-}" ]; then
+            echo "::warning::VERCEL_TOKEN/VERCEL_ORG_ID ausentes - medindo pela lista de reserva, que pode estar desatualizada."
+            printf '%s\n' "$RESERVA" > "$RUNNER_TEMP/sistemas.txt"
+          else
+            curl -sf -H "Authorization: Bearer $TOKEN" "https://api.vercel.com/v9/projects?teamId=$ORG&limit=100" \
+              > "$RUNNER_TEMP/projetos.json"
+            python3 scripts/vigia-vercel/dominios.py "$RUNNER_TEMP/projetos.json" > "$RUNNER_TEMP/sistemas.txt"
+            echo "sistemas descobertos pela API: $(grep -c . "$RUNNER_TEMP/sistemas.txt")"
+          fi
+          {
+            echo "sistemas<<FIM"
+            cat "$RUNNER_TEMP/sistemas.txt"
+            echo "FIM"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Medir os sistemas
+        id: medir
+        run: |
+          set -u
+          pausados=""
+          fora=""
+          echo "| Sistema | Dominio | HTTP | Erro |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- | --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+          while IFS='|' read -r nome url; do
+            [ -z "$nome" ] && continue
+            corpo=$(mktemp)
+            codigo=$(curl -sL -o "$corpo" -w '%{http_code}' --max-time 30 --retry 1 "$url") || codigo="000"
+            motivo=$(grep -o 'DEPLOYMENT_PAUSED' "$corpo" | head -1 || true)
+            rm -f "$corpo"
+            echo "| $nome | $url | $codigo | ${motivo:--} |" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$codigo" = "503" ] && [ -n "$motivo" ]; then
+              pausados="$pausados $nome"
+            elif [ "$codigo" = "000" ] || [ "$codigo" -ge 500 ] || [ "$codigo" = "404" ]; then
+              fora="$fora $nome($codigo)"
+            fi
+          done <<< "${{ steps.dominios.outputs.sistemas }}"
+          echo "pausados=$pausados" >> "$GITHUB_OUTPUT"
+          echo "fora=$fora" >> "$GITHUB_OUTPUT"
+          echo "pausados:${pausados:- nenhum}"
+          echo "fora-do-ar:${fora:- nenhum}"
+
+      - name: Despausar quem estiver pausado
+        id: despausar
+        if: steps.medir.outputs.pausados != ''
+        env:
+          TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          ORG: ${{ vars.VERCEL_ORG_ID }}
+          PAUSADOS: ${{ steps.medir.outputs.pausados }}
+        run: |
+          set -eu
+          if [ -z "${TOKEN:-}" ] || [ -z "${ORG:-}" ]; then
+            echo "::error::Sistemas pausados:${PAUSADOS} - cadastre os secrets VERCEL_TOKEN e VERCEL_ORG_ID para a cura automatica"
+            exit 1
+          fi
+          api="https://api.vercel.com"
+          projetos=$(curl -s -H "Authorization: Bearer $TOKEN" "$api/v9/projects?teamId=$ORG&limit=100")
+          sem_deploy=""
+          for nome in $PAUSADOS; do
+            id=$(echo "$projetos" | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)
+          for p in d.get('projects',[]):
+              if p.get('name')=='$nome':
+                  print(p['id']); break
+          ")
+            if [ -z "$id" ]; then
+              echo "::error::projeto $nome nao encontrado na conta"
+              exit 1
+            fi
+            tem_deploy=$(curl -s -H "Authorization: Bearer $TOKEN" "$api/v9/projects/$id?teamId=$ORG" | python3 -c "
+          import json,sys
+          p=json.load(sys.stdin)
+          t=p.get('targets',{}).get('production',{})
+          print('sim' if (t.get('id') or t.get('readyState')) else 'nao')
+          ")
+            curl -s -X POST -H "Authorization: Bearer $TOKEN" "$api/v9/projects/$id/unpause?teamId=$ORG" > /dev/null
+            estado=$(curl -s -H "Authorization: Bearer $TOKEN" "$api/v9/projects/$id?teamId=$ORG" \
+              | python3 -c "import json,sys;print(json.load(sys.stdin).get('paused'))")
+            echo "$nome despausado, paused=$estado, tem-producao=$tem_deploy"
+            if [ "$estado" != "False" ]; then
+              echo "::error::nao foi possivel despausar $nome"
+              exit 1
+            fi
+            if [ "$tem_deploy" = "nao" ]; then
+              sem_deploy="$sem_deploy $nome"
+            fi
+          done
+          echo "curou=sim" >> "$GITHUB_OUTPUT"
+          if [ -n "$sem_deploy" ]; then
+            echo "::error::despausado mas sem deploy de producao, precisa de um novo deploy:$sem_deploy"
+            exit 1
+          fi
+
+      - name: Provar que voltou
+        if: steps.medir.outputs.pausados != '' && steps.despausar.outputs.curou == 'sim'
+        env:
+          PAUSADOS: ${{ steps.medir.outputs.pausados }}
+        run: |
+          set -u
+          sleep 25
+          falhou=0
+          for nome in $PAUSADOS; do
+            url=$(echo "$SISTEMAS" | grep "^$nome|" | cut -d'|' -f2)
+            if [ -z "$url" ]; then
+              echo "::error::sem dominio cadastrado para $nome"
+              falhou=1
+              continue
+            fi
+            codigo=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 30 --retry 1 "$url") || codigo="000"
+            echo "$nome ($url) -> HTTP $codigo"
+            case "$codigo" in
+              200|301|302) ;;
+              *) echo "::error::$nome segue fora do ar (HTTP $codigo)"; falhou=1 ;;
+            esac
+          done
+          exit $falhou
+
+      - name: Reportar o que caiu sem ser por pausa
+        if: steps.medir.outputs.fora != ''
+        env:
+          FORA: ${{ steps.medir.outputs.fora }}
+        run: echo "::error::fora do ar sem ser pausa:${FORA} - veja a tabela no resumo do job"

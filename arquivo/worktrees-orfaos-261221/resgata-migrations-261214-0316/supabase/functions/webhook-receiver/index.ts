@@ -1,0 +1,61 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
+import {
+  assinaturaRecusada,
+  exigirSegredo,
+  SegredoAusente,
+  semSegredoConfigurado,
+  verificarHmacSha256,
+} from "../_shared/webhooks.ts";
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
+
+  const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
+  try {
+    // F665: webhook de entrada nao pode depender de sessao de usuario -- quem chama e o provedor.
+    // A autenticacao e a assinatura HMAC sobre `timestamp + corpo bruto`, com segredo proprio.
+    let segredo: string;
+    try {
+      segredo = exigirSegredo("WEBHOOK_RECEIVER_SECRET");
+    } catch (e) {
+      if (e instanceof SegredoAusente) return semSegredoConfigurado(req, e);
+      throw e;
+    }
+
+    // Ler como texto antes do parse: reserializar o JSON invalida a assinatura legitima.
+    const corpoBruto = await req.text();
+    const assinatura = await verificarHmacSha256(req, corpoBruto, segredo);
+    if (!assinatura.ok) return assinaturaRecusada(req, assinatura);
+
+    const raw = (() => {
+      try {
+        return JSON.parse(corpoBruto);
+      } catch {
+        return {};
+      }
+    })();
+    const v = validateInput(GenericPayloadSchema, raw);
+    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    return new Response(
+      JSON.stringify({
+        success: true,
+        function: "webhook-receiver",
+        timestamp: new Date().toISOString(),
+        ...v.data,
+      }),
+      { headers },
+    );
+  } catch (error) {
+    return erroInterno(req, error, "webhook-receiver");
+  }
+});

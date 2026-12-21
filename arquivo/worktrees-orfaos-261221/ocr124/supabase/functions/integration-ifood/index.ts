@@ -1,0 +1,159 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
+import { IntegrationActionSchema, validateInput } from "../_shared/schemas.ts";
+import { exigirAdmin } from "../_shared/auth.ts";
+import { semValidacao } from "../_shared/envelope.ts";
+import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
+import { resumir } from "../_shared/integration-log.ts";
+import { fetchExterno } from "../_shared/fetch-resiliente.ts";
+
+const IFOOD_API_BASE = "https://merchant-api.ifood.com.br";
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: getCorsHeaders(req) });
+  }
+  // Guarda de PAPEL, nao so de sessao: esta funcao fala com marketplace e grava integration_logs com
+  // service_role (BYPASSRLS), entao sessao de operador nao basta.
+  const aut = await exigirAdmin(req);
+  if (aut instanceof Response) return aut;
+
+  try {
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    );
+
+    const __raw = await req.json();
+    const __v = validateInput(IntegrationActionSchema, __raw);
+    if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
+    const { action, credentials, data } = __raw;
+
+    if (!action || !credentials?.access_token) {
+      throw new Error("action e credentials são obrigatórios");
+    }
+
+    const headers = {
+      Authorization: `Bearer ${credentials.access_token}`,
+      "Content-Type": "application/json",
+    };
+
+    let result: any;
+
+    switch (action) {
+      case "get_merchants":
+        const merchantsResp = await fetchExterno(`${IFOOD_API_BASE}/merchant/v1.0/merchants`, {
+          servico: "ifood",
+          timeoutMs: 20000,
+          falharEmErroHttp: false,
+          headers,
+        });
+        result = await readUpstream(merchantsResp, "get_merchants");
+        break;
+
+      case "get_orders":
+        if (!data?.merchant_id) throw new Error("merchant_id é obrigatório");
+        const ordersResp = await fetchExterno(`${IFOOD_API_BASE}/order/v1.0/events:polling`, {
+          servico: "ifood",
+          timeoutMs: 20000,
+          falharEmErroHttp: false,
+          headers,
+        });
+        result = await readUpstream(ordersResp, "get_orders");
+        break;
+
+      case "get_order_details":
+        if (!data?.order_id) throw new Error("order_id é obrigatório");
+        const orderResp = await fetchExterno(
+          `${IFOOD_API_BASE}/order/v1.0/orders/${data.order_id}`,
+          { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false, headers },
+        );
+        result = await readUpstream(orderResp, "get_order_details");
+        break;
+
+      case "confirm_order":
+        if (!data?.order_id) throw new Error("order_id é obrigatório");
+        const confirmResp = await fetchExterno(
+          `${IFOOD_API_BASE}/order/v1.0/orders/${data.order_id}/confirm`,
+          { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false, method: "POST", headers },
+        );
+        await readUpstream(confirmResp, "confirm_order");
+        result = { confirmed: true };
+        break;
+
+      case "dispatch_order":
+        if (!data?.order_id) throw new Error("order_id é obrigatório");
+        const dispatchResp = await fetchExterno(
+          `${IFOOD_API_BASE}/order/v1.0/orders/${data.order_id}/dispatch`,
+          { servico: "ifood", timeoutMs: 20000, falharEmErroHttp: false, method: "POST", headers },
+        );
+        await readUpstream(dispatchResp, "dispatch_order");
+        result = { dispatched: true };
+        break;
+
+      case "update_item_availability":
+        if (!data?.merchant_id || !data?.item_id || data?.available === undefined) {
+          throw new Error("merchant_id, item_id e available são obrigatórios");
+        }
+        const availResp = await fetchExterno(
+          `${IFOOD_API_BASE}/catalog/v2.0/merchants/${data.merchant_id}/items/${data.item_id}/status`,
+          {
+            servico: "ifood",
+            timeoutMs: 20000,
+            falharEmErroHttp: false,
+            method: "PATCH",
+            headers,
+            body: JSON.stringify({ available: data.available }),
+          },
+        );
+        await readUpstream(availResp, "update_item_availability");
+        result = { updated: true };
+        break;
+
+      default:
+        throw new Error(`Ação desconhecida: ${action}`);
+    }
+
+    try {
+      await supabase
+        .from("integration_logs")
+        .insert({
+          integration: "ifood",
+          action,
+          // Sem `data` e sem o corpo cru: pedido de iFood carrega nome, telefone e endereco.
+          request: { action },
+          response: resumir(result),
+          created_at: new Date().toISOString(),
+        });
+    } catch { /* best-effort: log nao pode quebrar a integracao */ }
+
+    return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+    });
+  } catch (error) {
+    if (error instanceof UpstreamError) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          upstream_ok: false,
+          upstream_status: error.status,
+          upstream_body: error.body,
+          error: error.message,
+        }),
+        {
+          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+          status: 502,
+        },
+      );
+    }
+    return new Response(
+      JSON.stringify({ success: false, error: String((error as Error)?.message ?? error) }),
+      {
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        status: 400,
+      },
+    );
+  }
+});
