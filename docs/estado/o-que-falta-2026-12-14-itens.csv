@@ -2,7 +2,7 @@ fonte,id,titulo,area,situacao,evidencia
 plano-300,032,Rotacionar senha do papel postgres em producao (SEC-01),seguranca-acesso,decisao_dono,"Senha de producao esteve em scripts/apply_rls_helper.cjs:18 (removida do arquivo em #191/4df3f7b0, mas o valor continua no historico do git); repositorio confirmado PUBLICO ao vivo em 14/12/2026 (gh api repos -> private:false); so o dono pode rotacionar"
 plano-300,300,Desligar estoki.lovable.app (endereco nao oficial),infra-deploy,decisao_dono,estoki-v2.vercel.app e o oficial (decidido 04/12); estoki.lovable.app ainda responde 200 e segue na allowlist de CORS (_shared/cors.ts:12); falta so a acao de conta do dono
 plano-300,019,Simulador de carga: baixar teto de 2000 para 200,infra-testes,existe_mas_falta_ligar,PR #845 ja removeu os cenarios que escreviam em producao; teto de requisicoes continua 2000; nicety nao critico
-plano-300,064,Atualizar docs/pendencias/_linha-de-base.md com marca SUPERADO,infra-docs,iniciado_abandonado,ESTADO_ATUAL.md ja tem a secao de precedencia; _linha-de-base.md continua sem marca SUPERADO e com thresholds antigos
+plano-300,064,Atualizar docs/pendencias/_linha-de-base.md com marca SUPERADO,infra-docs,verificado_ok,FECHADO 22/12/2026 (falso positivo): docs/pendencias/_linha-de-base.md:3 ja tem 'SUPERADO em 11/12/2026' com thresholds lines 6 / branches 8 / functions 5 / statements 6
 plano-300,200,CHECK de saldo nao-negativo em lotes/estoque_posicao/contagens,estoque-inventario,existe_mas_falta_ligar,migration 20261202134000_WMS_integridade_saldo_nao_negativo.sql existe no repo; apply em producao bloqueado pela Regra 8
 plano-300,201,CHECK de vocabulario fechado em ajustes_estoque.status/motivo,estoque-inventario,existe_mas_falta_ligar,migration 20261202135000_WMS_ajustes_estoque_vocabulario.sql existe no repo; apply bloqueado pela Regra 8
 plano-300,206,Chave unica por tenant em produtos/posicoes_estoque/lotes/romaneios/orders,dados-banco,existe_mas_falta_ligar,migration 20261202145000_WMS9_unique_por_tenant_core.sql existe no repo; apply bloqueado pela Regra 8
@@ -61,7 +61,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F215,Hooks de agregacao baixam tabela inteira sem limit/range,estoque-inventario,implementado_com_falha,src/features/analytics/hooks/useCurvaABC.ts:49
 09-media,F221,state-machines.ts (transicoes WMS) morto; nenhum update valida transicao,estoque-inventario,existe_mas_falta_ligar,src/lib/state-machines.ts:105-140
 09-media,F242,Filtros quentes sem indice declarado,dados-banco,implementado_com_falha,supabase/migrations/20251216161833
-09-media,F258,"types.ts desatualizado: 5 tabelas ausentes, sem tenant_id",dados-banco,regressao,src/integrations/supabase/types.ts:10
+09-media,F258,"types.ts desatualizado: 5 tabelas ausentes, sem tenant_id",dados-banco,verificado_ok,"FECHADO 22/12/2026: types.ts regenerado na PR #1308 (+349 linhas; entraram evento_destinos, evento_inbox, evento_inbox_erros, evento_publicacao_falha, outbox, outbox_entregas)"
 09-media,F263,"Severidade de alerta colapsada: tudo critico/urgente, exibido como Info",estoque-inventario,implementado_com_falha,supabase/functions/stock-alert/index.ts:49
 09-media,F265,Varredura de alertas sem limite/paginacao,estoque-inventario,implementado_com_falha,supabase/functions/stock-alert/index.ts:16-24
 09-media,F266,cleanup-old-data apaga alertas ativos por data sem filtrar status (destrutivo),estoque-inventario,implementado_com_falha,supabase/functions/cleanup-old-data/index.ts:29-33
@@ -201,7 +201,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F394,"Job so leitura do db-manifesto.yml nao forcava read-only na sessao psql (corrigido em main: psql-safe.mjs:37-45, confirmar com PR #1120)",infra-testes,implementado_com_falha,.github/workflows/db-manifesto.yml:31-32
 09-media,F692,Assinatura de conferencia viola policy do bucket; URL publica gravada em texto,recebimento-triagem,implementado_com_falha,src/components/conferencia/AssinaturaConferenciaDialog.tsx:41-70
 09-media,F055,registrarEntrada manda codigo da posicao onde a RPC exige UUID (sem consumidor hoje),estoque-inventario,implementado_com_falha,src/pages/Armazenamento.tsx:250-257
-09-media,F093,Lockout de login e codigo morto,seguranca-acesso,existe_mas_falta_ligar,src/contexts/AuthContext.tsx:93-96
+09-media,F093,Lockout de login e codigo morto,seguranca-acesso,verificado_ok,FECHADO 22/12/2026: edge auth-login (check_login_lockout -> signIn -> record_failed_login -> reset) + src/services/loginComLockout.ts usada no AuthContext; 5 testes; PR #1309
 09-media,F103,Submit de romaneio nao espera o INSERT,expedicao-romaneio,implementado_com_falha,src/features/shipping/services/shippingService.ts
 09-media,F113,Contagem de inventario nao tem tela: registrarContagem e codigo morto,estoque-inventario,planejado_nunca_iniciado,src/hooks/useInventarioCiclico/index.ts:158-220
 09-media,F123,Picking sem lote/validade: FEFO so em hooks sem consumidor,estoque-inventario,verificado_ok,"FECHADO 22/12/2026: useFEFO consumido em src/pages/AjustesEstoque.tsx:32,108; e a separacao de pedido tem estrategia FEFO com lote/validade em src/services/pickingPedidoService.ts:4 e ResultadoListaSeparacao.tsx:68-69,108"
@@ -219,10 +219,10 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F319,Nenhum doc avisa que build falha sem .env,infra-docs,verificado_ok,"FECHADO 22/12/2026: docs/agentes/deploy.md avisa que npm run build falha sem .env, citando o guard de vite.config.ts:100-108"
 09-media,F321,AGENTS.md descreve /functions/v1/metrics em operacao; nao deployada,infra-docs,verificado_ok,FECHADO 22/12/2026: AGENTS.md declara metrics nao publicada e o numero real de edges (218)
 09-media,F322,Thresholds de cobertura nos docs (12/55/25/12) vs vitest.config.ts (6/8/5/6),infra-docs,verificado_ok,FECHADO 22/12/2026: AGENTS.md cita os thresholds reais 6/8/5/6 de vitest.config.ts:29-34
-09-media,F323,Documentacao para agentes divergente do codigo em 7 pontos,infra-docs,regressao,AGENTS.md
+09-media,F323,Documentacao para agentes divergente do codigo em 7 pontos,infra-docs,verificado_ok,"FECHADO 22/12/2026: AGENTS.md reconciliado com a main (Node 22, edges 218/24/37/53, ledger 477/20261225190000, Vercel no lugar do Lovable, i18n 1478) no commit a7d1c8b0d"
 09-media,F328,withLogging() em 2/247 edges,infra-deploy,planejado_nunca_iniciado,supabase/functions/_shared/logger.ts
 09-media,F331,picking-optimize na edge e um hook reimplementam a mesma coisa; ambos mortos,estoque-inventario,existe_mas_falta_ligar,supabase/functions/picking-optimize/index.ts:1
-09-media,F334,AGENTS.md descreve superficie de edges que nao existe mais,infra-docs,regressao,AGENTS.md:102
+09-media,F334,AGENTS.md descreve superficie de edges que nao existe mais,infra-docs,verificado_ok,FECHADO 22/12/2026: AGENTS.md:132 reescrito (migrate-helper nao existe; 24 verify_jwt=false) e bloco de edges com contagem por diretorio; mesmo commit a7d1c8b0d
 09-media,F364,src/plugins/ e esqueleto completo sem integracao com o host,infra-deploy,planejado_nunca_iniciado,src/plugins/sdk.ts
 09-media,F370,Sentry e GA nao ativos no deploy de producao,infra-deploy,existe_mas_falta_ligar,src/lib/sentry.ts
 09-media,F371,/admin/saude-backend da 500,infra-deploy,implementado_com_falha,"supabase/functions/backend-health/index.ts:15,67"

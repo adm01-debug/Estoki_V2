@@ -9,8 +9,12 @@
 > **Atualização 22/12/2026:** 14 itens fechados com evidência nova, marcados `verificado_ok` no CSV:
 > F123, F148, F188, F231, F286, F293 (código/produto) e F317, F318, F319, F320, F321, F322, FNREADME-9,
 > LB-R6 (documentação desatualizada). Dois viraram código em PR (F188/#1304, F231/#1306, agendador em
-> #1305); os docs foram corrigidos contra a `main` de 22/12. O número acima (299) é o retrato da `main`
-> de 14/12; o saldo real hoje é 285.
+> #1305); os docs foram corrigidos contra a `main` de 22/12. Na segunda leva do mesmo dia entraram
+> F258 (types.ts regenerado na #1308, +349 linhas, 6 tabelas de eventos), F093 (edge `auth-login` com
+> lockout + `loginComLockout.ts`, #1309), F323 e F334 (AGENTS.md reconciliado: ledger 477 registros /
+> versão `20261225190000`, as 3 de 02/12 já estão lá, edges 218/24/37/53, deploy Vercel) e 064 (falso
+> positivo: `_linha-de-base.md:3` já tem SUPERADO). O número acima (299) é o retrato da `main` de
+> 14/12; o saldo real hoje é **280**.
 >
 > Este documento **não substitui** o histórico de auditoria do repositório (`docs/qa/`, `docs/estado/`,
 > `docs/pendencias/`, `ESTADO_ATUAL.md`) — ele é uma consolidação de cima desses mais de 90 arquivos,
