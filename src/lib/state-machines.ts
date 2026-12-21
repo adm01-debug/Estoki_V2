@@ -16,14 +16,17 @@ type StatusRomaneio = Database["public"]["Enums"]["status_romaneio"];
 
 // ── Transition maps ───────────────────────────────────────
 const loteTransitions: Record<StatusRecebimento, readonly StatusRecebimento[]> = {
-  aguardando: ["em_transito", "cancelado"],
-  em_transito: ["recebido", "cancelado"],
-  recebido: ["em_conferencia"],
-  em_conferencia: ["conferido", "divergencia"],
-  conferido: [],
+  // Quarentena e alcancavel de qualquer status ativo: bloqueio manual na tela de Lotes
+  // e bloqueio automatico de vencidos em Automacoes. A liberacao devolve o lote ja
+  // conferido (fluxo real de Lotes.tsx), ou recebido/cancelado.
+  aguardando: ["em_transito", "cancelado", "quarentena"],
+  em_transito: ["recebido", "cancelado", "quarentena"],
+  recebido: ["em_conferencia", "quarentena"],
+  em_conferencia: ["conferido", "divergencia", "quarentena"],
+  conferido: ["quarentena"],
   divergencia: ["em_conferencia", "conferido", "cancelado", "quarentena"],
   cancelado: [],
-  quarentena: ["recebido", "cancelado"],
+  quarentena: ["conferido", "recebido", "cancelado"],
 };
 
 const tarefaTransitions: Record<StatusTarefa, readonly StatusTarefa[]> = {
