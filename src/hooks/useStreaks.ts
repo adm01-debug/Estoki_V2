@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { dataLocalISO } from "@/lib/dataLocal";
 
 interface StreakUsuario {
   id: string;
@@ -125,7 +126,7 @@ export function useStreaks() {
   }, [streak, getBonusAtual, getProximoBonus]);
 
   // Check if user checked in today
-  const checkedInToday = streak?.ultimo_checkin === new Date().toISOString().split("T")[0];
+  const checkedInToday = streak?.ultimo_checkin === dataLocalISO();
 
   return {
     streak,

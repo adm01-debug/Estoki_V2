@@ -1,7 +1,7 @@
 import { SavedFiltersDropdown } from "@/components/filters/SavedFiltersDropdown";
 import { useApplyDefaultSavedFilter } from "@/hooks/useSavedFilters";
 import { LotesCharts } from "@/components/charts/WMSModuleCharts";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
@@ -128,6 +128,13 @@ export default function LotesPage() {
   const podeAlterar = role === "admin" || role === "supervisor";
   const [confirmando, setConfirmando] = useState<{ lote: string; status: string } | null>(null);
   const [verTrilha, setVerTrilha] = useState<{ id: string; numero_lote: string } | null>(null);
+  // A busca global manda ?verLote=<id>; abre a trilha do lote encontrado.
+  const verLoteParam = searchParams.get("verLote");
+  useEffect(() => {
+    if (!verLoteParam) return;
+    const alvo = lotes.find((l) => l.id === verLoteParam);
+    if (alvo) setVerTrilha({ id: alvo.id, numero_lote: alvo.numero_lote });
+  }, [verLoteParam, lotes]);
 
   // V056: a tela era somente leitura. Bloquear e quarentenar usam o enum
   // status_recebimento (que ja tem 'quarentena'); a RLS de lotes decide quem pode.

@@ -39,6 +39,11 @@ vi.mock("@/components/layout/PageTransition", () => ({
   PageTransition: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("@/components/common/SEO", () => ({ SEO: () => null }));
+// A pagina le `?posicao=<id>` (busca global); os testes montam a pagina sem Router.
+vi.mock("react-router-dom", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-router-dom")>()),
+  useSearchParams: () => [new URLSearchParams(), vi.fn()],
+}));
 vi.mock("@/components/common/AsyncStates", () => ({ ErrorState: () => null }));
 vi.mock("@/features/inventory/components/NovaPosicaoDialog", () => ({
   NovaPosicaoDialog: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
