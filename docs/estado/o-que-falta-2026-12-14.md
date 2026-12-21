@@ -6,10 +6,11 @@
 > evidência de arquivo:linha ou de medição em produção. Lista completa, uma linha por item:
 > [`o-que-falta-2026-12-14-itens.csv`](o-que-falta-2026-12-14-itens.csv).
 >
-> **Atualização 22/12/2026:** seis itens foram fechados com evidência nova e estão marcados como
-> `verificado_ok` no CSV (F123, F148, F188, F231, F286, F293). Três viraram código em PR
-> (F188/#1304, F231/#1306 e o agendador em #1305); F123, F148, F286 e F293 foram conferidos no código
-> já existente. O número acima (299) é o retrato da `main` de 14/12; o saldo real hoje é 293.
+> **Atualização 22/12/2026:** 14 itens fechados com evidência nova, marcados `verificado_ok` no CSV:
+> F123, F148, F188, F231, F286, F293 (código/produto) e F317, F318, F319, F320, F321, F322, FNREADME-9,
+> LB-R6 (documentação desatualizada). Dois viraram código em PR (F188/#1304, F231/#1306, agendador em
+> #1305); os docs foram corrigidos contra a `main` de 22/12. O número acima (299) é o retrato da `main`
+> de 14/12; o saldo real hoje é 285.
 >
 > Este documento **não substitui** o histórico de auditoria do repositório (`docs/qa/`, `docs/estado/`,
 > `docs/pendencias/`, `ESTADO_ATUAL.md`) — ele é uma consolidação de cima desses mais de 90 arquivos,

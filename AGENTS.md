@@ -125,14 +125,14 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 
 ## Serviços
 
-- **Edge Functions** — ler `docs/agentes/edge-functions.md` ao criar ou alterar função. **213 funções**
-  com `index.ts` (215 diretórios, menos `_shared/` e `tests/`, que não são funções; eram 222 até a etapa 066
-  remover 9 `auth-*` órfãs em 12/12/2026 — o doc `edge-functions.md` ainda diz 246/247, medição de
-  02/12/2026, vale a sua); **21** declaram
-  `verify_jwt = false` em `supabase/config.toml` (medido 12/12/2026,
+- **Edge Functions** — ler `docs/agentes/edge-functions.md` ao criar ou alterar função. **218 funções**
+  com `index.ts` (medido 22/12/2026 sobre `supabase/functions/`; as outras 4 entradas são `README.md`,
+  `_shared/`, `tests/` e `deno.json`, que não são funções — números antigos aqui, 213/215/222, já não valiam);
+  **24** declaram `verify_jwt = false` em `supabase/config.toml` (mesma medição,
   `grep -c '^verify_jwt = false$' supabase/config.toml`; sobe com o tempo, não é só `migrate-helper`,
   que **não existe mais**) — e `false` ali não libera nada: quem decide é a guarda do código (`_shared/auth.ts`);
-  181/213 usam `service_role` e 56/213 leem o header `Authorization` de entrada. Erro de validação é
+  **37** funções citam `service_role` e **53** `index.ts` leem o header `Authorization` de entrada
+  (contagem por diretório de função, `_shared/` contado uma vez, 22/12/2026). Erro de validação é
   **422 pelo envelope** de `_shared/http.ts`/`_shared/envelope.ts` (`corpoValidado`, `parseBody`,
   `parseQuery`), não 400 solto. Sempre CORS + Zod + `try/catch` + `withLogging()`. Deploy é manual.
 - **Deploy** — ler `docs/agentes/deploy.md` antes de dizer "deploy confirmado". O CI aponta para Lovable
@@ -151,7 +151,7 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 
 - Vite 5 + React 18 + TS strict (`src/`), Tailwind + shadcn/ui, TanStack Query, Zod, i18next
   (pt-BR/en/es), Supabase (`supabase/functions/` Deno, `supabase/migrations/`), Vitest
-  (`src/**/__tests__/`), Playwright (`tests/e2e/`), Capacitor (PoC). **Node 20+**, `npm ci` no CI.
+  (`src/**/__tests__/`), Playwright (`tests/e2e/`), Capacitor (PoC). **Node 22+** (`package.json` `engines.node: >=22`; todos os workflows fixam 22, exceto `automation-local.yml`, que usa 24), `npm ci` no CI.
 - `npm run dev` sobe em **http://localhost:8080** (`vite.config.ts:40`), não 5173.
 - `npx vitest run <caminho>`; `npm run typecheck`; `npx eslint <arquivos>`; `npm run test:e2e`;
   `npm run qa:rls`; `npm run audit:deps`. `npm run qa:all` **não** é o CI (falta `i18n:*` e `audit:zod`).
@@ -160,7 +160,7 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 - Convenção de código e de commit: skill `estoki-v2` (`.claude/skills/estoki-v2/SKILL.md`) — token
   semântico obrigatório, componente ≤ 150 linhas, sem `any`, texto em `t()`, `.limit(500)`.
 - **Não ampliar `manualChunks`** em `vite.config.ts`: separar mais já causou o crash de produção
-  `Cannot read properties of undefined (reading 'forwardRef')` (`vite.config.ts:189-194`).
+  `Cannot read properties of undefined (reading 'forwardRef')` (`vite.config.ts:255-268`).
 
 ## Qualidade e guardas
 
