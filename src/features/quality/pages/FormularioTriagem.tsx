@@ -797,9 +797,7 @@ export default function FormularioTriagem() {
                     sku={skuProduto}
                     produto={triagem.lotes?.produtos?.nome || triagem.produto_nome || "Produto"}
                     historico={derivaHistoricoDefeitos(triagens, skuProduto).historico}
-                    totalTriagens={
-                      derivaHistoricoDefeitos(triagens, skuProduto).totalTriagens
-                    }
+                    totalTriagens={derivaHistoricoDefeitos(triagens, skuProduto).totalTriagens}
                   />
                 )}
               </motion.div>
