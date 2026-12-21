@@ -1,13 +1,11 @@
 -- Reagenda o cron `mestres-sync-cadastros`.
 --
--- Contexto: a migration 20261214000000 (job que rodava a cada hora) nao existe no repo -- o job vivo
--- em producao (jobid 76) nao tem `timeout_milliseconds`, e o pg_net aborta o HTTP em 5 s. Medido em
--- 21/12/2026: o job 76 grava `timed_out: true / "Timeout of 5000 ms reached"` a cada hora, enquanto o
--- mesmo payload (`tema: todos, limite: 5000`) respondido em ~3 s por tema passa quando o timeout e
--- maior. Ou seja: o cron existe e dispara, mas a edge e abandonada antes de terminar a sincronizacao.
---
--- A edge `mestres-sync` esta ACTIVE (v9) e os secrets SINGU_*/DP_*/CRON_SECRET existem. A corrida
--- contra o teto de funcoes do plano free, que motivou a remocao em 20261209140000, ja nao se aplica.
+-- Contexto: a migration 20261209140000_CRON_desagenda_mestres_sync.sql removeu o job porque a edge
+-- nao estava deployada (projeto no teto de 100 funcoes). Hoje a edge `mestres-sync` esta ACTIVE (v9)
+-- e os secrets SINGU_*/DP_*/CRON_SECRET existem; o job 76 ja existe em producao, mas sem
+-- `timeout_milliseconds` -- o pg_net aborta o HTTP em 5 s. Medido em 21/12/2026: o job grava
+-- `timed_out: true / "Timeout of 5000 ms reached"` a cada hora, enquanto cada tema responde em ~3 s.
+-- Ou seja: o cron dispara, mas a edge e abandonada antes de terminar a sincronizacao.
 --
 -- Efeito:
 --   1. recria o job `mestres-sync-cadastros` (idempotente) com `timeout_milliseconds := 120000`,
