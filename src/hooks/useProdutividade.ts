@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { useFilialAtual } from "@/contexts/TenantContext";
+import { dataLocalISO } from "@/lib/dataLocal";
 
 export interface Operador {
   id: string;
@@ -291,7 +292,7 @@ export function useProdutividade() {
       for (let i = 0; i < dias; i++) {
         const data = new Date();
         data.setDate(data.getDate() - i);
-        const dataStr = data.toISOString().split("T")[0];
+        const dataStr = dataLocalISO(data);
         metricasPorDia[dataStr] = {
           data: dataStr,
           triagens: 0,
