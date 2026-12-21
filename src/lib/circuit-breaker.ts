@@ -1,7 +1,7 @@
 /**
  * Circuit Breaker Pattern
  *
- * Protects external integrations (Bitrix24, Correios, Lalamove, etc.)
+ * Protects external integrations (Correios, Lalamove, SEFAZ, etc.)
  * from cascading failures. When an integration fails repeatedly,
  * the circuit opens and fast-fails subsequent calls for a cooldown period.
  *
@@ -163,7 +163,6 @@ export class CircuitBreakerError extends Error {
 
 // ── Pre-configured instances for known integrations ────────
 export const circuits = {
-  bitrix24: new CircuitBreaker({ name: "Bitrix24", failureThreshold: 5, resetTimeout: 60_000 }),
   correios: new CircuitBreaker({ name: "Correios", failureThreshold: 3, resetTimeout: 45_000 }),
   lalamove: new CircuitBreaker({ name: "Lalamove", failureThreshold: 5, resetTimeout: 30_000 }),
   sefaz: new CircuitBreaker({ name: "SEFAZ", failureThreshold: 3, resetTimeout: 60_000 }),
@@ -175,7 +174,7 @@ export const circuits = {
  *
  * import { circuits } from '@/lib/circuit-breaker';
  *
- * const data = await circuits.bitrix24.execute(() =>
- *   fetch('https://bitrix24.example.com/api/...').then(r => r.json())
+ * const data = await circuits.lalamove.execute(() =>
+ *   fetch('https://api.lalamove.example/orders').then((r) => r.json())
  * );
  */
