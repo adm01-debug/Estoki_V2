@@ -48,6 +48,16 @@ const typeConfig = {
   pedido: { icon: FileText, label: "Pedido", color: "text-purple-500", route: "/pedidos" },
 };
 
+// Cada pagina destino abre a ficha do registro encontrado pelo parametro proprio.
+const rotaDoResultado = (result: SearchResult) => {
+  const base = typeConfig[result.type].route;
+  const id = encodeURIComponent(result.id);
+  if (result.type === "produto") return `${base}?produto=${id}`;
+  if (result.type === "posicao") return `${base}?posicao=${id}`;
+  if (result.type === "lote") return `${base}?verLote=${id}`;
+  return base;
+};
+
 interface GlobalSearchDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -213,14 +223,14 @@ export function GlobalSearchDialog({ open, onOpenChange }: GlobalSearchDialogPro
         )}
 
         {results.length > 0 && (
-          <CommandGroup heading={`Resultados do Banco (${results.length})`}>
+          <CommandGroup heading={`Resultados do Banco (${results.length})`} forceMount>
             {results.map((result) => (
               <CommandItem
                 key={`${result.type}-${result.id}`}
-                // `value` explicito: o titulo agora e renderizado por <SearchHighlight>, e sem
-                // isso o cmdk passaria a derivar o valor de filtro do texto quebrado em <mark>.
-                value={`${result.title} ${result.subtitle}`}
-                onSelect={() => onSelect(typeConfig[result.type].route, result.title)}
+                // `value` explicito e sem os textos renderizados: <SearchHighlight> quebra o titulo
+                // em <mark> e, com o texto dentro do value, o cmdk nao casava nada com a digitacao.
+                value={`${result.type}-${result.id}`}
+                onSelect={() => onSelect(rotaDoResultado(result), result.title)}
                 className="mx-2 my-0.5 flex cursor-pointer items-center gap-3 rounded-xl py-3"
               >
                 <div className={`rounded-lg border border-border bg-background p-2`}>
