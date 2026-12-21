@@ -40,6 +40,28 @@ const PAGINA_ORIGEM = 500;
 const LOTE_DESTINO = 200;
 const LIMITE_PADRAO = 5000;
 const LIMITE_MAXIMO = 20000;
+/**
+ * A URL de `company_id=in.(...)` cresce ~37 bytes por id. Com os 500 ids da
+ * pagina a URL passava de 18000 caracteres e o Singu derrubava a conexao
+ * ("fetch failed", medido em 21/12): clientes e fornecedores morriam com 500 no
+ * primeiro lote, e so a pagina de 300/50 passava. 300 ids cabem com folga.
+ */
+const EMPRESAS_POR_CONSULTA_CONTATO = 300;
+
+export function lotesDeContatos<T>(ids: T[], tamanho = EMPRESAS_POR_CONSULTA_CONTATO): T[][] {
+  const lotes: T[][] = [];
+  for (let i = 0; i < ids.length; i += tamanho) lotes.push(ids.slice(i, i + tamanho));
+  return lotes;
+}
+
+/**
+ * `companies` e paginada por `created_at`, entao o cursor e o `created_at` da ultima linha.
+ * Usar `nome_crm_atualizado_em` fazia o cursor voltar no tempo: o sync relia a mesma pagina
+ * para sempre. Esse campo continua indo apenas para `origem_atualizada_em` do registro replicado.
+ */
+export function cursorDaEmpresa(empresa: EmpresaSingu): Cursor {
+  return { atualizadoAte: empresa.created_at ?? atualizadoEm(empresa), id: empresa.id };
+}
 
 type Tema = "fornecedores" | "clientes" | "transportadoras" | "colaboradores";
 type Papel = "fornecedor" | "cliente" | "transportadora";
@@ -266,13 +288,17 @@ async function buscarContatos(
   empresasIds: string[]
 ): Promise<LinhaContato[]> {
   if (empresasIds.length === 0) return [];
-  const resposta = await fetchExterno(
-    `${origem.url}/rest/v1/contacts?select=id,company_id,full_name,first_name,last_name,email,phone,whatsapp,cargo,role_title,deleted_at,updated_at&company_id=in.(${empresasIds.join(",")})&limit=1000`,
-    { servico: "singu", timeoutMs: 15000, headers: cabecalhosOrigem(origem), falharEmErroHttp: false }
-  );
-  if (!resposta.ok) return [];
-  const linhas = (await resposta.json()) as ContatoSingu[];
-  return linhas.map(montarContato).filter((c): c is LinhaContato => c !== null);
+  const contatos: LinhaContato[] = [];
+  for (const lote of lotesDeContatos(empresasIds)) {
+    const resposta = await fetchExterno(
+      `${origem.url}/rest/v1/contacts?select=id,company_id,full_name,first_name,last_name,email,phone,whatsapp,cargo,role_title,deleted_at,updated_at&company_id=in.(${lote.join(",")})&limit=1000`,
+      { servico: "singu", timeoutMs: 15000, headers: cabecalhosOrigem(origem), falharEmErroHttp: false }
+    );
+    if (!resposta.ok) continue;
+    const linhas = (await resposta.json()) as ContatoSingu[];
+    contatos.push(...linhas.map(montarContato).filter((c): c is LinhaContato => c !== null));
+  }
+  return contatos;
 }
 
 /** Mapa id->nome de uma tabela pequena da origem (cargos, departamentos). */
@@ -319,10 +345,13 @@ async function buscarColaboradores(
   );
 }
 
-function cursorAvancou(novo: Cursor, antigo: Cursor): boolean {
+export function cursorAvancou(novo: Cursor, antigo: Cursor): boolean {
   if (!novo) return false;
   if (!antigo) return true;
-  if (novo.atualizadoAte !== antigo.atualizadoAte) return novo.atualizadoAte > antigo.atualizadoAte;
+  const tNovo = Date.parse(novo.atualizadoAte);
+  const tAntigo = Date.parse(antigo.atualizadoAte);
+  if (Number.isNaN(tNovo) || Number.isNaN(tAntigo)) return novo.atualizadoAte > antigo.atualizadoAte;
+  if (tNovo !== tAntigo) return tNovo > tAntigo;
   return novo.id > antigo.id;
 }
 
@@ -416,7 +445,7 @@ async function sincronizarParceiros(
       processados += 1;
       idsSincronizados.push(empresa.id);
       linhas.push(montarParceiro(empresa, papel));
-      ultimoCursor = { atualizadoAte: atualizadoEm(empresa), id: empresa.id };
+      ultimoCursor = cursorDaEmpresa(empresa);
     }
 
     for (let i = 0; i < linhas.length; i += LOTE_DESTINO) {
@@ -569,17 +598,33 @@ Deno.serve(async (req) => {
         : [tema];
 
     const resultados: Resultado[] = [];
+    const erros: { tema: Tema; erro: string }[] = [];
     for (const atual of temas) {
-      resultados.push(
-        atual === "colaboradores"
-          ? await sincronizarColaboradores(admin, modo, limite, tenantId)
-          : await sincronizarParceiros(admin, atual, modo, limite, tenantId)
-      );
+      try {
+        const resultado =
+          atual === "colaboradores"
+            ? await sincronizarColaboradores(admin, modo, limite, tenantId)
+            : await sincronizarParceiros(admin, atual, modo, limite, tenantId);
+        resultados.push(resultado);
+      } catch (erro) {
+        // Com `todos`, uma origem fora do ar nao pode impedir os temas seguintes de
+        // sincronizar; o cursor de cada tema so avanca no fim do proprio tema.
+        if (tema !== "todos") throw erro;
+        const mensagem = erro instanceof Error ? erro.message : String(erro);
+        console.error(`[mestres-sync] tema ${atual} falhou: ${mensagem}`);
+        erros.push({ tema: atual, erro: mensagem });
+      }
+    }
+    if (resultados.length === 0 && erros.length > 0) {
+      throw new Error(erros.map((e) => `${e.tema}: ${e.erro}`).join("; "));
     }
 
-    return new Response(JSON.stringify({ ok: true, modo, resultados }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({ ok: erros.length === 0, modo, resultados, ...(erros.length ? { erros } : {}) }),
+      {
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      }
+    );
   } catch (erro) {
     const mensagem = erro instanceof Error ? erro.message : String(erro);
     return erroInterno(req, mensagem, "mestres-sync");
