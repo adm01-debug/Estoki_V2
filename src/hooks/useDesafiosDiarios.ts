@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { Target, Zap, CheckCircle, Flame, Star, LucideIcon } from "lucide-react";
 import { invokeFn } from "@/lib/edge/invoke";
+import { dataLocalISO } from "@/lib/dataLocal";
 
 type Dificuldade = "facil" | "normal" | "dificil";
 
@@ -66,7 +67,7 @@ export function useDesafiosDiarios() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const hoje = new Date().toISOString().split("T")[0];
+  const hoje = dataLocalISO();
 
   const fetchDesafios = useCallback(async () => {
     try {

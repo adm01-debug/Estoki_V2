@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { useStreaks, STREAK_BONUSES } from "@/hooks/useStreaks";
+import { dataLocalISO } from "@/lib/dataLocal";
 
 const streakIcons = {
   3: Flame,
@@ -140,8 +141,8 @@ export const StreakCompleto: React.FC = () => {
     return Array.from({ length: 30 }, (_, i) => {
       const data = new Date();
       data.setDate(data.getDate() - (29 - i));
-      const dataStr = data.toISOString().split("T")[0];
-      const hojeStr = hoje.toISOString().split("T")[0];
+      const dataStr = dataLocalISO(data);
+      const hojeStr = dataLocalISO(hoje);
 
       return {
         data: dataStr,
