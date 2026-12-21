@@ -29,6 +29,7 @@ import { SavedFiltersDropdown } from "@/components/filters/SavedFiltersDropdown"
 import { useApplyDefaultSavedFilter } from "@/hooks/useSavedFilters";
 import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
 import { useProdutos } from "@/hooks/useProdutos";
+import { productService } from "@/services/productService";
 import { ProdutosStats } from "@/components/produtos/ProdutosStats";
 import { ProdutoFormDialog } from "@/components/produtos/ProdutoFormDialog";
 import { ProdutoDetailDialog } from "@/components/produtos/ProdutoDetailDialog";
@@ -104,6 +105,28 @@ export default function ProdutosPage() {
       return () => clearTimeout(timer);
     }
   }, [search, debouncedSearch]);
+
+  // A busca global manda ?produto=<id>; abre a ficha do produto encontrado.
+  const produtoParam = searchParams.get("produto");
+  useEffect(() => {
+    if (!produtoParam) return;
+    const daLista = produtos.find((p) => p.id === produtoParam);
+    if (daLista) {
+      setSelectedProduto(daLista);
+      return;
+    }
+    if (productsLoading || isFetching) return;
+    let ativo = true;
+    productService
+      .getById(produtoParam)
+      .then((p) => {
+        if (ativo) setSelectedProduto(p);
+      })
+      .catch(() => {});
+    return () => {
+      ativo = false;
+    };
+  }, [produtoParam, produtos, productsLoading, isFetching]);
 
   const initialData = useMemo<Partial<ProdutoFormData> | undefined>(() => {
     if (!editingProduto) return undefined;
