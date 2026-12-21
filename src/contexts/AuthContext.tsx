@@ -3,6 +3,7 @@ import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
 import { authService, type AppRole, type Profile } from "@/services/authService";
+import { entrarComBloqueio } from "@/services/loginComLockout";
 
 interface AuthContextType {
   user: User | null;
@@ -102,8 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [fetchUserData]);
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error };
+    return entrarComBloqueio(email, password);
   };
 
   const signOut = async () => {
