@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
+import { dataLocalISO } from "@/lib/dataLocal";
 
 export const gamificacaoService = {
   async addXP(userId: string, amount: number, reason: string): Promise<boolean> {
@@ -111,7 +112,7 @@ export const gamificacaoService = {
   },
 
   async getDesafiosDiarios(userId: string) {
-    const today = new Date().toISOString().split("T")[0];
+    const today = dataLocalISO();
 
     const { data, error } = await supabase
       .from("desafios_diarios")
