@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { dataLocalISO } from "@/lib/dataLocal";
 import { subDays } from "date-fns";
 import {
   MetricaOperacional,
@@ -28,7 +29,7 @@ export function useKPIsOperacionais(diasIniciais: number = 30): UseKPIsOperacion
       const { data, error } = await supabase
         .from("metricas_operacionais")
         .select("*")
-        .gte("data", dataInicio.toISOString().split("T")[0])
+        .gte("data", dataLocalISO(dataInicio))
         .order("data", { ascending: false })
         .limit(500);
 
