@@ -5,6 +5,7 @@ import { ErrorState } from "@/components/common/AsyncStates";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useFilialAtual } from "@/contexts/TenantContext";
+import { dataLocalISO } from "@/lib/dataLocal";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Activity,
@@ -42,7 +43,7 @@ interface RealtimeKPI {
  * So `tarefas` entrou nesta PR: os contadores de produtos, posicoes e lotes continuam globais.
  */
 async function fetchRealtimeKPIs(filialId: string | null): Promise<RealtimeKPI> {
-  const hoje = new Date().toISOString().split("T")[0];
+  const hoje = dataLocalISO();
   const [produtos, posOcupadas, posTotal, lotes, triagem, picking, alertas, tarefas] =
     await Promise.all([
       supabase.from("produtos").select("id", { count: "exact", head: true }),

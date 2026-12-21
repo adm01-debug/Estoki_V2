@@ -10,6 +10,13 @@ describe("SearchHighlight", () => {
     expect(marcas[0].textContent).toBe("ABC");
   });
 
+  it("nao estoura quando o registro nao tem o texto, e sim mostra vazio", () => {
+    const { container } = render(
+      <SearchHighlight text={null as unknown as string} searchTerm="abc" />
+    );
+    expect(container.textContent).toBe("");
+  });
+
   it("nao marca nada com menos de 2 caracteres", () => {
     const { container } = render(<SearchHighlight text="ABC-123" searchTerm="a" />);
     expect(container.querySelectorAll("mark")).toHaveLength(0);
