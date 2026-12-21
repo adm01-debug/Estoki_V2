@@ -43,9 +43,6 @@ export {
   EventAction,
 } from "./analytics";
 
-// Bitrix24
-export { Bitrix24Client, lalamove, expedicao, SPA_CONFIG } from "./bitrix24-client";
-
 // Feature Flags (F360): a fonte unica e a tabela `feature_flags`, lida por
 // `@/lib/featureFlags` e consumida por `@/hooks/useFeatureFlag`. O conjunto por
 // ambiente que morava em `./feature-flags` foi aposentado — ele nunca era
