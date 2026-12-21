@@ -114,7 +114,7 @@
     "@tiptap/core": "3.31.3",
     "@tiptap/extensions": "3.31.3",
     "@tiptap/pm": "3.31.3",
-    "@tiptap/react": "3.31.3",
+    "@tiptap/react": "3.35.3",
     "@tiptap/starter-kit": "3.31.3",
     "@types/dompurify": "^3.2.0",
     "@types/papaparse": "^5.5.2",
