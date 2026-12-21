@@ -187,7 +187,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "rollup-plugin-visualizer": "^7.3.0",
     "size-limit": "^14.3.0",
-    "supabase": "3.6.0",
+    "supabase": "3.7.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.72.2",
