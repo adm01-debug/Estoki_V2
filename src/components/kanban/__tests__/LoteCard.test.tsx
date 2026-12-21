@@ -57,6 +57,18 @@ describe("LoteCard (F244 — kanban de lotes)", () => {
     expect(contagemRender.mock.calls.length).toBe(rendersIniciais);
   });
 
+  it("o botão Ver detalhes abre os detalhes uma vez só (F231)", () => {
+    const onLoteClick = vi.fn();
+    render(<LoteCard lote={lote} onLoteClick={onLoteClick} />);
+
+    const botao = screen.getByRole("button", { name: "Ver detalhes" });
+    expect(botao).toHaveAttribute("type", "button");
+    fireEvent.click(botao);
+    // stopPropagation impede que o clique suba para o Card e dispare o handler duas vezes.
+    expect(onLoteClick).toHaveBeenCalledTimes(1);
+    expect(onLoteClick).toHaveBeenCalledWith(lote);
+  });
+
   it("renderiza com a animação de layout desligada (coluna cheia)", () => {
     render(<LoteCard lote={lote} onLoteClick={vi.fn()} animarLayout={false} />);
     expect(screen.getByText("Camiseta")).toBeInTheDocument();
