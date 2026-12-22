@@ -180,5 +180,12 @@ export async function executar(
 // segundo import estourava AddrInUse. Em producao o arquivo E o entrypoint, entao `main` e
 // sempre verdadeiro e o comportamento publicado nao muda.
 if (import.meta.main) {
-  Deno.serve((req) => executar(req, {}, { supabase: criarSupabase() }));
+  Deno.serve(async (req) => {
+    // O corpo e lido aqui, nao dentro de `executar`: com `{}` fixo o handler recebia sempre um
+    // corpo vazio e recusava toda acao de verdade com o 422 de `IntegrationActionSchema`.
+    const corpo = req.method === "OPTIONS"
+      ? {}
+      : await req.json().catch(() => ({})) as Record<string, unknown>;
+    return executar(req, corpo, { supabase: criarSupabase() });
+  });
 }
