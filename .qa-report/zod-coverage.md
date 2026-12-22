@@ -1,25 +1,18 @@
 # Zod Coverage — Edge Functions
 
-- Total de functions: **246**
-- Com leitura de corpo (req.json/text ou corpoValidado/parseBody/parseMultipart): **209**
-- Com Zod: **144**
-- **Schema genérico (GenericPayloadSchema — não valida campo): 65**
+- Total de functions: **220**
+- Com leitura de corpo (req.json/text ou corpoValidado/parseBody/parseMultipart): **185**
+- Com Zod: **135**
+- **Schema genérico (GenericPayloadSchema — não valida campo): 50**
 - **Faltando Zod: 0**
 
 ## Functions com GenericPayloadSchema (contrato vazio)
 
-- `cte-import`
-- `data-migration`
-- `download-file`
-- `expiration-check`
-- `external-db-bridge`
 - `label-print`
 - `location-utilization`
 - `packing-repack`
 - `packing-split`
 - `picking-batch`
-- `picking-cancel`
-- `picking-skip`
 - `picking-split`
 - `process-queue`
 - `process-sales-order`
@@ -35,8 +28,15 @@
 - `receiving-cancel`
 - `receiving-confirm`
 - `receiving-create`
-- `receiving-inspect`
 - `receiving-reject`
 - `register-serial`
+- `release-stock`
+- `reserve-stock`
+- `scan-barcode`
+- `schedule-task`
+- `scheduler-cleanup`
+- `scheduler-daily-tasks`
+- `scheduler-reports`
+- `scheduler-sync`
 
-_...e mais 35._
+_...e mais 20._
