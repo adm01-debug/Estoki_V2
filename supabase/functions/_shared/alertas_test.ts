@@ -29,6 +29,16 @@ Deno.test("gera alerta de estoque minimo abaixo do minimo", () => {
   assertEquals(alertas[0].severidade, "critico");
 });
 
+Deno.test("F264: produto exatamente no minimo gera alerta de estoque minimo", () => {
+  const alertas = montarAlertas(
+    [produto({ estoque_atual: 10, estoque_minimo: 10, ponto_pedido: null })],
+    [regra({ tipo: "estoque_minimo" })]
+  );
+  assertEquals(alertas.length, 1);
+  assertEquals(alertas[0].tipo, "estoque_minimo");
+  assertEquals((alertas[0].dados_contexto as { estoque_atual: number }).estoque_atual, 10);
+});
+
 Deno.test("regra desativada na config nao gera alerta daquele tipo", () => {
   const alertas = montarAlertas([produto()], [regra({ ativo: false })]);
   assertEquals(alertas.length, 0);

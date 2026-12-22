@@ -1591,6 +1591,144 @@ export type Database = {
           },
         ]
       }
+      evento_destinos: {
+        Row: {
+          ativo: boolean
+          criado_em: string
+          max_tentativas: number
+          nome: string
+          nome_chave: string
+          segredo_env: string
+          tipos: string[]
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          criado_em?: string
+          max_tentativas?: number
+          nome: string
+          nome_chave?: string
+          segredo_env: string
+          tipos?: string[]
+          url: string
+        }
+        Update: {
+          ativo?: boolean
+          criado_em?: string
+          max_tentativas?: number
+          nome?: string
+          nome_chave?: string
+          segredo_env?: string
+          tipos?: string[]
+          url?: string
+        }
+        Relationships: []
+      }
+      evento_inbox: {
+        Row: {
+          dados: NonNullable<Json>
+          evento_id: string
+          ids: NonNullable<Json>
+          ocorrido_em: string | null
+          origem: string | null
+          processado_em: string | null
+          recebido_em: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          dados?: NonNullable<Json>
+          evento_id: string
+          ids?: NonNullable<Json>
+          ocorrido_em?: string | null
+          origem?: string | null
+          processado_em?: string | null
+          recebido_em?: string
+          tipo: string
+        }
+        Update: {
+          dados?: NonNullable<Json>
+          evento_id?: string
+          ids?: NonNullable<Json>
+          ocorrido_em?: string | null
+          origem?: string | null
+          processado_em?: string | null
+          recebido_em?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
+      evento_inbox_erros: {
+        Row: {
+          erro: string
+          evento_id: string
+          primeiro_em: string
+          resolvido_em: string | null
+          tentativas: number
+          tipo: string
+          ultimo_em: string
+        }
+        ComputedFields: never
+        Insert: {
+          erro: string
+          evento_id: string
+          primeiro_em?: string
+          resolvido_em?: string | null
+          tentativas?: number
+          tipo: string
+          ultimo_em?: string
+        }
+        Update: {
+          erro?: string
+          evento_id?: string
+          primeiro_em?: string
+          resolvido_em?: string | null
+          tentativas?: number
+          tipo?: string
+          ultimo_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evento_inbox_erros_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: true
+            referencedRelation: "evento_inbox"
+            referencedColumns: ["evento_id"]
+          },
+        ]
+      }
+      evento_publicacao_falha: {
+        Row: {
+          chave_negocio: string | null
+          criado_em: string
+          evento_id: string | null
+          id: number
+          motivo: string
+          origem: string | null
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          chave_negocio?: string | null
+          criado_em?: string
+          evento_id?: string | null
+          id?: number
+          motivo: string
+          origem?: string | null
+          tipo: string
+        }
+        Update: {
+          chave_negocio?: string | null
+          criado_em?: string
+          evento_id?: string | null
+          id?: number
+          motivo?: string
+          origem?: string | null
+          tipo?: string
+        }
+        Relationships: []
+      }
       eventos_picking: {
         Row: {
           correto: boolean | null
@@ -1697,6 +1835,7 @@ export type Database = {
           quantidade_reprovada: number | null
           repescagem: number
           resultado: string | null
+          tempo_segundos: number | null
           tenant_id: string
           teste_funcional_obs: string | null
           teste_funcional_ok: boolean | null
@@ -1724,6 +1863,7 @@ export type Database = {
           quantidade_reprovada?: number | null
           repescagem?: number
           resultado?: string | null
+          tempo_segundos?: number | null
           tenant_id?: string
           teste_funcional_obs?: string | null
           teste_funcional_ok?: boolean | null
@@ -1750,6 +1890,7 @@ export type Database = {
           quantidade_reprovada?: number | null
           repescagem?: number
           resultado?: string | null
+          tempo_segundos?: number | null
           tenant_id?: string
           teste_funcional_obs?: string | null
           teste_funcional_ok?: boolean | null
@@ -3542,6 +3683,96 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "armazens"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      outbox: {
+        Row: {
+          chave_unica: string
+          dados: NonNullable<Json>
+          evento_id: string
+          ids: NonNullable<Json>
+          ocorrido_em: string
+          origem: string
+          tipo: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          chave_unica: string
+          dados?: NonNullable<Json>
+          evento_id?: string
+          ids?: NonNullable<Json>
+          ocorrido_em?: string
+          origem: string
+          tipo: string
+          versao?: number
+        }
+        Update: {
+          chave_unica?: string
+          dados?: NonNullable<Json>
+          evento_id?: string
+          ids?: NonNullable<Json>
+          ocorrido_em?: string
+          origem?: string
+          tipo?: string
+          versao?: number
+        }
+        Relationships: []
+      }
+      outbox_entregas: {
+        Row: {
+          destino: string
+          entregue_em: string | null
+          evento_id: string
+          proxima_tentativa_em: string
+          reservado_em: string | null
+          status: string
+          tentativas: number
+          ultimo_erro: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          destino: string
+          entregue_em?: string | null
+          evento_id: string
+          proxima_tentativa_em?: string
+          reservado_em?: string | null
+          status?: string
+          tentativas?: number
+          ultimo_erro?: string | null
+        }
+        Update: {
+          destino?: string
+          entregue_em?: string | null
+          evento_id?: string
+          proxima_tentativa_em?: string
+          reservado_em?: string | null
+          status?: string
+          tentativas?: number
+          ultimo_erro?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outbox_entregas_destino_fkey"
+            columns: ["destino"]
+            isOneToOne: false
+            referencedRelation: "evento_destinos"
+            referencedColumns: ["nome"]
+          },
+          {
+            foreignKeyName: "outbox_entregas_destino_fkey"
+            columns: ["destino"]
+            isOneToOne: false
+            referencedRelation: "evento_fila_saude"
+            referencedColumns: ["destino"]
+          },
+          {
+            foreignKeyName: "outbox_entregas_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "outbox"
+            referencedColumns: ["evento_id"]
           },
         ]
       }
@@ -5861,31 +6092,52 @@ export type Database = {
       webhook_events: {
         Row: {
           created_at: string
+          erro: string | null
           event_type: string
           external_id: string | null
           id: string
           payload: NonNullable<Json>
+          processado_em: string | null
           processed_at: string | null
+          recebido_em: string
+          signature_valid: boolean | null
           source: string
+          status: string
+          tentativas: number
+          version: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          erro?: string | null
           event_type: string
           external_id?: string | null
           id?: string
           payload?: NonNullable<Json>
+          processado_em?: string | null
           processed_at?: string | null
+          recebido_em?: string
+          signature_valid?: boolean | null
           source: string
+          status?: string
+          tentativas?: number
+          version?: string
         }
         Update: {
           created_at?: string
+          erro?: string | null
           event_type?: string
           external_id?: string | null
           id?: string
           payload?: NonNullable<Json>
+          processado_em?: string | null
           processed_at?: string | null
+          recebido_em?: string
+          signature_valid?: boolean | null
           source?: string
+          status?: string
+          tentativas?: number
+          version?: string
         }
         Relationships: []
       }
@@ -5933,6 +6185,19 @@ export type Database = {
       }
     }
     Views: {
+      evento_fila_saude: {
+        Row: {
+          ativo: boolean | null
+          com_erro: number | null
+          destino: string | null
+          idade_minutos: number | null
+          mortos: number | null
+          pendentes: number | null
+          sem_destino: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       mv_alertas_severidade: {
         Row: {
           dia: string | null
@@ -6097,6 +6362,50 @@ export type Database = {
         Returns: Json
       }
       effective_tenant_id: { Args: Record<PropertyKey, never>; Returns: string }
+      eventos_finalizar: {
+        Args: {
+          p_destino: string
+          p_erro?: string
+          p_evento_id: string
+          p_ok: boolean
+        }
+        Returns: string
+      }
+      eventos_publicar: {
+        Args: {
+          p_chave_unica?: string
+          p_dados?: Json
+          p_ids?: Json
+          p_origem: string
+          p_tipo: string
+          p_versao?: number
+        }
+        Returns: string
+      }
+      eventos_receber: {
+        Args: {
+          p_dados: Json
+          p_evento_id: string
+          p_ids: Json
+          p_ocorrido_em: string
+          p_origem: string
+          p_tipo: string
+        }
+        Returns: boolean
+      }
+      eventos_reenfileirar: {
+        Args: { p_destino?: string; p_evento_id: string }
+        Returns: number
+      }
+      eventos_reenviar_janela: {
+        Args: { p_ate: string; p_de: string; p_destino: string }
+        Returns: number
+      }
+      eventos_reprocessar_entrada: {
+        Args: { p_evento_id: string }
+        Returns: boolean
+      }
+      eventos_reservar_lote: { Args: { p_limite?: number }; Returns: Json }
       get_automacoes_saude: { Args: Record<PropertyKey, never>; Returns: Json }
       get_backend_health: { Args: Record<PropertyKey, never>; Returns: Json }
       get_current_user_permissions: {
@@ -6168,6 +6477,10 @@ export type Database = {
         }
         Returns: string
       }
+      lote_previsto_de_compra_emitida: {
+        Args: { p_dados: Json; p_ids: Json }
+        Returns: number
+      }
       mfa_backup_codigo_consumir: { Args: { p_hash: string }; Returns: boolean }
       mfa_backup_codigos_gravar: {
         Args: { p_hashes: string[] }
@@ -6205,6 +6518,19 @@ export type Database = {
         Args: { p_posicao: string }
         Returns: string
       }
+      processar_evento_recebido: {
+        Args: { p_evento_id: string }
+        Returns: boolean
+      }
+      publicar_ocorrencia_aberta: {
+        Args: { p_lote_id: string }
+        Returns: string
+      }
+      publicar_ocorrencia_aberta_da_ocorrencia: {
+        Args: { p_ocorrencia_id: string }
+        Returns: string
+      }
+      publicar_triagem_ok: { Args: { p_triagem_id: string }; Returns: string }
       pular_item_picking: {
         Args: { p_motivo: string; p_tarefa_id: string }
         Returns: string
@@ -6267,7 +6593,15 @@ export type Database = {
         }
         Returns: string
       }
+      registrar_tempo_triagem: {
+        Args: { p_segundos: number; p_triagem_id: string }
+        Returns: number
+      }
       repescar_triagem: { Args: { p_triagem_id: string }; Returns: string }
+      reprocessar_evento_recebido: {
+        Args: { p_evento_id: string }
+        Returns: boolean
+      }
       reset_login_attempts: { Args: { p_email: string }; Returns: undefined }
       resetar_operacoes_wms: {
         Args: Record<PropertyKey, never>
@@ -6318,6 +6652,21 @@ export type Database = {
       triagem_evento_ok: { Args: { p_triagem_id: string }; Returns: Json }
       unaccent: { Args: { "": string }; Returns: string }
       user_warehouse_id: { Args: Record<PropertyKey, never>; Returns: string }
+      webhook_event_marcar_processado: {
+        Args: { p_erro: string; p_id: string; p_status: string }
+        Returns: Json
+      }
+      webhook_event_registrar: {
+        Args: {
+          p_event_type: string
+          p_external_id: string
+          p_payload: Json
+          p_signature_valid: boolean
+          p_source: string
+          p_version: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "operador" | "supervisor" | "admin"
