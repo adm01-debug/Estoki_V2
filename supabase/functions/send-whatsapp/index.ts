@@ -7,7 +7,7 @@ import { registrarNotificacao } from "../_shared/notificacoes.ts";
 import { NotificacaoEnvioSchema } from "../_shared/schemas.ts";
 
 /**
- * ##send-whatsapp — registro real de WhatsApp (F181)
+ * `send-whatsapp` — registro real de WhatsApp (F181)
  *
  * Antes: `GenericPayloadSchema` + 501. O front dava a mensagem por enviada, nada saia e nada
  * ficava registrado. Agora a mensagem entra em `notificacoes` (tipo `whatsapp`) — a
