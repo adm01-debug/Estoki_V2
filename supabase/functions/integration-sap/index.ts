@@ -8,6 +8,8 @@ import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { assertExternalHttpsUrl } from "../_shared/url-guard.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
+import { documentoParaQuantidade, linhaEstoqueSap } from "../_shared/sap-estoque.ts";
+import { validarAtualizacaoEstoque } from "../_shared/sap-estoque-validacao.ts";
 import { registrarDesfecho, resumir } from "../_shared/integration-log.ts";
 
 /** Cliente de service_role usado pelo servidor abaixo. Puro o bastante para o teste trocar por um fake. */
@@ -100,28 +102,28 @@ export async function executar(
         result = await readUpstream(itemResp, "get_item");
         break;
 
-      case "update_stock":
-        if (!data?.item_code || !data?.warehouse || data?.quantity === undefined) {
-          throw new Error("item_code, warehouse e quantity são obrigatórios");
-        }
-        // SAP usa Goods Receipt/Issue para atualizar estoque
+      case "update_stock": {
+        // F680: a guarda estava invertida (`data?.warehouse` sem `!`), recusando quem mandava o
+        // deposito e deixando passar sem ele — o SAP caia no deposito padrao do usuario da sessao.
+        const upd = validarAtualizacaoEstoque(data);
+        if (!upd.ok) throw new Error(upd.erro);
         idem = crypto.randomUUID();
-        const stockResp = await erpPost(`${baseUrl}/b1s/v1/InventoryGenEntries`, {
-          headers,
-          idempotencyKey: idem,
-          body: JSON.stringify({
-            U_ExtRef: idem,
-            DocumentLines: [
-              {
-                ItemCode: data.item_code,
-                WarehouseCode: data.warehouse,
-                Quantity: data.quantity,
-              },
-            ],
-          }),
-        });
+        // Sinal da quantidade escolhe o documento: entrada (+) vai em InventoryGenEntries, saida
+        // (-) em InventoryGenExits.
+        const stockResp = await erpPost(
+          `${baseUrl}/b1s/v1/${documentoParaQuantidade(upd.linha.Quantity)}`,
+          {
+            headers,
+            idempotencyKey: idem,
+            body: JSON.stringify({
+              U_ExtRef: idem,
+              DocumentLines: [linhaEstoqueSap(upd.linha)],
+            }),
+          },
+        );
         result = await readUpstream(stockResp, "update_stock");
         break;
+      }
 
       case "get_orders":
         const ordersResp = await erpGet(
