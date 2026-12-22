@@ -1407,6 +1407,8 @@ export const PackingSplitSchema = PackingActionSchema.extend({
     )
     .min(1)
     .max(1000),
+});
+
 // ── Fila `job_queue` ──────────────────────────────────────
 /** Tipos com executor real em `_shared/fila.ts`; enfileirar outro tipo e recusado na entrada. */
 export const QueueJobTypeSchema = z.enum(["send_email", "generate_report", "sync_inventory"]);

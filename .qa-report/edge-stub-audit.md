@@ -1,6 +1,6 @@
 # edge-stub-audit
 
-Gerado em 2026-12-22T10:48:38.473Z.
+Gerado em 2026-12-22T16:25:53.502Z.
 
 - funções medidas: 219
 - cascas hoje: 51 (baseline: 63)
