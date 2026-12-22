@@ -1418,8 +1418,9 @@ export const ReplaySchema = z
   .strict();
 
 export const LocationUtilizationQuerySchema = z.object({
-  warehouse_id: z.string().uuid().optional(),
-  zone: z.string().max(20).optional(),
-  limit: z.number().int().positive().max(1000).optional(),
+  zona: z.string().max(60).optional(),
+  somente_ociosas: z.boolean().optional(),
+  dias_ociosa: z.number().int().min(1).max(3650).optional(),
+  limite: z.number().int().min(1).max(2000).optional(),
 });
 
