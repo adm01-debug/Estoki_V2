@@ -104,6 +104,11 @@ serviu produção. Qual deployment o alias `estoki-v2-juca1.vercel.app` serve ho
 ## Env vars
 
 - Só `VITE_*` chega ao bundle, e **`VITE_*` é público** — nunca segredo com esse prefixo.
+- **`npm run build` falha sem `.env`** (ou sem os secrets no workflow): `vite.config.ts:100-108` lança
+  `[ESTOKI] Build sem as envs do Supabase (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY)` quando falta
+  qualquer uma das duas. Antes esse erro virava bundle quebrado com `pageerror` silencioso; o guard
+  transformou em falha de build. `npm run dev` também precisa delas (o `createClient` de
+  `src/integrations/supabase/client.ts:5-21` lança no load).
 - Secrets de servidor vivem **apenas** nos secrets das Edge Functions (`supabase secrets set` ou painel):
   `CORREIOS_USER`, `CORREIOS_TOKEN`, `RESEND_API_KEY`, `METRICS_TOKEN`, `WEBHOOK_SECRET`,
   `SUPABASE_SERVICE_ROLE_KEY` (`.env.example:32-34`).

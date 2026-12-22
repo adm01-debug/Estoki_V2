@@ -108,14 +108,13 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 - Diagnóstico = produção só leitura; teste de banco = Postgres descartável. **Nunca** `npm run db:migrate`
   nem `db:reset` para "testar": miram o projeto linkado (produção) e o segundo é destrutivo. `db:seed`
   roda `supabase/seed.sql` (10 `INSERT`, cabeçalho diz "para produção") contra o mesmo alvo.
-- DDL = arquivo em `supabase/migrations/` (215 hoje; **nenhum ledger commitado no repo**, mas
-  **produção TEM ledger**: `supabase_migrations.schema_migrations` com **125 registros** e versão
-  máxima `20261130140000`, medido em produção 02/12/2026 — **90 arquivos a mais no repo do que
-  registros no ledger, mas isso NÃO são 90 migrations pendentes**: medido objeto por objeto contra
-  `inventario/estado/banco.json`, **87 já estão aplicadas e só não foram carimbadas** (era
-  Lovable/Studio, antes do ledger começar). **Pendentes de verdade são 3**, as de segurança de
-  02/12: `20261202030000`, `20261202031000` e `20261202032000`. Ver `docs/agentes/banco.md`), ordem arquivo → PR →
-  merge → deploy do código → apply. Nenhum workflow aplica DDL: é manual, registre na PR.
+- DDL = arquivo em `supabase/migrations/` (**69** arquivos ativos hoje; `_history/` tem 313 já
+  aposentados e `_archived/` 10 fora do fluxo). **Produção TEM ledger**: `supabase_migrations.schema_migrations` com **477 registros**
+  e versão máxima `20261225190000` — incluídas as três de segurança de 02/12
+  (`20261202030000`, `20261202031000`, `20261202032000`), medidas em produção em 22/12/2026 e
+  **presentes no ledger; não estão pendentes**. Medição antiga deste parágrafo (215 arquivos / 125
+  registros / "3 pendentes") está vencida. Ordem: arquivo → PR → merge → deploy do código → apply.
+  Nenhum workflow aplica DDL: é manual, registre na PR.
 - Todo `CREATE TABLE` em `public` leva, na mesma migration, `GRANT` → `ENABLE ROW LEVEL SECURITY` →
   `CREATE POLICY` por `auth.uid()`/`has_role()`; sem `anon` salvo tabela pública; `SECURITY DEFINER` exige
   `SET search_path`, guarda de autorização na 1ª linha do corpo e nasce sem `EXECUTE` para `anon`.
@@ -125,19 +124,21 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 
 ## Serviços
 
-- **Edge Functions** — ler `docs/agentes/edge-functions.md` ao criar ou alterar função. **213 funções**
-  com `index.ts` (215 diretórios, menos `_shared/` e `tests/`, que não são funções; eram 222 até a etapa 066
-  remover 9 `auth-*` órfãs em 12/12/2026 — o doc `edge-functions.md` ainda diz 246/247, medição de
-  02/12/2026, vale a sua); **21** declaram
-  `verify_jwt = false` em `supabase/config.toml` (medido 12/12/2026,
-  `grep -c '^verify_jwt = false$' supabase/config.toml`; sobe com o tempo, não é só `migrate-helper`,
-  que **não existe mais**) — e `false` ali não libera nada: quem decide é a guarda do código (`_shared/auth.ts`);
-  181/213 usam `service_role` e 56/213 leem o header `Authorization` de entrada. Erro de validação é
+- **Edge Functions** — ler `docs/agentes/edge-functions.md` ao criar ou alterar função. **218 funções**
+  com `index.ts` (medido 22/12/2026 sobre `supabase/functions/`; as outras 4 entradas são `README.md`,
+  `_shared/`, `tests/` e `deno.json`, que não são funções — números antigos aqui, 213/215/222, já não valiam);
+  **24** declaram `verify_jwt = false` em `supabase/config.toml` (mesma medição,
+  `grep -c '^verify_jwt = false$' supabase/config.toml`; sobe com o tempo — os `auth-*` que entraram
+  nessa lista são os de login, e `migrate-helper` **não existe mais**) — e `false` ali não libera nada:
+  quem decide é a guarda do código (`_shared/auth.ts`);
+  **37** funções citam `service_role` e **53** `index.ts` leem o header `Authorization` de entrada
+  (contagem por diretório de função, `_shared/` contado uma vez, 22/12/2026). Erro de validação é
   **422 pelo envelope** de `_shared/http.ts`/`_shared/envelope.ts` (`corpoValidado`, `parseBody`,
   `parseQuery`), não 400 solto. Sempre CORS + Zod + `try/catch` + `withLogging()`. Deploy é manual.
-- **Deploy** — ler `docs/agentes/deploy.md` antes de dizer "deploy confirmado". O CI aponta para Lovable
-  (`estoki.lovable.app`), o repo aponta para a Vercel (projeto `estoki-v2`, team `promo-brindes-2027`, `live: false`,
-  últimos deploys `BLOCKED`): qual é a produção viva é **NÃO VERIFICADO** e a escolha é do dono.
+- **Deploy** — ler `docs/agentes/deploy.md` antes de dizer "deploy confirmado". O CI aponta para a
+  **Vercel** (`estoki-v2.vercel.app`, `cd.yml`), não mais para o Lovable; o repo declara um único projeto
+  Vercel (`estoki-v2`, team `promo-brindes-2027`) — qual é o domínio oficial é decisão do dono
+  (ver `docs/agentes/deploy.md`).
 - **Observabilidade** — Sentry só com `PROD` + `VITE_SENTRY_DSN`, PII removida em `src/lib/sentry.ts`.
   `metrics` **não está publicada** (`inventario/estado/banco.json`, `edge_functions.no_repo_sem_deploy`,
   medido 29/11/2026): o código exige `Bearer METRICS_TOKEN` ou JWT `admin`, mas a rota não existe no

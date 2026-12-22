@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { canTransition, type StatusOf } from "@/lib/state-machines";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { SEO } from "@/components/common/SEO";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -126,7 +127,11 @@ export default function LotesPage() {
   const queryClient = useQueryClient();
   const { role } = useAuth();
   const podeAlterar = role === "admin" || role === "supervisor";
-  const [confirmando, setConfirmando] = useState<{ lote: string; status: string } | null>(null);
+  const [confirmando, setConfirmando] = useState<{
+    lote: string;
+    status: "quarentena" | "conferido";
+    statusAtual: StatusOf<"lote">;
+  } | null>(null);
   const [verTrilha, setVerTrilha] = useState<{ id: string; numero_lote: string } | null>(null);
   // A busca global manda ?verLote=<id>; abre a trilha do lote encontrado.
   const verLoteParam = searchParams.get("verLote");
@@ -139,7 +144,21 @@ export default function LotesPage() {
   // V056: a tela era somente leitura. Bloquear e quarentenar usam o enum
   // status_recebimento (que ja tem 'quarentena'); a RLS de lotes decide quem pode.
   const alterarStatus = useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: "quarentena" | "conferido" }) => {
+    mutationFn: async ({
+      id,
+      status,
+      statusAtual,
+    }: {
+      id: string;
+      status: "quarentena" | "conferido";
+      statusAtual: StatusOf<"lote">;
+    }) => {
+      // F221: a tela era o unico caminho que mexia em lotes.status sem passar pela maquina de estados.
+      if (!canTransition("lote", statusAtual, status)) {
+        throw new Error(
+          `Transição inválida: lote em "${statusAtual}" não pode ir para "${status}".`
+        );
+      }
       const resultado = await supabase.from("lotes").update({ status }).eq("id", id).select("id");
       exigirLinhaAfetada(resultado, "alterar o status do lote");
     },
@@ -369,6 +388,7 @@ export default function LotesPage() {
                     label: lote.status,
                     variant: "outline" as const,
                   };
+                  const cfgLabel = lote.status === "quarentena" ? t("lotes.quarentena") : cfg.label;
                   const diasValidade = lote.data_validade
                     ? differenceInDays(new Date(lote.data_validade), new Date())
                     : null;
@@ -389,7 +409,7 @@ export default function LotesPage() {
                                   <p className="font-semibold">{lote.numero_lote}</p>
                                   <CopyButton text={lote.numero_lote} className="h-6 w-6" />
                                 </div>
-                                <Badge variant={cfg.variant}>{cfg.label}</Badge>
+                                <Badge variant={cfg.variant}>{cfgLabel}</Badge>
                                 {/* F-ORFAO: o badge so aparecia com diasValidade >= 0, entao lote
                                     JA vencido ficava sem marca nenhuma na lista — mesmo sendo
                                     contado no card "vencendo" (`:181-183`, que usa <= 30). */}
@@ -454,24 +474,32 @@ export default function LotesPage() {
                                   {lote.status === "quarentena" ? (
                                     <DropdownMenuItem
                                       onClick={() =>
-                                        alterarStatus.mutate({ id: lote.id, status: "conferido" })
+                                        alterarStatus.mutate({
+                                          id: lote.id,
+                                          status: "conferido",
+                                          statusAtual: lote.status,
+                                        })
                                       }
                                       disabled={alterarStatus.isPending}
                                     >
                                       <ShieldCheck className="mr-2 h-4 w-4" />
                                       {t("lotes.liberarQuarentena")}
                                     </DropdownMenuItem>
-                                  ) : (
+                                  ) : canTransition("lote", lote.status, "quarentena") ? (
                                     <DropdownMenuItem
                                       onClick={() =>
-                                        setConfirmando({ lote: lote.id, status: "quarentena" })
+                                        setConfirmando({
+                                          lote: lote.id,
+                                          status: "quarentena",
+                                          statusAtual: lote.status,
+                                        })
                                       }
                                       disabled={alterarStatus.isPending}
                                     >
                                       <Lock className="mr-2 h-4 w-4" />
                                       {t("lotes.bloquearQuarentena")}
                                     </DropdownMenuItem>
-                                  )}
+                                  ) : null}
                                 </DropdownMenuContent>
                               </DropdownMenu>
                             )}
@@ -501,7 +529,8 @@ export default function LotesPage() {
                   confirmando &&
                   alterarStatus.mutate({
                     id: confirmando.lote,
-                    status: "quarentena" as const,
+                    status: confirmando.status,
+                    statusAtual: confirmando.statusAtual,
                   })
                 }
               >

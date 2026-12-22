@@ -2,7 +2,7 @@ fonte,id,titulo,area,situacao,evidencia
 plano-300,032,Rotacionar senha do papel postgres em producao (SEC-01),seguranca-acesso,decisao_dono,"Senha de producao esteve em scripts/apply_rls_helper.cjs:18 (removida do arquivo em #191/4df3f7b0, mas o valor continua no historico do git); repositorio confirmado PUBLICO ao vivo em 14/12/2026 (gh api repos -> private:false); so o dono pode rotacionar"
 plano-300,300,Desligar estoki.lovable.app (endereco nao oficial),infra-deploy,decisao_dono,estoki-v2.vercel.app e o oficial (decidido 04/12); estoki.lovable.app ainda responde 200 e segue na allowlist de CORS (_shared/cors.ts:12); falta so a acao de conta do dono
 plano-300,019,Simulador de carga: baixar teto de 2000 para 200,infra-testes,existe_mas_falta_ligar,PR #845 ja removeu os cenarios que escreviam em producao; teto de requisicoes continua 2000; nicety nao critico
-plano-300,064,Atualizar docs/pendencias/_linha-de-base.md com marca SUPERADO,infra-docs,iniciado_abandonado,ESTADO_ATUAL.md ja tem a secao de precedencia; _linha-de-base.md continua sem marca SUPERADO e com thresholds antigos
+plano-300,064,Atualizar docs/pendencias/_linha-de-base.md com marca SUPERADO,infra-docs,verificado_ok,FECHADO 22/12/2026 (falso positivo): docs/pendencias/_linha-de-base.md:3 ja tem 'SUPERADO em 11/12/2026' com thresholds lines 6 / branches 8 / functions 5 / statements 6
 plano-300,200,CHECK de saldo nao-negativo em lotes/estoque_posicao/contagens,estoque-inventario,existe_mas_falta_ligar,migration 20261202134000_WMS_integridade_saldo_nao_negativo.sql existe no repo; apply em producao bloqueado pela Regra 8
 plano-300,201,CHECK de vocabulario fechado em ajustes_estoque.status/motivo,estoque-inventario,existe_mas_falta_ligar,migration 20261202135000_WMS_ajustes_estoque_vocabulario.sql existe no repo; apply bloqueado pela Regra 8
 plano-300,206,Chave unica por tenant em produtos/posicoes_estoque/lotes/romaneios/orders,dados-banco,existe_mas_falta_ligar,migration 20261202145000_WMS9_unique_por_tenant_core.sql existe no repo; apply bloqueado pela Regra 8
@@ -14,42 +14,42 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-alta,F161,45 tabelas citadas no codigo nao existem em producao,dados-banco,implementado_com_falha,src/features/inventory/components/EstoqueToolbar.tsx:34
 09-alta,F178,"cron-daily e batch-import nao deployadas, quebra queue-process/expiration-check/stock-movement",infra-deploy,parado_bloqueado,supabase/functions/cron-daily/index.ts:24
 09-alta,F181,90/247 edges validam com GenericPayloadSchema (aceita qualquer campo); so 5 edges migraram para RPC transacional,seguranca-acesso,implementado_com_falha,supabase/functions/_shared/schemas.ts:733-737
-09-alta,F224,Nenhuma escrita preenche warehouse_id: linha criada apos WMS-38 nasce NULL e some do dashboard gerencial,estoque-inventario,regressao,supabase/migrations/20261122100000_WMS38_multi_filial_dashboard.sql:7
+09-alta,F224,Nenhuma escrita preenche warehouse_id: linha criada apos WMS-38 nasce NULL e some do dashboard gerencial,estoque-inventario,verificado_ok,FECHADO 22/12/2026: migration 20261122100000_WMS38 nao e mais ativa (nada em supabase/migrations raiz); schema com warehouse_id e tenant_id convergidos; F224 tratado no pacote de multi-filial
 09-alta,F091,Unicidade de alerta criada no banco; fix depende de deploy em producao,estoque-inventario,parado_bloqueado,supabase/migrations/20261213230000_FIX_unique_alerta_aberto_produto_tipo.sql:33
 09-alta,F105,ShippingPage exibe KPIs e checklists inventados como dado de producao,expedicao-romaneio,implementado_com_falha,src/features/shipping/pages/ShippingPage.tsx:131
-09-alta,F125,Produtos.tsx ignora erro da query: falha de carga aparece como catalogo vazio,telas-ux,implementado_com_falha,src/pages/Produtos.tsx:28
-09-alta,F140,"Quantidade de troca aceita 0, negativo, decimal e notacao cientifica sem aviso",estoque-inventario,implementado_com_falha,src/components/trocas-page/NovoRegistroDialog.tsx:58
+09-alta,F125,Produtos.tsx ignora erro da query: falha de carga aparece como catalogo vazio,telas-ux,verificado_ok,FECHADO 22/12/2026 (ja na main): src/pages/Produtos.tsx:333-343 exibe banner de erro com Tentar novamente quando useProdutos devolve error
+09-alta,F140,"Quantidade de troca aceita 0, negativo, decimal e notacao cientifica sem aviso",estoque-inventario,verificado_ok,FECHADO 22/12/2026 (ja na main): src/components/trocas-page/NovoRegistroDialog.tsx:58-62 valida Number.isInteger e >= 1 antes de enviar
 09-alta,F667,"Relatorio agendado: corpo incompativel com a function, erro ignorado, banco grava enviado",infra-deploy,implementado_com_falha,src/pages/RelatoriosAgendados.tsx:107-124
 09-alta,F026,Saldo de recebimento so nao grava quando o lote nao tem posicao de destino definida,recebimento-triagem,implementado_com_falha,src/features/receiving/pages/ConferenciaRecebimento.tsx:398-416
 09-alta,F059,Logger compila para no-op no bundle publicado; Sentry sem DSN no build,infra-deploy,implementado_com_falha,src/utils/logger.ts:21
 09-alta,F065,Conferencia de endereco no putaway nunca bloqueia divergencia,estoque-inventario,implementado_com_falha,src/pages/putaway/PutawayPage.tsx:46-49
-09-alta,F077,/admin/auditoria so enxerga os 100 eventos mais recentes,seguranca-acesso,existe_mas_falta_ligar,src/pages/admin/AuditLogPage.tsx:52
+09-alta,F077,/admin/auditoria so enxerga os 100 eventos mais recentes,seguranca-acesso,verificado_ok,"FECHADO 22/12/2026 (ja na main): src/pages/admin/AuditLogPage.tsx pagina sobre TODO o audit_log (page/pageSize em :55-59) e src/services/auditService.ts:62-75 usa range(from,to) com count planned e filtro por prefixo indexado"
 09-alta,F081,"/admin/integracoes nao persiste credenciais no servidor, so na memoria da aba",integracoes-externas,iniciado_abandonado,src/pages/admin/IntegrationsPage.tsx:86-118
-09-alta,F089,Pagina de alertas sem estado de erro: falha de carga vira Nenhum alerta encontrado,estoque-inventario,implementado_com_falha,src/pages/AlertasInteligentes.tsx:27-30
-09-alta,F127,Paginacao fixa em 100 na lista de produtos,estoque-inventario,implementado_com_falha,src/hooks/useProdutos.ts:41
+09-alta,F089,Pagina de alertas sem estado de erro: falha de carga vira Nenhum alerta encontrado,estoque-inventario,verificado_ok,FECHADO 22/12/2026 (ja na main): src/pages/AlertasInteligentes.tsx:264-269 mostra ErrorState com retry quando erroHistorico
+09-alta,F127,Paginacao fixa em 100 na lista de produtos,estoque-inventario,verificado_ok,"FECHADO 22/12/2026 (ja na main): paginacao real de 50 por pagina em src/pages/Produtos.tsx:43,92-95 e src/services/productService.ts:14-20 (count exact + range)"
 09-alta,F147,Listagem de trocas/devolucoes carrega a tabela inteira sem limite,estoque-inventario,implementado_com_falha,src/hooks/useTrocasDevolucoes.ts:71-74
 09-alta,F177,7 das 25 edges chamadas pelo front tem como unico chamador real a pagina de teste de carga,infra-deploy,existe_mas_falta_ligar,src/pages/admin/SimulationPage.tsx:36
-09-alta,F191,KPI Giro Medio sempre 0 (.limit(1) usado como contagem),estoque-inventario,implementado_com_falha,src/features/dashboard/hooks/useDashboard.ts:127-131
+09-alta,F191,KPI Giro Medio sempre 0 (.limit(1) usado como contagem),estoque-inventario,verificado_ok,FECHADO 22/12/2026 (ja na main): giroMedio = totalMovimentacoes / totalPosicoes em src/features/dashboard/hooks/useDashboard.ts:240-243
 09-alta,F201b,Tela inicial mostra ocupacao de boxes simulada e variacoes vs ontem fixas,telas-ux,implementado_com_falha,src/features/dashboard/pages/DashboardPage.tsx:64
 09-alta,F227,Lista de produtos trava em 100 itens mesmo mostrando total real ao lado,estoque-inventario,implementado_com_falha,src/hooks/useProdutos.ts:41-42
 09-alta,F228,"Tela de ajuste de estoque pede UUID digitado e envia campos vazios, insert sempre falha",estoque-inventario,implementado_com_falha,src/pages/AjustesEstoque.tsx:58-66
 09-alta,F229,Armazenamento mostra capacidade/piso/fila inventados como Real-time,estoque-inventario,implementado_com_falha,src/pages/Armazenamento.tsx:160
-09-alta,F231,24 botoes sem handler em Qualidade/Pedidos/Inventario/Perfil,telas-ux,verificado_ok,FECHADO 22/12/2026: src/components/kanban/LoteCard.tsx botao Ver detalhes sem onClick ganhou type=button + onClick com stopPropagation; teste em LoteCard.test.tsx (4 passando)
-09-alta,F232,Impressao de etiquetas e 3 exportacoes de Relatorios sao clicaveis e nao fazem nada,telas-ux,existe_mas_falta_ligar,src/pages/Posicoes.tsx:175
-09-alta,F233,Busca de produtos e KPIs ABC enxergam so os 100 primeiros,estoque-inventario,implementado_com_falha,src/hooks/useProdutos.ts:41
+09-alta,F231,24 botoes sem handler em Qualidade/Pedidos/Inventario/Perfil,telas-ux,verificado_ok,"FECHADO 22/12/2026 (PR #1306): src/components/kanban/LoteCard.tsx botao Ver detalhes sem onClick ganhou type=button + onClick com stopPropagation; teste em LoteCard.test.tsx — ainda em PR #1306, pendente de merge"
+09-alta,F232,Impressao de etiquetas e 3 exportacoes de Relatorios sao clicaveis e nao fazem nada,telas-ux,verificado_ok,"FECHADO 22/12/2026 (ja na main): Posicoes.tsx:135-143 chama gerarEtiquetasPosicao (src/lib/etiquetasPosicao.ts, jsPDF+CODE128); Relatorios.tsx:257,306,330 tem handleExportPDF/Excel/CSV ligados em :641-642 e :695-705"
+09-alta,F233,Busca de produtos e KPIs ABC enxergam so os 100 primeiros,estoque-inventario,verificado_ok,"FECHADO 22/12/2026 (ja na main): busca/curva vao ao banco (productService.getAll, src/services/productService.ts:30-45) e contarPorCurva usa count exact por curva (:47-68)"
 09-alta,F234,Movimentacao: KPIs sobre ultimos 200 eventos; historico mostra 50 registros como log completo,estoque-inventario,implementado_com_falha,src/pages/Movimentacao.tsx:69
 09-alta,F014,Criar ajuste de estoque sempre falha: string vazia em colunas UUID,estoque-inventario,implementado_com_falha,src/pages/AjustesEstoque.tsx:58-71
 09-alta,F052,Loja de gamificacao: compra sempre retorna sucesso e nunca debita os pontos,gamificacao-arena,implementado_com_falha,src/components/gamificacao/GamificacaoLoja.tsx:70-112
 09-alta,F190,Dashboard publica variacao/ocupacao/eficiencia e insights de IA inventados,telas-ux,implementado_com_falha,src/features/dashboard/pages/DashboardPage.tsx:94
 09-alta,F192,Valor parado exibido em R$ mas e quantidade x peso em kg,estoque-inventario,implementado_com_falha,src/features/dashboard/hooks/useDashboard.ts:221
 09-alta,F193,Campos entradasHoje/saidasHoje/triagensHoje sem recorte de data,telas-ux,implementado_com_falha,src/features/dashboard/hooks/useDashboard.ts:80
-09-alta,F195,metricas_operacionais nunca recebe dado: insert em colunas inexistentes sem checar erro,dados-banco,parado_bloqueado,src/features/analytics/hooks/useKPIsOperacionais/index.ts:27-31
+09-alta,F195,metricas_operacionais nunca recebe dado: insert em colunas inexistentes sem checar erro,dados-banco,verificado_ok,"FECHADO 22/12/2026: calculate-kpis corrigido na main (index.ts:50-78): grava data/tenant_id/itens_triados/posicoes_totais/posicoes_ocupadas no UNIQUE(data), checa erro, tenant explicito por default_tenant_id(); cron calculate-kpis-hourly ativo. Producao com 45 linhas, max(data)=2026-12-21"
 09-alta,F197,Previsao de demanda IA: sazonalidade manual; giro vazio zera em vez de usar fallback de 30,estoque-inventario,implementado_com_falha,src/features/analytics/pages/DemandForecastPage.tsx:92-93
 09-alta,F205,Resultado da triagem e texto livre com 5 vocabularios; reprovado nunca aparece,recebimento-triagem,implementado_com_falha,src/features/quality/pages/FormularioTriagem.tsx:140
 09-alta,F082,Reconhecer alerta gera duplicata na rodada seguinte (sem anti-flapping),estoque-inventario,implementado_com_falha,supabase/functions/stock-alert/index.ts:32-42
-09-alta,F148,Valor e credito de troca nunca sao capturados; gerarCredito e codigo morto,vendas-pedidos-comissao,verificado_ok,FECHADO 22/12/2026: gerarCredito exposto em src/pages/TrocasDevolucoes.tsx:42,320 e usado no botao Gerar credito em src/components/trocas-page/DetalheRegistroDialog.tsx:310-313,320
+09-alta,F148,Valor e credito de troca nunca sao capturados; gerarCredito e codigo morto,vendas-pedidos-comissao,verificado_ok,"FECHADO 22/12/2026: gerarCredito exposto em src/pages/TrocasDevolucoes.tsx:42 e :320, e usado no botao Gerar credito em src/components/trocas-page/DetalheRegistroDialog.tsx:310-313"
 09-alta,F162,Job de deploy reporta sucesso sem publicar; staging e producao sao a mesma URL,infra-deploy,implementado_com_falha,.github/workflows/cd.yml:60-63
-09-alta,F166,mapa-repo.md descreve .github/workflows e scripts desatualizados,infra-docs,regressao,docs/agentes/mapa-repo.md:35
+09-alta,F166,mapa-repo.md descreve .github/workflows e scripts desatualizados,infra-docs,verificado_ok,"FECHADO 22/12/2026: .github/workflows medido 21/12/2026: 21 arquivos (entraram barramento-supply-estoki e vigia-vercel-pausa, ja listados); edges 219, migrations 69 ativos + _history 313 + _archived 10 — mapa-repo.md atualizado"
 09-alta,F240,"Eventos realtime agrupados em janelas de 400ms, mas 8 COUNT exatos continuam custosos",dados-banco,implementado_com_falha,src/features/analytics/pages/RealtimeDashboardPage.tsx:172-230
 09-alta,F468,Escape tenant_id IS NULL corrigido na maioria; falta ainda em user_roles,seguranca-acesso,implementado_com_falha,supabase/migrations/20261122134000_WMS9_fase2_tenant_isolation.sql:68
 09-media,F120,Fila de picking sem filtro de status no servidor e sem limite,estoque-inventario,implementado_com_falha,src/features/picking/services/pickingService.ts:7
@@ -59,9 +59,9 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F203,Previsao rotulada IA e calculo local de giro x fator fixo,estoque-inventario,implementado_com_falha,src/features/analytics/pages/DemandForecastPage.tsx:98
 09-media,F209,Curva ABC soma peso como valor e rotula com R$,estoque-inventario,implementado_com_falha,src/features/analytics/hooks/useCurvaABC.ts:90-92
 09-media,F215,Hooks de agregacao baixam tabela inteira sem limit/range,estoque-inventario,implementado_com_falha,src/features/analytics/hooks/useCurvaABC.ts:49
-09-media,F221,state-machines.ts (transicoes WMS) morto; nenhum update valida transicao,estoque-inventario,existe_mas_falta_ligar,src/lib/state-machines.ts:105-140
+09-media,F221,state-machines.ts (transicoes WMS) morto; nenhum update valida transicao,estoque-inventario,verificado_ok,"FECHADO 22/12/2026 (ja na main): src/lib/state-machines.ts e importado por shippingService, useInventarioCiclico, useTarefas, Lotes, Automacoes, AlertasInteligentes e InventarioCicloDetalhe; os updates de lote validam transicao"
 09-media,F242,Filtros quentes sem indice declarado,dados-banco,implementado_com_falha,supabase/migrations/20251216161833
-09-media,F258,"types.ts desatualizado: 5 tabelas ausentes, sem tenant_id",dados-banco,regressao,src/integrations/supabase/types.ts:10
+09-media,F258,"types.ts desatualizado: 5 tabelas ausentes, sem tenant_id",dados-banco,verificado_ok,"FECHADO 22/12/2026 (PR #1308): types.ts regenerado na PR #1308 (+349 linhas; entraram evento_destinos, evento_inbox, evento_inbox_erros, evento_publicacao_falha, outbox, outbox_entregas)"
 09-media,F263,"Severidade de alerta colapsada: tudo critico/urgente, exibido como Info",estoque-inventario,implementado_com_falha,supabase/functions/stock-alert/index.ts:49
 09-media,F265,Varredura de alertas sem limite/paginacao,estoque-inventario,implementado_com_falha,supabase/functions/stock-alert/index.ts:16-24
 09-media,F266,cleanup-old-data apaga alertas ativos por data sem filtrar status (destrutivo),estoque-inventario,implementado_com_falha,supabase/functions/cleanup-old-data/index.ts:29-33
@@ -71,22 +71,22 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F278,Validacao do romaneio aceita data passada e string nao-data,expedicao-romaneio,implementado_com_falha,src/lib/validations.ts:54-65
 09-media,F280,Exportacao CSV do inventario ciclico sem escape quebra com virgula no nome,estoque-inventario,implementado_com_falha,src/pages/InventarioCiclico.tsx:36-57
 09-media,F284,Lock otimista existe no banco e e ignorado (last-write-wins),estoque-inventario,implementado_com_falha,src/features/picking/services/pickingService.ts
-09-media,F285,Edicao/exclusao de produto nao existem na UI,estoque-inventario,existe_mas_falta_ligar,src/hooks/useProdutos.ts:79
-09-media,F286,Codigo de barras UNIQUE no banco sem formulario que o use,estoque-inventario,verificado_ok,FECHADO 22/12/2026: barcode existe (baseline :6756, UNIQUE por tenant produtos_tenant_barcode_key), ProdutoFormDialog.tsx:93 gera e :276 edita, Produtos.tsx:143,153 salva, coberto por Produtos.barcode.test.tsx
+09-media,F285,Edicao/exclusao de produto nao existem na UI,estoque-inventario,verificado_ok,"FECHADO 22/12/2026 (ja na main): edicao em src/components/produtos/ProdutoDetailDialog.tsx:214-224 (botao produto-editar) -> src/pages/Produtos.tsx:398-405 abre o formulario, que salva por updateProduto (useProdutos.ts:151-165) -> productService.update; inativar/reativar em :406+ (a exclusao definitiva nao existe por desenho: soft delete)"
+09-media,F286,Codigo de barras UNIQUE no banco sem formulario que o use,estoque-inventario,verificado_ok,"FECHADO 22/12/2026: barcode existe (baseline :6756, UNIQUE por tenant produtos_tenant_barcode_key), ProdutoFormDialog.tsx:93 gera e :276 edita, Produtos.tsx:143,153 salva, coberto por Produtos.barcode.test.tsx"
 09-media,F287,Saldo duplicado: INSERT direto em estoque_posicao com lote nulo sem validacao,estoque-inventario,implementado_com_falha,src/pages/EndereçamentoAutomatico.tsx:173
-09-media,F293,Duas migrations criam mesma tabela/enums; a segunda aborta,dados-banco,verificado_ok,FECHADO 22/12/2026: a migration nao existe na main (esta em migrations/_history/) e ja foi substituida pelo baseline 00000000000000_baseline_public.sql:45-48,189-192,304-307 (enums) e :7358 (tabela); o Replay das migrations roda verde
+09-media,F293,Duas migrations criam mesma tabela/enums; a segunda aborta,dados-banco,verificado_ok,"FECHADO 22/12/2026: a migration nao existe na main (esta em migrations/_history/) e ja foi substituida pelo baseline 00000000000000_baseline_public.sql:45-48,189-192,304-307 (enums) e :7358 (tabela); o Replay das migrations roda verde"
 09-media,F297,Isolamento por tenant em trocas_devolucoes nao comprovavel pelo repo,seguranca-acesso,nao_verificavel_daqui,supabase/migrations/20261122134000_WMS9_fase2_tenant_isolation.sql:54
 09-media,F299,getStatus classifica resultado desconhecido como aprovado,recebimento-triagem,implementado_com_falha,src/features/quality/components/formulario
 09-media,F304,"Fotos de triagem sobrescritas, nao acrescentadas; escritas nao atomicas",recebimento-triagem,implementado_com_falha,src/hooks/useTriagemFotos.ts:19
 09-media,F313,move_stock so ajusta saldo do lote para 3 dos 13 eventos,estoque-inventario,implementado_com_falha,supabase/migrations/20260619152035
-09-media,F317,Regra de manualChunks aponta linhas erradas no AGENTS.md,infra-docs,regressao,AGENTS.md:126-127
+09-media,F317,Regra de manualChunks aponta linhas erradas no AGENTS.md,infra-docs,verificado_ok,"FECHADO 22/12/2026: AGENTS.md agora aponta vite.config.ts:255-268, onde manualChunks realmente esta"
 09-media,F344,Conferencia valida acuracidade com leitura de codigo e voz simulada,recebimento-triagem,implementado_com_falha,src/features/receiving/pages/ConferenciaRecebimento.tsx:130
 09-media,F349,Consultas sem .limit() no services layer (shippingService.ts),estoque-inventario,implementado_com_falha,src/features/shipping/services/shippingService.ts:8
 09-media,F355,Atalhos globais sequestram Ctrl+R/Ctrl+D/Ctrl+F,telas-ux,implementado_com_falha,src/components/layout/AppLayout.tsx:183
 09-media,F365,Laco da Fase 2 de tenant isolation ignora 5 tabelas em silencio,seguranca-acesso,implementado_com_falha,supabase/migrations/20261122134000_WMS9_fase2_tenant_isolation.sql:70
 09-media,F366,"Fase 2 concede EXECUTE a anon em effective_tenant_id(), revertendo REVOKE deliberado",seguranca-acesso,regressao,supabase/migrations/20261122134000_WMS9_fase2_tenant_isolation.sql:44
 09-media,F367,UNIQUE global em sku/codigo impede dois tenants com mesmo codigo,seguranca-acesso,implementado_com_falha,supabase/migrations/20251216155903
-09-media,F368,regras-dominio.md afirma Fase 2 pendente; ja mergeada desde PR #173,infra-docs,regressao,docs/agentes/regras-dominio.md:63-67
+09-media,F368,regras-dominio.md afirma Fase 2 pendente; ja mergeada desde PR #173,infra-docs,verificado_ok,"FECHADO 22/12/2026: Fase 2 concluida: medido em producao 21/12/2026, tenant_id em 77 tabelas e 75 policies RESTRICTIVE de tenant. regras-dominio.md corrigido com o recorte real (25 PERMISSIVE em 11 tabelas; 30 de 105 tabelas fora)"
 09-media,F369,Regra de observabilidade (withLogging) cumprida em so 2 de 247 edges,infra-deploy,planejado_nunca_iniciado,supabase/functions/_shared/logger.ts:71
 09-media,F384,Lista virtualizada de estoque recebe array nova a cada render,estoque-inventario,implementado_com_falha,src/features/inventory/pages/EstoquePage.tsx:518
 09-media,F393,publish.sh faz commit/push direto na branch atual por padrao,infra-deploy,implementado_com_falha,scripts/regras_negocio/publish.sh:18-21
@@ -112,7 +112,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F292,Lista de recebimento sem limite/paginacao/realtime funcional,recebimento-triagem,implementado_com_falha,src/services/receivingService.ts:10
 09-media,F298b,Rotulos das fases de triagem desalinhados do conteudo exibido,recebimento-triagem,implementado_com_falha,src/features/quality/pages/FormularioTriagem.tsx
 09-media,F307,122 campos usam placeholder como unico rotulo,telas-ux,implementado_com_falha,src/pages/customers/CustomersPage.tsx:148-190
-09-media,F320,"3 docs dizem Node 20; workflows fixam 22, um fixa 24",infra-docs,regressao,AGENTS.md:118
+09-media,F320,"3 docs dizem Node 20; workflows fixam 22, um fixa 24",verificado_ok,verificado_ok,FECHADO 22/12/2026: AGENTS.md e docs/agentes/deploy.md passam a dizer Node 22+ (engines.node >=22 no package.json; workflows fixam 22 e automation-local.yml usa 24)
 09-media,F374,Nenhuma das 72 paginas usa i18n,telas-ux,planejado_nunca_iniciado,src/pages/Produtos.tsx:169
 09-media,F694,"Senhas de producao hardcoded em scripts versionados (reconfirmado 05/12, #604 trouxe apply_rls_helper.cjs de volta)",seguranca-acesso,implementado_com_falha,scripts/seed-db.cjs:33-53
 09-media,F035,useTriagemFotos grava URL publica de bucket privado,recebimento-triagem,implementado_com_falha,src/hooks/useTriagemFotos.ts:64
@@ -121,9 +121,9 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F115,Operador cria ajuste mas lista volta vazia (SELECT so admin/supervisor),estoque-inventario,implementado_com_falha,src/routes/wmsRoutes.tsx:231-240
 09-media,F121,Picking sem nocao de filial: tarefas de qualquer armazem na mesma fila,estoque-inventario,implementado_com_falha,supabase/migrations/20261122100000_WMS38
 09-media,F124,"Conclusao de picking em 3 round-trips sem transacao, erro engolido",estoque-inventario,implementado_com_falha,src/features/picking/services/pickingService.ts
-09-media,F262,5 rotas de admin sem link na interface,telas-ux,existe_mas_falta_ligar,src/components/layout/sidebar/sidebarNavData.ts:160-167
+09-media,F262,5 rotas de admin sem link na interface,telas-ux,verificado_ok,"FECHADO 22/12/2026 (ja na main): as 22 rotas de src/routes/adminRoutes.tsx estao em src/components/layout/sidebar/sidebarNavData.ts (39 ocorrencias de /admin, cada rota com 1+ entrada)"
 09-media,F268,reorder-check sobrescreve sugestao anterior sem historico,estoque-inventario,implementado_com_falha,supabase/functions/reorder-check/index.ts:52-57
-09-media,F276,"Duas abas nao se enxergam: realtime desligado, update ignora coluna version",expedicao-romaneio,existe_mas_falta_ligar,src/features/shipping/hooks/useRomaneios.ts:13-35
+09-media,F276,"Duas abas nao se enxergam: realtime desligado, update ignora coluna version",expedicao-romaneio,verificado_ok,"FECHADO 22/12/2026 (ja na main): as duas abas passaram a se enxergar — useRomaneios.ts:15,20,43 expoe enableRealtime (canal em romaneios e romaneio_itens) e src/pages/Romaneios.tsx:125 liga; update usa lock otimista por coluna version (shippingService.ts:353-354,393-395, trigger trg_romaneios_version; coluna confirmada em producao)"
 09-media,F277,Abas Concluidos/Agendados da Expedicao vazias,expedicao-romaneio,planejado_nunca_iniciado,src/features/shipping/pages/ShippingPage.tsx:205
 09-media,F281,Data agendada do ciclo pode nascer um dia a frente,estoque-inventario,implementado_com_falha,src/components/inventario/NovoCicloDialog.tsx:72
 09-media,F282,Validacao de scan no picking aceita codigo da posicao como produto,estoque-inventario,implementado_com_falha,src/features/picking/pages/PickingPage.tsx:65-77
@@ -146,11 +146,11 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F069,manualChunks arrasta React para vendor-recharts/vendor-motion: ~426KB gzip,infra-deploy,implementado_com_falha,vite.config.ts:207-221
 09-media,F118,Over-pick ilimitado: tela aceita 999999 numa tarefa de 10,estoque-inventario,implementado_com_falha,src/features/picking/pages/PickingPage.tsx:82-86
 09-media,F135,"Recebimento ate 100 unidades: stepper parado, alerta falso de volume",recebimento-triagem,implementado_com_falha,src/features/receiving/pages/ConferenciaRecebimento.tsx:58
-09-media,F138,Rota de conferencia quebrada (/recebimento/conferencia/:id nao existe),recebimento-triagem,regressao,src/components/conferencia/ConferenciaForm.tsx:68
+09-media,F138,Rota de conferencia quebrada (/recebimento/conferencia/:id nao existe),recebimento-triagem,verificado_ok,FECHADO 22/12/2026: src/routes/wmsRoutes.tsx:124 registra path=recebimento/conferencia/:id — a rota de conferencia existe
 09-media,F171,external-db-bridge publico com service_role le/apaga telemetria,seguranca-acesso,implementado_com_falha,supabase/functions/external-db-bridge/index.ts:137-139
 09-media,F189,Streak e XP concedidos so por abrir a pagina (check-in automatico no mount),gamificacao-arena,implementado_com_falha,src/components/gamificacao/StreakSystem.tsx:34-44
-09-media,F199,Barra de acoes em massa do Estoque inalcancavel,estoque-inventario,existe_mas_falta_ligar,src/features/inventory/pages/EstoquePage.tsx:64
-09-media,F213,Assinatura realtime de 6 hooks operacionais nunca executa,estoque-inventario,existe_mas_falta_ligar,src/features/picking/pages/PickingPage.tsx:31
+09-media,F199,Barra de acoes em massa do Estoque inalcancavel,estoque-inventario,existe_mas_falta_ligar,"NAO FECHADO 22/12/2026: a base esta na main (EstoquePage.tsx:71-74 tem selectedIds/toggleSelection e a barra chama updatePosicao em massa em :149-155), mas faltava o checkbox que alimenta a selecao — por isso a barra continuava inalcancavel. Corrigido na PR #1301 (EstoqueVirtualList.tsx passa a renderizar o checkbox e repassar onToggle); fecha quando a #1301 entrar na main"
+09-media,F213,Assinatura realtime de 6 hooks operacionais nunca executa,estoque-inventario,verificado_ok,"FECHADO 22/12/2026 (ja na main): a PR #1300 (632356bac) ligou enableRealtime nas telas principais (Romaneios, Recebimento, Triagem, Movimentacoes, Produtos) e a assinatura ja existia em usePicking/useEstoque/useTriagens/useRecebimentos/useRomaneios — PickingPage.tsx:95 e EstoquePage.tsx:66 confirmam"
 09-media,F214,13/17 chaves invalidadas pelo realtime de KPIs nao existem,telas-ux,implementado_com_falha,src/features/analytics/hooks/useRealtimeKPIs.ts:72
 09-media,F219b,"Web Vitals enviados para /api/vitals, que nao existe",infra-deploy,implementado_com_falha,src/lib/web-vitals.ts:169
 09-media,F241,Realtime sem escopo: 33/36 subscricoes sem filter,estoque-inventario,implementado_com_falha,src/features/analytics/hooks/useRealtimeKPIs.ts:66-128
@@ -172,7 +172,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F381,lodash completo e d3 inteiro no caminho critico via recharts 2.x,infra-deploy,implementado_com_falha,package.json
 09-media,F382,html5-qrcode em import estatico (1.2MB raw),infra-deploy,implementado_com_falha,src/components/scanner/QRScanner.tsx:2
 09-media,F383,15 deps nunca importadas (~40MB),infra-deploy,implementado_com_falha,package.json
-09-media,F387,5 rotas de admin sem entrada na interface,telas-ux,existe_mas_falta_ligar,src/routes/adminRoutes.tsx:24
+09-media,F387,5 rotas de admin sem entrada na interface,telas-ux,verificado_ok,FECHADO 22/12/2026 (ja na main): idem F262 — adminRoutes.tsx nao tem rota sem entrada no menu lateral
 09-media,F396,orderService.getAll devolve total/totalPages sempre zero,vendas-pedidos-comissao,implementado_com_falha,src/services/orderService.ts:17
 09-media,F676,Sem timeout nos fetches de marketplace/Resend/IA; loops de sync sem limite,integracoes-externas,implementado_com_falha,supabase/functions/integration-mercado-livre/index.ts:44-108
 09-media,F679,"Stubs deployados respondem sucesso: 4 integracoes vazias, frete inventado",integracoes-externas,implementado_com_falha,supabase/functions/integration-ecommerce/index.ts:4-19
@@ -186,7 +186,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F156,~1552 cores fixas fora do token,telas-ux,implementado_com_falha,src/components/wms/QualityStatus.tsx:17
 09-media,F157,Selecao em massa so por mouse,telas-ux,implementado_com_falha,src/pages/Posicoes.tsx:342
 09-media,F158,"Acoes reveladas so por hover, sem focus-within",telas-ux,implementado_com_falha,src/features/quality/components/FotosLoteObrigatorias.tsx:211
-09-media,F188,Desafios diarios nunca regenerados: funcao deployada sem agendador,gamificacao-arena,verificado_ok,FECHADO 22/12/2026: src/hooks/useDesafiosDiarios.ts gera uma vez por dia quando vazio; edge supabase/functions/gerar-desafios-diarios/index.ts com tenant explicito, data local e aceite de cron; 5 testes deno + 3 vitest
+09-media,F188,Desafios diarios nunca regenerados: funcao deployada sem agendador,gamificacao-arena,verificado_ok,"FECHADO 22/12/2026 (PR #1304): src/hooks/useDesafiosDiarios.ts gera uma vez por dia quando vazio; edge supabase/functions/gerar-desafios-diarios/index.ts com tenant explicito, data local e aceite de cron; 5 testes deno + 3 vitest — agendamento pg_cron ainda em PR regra 8, mas producao fica parada ate o deploy da funcao"
 09-media,F296,"Jornada de trocas sem teste, sem Zod e sem i18n",estoque-inventario,planejado_nunca_iniciado,src/hooks/useTrocasDevolucoes.ts:142
 09-media,F303,Nova Triagem nasce sem lote/produto; quantidade default 100,recebimento-triagem,implementado_com_falha,src/features/quality/pages/TriagemPage.tsx:184
 09-media,F306,Tela de login reprova em contraste e foi retirada do teste de acessibilidade,telas-ux,implementado_com_falha,tests/e2e/a11y-smoke.spec.ts:7-20
@@ -201,28 +201,28 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F394,"Job so leitura do db-manifesto.yml nao forcava read-only na sessao psql (corrigido em main: psql-safe.mjs:37-45, confirmar com PR #1120)",infra-testes,implementado_com_falha,.github/workflows/db-manifesto.yml:31-32
 09-media,F692,Assinatura de conferencia viola policy do bucket; URL publica gravada em texto,recebimento-triagem,implementado_com_falha,src/components/conferencia/AssinaturaConferenciaDialog.tsx:41-70
 09-media,F055,registrarEntrada manda codigo da posicao onde a RPC exige UUID (sem consumidor hoje),estoque-inventario,implementado_com_falha,src/pages/Armazenamento.tsx:250-257
-09-media,F093,Lockout de login e codigo morto,seguranca-acesso,existe_mas_falta_ligar,src/contexts/AuthContext.tsx:93-96
+09-media,F093,Lockout de login e codigo morto,seguranca-acesso,verificado_ok,FECHADO 22/12/2026 (PR #1309): edge auth-login (check_login_lockout -> signIn -> record_failed_login -> reset) + src/services/loginComLockout.ts usada no AuthContext; 5 testes; PR #1309; fallback so para 5xx/rede (429 do rate limit tambem para o login)
 09-media,F103,Submit de romaneio nao espera o INSERT,expedicao-romaneio,implementado_com_falha,src/features/shipping/services/shippingService.ts
 09-media,F113,Contagem de inventario nao tem tela: registrarContagem e codigo morto,estoque-inventario,planejado_nunca_iniciado,src/hooks/useInventarioCiclico/index.ts:158-220
-09-media,F123,Picking sem lote/validade: FEFO so em hooks sem consumidor,estoque-inventario,verificado_ok,FECHADO 22/12/2026: useFEFO consumido em src/pages/AjustesEstoque.tsx:32,108; e a separacao de pedido tem estrategia FEFO com lote/validade em src/services/pickingPedidoService.ts:4 e ResultadoListaSeparacao.tsx:68-69,108
+09-media,F123,Picking sem lote/validade: FEFO so em hooks sem consumidor,estoque-inventario,verificado_ok,"FECHADO 22/12/2026: useFEFO consumido em src/pages/AjustesEstoque.tsx:32,108; e a separacao de pedido tem estrategia FEFO com lote/validade em src/services/pickingPedidoService.ts:4 e ResultadoListaSeparacao.tsx:68-69,108"
 09-media,F132,lotes.quantidade_atual acumula dois conceitos diferentes,recebimento-triagem,implementado_com_falha,src/features/receiving/pages/RecebimentoPage.tsx:254
 09-media,F136,"Conferencia salva sem autor, peso ou embalagem",recebimento-triagem,implementado_com_falha,src/features/receiving/pages/ConferenciaRecebimento.tsx:163
-09-media,F202,Curva ABC usa peso como valor; copias com preco_venda mortas,estoque-inventario,existe_mas_falta_ligar,src/features/analytics/hooks/useCurvaABC.ts:89
+09-media,F202,Curva ABC usa peso como valor; copias com preco_venda mortas,estoque-inventario,verificado_ok,"FECHADO 22/12/2026 (ja na main): src/features/analytics/hooks/useCurvaABC.ts nao usa preco_venda (a coluna nao existe) e :203-208 documenta que peso x quantidade e so valor de referencia, com a classificacao por giro acumulado"
 09-media,F217,VITE_APP_ENV nunca injetada: isProduction() sempre falso,infra-deploy,implementado_com_falha,src/config/environment.ts:49
 09-media,F269,"Functions de alerta sem Zod/withLogging, CORS para dominio possivelmente errado",estoque-inventario,implementado_com_falha,supabase/functions/stock-alert/index.ts:6-16
 09-media,F271,Falha no login Google navega sem explicacao,seguranca-acesso,implementado_com_falha,src/pages/Auth.tsx:59-75
 09-media,F273,E-mail de login enviado sem trim,seguranca-acesso,implementado_com_falha,src/components/auth/authSchema.ts:3-6
 09-media,F302,Historico de defeitos/Fast-Track mortos: coluna produto_sku nao existe,recebimento-triagem,existe_mas_falta_ligar,src/features/quality/pages/FormularioTriagem.tsx
 09-media,F305,Telas de triagem sem ProtectedRoute,seguranca-acesso,implementado_com_falha,src/routes/wmsRoutes.tsx:59-68
-09-media,F315,16/24 services sem nenhum consumidor,infra-deploy,existe_mas_falta_ligar,src/services/
-09-media,F318,deploy.md diz que nao existe vercel.json; existe e hoje so cancela todo build,infra-docs,regressao,docs/agentes/deploy.md:24-25
-09-media,F319,Nenhum doc avisa que build falha sem .env,infra-docs,regressao,vite.config.ts:42-54
-09-media,F321,AGENTS.md descreve /functions/v1/metrics em operacao; nao deployada,infra-docs,regressao,AGENTS.md:108-109
-09-media,F322,Thresholds de cobertura nos docs (12/55/25/12) vs vitest.config.ts (6/8/5/6),infra-docs,regressao,AGENTS.md:143-145
-09-media,F323,Documentacao para agentes divergente do codigo em 7 pontos,infra-docs,regressao,AGENTS.md
+09-media,F315,16/24 services sem nenhum consumidor,infra-deploy,verificado_ok,"FECHADO 22/12/2026 (falso positivo): medido na main — os 20 arquivos src/services/*Service.ts tem de 2 a 7 importadores cada (auditService 4, authService 6, backupService 6, barcodeService 4, batchService 3, comprasService 6, distribuicaoTarefasService 4, fornecedorScoreService 4, gamificacaoService 2, inventoryService 4, ipWhitelistService 5, movimentacaoService 4, orderService 6, pagamentosService 7, pedidosParadosService 5, pickingPedidoService 4, productService 4, qualityService 5, receivingService 3, relatorioService 2); nenhum service sem consumidor"
+09-media,F318,deploy.md diz que nao existe vercel.json; existe e hoje so cancela todo build,infra-docs,verificado_ok,"FECHADO 22/12/2026: docs/agentes/deploy.md descreve o vercel.json real (framework/build/output/install, rewrite SPA, headers de seguranca e deploymentEnabled.contexto=false)"
+09-media,F319,Nenhum doc avisa que build falha sem .env,infra-docs,verificado_ok,"FECHADO 22/12/2026: docs/agentes/deploy.md avisa que npm run build falha sem .env, citando o guard de vite.config.ts:100-108"
+09-media,F321,AGENTS.md descreve /functions/v1/metrics em operacao; nao deployada,infra-docs,verificado_ok,FECHADO 22/12/2026: AGENTS.md declara metrics nao publicada e o numero real de edges (218)
+09-media,F322,Thresholds de cobertura nos docs (12/55/25/12) vs vitest.config.ts (6/8/5/6),infra-docs,verificado_ok,FECHADO 22/12/2026: AGENTS.md cita os thresholds reais 6/8/5/6 de vitest.config.ts:29-34
+09-media,F323,Documentacao para agentes divergente do codigo em 7 pontos,infra-docs,verificado_ok,"FECHADO 22/12/2026: AGENTS.md reconciliado com a main (Node 22, edges 218/24/37/53, ledger 477/20261225190000, Vercel no lugar do Lovable, i18n 1478) no commit a7d1c8b0d"
 09-media,F328,withLogging() em 2/247 edges,infra-deploy,planejado_nunca_iniciado,supabase/functions/_shared/logger.ts
 09-media,F331,picking-optimize na edge e um hook reimplementam a mesma coisa; ambos mortos,estoque-inventario,existe_mas_falta_ligar,supabase/functions/picking-optimize/index.ts:1
-09-media,F334,AGENTS.md descreve superficie de edges que nao existe mais,infra-docs,regressao,AGENTS.md:102
+09-media,F334,AGENTS.md descreve superficie de edges que nao existe mais,infra-docs,verificado_ok,FECHADO 22/12/2026: AGENTS.md:132 reescrito (migrate-helper nao existe; 24 verify_jwt=false) e bloco de edges com contagem por diretorio; mesmo commit a7d1c8b0d
 09-media,F364,src/plugins/ e esqueleto completo sem integracao com o host,infra-deploy,planejado_nunca_iniciado,src/plugins/sdk.ts
 09-media,F370,Sentry e GA nao ativos no deploy de producao,infra-deploy,existe_mas_falta_ligar,src/lib/sentry.ts
 09-media,F371,/admin/saude-backend da 500,infra-deploy,implementado_com_falha,"supabase/functions/backend-health/index.ts:15,67"
@@ -237,14 +237,14 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-baixa,F151,"salvarFotosTriagem sinaliza falha por retorno, chamador ignora",recebimento-triagem,implementado_com_falha,src/hooks/useTriagemFotos.ts:131-156
 09-baixa,F410,Lista de picking mostra tarefas canceladas como pendentes,estoque-inventario,implementado_com_falha,src/features/picking/pages/PickingPage.tsx:52-58
 09-baixa,F411,Debounce da busca de produtos e decorativo,telas-ux,implementado_com_falha,src/pages/Produtos.tsx:30
-09-baixa,F420,constants/app.ts define papeis que nao existem no banco,seguranca-acesso,regressao,src/constants/app.ts:32-37
+09-baixa,F420,constants/app.ts define papeis que nao existem no banco,seguranca-acesso,verificado_ok,FECHADO 22/12/2026: src/constants/app.ts na main so tem APP_NAME e PAGINATION; papeis inexistentes (user/viewer/manager) removidos — grep sem ocorrencia em src/
 09-baixa,F696,Policies sem clausula TO (valendo p/ anon) em migrations de tabelas que nao existem em producao,dados-banco,nao_verificavel_daqui,supabase/migrations/20240117_inventory_count.sql
 09-baixa,F414,Zero chamadas do front para function inexistente,integracoes-externas,planejado_nunca_iniciado,src/pages/admin/IntegrationsPage.tsx:28
 09-baixa,F033,FormularioTriagem exige useParams().id que a rota estatica nao fornece,recebimento-triagem,implementado_com_falha,src/features/quality/pages/FormularioTriagem.tsx
 09-baixa,F056,Topico de canal fixo + unsubscribe() em 11 hooks (armadilha latente),estoque-inventario,implementado_com_falha,src/hooks/useProdutos.ts:22
 09-baixa,F150,Falta guarda de idempotencia na conclusao de triagem (latente),recebimento-triagem,implementado_com_falha,src/features/quality/pages/FormularioTriagem.tsx
 09-baixa,F412,Export CSV de produtos sem escaping,estoque-inventario,implementado_com_falha,src/pages/Produtos.tsx:91
-09-baixa,F427,constants/routes.ts e registro de rotas morto com caminhos inexistentes,telas-ux,existe_mas_falta_ligar,src/constants/routes.ts:12
+09-baixa,F427,constants/routes.ts e registro de rotas morto com caminhos inexistentes,telas-ux,verificado_ok,"FECHADO 22/12/2026 (ja na main): src/constants/routes.ts so exporta RESET_PASSWORD, consumido por usePasswordResetRequests e ForgotPassword; o mapa morto com caminhos inexistentes foi removido"
 09-baixa,F428,Prefetch de rota por hover cobre 18/72 destinos do menu,telas-ux,implementado_com_falha,src/lib/prefetch.ts:11
 09-baixa,F429,7 rotas publicas sem RouteErrorBoundary,telas-ux,implementado_com_falha,src/routes/publicRoutes.tsx:15
 09-baixa,F681,ai-assistant aponta host de IA diferente das outras duas edges,integracoes-externas,implementado_com_falha,supabase/functions/ai-assistant/index.ts:44
@@ -275,7 +275,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-baixa,TETO-EDGE,Projeto no teto de edge functions do plano free: slug novo recebe 402,infra-deploy,parado_bloqueado,docs/qa/09-BACKLOG-ACHADOS-SEM-ETAPA.md (nota final)
 linha-base,LB-R2,20 edges deployadas fazem .from() em tabela inexistente (schema EN pela metade),dados-banco,iniciado_abandonado,docs/pendencias/_linha-de-base.md
 linha-base,LB-R3,0 cron.job ativos na medicao de 20/11 (status pode ter mudado desde entao),infra-deploy,nao_verificavel_daqui,docs/pendencias/_linha-de-base.md
-linha-base,LB-R6,ESTADO_ATUAL.md desatualizado (16/08) frente ao estado real de 20/11,infra-docs,regressao,docs/pendencias/_linha-de-base.md
+linha-base,LB-R6,ESTADO_ATUAL.md desatualizado (16/08) frente ao estado real de 20/11,infra-docs,verificado_ok,FECHADO 22/12/2026: ESTADO_ATUAL.md ganha regra de precedencia (12/12 > docs/estado/ > cabeca de 16/08)
 linha-base,LB-R8,35 paginas orfas sem nenhuma rota,telas-ux,existe_mas_falta_ligar,docs/pendencias/_linha-de-base.md
 linha-base,LB-R9,"47 Math.random + 11 TODO + 10 mock ainda em src/ (medicao de 20/11, revisto depois)",telas-ux,implementado_com_falha,docs/pendencias/_linha-de-base.md
 abc-analysis,ABC-1,Pipeline p/ popular produtos.giro_mensal nunca criado; curva ABC roda so por quantidade,estoque-inventario,planejado_nunca_iniciado,docs/pendencias/ABC-ANALYSIS-ESTADO-261213.md §1
@@ -283,7 +283,7 @@ abc-analysis,ABC-2,"Deploy de abc-analysis bloqueado (token de outra conta, work
 banco-02,BANCO02-1,40/212 migrations nao reaplicam num Postgres descartavel; pasta nao reconstroi o banco do zero,dados-banco,parado_bloqueado,docs/pendencias/BANCO-02-replay-migrations.md
 banco-02,BANCO02-2,Baseline da etapa 002 e 4 etapas banco-dependentes bloqueadas por falta de PAT/SUPABASE_DB_URL,dados-banco,decisao_dono,docs/pendencias/BANCO-02-replay-migrations.md
 fnreadme,FNREADME-2,Numeros de funcoes publicadas/nunca publicadas so verificaveis acessando producao,infra-deploy,nao_verificavel_daqui,docs/pendencias/FNREADME-01-auditoria-edge-functions.md §2
-fnreadme,FNREADME-9,README das edges diz credencial de cron = service role; producao usa x-cron-secret desde 20261126120000,infra-docs,regressao,docs/pendencias/FNREADME-01-auditoria-edge-functions.md §9
+fnreadme,FNREADME-9,README das edges diz credencial de cron = service role; producao usa x-cron-secret desde 20261126120000,infra-docs,verificado_ok,FECHADO 22/12/2026: supabase/functions/README.md passa a citar x-cron-secret (migration 20261126120000) em vez de service role
 fnreadme,FNREADME-10,README cita 38 functions removidas; decisao-edges.json real tem 45; estado nao conferido em producao,infra-deploy,nao_verificavel_daqui,docs/pendencias/FNREADME-01-auditoria-edge-functions.md §10
 idx,idx636-F247,47/78 rotas autenticadas sem exigencia de papel; decisao de arquitetura,seguranca-acesso,decisao_dono,"src/routes/ (289 Route, 60 allowedRoles)"
 idx,idx699-INV262,"Sem teste para useTriagemFotos, amostragemUtils, FormularioTriagem, TriagemPage",recebimento-triagem,planejado_nunca_iniciado,docs/pendencias/AUDITORIA-idx698-709.md

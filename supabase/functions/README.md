@@ -33,7 +33,9 @@ publicaria 153 endpoints novos de uma vez.
 
 `pg_cron` chama a funcao por HTTP sem sessao de usuario. Quem depende de cron leva
 `verify_jwt = false`, guarda no codigo e credencial no header enviado pelo job
-(hoje: service role lido de `vault.decrypted_secrets`).
+(hoje: header `x-cron-secret` lido de `vault.decrypted_secrets where name = 'cron_secret'` — a partir da
+migration `20261126120000_SEC_cron-header-x-cron-secret.sql`; o `service_role` continua no header
+`Authorization` apenas para passar pelo gateway, que exige um JWT).
 
 ## 4. Superficie publica, medida em 25/11/2026
 

@@ -1,4 +1,5 @@
 import { logger } from "@/utils/logger";
+import { canTransition } from "@/lib/state-machines";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
@@ -124,7 +125,7 @@ export default function Automacoes() {
           // Find expired lots and update status
           const { data: lotesVencidos, error } = await supabase
             .from("lotes")
-            .select("id, numero_lote, data_validade, produto_id")
+            .select("id, numero_lote, data_validade, produto_id, status")
             .lt("data_validade", new Date().toISOString())
             .neq("status", "quarentena");
 
@@ -132,6 +133,7 @@ export default function Automacoes() {
 
           let blocked = 0;
           for (const lote of lotesVencidos || []) {
+            if (!canTransition("lote", lote.status, "quarentena")) continue;
             const resultadoLote = await supabase
               .from("lotes")
               .update({ status: "quarentena" as const })

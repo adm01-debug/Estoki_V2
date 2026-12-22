@@ -74,7 +74,9 @@ export default function TriagemPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { triagens, isLoading, error, createTriagem, updateTriagem, refetch } = useTriagens();
+  const { triagens, isLoading, error, createTriagem, updateTriagem, refetch } = useTriagens({
+    enableRealtime: true,
+  });
   // U-144: a selecao sobrevive a ida e volta ao detalhe da triagem.
   const [selectedIds, setSelectedIds] = useSelecaoPersistida("selecao:triagem");
   const toggleSelection = (id: string) => {

@@ -95,6 +95,7 @@ export default function ProdutosPage() {
     search: debouncedSearch,
     curva: curvaFilter,
     incluirInativos: mostrarInativos,
+    enableRealtime: true,
   });
 
   useEffect(() => {

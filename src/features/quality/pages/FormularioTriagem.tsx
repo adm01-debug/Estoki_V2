@@ -97,6 +97,11 @@ export default function FormularioTriagem() {
   } = useTriagemFotos({ triagemId: id });
 
   const [triagem, setTriagem] = useState<any>(null);
+  // eventos_triagem nao tem coluna `produto_sku` (o SKU vem de lotes.produtos.sku no join
+  // do qualityService): lido de `triagem.produto_sku`, o historico de defeitos e a
+  // amostragem por SKU nunca rodavam.
+  const skuProduto: string | undefined =
+    triagem?.lotes?.produtos?.sku ?? triagem?.produto_sku ?? undefined;
   const [loadingTriagem, setLoadingTriagem] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [concluida, setConcluida] = useState(false);
@@ -761,7 +766,7 @@ export default function FormularioTriagem() {
                     {mostrarAmostragem && quantidadeTotal > 0 && (
                       <AmostragemAutomatica
                         tamanhoLote={quantidadeTotal}
-                        sku={triagem?.produto_sku}
+                        sku={skuProduto}
                         triagens={triagens}
                         itensVerificados={quantidadeAprovada + quantidadeReprovada}
                         defeitosEncontrados={quantidadeReprovada}
@@ -787,14 +792,12 @@ export default function FormularioTriagem() {
               >
                 <ChecklistCard checklist={checklist} onChecklistChange={handleChecklistChange} />
 
-                {triagem?.produto_sku && triagens.length > 0 && (
+                {skuProduto && triagens.length > 0 && (
                   <DefeitoHistorico
-                    sku={triagem.produto_sku}
-                    produto={triagem.produto_nome || "Produto"}
-                    historico={derivaHistoricoDefeitos(triagens, triagem.produto_sku).historico}
-                    totalTriagens={
-                      derivaHistoricoDefeitos(triagens, triagem.produto_sku).totalTriagens
-                    }
+                    sku={skuProduto}
+                    produto={triagem.lotes?.produtos?.nome || triagem.produto_nome || "Produto"}
+                    historico={derivaHistoricoDefeitos(triagens, skuProduto).historico}
+                    totalTriagens={derivaHistoricoDefeitos(triagens, skuProduto).totalTriagens}
                   />
                 )}
               </motion.div>
