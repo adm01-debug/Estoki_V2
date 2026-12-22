@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
     const __raw = await req.json();
     const __v = validateInput(NfeActionSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
-    const { access_key, nfe_id } = __v.data;
+    const { access_key, nfe_id } = __raw;
     if (!access_key && !nfe_id) {
       return new Response(JSON.stringify({ error: "access_key or nfe_id required" }), {
         status: 400,
