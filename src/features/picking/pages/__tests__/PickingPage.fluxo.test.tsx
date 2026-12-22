@@ -200,6 +200,28 @@ describe("PickingPage — fluxo de coleta", () => {
     expect(screen.queryByText(/Registrar divergência de quantidade\?/)).not.toBeInTheDocument();
   });
 
+  it("F282: codigo da posicao nao valida a coleta como se fosse o produto", async () => {
+    estado.taskId = "t-corredor-2";
+    renderizar();
+
+    await userEvent.type(screen.getByLabelText("Validar Produto (Scan)"), "A-02-01");
+    await userEvent.type(screen.getByLabelText("Quantidade Coletada"), "3");
+
+    expect(screen.getByText(/Código não confere\. Esperado: SKU-2/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Confirmar Coleta/ })).toBeDisabled();
+  });
+
+  it("F282: SKU do produto valida a coleta", async () => {
+    estado.taskId = "t-corredor-2";
+    renderizar();
+
+    await userEvent.type(screen.getByLabelText("Validar Produto (Scan)"), "SKU-2");
+    await userEvent.type(screen.getByLabelText("Quantidade Coletada"), "3");
+
+    expect(screen.getByText("Código confere com o produto da tarefa")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Confirmar Coleta/ })).toBeEnabled();
+  });
+
   it("U-138: ao concluir, oferece o proximo item da fila", async () => {
     estado.taskId = "t-corredor-2";
     finishTaskMock.mockResolvedValue(undefined);
