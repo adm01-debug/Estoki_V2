@@ -7,7 +7,7 @@ import { registrarNotificacao } from "../_shared/notificacoes.ts";
 import { NotificacaoEnvioSchema } from "../_shared/schemas.ts";
 
 /**
- * ##send-sms — registro real de SMS (F181)
+ * `send-sms` — registro real de SMS (F181)
  *
  * Antes: `GenericPayloadSchema` + 501. O front dava a mensagem por enviada, nada saia e nada
  * ficava registrado. Agora a mensagem entra em `notificacoes` (tipo `sms`) — a
