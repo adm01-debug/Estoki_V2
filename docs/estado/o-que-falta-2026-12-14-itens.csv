@@ -231,7 +231,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F395,"26 scripts de banco sem chamador, catalogados legado manual (PARCIAL em 12/12)",infra-deploy,existe_mas_falta_ligar,scripts/automation.config.json
 09-media,F405,Gate de cobertura mede 6% de um recorte com codigo morto,infra-testes,implementado_com_falha,vitest.config.ts:20
 09-media,F406,44 arquivos de teste de edges nunca executados pelo CI,infra-testes,existe_mas_falta_ligar,supabase/functions/_shared/
-09-media,F680,integration-sap: guarda de update_stock invertida,integracoes-externas,implementado_com_falha,supabase/functions/integration-sap/index.ts:64-79
+09-media,F680,integration-sap: guarda de update_stock invertida,integracoes-externas,verificado_ok,"PR: guarda de update_stock corrigida (!warehouse), validacao movida para _shared/sap-estoque-validacao.ts (quantity numerica e nao zero) e documento escolhido pelo sinal: InventoryGenEntries para entrada e InventoryGenExits para saida (antes tudo ia como Goods Receipt); 5 testes em _shared/sap-estoque_test.ts passando e deno check limpo"
 09-media,F693,Trilha de auditoria forjavel: INSERT em audit_log so exige login,seguranca-acesso,implementado_com_falha,supabase/migrations/20260519174137
 09-baixa,F020,Ajuste de estoque sem validacao de dominio (latente),estoque-inventario,implementado_com_falha,src/pages/AjustesEstoque.tsx:147-167
 09-baixa,F151,"salvarFotosTriagem sinaliza falha por retorno, chamador ignora",recebimento-triagem,implementado_com_falha,src/hooks/useTriagemFotos.ts:131-156
