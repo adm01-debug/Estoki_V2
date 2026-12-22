@@ -1,25 +1,11 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
-import { erroInterno, semValidacao } from "../_shared/envelope.ts";
-
-interface ConfirmItemRequest {
-  item_id: string;
-  received_quantity: number;
-  lot_number?: string;
-  expiration_date?: string;
-  quality_status?: "approved" | "rejected" | "pending_inspection";
-  notes?: string;
-}
-
-interface ConfirmReceivingRequest {
-  receiving_id: string;
-  items: ConfirmItemRequest[];
-  confirmed_by: string;
-}
+import { ReceivingConfirmSchema } from "../_shared/schemas.ts";
+import { corpoValidado } from "../_shared/envelope.ts";
+import { erroInterno } from "../_shared/envelope.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -35,11 +21,12 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    const { receiving_id, items, confirmed_by }: ConfirmReceivingRequest = await req.json();
-
-    if (!receiving_id || !items?.length) {
-      return semValidacao(req, {}, "receiving_id and items are required");
-    }
+    // F181: `GenericPayloadSchema` nao checava nada e `confirmed_by` vinha do corpo — qualquer
+    // sessao assinava a conferencia com o nome de outro usuario. O autor agora e a sessao.
+    const parsed = await corpoValidado(req, ReceivingConfirmSchema);
+    if (!parsed.ok) return parsed.resposta;
+    const { receiving_id, items } = parsed.data;
+    const confirmed_by = (await usuarioDaSessao(req)) ?? null;
 
     // Verificar se recebimento existe
     const { data: receiving, error: recError } = await supabase
