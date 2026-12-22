@@ -17,11 +17,17 @@ describe("romaneioSchema.data_prevista_entrega (F278)", () => {
   });
 
   it("recusa data no passado", () => {
-    expect(romaneioSchema.safeParse({ ...base, data_prevista_entrega: "2000-01-01" }).success).toBe(false);
+    expect(romaneioSchema.safeParse({ ...base, data_prevista_entrega: "2000-01-01" }).success).toBe(
+      false
+    );
   });
 
   it("recusa texto que não é data e data de calendário inexistente", () => {
-    expect(romaneioSchema.safeParse({ ...base, data_prevista_entrega: "amanhã" }).success).toBe(false);
-    expect(romaneioSchema.safeParse({ ...base, data_prevista_entrega: "2099-02-30" }).success).toBe(false);
+    expect(romaneioSchema.safeParse({ ...base, data_prevista_entrega: "amanhã" }).success).toBe(
+      false
+    );
+    expect(romaneioSchema.safeParse({ ...base, data_prevista_entrega: "2099-02-30" }).success).toBe(
+      false
+    );
   });
 });
