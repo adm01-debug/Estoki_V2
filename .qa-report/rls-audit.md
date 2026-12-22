@@ -6,6 +6,7 @@
 - Com RLS e sem isolamento por tenant: **0** (76 em `v_tabelas`, 40 exceções declaradas)
 - Policies sem cláusula `TO`: **69** (baseline 69)
 - Policies de escrita sem `WITH CHECK`: **17** (baseline 17)
+- Funções `SECURITY DEFINER` sem `SET search_path`: **0** (baseline 0)
 
 ## ⚠️ Dívida declarada: sem isolamento por tenant, não reprova
 

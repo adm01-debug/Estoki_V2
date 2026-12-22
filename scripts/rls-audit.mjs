@@ -259,6 +259,10 @@ const porArquivo = (lista) => {
 const atual = {
   semTo: { total: semTo.length, perFile: porArquivo(semTo) },
   semWithCheck: { total: semWithCheck.length, perFile: porArquivo(semWithCheck) },
+  definerSemSearchPath: {
+    total: definerSemSearchPath.length,
+    perFile: porArquivo(definerSemSearchPath),
+  },
 };
 
 if (UPDATE) {
@@ -268,7 +272,8 @@ if (UPDATE) {
   );
   console.log(
     `[rls-audit] baseline gravado em ${BASELINE_FILE}: ${atual.semTo.total} policy(s) sem TO, ` +
-      `${atual.semWithCheck.total} sem WITH CHECK.`
+      `${atual.semWithCheck.total} sem WITH CHECK, ` +
+      `${atual.definerSemSearchPath.total} SECURITY DEFINER sem search_path.`
   );
   // Sem sair aqui: segue para regravar .qa-report/rls-audit.md, senão o relatório commitado
   // fica desatualizado até alguém rodar o script outra vez sem a flag.
@@ -290,6 +295,8 @@ const regressoes = (chave) => {
 };
 const regTo = regressoes("semTo");
 const regCheck = regressoes("semWithCheck");
+// F475: SECURITY DEFINER novo sem SET search_path = escalonamento de privilegio.
+const regDefiner = regressoes("definerSemSearchPath");
 
 const detalhe = (lista, arquivos) =>
   lista
@@ -306,6 +313,7 @@ const lines = [
   `- Com RLS e sem isolamento por tenant: **${semIsolamento.length}** (${vTabelas.size} em \`v_tabelas\`, ${Object.keys(ISOLAMENTO_EXCECOES).length} exceções declaradas)`,
   `- Policies sem cláusula \`TO\`: **${atual.semTo.total}** (baseline ${baseline?.semTo?.total ?? "—"})`,
   `- Policies de escrita sem \`WITH CHECK\`: **${atual.semWithCheck.total}** (baseline ${baseline?.semWithCheck?.total ?? "—"})`,
+  `- Funções \`SECURITY DEFINER\` sem \`SET search_path\`: **${atual.definerSemSearchPath.total}** (baseline ${baseline?.definerSemSearchPath?.total ?? "—"})`,
   "",
 ];
 if (missingRls.length) {
@@ -340,12 +348,23 @@ if (regCheck.length) {
   lines.push(...regCheck.map((r) => `- \`${r.file}\`: ${r.antes} → ${r.n}`));
   lines.push(...detalhe(semWithCheck, regCheck), "");
 }
+if (regDefiner.length) {
+  lines.push("## ❌ Regressão: função `SECURITY DEFINER` nova sem `SET search_path`", "");
+  lines.push(...regDefiner.map((r) => `- \`${r.file}\`: ${r.antes} → ${r.n}`));
+  lines.push(
+    ...definerSemSearchPath
+      .filter((v) => regDefiner.some((r) => r.file === v.file))
+      .map((v) => `- \`${MIGRATIONS_DIR}/${v.file}:${v.linha}\` — função \`${v.nome}\``),
+    ""
+  );
+}
 if (
   !missingRls.length &&
   !missingPolicy.length &&
   !semIsolamento.length &&
   !regTo.length &&
-  !regCheck.length
+  !regCheck.length &&
+  !regDefiner.length
 ) {
   lines.push(
     "✅ Todas as tabelas públicas têm RLS habilitado e ao menos uma policy; sem regressão de `TO` nem de `WITH CHECK`."
@@ -363,16 +382,20 @@ if (semIsolamento.length)
 if (regTo.length) falhas.push(`${regTo.length} arquivo(s) com policy nova sem cláusula TO`);
 if (regCheck.length)
   falhas.push(`${regCheck.length} arquivo(s) com policy nova de escrita sem WITH CHECK`);
+if (regDefiner.length)
+  falhas.push(
+    `${regDefiner.length} arquivo(s) com função SECURITY DEFINER nova sem SET search_path`
+  );
 if (falhas.length) {
   console.error(`\n[rls-audit] FALHA: ${falhas.join("; ")}.`);
-  for (const r of [...regTo, ...regCheck]) console.error(`  ${r.antes} → ${r.n}\t${r.file}`);
+  for (const r of [...regTo, ...regCheck, ...regDefiner]) console.error(`  ${r.antes} → ${r.n}\t${r.file}`);
   if (semIsolamento.length)
     console.error(
       `Entre na lista v_tabelas de ${MIGRATIONS_DIR}/${FASE2_FILE} ou nas excecoes de scripts/rls-audit.mjs: ${semIsolamento.join(", ")}`
     );
-  if (regTo.length || regCheck.length)
+  if (regTo.length || regCheck.length || regDefiner.length)
     console.error(
-      `Declare o papel em \`TO\`/o \`WITH CHECK\` ou, se o passivo foi revisado, regrave o baseline: node scripts/rls-audit.mjs --update`
+      `Declare o papel em \`TO\`/o \`WITH CHECK\`/o \`SET search_path\` ou, se o passivo foi revisado, regrave o baseline: node scripts/rls-audit.mjs --update`
     );
   process.exit(1);
 }
