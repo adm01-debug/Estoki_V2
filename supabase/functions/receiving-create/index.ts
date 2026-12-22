@@ -3,25 +3,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
-import { erroInterno, mensagemDeErro } from "../_shared/envelope.ts";
-
-interface ReceivingItem {
-  product_id: string;
-  expected_quantity: number;
-  unit_cost?: number;
-  lot_number?: string;
-  expiration_date?: string;
-}
-
-interface CreateReceivingRequest {
-  purchase_order_id?: string;
-  supplier_id: string;
-  warehouse_id: string;
-  expected_date: string;
-  items: ReceivingItem[];
-  notes?: string;
-}
+import { ReceivingCreateSchema } from "../_shared/schemas.ts";
+import { corpoValidado, erroInterno, mensagemDeErro } from "../_shared/envelope.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -37,22 +20,14 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    const {
-      purchase_order_id,
-      supplier_id,
-      warehouse_id,
-      expected_date,
-      items,
-      notes,
-    }: CreateReceivingRequest = await req.json();
-
-    // Validações
-    if (!supplier_id || !warehouse_id || !items?.length) {
-      return new Response(
-        JSON.stringify({ error: "supplier_id, warehouse_id and items are required" }),
-        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
-      );
-    }
+    // F181: antes validava com `GenericPayloadSchema` ("e um objeto") e lia `warehouse_id`
+    // e `unit_cost`, que NAO existem em `receivings`/`receiving_items` (baseline: receivings
+    // tem receiving_number/purchase_order_id/status/items/received_by/confirmed_by/
+    // confirmed_at; supplier_id/warehouse_id/expected_date/receipt_number nunca existiram).
+    // O insert falhava sempre com "column does not exist" e o 400 nunca disparava.
+    const parsed = await corpoValidado(req, ReceivingCreateSchema);
+    if (!parsed.ok) return parsed.resposta;
+    const { purchase_order_id, supplier_id, expected_date, items, notes } = parsed.data;
 
     // Gerar número do recebimento
     const receiptNumber = `REC-${Date.now()}-${
@@ -63,13 +38,9 @@ Deno.serve(async (req) => {
     const { data: receiving, error: receivingError } = await supabase
       .from("receivings")
       .insert({
-        receipt_number: receiptNumber,
+        receiving_number: receiptNumber,
         purchase_order_id,
-        supplier_id,
-        warehouse_id,
-        expected_date,
         status: "pending",
-        notes,
         created_at: new Date().toISOString(),
       })
       .select()
@@ -83,7 +54,6 @@ Deno.serve(async (req) => {
       product_id: item.product_id,
       expected_quantity: item.expected_quantity,
       received_quantity: 0,
-      unit_cost: item.unit_cost,
       lot_number: item.lot_number,
       expiration_date: item.expiration_date,
       status: "pending",
@@ -98,11 +68,17 @@ Deno.serve(async (req) => {
       action: "receiving_created",
       entity_type: "receiving",
       entity_id: receiving.id,
-      details: { receipt_number: receiptNumber, items_count: items.length },
+      metadata: {
+        receiving_number: receiptNumber,
+        supplier_id,
+        expected_date,
+        items_count: items.length,
+        notes: notes ?? null,
+      },
     });
 
     return new Response(
-      JSON.stringify({ success: true, receiving, receipt_number: receiptNumber }),
+      JSON.stringify({ success: true, receiving, receiving_number: receiptNumber }),
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error: unknown) {
