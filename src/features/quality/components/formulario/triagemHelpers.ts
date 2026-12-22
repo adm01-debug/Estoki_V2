@@ -38,7 +38,9 @@ export const getStatus = (triagem: {
   // RB-100: aprovado parcial (parte liberada, parte reprovada) cai no balde "ressalva".
   if (triagem.resultado === "ressalva" || triagem.resultado === "aprovado_parcial")
     return "ressalva";
-  return "aprovado";
+  // F299: resultado desconhecido (texto livre antigo, null ou valor novo) nao pode ser
+  // exibido como aprovado — esconderia uma reprovacao. Vai para "ressalva", que pede revisao.
+  return "ressalva";
 };
 
 import { formatDateTime } from "@/utils/date";
