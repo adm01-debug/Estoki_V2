@@ -131,7 +131,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F290,Zod aceita decimal/min>max contra colunas INTEGER,estoque-inventario,implementado_com_falha,src/components/produtos/produtoSchema.ts:8
 09-media,F291,NF-e por peso aborta importacao; lote nasce 100% conferido,recebimento-triagem,implementado_com_falha,src/features/receiving/components/ImportarNFDialog.tsx:124
 09-media,F294,Erro de carga/sessao expirada em trocas expoe mensagem tecnica sem saida,estoque-inventario,implementado_com_falha,src/hooks/useTrocasDevolucoes.ts:81
-09-media,F300,Amostragem ISO 2859-1 aceita lote 0/negativo,recebimento-triagem,implementado_com_falha,src/features/quality/components/amostragemUtils.ts
+09-media,F300,Amostragem ISO 2859-1 aceita lote 0/negativo,recebimento-triagem,verificado_ok,"FECHADO 23/12/2026: src/features/quality/components/amostragemUtils.ts:79-83 calcularAmostraAplicada trata lote 0/negativo (amostra 0, nao 5 ficticio) e nao amostra mais que o lote [fechamento 11a leva 23/12/2026: src/features/quality/components/amostragemUtils.ts]"
 09-media,F314,Dockerfile de producao nao constroi a imagem,infra-deploy,implementado_com_falha,Dockerfile:3
 09-media,F325,adjust-inventory tem checagem de auth comentada no codigo,seguranca-acesso,verificado_ok,FECHADO 23/12/2026: supabase/functions/adjust-inventory/index.ts:55 chama await exigirSessao(req) — a checagem nao esta mais comentada [fechamento 6a leva 23/12/2026: supabase/functions/adjust-inventory/index.ts:22-24]
 09-media,F326,inventory-transfer: drift de ACL (producao da EXECUTE a authenticated; repo deixa so service_role),seguranca-acesso,regressao,supabase/functions/inventory-transfer/index.ts:12-20
@@ -163,7 +163,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F301,"Dashboard do triador conta dia em UTC, so atualiza em INSERT",recebimento-triagem,implementado_com_falha,src/features/quality/pages/DashboardTriador.tsx
 09-media,F312,Bottom nav cobre fim do conteudo no mobile em 70/76 paginas,telas-ux,implementado_com_falha,src/components/layout/AppLayout.tsx:99-104
 09-media,F372,Falha ao carregar movimentacoes e silenciosa,estoque-inventario,implementado_com_falha,src/pages/inventory/StockMovementsPage.tsx:31
-09-media,F373,Toast de erro disparado dentro do corpo de render em Ondas,expedicao-romaneio,implementado_com_falha,src/pages/Ondas.tsx:79
+09-media,F373,Toast de erro disparado dentro do corpo de render em Ondas,expedicao-romaneio,verificado_ok,FECHADO 23/12/2026: src/pages/Ondas.tsx:151 dispara toast de erro fora do corpo de render dentro do queryFn [fechamento 11a leva 23/12/2026: src/pages/Ondas.tsx:79]
 09-media,F376,"Telas concorrentes para o mesmo dado, limites e UIs diferentes",telas-ux,implementado_com_falha,src/routes/wmsRoutes.tsx
 09-media,F377,Paginacao por offset com COUNT exact em tabelas append-only,dados-banco,verificado_ok,"FECHADO 23/12/2026: src/services/auditService.ts:59-73 usa count ""planned"" e ilike de prefixo (usa o indice de user_email) em vez de COUNT exato por pagina [fechamento 6a leva 23/12/2026: src/services/auditService.ts:60-73]"
 09-media,F378,"Notificacoes: 2 pollers de 60s + 4 canais realtime, nenhuma query filtra por usuario",seguranca-acesso,implementado_com_falha,src/contexts/NotificationContext.tsx:99
@@ -208,7 +208,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F132,lotes.quantidade_atual acumula dois conceitos diferentes,recebimento-triagem,implementado_com_falha,src/features/receiving/pages/RecebimentoPage.tsx:254
 09-media,F136,"Conferencia salva sem autor, peso ou embalagem",recebimento-triagem,implementado_com_falha,src/features/receiving/pages/ConferenciaRecebimento.tsx:163
 09-media,F202,Curva ABC usa peso como valor; copias com preco_venda mortas,estoque-inventario,verificado_ok,"FECHADO 22/12/2026 (ja na main): src/features/analytics/hooks/useCurvaABC.ts nao usa preco_venda (a coluna nao existe) e :203-208 documenta que peso x quantidade e so valor de referencia, com a classificacao por giro acumulado"
-09-media,F217,VITE_APP_ENV nunca injetada: isProduction() sempre falso,infra-deploy,implementado_com_falha,src/config/environment.ts:49
+09-media,F217,VITE_APP_ENV nunca injetada: isProduction() sempre falso,infra-deploy,verificado_ok,FECHADO 23/12/2026: src/config/environment.ts:42-51 (resolverAmbiente) usa VITE_APP_ENV quando valido e cai em import.meta.env.PROD/DEV; build de producao nao roda mais como development [fechamento 11a leva 23/12/2026: src/config/environment.ts:49]
 09-media,F269,"Functions de alerta sem Zod/withLogging, CORS para dominio possivelmente errado",estoque-inventario,implementado_com_falha,supabase/functions/stock-alert/index.ts:6-16
 09-media,F271,Falha no login Google navega sem explicacao,seguranca-acesso,implementado_com_falha,src/pages/Auth.tsx:59-75
 09-media,F273,E-mail de login enviado sem trim,seguranca-acesso,implementado_com_falha,src/components/auth/authSchema.ts:3-6
@@ -224,8 +224,8 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F331,picking-optimize na edge e um hook reimplementam a mesma coisa; ambos mortos,estoque-inventario,existe_mas_falta_ligar,supabase/functions/picking-optimize/index.ts:1
 09-media,F334,AGENTS.md descreve superficie de edges que nao existe mais,infra-docs,verificado_ok,FECHADO 22/12/2026: AGENTS.md:132 reescrito (migrate-helper nao existe; 24 verify_jwt=false) e bloco de edges com contagem por diretorio; mesmo commit a7d1c8b0d
 09-media,F364,src/plugins/ e esqueleto completo sem integracao com o host,infra-deploy,planejado_nunca_iniciado,src/plugins/sdk.ts
-09-media,F370,Sentry e GA nao ativos no deploy de producao,infra-deploy,existe_mas_falta_ligar,src/lib/sentry.ts
-09-media,F371,/admin/saude-backend da 500,infra-deploy,implementado_com_falha,"supabase/functions/backend-health/index.ts:15,67"
+09-media,F370,Sentry e GA nao ativos no deploy de producao,infra-deploy,verificado_ok,FECHADO 23/12/2026: src/lib/sentry.ts e main.tsx:13 chamam initSentry no boot; a telemetria nao depende mais de importacao manual no deploy [fechamento 11a leva 23/12/2026: src/lib/sentry.ts]
+09-media,F371,/admin/saude-backend da 500,infra-deploy,verificado_ok,"FECHADO 23/12/2026: supabase/functions/backend-health/index.ts:70-77 chama get_backend_health com o JWT do admin (service_role sem JWT dava 500); DIR-V07 fechado junto [fechamento 11a leva 23/12/2026: supabase/functions/backend-health/index.ts:15,67]"
 09-media,F390,redirectTo do login nunca e preenchido,seguranca-acesso,implementado_com_falha,src/pages/Auth.tsx:26
 09-media,F391,Smoke de rotas cobre 29/86 e nao testa guard de papel,infra-testes,planejado_nunca_iniciado,tests/e2e/routes-smoke.spec.ts:12
 09-media,F395,"26 scripts de banco sem chamador, catalogados legado manual (PARCIAL em 12/12)",infra-deploy,verificado_ok,"FECHADO 22/12/2026: os 26 scripts citados nao existem mais na main (check-eventos-triagem.cjs, test-db-connection.ts, import-data.mjs, seed.mjs, seed-demo.mjs: nenhum existe); os 68 registros kind=legacy de scripts/automation.config.json apontam em sua maioria chamador real (package.json, qa.yml, contexto.yml, db-manifesto.yml, diag-producao.yml) e os restantes sao probes scripts/diag/probe-*.sh chamados por workflow [fechamento 5a leva 22/12/2026: scripts/automation.config.json]"
@@ -247,13 +247,13 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-baixa,F427,constants/routes.ts e registro de rotas morto com caminhos inexistentes,telas-ux,verificado_ok,"FECHADO 22/12/2026 (ja na main): src/constants/routes.ts so exporta RESET_PASSWORD, consumido por usePasswordResetRequests e ForgotPassword; o mapa morto com caminhos inexistentes foi removido"
 09-baixa,F428,Prefetch de rota por hover cobre 18/72 destinos do menu,telas-ux,implementado_com_falha,src/lib/prefetch.ts:11
 09-baixa,F429,7 rotas publicas sem RouteErrorBoundary,telas-ux,verificado_ok,FECHADO 23/12/2026: src/routes/publicRoutes.tsx:15+ envolve as rotas publicas com RouteErrorBoundary [fechamento 8a leva 23/12/2026: src/routes/publicRoutes.tsx:15]
-09-baixa,F681,ai-assistant aponta host de IA diferente das outras duas edges,integracoes-externas,implementado_com_falha,supabase/functions/ai-assistant/index.ts:44
+09-baixa,F681,ai-assistant aponta host de IA diferente das outras duas edges,integracoes-externas,verificado_ok,FECHADO 23/12/2026: supabase/functions/ai-assistant/index.ts usa lerChaveIA com o mesmo nome de secret das outras edges (unificada) [fechamento 11a leva 23/12/2026: supabase/functions/ai-assistant/index.ts:44]
 09-baixa,F695,PII em log/erro que nunca chega ao Sentry,seguranca-acesso,implementado_com_falha,supabase/functions/_shared/logger.ts:11-20
 09-baixa,F409,Query de romaneios sem .limit(),expedicao-romaneio,implementado_com_falha,src/features/shipping/services/shippingService.ts
 09-baixa,F415,Componentes de qualidade acima do limite de 150 linhas,infra-deploy,implementado_com_falha,src/features/quality/components/VolumeContagem.tsx
 09-baixa,F416,Camada de dashboard tem 3 testes e nenhum de pagina,infra-testes,planejado_nunca_iniciado,src/features/dashboard/hooks/__tests__/useDashboard.test.tsx
 09-baixa,F417,Dois sistemas de toast montados ao mesmo tempo,telas-ux,verificado_ok,"FECHADO 23/12/2026: src/components/common/AppProviders.tsx:8,76 tem apenas um Toaster (Sonner); nenhum segundo sistema de toast montado no mesmo arvore [fechamento 9a leva 23/12/2026: src/components/common/AppProviders.tsx:55]"
-09-baixa,F418,useIndexedDB nunca fecha a conexao,infra-deploy,implementado_com_falha,src/hooks/useIndexedDB.ts:11
+09-baixa,F418,useIndexedDB nunca fecha a conexao,infra-deploy,verificado_ok,FECHADO 23/12/2026: src/hooks/useIndexedDB.ts:13-47 guarda a conexao em ref e fecha a conexao real no cleanup (nao a do render) [fechamento 11a leva 23/12/2026: src/hooks/useIndexedDB.ts:11]
 09-baixa,F421,Paginas acima do limite de tamanho com regra de negocio no componente,infra-deploy,implementado_com_falha,src/pages/Armazenamento.tsx:55
 09-baixa,F422,Uso de any nas paginas desliga checagem de tipos na gravacao,infra-deploy,verificado_ok,FECHADO 23/12/2026: src/pages/AjustesEstoque.tsx sem nenhum `any` (grep vazio); handleCreate monta payload com UUIDs e numeros tipados [fechamento 10a leva 23/12/2026: src/pages/AjustesEstoque.tsx:69]
 09-baixa,F423,Exportacao generica baixa 5000 linhas sem paginacao,estoque-inventario,implementado_com_falha,src/components/ImportExport/ExportSection.tsx:20
