@@ -1456,3 +1456,18 @@ export const QueueRetrySchema = z.object({
   max_retries: z.number().int().min(1).max(10).optional(),
   backoff_minutes: z.number().int().min(1).max(1440).optional(),
 });
+
+// ── Notificacao (push/SMS/WhatsApp) — F181 ──────────────
+// Mesmo contrato do antigo `NotificationPushSchema` local de `notification-push`, agora
+// compartilhado por `send-push`, `push-notification`, `send-sms`, `send-whatsapp` e
+// `notification-whatsapp`; opcionalmente aponta para o registro de origem.
+export const NotificacaoEnvioSchema = z.object({
+  user_id: z.string().uuid().optional(),
+  user_ids: z.array(z.string().uuid()).min(1).max(500).optional(),
+  titulo: z.string().trim().min(1, "Titulo obrigatorio").max(200),
+  corpo: z.string().max(2000).optional(),
+  url: z.string().max(500).optional(),
+  tag: z.string().max(100).optional(),
+  referencia_tipo: z.string().max(80).optional(),
+  referencia_id: z.string().uuid().optional(),
+});

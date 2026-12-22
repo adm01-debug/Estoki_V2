@@ -20,7 +20,7 @@ const scenarios = [
 
 async function runSimulation(count = 10) {
   console.log(`🚀 Iniciando simulação de ${count} eventos...`);
-  const results = { success: 0, failure: 0, errors: [] };
+  const results: { success: number; failure: number; errors: unknown[] } = { success: 0, failure: 0, errors: [] };
 
   for (let i = 0; i < count; i++) {
     const scenario = scenarios[Math.floor(Math.random() * scenarios.length)];
@@ -44,7 +44,7 @@ async function runSimulation(count = 10) {
       }
     } catch (e) {
       results.failure++;
-      results.errors.push({ i, scenario, error: e.message });
+      results.errors.push({ i, scenario, error: e instanceof Error ? e.message : String(e) });
     }
 
     if (i % 50 === 0 && i > 0) console.log(`Processed ${i}/${count}...`);

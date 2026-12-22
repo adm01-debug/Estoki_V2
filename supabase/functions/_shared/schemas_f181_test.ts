@@ -76,3 +76,16 @@ Deno.test("queue-retry: recusa job_id que nao e UUID e backoff fora da faixa", (
   assertEquals(QueueRetrySchema.safeParse({ backoff_minutes: 0 }).success, false);
   assertEquals(QueueRetrySchema.safeParse({ max_retries: 11 }).success, false);
 });
+
+Deno.test("notificacao: exige titulo e aceita apontar para o registro de origem", async () => {
+  const { NotificacaoEnvioSchema } = await import("./schemas.ts");
+  assertEquals(NotificacaoEnvioSchema.safeParse({ corpo: "sem titulo" }).success, false);
+  assertEquals(
+    NotificacaoEnvioSchema.safeParse({ titulo: "Estoque baixo", referencia_id: UUID }).success,
+    true,
+  );
+  assertEquals(
+    NotificacaoEnvioSchema.safeParse({ titulo: "Estoque baixo", referencia_id: "x" }).success,
+    false,
+  );
+});
