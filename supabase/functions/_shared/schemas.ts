@@ -1417,33 +1417,13 @@ export const ReplaySchema = z
   })
   .strict();
 
-// ── Contratos das edges que voltaram a ler o corpo sem schema próprio ──
-// E-008: cada `data` abaixo é exatamente o que o handler desestrutura.
-export const LabelPrintSchema = z.discriminatedUnion("type", [
-  z.object({
-    type: z.literal("product_label"),
-    data: z.object({
-      product_id: z.string().uuid(),
-      quantity: z.number().int().positive().max(1000).optional(),
-      template: z.string().max(60).optional(),
-    }),
-  }),
-  z.object({
-    type: z.literal("location_label"),
-    data: z.object({ location_id: z.string().uuid() }),
-  }),
-  z.object({
-    type: z.literal("shipping_label"),
-    data: z.object({ shipment_id: z.string().uuid() }),
-  }),
-]);
-
 export const LocationUtilizationQuerySchema = z.object({
   warehouse_id: z.string().uuid().optional(),
   zone: z.string().max(20).optional(),
   limit: z.number().int().positive().max(1000).optional(),
 });
 
+<<<<<<< HEAD
 export const PackingRepackSchema = PackingActionSchema.extend({
   itens: z
     .array(
@@ -1492,3 +1472,5 @@ export const QueueProcessSchema = z.object({
 export const QueueJobIdSchema = z.object({
   id: z.string().uuid(),
 });
+=======
+>>>>>>> 743475ecd (feat(edge): 12 cascas viram logica real (busca, serial, conferencia, picking, packing))
