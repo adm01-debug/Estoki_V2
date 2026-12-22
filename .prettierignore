@@ -35,3 +35,6 @@ src/integrations/supabase/types.ts
 # Gerado por scripts/dep-audit.mjs (npm run audit:deps). A tabela de achados sai
 # montada pelo gerador; reformatar na mao produziria diff em toda rodada.
 .qa-report/dep-audit.md
+
+# Gerado pelo Graphify (graphify update .): sai do gerador, não de edição manual.
+graphify-out

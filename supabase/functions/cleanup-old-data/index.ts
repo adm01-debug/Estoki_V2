@@ -39,9 +39,12 @@ Deno.serve(async (req) => {
     // `delete({ count: "exact" })` e a forma suportada no supabase-js v2; o
     // `.select("*", { count })` que estava aqui nao existe no tipo do builder de
     // delete e por isso o `deno check` desta funcao estava vermelho.
+    // F266: alerta ativo ou reconhecido ainda esta na fila do operador; apagar por idade
+    // sumia com o alerta antes de alguem tratar. O expurgo so alcanca os ja encerrados.
     const { count: logsDeleted, error: erroLogs } = await supabase
       .from("alertas_historico")
       .delete({ count: "exact" })
+      .in("status", ["resolvido", "ignorado"])
       .lt("created_at", cutoffDate.toISOString());
     if (erroLogs) throw erroLogs;
 

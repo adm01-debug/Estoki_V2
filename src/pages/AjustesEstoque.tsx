@@ -517,7 +517,12 @@ export default function AjustesEstoquePage() {
                       {filteredAdjustments.length === 0 && (
                         <TableRow>
                           <TableCell colSpan={6} className="h-32 text-center text-muted-foreground">
-                            Nenhum ajuste encontrado.
+                            {/* F115: so admin e supervisor leem a fila inteira. Sem esta
+                                frase, o operador via "nenhum ajuste" depois de enviar o
+                                proprio pedido e podia reenviar. */}
+                            {isAdmin
+                              ? "Nenhum ajuste encontrado."
+                              : "Você não tem permissão para ver a fila de ajustes. Seu pedido foi enviado para o supervisor."}
                           </TableCell>
                         </TableRow>
                       )}

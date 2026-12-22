@@ -122,7 +122,11 @@ jobs:
           deno check --config "$CFG" supabase/functions/_shared/*.ts
           deno test --config "$CFG" --allow-all --node-modules-dir=none supabase/functions/_shared/
           # contract*: contrato HTTP de cada funcao, gerado por scripts/gen-contract-test.mjs (E-006).
-          find supabase/functions -name 'contract*.ts' -not -path '*/_shared/*' -print0 \
+          # *_test.ts e *.test.ts das edges (F406): 13 arquivos ficavam fora de todo runner
+          # (vitest exclui supabase/**, e este find so pegava contract*). Os testes de rede
+          # antigos (health-check, tests/simulation_test) ficam ignorados sem EDGE_TEST_URL.
+          find supabase/functions \( -name 'contract*.ts' -o -name '*_test.ts' -o -name '*.test.ts' \) \
+            -not -path '*/_shared/*' -print0 \
             | xargs -0 deno test --config "$CFG" --allow-all --node-modules-dir=none
 
       - name: E2E smoke (Playwright)

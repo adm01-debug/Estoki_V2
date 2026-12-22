@@ -46,7 +46,12 @@ const AuthPage = () => {
     const { error } = await signIn(result.data.email, loginPassword);
     if (error) {
       let msg = "Erro ao fazer login";
-      if (error.message.includes("Invalid login credentials")) msg = "Email ou senha incorretos";
+      if (error.message.includes("Muitas tentativas")) msg = error.message;
+      else if (
+        error.message.includes("Invalid login credentials") ||
+        error.message.includes("Email ou senha incorretos")
+      )
+        msg = "Email ou senha incorretos";
       else if (error.message.includes("Email not confirmed"))
         msg = "Confirme seu email antes de fazer login";
       toast({ title: "Erro no login", description: msg, variant: "destructive" });

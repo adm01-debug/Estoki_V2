@@ -6,24 +6,34 @@ import { mapSeveridade, getTipoSeveridade } from "@/components/notification/noti
 import { useFilialAtual } from "@/contexts/TenantContext";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
-export function useNotificationOperations(user: { id: string } | null) {
+export function useNotificationOperations(user: { id: string } | null, role?: string | null) {
   const filialAtual = useFilialAtual();
+  // F378: `alertas_historico` nao tem coluna de usuario — a RLS so deixa admin/supervisor
+  // ler. Para operador comum a consulta voltava vazia e gastava uma ida ao banco a cada
+  // poll; agora so roda para quem pode ver alerta.
+  const veAlertas = role === "admin" || role === "supervisor";
   const fetchNotifications = useCallback(async () => {
     if (!user) return [];
 
     try {
       const [notifResult, alertResult, taskResult] = await Promise.all([
+        // F378: sem `.eq("user_id", ...)` o filtro era so a RLS, e a consulta nao usava
+        // o indice `notificacoes(user_id, created_at DESC)`. Aviso geral (user_id nulo,
+        // o que a RLS ja entrega a admin/supervisor) entra como alternativa.
         supabase
           .from("notificacoes")
           .select("*")
+          .eq("user_id", user.id)
           .order("created_at", { ascending: false })
           .limit(30),
-        supabase
-          .from("alertas_historico")
-          .select("*")
-          .in("status", ["ativo", "reconhecido"])
-          .order("created_at", { ascending: false })
-          .limit(20),
+        veAlertas
+          ? supabase
+              .from("alertas_historico")
+              .select("*")
+              .in("status", ["ativo", "reconhecido"])
+              .order("created_at", { ascending: false })
+              .limit(20)
+          : Promise.resolve({ data: [], error: null }),
         // Fila de tarefas da filial atual. Sem filial resolvida segue sem filtro, como antes.
         (filialAtual
           ? supabase
@@ -40,6 +50,8 @@ export function useNotificationOperations(user: { id: string } | null) {
       const notifs: Notification[] = [];
 
       // Process notifications
+      // O tipo que o PostgREST devolve para `notificacoes` nao expoe `user_id`; o campo
+      // chega na linha e e a unica forma de barrar aviso de outro usuario no cliente.
       (notifResult.data || []).forEach((notif) => {
         notifs.push({
           id: notif.id,
@@ -96,7 +108,7 @@ export function useNotificationOperations(user: { id: string } | null) {
       if (import.meta.env.DEV) console.error("Erro ao buscar notificações:", err);
       return [];
     }
-  }, [user, filialAtual]);
+  }, [user, filialAtual, veAlertas]);
 
   const markAsRead = useCallback(
     async (id: string) => {
