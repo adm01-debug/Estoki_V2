@@ -20,6 +20,7 @@ import {
   XCircle,
   ArrowRightCircle,
   ShieldCheck,
+  ShieldAlert,
   History,
 } from "lucide-react";
 import { FiltroRolavel } from "@/components/common/FiltroRolavel";
@@ -43,7 +44,8 @@ type StatusRecebimento =
   | "em_conferencia"
   | "conferido"
   | "divergencia"
-  | "cancelado";
+  | "cancelado"
+  | "quarentena";
 
 const statusConfig: Record<
   StatusRecebimento,
@@ -68,6 +70,14 @@ const statusConfig: Record<
     icon: <AlertTriangle className="h-3 w-3" />,
   },
   cancelado: { label: "Cancelado", variant: "destructive", icon: <XCircle className="h-3 w-3" /> },
+  // F131: o enum do banco (20261214044000_ENUM_status_recebimento_alinhado.sql) tem
+  // `quarentena`; sem entrada aqui o lote caia no fallback `statusConfig.aguardando` e
+  // aparecia como "Aguardando", escondendo a quarentena do operador.
+  quarentena: {
+    label: "Quarentena",
+    variant: "outline",
+    icon: <ShieldAlert className="h-3 w-3" />,
+  },
 };
 
 /** Linha de onde o operador saiu, para o retorno realçar a mesma posição da lista (U-032). */
@@ -184,6 +194,7 @@ export default function RecebimentoPage() {
       em_conferencia: 0,
       conferido: 0,
       divergencia: 0,
+      quarentena: 0,
     };
 
     (items as any[]).forEach((r) => {
@@ -362,6 +373,20 @@ export default function RecebimentoPage() {
                 {contagens.divergencia}
               </Badge>
             </button>
+            <button
+              type="button"
+              aria-pressed={statusFilter === "quarentena"}
+              onClick={() => setStatusFilter("quarentena")}
+              className={cn(
+                FILTRO_ITEM_CLASS,
+                statusFilter === "quarentena" && FILTRO_ITEM_ATIVO_CLASS
+              )}
+            >
+              <ShieldAlert className="mr-1 h-3 w-3" /> Quarentena{" "}
+              <Badge variant="secondary" className="ml-1 text-[10px]">
+                {contagens.quarentena}
+              </Badge>
+            </button>
           </FiltroRolavel>
 
           <div className="grid gap-3">
@@ -379,8 +404,11 @@ export default function RecebimentoPage() {
               />
             ) : (
               filteredItems.map((item: any, index: number) => {
-                const status =
-                  statusConfig[item.status as StatusRecebimento] || statusConfig.aguardando;
+                const status = statusConfig[item.status as StatusRecebimento] ?? {
+                  label: item.status ?? "—",
+                  variant: "outline" as const,
+                  icon: null,
+                };
                 const qtdPedida = item.quantidade_pedida || item.quantidade_inicial;
                 const progresso =
                   qtdPedida > 0 ? Math.min(100, (item.quantidade_atual / qtdPedida) * 100) : 0;

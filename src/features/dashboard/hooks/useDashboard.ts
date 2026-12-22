@@ -114,8 +114,6 @@ export const useDashboard = () => {
           posicoesOcupadas,
           triagensHoje,
           triagensPendentes,
-          entradasHoje,
-          saidasHoje,
           giroData,
         ] = await Promise.all([
           getCount(supabase.from("posicoes_estoque").select("id", { count: "exact", head: true })),
@@ -164,6 +162,25 @@ export const useDashboard = () => {
 
         const taxaOcupacao =
           totalPosicoes > 0 ? Math.round((posicoesOcupadas / totalPosicoes) * 100) : 0;
+
+        // F193: `entradasHoje`/`saidasHoje` vinham do indice do destructuring de uma consulta que
+        // nao existia (sempre `undefined`). A entrada/saida do dia sai dos eventos de
+        // rastreamento, os mesmos que alimentam o grafico de 7 dias (F194).
+        const { data: eventosHojeBrutos } = await supabase
+          .from("rastreamento_historico")
+          .select("tipo_evento, quantidade")
+          .gte("data_evento", inicioDoDiaISO)
+          .in("tipo_evento", [...TIPOS_ENTRADA, ...TIPOS_SAIDA]);
+        const eventosHoje = (eventosHojeBrutos ?? []) as Array<{
+          tipo_evento: string;
+          quantidade: number | null;
+        }>;
+        const entradasHojeCalc = eventosHoje
+          .filter((e) => (TIPOS_ENTRADA as readonly string[]).includes(e.tipo_evento))
+          .reduce((acc, e) => acc + (e.quantidade ?? 0), 0);
+        const saidasHojeCalc = eventosHoje
+          .filter((e) => (TIPOS_SAIDA as readonly string[]).includes(e.tipo_evento))
+          .reduce((acc, e) => acc + (e.quantidade ?? 0), 0);
 
         // F343: os graficos e o estoque parado vinham de paginas de dados (`.limit(2000)` sem
         // ORDER BY e `.limit(50)`), entao divergiam do KPI por COUNT e "Itens Parados" saturava
@@ -253,8 +270,8 @@ export const useDashboard = () => {
           itensParados30dias: Number(agregados.itens_parados_total ?? 0),
           valorParado: Number(agregados.valor_parado_total ?? 0),
           giroMedio,
-          entradasHoje,
-          saidasHoje,
+          entradasHoje: entradasHojeCalc,
+          saidasHoje: saidasHojeCalc,
           triagensHoje,
           triagensPendentes,
         };
