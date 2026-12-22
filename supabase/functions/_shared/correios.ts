@@ -15,6 +15,22 @@
 
 const BASE_URL = "https://api.correios.com.br";
 
+/**
+ * F279: sem deadline, um Correios *degradado* (nao fora) deixava a edge pendurada ate o limite da
+ * plataforma, consumindo tempo de funcao em vez de falhar rapido. 8s cobre com folga o pior caso
+ * observado no rastreio/preco.
+ */
+const TIMEOUT_MS = 8_000;
+
+/** `AbortSignal.timeout` isolado: os testes trocam o global `fetch` e nao precisam de rede. */
+function sinalDeTimeout(): AbortSignal | undefined {
+  try {
+    return AbortSignal.timeout(TIMEOUT_MS);
+  } catch {
+    return undefined;
+  }
+}
+
 export class MissingCredentialsError extends Error {
   constructor() {
     super("CORREIOS_USER/CORREIOS_TOKEN não configurados");
@@ -50,6 +66,7 @@ async function fetchToken(): Promise<string> {
       Accept: "application/json",
     },
     body: contrato ? JSON.stringify(body) : undefined,
+    signal: sinalDeTimeout(),
   });
 
   if (!res.ok) {
@@ -71,7 +88,7 @@ async function authedFetch(path: string, init: RequestInit = {}): Promise<Respon
   headers.set("Accept", "application/json");
   if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
 
-  const res = await fetch(`${BASE_URL}${path}`, { ...init, headers });
+  const res = await fetch(`${BASE_URL}${path}`, { ...init, headers, signal: sinalDeTimeout() });
 
   // Se token expirou, invalida cache e tenta uma vez mais.
   if (res.status === 401) {
