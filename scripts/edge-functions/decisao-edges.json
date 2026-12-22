@@ -1,5 +1,5 @@
 {
-  "_medido_em": "2026-12-22T03:48:07Z",
+  "_medido_em": "2026-12-22T03:55:21Z",
   "_fonte": "inventario/estado/banco.json (publicadas) + supabase/functions/**/index.ts + inventario/estado/edges.json",
   "_gerado_por": "node scripts/edge-functions/medir-decisoes.mjs --escrever",
   "_criterios": {
@@ -1465,8 +1465,8 @@
     },
     {
       "slug": "push-subscribe",
-      "decisao": "nao-publicada",
-      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "decisao": "removido",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app | nao estava publicada na remedicao de 2026-12-22",
       "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
