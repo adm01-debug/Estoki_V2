@@ -3,7 +3,8 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { CODIGOS, erro, erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
+import { validateInput } from "../_shared/schemas.ts";
 /**
  * Divide um romaneio de expedicao em dois.
  *
@@ -38,9 +39,10 @@ Deno.serve(async (req) => {
   if (semSessao) return semSessao;
 
   try {
-    const parsed = await corpoValidado(req, SplitSchema);
-    if (!parsed.ok) return parsed.resposta;
-    const { romaneio_id, codigo_novo, item_ids } = parsed.data;
+    const raw = await req.json().catch(() => ({}));
+    const v = validateInput<z.infer<typeof SplitSchema>>(SplitSchema, raw);
+    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
+    const { romaneio_id, codigo_novo, item_ids } = v.data;
 
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: romaneio, error: erroRomaneio } = await supabase

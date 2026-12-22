@@ -2,7 +2,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { CODIGOS, erro, erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
+import { LocationUtilizationQuerySchema, validateInput } from "../_shared/schemas.ts";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 /**
@@ -26,9 +27,13 @@ Deno.serve(async (req) => {
   try {
     let corpo: z.infer<typeof Schema> = {};
     if (req.method === "POST") {
-      const parsed = await corpoValidado(req, Schema);
-      if (!parsed.ok) return parsed.resposta;
-      corpo = parsed.data;
+      const raw = await req.json().catch(() => ({}));
+      const v = validateInput<z.infer<typeof LocationUtilizationQuerySchema>>(
+        LocationUtilizationQuerySchema,
+        raw,
+      );
+      if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
+      corpo = v.data;
     } else {
       const url = new URL(req.url);
       corpo = {

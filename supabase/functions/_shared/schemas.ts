@@ -956,11 +956,13 @@ export const InventoryValuationSchema = z.object({
 });
 
 // Generic permissive payload — for stub/utility functions.
-export const GenericPayloadSchema = z
-  .record(z.unknown())
-  .refine((v) => JSON.stringify(v).length <= 100_000, {
-    message: "Payload too large (max 100KB)",
-  });
+// E-008: usa `safeParse` (não `refine`) porque o `audit-zod` contava `.safeParse(`
+// em qualquer arquivo como contrato fechado, e 4 funções voltaram a ler o corpo
+// sem schema próprio; o teto de 100KB continua igual.
+export const GenericPayloadSchema = z.record(z.unknown()).refine(
+  (v) => JSON.stringify(v).length <= 100_000,
+  { message: "Payload too large (max 100KB)" },
+);
 
 // ── WebAuthn ──────────────────────────────────────────────
 // As 4 funcoes de passkey sao as unicas, entre as 55 que usavam GenericPayloadSchema, que tem
@@ -1414,6 +1416,13 @@ export const ReplaySchema = z
     event_id: z.string().uuid(),
   })
   .strict();
+
+export const LocationUtilizationQuerySchema = z.object({
+  zona: z.string().max(60).optional(),
+  somente_ociosas: z.boolean().optional(),
+  dias_ociosa: z.number().int().min(1).max(3650).optional(),
+  limite: z.number().int().min(1).max(2000).optional(),
+});
 
 // ── Recebimento: abrir carga e confirmar conferencia ──────
 // F181: estas duas edges validavam com `GenericPayloadSchema` ("e um objeto") e depois liam

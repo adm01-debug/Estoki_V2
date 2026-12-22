@@ -3,7 +3,8 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { CODIGOS, erro, erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
+import { validateInput } from "../_shared/schemas.ts";
 /**
  * Recalcula os totais de um romaneio a partir dos itens reais.
  *
@@ -29,14 +30,15 @@ Deno.serve(async (req) => {
   if (semSessao) return semSessao;
 
   try {
-    const parsed = await corpoValidado(req, RepackSchema);
-    if (!parsed.ok) return parsed.resposta;
+    const raw = await req.json().catch(() => ({}));
+    const v = validateInput<z.infer<typeof RepackSchema>>(RepackSchema, raw);
+    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
 
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: romaneio, error: erroRomaneio } = await supabase
       .from("romaneios")
       .select("id, codigo, status, total_volumes, total_peso_kg, total_entregas")
-      .eq("id", parsed.data.romaneio_id)
+      .eq("id", v.data.romaneio_id)
       .maybeSingle();
     if (erroRomaneio) throw erroRomaneio;
     if (!romaneio) return erro(req, 404, CODIGOS.NOT_FOUND, "romaneio nao encontrado");
@@ -58,7 +60,7 @@ Deno.serve(async (req) => {
     const depois = {
       total_entregas: itens?.length ?? 0,
       total_peso_kg: Number((itens ?? []).reduce((acc, i) => acc + Number(i.peso_kg ?? 0), 0).toFixed(3)),
-      total_volumes: parsed.data.total_volumes ?? antes.total_volumes,
+      total_volumes: v.data.total_volumes ?? antes.total_volumes,
     };
     const mudou = JSON.stringify(antes) !== JSON.stringify(depois);
 
