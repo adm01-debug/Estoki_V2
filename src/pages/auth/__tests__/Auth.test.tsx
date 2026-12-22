@@ -1,11 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { AuthProvider } from "@/contexts/AuthContext";
 import Auth from "@/pages/Auth";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
 import { lovable } from "@/integrations/lovable/index";
 
 vi.mock("@/integrations/lovable/index", () => ({
@@ -107,8 +106,8 @@ describe("Authentication Flow", () => {
     });
   });
 
-  it("encaminha o login Google para a tela de 2FA quando o perfil exige (F390)", async () => {
-    vi.mocked(useAuth);
+  it("encaminha o login Google para a tela de 2FA quando o perfil exige e preserva o retorno (F390)", async () => {
+    window.history.replaceState({}, "", "/auth?redirectTo=/picking");
     const { exigeSegundoFator } = await import("@/lib/exigeSegundoFator");
     vi.mocked(exigeSegundoFator).mockResolvedValueOnce(true);
     vi.mocked(lovable.auth.signInWithOAuth).mockResolvedValueOnce({
@@ -120,7 +119,40 @@ describe("Authentication Flow", () => {
       <HelmetProvider>
         <MemoryRouter initialEntries={["/auth?redirectTo=/picking"]}>
           <AuthProvider>
-            <Auth />
+            <Routes>
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/2fa" element={<div>Tela 2FA</div>} />
+            </Routes>
+          </AuthProvider>
+        </MemoryRouter>
+      </HelmetProvider>
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: /google/i }));
+
+    expect(await screen.findByText("Tela 2FA")).toBeTruthy();
+    expect(vi.mocked(lovable.auth.signInWithOAuth)).toHaveBeenCalledWith(
+      "google",
+      expect.objectContaining({ redirect_uri: expect.stringContaining("/auth?redirectTo=/picking") })
+    );
+    window.history.replaceState({}, "", "/");
+  });
+
+  it("nao sai da tela de login quando o Google devolve erro (F271)", async () => {
+    window.history.replaceState({}, "", "/auth");
+    vi.mocked(lovable.auth.signInWithOAuth).mockResolvedValueOnce({
+      error: new Error("popup bloqueado"),
+      redirected: false,
+    } as never);
+
+    render(
+      <HelmetProvider>
+        <MemoryRouter initialEntries={["/auth"]}>
+          <AuthProvider>
+            <Routes>
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/" element={<div>TELA INICIAL</div>} />
+            </Routes>
           </AuthProvider>
         </MemoryRouter>
       </HelmetProvider>
@@ -129,11 +161,10 @@ describe("Authentication Flow", () => {
     fireEvent.click(await screen.findByRole("button", { name: /google/i }));
 
     await waitFor(() => {
-      expect(vi.mocked(lovable.auth.signInWithOAuth)).toHaveBeenCalledWith(
-        "google",
-        expect.objectContaining({ redirect_uri: expect.stringContaining("/auth?redirectTo=/picking") })
-      );
+      expect(vi.mocked(lovable.auth.signInWithOAuth)).toHaveBeenCalledTimes(1);
     });
-    expect(await screen.findByText(/2fa/i).catch(() => null)).toBeDefined();
+    await waitFor(() => {
+      expect(screen.queryByText("TELA INICIAL")).toBeNull();
+    });
   });
 });

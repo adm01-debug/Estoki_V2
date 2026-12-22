@@ -76,7 +76,10 @@ const AuthPage = () => {
         redirect_uri: `${window.location.origin}/auth${window.location.search}`,
       });
       if (result.error) {
+        // F271: sem o return, o erro caia em `navigate(...)` e tirava o usuario do /auth
+        // mesmo sem sessao — o toast sumia junto com a tela.
         toast({ title: "Erro", description: "Falha ao entrar com Google", variant: "destructive" });
+        return;
       }
       if (result.redirected) return;
       if (await exigeSegundoFator()) {
