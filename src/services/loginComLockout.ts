@@ -56,12 +56,11 @@ export async function entrarComBloqueio(
     return { error: error as Error | null };
   } catch (erro) {
     const mensagem = mensagemDoErro(erro);
-    // Respostas da própria edge (credencial errada, bloqueio, payload): repassa a mensagem.
-    if (
-      erro instanceof EdgeValidationError ||
-      erro instanceof EdgeRateLimitError ||
-      (erro instanceof EdgeHttpError && ehBloqueio(mensagem))
-    ) {
+    // Qualquer resposta da própria edge (4xx: credencial errada, bloqueio, payload) repassa a
+    // mensagem. O rate limit por IP cai aqui como 429 e o bloqueio por tentativas como 423 —
+    // classificar só 423 fazia o 429 virar login direto, que é justamente o que a edge evita
+    // (10 tentativas por minuto por IP), então o 429 também não pode ter fallback.
+    if (erro instanceof EdgeValidationError || erro instanceof EdgeHttpError || ehBloqueio(mensagem)) {
       return { error: new Error(mensagem) };
     }
     // 5xx / rede: a edge está indisponível, cai para o login direto do Supabase.
