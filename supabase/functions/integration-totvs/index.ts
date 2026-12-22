@@ -1,4 +1,3 @@
-// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -11,7 +10,29 @@ import { assertExternalHttpsUrl } from "../_shared/url-guard.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
 import { resumir } from "../_shared/integration-log.ts";
 
-Deno.serve(async (req) => {
+/** Cliente de service_role usado pelo servidor abaixo. Puro o bastante para o teste trocar por um fake. */
+function criarSupabase() {
+  return createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  );
+}
+
+
+/**
+ * Nucleo puro do handler: a mesma receita do `Deno.serve` original, sem a rede de entrada.
+ * Existe para (a) o contract test chamar o handler sem subir servidor e (b) o nucleo
+ * `_shared/credencial-config.ts` reaproveitar esta receita quando o admin so quer
+ * "Testar conexão" na tela de integracoes.
+ */
+export async function executar(
+  req: Request,
+  corpo: Record<string, unknown>,
+  deps: { supabase: any },
+): Promise<Response> {
+  // `deps.supabase` tambem e injetado; o nome curto e o que o corpo original ja usava.
+  const { supabase } = deps;
+
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
@@ -21,12 +42,7 @@ Deno.serve(async (req) => {
   if (aut instanceof Response) return aut;
 
   try {
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    );
-
-    const __raw = await req.json();
+    const __raw = corpo;
     const __v = validateInput<z.infer<typeof IntegrationActionSchema>>(
       IntegrationActionSchema,
       __raw,
@@ -213,4 +229,6 @@ Deno.serve(async (req) => {
       },
     );
   }
-});
+}
+
+if (!globalThis.__EST_IMPORT_SEM_SERVE__) Deno.serve((req) => executar(req, {}, { supabase: criarSupabase() }));
