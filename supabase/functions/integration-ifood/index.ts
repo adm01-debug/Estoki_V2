@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
     const __raw = await req.json();
     const __v = validateInput(IntegrationActionSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
-    const { action, credentials, data } = __raw;
+const { action, credentials, data } = __v.data;
 
     if (!action || !credentials?.access_token) {
       throw new Error("action e credentials são obrigatórios");
