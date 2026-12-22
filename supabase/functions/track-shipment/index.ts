@@ -1,3 +1,5 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { CODIGOS, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
@@ -63,6 +65,22 @@ Deno.serve(async (req) => {
       }),
     });
     const texto = await resposta.text();
+    // Trilha de auditoria do rastreio (best-effort): falha de log nao derruba a consulta.
+    try {
+      const supabase = createClient(
+        Deno.env.get("SUPABASE_URL") ?? "",
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      );
+      await supabase.from("integration_logs").insert({
+        integration: "track-shipment",
+        action: "track",
+        request: { tracking_number, carrier: v.data.carrier ?? v.data.transportadora ?? null },
+        response: { status: resposta.status },
+        status: resposta.ok ? "success" : "error",
+      });
+    } catch (_e) {
+      // log best-effort: nao derruba a consulta
+    }
     return new Response(texto, { status: resposta.status, headers });
   } catch (error) {
     return erroInterno(req, error, "track-shipment");
