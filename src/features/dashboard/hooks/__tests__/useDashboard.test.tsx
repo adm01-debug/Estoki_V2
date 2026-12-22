@@ -141,7 +141,7 @@ describe("useDashboard hook", () => {
     // A RPC devolve 120 itens parados e uma pagina de 0 linhas; o KPI antigo lia
     // `itensParados.length` e reportaria 0.
     expect(result.current.kpis?.itensParados30dias).toBe(120);
-    expect(result.current.kpis?.valorParado).toBe(1800);
+    expect(result.current.kpis?.pesoParadoKg).toBe(1800);
     expect(result.current.ocupacaoPP).toEqual([
       { nome: "PP-1", total: 10, ocupado: 6, percentual: 60 },
     ]);

@@ -8,7 +8,7 @@ const kpis: KPIs = {
   posicoesOcupadas: 40,
   taxaOcupacao: 40,
   itensParados30dias: 2,
-  valorParado: 1000,
+  pesoParadoKg: 1000,
   giroMedio: 5,
   entradasHoje: 7,
   saidasHoje: 3,

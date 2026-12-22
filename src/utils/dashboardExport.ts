@@ -100,7 +100,7 @@ export async function exportDashboardToPDF(
   }
   doc.setFont("helvetica", "bold");
   doc.text(
-    `Valor Total de Itens Parados: R$ ${(kpis.valorParado || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
+    `Peso Total de Itens Parados: ${(kpis.pesoParadoKg || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} kg`,
     20,
     yPos
   );
