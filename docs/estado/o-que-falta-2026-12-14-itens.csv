@@ -117,7 +117,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F694,"Senhas de producao hardcoded em scripts versionados (reconfirmado 05/12, #604 trouxe apply_rls_helper.cjs de volta)",seguranca-acesso,implementado_com_falha,scripts/seed-db.cjs:33-53
 09-media,F035,useTriagemFotos grava URL publica de bucket privado,recebimento-triagem,verificado_ok,FECHADO 23/12/2026: src/hooks/useTriagemFotos.ts:65-75 gera createSignedUrl (7 dias) em vez de URL publica de bucket privado [fechamento 6a leva 23/12/2026: src/hooks/useTriagemFotos.ts:64]
 09-media,F095,Logout ignora erro do signOut: sessao continua no localStorage,seguranca-acesso,verificado_ok,"FECHADO 23/12/2026: src/contexts/AuthContext.tsx:109-121 faz fallback signOut({scope:""local""}) quando o signOut global falha e limpa user/session/profile/role do estado [fechamento 6a leva 23/12/2026: src/contexts/AuthContext.tsx:110-116]"
-09-media,F099,Falha de carregamento de romaneios aparece como lista vazia,expedicao-romaneio,implementado_com_falha,src/features/picking/pages/PickingPage.tsx:31
+09-media,F099,Falha de carregamento de romaneios aparece como lista vazia,expedicao-romaneio,verificado_ok,FECHADO 23/12/2026: src/features/picking/pages/PickingPage.tsx:496-501 mostra ErrorState com botao de tentar novamente (refetch) quando a carga falha; nao cai mais em lista vazia [fechamento 10a leva 23/12/2026: src/features/picking/pages/PickingPage.tsx:31]
 09-media,F115,Operador cria ajuste mas lista volta vazia (SELECT so admin/supervisor),estoque-inventario,implementado_com_falha,src/routes/wmsRoutes.tsx:231-240
 09-media,F121,Picking sem nocao de filial: tarefas de qualquer armazem na mesma fila,estoque-inventario,implementado_com_falha,supabase/migrations/20261122100000_WMS38
 09-media,F124,"Conclusao de picking em 3 round-trips sem transacao, erro engolido",estoque-inventario,implementado_com_falha,src/features/picking/services/pickingService.ts
@@ -236,7 +236,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-baixa,F020,Ajuste de estoque sem validacao de dominio (latente),estoque-inventario,implementado_com_falha,src/pages/AjustesEstoque.tsx:147-167
 09-baixa,F151,"salvarFotosTriagem sinaliza falha por retorno, chamador ignora",recebimento-triagem,implementado_com_falha,src/hooks/useTriagemFotos.ts:131-156
 09-baixa,F410,Lista de picking mostra tarefas canceladas como pendentes,estoque-inventario,verificado_ok,"FECHADO 23/12/2026: src/features/picking/pages/PickingPage.tsx:69-71 filtra a fila por STATUS_VIDOS (pendente, atribuida, em_andamento, atrasada) — cancelada nao entra [fechamento 6a leva 23/12/2026: src/features/picking/pages/PickingPage.tsx:52-58]"
-09-baixa,F411,Debounce da busca de produtos e decorativo,telas-ux,implementado_com_falha,src/pages/Produtos.tsx:30
+09-baixa,F411,Debounce da busca de produtos e decorativo,telas-ux,verificado_ok,"FECHADO 23/12/2026: src/pages/Produtos.tsx:50,88 usa useDebounce(search, 300) e passa debouncedSearch ao useProdutos, que o envia ao servico; a busca e de fato adiada [fechamento 10a leva 23/12/2026: src/pages/Produtos.tsx:30]"
 09-baixa,F420,constants/app.ts define papeis que nao existem no banco,seguranca-acesso,verificado_ok,FECHADO 22/12/2026: src/constants/app.ts na main so tem APP_NAME e PAGINATION; papeis inexistentes (user/viewer/manager) removidos — grep sem ocorrencia em src/
 09-baixa,F696,Policies sem clausula TO (valendo p/ anon) em migrations de tabelas que nao existem em producao,dados-banco,nao_verificavel_daqui,supabase/migrations/20240117_inventory_count.sql
 09-baixa,F414,Zero chamadas do front para function inexistente,integracoes-externas,planejado_nunca_iniciado,src/pages/admin/IntegrationsPage.tsx:28
@@ -255,7 +255,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-baixa,F417,Dois sistemas de toast montados ao mesmo tempo,telas-ux,verificado_ok,"FECHADO 23/12/2026: src/components/common/AppProviders.tsx:8,76 tem apenas um Toaster (Sonner); nenhum segundo sistema de toast montado no mesmo arvore [fechamento 9a leva 23/12/2026: src/components/common/AppProviders.tsx:55]"
 09-baixa,F418,useIndexedDB nunca fecha a conexao,infra-deploy,implementado_com_falha,src/hooks/useIndexedDB.ts:11
 09-baixa,F421,Paginas acima do limite de tamanho com regra de negocio no componente,infra-deploy,implementado_com_falha,src/pages/Armazenamento.tsx:55
-09-baixa,F422,Uso de any nas paginas desliga checagem de tipos na gravacao,infra-deploy,implementado_com_falha,src/pages/AjustesEstoque.tsx:69
+09-baixa,F422,Uso de any nas paginas desliga checagem de tipos na gravacao,infra-deploy,verificado_ok,FECHADO 23/12/2026: src/pages/AjustesEstoque.tsx sem nenhum `any` (grep vazio); handleCreate monta payload com UUIDs e numeros tipados [fechamento 10a leva 23/12/2026: src/pages/AjustesEstoque.tsx:69]
 09-baixa,F423,Exportacao generica baixa 5000 linhas sem paginacao,estoque-inventario,implementado_com_falha,src/components/ImportExport/ExportSection.tsx:20
 09-baixa,F424,framer-motion eager em 99 arquivos incl. AppLayout,infra-deploy,implementado_com_falha,src/components/layout/AppLayout.tsx:12
 09-baixa,F425,jspdf arrasta canvg+core-js (331KB raw),infra-deploy,implementado_com_falha,dist/assets
