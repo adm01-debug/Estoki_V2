@@ -1,14 +1,14 @@
 {
-  "gerado_em": "2026-12-22T04:39:37.271Z",
+  "gerado_em": "2026-12-22T19:42:09.158Z",
   "total": 220,
   "por_tipo": {
-    "real": 159,
+    "real": 160,
     "stub": 0,
     "auth": 11,
-    "indefinido": 50
+    "indefinido": 49
   },
-  "com_schema_generico": 12,
-  "com_schema_proprio": 31,
+  "com_schema_generico": 11,
+  "com_schema_proprio": 32,
   "com_envelope_422": 216,
   "com_envelope_422_publicadas": 97,
   "funcoes": {
@@ -493,7 +493,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 85,
+      "linhas": 88,
       "publicada": true
     },
     "cleanup-sessions": {
@@ -843,9 +843,9 @@
       "usa_banco": false,
       "usa_auth": false,
       "schema_generico": false,
-      "schema_proprio": false,
+      "schema_proprio": true,
       "envelope": true,
-      "linhas": 165,
+      "linhas": 162,
       "publicada": false
     },
     "integration-ifood": {
@@ -1043,7 +1043,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 102,
+      "linhas": 107,
       "publicada": false
     },
     "lot-tracking": {
@@ -1274,7 +1274,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 89,
+      "linhas": 91,
       "publicada": false
     },
     "packing-split": {
@@ -1285,7 +1285,7 @@
       "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 133,
+      "linhas": 135,
       "publicada": false
     },
     "packing-start": {
@@ -1531,14 +1531,14 @@
       "publicada": false
     },
     "queue-process": {
-      "tipo": "indefinido",
+      "tipo": "real",
       "eco": false,
-      "usa_banco": false,
+      "usa_banco": true,
       "usa_auth": false,
-      "schema_generico": true,
+      "schema_generico": false,
       "schema_proprio": false,
       "envelope": true,
-      "linhas": 48,
+      "linhas": 196,
       "publicada": false
     },
     "queue-retry": {

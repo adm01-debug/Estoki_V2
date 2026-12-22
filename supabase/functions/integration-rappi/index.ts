@@ -56,7 +56,7 @@ export async function executar(
       throw new Error("action e credentials são obrigatórios");
     }
 
-    const headers = {
+    const headers: Record<string, string> = {
       "x-api-key": credentials.api_key,
       "Content-Type": "application/json",
     };
