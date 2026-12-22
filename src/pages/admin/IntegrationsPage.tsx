@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { CatalogoMestreCard } from "@/components/integracoes/CatalogoMestreCard";
 import { toast } from "@/hooks/use-toast";
+import { getErrorMessage } from "@/lib/errors";
 import { invokeFn, mensagemParaUsuario } from "@/lib/edge/invoke";
 
 type IntegrationKind = "sap" | "totvs" | "amazon" | "mercado-livre" | "ifood" | "rappi";
