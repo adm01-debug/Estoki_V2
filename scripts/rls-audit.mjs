@@ -110,6 +110,7 @@ const ISOLAMENTO_EXCECOES = {
   evento_inbox: "barramento de eventos — só service_role (20261221090000)",
   evento_publicacao_falha: "barramento de eventos — só service_role (20261221090000)",
   evento_inbox_erros: "barramento de eventos — só service_role (20261221100000)",
+  contratos_produzidos: "barramento de eventos — só service_role (20261227090000)",
 };
 
 if (!existsSync(MIGRATIONS_DIR)) {

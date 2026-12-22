@@ -883,3 +883,7 @@ grant all on public.evento_destinos, public.outbox, public.outbox_entregas, publ
 grant select, insert, update on public.contratos_produzidos to service_role;
 grant usage on sequence public.evento_publicacao_falha_id_seq to service_role;
 -- Sem policy para anon/authenticated = nenhuma linha (deny por padrão); service_role ignora RLS.
+
+drop policy if exists contratos_produzidos_service_role on public.contratos_produzidos;
+create policy contratos_produzidos_service_role on public.contratos_produzidos
+  for all to service_role using (true) with check (true);
