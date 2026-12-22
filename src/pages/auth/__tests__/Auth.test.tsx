@@ -70,4 +70,32 @@ describe("Authentication Flow", () => {
       });
     });
   });
+
+  it("envia o email sem espacos extras ao autenticar (F273)", async () => {
+    const mockSignIn = vi.mocked(supabase.auth.signInWithPassword);
+    mockSignIn.mockResolvedValueOnce({ data: { user: { id: "123" } } as any, error: null });
+
+    render(
+      <HelmetProvider>
+        <MemoryRouter>
+          <AuthProvider>
+            <Auth />
+          </AuthProvider>
+        </MemoryRouter>
+      </HelmetProvider>
+    );
+
+    fireEvent.change(await screen.findByPlaceholderText(/email/i), {
+      target: { value: "  test@example.com  " },
+    });
+    fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "password123" } });
+    fireEvent.click(screen.getByRole("button", { name: /^entrar$/i }));
+
+    await waitFor(() => {
+      expect(mockSignIn).toHaveBeenCalledWith({
+        email: "test@example.com",
+        password: "password123",
+      });
+    });
+  });
 });

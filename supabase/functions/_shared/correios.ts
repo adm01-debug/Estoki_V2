@@ -13,7 +13,12 @@
  * Token bearer é cacheado em memória do isolate (Correios devolve ~24h de TTL).
  */
 
+import { fetchExterno } from "./fetch-resiliente.ts";
+
 const BASE_URL = "https://api.correios.com.br";
+
+/** F279: sem timeout, um Correios lento segurava a function ate o limite da plataforma. */
+const TIMEOUT_CORREIOS_MS = 12_000;
 
 export class MissingCredentialsError extends Error {
   constructor() {
@@ -42,7 +47,10 @@ async function fetchToken(): Promise<string> {
     ? `${BASE_URL}/token/v1/autentica/contrato`
     : `${BASE_URL}/token/v1/autentica`;
 
-  const res = await fetch(url, {
+  const res = await fetchExterno(url, {
+    servico: "correios-auth",
+    falharEmErroHttp: false,
+    timeoutMs: TIMEOUT_CORREIOS_MS,
     method: "POST",
     headers: {
       Authorization: `Basic ${basic}`,
@@ -71,14 +79,26 @@ async function authedFetch(path: string, init: RequestInit = {}): Promise<Respon
   headers.set("Accept", "application/json");
   if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
 
-  const res = await fetch(`${BASE_URL}${path}`, { ...init, headers });
+  const res = await fetchExterno(`${BASE_URL}${path}`, {
+    ...init,
+    servico: "correios",
+    falharEmErroHttp: false,
+    timeoutMs: TIMEOUT_CORREIOS_MS,
+    headers,
+  });
 
   // Se token expirou, invalida cache e tenta uma vez mais.
   if (res.status === 401) {
     cachedToken = null;
     const bearer2 = await fetchToken();
     headers.set("Authorization", `Bearer ${bearer2}`);
-    return fetch(`${BASE_URL}${path}`, { ...init, headers });
+    return fetchExterno(`${BASE_URL}${path}`, {
+      ...init,
+      servico: "correios",
+      falharEmErroHttp: false,
+      timeoutMs: TIMEOUT_CORREIOS_MS,
+      headers,
+    });
   }
 
   return res;
