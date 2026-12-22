@@ -109,56 +109,53 @@ export const useDashboard = () => {
         const inicioDoDiaISO = inicioDoDia.toISOString();
         const hoje = formatDataLocal(inicioDoDia);
 
-        const [
-          totalPosicoes,
-          posicoesOcupadas,
-          triagensHoje,
-          triagensPendentes,
-          giroData,
-        ] = await Promise.all([
-          getCount(supabase.from("posicoes_estoque").select("id", { count: "exact", head: true })),
-          getCount(
-            supabase
-              .from("posicoes_estoque")
-              .select("id", { count: "exact", head: true })
-              .eq("status", "ocupado")
-          ),
-          getCount(
-            supabase
-              .from("eventos_triagem")
-              .select("id", { count: "exact", head: true })
-              .gte("created_at", inicioDoDiaISO)
-          ),
-          getCount(
-            supabase
-              .from("eventos_triagem")
-              .select("id", { count: "exact", head: true })
-              .is("resultado", null)
-          ),
-          getCount(
-            supabase
-              .from("lotes")
-              .select("id", { count: "exact", head: true })
-              .eq("status", "recebido")
-              .gte("data_recebimento", hoje)
-          ),
-          getCount(
-            supabase
-              .from("lotes")
-              .select("id", { count: "exact", head: true })
-              .eq("status", "conferido")
-              .gte("data_conferencia", inicioDoDiaISO)
-          ),
-          // F191: `.limit(1)` devolvia 1 linha (ou 0), entao "giro medio" era sempre 0 ou
-          // 1/posicoes. O giro e o total de movimentacoes em 30 dias por posicao: COUNT exato
-          // sem trazer linhas (`head: true`).
-          getCount(
-            supabase
-              .from("rastreamento_historico")
-              .select("id", { count: "exact", head: true })
-              .gte("created_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
-          ),
-        ]);
+        const [totalPosicoes, posicoesOcupadas, triagensHoje, triagensPendentes, giroData] =
+          await Promise.all([
+            getCount(
+              supabase.from("posicoes_estoque").select("id", { count: "exact", head: true })
+            ),
+            getCount(
+              supabase
+                .from("posicoes_estoque")
+                .select("id", { count: "exact", head: true })
+                .eq("status", "ocupado")
+            ),
+            getCount(
+              supabase
+                .from("eventos_triagem")
+                .select("id", { count: "exact", head: true })
+                .gte("created_at", inicioDoDiaISO)
+            ),
+            getCount(
+              supabase
+                .from("eventos_triagem")
+                .select("id", { count: "exact", head: true })
+                .is("resultado", null)
+            ),
+            getCount(
+              supabase
+                .from("lotes")
+                .select("id", { count: "exact", head: true })
+                .eq("status", "recebido")
+                .gte("data_recebimento", hoje)
+            ),
+            getCount(
+              supabase
+                .from("lotes")
+                .select("id", { count: "exact", head: true })
+                .eq("status", "conferido")
+                .gte("data_conferencia", inicioDoDiaISO)
+            ),
+            // F191: `.limit(1)` devolvia 1 linha (ou 0), entao "giro medio" era sempre 0 ou
+            // 1/posicoes. O giro e o total de movimentacoes em 30 dias por posicao: COUNT exato
+            // sem trazer linhas (`head: true`).
+            getCount(
+              supabase
+                .from("rastreamento_historico")
+                .select("id", { count: "exact", head: true })
+                .gte("created_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
+            ),
+          ]);
 
         const taxaOcupacao =
           totalPosicoes > 0 ? Math.round((posicoesOcupadas / totalPosicoes) * 100) : 0;
