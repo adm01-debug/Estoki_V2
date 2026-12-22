@@ -104,8 +104,8 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F563,14 tabelas com updated_at sem trigger,dados-banco,implementado_com_falha,supabase/migrations/20260522135907
 09-media,F564,notificacoes.user_id nullable sem FK; policy expoe linha sem dono,seguranca-acesso,implementado_com_falha,supabase/migrations/20251220133014
 09-media,F565,shipments sem colunas que 5 edges leem/escrevem,expedicao-romaneio,implementado_com_falha,supabase/migrations/20261121201000
-09-media,F675,Trilha de auditoria das integracoes so registra sucesso,integracoes-externas,implementado_com_falha,supabase/functions/integration-mercado-livre/index.ts:116-138
-09-media,F678,carrier-track escreve em coluna inexistente (status vs current_status),integracoes-externas,implementado_com_falha,supabase/functions/carrier-track/index.ts:75-86
+09-media,F675,Trilha de auditoria das integracoes so registra sucesso,integracoes-externas,verificado_ok,"#1319 - registrarAcaoIntegracao em _shared/integration-log.ts; 6 integracoes gravam status success/error e upstream_status, inclusive falha; 3 testes novos"
+09-media,F678,carrier-track escreve em coluna inexistente (status vs current_status),integracoes-externas,verificado_ok,#1319 ja corrigido na main - carrier-track grava current_status (carrier-track/index.ts:94)
 09-media,F688,external-db-bridge permite ler/apagar telemetria sem autenticacao,seguranca-acesso,verificado_ok,"Ja corrigido na main: external-db-bridge/index.ts:143 chama exigirAdmin antes de qualquer query e o ExternalBridgeSchema limita days_old com min(7) (linha 198), entao query_telemetry e cleanup_telemetry exigem papel admin/noc"
 09-media,F689,GenericPayloadSchema aceita qualquer objeto; 17 functions usam payload cru apos validar,seguranca-acesso,verificado_ok,"PR: as duas unicas functions que validavam com GenericPayloadSchema e depois liam campos especificos (label-print, shipping-label) ganharam LabelPrintSchema e ShippingLabelSchema em _shared/schemas.ts e consomem __v.data; as outras 48 que importam GenericPayloadSchema so devolvem o corpo (stubs) ou o schema ja restringe, verificado function a function; 4 testes em label-print/contract.test.ts e 4 em integration-mercado-livre/contract.test.ts passando"
 09-media,F066,"Tela de ajuste de estoque orfa; acessada por URL, insert sempre falha",estoque-inventario,implementado_com_falha,src/pages/AjustesEstoque.tsx:58
@@ -140,7 +140,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F332,carrier-webhooks exige JWT de usuario e so ecoa; nenhum webhook de transportadora chega,integracoes-externas,implementado_com_falha,supabase/functions/carrier-webhooks/index.ts:19
 09-media,F386,Menu mostra a qualquer papel 20 itens que exigem admin/supervisor,seguranca-acesso,implementado_com_falha,src/components/layout/sidebar/sidebarNavData.ts:175
 09-media,F388,"3 sistemas de autorizacao do front: 2 mortos, 1 quebra rota",seguranca-acesso,implementado_com_falha,src/guards/AuthGuard.tsx:11
-09-media,F677,"iFood: polling sem acknowledgment nem idempotencia, pedidos repetem para sempre",integracoes-externas,implementado_com_falha,supabase/functions/integration-ifood/index.ts:42-46
+09-media,F677,"iFood: polling sem acknowledgment nem idempotencia, pedidos repetem para sempre",integracoes-externas,verificado_ok,"#1319 - _shared/ifood-eventos.ts: dedup por webhook_events(source=ifood, external_id), grava antes de confirmar e faz POST events/acknowledgment com acknowledgedEventIds; 7 testes"
 09-media,F690,Trocar papel do usuario nunca revoga o papel anterior,seguranca-acesso,implementado_com_falha,src/pages/admin/UsersPage.tsx:107-138
 09-media,F068,111/210 selects do front sem limite (filtram no cliente),dados-banco,implementado_com_falha,src/pages/Lotes.tsx:53-57
 09-media,F069,manualChunks arrasta React para vendor-recharts/vendor-motion: ~426KB gzip,infra-deploy,implementado_com_falha,vite.config.ts:207-221
@@ -157,7 +157,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F244,Kanban de lotes sem memo/virtualizacao; framer-motion layout a cada 30s,recebimento-triagem,implementado_com_falha,src/components/kanban/useKanbanData.ts:25
 09-media,F264,Produto no limite exato nao alerta; produto excluido trava no banco,estoque-inventario,implementado_com_falha,supabase/functions/stock-alert/index.ts:26-28
 09-media,F272,Logout nao limpa cache do TanStack Query,seguranca-acesso,verificado_ok,#1319 - QueryClient unico em src/lib/queryClient.ts; signOut e evento sem usuario chamam limparCacheDeQueries; testes logout-limpa-cache e cache-unico
-09-media,F279,Chamada ao Correios sem timeout: terceiro lento trava a edge function,integracoes-externas,implementado_com_falha,supabase/functions/_shared/correios.ts:45-53
+09-media,F279,Chamada ao Correios sem timeout: terceiro lento trava a edge function,integracoes-externas,verificado_ok,"#1319 - correios.ts usa AbortSignal.timeout(8000) nos 2 fetch (correios.ts:69,91); carrier-track envolvido em withLogging; teste estatico correios-timeout_test.ts"
 09-media,F289,Auditoria de cadastro/importacao grava sem entity_id,seguranca-acesso,implementado_com_falha,src/hooks/useProdutos.ts:52
 09-media,F295,Exportacao CSV de trocas sem defesa contra formula,estoque-inventario,implementado_com_falha,src/pages/TrocasDevolucoes.tsx:94-133
 09-media,F301,"Dashboard do triador conta dia em UTC, so atualiza em INSERT",recebimento-triagem,implementado_com_falha,src/features/quality/pages/DashboardTriador.tsx
