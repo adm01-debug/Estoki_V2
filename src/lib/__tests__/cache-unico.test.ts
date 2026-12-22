@@ -15,15 +15,16 @@ function sourceFiles(dir = "src"): string[] {
 }
 
 describe("cache e helpers sem duplicata", () => {
-  it("existe um único QueryClient no app (o de AppProviders)", () => {
+  it("existe um único QueryClient no app (o de src/lib/queryClient.ts)", () => {
     const owners = sourceFiles()
       .filter((p) => read(p).includes("new QueryClient"))
       .map((p) => p.replace(/\\/g, "/"));
-    expect(owners).toEqual(["src/components/common/AppProviders.tsx"]);
+    // F272: a instancia saiu de AppProviders para um modulo importavel, para que
+    // o logout consiga limpar o cache. Continua sendo uma so no app inteiro.
+    expect(owners).toEqual(["src/lib/queryClient.ts"]);
   });
 
   it("módulos duplicados e mortos foram removidos", () => {
-    expect(existsSync(resolve(process.cwd(), "src/lib/queryClient.ts"))).toBe(false);
     expect(existsSync(resolve(process.cwd(), "src/lib/webVitals.ts"))).toBe(false);
     expect(existsSync(resolve(process.cwd(), "src/hooks/useHead.ts"))).toBe(false);
   });
