@@ -82,11 +82,8 @@ Deno.test("cifrarPayload gera cabecalho aes128gcm de 86 bytes + texto", async ()
   // Cabecalho aes128gcm: salt(16) + rs(4) + idlen(1) + chave efemera(65) = 86.
   // Depois vem o payload cifrado (+1 byte de delimitador) e o tag GCM de 16 bytes.
   assertEquals(saida.length, 86 + payload.length + 1 + 16);
-  // idlen = 65 (0x41)
-  assertEquals(saida[20], 65);
-  assertEquals(saida[23], 0);
-  assertEquals(saida[24], 4);
-  assertEquals(saida[25], 65);
+  // rs(4) = 4096; idlen(1) = 65; keyid comeca com 0x04 (ponto P-256 nao comprimido).
+  assertEquals(Array.from(saida.slice(16, 22)), [0, 0, 16, 0, 65, 4]);
 });
 
 Deno.test("cifrarPayload usa salt aleatorio (dois envios iguais diferem)", async () => {

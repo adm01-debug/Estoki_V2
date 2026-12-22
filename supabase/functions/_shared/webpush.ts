@@ -134,7 +134,11 @@ export async function cifrarPayload(
     ),
   ) as Bytes;
 
-  return concat(salt, new Uint8Array([0, 0, 16, 0]) as Bytes, chavePublicaServidor, cifrado);
+  // Cabecalho RFC 8188: salt(16) | rs(4, big-endian) | idlen(1) | keyid(65).
+  // Sem o idlen o navegador le a chave efemera como se fosse o tamanho do keyid.
+  const rs = new Uint8Array([0, 0, 16, 0]) as Bytes;
+  const idlen = new Uint8Array([chavePublicaServidor.length]) as Bytes;
+  return concat(salt, rs, idlen, chavePublicaServidor, cifrado);
 }
 
 export type MensagemPush = {
