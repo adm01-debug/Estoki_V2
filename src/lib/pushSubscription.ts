@@ -18,7 +18,11 @@ const chaveB64 = (valor: ArrayBuffer | null): string => {
   return btoa(binario).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 };
 
-async function registrar(acao: "registrar" | "remover", endpoint: string, chaves?: { p256dh: string; auth: string }) {
+async function registrar(
+  acao: "registrar" | "remover",
+  endpoint: string,
+  chaves?: { p256dh: string; auth: string }
+) {
   const { error } = await supabase.functions.invoke("push-subscribe", {
     body: { acao, endpoint, ...(chaves ? { keys: chaves } : {}) },
   });
@@ -47,7 +51,8 @@ export async function ativarPushNoNavegador(): Promise<boolean> {
     });
     return true;
   } catch (erro) {
-    if (import.meta.env.DEV) logger.debug("Push: falha ao registrar inscricao", { erro: String(erro) });
+    if (import.meta.env.DEV)
+      logger.debug("Push: falha ao registrar inscricao", { erro: String(erro) });
     return false;
   }
 }
@@ -62,6 +67,7 @@ export async function desativarPushNoNavegador(): Promise<void> {
     await registrar("remover", assinatura.endpoint);
     await assinatura.unsubscribe();
   } catch (erro) {
-    if (import.meta.env.DEV) logger.debug("Push: falha ao remover inscricao", { erro: String(erro) });
+    if (import.meta.env.DEV)
+      logger.debug("Push: falha ao remover inscricao", { erro: String(erro) });
   }
 }
