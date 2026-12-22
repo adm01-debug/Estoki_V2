@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 export function useNotificationRealtime(
   user: { id: string } | null,
   onNewNotification: (payload: { new?: Record<string, unknown> }) => void,
-  onAlertChange: () => void
+  onAlertChange: () => void,
+  options?: { veAlertas?: boolean }
 ) {
   // F353: os callbacks ficam numa ref atualizada a cada render. Antes entravam no array
   // de dependencias do efeito, e como handleNewNotification e recriado quando o som ou a
@@ -18,27 +19,44 @@ export function useNotificationRealtime(
   onAlertChangeRef.current = onAlertChange;
 
   const userId = user?.id ?? null;
+  const veAlertas = options?.veAlertas ?? true;
 
   useEffect(() => {
     if (!userId) return;
 
+    // F378: sem `filter`, cada INSERT em notificacoes acordava todos os clientes
+    // conectados, e o evento de outro usuario passava pelo `postgres_changes` (a RLS
+    // nao se aplica ao realtime) para tocar som e mostrar toast. O filtro no canal e
+    // no `user_id` da propria linha; `user_id IS NULL` (aviso geral) nao casa com
+    // `user_id=eq.<id>` e continua chegando pela recarga periodica.
     const notifChannel = supabase
       .channel(`realtime_notificacoes-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notificacoes" }, (p) =>
-        onNewNotificationRef.current(p as { new?: Record<string, unknown> })
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "notificacoes",
+          filter: `user_id=eq.${userId}`,
+        },
+        (p) => onNewNotificationRef.current(p as { new?: Record<string, unknown> })
       )
       .subscribe();
 
-    const alertChannel = supabase
-      .channel(`realtime_alertas-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "alertas_historico" }, () =>
-        onAlertChangeRef.current()
-      )
-      .subscribe();
+    // `alertas_historico` nao tem coluna de usuario: so faz sentido para quem a RLS
+    // autoriza a ver alerta (admin/supervisor).
+    const alertChannel = veAlertas
+      ? supabase
+          .channel(`realtime_alertas-${Math.random().toString(36).slice(2)}`)
+          .on("postgres_changes", { event: "*", schema: "public", table: "alertas_historico" }, () =>
+            onAlertChangeRef.current()
+          )
+          .subscribe()
+      : null;
 
     return () => {
       void supabase.removeChannel(notifChannel);
-      void supabase.removeChannel(alertChannel);
+      if (alertChannel) void supabase.removeChannel(alertChannel);
     };
-  }, [userId]);
+  }, [userId, veAlertas]);
 }
