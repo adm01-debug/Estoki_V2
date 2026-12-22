@@ -140,7 +140,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F332,carrier-webhooks exige JWT de usuario e so ecoa; nenhum webhook de transportadora chega,integracoes-externas,implementado_com_falha,supabase/functions/carrier-webhooks/index.ts:19
 09-media,F386,Menu mostra a qualquer papel 20 itens que exigem admin/supervisor,seguranca-acesso,implementado_com_falha,src/components/layout/sidebar/sidebarNavData.ts:175
 09-media,F388,"3 sistemas de autorizacao do front: 2 mortos, 1 quebra rota",seguranca-acesso,implementado_com_falha,src/guards/AuthGuard.tsx:11
-09-media,F677,"iFood: polling sem acknowledgment nem idempotencia, pedidos repetem para sempre",integracoes-externas,implementado_com_falha,supabase/functions/integration-ifood/index.ts:42-46
+09-media,F677,"iFood: polling sem acknowledgment nem idempotencia, pedidos repetem para sempre",integracoes-externas,verificado_ok,"#1319 - _shared/ifood-eventos.ts: dedup por webhook_events(source=ifood, external_id), grava antes de confirmar e faz POST events/acknowledgment com acknowledgedEventIds; 7 testes"
 09-media,F690,Trocar papel do usuario nunca revoga o papel anterior,seguranca-acesso,implementado_com_falha,src/pages/admin/UsersPage.tsx:107-138
 09-media,F068,111/210 selects do front sem limite (filtram no cliente),dados-banco,implementado_com_falha,src/pages/Lotes.tsx:53-57
 09-media,F069,manualChunks arrasta React para vendor-recharts/vendor-motion: ~426KB gzip,infra-deploy,implementado_com_falha,vite.config.ts:207-221
