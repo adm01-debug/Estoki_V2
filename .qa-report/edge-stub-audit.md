@@ -1,9 +1,9 @@
 # edge-stub-audit
 
-Gerado em 2026-12-22T15:37:00.234Z.
+Gerado em 2026-12-22T04:01:50.118Z.
 
-- funções medidas: 219
-- cascas hoje: 54 (baseline: 63)
+- funções medidas: 220
+- cascas hoje: 38 (baseline: 63)
 - cascas publicadas: 0
 
 ## Cascas novas (reprovam)
@@ -20,8 +20,24 @@ _nenhuma_
 - notification-push
 - notification-sms
 - notification-whatsapp
+- packing-repack
+- packing-split
+- picking-batch
+- picking-split
 - push-notification
+- quality-inspection
+- receiving-cancel
+- receiving-reject
+- register-serial
+- scan-barcode
+- search-locations
+- search-orders
+- search-products
 - send-push
 - send-sms
 - send-whatsapp
 - stripe-webhook
+- validate-data
+- validate-ean
+- wave-merge
+- wave-split

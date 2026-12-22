@@ -1417,56 +1417,9 @@ export const ReplaySchema = z
   })
   .strict();
 
-// ── Contratos das edges que voltaram a ler o corpo sem schema próprio ──
-// E-008: cada `data` abaixo é exatamente o que o handler desestrutura.
-export const LabelPrintSchema = z.discriminatedUnion("type", [
-  z.object({
-    type: z.literal("product_label"),
-    data: z.object({
-      product_id: z.string().uuid(),
-      quantity: z.number().int().positive().max(1000).optional(),
-      template: z.string().max(60).optional(),
-    }),
-  }),
-  z.object({
-    type: z.literal("location_label"),
-    data: z.object({ location_id: z.string().uuid() }),
-  }),
-  z.object({
-    type: z.literal("shipping_label"),
-    data: z.object({ shipment_id: z.string().uuid() }),
-  }),
-]);
-
 export const LocationUtilizationQuerySchema = z.object({
   warehouse_id: z.string().uuid().optional(),
   zone: z.string().max(20).optional(),
   limit: z.number().int().positive().max(1000).optional(),
 });
 
-export const PackingRepackSchema = PackingActionSchema.extend({
-  itens: z
-    .array(
-      z.object({
-        produto_id: z.string().uuid(),
-        quantidade: z.number().int().positive().max(1_000_000),
-        de_package_id: z.string().uuid().optional(),
-        para_package_id: z.string().uuid().optional(),
-      }),
-    )
-    .min(1)
-    .max(1000),
-});
-
-export const PackingSplitSchema = PackingActionSchema.extend({
-  itens: z
-    .array(
-      z.object({
-        produto_id: z.string().uuid(),
-        quantidade: z.number().int().positive().max(1_000_000),
-        package_id: z.string().uuid().optional(),
-      }),
-    )
-    .min(1)
-    .max(1000),
-});
