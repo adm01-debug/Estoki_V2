@@ -114,10 +114,7 @@ export const useDashboard = () => {
           posicoesOcupadas,
           triagensHoje,
           triagensPendentes,
-          entradasHoje,
-          saidasHoje,
           giroData,
-          movimentacaoHoje,
         ] = await Promise.all([
           getCount(supabase.from("posicoes_estoque").select("id", { count: "exact", head: true })),
           getCount(
@@ -161,23 +158,20 @@ export const useDashboard = () => {
               .select("id", { count: "exact", head: true })
               .gte("created_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
           ),
-          // F193: `entradasHoje`/`saidasHoje` vinham do indice do destructuring de uma consulta
-          // que nao existia (sempre `undefined`), e `triagensHoje` nao tinha recorte de data.
-          // A entrada/saida do dia sai dos eventos de rastreamento, ja usados no grafico de 7
-          // dias (F194): uma unica leitura de hoje serve para as duas contagens.
-          supabase
-            .from("rastreamento_historico")
-            .select("tipo_evento, quantidade")
-            .gte("data_evento", inicioDoDiaISO)
-            .in("tipo_evento", [...TIPOS_ENTRADA, ...TIPOS_SAIDA]),
         ]);
 
         const taxaOcupacao =
           totalPosicoes > 0 ? Math.round((posicoesOcupadas / totalPosicoes) * 100) : 0;
 
-        // F193: contagem das movimentacoes de hoje; `null` (falha da leitura) vira 0 em vez de
-        // NaN na tela.
-        const eventosHoje = (movimentacaoHoje?.data ?? []) as Array<{
+        // F193: `entradasHoje`/`saidasHoje` vinham do indice do destructuring de uma consulta que
+        // nao existia (sempre `undefined`). A entrada/saida do dia sai dos eventos de
+        // rastreamento, os mesmos que alimentam o grafico de 7 dias (F194).
+        const { data: eventosHojeBrutos } = await supabase
+          .from("rastreamento_historico")
+          .select("tipo_evento, quantidade")
+          .gte("data_evento", inicioDoDiaISO)
+          .in("tipo_evento", [...TIPOS_ENTRADA, ...TIPOS_SAIDA]);
+        const eventosHoje = (eventosHojeBrutos ?? []) as Array<{
           tipo_evento: string;
           quantidade: number | null;
         }>;
