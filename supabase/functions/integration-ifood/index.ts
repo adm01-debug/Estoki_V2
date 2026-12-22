@@ -9,6 +9,13 @@ import { semValidacao } from "../_shared/envelope.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
 import { registrarAcaoIntegracao, resumir } from "../_shared/integration-log.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
+import {
+  type ClienteEventosIfood,
+  corpoAcknowledgment,
+  gravarEventos,
+  idsNovos,
+  listaDeEventos,
+} from "../_shared/ifood-eventos.ts";
 
 const IFOOD_API_BASE = "https://merchant-api.ifood.com.br";
 
@@ -70,7 +77,35 @@ const { action, credentials, data } = __v.data;
           falharEmErroHttp: false,
           headers,
         });
-        result = await readUpstream(ordersResp, "get_orders");
+        const bruto = await readUpstream(ordersResp, "get_orders");
+
+        // F677: o polling nao drena a fila sozinho. Sem ack, a mesma leva volta para sempre e o
+        // mesmo pedido e processado varias vezes. So confirmamos o que ficou registrado aqui.
+        const eventos = listaDeEventos(bruto);
+        const { novos, jaConhecidos } = await idsNovos(supabase as unknown as ClienteEventosIfood, eventos);
+        const { aceitos, falhas } = await gravarEventos(supabase as unknown as ClienteEventosIfood, novos);
+
+        if (aceitos.length > 0) {
+          const ackResp = await fetchExterno(
+            `${IFOOD_API_BASE}/order/v1.0/events/acknowledgment`,
+            {
+              servico: "ifood",
+              timeoutMs: 20000,
+              falharEmErroHttp: true,
+              method: "POST",
+              headers,
+              body: JSON.stringify(corpoAcknowledgment(aceitos)),
+            },
+          );
+          await readUpstream(ackResp, "ack_events");
+        }
+
+        result = {
+          events: bruto,
+          novos: aceitos.length,
+          repetidos: jaConhecidos.length,
+          nao_confirmados: falhas,
+        };
         break;
 
       case "get_order_details":
