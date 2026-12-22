@@ -108,8 +108,8 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 - Diagnóstico = produção só leitura; teste de banco = Postgres descartável. **Nunca** `npm run db:migrate`
   nem `db:reset` para "testar": miram o projeto linkado (produção) e o segundo é destrutivo. `db:seed`
   roda `supabase/seed.sql` (10 `INSERT`, cabeçalho diz "para produção") contra o mesmo alvo.
-- DDL = arquivo em `supabase/migrations/` (**77** arquivos ativos hoje; `_history/` tem 313 já
-  aposentados). **Produção TEM ledger**: `supabase_migrations.schema_migrations` com **477 registros**
+- DDL = arquivo em `supabase/migrations/` (**69** arquivos ativos hoje; `_history/` tem 313 já
+  aposentados e `_archived/` 10 fora do fluxo). **Produção TEM ledger**: `supabase_migrations.schema_migrations` com **477 registros**
   e versão máxima `20261225190000` — incluídas as três de segurança de 02/12
   (`20261202030000`, `20261202031000`, `20261202032000`), medidas em produção em 22/12/2026 e
   **presentes no ledger; não estão pendentes**. Medição antiga deste parágrafo (215 arquivos / 125
