@@ -11,7 +11,8 @@ export type StatusRecebimento =
   | "em_conferencia"
   | "conferido"
   | "divergencia"
-  | "cancelado";
+  | "cancelado"
+  | "quarentena";
 
 export interface RecebimentoItem extends LoteRow {
   produto?: {
