@@ -781,7 +781,9 @@ export const IntegrationActionSchema = z.object({
   // Com os campos declarados, o payload tipado serve e o Zod vale de fato.
   credentials: z
     .object({
-      access_token: z.string().min(1).max(4000),
+      access_token: z.string().min(1).max(4000).optional(),
+      // Rappi autentica por api_key, nao por bearer.
+      api_key: z.string().max(4000).optional(),
       refresh_token: z.string().max(4000).optional(),
       user_id: z.string().max(100).optional(),
       seller_id: z.string().max(100).optional(),
