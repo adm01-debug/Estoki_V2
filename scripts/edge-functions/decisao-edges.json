@@ -1,5 +1,5 @@
 {
-  "_medido_em": "2026-12-22T21:07:05Z",
+  "_medido_em": "2026-12-17T10:46:50Z",
   "_fonte": "inventario/estado/banco.json (publicadas) + supabase/functions/**/index.ts + inventario/estado/edges.json",
   "_gerado_por": "node scripts/edge-functions/medir-decisoes.mjs --escrever",
   "_criterios": {
@@ -18,7 +18,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 30,
+      "versao": 22,
       "atualizada_em": "2026-12-13T05:23Z"
     },
     {
@@ -26,7 +26,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-13T05:23Z"
     },
     {
@@ -34,7 +34,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 13,
+      "versao": 5,
       "atualizada_em": "2026-12-12T22:26Z"
     },
     {
@@ -49,16 +49,16 @@
       "slug": "ai-assistant",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
-      "verify_jwt": false,
-      "versao": 36,
-      "atualizada_em": "2026-12-15T23:59Z"
+      "verify_jwt": true,
+      "versao": 23,
+      "atualizada_em": "2026-12-13T07:09Z"
     },
     {
       "slug": "ai-classification",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -82,7 +82,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -90,7 +90,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -98,7 +98,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -106,7 +106,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -114,23 +114,23 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 34,
+      "versao": 26,
       "atualizada_em": "2026-12-10T22:11Z"
     },
     {
       "slug": "alert-monitor",
-      "decisao": "mantem",
-      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
-      "verify_jwt": false,
-      "versao": 4,
-      "atualizada_em": "2026-12-16T00:56Z"
+      "decisao": "removido",
+      "motivo": "stub de eco (devolve o proprio body com selo de sucesso), nao le nem escreve o WMS e nao tem chamador no repo",
+      "verify_jwt": true,
+      "versao": 1,
+      "atualizada_em": "2026-11-28T22:39Z"
     },
     {
       "slug": "alert-pending-orders",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-07T03:57Z"
     },
     {
@@ -138,7 +138,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 27,
+      "versao": 19,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -146,7 +146,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 27,
+      "versao": 19,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -154,7 +154,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 27,
+      "versao": 19,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -162,7 +162,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -170,7 +170,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 31,
+      "versao": 23,
       "atualizada_em": "2026-12-07T02:39Z"
     },
     {
@@ -178,7 +178,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 30,
+      "versao": 22,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -186,7 +186,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -258,7 +258,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-10T14:17Z"
     },
     {
@@ -266,7 +266,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-10T14:17Z"
     },
     {
@@ -290,7 +290,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 29,
+      "versao": 21,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -298,7 +298,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 18,
+      "versao": 10,
       "atualizada_em": "2026-12-07T04:20Z"
     },
     {
@@ -325,7 +325,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -333,7 +333,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -385,7 +385,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -401,7 +401,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 32,
+      "versao": 24,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -409,7 +409,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -417,7 +417,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -425,7 +425,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 27,
+      "versao": 19,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -433,7 +433,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 27,
+      "versao": 19,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -441,7 +441,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -449,7 +449,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -457,7 +457,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -465,7 +465,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -473,7 +473,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 27,
+      "versao": 19,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -481,7 +481,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 30,
+      "versao": 22,
       "atualizada_em": "2026-12-10T02:11Z"
     },
     {
@@ -489,7 +489,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 27,
+      "versao": 19,
       "atualizada_em": "2026-12-11T13:19Z"
     },
     {
@@ -505,7 +505,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 30,
+      "versao": 22,
       "atualizada_em": "2026-12-11T01:41Z"
     },
     {
@@ -513,7 +513,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -521,7 +521,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -529,7 +529,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -537,7 +537,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -545,7 +545,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -553,7 +553,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -561,7 +561,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -569,7 +569,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -623,7 +623,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -642,7 +642,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 31,
+      "versao": 23,
       "atualizada_em": "2026-12-07T02:39Z"
     },
     {
@@ -661,7 +661,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 27,
+      "versao": 19,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -707,7 +707,7 @@
       "decisao": "mantem",
       "motivo": "barramento de eventos: guarda x-cron-secret/assinatura nas fabricas de handler (_shared/promo-tarefas/eventos.ts)",
       "verify_jwt": false,
-      "versao": 12,
+      "versao": 4,
       "atualizada_em": "2026-12-14T01:57Z"
     },
     {
@@ -715,16 +715,16 @@
       "decisao": "mantem",
       "motivo": "barramento de eventos: guarda x-cron-secret/assinatura nas fabricas de handler (_shared/promo-tarefas/eventos.ts)",
       "verify_jwt": false,
-      "versao": 12,
+      "versao": 4,
       "atualizada_em": "2026-12-14T01:57Z"
     },
     {
       "slug": "eventos-painel",
-      "decisao": "mantem",
-      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
-      "verify_jwt": true,
-      "versao": 3,
-      "atualizada_em": "2026-12-17T11:48Z"
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
     },
     {
       "slug": "expiration-check",
@@ -742,7 +742,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 30,
+      "versao": 22,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -832,7 +832,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -873,7 +873,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 31,
+      "versao": 23,
       "atualizada_em": "2026-12-13T05:23Z"
     },
     {
@@ -881,7 +881,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 27,
+      "versao": 19,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -889,7 +889,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 13,
+      "versao": 5,
       "atualizada_em": "2026-12-13T03:58Z"
     },
     {
@@ -897,7 +897,7 @@
       "decisao": "publica-por-design",
       "motivo": "existe para rodar antes de haver sessao (auth/login/fluxo publico)",
       "verify_jwt": true,
-      "versao": 28,
+      "versao": 20,
       "atualizada_em": "2026-12-13T05:23Z"
     },
     {
@@ -905,7 +905,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 35,
+      "versao": 27,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -928,14 +928,6 @@
       "atualizada_em": null
     },
     {
-      "slug": "import-products",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
       "slug": "integration-accounting",
       "decisao": "removido",
       "motivo": "casca vazia de 20 linhas: devolve {ok:true} sem executar nada; nenhum chamador no repo nem no app (grep repo-wide em 25/11/2026); respondia HTTP 200 com a chave publica. Rollback: o fonte permanece no repo",
@@ -952,7 +944,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 33,
+      "versao": 25,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -992,7 +984,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 32,
+      "versao": 24,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -1012,7 +1004,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 32,
+      "versao": 24,
       "atualizada_em": "2026-12-12T19:47Z"
     },
     {
@@ -1020,7 +1012,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 32,
+      "versao": 24,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -1028,7 +1020,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 31,
+      "versao": 23,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -1036,77 +1028,21 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": true,
-      "versao": 31,
+      "versao": 23,
       "atualizada_em": "2026-12-12T19:47Z"
-    },
-    {
-      "slug": "inventory-batch-adjust",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "inventory-count",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "inventory-reconcile",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "inventory-release",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
     },
     {
       "slug": "inventory-reserve",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
-    },
-    {
-      "slug": "inventory-snapshot",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "inventory-sync",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
     },
     {
       "slug": "inventory-transfer",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "inventory-valuation",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
       "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
@@ -1120,25 +1056,9 @@
       "atualizada_em": null
     },
     {
-      "slug": "kpi-calculator",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
       "slug": "label-print",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "location-utilization",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
       "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
@@ -1148,7 +1068,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 15,
+      "versao": 7,
       "atualizada_em": "2026-12-11T01:00Z"
     },
     {
@@ -1161,11 +1081,11 @@
     },
     {
       "slug": "mestres-sync",
-      "decisao": "mantem",
-      "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
-      "verify_jwt": false,
-      "versao": 9,
-      "atualizada_em": "2026-12-16T22:13Z"
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
     },
     {
       "slug": "metrics",
@@ -1184,36 +1104,12 @@
       "atualizada_em": null
     },
     {
-      "slug": "nfe-correct",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "nfe-distribution",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
       "slug": "nfe-import",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 30,
+      "versao": 22,
       "atualizada_em": "2026-12-13T05:24Z"
-    },
-    {
-      "slug": "nfe-manifest",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
     },
     {
       "slug": "nfe-process",
@@ -1268,7 +1164,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -1284,47 +1180,15 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
-    },
-    {
-      "slug": "packing-cancel",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "packing-confirm",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "packing-repack",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "packing-split",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
     },
     {
       "slug": "packing-start",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -1356,16 +1220,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-07T04:20Z"
-    },
-    {
-      "slug": "picking-batch",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
     },
     {
       "slug": "picking-cancel",
@@ -1380,7 +1236,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-11T01:00Z"
     },
     {
@@ -1388,21 +1244,13 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-07T04:01Z"
     },
     {
       "slug": "picking-skip",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "picking-split",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
       "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
@@ -1420,15 +1268,15 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 37,
-      "atualizada_em": "2026-12-15T23:59Z"
+      "versao": 24,
+      "atualizada_em": "2026-12-13T07:09Z"
     },
     {
       "slug": "print-label",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -1440,33 +1288,17 @@
       "atualizada_em": null
     },
     {
-      "slug": "process-sales-order",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
       "slug": "produtos-sync",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": false,
-      "versao": 35,
+      "versao": 27,
       "atualizada_em": "2026-12-07T02:31Z"
     },
     {
       "slug": "push-notification",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "quality-inspection",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
       "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
@@ -1504,38 +1336,6 @@
       "atualizada_em": null
     },
     {
-      "slug": "rate-limit",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "rate-limiter",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "receive-purchase-order",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "receiving-cancel",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
       "slug": "receiving-confirm",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
@@ -1564,47 +1364,23 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 17,
+      "versao": 9,
       "atualizada_em": "2026-12-13T05:24Z"
-    },
-    {
-      "slug": "receiving-reject",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "register-serial",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
     },
     {
       "slug": "relatorios-agendados-enviar",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 17,
+      "versao": 9,
       "atualizada_em": "2026-12-09T18:42Z"
-    },
-    {
-      "slug": "release-stock",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
     },
     {
       "slug": "reorder-check",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 39,
+      "versao": 31,
       "atualizada_em": "2026-12-10T23:02Z"
     },
     {
@@ -1628,7 +1404,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 14,
+      "versao": 6,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -1732,16 +1508,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
-    },
-    {
-      "slug": "reserve-stock",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
     },
     {
       "slug": "return-order",
@@ -1756,88 +1524,16 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 31,
+      "versao": 23,
       "atualizada_em": "2026-12-10T23:02Z"
-    },
-    {
-      "slug": "scan-barcode",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
     },
     {
       "slug": "scanner-ocr",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 38,
-      "atualizada_em": "2026-12-15T23:59Z"
-    },
-    {
-      "slug": "schedule-task",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "scheduler-cleanup",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "scheduler-daily-tasks",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "scheduler-reports",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "scheduler-sync",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "search-locations",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "search-orders",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "search-products",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
+      "versao": 25,
+      "atualizada_em": "2026-12-13T07:09Z"
     },
     {
       "slug": "send-email",
@@ -1852,7 +1548,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 33,
+      "versao": 25,
       "atualizada_em": "2026-12-14T15:53Z"
     },
     {
@@ -1880,14 +1576,6 @@
       "atualizada_em": null
     },
     {
-      "slug": "shipping-cancel",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
       "slug": "shipping-label",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
@@ -1900,24 +1588,8 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
-    },
-    {
-      "slug": "shipping-pod",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "shipping-rate",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
     },
     {
       "slug": "shipping-track-webhook",
@@ -1940,7 +1612,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 37,
+      "versao": 29,
       "atualizada_em": "2026-12-12T21:56Z"
     },
     {
@@ -1948,7 +1620,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -1960,35 +1632,11 @@
       "atualizada_em": null
     },
     {
-      "slug": "sync-external-api",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "sync-inventory",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "track-shipment",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
       "slug": "transfer-stock",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -2004,37 +1652,13 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
       "slug": "upload-multiple",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "validate-data",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "validate-ean",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "warehouse-metrics",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
       "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
@@ -2048,19 +1672,11 @@
       "atualizada_em": null
     },
     {
-      "slug": "wave-merge",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
       "slug": "wave-optimize",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 13,
+      "versao": 5,
       "atualizada_em": "2026-12-12T22:26Z"
     },
     {
@@ -2068,7 +1684,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -2076,23 +1692,15 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
-      "versao": 16,
+      "versao": 8,
       "atualizada_em": "2026-12-13T05:24Z"
-    },
-    {
-      "slug": "wave-split",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
     },
     {
       "slug": "webauthn-auth-options",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": false,
-      "versao": 30,
+      "versao": 22,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -2100,7 +1708,7 @@
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": false,
-      "versao": 30,
+      "versao": 22,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -2108,7 +1716,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 30,
+      "versao": 22,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
@@ -2116,7 +1724,7 @@
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
-      "versao": 30,
+      "versao": 22,
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
