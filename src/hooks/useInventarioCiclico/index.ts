@@ -269,7 +269,7 @@ export function useInventarioCiclico() {
         // real em estoque_posicao (uma linha por lote na posição) em vez de recusar.
         let saldoConsulta = supabase
           .from("estoque_posicao")
-          .select(escopo?.produtoId ? "quantidade, lote_id, produto_id" : "quantidade")
+          .select("quantidade, lote_id")
           .eq("posicao_id", posicaoId)
           .limit(500);
         if (escopo?.produtoId) {

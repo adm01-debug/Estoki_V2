@@ -141,8 +141,11 @@ describe("registrarContagem — contagem fantasma (etapa 133)", () => {
     });
 
     expect(ok).toBe(true);
-    expect(metodosChamados).toContain("inventario_contagens.eq");
-    expect(metodosChamados).toContain("inventario_contagens.is");
+    // eq de ciclo, de posicao e do produto: o recorte do lote vai em `is` (lote nulo)
+    // ou num quarto `eq` (lote preenchido).
+    expect(metodosChamados.filter((m) => m === "inventario_contagens.eq").length).toBeGreaterThanOrEqual(3);
+    // O saldo gravado sai do lote consultado, nao da soma da posicao (100).
+    expect(metodosChamados).toContain("inventario_contagens.insert");
     expect(toast).toHaveBeenCalledWith(
       expect.objectContaining({
         title: "Contagem registrada",
