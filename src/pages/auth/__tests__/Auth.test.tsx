@@ -11,7 +11,9 @@ vi.mock("@/integrations/lovable/index", () => ({
   lovable: { auth: { signInWithOAuth: vi.fn() } },
 }));
 
-vi.mock("@/lib/exigeSegundoFator", () => ({ exigeSegundoFator: vi.fn(() => Promise.resolve(false)) }));
+vi.mock("@/lib/exigeSegundoFator", () => ({
+  exigeSegundoFator: vi.fn(() => Promise.resolve(false)),
+}));
 
 // Mock Supabase
 vi.mock("@/integrations/supabase/client", () => ({
@@ -133,7 +135,9 @@ describe("Authentication Flow", () => {
     expect(await screen.findByText("Tela 2FA")).toBeTruthy();
     expect(vi.mocked(lovable.auth.signInWithOAuth)).toHaveBeenCalledWith(
       "google",
-      expect.objectContaining({ redirect_uri: expect.stringContaining("/auth?redirectTo=/picking") })
+      expect.objectContaining({
+        redirect_uri: expect.stringContaining("/auth?redirectTo=/picking"),
+      })
     );
     window.history.replaceState({}, "", "/");
   });

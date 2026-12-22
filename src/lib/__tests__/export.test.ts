@@ -25,7 +25,7 @@ describe("rowsToCSV", () => {
   });
 
   it("csvCell exportado neutraliza formulas em texto do cliente (F295)", () => {
-    expect(csvCell("=HYPERLINK(\"http://x\")")).toBe("\"'=HYPERLINK(\"\"http://x\"\")\"");
+    expect(csvCell('=HYPERLINK("http://x")')).toBe('"\'=HYPERLINK(""http://x"")"');
     expect(csvCell("+55 11 99999-0000")).toBe("'+55 11 99999-0000");
     expect(csvCell("-10")).toBe("'-10");
     expect(csvCell(-10)).toBe("-10");
