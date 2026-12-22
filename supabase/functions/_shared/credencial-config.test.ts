@@ -4,7 +4,7 @@
  * O que este teste protege: o admin nao precisa redigitar o token para provar que a integracao
  * funciona, e a edge `integration-credenciais` nunca devolve o segredo para o navegador.
  */
-import { assertEquals, assert } from "jsr:@std/assert@1";
+import { assert, assertEquals } from "jsr:@std/assert@1";
 
 import { ACAO_SONDA, montarCorpoDoProvedor, testarCredencialSalva } from "./credencial-config.ts";
 
@@ -49,7 +49,13 @@ Deno.test("configuracao inativa ou sem segredo nao chama o terceiro", async () =
   let chamou = false;
   const deps = {
     supabase: {},
-    lerConfiguracao: async () => ({ ...base, provedor: "ifood" as const, base_url: null, marketplace_id: null, ativo: false }),
+    lerConfiguracao: async () => ({
+      ...base,
+      provedor: "ifood" as const,
+      base_url: null,
+      marketplace_id: null,
+      ativo: false,
+    }),
     lerSegredo: async () => {
       chamou = true;
       return "x";
@@ -60,7 +66,16 @@ Deno.test("configuracao inativa ou sem segredo nao chama o terceiro", async () =
   assertEquals(r.motivo, "configuracao_inativa");
   assertEquals(chamou, false);
 
-  const semSegredo = { ...deps, lerConfiguracao: async () => ({ ...base, provedor: "ifood" as const, base_url: null, marketplace_id: null }), lerSegredo: async () => null };
+  const semSegredo = {
+    ...deps,
+    lerConfiguracao: async () => ({
+      ...base,
+      provedor: "ifood" as const,
+      base_url: null,
+      marketplace_id: null,
+    }),
+    lerSegredo: async () => null,
+  };
   const r2 = await testarCredencialSalva(req, base.id, semSegredo);
   assert(r2.ok === false);
   assertEquals(r2.motivo, "credencial_ausente");
@@ -69,7 +84,12 @@ Deno.test("configuracao inativa ou sem segredo nao chama o terceiro", async () =
 Deno.test("ERP sem base_url e recusado antes de sair para a rede", async () => {
   const r = await testarCredencialSalva(req, base.id, {
     supabase: {},
-    lerConfiguracao: async () => ({ ...base, provedor: "sap" as const, base_url: null, marketplace_id: null }),
+    lerConfiguracao: async () => ({
+      ...base,
+      provedor: "sap" as const,
+      base_url: null,
+      marketplace_id: null,
+    }),
     lerSegredo: async () => "sessao",
   });
   assert(r.ok === false);

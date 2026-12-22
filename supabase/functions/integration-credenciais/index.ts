@@ -22,11 +22,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
-import { erroInterno, semValidacao, ErroPublico } from "../_shared/envelope.ts";
+import { erroInterno, ErroPublico, semValidacao } from "../_shared/envelope.ts";
 import {
-  testarCredencialSalva,
   type ConfiguracaoIntegracao,
   type Provedor,
+  testarCredencialSalva,
 } from "../_shared/credencial-config.ts";
 
 const PROVEDORES = ["sap", "totvs", "amazon", "mercado-livre", "ifood", "rappi"] as const;
@@ -93,8 +93,16 @@ Deno.serve(async (req) => {
       }
       return semValidacao(req, campos, "Dados invalidos");
     }
-    const { action, provedor, configuracao_id, rotulo, base_url, marketplace_id, ativo, credencial } =
-      parsed.data;
+    const {
+      action,
+      provedor,
+      configuracao_id,
+      rotulo,
+      base_url,
+      marketplace_id,
+      ativo,
+      credencial,
+    } = parsed.data;
 
     if (!urlValida(base_url)) {
       throw new ErroPublico("base_url precisa ser http(s) com host valido");
@@ -108,7 +116,8 @@ Deno.serve(async (req) => {
     if (!tenantId) throw new ErroPublico("Sessao sem tenant resolvido", 403);
 
     if (action === "testar") {
-      const id = configuracao_id ?? (provedor ? await idDoProvedor(admin, tenantId, provedor) : null);
+      const id = configuracao_id ??
+        (provedor ? await idDoProvedor(admin, tenantId, provedor) : null);
       if (!id) throw new ErroPublico("configuracao_id ou provedor obrigatorio");
 
       const resultado = await testarCredencialSalva(req, id, {

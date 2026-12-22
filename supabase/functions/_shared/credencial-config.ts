@@ -99,8 +99,12 @@ export async function testarCredencialSalva(
   deps: DepsTesteConexao,
 ): Promise<ResultadoTeste> {
   const cfg = await deps.lerConfiguracao(id);
-  if (!cfg) return { ok: false, status: 404, motivo: "configuracao_nao_encontrada", configuracao: null };
-  if (!cfg.ativo) return { ok: false, status: 409, motivo: "configuracao_inativa", configuracao: cfg };
+  if (!cfg) {
+    return { ok: false, status: 404, motivo: "configuracao_nao_encontrada", configuracao: null };
+  }
+  if (!cfg.ativo) {
+    return { ok: false, status: 409, motivo: "configuracao_inativa", configuracao: cfg };
+  }
 
   const segredo = await deps.lerSegredo(id);
   if (!segredo) return { ok: false, status: 409, motivo: "credencial_ausente", configuracao: cfg };
@@ -118,10 +122,9 @@ export async function testarCredencialSalva(
     return { ok: true, configuracao: cfg, resposta: json };
   }
 
-  const detalhe =
-    json.upstream_status !== undefined
-      ? `HTTP ${json.upstream_status}`
-      : String(json.error ?? json.message ?? `status ${resposta.status}`);
+  const detalhe = json.upstream_status !== undefined
+    ? `HTTP ${json.upstream_status}`
+    : String(json.error ?? json.message ?? `status ${resposta.status}`);
   return {
     ok: false,
     status: resposta.ok ? 502 : resposta.status,

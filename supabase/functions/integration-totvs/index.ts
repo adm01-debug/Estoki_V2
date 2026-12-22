@@ -18,7 +18,6 @@ function criarSupabase() {
   );
 }
 
-
 /**
  * Nucleo puro do handler: a mesma receita do `Deno.serve` original, sem a rede de entrada.
  * Existe para (a) o contract test chamar o handler sem subir servidor e (b) o nucleo
@@ -42,7 +41,8 @@ export async function executar(
   if (aut instanceof Response) return aut;
 
   try {
-    const __raw = corpo;
+    // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
+    const __raw = corpo as any;
     const __v = validateInput<z.infer<typeof IntegrationActionSchema>>(
       IntegrationActionSchema,
       __raw,
@@ -145,7 +145,7 @@ export async function executar(
 
         // Saldo real = soma de `estoque_posicao`; `produtos` nao guarda quantidade.
         const saldoPorProduto = new Map<string, number>();
-        const idsComMapeamento = (localProducts ?? []).map((p) => p.id);
+        const idsComMapeamento = (localProducts ?? []).map((p: { id: string }) => p.id);
         if (idsComMapeamento.length > 0) {
           const { data: posicoes } = await supabase
             .from("estoque_posicao")
@@ -231,4 +231,11 @@ export async function executar(
   }
 }
 
-if (!globalThis.__EST_IMPORT_SEM_SERVE__) Deno.serve((req) => executar(req, {}, { supabase: criarSupabase() }));
+// `import.meta.main` em vez de `Deno.serve` no topo: com o serve incondicional, qualquer
+// modulo que importe este handler (o nucleo `_shared/credencial-config.ts`, usado pela tela de
+// integracoes para "Testar conexão" com a credencial salva) subia servidor na porta 8000 e o
+// segundo import estourava AddrInUse. Em producao o arquivo E o entrypoint, entao `main` e
+// sempre verdadeiro e o comportamento publicado nao muda.
+if (import.meta.main) {
+  Deno.serve((req) => executar(req, {}, { supabase: criarSupabase() }));
+}
