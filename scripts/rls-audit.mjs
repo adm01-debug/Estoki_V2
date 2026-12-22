@@ -49,7 +49,8 @@ const RE_V_TABELAS = /v_tabelas\s+text\[\]\s*:=\s*ARRAY\[([\s\S]*?)\]\s*;/i;
 // Tabelas que nasceram DEPOIS da Fase 2 isolam na propria migration de criacao (coluna
 // `tenant_id` + `CREATE POLICY tenant_isolation ... AS RESTRICTIVE`). A Fase 2 nunca mais
 // vai rodar, entao exigi-las em `v_tabelas` era falso positivo em todas as PRs.
-const RE_POLICY_RESTRICTIVE = /CREATE POLICY[^;]*tenant_isolation[^;]*AS RESTRICTIVE[\s\S]{0,400}?effective_tenant_id/i;
+const RE_POLICY_RESTRICTIVE =
+  /CREATE POLICY[^;]*tenant_isolation[^;]*AS RESTRICTIVE[\s\S]{0,400}?effective_tenant_id/i;
 
 /**
  * Tabela com RLS que NÃO está em `v_tabelas` e não é exceção declarada aqui reprova.
@@ -217,7 +218,9 @@ const tabelasComPolicyRestrictive = (() => {
     if (!arquivo.endsWith(".sql")) continue;
     const sql = readFileSync(join(MIGRATIONS_DIR, arquivo), "utf8");
     if (!RE_POLICY_RESTRICTIVE.test(sql)) continue;
-    for (const m of sql.matchAll(/CREATE POLICY[\s\S]*?\bON\s+(?:public\.)?"?([a-z0-9_]+)"?[\s\S]*?AS RESTRICTIVE/gis)) {
+    for (const m of sql.matchAll(
+      /CREATE POLICY[\s\S]*?\bON\s+(?:public\.)?"?([a-z0-9_]+)"?[\s\S]*?AS RESTRICTIVE/gis
+    )) {
       set.add(m[1].toLowerCase());
     }
   }
