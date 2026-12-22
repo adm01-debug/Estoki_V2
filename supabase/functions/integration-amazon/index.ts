@@ -51,7 +51,7 @@ const { action, credentials, data, marketplace_id = "ATVPDKIKX0DER" } = __v.data
       throw new Error("action e credentials são obrigatórios");
     }
 
-    const headers = {
+    const headers: Record<string, string> = {
       "x-amz-access-token": credentials.access_token,
       "Content-Type": "application/json",
     };
@@ -176,7 +176,7 @@ const { action, credentials, data, marketplace_id = "ATVPDKIKX0DER" } = __v.data
       case "list_catalog_items":
         const catalogResp = await fetchExterno(
           `${AMAZON_SP_API_BASE}/catalog/2022-04-01/items?marketplaceIds=${marketplace_id}&identifiersType=SKU&identifiers=${
-            data?.skus?.join(",")
+            ((data?.skus as string[] | undefined) ?? []).join(",")
           }`,
           { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers },
         );
