@@ -169,12 +169,9 @@ export default function PickingPage() {
   const isScannedCodeFromTask = useMemo(() => {
     if (!activeTask || !scannedCode.trim()) return false;
     const code = scannedCode.trim().toLowerCase();
-    const candidates = [
-      activeTask.produto_sku,
-      activeTask.produto_barcode,
-      activeTask.produto_id,
-      activeTask.posicao_origem_codigo,
-    ]
+    // F282: o codigo da posicao identifica o ENDERECO, nao o produto. Aceita-lo aqui deixava o
+    // operador "validar" a coleta escaneando a etiqueta da estante, ou seja, nunca conferia nada.
+    const candidates = [activeTask.produto_sku, activeTask.produto_barcode, activeTask.produto_id]
       .filter(Boolean)
       .map((v) => String(v).toLowerCase());
     return candidates.includes(code);
