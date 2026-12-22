@@ -110,11 +110,9 @@ const ISOLAMENTO_EXCECOES = {
   evento_inbox: "barramento de eventos — só service_role (20261221090000)",
   evento_publicacao_falha: "barramento de eventos — só service_role (20261221090000)",
   evento_inbox_erros: "barramento de eventos — só service_role (20261221100000)",
-  // 0.19.30 (20261227090000): o registro do que cada emissor publica e a fila de erros do
-  // receptor. Mesmo desenho do barramento — RLS + revoke de anon/authenticated + grant só
-  // service_role, então não levam policy.
+  // 0.19.30 (20261227090000): o registro do que cada emissor publica. Mesmo desenho do
+  // barramento — RLS + revoke de anon/authenticated + grant só service_role.
   contratos_produzidos: "barramento de eventos — só service_role (20261227090000)",
-  evento_inbox_erros: "barramento de eventos — só service_role (20261227090000)",
 };
 
 /**
