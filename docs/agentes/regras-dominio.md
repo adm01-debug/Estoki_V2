@@ -71,8 +71,12 @@ gargalo_triagem | divergencia_inventario | item_sem_movimentacao`; severidades
 ainda aparecem. Checagem por `has_role()` / RPC `get_current_user_permissions`. **Multi-tenant está na
 Fase 1**: existem `tenants`, `tenant_members` (papéis `owner|admin|member`) e helpers
 `is_tenant_member`/`is_tenant_admin`/`current_tenant_id()` lendo `request.jwt.claims.tenant_id`, mais o
-hook `useCurrentTenant()`. A **Fase 2 (coluna `tenant_id` nas ~15 tabelas raiz + RLS por tenant) está
-pendente** — ou seja, **hoje não presuma isolamento por tenant** ao escrever query ou policy.
+hook `useCurrentTenant()`. A **Fase 2 está concluída** (PR #173 e seguintes): a coluna `tenant_id` existe
+em **77 tabelas** de `public` e **75 tabelas têm policy RESTRICTIVE de tenant** (`tenant_id =
+effective_tenant_id()`, medido 21/12/2026 em produção). Mesmo assim, **confira a tabela antes de presumir
+isolamento**: 25 policies de tenant são PERMISSIVE em 11 tabelas (convivem com as permissivas de papel) e 30
+das 105 tabelas de `public` ainda estão fora do recorte — tabela nova precisa de `tenant_id`, policy
+RESTRICTIVE e `GRANT` na mesma migration.
 
 **Multi-filial (WMS38) já existe e é aditivo**: `posicoes_estoque`, `lotes`, `orders` e `tarefas` têm
 `warehouse_id UUID` nullable com FK para `armazens(id) ON DELETE SET NULL`, backfill histórico no

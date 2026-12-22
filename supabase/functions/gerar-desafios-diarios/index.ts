@@ -1,8 +1,10 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirSessaoOuCron, tenantDaSessao, veioDoCron, veioDoInterno } from "../_shared/auth.ts";
 import { erroInterno } from "../_shared/envelope.ts";
+import { registrarRodadaCron } from "../_shared/integration-log.ts";
+import { resolverDataAtivo } from "../_shared/desafios.ts";
 
 // Templates de desafios por tipo
 const DESAFIOS_TEMPLATES = [
@@ -172,97 +174,146 @@ function selectDailyDesafios(count: number = 5) {
   return selected.slice(0, count);
 }
 
+// F340 manda tipar o client estruturalmente: `ReturnType<typeof createClient>` nao aceita
+// o client real (schema "public" vs never).
+// deno-lint-ignore no-explicit-any
+async function gerarParaTenant(
+  supabase: SupabaseClient<any, any, any>,
+  tenantId: string,
+  hoje: string,
+) {
+  const { data: existentes, error: checkError } = await supabase
+    .from("desafios_diarios")
+    .select("id")
+    .eq("tenant_id", tenantId)
+    .eq("data_ativo", hoje)
+    .eq("ativo", true);
+
+  if (checkError) throw checkError;
+
+  if (existentes && existentes.length > 0) {
+    console.log(`Ja existem ${existentes.length} desafios para ${hoje} no tenant ${tenantId}`);
+    return { criados: 0, existentes: existentes.length, inseridos: [] as unknown[] };
+  }
+
+  // Desativar desafios antigos do mesmo tenant
+  const { error: deactivateError } = await supabase
+    .from("desafios_diarios")
+    .update({ ativo: false })
+    .eq("tenant_id", tenantId)
+    .neq("data_ativo", hoje)
+    .eq("ativo", true);
+
+  if (deactivateError) {
+    console.error("Erro ao desativar desafios antigos:", deactivateError);
+  }
+
+  const desafiosSelecionados = selectDailyDesafios(5);
+
+  // `tenant_id` e NOT NULL com DEFAULT `effective_tenant_id()`, que volta NULL sob
+  // service_role: sem explicitar o tenant o insert falhava com 23502 (F188).
+  const desafiosParaInserir = desafiosSelecionados.map((d) => ({
+    titulo: d.titulo,
+    descricao: d.descricao.replace("{meta}", d.meta.toString()),
+    tipo: d.tipo,
+    meta: d.meta,
+    xp_recompensa: d.xp,
+    dificuldade: d.dificuldade,
+    data_ativo: hoje,
+    ativo: true,
+    tenant_id: tenantId,
+  }));
+
+  const { data: inserted, error: insertError } = await supabase
+    .from("desafios_diarios")
+    .insert(desafiosParaInserir)
+    .select();
+
+  if (insertError) {
+    console.error("Erro ao inserir desafios:", insertError);
+    throw insertError;
+  }
+
+  console.log(`${inserted?.length || 0} desafios criados para ${hoje} no tenant ${tenantId}`);
+  return { criados: inserted?.length || 0, existentes: 0, inseridos: inserted ?? [] };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
-  const recusaSemSessao = await exigirSessao(req);
+  // Aceita o segredo do cron (`x-cron-secret`) alem da sessao de usuario (F188).
+  const recusaSemSessao = await exigirSessaoOuCron(req);
   if (recusaSemSessao) return recusaSemSessao;
 
+  const interno = veioDoCron(req) || veioDoInterno(req);
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    // Corpo e opcional: o cron nao manda nada e cai no dia UTC.
+    const corpo = await req.json().catch(() => null);
+    const hoje = resolverDataAtivo(corpo);
 
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    console.log(`Gerando desafios para: ${hoje} (${interno ? "cron" : "sessao"})`);
 
-    // Data de hoje (formato YYYY-MM-DD)
-    const hoje = new Date().toISOString().split("T")[0];
-
-    console.log(`Gerando desafios para: ${hoje}`);
-
-    // Verificar se já existem desafios para hoje
-    const { data: existentes, error: checkError } = await supabase
-      .from("desafios_diarios")
-      .select("id")
-      .eq("data_ativo", hoje)
-      .eq("ativo", true);
-
-    if (checkError) {
-      console.error("Erro ao verificar desafios existentes:", checkError);
-      throw checkError;
+    let tenantIds: string[];
+    if (interno) {
+      const { data: tenants, error: erroTenants } = await supabase.from("tenants").select("id");
+      if (erroTenants) throw erroTenants;
+      tenantIds = ((tenants ?? []) as { id: string }[]).map((t) => t.id);
+    } else {
+      const tenantId = await tenantDaSessao(req);
+      if (!tenantId) {
+        return new Response(
+          JSON.stringify({ success: false, error: "tenant nao resolvido para a sessao" }),
+          {
+            status: 403,
+            headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+          },
+        );
+      }
+      tenantIds = [tenantId];
     }
 
-    if (existentes && existentes.length > 0) {
-      console.log(`Já existem ${existentes.length} desafios para hoje`);
-      return new Response(
-        JSON.stringify({
-          success: true,
-          message: `Já existem ${existentes.length} desafios para hoje`,
-          desafios: existentes.length,
-        }),
-        { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
-      );
+    let criados = 0;
+    let existentes = 0;
+    let inseridos: unknown[] = [];
+    for (const tenantId of tenantIds) {
+      const resultado = await gerarParaTenant(supabase, tenantId, hoje);
+      criados += resultado.criados;
+      existentes += resultado.existentes;
+      if (resultado.inseridos.length > 0) inseridos = resultado.inseridos;
     }
 
-    // Desativar desafios antigos
-    const { error: deactivateError } = await supabase
-      .from("desafios_diarios")
-      .update({ ativo: false })
-      .neq("data_ativo", hoje)
-      .eq("ativo", true);
-
-    if (deactivateError) {
-      console.error("Erro ao desativar desafios antigos:", deactivateError);
+    if (interno) {
+      await registrarRodadaCron(supabase, "gerar-desafios-diarios", {
+        ok: true,
+        detalhe: { data: hoje, criados, existentes, tenants: tenantIds.length },
+      });
     }
-
-    // Selecionar desafios para hoje
-    const desafiosSelecionados = selectDailyDesafios(5);
-
-    // Inserir novos desafios
-    const desafiosParaInserir = desafiosSelecionados.map((d) => ({
-      titulo: d.titulo,
-      descricao: d.descricao.replace("{meta}", d.meta.toString()),
-      tipo: d.tipo,
-      meta: d.meta,
-      xp_recompensa: d.xp,
-      dificuldade: d.dificuldade,
-      data_ativo: hoje,
-      ativo: true,
-    }));
-
-    const { data: inserted, error: insertError } = await supabase
-      .from("desafios_diarios")
-      .insert(desafiosParaInserir)
-      .select();
-
-    if (insertError) {
-      console.error("Erro ao inserir desafios:", insertError);
-      throw insertError;
-    }
-
-    console.log(`${inserted?.length || 0} desafios criados com sucesso`);
 
     return new Response(
       JSON.stringify({
         success: true,
-        message: `${inserted?.length || 0} desafios criados para ${hoje}`,
-        desafios: inserted,
+        message: criados > 0
+          ? `${criados} desafios criados para ${hoje}`
+          : `Ja existem ${existentes} desafios para hoje`,
+        desafios: criados > 0 ? inseridos : existentes,
       }),
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Erro ao gerar desafios:", errorMessage);
+    if (interno) {
+      await registrarRodadaCron(supabase, "gerar-desafios-diarios", {
+        ok: false,
+        erro: errorMessage,
+      });
+    }
     return erroInterno(req, errorMessage, "gerar-desafios-diarios");
   }
 });

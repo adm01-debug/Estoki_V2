@@ -122,7 +122,11 @@ jobs:
           deno check --config "$CFG" supabase/functions/_shared/*.ts
           deno test --config "$CFG" --allow-all --node-modules-dir=none supabase/functions/_shared/
           # contract*: contrato HTTP de cada funcao, gerado por scripts/gen-contract-test.mjs (E-006).
-          find supabase/functions -name 'contract*.ts' -not -path '*/_shared/*' -print0 \
+          # *_test.ts e *.test.ts das edges (F406): 13 arquivos ficavam fora de todo runner
+          # (vitest exclui supabase/**, e este find so pegava contract*). Os testes de rede
+          # antigos (health-check, tests/simulation_test) ficam ignorados sem EDGE_TEST_URL.
+          find supabase/functions \( -name 'contract*.ts' -o -name '*_test.ts' -o -name '*.test.ts' \) \
+            -not -path '*/_shared/*' -print0 \
             | xargs -0 deno test --config "$CFG" --allow-all --node-modules-dir=none
 
       - name: E2E smoke (Playwright)
@@ -236,11 +240,10 @@ jobs:
         # comeca com `SET transaction_timeout`, que nao existe no 16 — no 16 o replay
         # aborta na primeira linha. Mantenha alinhado com o major do banco real.
         #
-        # Puxa pelo espelho oficial do Docker Hub mantido pelo Google, nao pelo
-        # registry-1.docker.io: o Docker Hub aplica limite anonimo por IP no
-        # runner e devolve 429 "failed to fetch oauth token" no meio da PR,
-        # derrubando o check sem relacao com o codigo (visto em 16/12 20:49).
-        # mirror.gcr.io/public.ecr.aws servem a MESMA imagem, com digest igual.
+        # O pull vem do espelho oficial do Docker Hub mantido pelo Google, nao do
+        # registry-1.docker.io: o Hub aplica limite anonimo por IP e devolve 429
+        # "failed to fetch oauth token" no meio da PR, derrubando o check sem
+        # relacao com o codigo (visto em 16/12, 2x seguidas na #1248).
         image: mirror.gcr.io/library/postgres:17-alpine
         env:
           POSTGRES_PASSWORD: ensaio

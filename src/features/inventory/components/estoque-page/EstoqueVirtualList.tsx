@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Package, Warehouse, History, ArrowRight } from "lucide-react";
+import { Package, Warehouse, History, ArrowRight, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { differenceInDays } from "date-fns";
@@ -9,10 +9,18 @@ import type { PosicaoEstoque } from "@/types/inventory";
 interface EstoqueVirtualListProps {
   positions: PosicaoEstoque[];
   onSelect: (p: PosicaoEstoque) => void;
+  selectedIds?: string[];
+  onToggleSelection?: (id: string) => void;
   className?: string;
 }
 
-export function EstoqueVirtualList({ positions, onSelect, className }: EstoqueVirtualListProps) {
+export function EstoqueVirtualList({
+  positions,
+  onSelect,
+  selectedIds,
+  onToggleSelection,
+  className,
+}: EstoqueVirtualListProps) {
   const parentRef = useRef<HTMLDivElement>(null);
 
   const rowVirtualizer = useVirtualizer({
@@ -86,21 +94,40 @@ export function EstoqueVirtualList({ positions, onSelect, className }: EstoqueVi
                 )}
               >
                 <div className="flex items-center gap-4">
+                  {onToggleSelection && (
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={Boolean(selectedIds?.includes(position.id))}
+                      aria-label={`Selecionar posição ${position.codigo} para ação em massa`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleSelection(position.id);
+                      }}
+                      className={cn(
+                        "flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-colors",
+                        selectedIds?.includes(position.id)
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-background hover:border-primary/50"
+                      )}
+                    >
+                      {selectedIds?.includes(position.id) && <Check className="h-4 w-4" />}
+                    </button>
+                  )}
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <Warehouse className="h-5 w-5" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-foreground">Posição ${position.codigo}</span>
+                      <span className="font-bold text-foreground">{`Posição ${position.codigo}`}</span>
                       <Badge variant="outline" className="text-[10px] uppercase">
-                        ${position.tipo}
+                        {position.tipo}
                       </Badge>
                     </div>
                     <div className="mt-1 flex items-center gap-2">
                       <History className="h-3 w-3 text-muted-foreground" />
                       <span className="text-xs text-muted-foreground">
-                        Rua ${position.porta_palete} • Nível ${position.nivel} • Seção $
-                        {position.secao}
+                        {`Rua ${position.porta_palete} • Nível ${position.nivel} • Seção ${position.secao}`}
                       </span>
                     </div>
                   </div>
@@ -116,10 +143,10 @@ export function EstoqueVirtualList({ positions, onSelect, className }: EstoqueVi
                           : "bg-muted text-muted-foreground"
                       )}
                     >
-                      ${diasArmazenado} dias
+                      {diasArmazenado} dias
                     </Badge>
                     <span className="mt-1 text-[10px] text-muted-foreground">
-                      ${position.saldos?.length || 0} itens
+                      {position.saldos?.length || 0} itens
                     </span>
                   </div>
                   <ArrowRight className="h-5 w-5 translate-x-0 text-muted-foreground transition-colors group-hover:translate-x-1 group-hover:text-primary" />

@@ -1,9 +1,10 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { Target, Zap, CheckCircle, Flame, Star, LucideIcon } from "lucide-react";
 import { invokeFn } from "@/lib/edge/invoke";
+import { dataLocalISO } from "@/lib/dataLocal";
 
 type Dificuldade = "facil" | "normal" | "dificil";
 
@@ -66,7 +67,7 @@ export function useDesafiosDiarios() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const hoje = new Date().toISOString().split("T")[0];
+  const hoje = dataLocalISO();
 
   const fetchDesafios = useCallback(async () => {
     try {
@@ -108,6 +109,28 @@ export function useDesafiosDiarios() {
   useEffect(() => {
     fetchDesafios();
   }, [fetchDesafios]);
+
+  // F188: `gerar-desafios-diarios` ficou sem agendador e `desafios_diarios` parou no ultimo
+  // dia em que alguem chamou a funcao na mao. Quando o dia carrega sem desafio, o proprio app
+  // pede a geracao uma vez para o dia local; a funcao e idempotente (se ja existir, nao duplica).
+  const tentativaGeracaoRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (loading || error || !user?.id || desafios.length > 0) return;
+    if (tentativaGeracaoRef.current === hoje) return;
+    tentativaGeracaoRef.current = hoje;
+    void (async () => {
+      try {
+        const data = await invokeFn<{ data: string }, { success?: boolean }>(
+          "gerar-desafios-diarios",
+          { data: hoje }
+        );
+        if (data?.success) await fetchDesafios();
+      } catch (err) {
+        if (import.meta.env.DEV) console.error("Erro ao gerar desafios automaticamente:", err);
+      }
+    })();
+  }, [loading, error, user?.id, desafios.length, hoje, fetchDesafios]);
 
   const desafiosCompletos = useMemo((): DesafioCompleto[] => {
     return desafios.map((desafio) => {

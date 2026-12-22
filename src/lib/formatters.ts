@@ -95,6 +95,19 @@ export function formatPhone(phone: string | null | undefined): string {
   return phone;
 }
 
+/**
+ * Telefone brasileiro em digitos com DDI, pronto para o deep link do Hello e do
+ * Zapp (`5511988887777`), ou `null` quando o numero nao esta completo. Aceita o
+ * numero ja com 55 na frente e descarta mascara.
+ */
+export function normalizarTelefone(raw: string | null | undefined): string | null {
+  const digitos = (raw ?? "").replace(/\D/g, "");
+  if (digitos.length < 10) return null;
+  const semPais = digitos.startsWith("55") && digitos.length > 11 ? digitos.slice(2) : digitos;
+  if (semPais.length < 10 || semPais.length > 11) return null;
+  return `55${semPais}`;
+}
+
 export function formatCEP(cep: string | null | undefined): string {
   if (!cep) return "-";
   const digits = cep.replace(/\D/g, "");

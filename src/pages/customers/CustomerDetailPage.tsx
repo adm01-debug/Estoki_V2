@@ -3,12 +3,24 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { ArrowLeft, CalendarDays, Mail, MapPin, Phone, ShoppingCart, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  ShoppingCart,
+  Users,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, PageLoader } from "@/components/common/AsyncStates";
+import { buildHelloChamadaUrl } from "@/lib/helloWeb";
+import { formatPhone } from "@/lib/formatters";
+import { buildZappConversaUrl } from "@/lib/zappWeb";
 
 type Cliente = {
   id: string;
@@ -97,6 +109,18 @@ export default function CustomerDetailPage() {
 
   const pedidos = useMemo(() => pedidosQuery.data ?? [], [pedidosQuery.data]);
 
+  // A ligacao sai pela central (Hello) e a conversa pelo numero da empresa
+  // (Zapp): ambos ficam nulos quando o telefone do cliente nao esta completo, e
+  // ai o botao simplesmente nao aparece.
+  const urlChamada = useMemo(
+    () => buildHelloChamadaUrl(cliente?.telefone, { ref: cliente?.id, nome: cliente?.nome }),
+    [cliente?.telefone, cliente?.id, cliente?.nome]
+  );
+  const urlConversa = useMemo(
+    () => buildZappConversaUrl(cliente?.telefone, { ref: cliente?.id }),
+    [cliente?.telefone, cliente?.id]
+  );
+
   if (!id) {
     return (
       <div className="space-y-4 p-6">
@@ -180,10 +204,28 @@ export default function CustomerDetailPage() {
               <Mail className="h-4 w-4 text-muted-foreground" />
               {cliente.email || "E-mail não informado"}
             </p>
-            <p className="flex items-center gap-2">
-              <Phone className="h-4 w-4 text-muted-foreground" />
-              {cliente.telefone || "Telefone não informado"}
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Phone className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <span>
+                {cliente.telefone ? formatPhone(cliente.telefone) : "Telefone não informado"}
+              </span>
+              {urlChamada ? (
+                <Button asChild size="sm" variant="outline" className="h-7 px-2">
+                  <a href={urlChamada} target="_blank" rel="noopener noreferrer">
+                    <Phone className="mr-1 h-3.5 w-3.5" />
+                    Ligar
+                  </a>
+                </Button>
+              ) : null}
+              {urlConversa ? (
+                <Button asChild size="sm" variant="outline" className="h-7 px-2">
+                  <a href={urlConversa} target="_blank" rel="noopener noreferrer">
+                    <MessageCircle className="mr-1 h-3.5 w-3.5" />
+                    WhatsApp
+                  </a>
+                </Button>
+              ) : null}
+            </div>
             <p className="flex items-center gap-2">
               <MapPin className="h-4 w-4 text-muted-foreground" />
               {cliente.endereco || "Endereço não informado"}

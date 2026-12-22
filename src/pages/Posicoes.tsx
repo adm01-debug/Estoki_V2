@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { SEO } from "@/components/common/SEO";
 import { exportRowsToCSV } from "@/lib/export";
 import { gerarEtiquetasPosicao } from "@/lib/etiquetasPosicao";
@@ -162,6 +163,14 @@ export default function PosicoesPage() {
   const [statusFilter, setStatusFilter] = useState<string>("todos");
   const [tipoFilter, setTipoFilter] = useState<string>("todos");
   const [selectedPosicao, setSelectedPosicao] = useState<PosicaoEstoque | null>(null);
+  // A busca global manda ?posicao=<id>; abre os detalhes da posicao encontrada.
+  const [searchParams] = useSearchParams();
+  const posicaoParam = searchParams.get("posicao");
+  useEffect(() => {
+    if (!posicaoParam) return;
+    const alvo = posicoes.find((p) => p.id === posicaoParam);
+    if (alvo) setSelectedPosicao(alvo);
+  }, [posicaoParam, posicoes]);
 
   const filtered = useMemo(() => {
     return (Array.isArray(posicoes) ? posicoes : []).filter((p) => {

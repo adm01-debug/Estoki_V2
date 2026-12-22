@@ -33,6 +33,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { dataLocalISO } from "@/lib/dataLocal";
 import { toast } from "sonner";
 import {
   ArrowRightLeft,
@@ -348,7 +349,7 @@ export default function RelatoriosPage() {
   const { data: kpisEstoque } = useQuery({
     queryKey: ["relatorios", "kpis-estoque"],
     queryFn: async () => {
-      const em30dias = new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0];
+      const em30dias = dataLocalISO(new Date(Date.now() + 30 * 86400000));
       const [produtosRes, posicoesRes, fefoRes] = await Promise.all([
         supabase.from("produtos").select("id, estoque_minimo"),
         supabase.from("estoque_posicao").select("produto_id, quantidade"),

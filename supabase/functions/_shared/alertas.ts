@@ -116,7 +116,7 @@ export function montarAlertas(
           motivo: "ruptura",
         },
       });
-    } else if (minimo > 0 && atual < minimo && regraAtiva(mapa, "estoque_minimo")) {
+    } else if (minimo > 0 && atual <= minimo && regraAtiva(mapa, "estoque_minimo")) {
       alertas.push({
         produto_id: produto.id,
         tenant_id: produto.tenant_id ?? null,

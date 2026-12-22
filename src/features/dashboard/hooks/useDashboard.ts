@@ -151,11 +151,15 @@ export const useDashboard = () => {
               .eq("status", "conferido")
               .gte("data_conferencia", inicioDoDiaISO)
           ),
-          supabase
-            .from("rastreamento_historico")
-            .select("id")
-            .gte("created_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
-            .limit(1),
+          // F191: `.limit(1)` devolvia 1 linha (ou 0), entao "giro medio" era sempre 0 ou
+          // 1/posicoes. O giro e o total de movimentacoes em 30 dias por posicao: COUNT exato
+          // sem trazer linhas (`head: true`).
+          getCount(
+            supabase
+              .from("rastreamento_historico")
+              .select("id", { count: "exact", head: true })
+              .gte("created_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
+          ),
         ]);
 
         const taxaOcupacao =
@@ -237,7 +241,7 @@ export const useDashboard = () => {
 
         const itensParados: ItemParado[] = agregados.itens_parados ?? [];
 
-        const totalMovimentacoes = giroData.data?.length || 0;
+        const totalMovimentacoes = giroData;
         const giroMedio =
           totalPosicoes > 0 ? Number((totalMovimentacoes / totalPosicoes).toFixed(2)) : 0;
 

@@ -44,10 +44,15 @@ export const LoteCard = memo(function LoteCard({
               </p>
             </div>
             <Button
+              type="button"
               aria-label="Ver detalhes"
               variant="ghost"
               size="icon"
               className="h-6 w-6 opacity-0 group-hover:opacity-100"
+              onClick={(e) => {
+                e.stopPropagation();
+                onLoteClick(lote);
+              }}
             >
               <Eye className="h-3 w-3" />
             </Button>

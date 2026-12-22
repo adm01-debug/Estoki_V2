@@ -6,6 +6,10 @@
 >
 > ⚠️ **Esta auditoria está INCOMPLETA.** Leia a seção _Cobertura desta auditoria_ antes de decidir
 > qualquer coisa com base nela. O que está aqui foi verificado; o que não foi está declarado.
+>
+> **Precedência (22/12/2026):** onde houver divergência, valem nesta ordem a seção _Atualização
+> 12/12/2026_ abaixo, depois `docs/estado/` (auditorias mais recentes) e por fim esta cabeça de
+> 16/08/2026. As medições de schema/cron desta cabeça são de agosto e já não descrevem produção.
 
 ---
 

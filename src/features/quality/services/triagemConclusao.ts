@@ -6,7 +6,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 
-/** Lista do Bitrix (SPA 2178) + os 5 que faltavam: rachadura, rasgado/perfurado,
+/** Lista herdada do CRM antigo (substituido pelos sistemas proprios) + os 5 que
  * modelo diferente, ziper e embalagem. Mesma lista do CHECK de `triagem_reprovacoes`. */
 export const MOTIVOS_REPROVACAO = [
   "risco",

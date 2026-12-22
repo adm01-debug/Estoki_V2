@@ -676,6 +676,8 @@ export default function EstoquePage() {
                     positions={posicoesOcupadas}
                     className="min-h-[400px]"
                     onSelect={selecionarPosicao}
+                    selectedIds={selectedIds}
+                    onToggleSelection={toggleSelection}
                   />
                 )}
               </TabsContent>

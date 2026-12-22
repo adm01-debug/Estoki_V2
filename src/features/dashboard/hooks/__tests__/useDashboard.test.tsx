@@ -147,6 +147,18 @@ describe("useDashboard hook", () => {
     ]);
   });
 
+  it("calcula o giro medio pelo COUNT exato de movimentacoes, nao por .limit(1) (F191)", async () => {
+    const { result } = renderHook(() => useDashboard(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    const chamada = vi
+      .mocked(supabase.from)
+      .mock.calls.filter(([tabela]) => tabela === "rastreamento_historico");
+    expect(chamada.length).toBeGreaterThan(0);
+    // O mock devolve count 10 para toda tabela; posicoes totais = 10 -> giro = 1.
+    expect(result.current.kpis?.giroMedio).toBe(1);
+  });
+
   it("nao pagina posicoes_estoque nem estoque_posicao no cliente (F343)", async () => {
     const { result } = renderHook(() => useDashboard(), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));

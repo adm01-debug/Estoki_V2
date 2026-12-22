@@ -147,14 +147,11 @@ export const featureRoutes = (
     </Route>
 
     {/* User */}
-    {/* Sem papel de proposito (etapa 112): /configuracoes, /perfil, /ajuda e /notificacoes sao
-        telas que todo papel precisa; exigir papel aqui tranca o usuario fora do proprio cadastro.
-        /configuracoes e preferencia PESSOAL e nao toca o banco (le e grava so localStorage,
-        Configuracoes.tsx:55 e :71), e e aberta pelo menu do usuario
-        (components/layout/header/UserMenu.tsx:80), que nao filtra papel. */}
+    {/* Sem papel de proposito (etapa 112): /perfil, /ajuda e /notificacoes sao telas que todo
+        papel precisa; exigir papel aqui tranca o usuario fora do proprio cadastro. */}
     {/* E-188: /configuracoes lia e gravava parâmetros do sistema sem guarda de papel —
         qualquer operador logado abria a tela. A RLS já barrava a escrita, mas a leitura
-        de configuração ficava aberta. */}
+        de configuração ficava aberta. Por isso só esta rota exige admin/supervisor abaixo. */}
     <Route
       path="configuracoes"
       element={

@@ -44,6 +44,7 @@ import { useStreaks } from "@/hooks/useStreaks";
 import { useProdutividade } from "@/hooks/useProdutividade";
 import { useRanking } from "@/hooks/useRanking";
 import { useAuth } from "@/contexts/AuthContext";
+import { dataLocalISO } from "@/lib/dataLocal";
 
 interface HistoricoTriagem {
   id: string;
@@ -120,7 +121,7 @@ export default function DashboardTriadorPage() {
 
   const loadTriagensHoje = async () => {
     if (!user?.id) return;
-    const hojeStr = new Date().toISOString().split("T")[0];
+    const hojeStr = dataLocalISO();
     const { count, error } = await supabase
       .from("eventos_triagem")
       .select("*", { count: "exact", head: true })

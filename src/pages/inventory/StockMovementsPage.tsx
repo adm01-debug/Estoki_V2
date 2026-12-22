@@ -80,6 +80,7 @@ export default function StockMovementsPage() {
 
   const { movimentacoes, loading, registrarMovimentacao, refetch } = useMovimentacoes({
     dataInicio,
+    enableRealtime: true,
   });
 
   const filtrosAtuais = useMemo(
