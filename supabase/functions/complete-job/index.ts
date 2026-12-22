@@ -1,6 +1,6 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { exigirSupervisao } from "../_shared/auth.ts";
+import { exigirSupervisao, usuarioDaSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { CompleteJobSchema, validateInput } from "../_shared/schemas.ts";
 import { erroInterno, semValidacao } from "../_shared/envelope.ts";
@@ -20,7 +20,12 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+    // F172: o dono do fechamento era qualquer coisa que o corpo mandasse (ou nada). Agora vem
+    // da sessao verificada: `worker_id` registra quem de fato fechou o job e `created_by` so e
+    // preenchido quando o job nao tem dono. O corpo nao consegue mais falsificar o autor.
+    const ator = await usuarioDaSessao(req);
     const updateData: any = { status, completed_at: new Date().toISOString() };
+    if (ator) updateData.worker_id = ator;
     if (result) updateData.result = result;
     if (jobError) updateData.error = jobError;
     const { data, error } = await supabase
