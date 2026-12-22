@@ -78,7 +78,9 @@ export default function StockMovementsPage() {
     return d;
   }, [periodoFiltro]);
 
-  const { movimentacoes, loading, registrarMovimentacao, refetch } = useMovimentacoes({
+  // F372: o hook ja expunha `error`, mas a tela o descartava — com a API fora do ar ela
+  // mostrava "Nenhum registro encontrado", que o operador lia como historico vazio.
+  const { movimentacoes, loading, error, registrarMovimentacao, refetch } = useMovimentacoes({
     dataInicio,
     enableRealtime: true,
   });
@@ -279,6 +281,20 @@ export default function StockMovementsPage() {
                   {[1, 2, 3, 4, 5].map((i) => (
                     <Skeleton key={i} className="h-20 w-full rounded-2xl" />
                   ))}
+                </div>
+              ) : error ? (
+                <div role="alert" className="py-20 text-center">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-destructive/10">
+                    <History className="h-8 w-8 text-destructive/60" />
+                  </div>
+                  <p className="text-sm font-bold text-destructive">
+                    Nao foi possivel carregar as movimentacoes
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground/60">{error}</p>
+                  <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()}>
+                    <RefreshCw className="mr-2 h-4 w-4" />
+                    Tentar novamente
+                  </Button>
                 </div>
               ) : filteredMovements.length === 0 ? (
                 <div className="py-20 text-center">

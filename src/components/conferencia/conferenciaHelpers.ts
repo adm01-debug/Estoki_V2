@@ -8,4 +8,5 @@ export const statusConfig: Record<StatusRecebimento, { label: string; color: str
   conferido: { label: "Conferido", color: "bg-green-500" },
   divergencia: { label: "Divergência", color: "bg-red-500" },
   cancelado: { label: "Cancelado", color: "bg-destructive" },
+  quarentena: { label: "Quarentena", color: "bg-purple-500" },
 };

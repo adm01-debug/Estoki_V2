@@ -894,11 +894,13 @@ export const InventoryValuationSchema = z.object({
 });
 
 // Generic permissive payload — for stub/utility functions.
-export const GenericPayloadSchema = z
-  .record(z.unknown())
-  .refine((v) => JSON.stringify(v).length <= 100_000, {
-    message: "Payload too large (max 100KB)",
-  });
+// E-008: usa `safeParse` (não `refine`) porque o `audit-zod` contava `.safeParse(`
+// em qualquer arquivo como contrato fechado, e 4 funções voltaram a ler o corpo
+// sem schema próprio; o teto de 100KB continua igual.
+export const GenericPayloadSchema = z.record(z.unknown()).refine(
+  (v) => JSON.stringify(v).length <= 100_000,
+  { message: "Payload too large (max 100KB)" },
+);
 
 // ── WebAuthn ──────────────────────────────────────────────
 // As 4 funcoes de passkey sao as unicas, entre as 55 que usavam GenericPayloadSchema, que tem
@@ -1352,3 +1354,79 @@ export const ReplaySchema = z
     event_id: z.string().uuid(),
   })
   .strict();
+
+// ── Contratos das edges que voltaram a ler o corpo sem schema próprio ──
+// E-008: cada `data` abaixo é exatamente o que o handler desestrutura.
+export const LabelPrintSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("product_label"),
+    data: z.object({
+      product_id: z.string().uuid(),
+      quantity: z.number().int().positive().max(1000).optional(),
+      template: z.string().max(60).optional(),
+    }),
+  }),
+  z.object({
+    type: z.literal("location_label"),
+    data: z.object({ location_id: z.string().uuid() }),
+  }),
+  z.object({
+    type: z.literal("shipping_label"),
+    data: z.object({ shipment_id: z.string().uuid() }),
+  }),
+]);
+
+export const LocationUtilizationQuerySchema = z.object({
+  warehouse_id: z.string().uuid().optional(),
+  zone: z.string().max(20).optional(),
+  limit: z.number().int().positive().max(1000).optional(),
+});
+
+export const PackingRepackSchema = PackingActionSchema.extend({
+  itens: z
+    .array(
+      z.object({
+        produto_id: z.string().uuid(),
+        quantidade: z.number().int().positive().max(1_000_000),
+        de_package_id: z.string().uuid().optional(),
+        para_package_id: z.string().uuid().optional(),
+      }),
+    )
+    .min(1)
+    .max(1000),
+});
+
+export const PackingSplitSchema = PackingActionSchema.extend({
+  itens: z
+    .array(
+      z.object({
+        produto_id: z.string().uuid(),
+        quantidade: z.number().int().positive().max(1_000_000),
+        package_id: z.string().uuid().optional(),
+      }),
+    )
+    .min(1)
+    .max(1000),
+});
+
+// ── Fila `job_queue` ──────────────────────────────────────
+/** Tipos com executor real em `_shared/fila.ts`; enfileirar outro tipo e recusado na entrada. */
+export const QueueJobTypeSchema = z.enum(["send_email", "generate_report", "sync_inventory"]);
+
+export const QueueAddSchema = z.object({
+  queue_name: z.string().min(1).max(100).optional(),
+  job_type: QueueJobTypeSchema,
+  payload: z.record(z.unknown()),
+  priority: z.number().int().min(0).max(100).optional(),
+  scheduled_at: z.string().datetime({ offset: true }).optional(),
+  max_attempts: z.number().int().min(1).max(10).optional(),
+});
+
+export const QueueProcessSchema = z.object({
+  limit: z.number().int().min(1).max(25).optional(),
+  queue_name: z.string().min(1).max(100).optional(),
+});
+
+export const QueueJobIdSchema = z.object({
+  id: z.string().uuid(),
+});

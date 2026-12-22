@@ -8,7 +8,8 @@ export type StatusRecebimento =
   | "em_conferencia"
   | "conferido"
   | "divergencia"
-  | "cancelado";
+  | "cancelado"
+  | "quarentena";
 
 export type TipoEmbalagem = "original" | "plastica" | "generica";
 

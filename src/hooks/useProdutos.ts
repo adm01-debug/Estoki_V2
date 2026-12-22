@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useAuditLog } from "./useAuditLog";
 import { productService } from "@/services/productService";
 import type { ProdutoUpdate } from "@/types/product";
+import type { Json } from "@/integrations/supabase/types";
 
 export interface UseProdutosOptions {
   enableRealtime?: boolean;
@@ -73,10 +74,8 @@ export const useProdutos = (options?: UseProdutosOptions) => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["produtos"] });
       toast.success("Produto cadastrado com sucesso!");
-      log.custom("create", "produtos", {
-        detalhes: `Produto ${data.nome} (${data.sku}) cadastrado`,
-        id: data.id,
-      });
+      // F289: a trilha de cadastro precisa do entity_id; `id` dentro de `detalhes` nao preenchia.
+      log.create("produtos", data.id, data.nome, { sku: data.sku } as Json);
     },
     onError: (err: Error) => {
       toast.error(err.message || "Erro ao salvar produto");
@@ -90,10 +89,7 @@ export const useProdutos = (options?: UseProdutosOptions) => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["produtos"] });
       toast.success("Produto atualizado!");
-      log.custom("update", "produtos", {
-        detalhes: `Produto ${data.nome} atualizado`,
-        id: data.id,
-      });
+      log.update("produtos", data.id, undefined, { nome: data.nome } as Json);
     },
     onError: (err: Error) => {
       toast.error(err.message || "Erro ao atualizar produto");
@@ -106,7 +102,7 @@ export const useProdutos = (options?: UseProdutosOptions) => {
       queryClient.invalidateQueries({ queryKey: ["produtos"] });
       toast.success(`${data.length} produtos importados com sucesso!`);
       log.custom("bulk_create", "produtos", {
-        detalhes: `${data.length} produtos importados via CSV`,
+        detalhes: `${data.length} produtos importados via CSV (${data.map((d) => d.id).join(",")})`,
       });
     },
     onError: (err: any) => {

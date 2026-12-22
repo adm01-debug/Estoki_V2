@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { exportRowsToCSV, exportToCSV, objectsToCSV, rowsToCSV } from "@/lib/export";
+import { csvCell, exportRowsToCSV, exportToCSV, objectsToCSV, rowsToCSV } from "@/lib/export";
 
 describe("rowsToCSV", () => {
   it("escapa aspas duplas dobrando o caractere dentro das aspas", () => {
@@ -22,6 +22,13 @@ describe("rowsToCSV", () => {
   it("mantem valores numericos e vazios sem aspas", () => {
     const csv = rowsToCSV(["Min", "Max"], [[0, null]]);
     expect(csv).toBe("Min,Max\n0,");
+  });
+
+  it("csvCell exportado neutraliza formulas em texto do cliente (F295)", () => {
+    expect(csvCell('=HYPERLINK("http://x")')).toBe('"\'=HYPERLINK(""http://x"")"');
+    expect(csvCell("+55 11 99999-0000")).toBe("'+55 11 99999-0000");
+    expect(csvCell("-10")).toBe("'-10");
+    expect(csvCell(-10)).toBe("-10");
   });
 
   it("mantem numero negativo somavel: a guarda anti-formula nao prefixa numero", () => {

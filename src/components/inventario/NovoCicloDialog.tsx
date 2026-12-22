@@ -24,6 +24,7 @@ import { toast } from "@/hooks/use-toast";
 import { TipoCiclo } from "@/hooks/useInventarioCiclico";
 import { Calendar as CalendarIcon, Loader2 } from "lucide-react";
 import { format } from "date-fns";
+import { dataAgendadaLocal } from "./dataAgendada";
 import { ptBR } from "date-fns/locale";
 
 const tipoLabels: Record<TipoCiclo, string> = {
@@ -69,7 +70,9 @@ export function NovoCicloDialog({ open, onOpenChange, criarCiclo }: NovoCicloDia
       descricao: newCiclo.descricao || undefined,
       tipo: newCiclo.tipo,
       zona_alvo: newCiclo.zona_alvo || undefined,
-      data_agendada: newCiclo.data_agendada.toISOString(),
+      // F281: `toISOString()` converte para UTC e, no fim do dia em Brasilia (UTC-3), a data
+      // gravada caia no dia seguinte. Meia-noite LOCAL preserva o dia escolhido no calendario.
+      data_agendada: dataAgendadaLocal(newCiclo.data_agendada),
     });
     setSubmitting(false);
     if (ciclo) {

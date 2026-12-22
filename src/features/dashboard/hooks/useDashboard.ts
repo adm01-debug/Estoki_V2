@@ -109,61 +109,75 @@ export const useDashboard = () => {
         const inicioDoDiaISO = inicioDoDia.toISOString();
         const hoje = formatDataLocal(inicioDoDia);
 
-        const [
-          totalPosicoes,
-          posicoesOcupadas,
-          triagensHoje,
-          triagensPendentes,
-          entradasHoje,
-          saidasHoje,
-          giroData,
-        ] = await Promise.all([
-          getCount(supabase.from("posicoes_estoque").select("id", { count: "exact", head: true })),
-          getCount(
-            supabase
-              .from("posicoes_estoque")
-              .select("id", { count: "exact", head: true })
-              .eq("status", "ocupado")
-          ),
-          getCount(
-            supabase
-              .from("eventos_triagem")
-              .select("id", { count: "exact", head: true })
-              .gte("created_at", inicioDoDiaISO)
-          ),
-          getCount(
-            supabase
-              .from("eventos_triagem")
-              .select("id", { count: "exact", head: true })
-              .is("resultado", null)
-          ),
-          getCount(
-            supabase
-              .from("lotes")
-              .select("id", { count: "exact", head: true })
-              .eq("status", "recebido")
-              .gte("data_recebimento", hoje)
-          ),
-          getCount(
-            supabase
-              .from("lotes")
-              .select("id", { count: "exact", head: true })
-              .eq("status", "conferido")
-              .gte("data_conferencia", inicioDoDiaISO)
-          ),
-          // F191: `.limit(1)` devolvia 1 linha (ou 0), entao "giro medio" era sempre 0 ou
-          // 1/posicoes. O giro e o total de movimentacoes em 30 dias por posicao: COUNT exato
-          // sem trazer linhas (`head: true`).
-          getCount(
-            supabase
-              .from("rastreamento_historico")
-              .select("id", { count: "exact", head: true })
-              .gte("created_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
-          ),
-        ]);
+        const [totalPosicoes, posicoesOcupadas, triagensHoje, triagensPendentes, giroData] =
+          await Promise.all([
+            getCount(
+              supabase.from("posicoes_estoque").select("id", { count: "exact", head: true })
+            ),
+            getCount(
+              supabase
+                .from("posicoes_estoque")
+                .select("id", { count: "exact", head: true })
+                .eq("status", "ocupado")
+            ),
+            getCount(
+              supabase
+                .from("eventos_triagem")
+                .select("id", { count: "exact", head: true })
+                .gte("created_at", inicioDoDiaISO)
+            ),
+            getCount(
+              supabase
+                .from("eventos_triagem")
+                .select("id", { count: "exact", head: true })
+                .is("resultado", null)
+            ),
+            getCount(
+              supabase
+                .from("lotes")
+                .select("id", { count: "exact", head: true })
+                .eq("status", "recebido")
+                .gte("data_recebimento", hoje)
+            ),
+            getCount(
+              supabase
+                .from("lotes")
+                .select("id", { count: "exact", head: true })
+                .eq("status", "conferido")
+                .gte("data_conferencia", inicioDoDiaISO)
+            ),
+            // F191: `.limit(1)` devolvia 1 linha (ou 0), entao "giro medio" era sempre 0 ou
+            // 1/posicoes. O giro e o total de movimentacoes em 30 dias por posicao: COUNT exato
+            // sem trazer linhas (`head: true`).
+            getCount(
+              supabase
+                .from("rastreamento_historico")
+                .select("id", { count: "exact", head: true })
+                .gte("created_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
+            ),
+          ]);
 
         const taxaOcupacao =
           totalPosicoes > 0 ? Math.round((posicoesOcupadas / totalPosicoes) * 100) : 0;
+
+        // F193: `entradasHoje`/`saidasHoje` vinham do indice do destructuring de uma consulta que
+        // nao existia (sempre `undefined`). A entrada/saida do dia sai dos eventos de
+        // rastreamento, os mesmos que alimentam o grafico de 7 dias (F194).
+        const { data: eventosHojeBrutos } = await supabase
+          .from("rastreamento_historico")
+          .select("tipo_evento, quantidade")
+          .gte("data_evento", inicioDoDiaISO)
+          .in("tipo_evento", [...TIPOS_ENTRADA, ...TIPOS_SAIDA]);
+        const eventosHoje = (eventosHojeBrutos ?? []) as Array<{
+          tipo_evento: string;
+          quantidade: number | null;
+        }>;
+        const entradasHojeCalc = eventosHoje
+          .filter((e) => (TIPOS_ENTRADA as readonly string[]).includes(e.tipo_evento))
+          .reduce((acc, e) => acc + (e.quantidade ?? 0), 0);
+        const saidasHojeCalc = eventosHoje
+          .filter((e) => (TIPOS_SAIDA as readonly string[]).includes(e.tipo_evento))
+          .reduce((acc, e) => acc + (e.quantidade ?? 0), 0);
 
         // F343: os graficos e o estoque parado vinham de paginas de dados (`.limit(2000)` sem
         // ORDER BY e `.limit(50)`), entao divergiam do KPI por COUNT e "Itens Parados" saturava
@@ -253,8 +267,8 @@ export const useDashboard = () => {
           itensParados30dias: Number(agregados.itens_parados_total ?? 0),
           valorParado: Number(agregados.valor_parado_total ?? 0),
           giroMedio,
-          entradasHoje,
-          saidasHoje,
+          entradasHoje: entradasHojeCalc,
+          saidasHoje: saidasHojeCalc,
           triagensHoje,
           triagensPendentes,
         };

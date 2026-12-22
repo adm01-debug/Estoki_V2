@@ -2,25 +2,17 @@
 
 - Total de functions: **219**
 - Com leitura de corpo (req.json/text ou corpoValidado/parseBody/parseMultipart): **190**
-- Com Zod: **140**
-- **Schema genérico (GenericPayloadSchema — não valida campo): 50**
+- Com Zod: **148**
+- **Schema genérico (GenericPayloadSchema — não valida campo): 42**
 - **Faltando Zod: 0**
 
 ## Functions com GenericPayloadSchema (contrato vazio)
 
-- `label-print`
-- `location-utilization`
-- `packing-repack`
-- `packing-split`
 - `picking-batch`
 - `picking-split`
-- `process-queue`
 - `process-sales-order`
 - `push-notification`
 - `quality-inspection`
-- `queue-add`
-- `queue-job`
-- `queue-process`
 - `queue-retry`
 - `rate-limit`
 - `rate-limiter`
@@ -38,5 +30,13 @@
 - `scheduler-daily-tasks`
 - `scheduler-reports`
 - `scheduler-sync`
+- `search-locations`
+- `search-orders`
+- `search-products`
+- `send-push`
+- `send-sms`
+- `send-whatsapp`
+- `shipping-cancel`
+- `shipping-label`
 
-_...e mais 20._
+_...e mais 12._
