@@ -1,33 +1,18 @@
 # Zod Coverage — Edge Functions
 
-- Total de functions: **246**
-- Com leitura de corpo (req.json/text ou corpoValidado/parseBody/parseMultipart): **209**
-- Com Zod: **144**
-- **Schema genérico (GenericPayloadSchema — não valida campo): 65**
+- Total de functions: **219**
+- Com leitura de corpo (req.json/text ou corpoValidado/parseBody/parseMultipart): **190**
+- Com Zod: **148**
+- **Schema genérico (GenericPayloadSchema — não valida campo): 42**
 - **Faltando Zod: 0**
 
 ## Functions com GenericPayloadSchema (contrato vazio)
 
-- `cte-import`
-- `data-migration`
-- `download-file`
-- `expiration-check`
-- `external-db-bridge`
-- `label-print`
-- `location-utilization`
-- `packing-repack`
-- `packing-split`
 - `picking-batch`
-- `picking-cancel`
-- `picking-skip`
 - `picking-split`
-- `process-queue`
 - `process-sales-order`
 - `push-notification`
 - `quality-inspection`
-- `queue-add`
-- `queue-job`
-- `queue-process`
 - `queue-retry`
 - `rate-limit`
 - `rate-limiter`
@@ -35,8 +20,23 @@
 - `receiving-cancel`
 - `receiving-confirm`
 - `receiving-create`
-- `receiving-inspect`
 - `receiving-reject`
 - `register-serial`
+- `release-stock`
+- `reserve-stock`
+- `scan-barcode`
+- `schedule-task`
+- `scheduler-cleanup`
+- `scheduler-daily-tasks`
+- `scheduler-reports`
+- `scheduler-sync`
+- `search-locations`
+- `search-orders`
+- `search-products`
+- `send-push`
+- `send-sms`
+- `send-whatsapp`
+- `shipping-cancel`
+- `shipping-label`
 
-_...e mais 35._
+_...e mais 12._
