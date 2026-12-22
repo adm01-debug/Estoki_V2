@@ -776,8 +776,6 @@ export const ImportProductsSchema = z.object({
 
 export const IntegrationActionSchema = z.object({
   action: z.string().min(1).max(100),
-  credentials: z.record(z.unknown()).optional(),
-  data: z.record(z.unknown()).optional(),
   // F329: `credentials` era `z.record(z.unknown())` e quem lia `__v.data` nao conseguia acessar
   // `access_token`/`user_id` — o codigo voltava para o `__raw` (nao validado) so para compilar.
   // Com os campos declarados, o payload tipado serve e o Zod vale de fato.
