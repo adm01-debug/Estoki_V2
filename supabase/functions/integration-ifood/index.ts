@@ -1,4 +1,5 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
@@ -27,9 +28,12 @@ Deno.serve(async (req) => {
     );
 
     const __raw = await req.json();
-    const __v = validateInput(IntegrationActionSchema, __raw);
+    const __v = validateInput<z.infer<typeof IntegrationActionSchema>>(
+      IntegrationActionSchema,
+      __raw,
+    );
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
-    const { action, credentials, data } = __raw;
+const { action, credentials, data } = __v.data;
 
     if (!action || !credentials?.access_token) {
       throw new Error("action e credentials são obrigatórios");

@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
 
     const user = sessao.user;
 
-    const { deviceName } = __raw;
+    const { deviceName } = __v.data;
 
     const { data: existingCredentials } = await supabase
       .from("passkey_credentials")
