@@ -19,8 +19,8 @@ export const produtoSchema = z
     estoque_maximo: quantidadeInteira("Estoque maximo").default(0),
     ponto_pedido: quantidadeInteira("Ponto de pedido").default(0),
     peso_unitario: z.number().min(0).default(0),
-  fornecedor_principal: z.string().max(200).optional().nullable(),
-  barcode: z.string().max(50).optional().nullable(),
+    fornecedor_principal: z.string().max(200).optional().nullable(),
+    barcode: z.string().max(50).optional().nullable(),
   })
   .refine((d) => !d.estoque_maximo || !d.estoque_minimo || d.estoque_maximo >= d.estoque_minimo, {
     message: "Estoque maximo nao pode ser menor que o minimo",
