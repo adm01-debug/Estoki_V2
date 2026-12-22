@@ -48,6 +48,11 @@ const caminhoMigration = (arquivo) => {
   return existsSync(direto) ? direto : join(HISTORY_DIR, arquivo);
 };
 const RE_V_TABELAS = /v_tabelas\s+text\[\]\s*:=\s*ARRAY\[([\s\S]*?)\]\s*;/i;
+// Tabelas que nasceram DEPOIS da Fase 2 isolam na propria migration de criacao (coluna
+// `tenant_id` + `CREATE POLICY tenant_isolation ... AS RESTRICTIVE`). A Fase 2 nunca mais
+// vai rodar, entao exigi-las em `v_tabelas` era falso positivo em todas as PRs.
+const RE_POLICY_RESTRICTIVE =
+  /CREATE POLICY[^;]*tenant_isolation[^;]*AS RESTRICTIVE[\s\S]{0,400}?effective_tenant_id/i;
 
 /**
  * Tabela com RLS que NÃO está em `v_tabelas` e não é exceção declarada aqui reprova.
@@ -252,6 +257,23 @@ if (fase2Existe && !vTabelas.size) {
   );
   process.exit(1);
 }
+// A tabela conta como isolada tambem quando alguma migration de `supabase/migrations`
+// (nao `_history`) cria a policy RESTRICTIVE de tenant para ela.
+const tabelasComPolicyRestrictive = (() => {
+  const set = new Set();
+  if (!existsSync(MIGRATIONS_DIR)) return set;
+  for (const arquivo of readdirSync(MIGRATIONS_DIR)) {
+    if (!arquivo.endsWith(".sql")) continue;
+    const sql = readFileSync(join(MIGRATIONS_DIR, arquivo), "utf8");
+    if (!RE_POLICY_RESTRICTIVE.test(sql)) continue;
+    for (const m of sql.matchAll(
+      /CREATE POLICY[\s\S]*?\bON\s+(?:public\.)?"?([a-z0-9_]+)"?[\s\S]*?AS RESTRICTIVE/gis
+    )) {
+      set.add(m[1].toLowerCase());
+    }
+  }
+  return set;
+})();
 const gateTenantAtivo = fase2Existe && vTabelas.size > 0;
 if (!gateTenantAtivo) {
   console.log(
@@ -259,7 +281,13 @@ if (!gateTenantAtivo) {
   );
 }
 const semIsolamento = gateTenantAtivo
-  ? active.filter((t) => rlsEnabled.has(t) && !vTabelas.has(t) && !(t in ISOLAMENTO_EXCECOES))
+  ? active.filter(
+      (t) =>
+        rlsEnabled.has(t) &&
+        !vTabelas.has(t) &&
+        !tabelasComPolicyRestrictive.has(t) &&
+        !(t in ISOLAMENTO_EXCECOES)
+    )
   : [];
 const pendentes = Object.entries(ISOLAMENTO_EXCECOES)
   .filter(([t, motivo]) => motivo.startsWith("PENDENTE") && active.includes(t))
