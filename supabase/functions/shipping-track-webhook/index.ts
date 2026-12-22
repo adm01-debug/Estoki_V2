@@ -17,6 +17,7 @@ import {
 import {
   assinaturaRecusada,
   exigirSegredo,
+  registrarEventoOuDuplicado,
   SegredoAusente,
   semSegredoConfigurado,
   verificarHmacSha256,
@@ -35,6 +36,8 @@ export const ShippingTrackWebhookSchema = z.object({
   status: z.string().min(1).max(120),
   carrier: z.string().max(60).optional(),
   occurred_at: z.string().datetime({ offset: true }).optional(),
+  /** Identificador do evento no emissor: permite deduplicar retries da transportadora. */
+  event_id: z.string().max(120).optional(),
   description: z.string().max(500).optional(),
   location: z.string().max(200).optional(),
   events: z.array(z.record(z.unknown())).max(200).optional(),
@@ -89,6 +92,21 @@ Deno.serve(withLogging("shipping-track-webhook", async (req: Request, log: Logge
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+
+    // Transportadora reenvia o mesmo evento quando nao recebe 2xx no prazo: o indice unico de
+    // `webhook_events` decide a repeticao, em vez de duplicar o historico do embarque.
+    const registro = await registrarEventoOuDuplicado(supabase, {
+      source: v.data.carrier ? `shipping:${v.data.carrier}` : "shipping-track-webhook",
+      externalId: v.data.event_id ?? null,
+      eventType: v.data.status,
+      payload: raw,
+    });
+    if (registro.duplicado) {
+      return new Response(
+        JSON.stringify({ success: true, duplicado: true, tracking_number: v.data.tracking_number }),
+        { headers },
+      );
+    }
 
     // O codigo de rastreio identifica o embarque, mas pode repetir entre transportadoras: mais de
     // uma linha e ambiguidade e a gravacao e recusada em vez de escrever no embarque errado.
