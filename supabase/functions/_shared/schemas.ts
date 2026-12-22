@@ -776,40 +776,8 @@ export const ImportProductsSchema = z.object({
 
 export const IntegrationActionSchema = z.object({
   action: z.string().min(1).max(100),
-  // F329: `credentials` era `z.record(z.unknown())` e quem lia `__v.data` nao conseguia acessar
-  // `access_token`/`user_id` — o codigo voltava para o `__raw` (nao validado) so para compilar.
-  // Com os campos declarados, o payload tipado serve e o Zod vale de fato.
-  credentials: z
-    .object({
-      access_token: z.string().min(1).max(4000).optional(),
-      // Rappi autentica por api_key, nao por bearer.
-      api_key: z.string().max(4000).optional(),
-      refresh_token: z.string().max(4000).optional(),
-      user_id: z.string().max(100).optional(),
-      seller_id: z.string().max(100).optional(),
-      client_id: z.string().max(200).optional(),
-      client_secret: z.string().max(200).optional(),
-      merchant_id: z.string().max(100).optional(),
-    })
-    .passthrough()
-    .optional(),
-  data: z
-    .object({
-      // SAP/TOTVS estoque
-      item_code: z.string().max(100).optional(),
-      warehouse: z.string().max(50).optional(),
-      quantity: z.number().optional(),
-      // pedidos
-      order_id: z.string().max(200).optional(),
-      card_code: z.string().max(100).optional(),
-      lines: z.array(z.record(z.unknown())).max(500).optional(),
-      sku: z.string().max(200).optional(),
-      // integration-amazon consulta vários SKUs de uma vez.
-      skus: z.array(z.string().min(1).max(200)).max(500).optional(),
-      limit: z.number().int().positive().max(500).optional(),
-    })
-    .passthrough()
-    .optional(),
+  credentials: z.record(z.unknown()).optional(),
+  data: z.record(z.unknown()).optional(),
   marketplace_id: z.string().max(100).optional(),
   // Sem este campo declarado, z.object DESCARTA `config` e `__v.data.config` fica undefined —
   // integration-sap/integration-totvs leem a base_url daqui.
@@ -824,36 +792,6 @@ export const IntegrationActionSchema = z.object({
     })
     .optional(),
 });
-
-/**
- * F689: `label-print` e `shipping-label` validavam com `GenericPayloadSchema` — que so confere
- * "objeto de ate 100KB" — e depois liam `type`/`data`/`order_id` do corpo. Sem estes contratos, um
- * `data` ausente virava `TypeError` (500) em vez de 400.
- */
-const LabelDataSchema = z
-  .object({
-    product_id: z.string().max(100).optional(),
-    location_id: z.string().max(100).optional(),
-    shipment_id: z.string().max(100).optional(),
-    quantity: z.number().int().positive().max(1000).optional(),
-    template: z.string().max(100).optional(),
-  })
-  .passthrough();
-
-export const LabelPrintSchema = z
-  .object({
-    type: z.enum(["product_label", "location_label", "shipping_label"]),
-    data: LabelDataSchema,
-  })
-  .passthrough();
-
-export const ShippingLabelSchema = z
-  .object({
-    order_id: z.string().min(1).max(100),
-    carrier_id: z.string().min(1).max(100),
-    service_type: z.string().max(100).optional(),
-  })
-  .passthrough();
 
 export const IntegrationCorreiosSchema = z.object({
   action: z.enum(["cep", "frete", "rastreio", "prazo", "prepostagem"]),
@@ -1417,11 +1355,59 @@ export const ReplaySchema = z
   })
   .strict();
 
+// ── Contratos das edges que voltaram a ler o corpo sem schema próprio ──
+// E-008: cada `data` abaixo é exatamente o que o handler desestrutura.
+export const LabelPrintSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("product_label"),
+    data: z.object({
+      product_id: z.string().uuid(),
+      quantity: z.number().int().positive().max(1000).optional(),
+      template: z.string().max(60).optional(),
+    }),
+  }),
+  z.object({
+    type: z.literal("location_label"),
+    data: z.object({ location_id: z.string().uuid() }),
+  }),
+  z.object({
+    type: z.literal("shipping_label"),
+    data: z.object({ shipment_id: z.string().uuid() }),
+  }),
+]);
+
 export const LocationUtilizationQuerySchema = z.object({
   zona: z.string().max(60).optional(),
   somente_ociosas: z.boolean().optional(),
   dias_ociosa: z.number().int().min(1).max(3650).optional(),
   limite: z.number().int().min(1).max(2000).optional(),
+});
+
+export const PackingRepackSchema = PackingActionSchema.extend({
+  itens: z
+    .array(
+      z.object({
+        produto_id: z.string().uuid(),
+        quantidade: z.number().int().positive().max(1_000_000),
+        de_package_id: z.string().uuid().optional(),
+        para_package_id: z.string().uuid().optional(),
+      }),
+    )
+    .min(1)
+    .max(1000),
+});
+
+export const PackingSplitSchema = PackingActionSchema.extend({
+  itens: z
+    .array(
+      z.object({
+        produto_id: z.string().uuid(),
+        quantidade: z.number().int().positive().max(1_000_000),
+        package_id: z.string().uuid().optional(),
+      }),
+    )
+    .min(1)
+    .max(1000),
 });
 
 // ── Recebimento: abrir carga e confirmar conferencia ──────
