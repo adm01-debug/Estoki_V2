@@ -176,7 +176,7 @@ const { action, credentials, data, marketplace_id = "ATVPDKIKX0DER" } = __v.data
       case "list_catalog_items":
         const catalogResp = await fetchExterno(
           `${AMAZON_SP_API_BASE}/catalog/2022-04-01/items?marketplaceIds=${marketplace_id}&identifiersType=SKU&identifiers=${
-            data?.skus?.join(",")
+            ((data?.skus as string[] | undefined) ?? []).join(",")
           }`,
           { servico: "amazon", timeoutMs: 20000, falharEmErroHttp: false, headers },
         );
