@@ -175,7 +175,10 @@ export default function IntegrationsPage() {
     } catch (err) {
       toast({
         title: t("integracoesCredenciais.naoSalvar"),
-        description: mensagemDeErro(err, t("integracoesCredenciais.salvarIntegracao", { nome: def.name })),
+        description: mensagemDeErro(
+          err,
+          t("integracoesCredenciais.salvarIntegracao", { nome: def.name })
+        ),
         variant: "destructive",
       });
     } finally {
@@ -198,7 +201,10 @@ export default function IntegrationsPage() {
     } catch (err) {
       toast({
         title: t("integracoesCredenciais.naoRemover"),
-        description: mensagemDeErro(err, t("integracoesCredenciais.removerIntegracao", { nome: def.name })),
+        description: mensagemDeErro(
+          err,
+          t("integracoesCredenciais.removerIntegracao", { nome: def.name })
+        ),
         variant: "destructive",
       });
     } finally {
@@ -223,7 +229,10 @@ export default function IntegrationsPage() {
             ...r,
             [def.kind]: { ok: true, detail: "Conexão OK — credencial salva funcionou." },
           }));
-          toast({ title: def.name, description: t("integracoesCredenciais.credencialFuncionando") });
+          toast({
+            title: def.name,
+            description: t("integracoesCredenciais.credencialFuncionando"),
+          });
         } else {
           setResults((r) => ({
             ...r,
@@ -305,12 +314,14 @@ export default function IntegrationsPage() {
         <h1 className="text-2xl font-bold">Integrações</h1>
         <p className="text-muted-foreground">
           Conecte o Estoki a ERPs (SAP / TOTVS) e marketplaces (Amazon, Mercado Livre, iFood,
-          Rappi). Preencha os dados da API e clique em <strong>{t("integracoesCredenciais.testarConexao")}</strong>.
+          Rappi). Preencha os dados da API e clique em{" "}
+          <strong>{t("integracoesCredenciais.testarConexao")}</strong>.
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
-          <strong>{t("integracoesCredenciais.salvarConfiguracao")}</strong> grava a URL e o token no servidor, cifrados; o token
-          nunca volta para esta tela (aparecem só os 4 últimos caracteres). Depois de salvo,{" "}
-          <strong>{t("integracoesCredenciais.testarConexao")}</strong> usa a credencial gravada sem você redigitar nada.
+          <strong>{t("integracoesCredenciais.salvarConfiguracao")}</strong> grava a URL e o token no
+          servidor, cifrados; o token nunca volta para esta tela (aparecem só os 4 últimos
+          caracteres). Depois de salvo, <strong>{t("integracoesCredenciais.testarConexao")}</strong>{" "}
+          usa a credencial gravada sem você redigitar nada.
         </p>
         {erroCarga && (
           <p role="alert" className="mt-2 text-sm text-destructive">

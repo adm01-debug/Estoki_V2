@@ -1,18 +1,17 @@
 # RLS Audit
 
-- Tabelas ativas em `public`: **95**
+- Tabelas ativas em `public`: **107**
 - Sem RLS habilitado: **0**
 - Sem policy: **0**
-- Com RLS e sem isolamento por tenant: **0** (76 em `v_tabelas`, 31 exceções declaradas)
-- Policies sem cláusula `TO`: **128** (baseline 150)
-- Policies de escrita sem `WITH CHECK`: **80** (baseline 88)
+- Com RLS e sem isolamento por tenant: **0** (76 em `v_tabelas`, 41 exceções declaradas)
+- Policies sem cláusula `TO`: **69** (baseline 69)
+- Policies de escrita sem `WITH CHECK`: **17** (baseline 17)
 
 ## ⚠️ Dívida declarada: sem isolamento por tenant, não reprova
 
-- `public.audit_logs` — PENDENTE — tabela legada duplicada de audit_log (20240115000002); decidir se sai
-- `public.recebimentos` — PENDENTE — Fase 3 (20251220114459)
-- `public.triagens` — PENDENTE — Fase 3 (20251220114813)
 - `public.produtos_sync_estado` — PENDENTE — estado de sync do catálogo, 1 linha por integração (20261126130000)
 - `public.system_settings` — PENDENTE — configuração global, decidir se é por tenant (20261123080000)
+- `public.convites_usuario` — PENDENTE — convite de acesso ao tenant, sem `tenant_id` na tabela; isolar exige coluna + policy nova
+- `public.feature_flags` — PENDENTE — flag global de plataforma, mesmo caso de system_settings
 
 ✅ Todas as tabelas públicas têm RLS habilitado e ao menos uma policy; sem regressão de `TO` nem de `WITH CHECK`.
