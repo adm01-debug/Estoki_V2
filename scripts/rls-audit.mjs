@@ -7,7 +7,9 @@
  *    como exceção aqui (etapa 109);
  *  - a contagem de `CREATE POLICY` sem cláusula `TO` subir acima do baseline (etapa 261);
  *  - a contagem de policy de escrita (`FOR UPDATE`/`FOR ALL`, ou sem cláusula `FOR`, que no
- *    Postgres é `FOR ALL`) sem `WITH CHECK` subir (etapa 265).
+ *    Postgres é `FOR ALL`) sem `WITH CHECK` subir (etapa 265);
+ *  - alguma function `SECURITY DEFINER` (que roda como dono e portanto fura RLS) sem
+ *    `SET search_path` (F475).
  *
  * Escopo: as duas primeiras regras olham só tabela de `public`; as duas de policy contam
  * `CREATE POLICY` de qualquer schema (19 dos 528 corpos analisados hoje não escrevem o schema).
@@ -173,8 +175,17 @@ const semComentarios = (sql) =>
 const semLiterais = (sql) =>
   sql.replace(/'[^']*'|"[^"]*"/g, (m) => m[0] + m.slice(1, -1).replace(/[^\n]/g, " ") + m[0]);
 
+// F475: `SECURITY DEFINER` roda com os privilegios do dono da funcao, entao a RLS da tabela
+// nao vale e o `search_path` herdado do chamador deixa sequestrar o nome das tabelas. Toda
+// definer precisa fixar o `search_path`.
+const RE_DEFINER =
+  /create\s+(?:or\s+replace\s+)?function\s+(?:if\s+not\s+exists\s+)?(?:[a-z0-9_]+\s*\.\s*)?([a-z0-9_]+)\s*\([\s\S]*?\bas\s+\$([a-z_]*)\$([\s\S]*?)\$\2\$/gi;
+const RE_SET_SEARCH_PATH = /set\s+search_path/i;
+const RE_SECURITY_DEFINER = /security\s+definer/i;
+
 const semTo = [];
 const semWithCheck = [];
+const definerSemSearchPath = [];
 
 for (const file of files) {
   const sql = readFileSync(join(MIGRATIONS_DIR, file), "utf8");
@@ -185,6 +196,15 @@ for (const file of files) {
 
   const limpo = semComentarios(sql);
   const mascarado = semLiterais(limpo);
+  for (const m of mascarado.matchAll(RE_DEFINER)) {
+    // Cabecalho = da assinatura ate o `AS $$`; o corpo entre os `$$` nao conta para a decisao.
+    const cabecalho = m[0].slice(0, m[0].search(/\bas\s+\$[a-z_]*\$/i));
+    if (!RE_SECURITY_DEFINER.test(cabecalho)) continue;
+    if (RE_SET_SEARCH_PATH.test(cabecalho)) continue;
+    const linha = mascarado.slice(0, m.index).split("\n").length;
+    definerSemSearchPath.push({ file, linha, nome: m[1].toLowerCase() });
+  }
+
   for (const m of mascarado.matchAll(RE_POLICY_BODY)) {
     const corpo = m[0];
     const linha = mascarado.slice(0, m.index).split("\n").length;
