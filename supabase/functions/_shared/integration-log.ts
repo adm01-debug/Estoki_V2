@@ -108,3 +108,46 @@ export async function registrarRodadaCron(
     // intencional: log best-effort
   }
 }
+
+/**
+ * Grava o desfecho de uma ACAO de integracao em `integration_logs` — sucesso **e** erro (F675).
+ *
+ * Antes, cada uma das 6 integracoes fazia o insert no fim do caminho feliz: quando o Mercado Livre
+ * recusava o token ou o SAP caia, nao sobrava linha nenhuma e o diagnostico dependia dos logs do
+ * Supabase (que expiram). `status` existia na tabela e nunca era preenchido.
+ *
+ * Best-effort por contrato: log nunca pode derrubar a integracao.
+ */
+export async function registrarAcaoIntegracao(
+  supabase: unknown,
+  entrada: {
+    integracao: string;
+    acao: string;
+    ok: boolean;
+    upstreamStatus?: number | null;
+    /** Corpo ja passado por `resumir()` (nunca o cru: carrega PII do comprador). */
+    resumo?: unknown;
+    erro?: string;
+  },
+): Promise<void> {
+  const client = supabase as {
+    from: (tabela: string) => { insert: (valor: Record<string, unknown>) => Promise<unknown> };
+  };
+  const response: Record<string, unknown> = { ok: entrada.ok };
+  if (entrada.resumo !== undefined) response.data = entrada.resumo;
+  if (entrada.upstreamStatus != null) response.upstream_status = entrada.upstreamStatus;
+  if (entrada.erro) response.error = entrada.erro.slice(0, 500);
+
+  try {
+    await client.from("integration_logs").insert({
+      // Sem o corpo cru: pedido de marketplace carrega PII do comprador final.
+      integration: entrada.integracao,
+      action: entrada.acao || "desconhecida",
+      request: { action: entrada.acao || "desconhecida" },
+      response,
+      status: entrada.ok ? "success" : "error",
+    });
+  } catch {
+    // intencional: log best-effort
+  }
+}
