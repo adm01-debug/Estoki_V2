@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
     if (!__v.success) {
       return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     }
-    const { credential, deviceName } = __raw;
+    const { credential, deviceName } = __v.data;
 
     if (
       !credential?.id || !credential?.response?.clientDataJSON ||
