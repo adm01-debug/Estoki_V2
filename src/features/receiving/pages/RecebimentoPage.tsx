@@ -96,7 +96,7 @@ export default function RecebimentoPage() {
   const location = useLocation();
   const podeRegistrar = role === "admin" || role === "supervisor";
   const [searchParams, setSearchParams] = useSearchParams();
-  const { recebimentos, isLoading, error } = useRecebimentos();
+  const { recebimentos, isLoading, error } = useRecebimentos({ enableRealtime: true });
 
   const items = recebimentos || [];
 
