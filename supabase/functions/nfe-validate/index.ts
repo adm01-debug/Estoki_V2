@@ -2,6 +2,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { NfeActionSchema, validateInput } from "../_shared/schemas.ts";
 import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
 
@@ -16,7 +17,7 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const __raw = await req.json();
-    const __v = validateInput<NfeActionSchema>(NfeActionSchema, __raw);
+    const __v = validateInput<z.infer<typeof NfeActionSchema>>(NfeActionSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const access_key = __v.data.chave;
     const nfe_id = __v.data.nfeId;
