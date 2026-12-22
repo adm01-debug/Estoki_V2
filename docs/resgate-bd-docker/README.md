@@ -10,7 +10,7 @@ caso, transformar em migration propria.
 
 Backup completo (esquema + dados logicos de todos os bancos auditados): `D:\Backups\docker-db-dumps-20261221`.
 
-| Arquivo (hash do esquema) | Bancos que o continham | Objetos |
-|---|---|---|
-| `216cb62bb847.sql` | 1 | TYPE:lote_status |
-| `87e2d4053193.sql` | 1 | FUNCTION:nova6 |
+| Arquivo (hash do esquema) | Bancos que o continham | Objetos          |
+| ------------------------- | ---------------------- | ---------------- |
+| `216cb62bb847.sql`        | 1                      | TYPE:lote_status |
+| `87e2d4053193.sql`        | 1                      | FUNCTION:nova6   |
