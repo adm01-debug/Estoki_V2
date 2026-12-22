@@ -7,14 +7,14 @@ import { chavesVapid, enviarWebPush, registrarNotificacao } from "../_shared/not
 import { NotificacaoEnvioSchema } from "../_shared/schemas.ts";
 
 /**
- * ##send-push — envio real de push (F181)
+ * `send-push` — envio real de push (F181)
  *
  * Antes: validava com `GenericPayloadSchema` e devolvia 501 — o front dava a mensagem por
  * enviada e nada saia, nada ficava registrado. Agora a notificacao vira linha em `notificacoes`
  * (tipo `push`) e o Web Push sai de verdade por `_shared/notificacoes.ts`.
  *
- * `send-push` e `notification-push`/`send-push` foram triplicata: o mesmo envio escrito tres
- * vezes. Este arquivo mantem o nome que o front ja chama; o envio e um so.
+ * `send-push`, `push-notification` e `notification-push` eram triplicata (tres 501 do mesmo
+ * envio). Os tres agora apontam para o mesmo contrato, em `_shared/notificacoes.ts`.
  *
  * Acesso: usuario comum so envia para si; service role/cron (`veioDoInterno`) para qualquer um.
  */
