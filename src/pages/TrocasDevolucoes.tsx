@@ -16,6 +16,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
+import { csvCell } from "@/lib/export";
 import { ptBR } from "date-fns/locale";
 import {
   Search,
@@ -39,7 +40,7 @@ import { DetalheRegistroDialog } from "@/components/trocas-page/DetalheRegistroD
 
 export default function TrocasDevolucoes() {
   const navigate = useNavigate();
-  const { registros, loading, error, criarRegistro, atualizarStatus, gerarCredito } =
+  const { registros, loading, error, refetch, criarRegistro, atualizarStatus, gerarCredito } =
     useTrocasDevolucoes();
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -128,7 +129,8 @@ export default function TrocasDevolucoes() {
     const csvContent =
       "\uFEFF" +
       [headers, ...rows]
-        .map((row) => row.map((cell) => `"${(cell || "").replace(/"/g, '""')}"`).join(";"))
+        // F295: csvCell protege formulas (= + - @) e aspas; antes o Excel executava texto do cliente.
+        .map((row) => row.map((cell) => csvCell(cell)).join(";"))
         .join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -287,6 +289,9 @@ export default function TrocasDevolucoes() {
                   <CardContent className="p-8 text-center">
                     <AlertCircle className="mx-auto mb-4 h-12 w-12 text-destructive" />
                     <p className="text-destructive">{error}</p>
+                    <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
+                      Tentar novamente
+                    </Button>
                   </CardContent>
                 </Card>
               ) : filteredRegistros.length === 0 ? (

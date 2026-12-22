@@ -98,7 +98,10 @@ export function useTrocasDevolucoes() {
       setRegistros((data || []) as TrocaDevolucao[]);
     } catch (err: unknown) {
       if (import.meta.env.DEV) console.error("Erro ao buscar registros:", err);
-      setError(err instanceof Error ? err.message : String(err));
+      // F294: mensagem tecnica do banco/rede nao vai para a tela; o detalhe fica no console.
+      setError(
+        "Nao foi possivel carregar as trocas e devolucoes. Verifique a conexao e tente novamente."
+      );
     } finally {
       setLoading(false);
     }

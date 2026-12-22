@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "framer-motion";
 import { Suspense, lazy } from "react";
 import { mutationCache } from "@/lib/mutationCache";
+import { registrarQueryClient } from "@/lib/queryCache";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AuthProvider } from "@/contexts/AuthContext";
@@ -47,6 +48,8 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+registrarQueryClient(queryClient);
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (

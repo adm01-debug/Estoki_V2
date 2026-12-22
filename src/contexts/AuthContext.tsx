@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { limparCacheQueries } from "@/lib/queryCache";
 import { logger } from "@/utils/logger";
 import { authService, type AppRole, type Profile } from "@/services/authService";
 import { entrarComBloqueio } from "@/services/loginComLockout";
@@ -64,6 +65,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setSession(currentSession);
       setUser(currentSession?.user ?? null);
+      // Sessao encerrada por outro caminho (expirou, refresh token revogado, signOut global):
+      // tambem derruba o cache do usuario que saiu.
+      if (event === "SIGNED_OUT") limparCacheQueries();
 
       if (currentSession?.user) {
         // Defer Supabase calls to avoid the known deadlock when invoked
@@ -117,6 +121,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { error: local.error as Error };
       }
     }
+    // F272: sem descartar o cache, os dados do usuario anterior (produtos, auditoria, KPIs)
+    // continuam servindo staleTime de 5 min para o proximo login no mesmo navegador.
+    limparCacheQueries();
     setUser(null);
     setSession(null);
     setProfile(null);

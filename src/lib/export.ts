@@ -17,7 +17,7 @@ export function exportToCSV<T extends Record<string, unknown>>(data: T[], filena
   downloadFile(BOM + csv, `${filename}.csv`, "text/csv;charset=utf-8;");
 }
 
-function csvCell(valor: unknown): string {
+export function csvCell(valor: unknown): string {
   const texto = String(valor ?? "");
   // A guarda anti-formula vale para texto: numero negativo nunca e payload de injecao e,
   // prefixado com apostrofo, para de somar no Excel (coluna de variacao de inventario).
