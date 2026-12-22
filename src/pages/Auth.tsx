@@ -68,13 +68,27 @@ const AuthPage = () => {
   const handleGoogleLogin = async () => {
     setGoogleLoading(true);
     try {
+      // F390: o OAuth era disparado sem `state`, entao o Supabase voltava para a raiz e o
+      // `redirectTo` de quem foi barrado em /pedidos (e o /2fa) se perdia. Agora a estrada
+      // de volta e o proprio /auth: a sessao aparece no INITIAL_SESSION, o que exige o segundo
+      // fator e feito, e o efeito de `user` navega com o destino original.
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+        redirect_uri: `${window.location.origin}/auth${window.location.search}`,
       });
       if (result.error) {
+        // F271: sem o return, o erro caia em `navigate(...)` e tirava o usuario do /auth
+        // mesmo sem sessao — o toast sumia junto com a tela.
         toast({ title: "Erro", description: "Falha ao entrar com Google", variant: "destructive" });
+        return;
       }
       if (result.redirected) return;
+      if (await exigeSegundoFator()) {
+        navigate("/2fa", {
+          replace: true,
+          state: { returnTo: destinoPosLogin(window.location.search) },
+        });
+        return;
+      }
       navigate(destinoPosLogin(window.location.search), { replace: true });
     } catch {
       toast({ title: "Erro", description: "Falha ao entrar com Google", variant: "destructive" });
