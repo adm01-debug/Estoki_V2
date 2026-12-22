@@ -7,7 +7,7 @@ import { chavesVapid, enviarWebPush, registrarNotificacao } from "../_shared/not
 import { NotificacaoEnvioSchema } from "../_shared/schemas.ts";
 
 /**
- * ##push-notification — envio real de push (F181)
+ * `push-notification` — envio real de push (F181)
  *
  * Antes: validava com `GenericPayloadSchema` e devolvia 501 — o front dava a mensagem por
  * enviada e nada saia, nada ficava registrado. Agora a notificacao vira linha em `notificacoes`
