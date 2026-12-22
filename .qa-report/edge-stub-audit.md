@@ -1,9 +1,9 @@
 # edge-stub-audit
 
-Gerado em 2026-12-22T15:37:00.234Z.
+Gerado em 2026-12-22T10:48:38.473Z.
 
 - funções medidas: 219
-- cascas hoje: 54 (baseline: 63)
+- cascas hoje: 51 (baseline: 63)
 - cascas publicadas: 0
 
 ## Cascas novas (reprovam)
@@ -20,7 +20,10 @@ _nenhuma_
 - notification-push
 - notification-sms
 - notification-whatsapp
+- process-queue
 - push-notification
+- queue-add
+- queue-job
 - send-push
 - send-sms
 - send-whatsapp
