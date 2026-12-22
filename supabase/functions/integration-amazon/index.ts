@@ -51,7 +51,7 @@ const { action, credentials, data, marketplace_id = "ATVPDKIKX0DER" } = __v.data
       throw new Error("action e credentials são obrigatórios");
     }
 
-    const headers = {
+    const headers: Record<string, string> = {
       "x-amz-access-token": credentials.access_token,
       "Content-Type": "application/json",
     };

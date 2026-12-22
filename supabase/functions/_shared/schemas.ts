@@ -793,6 +793,14 @@ export const IntegrationActionSchema = z.object({
     .optional(),
 });
 
+export const ShippingLabelSchema = z
+  .object({
+    order_id: z.string().min(1).max(100),
+    carrier_id: z.string().min(1).max(100),
+    service_type: z.string().max(100).optional(),
+  })
+  .passthrough();
+
 export const IntegrationCorreiosSchema = z.object({
   action: z.enum(["cep", "frete", "rastreio", "prazo", "prepostagem"]),
   cep: z.string().max(20).optional(),
