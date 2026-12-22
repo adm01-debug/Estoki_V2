@@ -15,6 +15,8 @@ import {
 import {
   assinaturaRecusada,
   exigirSegredo,
+  markProcessed,
+  recordEvent,
   SegredoAusente,
   semSegredoConfigurado,
   verificarHmacSha256,
@@ -62,16 +64,62 @@ Deno.serve(withLogging("webhook-receiver", async (req: Request, log: Logger) => 
     })();
     const v = validateInput(GenericPayloadSchema, raw);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
+
+    // E-037/E-043: antes so ecoava o corpo e o cliente service_role era criado sem uso -- o
+    // provedor recebia 200 e o evento sumia. Agora o payload e persistido em `webhook_events`
+    // com idempotencia (`event_id`/`id`), auditado em `integration_logs` e fechado como
+    // processado. O receiver so audita: nao tem efeito de negocio (quem despacha evento tipado
+    // e o `webhook-handler`).
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+    const dados = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+    const externalId =
+      typeof dados.event_id === "string" ? dados.event_id
+      : typeof dados.id === "string" ? dados.id
+      : typeof dados.id === "number" ? String(dados.id)
+      : null;
+    const eventType =
+      typeof dados.event === "string" ? dados.event
+      : typeof dados.type === "string" ? dados.type
+      : typeof dados.message === "string" ? dados.message
+      : "received";
+
+    const registro = await recordEvent(supabase, {
+      source: "webhook-receiver",
+      externalId,
+      eventType,
+      payload: raw,
+      signatureValid: true,
+    });
+
+    if (!registro.duplicado) {
+      // Auditoria da entrada. Best-effort: falha de log nao pode fazer o provedor reenviar.
+      const { error: erroLog } = await supabase.from("integration_logs").insert({
+        integration: "webhook-receiver",
+        action: "recebido",
+        request: { event_type: eventType, external_id: externalId, bytes: corpoBruto.length },
+        response: { webhook_event_id: registro.id },
+        status: "success",
+      });
+      if (erroLog) log.warn("webhook.receiver_log_falhou", { erro: erroLog.message });
+      await markProcessed(supabase, registro.id, { status: "processado" });
+    }
+
+    log.info("webhook.receiver", {
+      event_type: eventType,
+      external_id: externalId,
+      duplicado: registro.duplicado,
+    });
+
     return new Response(
       JSON.stringify({
         success: true,
         function: "webhook-receiver",
+        event_id: registro.id,
+        duplicate: registro.duplicado,
         timestamp: new Date().toISOString(),
-        ...v.data,
       }),
       { headers },
     );
