@@ -3,6 +3,7 @@ import { queryClient } from "@/lib/queryClient";
 import { MotionConfig } from "framer-motion";
 import { Suspense, lazy } from "react";
 import { mutationCache } from "@/lib/mutationCache";
+import { registrarQueryClient } from "@/lib/queryCache";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AuthProvider } from "@/contexts/AuthContext";
