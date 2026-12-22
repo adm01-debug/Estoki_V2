@@ -14,7 +14,7 @@
 > lockout + `loginComLockout.ts`, #1309), F323 e F334 (AGENTS.md reconciliado: ledger 477 registros /
 > versão `20261225190000`, as 3 de 02/12 já estão lá, edges 218/24/37/53, deploy Vercel) e 064 (falso
 > positivo: `_linha-de-base.md:3` já tem SUPERADO). O número acima (299) é o retrato da `main` de
-> 14/12; o saldo real hoje é **280**.
+> 14/12; o saldo real hoje é **273**. Em 22/12 foram conferidos na `main` como já corrigidos: F125, F127, F140, F191, F232, F233 (busca/paginação/exportações/etiquetas) e F089 (erro no histórico de alertas).
 >
 > Este documento **não substitui** o histórico de auditoria do repositório (`docs/qa/`, `docs/estado/`,
 > `docs/pendencias/`, `ESTADO_ATUAL.md`) — ele é uma consolidação de cima desses mais de 90 arquivos,
