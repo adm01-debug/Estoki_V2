@@ -1,0 +1,2 @@
+npm notice run vite_react_shadcn_ts@0.0.0 typecheck
+npm notice run tsc --noEmit

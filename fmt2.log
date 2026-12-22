@@ -1,0 +1,4 @@
+npm notice run vite_react_shadcn_ts@0.0.0 npx
+npm notice run prettier --check src/test/setup.tsx
+Checking formatting...
+All matched files use Prettier code style!
