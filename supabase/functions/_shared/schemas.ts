@@ -1414,3 +1414,60 @@ export const ReplaySchema = z
     event_id: z.string().uuid(),
   })
   .strict();
+
+// ── Recebimento: abrir carga e confirmar conferencia ──────
+// F181: estas duas edges validavam com `GenericPayloadSchema` ("e um objeto") e depois liam
+// campos especificos do corpo. Corpo sem `items` virava 500 no `items.map`; `received_quantity`
+// negativo so era barrado pelo CHECK do banco, ja depois do update.
+const ReceivingItemSchema = z.object({
+  product_id: z.string().uuid("Produto invalido"),
+  expected_quantity: z.number().int().min(0).max(1_000_000),
+  lot_number: z.string().trim().max(120).optional(),
+  expiration_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data invalida (AAAA-MM-DD)").optional(),
+});
+
+/** Corpo da edge `receiving-create`: abre um recebimento com os itens esperados. */
+export const ReceivingCreateSchema = z.object({
+  purchase_order_id: z.string().uuid().optional(),
+  supplier_id: z.string().uuid("Fornecedor invalido"),
+  expected_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data invalida (AAAA-MM-DD)"),
+  items: z.array(ReceivingItemSchema).min(1, "Informe ao menos um item").max(500),
+  notes: z.string().trim().max(1000).optional(),
+});
+
+const ReceivingConfirmItemSchema = z.object({
+  item_id: z.string().uuid("Item invalido"),
+  received_quantity: z.number().int().min(0).max(1_000_000),
+  lot_number: z.string().trim().max(120).optional(),
+  expiration_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data invalida (AAAA-MM-DD)").optional(),
+  quality_status: z.enum(["approved", "rejected", "pending_inspection"]).optional(),
+  notes: z.string().trim().max(1000).optional(),
+});
+
+/** Corpo da edge `receiving-confirm`: confere uma carga item a item. */
+export const ReceivingConfirmSchema = z.object({
+  receiving_id: z.string().uuid("Recebimento invalido"),
+  items: z.array(ReceivingConfirmItemSchema).min(1).max(500),
+});
+
+/** Corpo da edge `queue-retry` (F181): reprocessa jobs `failed` de `job_queue`. */
+export const QueueRetrySchema = z.object({
+  job_id: z.string().uuid("Job invalido").optional(),
+  max_retries: z.number().int().min(1).max(10).optional(),
+  backoff_minutes: z.number().int().min(1).max(1440).optional(),
+});
+
+// ── Notificacao (push/SMS/WhatsApp) — F181 ──────────────
+// Mesmo contrato do antigo `NotificationPushSchema` local de `notification-push`, agora
+// compartilhado por `send-push`, `push-notification`, `send-sms`, `send-whatsapp` e
+// `notification-whatsapp`; opcionalmente aponta para o registro de origem.
+export const NotificacaoEnvioSchema = z.object({
+  user_id: z.string().uuid().optional(),
+  user_ids: z.array(z.string().uuid()).min(1).max(500).optional(),
+  titulo: z.string().trim().min(1, "Titulo obrigatorio").max(200),
+  corpo: z.string().max(2000).optional(),
+  url: z.string().max(500).optional(),
+  tag: z.string().max(100).optional(),
+  referencia_tipo: z.string().max(80).optional(),
+  referencia_id: z.string().uuid().optional(),
+});
