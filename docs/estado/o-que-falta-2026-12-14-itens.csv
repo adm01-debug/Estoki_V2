@@ -157,7 +157,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-media,F244,Kanban de lotes sem memo/virtualizacao; framer-motion layout a cada 30s,recebimento-triagem,implementado_com_falha,src/components/kanban/useKanbanData.ts:25
 09-media,F264,Produto no limite exato nao alerta; produto excluido trava no banco,estoque-inventario,implementado_com_falha,supabase/functions/stock-alert/index.ts:26-28
 09-media,F272,Logout nao limpa cache do TanStack Query,seguranca-acesso,verificado_ok,#1319 - QueryClient unico em src/lib/queryClient.ts; signOut e evento sem usuario chamam limparCacheDeQueries; testes logout-limpa-cache e cache-unico
-09-media,F279,Chamada ao Correios sem timeout: terceiro lento trava a edge function,integracoes-externas,implementado_com_falha,supabase/functions/_shared/correios.ts:45-53
+09-media,F279,Chamada ao Correios sem timeout: terceiro lento trava a edge function,integracoes-externas,verificado_ok,"#1319 - correios.ts usa AbortSignal.timeout(8000) nos 2 fetch (correios.ts:69,91); carrier-track envolvido em withLogging; teste estatico correios-timeout_test.ts"
 09-media,F289,Auditoria de cadastro/importacao grava sem entity_id,seguranca-acesso,implementado_com_falha,src/hooks/useProdutos.ts:52
 09-media,F295,Exportacao CSV de trocas sem defesa contra formula,estoque-inventario,implementado_com_falha,src/pages/TrocasDevolucoes.tsx:94-133
 09-media,F301,"Dashboard do triador conta dia em UTC, so atualiza em INSERT",recebimento-triagem,implementado_com_falha,src/features/quality/pages/DashboardTriador.tsx
