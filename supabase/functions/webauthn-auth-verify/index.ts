@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
     if (!__v.success) {
       return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     }
-    const { credential, challengeId } = __v.data;
+    const { credential, challengeId } = __raw;
 
     if (!credential?.id || !credential?.response?.signature || !challengeId) {
       return new Response(JSON.stringify({ error: "Missing required fields" }), {

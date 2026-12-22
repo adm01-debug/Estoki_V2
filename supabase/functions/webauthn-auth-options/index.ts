@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
     if (!__v.success) {
       return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     }
-    const { email } = __v.data;
+    const { email } = __raw;
 
     if (!email) {
       return new Response(JSON.stringify({ error: "Email is required" }), {
