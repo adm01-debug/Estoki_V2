@@ -827,6 +827,8 @@ export const IntegrationActionSchema = z.object({
       card_code: z.string().max(100).optional(),
       lines: z.array(z.record(z.unknown())).max(500).optional(),
       sku: z.string().max(200).optional(),
+      // integration-amazon consulta vários SKUs de uma vez.
+      skus: z.array(z.string().min(1).max(200)).max(500).optional(),
       limit: z.number().int().positive().max(500).optional(),
     })
     .passthrough()
