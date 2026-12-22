@@ -115,6 +115,20 @@ const ISOLAMENTO_EXCECOES = {
   evento_inbox: "barramento de eventos — só service_role (20261221090000)",
   evento_publicacao_falha: "barramento de eventos — só service_role (20261221090000)",
   evento_inbox_erros: "barramento de eventos — só service_role (20261221100000)",
+  // 0.19.30 (20261227090000): o registro do que cada emissor publica. Mesmo desenho do
+  // barramento — RLS + revoke de anon/authenticated + grant só service_role.
+  contratos_produzidos: "barramento de eventos — só service_role (20261227090000)",
+};
+
+/**
+ * Tabela de barramento que dispensa `create policy` por desenho: a migration faz `enable row level
+ * security` + `revoke all from anon, authenticated` + grant só para `service_role` (que ignora
+ * RLS), então policy não teria a quem valer. Não serve de atalho — só entra aqui tabela técnica
+ * entre sistemas, e o motivo precisa citar a migration.
+ */
+const SEM_POLICY_EXCECOES = {
+  evento_inbox_erros: "só service_role (20261221100000)",
+  contratos_produzidos: "só service_role (20261227090000)",
 };
 
 if (!existsSync(MIGRATIONS_DIR)) {
@@ -190,7 +204,7 @@ for (const file of files) {
 
 const active = [...created].filter((t) => !dropped.has(t));
 const missingRls = active.filter((t) => !rlsEnabled.has(t));
-const missingPolicy = active.filter((t) => !withPolicy.has(t));
+const missingPolicy = active.filter((t) => !withPolicy.has(t) && !(t in SEM_POLICY_EXCECOES));
 
 const fase2Sql = existsSync(caminhoMigration(FASE2_FILE))
   ? readFileSync(caminhoMigration(FASE2_FILE), "utf8")
