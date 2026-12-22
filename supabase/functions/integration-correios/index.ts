@@ -22,12 +22,9 @@ Deno.serve(async (req) => {
 
   try {
     const __raw = await req.json();
-    const __v = validateInput<z.infer<typeof IntegrationCorreiosSchema>>(
-      IntegrationCorreiosSchema,
-      __raw,
-    );
+    const __v = validateInput<IntegrationCorreiosSchema>(IntegrationCorreiosSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
-const { action, ...params } = __v.data;
+    const { action, ...params } = __v.data;
 
     let result;
     switch (action) {
@@ -112,7 +109,9 @@ const { action, ...params } = __v.data;
           temCredencial: hasCredentials,
         });
         if (rastreio.modo === "indisponivel") {
-          console.warn(`[integration-correios/rastreio] ${params.codigo}: sem rastreio real (${rastreio.motivo})`);
+          console.warn(
+            `[integration-correios/rastreio] ${params.codigo}: sem rastreio real (${rastreio.motivo})`,
+          );
         }
         result = {
           mode: rastreio.modo,

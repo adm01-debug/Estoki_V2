@@ -16,9 +16,10 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const __raw = await req.json();
-    const __v = validateInput(NfeActionSchema, __raw);
+    const __v = validateInput<NfeActionSchema>(NfeActionSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
-    const { access_key, nfe_id } = __v.data;
+    const access_key = __v.data.chave;
+    const nfe_id = __v.data.nfeId;
     if (!access_key && !nfe_id) {
       return new Response(JSON.stringify({ error: "access_key or nfe_id required" }), {
         status: 400,

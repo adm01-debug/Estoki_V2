@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { usuarioDaSessao } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { WebAuthnAuthOptionsSchema, validateInput } from "../_shared/schemas.ts";
+import { validateInput, WebAuthnAuthOptionsSchema } from "../_shared/schemas.ts";
 import { buildAuthenticationOptions, resolveRp } from "../_shared/webauthn.ts";
 
 Deno.serve(async (req) => {
@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     const __raw = await req.json();
-    const __v = validateInput(WebAuthnAuthOptionsSchema, __raw);
+    const __v = validateInput<WebAuthnAuthOptionsSchema>(WebAuthnAuthOptionsSchema, __raw);
     if (!__v.success) {
       return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     }
