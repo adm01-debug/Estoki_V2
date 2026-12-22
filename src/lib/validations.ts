@@ -50,6 +50,23 @@ export const produtoSchema = z
 
 export type ProdutoFormData = z.infer<typeof produtoSchema>;
 
+// F278: o schema aceitava qualquer texto e qualquer data, inclusive passada. A data
+// prevista e o compromisso de entrega: exige AAAA-MM-DD, data de calendario real e hoje ou depois.
+const hojeISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const dataPrevistaEntregaSchema = z
+  .string()
+  .min(1, "Selecione a data prevista")
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use o formato AAAA-MM-DD")
+  .refine((v) => {
+    const [ano, mes, dia] = v.split("-").map(Number);
+    const d = new Date(Date.UTC(ano, mes - 1, dia));
+    return d.getUTCFullYear() === ano && d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia;
+  }, "Data inválida")
+  .refine((v) => v >= hojeISO(), "A data prevista não pode ser no passado");
+
 // ── Romaneio ──
 export const romaneioSchema = z.object({
   motorista: z.string().trim().min(2, msg.min(2)).max(100, msg.max(100)),
@@ -60,7 +77,7 @@ export const romaneioSchema = z.object({
     .max(10, msg.max(10))
     .regex(/^[A-Za-z0-9-]+$/, msg.invalidPlaca),
   tipo_veiculo: z.string().trim().max(50, msg.max(50)).optional().or(z.literal("")),
-  data_prevista_entrega: z.string().min(1, "Selecione a data prevista"),
+  data_prevista_entrega: dataPrevistaEntregaSchema,
   rota: z.string().trim().max(200, msg.max(200)).optional().or(z.literal("")),
 });
 
