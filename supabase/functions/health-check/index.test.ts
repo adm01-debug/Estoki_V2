@@ -1,22 +1,22 @@
 import { assertEquals, assertExists } from "https://deno.land/std@0.224.0/assert/mod.ts";
 
-const SUPABASE_URL =
-  Deno.env.get("SUPABASE_URL") ??
-  Deno.env.get("VITE_SUPABASE_URL") ??
-  "https://oztttjpqtbubfyhiypld.supabase.co";
-const SUPABASE_ANON_KEY =
-  Deno.env.get("SUPABASE_ANON_KEY") ??
-  Deno.env.get("VITE_SUPABASE_PUBLISHABLE_KEY") ??
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im96dHR0anBxdGJ1YmZ5aGl5cGxkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU4ODUyNTUsImV4cCI6MjA4MTQ2MTI1NX0.Mq3GjtA5c9238IT06Gv-3UaG44mAj8HzA8Fy2VpL6fA";
-
-const baseUrl = `${SUPABASE_URL}/functions/v1`;
+// Testes de integracao contra um ambiente JA NO AR (nao tem servidor local: as funcoes rodam no
+// Supabase). Sem EDGE_TEST_URL eles ficam ignorados — o CI so type-checa o arquivo, porque o
+// alvo antigo do default (oztttjpqtbubfyhiypld) nao existe mais e varias rotas escrevem dados
+// (gerar-desafios-diarios, nfe-import, check-reorder). Para rodar contra staging/producao
+// autorizado: EDGE_TEST_URL=https://<ref>.supabase.co EDGE_TEST_TOKEN=<jwt de sessao> \
+//   deno test --config supabase/functions/deno.json --allow-all --node-modules-dir=none \
+//   supabase/functions/health-check/index.test.ts
+const baseUrl = `${Deno.env.get("EDGE_TEST_URL") ?? ""}/functions/v1`;
+const rodar = Boolean(Deno.env.get("EDGE_TEST_URL"));
 const headers = {
   "Content-Type": "application/json",
-  Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+  Authorization: `Bearer ${Deno.env.get("EDGE_TEST_TOKEN") ?? ""}`,
 };
+const teste = (name: string, fn: () => Promise<void>) => Deno.test({ name, ignore: !rodar, fn });
 
 // ========== Health Check ==========
-Deno.test("health-check returns 200", async () => {
+teste("health-check returns 200", async () => {
   const res = await fetch(`${baseUrl}/health-check`, { headers });
   const body = await res.text();
   assertEquals(res.status, 200);
@@ -27,21 +27,21 @@ Deno.test("health-check returns 200", async () => {
   }
 });
 
-Deno.test("health-check returns valid response body", async () => {
+teste("health-check returns valid response body", async () => {
   const res = await fetch(`${baseUrl}/health-check`, { headers });
   const body = await res.text();
   assertEquals(typeof body, "string");
   assertEquals(body.length > 0, true);
 });
 
-Deno.test("health-check handles OPTIONS (CORS)", async () => {
+teste("health-check handles OPTIONS (CORS)", async () => {
   const res = await fetch(`${baseUrl}/health-check`, { method: "OPTIONS", headers });
   assertEquals(res.status, 200);
   await res.text();
 });
 
 // ========== Calculate KPIs ==========
-Deno.test("calculate-kpis returns JSON with KPI fields", async () => {
+teste("calculate-kpis returns JSON with KPI fields", async () => {
   const res = await fetch(`${baseUrl}/calculate-kpis`, {
     method: "POST",
     headers,
@@ -54,14 +54,14 @@ Deno.test("calculate-kpis returns JSON with KPI fields", async () => {
   }
 });
 
-Deno.test("calculate-kpis handles OPTIONS", async () => {
+teste("calculate-kpis handles OPTIONS", async () => {
   const res = await fetch(`${baseUrl}/calculate-kpis`, { method: "OPTIONS", headers });
   await res.text();
   // CORS preflight should not fail
 });
 
 // ========== NF-e Import ==========
-Deno.test("nfe-import rejects empty body", async () => {
+teste("nfe-import rejects empty body", async () => {
   const res = await fetch(`${baseUrl}/nfe-import`, {
     method: "POST",
     headers,
@@ -72,7 +72,7 @@ Deno.test("nfe-import rejects empty body", async () => {
   assertExists(body.error);
 });
 
-Deno.test("nfe-import accepts xml_content", async () => {
+teste("nfe-import accepts xml_content", async () => {
   const res = await fetch(`${baseUrl}/nfe-import`, {
     method: "POST",
     headers,
@@ -83,7 +83,7 @@ Deno.test("nfe-import accepts xml_content", async () => {
   assertExists(body);
 });
 
-Deno.test("nfe-import accepts access_key", async () => {
+teste("nfe-import accepts access_key", async () => {
   const res = await fetch(`${baseUrl}/nfe-import`, {
     method: "POST",
     headers,
@@ -94,7 +94,7 @@ Deno.test("nfe-import accepts access_key", async () => {
 });
 
 // ========== Gerar Desafios Diários ==========
-Deno.test("gerar-desafios-diarios returns JSON", async () => {
+teste("gerar-desafios-diarios returns JSON", async () => {
   const res = await fetch(`${baseUrl}/gerar-desafios-diarios`, {
     method: "POST",
     headers,
@@ -104,13 +104,13 @@ Deno.test("gerar-desafios-diarios returns JSON", async () => {
   assertExists(body);
 });
 
-Deno.test("gerar-desafios-diarios handles OPTIONS", async () => {
+teste("gerar-desafios-diarios handles OPTIONS", async () => {
   const res = await fetch(`${baseUrl}/gerar-desafios-diarios`, { method: "OPTIONS", headers });
   await res.text();
 });
 
 // ========== Previsão de Demanda ==========
-Deno.test("previsao-demanda returns JSON", async () => {
+teste("previsao-demanda returns JSON", async () => {
   const res = await fetch(`${baseUrl}/previsao-demanda`, {
     method: "POST",
     headers,
@@ -121,7 +121,7 @@ Deno.test("previsao-demanda returns JSON", async () => {
 });
 
 // ========== ABC Analysis ==========
-Deno.test("abc-analysis returns JSON", async () => {
+teste("abc-analysis returns JSON", async () => {
   const res = await fetch(`${baseUrl}/abc-analysis`, {
     method: "POST",
     headers,
@@ -132,7 +132,7 @@ Deno.test("abc-analysis returns JSON", async () => {
 });
 
 // ========== Dashboard Stats ==========
-Deno.test("dashboard-stats returns JSON", async () => {
+teste("dashboard-stats returns JSON", async () => {
   const res = await fetch(`${baseUrl}/dashboard-stats`, {
     method: "POST",
     headers,
@@ -143,7 +143,7 @@ Deno.test("dashboard-stats returns JSON", async () => {
 });
 
 // ========== Export Data ==========
-Deno.test("export-data returns JSON", async () => {
+teste("export-data returns JSON", async () => {
   const res = await fetch(`${baseUrl}/export-data`, {
     method: "POST",
     headers,
@@ -154,7 +154,7 @@ Deno.test("export-data returns JSON", async () => {
 });
 
 // ========== Check Reorder ==========
-Deno.test("check-reorder returns JSON", async () => {
+teste("check-reorder returns JSON", async () => {
   const res = await fetch(`${baseUrl}/check-reorder`, {
     method: "POST",
     headers,
