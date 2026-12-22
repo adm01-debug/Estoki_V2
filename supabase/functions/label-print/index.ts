@@ -1,9 +1,10 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { LabelPrintSchema, validateInput } from "../_shared/schemas.ts";
 import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
 
 Deno.serve(async (req) => {
@@ -19,9 +20,9 @@ Deno.serve(async (req) => {
 
   try {
     const __raw = await req.json();
-    const __v = validateInput(GenericPayloadSchema, __raw);
+    const __v = validateInput<z.infer<typeof LabelPrintSchema>>(LabelPrintSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
-    const { type, data } = __raw;
+    const { type, data } = __v.data;
 
     switch (type) {
       case "product_label": {
