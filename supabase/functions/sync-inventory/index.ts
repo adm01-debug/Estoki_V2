@@ -33,9 +33,15 @@ Deno.serve(async (req) => {
     let limite = 5000;
     if (req.method === "POST") {
       const texto = await req.text();
-      const parsed = texto.trim()
-        ? corpoValidado(new Request(req.url, { method: "POST", headers: req.headers, body: texto }), Schema)
-        : { ok: true as const, data: {} as z.infer<typeof Schema> };
+      let parsed: { ok: true; data: z.infer<typeof Schema> } | { ok: false; resposta: Response };
+      if (texto.trim()) {
+        parsed = await corpoValidado(
+          new Request(req.url, { method: "POST", headers: req.headers, body: texto }),
+          Schema,
+        );
+      } else {
+        parsed = { ok: true, data: {} };
+      }
       if (!parsed.ok) return parsed.resposta;
       aplicar = Boolean(parsed.data.aplicar);
       limite = parsed.data.limite ?? 5000;
