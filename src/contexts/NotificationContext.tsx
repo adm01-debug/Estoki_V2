@@ -25,7 +25,8 @@ const NotificationContext = createContext<NotificationContextType | undefined>(u
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isError, setIsError] = useState(false);
-  const { user } = useAuth();
+  const { user, role } = useAuth();
+  const veAlertas = role === "admin" || role === "supervisor";
   const lastNotificationIds = useRef<Set<string>>(new Set());
 
   const {
@@ -43,7 +44,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     fetchNotifications,
     markAsRead: dbMarkAsRead,
     markAllAsRead: dbMarkAllAsRead,
-  } = useNotificationOperations(user);
+  } = useNotificationOperations(user, role);
 
   useEffect(() => {
     localStorage.setItem("notification-sound-enabled", String(soundEnabled));
@@ -66,6 +67,12 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     (payload: { new?: Record<string, unknown> }) => {
       const newNotif = payload.new;
       if (!newNotif || lastNotificationIds.current.has(String(newNotif.id))) return;
+      // F378: aviso de outro usuario nao entra na lista nem toca som/toast. O canal ja
+      // vai filtrado por `user_id`; esta guarda cobre reconexao e evento entregue antes
+      // de o filtro valer. `user_id` nulo e aviso geral, que a RLS limita a
+      // admin/supervisor.
+      const destino = newNotif.user_id as string | null | undefined;
+      if (destino && user && destino !== user.id) return;
 
       lastNotificationIds.current.add(String(newNotif.id));
 
@@ -104,10 +111,10 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         tag: notification.id,
       });
     },
-    [soundEnabled, showNotification]
+    [soundEnabled, showNotification, user]
   );
 
-  useNotificationRealtime(user, handleNewNotification, loadNotifications);
+  useNotificationRealtime(user, handleNewNotification, loadNotifications, { veAlertas });
 
   useEffect(() => {
     if (user) {
