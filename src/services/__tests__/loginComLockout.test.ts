@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EdgeHttpError, EdgeRateLimitError } from "@/lib/edge/invoke";
+import { EdgeHttpError } from "@/lib/edge/invoke";
 
 const invoke = vi.fn();
 const setSession = vi.fn();
@@ -59,8 +59,12 @@ describe("entrarComBloqueio (F093)", () => {
     expect(signInWithPassword).not.toHaveBeenCalled();
   });
 
-  it("rate limit da edge não vira login direto", async () => {
-    invoke.mockRejectedValue(new EdgeRateLimitError("auth-login", "Too many requests", 30));
+  it("rate limit (429) da edge não vira login direto", async () => {
+    invoke.mockRejectedValue(
+      new EdgeHttpError("auth-login", "Too many requests. Try again later.", 429, undefined, {
+        retry_after_seconds: 30,
+      })
+    );
 
     const r = await entrarComBloqueio("a@b.com", "errada");
 

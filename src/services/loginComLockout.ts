@@ -56,11 +56,15 @@ export async function entrarComBloqueio(
     return { error: error as Error | null };
   } catch (erro) {
     const mensagem = mensagemDoErro(erro);
-    // Respostas da própria edge (credencial errada, bloqueio, payload): repassa a mensagem.
+    // Qualquer resposta da própria edge (4xx: credencial errada, bloqueio, payload) repassa a
+    // mensagem. O rate limit por IP cai aqui como 429 — a edge manda `retry_after_seconds` no
+    // corpo, que o cliente tipado expõe em `details`, e não há propriedade dedicada como no
+    // `EdgeRateLimitError`. Classificar só 423/`Muitas tentativas` fazia o 429 virar login
+    // direto, que é justamente o que a edge evita (10 tentativas por minuto por IP).
     if (
       erro instanceof EdgeValidationError ||
-      erro instanceof EdgeRateLimitError ||
-      (erro instanceof EdgeHttpError && ehBloqueio(mensagem))
+      erro instanceof EdgeHttpError ||
+      ehBloqueio(mensagem)
     ) {
       return { error: new Error(mensagem) };
     }
@@ -69,7 +73,7 @@ export async function entrarComBloqueio(
       return { error: new Error(mensagem) };
     }
     logger.warn("auth-login indisponível; usando login direto", { erro: mensagem });
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error: error as Error | null };
+    const { error } = (await supabase.auth.signInWithPassword({ email, password })) ?? {};
+    return { error: (error as Error | null) ?? null };
   }
 }
