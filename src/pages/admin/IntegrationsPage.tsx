@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -104,6 +105,7 @@ interface RespostaListar {
 }
 
 export default function IntegrationsPage() {
+  const { t } = useTranslation();
   const [creds, setCreds] = useState<Record<string, { url: string; cred: string; key: string }>>(
     {}
   );
@@ -138,7 +140,7 @@ export default function IntegrationsPage() {
       setErroCarga(null);
     } catch (err) {
       // Falha de leitura nao trava a tela: o admin ainda consegue testar digitando.
-      setErroCarga(mensagemDeErro(err, "carregar as configuracoes salvas"));
+      setErroCarga(mensagemDeErro(err, t("integracoesCredenciais.carregarSalvas")));
     }
   }, []);
 
@@ -151,8 +153,8 @@ export default function IntegrationsPage() {
     const credencial = cfg.cred.trim();
     if (!credencial && !salvas[def.kind]?.credencial_sufixo) {
       toast({
-        title: "Informe a credencial",
-        description: "Preencha o token uma vez; depois ele fica gravado no servidor.",
+        title: t("integracoesCredenciais.informeCredencial"),
+        description: t("integracoesCredenciais.credencialUmaVez"),
         variant: "destructive",
       });
       return;
@@ -167,13 +169,16 @@ export default function IntegrationsPage() {
         // Sem token digitado, nao manda o campo: mantem o segredo que ja esta gravado.
         ...(credencial ? { credencial } : {}),
       });
-      toast({ title: def.name, description: "Configuracao gravada." });
+      toast({ title: def.name, description: t("integracoesCredenciais.configGravada") });
       setCreds((c) => ({ ...c, [def.kind]: { ...cfg, cred: "" } }));
       await carregarConfiguracoes();
     } catch (err) {
       toast({
-        title: "Nao foi possivel salvar",
-        description: mensagemDeErro(err, `salvar a integracao ${def.name}`),
+        title: t("integracoesCredenciais.naoSalvar"),
+        description: mensagemDeErro(
+          err,
+          t("integracoesCredenciais.salvarIntegracao", { nome: def.name })
+        ),
         variant: "destructive",
       });
     } finally {
@@ -185,7 +190,7 @@ export default function IntegrationsPage() {
     setSalvando(def.kind);
     try {
       await invokeFn("integration-credenciais", { action: "remover", provedor: def.kind });
-      toast({ title: def.name, description: "Configuracao e credencial removidas." });
+      toast({ title: def.name, description: t("integracoesCredenciais.configRemovida") });
       setCreds((c) => ({ ...c, [def.kind]: { url: "", cred: "", key: "" } }));
       setResults((r) => {
         const proximo = { ...r };
@@ -195,8 +200,11 @@ export default function IntegrationsPage() {
       await carregarConfiguracoes();
     } catch (err) {
       toast({
-        title: "Nao foi possivel remover",
-        description: mensagemDeErro(err, `remover a integracao ${def.name}`),
+        title: t("integracoesCredenciais.naoRemover"),
+        description: mensagemDeErro(
+          err,
+          t("integracoesCredenciais.removerIntegracao", { nome: def.name })
+        ),
         variant: "destructive",
       });
     } finally {
@@ -221,7 +229,10 @@ export default function IntegrationsPage() {
             ...r,
             [def.kind]: { ok: true, detail: "Conexão OK — credencial salva funcionou." },
           }));
-          toast({ title: def.name, description: "Credencial salva esta funcionando." });
+          toast({
+            title: def.name,
+            description: t("integracoesCredenciais.credencialFuncionando"),
+          });
         } else {
           setResults((r) => ({
             ...r,
@@ -303,12 +314,14 @@ export default function IntegrationsPage() {
         <h1 className="text-2xl font-bold">Integrações</h1>
         <p className="text-muted-foreground">
           Conecte o Estoki a ERPs (SAP / TOTVS) e marketplaces (Amazon, Mercado Livre, iFood,
-          Rappi). Preencha os dados da API e clique em <strong>Testar conexão</strong>.
+          Rappi). Preencha os dados da API e clique em{" "}
+          <strong>{t("integracoesCredenciais.testarConexao")}</strong>.
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
-          <strong>Salvar configuração</strong> grava a URL e o token no servidor, cifrados; o token
-          nunca volta para esta tela (aparecem só os 4 últimos caracteres). Depois de salvo,{" "}
-          <strong>Testar conexão</strong> usa a credencial gravada sem você redigitar nada.
+          <strong>{t("integracoesCredenciais.salvarConfiguracao")}</strong> grava a URL e o token no
+          servidor, cifrados; o token nunca volta para esta tela (aparecem só os 4 últimos
+          caracteres). Depois de salvo, <strong>{t("integracoesCredenciais.testarConexao")}</strong>{" "}
+          usa a credencial gravada sem você redigitar nada.
         </p>
         {erroCarga && (
           <p role="alert" className="mt-2 text-sm text-destructive">
