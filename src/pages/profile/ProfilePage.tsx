@@ -32,6 +32,7 @@ import {
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { senhaAtendeRegras } from "@/components/auth/passwordRules";
 
 type ActiveSession = {
   device: string;
@@ -76,6 +77,7 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   // F231: "Alterar Senha" e "Encerrar todas as outras sessoes" eram botoes sem handler.
   const [senhaAberta, setSenhaAberta] = useState(false);
+  const [senhaAtual, setSenhaAtual] = useState("");
   const [novaSenha, setNovaSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [trocaSenha, setTrocaSenha] = useState(false);
@@ -125,15 +127,34 @@ export default function ProfilePage() {
 
   const handleAlterarSenha = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (novaSenha.length < 8) {
-      toast.error("A senha precisa ter pelo menos 8 caracteres");
+    // F270: antes so olhava tamanho minimo e trocava sem confirmar quem esta no teclado.
+    // Agora exige a senha atual e a mesma politica forte do reset (F380).
+    if (!senhaAtendeRegras(novaSenha)) {
+      toast.error("A nova senha precisa atender aos 5 requisitos de segurança");
       return;
     }
     if (novaSenha !== confirmarSenha) {
       toast.error("As senhas não conferem");
       return;
     }
+    if (!user?.email) {
+      toast.error("Sessão sem e-mail não permite trocar a senha");
+      return;
+    }
+    if (!senhaAtual) {
+      toast.error("Informe a senha atual");
+      return;
+    }
     setTrocaSenha(true);
+    const { error: erroAtual } = await supabase.auth.signInWithPassword({
+      email: user.email,
+      password: senhaAtual,
+    });
+    if (erroAtual) {
+      setTrocaSenha(false);
+      toast.error("Senha atual incorreta");
+      return;
+    }
     const { error } = await supabase.auth.updateUser({ password: novaSenha });
     setTrocaSenha(false);
     if (error) {
@@ -142,6 +163,7 @@ export default function ProfilePage() {
     }
     toast.success("Senha alterada");
     setSenhaAberta(false);
+    setSenhaAtual("");
     setNovaSenha("");
     setConfirmarSenha("");
   };
@@ -574,6 +596,7 @@ export default function ProfilePage() {
         onOpenChange={(v) => {
           setSenhaAberta(v);
           if (!v) {
+            setSenhaAtual("");
             setNovaSenha("");
             setConfirmarSenha("");
           }
@@ -587,6 +610,17 @@ export default function ProfilePage() {
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAlterarSenha} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="senha-atual">Senha atual</Label>
+              <Input
+                id="senha-atual"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={senhaAtual}
+                onChange={(e) => setSenhaAtual(e.target.value)}
+              />
+            </div>
             <div className="space-y-2">
               <Label htmlFor="nova-senha">{t("perfil.novaSenha")}</Label>
               <Input

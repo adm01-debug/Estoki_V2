@@ -56,9 +56,11 @@ este repo, é duplicidade de novo — avise o dono, não trate como produção.
   `::warning::VERCEL_TOKEN ausente`). Por isso o dispatch `environment=production` do `cd.yml` só faz
   smoke test em `https://estoki-v2.vercel.app` e cria a tag `release-*`; quem publica é a integração Git.
 
-**Há `vercel.json` na raiz** (6 linhas: `framework: vite`, `buildCommand`, `outputDirectory: dist`,
-`installCommand: npm ci` e o rewrite de SPA `/(.*)` → `/index.html`), desde os PRs #92 e #102 — a
-afirmação anterior, de que não existia, não vale mais. Não há `netlify.toml`, e o script
+**Há `vercel.json` na raiz**, desde os PRs #92 e #102 — a afirmação anterior, de que não existia, não
+vale mais: `framework: vite`, `buildCommand`, `outputDirectory: dist`, `installCommand: npm ci`, o
+rewrite de SPA `/(.*)` → `/index.html`, headers de segurança (HSTS, CSP `frame-ancestors 'none'`, ...) e
+`git.deploymentEnabled.contexto: false` (o workflow `contexto.yml` commita inventário e não pode gerar
+build). Não há `netlify.toml`, e o script
 `deploy:preview` que chamava `netlify deploy` já saiu do `package.json` (`grep -n netlify package.json`
 não devolve nada, 02/12/2026).
 
@@ -102,6 +104,11 @@ serviu produção. Qual deployment o alias `estoki-v2-juca1.vercel.app` serve ho
 ## Env vars
 
 - Só `VITE_*` chega ao bundle, e **`VITE_*` é público** — nunca segredo com esse prefixo.
+- **`npm run build` falha sem `.env`** (ou sem os secrets no workflow): `vite.config.ts:100-108` lança
+  `[ESTOKI] Build sem as envs do Supabase (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY)` quando falta
+  qualquer uma das duas. Antes esse erro virava bundle quebrado com `pageerror` silencioso; o guard
+  transformou em falha de build. `npm run dev` também precisa delas (o `createClient` de
+  `src/integrations/supabase/client.ts:5-21` lança no load).
 - Secrets de servidor vivem **apenas** nos secrets das Edge Functions (`supabase secrets set` ou painel):
   `CORREIOS_USER`, `CORREIOS_TOKEN`, `RESEND_API_KEY`, `METRICS_TOKEN`, `WEBHOOK_SECRET`,
   `SUPABASE_SERVICE_ROLE_KEY` (`.env.example:32-34`).
@@ -133,8 +140,8 @@ serviu produção. Qual deployment o alias `estoki-v2-juca1.vercel.app` serve ho
 
 - `Dockerfile` (multi-stage node:18-alpine → nginx:1.25-alpine, usuário 1001, healthcheck `/health`)
   **está quebrado**: faz `COPY nginx.conf` (`Dockerfile:43`) e **`nginx.conf` não existe no repo**; além
-  disso usa Node 18 enquanto os 3 workflows fixam Node 20. O repo **não declara** o requisito: não há
-  `engines` no `package.json` nem `.nvmrc`. Não há `docker-compose*`.
+  disso usa Node 18 enquanto os workflows fixam Node 22 (`package.json` já declara
+  `engines.node: >=22`; não há `.nvmrc`). Não há `docker-compose*`.
 - `Dockerfile.dev` expõe **5173**, mas o Vite deste repo serve em **8080**.
 - `capacitor.config.ts` é PoC: `appId: app.lovable.d9a2e2d9...`, `appName: cart-bloom-connect` (nem
   "estoki"), e `server.url` apontando para o sandbox `*.lovableproject.com` com `cleartext: true` e

@@ -53,6 +53,12 @@ verify_jwt = false
 [functions.stock-alert]
 verify_jwt = false
 
+# Login com bloqueio por tentativas (F093). Chamada antes de existir sessao; o bloqueio mora nas
+# RPCs check_login_lockout/record_failed_login/reset_login_attempts (service_role) e a protecao
+# contra forca bruta e o rate limit por IP dentro da propria funcao.
+[functions.auth-login]
+verify_jwt = false
+
 [functions.webauthn-auth-options]
 verify_jwt = false
 
