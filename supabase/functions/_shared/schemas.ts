@@ -1408,3 +1408,25 @@ export const PackingSplitSchema = PackingActionSchema.extend({
     .min(1)
     .max(1000),
 });
+
+// ── Fila `job_queue` ──────────────────────────────────────
+/** Tipos com executor real em `_shared/fila.ts`; enfileirar outro tipo e recusado na entrada. */
+export const QueueJobTypeSchema = z.enum(["send_email", "generate_report", "sync_inventory"]);
+
+export const QueueAddSchema = z.object({
+  queue_name: z.string().min(1).max(100).optional(),
+  job_type: QueueJobTypeSchema,
+  payload: z.record(z.unknown()),
+  priority: z.number().int().min(0).max(100).optional(),
+  scheduled_at: z.string().datetime({ offset: true }).optional(),
+  max_attempts: z.number().int().min(1).max(10).optional(),
+});
+
+export const QueueProcessSchema = z.object({
+  limit: z.number().int().min(1).max(25).optional(),
+  queue_name: z.string().min(1).max(100).optional(),
+});
+
+export const QueueJobIdSchema = z.object({
+  id: z.string().uuid(),
+});
