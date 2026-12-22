@@ -42,7 +42,8 @@ const AuthPage = () => {
       return;
     }
     setIsSubmitting(true);
-    const { error } = await signIn(loginEmail, loginPassword);
+    // F273: o schema apara espacos; enviar o estado cru mandava " email" ao Supabase e falhava login.
+    const { error } = await signIn(result.data.email, loginPassword);
     if (error) {
       let msg = "Erro ao fazer login";
       if (error.message.includes("Muitas tentativas")) msg = error.message;
