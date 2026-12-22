@@ -884,6 +884,12 @@ grant select, insert, update on public.contratos_produzidos to service_role;
 grant usage on sequence public.evento_publicacao_falha_id_seq to service_role;
 -- Sem policy para anon/authenticated = nenhuma linha (deny por padrão); service_role ignora RLS.
 
+-- `contratos_produzidos` e `evento_inbox_erros` nasceram na 0.19.30 sem policy: o barramento
+-- atende só `service_role`, que ignora RLS, e anon/authenticated levam `revoke` acima. A policia
+-- explicita deixa o gate `scripts/rls-audit.mjs` verde sem abrir nada: o papel ja via tudo.
 drop policy if exists contratos_produzidos_service_role on public.contratos_produzidos;
 create policy contratos_produzidos_service_role on public.contratos_produzidos
+  for all to service_role using (true) with check (true);
+drop policy if exists evento_inbox_erros_service_role on public.evento_inbox_erros;
+create policy evento_inbox_erros_service_role on public.evento_inbox_erros
   for all to service_role using (true) with check (true);
