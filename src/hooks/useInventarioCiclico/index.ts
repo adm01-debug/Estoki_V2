@@ -229,15 +229,25 @@ export function useInventarioCiclico() {
     cicloId: string,
     posicaoId: string,
     quantidadeContada: number,
-    observacao?: string
+    observacao?: string,
+    // F107/F113: a posicao guarda UM saldo por produto+lote. Sem o recorte, um lote de 10
+    // no mesmo endereco de outro de 90 fazia a tela comparar 10 contra 100 e gravar a
+    // divergencia no lote errado.
+    escopo?: { produtoId: string; loteId?: string | null }
   ): Promise<boolean> => {
     try {
-      const { data: contagem, error: selectError } = await supabase
+      let consulta = supabase
         .from("inventario_contagens")
         .select("*")
         .eq("ciclo_id", cicloId)
-        .eq("posicao_id", posicaoId)
-        .maybeSingle();
+        .eq("posicao_id", posicaoId);
+      if (escopo?.produtoId) {
+        consulta = consulta.eq("produto_id", escopo.produtoId);
+        consulta = escopo.loteId
+          ? consulta.eq("lote_id", escopo.loteId)
+          : consulta.is("lote_id", null);
+      }
+      const { data: contagem, error: selectError } = await consulta.maybeSingle();
 
       // Com maybeSingle(), PGRST116 significa 2+ linhas (posicao com mais de um lote/produto
       // no ciclo). A mensagem crua do PostgREST vem em ingles e descreve o caso errado.
@@ -257,14 +267,24 @@ export function useInventarioCiclico() {
       if (!contagem) {
         // Posição do ciclo sem linha prévia em inventario_contagens: busca o saldo
         // real em estoque_posicao (uma linha por lote na posição) em vez de recusar.
-        const { data: estoquePosicao, error: estoqueError } = await supabase
+        let saldoConsulta = supabase
           .from("estoque_posicao")
-          .select("quantidade")
+          .select(escopo?.produtoId ? "quantidade, lote_id, produto_id" : "quantidade")
           .eq("posicao_id", posicaoId)
           .limit(500);
+        if (escopo?.produtoId) {
+          saldoConsulta = saldoConsulta.eq("produto_id", escopo.produtoId);
+        }
+        const { data: estoquePosicao, error: estoqueError } = await saldoConsulta;
 
         if (estoqueError) throw estoqueError;
 
+        // O lote_id da contagem sai do proprio saldo da posicao: e o unico jeito de o aceite
+        // (aceitar_contagem_ciclica) achar a linha certa em estoque_posicao depois.
+        const linhaSaldo = escopo?.loteId
+          ? (estoquePosicao || []).find((item) => item.lote_id === escopo.loteId)
+          : (estoquePosicao || [])[0];
+        const loteGravado = escopo?.produtoId ? (linhaSaldo?.lote_id ?? null) : undefined;
         const saldoSistema = (estoquePosicao || []).reduce(
           (acc, item) => acc + (item.quantidade || 0),
           0
@@ -279,6 +299,8 @@ export function useInventarioCiclico() {
           {
             ciclo_id: cicloId,
             posicao_id: posicaoId,
+            produto_id: escopo?.produtoId,
+            lote_id: loteGravado,
             quantidade_sistema: saldoSistema,
             quantidade_contada: quantidadeContada,
             status: (divergenciaNova ? "divergencia" : "concluido") as StatusContagem,

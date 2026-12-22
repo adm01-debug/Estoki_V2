@@ -121,4 +121,44 @@ describe("registrarContagem — contagem fantasma (etapa 133)", () => {
     expect(metodosChamados).toContain("inventario_contagens.update");
     expect(metodosChamados).not.toContain("inventario_contagens.insert");
   });
+
+  it("recorta a contagem pelo produto/lote da linha em vez de somar todos os lotes da posicao", async () => {
+    respostas.set("inventario_contagens", { data: null, error: null });
+    respostas.set("estoque_posicao", {
+      data: [
+        { quantidade: 10, lote_id: "lote-A", produto_id: "prod-1" },
+        { quantidade: 90, lote_id: "lote-B", produto_id: "prod-1" },
+      ],
+      error: null,
+    });
+
+    const result = await montar();
+    metodosChamados.length = 0;
+
+    const ok = await result.current.registrarContagem("ciclo-1", "pos-1", 10, undefined, {
+      produtoId: "prod-1",
+      loteId: "lote-A",
+    });
+
+    expect(ok).toBe(true);
+    expect(metodosChamados).toContain("inventario_contagens.eq");
+    expect(metodosChamados).toContain("inventario_contagens.is");
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Contagem registrada",
+        description: "10 unidades contadas",
+      })
+    );
+  });
+
+  it("sem escopo continua usando a posicao inteira (comportamento anterior)", async () => {
+    respostas.set("inventario_contagens", { data: null, error: null });
+    respostas.set("estoque_posicao", { data: [{ quantidade: 40 }], error: null });
+
+    const result = await montar();
+    metodosChamados.length = 0;
+
+    expect(await result.current.registrarContagem("ciclo-1", "pos-1", 40)).toBe(true);
+    expect(metodosChamados).not.toContain("inventario_contagens.is");
+  });
 });
