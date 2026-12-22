@@ -191,10 +191,11 @@ export async function enviarPush(
   }
 }
 
+/** `null` quando falta qualquer uma das chaves — sem par completo o push nao sobe. */
 export function chavesVapidDoAmbiente(env: (nome: string) => string | undefined): ChavesVapid | null {
   const chavePublica = env("VAPID_PUBLIC_KEY");
   const chavePrivada = env("VAPID_PRIVATE_KEY");
-  if (!chavePublica || !chavePrivada) return null;
+  if (!chavePublica?.trim() || !chavePrivada?.trim()) return null;
   return {
     chavePublica: chavePublica.trim(),
     chavePrivada: chavePrivada.trim(),
