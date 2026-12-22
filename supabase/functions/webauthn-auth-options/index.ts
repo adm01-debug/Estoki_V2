@@ -1,11 +1,10 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { usuarioDaSessao } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { validateInput, WebAuthnAuthOptionsSchema } from "../_shared/schemas.ts";
+import { WebAuthnAuthOptionsSchema, validateInput } from "../_shared/schemas.ts";
 import { buildAuthenticationOptions, resolveRp } from "../_shared/webauthn.ts";
 
 Deno.serve(async (req) => {
@@ -30,14 +29,11 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     const __raw = await req.json();
-    const __v = validateInput<z.infer<typeof WebAuthnAuthOptionsSchema>>(
-      WebAuthnAuthOptionsSchema,
-      __raw,
-    );
+    const __v = validateInput(WebAuthnAuthOptionsSchema, __raw);
     if (!__v.success) {
       return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     }
-    const { email } = __v.data;
+    const { email } = __raw;
 
     if (!email) {
       return new Response(JSON.stringify({ error: "Email is required" }), {
