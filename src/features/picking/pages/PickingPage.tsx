@@ -212,6 +212,18 @@ export default function PickingPage() {
       return;
     }
 
+    // F118: nao existe picking maior que o pedido. Antes o campo aceitava 999999 numa tarefa de
+    // 10 e a coleta ia assim para a RPC; agora quem tem peca a mais usa a baixa por divergencia.
+    if (qty > activeTask.quantidade) {
+      toast.error(
+        t("fluxo.picking.excessoColeta", {
+          pedido: activeTask.quantidade,
+          coletado: qty,
+        })
+      );
+      return;
+    }
+
     if (!isScannedCodeFromTask) {
       toast.error("Código escaneado não corresponde ao produto da tarefa");
       return;
@@ -346,6 +358,9 @@ export default function PickingPage() {
                       id="quantidade-coletada"
                       type="number"
                       placeholder="Informe a quantidade"
+                      min={1}
+                      max={activeTask.quantidade}
+                      inputMode="numeric"
                       value={confirmQty}
                       onChange={(e) =>
                         setConfirmQty(e.target.value === "" ? "" : Number(e.target.value))

@@ -685,6 +685,7 @@
       "confirmarDivergencia": "Registrar diferencia",
       "corrigirQuantidade": "Corregir la cantidad",
       "avisoDivergencia": "Distinta de la cantidad pedida ({{pedido}}). Al confirmar se registrará una diferencia.",
+      "excessoColeta": "La cantidad recogida ({coletado}) es mayor que el pedido ({pedido}). Usa la divergencia de picking para registrar el sobrante.",
       "divergenciaRegistrada": "Diferencia registrada: {{coletado}} de {{pedido}} unidades.",
       "proximaPosicao": "Siguiente ubicación de la ruta: {{posicao}}",
       "descricaoScanner": "Apunte la cámara al código del producto. Esperado: {{esperado}}.",
