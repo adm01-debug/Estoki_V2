@@ -321,21 +321,19 @@ export default function OndasPage() {
     );
   }
 
+  const acoesTopo = (
+    <div className="flex flex-wrap justify-end gap-2">
+      <Button variant="outline" size="sm" onClick={handleExportCSV} className="gap-2">
+        <Download className="h-4 w-4" />
+        <span>Exportar</span>
+      </Button>
+      <NovoOndaDialog onSuccess={reloadOndas} />
+    </div>
+  );
+
   if (loading) {
     return (
-      <AppLayout
-        title="Ondas de Separação"
-        showBack
-        rightAction={
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={handleExportCSV} className="gap-2">
-              <Download className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only sm:inline">Exportar</span>
-            </Button>
-            <NovoOndaDialog onSuccess={reloadOndas} />
-          </div>
-        }
-      >
+      <AppLayout title="Ondas de Separação" showBack rightAction={acoesTopo}>
         <PageTransition>
           <div className="space-y-4 p-4">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -360,7 +358,7 @@ export default function OndasPage() {
         path="/ondas"
         description="Planejamento e execução de ondas de picking otimizadas por rota e zona."
       />
-      <AppLayout title="Ondas de Separação" showBack>
+      <AppLayout title="Ondas de Separação" showBack rightAction={acoesTopo}>
         <PageTransition>
           <div className="space-y-4 p-4">
             {/* Stats */}

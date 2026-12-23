@@ -224,7 +224,7 @@ export default function PosicoesPage() {
         title="Posições de Estoque"
         showBack
         rightAction={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button
               size="sm"
               variant="outline"
@@ -233,12 +233,12 @@ export default function PosicoesPage() {
               title="Exportar CSV"
             >
               <Download className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only sm:inline">Exportar</span>
+              <span>Exportar</span>
             </Button>
             <NovaPosicaoDialog onSuccess={refetch}>
               <Button size="sm" className="gap-2">
                 <Plus className="h-4 w-4" />
-                <span className="sr-only sm:not-sr-only sm:inline">Nova Posição</span>
+                <span>Nova Posição</span>
               </Button>
             </NovaPosicaoDialog>
           </div>

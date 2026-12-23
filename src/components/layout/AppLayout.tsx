@@ -110,7 +110,18 @@ export function AppLayout({ children, title, showBack = false, rightAction }: Ap
     []
   );
 
-  if (isNested) return <>{children}</>;
+  if (isNested) {
+    return (
+      <>
+        {rightAction && (
+          <div className="flex flex-wrap items-center justify-end gap-2 px-4 pt-4 md:px-6 md:pt-6">
+            {rightAction}
+          </div>
+        )}
+        {children}
+      </>
+    );
+  }
   if (loading) return <AuthLoading />;
   if (!user) {
     // U-036: guarda o destino para o login devolver o usuário à tela pedida.
