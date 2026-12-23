@@ -235,7 +235,7 @@ export default function ProdutosPage() {
         title="Produtos"
         showBack
         rightAction={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             {podeEscrever && <BulkImportDialog />}
             <Button
               size="sm"
@@ -246,12 +246,12 @@ export default function ProdutosPage() {
               title="Exportar a página atual em CSV"
             >
               <Download className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only sm:inline">Exportar</span>
+              <span>Exportar</span>
             </Button>
             {podeEscrever && (
               <Button size="sm" className="gap-2" onClick={() => setShowAddDialog(true)}>
                 <Plus className="h-4 w-4" />
-                <span className="sr-only sm:not-sr-only sm:inline">Novo Produto</span>
+                <span>Novo Produto</span>
               </Button>
             )}
           </div>
