@@ -184,6 +184,9 @@ describe("AjustesEstoque — validacao de dominio (F020)", () => {
     await usuario.click(opcoes[opcoes.length - 1]);
 
     const combo = document.getElementById("lote") as HTMLElement;
+    await new Promise((r) => setTimeout(r, 1500));
+    const q = (globalThis as any).__qc;
+    console.log("DBG4:", JSON.stringify(q?.getQueryCache().getAll().map((x: any) => [String(x.queryKey), x.state.status, x.state.error?.message])));
     await waitFor(() => expect(combo).not.toBeDisabled());
     await usuario.click(combo);
     const lote = await screen.findByText(/LOTE-A/);
