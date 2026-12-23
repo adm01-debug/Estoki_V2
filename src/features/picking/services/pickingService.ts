@@ -51,7 +51,8 @@ export const pickingService = {
     taskId: string,
     status: string,
     userId?: string,
-    qty?: number
+    qty?: number,
+    version?: number
   ): Promise<void> {
     if (status === "em_andamento") {
       const { error } = await supabase.rpc("iniciar_tarefa_picking", {
@@ -89,14 +90,25 @@ export const pickingService = {
 
     // Demais transicoes continuam via UPDATE simples, mas com `.select()`: UPDATE barrado pela
     // RLS nao da erro no PostgREST, volta 0 linhas — e a tela dizia "atualizado" sem atualizar.
+    // F284: `version` existe na tabela e e incrementado pelo trigger `trg_tarefas_version`, mas
+    // ninguem lia. Sem o lock otimista, dois operadores na mesma tarefa gravavam por cima um do
+    // outro (last-write-wins). Quando o chamador informa `version`, o UPDATE so vale se a linha
+    // ainda estiver nela; senao 0 linhas e erro explicito para a tela recarregar.
     const updates: any = { status, updated_at: new Date().toISOString() };
-    const resultado = await supabase.from("tarefas").update(updates).eq("id", taskId).select("id");
+    let consulta = supabase.from("tarefas").update(updates).eq("id", taskId);
+    if (typeof version === "number") consulta = consulta.eq("version", version);
+    const resultado = await consulta.select("id");
 
     if (resultado.error) {
       logger.error("Erro ao atualizar status da tarefa", resultado.error, { taskId, status });
       throw resultado.error;
     }
-    exigirLinhaAfetada(resultado, "atualizar o status da tarefa");
+    exigirLinhaAfetada(
+      resultado,
+      typeof version === "number"
+        ? "atualizar o status da tarefa (ela mudou para outra pessoa; recarregue a fila)"
+        : "atualizar o status da tarefa"
+    );
   },
 
   /**

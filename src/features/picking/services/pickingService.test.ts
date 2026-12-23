@@ -136,6 +136,33 @@ describe("pickingService", () => {
     expect(range).toHaveBeenNthCalledWith(2, 500, 999);
   });
 
+  it("F284: com version informada, o UPDATE filtra pela versao lida (lock otimista)", async () => {
+    const select = vi.fn().mockResolvedValue({ data: [{ id: "t1" }], error: null });
+    const mock = chain({ select });
+    (supabase.from as any).mockReturnValue(mock);
+    await pickingService.updateTaskStatus("t1", "bloqueada", "user-1", undefined, 7);
+    expect(mock.eq).toHaveBeenCalledWith("version", 7);
+    expect(select).toHaveBeenCalledWith("id");
+  });
+
+  it("F284: sem version o UPDATE continua sem filtro de versao", async () => {
+    const mock = chain({
+      select: vi.fn().mockResolvedValue({ data: [{ id: "t1" }], error: null }),
+    });
+    (supabase.from as any).mockReturnValue(mock);
+    await pickingService.updateTaskStatus("t1", "bloqueada", "user-1");
+    const filtros = mock.eq.mock.calls.map((c: any[]) => c[0]);
+    expect(filtros).not.toContain("version");
+  });
+
+  it("F284: versao divergente (0 linhas) vira erro explicito de recarregar", async () => {
+    const mock = chain({ select: vi.fn().mockResolvedValue({ data: [], error: null }) });
+    (supabase.from as any).mockReturnValue(mock);
+    await expect(
+      pickingService.updateTaskStatus("t1", "bloqueada", "user-1", undefined, 7)
+    ).rejects.toThrow(/recarregue a fila/);
+  });
+
   it("cancelarTarefa chama a RPC cancelar_tarefa_picking com o motivo aparado", async () => {
     (supabase.rpc as any).mockResolvedValue({ error: null });
     await pickingService.cancelarTarefa("t1", "  produto avariado ");
