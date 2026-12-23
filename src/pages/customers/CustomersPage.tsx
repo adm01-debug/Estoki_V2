@@ -228,77 +228,77 @@ export default function CustomersPage() {
               className="grid grid-cols-2 gap-3"
             >
               <div className="space-y-1">
-                <Label htmlFor="cliente-nome">Nome</Label>
+                <Label htmlFor="cliente-nome">{t("clientes.nome")}</Label>
                 <Input
                   id="cliente-nome"
-                  placeholder="Nome"
-                  aria-label="Nome"
+                  placeholder={t("clientes.nome")}
+                  aria-label={t("clientes.nome")}
                   value={form.nome}
                   onChange={(e) => setForm({ ...form, nome: e.target.value })}
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="cliente-cpf_cnpj">CPF ou CNPJ</Label>
+                <Label htmlFor="cliente-cpf_cnpj">{t("clientes.cpfCnpj")}</Label>
                 <Input
                   id="cliente-cpf_cnpj"
-                  placeholder="CPF/CNPJ"
-                  aria-label="CPF ou CNPJ"
+                  placeholder={t("clientes.cpfCnpj")}
+                  aria-label={t("clientes.cpfCnpj")}
                   value={form.cpf_cnpj}
                   onChange={(e) => setForm({ ...form, cpf_cnpj: e.target.value })}
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="cliente-email">Email</Label>
+                <Label htmlFor="cliente-email">{t("clientes.email")}</Label>
                 <Input
                   id="cliente-email"
-                  placeholder="Email"
-                  aria-label="Email"
+                  placeholder={t("clientes.email")}
+                  aria-label={t("clientes.email")}
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="cliente-telefone">Telefone</Label>
+                <Label htmlFor="cliente-telefone">{t("clientes.telefone")}</Label>
                 <Input
                   id="cliente-telefone"
-                  placeholder="Telefone"
-                  aria-label="Telefone"
+                  placeholder={t("clientes.telefone")}
+                  aria-label={t("clientes.telefone")}
                   value={form.telefone}
                   onChange={(e) => setForm({ ...form, telefone: e.target.value })}
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="cliente-endereco">Endereço</Label>
+                <Label htmlFor="cliente-endereco">{t("clientes.endereco")}</Label>
                 <Input
                   id="cliente-endereco"
-                  placeholder="Endereço"
-                  aria-label="Endereço"
+                  placeholder={t("clientes.endereco")}
+                  aria-label={t("clientes.endereco")}
                   value={form.endereco}
                   onChange={(e) => setForm({ ...form, endereco: e.target.value })}
                   className="col-span-2"
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="cliente-cidade">Cidade</Label>
+                <Label htmlFor="cliente-cidade">{t("clientes.cidade")}</Label>
                 <Input
                   id="cliente-cidade"
-                  placeholder="Cidade"
-                  aria-label="Cidade"
+                  placeholder={t("clientes.cidade")}
+                  aria-label={t("clientes.cidade")}
                   value={form.cidade}
                   onChange={(e) => setForm({ ...form, cidade: e.target.value })}
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="cliente-estado">Estado (UF)</Label>
+                <Label htmlFor="cliente-estado">{t("clientes.estado")}</Label>
                 <select
                   id="cliente-estado"
-                  aria-label="Estado (UF)"
+                  aria-label={t("clientes.estado")}
                   value={form.estado}
                   onChange={(e) => setForm({ ...form, estado: e.target.value })}
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
-                  <option value="">UF</option>
+                  <option value="">{t("clientes.uf")}</option>
                   {UFS.map((uf) => (
                     <option key={uf} value={uf}>
                       {uf}
@@ -307,11 +307,11 @@ export default function CustomersPage() {
                 </select>
               </div>
               <div className="space-y-1">
-                <Label htmlFor="cliente-cep">CEP</Label>
+                <Label htmlFor="cliente-cep">{t("clientes.cep")}</Label>
                 <Input
                   id="cliente-cep"
-                  placeholder="CEP (00000-000)"
-                  aria-label="CEP"
+                  placeholder={t("clientes.cep")}
+                  aria-label={t("clientes.cep")}
                   value={form.cep}
                   onChange={(e) => setForm({ ...form, cep: e.target.value })}
                 />
