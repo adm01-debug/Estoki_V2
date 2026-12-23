@@ -51,7 +51,9 @@ export function KPIMetasTable({ metas, onEdit, onDelete, onNew }: KPIMetasTableP
                 <TableHead>Tipo</TableHead>
                 <TableHead>Meta</TableHead>
                 <TableHead>Unidade</TableHead>
-                <TableHead>Ações</TableHead>
+                <TableHead className="sticky right-0 bg-card before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+                  Ações
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -66,7 +68,7 @@ export function KPIMetasTable({ metas, onEdit, onDelete, onNew }: KPIMetasTableP
                   </TableCell>
                   <TableCell>{meta.valor_meta}</TableCell>
                   <TableCell>{meta.unidade || "-"}</TableCell>
-                  <TableCell>
+                  <TableCell className="sticky right-0 bg-card before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                     <div className="flex gap-2">
                       <Button
                         variant="ghost"

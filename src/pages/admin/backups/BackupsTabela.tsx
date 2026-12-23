@@ -33,7 +33,9 @@ export function BackupsTabela({ backups, baixando, onBaixar }: BackupsTabelaProp
           <TableHead>{t("backups.colArquivo")}</TableHead>
           <TableHead>{t("backups.colData")}</TableHead>
           <TableHead className="text-right">{t("backups.colTamanho")}</TableHead>
-          <TableHead className="text-right">{t("backups.colAcoes")}</TableHead>
+          <TableHead className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+            {t("backups.colAcoes")}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -44,7 +46,7 @@ export function BackupsTabela({ backups, baixando, onBaixar }: BackupsTabelaProp
             <TableCell className="text-right tabular-nums">
               {formatarTamanho(b.tamanhoBytes)}
             </TableCell>
-            <TableCell className="text-right">
+            <TableCell className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
               <Button
                 size="sm"
                 variant="outline"

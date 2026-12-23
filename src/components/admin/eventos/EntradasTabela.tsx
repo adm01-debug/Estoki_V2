@@ -61,7 +61,9 @@ export function EntradasTabela({
           <TableHead>{t("malhaEventos.colunas.recebidoEm")}</TableHead>
           <TableHead>{t("malhaEventos.colunas.processado")}</TableHead>
           <TableHead>{t("malhaEventos.colunas.ultimoErro")}</TableHead>
-          <TableHead>{t("malhaEventos.colunas.acoes")}</TableHead>
+          <TableHead className="sticky right-0 bg-card before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+            {t("malhaEventos.colunas.acoes")}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -80,7 +82,7 @@ export function EntradasTabela({
             <TableCell className="max-w-[18rem] truncate text-xs text-muted-foreground">
               {e.erro?.erro ?? "—"}
             </TableCell>
-            <TableCell>
+            <TableCell className="sticky right-0 bg-card before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
               <Button
                 size="sm"
                 variant="outline"
