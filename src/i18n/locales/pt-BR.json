@@ -1234,7 +1234,16 @@
     "repescagemFalhou": "Não foi possível repescar"
   },
   "clientes": {
-    "pagina": "Página {{atual}} de {{total}}"
+    "pagina": "Página {{atual}} de {{total}}",
+    "nome": "Nome",
+    "cpfCnpj": "CPF/CNPJ",
+    "email": "Email",
+    "telefone": "Telefone",
+    "endereco": "Endereço",
+    "cidade": "Cidade",
+    "estado": "Estado (UF)",
+    "cep": "CEP (00000-000)",
+    "uf": "UF"
   },
   "rastreabilidadePainel": {
     "titulo": "Fluxo operacional de hoje",
