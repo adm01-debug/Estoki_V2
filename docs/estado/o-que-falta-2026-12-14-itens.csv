@@ -256,7 +256,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-baixa,F418,useIndexedDB nunca fecha a conexao,infra-deploy,verificado_ok,FECHADO 23/12/2026: src/hooks/useIndexedDB.ts:13-47 guarda a conexao em ref e fecha a conexao real no cleanup (nao a do render) [fechamento 11a leva 23/12/2026: src/hooks/useIndexedDB.ts:11]
 09-baixa,F421,Paginas acima do limite de tamanho com regra de negocio no componente,infra-deploy,implementado_com_falha,src/pages/Armazenamento.tsx:55
 09-baixa,F422,Uso de any nas paginas desliga checagem de tipos na gravacao,infra-deploy,verificado_ok,FECHADO 23/12/2026: src/pages/AjustesEstoque.tsx sem nenhum `any` (grep vazio); handleCreate monta payload com UUIDs e numeros tipados [fechamento 10a leva 23/12/2026: src/pages/AjustesEstoque.tsx:69]
-09-baixa,F423,Exportacao generica baixa 5000 linhas sem paginacao,estoque-inventario,implementado_com_falha,src/components/ImportExport/ExportSection.tsx:20
+09-baixa,F423,Exportacao generica baixa 5000 linhas sem paginacao,estoque-inventario,verificado_ok,"src/components/ImportExport/ExportSection.tsx - lerTodasAsLinhas pagina com .order(created_at desc) + .range(500 por pagina) ate LIMITE_MAXIMO_EXPORT=20000 e avisa via toast quando trunca, em vez de .limit(5000) arbitrario; 5 casos em src/components/ImportExport/__tests__/ExportSection.paginacao.test.tsx"
 09-baixa,F424,framer-motion eager em 99 arquivos incl. AppLayout,infra-deploy,implementado_com_falha,src/components/layout/AppLayout.tsx:12
 09-baixa,F425,jspdf arrasta canvg+core-js (331KB raw),infra-deploy,implementado_com_falha,dist/assets
 09-baixa,F426,ChartContainer recria context/style a cada render,telas-ux,implementado_com_falha,src/components/ui/chart.tsx:45
