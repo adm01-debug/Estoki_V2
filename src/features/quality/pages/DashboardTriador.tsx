@@ -171,9 +171,10 @@ export default function DashboardTriadorPage() {
       // F301: a contagem de "hoje" so era recarregada num INSERT/UPDATE de `eventos_triagem`.
       // A aba ficava aberta a noite inteira mostrando o dia anterior (e o dia em UTC virava as
       // 21h de Brasilia). Recontagem na troca de foco e a cada minuto acerta a virada do dia.
-      .subscribe((status) => setRealtimeAtivo(status === "SUBSCRIBED"));
+      .subscribe((status) => { if (process.env.DBG_REC) console.log("DBG status", String(status)); setRealtimeAtivo(status === "SUBSCRIBED"); });
 
     const recontarHoje = () => {
+      if (process.env.DBG_REC) console.count("DBG recontar");
       // Virou o dia enquanto a aba estava aberta: reancora a janela antes de recontar.
       setHoje((atual) => {
         const agora = dataLocalISO();
