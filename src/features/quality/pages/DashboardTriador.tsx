@@ -122,8 +122,8 @@ export default function DashboardTriadorPage() {
   };
 
   // F301: a data de hoje vem do fuso do operador (`dataLocalISO`), nunca de toISOString, e a
-  // janela vira um intervalo de instantes: `data_fim >= inicio do dia local` e `< inicio de
-  // amanha`. Sem o teto, uma triagem datada no futuro continuava contando como "hoje".
+  // janela vira um intervalo de instantes: data_fim maior ou igual ao inicio do dia local e
+  // menor que o inicio de amanha. Sem o teto, uma triagem datada no futuro contava como hoje.
   const [hoje, setHoje] = useState(() => dataLocalISO());
   const janelaDeHoje = useMemo(
     () => ({
