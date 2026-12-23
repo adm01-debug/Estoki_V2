@@ -43,11 +43,6 @@ export async function executar(
   // F675: acao/desfecho precisam existir fora do try para o registro em qualquer saida.
   let acaoRegistrada = "desconhecida";
   let resultadoResumo: unknown;
-  // F675: o client nasce fora do try para o registro de falha tambem funcionar.
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-  );
   try {
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;

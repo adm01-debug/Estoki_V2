@@ -51,17 +51,12 @@ export async function executar(
   // F675: acao/desfecho precisam existir fora do try para o registro em qualquer saida.
   let acaoRegistrada = "desconhecida";
   let resultadoResumo: unknown;
-  // F675: o client nasce fora do try para o registro de falha tambem funcionar.
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-  );
   try {
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;
     const __v = validateInput(IntegrationActionSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
-const { action, credentials, data, marketplace_id = "ATVPDKIKX0DER" } = __v.data;
+    const { action, credentials, data, marketplace_id = "ATVPDKIKX0DER" } = __raw;
 
     if (!action || !credentials?.access_token) {
       throw new Error("action e credentials são obrigatórios");
