@@ -764,7 +764,7 @@ export default function ConferenciaRecebimento() {
         </div>
 
         <div className="space-y-2">
-          {(volumesNaoLocalizados > 0 || volumesFaltantes > 0) && (
+          {volumesCriticos > 0 && (
             <div className="flex animate-pulse items-start gap-3 rounded-2xl border border-destructive/20 bg-destructive/10 p-4">
               <AlertTriangle className="mt-0.5 h-5 w-5 text-destructive" />
               <div>
@@ -772,10 +772,9 @@ export default function ConferenciaRecebimento() {
                   Atenção: Inconsistência Detectada
                 </p>
                 <p className="text-xs font-medium text-destructive/80">
-                  {volumesNaoLocalizados > 0 &&
-                    `${volumesNaoLocalizados} volume(s) ainda não foram localizados no pátio. `}
-                  {volumesFaltantes > 0 &&
-                    `${volumesFaltantes} volume(s) marcados com avaria crítica.`}
+                  {`${volumesCriticos} volume(s) marcados com avaria crítica. `}
+                  {volumesNaoConferidos > 0 &&
+                    `${volumesNaoConferidos} volume(s) ainda sem conferência.`}
                 </p>
               </div>
             </div>
