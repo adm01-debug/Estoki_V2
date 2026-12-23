@@ -46,8 +46,40 @@ export const mapContagem = (c: any): Contagem => ({
   observacoes: c.observacoes || undefined,
 });
 
+/**
+ * Posicoes que o ciclo precisa cobrir: o escopo (zona / porta-palete) quando informado, senao
+ * todas as posicoes ativas. Sem isso o denominador era a propria amostra ja contada, e o ciclo
+ * nascia 100% concluido na primeira contagem.
+ */
+export const contarEscopoCiclo = async (ciclo: {
+  zona_alvo?: string | null;
+  porta_palete_alvo?: string | null;
+}): Promise<number> => {
+  let consulta = supabase
+    .from("posicoes_estoque")
+    .select("id", { count: "exact", head: true })
+    // Posicao bloqueada nao pode ser contada por ninguem; entrar no denominador transformaria
+    // o ciclo em "nunca chega a 100%".
+    .neq("status", "bloqueado");
+  if (ciclo.zona_alvo) consulta = consulta.eq("zona", ciclo.zona_alvo);
+  if (ciclo.porta_palete_alvo) consulta = consulta.eq("porta_palete", ciclo.porta_palete_alvo);
+
+  const { count, error } = await consulta;
+  if (error) throw error;
+  return count ?? 0;
+};
+
 export const updateCicloProgress = async (cicloId: string): Promise<void> => {
   try {
+    // F460: `total` era `contagens.length` — o progresso media a amostra contra ela mesma, e a
+    // acuracidade tambem (so contagens existentes entravam na conta). O denominador passa a ser
+    // o escopo do ciclo, e posicao do escopo ainda sem contagem conta como pendente.
+    const { data: ciclo } = await supabase
+      .from("inventario_ciclos")
+      .select("zona_alvo, porta_palete_alvo")
+      .eq("id", cicloId)
+      .maybeSingle();
+
     const { data: contagens } = await supabase
       .from("inventario_contagens")
       .select("*")
@@ -55,7 +87,7 @@ export const updateCicloProgress = async (cicloId: string): Promise<void> => {
 
     if (!contagens) return;
 
-    const total = contagens.length;
+    const total = Math.max(await contarEscopoCiclo(ciclo ?? {}), contagens.length);
     const contados = contagens.filter((c) => c.status !== "pendente").length;
     const divergentes = contagens.filter((c) => c.recontagem_necessaria).length;
     const acuracidade = contados > 0 ? ((contados - divergentes) / contados) * 100 : 0;
