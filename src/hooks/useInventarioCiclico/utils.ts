@@ -57,7 +57,10 @@ export const contarEscopoCiclo = async (ciclo: {
 }): Promise<number> => {
   let consulta = supabase
     .from("posicoes_estoque")
-    .select("id", { count: "exact", head: true });
+    .select("id", { count: "exact", head: true })
+    // Posicao bloqueada nao pode ser contada por ninguem; entrar no denominador transformaria
+    // o ciclo em "nunca chega a 100%".
+    .neq("status", "bloqueado");
   if (ciclo.zona_alvo) consulta = consulta.eq("zona", ciclo.zona_alvo);
   if (ciclo.porta_palete_alvo) consulta = consulta.eq("porta_palete", ciclo.porta_palete_alvo);
 

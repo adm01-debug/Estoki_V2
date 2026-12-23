@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { Ciclo, TipoCiclo, StatusCiclo, Contagem, StatusContagem } from "./types";
-import { mapCiclo, mapContagem, updateCicloProgress } from "./utils";
+import { contarEscopoCiclo, mapCiclo, mapContagem, updateCicloProgress } from "./utils";
 import { INVENTARIO_CONFIG_PADRAO, divergenciaExcedeTolerancia } from "@/hooks/useInventarioConfig";
 import { canTransition } from "@/lib/state-machines";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
@@ -87,7 +87,9 @@ export function useInventarioCiclico() {
             data_agendada: dados.data_agendada,
             zona_alvo: dados.zona_alvo,
             porta_palete_alvo: dados.porta_palete_alvo,
-            total_posicoes: 0,
+            // F460: o ciclo ja nasce com o tamanho real do escopo — antes ficava 0, e o card
+            // marcava o ciclo como 100% concluido na primeira contagem.
+            total_posicoes: await contarEscopoCiclo(dados),
             posicoes_contadas: 0,
             divergencias_encontradas: 0,
             responsavel_id: user?.id,
