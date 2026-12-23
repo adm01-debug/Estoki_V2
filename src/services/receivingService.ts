@@ -4,6 +4,8 @@ import type { RecebimentoItem, LoteInsert, LoteUpdate } from "@/features/receivi
 import { handleReceivingError } from "@/features/receiving/utils/receivingUtils";
 import { performanceService } from "@/utils/performance";
 import { eventosPlugin } from "@/plugins/host/eventos";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
+import { logger } from "@/utils/logger";
 
 /** Mesmas colunas de `lotes` (Database["public"]["Tables"]["lotes"]["Insert"]), já com os defaults aplicados. */
 const LoteInsertSchema = z.object({
@@ -34,15 +36,24 @@ export const receivingService = {
   async getRecebimentos(): Promise<RecebimentoItem[]> {
     const startTime = performance.now();
     try {
-      const { data, error } = await supabase
-        .from("lotes")
-        .select("*, produto:produtos(nome, sku)")
-        .order("created_at", { ascending: false })
-        // F397: teto de 500 do repo; sem isso o PostgREST traz a tabela inteira
-        // e a tela de recebimento/dashboard passa a demorar segundos.
-        .limit(500);
+      // F292: `.limit(500)` sem paginacao cortava a lista em silencio — lote recebido depois do
+      // 500o mais recente simplesmente nao aparecia na tela de recebimento. Paginado e ordenado
+      // por chave estavel (`created_at desc, id`) para as paginas nao se repetirem; teto de
+      // 20.000 linhas (40 paginas) evita laco sem fim e vira `truncado` em vez de lista mentirosa.
+      const { linhas: data, truncado } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("lotes")
+          .select("*, produto:produtos(nome, sku)")
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(de, ate)
+      );
+      if (truncado) {
+        logger.warn("getRecebimentos truncou em 20.000 lotes; considere filtro por periodo", {
+          truncado,
+        });
+      }
 
-      if (error) throw error;
       performanceService.track("getRecebimentos", performance.now() - startTime);
       return data as unknown as RecebimentoItem[];
     } catch (error: unknown) {
