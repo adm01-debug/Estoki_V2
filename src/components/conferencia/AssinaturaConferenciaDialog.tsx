@@ -38,8 +38,14 @@ export function AssinaturaConferenciaDialog({
       const response = await fetch(assinaturaBase64);
       const blob = await response.blob();
 
-      // Gerar nome único para o arquivo
-      const fileName = `assinaturas/${recebimentoId}_${Date.now()}.png`;
+      // F692: a policy do bucket exige que a primeira pasta do caminho seja o id do
+      // usuário (storage.foldername(name))[1] = auth.uid(); gravar tudo em
+      // "assinaturas/" fazia o upload ser recusado e a prova de entrega nunca salvava.
+      const { data: usuario, error: erroUsuario } = await supabase.auth.getUser();
+      if (erroUsuario || !usuario?.user?.id) {
+        throw erroUsuario ?? new Error("Sessão expirada; entre de novo para assinar.");
+      }
+      const fileName = `${usuario.user.id}/assinaturas/${recebimentoId}-${Date.now()}.png`;
 
       // Upload para o storage
       const { data: uploadData, error: uploadError } = await supabase.storage
