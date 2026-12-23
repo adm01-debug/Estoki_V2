@@ -2,6 +2,7 @@ import { useEffect, useCallback, useState, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useFilialAtual } from "@/contexts/TenantContext";
 
 interface RealtimeKPIOptions {
   onMetricUpdate?: () => void;
@@ -28,6 +29,11 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
   });
 
   const showToasts = options.showToasts ?? false;
+
+  // F241: sem filtro, um lancamento de qualquer armazem derrubava o cache do dashboard aberto.
+  // Com filial no contexto, o realtime so escuta as linhas daquela filial.
+  const filialAtual = useFilialAtual();
+  const filtroFilial = filialAtual ? { filter: `warehouse_id=eq.${filialAtual}` } : {};
 
   // Debounced invalidation — batches rapid updates into a single invalidation.
   // As chaves abaixo precisam ser as queryKeys reais do app (E-154):
@@ -69,7 +75,7 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
       .channel(`kpi-realtime-updates-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "metricas_operacionais" },
+        { event: "*", schema: "public", table: "metricas_operacionais", ...filtroFilial },
         (payload) => {
           invalidateQueries([["metricas-operacionais"], ["metas-kpi"]]);
           optionsRef.current.onMetricUpdate?.();
@@ -78,7 +84,7 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
           }
         }
       )
-      .on("postgres_changes", { event: "*", schema: "public", table: "posicoes_estoque" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "posicoes_estoque", ...filtroFilial }, () => {
         invalidateQueries([
           ["estoque-posicoes"],
           ["ocupacao-visual-v2"],
@@ -87,13 +93,13 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
         ]);
         optionsRef.current.onPositionUpdate?.();
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "estoque_posicao" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "estoque_posicao", ...filtroFilial }, () => {
         invalidateQueries([["estoque-posicoes"], ["posicao-detalhe"], ["dashboard-stats"]]);
         optionsRef.current.onPositionUpdate?.();
       })
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "eventos_triagem" },
+        { event: "*", schema: "public", table: "eventos_triagem", ...filtroFilial },
         (payload) => {
           invalidateQueries([
             ["triagens"],
@@ -107,11 +113,11 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
           }
         }
       )
-      .on("postgres_changes", { event: "*", schema: "public", table: "eventos_picking" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "eventos_picking", ...filtroFilial }, () => {
         invalidateQueries([["operational-live"], ["picking-tasks"]]);
         optionsRef.current.onPickingUpdate?.();
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "tarefas" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "tarefas", ...filtroFilial }, () => {
         invalidateQueries([
           ["tarefas"],
           ["picking-tasks"],
@@ -120,7 +126,7 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
         ]);
         optionsRef.current.onTaskUpdate?.();
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "lotes" }, (payload) => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "lotes", ...filtroFilial }, (payload) => {
         invalidateQueries([
           ["recebimentos"],
           ["lotes-list"],
@@ -134,12 +140,12 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
           toast.info("Novo lote recebido", { duration: 2000 });
         }
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "alertas_historico" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "alertas_historico", ...filtroFilial }, () => {
         invalidateQueries([["alertas_historico"], ["operational-live"]]);
       })
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "rastreamento_historico" },
+        { event: "*", schema: "public", table: "rastreamento_historico", ...filtroFilial },
         () => {
           invalidateQueries([["rastreamento_historico"], ["curva-abc"], ["dashboard-stats"]]);
         }
@@ -154,7 +160,7 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
       supabase.removeChannel(channel);
       setStatus((prev) => ({ ...prev, isConnected: false }));
     };
-  }, [invalidateQueries]);
+  }, [invalidateQueries, filtroFilial.filter]);
 
   return status;
 }
