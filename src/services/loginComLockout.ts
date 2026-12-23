@@ -61,15 +61,15 @@ export async function entrarComBloqueio(
     // corpo, que o cliente tipado expõe em `details`, e não há propriedade dedicada como no
     // `EdgeRateLimitError`. Classificar só 423/`Muitas tentativas` fazia o 429 virar login
     // direto, que é justamente o que a edge evita (10 tentativas por minuto por IP).
+    // `EdgeRateLimitError` estende `Error`, não `EdgeHttpError` (src/lib/edge/invoke.ts:76):
+    // sem citá-lo aqui o 429 da edge caía no fallback abaixo e o login direto testava a senha
+    // assim mesmo — o limite de 10 tentativas por minuto por IP não valia nada.
     if (
       erro instanceof EdgeValidationError ||
       erro instanceof EdgeHttpError ||
+      erro instanceof EdgeRateLimitError ||
       ehBloqueio(mensagem)
     ) {
-      return { error: new Error(mensagem) };
-    }
-    // 5xx / rede: a edge está indisponível, cai para o login direto do Supabase.
-    if (erro instanceof EdgeHttpError && erro.status !== undefined && erro.status < 500) {
       return { error: new Error(mensagem) };
     }
     logger.warn("auth-login indisponível; usando login direto", { erro: mensagem });

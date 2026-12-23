@@ -99,39 +99,54 @@ async function aplicarDelta(
     return;
   }
 
-  const { data: atual, error: erroBusca } = await supabase
-    .from("estoque_posicao")
-    .select("id, quantidade")
-    .eq("produto_id", produtoId)
-    .eq("posicao_id", posicaoId)
-    .is("lote_id", null)
-    .maybeSingle();
-  if (erroBusca) throw erroBusca;
-
-  const quantidadeAtual = (atual?.quantidade as number | null) ?? 0;
-  const novoSaldo = quantidadeAtual + delta;
-  if (novoSaldo < 0) {
-    throw new Error(
-      `Saldo insuficiente na posição: disponível ${quantidadeAtual}, pedido ${Math.abs(delta)}.`,
-    );
-  }
-
-  if (atual?.id) {
-    const { error } = await supabase
+  // `estoque_posicao.version` é incrementada pelo trigger `trg_estoque_posicao_version`,
+  // mas ninguém lia: duas movimentações simultâneas na mesma posição liam o mesmo saldo e
+  // a segunda gravava por cima da primeira — uma das quantidades sumia. Agora o UPDATE só
+  // vale se a linha ainda estiver na versão lida; se não estiver, relê e refaz a conta.
+  for (let tentativa = 1; tentativa <= 3; tentativa++) {
+    const { data: atual, error: erroBusca } = await supabase
       .from("estoque_posicao")
-      .update({ quantidade: novoSaldo, updated_at: new Date().toISOString() })
-      .eq("id", atual.id);
-    if (error) throw error;
-    return;
+      .select("id, quantidade, version")
+      .eq("produto_id", produtoId)
+      .eq("posicao_id", posicaoId)
+      .is("lote_id", null)
+      .maybeSingle();
+    if (erroBusca) throw erroBusca;
+
+    const quantidadeAtual = (atual?.quantidade as number | null) ?? 0;
+    const novoSaldo = quantidadeAtual + delta;
+    if (novoSaldo < 0) {
+      throw new Error(
+        `Saldo insuficiente na posição: disponível ${quantidadeAtual}, pedido ${Math.abs(delta)}.`,
+      );
+    }
+
+    if (atual?.id) {
+      const { data: gravado, error } = await supabase
+        .from("estoque_posicao")
+        .update({ quantidade: novoSaldo, updated_at: new Date().toISOString() })
+        .eq("id", atual.id)
+        .eq("version", atual.version)
+        .select("id");
+      if (error) throw error;
+      if (gravado && gravado.length > 0) return;
+      continue;
+    }
+
+    const { error: erroInsert } = await supabase.from("estoque_posicao").insert({
+      produto_id: produtoId,
+      posicao_id: posicaoId,
+      lote_id: null,
+      quantidade: novoSaldo,
+    });
+    // 23505: outra sessão criou a mesma linha entre a leitura e o insert — relê e soma nela.
+    if (erroInsert && erroInsert.code !== "23505") throw erroInsert;
+    if (!erroInsert) return;
   }
 
-  const { error: erroInsert } = await supabase.from("estoque_posicao").insert({
-    produto_id: produtoId,
-    posicao_id: posicaoId,
-    lote_id: null,
-    quantidade: novoSaldo,
-  });
-  if (erroInsert) throw erroInsert;
+  throw new Error(
+    "Não foi possível gravar o saldo: a posição está sendo alterada por outra operação. Tente de novo.",
+  );
 }
 
 async function registrarTrilha(
