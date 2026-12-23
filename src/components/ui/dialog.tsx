@@ -27,10 +27,14 @@ const DialogOverlay = React.forwardRef<
 ));
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
+// `size` é aceito por compatibilidade com o kit promo-tarefas (vendored em
+// src/vendor/promo-tarefas). O kit tem variantes de largura no `DialogContent`;
+// aqui não há escala, então o atributo é descartado antes de chegar ao Radix,
+// que não o conhece e o repassaria ao DOM.
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { size?: string }
+>(({ className, children, size: _size, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
