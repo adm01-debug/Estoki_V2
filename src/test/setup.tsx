@@ -64,6 +64,11 @@ vi.mock("framer-motion", async () => {
   return {
     motion,
     AnimatePresence: ({ children }: ChildrenOnlyProps) => <>{children}</>,
+    // O módulo de tarefas (src/vendor/promo-tarefas) chama `useReducedMotion`
+    // direto; sem o export, o mock derrubava o TasksModule inteiro.
+    useReducedMotion: () => false,
+    useInView: () => true,
+    useAnimation: () => ({ start: () => Promise.resolve(), stop: () => {} }),
   };
 });
 
