@@ -30,7 +30,13 @@ const ESTE_ARQUIVO = "funcoes-edge-sem-chamador.test.ts";
  *
  *  `eventos-painel` segue o mesmo caso: o painel da malha de eventos (`/admin/eventos`) e a edge
  *  nasceram juntos na mesma entrega, e o deploy das edges roda depois do merge. */
-const APP_CHAMA_NAO_PUBLICADA: string[] = ["webhook-replay", "eventos-painel"];
+const APP_CHAMA_NAO_PUBLICADA: string[] = [
+  "webhook-replay",
+  "eventos-painel",
+  // integration-credenciais (F081): a tela /admin/integracoes e a edge nasceram juntas; o deploy
+  // das edges sobe depois do merge, entao ate la o endpoint responde 404 por nao existir.
+  "integration-credenciais",
+];
 
 type Decisao = "mantem" | "publica-por-design" | "nao-publicada" | "removido" | string;
 

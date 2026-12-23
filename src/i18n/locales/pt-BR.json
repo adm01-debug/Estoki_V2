@@ -1286,6 +1286,20 @@
   "conferenciaRecebimento": {
     "volumesRecebidos": "Volumes recebidos"
   },
+  "integracoesCredenciais": {
+    "informeCredencial": "Informe a credencial",
+    "credencialUmaVez": "Preencha o token uma vez; depois ele fica gravado no servidor.",
+    "configGravada": "Configuração gravada.",
+    "naoSalvar": "Não foi possível salvar",
+    "salvarIntegracao": "salvar a integração {{nome}}",
+    "configRemovida": "Configuração e credencial removidas.",
+    "naoRemover": "Não foi possível remover",
+    "removerIntegracao": "remover a integração {{nome}}",
+    "credencialFuncionando": "Credencial salva está funcionando.",
+    "carregarSalvas": "carregar as configurações salvas",
+    "salvarConfiguracao": "Salvar configuração",
+    "testarConexao": "Testar conexão"
+  },
   "malhaEventos": {
     "titulo": "Malha de eventos",
     "descricao": "Fila de integração entre os sistemas: o que foi publicado para cada destino, o que chegou de fora e o que falhou.",
