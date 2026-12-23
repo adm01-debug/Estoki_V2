@@ -160,3 +160,43 @@ describe("AjustesEstoque — aprovacao confirmada", () => {
     expect(updateStatus).not.toHaveBeenCalled();
   });
 });
+
+describe("AjustesEstoque — validacao de dominio (F020)", () => {
+  beforeEach(() => {
+    createAdjustment.mockClear();
+    updateStatus.mockClear();
+    lista = [];
+  });
+
+  async function abrirComLote() {
+    const usuario = userEvent.setup();
+    renderPagina();
+    await usuario.click(screen.getByRole("button", { name: /novo ajuste/i }));
+    await usuario.click(screen.getByRole("combobox", { name: /produto/i }));
+    const produtos = await screen.findAllByText(/Fone/);
+    await usuario.click(produtos[produtos.length - 1]);
+    return usuario;
+  }
+
+  it("nao deixa enviar quando a nova quantidade e igual a atual", async () => {
+    const usuario = await abrirComLote();
+    await usuario.click(screen.getByRole("combobox", { name: /lote ou posição/i }));
+    const lote = await screen.findByText(/LOTE-A/);
+    await usuario.click(lote);
+
+    const enviar = screen.getByRole("button", { name: /enviar para aprovação/i });
+    // 0 x 0: nada mudaria no estoque
+    expect(enviar).toBeDisabled();
+
+    await usuario.type(screen.getByLabelText(/nova qtd/i), "3");
+    await waitFor(() => expect(enviar).toBeEnabled());
+  });
+
+  it("campo de quantidade vazio nao vira NaN", async () => {
+    const usuario = await abrirComLote();
+    const atual = screen.getByLabelText(/qtd. atual/i) as HTMLInputElement;
+    await usuario.clear(atual);
+    expect(atual.value).not.toBe("NaN");
+    expect(atual.value).toBe("0");
+  });
+});

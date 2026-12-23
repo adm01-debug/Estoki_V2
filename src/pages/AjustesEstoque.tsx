@@ -69,6 +69,7 @@ import {
 
 export default function AjustesEstoquePage() {
   const { t } = useTranslation();
+  const { toast } = useToast();
   const { user, role } = useAuth();
   const { adjustments, isLoading, isError, refetch, createAdjustment, updateStatus } =
     useAdjustments();
@@ -378,10 +379,7 @@ export default function AjustesEstoquePage() {
                               setNewAdj({
                                 ...newAdj,
                                 // campo vazio vira 0; parseInt("") gerava NaN
-                                quantidade_anterior: Math.max(
-                                  0,
-                                  parseInt(e.target.value, 10) || 0
-                                ),
+                                quantidade_anterior: Math.max(0, parseInt(e.target.value, 10) || 0),
                               })
                             }
                           />
@@ -444,7 +442,8 @@ export default function AjustesEstoquePage() {
                         disabled={
                           createAdjustment.isPending ||
                           !newAdj.produto_id ||
-                          (!newAdj.lote_id && !newAdj.posicao_id)
+                          (!newAdj.lote_id && !newAdj.posicao_id) ||
+                          newAdj.quantidade_nova === newAdj.quantidade_anterior
                         }
                       >
                         Enviar para Aprovação
