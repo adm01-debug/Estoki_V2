@@ -134,8 +134,7 @@ describe("DashboardTriador (E-137)", () => {
       [...listeners].forEach((cb) => cb("SUBSCRIBED"));
     });
     await waitFor(
-      () =>
-        expect(screen.queryByText(/triador.realtime.desconectado/i)).not.toBeInTheDocument(),
+      () => expect(screen.queryByText(/triador.realtime.desconectado/i)).not.toBeInTheDocument(),
       { timeout: 2000 }
     );
   });
