@@ -13,7 +13,14 @@ describe("updateCicloProgress (F460)", () => {
     (supabase.from as any).mockImplementation((tabela: string) => {
       if (tabela === "inventario_ciclos") {
         return {
-          select: () => ({ eq: () => ({ maybeSingle: () => ({ data: { zona_alvo: "A", porta_palete_alvo: null }, error: null }) }) }),
+          select: () => ({
+            eq: () => ({
+              maybeSingle: () => ({
+                data: { zona_alvo: "A", porta_palete_alvo: null },
+                error: null,
+              }),
+            }),
+          }),
           update: (patch: any) => {
             updates.push(patch);
             return { eq: () => ({ select: () => ({ data: [{ id: "c1" }], error: null }) }) };
