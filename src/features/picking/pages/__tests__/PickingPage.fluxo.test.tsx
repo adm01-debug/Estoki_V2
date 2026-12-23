@@ -235,6 +235,31 @@ describe("PickingPage — fluxo de coleta", () => {
     expect(screen.getByRole("button", { name: /Confirmar Coleta/ })).toBeEnabled();
   });
 
+  it("F124: clique repetido nao conclui a tarefa duas vezes", async () => {
+    estado.taskId = "t-corredor-2";
+    let resolver: () => void = () => {};
+    finishTaskMock.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          resolver = resolve;
+        })
+    );
+    renderizar();
+
+    await userEvent.type(screen.getByLabelText("Validar Produto (Scan)"), "SKU-2");
+    await userEvent.type(screen.getByLabelText("Quantidade Coletada"), "3");
+    const confirmar = screen.getByRole("button", { name: /Confirmar Coleta/ });
+
+    // Dois cliques antes da RPC responder: o segundo nao pode abrir outra conclusao.
+    await userEvent.click(confirmar);
+    await userEvent.click(confirmar);
+    expect(finishTaskMock).toHaveBeenCalledTimes(1);
+
+    resolver();
+    await waitFor(() => expect(screen.queryByText(/Concluir picking/)).not.toBeInTheDocument());
+    expect(finishTaskMock).toHaveBeenCalledTimes(1);
+  });
+
   it("U-138: ao concluir, oferece o proximo item da fila", async () => {
     estado.taskId = "t-corredor-2";
     finishTaskMock.mockResolvedValue(undefined);

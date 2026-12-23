@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useMemo } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -181,8 +181,17 @@ export default function PickingPage() {
   const temDivergencia =
     activeTask != null && confirmQty !== "" && Number(confirmQty) !== activeTask.quantidade;
 
+  // F124: um clique duplo (ou a fila de toques do coletor) disparava duas chamadas da RPC. A
+  // primeira concluia a tarefa; a segunda achava a tarefa ja concluida, voltava erro e a tela
+  // exibia "falhou" uma coleta que havia sido gravada. A trava fica sincrona (ref), porque o
+  // estado do React nao atualiza entre dois cliques do mesmo lote.
+  const gravando = useRef(false);
+  const [salvando, setSalvando] = useState(false);
+
   const gravarColeta = useCallback(async () => {
-    if (!activeTask) return;
+    if (!activeTask || gravando.current) return;
+    gravando.current = true;
+    setSalvando(true);
     const qty = Number(confirmQty);
     try {
       await finishTask(activeTask.id, qty);
@@ -201,6 +210,9 @@ export default function PickingPage() {
       setConcluida(true);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao concluir picking");
+    } finally {
+      gravando.current = false;
+      setSalvando(false);
     }
   }, [activeTask, confirmQty, finishTask, t]);
 
@@ -416,9 +428,9 @@ export default function PickingPage() {
                   <Button
                     className="h-12 w-full text-lg"
                     onClick={handleConfirm}
-                    disabled={!confirmQty || !isScannedCodeFromTask || isUpdating}
+                    disabled={!confirmQty || !isScannedCodeFromTask || isUpdating || salvando}
                   >
-                    {isUpdating ? (
+                    {isUpdating || salvando ? (
                       <>
                         <Loader2 className="mr-2 h-5 w-5 animate-spin" />{" "}
                         {t("picking.confirmandoColeta", "Confirmando...")}

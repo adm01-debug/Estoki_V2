@@ -241,7 +241,7 @@ plano-300,EXTRA-1,Operador e gestao tem o mesmo alcance de escrita dentro do ten
 09-baixa,F696,Policies sem clausula TO (valendo p/ anon) em migrations de tabelas que nao existem em producao,dados-banco,nao_verificavel_daqui,supabase/migrations/20240117_inventory_count.sql
 09-baixa,F414,Zero chamadas do front para function inexistente,integracoes-externas,planejado_nunca_iniciado,src/pages/admin/IntegrationsPage.tsx:28
 09-baixa,F033,FormularioTriagem exige useParams().id que a rota estatica nao fornece,recebimento-triagem,implementado_com_falha,src/features/quality/pages/FormularioTriagem.tsx
-09-baixa,F056,Topico de canal fixo + unsubscribe() em 11 hooks (armadilha latente),estoque-inventario,implementado_com_falha,src/hooks/useProdutos.ts:22
+09-baixa,F056,Topico de canal fixo + unsubscribe() em 11 hooks (armadilha latente),estoque-inventario,verificado_ok,src/hooks/useProdutos.ts:22
 09-baixa,F150,Falta guarda de idempotencia na conclusao de triagem (latente),recebimento-triagem,implementado_com_falha,src/features/quality/pages/FormularioTriagem.tsx
 09-baixa,F412,Export CSV de produtos sem escaping,estoque-inventario,verificado_ok,FECHADO 23/12/2026: src/pages/Produtos.tsx:177-198 exporta via src/lib/export.ts:19-23 (csvCell escapa aspas/virgula/quebra de linha e prefixa = + - @ contra formula) [fechamento 9a leva 23/12/2026: src/pages/Produtos.tsx:91]
 09-baixa,F427,constants/routes.ts e registro de rotas morto com caminhos inexistentes,telas-ux,verificado_ok,"FECHADO 22/12/2026 (ja na main): src/constants/routes.ts so exporta RESET_PASSWORD, consumido por usePasswordResetRequests e ForgotPassword; o mapa morto com caminhos inexistentes foi removido"
