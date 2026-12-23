@@ -1,5 +1,9 @@
 {
+<<<<<<< HEAD
   "_medido_em": "2026-12-22T10:20:56Z",
+=======
+  "_medido_em": "2026-12-22T04:25:47Z",
+>>>>>>> origin/copilot/fix-sap-update-stock-261223
   "_fonte": "inventario/estado/banco.json (publicadas) + supabase/functions/**/index.ts + inventario/estado/edges.json",
   "_gerado_por": "node scripts/edge-functions/medir-decisoes.mjs --escrever",
   "_criterios": {
@@ -1312,6 +1316,25 @@
       "atualizada_em": null
     },
     {
+<<<<<<< HEAD
+=======
+      "slug": "push-subscribe",
+      "decisao": "removido",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app | nao estava publicada na remedicao de 2026-12-22",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "quality-inspection",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+>>>>>>> origin/copilot/fix-sap-update-stock-261223
       "slug": "queue-add",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
@@ -1542,6 +1565,73 @@
       "verify_jwt": false,
       "versao": 38,
       "atualizada_em": "2026-12-15T23:59Z"
+<<<<<<< HEAD
+=======
+    },
+    {
+      "slug": "schedule-task",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "scheduler-cleanup",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "scheduler-daily-tasks",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "scheduler-reports",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "scheduler-sync",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "search-locations",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "search-orders",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "search-products",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+>>>>>>> origin/copilot/fix-sap-update-stock-261223
     },
     {
       "slug": "send-email",

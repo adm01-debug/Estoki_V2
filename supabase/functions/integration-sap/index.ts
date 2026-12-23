@@ -8,7 +8,9 @@ import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { assertExternalHttpsUrl } from "../_shared/url-guard.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
-import { resumir } from "../_shared/integration-log.ts";
+import { registrarAcaoIntegracao, resumir } from "../_shared/integration-log.ts";
+import { documentoParaQuantidade, linhaEstoqueSap } from "../_shared/sap-estoque.ts";
+import { validarAtualizacaoEstoque } from "../_shared/sap-estoque-validacao.ts";
 
 /** Cliente de service_role usado pelo servidor abaixo. Puro o bastante para o teste trocar por um fake. */
 function criarSupabase() {
@@ -40,9 +42,22 @@ export async function executar(
   const aut = await exigirAdmin(req);
   if (aut instanceof Response) return aut;
 
+  // F675: acao/desfecho precisam existir fora do try para o registro em qualquer saida.
+  let acaoRegistrada = "desconhecida";
+  let resultadoResumo: unknown;
+  // F675: o client nasce fora do try para o registro de falha tambem funcionar.
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  );
   try {
+<<<<<<< HEAD
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;
+=======
+
+    const __raw = await req.json();
+>>>>>>> origin/copilot/fix-sap-update-stock-261223
     const __v = validateInput<z.infer<typeof IntegrationActionSchema>>(
       IntegrationActionSchema,
       __raw,
@@ -95,28 +110,28 @@ export async function executar(
         result = await readUpstream(itemResp, "get_item");
         break;
 
-      case "update_stock":
-        if (!data?.item_code || !data?.warehouse || data?.quantity === undefined) {
-          throw new Error("item_code, warehouse e quantity são obrigatórios");
-        }
-        // SAP usa Goods Receipt/Issue para atualizar estoque
+      case "update_stock": {
+        // F680: a guarda estava invertida (`data?.warehouse` sem `!`), recusando quem mandava o
+        // deposito e deixando passar sem ele — o SAP caia no deposito padrao do usuario da sessao.
+        const upd = validarAtualizacaoEstoque(data);
+        if (!upd.ok) throw new Error(upd.erro);
         idem = crypto.randomUUID();
-        const stockResp = await erpPost(`${baseUrl}/b1s/v1/InventoryGenEntries`, {
-          headers,
-          idempotencyKey: idem,
-          body: JSON.stringify({
-            U_ExtRef: idem,
-            DocumentLines: [
-              {
-                ItemCode: data.item_code,
-                WarehouseCode: data.warehouse,
-                Quantity: data.quantity,
-              },
-            ],
-          }),
-        });
+        // Sinal da quantidade escolhe o documento: entrada (+) vai em InventoryGenEntries, saida
+        // (-) em InventoryGenExits.
+        const stockResp = await erpPost(
+          `${baseUrl}/b1s/v1/${documentoParaQuantidade(upd.linha.Quantity)}`,
+          {
+            headers,
+            idempotencyKey: idem,
+            body: JSON.stringify({
+              U_ExtRef: idem,
+              DocumentLines: [linhaEstoqueSap(upd.linha)],
+            }),
+          },
+        );
         result = await readUpstream(stockResp, "update_stock");
         break;
+      }
 
       case "get_orders":
         const ordersResp = await erpGet(
@@ -159,23 +174,27 @@ export async function executar(
         throw new Error(`Ação desconhecida: ${action}`);
     }
 
-    try {
-      await supabase
-        .from("integration_logs")
-        .insert({
-          integration: "sap_b1",
-          action,
-          // Sem `data` e sem o corpo cru: o payload do ERP carrega dado de parceiro de negócio.
-          request: { action, idempotency_key: idem },
-          response: resumir(result),
-          created_at: new Date().toISOString(),
-        });
-    } catch { /* best-effort: log nao pode quebrar a integracao */ }
+    resultadoResumo = resumir(result);
+
+    await registrarAcaoIntegracao(supabase, {
+      integracao: "sap_b1",
+      acao: acaoRegistrada,
+      ok: true,
+      resumo: resultadoResumo,
+    });
 
     return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
+    // F675: falha tambem vira linha em integration_logs, senao o incidente some.
+    await registrarAcaoIntegracao(supabase, {
+      integracao: "sap_b1",
+      acao: acaoRegistrada,
+      ok: false,
+      upstreamStatus: error instanceof UpstreamError ? error.status : null,
+      erro: String((error as Error)?.message ?? error),
+    });
     if (error instanceof UpstreamError) {
       return new Response(
         JSON.stringify({

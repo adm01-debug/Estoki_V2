@@ -17,7 +17,12 @@ import {
 import {
   assinaturaRecusada,
   exigirSegredo,
+<<<<<<< HEAD
   registrarEventoOuDuplicado,
+=======
+  markProcessed,
+  recordEvent,
+>>>>>>> origin/copilot/fix-sap-update-stock-261223
   SegredoAusente,
   semSegredoConfigurado,
   verificarHmacSha256,
@@ -88,10 +93,18 @@ Deno.serve(withLogging("shipping-track-webhook", async (req: Request, log: Logge
     const v = validateInput<Corpo>(ShippingTrackWebhookSchema, raw);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
 
+<<<<<<< HEAD
+=======
+    // E-038/E-043: antes so ecoava o corpo. Agora persiste o evento em `webhook_events` com
+    // idempotencia, atualiza o rastreio conhecido em `shipments` (quando o payload traz codigo
+    // e status) e audita em `integration_logs`. O formato varia por transportadora -- os campos
+    // de rastreio sao lidos de forma tolerante.
+>>>>>>> origin/copilot/fix-sap-update-stock-261223
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+<<<<<<< HEAD
 
     // Transportadora reenvia o mesmo evento quando nao recebe 2xx no prazo: o indice unico de
     // `webhook_events` decide a repeticao, em vez de duplicar o historico do embarque.
@@ -169,13 +182,84 @@ Deno.serve(withLogging("shipping-track-webhook", async (req: Request, log: Logge
       tracking_number: v.data.tracking_number,
       status: v.data.status,
     });
+=======
+    const dados = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+    const tracking = typeof dados.tracking_code === "string" ? dados.tracking_code
+      : typeof dados.tracking_number === "string" ? dados.tracking_number
+      : typeof dados.codigo === "string" ? dados.codigo
+      : null;
+    const status = typeof dados.status === "string" ? dados.status : null;
+    const eventType = typeof dados.event === "string" ? dados.event
+      : typeof dados.evento === "string" ? dados.evento
+      : "tracking_update";
+    const occurredAt = typeof dados.occurred_at === "string" ? dados.occurred_at : null;
+    const externalId = tracking && occurredAt ? `${tracking}:${eventType}:${occurredAt}` : null;
+
+    const registro = await recordEvent(supabase, {
+      source: "shipping-track-webhook",
+      externalId,
+      eventType,
+      payload: raw,
+      signatureValid: true,
+    });
+
+    let atualizados = 0;
+    let erroShipment: string | null = null;
+    if (!registro.duplicado && tracking) {
+      const alteracao: Record<string, unknown> = {
+        last_tracking_update: new Date().toISOString(),
+      };
+      if (status) alteracao.current_status = status;
+      const { data: envio, error } = await supabase
+        .from("shipments")
+        .update(alteracao)
+        .eq("tracking_number", tracking)
+        .select("id");
+      if (error) {
+        erroShipment = error.message;
+        log.warn("webhook.shipping_track_erro", { erro: error.message, tracking });
+      } else {
+        atualizados = envio?.length ?? 0;
+      }
+    }
+
+    if (!registro.duplicado) {
+      const { error: erroLog } = await supabase.from("integration_logs").insert({
+        integration: "shipping-track-webhook",
+        action: "rastreio",
+        request: { tracking_code: tracking, status, event_type: eventType, bytes: corpoBruto.length },
+        response: { webhook_event_id: registro.id, shipments_atualizados: atualizados, erro: erroShipment },
+        status: erroShipment ? "error" : "success",
+      });
+      if (erroLog) log.warn("webhook.shipping_track_log_falhou", { erro: erroLog.message });
+      await markProcessed(supabase, registro.id, {
+        status: erroShipment ? "erro" : "processado",
+        erro: erroShipment,
+      });
+    }
+
+    log.info("webhook.shipping_track", {
+      tracking,
+      status,
+      duplicado: registro.duplicado,
+      atualizados,
+    });
+
+>>>>>>> origin/copilot/fix-sap-update-stock-261223
     return new Response(
       JSON.stringify({
         success: true,
         function: "shipping-track-webhook",
+<<<<<<< HEAD
         tracking_number: v.data.tracking_number,
         status: v.data.status,
         gravado_em: evento.ocorrido_em,
+=======
+        event_id: registro.id,
+        duplicate: registro.duplicado,
+        shipments_atualizados: atualizados,
+        timestamp: new Date().toISOString(),
+>>>>>>> origin/copilot/fix-sap-update-stock-261223
       }),
       { headers },
     );

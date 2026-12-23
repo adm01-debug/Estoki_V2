@@ -2,6 +2,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
+<<<<<<< HEAD
 import { exigirSessao, usuarioDaSessao, veioDoCron, veioDoInterno } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { corpoValidado, erroInterno, semSessao } from "../_shared/envelope.ts";
@@ -26,6 +27,13 @@ const ConfirmReceivingSchema = z.object({
     )
     .min(1),
 });
+=======
+import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
+import { ReceivingConfirmSchema } from "../_shared/schemas.ts";
+import { corpoValidado } from "../_shared/envelope.ts";
+import { erroInterno } from "../_shared/envelope.ts";
+>>>>>>> origin/copilot/fix-sap-update-stock-261223
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -41,6 +49,7 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
+<<<<<<< HEAD
     const parsed = await corpoValidado(req, ConfirmReceivingSchema);
     if (!parsed.ok) return parsed.resposta;
     const { receiving_id, items } = parsed.data;
@@ -50,6 +59,14 @@ Deno.serve(async (req) => {
     const interno = veioDoInterno(req) || veioDoCron(req);
     const confirmed_by = interno ? null : await usuarioDaSessao(req);
     if (!interno && !confirmed_by) return semSessao(req);
+=======
+    // F181: `GenericPayloadSchema` nao checava nada e `confirmed_by` vinha do corpo — qualquer
+    // sessao assinava a conferencia com o nome de outro usuario. O autor agora e a sessao.
+    const parsed = await corpoValidado(req, ReceivingConfirmSchema);
+    if (!parsed.ok) return parsed.resposta;
+    const { receiving_id, items } = parsed.data;
+    const confirmed_by = (await usuarioDaSessao(req)) ?? null;
+>>>>>>> origin/copilot/fix-sap-update-stock-261223
 
     // Verificar se recebimento existe
     const { data: receiving, error: recError } = await supabase

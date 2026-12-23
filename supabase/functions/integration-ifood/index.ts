@@ -1,3 +1,8 @@
+<<<<<<< HEAD
+=======
+// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+>>>>>>> origin/copilot/fix-sap-update-stock-261223
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
@@ -5,8 +10,15 @@ import { IntegrationActionSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
-import { resumir } from "../_shared/integration-log.ts";
+import { registrarAcaoIntegracao, resumir } from "../_shared/integration-log.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
+import {
+  type ClienteEventosIfood,
+  corpoAcknowledgment,
+  gravarEventos,
+  idsNovos,
+  listaDeEventos,
+} from "../_shared/ifood-eventos.ts";
 
 /** Cliente de service_role usado pelo servidor abaixo. Puro o bastante para o teste trocar por um fake. */
 function criarSupabase() {
@@ -40,12 +52,30 @@ export async function executar(
   const aut = await exigirAdmin(req);
   if (aut instanceof Response) return aut;
 
+  // F675: acao/desfecho precisam existir fora do try para o registro em qualquer saida.
+  let acaoRegistrada = "desconhecida";
+  let resultadoResumo: unknown;
+  // F675: o client nasce fora do try para o registro de falha tambem funcionar.
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  );
   try {
+<<<<<<< HEAD
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;
     const __v = validateInput(IntegrationActionSchema, __raw);
+=======
+
+    const __raw = await req.json();
+    const __v = validateInput<z.infer<typeof IntegrationActionSchema>>(
+      IntegrationActionSchema,
+      __raw,
+    );
+>>>>>>> origin/copilot/fix-sap-update-stock-261223
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
-    const { action, credentials, data } = __raw;
+const { action, credentials, data } = __v.data;
+    acaoRegistrada = action;
 
     if (!action || !credentials?.access_token) {
       throw new Error("action e credentials são obrigatórios");
@@ -77,7 +107,35 @@ export async function executar(
           falharEmErroHttp: false,
           headers,
         });
-        result = await readUpstream(ordersResp, "get_orders");
+        const bruto = await readUpstream(ordersResp, "get_orders");
+
+        // F677: o polling nao drena a fila sozinho. Sem ack, a mesma leva volta para sempre e o
+        // mesmo pedido e processado varias vezes. So confirmamos o que ficou registrado aqui.
+        const eventos = listaDeEventos(bruto);
+        const { novos, jaConhecidos } = await idsNovos(supabase as unknown as ClienteEventosIfood, eventos);
+        const { aceitos, falhas } = await gravarEventos(supabase as unknown as ClienteEventosIfood, novos);
+
+        if (aceitos.length > 0) {
+          const ackResp = await fetchExterno(
+            `${IFOOD_API_BASE}/order/v1.0/events/acknowledgment`,
+            {
+              servico: "ifood",
+              timeoutMs: 20000,
+              falharEmErroHttp: true,
+              method: "POST",
+              headers,
+              body: JSON.stringify(corpoAcknowledgment(aceitos)),
+            },
+          );
+          await readUpstream(ackResp, "ack_events");
+        }
+
+        result = {
+          events: bruto,
+          novos: aceitos.length,
+          repetidos: jaConhecidos.length,
+          nao_confirmados: falhas,
+        };
         break;
 
       case "get_order_details":
@@ -132,23 +190,27 @@ export async function executar(
         throw new Error(`Ação desconhecida: ${action}`);
     }
 
-    try {
-      await supabase
-        .from("integration_logs")
-        .insert({
-          integration: "ifood",
-          action,
-          // Sem `data` e sem o corpo cru: pedido de iFood carrega nome, telefone e endereco.
-          request: { action },
-          response: resumir(result),
-          created_at: new Date().toISOString(),
-        });
-    } catch { /* best-effort: log nao pode quebrar a integracao */ }
+    resultadoResumo = resumir(result);
+
+    await registrarAcaoIntegracao(supabase, {
+      integracao: "ifood",
+      acao: acaoRegistrada,
+      ok: true,
+      resumo: resultadoResumo,
+    });
 
     return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
+    // F675: falha tambem vira linha em integration_logs, senao o incidente some.
+    await registrarAcaoIntegracao(supabase, {
+      integracao: "ifood",
+      acao: acaoRegistrada,
+      ok: false,
+      upstreamStatus: error instanceof UpstreamError ? error.status : null,
+      erro: String((error as Error)?.message ?? error),
+    });
     if (error instanceof UpstreamError) {
       return new Response(
         JSON.stringify({
