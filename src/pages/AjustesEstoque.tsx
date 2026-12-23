@@ -272,12 +272,12 @@ export default function AjustesEstoquePage() {
                     <DialogTitle>Solicitar Ajuste de Quantidade</DialogTitle>
                   </DialogHeader>
                   <form
-                    onSubmit={async (e) => {
+                    onSubmit={(e) => {
                       e.preventDefault();
                       if (createAdjustment.isPending) return;
                       // F020: sem `await`, a falta de campo nunca desabilitava o botao e a
                       // validacao do hook terminava fora do render, sem nenhum aviso.
-                      await handleCreate();
+                      void handleCreate();
                     }}
                   >
                     <div className="space-y-4 py-4">
