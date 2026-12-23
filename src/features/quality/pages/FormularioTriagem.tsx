@@ -655,7 +655,7 @@ export default function FormularioTriagem() {
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="fixed top-24 right-4 z-40 hidden lg:block"
+          className="fixed top-24 right-4 z-20 hidden lg:block"
         >
           <div className="w-48 space-y-3 rounded-2xl border border-primary/20 bg-background/80 p-4 shadow-xl backdrop-blur-md">
             <div className="flex items-center gap-2">
@@ -948,7 +948,7 @@ export default function FormularioTriagem() {
           </AnimatePresence>
         </div>
 
-        <div className="sticky bottom-4 z-30 flex gap-4 rounded-2xl border border-border/20 bg-background/80 p-2 pt-6 shadow-2xl backdrop-blur-md">
+        <div className="sticky bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-40 flex gap-4 rounded-2xl border border-border/20 bg-background/80 p-2 pt-6 shadow-2xl backdrop-blur-md lg:bottom-4">
           {activeStep > 0 && (
             <Button
               variant="outline"
