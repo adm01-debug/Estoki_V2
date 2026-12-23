@@ -37,7 +37,7 @@ export const DashboardKPIs = memo(function DashboardKPIs({
     posicoesOcupadas: 0,
     taxaOcupacao: 0,
     itensParados30dias: 0,
-    valorParado: 0,
+    pesoParadoKg: 0,
     giroMedio: 0,
     entradasHoje: 0,
     saidasHoje: 0,
@@ -79,7 +79,7 @@ export const DashboardKPIs = memo(function DashboardKPIs({
         <KPIItem
           title="Parados +30d"
           value={safeKpis.itensParados30dias}
-          subValue={`R$ ${safeKpis.valorParado.toLocaleString()}`}
+          subValue={`${safeKpis.pesoParadoKg.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} kg`}
           icon={<AlertTriangle className="h-5 w-5 text-warning" />}
           variant="warning"
           tooltip="Produtos sem movimentação por mais de 30 dias."

@@ -20,7 +20,11 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+    // F172: o autor do fechamento era o que o corpo mandasse (ou ninguem). Agora vem da sessao
+    // verificada por `exigirSupervisao`: `worker_id` registra quem de fato fechou o job e o corpo
+    // nao consegue mais falsificar o autor.
     const updateData: any = { status, completed_at: new Date().toISOString() };
+    if (aut.userId) updateData.worker_id = aut.userId;
     if (result) updateData.result = result;
     if (jobError) updateData.error = jobError;
     const { data, error } = await supabase

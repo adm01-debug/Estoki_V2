@@ -302,9 +302,12 @@ export default function PrevisaoDemandaIA() {
     <div className="space-y-6 p-4 md:p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">📊 Previsão de Demanda IA</h1>
+          {/* F203: o botao "Prever" e conta local (consumo real x fator sazonal), nao IA -- o
+              titulo chamava as duas coisas de IA e o gestor tomava heuristica por modelo. */}
+          <h1 className="text-2xl font-bold text-foreground">📊 Previsão de Demanda</h1>
           <p className="text-sm text-muted-foreground">
-            Recomendações por IA (Lovable) e estimativa heurística local de giro e sazonalidade
+            Estimativa heurística local (consumo real dos últimos 60 dias × sazonalidade) e
+            recomendações por IA no botão Análise Global IA
           </p>
         </div>
         <Button onClick={handlePreverTodos} disabled={loadingIA} variant="outline">

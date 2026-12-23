@@ -488,10 +488,10 @@ export default function FormularioTriagem() {
   };
 
   const steps = [
-    { id: 1, label: "Checklist Técnico", description: "Verificação de conformidade" },
-    { id: 2, label: "Volumes e Lacre", description: "Integridade de embalagens" },
-    { id: 3, label: "Documentação", description: "Evidência fotográfica" },
-    { id: 4, label: "Rastreabilidade", description: "Vinculação de lote" },
+    { id: 1, label: "Volumes e Lacre", description: "Integridade de embalagens" },
+    { id: 2, label: "Amostragem", description: "Amostragem estatística" },
+    { id: 3, label: "Checklist Técnico", description: "Verificação de conformidade" },
+    { id: 4, label: "Evidências", description: "Evidência fotográfica" },
     { id: 5, label: "Resultado", description: "Finalização do laudo" },
   ];
 
