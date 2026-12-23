@@ -176,8 +176,10 @@ describe("AjustesEstoque — validacao de dominio (F020)", () => {
     const usuario = userEvent.setup();
     renderPagina();
     await usuario.click(screen.getByRole("button", { name: /novo ajuste/i }));
-    await usuario.click(document.getElementById("produto") as HTMLElement);
+    console.log("DBG antes:", (document.getElementById("produto") as HTMLElement).outerHTML.slice(0, 120));
+    await usuario.click(screen.getByRole("combobox", { name: /produto/i }));
     const produtos = await screen.findAllByText(/Fone/);
+    console.log("DBG opcoes:", produtos.length, produtos.map((e) => e.tagName + "|" + e.textContent?.slice(0, 20)).join(" ;; "));
     await usuario.click(produtos[produtos.length - 1]);
     return usuario;
   }
@@ -185,8 +187,6 @@ describe("AjustesEstoque — validacao de dominio (F020)", () => {
   it("nao deixa enviar quando a nova quantidade e igual a atual", async () => {
     const usuario = await abrirComLote();
     const combo = document.getElementById("lote") as HTMLElement;
-    await new Promise((r) => setTimeout(r, 1500));
-    console.log("DBG disabled:", combo.hasAttribute("disabled"), (combo as HTMLButtonElement).outerHTML.slice(0, 60));
     await waitFor(() => expect(combo).not.toBeDisabled());
     await usuario.click(combo);
     const lote = await screen.findByText(/LOTE-A/);
