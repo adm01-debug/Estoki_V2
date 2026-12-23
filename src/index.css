@@ -397,7 +397,7 @@
     --accent: 24 90% 37%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 0 72% 42%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 220 13% 91%;
@@ -415,7 +415,7 @@
     --warning: 32 95% 32%;
     --warning-foreground: 0 0% 100%;
 
-    --info: 217 91% 60%;
+    --info: 217 85% 45%;
     --info-foreground: 0 0% 100%;
 
     /* Sidebar - Dark even in light mode for contrast */
@@ -474,12 +474,13 @@
     /* Status brilhantes: 7:1+ sobre superfícies escuras (#0d1016/#15171f) */
     --success: 160 84% 39%;
     --warning: 38 92% 50%;
+    --info: 217 91% 65%;
 
     --accent: 24 95% 53%;
     --accent-foreground: 220 25% 5%;
 
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 0 80% 68%;
+    --destructive-foreground: 220 25% 5%;
 
     --border: 220 20% 14%;
     --input: 220 20% 14%;
