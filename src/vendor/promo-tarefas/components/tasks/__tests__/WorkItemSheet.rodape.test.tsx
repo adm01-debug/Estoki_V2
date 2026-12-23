@@ -223,7 +223,10 @@ describe('WorkItemSheet — etapas 141–144 (estado de edição, rodapé, prote
 
     // "Clique fora": o overlay do Sheet fica fora do conteúdo. O Radix adia o
     // pointerdown-outside para o `click` seguinte (deferPointerDownOutside).
-    const overlay = document.querySelector('[class*="bg-background/80"]') as HTMLElement;
+    // Véu do Sheet: `bg-background/80` no host de teste do kit, `bg-black/80` no Estoki.
+    const overlay = document.querySelector(
+      '[class*="bg-background/80"], [class*="bg-black/80"]',
+    ) as HTMLElement;
     fireEvent.pointerDown(overlay, { button: 0 });
     fireEvent.click(overlay);
     expect(screen.getByTestId('sheet-descartar')).toBeTruthy();
