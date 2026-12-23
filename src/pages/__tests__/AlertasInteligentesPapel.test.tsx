@@ -15,16 +15,16 @@ vi.mock("@/contexts/AuthContext", () => ({
   }),
 }));
 
-const { update, filtroStatus, toastErro, toastSucesso, removeChannel, subscribe } = vi.hoisted(
-  () => ({
+const { update, filtroStatus, toastErro, toastSucesso, removeChannel, subscribe, topicos } =
+  vi.hoisted(() => ({
     update: vi.fn(),
+    topicos: [] as string[],
     filtroStatus: vi.fn(),
     toastErro: vi.fn(),
     toastSucesso: vi.fn(),
     removeChannel: vi.fn(),
     subscribe: vi.fn(),
-  })
-);
+  }));
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -47,7 +47,8 @@ vi.mock("@/integrations/supabase/client", () => ({
         };
       },
     }),
-    channel: () => {
+    channel: (topico: string) => {
+      topicos.push(topico);
       const canal = {
         on: () => canal,
         subscribe: () => {
@@ -108,6 +109,7 @@ describe("AlertasInteligentes — reconhecer alerta por papel", () => {
     toastSucesso.mockClear();
     removeChannel.mockClear();
     subscribe.mockClear();
+    topicos.length = 0;
   });
 
   it("nao grava nada quando o papel nao pode tratar alerta", async () => {
@@ -150,5 +152,19 @@ describe("AlertasInteligentes — reconhecer alerta por papel", () => {
     await waitFor(() => expect(subscribe).toHaveBeenCalled());
     unmount();
     expect(removeChannel).toHaveBeenCalled();
+  });
+
+  it("F056: cada montagem assina um topico proprio, sem colidir entre abas", async () => {
+    papel.atual = "supervisor";
+    const primeira = renderizar();
+    await waitFor(() => expect(subscribe).toHaveBeenCalledTimes(1));
+    primeira.unmount();
+
+    renderizar();
+    await waitFor(() => expect(subscribe).toHaveBeenCalledTimes(2));
+
+    expect(topicos).toHaveLength(2);
+    expect(topicos[0]).not.toBe(topicos[1]);
+    expect(topicos[0]).toContain("alertas_inteligentes_page");
   });
 });
