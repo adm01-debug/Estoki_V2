@@ -119,14 +119,26 @@ export default function DashboardTriadorPage() {
     setRecentHistory(data ?? []);
   };
 
+  // F301: a data de hoje vem do fuso do operador (`dataLocalISO`), nunca de toISOString, e a
+  // janela vira um intervalo de instantes: `data_fim >= inicio do dia local` e `< inicio de
+  // amanha`. Sem o teto, uma triagem datada no futuro continuava contando como "hoje".
+  const [hoje, setHoje] = useState(() => dataLocalISO());
+  const janelaDeHoje = useMemo(
+    () => ({
+      inicio: new Date(`${hoje}T00:00:00`).toISOString(),
+      fim: new Date(`${dataLocalISO(new Date(Date.now() + 86_400_000))}T00:00:00`).toISOString(),
+    }),
+    [hoje]
+  );
+
   const loadTriagensHoje = async () => {
     if (!user?.id) return;
-    const hojeStr = dataLocalISO();
     const { count, error } = await supabase
       .from("eventos_triagem")
       .select("*", { count: "exact", head: true })
       .eq("operador_id", user.id)
-      .gte("data_fim", hojeStr);
+      .gte("data_fim", janelaDeHoje.inicio)
+      .lt("data_fim", janelaDeHoje.fim);
 
     if (error) {
       logger.error("Falha ao contar as triagens de hoje", error);
@@ -156,13 +168,29 @@ export default function DashboardTriadorPage() {
           loadTriagensHoje();
         }
       )
+      // F301: a contagem de "hoje" so era recarregada num INSERT/UPDATE de `eventos_triagem`.
+      // A aba ficava aberta a noite inteira mostrando o dia anterior (e o dia em UTC virava as
+      // 21h de Brasilia). Recontagem na troca de foco e a cada minuto acerta a virada do dia.
       .subscribe((status) => setRealtimeAtivo(status === "SUBSCRIBED"));
+
+    const recontarHoje = () => {
+      // Virou o dia enquanto a aba estava aberta: reancora a janela antes de recontar.
+      setHoje((atual) => {
+        const agora = dataLocalISO();
+        return atual === agora ? atual : agora;
+      });
+      if (document.visibilityState === "visible") loadTriagensHoje();
+    };
+    document.addEventListener("visibilitychange", recontarHoje);
+    const relogioDoDia = window.setInterval(recontarHoje, 60_000);
 
     loadHistorico();
     loadRecentActivity();
     loadTriagensHoje();
 
     return () => {
+      document.removeEventListener("visibilitychange", recontarHoje);
+      window.clearInterval(relogioDoDia);
       setRealtimeAtivo(false);
       supabase.removeChannel(channel);
     };
