@@ -1234,7 +1234,16 @@
     "repescagemFalhou": "Could not open the re-inspection"
   },
   "clientes": {
-    "pagina": "Page {{atual}} of {{total}}"
+    "pagina": "Page {{atual}} of {{total}}",
+    "nome": "Name",
+    "cpfCnpj": "CPF/Tax ID",
+    "email": "Email",
+    "telefone": "Phone",
+    "endereco": "Address",
+    "cidade": "City",
+    "estado": "State",
+    "cep": "ZIP code",
+    "uf": "State"
   },
   "rastreabilidadePainel": {
     "titulo": "Today's operational flow",
