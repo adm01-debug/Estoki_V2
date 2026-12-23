@@ -686,6 +686,7 @@
       "corrigirQuantidade": "Corregir la cantidad",
       "avisoDivergencia": "Distinta de la cantidad pedida ({{pedido}}). Al confirmar se registrará una diferencia.",
       "divergenciaRegistrada": "Diferencia registrada: {{coletado}} de {{pedido}} unidades.",
+      "quantidadeInteira": "Cantidad inválida: ingrese un número entero mayor que cero.",
       "proximaPosicao": "Siguiente ubicación de la ruta: {{posicao}}",
       "descricaoScanner": "Apunte la cámara al código del producto. Esperado: {{esperado}}.",
       "tarefasVivas": "{{total}} tareas en cola",

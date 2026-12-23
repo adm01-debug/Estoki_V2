@@ -686,6 +686,7 @@
       "corrigirQuantidade": "Fix the quantity",
       "avisoDivergencia": "Different from the requested quantity ({{pedido}}). Confirming will record a discrepancy.",
       "divergenciaRegistrada": "Discrepancy recorded: {{coletado}} of {{pedido}} units.",
+      "quantidadeInteira": "Invalid quantity: enter a whole number greater than zero.",
       "proximaPosicao": "Next location on the route: {{posicao}}",
       "descricaoScanner": "Point the camera at the product code. Expected: {{esperado}}.",
       "tarefasVivas": "{{total}} tasks queued",
