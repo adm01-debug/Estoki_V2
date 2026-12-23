@@ -8,7 +8,7 @@ import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { assertExternalHttpsUrl } from "../_shared/url-guard.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
-import { resumir } from "../_shared/integration-log.ts";
+import { registrarAcaoIntegracao, resumir } from "../_shared/integration-log.ts";
 
 /** Cliente de service_role usado pelo servidor abaixo. Puro o bastante para o teste trocar por um fake. */
 function criarSupabase() {
@@ -40,9 +40,22 @@ export async function executar(
   const aut = await exigirAdmin(req);
   if (aut instanceof Response) return aut;
 
+  // F675: acao/desfecho precisam existir fora do try para o registro em qualquer saida.
+  let acaoRegistrada = "desconhecida";
+  let resultadoResumo: unknown;
+  // F675: o client nasce fora do try para o registro de falha tambem funcionar.
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  );
   try {
+<<<<<<< HEAD
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;
+=======
+
+    const __raw = await req.json();
+>>>>>>> origin/copilot/fix-sap-update-stock-261223
     const __v = validateInput<z.infer<typeof IntegrationActionSchema>>(
       IntegrationActionSchema,
       __raw,
@@ -188,23 +201,27 @@ export async function executar(
         throw new Error(`Ação desconhecida: ${action}`);
     }
 
-    try {
-      await supabase
-        .from("integration_logs")
-        .insert({
-          integration: "totvs_protheus",
-          action,
-          // Sem `data` e sem o corpo cru: o payload do ERP carrega dado de cliente.
-          request: { action, idempotency_key: idem },
-          response: resumir(result),
-          created_at: new Date().toISOString(),
-        });
-    } catch { /* best-effort: log nao pode quebrar a integracao */ }
+    resultadoResumo = resumir(result);
+
+    await registrarAcaoIntegracao(supabase, {
+      integracao: "totvs_protheus",
+      acao: acaoRegistrada,
+      ok: true,
+      resumo: resultadoResumo,
+    });
 
     return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
+    // F675: falha tambem vira linha em integration_logs, senao o incidente some.
+    await registrarAcaoIntegracao(supabase, {
+      integracao: "totvs_protheus",
+      acao: acaoRegistrada,
+      ok: false,
+      upstreamStatus: error instanceof UpstreamError ? error.status : null,
+      erro: String((error as Error)?.message ?? error),
+    });
     if (error instanceof UpstreamError) {
       return new Response(
         JSON.stringify({

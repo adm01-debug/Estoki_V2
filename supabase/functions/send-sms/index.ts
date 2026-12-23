@@ -1,26 +1,82 @@
-// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirSessao, usuarioDaSessao, veioDoInterno } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
-import { erroInterno, naoImplementado, semValidacao } from "../_shared/envelope.ts";
+import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { registrarNotificacao } from "../_shared/notificacoes.ts";
+import { NotificacaoEnvioSchema } from "../_shared/schemas.ts";
 
 /**
- * Antes devolvia `success: true` com o proprio payload (eco generico): o front dava a mensagem por enviada e nada saia. Um envio que nao aconteceu precisa falhar, nao confirmar.
+ * `send-sms` — registro real de SMS (F181)
+ *
+ * Antes: `GenericPayloadSchema` + 501. O front dava a mensagem por enviada, nada saia e nada
+ * ficava registrado. Agora a mensagem entra em `notificacoes` (tipo `sms`) — a
+ * caixa de entrada que a tela /notificacoes le — e a resposta diz o estado real do canal
+ * externo.
+ *
+ * Canal externo: nenhum provedor esta contratado. O envio sai quando existir um adaptador em
+ * `_shared/canais.ts`; ate la a resposta e 503 com `canal_externo: "nao_configurado"` e a
+ * notificacao continua visivel para quem opera o sistema. Nunca mais "enviado" sem envio.
  */
-const FALTA = "integrar provedor de SMS (ex.: Twilio/Zenvia) com a credencial correspondente";
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+  if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
 
+  const interno = veioDoInterno(req);
   const semSessao = await exigirSessao(req);
   if (semSessao) return semSessao;
 
   try {
-    const v = validateInput(GenericPayloadSchema, await req.json().catch(() => ({})));
-    if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
+    const parsed = await corpoValidado(req, NotificacaoEnvioSchema);
+    if (!parsed.ok) return parsed.resposta;
+    const dados = parsed.data;
 
-    return naoImplementado(req, "Envio de SMS indisponivel: sem provedor integrado.", FALTA);
+    let destinatarios: string[];
+    if (interno) {
+      destinatarios = dados.user_ids ?? (dados.user_id ? [dados.user_id] : []);
+      if (destinatarios.length === 0) {
+        return erro(req, 400, CODIGOS.VALIDATION_ERROR, "informe user_id ou user_ids");
+      }
+    } else {
+      const proprio = await usuarioDaSessao(req);
+      if (!proprio) return erro(req, 401, CODIGOS.UNAUTHORIZED, "sessao obrigatoria");
+      if (dados.user_id && dados.user_id !== proprio) {
+        return erro(req, 403, CODIGOS.FORBIDDEN, "usuario comum so envia mensagem para si mesmo");
+      }
+      destinatarios = [proprio];
+    }
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const ids = await registrarNotificacao(supabase, destinatarios, {
+      canal: "sms",
+      titulo: dados.titulo,
+      mensagem: dados.corpo ?? dados.titulo,
+      url: dados.url,
+      tag: dados.tag,
+      referencia_tipo: dados.referencia_tipo,
+      referencia_id: dados.referencia_id,
+    });
+    // trilha em integration_logs (best-effort, nunca derruba o envio)
+    try {
+      await supabase.from("integration_logs").insert({
+        integration: "send-sms",
+        action: "sms",
+        request: { action: "sms" },
+        response: { ok: false, error: "provedor de SMS nao configurado", notificacoes: ids.length },
+        status: "error",
+      });
+    } catch { /* log best-effort */ }
+
+    return erro(
+      req,
+      503,
+      CODIGOS.INTERNAL_ERROR,
+      "Canal de SMS sem provedor configurado. Notificacao registrada na caixa de entrada.",
+      { notificacoes: ids.length, canal_externo: "nao_configurado" },
+    );
   } catch (error) {
     return erroInterno(req, error, "send-sms");
   }

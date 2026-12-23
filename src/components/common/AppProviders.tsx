@@ -1,4 +1,5 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 import { MotionConfig } from "framer-motion";
 import { Suspense, lazy } from "react";
 import { mutationCache } from "@/lib/mutationCache";
@@ -30,26 +31,6 @@ const InstallPrompt = lazy(() =>
 const UpdatePrompt = lazy(() =>
   import("@/components/pwa/UpdatePrompt").then((m) => ({ default: m.UpdatePrompt }))
 );
-
-const queryClient = new QueryClient({
-  mutationCache,
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60 * 1000,
-      gcTime: 10 * 60 * 1000,
-      retry: 1,
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: "always",
-      networkMode: "offlineFirst",
-    },
-    mutations: {
-      retry: 0,
-      networkMode: "online",
-    },
-  },
-});
-
-registrarQueryClient(queryClient);
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (

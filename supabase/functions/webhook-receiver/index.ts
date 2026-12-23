@@ -81,6 +81,12 @@ Deno.serve(withLogging("webhook-receiver", async (req: Request, log: Logger) => 
     })();
     const v = validateInput<Corpo>(WebhookReceiverSchema, raw);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
+
+    // E-037/E-043: antes so ecoava o corpo e o cliente service_role era criado sem uso -- o
+    // provedor recebia 200 e o evento sumia. Agora o payload e persistido em `webhook_events`
+    // com idempotencia (`event_id`/`id`), auditado em `integration_logs` e fechado como
+    // processado. O receiver so audita: nao tem efeito de negocio (quem despacha evento tipado
+    // e o `webhook-handler`).
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
