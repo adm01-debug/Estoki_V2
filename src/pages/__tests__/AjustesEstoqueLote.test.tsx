@@ -80,6 +80,7 @@ vi.mock("@/integrations/supabase/client", () => {
 
 const renderPagina = () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  (globalThis as any).__qc = queryClient;
   return render(
     <QueryClientProvider client={queryClient}>
       <AjustesEstoquePage />
@@ -183,6 +184,8 @@ describe("AjustesEstoque — validacao de dominio (F020)", () => {
     await usuario.click(opcoes[opcoes.length - 1]);
 
     const combo = document.getElementById("lote") as HTMLElement;
+    await new Promise((r) => setTimeout(r, 1200));
+    console.log("DBG8:", JSON.stringify((document.getElementById("lote") as HTMLElement).outerHTML.slice(0, 300)));
     await waitFor(() => expect(combo).not.toBeDisabled());
     await usuario.click(combo);
     const lote = await screen.findByText(/LOTE-A/);
