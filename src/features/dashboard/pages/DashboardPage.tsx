@@ -146,12 +146,12 @@ export default function Dashboard() {
             onDashboardClick={() => navigate("/dashboard")}
           />
         </div>
-        <motion.section variants={itemVariants} className="content-visibility-auto">
+        <motion.section variants={itemVariants} className="content-auto">
           <IndexKPIs items={kpiItems} loading={loadingKpis} onNavigate={navigate} />
         </motion.section>
 
         <motion.section
-          className="grid grid-cols-1 gap-4 content-visibility-auto lg:grid-cols-3"
+          className="grid grid-cols-1 gap-4 content-auto lg:grid-cols-3"
           variants={itemVariants}
         >
           <IndexOcupacaoCard
@@ -170,7 +170,7 @@ export default function Dashboard() {
         </motion.section>
 
         <Suspense fallback={<RouteLoadingFallback type="list" />}>
-          <div className="grid grid-cols-1 gap-6 content-visibility-auto lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 content-auto lg:grid-cols-2">
             <IndexOperations
               aguardandoRecebimento={aguardandoRecebimento}
               triagemPendente={triagemPendente}
