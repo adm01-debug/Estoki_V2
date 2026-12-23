@@ -220,8 +220,9 @@ export default function PickingPage() {
     if (!activeTask) return;
 
     const qty = Number(confirmQty);
-    if (isNaN(qty) || qty <= 0) {
-      toast.error("Quantidade inválida");
+    if (!Number.isInteger(qty) || qty <= 0) {
+      // F283: fracionado nao cabe em `tarefas.quantidade` (integer) e a RPC estouraria.
+      toast.error(t("fluxo.picking.quantidadeInteira"));
       return;
     }
 
@@ -371,13 +372,22 @@ export default function PickingPage() {
                       id="quantidade-coletada"
                       type="number"
                       placeholder="Informe a quantidade"
+                      // F283: `tarefas.quantidade` e `estoque_posicao.quantidade` sao INTEGER no banco.
+                      // A tela aceitava 2.5 e a RPC estourava no meio da transacao; o coletor agora
+                      // so consegue digitar inteiro, e a trava abaixo impede valor fracionado colado.
                       min={1}
                       max={activeTask.quantidade}
+                      step={1}
                       inputMode="numeric"
                       value={confirmQty}
-                      onChange={(e) =>
-                        setConfirmQty(e.target.value === "" ? "" : Number(e.target.value))
-                      }
+                      onChange={(e) => {
+                        if (e.target.value === "") {
+                          setConfirmQty("");
+                          return;
+                        }
+                        const n = Number(e.target.value);
+                        setConfirmQty(Number.isFinite(n) ? Math.trunc(n) : "");
+                      }}
                     />
                     {temDivergencia && (
                       <p className="text-xs font-medium text-destructive">
