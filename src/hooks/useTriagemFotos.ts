@@ -16,6 +16,22 @@ interface UseTriagemFotosOptions {
   triagemId?: string;
 }
 
+// F691: o bucket aceitava qualquer arquivo. Foto de triagem e evidencia de conferencia, entao
+// so entra imagem, e imagem ate 8 MB (o teto que o painel ja mostrava ao estourar).
+export const TIPOS_IMAGEM_TRIAGEM = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+export const TAMANHO_MAX_FOTO_TRIAGEM_BYTES = 8 * 1024 * 1024;
+
+export function arquivoTriagemAceito(file: File): string | null {
+  if (!TIPOS_IMAGEM_TRIAGEM.includes(file.type)) {
+    return "Envie uma imagem (JPG, PNG, WEBP ou HEIC).";
+  }
+  if (file.size > TAMANHO_MAX_FOTO_TRIAGEM_BYTES) {
+    const mb = (TAMANHO_MAX_FOTO_TRIAGEM_BYTES / (1024 * 1024)).toFixed(0);
+    return `A imagem tem ${(file.size / (1024 * 1024)).toFixed(1)} MB; o limite e ${mb} MB.`;
+  }
+  return null;
+}
+
 export function useTriagemFotos(options: UseTriagemFotosOptions = {}) {
   const [fotos, setFotos] = useState<FotoTriagem[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -30,6 +46,12 @@ export function useTriagemFotos(options: UseTriagemFotosOptions = {}) {
           description: "Você precisa estar autenticado para fazer upload",
           variant: "destructive",
         });
+        return null;
+      }
+
+      const problema = arquivoTriagemAceito(file);
+      if (problema) {
+        toast({ title: "Arquivo nao aceito", description: problema, variant: "destructive" });
         return null;
       }
 
@@ -48,7 +70,10 @@ export function useTriagemFotos(options: UseTriagemFotosOptions = {}) {
 
       try {
         // Create unique file path
-        const fileExt = file.name.split(".").pop();
+        const fileExt = (file.type === "image/png" ? "png" : file.type.split("/")[1] || "jpg").replace(
+          "jpeg",
+          "jpg"
+        );
         const fileName = `${user.id}/${options.triagemId || "novo"}/${Date.now()}-${tipo}.${fileExt}`;
 
         // Upload to Supabase Storage
@@ -57,6 +82,7 @@ export function useTriagemFotos(options: UseTriagemFotosOptions = {}) {
           .upload(fileName, file, {
             cacheControl: "3600",
             upsert: false,
+            contentType: file.type,
           });
 
         if (error) throw error;
