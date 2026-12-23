@@ -50,7 +50,9 @@ export function PedidosCompraTabela({
           <TableHead>{t("compras.pedidos.status")}</TableHead>
           <TableHead>{t("compras.pedidos.entrega")}</TableHead>
           <TableHead className="text-right">{t("compras.pedidos.total")}</TableHead>
-          <TableHead className="text-right">{t("compras.pedidos.acoes")}</TableHead>
+          <TableHead className="sticky right-0 bg-background text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+            {t("compras.pedidos.acoes")}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -74,18 +76,20 @@ export function PedidosCompraTabela({
             <TableCell className="text-right">
               {Number(p.total).toLocaleString(undefined, { style: "currency", currency: "BRL" })}
             </TableCell>
-            <TableCell className="space-x-2 text-right">
-              {proximosStatus(p.status).map((destino) => (
-                <Button
-                  key={destino}
-                  size="sm"
-                  variant={destino === "cancelled" ? "outline" : "default"}
-                  disabled={atualizando}
-                  onClick={() => onMudarStatus(p.id, destino)}
-                >
-                  {t(`compras.acao.${destino}`)}
-                </Button>
-              ))}
+            <TableCell className="sticky right-0 bg-background text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+              <div className="flex flex-col items-end gap-2 sm:flex-row sm:justify-end">
+                {proximosStatus(p.status).map((destino) => (
+                  <Button
+                    key={destino}
+                    size="sm"
+                    variant={destino === "cancelled" ? "outline" : "default"}
+                    disabled={atualizando}
+                    onClick={() => onMudarStatus(p.id, destino)}
+                  >
+                    {t(`compras.acao.${destino}`)}
+                  </Button>
+                ))}
+              </div>
             </TableCell>
           </TableRow>
         ))}

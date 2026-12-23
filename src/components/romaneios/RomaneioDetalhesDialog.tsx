@@ -159,7 +159,9 @@ export function RomaneioDetalhesDialog({
                     <TableHead>Endereço</TableHead>
                     <TableHead>Volumes</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Ações</TableHead>
+                    <TableHead className="sticky right-0 bg-background before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+                      Ações
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -176,7 +178,7 @@ export function RomaneioDetalhesDialog({
                         <TableCell>
                           <Badge variant={entregaConfig.variant}>{entregaConfig.label}</Badge>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="sticky right-0 bg-background before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                           {isRascunho && onRemoverItem ? (
                             <Button
                               size="icon"

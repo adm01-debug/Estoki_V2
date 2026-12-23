@@ -53,7 +53,9 @@ export function TabelaSeguranca({ produtos, regras }: Props) {
             <TableHead className="text-right">{t("estoqueSeguranca.colSeguranca")}</TableHead>
             <TableHead className="text-right">{t("estoqueSeguranca.colPonto")}</TableHead>
             <TableHead className="text-right">{t("estoqueSeguranca.colSugerida")}</TableHead>
-            <TableHead className="text-right">{t("estoqueSeguranca.colRegra")}</TableHead>
+            <TableHead className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+              {t("estoqueSeguranca.colRegra")}
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -85,7 +87,7 @@ export function TabelaSeguranca({ produtos, regras }: Props) {
               <TableCell className="text-right font-semibold tabular-nums">
                 {p.quantidade_sugerida}
               </TableCell>
-              <TableCell className="text-right">
+              <TableCell className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                 <Button
                   variant="ghost"
                   size="sm"

@@ -128,7 +128,9 @@ export function GeoBlockingManager() {
                   <TableHead>Código</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Ativo</TableHead>
-                  <TableHead className="text-right">Ações</TableHead>
+                  <TableHead className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+                    Ações
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -150,7 +152,7 @@ export function GeoBlockingManager() {
                         onCheckedChange={() => handleToggle(entry.id, entry.is_active)}
                       />
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button

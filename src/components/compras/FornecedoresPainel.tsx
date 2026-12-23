@@ -67,7 +67,9 @@ export function FornecedoresPainel({
               <TableHead>{t("compras.fornecedor.nome")}</TableHead>
               <TableHead>{t("compras.fornecedor.email")}</TableHead>
               <TableHead>{t("compras.fornecedor.prazo")}</TableHead>
-              <TableHead className="text-right">{t("compras.pedidos.acoes")}</TableHead>
+              <TableHead className="sticky right-0 bg-background text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+                {t("compras.pedidos.acoes")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -78,7 +80,7 @@ export function FornecedoresPainel({
                 <TableCell>
                   {t("compras.fornecedor.prazoDias", { count: f.lead_time_days })}
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="sticky right-0 bg-background text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                   <Button
                     variant="ghost"
                     size="icon"

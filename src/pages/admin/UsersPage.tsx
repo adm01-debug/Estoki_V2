@@ -427,7 +427,9 @@ export default function UsersPage() {
                       <TableHead>Usuário</TableHead>
                       <TableHead>Nível de Acesso</TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Ações</TableHead>
+                      <TableHead className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+                        Ações
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -464,7 +466,7 @@ export default function UsersPage() {
                             </div>
                           )}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button aria-label="Mais ações" variant="ghost" size="icon">

@@ -45,7 +45,7 @@ export function CobrancasTabela({ pagamentos, onDetalhes }: Props) {
           <TableHead className="text-right">{t("cobrancas.colunas.valor")}</TableHead>
           <TableHead>{t("cobrancas.colunas.vencimento")}</TableHead>
           <TableHead>{t("cobrancas.colunas.status")}</TableHead>
-          <TableHead className="w-12">
+          <TableHead className="sticky right-0 w-12 bg-card before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
             <span className="sr-only">{t("cobrancas.colunas.acoes")}</span>
           </TableHead>
         </TableRow>
@@ -65,7 +65,7 @@ export function CobrancasTabela({ pagamentos, onDetalhes }: Props) {
             <TableCell>
               <BadgeStatusCobranca status={p.status} />
             </TableCell>
-            <TableCell>
+            <TableCell className="sticky right-0 bg-card before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
               <Button
                 variant="ghost"
                 size="icon"

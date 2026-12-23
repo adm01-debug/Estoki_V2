@@ -243,7 +243,9 @@ export default function SetorConsertoPage() {
                     <TableHead className="text-right">Perda</TableHead>
                     <TableHead>Defeito</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Ação</TableHead>
+                    <TableHead className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+                      Ação
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -271,7 +273,7 @@ export default function SetorConsertoPage() {
                             {ROTULO_STATUS[st]}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                           <Button
                             size="sm"
                             variant="outline"

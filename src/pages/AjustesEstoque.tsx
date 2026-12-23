@@ -443,7 +443,9 @@ export default function AjustesEstoquePage() {
                         <TableHead>Diferença</TableHead>
                         <TableHead>Motivo</TableHead>
                         <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Ações</TableHead>
+                        <TableHead className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+                          Ações
+                        </TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -473,7 +475,7 @@ export default function AjustesEstoquePage() {
                           </TableCell>
                           <TableCell className="text-xs capitalize">{adj.motivo}</TableCell>
                           <TableCell>{getStatusBadge(adj.status)}</TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                             {adj.status === "pendente" && isAdmin ? (
                               <div className="flex justify-end gap-1">
                                 <Button

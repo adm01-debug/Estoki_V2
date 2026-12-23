@@ -240,7 +240,9 @@ export function PasswordResetApproval() {
                       <TableHead>Motivo</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead>Expira em</TableHead>
-                      <TableHead className="text-right">Ações</TableHead>
+                      <TableHead className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+                        Ações
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -257,7 +259,7 @@ export function PasswordResetApproval() {
                         <TableCell className="text-sm text-muted-foreground">
                           {format(new Date(req.expira_em), "dd/MM HH:mm", { locale: ptBR })}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                           {req.status === "pendente" && (
                             <div className="flex justify-end gap-2">
                               <Button
