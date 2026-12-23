@@ -130,7 +130,7 @@ export const DashboardCharts = memo(function DashboardCharts({
         <TabsContent value="movimentacoes" className="focus-visible:outline-hidden">
           <Card className="glass-card overflow-hidden border-border/30">
             <CardHeader className="border-b border-border/20 pb-4">
-              <CardTitle className="text-sm font-bold tracking-widest text-primary/70 uppercase">
+              <CardTitle className="text-sm font-bold tracking-widest text-primary uppercase">
                 Fluxo Operacional - Últimos 7 dias
               </CardTitle>
             </CardHeader>
@@ -183,7 +183,7 @@ export const DashboardCharts = memo(function DashboardCharts({
         <TabsContent value="distribuicao" className="focus-visible:outline-hidden">
           <Card className="glass-card overflow-hidden border-border/30">
             <CardHeader className="border-b border-border/20 pb-4">
-              <CardTitle className="text-sm font-bold tracking-widest text-primary/70 uppercase">
+              <CardTitle className="text-sm font-bold tracking-widest text-primary uppercase">
                 Distribuição Global de Status
               </CardTitle>
             </CardHeader>

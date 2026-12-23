@@ -58,7 +58,7 @@ export function InventorySessionList({
         </div>
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground/60" />
+            <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               aria-label="Filtrar SKU"
               placeholder="Filtrar SKU..."
@@ -86,7 +86,7 @@ export function InventorySessionList({
         {filteredItems.length === 0 ? (
           <div className="py-20 text-center">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50">
-              <ClipboardList className="h-8 w-8 text-muted-foreground/40" />
+              <ClipboardList className="h-8 w-8 text-muted-foreground" />
             </div>
             <p className="text-sm font-bold text-muted-foreground">Nenhum item encontrado</p>
           </div>

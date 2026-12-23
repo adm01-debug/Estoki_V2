@@ -53,7 +53,7 @@ export const EstoqueStatsCards = memo(function EstoqueStatsCards({
                     <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
                       Ocupação Total
                     </p>
-                    <Info className="h-3 w-3 text-muted-foreground/50" />
+                    <Info className="h-3 w-3 text-muted-foreground" />
                   </div>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" className="text-xs">

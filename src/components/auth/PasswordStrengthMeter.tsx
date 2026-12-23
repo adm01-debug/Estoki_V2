@@ -57,7 +57,7 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
             <span
               className={cn(
                 "text-[11px] transition-colors",
-                passed[i] ? "text-success/80" : "text-sidebar-foreground/70"
+                passed[i] ? "text-success" : "text-sidebar-foreground/70"
               )}
             >
               {rule.label}

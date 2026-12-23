@@ -537,7 +537,7 @@ export default function RomaneiosPage() {
           <AnimatePresence>
             {romaneiosFiltrados.length === 0 ? (
               <div className="col-span-full py-20 text-center">
-                <Truck className="mx-auto mb-4 h-16 w-16 text-muted-foreground/20" />
+                <Truck className="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
                 <p className="font-medium text-muted-foreground">
                   Nenhum romaneio atende aos filtros aplicados.
                 </p>

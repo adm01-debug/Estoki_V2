@@ -95,7 +95,7 @@ const MetricCard = memo(function MetricCard({
       <div className="mt-3">
         <p className="text-2xl font-bold text-foreground">{value}</p>
         <p className="mt-0.5 text-xs font-medium text-muted-foreground">{label}</p>
-        {subtitle && <p className="mt-1 text-xs text-muted-foreground/70">{subtitle}</p>}
+        {subtitle && <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>}
       </div>
     </div>
   );
@@ -338,7 +338,7 @@ export default function DashboardOperacional() {
         <SectionTitle icon={<Clock className="h-4 w-4" />}>Atividade Recente</SectionTitle>
         {data.atividadeRecente.length === 0 ? (
           <div className="py-8 text-center">
-            <Activity className="mx-auto mb-2 h-8 w-8 text-muted-foreground/30" />
+            <Activity className="mx-auto mb-2 h-8 w-8 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">Nenhuma atividade registrada hoje</p>
           </div>
         ) : (

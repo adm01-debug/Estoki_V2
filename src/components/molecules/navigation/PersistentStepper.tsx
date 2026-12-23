@@ -119,7 +119,7 @@ export function PersistentStepper({
                   <p
                     className={cn(
                       "text-[10px] font-black tracking-tighter uppercase transition-colors",
-                      isActive ? "text-primary" : "text-muted-foreground/60"
+                      isActive ? "text-primary" : "text-muted-foreground"
                     )}
                   >
                     {step.label}

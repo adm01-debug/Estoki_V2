@@ -160,7 +160,7 @@ export default function AprovacaoMovimentacoes() {
           ) : filtered.length === 0 ? (
             <Card className="glass-card">
               <CardContent className="flex flex-col items-center py-12">
-                <ShieldCheck className="mb-3 h-12 w-12 text-muted-foreground/30" />
+                <ShieldCheck className="mb-3 h-12 w-12 text-muted-foreground" />
                 <p className="text-muted-foreground">
                   Nenhuma movimentação {tab === "pendente" ? "pendente de aprovação" : tab}
                 </p>

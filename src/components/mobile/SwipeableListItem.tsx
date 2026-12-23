@@ -205,12 +205,12 @@ export function SwipeableListItem({
         {!isOpen && !disabled && (
           <>
             {leftAction && (
-              <div className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-muted-foreground/30">
+              <div className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-muted-foreground">
                 <ChevronRight className="h-4 w-4" />
               </div>
             )}
             {rightAction && (
-              <div className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground/30">
+              <div className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground">
                 <ChevronLeft className="h-4 w-4" />
               </div>
             )}
