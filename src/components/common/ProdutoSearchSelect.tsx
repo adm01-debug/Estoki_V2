@@ -102,7 +102,10 @@ export function ProdutoSearchSelect({ value, onChange, id, ariaLabel, className 
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[--radix-popover-trigger-width] min-w-[18rem] p-0" align="start">
+      <PopoverContent
+        className="w-(--radix-popover-trigger-width) max-w-[calc(100vw-2rem)] min-w-[18rem] p-0"
+        align="start"
+      >
         <Command shouldFilter={false}>
           <CommandInput
             value={busca}
@@ -126,7 +129,7 @@ export function ProdutoSearchSelect({ value, onChange, id, ariaLabel, className 
                         className={cn("mr-2 h-4 w-4", p.id === value ? "opacity-100" : "opacity-0")}
                         aria-hidden="true"
                       />
-                      <span className="truncate">{rotulo(p)}</span>
+                      <span className="line-clamp-2">{rotulo(p)}</span>
                     </CommandItem>
                   ))}
                 </CommandGroup>
