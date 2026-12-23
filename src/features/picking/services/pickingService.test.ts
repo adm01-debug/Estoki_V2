@@ -121,7 +121,8 @@ describe("pickingService", () => {
 
   // F120: a fila era cortada em 500 linhas; agora pagina ate a ultima tarefa.
   it("getTasks pagina a fila em vez de cortar em 500", async () => {
-    const pagina = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `t-${i}`, produto: null, posicao_origem: null }));
+    const pagina = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ id: `t-${i}`, produto: null, posicao_origem: null }));
     const range = vi
       .fn()
       .mockResolvedValueOnce({ data: pagina(500), error: null })
