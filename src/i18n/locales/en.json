@@ -686,6 +686,7 @@
       "confirmarDivergencia": "Record discrepancy",
       "corrigirQuantidade": "Fix the quantity",
       "avisoDivergencia": "Different from the requested quantity ({{pedido}}). Confirming will record a discrepancy.",
+      "excessoColeta": "Picked quantity ({coletado}) is greater than requested ({pedido}). Use the picking divergence to record the surplus.",
       "divergenciaRegistrada": "Discrepancy recorded: {{coletado}} of {{pedido}} units.",
       "proximaPosicao": "Next location on the route: {{posicao}}",
       "descricaoScanner": "Point the camera at the product code. Expected: {{esperado}}.",
