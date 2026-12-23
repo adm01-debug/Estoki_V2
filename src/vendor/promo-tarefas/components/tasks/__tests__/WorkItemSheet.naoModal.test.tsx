@@ -93,8 +93,10 @@ function props(over: Record<string, unknown> = {}) {
 const umTick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** O overlay do Sheet é o que existe SÓ no modo modal. */
+// O host do Estoki pinta o véu do Sheet com `bg-black/80` (o host de teste do
+// kit usava `bg-background/80`); os dois seletores cobrem os dois hosts.
 function overlay(): HTMLElement | null {
-  return document.querySelector('[class*="bg-background/80"]');
+  return document.querySelector('[class*="bg-background/80"], [class*="bg-black/80"]');
 }
 
 describe('WorkItemSheet — etapas 145–146 (painel não modal e largura lembrada)', () => {
