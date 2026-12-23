@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import "@testing-library/jest-dom";
@@ -18,12 +18,18 @@ const { listeners, erroSupabase, getMetricasDiariasStub, refetchStub } = vi.hois
 function cadeia() {
   const resultado = Promise.resolve({ data: null, error: erroSupabase.value });
   const no: Record<string, unknown> = {};
-  for (const metodo of ["select", "eq", "not", "order", "limit", "gte"]) {
+  for (const metodo of ["select", "eq", "not", "order", "limit", "gte", "lt"]) {
     no[metodo] = vi.fn(() => no);
   }
   no.then = resultado.then.bind(resultado);
   return no;
 }
+
+// Sem i18n bootada no teste, `t` devolve a propria chave: o aviso de reconexao e
+// identificado pela chave, nao pelo texto de nenhum idioma.
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (k: string) => k, i18n: { language: "pt-BR" } }),
+}));
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -112,7 +118,7 @@ describe("DashboardTriador (E-137)", () => {
         <DashboardTriadorPage />
       </MemoryRouter>
     );
-    expect(await screen.findByText(/Atualizacao automatica desconectada/i)).toBeInTheDocument();
+    expect(await screen.findByText(/triador.realtime.desconectado/i)).toBeInTheDocument();
   });
 
   it("some o aviso quando o canal realtime assina", async () => {
@@ -121,8 +127,15 @@ describe("DashboardTriador (E-137)", () => {
         <DashboardTriadorPage />
       </MemoryRouter>
     );
-    await screen.findByText(/Atualizacao automatica desconectada/i);
-    act(() => listeners[0]("SUBSCRIBED"));
-    expect(screen.queryByText(/Atualizacao automatica desconectada/i)).not.toBeInTheDocument();
+    await screen.findByText(/triador.realtime.desconectado/i);
+    // Todas as assinaturas vivas recebem o status: se o painel recriou o canal, o callback
+    // antigo nao pode deixar o aviso na tela.
+    act(() => {
+      [...listeners].forEach((cb) => cb("SUBSCRIBED"));
+    });
+    await waitFor(
+      () => expect(screen.queryByText(/triador.realtime.desconectado/i)).not.toBeInTheDocument(),
+      { timeout: 2000 }
+    );
   });
 });
