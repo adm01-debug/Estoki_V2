@@ -87,6 +87,30 @@ describe("ConferenciaForm — volumes declarados (E-128)", () => {
     );
 
     expect(screen.getByLabelText(/Quantidade Contada/i)).toBeInTheDocument();
+  });
+
+  // F135: o total de volumes e declarado pelo operador e chega depois do primeiro render; o cartao
+  // novo tem que abrir sozinho, senao ninguem confirma o volume e o stepper para.
+  it("abre o volume novo quando o operador aumenta o total recebido", () => {
+    const { rerender } = render(
+      <VolumeContagem
+        volumes={[volume(1, 80)]}
+        onVolumeChange={vi.fn()}
+        onVolumeConfirm={vi.fn()}
+        totalEsperado={80}
+      />
+    );
+
+    rerender(
+      <VolumeContagem
+        volumes={[volume(1, 80), { ...volume(2, null), numero: "02" }]}
+        onVolumeChange={vi.fn()}
+        onVolumeConfirm={vi.fn()}
+        totalEsperado={80}
+      />
+    );
+
+    expect(screen.getByLabelText(/Quantidade Contada/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /confirmar volume/i })).toBeInTheDocument();
   });
 });
