@@ -61,26 +61,25 @@ vi.mock("@/hooks/useAdjustments", () => ({
 vi.mock("@/integrations/supabase/client", () => {
   const chain: Record<string, unknown> = {};
   chain.select = vi.fn(() => chain);
-  chain.eq = vi.fn((coluna: string) =>
-    coluna === "produto_id" ? Promise.resolve({ data: lotes, error: null }) : chain
-  );
+  chain.eq = vi.fn(() => chain);
   // A busca de produto agora termina em `.limit()` (50 por vez, no servidor).
   chain.order = vi.fn(() => chain);
-  // A rotacao FEFO filtra `.gt("quantidade_atual", 0)` e so entao resolve.
-  chain.gt = vi.fn(() => Promise.resolve({ data: lotes, error: null }));
+  // `.order` fecha a rotacao FEFO; `.limit` fecha a busca de produto.
+  chain.gt = vi.fn(() => chain);
   chain.limit = vi.fn(() =>
     Promise.resolve({
-      data: [{ id: "prod-1", nome: "Fone", sku: "FONE-1" }],
+      data: [
+        { id: "prod-1", nome: "Fone", sku: "FONE-1" },
+        { id: "lote-1", numero_lote: "LOTE-A", quantidade_atual: 7, data_validade: "2027-01-01" },
+      ],
       error: null,
     })
   );
-  (globalThis as any).__dbgChain = chain;
   return { supabase: { from: vi.fn(() => chain) } };
 });
 
 const renderPagina = () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  (globalThis as any).__qc = queryClient;
   return render(
     <QueryClientProvider client={queryClient}>
       <AjustesEstoquePage />
@@ -184,9 +183,6 @@ describe("AjustesEstoque — validacao de dominio (F020)", () => {
     await usuario.click(opcoes[opcoes.length - 1]);
 
     const combo = document.getElementById("lote") as HTMLElement;
-    await new Promise((r) => setTimeout(r, 1500));
-    const q = (globalThis as any).__qc;
-    console.log("DBG4:", JSON.stringify(q?.getQueryCache().getAll().map((x: any) => [String(x.queryKey), x.state.status, x.state.error?.message])));
     await waitFor(() => expect(combo).not.toBeDisabled());
     await usuario.click(combo);
     const lote = await screen.findByText(/LOTE-A/);
