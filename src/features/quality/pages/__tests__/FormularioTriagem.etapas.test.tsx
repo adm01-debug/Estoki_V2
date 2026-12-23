@@ -272,11 +272,35 @@ describe("FormularioTriagem — etapa na URL e rascunho", () => {
     expect(screen.queryByText("Há um preenchimento não enviado")).not.toBeInTheDocument();
   });
 
+<<<<<<< HEAD
   it("F033: rota sem id nao acusa 'nao encontrada', pede para escolher na fila", async () => {
     rotaAtual.id = undefined;
     renderizar("/triagem");
     expect(await screen.findByText(/Escolha uma triagem na fila/i)).toBeInTheDocument();
     expect(screen.queryByText("Triagem não encontrada")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /fila de triagem/i })).toBeInTheDocument();
+=======
+  it("F150: clique repetido em concluir chama a RPC uma vez so", async () => {
+    retornoFotos.requisitosAtendidos = true;
+    let liberar: (() => void) | undefined;
+    concluirTriagem.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          liberar = () => resolve({ resultado: "aprovado_parcial", evento: null });
+        })
+    );
+    renderizar("/triagem/triagem-1?etapa=4");
+    await userEvent.click(await screen.findByRole("button", { name: "aprovar 86" }));
+    await userEvent.click(screen.getByRole("button", { name: "dois grupos" }));
+    const concluir = screen.getByRole("button", { name: /Aprovar parcial e liberar 86/ });
+    // Dois disparos antes do primeiro render de `submitting`: o segundo nao pode gravar de novo.
+    concluir.click();
+    concluir.click();
+
+    await vi.waitFor(() => expect(concluirTriagem).toHaveBeenCalledTimes(1));
+    expect(concluirTriagem).toHaveBeenCalledTimes(1);
+    liberar?.();
+    retornoFotos.requisitosAtendidos = false;
+>>>>>>> 492ca8ae (fix(triagem): trava sincrona na conclusao evita laudo gravado duas vezes (F150))
   });
 });
