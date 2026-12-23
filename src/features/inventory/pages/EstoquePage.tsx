@@ -590,7 +590,7 @@ export default function EstoquePage() {
             }}
             className="w-full"
           >
-            <TabsList className="grid h-12 w-full grid-cols-3 rounded-2xl bg-muted/30 p-1">
+            <TabsList className="flex h-12 w-full rounded-2xl bg-muted/30 p-1 sm:grid sm:grid-cols-3">
               <TabsTrigger
                 value="mapa"
                 className="gap-2 rounded-xl text-xs font-bold tracking-tighter uppercase"

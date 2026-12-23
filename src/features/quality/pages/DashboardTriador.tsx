@@ -382,7 +382,7 @@ export default function DashboardTriadorPage() {
         </div>
 
         <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="flex w-full sm:grid sm:grid-cols-4">
             <TabsTrigger value="hoje">Hoje</TabsTrigger>
             <TabsTrigger value="conquistas">Conquistas</TabsTrigger>
             <TabsTrigger value="desafios">Desafios</TabsTrigger>

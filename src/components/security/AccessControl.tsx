@@ -87,7 +87,7 @@ export const AccessControl: React.FC = () => {
 
   return (
     <Tabs defaultValue="my-access" className="space-y-6">
-      <TabsList className="grid w-full grid-cols-4">
+      <TabsList className="flex w-full sm:grid sm:grid-cols-4">
         <TabsTrigger value="my-access" className="flex items-center gap-2">
           <Lock className="h-4 w-4" />
           Acesso

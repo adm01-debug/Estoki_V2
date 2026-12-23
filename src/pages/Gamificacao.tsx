@@ -250,7 +250,7 @@ export default function GamificacaoPage() {
 
           {/* Tabs */}
           <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="flex w-full sm:grid sm:grid-cols-5">
               <TabsTrigger value="visao-geral">Geral</TabsTrigger>
               <TabsTrigger value="desafios">Desafios</TabsTrigger>
               <TabsTrigger value="conquistas">Conquistas</TabsTrigger>

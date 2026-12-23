@@ -168,7 +168,7 @@ export default function AdminSettingsPage() {
       <PageTransition>
         <div className="space-y-6 p-4">
           <Tabs defaultValue="geral" className="w-full">
-            <TabsList className="mb-8 grid grid-cols-2 lg:grid-cols-5">
+            <TabsList className="mb-8 flex w-full lg:grid lg:grid-cols-5">
               <TabsTrigger value="geral" className="gap-2">
                 <Settings className="h-4 w-4" /> Geral
               </TabsTrigger>

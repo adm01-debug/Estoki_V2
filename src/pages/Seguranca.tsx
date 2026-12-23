@@ -32,30 +32,30 @@ const Seguranca: React.FC = () => {
         </div>
 
         <Tabs defaultValue="overview" className="w-full">
-          <TabsList className="grid w-full grid-cols-6 lg:inline-grid lg:w-auto">
+          <TabsList className="flex w-full lg:inline-flex lg:w-auto">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <Shield className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only sm:inline">Visão Geral</span>
+              <span>Visão Geral</span>
             </TabsTrigger>
             <TabsTrigger value="sessions" className="flex items-center gap-2">
               <Monitor className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only sm:inline">Sessões</span>
+              <span>Sessões</span>
             </TabsTrigger>
             <TabsTrigger value="devices" className="flex items-center gap-2">
               <Lock className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only sm:inline">Dispositivos</span>
+              <span>Dispositivos</span>
             </TabsTrigger>
             <TabsTrigger value="mfa" className="flex items-center gap-2">
               <Key className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only sm:inline">MFA</span>
+              <span>MFA</span>
             </TabsTrigger>
             <TabsTrigger value="access" className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only sm:inline">Acessos</span>
+              <span>Acessos</span>
             </TabsTrigger>
             <TabsTrigger value="alerts" className="flex items-center gap-2">
               <Bell className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only sm:inline">Alertas</span>
+              <span>Alertas</span>
             </TabsTrigger>
           </TabsList>
 
