@@ -34,7 +34,7 @@ export function FilialSwitcher({ className }: { className?: string }) {
       <SelectTrigger
         aria-label={t("layout.filialEmUso")}
         className={cn(
-          "h-9 w-auto min-w-[8rem] gap-2 border-border/20 bg-background/50 text-xs",
+          "h-9 w-auto min-w-[8rem] gap-2 bg-background/50 text-xs",
           "hover:bg-primary/10 focus:ring-2 focus:ring-ring",
           className
         )}
