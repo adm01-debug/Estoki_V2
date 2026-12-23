@@ -18,7 +18,7 @@ const { listeners, erroSupabase, getMetricasDiariasStub, refetchStub } = vi.hois
 function cadeia() {
   const resultado = Promise.resolve({ data: null, error: erroSupabase.value });
   const no: Record<string, unknown> = {};
-  for (const metodo of ["select", "eq", "not", "order", "limit", "gte"]) {
+  for (const metodo of ["select", "eq", "not", "order", "limit", "gte", "lt"]) {
     no[metodo] = vi.fn(() => no);
   }
   no.then = resultado.then.bind(resultado);
@@ -123,6 +123,17 @@ describe("DashboardTriador (E-137)", () => {
     );
     await screen.findByText(/Atualizacao automatica desconectada/i);
     act(() => listeners[0]("SUBSCRIBED"));
+    // F301: o painel agora reancora as datas quando volta o foco, entao o efeito roda de novo
+    // e o canal e reassinado — a primeira entrada da lista pode ser de uma assinatura descartada.
+    await act(async () => {
+      listeners.forEach((cb) => {
+        try {
+          cb("SUBSCRIBED");
+        } catch {
+          // callback de assinatura ja removida
+        }
+      });
+    });
     expect(screen.queryByText(/Atualizacao automatica desconectada/i)).not.toBeInTheDocument();
   });
 });

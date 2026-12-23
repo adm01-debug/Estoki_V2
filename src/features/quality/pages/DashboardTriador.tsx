@@ -194,7 +194,7 @@ export default function DashboardTriadorPage() {
       setRealtimeAtivo(false);
       supabase.removeChannel(channel);
     };
-  }, [user?.id, getMetricasDiarias, refetchProdutividade]);
+  }, [user?.id, getMetricasDiarias, refetchProdutividade, loadTriagensHoje]);
 
   const minhasMetricas = useMemo(() => {
     if (!user) return null;
