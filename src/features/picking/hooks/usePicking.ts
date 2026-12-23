@@ -63,12 +63,14 @@ export function usePicking(options?: { enableRealtime?: boolean }) {
       taskId,
       status,
       qty,
+      version,
     }: {
       taskId: string;
       status: string;
       qty?: number;
+      version?: number;
     }) => {
-      return pickingService.updateTaskStatus(taskId, status, user?.id, qty);
+      return pickingService.updateTaskStatus(taskId, status, user?.id, qty, version);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["picking-tasks"] });
