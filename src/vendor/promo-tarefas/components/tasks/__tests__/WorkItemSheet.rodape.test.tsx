@@ -36,8 +36,10 @@ const matchMediaOriginal = window.matchMedia;
  * não modal, e o clique fora não fecha; a prova disso está em
  * `WorkItemSheet.naoModal.test.tsx`.
  */
+// `Object.defineProperty` porque no Estoki o setup já definiu `matchMedia`
+// (não configurável); atribuição direta seria ignorada em silêncio.
 function telaNarrow() {
-  window.matchMedia = ((query: string) => ({
+  const mq = ((query: string) => ({
     matches: query.includes('max-width: 767px'),
     media: query,
     onchange: null,
@@ -47,6 +49,7 @@ function telaNarrow() {
     removeEventListener: () => {},
     dispatchEvent: () => false,
   })) as unknown as typeof window.matchMedia;
+  Object.defineProperty(window, "matchMedia", { writable: true, configurable: true, value: mq });
 }
 
 const base: WorkItem = {

@@ -23,8 +23,10 @@ import type { WorkItem } from '../../../hooks/tasks/workItem.types';
 const matchMediaOriginal = window.matchMedia;
 
 /** O `useNarrowViewport` (max-width: 767px) é a única resposta de ambiente aqui. */
+// `Object.defineProperty` porque no Estoki o setup já definiu `matchMedia`
+// (não configurável); atribuição direta seria ignorada em silêncio.
 function telaDe(narrow: boolean) {
-  window.matchMedia = ((query: string) => ({
+  const mq = ((query: string) => ({
     matches: narrow && query.includes('max-width: 767px'),
     media: query,
     onchange: null,
@@ -34,6 +36,7 @@ function telaDe(narrow: boolean) {
     removeEventListener: () => {},
     dispatchEvent: () => false,
   })) as unknown as typeof window.matchMedia;
+  Object.defineProperty(window, "matchMedia", { writable: true, configurable: true, value: mq });
 }
 
 beforeEach(() => {
