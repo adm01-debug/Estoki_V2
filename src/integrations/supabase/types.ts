@@ -4826,11 +4826,15 @@ export type Database = {
       reorder_suggestions: {
         Row: {
           created_at: string
+          decidido_por: string | null
+          decidido_em: string | null
           current_stock: number
           estimated_delivery: string | null
           id: string
+          observacao: string | null
           product_id: string | null
           product_name: string | null
+          quantidade_ajustada: number | null
           reorder_point: number
           sku: string | null
           status: string
@@ -4842,11 +4846,15 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          decidido_por?: string | null
+          decidido_em?: string | null
           current_stock?: number
           estimated_delivery?: string | null
           id?: string
+          observacao?: string | null
           product_id?: string | null
           product_name?: string | null
+          quantidade_ajustada?: number | null
           reorder_point?: number
           sku?: string | null
           status?: string
@@ -4857,11 +4865,15 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          decidido_por?: string | null
+          decidido_em?: string | null
           current_stock?: number
           estimated_delivery?: string | null
           id?: string
+          observacao?: string | null
           product_id?: string | null
           product_name?: string | null
+          quantidade_ajustada?: number | null
           reorder_point?: number
           sku?: string | null
           status?: string
