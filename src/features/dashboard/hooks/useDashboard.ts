@@ -9,7 +9,8 @@ export interface DashboardKPIs {
   posicoesOcupadas: number;
   taxaOcupacao: number;
   itensParados30dias: number;
-  valorParado: number;
+  /** Peso (kg) dos itens parados: `produtos` so guarda peso, nao preco (F192). */
+  pesoParadoKg: number;
   giroMedio: number;
   entradasHoje: number;
   saidasHoje: number;
@@ -265,7 +266,8 @@ export const useDashboard = () => {
           taxaOcupacao,
           // Total exato vindo do banco: `itensParados` e so a primeira pagina da lista.
           itensParados30dias: Number(agregados.itens_parados_total ?? 0),
-          valorParado: Number(agregados.valor_parado_total ?? 0),
+          // F192: o agregado soma quantidade x peso_unitario — quilos, nao reais.
+          pesoParadoKg: Number(agregados.valor_parado_total ?? 0),
           giroMedio,
           entradasHoje: entradasHojeCalc,
           saidasHoje: saidasHojeCalc,

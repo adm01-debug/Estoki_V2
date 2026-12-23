@@ -488,13 +488,10 @@ export default function FormularioTriagem() {
   };
 
   const steps = [
-    // F298b: os rotulos descreviam outro formulario ("Documentacao", "Rastreabilidade") enquanto
-    // as etapas exibem volantes de volumes, amostragem, checklist, fotos e laudo -- o operador
-    // lia uma fase e preenchia outra.
-    { id: 1, label: "Volumes e Lacre", description: "Contagem e integridade das caixas" },
-    { id: 2, label: "Amostragem", description: "Defeitos por grupo na amostra" },
+    { id: 1, label: "Volumes e Lacre", description: "Integridade de embalagens" },
+    { id: 2, label: "Amostragem", description: "Amostragem estatística" },
     { id: 3, label: "Checklist Técnico", description: "Verificação de conformidade" },
-    { id: 4, label: "Evidências", description: "Registro fotográfico" },
+    { id: 4, label: "Evidências", description: "Evidência fotográfica" },
     { id: 5, label: "Resultado", description: "Finalização do laudo" },
   ];
 
