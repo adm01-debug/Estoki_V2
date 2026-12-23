@@ -9,10 +9,12 @@ import {
   criarFonteTarefas,
   criarPainelTarefas,
   criarFonteDeRegras,
-  criarFonteDeRobos,
-  criarFonteDeAvisos,
   registrarAdaptadorTarefas,
 } from "@/vendor/promo-tarefas";
+// Caminho profundo: o índice do kit não exporta estas duas fontes (só as do
+// Supabase e o que a tela usa), mas o adaptador as aceita.
+import { criarFonteDeRobos } from "@/vendor/promo-tarefas/adapters/supabaseRobosTarefa";
+import { criarFonteDeAvisos } from "@/vendor/promo-tarefas/adapters/supabaseModelosAviso";
 
 /** Sistema dono das linhas criadas por esta tela (`tarefas_kit.sistema`). */
 export const SISTEMA_TAREFAS = "estoki-v2";

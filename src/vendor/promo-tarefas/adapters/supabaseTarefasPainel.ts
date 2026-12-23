@@ -34,7 +34,7 @@ export function criarPainelTarefas(
   return {
     async carregar(tarefaId): Promise<DadosDoPainel> {
       const [tarefa, checklist, comentarios, anexos, historico] = await Promise.all([
-        supabase.from('tarefas_kit').select('resultado,estimativa_minutos,tempo_gasto_minutos,cronometro_iniciado_em')
+        supabase.from('tarefas').select('resultado,estimativa_minutos,tempo_gasto_minutos,cronometro_iniciado_em')
           .eq('id', tarefaId).single(),
         supabase.from('tarefa_checklist').select('id,item,obrigatorio,feito,posicao')
           .eq('tarefa_id', tarefaId).order('posicao', { ascending: true }).order('id', { ascending: true }),
@@ -98,12 +98,12 @@ export function criarPainelTarefas(
     },
 
     async salvarResultado(tarefaId, resultado) {
-      const { error } = await supabase.from('tarefas_kit').update({ resultado: resultado?.trim() || null }).eq('id', tarefaId);
+      const { error } = await supabase.from('tarefas').update({ resultado: resultado?.trim() || null }).eq('id', tarefaId);
       if (error) falhou(error);
     },
 
     async salvarEstimativa(tarefaId, minutos) {
-      const { error } = await supabase.from('tarefas_kit').update({ estimativa_minutos: minutos }).eq('id', tarefaId);
+      const { error } = await supabase.from('tarefas').update({ estimativa_minutos: minutos }).eq('id', tarefaId);
       if (error) falhou(error);
     },
 

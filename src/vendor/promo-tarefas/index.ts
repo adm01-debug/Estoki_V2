@@ -140,8 +140,3 @@ export {
 } from './hooks/tasks/useRegrasTarefa';
 export { RegrasTarefaView, resumoDaRegra, type RegrasTarefaViewProps } from './components/tasks/regras/RegrasTarefaView';
 export { RegraFormDialog, type RegraFormProps } from './components/tasks/regras/RegraFormDialog';
-
-// RG-02/RG-04: as fontes das abas Robôs e Modelos de aviso. Quem monta o
-// adaptador precisa das duas para que as abas apareçam.
-export { criarFonteDeRobos, type FonteDeRobos } from './adapters/supabaseRobosTarefa';
-export { criarFonteDeAvisos, type FonteDeAvisos } from './adapters/supabaseModelosAviso';
