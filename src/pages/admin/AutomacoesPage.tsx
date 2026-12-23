@@ -17,6 +17,7 @@ import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -59,6 +60,10 @@ interface ReorderSuggestion {
   estimated_delivery: string | null;
   status: string;
   created_at: string;
+  // F268: o que o comprador decidiu fica gravado e sobrevive as rodadas do cron.
+  quantidade_ajustada: number | null;
+  decidido_em: string | null;
+  observacao: string | null;
 }
 
 interface CronSaude {
@@ -160,7 +165,7 @@ export default function AutomacoesPage() {
       const { data, error } = await supabase
         .from("reorder_suggestions")
         .select(
-          "id, product_name, sku, current_stock, reorder_point, suggested_quantity, supplier_name, estimated_delivery, status, created_at"
+          "id, product_name, sku, current_stock, reorder_point, suggested_quantity, supplier_name, estimated_delivery, status, created_at, quantidade_ajustada, decidido_em, observacao"
         )
         .order("created_at", { ascending: false })
         .limit(200);
@@ -180,13 +185,24 @@ export default function AutomacoesPage() {
   });
 
   const alterarStatus = useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+    mutationFn: async ({
+      id,
+      status,
+      quantidadeAjustada,
+    }: {
+      id: string;
+      status: string;
+      quantidadeAjustada?: number | null;
+    }) => {
       // Etapa 285: `authenticated` tem GRANT UPDATE (status), mas a policy de UPDATE da tabela
       // pode barrar e o PostgREST devolve "sucesso" com 0 linhas — a tela dizia "atualizada" sem
       // ter mudado nada. `.select("id")` faz voltar a linha afetada e `exigirLinhaAfetada` barra.
       const { data, error } = await supabase
         .from("reorder_suggestions")
-        .update({ status })
+        .update({
+          status,
+          ...(quantidadeAjustada === undefined ? {} : { quantidade_ajustada: quantidadeAjustada }),
+        })
         .eq("id", id)
         .select("id");
       exigirLinhaAfetada({ data, error }, "alterar a sugestão de reposição");
@@ -240,6 +256,7 @@ export default function AutomacoesPage() {
         "Estoque atual",
         "Ponto de reposição",
         "Quantidade sugerida",
+        "Quantidade pedida",
         "Fornecedor",
         "Entrega estimada",
         "Status",
@@ -250,6 +267,7 @@ export default function AutomacoesPage() {
         String(s.current_stock),
         String(s.reorder_point),
         String(s.suggested_quantity),
+        s.quantidade_ajustada != null ? String(s.quantidade_ajustada) : "",
         s.supplier_name ?? "",
         s.estimated_delivery ?? "",
         STATUS_REPOSICAO[s.status]?.label ?? s.status,
@@ -561,6 +579,7 @@ export default function AutomacoesPage() {
                     <TableHead>Estoque</TableHead>
                     <TableHead>Ponto</TableHead>
                     <TableHead>Sugerido</TableHead>
+                    <TableHead>Pedido</TableHead>
                     <TableHead>Fornecedor</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
@@ -585,9 +604,38 @@ export default function AutomacoesPage() {
                         <TableCell className="font-semibold">
                           {sugestao.suggested_quantity}
                         </TableCell>
+                        <TableCell>
+                          {sugestao.quantidade_ajustada != null ? (
+                            <Input
+                              type="number"
+                              min={1}
+                              aria-label={`Quantidade pedida de ${sugestao.product_name ?? sugestao.sku ?? "produto"}`}
+                              className="h-8 w-24"
+                              defaultValue={sugestao.quantidade_ajustada}
+                              disabled={alterarStatus.isPending || sugestao.status !== "pending"}
+                              onBlur={(evento) => {
+                                const valor = Number(evento.target.value);
+                                if (!Number.isInteger(valor) || valor < 1) return;
+                                if (valor === sugestao.quantidade_ajustada) return;
+                                alterarStatus.mutate({
+                                  id: sugestao.id,
+                                  status: sugestao.status,
+                                  quantidadeAjustada: valor,
+                                });
+                              }}
+                            />
+                          ) : (
+                            <span className="text-xs text-muted-foreground">—</span>
+                          )}
+                        </TableCell>
                         <TableCell>{sugestao.supplier_name ?? "—"}</TableCell>
                         <TableCell>
                           <Badge variant={meta.variant}>{meta.label}</Badge>
+                          {sugestao.decidido_em ? (
+                            <span className="mt-1 block text-xs text-muted-foreground">
+                              {format(new Date(sugestao.decidido_em), "dd/MM/yyyy HH:mm")}
+                            </span>
+                          ) : null}
                         </TableCell>
                         <TableCell className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                           {sugestao.status === "pending" ? (
@@ -597,7 +645,13 @@ export default function AutomacoesPage() {
                                 variant="outline"
                                 disabled={alterarStatus.isPending}
                                 onClick={() =>
-                                  alterarStatus.mutate({ id: sugestao.id, status: "approved" })
+                                  alterarStatus.mutate({
+                                    id: sugestao.id,
+                                    status: "approved",
+                                    // F268: aprovar sem quantidade gravada = pedir o sugerido.
+                                    quantidadeAjustada:
+                                      sugestao.quantidade_ajustada ?? sugestao.suggested_quantity,
+                                  })
                                 }
                               >
                                 Aprovar

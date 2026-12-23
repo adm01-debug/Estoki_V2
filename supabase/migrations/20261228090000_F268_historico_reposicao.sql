@@ -121,10 +121,13 @@ CREATE POLICY "historico_reposicao_leitura_tenant"
     AND (
       public.has_role(auth.uid(), 'admin'::public.app_role)
       OR public.has_role(auth.uid(), 'supervisor'::public.app_role)
-      OR public.has_role(auth.uid(), 'operador'::public.app_role)
     )
   );
 
+-- Leitura com o MESMO publico da tela de Reposicao (admin/supervisor, ver policy
+-- reorder_suggestions_escrita_por_papel no baseline): operador nao trata sugestao de compra,
+-- entao tambem nao le o rastro dela.
+--
 -- Sem INSERT/UPDATE/DELETE por policy: o historico e escrito apenas pelo trigger
 -- (SECURITY DEFINER), entao o usuario nao consegue forjar nem apagar auditoria.
 
