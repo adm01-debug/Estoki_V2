@@ -367,7 +367,7 @@ export default function KPIsOperacionais() {
 
             {/* Tabs */}
             <Tabs defaultValue="evolucao" className="space-y-4">
-              <TabsList className="grid w-full grid-cols-4">
+              <TabsList className="flex w-full sm:grid sm:grid-cols-4">
                 <TabsTrigger value="evolucao">Evolução</TabsTrigger>
                 <TabsTrigger value="triagem">Triagem</TabsTrigger>
                 <TabsTrigger value="picking">Picking</TabsTrigger>

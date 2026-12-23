@@ -109,7 +109,7 @@ export default function CurvaABCPage() {
                 <ABCStatsCards estatisticas={estatisticas} />
 
                 <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-                  <TabsList className="grid w-full grid-cols-3">
+                  <TabsList className="flex w-full sm:grid sm:grid-cols-3">
                     <TabsTrigger value="analise">Análise Detalhada</TabsTrigger>
                     <TabsTrigger value="produtos">Lista de Produtos</TabsTrigger>
                     <TabsTrigger value="acoes">Plano de Ação</TabsTrigger>

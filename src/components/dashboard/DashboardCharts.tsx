@@ -52,7 +52,7 @@ export const DashboardCharts = memo(function DashboardCharts({
     <>
       <Tabs defaultValue="ocupacao" className="w-full space-y-6">
         <div className="mx-auto flex max-w-2xl items-center justify-between rounded-2xl border border-border/20 bg-muted/30 p-1.5">
-          <TabsList className="grid h-10 w-full grid-cols-3 bg-transparent p-0">
+          <TabsList className="flex h-10 w-full bg-transparent p-0 sm:grid sm:grid-cols-3">
             <TabsTrigger
               value="ocupacao"
               className="rounded-xl text-xs font-bold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-xs"
