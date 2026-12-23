@@ -401,7 +401,7 @@
     --destructive-foreground: 0 0% 100%;
 
     --border: 220 13% 91%;
-    --input: 220 13% 91%;
+    --input: 220 13% 55%;
     --ring: 24 95% 53%;
 
     --radius: 0.75rem;
@@ -482,7 +482,7 @@
     --destructive-foreground: 0 0% 100%;
 
     --border: 220 20% 14%;
-    --input: 220 20% 14%;
+    --input: 220 10% 42%;
     --ring: 24 95% 53%;
 
     --sidebar-background: 220 30% 4%;

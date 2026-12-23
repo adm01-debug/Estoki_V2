@@ -757,7 +757,7 @@ export default function TriagemPage() {
                 placeholder="Buscar por ID ou Lote..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="h-11 rounded-xl border-border/20 bg-background pl-10 shadow-inner transition-all focus:ring-2 focus:ring-primary/20"
+                className="h-11 rounded-xl bg-background pl-10 shadow-inner transition-all focus:ring-2 focus:ring-primary/20"
               />
               <QuickScanner />
             </div>
@@ -771,7 +771,7 @@ export default function TriagemPage() {
               >
                 <SelectTrigger
                   aria-label="Status"
-                  className="h-11 w-[160px] rounded-xl border-border/20 bg-background font-medium"
+                  className="h-11 w-[160px] rounded-xl bg-background font-medium"
                 >
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>

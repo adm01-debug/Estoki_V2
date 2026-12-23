@@ -532,7 +532,7 @@ export default function EstoquePage() {
                 aria-label="Buscar posição, SKU, Rua"
                 type="text"
                 placeholder="Buscar posição, SKU, Rua..."
-                className="h-11 rounded-xl border-border/20 bg-card/50 pl-10 shadow-xs transition-all focus:bg-card focus:ring-2 focus:ring-primary/20"
+                className="h-11 rounded-xl bg-card/50 pl-10 shadow-xs transition-all focus:bg-card focus:ring-2 focus:ring-primary/20"
                 value={filters.search}
                 onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
               />

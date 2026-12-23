@@ -158,7 +158,7 @@ export default function StockMovementsPage() {
                 <Input
                   aria-label="SKU, Lote ou Descrição"
                   placeholder="SKU, Lote ou Descrição..."
-                  className="h-10 rounded-xl border-border/40 bg-muted/30 pl-10 transition-all focus:bg-background"
+                  className="h-10 rounded-xl bg-muted/30 pl-10 transition-all focus:bg-background"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -166,7 +166,7 @@ export default function StockMovementsPage() {
               <Select value={filtroTipo} onValueChange={setFiltroTipo}>
                 <SelectTrigger
                   aria-label={t("movimentacoes.filtrarPorTipo")}
-                  className="h-10 w-44 rounded-xl border-border/40"
+                  className="h-10 w-44 rounded-xl"
                 >
                   <Filter className="mr-2 h-4 w-4 shrink-0" />
                   <SelectValue />
@@ -183,7 +183,7 @@ export default function StockMovementsPage() {
               <Select value={periodoFiltro} onValueChange={setPeriodoFiltro}>
                 <SelectTrigger
                   aria-label={t("movimentacoes.filtrarPorPeriodo", { defaultValue: "Período" })}
-                  className="h-10 w-36 rounded-xl border-border/40"
+                  className="h-10 w-36 rounded-xl"
                 >
                   <CalendarDays className="mr-2 h-4 w-4 shrink-0" />
                   <SelectValue />
