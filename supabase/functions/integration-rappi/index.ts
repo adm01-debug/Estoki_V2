@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-=======
-// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
->>>>>>> origin/copilot/fix-sap-update-stock-261223
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
@@ -54,18 +49,9 @@ export async function executar(
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
   );
   try {
-<<<<<<< HEAD
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;
     const __v = validateInput(IntegrationActionSchema, __raw);
-=======
-
-    const __raw = await req.json();
-    const __v = validateInput<z.infer<typeof IntegrationActionSchema>>(
-      IntegrationActionSchema,
-      __raw,
-    );
->>>>>>> origin/copilot/fix-sap-update-stock-261223
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
 const { action, credentials, data } = __v.data;
     acaoRegistrada = action;
