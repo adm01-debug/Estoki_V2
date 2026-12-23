@@ -258,7 +258,7 @@ export default function PickingPage() {
                     <Badge variant="outline" className="mb-2">
                       TAREFA EM ANDAMENTO
                     </Badge>
-                    <CardTitle className="text-xl">{activeTask.produto_nome}</CardTitle>
+                    <CardTitle>{activeTask.produto_nome}</CardTitle>
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-muted-foreground">Posição</p>

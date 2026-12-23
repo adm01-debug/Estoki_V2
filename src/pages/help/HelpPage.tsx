@@ -83,9 +83,7 @@ export default function HelpPage() {
           <div className="space-y-6 lg:col-span-2">
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg font-black tracking-tight">
-                  Perguntas Frequentes
-                </CardTitle>
+                <CardTitle className="font-black tracking-tight">Perguntas Frequentes</CardTitle>
                 <div className="relative mt-2">
                   <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input

@@ -108,7 +108,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <div className="h-1.5 animate-pulse bg-destructive" />
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="flex items-center gap-2 text-xl text-destructive">
+                  <CardTitle className="flex items-center gap-2 text-destructive">
                     <AlertTriangle className="h-6 w-6" />
                     Instabilidade Detectada
                   </CardTitle>

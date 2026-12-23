@@ -51,7 +51,7 @@ export function InventorySessionList({
     <Card className="glass-card overflow-hidden border-border/30">
       <CardHeader className="flex flex-row items-center justify-between border-b border-border/20 bg-muted/20 px-8 py-6">
         <div className="space-y-1">
-          <CardTitle className="text-lg font-black tracking-tight">Itens da Sessão Atual</CardTitle>
+          <CardTitle className="font-black tracking-tight">Itens da Sessão Atual</CardTitle>
           <CardDescription className="text-xs font-medium">
             Contagens realizadas nas últimas 24 horas
           </CardDescription>

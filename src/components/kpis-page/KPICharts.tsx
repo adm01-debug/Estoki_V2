@@ -36,7 +36,7 @@ export function KPIEvolucaoCharts({ evolucaoDiaria, evolucaoSemanal }: KPIEvoluc
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Evolução Diária - Triagem</CardTitle>
+            <CardTitle>Evolução Diária - Triagem</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -59,7 +59,7 @@ export function KPIEvolucaoCharts({ evolucaoDiaria, evolucaoSemanal }: KPIEvoluc
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Taxa de Aprovação (%)</CardTitle>
+            <CardTitle>Taxa de Aprovação (%)</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -83,7 +83,7 @@ export function KPIEvolucaoCharts({ evolucaoDiaria, evolucaoSemanal }: KPIEvoluc
       </div>
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Média Semanal - Itens Triados</CardTitle>
+          <CardTitle>Média Semanal - Itens Triados</CardTitle>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={250}>
@@ -105,7 +105,7 @@ export function KPITriagemCharts({ evolucaoDiaria }: { evolucaoDiaria: ChartData
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Aprovados vs Reprovados por Dia</CardTitle>
+        <CardTitle>Aprovados vs Reprovados por Dia</CardTitle>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={300}>
@@ -127,7 +127,7 @@ export function KPIPickingCharts({ evolucaoDiaria }: { evolucaoDiaria: ChartData
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Acuracidade de Picking (%)</CardTitle>
+        <CardTitle>Acuracidade de Picking (%)</CardTitle>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={300}>

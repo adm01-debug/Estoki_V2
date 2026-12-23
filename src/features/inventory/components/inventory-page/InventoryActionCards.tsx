@@ -20,7 +20,7 @@ export function InventoryActionCards() {
               <ClipboardList className="h-8 w-8 text-primary" />
             </div>
             <div className="flex-1 space-y-1">
-              <CardTitle className="text-xl font-black tracking-tight transition-colors group-hover:text-primary">
+              <CardTitle className="font-black tracking-tight transition-colors group-hover:text-primary">
                 Inventário Cíclico
               </CardTitle>
               <CardDescription className="text-sm font-medium">
@@ -48,7 +48,7 @@ export function InventoryActionCards() {
               <History className="h-8 w-8 text-foreground/70" />
             </div>
             <div className="flex-1 space-y-1">
-              <CardTitle className="text-xl font-black tracking-tight transition-colors group-hover:text-primary">
+              <CardTitle className="font-black tracking-tight transition-colors group-hover:text-primary">
                 Histórico de Fluxo
               </CardTitle>
               <CardDescription className="text-sm font-medium">

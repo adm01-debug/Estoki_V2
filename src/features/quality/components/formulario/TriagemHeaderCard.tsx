@@ -60,7 +60,7 @@ export function TriagemHeaderCard({
               <Layers className="h-7 w-7 text-primary" />
             </div>
             <div>
-              <CardTitle className="text-2xl font-black tracking-tighter text-primary uppercase">
+              <CardTitle className="font-black tracking-tighter text-primary uppercase">
                 Lote #{loteId || (id ? id.slice(0, 8).toUpperCase() : "NOVO")}
               </CardTitle>
               <CardDescription className="flex items-center gap-1.5 text-sm font-bold text-muted-foreground/80">

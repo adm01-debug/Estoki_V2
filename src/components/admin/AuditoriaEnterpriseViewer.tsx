@@ -99,7 +99,7 @@ export function AuditoriaEnterpriseViewer() {
     <Card className="border-primary/20 bg-primary/5">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <div className="space-y-1">
-          <CardTitle className="flex items-center gap-2 text-xl font-bold">
+          <CardTitle className="flex items-center gap-2 font-bold">
             <ShieldCheck className="h-6 w-6 text-primary" />
             Relatório de Auditoria Enterprise
           </CardTitle>
