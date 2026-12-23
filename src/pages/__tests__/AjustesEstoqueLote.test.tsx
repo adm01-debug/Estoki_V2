@@ -74,11 +74,13 @@ vi.mock("@/integrations/supabase/client", () => {
       error: null,
     })
   );
+  (globalThis as any).__dbgChain = chain;
   return { supabase: { from: vi.fn(() => chain) } };
 });
 
 const renderPagina = () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  (globalThis as any).__qc = queryClient;
   return render(
     <QueryClientProvider client={queryClient}>
       <AjustesEstoquePage />
