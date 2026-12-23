@@ -228,7 +228,7 @@ export default function ScannerPage() {
                           <p className="mb-1 text-[10px] leading-none font-bold tracking-widest text-primary/60 uppercase">
                             Tipo de Captura
                           </p>
-                          <CardTitle className="text-lg font-black tracking-tight">
+                          <CardTitle className="font-black tracking-tight">
                             {tipoConfig[lastResult.tipo].label}
                           </CardTitle>
                         </div>
@@ -379,7 +379,7 @@ export default function ScannerPage() {
               {scanHistory.length > 0 && (
                 <Card>
                   <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-lg">
+                    <CardTitle className="flex items-center gap-2">
                       <History className="h-5 w-5" />
                       Histórico de Scans
                     </CardTitle>

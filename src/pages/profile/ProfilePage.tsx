@@ -323,9 +323,7 @@ export default function ProfilePage() {
             <div className="space-y-6 lg:col-span-2">
               <Card className="glass-card overflow-hidden border-border/30 shadow-lg">
                 <CardHeader className="border-b border-border/20 bg-muted/20">
-                  <CardTitle className="text-lg font-black tracking-tight">
-                    Informações Básicas
-                  </CardTitle>
+                  <CardTitle className="font-black tracking-tight">Informações Básicas</CardTitle>
                   <CardDescription className="text-xs font-medium">
                     Gerencie os dados visíveis do seu perfil profissional
                   </CardDescription>
@@ -385,9 +383,7 @@ export default function ProfilePage() {
 
               <Card className="glass-card overflow-hidden border-border/30 shadow-lg">
                 <CardHeader className="border-b border-border/20 bg-muted/20">
-                  <CardTitle className="text-lg font-black tracking-tight">
-                    Segurança e Acesso
-                  </CardTitle>
+                  <CardTitle className="font-black tracking-tight">Segurança e Acesso</CardTitle>
                   <CardDescription className="text-xs font-medium">
                     Mantenha sua conta protegida com as melhores práticas
                   </CardDescription>
@@ -463,7 +459,7 @@ export default function ProfilePage() {
 
               <Card className="glass-card overflow-hidden border-border/30 shadow-lg">
                 <CardHeader className="border-b border-border/20 bg-muted/20">
-                  <CardTitle className="text-lg font-black tracking-tight">
+                  <CardTitle className="font-black tracking-tight">
                     Dispositivos Conectados
                   </CardTitle>
                   <CardDescription className="text-xs font-medium">

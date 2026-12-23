@@ -87,7 +87,7 @@ export default function PutawayPage() {
                   <Badge variant="outline" className="mb-2 w-fit">
                     ARMAZENAMENTO ATIVO
                   </Badge>
-                  <CardTitle className="flex items-center gap-2 text-xl">
+                  <CardTitle className="flex items-center gap-2">
                     <Package className="h-5 w-5 text-success" />
                     {activeTask.produto_nome}
                   </CardTitle>

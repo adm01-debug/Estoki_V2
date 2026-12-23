@@ -36,7 +36,7 @@ export function ResultadoInspecaoCard({
   return (
     <Card className="overflow-hidden border-primary/20 shadow-lg">
       <CardHeader className="border-b border-primary/10 bg-primary/5">
-        <CardTitle className="flex items-center gap-2 text-lg">
+        <CardTitle className="flex items-center gap-2">
           <CheckCircle2 className="h-5 w-5 text-primary" />
           Resultado Final da Inspeção
         </CardTitle>

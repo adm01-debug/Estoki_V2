@@ -696,7 +696,7 @@ export default function FormularioTriagem() {
               >
                 <Card className="overflow-hidden border-primary/20 shadow-lg">
                   <CardHeader className="border-b border-primary/10 bg-primary/5">
-                    <CardTitle className="flex items-center gap-2 text-lg">
+                    <CardTitle className="flex items-center gap-2">
                       <Calculator className="h-5 w-5 text-primary" />
                       Fase 1: Conferência de Volumes
                     </CardTitle>
@@ -754,7 +754,7 @@ export default function FormularioTriagem() {
               >
                 <Card className="border-primary/20 shadow-lg">
                   <CardHeader className="border-b border-primary/10 bg-primary/5">
-                    <CardTitle className="flex items-center gap-2 text-lg">
+                    <CardTitle className="flex items-center gap-2">
                       <Target className="h-5 w-5 text-primary" />
                       Fase 2: Amostragem Estatística
                     </CardTitle>
@@ -813,7 +813,7 @@ export default function FormularioTriagem() {
               >
                 <Card className="border-primary/20 shadow-lg">
                   <CardHeader className="border-b border-primary/10 bg-primary/5">
-                    <CardTitle className="flex items-center gap-2 text-lg">
+                    <CardTitle className="flex items-center gap-2">
                       <ImagePlus className="h-5 w-5 text-primary" />
                       Fase 4: Evidências Fotográficas
                     </CardTitle>
