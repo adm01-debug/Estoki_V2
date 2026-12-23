@@ -30,7 +30,7 @@ import type { ClienteSupabase } from './supabaseConversationTasks';
 import type { ColunaConfig, ConfigQuadros, QuadroConfig } from '../hooks/tasks/colunasPorTime';
 import { criarPainelTarefas } from './supabaseTarefasPainel';
 
-const TABELA = 'tarefas';
+const TABELA = 'tarefas_kit';
 const COLUNAS =
   'id,titulo,descricao,status,prioridade,prazo,lembrar_em,avisado_em,motivo_espera,' +
   'posicao,iniciada_em,status_mudou_em,concluida_em,criado_por_id,responsavel_id,' +
