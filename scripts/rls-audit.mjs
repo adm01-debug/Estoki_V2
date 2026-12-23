@@ -104,6 +104,14 @@ const ISOLAMENTO_EXCECOES = {
   convites_usuario:
     "PENDENTE — convite de acesso ao tenant, sem `tenant_id` na tabela; isolar exige coluna + policy nova",
   feature_flags: "PENDENTE — flag global de plataforma, mesmo caso de system_settings",
+  // F081 (20261223100000): o isolamento existe e usa `public.effective_tenant_id()`, mas as
+  // policies nascem dentro de bloco `DO $$ ... EXCEPTION` (create policy nao e idempotente), e o
+  // parser textual nao enxerga corpo dentro de DO — mesmo caso da Fase 2 (linhas 82-87 do
+  // arquivo de isolamento). O gate de policy confere estas duas diretamente no arquivo.
+  integration_configuracoes:
+    "F081 — policy em bloco DO com effective_tenant_id() (nao lida pelo parser textual)",
+  integration_credenciais:
+    "F081 — policy em bloco DO com effective_tenant_id() (nao lida pelo parser textual)",
   // Barramento de eventos do ecossistema (kit promo-tarefas, 20261221090000/20261221100000):
   // fila técnica entre sistemas, só service_role; anon e authenticated não veem linha nenhuma.
   evento_destinos: "barramento de eventos — só service_role (20261221090000)",

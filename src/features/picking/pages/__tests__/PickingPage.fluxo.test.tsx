@@ -260,6 +260,18 @@ describe("PickingPage — fluxo de coleta", () => {
     expect(finishTaskMock).toHaveBeenCalledTimes(1);
   });
 
+  it("F283: quantidade fracionada nao chega ao banco", async () => {
+    estado.taskId = "t-corredor-2";
+    renderizar();
+
+    await userEvent.type(screen.getByLabelText("Validar Produto (Scan)"), "SKU-2");
+    const campo = screen.getByLabelText("Quantidade Coletada");
+    // "2.5" digitado no campo: `tarefas.quantidade` e INTEGER, entao a tela reduz para inteiro.
+    await userEvent.type(campo, "2.5");
+    expect(campo).toHaveValue(2);
+    expect(screen.getByRole("button", { name: /Confirmar Coleta/ })).toBeEnabled();
+  });
+
   it("U-138: ao concluir, oferece o proximo item da fila", async () => {
     estado.taskId = "t-corredor-2";
     finishTaskMock.mockResolvedValue(undefined);

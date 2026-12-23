@@ -97,23 +97,39 @@ Deno.serve(async (req) => {
         continue;
       }
 
-      const { data: existente } = await supabase
+      // O filtro por lote não é detalhe: sem ele a busca casava com a linha de QUALQUER
+      // lote do mesmo produto na mesma posição e a quantidade entrava no lote errado,
+      // enquanto o insert abaixo sempre grava `lote_id`. O `version` fecha o lost update
+      // (dois armazenamentos simultâneos liam o mesmo saldo e um sobrescrevia o outro).
+      const busca = supabase
         .from("estoque_posicao")
-        .select("id, quantidade")
+        .select("id, quantidade, version")
         .eq("produto_id", itemRecebimento.product_id)
-        .eq("posicao_id", item.location_id)
-        .maybeSingle();
+        .eq("posicao_id", item.location_id);
+      const { data: existente } = await (lote_id
+        ? busca.eq("lote_id", lote_id)
+        : busca.is("lote_id", null)
+      ).maybeSingle();
 
       if (existente) {
-        const { error: erroSaldo } = await supabase
+        const { data: gravado, error: erroSaldo } = await supabase
           .from("estoque_posicao")
           .update({
             quantidade: Number(existente.quantidade) + item.quantity,
             updated_at: new Date().toISOString(),
           })
-          .eq("id", existente.id);
+          .eq("id", existente.id)
+          .eq("version", existente.version)
+          .select("id");
         if (erroSaldo) {
           falhas.push({ receiving_item_id: item.receiving_item_id, motivo: erroSaldo.message });
+          continue;
+        }
+        if (!gravado || gravado.length === 0) {
+          falhas.push({
+            receiving_item_id: item.receiving_item_id,
+            motivo: "saldo da posição alterado por outra operação; refaça a armazenagem do item",
+          });
           continue;
         }
       } else {
