@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -119,14 +119,33 @@ export default function DashboardTriadorPage() {
     setRecentHistory(data ?? []);
   };
 
-  const loadTriagensHoje = async () => {
+  // F301: a data de hoje vem do fuso do operador (`dataLocalISO`), nunca de toISOString, e a
+  // janela vira um intervalo de instantes: `data_fim >= inicio do dia local` e `< inicio de
+  // amanha`. Sem o teto, uma triagem datada no futuro continuava contando como "hoje".
+  const [hoje, setHoje] = useState(() => dataLocalISO());
+  const janelaDeHoje = useMemo(
+    () => ({
+      inicio: new Date(`${hoje}T00:00:00`).toISOString(),
+      fim: new Date(`${dataLocalISO(new Date(Date.now() + 86_400_000))}T00:00:00`).toISOString(),
+    }),
+    [hoje]
+  );
+
+  // O efeito do realtime depende de `loadTriagensHoje`: se a funcao nascer em todo render, o
+  // canal e desmontado e remontado em loop. A janela entra por ref para a funcao ter identidade
+  // estavel e ainda assim consultar o dia corrente.
+  const janelaRef = useRef(janelaDeHoje);
+  janelaRef.current = janelaDeHoje;
+
+  const loadTriagensHoje = useCallback(async () => {
     if (!user?.id) return;
-    const hojeStr = dataLocalISO();
+    const { inicio, fim } = janelaRef.current;
     const { count, error } = await supabase
       .from("eventos_triagem")
       .select("*", { count: "exact", head: true })
       .eq("operador_id", user.id)
-      .gte("data_fim", hojeStr);
+      .gte("data_fim", inicio)
+      .lt("data_fim", fim);
 
     if (error) {
       logger.error("Falha ao contar as triagens de hoje", error);
@@ -134,7 +153,7 @@ export default function DashboardTriadorPage() {
       return;
     }
     setTriagensHoje(count || 0);
-  };
+  }, [user?.id]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -166,7 +185,23 @@ export default function DashboardTriadorPage() {
       setRealtimeAtivo(false);
       supabase.removeChannel(channel);
     };
-  }, [user?.id, getMetricasDiarias, refetchProdutividade]);
+  }, [user?.id, getMetricasDiarias, refetchProdutividade, loadTriagensHoje]);
+
+  // Virou o dia com a aba aberta: reancora a janela e reconsulta. Sem isso o painel ficava
+  // congelado no dia anterior ate um novo evento chegar pelo realtime.
+  useEffect(() => {
+    const recontar = () => {
+      const agora = dataLocalISO();
+      setHoje((atual) => (atual === agora ? atual : agora));
+      void loadTriagensHoje();
+    };
+    document.addEventListener("visibilitychange", recontar);
+    const relogioDoDia = window.setInterval(recontar, 60_000);
+    return () => {
+      document.removeEventListener("visibilitychange", recontar);
+      window.clearInterval(relogioDoDia);
+    };
+  }, [loadTriagensHoje]);
 
   const minhasMetricas = useMemo(() => {
     if (!user) return null;
