@@ -122,7 +122,7 @@ export function NotificationCenter() {
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="w-96 overflow-hidden rounded-2xl border-border/40 bg-popover/95 p-0 shadow-2xl backdrop-blur-2xl animate-in fade-in-0 zoom-in-95"
+        className="w-96 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border-border/40 bg-popover/95 p-0 shadow-2xl backdrop-blur-2xl animate-in fade-in-0 zoom-in-95"
         align="end"
       >
         <div className="flex items-center justify-between border-b p-3">
