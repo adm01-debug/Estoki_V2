@@ -162,7 +162,10 @@ export default function AprovacaoMovimentacoes() {
               <CardContent className="flex flex-col items-center py-12">
                 <ShieldCheck className="mb-3 h-12 w-12 text-muted-foreground/30" />
                 <p className="text-muted-foreground">
-                  Nenhuma movimentação {tab === "pendente" ? "pendente de aprovação" : tab}
+                  Nenhuma movimentação{" "}
+                  {tab === "pendente"
+                    ? "pendente de aprovação"
+                    : (statusConfig[tab]?.label ?? tab).toLowerCase()}
                 </p>
               </CardContent>
             </Card>

@@ -60,7 +60,8 @@
       "ganho": "{{pct}}% más corta que el orden original",
       "semGanho": "El orden original ya era el más corto",
       "quantidade": "{{qtd}} un.",
-      "semEndereco": "Las tareas sin posición de stock aparecen al final, sin orden definido."
+      "semEndereco": "Las tareas sin posición de stock aparecen al final, sin orden definido.",
+      "erro": "No fue posible optimizar la ruta."
     }
   },
   "inventarioCiclico": {

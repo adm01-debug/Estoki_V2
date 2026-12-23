@@ -60,7 +60,8 @@
       "ganho": "{{pct}}% shorter than the original order",
       "semGanho": "The original order was already the shortest",
       "quantidade": "{{qtd}} units",
-      "semEndereco": "Tasks without a stock position are listed last, without a defined order."
+      "semEndereco": "Tasks without a stock position are listed last, without a defined order.",
+      "erro": "Could not optimize the route."
     }
   },
   "inventarioCiclico": {

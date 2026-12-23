@@ -428,10 +428,10 @@ export default function EstoquePage() {
                 setShowEtiquetas(true);
               }}
               disabled={!etiquetaData}
-              title={etiquetaData ? undefined : t("estoque.selectPositionForLabel")}
+              title={etiquetaData ? undefined : t("common.selectPositionForLabel")}
             >
               <Tag className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only sm:inline">{t("estoque.label")}</span>
+              <span className="sr-only sm:not-sr-only sm:inline">{t("common.label")}</span>
             </Button>
             <Button
               size="sm"

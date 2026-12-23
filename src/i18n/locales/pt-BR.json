@@ -60,7 +60,8 @@
       "ganho": "{{pct}}% mais curta que a ordem original",
       "semGanho": "A ordem original já era a mais curta",
       "quantidade": "{{qtd}} un.",
-      "semEndereco": "Tarefas sem posição de estoque aparecem no fim, sem ordem definida."
+      "semEndereco": "Tarefas sem posição de estoque aparecem no fim, sem ordem definida.",
+      "erro": "Não foi possível otimizar a rota."
     }
   },
   "inventarioCiclico": {
