@@ -18,7 +18,13 @@ interface UseTriagemFotosOptions {
 
 // F691: o bucket aceitava qualquer arquivo. Foto de triagem e evidencia de conferencia, entao
 // so entra imagem, e imagem ate 8 MB (o teto que o painel ja mostrava ao estourar).
-export const TIPOS_IMAGEM_TRIAGEM = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+export const TIPOS_IMAGEM_TRIAGEM = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+];
 export const TAMANHO_MAX_FOTO_TRIAGEM_BYTES = 8 * 1024 * 1024;
 
 export function arquivoTriagemAceito(file: File): string | null {
@@ -70,10 +76,9 @@ export function useTriagemFotos(options: UseTriagemFotosOptions = {}) {
 
       try {
         // Create unique file path
-        const fileExt = (file.type === "image/png" ? "png" : file.type.split("/")[1] || "jpg").replace(
-          "jpeg",
-          "jpg"
-        );
+        const fileExt = (
+          file.type === "image/png" ? "png" : file.type.split("/")[1] || "jpg"
+        ).replace("jpeg", "jpg");
         const fileName = `${user.id}/${options.triagemId || "novo"}/${Date.now()}-${tipo}.${fileExt}`;
 
         // Upload to Supabase Storage

@@ -19,7 +19,9 @@ describe("F691 — validacao de foto de triagem", () => {
 
   it("recusa arquivo que nao e imagem", () => {
     expect(arquivoTriagemAceito(arquivo("nota.pdf", "application/pdf", 1024))).toContain("imagem");
-    expect(arquivoTriagemAceito(arquivo("a.exe", "application/octet-stream", 10))).toContain("imagem");
+    expect(arquivoTriagemAceito(arquivo("a.exe", "application/octet-stream", 10))).toContain(
+      "imagem"
+    );
   });
 
   it("recusa imagem acima do limite de tamanho", () => {
