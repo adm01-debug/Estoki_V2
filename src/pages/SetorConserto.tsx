@@ -223,7 +223,7 @@ export default function SetorConsertoPage() {
               <p className="p-4 text-sm text-destructive">Erro ao carregar: {error}</p>
             ) : lista.length === 0 ? (
               <div className="flex flex-col items-center gap-2 p-10 text-center">
-                <Hammer className="h-10 w-10 text-muted-foreground/50" />
+                <Hammer className="h-10 w-10 text-muted-foreground" />
                 <p className="text-sm font-medium">
                   Nenhuma recuperação {filtro === "todas" ? "" : `em "${ROTULO_FILTRO[filtro]}"`}
                 </p>

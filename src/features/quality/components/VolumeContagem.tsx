@@ -122,7 +122,7 @@ export function VolumeContagem({
           <UserCheck className="h-5 w-5 text-primary" />
         </div>
         <div>
-          <p className="text-[10px] font-black tracking-widest text-primary/60 uppercase">
+          <p className="text-[10px] font-black tracking-widest text-primary uppercase">
             Cadeia de Custódia Digital
           </p>
           <p className="text-xs font-bold">

@@ -164,7 +164,7 @@ export function FotosLoteObrigatorias({
 
                 {/* Focus box for Labels/Seals */}
                 <div className="absolute top-1/2 left-1/2 flex h-1/4 w-1/3 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-lg border-2 border-primary/50">
-                  <div className="text-[6px] font-black text-primary/40 uppercase">
+                  <div className="text-[6px] font-black text-primary uppercase">
                     Enquadrar Etiqueta
                   </div>
                 </div>

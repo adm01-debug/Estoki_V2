@@ -483,7 +483,7 @@ export default function RecebimentoPage() {
                         </h3>
                         <p className="mt-1 text-xs font-medium text-muted-foreground">
                           {item.produto?.sku && (
-                            <span className="text-primary/70">{item.produto.sku}</span>
+                            <span className="text-primary">{item.produto.sku}</span>
                           )}
                           {item.produto?.sku && " • "}
                           {item.fornecedor || "Fornecedor não informado"}

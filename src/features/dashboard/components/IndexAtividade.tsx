@@ -146,7 +146,7 @@ export const IndexAtividade = memo(({ atividades, loading, onSeeAll }: Props) =>
                           {activity.desc}
                         </p>
                         <div className="mt-0.5 flex items-center gap-2">
-                          <Clock className="h-3 w-3 text-muted-foreground/60" />
+                          <Clock className="h-3 w-3 text-muted-foreground" />
                           <p className="text-[11px] font-medium text-muted-foreground">
                             {activity.time}
                           </p>

@@ -32,7 +32,7 @@ export const TriagemStatsCards = memo(function TriagemStatsCards({
             <Clock className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <p className="text-[10px] font-bold tracking-widest text-primary/60 uppercase">
+            <p className="text-[10px] font-bold tracking-widest text-primary uppercase">
               Em Andamento
             </p>
             <p className="text-2xl font-black tracking-tight text-primary">{stats.emAndamento}</p>
@@ -46,7 +46,7 @@ export const TriagemStatsCards = memo(function TriagemStatsCards({
             <CheckCircle className="h-6 w-6 text-success" />
           </div>
           <div>
-            <p className="text-[10px] font-bold tracking-widest text-success/60 uppercase">
+            <p className="text-[10px] font-bold tracking-widest text-success uppercase">
               Aprovados
             </p>
             <p className="text-2xl font-black tracking-tight text-success">{stats.aprovados}</p>
@@ -60,7 +60,7 @@ export const TriagemStatsCards = memo(function TriagemStatsCards({
             <Wrench className="h-6 w-6 text-warning" />
           </div>
           <div>
-            <p className="text-[10px] font-bold tracking-widest text-warning/60 uppercase">
+            <p className="text-[10px] font-bold tracking-widest text-warning uppercase">
               Conserto (Retidos)
             </p>
             <p className="text-2xl font-black tracking-tight text-warning">
@@ -76,7 +76,7 @@ export const TriagemStatsCards = memo(function TriagemStatsCards({
             <PackageSearch className="h-6 w-6 text-info" />
           </div>
           <div>
-            <p className="text-[10px] font-bold tracking-widest text-info/60 uppercase">
+            <p className="text-[10px] font-bold tracking-widest text-info uppercase">
               Divergências Vol.
             </p>
             <p className="text-2xl font-black tracking-tight text-info">
@@ -92,7 +92,7 @@ export const TriagemStatsCards = memo(function TriagemStatsCards({
             <AlertTriangle className="h-6 w-6 text-destructive" />
           </div>
           <div>
-            <p className="text-[10px] font-bold tracking-widest text-destructive/60 uppercase">
+            <p className="text-[10px] font-bold tracking-widest text-destructive uppercase">
               Reprovados
             </p>
             <p className="text-2xl font-black tracking-tight text-destructive">

@@ -63,7 +63,7 @@ export function TriagemHeaderCard({
               <CardTitle className="font-black tracking-tighter text-primary uppercase">
                 Lote #{loteId || (id ? id.slice(0, 8).toUpperCase() : "NOVO")}
               </CardTitle>
-              <CardDescription className="flex items-center gap-1.5 text-sm font-bold text-muted-foreground/80">
+              <CardDescription className="flex items-center gap-1.5 text-sm font-bold text-muted-foreground">
                 <Package className="h-4 w-4" />
                 {produtoNome || "Produto não identificado"}
               </CardDescription>

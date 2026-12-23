@@ -225,7 +225,7 @@ export default function ScannerPage() {
                           <Package className="h-5 w-5" />
                         </div>
                         <div>
-                          <p className="mb-1 text-[10px] leading-none font-bold tracking-widest text-primary/60 uppercase">
+                          <p className="mb-1 text-[10px] leading-none font-bold tracking-widest text-primary uppercase">
                             Tipo de Captura
                           </p>
                           <CardTitle className="font-black tracking-tight">

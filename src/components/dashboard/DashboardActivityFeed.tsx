@@ -95,7 +95,7 @@ export const DashboardActivityFeed = () => {
 
       {(!Array.isArray(logs) || logs.length === 0) && (
         <div className="py-12 text-center">
-          <Activity className="mx-auto mb-3 h-8 w-8 text-muted-foreground/30" />
+          <Activity className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
           <p className="text-xs font-medium text-muted-foreground">
             Nenhuma atividade recente registrada.
           </p>

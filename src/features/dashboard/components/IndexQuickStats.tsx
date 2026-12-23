@@ -147,7 +147,7 @@ export const IndexQuickStats = memo(function IndexQuickStats({
                         </p>
                       </div>
                     </div>
-                    <Info className="h-3 w-3 cursor-help text-muted-foreground/30 transition-colors hover:text-primary" />
+                    <Info className="h-3 w-3 cursor-help text-muted-foreground transition-colors hover:text-primary" />
                   </motion.div>
                 );
               })}

@@ -68,7 +68,7 @@ function NotificationItem({ notification }: { notification: Notification }) {
           {!notification.read && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />}
         </div>
         <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{notification.message}</p>
-        <p className="mt-1 text-xs text-muted-foreground/70">
+        <p className="mt-1 text-xs text-muted-foreground">
           {formatDistanceToNow(notification.createdAt, { addSuffix: true, locale: ptBR })}
         </p>
       </div>

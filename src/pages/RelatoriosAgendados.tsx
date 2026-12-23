@@ -270,9 +270,9 @@ export default function RelatoriosAgendados() {
       ) : relatorios.length === 0 ? (
         <Card className="glass-card">
           <CardContent className="flex flex-col items-center justify-center py-12">
-            <Calendar className="mb-3 h-12 w-12 text-muted-foreground/30" />
+            <Calendar className="mb-3 h-12 w-12 text-muted-foreground" />
             <p className="text-muted-foreground">Nenhum relatório agendado</p>
-            <p className="text-xs text-muted-foreground/60">
+            <p className="text-xs text-muted-foreground">
               Crie um agendamento para receber relatórios automaticamente
             </p>
           </CardContent>

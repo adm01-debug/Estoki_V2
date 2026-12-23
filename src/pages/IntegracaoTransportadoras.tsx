@@ -288,7 +288,7 @@ export default function IntegracaoTransportadoras() {
           ) : romaneios.length === 0 ? (
             <Card className="glass-card">
               <CardContent className="py-12 text-center">
-                <Truck className="mx-auto mb-3 h-12 w-12 text-muted-foreground/30" />
+                <Truck className="mx-auto mb-3 h-12 w-12 text-muted-foreground" />
                 <p className="text-muted-foreground">Nenhum romaneio em trânsito</p>
               </CardContent>
             </Card>

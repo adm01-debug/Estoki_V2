@@ -414,7 +414,7 @@ export default function DashboardTempoReal() {
                   >
                     <p className="truncate text-xs font-medium text-foreground">{item.titulo}</p>
                     <p className="truncate text-[10px] text-muted-foreground">{item.mensagem}</p>
-                    <p className="mt-1 text-[9px] text-muted-foreground/60">
+                    <p className="mt-1 text-[9px] text-muted-foreground">
                       {new Date(item.created_at).toLocaleTimeString("pt-BR")}
                     </p>
                   </motion.div>
