@@ -11,6 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useQuery } from "@tanstack/react-query";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
+import { logger } from "@/utils/logger";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
@@ -64,13 +66,22 @@ export function ProdutoDetailDialog({
     queryKey: ["produto-historico", produto?.id],
     queryFn: async () => {
       if (!produto?.id) return [];
-      const { data, error } = await supabase
-        .from("rastreamento_historico")
-        .select("*")
-        .eq("produto_id", produto.id)
-        .order("data_evento", { ascending: false });
-      if (error) throw error;
-      return data;
+      // F379: a aba baixava a tabela inteira sem teto nem paginacao; produto com anos de
+      // movimentacao travava o dialogo.
+      const { linhas, truncado } = await buscarPaginado<Record<string, any>>((de, ate) =>
+        supabase
+          .from("rastreamento_historico")
+          .select("*")
+          .eq("produto_id", produto.id)
+          .order("data_evento", { ascending: false })
+          .order("id")
+          .range(de, ate)
+      );
+      if (truncado)
+        logger.warn("Historico do produto truncado no teto de paginacao", {
+          produtoId: produto.id,
+        });
+      return linhas;
     },
     enabled: !!produto?.id,
   });
