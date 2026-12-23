@@ -728,8 +728,8 @@ export default function AutomacoesPage() {
             <p className="text-sm text-muted-foreground">Carregando histórico…</p>
           ) : historicoQuery.isError ? (
             <ErrorState
-              title="Não foi possível carregar o histórico"
-              description={(historicoQuery.error as Error).message}
+              message={`Não foi possível carregar o histórico: ${(historicoQuery.error as Error).message}`}
+              onRetry={() => historicoQuery.refetch()}
             />
           ) : historico.length === 0 ? (
             <EmptyState
