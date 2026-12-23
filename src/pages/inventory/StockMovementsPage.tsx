@@ -449,9 +449,9 @@ export default function StockMovementsPage() {
       <Sheet open={Boolean(detalhe)} onOpenChange={(v) => !v && setDetalhe(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
-            <SheetTitle>{detalhe?.produto_nome || "Movimenta??o"}</SheetTitle>
+            <SheetTitle>{detalhe?.produto_nome || "Movimentação"}</SheetTitle>
             <SheetDescription>
-              {detalhe ? format(new Date(detalhe.created_at), "dd/MM/yyyy 'as' HH:mm") : ""}
+              {detalhe ? format(new Date(detalhe.created_at), "dd/MM/yyyy 'às' HH:mm") : ""}
             </SheetDescription>
           </SheetHeader>
           {detalhe && (
@@ -478,7 +478,7 @@ export default function StockMovementsPage() {
                 <dt className="text-xs font-bold text-muted-foreground uppercase">
                   {t("movimentacoes.posicao")}
                 </dt>
-                <dd>{detalhe.localizacao || "Sem posi??o"}</dd>
+                <dd>{detalhe.localizacao || "Sem posição"}</dd>
               </div>
               <div>
                 <dt className="text-xs font-bold text-muted-foreground uppercase">
@@ -490,7 +490,7 @@ export default function StockMovementsPage() {
                 <dt className="text-xs font-bold text-muted-foreground uppercase">
                   {t("movimentacoes.descricao")}
                 </dt>
-                <dd className="whitespace-pre-wrap">{detalhe.descricao || "Sem descri??o"}</dd>
+                <dd className="whitespace-pre-wrap">{detalhe.descricao || "Sem descrição"}</dd>
               </div>
             </dl>
           )}

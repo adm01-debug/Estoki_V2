@@ -109,19 +109,19 @@ export function PosicaoDetalhesDialog({ position, onClose }: PosicaoDetalhesDial
             {position.status === "livre" && (
               <div className="py-8 text-center text-muted-foreground">
                 <Package className="mx-auto mb-3 h-12 w-12 opacity-50" />
-                <p>PosiÃ§Ã£o disponÃ­vel para armazenamento</p>
+                <p>Posição disponível para armazenamento</p>
               </div>
             )}
             {position.status === "reservado" && (
               <div className="py-8 text-center text-warning">
                 <Clock className="mx-auto mb-3 h-12 w-12 opacity-50" />
-                <p>PosiÃ§Ã£o reservado para recebimento</p>
+                <p>Posição reservada para recebimento</p>
               </div>
             )}
             {position.status === "bloqueado" && (
               <div className="py-8 text-center text-destructive">
                 <AlertTriangle className="mx-auto mb-3 h-12 w-12 opacity-50" />
-                <p>PosiÃ§Ã£o bloqueado para uso</p>
+                <p>Posição bloqueada para uso</p>
               </div>
             )}
 
@@ -129,7 +129,7 @@ export function PosicaoDetalhesDialog({ position, onClose }: PosicaoDetalhesDial
               <div className="mb-3 flex items-center gap-2">
                 <History className="h-4 w-4 text-muted-foreground" />
                 <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                  Ãšltimas AlteraÃ§Ãµes
+                  Últimas Alterações
                 </span>
               </div>
               <div className="space-y-3">

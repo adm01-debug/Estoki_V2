@@ -29,7 +29,7 @@ export const inventoryService = {
       .limit(limit);
 
     if (error) {
-      logger.error("Erro ao buscar posiÃ§Ãµes de estoque", error);
+      logger.error("Erro ao buscar posições de estoque", error);
       throw error;
     }
     return (data || []) as unknown as PosicaoEstoque[];
@@ -57,7 +57,7 @@ export const inventoryService = {
       .limit(500);
 
     if (error) {
-      logger.error("Erro ao buscar posiÃ§Ãµes ocupadas", error);
+      logger.error("Erro ao buscar posições ocupadas", error);
       throw error;
     }
     return (data || []) as unknown as PosicaoEstoque[];
@@ -84,7 +84,7 @@ export const inventoryService = {
       .single();
 
     if (error) {
-      logger.error("Erro ao buscar posiÃ§Ã£o por ID", error, { id });
+      logger.error("Erro ao buscar posição por ID", error, { id });
       throw error;
     }
     return data as unknown as PosicaoEstoque;
@@ -121,7 +121,7 @@ export const inventoryService = {
       .in("id", ids);
 
     if (erroLeitura) {
-      logger.error("Erro ao ler status anterior das posiÃ§Ãµes", erroLeitura, { ids });
+      logger.error("Erro ao ler status anterior das posições", erroLeitura, { ids });
       throw erroLeitura;
     }
 
@@ -185,11 +185,11 @@ export const inventoryService = {
       status_novo: status,
       // operador_id nulo = mudanca feita por processo automatico, nao por pessoa
       operador_id: operadorId ?? null,
-      motivo: motivo || "AlteraÃ§Ã£o manual via painel",
+      motivo: motivo || "Alteração manual via painel",
     }));
     const { error: erroLog } = await supabase.from("posicao_status_log").insert(logs);
     if (erroLog) {
-      logger.error("Erro ao gravar log de status da posiÃ§Ã£o", erroLog, { ids, status });
+      logger.error("Erro ao gravar log de status da posição", erroLog, { ids, status });
       throw erroLog;
     }
   },
@@ -225,7 +225,7 @@ export const inventoryService = {
       .single();
 
     if (error) {
-      logger.error("Erro ao criar posiÃ§Ã£o de estoque", error, { posicao });
+      logger.error("Erro ao criar posição de estoque", error, { posicao });
       throw error;
     }
     return data as unknown as PosicaoEstoque;
