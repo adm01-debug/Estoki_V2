@@ -232,6 +232,8 @@ describe('WorkItemSheet — etapas 141–144 (estado de edição, rodapé, prote
     ) as HTMLElement;
     fireEvent.pointerDown(overlay, { button: 0 });
     fireEvent.click(overlay);
+    // O Radix processa o "clique fora" num tick próprio.
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(screen.getByTestId('sheet-descartar')).toBeTruthy();
     expect(p.onOpenChange).not.toHaveBeenCalledWith(false);
 

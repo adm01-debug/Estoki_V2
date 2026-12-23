@@ -134,9 +134,6 @@ describe('WorkItemSheet — etapas 145–146 (painel não modal e largura lembra
     expect(p.onOpenChange).not.toHaveBeenCalledWith(false);
     // Nem com edição pendente: sem overlay não há "clicar fora" que descarte.
     fireEvent.change(screen.getByTestId('sheet-titulo'), { target: { value: 'Outro título' } });
-    await umTick();
-    console.log('DBG apos editar, tem descartar?', !!document.querySelector('[data-testid="sheet-descartar"]'));
-    await umTick();
     fireEvent.pointerDown(document.body, { button: 0 });
     fireEvent.click(document.body);
     expect(screen.queryByTestId('sheet-descartar')).toBeNull();
@@ -186,12 +183,14 @@ describe('WorkItemSheet — etapas 145–146 (painel não modal e largura lembra
     expect(painel.className).toContain('bottom-0');
     const fundo = overlay();
     expect(fundo).not.toBeNull();
-    console.log('DBG body tem descartar?', !!document.querySelector('[data-testid="sheet-descartar"]'), '| confirmando overlay abs', document.querySelector('[role="alertdialog"]'));
 
     fireEvent.change(screen.getByTestId('sheet-titulo'), { target: { value: 'Outro título' } });
     await umTick();
     fireEvent.pointerDown(fundo as HTMLElement, { button: 0 });
+    // Clique fora é assíncrono no Radix (o `click` chega depois do `pointerdown`
+    // e a proteção só abre a confirmação depois do próximo tick).
     fireEvent.click(fundo as HTMLElement);
+    await umTick();
 
     expect(screen.getByTestId('sheet-descartar')).toHaveTextContent('Descartar alterações?');
     expect(p.onOpenChange).not.toHaveBeenCalledWith(false);
