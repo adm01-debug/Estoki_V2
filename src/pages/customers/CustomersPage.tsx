@@ -8,6 +8,7 @@ import { clienteSchema, errosPorCampo, UFS } from "@/lib/validations/cadastros";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -227,61 +228,67 @@ export default function CustomersPage() {
               className="grid grid-cols-2 gap-3"
             >
               <div className="space-y-1">
-                <Label htmlFor="cliente-nome">{'Nome'}</Label>
+                <Label htmlFor="cliente-nome">{"Nome"}</Label>
                 <Input
-                id="cliente-nome"
-                placeholder="Nome"
-                aria-label="Nome"
-                value={form.nome}
-                onChange={(e) => setForm({ ...form, nome: e.target.value })}
-              />
+                  id="cliente-nome"
+                  placeholder="Nome"
+                  aria-label="Nome"
+                  value={form.nome}
+                  onChange={(e) => setForm({ ...form, nome: e.target.value })}
+                />
+              </div>
               <div className="space-y-1">
-                <Label htmlFor="cliente-cpf_cnpj">{'CPF ou CNPJ'}</Label>
+                <Label htmlFor="cliente-cpf_cnpj">{"CPF ou CNPJ"}</Label>
                 <Input
-                id="cliente-cpf_cnpj"
-                placeholder="CPF/CNPJ"
-                aria-label="CPF ou CNPJ"
-                value={form.cpf_cnpj}
-                onChange={(e) => setForm({ ...form, cpf_cnpj: e.target.value })}
-              />
+                  id="cliente-cpf_cnpj"
+                  placeholder="CPF/CNPJ"
+                  aria-label="CPF ou CNPJ"
+                  value={form.cpf_cnpj}
+                  onChange={(e) => setForm({ ...form, cpf_cnpj: e.target.value })}
+                />
+              </div>
               <div className="space-y-1">
-                <Label htmlFor="cliente-email">{'Email'}</Label>
+                <Label htmlFor="cliente-email">{"Email"}</Label>
                 <Input
-                id="cliente-email"
-                placeholder="Email"
-                aria-label="Email"
-                type="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-              />
+                  id="cliente-email"
+                  placeholder="Email"
+                  aria-label="Email"
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                />
+              </div>
               <div className="space-y-1">
-                <Label htmlFor="cliente-telefone">{'Telefone'}</Label>
+                <Label htmlFor="cliente-telefone">{"Telefone"}</Label>
                 <Input
-                id="cliente-telefone"
-                placeholder="Telefone"
-                aria-label="Telefone"
-                value={form.telefone}
-                onChange={(e) => setForm({ ...form, telefone: e.target.value })}
-              />
+                  id="cliente-telefone"
+                  placeholder="Telefone"
+                  aria-label="Telefone"
+                  value={form.telefone}
+                  onChange={(e) => setForm({ ...form, telefone: e.target.value })}
+                />
+              </div>
               <div className="space-y-1">
-                <Label htmlFor="cliente-endereco">{'Endereço'}</Label>
+                <Label htmlFor="cliente-endereco">{"Endereço"}</Label>
                 <Input
-                id="cliente-endereco"
-                placeholder="Endereço"
-                aria-label="Endereço"
-                value={form.endereco}
-                onChange={(e) => setForm({ ...form, endereco: e.target.value })}
-                className="col-span-2"
-              />
+                  id="cliente-endereco"
+                  placeholder="Endereço"
+                  aria-label="Endereço"
+                  value={form.endereco}
+                  onChange={(e) => setForm({ ...form, endereco: e.target.value })}
+                  className="col-span-2"
+                />
+              </div>
               <div className="space-y-1">
-                <Label htmlFor="cliente-cidade">{'Cidade'}</Label>
+                <Label htmlFor="cliente-cidade">{"Cidade"}</Label>
                 <Input
-                id="cliente-cidade"
-                placeholder="Cidade"
-                aria-label="Cidade"
-                value={form.cidade}
-                onChange={(e) => setForm({ ...form, cidade: e.target.value })}
-              />
+                  id="cliente-cidade"
+                  placeholder="Cidade"
+                  aria-label="Cidade"
+                  value={form.cidade}
+                  onChange={(e) => setForm({ ...form, cidade: e.target.value })}
+                />
+              </div>
               <select
                 aria-label="Estado (UF)"
                 value={form.estado}
@@ -296,14 +303,15 @@ export default function CustomersPage() {
                 ))}
               </select>
               <div className="space-y-1">
-                <Label htmlFor="cliente-cep">{'CEP'}</Label>
+                <Label htmlFor="cliente-cep">{"CEP"}</Label>
                 <Input
-                id="cliente-cep"
-                placeholder="CEP (00000-000)"
-                aria-label="CEP"
-                value={form.cep}
-                onChange={(e) => setForm({ ...form, cep: e.target.value })}
-              />
+                  id="cliente-cep"
+                  placeholder="CEP (00000-000)"
+                  aria-label="CEP"
+                  value={form.cep}
+                  onChange={(e) => setForm({ ...form, cep: e.target.value })}
+                />
+              </div>
               {Object.keys(erros).length > 0 && (
                 <div
                   role="alert"
