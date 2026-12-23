@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "supabase-estoki": {
-      "url": "https://supabase-estoki-v2-mcp.adm01.workers.dev/d75abc2f21f5ca7b47b64ac9730bb7c521134c1e/mcp",
-      "description": "Supabase Estoki V2 - Banco de dados do sistema WMS"
+      "url": "${ESTOKI_MCP_URL}",
+      "description": "Supabase Estoki V2 - Banco de dados do sistema WMS. A URL carrega o segredo do gateway (o caminho é a credencial) e por isso vem da variável de ambiente ESTOKI_MCP_URL, nunca do arquivo: este repositório é público e tudo que entra aqui fica legível no histórico do git. Defina a variável no ambiente local ou na configuração da sessão antes de abrir o projeto."
     }
   }
 }

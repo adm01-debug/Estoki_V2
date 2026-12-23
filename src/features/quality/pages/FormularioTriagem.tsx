@@ -1,5 +1,5 @@
 import { eventosPlugin } from "@/plugins/host/eventos";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -347,13 +347,26 @@ export default function FormularioTriagem() {
     setHasChanges(true);
   }, [checklist, dadosRascunho, id, rascunho]);
 
+  // F150: trava sincrona da conclusao. `submitting` sozinho so desabilita o botao no proximo
+  // render; um duplo clique antes disso chamava `concluir_triagem` duas vezes e o operador
+  // via "triagem ja concluida" para um laudo que ele mesmo acabou de gravar.
+  const enviandoRef = useRef(false);
+  const liberarEnvio = () => {
+    enviandoRef.current = false;
+    setSubmitting(false);
+  };
+
   const handleSubmit = async () => {
     if (!id || !triagem) return;
+    if (enviandoRef.current) return;
+    enviandoRef.current = true;
+    setSubmitting(true);
 
     // RB-100: o resultado sai das quantidades (aprovado / aprovado parcial / reprovado).
     const erro = validarConclusao(dadosConclusao);
     if (erro) {
       toast.error(t(`triagemConclusao.erros.${erro.chave}`, erro.valores));
+      liberarEnvio();
       return;
     }
     const resultado = relatorio.resultado;
@@ -373,6 +386,7 @@ export default function FormularioTriagem() {
         toast.error("Amostragem reprovou o lote", {
           description: `${quantidadeReprovada} defeito(s) na amostra de ${amostragem.tamanhoAmostra} (rejeite ${amostragem.criterios.rejeite}). Registre como reprovado.`,
         });
+        liberarEnvio();
         return;
       }
     }
@@ -381,10 +395,10 @@ export default function FormularioTriagem() {
       toast.error("Fotos obrigatórias", {
         description: "É necessário adicionar foto geral e de etiqueta",
       });
+      liberarEnvio();
       return;
     }
 
-    setSubmitting(true);
     // Etapas 193/208: o cronometro existia so para exibir. Guarda o tempo final antes de parar.
     const segundosTriagem = pararTimer();
 
@@ -492,7 +506,7 @@ export default function FormularioTriagem() {
         description: erroConclusao instanceof Error ? erroConclusao.message : undefined,
       });
     } finally {
-      setSubmitting(false);
+      liberarEnvio();
     }
   };
 

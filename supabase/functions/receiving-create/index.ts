@@ -1,27 +1,35 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
-import { erroInterno, mensagemDeErro } from "../_shared/envelope.ts";
+import { corpoValidado, erroInterno, mensagemDeErro } from "../_shared/envelope.ts";
 
-interface ReceivingItem {
-  product_id: string;
-  expected_quantity: number;
-  unit_cost?: number;
-  lot_number?: string;
-  expiration_date?: string;
-}
-
-interface CreateReceivingRequest {
-  purchase_order_id?: string;
-  supplier_id: string;
-  warehouse_id: string;
-  expected_date: string;
-  items: ReceivingItem[];
-  notes?: string;
-}
+/**
+ * O corpo vinha de `await req.json()` com asserção de tipo e só se checava presença:
+ * `expected_quantity` aceitava negativo, `supplier_id` aceitava qualquer string e a
+ * recusa saía como 400 solto, fora do envelope (que responde 422). `GenericPayloadSchema`
+ * e `validateInput` estavam importados e nunca eram chamados.
+ */
+const CreateReceivingSchema = z.object({
+  purchase_order_id: z.string().uuid().optional(),
+  supplier_id: z.string().uuid(),
+  warehouse_id: z.string().uuid(),
+  expected_date: z.string().min(1).max(40),
+  items: z
+    .array(
+      z.object({
+        product_id: z.string().uuid(),
+        expected_quantity: z.number().positive(),
+        unit_cost: z.number().nonnegative().optional(),
+        lot_number: z.string().max(80).optional(),
+        expiration_date: z.string().max(40).optional(),
+      }),
+    )
+    .min(1),
+  notes: z.string().max(2000).optional(),
+});
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -37,22 +45,10 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    const {
-      purchase_order_id,
-      supplier_id,
-      warehouse_id,
-      expected_date,
-      items,
-      notes,
-    }: CreateReceivingRequest = await req.json();
-
-    // Validações
-    if (!supplier_id || !warehouse_id || !items?.length) {
-      return new Response(
-        JSON.stringify({ error: "supplier_id, warehouse_id and items are required" }),
-        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
-      );
-    }
+    const parsed = await corpoValidado(req, CreateReceivingSchema);
+    if (!parsed.ok) return parsed.resposta;
+    const { purchase_order_id, supplier_id, warehouse_id, expected_date, items, notes } =
+      parsed.data;
 
     // Gerar número do recebimento
     const receiptNumber = `REC-${Date.now()}-${

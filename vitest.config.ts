@@ -25,12 +25,15 @@ export default defineConfig({
         "**/*.spec.{ts,tsx}",
         "src/lib/schemas/**",
       ],
-      // Coverage gate — valores reais medidos (12/2026); sobe 5pp por rodada até 70/60/60/70.
+      // Coverage gate — ancorado no medido em 23/12/2026 (lines 30,23 · branches 33,36 ·
+      // functions 23,41 · statements 28,95), arredondado para baixo. Os valores antigos
+      // (6/8/5/6) deixavam a cobertura cair a um quinto do real sem reprovar a CI, ou seja,
+      // não eram gate de nada. Sobe conforme a cobertura sobe, até 70/60/60/70.
       thresholds: {
-        lines: 6,
-        branches: 8,
-        functions: 5,
-        statements: 6,
+        lines: 29,
+        branches: 32,
+        functions: 22,
+        statements: 28,
       },
     },
     // Dummy Supabase credentials so the auto-generated client (which calls
