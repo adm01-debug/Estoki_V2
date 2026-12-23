@@ -270,7 +270,7 @@ export default function RecebimentoPage() {
                 placeholder="Buscar lote, fornecedor, pedido..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="h-11 rounded-xl border-border/20 bg-card/50 pl-10 shadow-xs transition-all focus:bg-card focus:ring-2 focus:ring-primary/20"
+                className="h-11 rounded-xl bg-card/50 pl-10 shadow-xs transition-all focus:bg-card focus:ring-2 focus:ring-primary/20"
               />
             </div>
           </motion.div>
@@ -483,7 +483,7 @@ export default function RecebimentoPage() {
                         </h3>
                         <p className="mt-1 text-xs font-medium text-muted-foreground">
                           {item.produto?.sku && (
-                            <span className="text-primary/70">{item.produto.sku}</span>
+                            <span className="text-primary">{item.produto.sku}</span>
                           )}
                           {item.produto?.sku && " • "}
                           {item.fornecedor || "Fornecedor não informado"}

@@ -26,7 +26,7 @@ export default function Governanca() {
         </div>
 
         <Tabs defaultValue="custodia" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="flex w-full sm:grid sm:grid-cols-3">
             <TabsTrigger value="custodia" className="gap-2">
               <Link2 className="h-4 w-4" />
               <span className="sr-only sm:not-sr-only sm:inline">Cadeia de Custódia</span>

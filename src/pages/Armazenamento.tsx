@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { SEO } from "@/components/common/SEO";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { ActionBar } from "@/components/layout/ActionBar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
@@ -274,7 +275,7 @@ const ArmazenamentoPage = () => {
         path="/armazenamento"
         description="Putaway inteligente com sugestão de posição e cross-docking."
       />
-      <div className="mx-auto max-w-7xl space-y-6 p-4 pb-32">
+      <div className="mx-auto max-w-7xl space-y-6 p-4 md:p-6">
         {/* Header Indicators */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-muted/30 p-4">
           <div className="flex items-center gap-4">
@@ -453,7 +454,7 @@ const ArmazenamentoPage = () => {
       </div>
 
       {/* Floating Action Bar 10/10 */}
-      <div className="fixed right-0 bottom-0 left-0 z-50 border-t-2 border-primary/10 bg-white/95 p-4 shadow-[0_-10px_30px_rgba(0,0,0,0.05)] backdrop-blur-md lg:pl-64">
+      <ActionBar>
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-6">
           <div className="hidden items-center gap-4 md:flex">
             {posicaoSelecionada ? (
@@ -514,7 +515,7 @@ const ArmazenamentoPage = () => {
             )}
           </div>
         </div>
-      </div>
+      </ActionBar>
 
       <Dialog open={scannerAberto} onOpenChange={setScannerAberto}>
         <DialogContent>

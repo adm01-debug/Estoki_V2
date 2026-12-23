@@ -176,7 +176,7 @@ export const StreakCompleto: React.FC = () => {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-lg">
+        <CardTitle className="flex items-center gap-2">
           <Flame className="h-5 w-5 text-orange-500" />
           Sistema de Streak
         </CardTitle>

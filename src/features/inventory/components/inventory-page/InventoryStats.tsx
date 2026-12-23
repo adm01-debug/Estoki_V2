@@ -55,7 +55,7 @@ export function InventoryStats({ accuracy, itemCount, variance }: InventoryStats
             </p>
             <p className="text-3xl font-black tracking-tight text-foreground">{itemCount}</p>
           </div>
-          <p className="mt-4 text-[10px] font-bold text-muted-foreground/60 uppercase">
+          <p className="mt-4 text-[10px] font-bold text-muted-foreground uppercase">
             Sessão de contagem ativa
           </p>
         </CardContent>
@@ -100,7 +100,7 @@ export function InventoryStats({ accuracy, itemCount, variance }: InventoryStats
               {variance > 0 ? `+${variance}` : variance}
             </p>
           </div>
-          <p className="mt-4 text-[10px] font-bold text-muted-foreground/60 uppercase">
+          <p className="mt-4 text-[10px] font-bold text-muted-foreground uppercase">
             Físico vs Sistêmico
           </p>
         </CardContent>

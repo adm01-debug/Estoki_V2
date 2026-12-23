@@ -35,7 +35,7 @@ export function RelatorioTriagemCard({
   return (
     <Card className="border-primary/20 shadow-md">
       <CardHeader className="border-b border-primary/10 bg-primary/5">
-        <CardTitle className="flex items-center gap-2 text-lg">
+        <CardTitle className="flex items-center gap-2">
           <ClipboardCheck className="h-5 w-5 text-primary" />
           {t("triagemConclusao.relatorio.titulo")}
         </CardTitle>

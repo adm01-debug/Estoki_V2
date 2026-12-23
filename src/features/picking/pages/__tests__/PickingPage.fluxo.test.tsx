@@ -200,6 +200,19 @@ describe("PickingPage — fluxo de coleta", () => {
     expect(screen.queryByText(/Registrar divergência de quantidade\?/)).not.toBeInTheDocument();
   });
 
+  it("F118: coleta maior que o pedido e recusada antes de chamar a RPC", async () => {
+    estado.taskId = "t-corredor-2";
+    finishTaskMock.mockResolvedValue(undefined);
+    renderizar();
+
+    await userEvent.type(screen.getByLabelText("Validar Produto (Scan)"), "SKU-2");
+    await userEvent.type(screen.getByLabelText("Quantidade Coletada"), "9");
+    await userEvent.click(screen.getByRole("button", { name: /Confirmar Coleta/ }));
+
+    expect(finishTaskMock).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Registrar divergência de quantidade\?/)).not.toBeInTheDocument();
+  });
+
   it("F282: codigo da posicao nao valida a coleta como se fosse o produto", async () => {
     estado.taskId = "t-corredor-2";
     renderizar();
@@ -219,6 +232,43 @@ describe("PickingPage — fluxo de coleta", () => {
     await userEvent.type(screen.getByLabelText("Quantidade Coletada"), "3");
 
     expect(screen.getByText("Código confere com o produto da tarefa")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Confirmar Coleta/ })).toBeEnabled();
+  });
+
+  it("F124: clique repetido nao conclui a tarefa duas vezes", async () => {
+    estado.taskId = "t-corredor-2";
+    let resolver: () => void = () => {};
+    finishTaskMock.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          resolver = resolve;
+        })
+    );
+    renderizar();
+
+    await userEvent.type(screen.getByLabelText("Validar Produto (Scan)"), "SKU-2");
+    await userEvent.type(screen.getByLabelText("Quantidade Coletada"), "3");
+    const confirmar = screen.getByRole("button", { name: /Confirmar Coleta/ });
+
+    // Dois cliques antes da RPC responder: o segundo nao pode abrir outra conclusao.
+    await userEvent.click(confirmar);
+    await userEvent.click(confirmar);
+    expect(finishTaskMock).toHaveBeenCalledTimes(1);
+
+    resolver();
+    await waitFor(() => expect(screen.queryByText(/Concluir picking/)).not.toBeInTheDocument());
+    expect(finishTaskMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("F283: quantidade fracionada nao chega ao banco", async () => {
+    estado.taskId = "t-corredor-2";
+    renderizar();
+
+    await userEvent.type(screen.getByLabelText("Validar Produto (Scan)"), "SKU-2");
+    const campo = screen.getByLabelText("Quantidade Coletada");
+    // "2.5" digitado no campo: `tarefas.quantidade` e INTEGER, entao a tela reduz para inteiro.
+    await userEvent.type(campo, "2.5");
+    expect(campo).toHaveValue(2);
     expect(screen.getByRole("button", { name: /Confirmar Coleta/ })).toBeEnabled();
   });
 

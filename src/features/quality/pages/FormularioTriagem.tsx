@@ -1,5 +1,5 @@
 import { eventosPlugin } from "@/plugins/host/eventos";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -103,6 +103,7 @@ export default function FormularioTriagem() {
   const skuProduto: string | undefined =
     triagem?.lotes?.produtos?.sku ?? triagem?.produto_sku ?? undefined;
   const [loadingTriagem, setLoadingTriagem] = useState(true);
+  const [triagemSemId, setTriagemSemId] = useState(!id);
   const [submitting, setSubmitting] = useState(false);
   const [concluida, setConcluida] = useState(false);
   const [checklist, setChecklist] = useState<Record<string, boolean>>({});
@@ -172,11 +173,16 @@ export default function FormularioTriagem() {
 
   useEffect(() => {
     const carregarTriagem = async () => {
-      // Sem zerar o loading a rota /formulario-triagem (sem :id) ficava em spinner infinito.
+      // F033: sem `:id` na URL (atalhos antigos e link sem triagem) a tela precisa dizer que
+      // nao ha o que abrir. Antes, `triagem` ficava null e o operador via "Triagem nao
+      // encontrada" mesmo com a fila cheia, sem entender que faltava escolher uma linha.
       if (!id) {
+        setTriagem(null);
+        setTriagemSemId(true);
         setLoadingTriagem(false);
         return;
       }
+      setTriagemSemId(false);
 
       setLoadingTriagem(true);
       if (triagens) {
@@ -341,13 +347,26 @@ export default function FormularioTriagem() {
     setHasChanges(true);
   }, [checklist, dadosRascunho, id, rascunho]);
 
+  // F150: trava sincrona da conclusao. `submitting` sozinho so desabilita o botao no proximo
+  // render; um duplo clique antes disso chamava `concluir_triagem` duas vezes e o operador
+  // via "triagem ja concluida" para um laudo que ele mesmo acabou de gravar.
+  const enviandoRef = useRef(false);
+  const liberarEnvio = () => {
+    enviandoRef.current = false;
+    setSubmitting(false);
+  };
+
   const handleSubmit = async () => {
     if (!id || !triagem) return;
+    if (enviandoRef.current) return;
+    enviandoRef.current = true;
+    setSubmitting(true);
 
     // RB-100: o resultado sai das quantidades (aprovado / aprovado parcial / reprovado).
     const erro = validarConclusao(dadosConclusao);
     if (erro) {
       toast.error(t(`triagemConclusao.erros.${erro.chave}`, erro.valores));
+      liberarEnvio();
       return;
     }
     const resultado = relatorio.resultado;
@@ -367,6 +386,7 @@ export default function FormularioTriagem() {
         toast.error("Amostragem reprovou o lote", {
           description: `${quantidadeReprovada} defeito(s) na amostra de ${amostragem.tamanhoAmostra} (rejeite ${amostragem.criterios.rejeite}). Registre como reprovado.`,
         });
+        liberarEnvio();
         return;
       }
     }
@@ -375,16 +395,19 @@ export default function FormularioTriagem() {
       toast.error("Fotos obrigatórias", {
         description: "É necessário adicionar foto geral e de etiqueta",
       });
+      liberarEnvio();
       return;
     }
 
-    setSubmitting(true);
     // Etapas 193/208: o cronometro existia so para exibir. Guarda o tempo final antes de parar.
     const segundosTriagem = pararTimer();
 
     try {
       if (fotos.length > 0) {
-        await salvarFotosTriagem(id);
+        // F151: a falha vinha por retorno (false) e o formulario seguia concluindo a triagem, que
+        // aparecia sem foto nenhuma dias depois. Aborta aqui, antes da RPC de conclusao.
+        const fotosSalvas = await salvarFotosTriagem(id);
+        if (!fotosSalvas) return;
       }
 
       // RB-100: grupos, quantidades, teste funcional e fim numa transacao so. A resposta traz
@@ -483,7 +506,7 @@ export default function FormularioTriagem() {
         description: erroConclusao instanceof Error ? erroConclusao.message : undefined,
       });
     } finally {
-      setSubmitting(false);
+      liberarEnvio();
     }
   };
 
@@ -587,17 +610,18 @@ export default function FormularioTriagem() {
     );
   }
 
-  if (!id) {
+  if (triagemSemId) {
     return (
       <AppLayout title="Triagem" showBack>
         <div className="p-4 text-center">
           <AlertTriangle className="mx-auto mb-4 h-12 w-12 text-warning" />
-          <h2 className="text-xl font-bold">Nenhuma triagem selecionada</h2>
+          <h2 className="text-xl font-bold">Escolha uma triagem na fila</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Abra uma triagem pela lista de triagens para preencher o laudo.
+            Esta tela abre a triagem de um volume específico. Abra pelo código de barras ou pela
+            lista de pendências.
           </p>
           <Button onClick={() => navigate("/triagem")} className="mt-4">
-            Ir para a lista
+            Ir para a fila de triagem
           </Button>
         </div>
       </AppLayout>
@@ -655,7 +679,7 @@ export default function FormularioTriagem() {
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="fixed top-24 right-4 z-40 hidden lg:block"
+          className="fixed top-24 right-4 z-20 hidden lg:block"
         >
           <div className="w-48 space-y-3 rounded-2xl border border-primary/20 bg-background/80 p-4 shadow-xl backdrop-blur-md">
             <div className="flex items-center gap-2">
@@ -696,7 +720,7 @@ export default function FormularioTriagem() {
               >
                 <Card className="overflow-hidden border-primary/20 shadow-lg">
                   <CardHeader className="border-b border-primary/10 bg-primary/5">
-                    <CardTitle className="flex items-center gap-2 text-lg">
+                    <CardTitle className="flex items-center gap-2">
                       <Calculator className="h-5 w-5 text-primary" />
                       Fase 1: Conferência de Volumes
                     </CardTitle>
@@ -754,7 +778,7 @@ export default function FormularioTriagem() {
               >
                 <Card className="border-primary/20 shadow-lg">
                   <CardHeader className="border-b border-primary/10 bg-primary/5">
-                    <CardTitle className="flex items-center gap-2 text-lg">
+                    <CardTitle className="flex items-center gap-2">
                       <Target className="h-5 w-5 text-primary" />
                       Fase 2: Amostragem Estatística
                     </CardTitle>
@@ -813,7 +837,7 @@ export default function FormularioTriagem() {
               >
                 <Card className="border-primary/20 shadow-lg">
                   <CardHeader className="border-b border-primary/10 bg-primary/5">
-                    <CardTitle className="flex items-center gap-2 text-lg">
+                    <CardTitle className="flex items-center gap-2">
                       <ImagePlus className="h-5 w-5 text-primary" />
                       Fase 4: Evidências Fotográficas
                     </CardTitle>
@@ -948,7 +972,7 @@ export default function FormularioTriagem() {
           </AnimatePresence>
         </div>
 
-        <div className="sticky bottom-4 z-30 flex gap-4 rounded-2xl border border-border/20 bg-background/80 p-2 pt-6 shadow-2xl backdrop-blur-md">
+        <div className="sticky bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-40 flex gap-4 rounded-2xl border border-border/20 bg-background/80 p-2 pt-6 shadow-2xl backdrop-blur-md lg:bottom-4">
           {activeStep > 0 && (
             <Button
               variant="outline"

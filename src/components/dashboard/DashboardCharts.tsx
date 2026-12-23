@@ -52,7 +52,7 @@ export const DashboardCharts = memo(function DashboardCharts({
     <>
       <Tabs defaultValue="ocupacao" className="w-full space-y-6">
         <div className="mx-auto flex max-w-2xl items-center justify-between rounded-2xl border border-border/20 bg-muted/30 p-1.5">
-          <TabsList className="grid h-10 w-full grid-cols-3 bg-transparent p-0">
+          <TabsList className="flex h-10 w-full bg-transparent p-0 sm:grid sm:grid-cols-3">
             <TabsTrigger
               value="ocupacao"
               className="rounded-xl text-xs font-bold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-xs"
@@ -130,7 +130,7 @@ export const DashboardCharts = memo(function DashboardCharts({
         <TabsContent value="movimentacoes" className="focus-visible:outline-hidden">
           <Card className="glass-card overflow-hidden border-border/30">
             <CardHeader className="border-b border-border/20 pb-4">
-              <CardTitle className="text-sm font-bold tracking-widest text-primary/70 uppercase">
+              <CardTitle className="text-sm font-bold tracking-widest text-primary uppercase">
                 Fluxo Operacional - Últimos 7 dias
               </CardTitle>
             </CardHeader>
@@ -183,7 +183,7 @@ export const DashboardCharts = memo(function DashboardCharts({
         <TabsContent value="distribuicao" className="focus-visible:outline-hidden">
           <Card className="glass-card overflow-hidden border-border/30">
             <CardHeader className="border-b border-border/20 pb-4">
-              <CardTitle className="text-sm font-bold tracking-widest text-primary/70 uppercase">
+              <CardTitle className="text-sm font-bold tracking-widest text-primary uppercase">
                 Distribuição Global de Status
               </CardTitle>
             </CardHeader>

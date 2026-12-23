@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
+import { ActionBar } from "@/components/layout/ActionBar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -71,7 +72,7 @@ export default function PutawayPage() {
     return (
       <AppLayout title="Executando Putaway" showBack>
         <PageTransition>
-          <div className="space-y-6 p-4 pb-24">
+          <div className="space-y-6 p-4 md:p-6">
             <Button variant="ghost" onClick={() => setActiveTask(null)} className="mb-2">
               <ArrowLeft className="mr-2 h-4 w-4" /> Voltar
             </Button>
@@ -87,7 +88,7 @@ export default function PutawayPage() {
                   <Badge variant="outline" className="mb-2 w-fit">
                     ARMAZENAMENTO ATIVO
                   </Badge>
-                  <CardTitle className="flex items-center gap-2 text-xl">
+                  <CardTitle className="flex items-center gap-2">
                     <Package className="h-5 w-5 text-success" />
                     {activeTask.produto_nome}
                   </CardTitle>
@@ -180,7 +181,7 @@ export default function PutawayPage() {
                 </DialogContent>
               </Dialog>
 
-              <div className="fixed right-0 bottom-0 left-0 border-t bg-background p-4">
+              <ActionBar>
                 <Button
                   type="submit"
                   className="h-12 w-full bg-success text-lg hover:bg-success/90"
@@ -188,7 +189,7 @@ export default function PutawayPage() {
                 >
                   <CheckCircle2 className="mr-2 h-5 w-5" /> Finalizar Armazenamento
                 </Button>
-              </div>
+              </ActionBar>
             </form>
           </div>
         </PageTransition>

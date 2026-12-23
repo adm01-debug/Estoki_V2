@@ -217,7 +217,7 @@ function LinhaConfig({
         </div>
       </TableCell>
       {podeEditar && (
-        <TableCell className="text-right">
+        <TableCell className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
           <Button
             disabled={!alterado || salvando}
             onClick={salvarFormulario}
@@ -261,7 +261,11 @@ export function AlertasConfigTable({ configAlertas, podeEditar = false, onSalvar
                   <TableHead>Severidade</TableHead>
                   <TableHead>{t("alerts.notifyColumn")}</TableHead>
                   <TableHead>Ativo</TableHead>
-                  {podeEditar && <TableHead className="text-right">Ações</TableHead>}
+                  {podeEditar && (
+                    <TableHead className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+                      Ações
+                    </TableHead>
+                  )}
                 </TableRow>
               </TableHeader>
               <TableBody>

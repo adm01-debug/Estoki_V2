@@ -1,33 +1,39 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirSessao, usuarioDaSessao, veioDoCron, veioDoInterno } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
-import { erroInterno, semValidacao } from "../_shared/envelope.ts";
+import { corpoValidado, erroInterno, semSessao } from "../_shared/envelope.ts";
 
-interface ConfirmItemRequest {
-  item_id: string;
-  received_quantity: number;
-  lot_number?: string;
-  expiration_date?: string;
-  quality_status?: "approved" | "rejected" | "pending_inspection";
-  notes?: string;
-}
-
-interface ConfirmReceivingRequest {
-  receiving_id: string;
-  items: ConfirmItemRequest[];
-  confirmed_by: string;
-}
+/**
+ * O corpo chegava por `await req.json()` com asserção de tipo: `received_quantity` aceitava
+ * negativo e `item_id` aceitava qualquer string. `GenericPayloadSchema`/`validateInput`
+ * estavam importados e nunca eram chamados — validação que existia só na aparência.
+ */
+const ConfirmReceivingSchema = z.object({
+  receiving_id: z.string().uuid(),
+  items: z
+    .array(
+      z.object({
+        item_id: z.string().uuid(),
+        received_quantity: z.number().nonnegative(),
+        lot_number: z.string().max(80).optional(),
+        expiration_date: z.string().max(40).optional(),
+        quality_status: z.enum(["approved", "rejected", "pending_inspection"]).optional(),
+        notes: z.string().max(2000).optional(),
+      }),
+    )
+    .min(1),
+});
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
 
-  const semSessao = await exigirSessao(req);
-  if (semSessao) return semSessao;
+  const recusaSemSessao = await exigirSessao(req);
+  if (recusaSemSessao) return recusaSemSessao;
 
   try {
     const supabase = createClient(
@@ -35,11 +41,15 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    const { receiving_id, items, confirmed_by }: ConfirmReceivingRequest = await req.json();
+    const parsed = await corpoValidado(req, ConfirmReceivingSchema);
+    if (!parsed.ok) return parsed.resposta;
+    const { receiving_id, items } = parsed.data;
 
-    if (!receiving_id || !items?.length) {
-      return semValidacao(req, {}, "receiving_id and items are required");
-    }
+    // `confirmed_by` vinha do corpo: quem confirmava podia assinar a conferência e a
+    // trilha de auditoria com o id de outra pessoa. Agora sai da sessão.
+    const interno = veioDoInterno(req) || veioDoCron(req);
+    const confirmed_by = interno ? null : await usuarioDaSessao(req);
+    if (!interno && !confirmed_by) return semSessao(req);
 
     // Verificar se recebimento existe
     const { data: receiving, error: recError } = await supabase

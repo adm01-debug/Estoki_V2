@@ -60,7 +60,7 @@ export const ShortcutsHUD = memo(function ShortcutsHUD() {
                       <Keyboard className="h-5 w-5 text-primary" aria-hidden="true" />
                     </div>
                     <div>
-                      <CardTitle className="text-lg font-black tracking-tight uppercase">
+                      <CardTitle className="font-black tracking-tight uppercase">
                         {t("acessibilidade.atalhos.titulo")}
                       </CardTitle>
                       <p className="text-[10px] leading-none font-bold tracking-widest text-muted-foreground uppercase">

@@ -70,7 +70,9 @@ export function SaidasTabela({
           <TableHead>{t("malhaEventos.colunas.tentativas")}</TableHead>
           <TableHead>{t("malhaEventos.colunas.proximaTentativa")}</TableHead>
           <TableHead>{t("malhaEventos.colunas.ultimoErro")}</TableHead>
-          <TableHead>{t("malhaEventos.colunas.acoes")}</TableHead>
+          <TableHead className="sticky right-0 bg-card before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+            {t("malhaEventos.colunas.acoes")}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -90,7 +92,7 @@ export function SaidasTabela({
             <TableCell className="max-w-[18rem] truncate text-xs text-muted-foreground">
               {s.ultimo_erro ?? "—"}
             </TableCell>
-            <TableCell>
+            <TableCell className="sticky right-0 bg-card before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
               <Button
                 size="sm"
                 variant="outline"

@@ -135,7 +135,7 @@ export function TriagemListItem({
               <span className="block text-[9px] font-bold tracking-widest text-muted-foreground uppercase">
                 Informações da Operação
               </span>
-              <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-muted-foreground/70 sm:justify-end">
+              <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-muted-foreground sm:justify-end">
                 <div className="flex cursor-help items-center gap-1.5 transition-colors hover:text-primary">
                   <User className="h-3 w-3" />
                   {item.operador_id?.slice(0, 8) || "Sistema"}
@@ -172,7 +172,7 @@ export function TriagemListItem({
           </Button>
           <RepescarTriagemButton item={item} onAberta={onNavigate} />
           {item.data_fim && (
-            <p className="mt-2 text-[9px] font-bold text-muted-foreground/60 uppercase">
+            <p className="mt-2 text-[9px] font-bold text-muted-foreground uppercase">
               Fim: {formatDate(item.data_fim)}
             </p>
           )}

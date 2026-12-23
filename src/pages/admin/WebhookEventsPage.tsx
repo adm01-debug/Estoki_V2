@@ -83,7 +83,9 @@ export default function WebhookEventsPage() {
                       <TableHead>{t("webhookEvents.colunas.tipo")}</TableHead>
                       <TableHead>{t("webhookEvents.colunas.externalId")}</TableHead>
                       <TableHead>{t("webhookEvents.colunas.processado")}</TableHead>
-                      <TableHead>{t("webhookEvents.colunas.acoes")}</TableHead>
+                      <TableHead className="sticky right-0 bg-card before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+                        {t("webhookEvents.colunas.acoes")}
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -115,7 +117,7 @@ export default function WebhookEventsPage() {
                                 : t("webhookEvents.processado.nao")}
                           </Badge>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="sticky right-0 bg-card before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                           {evento.status === "erro" && (
                             <Button
                               variant="outline"

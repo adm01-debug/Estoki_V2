@@ -322,7 +322,7 @@ export default function Automacoes() {
                       )}
 
                       {wf.ultimaExecucao && (
-                        <p className="text-xs text-muted-foreground/60">
+                        <p className="text-xs text-muted-foreground">
                           Última execução: {new Date(wf.ultimaExecucao).toLocaleString("pt-BR")}
                         </p>
                       )}

@@ -146,7 +146,7 @@ export default function InventarioCiclicoPage() {
             />
 
             <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-              <TabsList className="grid w-full grid-cols-3">
+              <TabsList className="flex w-full sm:grid sm:grid-cols-3">
                 <TabsTrigger value="ciclos">Ciclos</TabsTrigger>
                 <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
                 <TabsTrigger value="config">Configurações</TabsTrigger>

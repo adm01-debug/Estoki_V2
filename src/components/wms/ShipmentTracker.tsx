@@ -46,7 +46,7 @@ export function ShipmentTracker({
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-lg">Rastreamento</CardTitle>
+            <CardTitle>Rastreamento</CardTitle>
             <p className="text-sm text-muted-foreground">{trackingNumber}</p>
           </div>
           <Badge className={cn(config.color, "text-white")}>

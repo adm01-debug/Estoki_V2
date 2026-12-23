@@ -19,6 +19,7 @@ function chain(overrides: Record<string, any> = {}) {
     eq: vi.fn().mockReturnThis(),
     in: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
+    range: vi.fn().mockReturnThis(),
     limit: vi.fn().mockReturnThis(),
     single: vi.fn(),
     ...overrides,
@@ -35,7 +36,7 @@ describe("pickingService", () => {
       { id: "2", tipo: "separacao", produto: { nome: "SKU" }, posicao_origem: { codigo: "A1" } },
     ];
     const mock = chain({
-      limit: vi.fn().mockResolvedValue({ data: rows, error: null }),
+      range: vi.fn().mockResolvedValue({ data: rows, error: null }),
     });
     (supabase.from as any).mockReturnValue(mock);
     const res = await pickingService.getTasks();
@@ -47,7 +48,7 @@ describe("pickingService", () => {
 
   it("getTasks propaga erros do banco", async () => {
     const mock = chain({
-      limit: vi.fn().mockResolvedValue({ data: null, error: new Error("boom") }),
+      range: vi.fn().mockResolvedValue({ data: null, error: new Error("boom") }),
     });
     (supabase.from as any).mockReturnValue(mock);
     await expect(pickingService.getTasks()).rejects.toThrow("boom");
@@ -58,8 +59,8 @@ describe("pickingService", () => {
   // Cadeia que continua encadeavel DEPOIS do `.limit()`, como o builder real: o filtro de filial
   // entra no fim da cadeia e o resultado so e lido no `await`.
   const chainEncadeavel = () => {
-    const base = chain({ limit: vi.fn() });
-    base.limit.mockReturnValue(base);
+    const base = chain({ range: vi.fn() });
+    base.range.mockReturnValue(base);
     base.then = (resolve: (r: unknown) => unknown) =>
       Promise.resolve({ data: [], error: null }).then(resolve);
     return base;
@@ -110,11 +111,56 @@ describe("pickingService", () => {
   });
 
   it("getTasks so traz tarefas vivas (pendente/em_andamento)", async () => {
-    const mock = chain({ limit: vi.fn().mockResolvedValue({ data: [], error: null }) });
+    const mock = chain({ range: vi.fn().mockResolvedValue({ data: [], error: null }) });
     (supabase.from as any).mockReturnValue(mock);
     await pickingService.getTasks();
     expect(mock.in).toHaveBeenCalledWith("status", ["pendente", "em_andamento"]);
-    expect(mock.limit).toHaveBeenCalledWith(500);
+    expect(mock.limit).not.toHaveBeenCalled();
+    expect(mock.order).toHaveBeenCalledWith("id");
+  });
+
+  // F120: a fila era cortada em 500 linhas; agora pagina ate a ultima tarefa.
+  it("getTasks pagina a fila em vez de cortar em 500", async () => {
+    const pagina = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ id: `t-${i}`, produto: null, posicao_origem: null }));
+    const range = vi
+      .fn()
+      .mockResolvedValueOnce({ data: pagina(500), error: null })
+      .mockResolvedValueOnce({ data: pagina(17), error: null });
+    const mock = chain({ range });
+    (supabase.from as any).mockReturnValue(mock);
+
+    const res = await pickingService.getTasks();
+    expect(res).toHaveLength(517);
+    expect(range).toHaveBeenNthCalledWith(1, 0, 499);
+    expect(range).toHaveBeenNthCalledWith(2, 500, 999);
+  });
+
+  it("F284: com version informada, o UPDATE filtra pela versao lida (lock otimista)", async () => {
+    const select = vi.fn().mockResolvedValue({ data: [{ id: "t1" }], error: null });
+    const mock = chain({ select });
+    (supabase.from as any).mockReturnValue(mock);
+    await pickingService.updateTaskStatus("t1", "bloqueada", "user-1", undefined, 7);
+    expect(mock.eq).toHaveBeenCalledWith("version", 7);
+    expect(select).toHaveBeenCalledWith("id");
+  });
+
+  it("F284: sem version o UPDATE continua sem filtro de versao", async () => {
+    const mock = chain({
+      select: vi.fn().mockResolvedValue({ data: [{ id: "t1" }], error: null }),
+    });
+    (supabase.from as any).mockReturnValue(mock);
+    await pickingService.updateTaskStatus("t1", "bloqueada", "user-1");
+    const filtros = mock.eq.mock.calls.map((c: any[]) => c[0]);
+    expect(filtros).not.toContain("version");
+  });
+
+  it("F284: versao divergente (0 linhas) vira erro explicito de recarregar", async () => {
+    const mock = chain({ select: vi.fn().mockResolvedValue({ data: [], error: null }) });
+    (supabase.from as any).mockReturnValue(mock);
+    await expect(
+      pickingService.updateTaskStatus("t1", "bloqueada", "user-1", undefined, 7)
+    ).rejects.toThrow(/recarregue a fila/);
   });
 
   it("cancelarTarefa chama a RPC cancelar_tarefa_picking com o motivo aparado", async () => {

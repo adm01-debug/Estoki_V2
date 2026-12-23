@@ -106,7 +106,7 @@ export const PlacarLideres: React.FC = () => {
       )}
       <CardContent>
         <Tabs value={periodo} onValueChange={(v) => setPeriodo(v as PeriodoRanking)}>
-          <TabsList className="mb-4 grid w-full grid-cols-3">
+          <TabsList className="mb-4 flex w-full sm:grid sm:grid-cols-3">
             <TabsTrigger value="semanal" className="flex items-center gap-1">
               <Target className="h-4 w-4" />
               Semanal

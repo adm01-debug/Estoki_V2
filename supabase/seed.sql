@@ -1,5 +1,15 @@
 -- ESTOKI WMS - Database Seed Script
--- Este script popula o banco com dados iniciais para produção
+-- Dados de exemplo para o Postgres LOCAL descartável (`npm run db:seed:local`,
+-- que chama scripts/db-local.mjs). NÃO é seed de produção, apesar do que esta
+-- linha dizia antes.
+--
+-- ATENÇÃO: o arquivo está quebrado e falha logo no primeiro INSERT. Medido em
+-- 23/12/2026 contra supabase/migrations/00000000000000_baseline_public.sql:
+-- as tabelas `categories`, `units_of_measure`, `order_statuses` e `carriers`
+-- não existem no schema, e o INSERT em `profiles` usa colunas que não existem
+-- (`full_name`, `role`, `department`, `is_active`; as reais são `nome`,
+-- `departamento`, `desativado_em`). Só `locations`, `suppliers` e
+-- `system_settings` conferem.
 
 -- 1. Categorias de Produtos
 INSERT INTO categories (id, name, code, description, parent_id, is_active) VALUES

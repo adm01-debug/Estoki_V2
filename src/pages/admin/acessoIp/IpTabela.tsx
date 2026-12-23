@@ -43,7 +43,7 @@ export function IpTabela({ itens, onAlternar, onExcluir }: Props) {
           <TableHead>{t("acessoIp.colunas.criadoEm")}</TableHead>
           <TableHead>{t("acessoIp.colunas.expiraEm")}</TableHead>
           <TableHead>{t("acessoIp.colunas.ativo")}</TableHead>
-          <TableHead className="w-12">
+          <TableHead className="sticky right-0 w-12 bg-card before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
             <span className="sr-only">{t("acessoIp.colunas.acoes")}</span>
           </TableHead>
         </TableRow>
@@ -71,7 +71,7 @@ export function IpTabela({ itens, onAlternar, onExcluir }: Props) {
                   aria-label={t("acessoIp.alternar", { ip: i.ip_address })}
                 />
               </TableCell>
-              <TableCell>
+              <TableCell className="sticky right-0 bg-card before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button

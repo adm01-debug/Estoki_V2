@@ -108,7 +108,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <div className="h-1.5 animate-pulse bg-destructive" />
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="flex items-center gap-2 text-xl text-destructive">
+                  <CardTitle className="flex items-center gap-2 text-destructive">
                     <AlertTriangle className="h-6 w-6" />
                     Instabilidade Detectada
                   </CardTitle>
@@ -181,14 +181,14 @@ export class ErrorBoundary extends Component<Props, State> {
                         className="overflow-hidden"
                       >
                         <div className="custom-scrollbar max-h-60 overflow-auto rounded-xl border border-border/50 bg-muted/40 p-4 text-left shadow-inner">
-                          <p className="mb-2 text-[10px] font-black tracking-widest text-muted-foreground/70 uppercase">
+                          <p className="mb-2 text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                             Diagnostic Report
                           </p>
                           <p className="mb-3 font-mono text-xs font-semibold text-destructive">
                             {this.state.error?.message}
                           </p>
                           {this.state.errorInfo && (
-                            <pre className="font-mono text-[10px] leading-relaxed text-muted-foreground/60">
+                            <pre className="font-mono text-[10px] leading-relaxed text-muted-foreground">
                               {this.state.errorInfo.componentStack}
                             </pre>
                           )}
@@ -211,7 +211,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8 rounded-lg text-primary hover:bg-primary/5 hover:text-primary/80"
+                  className="h-8 rounded-lg text-primary hover:bg-primary/5 hover:text-primary"
                   onClick={this.handleSupport}
                 >
                   <MessageSquare className="mr-2 h-3.5 w-3.5" />

@@ -22,7 +22,7 @@ export function Sortable({ id, children, className, disabled }: SortableProps) {
     <div
       ref={setNodeRef}
       style={style}
-      className={cn("touch-none", isDragging && "z-50", className)}
+      className={cn("touch-none", isDragging && "z-20", className)}
       {...attributes}
       {...listeners}
     >

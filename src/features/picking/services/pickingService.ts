@@ -3,6 +3,7 @@ import { logger } from "@/utils/logger";
 import type { PickingTask } from "../types";
 import { eventosPlugin } from "@/plugins/host/eventos";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 export const pickingService = {
   /**
@@ -10,30 +11,34 @@ export const pickingService = {
    * mantem o comportamento antigo: sem filtro de filial.
    */
   async getTasks(filialId?: string | null): Promise<PickingTask[]> {
-    let consulta = supabase
-      .from("tarefas")
-      .select(
-        `
+    // F120: a fila era cortada em 500 linhas sem paginar; com o armazem cheio a tarefa do fim
+    // da rota simplesmente nao aparecia para o separador.
+    const { linhas, truncado } = await buscarPaginado<Record<string, unknown>>((de, ate) => {
+      let consulta = supabase
+        .from("tarefas")
+        .select(
+          `
         *,
         produto:produtos(nome, sku, barcode),
         posicao_origem:posicoes_estoque!posicao_origem_id(codigo)
       `
-      )
-      .eq("tipo", "separacao")
-      // F397: o Kanban de picking so opera tarefa viva; sem o filtro de status a
-      // consulta trazia toda separacao ja concluida e enchia o teto de 500.
-      .in("status", ["pendente", "em_andamento"])
-      .order("prioridade", { ascending: false })
-      .limit(500);
-    if (filialId) consulta = consulta.eq("warehouse_id", filialId);
-    const { data, error } = await consulta;
+        )
+        .eq("tipo", "separacao")
+        // F397: o Kanban de picking so opera tarefa viva; sem o filtro de status a
+        // consulta trazia toda separacao ja concluida e enchia o teto de 500.
+        .in("status", ["pendente", "em_andamento"])
+        .order("prioridade", { ascending: false })
+        .order("id")
+        .range(de, ate);
+      if (filialId) consulta = consulta.eq("warehouse_id", filialId);
+      return consulta;
+    });
 
-    if (error) {
-      logger.error("Erro ao buscar tarefas de picking", error);
-      throw error;
+    if (truncado) {
+      logger.warn("Fila de picking truncada no teto de paginacao", { filialId });
     }
 
-    return (data || []).map((t) => ({
+    return (linhas as any[]).map((t) => ({
       ...t,
       produto_nome: (t.produto as any)?.nome || "Produto Indefinido",
       produto_sku: (t.produto as any)?.sku || undefined,
@@ -46,7 +51,8 @@ export const pickingService = {
     taskId: string,
     status: string,
     userId?: string,
-    qty?: number
+    qty?: number,
+    version?: number
   ): Promise<void> {
     if (status === "em_andamento") {
       const { error } = await supabase.rpc("iniciar_tarefa_picking", {
@@ -84,14 +90,25 @@ export const pickingService = {
 
     // Demais transicoes continuam via UPDATE simples, mas com `.select()`: UPDATE barrado pela
     // RLS nao da erro no PostgREST, volta 0 linhas — e a tela dizia "atualizado" sem atualizar.
+    // F284: `version` existe na tabela e e incrementado pelo trigger `trg_tarefas_version`, mas
+    // ninguem lia. Sem o lock otimista, dois operadores na mesma tarefa gravavam por cima um do
+    // outro (last-write-wins). Quando o chamador informa `version`, o UPDATE so vale se a linha
+    // ainda estiver nela; senao 0 linhas e erro explicito para a tela recarregar.
     const updates: any = { status, updated_at: new Date().toISOString() };
-    const resultado = await supabase.from("tarefas").update(updates).eq("id", taskId).select("id");
+    let consulta = supabase.from("tarefas").update(updates).eq("id", taskId);
+    if (typeof version === "number") consulta = consulta.eq("version", version);
+    const resultado = await consulta.select("id");
 
     if (resultado.error) {
       logger.error("Erro ao atualizar status da tarefa", resultado.error, { taskId, status });
       throw resultado.error;
     }
-    exigirLinhaAfetada(resultado, "atualizar o status da tarefa");
+    exigirLinhaAfetada(
+      resultado,
+      typeof version === "number"
+        ? "atualizar o status da tarefa (ela mudou para outra pessoa; recarregue a fila)"
+        : "atualizar o status da tarefa"
+    );
   },
 
   /**

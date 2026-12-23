@@ -38,7 +38,7 @@ const statusConfig = {
   ignorado: { label: "Ignorado", variant: "outline" as const },
 };
 
-const SEVERIDADE_FALLBACK = { label: "Info", color: "bg-muted", icon: Bell };
+const SEVERIDADE_FALLBACK = { label: "Info", color: "bg-muted-foreground", icon: Bell };
 
 interface Props {
   historico: AlertaHistorico[];
@@ -112,7 +112,9 @@ export function AlertasHistoricoTable({
                     <TableHead>Mensagem</TableHead>
                     <TableHead>Data</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Ações</TableHead>
+                    <TableHead className="sticky right-0 bg-card before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+                      Ações
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -146,10 +148,10 @@ export function AlertasHistoricoTable({
                         <TableCell>
                           <Badge variant={stConfig.variant}>{stConfig.label}</Badge>
                         </TableCell>
-                        <TableCell className="space-y-1">
+                        <TableCell className="sticky right-0 space-y-1 bg-card before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                           <LinkPedidoAlerta contexto={alerta.dados_contexto} />
                           {alerta.status === "ativo" && (
-                            <div className="flex gap-1">
+                            <div className="flex flex-col items-start gap-1 sm:flex-row">
                               <Button
                                 size="sm"
                                 variant="outline"
@@ -174,7 +176,7 @@ export function AlertasHistoricoTable({
                             </div>
                           )}
                           {alerta.status === "reconhecido" && (
-                            <div className="flex gap-1">
+                            <div className="flex flex-col items-start gap-1 sm:flex-row">
                               <Button
                                 size="sm"
                                 variant="default"

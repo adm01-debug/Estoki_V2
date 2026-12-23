@@ -1,4 +1,5 @@
 import {
+  CSSProperties,
   ReactNode,
   Suspense,
   createContext,
@@ -110,7 +111,18 @@ export function AppLayout({ children, title, showBack = false, rightAction }: Ap
     []
   );
 
-  if (isNested) return <>{children}</>;
+  if (isNested) {
+    return (
+      <>
+        {rightAction && (
+          <div className="flex flex-wrap items-center justify-end gap-2 px-4 pt-4 md:px-6 md:pt-6">
+            {rightAction}
+          </div>
+        )}
+        {children}
+      </>
+    );
+  }
   if (loading) return <AuthLoading />;
   if (!user) {
     // U-036: guarda o destino para o login devolver o usuário à tela pedida.
@@ -144,7 +156,15 @@ export function AppLayout({ children, title, showBack = false, rightAction }: Ap
   return (
     <AppLayoutContext.Provider value={contexto}>
       <TooltipProvider>
-        <div className="flex min-h-dvh flex-col bg-background" aria-label="Promo Brindes Intel WMS">
+        <div
+          className="flex min-h-dvh flex-col bg-background"
+          aria-label="Promo Brindes Intel WMS"
+          style={
+            {
+              "--largura-menu": colapsada ? "var(--sidebar-w-collapsed)" : "var(--sidebar-w)",
+            } as CSSProperties
+          }
+        >
           <SkipLinks />
           <Announce
             message={rotuloRota ? t("layout.anuncioNavegacao", { pagina: rotuloRota }) : ""}
@@ -193,12 +213,12 @@ export function AppLayout({ children, title, showBack = false, rightAction }: Ap
             ref={mainRef}
             tabIndex={-1}
             className={cn(
-              "relative z-10 flex-1 scroll-mt-28 overflow-x-clip transition-all duration-300 ease-in-out focus:outline-hidden",
+              "relative flex-1 scroll-mt-28 overflow-x-clip transition-all duration-300 ease-in-out focus:outline-hidden",
               mainPadding
             )}
             aria-label="Conteúdo principal"
           >
-            <div className="mx-auto flex min-h-full max-w-[1600px] flex-col pb-28 md:pb-6">
+            <div className="mx-auto flex min-h-full max-w-[1600px] flex-col pb-28 lg:pb-6">
               <Breadcrumbs className="pt-4 pb-2 lg:px-8" />
               {/* U-051: o exit dos presets de transição só roda dentro de AnimatePresence. */}
               <AnimatePresence mode="wait">

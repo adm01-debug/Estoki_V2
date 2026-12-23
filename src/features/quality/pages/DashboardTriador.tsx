@@ -194,7 +194,7 @@ export default function DashboardTriadorPage() {
             <span className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-warning" />
               {erroAtividade ??
-                "Atualizacao automatica desconectada: os numeros nao mudam sem recarregar."}
+                t("triador.realtime.desconectado")}
             </span>
             <Button
               size="sm"
@@ -209,7 +209,7 @@ export default function DashboardTriadorPage() {
               }}
             >
               <RefreshCw className="h-3 w-3" />
-              Atualizar agora
+              {t("triador.atualizarAgora")}
             </Button>
           </div>
         )}
@@ -382,7 +382,7 @@ export default function DashboardTriadorPage() {
         </div>
 
         <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="flex w-full sm:grid sm:grid-cols-4">
             <TabsTrigger value="hoje">Hoje</TabsTrigger>
             <TabsTrigger value="conquistas">Conquistas</TabsTrigger>
             <TabsTrigger value="desafios">Desafios</TabsTrigger>

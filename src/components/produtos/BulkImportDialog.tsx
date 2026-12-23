@@ -76,7 +76,7 @@ export function BulkImportDialog() {
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-2">
           <Upload className="h-4 w-4" />
-          <span className="sr-only sm:not-sr-only sm:inline">Importar CSV</span>
+          <span>Importar CSV</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">

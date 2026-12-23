@@ -60,7 +60,8 @@
       "ganho": "{{pct}}% más corta que el orden original",
       "semGanho": "El orden original ya era el más corto",
       "quantidade": "{{qtd}} un.",
-      "semEndereco": "Las tareas sin posición de stock aparecen al final, sin orden definido."
+      "semEndereco": "Las tareas sin posición de stock aparecen al final, sin orden definido.",
+      "erro": "No fue posible optimizar la ruta."
     }
   },
   "inventarioCiclico": {
@@ -685,7 +686,9 @@
       "confirmarDivergencia": "Registrar diferencia",
       "corrigirQuantidade": "Corregir la cantidad",
       "avisoDivergencia": "Distinta de la cantidad pedida ({{pedido}}). Al confirmar se registrará una diferencia.",
+      "excessoColeta": "La cantidad recogida ({coletado}) es mayor que el pedido ({pedido}). Usa la divergencia de picking para registrar el sobrante.",
       "divergenciaRegistrada": "Diferencia registrada: {{coletado}} de {{pedido}} unidades.",
+      "quantidadeInteira": "Cantidad inválida: ingrese un número entero mayor que cero.",
       "proximaPosicao": "Siguiente ubicación de la ruta: {{posicao}}",
       "descricaoScanner": "Apunte la cámara al código del producto. Esperado: {{esperado}}.",
       "tarefasVivas": "{{total}} tareas en cola",
@@ -1234,7 +1237,16 @@
     "repescagemFalhou": "No se pudo abrir la reinspección"
   },
   "clientes": {
-    "pagina": "Página {{atual}} de {{total}}"
+    "pagina": "Página {{atual}} de {{total}}",
+    "nome": "Nombre",
+    "cpfCnpj": "CPF/RUC",
+    "email": "Correo",
+    "telefone": "Teléfono",
+    "endereco": "Dirección",
+    "cidade": "Ciudad",
+    "estado": "Provincia",
+    "cep": "Código postal",
+    "uf": "Prov."
   },
   "rastreabilidadePainel": {
     "titulo": "Flujo operativo de hoy",
@@ -1364,5 +1376,11 @@
       "confirmar": "Reenviar",
       "enviada": "Ventana reenviada"
     }
+  },
+  "triador": {
+    "realtime": {
+      "desconectado": "Actualización automática desconectada: los números no cambian sin recargar."
+    },
+    "atualizarAgora": "Actualizar ahora"
   }
 }

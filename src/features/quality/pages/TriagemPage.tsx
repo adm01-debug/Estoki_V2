@@ -730,7 +730,7 @@ export default function TriagemPage() {
                     <Star
                       className={cn(
                         "h-4 w-4",
-                        op.rank === 1 ? "fill-warning text-warning" : "text-muted-foreground/30"
+                        op.rank === 1 ? "fill-warning text-warning" : "text-muted-foreground"
                       )}
                     />
                   </div>
@@ -745,19 +745,19 @@ export default function TriagemPage() {
             className={cn(
               "flex flex-col justify-between gap-4 rounded-2xl border p-4 shadow-xs transition-all duration-300 md:flex-row md:items-center",
               zenMode
-                ? "sticky top-4 z-30 border-primary/20 bg-primary/5"
+                ? "sticky top-4 z-20 border-primary/20 bg-primary/5"
                 : "border-border/20 bg-card/50"
             )}
           >
             <div className="relative flex-1">
-              <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
+              <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 ref={searchRef}
                 aria-label="Buscar por ID ou Lote"
                 placeholder="Buscar por ID ou Lote..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="h-11 rounded-xl border-border/20 bg-background pl-10 shadow-inner transition-all focus:ring-2 focus:ring-primary/20"
+                className="h-11 rounded-xl bg-background pl-10 shadow-inner transition-all focus:ring-2 focus:ring-primary/20"
               />
               <QuickScanner />
             </div>
@@ -771,7 +771,7 @@ export default function TriagemPage() {
               >
                 <SelectTrigger
                   aria-label="Status"
-                  className="h-11 w-[160px] rounded-xl border-border/20 bg-background font-medium"
+                  className="h-11 w-[160px] rounded-xl bg-background font-medium"
                 >
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
@@ -824,12 +824,12 @@ export default function TriagemPage() {
             {filteredAndSortedItems.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-border/40 bg-muted/10 py-20 text-center">
                 <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50">
-                  <BarChart3 className="h-8 w-8 text-muted-foreground/40" />
+                  <BarChart3 className="h-8 w-8 text-muted-foreground" />
                 </div>
                 <p className="text-sm font-bold text-muted-foreground">
                   Nenhuma triagem encontrada
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground/60">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Ajuste sua busca ou inicie um novo processo.
                 </p>
               </div>

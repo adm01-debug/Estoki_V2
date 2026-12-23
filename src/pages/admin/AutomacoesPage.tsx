@@ -563,7 +563,9 @@ export default function AutomacoesPage() {
                     <TableHead>Sugerido</TableHead>
                     <TableHead>Fornecedor</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Ações</TableHead>
+                    <TableHead className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+                      Ações
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -587,9 +589,9 @@ export default function AutomacoesPage() {
                         <TableCell>
                           <Badge variant={meta.variant}>{meta.label}</Badge>
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                           {sugestao.status === "pending" ? (
-                            <div className="flex justify-end gap-1">
+                            <div className="flex flex-col items-end gap-1 sm:flex-row sm:justify-end">
                               <Button
                                 size="sm"
                                 variant="outline"

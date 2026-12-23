@@ -222,7 +222,7 @@ export default function MovimentacaoPage() {
               </div>
             ) : movimentacoes.length === 0 ? (
               <div className="rounded-xl bg-muted/50 p-8 text-center">
-                <Package className="mx-auto mb-3 h-12 w-12 text-muted-foreground/50" />
+                <Package className="mx-auto mb-3 h-12 w-12 text-muted-foreground" />
                 <p className="text-muted-foreground">
                   {searchTerm || periodoFiltro !== "todos"
                     ? "Nenhuma movimentação encontrada nesse filtro"

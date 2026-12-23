@@ -171,7 +171,7 @@ export default function GestaoTarefasPage() {
           <TarefaStats stats={stats} />
 
           <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="flex w-full sm:grid sm:grid-cols-3">
               <TabsTrigger value="kanban" className="gap-2">
                 <LayoutGrid className="h-4 w-4" /> Kanban
               </TabsTrigger>

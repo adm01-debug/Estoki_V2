@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
@@ -8,12 +8,18 @@ import { chaveRascunho } from "@/hooks/useDraft";
 
 vi.mock("react-router-dom", async () => {
   const real = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
-  return { ...real, useParams: () => ({ id: "triagem-1" }) };
+  return {
+    ...real,
+    useParams: () => ({ id: rotaAtual.id }),
+  };
 });
 
 // As referencias precisam ser ESTAVEIS entre renders: o efeito de carregamento da tela depende
 // de `[id, triagens]`, e um array novo a cada chamada do mock faria o efeito rodar sem parar
 // (no app a estabilidade vem do cache do TanStack Query).
+// F033: a rota pode chegar sem `:id`; o teste troca o parametro antes de renderizar.
+const rotaAtual = vi.hoisted(() => ({ id: "triagem-1" as string | undefined }));
+
 const { triagens, retornoTimer, retornoFotos } = vi.hoisted(() => {
   const triagem = {
     id: "triagem-1",
@@ -150,6 +156,7 @@ describe("FormularioTriagem — etapa na URL e rascunho", () => {
 
   beforeEach(() => {
     window.localStorage.clear();
+    rotaAtual.id = "triagem-1";
     vi.clearAllMocks();
   });
 
@@ -222,6 +229,30 @@ describe("FormularioTriagem — etapa na URL e rascunho", () => {
     retornoFotos.requisitosAtendidos = false;
   });
 
+  it("F151: se as fotos nao gravarem, a triagem nao e concluida", async () => {
+    retornoFotos.requisitosAtendidos = true;
+    retornoFotos.fotos = [
+      { id: "foto-1", url: "https://x/1.jpg", tipo: "geral", timestamp: new Date() },
+    ];
+    const salvar = vi.fn(async () => false);
+    retornoFotos.salvarFotosTriagem = salvar;
+    concluirTriagem.mockClear();
+    renderizar("/triagem/triagem-1?etapa=4");
+    await userEvent.click(await screen.findByRole("button", { name: "aprovar 86" }));
+    await userEvent.click(screen.getByRole("button", { name: /Aprovar e liberar 86/ }));
+
+    await vi.waitFor(() => expect(salvar).toHaveBeenCalledWith("triagem-1"));
+    expect(concluirTriagem).not.toHaveBeenCalled();
+    // A tela continua na etapa 4, com o botao livre para o operador tentar de novo.
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Aprovar e liberar 86/ })).toBeEnabled()
+    );
+
+    retornoFotos.fotos = [];
+    retornoFotos.salvarFotosTriagem = () => undefined;
+    retornoFotos.requisitosAtendidos = false;
+  });
+
   it("U-129: oferece retomar quando existe rascunho local", async () => {
     window.localStorage.setItem(
       chaveRascunho("triagem:triagem-1"),
@@ -239,5 +270,36 @@ describe("FormularioTriagem — etapa na URL e rascunho", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Retomar" }));
     expect(screen.queryByText("Há um preenchimento não enviado")).not.toBeInTheDocument();
+  });
+
+  it("F033: rota sem id nao acusa 'nao encontrada', pede para escolher na fila", async () => {
+    rotaAtual.id = undefined;
+    renderizar("/triagem");
+    expect(await screen.findByText(/Escolha uma triagem na fila/i)).toBeInTheDocument();
+    expect(screen.queryByText("Triagem não encontrada")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /fila de triagem/i })).toBeInTheDocument();
+  });
+
+  it("F150: clique repetido em concluir chama a RPC uma vez so", async () => {
+    retornoFotos.requisitosAtendidos = true;
+    let liberar: (() => void) | undefined;
+    concluirTriagem.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          liberar = () => resolve({ resultado: "aprovado_parcial", evento: null });
+        })
+    );
+    renderizar("/triagem/triagem-1?etapa=4");
+    await userEvent.click(await screen.findByRole("button", { name: "aprovar 86" }));
+    await userEvent.click(screen.getByRole("button", { name: "dois grupos" }));
+    const concluir = screen.getByRole("button", { name: /Aprovar parcial e liberar 86/ });
+    // Dois disparos antes do primeiro render de `submitting`: o segundo nao pode gravar de novo.
+    concluir.click();
+    concluir.click();
+
+    await vi.waitFor(() => expect(concluirTriagem).toHaveBeenCalledTimes(1));
+    expect(concluirTriagem).toHaveBeenCalledTimes(1);
+    liberar?.();
+    retornoFotos.requisitosAtendidos = false;
   });
 });

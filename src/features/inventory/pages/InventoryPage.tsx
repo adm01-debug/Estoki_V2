@@ -41,7 +41,7 @@ export default function InventoryPage() {
               <h1 className="text-2xl font-black tracking-tight text-foreground">
                 Controle de Inventário
               </h1>
-              <div className="flex items-center gap-2 text-[10px] font-bold tracking-widest text-muted-foreground/60 uppercase">
+              <div className="flex items-center gap-2 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
                 <Clock className="h-3.5 w-3.5" />
                 Última atualização:{" "}
                 {dataUpdatedAt

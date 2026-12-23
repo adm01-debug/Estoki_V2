@@ -91,7 +91,7 @@ export default function RelatorioFornecedoresPage() {
         />
 
         <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="flex w-full sm:grid sm:grid-cols-4">
             <TabsTrigger value="visao-geral">Visão Geral</TabsTrigger>
             <TabsTrigger value="ranking">Ranking</TabsTrigger>
             <TabsTrigger value="criticos">Críticos</TabsTrigger>

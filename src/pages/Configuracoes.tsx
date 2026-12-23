@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { SEO } from "@/components/common/SEO";
 import { useTheme } from "@/contexts/ThemeContext";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { ActionBar } from "@/components/layout/ActionBar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
@@ -156,7 +157,7 @@ const ConfiguracoesPage = () => {
       />
       <AppLayout title="Configurações" showBack>
         <LeaveGuard hasChanges={alterado} />
-        <div className="space-y-4 p-4 pb-24">
+        <div className="space-y-4 p-4 md:p-6">
           <AlertasConfigCard alertas={alertas} onChange={updateAlertas} />
           <EstoqueConfigCard estoque={estoque} onChange={updateEstoque} />
           <PreferenciasCard
@@ -188,7 +189,7 @@ const ConfiguracoesPage = () => {
           </Card>
         </div>
 
-        <div className="fixed right-0 bottom-0 left-0 border-t bg-background p-4">
+        <ActionBar>
           <div className="mx-auto flex max-w-lg gap-3">
             <Button variant="outline" className="flex-1 gap-2" onClick={handleResetar}>
               <RotateCcw className="h-4 w-4" />
@@ -203,7 +204,7 @@ const ConfiguracoesPage = () => {
               {salvando ? "Salvando..." : "Salvar"}
             </Button>
           </div>
-        </div>
+        </ActionBar>
       </AppLayout>
     </>
   );

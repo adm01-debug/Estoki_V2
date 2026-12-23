@@ -238,7 +238,7 @@ export default function DashboardTempoReal() {
     { label: "Ocupação", value: `${ocupacao}%`, icon: Warehouse, color: "text-info" },
     { label: "Lotes Ativos", value: kpis.lotesAtivos, icon: TrendingUp, color: "text-success" },
     { label: "Triagens Hoje", value: kpis.triagemHoje, icon: Activity, color: "text-warning" },
-    { label: "Picking Hoje", value: kpis.pickingHoje, icon: Zap, color: "text-accent-foreground" },
+    { label: "Picking Hoje", value: kpis.pickingHoje, icon: Zap, color: "text-foreground" },
     {
       label: "Tarefas Pendentes",
       value: kpis.tarefasPendentes,
@@ -414,7 +414,7 @@ export default function DashboardTempoReal() {
                   >
                     <p className="truncate text-xs font-medium text-foreground">{item.titulo}</p>
                     <p className="truncate text-[10px] text-muted-foreground">{item.mensagem}</p>
-                    <p className="mt-1 text-[9px] text-muted-foreground/60">
+                    <p className="mt-1 text-[9px] text-muted-foreground">
                       {new Date(item.created_at).toLocaleTimeString("pt-BR")}
                     </p>
                   </motion.div>

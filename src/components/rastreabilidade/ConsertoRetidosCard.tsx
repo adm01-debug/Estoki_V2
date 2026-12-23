@@ -45,7 +45,7 @@ export function ConsertoRetidosCard() {
             >
               {isLoading ? "…" : error ? "—" : retidas}
             </p>
-            <p className="text-[10px] font-bold text-destructive/60 uppercase">
+            <p className="text-[10px] font-bold text-destructive uppercase">
               {t("rastreabilidadePainel.conserto.retidas")}
             </p>
           </div>

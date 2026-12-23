@@ -111,7 +111,7 @@ export default function RelatorioDivergenciasPage() {
         />
 
         <Tabs defaultValue="visao-geral" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="flex w-full sm:grid sm:grid-cols-3">
             <TabsTrigger value="visao-geral">Visão Geral</TabsTrigger>
             <TabsTrigger value="fornecedores">Por Fornecedor</TabsTrigger>
             <TabsTrigger value="detalhes">Detalhes</TabsTrigger>

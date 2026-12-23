@@ -223,7 +223,7 @@ export default function SetorConsertoPage() {
               <p className="p-4 text-sm text-destructive">Erro ao carregar: {error}</p>
             ) : lista.length === 0 ? (
               <div className="flex flex-col items-center gap-2 p-10 text-center">
-                <Hammer className="h-10 w-10 text-muted-foreground/50" />
+                <Hammer className="h-10 w-10 text-muted-foreground" />
                 <p className="text-sm font-medium">
                   Nenhuma recuperação {filtro === "todas" ? "" : `em "${ROTULO_FILTRO[filtro]}"`}
                 </p>
@@ -243,7 +243,9 @@ export default function SetorConsertoPage() {
                     <TableHead className="text-right">Perda</TableHead>
                     <TableHead>Defeito</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Ação</TableHead>
+                    <TableHead className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
+                      Ação
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -271,7 +273,7 @@ export default function SetorConsertoPage() {
                             {ROTULO_STATUS[st]}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                           <Button
                             size="sm"
                             variant="outline"

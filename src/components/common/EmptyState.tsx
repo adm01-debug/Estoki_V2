@@ -68,7 +68,7 @@ export function EmptyState({
           <div className="absolute inset-0 bg-linear-to-br from-primary/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
           <Icon
             className={cn(
-              "text-primary/40 transition-colors duration-300 group-hover:text-primary/60",
+              "text-primary transition-colors duration-300",
               isCompact ? "h-8 w-8" : "h-12 w-12"
             )}
           />

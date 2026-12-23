@@ -60,7 +60,8 @@
       "ganho": "{{pct}}% mais curta que a ordem original",
       "semGanho": "A ordem original já era a mais curta",
       "quantidade": "{{qtd}} un.",
-      "semEndereco": "Tarefas sem posição de estoque aparecem no fim, sem ordem definida."
+      "semEndereco": "Tarefas sem posição de estoque aparecem no fim, sem ordem definida.",
+      "erro": "Não foi possível otimizar a rota."
     }
   },
   "inventarioCiclico": {
@@ -685,7 +686,9 @@
       "confirmarDivergencia": "Registrar divergência",
       "corrigirQuantidade": "Corrigir a quantidade",
       "avisoDivergencia": "Diferente da quantidade pedida ({{pedido}}). Ao confirmar, será registrada uma divergência.",
+      "excessoColeta": "A coleta informada ({coletado}) é maior que o pedido ({pedido}). Use a divergência de picking para registrar sobra.",
       "divergenciaRegistrada": "Divergência registrada: {{coletado}} de {{pedido}} unidades.",
+      "quantidadeInteira": "Quantidade inválida: informe um número inteiro maior que zero.",
       "proximaPosicao": "Próxima posição da rota: {{posicao}}",
       "descricaoScanner": "Aponte a câmera para o código do produto. Esperado: {{esperado}}.",
       "tarefasVivas": "{{total}} tarefas na fila",
@@ -1234,7 +1237,16 @@
     "repescagemFalhou": "Não foi possível repescar"
   },
   "clientes": {
-    "pagina": "Página {{atual}} de {{total}}"
+    "pagina": "Página {{atual}} de {{total}}",
+    "nome": "Nome",
+    "cpfCnpj": "CPF/CNPJ",
+    "email": "Email",
+    "telefone": "Telefone",
+    "endereco": "Endereço",
+    "cidade": "Cidade",
+    "estado": "Estado (UF)",
+    "cep": "CEP (00000-000)",
+    "uf": "UF"
   },
   "rastreabilidadePainel": {
     "titulo": "Fluxo operacional de hoje",
@@ -1273,6 +1285,20 @@
   },
   "conferenciaRecebimento": {
     "volumesRecebidos": "Volumes recebidos"
+  },
+  "integracoesCredenciais": {
+    "informeCredencial": "Informe a credencial",
+    "credencialUmaVez": "Preencha o token uma vez; depois ele fica gravado no servidor.",
+    "configGravada": "Configuração gravada.",
+    "naoSalvar": "Não foi possível salvar",
+    "salvarIntegracao": "salvar a integração {{nome}}",
+    "configRemovida": "Configuração e credencial removidas.",
+    "naoRemover": "Não foi possível remover",
+    "removerIntegracao": "remover a integração {{nome}}",
+    "credencialFuncionando": "Credencial salva está funcionando.",
+    "carregarSalvas": "carregar as configurações salvas",
+    "salvarConfiguracao": "Salvar configuração",
+    "testarConexao": "Testar conexão"
   },
   "malhaEventos": {
     "titulo": "Malha de eventos",
@@ -1364,5 +1390,11 @@
       "confirmar": "Reenviar",
       "enviada": "Janela reenviada"
     }
+  },
+  "triador": {
+    "realtime": {
+      "desconectado": "Atualização automática desconectada: os números não mudam sem recarregar."
+    },
+    "atualizarAgora": "Atualizar agora"
   }
 }

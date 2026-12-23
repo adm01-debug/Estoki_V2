@@ -217,7 +217,7 @@ export function ImportSection() {
               </div>
             ) : (
               <>
-                <Upload className="mb-3 h-10 w-10 text-muted-foreground/40" />
+                <Upload className="mb-3 h-10 w-10 text-muted-foreground" />
                 <p className="mb-1 text-sm font-medium text-foreground">
                   Arraste seu arquivo CSV aqui
                 </p>

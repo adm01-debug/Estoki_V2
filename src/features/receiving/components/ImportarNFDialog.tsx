@@ -57,7 +57,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
       const validation = validateNFeXML(text);
 
       if (!validation.valid) {
-        setError(validation.error || "XML invÃƒÂ¡lido");
+        setError(validation.error || "XML inválido");
         setNfeData(null);
         return;
       }
@@ -128,7 +128,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
 
       if (rpcError) throw rpcError;
 
-      toast.success(`${nfeData.produtos.length} itens da NF-e nÃ‚Âº ${nfeData.numero} importados!`);
+      toast.success(`${nfeData.produtos.length} itens da NF-e nº ${nfeData.numero} importados!`);
       setOpen(false);
       setNfeData(null);
       setXmlTexto("");
@@ -176,7 +176,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5" />
-            Importar Nota Fiscal EletrÃƒÂ´nica (XML)
+            Importar Nota Fiscal Eletrônica (XML)
           </DialogTitle>
         </DialogHeader>
         <form
@@ -199,10 +199,10 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
                   </div>
                   <Label htmlFor="nf-file" className="cursor-pointer">
                     <span className="text-2xl font-black tracking-tight text-foreground">
-                      ImportaÃƒÂ§ÃƒÂ£o Inteligente de NF-e
+                      Importação Inteligente de NF-e
                     </span>
                     <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                      Arraste o XML da nota ou clique para selecionar. O sistema extrairÃƒÂ¡
+                      Arraste o XML da nota ou clique para selecionar. O sistema extrairá
                       automaticamente fornecedor, produtos, quantidades e impostos.
                     </p>
                   </Label>
@@ -234,20 +234,20 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
             ) : (
               <ScrollArea className="h-[60vh]">
                 <div className="space-y-4 pr-4">
-                  {/* CabeÃƒÂ§alho da NF */}
+                  {/* Cabeçalho da NF */}
                   <Card>
                     <CardContent className="pt-4">
                       <div className="mb-4 flex items-center justify-between">
                         <div>
-                          <h3 className="text-lg font-semibold">NF-e NÃ‚Âº {nfeData.numero}</h3>
+                          <h3 className="text-lg font-semibold">NF-e Nº {nfeData.numero}</h3>
                           <p className="text-sm text-muted-foreground">
-                            SÃƒÂ©rie {nfeData.serie} Ã¢â‚¬Â¢{" "}
+                            Série {nfeData.serie} •{" "}
                             {nfeData.dataEmissao.toLocaleDateString("pt-BR")}
                           </p>
                         </div>
                         <Badge variant="outline" className="border-success text-success">
                           <Check className="mr-1 h-3 w-3" />
-                          XML VÃƒÂ¡lido
+                          XML Válido
                         </Badge>
                       </div>
 
@@ -268,11 +268,11 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
                           <div>
                             <p className="font-medium">Transporte</p>
                             <p>
-                              {nfeData.transporte.transportadora?.razaoSocial || "NÃƒÂ£o informado"}
+                              {nfeData.transporte.transportadora?.razaoSocial || "Não informado"}
                             </p>
                             {nfeData.transporte.volumes && (
                               <p className="text-muted-foreground">
-                                {nfeData.transporte.volumes.quantidade} volume(s) Ã¢â‚¬Â¢
+                                {nfeData.transporte.volumes.quantidade} volume(s) •
                                 {nfeData.transporte.volumes.pesoBruto.toFixed(2)} kg
                               </p>
                             )}
@@ -295,8 +295,8 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>CÃƒÂ³digo</TableHead>
-                            <TableHead>DescriÃƒÂ§ÃƒÂ£o</TableHead>
+                            <TableHead>Código</TableHead>
+                            <TableHead>Descrição</TableHead>
                             <TableHead className="text-right">Qtd</TableHead>
                             <TableHead className="text-right">Valor Unit.</TableHead>
                             <TableHead className="text-right">Total</TableHead>
@@ -340,7 +340,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
                   {nfeData.informacoesComplementares && (
                     <Card>
                       <CardContent className="pt-4">
-                        <h3 className="mb-2 font-semibold">InformaÃƒÂ§ÃƒÂµes Complementares</h3>
+                        <h3 className="mb-2 font-semibold">Informações Complementares</h3>
                         <p className="text-sm whitespace-pre-wrap text-muted-foreground">
                           {nfeData.informacoesComplementares}
                         </p>

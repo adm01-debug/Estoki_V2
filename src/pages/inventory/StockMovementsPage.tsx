@@ -146,7 +146,7 @@ export default function StockMovementsPage() {
               <h1 className="text-2xl font-black tracking-tight text-foreground">
                 Fluxo de Movimentações
               </h1>
-              <div className="flex items-center gap-2 text-[10px] font-bold tracking-widest text-muted-foreground/60 uppercase">
+              <div className="flex items-center gap-2 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
                 <Clock className="h-3.5 w-3.5" />
                 Log de auditoria completo e imutável
               </div>
@@ -154,11 +154,11 @@ export default function StockMovementsPage() {
 
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative w-full md:w-80">
-                <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
+                <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   aria-label="SKU, Lote ou Descrição"
                   placeholder="SKU, Lote ou Descrição..."
-                  className="h-10 rounded-xl border-border/40 bg-muted/30 pl-10 transition-all focus:bg-background"
+                  className="h-10 rounded-xl bg-muted/30 pl-10 transition-all focus:bg-background"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -166,7 +166,7 @@ export default function StockMovementsPage() {
               <Select value={filtroTipo} onValueChange={setFiltroTipo}>
                 <SelectTrigger
                   aria-label={t("movimentacoes.filtrarPorTipo")}
-                  className="h-10 w-44 rounded-xl border-border/40"
+                  className="h-10 w-44 rounded-xl"
                 >
                   <Filter className="mr-2 h-4 w-4 shrink-0" />
                   <SelectValue />
@@ -183,7 +183,7 @@ export default function StockMovementsPage() {
               <Select value={periodoFiltro} onValueChange={setPeriodoFiltro}>
                 <SelectTrigger
                   aria-label={t("movimentacoes.filtrarPorPeriodo", { defaultValue: "Período" })}
-                  className="h-10 w-36 rounded-xl border-border/40"
+                  className="h-10 w-36 rounded-xl"
                 >
                   <CalendarDays className="mr-2 h-4 w-4 shrink-0" />
                   <SelectValue />
@@ -231,7 +231,7 @@ export default function StockMovementsPage() {
           <Card className="glass-card overflow-hidden border-border/30">
             <CardHeader className="flex flex-row items-center justify-between border-b border-border/20 bg-muted/20 px-8 py-6">
               <div className="space-y-1">
-                <CardTitle className="text-lg font-black tracking-tight">Linha do Tempo</CardTitle>
+                <CardTitle className="font-black tracking-tight">Linha do Tempo</CardTitle>
                 <CardDescription className="text-xs font-medium">
                   Fluxo cronológico de entradas, saídas e transferências
                 </CardDescription>
@@ -285,12 +285,12 @@ export default function StockMovementsPage() {
               ) : error ? (
                 <div role="alert" className="py-20 text-center">
                   <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-destructive/10">
-                    <History className="h-8 w-8 text-destructive/60" />
+                    <History className="h-8 w-8 text-destructive" />
                   </div>
                   <p className="text-sm font-bold text-destructive">
                     Nao foi possivel carregar as movimentacoes
                   </p>
-                  <p className="mt-1 text-xs text-muted-foreground/60">{error}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{error}</p>
                   <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()}>
                     <RefreshCw className="mr-2 h-4 w-4" />
                     Tentar novamente
@@ -299,12 +299,12 @@ export default function StockMovementsPage() {
               ) : filteredMovements.length === 0 ? (
                 <div className="py-20 text-center">
                   <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50">
-                    <History className="h-8 w-8 text-muted-foreground/40" />
+                    <History className="h-8 w-8 text-muted-foreground" />
                   </div>
                   <p className="text-sm font-bold text-muted-foreground">
                     Nenhum registro encontrado
                   </p>
-                  <p className="mt-1 text-xs text-muted-foreground/60">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     Tente ajustar seus filtros ou termos de busca.
                   </p>
                 </div>
@@ -358,7 +358,7 @@ export default function StockMovementsPage() {
                               {mov.tipo.replace(/_/g, " ")}
                             </Badge>
                           </div>
-                          <div className="flex items-center gap-3 text-[11px] font-medium text-muted-foreground/80">
+                          <div className="flex items-center gap-3 text-[11px] font-medium text-muted-foreground">
                             <span className="truncate">
                               {mov.produto_nome || "Produto desconhecido"}
                             </span>
@@ -386,13 +386,13 @@ export default function StockMovementsPage() {
                             )}
                           </div>
                           <div className="flex items-center gap-4 pt-1">
-                            <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-widest text-muted-foreground/60 uppercase">
+                            <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
                               <Calendar className="h-3 w-3" />
                               {format(new Date(mov.created_at), "dd MMM yyyy • HH:mm", {
                                 locale: ptBR,
                               })}
                             </div>
-                            <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-widest text-muted-foreground/60 uppercase">
+                            <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
                               <User className="h-3 w-3" />
                               {mov.operador_nome || "Sistema Automatizado"}
                             </div>
@@ -449,9 +449,9 @@ export default function StockMovementsPage() {
       <Sheet open={Boolean(detalhe)} onOpenChange={(v) => !v && setDetalhe(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
-            <SheetTitle>{detalhe?.produto_nome || "Movimenta??o"}</SheetTitle>
+            <SheetTitle>{detalhe?.produto_nome || "Movimentação"}</SheetTitle>
             <SheetDescription>
-              {detalhe ? format(new Date(detalhe.created_at), "dd/MM/yyyy 'as' HH:mm") : ""}
+              {detalhe ? format(new Date(detalhe.created_at), "dd/MM/yyyy 'às' HH:mm") : ""}
             </SheetDescription>
           </SheetHeader>
           {detalhe && (
@@ -478,7 +478,7 @@ export default function StockMovementsPage() {
                 <dt className="text-xs font-bold text-muted-foreground uppercase">
                   {t("movimentacoes.posicao")}
                 </dt>
-                <dd>{detalhe.localizacao || "Sem posi??o"}</dd>
+                <dd>{detalhe.localizacao || "Sem posição"}</dd>
               </div>
               <div>
                 <dt className="text-xs font-bold text-muted-foreground uppercase">
@@ -490,7 +490,7 @@ export default function StockMovementsPage() {
                 <dt className="text-xs font-bold text-muted-foreground uppercase">
                   {t("movimentacoes.descricao")}
                 </dt>
-                <dd className="whitespace-pre-wrap">{detalhe.descricao || "Sem descri??o"}</dd>
+                <dd className="whitespace-pre-wrap">{detalhe.descricao || "Sem descrição"}</dd>
               </div>
             </dl>
           )}

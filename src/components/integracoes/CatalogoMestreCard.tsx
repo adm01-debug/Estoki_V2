@@ -30,7 +30,7 @@ export function CatalogoMestreCard() {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Database className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-            <CardTitle className="text-lg">Catálogo mestre de produtos</CardTitle>
+            <CardTitle>Catálogo mestre de produtos</CardTitle>
           </div>
           <div className="flex items-center gap-2">
             {data?.ultima_execucao ? (

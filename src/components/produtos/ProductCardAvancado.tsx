@@ -51,7 +51,7 @@ export function ProductCardAvancado({ produto, onViewDetails }: ProductCardProps
             className="h-full w-full object-cover transition-transform group-hover:scale-110"
           />
         ) : (
-          <Package className="h-16 w-16 text-muted-foreground/20" />
+          <Package className="h-16 w-16 text-muted-foreground" />
         )}
         <div className="absolute top-2 left-2 flex gap-1">
           <Badge

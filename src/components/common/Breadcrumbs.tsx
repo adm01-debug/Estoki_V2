@@ -76,7 +76,7 @@ export function Breadcrumbs({ className }: BreadcrumbsProps) {
             className="group/crumb flex items-center gap-1.5 whitespace-nowrap"
           >
             {i > 0 && (
-              <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/30 transition-colors group-hover/crumb:text-primary/50" />
+              <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground transition-colors group-hover/crumb:text-primary" />
             )}
             {i === 0 ? (
               <Link
@@ -101,7 +101,7 @@ export function Breadcrumbs({ className }: BreadcrumbsProps) {
             {/* Meio da trilha colapsado: fica no menu, sem roubar a largura da tela atual. */}
             {i === 0 && ocultos.length > 0 && (
               <>
-                <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/30" />
+                <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" />
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     className={cn(LINK_BASE, "min-w-6 justify-center p-1.5")}

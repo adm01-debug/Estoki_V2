@@ -60,7 +60,8 @@
       "ganho": "{{pct}}% shorter than the original order",
       "semGanho": "The original order was already the shortest",
       "quantidade": "{{qtd}} units",
-      "semEndereco": "Tasks without a stock position are listed last, without a defined order."
+      "semEndereco": "Tasks without a stock position are listed last, without a defined order.",
+      "erro": "Could not optimize the route."
     }
   },
   "inventarioCiclico": {
@@ -685,7 +686,9 @@
       "confirmarDivergencia": "Record discrepancy",
       "corrigirQuantidade": "Fix the quantity",
       "avisoDivergencia": "Different from the requested quantity ({{pedido}}). Confirming will record a discrepancy.",
+      "excessoColeta": "Picked quantity ({coletado}) is greater than requested ({pedido}). Use the picking divergence to record the surplus.",
       "divergenciaRegistrada": "Discrepancy recorded: {{coletado}} of {{pedido}} units.",
+      "quantidadeInteira": "Invalid quantity: enter a whole number greater than zero.",
       "proximaPosicao": "Next location on the route: {{posicao}}",
       "descricaoScanner": "Point the camera at the product code. Expected: {{esperado}}.",
       "tarefasVivas": "{{total}} tasks queued",
@@ -1234,7 +1237,16 @@
     "repescagemFalhou": "Could not open the re-inspection"
   },
   "clientes": {
-    "pagina": "Page {{atual}} of {{total}}"
+    "pagina": "Page {{atual}} of {{total}}",
+    "nome": "Name",
+    "cpfCnpj": "CPF/Tax ID",
+    "email": "Email",
+    "telefone": "Phone",
+    "endereco": "Address",
+    "cidade": "City",
+    "estado": "State",
+    "cep": "ZIP code",
+    "uf": "State"
   },
   "rastreabilidadePainel": {
     "titulo": "Today's operational flow",
@@ -1364,5 +1376,11 @@
       "confirmar": "Resend",
       "enviada": "Window resent"
     }
+  },
+  "triador": {
+    "realtime": {
+      "desconectado": "Automatic refresh disconnected: numbers will not update until you reload."
+    },
+    "atualizarAgora": "Refresh now"
   }
 }

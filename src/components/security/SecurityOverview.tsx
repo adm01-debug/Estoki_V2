@@ -179,7 +179,7 @@ export const SecurityOverview: React.FC = () => {
                 )}
               </div>
               <div>
-                <CardTitle className="text-2xl">Pontuação de Segurança</CardTitle>
+                <CardTitle>Pontuação de Segurança</CardTitle>
                 <CardDescription>Avaliação geral da segurança da sua conta</CardDescription>
               </div>
             </div>

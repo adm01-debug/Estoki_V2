@@ -39,7 +39,7 @@ export function GruposReprovacaoCard({ grupos, onChange, fotos }: GruposReprovac
   return (
     <Card className="border-destructive/20 shadow-md">
       <CardHeader className="border-b border-destructive/10 bg-destructive/5">
-        <CardTitle className="flex items-center gap-2 text-lg">
+        <CardTitle className="flex items-center gap-2">
           <XCircle className="h-5 w-5 text-destructive" />
           {t("triagemConclusao.grupos.titulo")}
         </CardTitle>

@@ -36,7 +36,7 @@ export function ResultadoInspecaoCard({
   return (
     <Card className="overflow-hidden border-primary/20 shadow-lg">
       <CardHeader className="border-b border-primary/10 bg-primary/5">
-        <CardTitle className="flex items-center gap-2 text-lg">
+        <CardTitle className="flex items-center gap-2">
           <CheckCircle2 className="h-5 w-5 text-primary" />
           Resultado Final da Inspeção
         </CardTitle>
@@ -58,7 +58,7 @@ export function ResultadoInspecaoCard({
               type="number"
               value={quantidadeAprovada}
               onChange={(e) => setQuantidadeAprovada(Number(e.target.value))}
-              className="h-12 border-success/20 bg-success/5 text-center text-xl font-black focus:ring-success/20"
+              className="h-12 border-success bg-success/5 text-center text-xl font-black focus:ring-success/20"
               min={0}
             />
           </div>
@@ -78,7 +78,7 @@ export function ResultadoInspecaoCard({
               type="number"
               value={quantidadeLiberada}
               onChange={(e) => setQuantidadeLiberada(Number(e.target.value))}
-              className="h-12 border-primary/20 bg-primary/5 text-center text-xl font-black focus:ring-primary/20"
+              className="h-12 border-primary bg-primary/5 text-center text-xl font-black focus:ring-primary/20"
               min={0}
               max={quantidadeAprovada}
             />
@@ -99,7 +99,7 @@ export function ResultadoInspecaoCard({
               type="number"
               value={quantidadeReprovada}
               readOnly
-              className="h-12 border-destructive/20 bg-destructive/5 text-center text-xl font-black focus:ring-destructive/20"
+              className="h-12 border-destructive bg-destructive/5 text-center text-xl font-black focus:ring-destructive/20"
               min={0}
             />
           </div>
@@ -140,7 +140,7 @@ export function ResultadoInspecaoCard({
             value={observacoes}
             onChange={(e) => setObservacoes(e.target.value)}
             placeholder="Descreva detalhadamente o estado do lote e as razões de eventuais reprovas..."
-            className="min-h-[100px] rounded-xl border-border/40 focus:ring-primary/20"
+            className="min-h-[100px] rounded-xl focus:ring-primary/20"
           />
         </div>
 

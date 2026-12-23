@@ -16,7 +16,7 @@ export function ChecklistCard({ checklist, onChecklistChange }: ChecklistCardPro
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Checklist de Inspeção</CardTitle>
+        <CardTitle>Checklist de Inspeção</CardTitle>
         <div className="space-y-1">
           <div className="flex justify-between text-sm">
             <span>Progresso</span>

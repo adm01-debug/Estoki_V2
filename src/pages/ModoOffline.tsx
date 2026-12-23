@@ -431,7 +431,7 @@ export default function ModoOffline() {
                   </div>
 
                   <div className="space-y-2 rounded-2xl border border-dashed border-border/40 p-4 text-center">
-                    <Smartphone className="mx-auto h-8 w-8 text-muted-foreground/30" />
+                    <Smartphone className="mx-auto h-8 w-8 text-muted-foreground" />
                     <p className="px-4 text-[10px] leading-relaxed font-bold text-muted-foreground uppercase">
                       O armazenamento local é limitado ao navegador atual.
                     </p>

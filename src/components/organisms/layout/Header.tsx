@@ -50,7 +50,7 @@ export const Header = memo(function Header({
   avatarUrl,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-50 border-b border-border/10">
+    <header className="sticky top-0 z-30 border-b border-border/10">
       <div className="absolute inset-0 bg-background/60 backdrop-blur-2xl supports-backdrop-filter:bg-background/60" />
       <div className="absolute right-0 bottom-0 left-0 h-px bg-linear-to-r from-transparent via-primary/20 to-transparent opacity-50" />
       <div

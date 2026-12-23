@@ -79,24 +79,36 @@ const statusConfig: Record<
   StatusRomaneio,
   { label: string; color: string; icon: React.ReactNode }
 > = {
-  rascunho: { label: "Rascunho", color: "bg-muted", icon: <FileText className="h-4 w-4" /> },
+  rascunho: {
+    label: "Rascunho",
+    color: "bg-muted text-muted-foreground hover:bg-muted",
+    icon: <FileText className="h-4 w-4" />,
+  },
   confirmado: {
     label: "Confirmado",
-    color: "bg-blue-500",
+    color: "bg-info text-info-foreground",
     icon: <CheckCircle2 className="h-4 w-4" />,
   },
-  em_transito: { label: "Em Trânsito", color: "bg-amber-500", icon: <Truck className="h-4 w-4" /> },
+  em_transito: {
+    label: "Em Trânsito",
+    color: "bg-info text-info-foreground",
+    icon: <Truck className="h-4 w-4" />,
+  },
   entregue: {
     label: "Entregue",
-    color: "bg-green-500",
+    color: "bg-success text-success-foreground",
     icon: <CheckCircle2 className="h-4 w-4" />,
   },
   parcial: {
     label: "Parcial",
-    color: "bg-orange-500",
+    color: "bg-warning text-warning-foreground",
     icon: <AlertTriangle className="h-4 w-4" />,
   },
-  cancelado: { label: "Cancelado", color: "bg-red-500", icon: <XCircle className="h-4 w-4" /> },
+  cancelado: {
+    label: "Cancelado",
+    color: "bg-muted text-muted-foreground hover:bg-muted",
+    icon: <XCircle className="h-4 w-4" />,
+  },
 };
 
 const itemVazio: RomaneioItemDraft = {
@@ -537,7 +549,7 @@ export default function RomaneiosPage() {
           <AnimatePresence>
             {romaneiosFiltrados.length === 0 ? (
               <div className="col-span-full py-20 text-center">
-                <Truck className="mx-auto mb-4 h-16 w-16 text-muted-foreground/20" />
+                <Truck className="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
                 <p className="font-medium text-muted-foreground">
                   Nenhum romaneio atende aos filtros aplicados.
                 </p>
@@ -574,7 +586,7 @@ export default function RomaneiosPage() {
                           <div className="space-y-4 p-5">
                             <div className="flex items-center justify-between">
                               <Badge
-                                className={`${config.color} rounded-full px-3 py-1 text-[10px] font-bold tracking-widest text-white uppercase`}
+                                className={`${config.color} rounded-full px-3 py-1 text-[10px] font-bold tracking-widest uppercase`}
                               >
                                 {config.label}
                               </Badge>

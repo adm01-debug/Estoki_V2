@@ -51,14 +51,14 @@ export function InventorySessionList({
     <Card className="glass-card overflow-hidden border-border/30">
       <CardHeader className="flex flex-row items-center justify-between border-b border-border/20 bg-muted/20 px-8 py-6">
         <div className="space-y-1">
-          <CardTitle className="text-lg font-black tracking-tight">Itens da Sessão Atual</CardTitle>
+          <CardTitle className="font-black tracking-tight">Itens da Sessão Atual</CardTitle>
           <CardDescription className="text-xs font-medium">
             Contagens realizadas nas últimas 24 horas
           </CardDescription>
         </div>
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground/60" />
+            <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               aria-label="Filtrar SKU"
               placeholder="Filtrar SKU..."
@@ -86,7 +86,7 @@ export function InventorySessionList({
         {filteredItems.length === 0 ? (
           <div className="py-20 text-center">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50">
-              <ClipboardList className="h-8 w-8 text-muted-foreground/40" />
+              <ClipboardList className="h-8 w-8 text-muted-foreground" />
             </div>
             <p className="text-sm font-bold text-muted-foreground">Nenhum item encontrado</p>
           </div>

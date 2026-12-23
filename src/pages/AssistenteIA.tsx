@@ -186,7 +186,7 @@ export default function AssistenteIA() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
         {/* Quick Actions */}
         <div className="space-y-2 lg:col-span-1">
-          <h3 className="mb-3 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-primary/60 uppercase">
+          <h3 className="mb-3 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-primary uppercase">
             <Sparkles className="h-3 w-3" />
             Ações Rápidas
           </h3>
@@ -326,7 +326,7 @@ export default function AssistenteIA() {
                   onKeyDown={handleKeyDown}
                   placeholder="Pergunte sobre seu estoque..."
                   rows={1}
-                  className="flex-1 resize-none rounded-xl border border-border/50 bg-background/50 px-4 py-3 text-sm placeholder:text-muted-foreground/50 focus:border-primary/50 focus:ring-2 focus:ring-primary/30 focus:outline-hidden"
+                  className="flex-1 resize-none rounded-xl border border-border/50 bg-background/50 px-4 py-3 text-sm placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/30 focus:outline-hidden"
                   disabled={loading}
                 />
                 <Button
@@ -343,7 +343,7 @@ export default function AssistenteIA() {
                   )}
                 </Button>
               </div>
-              <p className="mt-2 text-center text-[10px] text-muted-foreground/50">
+              <p className="mt-2 text-center text-[10px] text-muted-foreground">
                 Powered by Lovable AI • Os dados são analisados em tempo real
               </p>
             </div>

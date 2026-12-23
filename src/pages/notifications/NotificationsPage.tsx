@@ -301,7 +301,7 @@ export default function NotificationsPage() {
                 onValueChange={(v) => setFiltro(v as FiltroStatus)}
                 className="flex-1"
               >
-                <TabsList className="grid w-full grid-cols-3">
+                <TabsList className="flex w-full sm:grid sm:grid-cols-3">
                   <TabsTrigger value="todas">
                     Todas{" "}
                     <Badge variant="secondary" className="ml-2">

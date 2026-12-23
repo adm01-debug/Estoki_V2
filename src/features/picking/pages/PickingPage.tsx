@@ -1,8 +1,9 @@
-import { useState, useCallback, useEffect, useMemo } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
+import { ActionBar } from "@/components/layout/ActionBar";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -180,8 +181,17 @@ export default function PickingPage() {
   const temDivergencia =
     activeTask != null && confirmQty !== "" && Number(confirmQty) !== activeTask.quantidade;
 
+  // F124: um clique duplo (ou a fila de toques do coletor) disparava duas chamadas da RPC. A
+  // primeira concluia a tarefa; a segunda achava a tarefa ja concluida, voltava erro e a tela
+  // exibia "falhou" uma coleta que havia sido gravada. A trava fica sincrona (ref), porque o
+  // estado do React nao atualiza entre dois cliques do mesmo lote.
+  const gravando = useRef(false);
+  const [salvando, setSalvando] = useState(false);
+
   const gravarColeta = useCallback(async () => {
-    if (!activeTask) return;
+    if (!activeTask || gravando.current) return;
+    gravando.current = true;
+    setSalvando(true);
     const qty = Number(confirmQty);
     try {
       await finishTask(activeTask.id, qty);
@@ -200,6 +210,9 @@ export default function PickingPage() {
       setConcluida(true);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao concluir picking");
+    } finally {
+      gravando.current = false;
+      setSalvando(false);
     }
   }, [activeTask, confirmQty, finishTask, t]);
 
@@ -207,8 +220,21 @@ export default function PickingPage() {
     if (!activeTask) return;
 
     const qty = Number(confirmQty);
-    if (isNaN(qty) || qty <= 0) {
-      toast.error("Quantidade inválida");
+    if (!Number.isInteger(qty) || qty <= 0) {
+      // F283: fracionado nao cabe em `tarefas.quantidade` (integer) e a RPC estouraria.
+      toast.error(t("fluxo.picking.quantidadeInteira"));
+      return;
+    }
+
+    // F118: nao existe picking maior que o pedido. Antes o campo aceitava 999999 numa tarefa de
+    // 10 e a coleta ia assim para a RPC; agora quem tem peca a mais usa a baixa por divergencia.
+    if (qty > activeTask.quantidade) {
+      toast.error(
+        t("fluxo.picking.excessoColeta", {
+          pedido: activeTask.quantidade,
+          coletado: qty,
+        })
+      );
       return;
     }
 
@@ -249,7 +275,7 @@ export default function PickingPage() {
         <PageTransition>
           {/* U-123: protege o que foi digitado (F5/fechar aba) enquanto a coleta nao e gravada. */}
           <LeaveGuard hasChanges={!concluida && (scannedCode.trim() !== "" || confirmQty !== "")} />
-          <div className="space-y-6 p-4 pb-24">
+          <div className="space-y-6 p-4 md:p-6">
             {/* U-007: o "Voltar para lista" daqui duplicava o botao do AppLayout (`showBack`). */}
             <Card className="border-primary bg-primary/5">
               <CardHeader className="pb-2">
@@ -258,7 +284,7 @@ export default function PickingPage() {
                     <Badge variant="outline" className="mb-2">
                       TAREFA EM ANDAMENTO
                     </Badge>
-                    <CardTitle className="text-xl">{activeTask.produto_nome}</CardTitle>
+                    <CardTitle>{activeTask.produto_nome}</CardTitle>
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-muted-foreground">Posição</p>
@@ -346,10 +372,22 @@ export default function PickingPage() {
                       id="quantidade-coletada"
                       type="number"
                       placeholder="Informe a quantidade"
+                      // F283: `tarefas.quantidade` e `estoque_posicao.quantidade` sao INTEGER no banco.
+                      // A tela aceitava 2.5 e a RPC estourava no meio da transacao; o coletor agora
+                      // so consegue digitar inteiro, e a trava abaixo impede valor fracionado colado.
+                      min={1}
+                      max={activeTask.quantidade}
+                      step={1}
+                      inputMode="numeric"
                       value={confirmQty}
-                      onChange={(e) =>
-                        setConfirmQty(e.target.value === "" ? "" : Number(e.target.value))
-                      }
+                      onChange={(e) => {
+                        if (e.target.value === "") {
+                          setConfirmQty("");
+                          return;
+                        }
+                        const n = Number(e.target.value);
+                        setConfirmQty(Number.isFinite(n) ? Math.trunc(n) : "");
+                      }}
                     />
                     {temDivergencia && (
                       <p className="text-xs font-medium text-destructive">
@@ -363,7 +401,7 @@ export default function PickingPage() {
               </CardContent>
             </Card>
 
-            <div className="fixed right-0 bottom-0 left-0 border-t bg-background p-4">
+            <ActionBar>
               {concluida ? (
                 // U-138: sai da coleta direto para o proximo item da fila, sem voltar a lista.
                 <ProximoItemFila
@@ -400,9 +438,9 @@ export default function PickingPage() {
                   <Button
                     className="h-12 w-full text-lg"
                     onClick={handleConfirm}
-                    disabled={!confirmQty || !isScannedCodeFromTask || isUpdating}
+                    disabled={!confirmQty || !isScannedCodeFromTask || isUpdating || salvando}
                   >
-                    {isUpdating ? (
+                    {isUpdating || salvando ? (
                       <>
                         <Loader2 className="mr-2 h-5 w-5 animate-spin" />{" "}
                         {t("picking.confirmandoColeta", "Confirmando...")}
@@ -416,7 +454,7 @@ export default function PickingPage() {
                   </Button>
                 </>
               )}
-            </div>
+            </ActionBar>
           </div>
 
           <Dialog open={scannerAberto} onOpenChange={setScannerAberto}>

@@ -43,10 +43,16 @@ export function periodicidadeEmDias(frequencia: string): number | null {
   }
 }
 
-/** ISO de quando o proximo envio passa a valer. */
-export function proximoEnvio(frequencia: string, desde: Date = new Date()): string | null {
-  const dias = periodicidadeEmDias(frequencia);
-  if (dias === null) return null;
+/**
+ * ISO de quando o proximo envio passa a valer.
+ *
+ * Frequencia desconhecida vale 1 dia. Antes devolvia `null`, que ia para `proximo_envio`, e o
+ * cron trata `proximo_envio` NULL como vencido: o relatorio saia de novo a cada rodada.
+ * Medido na Resend em 21/12/2026: 23 e-mails "Movimentacao Diaria" em 24 h, um por hora (a
+ * medicao de 20/12 registra a linha com frequencia "diaria"; aqui so existia "diario").
+ */
+export function proximoEnvio(frequencia: string, desde: Date = new Date()): string {
+  const dias = periodicidadeEmDias(frequencia) ?? 1;
   return new Date(desde.getTime() + dias * DIA).toISOString();
 }
 

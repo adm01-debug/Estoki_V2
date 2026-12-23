@@ -93,7 +93,7 @@ export default function ProdutividadePage() {
           <ProdutividadeKPIs metricasGerais={metricasGerais} />
 
           <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="flex w-full sm:grid sm:grid-cols-3">
               <TabsTrigger value="visao-geral">Visão Geral</TabsTrigger>
               <TabsTrigger value="ranking">Ranking</TabsTrigger>
               <TabsTrigger value="detalhes">Detalhes</TabsTrigger>

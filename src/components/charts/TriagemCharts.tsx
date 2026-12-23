@@ -213,7 +213,7 @@ export const TriagemCharts = memo(function TriagemCharts({
               <CardTitle className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                 Status do Fluxo
               </CardTitle>
-              <Info className="h-3 w-3 text-muted-foreground/50" />
+              <Info className="h-3 w-3 text-muted-foreground" />
             </div>
           </CardHeader>
           <CardContent>

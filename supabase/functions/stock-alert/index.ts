@@ -6,6 +6,28 @@ import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { montarAlertas } from "../_shared/alertas.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 
+/** Pagina de 500 linhas, ordenada: um `.limit` solto devolveria um subconjunto arbitrario. */
+const PAGINA = 500;
+const MAX_PAGINAS = 40;
+
+async function buscarPaginado<T>(
+  consulta: (de: number, ate: number) => PromiseLike<{
+    data: T[] | null;
+    error: { message: string } | null;
+  }>,
+): Promise<{ linhas: T[]; truncado: boolean }> {
+  const linhas: T[] = [];
+  for (let pagina = 0; pagina < MAX_PAGINAS; pagina++) {
+    const de = pagina * PAGINA;
+    const { data, error } = await consulta(de, de + PAGINA - 1);
+    if (error) throw error;
+    const lote = data ?? [];
+    linhas.push(...lote);
+    if (lote.length < PAGINA) return { linhas, truncado: false };
+  }
+  return { linhas, truncado: true };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
@@ -20,17 +42,19 @@ Deno.serve(async (req) => {
   let erroLog: string | undefined;
 
   try {
-    // Estoque real: produtos (PT) + soma das quantidades em estoque_posicao
-    // `.limit(500)` e teto de seguranca: sem ele a funcao carregava o catalogo inteiro
-    // (20.860 produtos) numa unica resposta. Cobre so parte do catalogo por execucao —
-    // paginacao em lote no cron e decisao do dono (registrada na PR).
-    const { data: produtos, error } = await supabase
-      .from("produtos")
-      .select(
-        "id, tenant_id, sku, nome, estoque_minimo, estoque_maximo, ponto_pedido, estoque:estoque_posicao(quantidade)",
-      )
-      .limit(500);
-    if (error) throw error;
+    // Estoque real: produtos (PT) + soma das quantidades em estoque_posicao.
+    // F265: o `.limit(500)` olhava so os 500 primeiros do catalogo (20.860 em producao) e o resto
+    // nunca era avaliado — SKU fora dessa fatia nunca gerava alerta de ruptura. Le paginado e
+    // ordenado; `truncado` avisa quando o teto de 20.000 linhas foi atingido.
+    const { linhas: produtos, truncado } = await buscarPaginado((de, ate) =>
+      supabase
+        .from("produtos")
+        .select(
+          "id, tenant_id, sku, nome, estoque_minimo, estoque_maximo, ponto_pedido, estoque:estoque_posicao(quantidade)",
+        )
+        .order("id")
+        .range(de, ate)
+    );
 
     const withStock = (produtos || []).map((p) => ({
       ...p,
@@ -58,13 +82,19 @@ Deno.serve(async (req) => {
     // F082: filtrar só "ativo" fazia reconhecer um alerta virar o próprio gatilho da duplicata
     // na rodada seguinte — operador trabalha a fila, reconhece, e no dia seguinte o mesmo
     // alerta volta. "Resolvido"/"ignorado" continuam fora: aí sim é intencional gerar de novo.
-    const { data: pending } = await supabase
-      .from("alertas_historico")
-      .select("produto_id, tipo, created_at")
-      .in("tipo", ["estoque_minimo", "ponto_pedido", "estoque_maximo"])
-      .in("status", ["ativo", "reconhecido"])
-      .order("created_at", { ascending: false })
-      .limit(500);
+    // F265: `.limit(500)` sem paginacao so enxergava os 500 alertas abertos mais recentes; produto
+    // cujo alerta ficou fora dessa fatia ganhava alerta duplicado na rodada seguinte. Paginado e
+    // ordenado por `created_at desc, id` para as paginas nao se repetirem.
+    const { linhas: pending } = await buscarPaginado((de, ate) =>
+      supabase
+        .from("alertas_historico")
+        .select("produto_id, tipo, created_at, id")
+        .in("tipo", ["estoque_minimo", "ponto_pedido", "estoque_maximo"])
+        .in("status", ["ativo", "reconhecido"])
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(de, ate)
+    );
     const lastOpen = new Map();
     for (const a of pending || []) {
       const key = `${a.produto_id}|${a.tipo}`;
@@ -100,6 +130,7 @@ Deno.serve(async (req) => {
 
     resumoLog = {
       produtos_avaliados: withStock.length,
+      produtos_truncados: truncado,
       alertas_criados: criados,
       alertas_conflitados: conflitos,
     };

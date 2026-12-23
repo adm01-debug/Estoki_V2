@@ -74,7 +74,7 @@ export function VisualDefectTagging() {
 
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-8">
           <div className="flex h-full w-full items-center justify-center rounded-[40px] border-4 border-foreground/5">
-            <span className="text-[10px] font-black text-muted-foreground/20 uppercase">
+            <span className="text-[10px] font-black text-muted-foreground uppercase">
               Área de Mapeamento Técnico
             </span>
           </div>

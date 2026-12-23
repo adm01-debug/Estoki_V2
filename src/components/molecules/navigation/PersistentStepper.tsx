@@ -40,7 +40,7 @@ export function PersistentStepper({
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        "z-30 w-full border-b border-border/40 bg-background/80 px-4 py-3 backdrop-blur-md transition-all",
+        "z-20 w-full border-b border-border/40 bg-background/80 px-4 py-3 backdrop-blur-md transition-all",
         // `top-28`, nao `top-16`: o breadcrumb tambem e sticky em `top-16` e os
         // dois disputavam a mesma faixa, um cobrindo o outro ao rolar.
         sticky && "sticky top-28",
@@ -119,7 +119,7 @@ export function PersistentStepper({
                   <p
                     className={cn(
                       "text-[10px] font-black tracking-tighter uppercase transition-colors",
-                      isActive ? "text-primary" : "text-muted-foreground/60"
+                      isActive ? "text-primary" : "text-muted-foreground"
                     )}
                   >
                     {step.label}

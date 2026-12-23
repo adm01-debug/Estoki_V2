@@ -53,7 +53,7 @@ export function QuickScanner() {
           aria-label="Escanear código"
           variant="ghost"
           size="icon"
-          className="absolute top-1/2 right-2 h-8 w-8 -translate-y-1/2 text-muted-foreground/50 transition-colors hover:text-primary"
+          className="absolute top-1/2 right-2 h-8 w-8 -translate-y-1/2 text-muted-foreground transition-colors hover:text-primary"
           onClick={() => haptics.light()}
         >
           <QrCode className="h-4 w-4" />
@@ -92,7 +92,7 @@ export function QuickScanner() {
                     <Package className="h-6 w-6" />
                   </div>
                   <div>
-                    <p className="mb-1 text-[10px] leading-none font-bold tracking-widest text-primary/60 uppercase">
+                    <p className="mb-1 text-[10px] leading-none font-bold tracking-widest text-primary uppercase">
                       Resultado Identificado
                     </p>
                     <p className="text-lg font-black tracking-tight">{lastResult.produto}</p>

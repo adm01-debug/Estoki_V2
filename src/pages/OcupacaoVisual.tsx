@@ -228,11 +228,11 @@ export default function OcupacaoVisualPage() {
             {portaPaletes.length === 0 ? (
               <Card>
                 <CardContent className="p-12 text-center">
-                  <Warehouse className="mx-auto mb-4 h-16 w-16 text-muted-foreground/30" />
+                  <Warehouse className="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
                   <p className="text-lg font-medium text-muted-foreground">
                     Nenhuma posição encontrada
                   </p>
-                  <p className="mt-1 text-sm text-muted-foreground/70">
+                  <p className="mt-1 text-sm text-muted-foreground">
                     {searchTerm
                       ? "Tente ajustar os filtros de busca"
                       : "Cadastre posições para visualizar o mapa"}

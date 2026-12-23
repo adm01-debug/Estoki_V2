@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { Ciclo, TipoCiclo, StatusCiclo, Contagem, StatusContagem } from "./types";
-import { mapCiclo, mapContagem, updateCicloProgress } from "./utils";
+import { contarEscopoCiclo, mapCiclo, mapContagem, updateCicloProgress } from "./utils";
 import { INVENTARIO_CONFIG_PADRAO, divergenciaExcedeTolerancia } from "@/hooks/useInventarioConfig";
 import { canTransition } from "@/lib/state-machines";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
@@ -87,7 +87,9 @@ export function useInventarioCiclico() {
             data_agendada: dados.data_agendada,
             zona_alvo: dados.zona_alvo,
             porta_palete_alvo: dados.porta_palete_alvo,
-            total_posicoes: 0,
+            // F460: o ciclo ja nasce com o tamanho real do escopo — antes ficava 0, e o card
+            // marcava o ciclo como 100% concluido na primeira contagem.
+            total_posicoes: await contarEscopoCiclo(dados),
             posicoes_contadas: 0,
             divergencias_encontradas: 0,
             responsavel_id: user?.id,
@@ -360,7 +362,7 @@ export function useInventarioCiclico() {
     }
   };
 
-  const getContagensCiclo = async (cicloId: string): Promise<Contagem[]> => {
+  const getContagensCiclo = useCallback(async (cicloId: string): Promise<Contagem[]> => {
     try {
       const { data, error: fetchError } = await supabase
         .from("inventario_contagens")
@@ -375,7 +377,7 @@ export function useInventarioCiclico() {
       if (import.meta.env.DEV) console.error("Erro ao buscar contagens:", err);
       return [];
     }
-  };
+  }, []);
 
   // F721: aceita a contagem divergente como saldo correto (RPC grava ajuste, saldo e auditoria).
   const aceitarContagem = async (contagemId: string, justificativa: string): Promise<boolean> => {

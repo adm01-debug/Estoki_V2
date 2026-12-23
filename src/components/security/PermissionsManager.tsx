@@ -172,7 +172,7 @@ export const PermissionsManager: React.FC = () => {
         value={selectedRole}
         onValueChange={(v) => setSelectedRole(v as "operador" | "supervisor" | "admin")}
       >
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="flex w-full sm:grid sm:grid-cols-3">
           {(["operador", "supervisor", "admin"] as const).map((role) => {
             const info = ROLE_INFO[role];
             const Icon = info.icon;

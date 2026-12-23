@@ -176,7 +176,7 @@ export default function TrocasDevolucoes() {
       <AppLayout
         title="Trocas e Devoluções"
         rightAction={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <Button variant="outline" onClick={() => navigate("/trocas-dashboard")}>
               <BarChart3 className="mr-2 h-4 w-4" />
               Dashboard
@@ -207,7 +207,7 @@ export default function TrocasDevolucoes() {
             </Card>
             <Card>
               <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-accent-foreground">{counts.trocas}</div>
+                <div className="text-2xl font-bold text-foreground">{counts.trocas}</div>
                 <p className="text-xs text-muted-foreground">Trocas</p>
               </CardContent>
             </Card>
