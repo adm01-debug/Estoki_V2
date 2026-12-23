@@ -77,7 +77,10 @@ export function ProdutoDetailDialog({
           .order("id")
           .range(de, ate)
       );
-      if (truncado) logger.warn("Historico do produto truncado no teto de paginacao", { produtoId: produto.id });
+      if (truncado)
+        logger.warn("Historico do produto truncado no teto de paginacao", {
+          produtoId: produto.id,
+        });
       return linhas;
     },
     enabled: !!produto?.id,
