@@ -1,7 +1,9 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+
+import { validateInput } from "../_shared/schemas.ts";
 import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
 import { type Logger, withLogging } from "../_shared/logger.ts";
 import {
@@ -15,10 +17,27 @@ import {
 import {
   assinaturaRecusada,
   exigirSegredo,
+  registrarEventoOuDuplicado,
   SegredoAusente,
   semSegredoConfigurado,
   verificarHmacSha256,
 } from "../_shared/webhooks.ts";
+
+/**
+ * Envelope minimo de um webhook generico de provedor externo.
+ *
+ * Antes aceitava qualquer objeto (`GenericPayloadSchema`), gravava nada e respondia
+ * `success: true` ecoando o corpo: o provedor ficava convencido de que o evento entrou no
+ * sistema. Agora o evento vai para `webhook_events`, que e a caixa de entrada auditavel que o
+ * `webhook-handler` tambem usa -- e o `event_id`, quando existe, deduplica o retry do provedor.
+ */
+export const WebhookReceiverSchema = z.object({
+  event: z.string().min(1).max(120),
+  event_id: z.string().max(120).optional(),
+  source: z.string().min(1).max(60).optional(),
+  data: z.record(z.unknown()).optional(),
+});
+type Corpo = z.infer<typeof WebhookReceiverSchema>;
 
 Deno.serve(withLogging("webhook-receiver", async (req: Request, log: Logger) => {
   // E-048: webhook de entrada e chamada maquina-a-maquina (HMAC no corpo), nunca fetch de
@@ -60,18 +79,33 @@ Deno.serve(withLogging("webhook-receiver", async (req: Request, log: Logger) => 
         return {};
       }
     })();
-    const v = validateInput(GenericPayloadSchema, raw);
+    const v = validateInput<Corpo>(WebhookReceiverSchema, raw);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+
+    const registro = await registrarEventoOuDuplicado(supabase, {
+      source: v.data.source ?? "webhook-receiver",
+      externalId: v.data.event_id ?? null,
+      eventType: v.data.event,
+      payload: raw,
+    });
+    if (registro.duplicado) {
+      return new Response(
+        JSON.stringify({ success: true, duplicado: true, event: v.data.event }),
+        { headers },
+      );
+    }
+
+    log.info("webhook.evento_registrado", { evento: v.data.event, id: registro.id });
     return new Response(
       JSON.stringify({
         success: true,
         function: "webhook-receiver",
-        timestamp: new Date().toISOString(),
-        ...v.data,
+        event: v.data.event,
+        id: registro.id,
       }),
       { headers },
     );

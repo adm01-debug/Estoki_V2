@@ -226,39 +226,57 @@ export default function CustomersPage() {
               }}
               className="grid grid-cols-2 gap-3"
             >
-              <Input
+              <div className="space-y-1">
+                <Label htmlFor="cliente-nome">{'Nome'}</Label>
+                <Input
+                id="cliente-nome"
                 placeholder="Nome"
                 aria-label="Nome"
                 value={form.nome}
                 onChange={(e) => setForm({ ...form, nome: e.target.value })}
               />
-              <Input
+              <div className="space-y-1">
+                <Label htmlFor="cliente-cpf_cnpj">{'CPF ou CNPJ'}</Label>
+                <Input
+                id="cliente-cpf_cnpj"
                 placeholder="CPF/CNPJ"
                 aria-label="CPF ou CNPJ"
                 value={form.cpf_cnpj}
                 onChange={(e) => setForm({ ...form, cpf_cnpj: e.target.value })}
               />
-              <Input
+              <div className="space-y-1">
+                <Label htmlFor="cliente-email">{'Email'}</Label>
+                <Input
+                id="cliente-email"
                 placeholder="Email"
                 aria-label="Email"
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
               />
-              <Input
+              <div className="space-y-1">
+                <Label htmlFor="cliente-telefone">{'Telefone'}</Label>
+                <Input
+                id="cliente-telefone"
                 placeholder="Telefone"
                 aria-label="Telefone"
                 value={form.telefone}
                 onChange={(e) => setForm({ ...form, telefone: e.target.value })}
               />
-              <Input
+              <div className="space-y-1">
+                <Label htmlFor="cliente-endereco">{'Endereço'}</Label>
+                <Input
+                id="cliente-endereco"
                 placeholder="Endereço"
                 aria-label="Endereço"
                 value={form.endereco}
                 onChange={(e) => setForm({ ...form, endereco: e.target.value })}
                 className="col-span-2"
               />
-              <Input
+              <div className="space-y-1">
+                <Label htmlFor="cliente-cidade">{'Cidade'}</Label>
+                <Input
+                id="cliente-cidade"
                 placeholder="Cidade"
                 aria-label="Cidade"
                 value={form.cidade}
@@ -277,7 +295,10 @@ export default function CustomersPage() {
                   </option>
                 ))}
               </select>
-              <Input
+              <div className="space-y-1">
+                <Label htmlFor="cliente-cep">{'CEP'}</Label>
+                <Input
+                id="cliente-cep"
                 placeholder="CEP (00000-000)"
                 aria-label="CEP"
                 value={form.cep}

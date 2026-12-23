@@ -388,7 +388,8 @@ if (regDefiner.length)
   );
 if (falhas.length) {
   console.error(`\n[rls-audit] FALHA: ${falhas.join("; ")}.`);
-  for (const r of [...regTo, ...regCheck, ...regDefiner]) console.error(`  ${r.antes} → ${r.n}\t${r.file}`);
+  for (const r of [...regTo, ...regCheck, ...regDefiner])
+    console.error(`  ${r.antes} → ${r.n}\t${r.file}`);
   if (semIsolamento.length)
     console.error(
       `Entre na lista v_tabelas de ${MIGRATIONS_DIR}/${FASE2_FILE} ou nas excecoes de scripts/rls-audit.mjs: ${semIsolamento.join(", ")}`
