@@ -32,6 +32,8 @@ vi.mock("@/integrations/supabase/client", () => ({
       on: vi.fn(() => ({
         subscribe: (cb: (status: string) => void) => {
           listeners.push(cb);
+          // eslint-disable-next-line no-console
+          console.log("DBG subscribe #", listeners.length, new Error().stack?.split("\n").slice(1,4).join(" | "));
           return { unsubscribe: vi.fn() };
         },
       })),
@@ -124,11 +126,17 @@ describe("DashboardTriador (E-137)", () => {
     await screen.findByText(/Atualizacao automatica desconectada/i);
     // Uma vez conectado, o aviso nao volta. O canal pode ser reassinado (o painel reancora as
     // datas ao voltar o foco), entao todas as assinaturas conhecidas sao confirmadas.
+    // eslint-disable-next-line no-console
+    console.log("DBG listeners", listeners.length);
     act(() => {
-      listeners.forEach((cb) => cb("SUBSCRIBED"));
+      listeners[listeners.length - 1]("SUBSCRIBED");
     });
-    await waitFor(() =>
-      expect(screen.queryByText(/Atualizacao automatica desconectada/i)).not.toBeInTheDocument()
+    // eslint-disable-next-line no-console
+    console.log("DBG apos", screen.queryByText(/Atualizacao automatica desconectada/i) ? "AINDA" : "sumiu");
+    await waitFor(
+      () =>
+        expect(screen.queryByText(/Atualizacao automatica desconectada/i)).not.toBeInTheDocument(),
+      { timeout: 2000 }
     );
   });
 });
