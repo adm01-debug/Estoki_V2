@@ -38,7 +38,7 @@ const statusConfig = {
   ignorado: { label: "Ignorado", variant: "outline" as const },
 };
 
-const SEVERIDADE_FALLBACK = { label: "Info", color: "bg-muted", icon: Bell };
+const SEVERIDADE_FALLBACK = { label: "Info", color: "bg-muted-foreground", icon: Bell };
 
 interface Props {
   historico: AlertaHistorico[];

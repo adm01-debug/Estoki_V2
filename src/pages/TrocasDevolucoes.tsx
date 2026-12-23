@@ -207,7 +207,7 @@ export default function TrocasDevolucoes() {
             </Card>
             <Card>
               <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-accent-foreground">{counts.trocas}</div>
+                <div className="text-2xl font-bold text-foreground">{counts.trocas}</div>
                 <p className="text-xs text-muted-foreground">Trocas</p>
               </CardContent>
             </Card>
