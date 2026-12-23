@@ -94,7 +94,10 @@ export default function AlertasInteligentesPage() {
   // (stock-alert, 06:45) ou tratado em outra aba nao aparecia até o F5.
   useEffect(() => {
     const canal = supabase
-      .channel("alertas_inteligentes_page")
+      .channel(`alertas_inteligentes_page-${Math.random().toString(36).slice(2)}`)
+      // F056: topico fixo entre abas. Com o mesmo nome, a segunda aba assumia o canal da
+      // primeira, eventos se perdiam e o removeChannel de uma derrubava a outra.
+      // Nome unico por montagem (mesmo padrao dos demais hooks de tempo real).
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "alertas_historico" },
