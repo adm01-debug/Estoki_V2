@@ -384,7 +384,10 @@ export default function FormularioTriagem() {
 
     try {
       if (fotos.length > 0) {
-        await salvarFotosTriagem(id);
+        // F151: a falha vinha por retorno (false) e o formulario seguia concluindo a triagem, que
+        // aparecia sem foto nenhuma dias depois. Aborta aqui, antes da RPC de conclusao.
+        const fotosSalvas = await salvarFotosTriagem(id);
+        if (!fotosSalvas) return;
       }
 
       // RB-100: grupos, quantidades, teste funcional e fim numa transacao so. A resposta traz

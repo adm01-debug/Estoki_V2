@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
@@ -219,6 +219,30 @@ describe("FormularioTriagem — etapa na URL e rascunho", () => {
       });
     });
 
+    retornoFotos.requisitosAtendidos = false;
+  });
+
+  it("F151: se as fotos nao gravarem, a triagem nao e concluida", async () => {
+    retornoFotos.requisitosAtendidos = true;
+    retornoFotos.fotos = [
+      { id: "foto-1", url: "https://x/1.jpg", tipo: "geral", timestamp: new Date() },
+    ];
+    const salvar = vi.fn(async () => false);
+    retornoFotos.salvarFotosTriagem = salvar;
+    concluirTriagem.mockClear();
+    renderizar("/triagem/triagem-1?etapa=4");
+    await userEvent.click(await screen.findByRole("button", { name: "aprovar 86" }));
+    await userEvent.click(screen.getByRole("button", { name: /Aprovar e liberar 86/ }));
+
+    await vi.waitFor(() => expect(salvar).toHaveBeenCalledWith("triagem-1"));
+    expect(concluirTriagem).not.toHaveBeenCalled();
+    // A tela continua na etapa 4, com o botao livre para o operador tentar de novo.
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Aprovar e liberar 86/ })).toBeEnabled()
+    );
+
+    retornoFotos.fotos = [];
+    retornoFotos.salvarFotosTriagem = () => undefined;
     retornoFotos.requisitosAtendidos = false;
   });
 
