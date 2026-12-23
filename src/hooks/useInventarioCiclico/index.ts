@@ -360,7 +360,7 @@ export function useInventarioCiclico() {
     }
   };
 
-  const getContagensCiclo = async (cicloId: string): Promise<Contagem[]> => {
+  const getContagensCiclo = useCallback(async (cicloId: string): Promise<Contagem[]> => {
     try {
       const { data, error: fetchError } = await supabase
         .from("inventario_contagens")
@@ -375,7 +375,7 @@ export function useInventarioCiclico() {
       if (import.meta.env.DEV) console.error("Erro ao buscar contagens:", err);
       return [];
     }
-  };
+  }, []);
 
   // F721: aceita a contagem divergente como saldo correto (RPC grava ajuste, saldo e auditoria).
   const aceitarContagem = async (contagemId: string, justificativa: string): Promise<boolean> => {

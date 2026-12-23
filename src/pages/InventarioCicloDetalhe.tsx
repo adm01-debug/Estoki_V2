@@ -73,7 +73,6 @@ export default function InventarioCicloDetalhe() {
 
   const fetchContagens = useCallback(async () => {
     if (!id) return;
-    setLoadingContagens(true);
     try {
       const data = await getContagensCiclo(id);
       setContagens(data);
