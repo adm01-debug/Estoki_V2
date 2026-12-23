@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Package,
   CheckCircle2,
@@ -50,9 +50,17 @@ export function VolumeContagem({
   totalEsperado,
   className,
 }: VolumeContagemProps) {
-  const [expandedVolume, setExpandedVolume] = useState<number | null>(
-    volumes.find((v) => !v.conferido)?.id ?? null
-  );
+  // F135: o volume conferivel era so o que ja existia no primeiro render. Com 1 volume (recebimento
+  // de ate 100 un) o cartao abria fechado e, ao chegar em 1 volume novo, ninguem o abria — o botao
+  // "Confirmar Volume" ficava invisivel e o stepper travava no passo 2.
+  const primeiroPendente = volumes.find((v) => !v.conferido)?.id ?? volumes[0]?.id ?? null;
+  const [expandedVolume, setExpandedVolume] = useState<number | null>(primeiroPendente);
+  useEffect(() => {
+    setExpandedVolume((atual) => {
+      if (atual !== null && volumes.some((v) => v.id === atual)) return atual;
+      return volumes.find((v) => !v.conferido)?.id ?? volumes[0]?.id ?? null;
+    });
+  }, [volumes]);
 
   const volumesConferidos = volumes.filter((v) => v.conferido).length;
   const handoffsConfirmados = volumes.filter((v) => v.handoffConfirmado).length;
