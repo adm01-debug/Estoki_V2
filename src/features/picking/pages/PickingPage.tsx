@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
+import { ActionBar } from "@/components/layout/ActionBar";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -249,7 +250,7 @@ export default function PickingPage() {
         <PageTransition>
           {/* U-123: protege o que foi digitado (F5/fechar aba) enquanto a coleta nao e gravada. */}
           <LeaveGuard hasChanges={!concluida && (scannedCode.trim() !== "" || confirmQty !== "")} />
-          <div className="space-y-6 p-4 pb-24">
+          <div className="space-y-6 p-4 md:p-6">
             {/* U-007: o "Voltar para lista" daqui duplicava o botao do AppLayout (`showBack`). */}
             <Card className="border-primary bg-primary/5">
               <CardHeader className="pb-2">
@@ -363,7 +364,7 @@ export default function PickingPage() {
               </CardContent>
             </Card>
 
-            <div className="fixed right-0 bottom-0 left-0 border-t bg-background p-4">
+            <ActionBar>
               {concluida ? (
                 // U-138: sai da coleta direto para o proximo item da fila, sem voltar a lista.
                 <ProximoItemFila
@@ -416,7 +417,7 @@ export default function PickingPage() {
                   </Button>
                 </>
               )}
-            </div>
+            </ActionBar>
           </div>
 
           <Dialog open={scannerAberto} onOpenChange={setScannerAberto}>

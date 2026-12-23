@@ -745,7 +745,7 @@ export default function TriagemPage() {
             className={cn(
               "flex flex-col justify-between gap-4 rounded-2xl border p-4 shadow-xs transition-all duration-300 md:flex-row md:items-center",
               zenMode
-                ? "sticky top-4 z-30 border-primary/20 bg-primary/5"
+                ? "sticky top-4 z-20 border-primary/20 bg-primary/5"
                 : "border-border/20 bg-card/50"
             )}
           >
