@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import "@testing-library/jest-dom";
@@ -122,18 +122,13 @@ describe("DashboardTriador (E-137)", () => {
       </MemoryRouter>
     );
     await screen.findByText(/Atualizacao automatica desconectada/i);
-    act(() => listeners[0]("SUBSCRIBED"));
-    // F301: o painel agora reancora as datas quando volta o foco, entao o efeito roda de novo
-    // e o canal e reassinado — a primeira entrada da lista pode ser de uma assinatura descartada.
-    await act(async () => {
-      listeners.forEach((cb) => {
-        try {
-          cb("SUBSCRIBED");
-        } catch {
-          // callback de assinatura ja removida
-        }
-      });
+    // Uma vez conectado, o aviso nao volta. O canal pode ser reassinado (o painel reancora as
+    // datas ao voltar o foco), entao todas as assinaturas conhecidas sao confirmadas.
+    act(() => {
+      listeners.forEach((cb) => cb("SUBSCRIBED"));
     });
-    expect(screen.queryByText(/Atualizacao automatica desconectada/i)).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByText(/Atualizacao automatica desconectada/i)).not.toBeInTheDocument()
+    );
   });
 });
