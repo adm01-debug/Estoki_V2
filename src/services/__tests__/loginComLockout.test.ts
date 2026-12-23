@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EdgeHttpError } from "@/lib/edge/invoke";
+import { EdgeHttpError, EdgeRateLimitError } from "@/lib/edge/invoke";
 
 const invoke = vi.fn();
 const setSession = vi.fn();
@@ -59,11 +59,12 @@ describe("entrarComBloqueio (F093)", () => {
     expect(signInWithPassword).not.toHaveBeenCalled();
   });
 
+  // `invokeFn` lança `EdgeRateLimitError` no 429, não `EdgeHttpError` — o teste antigo
+  // montava um caso que não acontece em produção e por isso passava verde enquanto o
+  // 429 real caía no login direto.
   it("rate limit (429) da edge não vira login direto", async () => {
     invoke.mockRejectedValue(
-      new EdgeHttpError("auth-login", "Too many requests. Try again later.", 429, undefined, {
-        retry_after_seconds: 30,
-      })
+      new EdgeRateLimitError("auth-login", "Too many requests. Try again later.", 30)
     );
 
     const r = await entrarComBloqueio("a@b.com", "errada");

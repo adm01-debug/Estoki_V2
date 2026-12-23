@@ -3,8 +3,23 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { corpoValidado, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
-import { exigirSessao } from "../_shared/auth.ts";
+import {
+  CODIGOS,
+  corpoValidado,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+  semPermissao,
+  semSessao,
+} from "../_shared/envelope.ts";
+import {
+  exigirSessao,
+  exigirSupervisao,
+  tenantDaSessao,
+  usuarioDaSessao,
+  veioDoCron,
+  veioDoInterno,
+} from "../_shared/auth.ts";
 
 /**
  * Grava a notificação na tabela que a tela `/notifications` realmente lê (`notificacoes`,
@@ -34,6 +49,29 @@ Deno.serve(async (req) => {
     if (!parsed.ok) return parsed.resposta;
     const dados = parsed.data;
 
+    // O insert abaixo usa service_role (ignora RLS). Sem o bloco a seguir, `userId` e
+    // `tenant_id` vinham do corpo sem conferencia: qualquer usuario logado criava
+    // notificacao em nome de outra pessoa, inclusive de outra empresa.
+    let tenantId = dados.tenant_id ?? null;
+    if (!veioDoInterno(req) && !veioDoCron(req)) {
+      const chamador = await usuarioDaSessao(req);
+      if (!chamador) return semSessao(req);
+
+      try {
+        tenantId = await tenantDaSessao(req);
+      } catch (e) {
+        console.error("[notify-user] falha ao resolver o tenant da sessao", e);
+        return erro(req, 503, CODIGOS.DEPENDENCY_ERROR, "Não foi possível verificar a permissão");
+      }
+      if (!tenantId) return semPermissao(req, [], "Sessão sem tenant resolvido");
+
+      // Notificar terceiro é ação de supervisão; notificar a si mesmo, não.
+      if (dados.userId !== chamador) {
+        const aut = await exigirSupervisao(req);
+        if (aut instanceof Response) return aut;
+      }
+    }
+
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -48,7 +86,7 @@ Deno.serve(async (req) => {
         mensagem: dados.mensagem,
         referencia_id: dados.referencia_id ?? null,
         referencia_tipo: dados.referencia_tipo ?? null,
-        ...(dados.tenant_id ? { tenant_id: dados.tenant_id } : {}),
+        ...(tenantId ? { tenant_id: tenantId } : {}),
       })
       .select("id, user_id, titulo, lida, created_at")
       .single();
