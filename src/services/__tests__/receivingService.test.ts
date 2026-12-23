@@ -18,6 +18,7 @@ function chain(overrides: Record<string, any> = {}) {
     update: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
+    range: vi.fn().mockReturnThis(),
     limit: vi.fn().mockReturnThis(),
     single: vi.fn(),
     ...overrides,
@@ -30,7 +31,7 @@ describe("receivingService", () => {
 
   it("getRecebimentos retorna lista ordenada", async () => {
     const mock = chain({
-      limit: vi.fn().mockResolvedValue({ data: [{ id: "r1" }], error: null }),
+      range: vi.fn().mockResolvedValue({ data: [{ id: "r1" }], error: null }),
     });
     (supabase.from as any).mockReturnValue(mock);
     const rows = await receivingService.getRecebimentos();
@@ -42,7 +43,7 @@ describe("receivingService", () => {
 
   it("getRecebimentos propaga erro via handleReceivingError", async () => {
     const mock = chain({
-      limit: vi.fn().mockResolvedValue({ data: null, error: new Error("db-fail") }),
+      range: vi.fn().mockResolvedValue({ data: null, error: new Error("db-fail") }),
     });
     (supabase.from as any).mockReturnValue(mock);
     await expect(receivingService.getRecebimentos()).rejects.toThrow(/db-fail/);
@@ -88,12 +89,22 @@ describe("receivingService", () => {
     expect(mock.eq).toHaveBeenCalledWith("id", "r3");
   });
 
-  it("getRecebimentos limita a consulta a 500 linhas", async () => {
-    const mock = chain({
-      limit: vi.fn().mockResolvedValue({ data: [], error: null }),
-    });
+  it("getRecebimentos pagina a consulta em vez de cortar em 500 linhas", async () => {
+    // F292: o `.limit(500)` sumia com todo lote abaixo do 500o mais recente. A primeira pagina
+    // cheia tem de pedir a segunda, e a segunda incompleta encerra o laco.
+    const paginaCheia = Array.from({ length: 500 }, (_, i) => ({ id: `r${i}` }));
+    const range = vi
+      .fn()
+      .mockResolvedValueOnce({ data: paginaCheia, error: null })
+      .mockResolvedValueOnce({ data: [{ id: "ultimo" }], error: null });
+    const mock = chain({ range, limit: vi.fn().mockResolvedValue({ data: null, error: null }) });
     (supabase.from as any).mockReturnValue(mock);
-    await receivingService.getRecebimentos();
-    expect(mock.limit).toHaveBeenCalledWith(500);
+
+    const rows = await receivingService.getRecebimentos();
+
+    expect(rows).toHaveLength(501);
+    expect(range).toHaveBeenNthCalledWith(1, 0, 499);
+    expect(range).toHaveBeenNthCalledWith(2, 500, 999);
+    expect(mock.limit).not.toHaveBeenCalled();
   });
 });
