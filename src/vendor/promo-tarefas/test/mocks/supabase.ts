@@ -28,7 +28,7 @@ export function createQueryBuilder(resolvedData: unknown = [], resolvedError: un
     // inteiro a cada pagina e uma leitura paginada (`fetchAllRows`) nunca
     // terminava de verdade — justamente a condicao que o teto de linhas do
     // PostgREST cria e que a paginacao existe para contornar.
-    range: vi.fn((from: number, to: number) =>
+    range: vi.fn((from: number, to: number): any =>
       Array.isArray(resolvedData)
         ? Object.assign(Promise.resolve({ data: resolvedData.slice(from, to + 1), error: resolvedError }), builder)
         : builder
@@ -51,7 +51,7 @@ export function createMockSupabase(overrides: Record<string, any> = {}) {
     ...overrides.auth,
   };
 
-  const mockFrom = vi.fn().mockImplementation((table: string) => {
+  const mockFrom = vi.fn().mockImplementation((table: string): any => {
     if (overrides.tables && overrides.tables[table]) {
       return createQueryBuilder(overrides.tables[table].data, overrides.tables[table].error);
     }
