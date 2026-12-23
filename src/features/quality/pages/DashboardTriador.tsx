@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -131,14 +131,21 @@ export default function DashboardTriadorPage() {
     [hoje]
   );
 
-  const loadTriagensHoje = async () => {
+  // O efeito do realtime depende de `loadTriagensHoje`: se a funcao nascer em todo render, o
+  // canal e desmontado e remontado em loop. A janela entra por ref para a funcao ter identidade
+  // estavel e ainda assim consultar o dia corrente.
+  const janelaRef = useRef(janelaDeHoje);
+  janelaRef.current = janelaDeHoje;
+
+  const loadTriagensHoje = useCallback(async () => {
     if (!user?.id) return;
+    const { inicio, fim } = janelaRef.current;
     const { count, error } = await supabase
       .from("eventos_triagem")
       .select("*", { count: "exact", head: true })
       .eq("operador_id", user.id)
-      .gte("data_fim", janelaDeHoje.inicio)
-      .lt("data_fim", janelaDeHoje.fim);
+      .gte("data_fim", inicio)
+      .lt("data_fim", fim);
 
     if (error) {
       logger.error("Falha ao contar as triagens de hoje", error);
@@ -146,7 +153,7 @@ export default function DashboardTriadorPage() {
       return;
     }
     setTriagensHoje(count || 0);
-  };
+  }, [user?.id]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -171,9 +178,8 @@ export default function DashboardTriadorPage() {
       // F301: a contagem de "hoje" so era recarregada num INSERT/UPDATE de `eventos_triagem`.
       // A aba ficava aberta a noite inteira mostrando o dia anterior (e o dia em UTC virava as
       // 21h de Brasilia). Recontagem na troca de foco e a cada minuto acerta a virada do dia.
-      .subscribe((status) => { console.log("DBG set true"); setRealtimeAtivo(status === "SUBSCRIBED"); });
+      .subscribe((status) => setRealtimeAtivo(status === "SUBSCRIBED"));
 
-    console.log("DBG render", realtimeAtivo, erroAtividade, new Error().stack.split("\n")[2]);
     const recontarHoje = () => {
       // Virou o dia enquanto a aba estava aberta: reancora a janela antes de recontar.
       setHoje((atual) => {
@@ -190,12 +196,26 @@ export default function DashboardTriadorPage() {
     loadTriagensHoje();
 
     return () => {
-      document.removeEventListener("visibilitychange", recontarHoje);
-      window.clearInterval(relogioDoDia);
       setRealtimeAtivo(false);
       supabase.removeChannel(channel);
     };
   }, [user?.id, getMetricasDiarias, refetchProdutividade, loadTriagensHoje]);
+
+  // Virou o dia com a aba aberta: reancora a janela e reconsulta. Sem isso o painel ficava
+  // congelado no dia anterior ate um novo evento chegar pelo realtime.
+  useEffect(() => {
+    const recontar = () => {
+      const agora = dataLocalISO();
+      setHoje((atual) => (atual === agora ? atual : agora));
+      void loadTriagensHoje();
+    };
+    document.addEventListener("visibilitychange", recontar);
+    const relogioDoDia = window.setInterval(recontar, 60_000);
+    return () => {
+      document.removeEventListener("visibilitychange", recontar);
+      window.clearInterval(relogioDoDia);
+    };
+  }, [loadTriagensHoje]);
 
   const minhasMetricas = useMemo(() => {
     if (!user) return null;
