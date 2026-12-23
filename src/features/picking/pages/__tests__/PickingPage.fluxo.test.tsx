@@ -200,6 +200,19 @@ describe("PickingPage — fluxo de coleta", () => {
     expect(screen.queryByText(/Registrar divergência de quantidade\?/)).not.toBeInTheDocument();
   });
 
+  it("F118: coleta maior que o pedido e recusada antes de chamar a RPC", async () => {
+    estado.taskId = "t-corredor-2";
+    finishTaskMock.mockResolvedValue(undefined);
+    renderizar();
+
+    await userEvent.type(screen.getByLabelText("Validar Produto (Scan)"), "SKU-2");
+    await userEvent.type(screen.getByLabelText("Quantidade Coletada"), "9");
+    await userEvent.click(screen.getByRole("button", { name: /Confirmar Coleta/ }));
+
+    expect(finishTaskMock).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Registrar divergência de quantidade\?/)).not.toBeInTheDocument();
+  });
+
   it("F282: codigo da posicao nao valida a coleta como se fosse o produto", async () => {
     estado.taskId = "t-corredor-2";
     renderizar();
