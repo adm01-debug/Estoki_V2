@@ -4,14 +4,6 @@ import type { ReactNode } from "react";
 // Matcher de acessibilidade do axe, exigido pelos testes do módulo de tarefas
 // (src/vendor/promo-tarefas): `expect(await axe(container)).toHaveNoViolations()`.
 import { toHaveNoViolations } from "vitest-axe/dist/matchers";
-import type { AxeMatchers } from "vitest-axe/dist/matchers";
-
-declare module "vitest" {
-  // eslint-disable-next-line @typescript-eslint/no-empty-object-type, @typescript-eslint/no-explicit-any
-  interface Assertion<T = any> extends AxeMatchers {}
-  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-  interface AsymmetricMatchersContaining extends AxeMatchers {}
-}
 
 expect.extend({ toHaveNoViolations });
 
