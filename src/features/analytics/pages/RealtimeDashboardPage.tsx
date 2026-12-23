@@ -188,7 +188,10 @@ export default function DashboardTempoReal() {
     };
 
     const channel = supabase
-      .channel("realtime-dashboard")
+      .channel(`realtime-dashboard-${Math.random().toString(36).slice(2)}`)
+      // F056: topico fixo entre abas. Com o mesmo nome, a segunda aba assumia o canal da
+      // primeira, eventos se perdiam e o removeChannel de uma derrubava a outra.
+      // Nome unico por montagem (mesmo padrao dos demais hooks de tempo real).
       .on("postgres_changes", { event: "*", schema: "public", table: "eventos_triagem" }, () => {
         recarregarKpisAgrupado();
         recarregarFeedAgrupado();
