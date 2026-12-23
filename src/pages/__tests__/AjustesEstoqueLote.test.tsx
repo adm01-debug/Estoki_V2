@@ -32,6 +32,8 @@ const lotes = [
     numero_lote: "LOTE-A",
     quantidade_atual: 7,
     data_validade: "2027-01-01",
+    data_recebimento: "2026-12-01",
+    produto_id: "prod-1",
   },
 ];
 
@@ -64,6 +66,8 @@ vi.mock("@/integrations/supabase/client", () => {
   );
   // A busca de produto agora termina em `.limit()` (50 por vez, no servidor).
   chain.order = vi.fn(() => chain);
+  // A rotacao FEFO filtra `.gt("quantidade_atual", 0)` e so entao resolve.
+  chain.gt = vi.fn(() => Promise.resolve({ data: lotes, error: null }));
   chain.limit = vi.fn(() =>
     Promise.resolve({
       data: [{ id: "prod-1", nome: "Fone", sku: "FONE-1" }],
@@ -180,8 +184,10 @@ describe("AjustesEstoque — validacao de dominio (F020)", () => {
 
   it("nao deixa enviar quando a nova quantidade e igual a atual", async () => {
     const usuario = await abrirComLote();
-    await usuario.click(screen.getByRole("combobox", { name: /lote ou posição/i }));
-    const lote = await screen.findByText(/LOTE-A/);
+    const combo = document.getElementById("lote") as HTMLElement;
+    await waitFor(() => expect(combo).not.toBeDisabled());
+    await usuario.click(combo);
+    const lote = await screen.findByRole("option", { name: /LOTE-A/ });
     await usuario.click(lote);
 
     const enviar = screen.getByRole("button", { name: /enviar para aprovação/i });
