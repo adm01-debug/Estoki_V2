@@ -32,8 +32,8 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
 
-  const semSessao = await exigirSessao(req);
-  if (semSessao) return semSessao;
+  const recusaSemSessao = await exigirSessao(req);
+  if (recusaSemSessao) return recusaSemSessao;
 
   try {
     const supabase = createClient(
