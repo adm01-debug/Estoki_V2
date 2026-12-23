@@ -48,8 +48,12 @@ export function useTriagemFotos(options: UseTriagemFotosOptions = {}) {
 
       try {
         // Create unique file path
+        // F304: o nome antes era `Date.now()` + tipo. Duas fotos do mesmo tipo enviadas no mesmo
+        // milissegundo (upload multiplo / retry) geravam o mesmo caminho e a segunda sobrescrevia
+        // a primeira no bucket, apagando a evidencia. O sufixo aleatorio torna o caminho unico.
         const fileExt = file.name.split(".").pop();
-        const fileName = `${user.id}/${options.triagemId || "novo"}/${Date.now()}-${tipo}.${fileExt}`;
+        const sufixo = Math.random().toString(36).slice(2, 10);
+        const fileName = `${user.id}/${options.triagemId || "novo"}/${Date.now()}-${sufixo}-${tipo}.${fileExt}`;
 
         // Upload to Supabase Storage
         const { data, error } = await supabase.storage
