@@ -32,6 +32,8 @@ const lotes = [
     numero_lote: "LOTE-A",
     quantidade_atual: 7,
     data_validade: "2027-01-01",
+    data_recebimento: "2026-12-01",
+    produto_id: "prod-1",
   },
 ];
 
@@ -64,6 +66,8 @@ vi.mock("@/integrations/supabase/client", () => {
   );
   // A busca de produto agora termina em `.limit()` (50 por vez, no servidor).
   chain.order = vi.fn(() => chain);
+  // A rotacao FEFO filtra `.gt("quantidade_atual", 0)` e so entao resolve.
+  chain.gt = vi.fn(() => Promise.resolve({ data: lotes, error: null }));
   chain.limit = vi.fn(() =>
     Promise.resolve({
       data: [{ id: "prod-1", nome: "Fone", sku: "FONE-1" }],
@@ -158,5 +162,46 @@ describe("AjustesEstoque — aprovacao confirmada", () => {
     await usuario.click(screen.getByRole("button", { name: /^Cancelar$/ }));
     await waitFor(() => expect(screen.queryByText(/Rejeitar este ajuste\?/)).toBeNull());
     expect(updateStatus).not.toHaveBeenCalled();
+  });
+});
+
+describe("AjustesEstoque — validacao de dominio (F020)", () => {
+  beforeEach(() => {
+    createAdjustment.mockClear();
+    updateStatus.mockClear();
+    lista = [];
+  });
+
+  it("nao deixa enviar quando a nova quantidade e igual a atual", async () => {
+    const usuario = userEvent.setup();
+    renderPagina();
+
+    await usuario.click(screen.getByRole("button", { name: /novo ajuste/i }));
+    await usuario.click(screen.getByRole("combobox", { name: /produto/i }));
+    const opcoes = await screen.findAllByText(/Fone/);
+    await usuario.click(opcoes[opcoes.length - 1]);
+
+    const combo = document.getElementById("lote") as HTMLElement;
+    await waitFor(() => expect(combo).not.toBeDisabled());
+    await usuario.click(combo);
+    const lote = await screen.findByText(/LOTE-A/);
+    await usuario.click(lote);
+
+    const enviar = screen.getByRole("button", { name: /enviar para aprovação/i });
+    // ajuste 0 -> 0 nao muda nada no estoque; antes o botao ficava habilitado
+    await waitFor(() => expect(enviar).toBeDisabled());
+
+    await usuario.type(screen.getByLabelText(/nova qtd/i), "3");
+    await waitFor(() => expect(enviar).toBeEnabled());
+  });
+
+  it("quantidade vazia nao vira NaN", async () => {
+    const usuario = userEvent.setup();
+    renderPagina();
+    await usuario.click(screen.getByRole("button", { name: /novo ajuste/i }));
+
+    const atual = screen.getByLabelText(/qtd. atual/i) as HTMLInputElement;
+    await usuario.clear(atual);
+    expect(atual.value).toBe("0");
   });
 });

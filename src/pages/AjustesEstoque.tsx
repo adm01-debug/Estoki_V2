@@ -164,15 +164,26 @@ export default function AjustesEstoquePage() {
       });
       return;
     }
-    await createAdjustment.mutateAsync({
-      produto_id: newAdj.produto_id,
-      lote_id: newAdj.lote_id,
-      posicao_id: newAdj.posicao_id,
-      quantidade_anterior: newAdj.quantidade_anterior,
-      quantidade_nova: newAdj.quantidade_nova,
-      motivo: newAdj.motivo,
-      observacoes: newAdj.observacoes,
-    });
+    // F020: erro do banco/hook (ex.: produto sem selecao valida) virava rejeicao sem
+    // tratamento e o operador nao sabia que o ajuste nao foi enviado.
+    try {
+      await createAdjustment.mutateAsync({
+        produto_id: newAdj.produto_id,
+        lote_id: newAdj.lote_id,
+        posicao_id: newAdj.posicao_id,
+        quantidade_anterior: newAdj.quantidade_anterior,
+        quantidade_nova: newAdj.quantidade_nova,
+        motivo: newAdj.motivo,
+        observacoes: newAdj.observacoes,
+      });
+    } catch (erro) {
+      toast({
+        title: "Não foi possível enviar o ajuste",
+        description: erro instanceof Error ? erro.message : "Tente novamente.",
+        variant: "destructive",
+      });
+      return;
+    }
     setIsDialogOpen(false);
     setNewAdj({
       produto_id: "",
@@ -261,10 +272,12 @@ export default function AjustesEstoquePage() {
                     <DialogTitle>Solicitar Ajuste de Quantidade</DialogTitle>
                   </DialogHeader>
                   <form
-                    onSubmit={(e) => {
+                    onSubmit={async (e) => {
                       e.preventDefault();
                       if (createAdjustment.isPending) return;
-                      handleCreate();
+                      // F020: sem `await`, a falta de campo nunca desabilitava o botao e a
+                      // validacao do hook terminava fora do render, sem nenhum aviso.
+                      await handleCreate();
                     }}
                   >
                     <div className="space-y-4 py-4">
