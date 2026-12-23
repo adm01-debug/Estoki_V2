@@ -593,6 +593,24 @@ export default function FormularioTriagem() {
     );
   }
 
+  if (triagemSemId) {
+    return (
+      <AppLayout title="Triagem" showBack>
+        <div className="p-4 text-center">
+          <AlertTriangle className="mx-auto mb-4 h-12 w-12 text-warning" />
+          <h2 className="text-xl font-bold">Escolha uma triagem na fila</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Esta tela abre a triagem de um volume específico. Abra pelo código de barras ou pela
+            lista de pendências.
+          </p>
+          <Button onClick={() => navigate("/triagem")} className="mt-4">
+            Ir para a fila de triagem
+          </Button>
+        </div>
+      </AppLayout>
+    );
+  }
+
   if (!triagem) {
     return (
       <AppLayout title="Triagem" showBack>
