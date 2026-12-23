@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -53,6 +54,7 @@ interface HistoricoTriagem {
 }
 
 export default function DashboardTriadorPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const gamificacaoData = useGamificacao();
@@ -120,8 +122,8 @@ export default function DashboardTriadorPage() {
   };
 
   // F301: a data de hoje vem do fuso do operador (`dataLocalISO`), nunca de toISOString, e a
-  // janela vira um intervalo de instantes: `data_fim >= inicio do dia local` e `< inicio de
-  // amanha`. Sem o teto, uma triagem datada no futuro continuava contando como "hoje".
+  // janela vira um intervalo de instantes: data_fim maior ou igual ao inicio do dia local e
+  // menor que o inicio de amanha. Sem o teto, uma triagem datada no futuro contava como hoje.
   const [hoje, setHoje] = useState(() => dataLocalISO());
   const janelaDeHoje = useMemo(
     () => ({
@@ -228,8 +230,7 @@ export default function DashboardTriadorPage() {
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
             <span className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-warning" />
-              {erroAtividade ??
-                "Atualizacao automatica desconectada: os numeros nao mudam sem recarregar."}
+              {erroAtividade ?? t("triador.realtime.desconectado")}
             </span>
             <Button
               size="sm"
@@ -244,7 +245,7 @@ export default function DashboardTriadorPage() {
               }}
             >
               <RefreshCw className="h-3 w-3" />
-              Atualizar agora
+              {t("triador.atualizarAgora")}
             </Button>
           </div>
         )}

@@ -25,6 +25,12 @@ function cadeia() {
   return no;
 }
 
+// Sem i18n bootada no teste, `t` devolve a propria chave: o aviso de reconexao e
+// identificado pela chave, nao pelo texto de nenhum idioma.
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (k: string) => k, i18n: { language: "pt-BR" } }),
+}));
+
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: vi.fn(() => cadeia()),
@@ -112,7 +118,7 @@ describe("DashboardTriador (E-137)", () => {
         <DashboardTriadorPage />
       </MemoryRouter>
     );
-    expect(await screen.findByText(/Atualizacao automatica desconectada/i)).toBeInTheDocument();
+    expect(await screen.findByText(/triador.realtime.desconectado/i)).toBeInTheDocument();
   });
 
   it("some o aviso quando o canal realtime assina", async () => {
@@ -121,15 +127,14 @@ describe("DashboardTriador (E-137)", () => {
         <DashboardTriadorPage />
       </MemoryRouter>
     );
-    await screen.findByText(/Atualizacao automatica desconectada/i);
+    await screen.findByText(/triador.realtime.desconectado/i);
     // Todas as assinaturas vivas recebem o status: se o painel recriou o canal, o callback
     // antigo nao pode deixar o aviso na tela.
     act(() => {
       [...listeners].forEach((cb) => cb("SUBSCRIBED"));
     });
     await waitFor(
-      () =>
-        expect(screen.queryByText(/Atualizacao automatica desconectada/i)).not.toBeInTheDocument(),
+      () => expect(screen.queryByText(/triador.realtime.desconectado/i)).not.toBeInTheDocument(),
       { timeout: 2000 }
     );
   });

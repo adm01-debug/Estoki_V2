@@ -1375,5 +1375,11 @@
       "confirmar": "Resend",
       "enviada": "Window resent"
     }
+  },
+  "triador": {
+    "realtime": {
+      "desconectado": "Automatic refresh disconnected: numbers will not update until you reload."
+    },
+    "atualizarAgora": "Refresh now"
   }
 }
