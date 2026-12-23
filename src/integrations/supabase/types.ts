@@ -2233,6 +2233,46 @@ export type Database = {
           },
         ]
       }
+      historico_reposicao: {
+        Row: {
+          criado_em: string
+          id: string
+          product_id: string | null
+          quantidade_ajustada: number | null
+          quantidade_sugerida: number | null
+          status_anterior: string | null
+          status_novo: string
+          suggestion_id: string
+          tenant_id: string
+          usuario_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          id?: string
+          product_id?: string | null
+          quantidade_ajustada?: number | null
+          quantidade_sugerida?: number | null
+          status_anterior?: string | null
+          status_novo: string
+          suggestion_id: string
+          tenant_id?: string
+          usuario_id?: string | null
+        }
+        Update: {
+          criado_em?: string
+          id?: string
+          product_id?: string | null
+          quantidade_ajustada?: number | null
+          quantidade_sugerida?: number | null
+          status_anterior?: string | null
+          status_novo?: string
+          suggestion_id?: string
+          tenant_id?: string
+          usuario_id?: string | null
+        }
+        Relationships: []
+      }
       integration_logs: {
         Row: {
           action: string
@@ -4827,10 +4867,14 @@ export type Database = {
         Row: {
           created_at: string
           current_stock: number
+          decidido_em: string | null
+          decidido_por: string | null
           estimated_delivery: string | null
           id: string
+          observacao: string | null
           product_id: string | null
           product_name: string | null
+          quantidade_ajustada: number | null
           reorder_point: number
           sku: string | null
           status: string
@@ -4843,10 +4887,14 @@ export type Database = {
         Insert: {
           created_at?: string
           current_stock?: number
+          decidido_em?: string | null
+          decidido_por?: string | null
           estimated_delivery?: string | null
           id?: string
+          observacao?: string | null
           product_id?: string | null
           product_name?: string | null
+          quantidade_ajustada?: number | null
           reorder_point?: number
           sku?: string | null
           status?: string
@@ -4858,10 +4906,14 @@ export type Database = {
         Update: {
           created_at?: string
           current_stock?: number
+          decidido_em?: string | null
+          decidido_por?: string | null
           estimated_delivery?: string | null
           id?: string
+          observacao?: string | null
           product_id?: string | null
           product_name?: string | null
+          quantidade_ajustada?: number | null
           reorder_point?: number
           sku?: string | null
           status?: string

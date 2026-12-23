@@ -38,6 +38,16 @@ interface Fornecedor {
 // Mesmos defaults de safety-stock: lead time ausente nao pode virar zero e o estoque
 // de seguranca sai do giro diario (giro mensal / 30) x fator de cobertura x 30.
 const LEAD_TIME_PADRAO = 15;
+
+// F268: o que ja esta gravado na tabela para o produto e precisa sobreviver a rodada.
+interface LinhaExistente {
+  product_id: string | null;
+  tenant_id: string | null;
+  status: string | null;
+  quantidade_ajustada: number | null;
+  preco_unitario: number | null;
+  observacao: string | null;
+}
 const FATOR_SEGURANCA = 1.5;
 
 Deno.serve(async (req) => {
@@ -176,6 +186,12 @@ Deno.serve(async (req) => {
           estimated_delivery: new Date(Date.now() + leadTime * 86400000)
             .toISOString()
             .split("T")[0],
+          // F268: campos do pedido de compra que o comprador edita NA TELA. Se o cron
+          // reescrevesse a linha inteira, o que ele digitou sumiria a cada rodada. Por isso
+          // o upsert envia null nestes tres e o merge abaixo preserva o valor gravado.
+          quantidade_ajustada: null,
+          preco_unitario: null,
+          observacao: null,
         },
       ];
     });
@@ -184,14 +200,41 @@ Deno.serve(async (req) => {
 
     // Salvar sugestões
     if (comTenant.length > 0) {
+      // F268: a rodada anterior sobrescrevia a linha inteira. `quantidade_ajustada`,
+      // `preco_unitario` e `observacao` sao o que o comprador digitou; `status` e a decisao
+      // dele (aprovada/ignorada). O upsert mandava status "pending" e a quantidade sugerida
+      // por cima, ou seja, cada rodada desfazia o trabalho dele e o alerta voltava. Agora a
+      // rodada le o que esta gravado e faz o merge antes de gravar.
+      const existentes = await lerTodas<LinhaExistente>((de, ate) =>
+        supabase
+          .from("reorder_suggestions")
+          .select(
+            "product_id, tenant_id, status, quantidade_ajustada, preco_unitario, observacao",
+          )
+          .in("product_id", comTenant.map((s) => s.product_id))
+          .order("id")
+          .range(de, ate)
+      );
+      const porProduto = new Map(
+        existentes.map((l) => [`${l.tenant_id ?? ""}|${l.product_id ?? ""}`, l]),
+      );
+
       // F051: supabase-js devolve { error } em vez de lancar; sem esta checagem a
       // funcao respondia success:true com sugestoes que nunca foram gravadas.
       const { error: erroUpsert } = await supabase.from("reorder_suggestions").upsert(
-        comTenant.map((s) => ({
-          ...s,
-          status: "pending",
-          created_at: new Date().toISOString(),
-        })),
+        comTenant.map((s) => {
+          const gravada = porProduto.get(`${s.tenant_id ?? ""}|${s.product_id ?? ""}`);
+          return {
+            ...s,
+            // Sugestao ja decidida nao volta para a fila: comprador que ignorou o alerta
+            // nao pode ser avisado de novo a cada rodada.
+            status: gravada?.status ?? "pending",
+            quantidade_ajustada: gravada?.quantidade_ajustada ?? null,
+            preco_unitario: gravada?.preco_unitario ?? null,
+            observacao: gravada?.observacao ?? null,
+            created_at: new Date().toISOString(),
+          };
+        }),
         // Chave por tenant (etapa 219). REDEPLOY SO DEPOIS do apply de
         // supabase/migrations/20261202146000_WMS9_unique_por_tenant_en.sql, que troca
         // uq_reorder_product por uq_reorder_tenant_product: antes disso o upsert nao acha a chave.
