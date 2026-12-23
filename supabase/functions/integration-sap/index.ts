@@ -51,13 +51,8 @@ export async function executar(
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
   );
   try {
-<<<<<<< HEAD
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;
-=======
-
-    const __raw = await req.json();
->>>>>>> origin/copilot/fix-sap-update-stock-261223
     const __v = validateInput<z.infer<typeof IntegrationActionSchema>>(
       IntegrationActionSchema,
       __raw,
