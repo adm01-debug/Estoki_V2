@@ -23,12 +23,12 @@ import type {
 } from "@/features/shipping/hooks/useRomaneios";
 
 const statusConfig: Record<StatusRomaneio, { label: string; color: string }> = {
-  rascunho: { label: "Rascunho", color: "bg-muted" },
-  confirmado: { label: "Confirmado", color: "bg-blue-500" },
-  em_transito: { label: "Em Trânsito", color: "bg-amber-500" },
-  entregue: { label: "Entregue", color: "bg-green-500" },
-  parcial: { label: "Parcial", color: "bg-orange-500" },
-  cancelado: { label: "Cancelado", color: "bg-red-500" },
+  rascunho: { label: "Rascunho", color: "bg-muted text-muted-foreground hover:bg-muted" },
+  confirmado: { label: "Confirmado", color: "bg-info text-info-foreground" },
+  em_transito: { label: "Em Trânsito", color: "bg-info text-info-foreground" },
+  entregue: { label: "Entregue", color: "bg-success text-success-foreground" },
+  parcial: { label: "Parcial", color: "bg-warning text-warning-foreground" },
+  cancelado: { label: "Cancelado", color: "bg-muted text-muted-foreground hover:bg-muted" },
 };
 
 const statusEntregaConfig: Record<

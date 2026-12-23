@@ -238,7 +238,7 @@ export default function DashboardTempoReal() {
     { label: "Ocupação", value: `${ocupacao}%`, icon: Warehouse, color: "text-info" },
     { label: "Lotes Ativos", value: kpis.lotesAtivos, icon: TrendingUp, color: "text-success" },
     { label: "Triagens Hoje", value: kpis.triagemHoje, icon: Activity, color: "text-warning" },
-    { label: "Picking Hoje", value: kpis.pickingHoje, icon: Zap, color: "text-accent-foreground" },
+    { label: "Picking Hoje", value: kpis.pickingHoje, icon: Zap, color: "text-foreground" },
     {
       label: "Tarefas Pendentes",
       value: kpis.tarefasPendentes,
