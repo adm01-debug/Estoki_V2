@@ -73,4 +73,44 @@ describe("ConferenciaForm — volumes declarados (E-128)", () => {
 
     expect(screen.getByText(/Esperado:\s*50 un/i)).toBeInTheDocument();
   });
+
+  // F135: recebimento de ate 100 un tem 1 volume; o cartao precisa nascer aberto para o operador
+  // encontrar "Confirmar Volume" e o stepper sair do passo 2.
+  it("abre o unico volume para confirmar, sem depender de clique no cartao", () => {
+    render(
+      <VolumeContagem
+        volumes={[volume(1, 80)]}
+        onVolumeChange={vi.fn()}
+        onVolumeConfirm={vi.fn()}
+        totalEsperado={80}
+      />
+    );
+
+    expect(screen.getByLabelText(/Quantidade Contada/i)).toBeInTheDocument();
+  });
+
+  // F135: o total de volumes e declarado pelo operador e chega depois do primeiro render; o cartao
+  // novo tem que abrir sozinho, senao ninguem confirma o volume e o stepper para.
+  it("abre o volume novo quando o operador aumenta o total recebido", () => {
+    const { rerender } = render(
+      <VolumeContagem
+        volumes={[volume(1, 80)]}
+        onVolumeChange={vi.fn()}
+        onVolumeConfirm={vi.fn()}
+        totalEsperado={80}
+      />
+    );
+
+    rerender(
+      <VolumeContagem
+        volumes={[volume(1, 80), { ...volume(2, null), numero: "02" }]}
+        onVolumeChange={vi.fn()}
+        onVolumeConfirm={vi.fn()}
+        totalEsperado={80}
+      />
+    );
+
+    expect(screen.getByLabelText(/Quantidade Contada/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /confirmar volume/i })).toBeInTheDocument();
+  });
 });

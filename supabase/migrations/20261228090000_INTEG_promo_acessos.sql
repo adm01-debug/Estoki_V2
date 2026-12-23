@@ -1,3 +1,10 @@
+-- Adoção do modelo de ACESSOS do kit promo-tarefas no Estoki V2 (2b46ee7).
+-- Cópia EXATA de sql/promo_acessos_modelo.sql do adm01-debug/Promo_Tarefas_Integra-o_Sistemas
+-- na versão 2b46ee7 (2026-12-22). Dependência do modelo de tarefas: promo_tarefas_modelo.sql
+-- aborta com 'ERRO acesso_usuario_ausente' sem esta tabela.
+-- Reaplicável (create ... if not exists, create or replace, grants idempotentes).
+-- =============================================================================
+
 -- =============================================================================
 -- promo-acessos — migration-MODELO (E027 · desenho de acessos §4.5/§4.9)
 --

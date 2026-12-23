@@ -10,7 +10,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { lerModoAssinatura } from '../_shared/promo-tarefas/assinatura.ts';
 import { lerChaves, lerModoEnvelope, todasAsChaves } from '../_shared/promo-tarefas/envelope.ts';
-import { criarCaixaSupabase, criarHandlerRecebedor, lerModoContrato } from '../_shared/promo-tarefas/eventos_kit.ts';
+import { criarCaixaSupabase, criarHandlerRecebedor, lerModoContrato } from '../_shared/promo-tarefas/eventos.ts';
 
 // Dentro do guarda: assim o módulo pode ser importado em teste sem subir porta
 // nem exigir SUPABASE_URL (EX-03).

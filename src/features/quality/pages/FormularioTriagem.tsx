@@ -103,6 +103,7 @@ export default function FormularioTriagem() {
   const skuProduto: string | undefined =
     triagem?.lotes?.produtos?.sku ?? triagem?.produto_sku ?? undefined;
   const [loadingTriagem, setLoadingTriagem] = useState(true);
+  const [triagemSemId, setTriagemSemId] = useState(!id);
   const [submitting, setSubmitting] = useState(false);
   const [concluida, setConcluida] = useState(false);
   const [checklist, setChecklist] = useState<Record<string, boolean>>({});
@@ -172,11 +173,16 @@ export default function FormularioTriagem() {
 
   useEffect(() => {
     const carregarTriagem = async () => {
-      // Sem zerar o loading a rota /formulario-triagem (sem :id) ficava em spinner infinito.
+      // F033: sem `:id` na URL (atalhos antigos e link sem triagem) a tela precisa dizer que
+      // nao ha o que abrir. Antes, `triagem` ficava null e o operador via "Triagem nao
+      // encontrada" mesmo com a fila cheia, sem entender que faltava escolher uma linha.
       if (!id) {
+        setTriagem(null);
+        setTriagemSemId(true);
         setLoadingTriagem(false);
         return;
       }
+      setTriagemSemId(false);
 
       setLoadingTriagem(true);
       if (triagens) {
@@ -384,7 +390,10 @@ export default function FormularioTriagem() {
 
     try {
       if (fotos.length > 0) {
-        await salvarFotosTriagem(id);
+        // F151: a falha vinha por retorno (false) e o formulario seguia concluindo a triagem, que
+        // aparecia sem foto nenhuma dias depois. Aborta aqui, antes da RPC de conclusao.
+        const fotosSalvas = await salvarFotosTriagem(id);
+        if (!fotosSalvas) return;
       }
 
       // RB-100: grupos, quantidades, teste funcional e fim numa transacao so. A resposta traz
@@ -587,17 +596,18 @@ export default function FormularioTriagem() {
     );
   }
 
-  if (!id) {
+  if (triagemSemId) {
     return (
       <AppLayout title="Triagem" showBack>
         <div className="p-4 text-center">
           <AlertTriangle className="mx-auto mb-4 h-12 w-12 text-warning" />
-          <h2 className="text-xl font-bold">Nenhuma triagem selecionada</h2>
+          <h2 className="text-xl font-bold">Escolha uma triagem na fila</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Abra uma triagem pela lista de triagens para preencher o laudo.
+            Esta tela abre a triagem de um volume específico. Abra pelo código de barras ou pela
+            lista de pendências.
           </p>
           <Button onClick={() => navigate("/triagem")} className="mt-4">
-            Ir para a lista
+            Ir para a fila de triagem
           </Button>
         </div>
       </AppLayout>
