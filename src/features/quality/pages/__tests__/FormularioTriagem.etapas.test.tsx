@@ -8,12 +8,18 @@ import { chaveRascunho } from "@/hooks/useDraft";
 
 vi.mock("react-router-dom", async () => {
   const real = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
-  return { ...real, useParams: () => ({ id: "triagem-1" }) };
+  return {
+    ...real,
+    useParams: () => ({ id: rotaAtual.id }),
+  };
 });
 
 // As referencias precisam ser ESTAVEIS entre renders: o efeito de carregamento da tela depende
 // de `[id, triagens]`, e um array novo a cada chamada do mock faria o efeito rodar sem parar
 // (no app a estabilidade vem do cache do TanStack Query).
+// F033: a rota pode chegar sem `:id`; o teste troca o parametro antes de renderizar.
+const rotaAtual = vi.hoisted(() => ({ id: "triagem-1" as string | undefined }));
+
 const { triagens, retornoTimer, retornoFotos } = vi.hoisted(() => {
   const triagem = {
     id: "triagem-1",
@@ -150,6 +156,7 @@ describe("FormularioTriagem — etapa na URL e rascunho", () => {
 
   beforeEach(() => {
     window.localStorage.clear();
+    rotaAtual.id = "triagem-1";
     vi.clearAllMocks();
   });
 
@@ -263,5 +270,13 @@ describe("FormularioTriagem — etapa na URL e rascunho", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Retomar" }));
     expect(screen.queryByText("Há um preenchimento não enviado")).not.toBeInTheDocument();
+  });
+
+  it("F033: rota sem id nao acusa 'nao encontrada', pede para escolher na fila", async () => {
+    rotaAtual.id = undefined;
+    renderizar("/triagem");
+    expect(await screen.findByText(/Escolha uma triagem na fila/i)).toBeInTheDocument();
+    expect(screen.queryByText("Triagem não encontrada")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /fila de triagem/i })).toBeInTheDocument();
   });
 });
