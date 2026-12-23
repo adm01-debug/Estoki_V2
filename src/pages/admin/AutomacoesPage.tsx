@@ -66,6 +66,18 @@ interface ReorderSuggestion {
   observacao: string | null;
 }
 
+interface DecisaoReposicao {
+  id: string;
+  suggestion_id: string;
+  product_id: string | null;
+  status_anterior: string | null;
+  status_novo: string;
+  quantidade_sugerida: number | null;
+  quantidade_ajustada: number | null;
+  usuario_id: string | null;
+  criado_em: string;
+}
+
 interface CronSaude {
   jobid: number;
   jobname: string;
@@ -174,6 +186,23 @@ export default function AutomacoesPage() {
     },
   });
 
+  // F268: o historico e o que faltava para auditar reposicao (quem aprovou, quando e quanto
+  // pediu). A tabela e alimentada por trigger; aqui so leitura.
+  const historicoQuery = useQuery({
+    queryKey: ["automacoes-historico-reposicao"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("historico_reposicao")
+        .select(
+          "id, suggestion_id, product_id, status_anterior, status_novo, quantidade_sugerida, quantidade_ajustada, usuario_id, criado_em"
+        )
+        .order("criado_em", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return (data ?? []) as DecisaoReposicao[];
+    },
+  });
+
   const saudeQuery = useQuery({
     queryKey: ["automacoes-saude"],
     staleTime: 60 * 1000,
@@ -209,6 +238,7 @@ export default function AutomacoesPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["automacoes-reposicao"] });
+      queryClient.invalidateQueries({ queryKey: ["automacoes-historico-reposicao"] });
       toast.success("Sugestão de reposição atualizada");
     },
     onError: (erro: Error) => toast.error(erro.message),
@@ -216,6 +246,10 @@ export default function AutomacoesPage() {
 
   const logs = logsQuery.data ?? [];
   const sugestoes = reposicaoQuery.data ?? [];
+  const historico = historicoQuery.data ?? [];
+  const nomePorSugestao = new Map(
+    sugestoes.map((s) => [s.id, s.product_name ?? s.sku ?? "Produto removido do catálogo"])
+  );
   const falhas = logs.filter(falhou);
   const pendentes = sugestoes.filter((s) => s.status === "pending");
   const ultimaExecucao = logs[0]?.created_at;
@@ -674,6 +708,67 @@ export default function AutomacoesPage() {
                       </TableRow>
                     );
                   })}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Histórico de decisões de reposição</CardTitle>
+          <CardDescription>
+            Cada aprovação, ignoração ou reabertura, com quem decidiu e quando. É o que o job diário
+            não apaga mais (F268).
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {historicoQuery.isLoading ? (
+            <p className="text-sm text-muted-foreground">Carregando histórico…</p>
+          ) : historicoQuery.isError ? (
+            <ErrorState
+              title="Não foi possível carregar o histórico"
+              description={(historicoQuery.error as Error).message}
+            />
+          ) : historico.length === 0 ? (
+            <EmptyState
+              title="Nenhuma decisão registrada ainda"
+              description="Aprovar ou ignorar uma sugestão acima cria o primeiro registro."
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Quando</TableHead>
+                    <TableHead>Produto</TableHead>
+                    <TableHead>De → para</TableHead>
+                    <TableHead>Sugerido</TableHead>
+                    <TableHead>Pedido</TableHead>
+                    <TableHead>Quem</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {historico.map((decisao) => (
+                    <TableRow key={decisao.id}>
+                      <TableCell className="text-xs whitespace-nowrap">
+                        {format(new Date(decisao.criado_em), "dd/MM/yyyy HH:mm")}
+                      </TableCell>
+                      <TableCell className="font-medium">
+                        {nomePorSugestao.get(decisao.suggestion_id) ?? "—"}
+                      </TableCell>
+                      <TableCell className="text-xs">
+                        {STATUS_REPOSICAO[decisao.status_anterior ?? ""]?.label ?? "Nova"} →{" "}
+                        {STATUS_REPOSICAO[decisao.status_novo]?.label ?? decisao.status_novo}
+                      </TableCell>
+                      <TableCell>{decisao.quantidade_sugerida ?? "—"}</TableCell>
+                      <TableCell>{decisao.quantidade_ajustada ?? "—"}</TableCell>
+                      <TableCell className="font-mono text-xs">
+                        {decisao.usuario_id ? decisao.usuario_id.slice(0, 8) : "automático"}
+                      </TableCell>
+                    </TableRow>
+                  ))}
                 </TableBody>
               </Table>
             </div>

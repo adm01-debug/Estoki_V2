@@ -2233,6 +2233,46 @@ export type Database = {
           },
         ]
       }
+      historico_reposicao: {
+        Row: {
+          criado_em: string
+          id: string
+          product_id: string | null
+          quantidade_ajustada: number | null
+          quantidade_sugerida: number | null
+          status_anterior: string | null
+          status_novo: string
+          suggestion_id: string
+          tenant_id: string
+          usuario_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          id?: string
+          product_id?: string | null
+          quantidade_ajustada?: number | null
+          quantidade_sugerida?: number | null
+          status_anterior?: string | null
+          status_novo: string
+          suggestion_id: string
+          tenant_id?: string
+          usuario_id?: string | null
+        }
+        Update: {
+          criado_em?: string
+          id?: string
+          product_id?: string | null
+          quantidade_ajustada?: number | null
+          quantidade_sugerida?: number | null
+          status_anterior?: string | null
+          status_novo?: string
+          suggestion_id?: string
+          tenant_id?: string
+          usuario_id?: string | null
+        }
+        Relationships: []
+      }
       integration_logs: {
         Row: {
           action: string
