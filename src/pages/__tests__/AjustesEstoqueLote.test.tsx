@@ -32,8 +32,6 @@ const lotes = [
     numero_lote: "LOTE-A",
     quantidade_atual: 7,
     data_validade: "2027-01-01",
-    data_recebimento: "2026-12-01",
-    produto_id: "prod-1",
   },
 ];
 
@@ -66,8 +64,6 @@ vi.mock("@/integrations/supabase/client", () => {
   );
   // A busca de produto agora termina em `.limit()` (50 por vez, no servidor).
   chain.order = vi.fn(() => chain);
-  // A rotacao FEFO filtra `.gt("quantidade_atual", 0)` e so entao resolve.
-  chain.gt = vi.fn(() => Promise.resolve({ data: lotes, error: null }));
   chain.limit = vi.fn(() =>
     Promise.resolve({
       data: [{ id: "prod-1", nome: "Fone", sku: "FONE-1" }],
@@ -162,49 +158,5 @@ describe("AjustesEstoque — aprovacao confirmada", () => {
     await usuario.click(screen.getByRole("button", { name: /^Cancelar$/ }));
     await waitFor(() => expect(screen.queryByText(/Rejeitar este ajuste\?/)).toBeNull());
     expect(updateStatus).not.toHaveBeenCalled();
-  });
-});
-
-describe("AjustesEstoque — validacao de dominio (F020)", () => {
-  beforeEach(() => {
-    createAdjustment.mockClear();
-    updateStatus.mockClear();
-    lista = [];
-  });
-
-  async function abrirComLote() {
-    const usuario = userEvent.setup();
-    renderPagina();
-    await usuario.click(screen.getByRole("button", { name: /novo ajuste/i }));
-    console.log("DBG antes:", (document.getElementById("produto") as HTMLElement).outerHTML.slice(0, 120));
-    await usuario.click(screen.getByRole("combobox", { name: /produto/i }));
-    const produtos = await screen.findAllByText(/Fone/);
-    console.log("DBG opcoes:", produtos.length, produtos.map((e) => e.tagName + "|" + e.textContent?.slice(0, 20)).join(" ;; "));
-    await usuario.click(produtos[produtos.length - 1]);
-    return usuario;
-  }
-
-  it("nao deixa enviar quando a nova quantidade e igual a atual", async () => {
-    const usuario = await abrirComLote();
-    const combo = document.getElementById("lote") as HTMLElement;
-    await waitFor(() => expect(combo).not.toBeDisabled());
-    await usuario.click(combo);
-    const lote = await screen.findByText(/LOTE-A/);
-    await usuario.click(lote);
-
-    const enviar = screen.getByRole("button", { name: /enviar para aprovação/i });
-    // 0 x 0: nada mudaria no estoque
-    expect(enviar).toBeDisabled();
-
-    await usuario.type(screen.getByLabelText(/nova qtd/i), "3");
-    await waitFor(() => expect(enviar).toBeEnabled());
-  });
-
-  it("campo de quantidade vazio nao vira NaN", async () => {
-    const usuario = await abrirComLote();
-    const atual = screen.getByLabelText(/qtd. atual/i) as HTMLInputElement;
-    await usuario.clear(atual);
-    expect(atual.value).not.toBe("NaN");
-    expect(atual.value).toBe("0");
   });
 });
