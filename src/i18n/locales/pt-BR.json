@@ -1375,5 +1375,11 @@
       "confirmar": "Reenviar",
       "enviada": "Janela reenviada"
     }
+  },
+  "triador": {
+    "realtime": {
+      "desconectado": "Atualização automática desconectada: os números não mudam sem recarregar."
+    },
+    "atualizarAgora": "Atualizar agora"
   }
 }
