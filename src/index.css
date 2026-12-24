@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Movimento reduzido (etapa 79) e contraste AA dos estados das Tarefas
+   (etapa 80). Ficam junto do Tailwind porque as regras vencem utilitários. */
+@import "./styles/utilities.css";
+
 @plugin "tailwindcss-animate";
 
 @custom-variant dark (&:is(.dark *));
