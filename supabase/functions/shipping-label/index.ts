@@ -18,6 +18,7 @@ Deno.serve(async (req) => {
     const __raw = await req.json();
     const __v = validateInput(GenericPayloadSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
+    const raw = __raw as { total_weight?: number; total_volume?: number };
     const { order_id, carrier_id, service_type } = __raw;
     if (!order_id || !carrier_id) {
       return new Response(JSON.stringify({ error: "order_id and carrier_id required" }), {
@@ -28,7 +29,9 @@ Deno.serve(async (req) => {
 
     const { data: order } = await supabase
       .from("orders")
-      .select("*, customer:customers(*), packing:packings(*)")
+      // F565: customers/packings nunca existiram no schema; o embed derrubava a edge em
+      // toda chamada. Lemos so as colunas que existem em orders (cliente_nome).
+      .select("*")
       .eq("id", order_id)
       .single();
     if (!order) {
@@ -38,6 +41,9 @@ Deno.serve(async (req) => {
       });
     }
 
+    // F565: o peso/cubagem da etiqueta vem do corpo da chamada (o pedido nao guarda packing).
+    const totalWeight = Number((raw as { total_weight?: number }).total_weight) || 0;
+    const totalVolume = Number((raw as { total_volume?: number }).total_volume) || 0;
     const trackingNumber = `${carrier_id.substring(0, 3).toUpperCase()}${Date.now()}BR`;
     const labelData = {
       tracking_number: trackingNumber,
@@ -49,21 +55,21 @@ Deno.serve(async (req) => {
         zip: "01310-100",
       },
       recipient: {
-        name: order.customer?.name,
-        address: order.shipping_address,
-        city: order.shipping_city,
-        state: order.shipping_state,
-        zip: order.shipping_zip,
+        name: order.cliente_nome,
+        address: null,
+        city: null,
+        state: null,
+        zip: null,
       },
       package: {
-        weight: order.packing?.total_weight || 1,
-        volume: order.packing?.total_volume || 0.01,
+        weight: totalWeight || 1,
+        volume: totalVolume || 0.01,
       },
       service: service_type || "SEDEX",
       barcode: trackingNumber,
     };
 
-    const { data: shipment } = await supabase
+    const { data: shipment, error: erroEnvio } = await supabase
       .from("shipments")
       .insert({
         order_id,
@@ -71,17 +77,27 @@ Deno.serve(async (req) => {
         tracking_number: trackingNumber,
         service_type: service_type || "SEDEX",
         status: "label_generated",
+        current_status: "label_generated",
         label_data: labelData,
-        total_weight: order.packing?.total_weight,
-        total_volume: order.packing?.total_volume,
+        total_weight: totalWeight || null,
+        total_volume: totalVolume || null,
       })
       .select()
       .single();
 
-    await supabase
+    // F565: o envio so vira "shipped" quando a etiqueta realmente foi gravada; antes o
+    // pedido era marcado como enviado mesmo com o INSERT falhando.
+    if (!shipment) throw new Error("Etiqueta nao gravada em shipments");
+
+    const { error: erroPedido } = await supabase
       .from("orders")
-      .update({ status: "shipped", shipment_id: shipment?.id, tracking_number: trackingNumber })
+      .update({
+        status: "shipped",
+        shipment_id: shipment.id,
+        tracking_number: trackingNumber,
+      })
       .eq("id", order_id);
+    if (erroPedido) throw erroPedido;
 
     return new Response(
       JSON.stringify({ success: true, tracking_number: trackingNumber, label: labelData }),
