@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada por workflow, nunca abra PR dela) a cada push em `main` e a cada 10 minutos; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bd8f9fe692f099d6438fe42c4d8d15e0c47c8d42` (2026-11-26T09:17:52-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada por workflow, nunca abra PR dela) a cada push em `main` e a cada 10 minutos; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6906c18c061686e4062e37983d66924d20bf01ca` (2026-12-24T19:42:42-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,18 +14,18 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada por workflow, 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1580), SQL (208), JavaScript (82), Markdown (55), JSON (25), YAML (19), Shell (11), Python (5)
+- linguagens: TypeScript (1741), SQL (417), Markdown (323), JavaScript (74), JSON (66), YAML (22), Shell (11), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
 - bundler: Vite
 - roteador: react-router
 - banco: Supabase
-- testes: vitest, playwright, cypress
+- testes: vitest, playwright
 - ui: tailwind, radix/shadcn
 - estado: react-query, zustand, jotai
 - gerenciador_pacotes: bun
-- node: n/d
+- node: 22
 - python: n/d
 - deploy: vercel, docker
 - monorepo: n/d
@@ -34,122 +34,130 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2009 |
-| arquivos_codigo | 1663 |
-| linhas_codigo | 172650 |
-| rotas | 90 |
+| arquivos_total | 2689 |
+| arquivos_codigo | 1817 |
+| linhas_codigo | 224334 |
+| rotas | 103 |
 | rotas_http_backend | 11 |
 | vistas_por_id | 0 |
-| itens_menu | 71 |
-| modulos | 117 |
-| componentes | 620 |
-| hooks | 305 |
-| edge_functions | 249 |
-| tabelas | 108 |
-| migrations | 199 |
-| cron_jobs | 5 |
-| testes | 139 |
-| workflows | 18 |
-| scripts | 84 |
-| docs_md | 55 |
+| itens_menu | 91 |
+| modulos | 120 |
+| componentes | 560 |
+| hooks | 326 |
+| edge_functions | 174 |
+| tabelas | 124 |
+| migrations | 400 |
+| cron_jobs | 14 |
+| testes | 344 |
+| workflows | 21 |
+| scripts | 70 |
+| docs_md | 323 |
 
 ## Onde ficam as coisas
-- telas: src/pages (72), src/features (14), src/components (2)
-- componentes: src/components (463), src/pages (72), src/features (68)
-- hooks: src/hooks (266), src/features (17), src/components (7)
-- servicos_logica: src/lib (110), src/services (26), src/utils (15)
-- testes: co-localizado (__tests__) (67), co-localizado (*.test) (43), outro (17)
+- telas: src/pages (79), src/features (16), src/components (2)
+- componentes: src/components (378), src/pages (91), src/features (79)
+- hooks: src/hooks (285), src/features (20), src/contexts (7)
+- servicos_logica: src/lib (84), src/services (22), src/utils (12)
+- testes: co-localizado (__tests__) (252), co-localizado (*.test) (57), outro (16)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
-- scripts: scripts/db-audit (12), scripts/ci (7), scripts/diag (6)
+- scripts: scripts/db-audit (12), scripts/ci (9), scripts/diag (7)
 - docs: docs (11), (raiz) (7)
-- nomenclatura: {"componentes":"PascalCase (87%)","hooks":"use + PascalCase","servicos":"camelCase (95%)","edge_functions":"kebab-case (97%)","tabelas":"snake_case (79%)"}
+- nomenclatura: {"componentes":"PascalCase (92%)","hooks":"use + PascalCase","servicos":"camelCase (95%)","edge_functions":"kebab-case (96%)","tabelas":"snake_case (79%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
 
 ## Módulos (menu → domínio)
 | módulo | itens de menu | telas/rotas | arquivos | hooks locais | edges | tabelas |
 |---|---|---|---|---|---|---|
-| components | 0 | 0 | 11 | 54 | 1 | 25 |
+| components | 0 | 0 | 9 | 138 | 5 | 76 |
 | components/a11y | 0 | 0 | 6 | 0 | 0 | 0 |
-| components/auth | 0 | 0 | 5 | 1 | 0 | 2 |
+| components/admin | 0 | 0 | 7 | 6 | 0 | 0 |
+| components/auth | 0 | 0 | 7 | 1 | 0 | 2 |
 | components/charts | 0 | 0 | 23 | 0 | 0 | 0 |
-| components/common | 0 | 1 | 29 | 18 | 0 | 9 |
+| components/common | 0 | 1 | 37 | 34 | 0 | 12 |
 | components/conferencia | 0 | 0 | 6 | 2 | 0 | 1 |
-| components/dashboard | 0 | 0 | 12 | 2 | 0 | 9 |
-| components/data | 0 | 0 | 19 | 0 | 0 | 0 |
-| components/display | 0 | 0 | 14 | 0 | 0 | 0 |
+| components/dashboard | 0 | 0 | 11 | 2 | 0 | 7 |
+| components/data | 0 | 0 | 18 | 0 | 0 | 0 |
+| components/display | 0 | 0 | 13 | 0 | 0 | 0 |
 | components/divergencias | 0 | 0 | 5 | 0 | 0 | 0 |
-| components/dnd | 0 | 0 | 5 | 0 | 0 | 0 |
 | components/etiquetas | 0 | 0 | 5 | 1 | 0 | 0 |
-| components/feedback | 0 | 0 | 11 | 0 | 0 | 0 |
-| components/forms | 0 | 0 | 46 | 0 | 0 | 0 |
+| components/feedback | 0 | 0 | 9 | 0 | 0 | 0 |
+| components/forms | 0 | 0 | 6 | 0 | 0 | 0 |
 | components/fornecedores | 0 | 0 | 5 | 1 | 0 | 3 |
-| components/gamificacao | 0 | 0 | 15 | 7 | 1 | 11 |
+| components/gamificacao | 0 | 0 | 11 | 7 | 0 | 11 |
 | components/ImportExport | 0 | 0 | 6 | 0 | 0 | 1 |
-| components/inventario | 0 | 0 | 5 | 3 | 0 | 4 |
-| components/kanban | 0 | 0 | 7 | 1 | 0 | 1 |
-| components/layout | 1 | 1 | 31 | 51 | 1 | 24 |
-| components/maps | 0 | 0 | 5 | 0 | 0 | 0 |
+| components/inventario | 0 | 0 | 6 | 4 | 0 | 7 |
+| components/kanban | 0 | 0 | 7 | 6 | 0 | 3 |
+| components/layout | 1 | 1 | 30 | 138 | 5 | 76 |
 | components/navigation | 0 | 0 | 6 | 0 | 0 | 0 |
 | components/ocupacao | 0 | 0 | 5 | 0 | 0 | 1 |
 | components/print | 0 | 0 | 6 | 0 | 0 | 0 |
 | components/produtividade | 0 | 0 | 5 | 0 | 0 | 0 |
-| components/produtos | 0 | 0 | 8 | 6 | 0 | 6 |
-| components/security | 0 | 0 | 10 | 7 | 4 | 9 |
-| components/trocas | 0 | 0 | 8 | 2 | 0 | 1 |
-| components/ui | 0 | 0 | 81 | 17 | 0 | 0 |
-| components/wms | 0 | 0 | 18 | 0 | 0 | 0 |
-| config | 0 | 0 | 9 | 2 | 0 | 0 |
-| constants | 0 | 0 | 5 | 0 | 0 | 0 |
-| contexts | 0 | 0 | 7 | 7 | 0 | 5 |
-| features/analytics | 4 | 4 | 16 | 51 | 1 | 24 |
-| features/dashboard | 0 | 1 | 10 | 10 | 0 | 11 |
-| features/inventory | 1 | 1 | 30 | 52 | 1 | 26 |
+| components/produtos | 0 | 0 | 7 | 11 | 0 | 8 |
+| components/rastreabilidade | 0 | 0 | 6 | 2 | 0 | 3 |
+| components/security | 0 | 0 | 11 | 13 | 0 | 12 |
+| components/tarefas | 0 | 0 | 6 | 0 | 0 | 0 |
+| components/trocas | 0 | 0 | 8 | 2 | 0 | 2 |
+| components/ui | 0 | 0 | 47 | 10 | 0 | 0 |
+| components/wms | 0 | 0 | 12 | 0 | 0 | 0 |
+| config | 0 | 0 | 7 | 3 | 0 | 1 |
+| contexts | 0 | 0 | 7 | 13 | 0 | 8 |
+| features/analytics | 4 | 4 | 17 | 138 | 5 | 76 |
+| features/dashboard | 0 | 1 | 10 | 17 | 0 | 12 |
+| features/inventory | 4 | 4 | 41 | 138 | 5 | 76 |
 | features/multiWarehouse | 1 | 1 | 2 | 1 | 0 | 0 |
-| features/picking | 1 | 1 | 4 | 50 | 1 | 24 |
-| features/quality | 1 | 4 | 25 | 60 | 2 | 31 |
-| features/receiving | 3 | 3 | 11 | 53 | 1 | 24 |
-| features/shipping | 1 | 1 | 6 | 50 | 1 | 24 |
-| hoc | 0 | 0 | 5 | 2 | 0 | 2 |
-| hooks | 0 | 0 | 265 | 233 | 7 | 47 |
-| lib | 0 | 0 | 69 | 51 | 1 | 25 |
-| lib/schemas | 0 | 0 | 33 | 0 | 0 | 0 |
+| features/picking | 1 | 2 | 8 | 138 | 5 | 76 |
+| features/quality | 2 | 3 | 30 | 138 | 5 | 76 |
+| features/receiving | 3 | 3 | 11 | 139 | 5 | 76 |
+| features/shipping | 0 | 0 | 9 | 7 | 0 | 6 |
+| hooks | 0 | 0 | 284 | 280 | 5 | 76 |
+| lib | 0 | 0 | 68 | 138 | 5 | 76 |
 | lib/transitions | 0 | 0 | 5 | 0 | 0 | 0 |
-| pages | 40 | 42 | 43 | 73 | 8 | 53 |
-| pages/admin | 6 | 11 | 11 | 51 | 1 | 31 |
+| pages | 40 | 42 | 44 | 138 | 5 | 76 |
+| pages/admin | 19 | 19 | 26 | 138 | 5 | 76 |
 | pages/auth | 0 | 4 | 4 | 2 | 0 | 2 |
 | pages/categories | 1 | 1 | 1 | 0 | 0 | 1 |
 | pages/customers | 1 | 2 | 2 | 0 | 0 | 2 |
-| pages/help | 1 | 1 | 1 | 50 | 1 | 24 |
-| pages/inventory | 1 | 2 | 2 | 51 | 1 | 25 |
-| pages/notifications | 1 | 1 | 1 | 51 | 1 | 24 |
-| pages/orders | 1 | 2 | 2 | 50 | 1 | 27 |
-| pages/profile | 2 | 1 | 1 | 50 | 1 | 24 |
-| pages/putaway | 1 | 1 | 1 | 51 | 1 | 24 |
-| pages/quality | 1 | 1 | 1 | 51 | 1 | 25 |
+| pages/help | 1 | 1 | 1 | 138 | 5 | 76 |
+| pages/inventory | 3 | 1 | 1 | 138 | 5 | 76 |
+| pages/notifications | 1 | 1 | 1 | 138 | 5 | 76 |
+| pages/orders | 1 | 2 | 7 | 139 | 5 | 76 |
+| pages/profile | 1 | 1 | 1 | 138 | 5 | 76 |
+| pages/putaway | 1 | 1 | 1 | 138 | 5 | 76 |
+| pages/quality | 1 | 1 | 1 | 138 | 5 | 76 |
 | pages/serials | 1 | 1 | 1 | 0 | 0 | 1 |
 | pages/warehouses | 1 | 2 | 2 | 0 | 0 | 5 |
-| routes | 0 | 0 | 5 | 82 | 8 | 63 |
-| services | 0 | 0 | 26 | 0 | 0 | 22 |
-| types | 0 | 0 | 26 | 0 | 0 | 0 |
-| utils | 0 | 0 | 15 | 0 | 0 | 6 |
+| plugins | 0 | 0 | 13 | 9 | 0 | 4 |
+| routes | 0 | 0 | 5 | 140 | 5 | 76 |
+| services | 0 | 0 | 22 | 0 | 0 | 25 |
+| types | 0 | 0 | 26 | 2 | 0 | 2 |
+| utils | 0 | 0 | 12 | 0 | 0 | 4 |
 
 ## Rotas (url → arquivo)
 - `/` [tela] → src/components/layout/AppLayout.tsx
 - `/` [tela] → src/features/dashboard/pages/DashboardPage.tsx
 - `/*` [tela] → src/pages/NotFound.tsx
 - `/2fa` [tela] → src/pages/TwoFactorAuth.tsx (protegida)
+- `/admin` [redirect] → **ARQUIVO NÃO RESOLVIDO**
+- `/admin/acesso-ip` [tela] → src/pages/admin/AcessoIpPage.tsx (protegida)
 - `/admin/api` [tela] → src/pages/admin/ApiPortalPage.tsx (protegida)
 - `/admin/auditoria` [tela] → src/pages/admin/AuditLogPage.tsx (protegida)
 - `/admin/auditoria-critica` [tela] → src/pages/admin/AuditoriaCriticaPage.tsx (protegida)
+- `/admin/automacoes` [tela] → src/pages/admin/AutomacoesPage.tsx (protegida)
+- `/admin/backups` [tela] → src/pages/admin/BackupsPage.tsx (protegida)
 - `/admin/circuit-breakers` [tela] → src/pages/admin/CircuitBreakersPage.tsx (protegida)
+- `/admin/cobrancas` [tela] → src/pages/admin/CobrancasPage.tsx (protegida)
 - `/admin/configuracoes` [tela] → src/pages/admin/SettingsPage.tsx (protegida)
+- `/admin/eventos` [tela] → src/pages/admin/MalhaEventosPage.tsx (protegida)
+- `/admin/funcionalidades` [tela] → src/pages/admin/FeatureFlagsPage.tsx (protegida)
 - `/admin/integracoes` [tela] → src/pages/admin/IntegrationsPage.tsx (protegida)
+- `/admin/observabilidade` [tela] → src/pages/admin/ObservabilidadePage.tsx (protegida)
 - `/admin/roles` [tela] → src/pages/admin/RolesPage.tsx (protegida)
 - `/admin/saude-backend` [tela] → src/pages/admin/BackendHealthPage.tsx (protegida)
 - `/admin/simulacao` [tela] → src/pages/admin/SimulationPage.tsx (protegida)
 - `/admin/telemetria` [tela] → src/pages/admin/AdminTelemetriaPage.tsx (protegida)
 - `/admin/usuarios` [tela] → src/pages/admin/UsersPage.tsx (protegida)
+- `/admin/webhook-events` [tela] → src/pages/admin/WebhookEventsPage.tsx (protegida)
 - `/ajuda` [tela] → src/pages/help/HelpPage.tsx
 - `/ajustes` [tela] → src/pages/AjustesEstoque.tsx
 - `/alertas` [tela] → src/pages/AlertasInteligentes.tsx (protegida)
@@ -167,7 +175,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `/categorias` [tela] → src/pages/categories/CategoriesPage.tsx
 - `/clientes` [tela] → src/pages/customers/CustomersPage.tsx
 - `/clientes/:id` [tela] → src/pages/customers/CustomerDetailPage.tsx
-- `/configuracoes` [tela] → src/pages/Configuracoes.tsx
+- `/configuracoes` [tela] → src/pages/Configuracoes.tsx (protegida)
 - `/curva-abc` [tela] → src/features/analytics/pages/ABCAnalysisPage.tsx (protegida)
 - `/dashboard` [tela] → src/pages/Dashboard.tsx
 - `/dashboard-gerencial` [tela] → src/features/multiWarehouse/pages/MultiWarehouseDashboardPage.tsx
@@ -175,32 +183,35 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `/divergencias` [tela] → src/pages/RelatorioDivergencias.tsx (protegida)
 - `/enderecamento` [tela] → src/pages/EndereçamentoAutomatico.tsx
 - `/estoque` [tela] → src/features/inventory/pages/EstoquePage.tsx
+- `/estoque/seguranca` [tela] → src/features/inventory/pages/EstoqueSegurancaPage.tsx (protegida)
 - `/etiquetas` [tela] → src/pages/Etiquetas.tsx
-- `/expedicao` [tela] → src/features/shipping/pages/ShippingPage.tsx
-- `/formulario-triagem` [tela] → src/features/quality/pages/FormularioTriagem.tsx
+- `/formulario-triagem` [redirect] → **ARQUIVO NÃO RESOLVIDO**
 - `/fornecedores` [tela] → src/pages/RelatorioFornecedores.tsx (protegida)
 - `/fornecedores-avancado` [tela] → src/pages/FornecedoresAvancado.tsx (protegida)
 - `/gamificacao` [tela] → src/pages/Gamificacao.tsx
 - `/governanca` [tela] → src/pages/Governanca.tsx (protegida)
 - `/hub` [tela] → src/pages/Hub.tsx
 - `/import-export` [tela] → src/pages/ImportExport.tsx
-- `/inventario` [tela] → src/pages/InventarioCiclico.tsx (protegida)
+- `/inspecoes-qualidade` [redirect] → **ARQUIVO NÃO RESOLVIDO**
+- `/inventario` [tela] → src/features/inventory/pages/InventarioCiclico.tsx (protegida)
 - `/inventario/:id` [tela] → src/pages/InventarioCicloDetalhe.tsx (protegida)
-- `/inventory` [tela] → src/pages/inventory/InventoryPage.tsx
-- `/inventory/movements` [tela] → src/pages/inventory/StockMovementsPage.tsx
+- `/inventory` [tela] → src/features/inventory/pages/InventoryPage.tsx (protegida)
+- `/inventory/movements` [tela] → src/pages/inventory/StockMovementsPage.tsx (protegida)
 - `/kanban` [tela] → src/pages/KanbanPipeline.tsx
 - `/kpis-operacionais` [tela] → src/features/analytics/pages/KPIsPage.tsx (protegida)
 - `/lotes` [tela] → src/pages/Lotes.tsx
 - `/modo-offline` [tela] → src/pages/ModoOffline.tsx
 - `/monitor` [tela] → src/pages/DashboardOperacional.tsx
-- `/movimentacao` [tela] → src/pages/Movimentacao.tsx
+- `/movimentacao` [redirect] → **ARQUIVO NÃO RESOLVIDO**
 - `/notificacoes` [tela] → src/pages/notifications/NotificationsPage.tsx
 - `/ocupacao` [tela] → src/pages/OcupacaoVisual.tsx
 - `/ondas` [tela] → src/pages/Ondas.tsx (protegida)
 - `/pedidos` [tela] → src/pages/orders/OrdersPage.tsx
+- `/pedidos-compra` [tela] → src/pages/PedidosCompra.tsx (protegida)
 - `/pedidos/:id` [tela] → src/pages/orders/OrderDetailPage.tsx
 - `/perfil` [tela] → src/pages/profile/ProfilePage.tsx
 - `/picking` [tela] → src/features/picking/pages/PickingPage.tsx
+- `/picking/:taskId` [tela] → src/features/picking/pages/PickingPage.tsx
 - `/posicoes` [tela] → src/pages/Posicoes.tsx (protegida)
 - `/previsao-demanda` [tela] → src/features/analytics/pages/DemandForecastPage.tsx (protegida)
 - `/produtividade` [tela] → src/pages/Produtividade.tsx (protegida)
@@ -209,14 +220,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `/qualidade` [tela] → src/pages/quality/QualityPage.tsx
 - `/rastreabilidade` [tela] → src/pages/Rastreabilidade.tsx (protegida)
 - `/recebimento` [tela] → src/features/receiving/pages/RecebimentoPage.tsx
-- `/recebimento/:id` [tela] → src/features/receiving/pages/ConferenciaRecebimento.tsx
-- `/recebimento/conferencia/:id` [tela] → src/features/receiving/pages/ConferenciaRecebimento.tsx
+- `/recebimento/:id` [tela] → src/features/receiving/pages/ConferenciaRecebimento.tsx (protegida)
+- `/recebimento/conferencia/:id` [tela] → src/features/receiving/pages/ConferenciaRecebimento.tsx (protegida)
 - `/relatorios` [tela] → src/pages/Relatorios.tsx (protegida)
 - `/relatorios-agendados` [tela] → src/pages/RelatoriosAgendados.tsx (protegida)
 - `/romaneios` [tela] → src/pages/Romaneios.tsx
 - `/scanner` [tela] → src/pages/Scanner.tsx
 - `/seguranca` [tela] → src/pages/Seguranca.tsx (protegida)
 - `/seriais` [tela] → src/pages/serials/SerialsPage.tsx
+- `/setor-conserto` [tela] → src/pages/SetorConserto.tsx
 - `/tarefas` [tela] → src/pages/GestaoTarefas.tsx
 - `/transportadoras` [tela] → src/pages/IntegracaoTransportadoras.tsx
 - `/triador` [tela] → src/features/quality/pages/DashboardTriador.tsx
@@ -243,189 +255,132 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - (nenhum)
 
 ## Edge functions
-- `abc-analysis` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `adjust-inventory` — tabelas: ajustes_inventario, estoque_posicao; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `abc-analysis` — tabelas: lotes; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `adjust-inventory` — tabelas: ajustes_estoque, estoque_posicao, lotes; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `admin-convidar-usuario` — tabelas: convites_usuario, profiles, tenant_members, user_roles; chamada por 1 arquivo(s) do front
 - `agv-dispatch` — tabelas: agv_devices, agv_missions; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `ai-assistant` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `ai-classification` — tabelas: ai_logs; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `ai-classification` — tabelas: audit_log; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `ai-classify` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `ai-completion` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `ai-embedding` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `ai-sentiment` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `ai-summarize` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `ai-translate` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `alert-expiration` (verify_jwt=false) — tabelas: alertas_historico, lotes, produtos; chamada por 0 arquivo(s) do front, por SQL/cron
-- `alert-monitor` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `alert-pending-orders` — tabelas: alerts, orders; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `alert-expiration` (verify_jwt=false) — tabelas: alertas_historico, integration_logs, lotes, produtos; chamada por 0 arquivo(s) do front, por SQL/cron
+- `alert-monitor` — tabelas: alertas_historico, integration_logs; chamada por 0 arquivo(s) do front, por SQL/cron
+- `alert-pending-orders` — tabelas: alertas_historico, orders; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `alert-productivity` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `alert-quality` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `alert-sla-breach` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `alert-stock-low` — tabelas: alerts, products; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `alerta-divergencia-fornecedor` — tabelas: alertas_historico, lotes, notificacoes; chamada por 1 arquivo(s) do front
+- `alert-stock-low` — tabelas: estoque_posicao, produtos, stock_alerts; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `alerta-divergencia-fornecedor` — tabelas: alertas_historico, lotes, notificacoes, suppliers; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `analytics` — tabelas: analytics_events; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `audit-log` — tabelas: audit_log; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `auth-2fa-setup` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `auth-2fa-verify` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `auth-change-password` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `auth-login` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `auth-logout` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `auth-refresh-token` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `auth-register` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `auth-reset-password` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `auth-session-list` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `auth-session-revoke` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `auth-social-login` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `auth-verify-email` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `audit-log` — tabelas: audit_log, profiles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `auth-login` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
+- `auth-session-list` — tabelas: -; chamada por 1 arquivo(s) do front
+- `auth-session-revoke` — tabelas: -; chamada por 1 arquivo(s) do front
 - `backend-health` — tabelas: alertas_historico, audit_log, query_telemetry, user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `backup-database` — tabelas: backups; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `batch-import` — tabelas: categories, import_logs, locations, products, receiving_documents, receiving_items, suppliers, units_of_measure; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `batch-processor` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `boleto-generate` — tabelas: boletos; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `boleto-generate` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `broadcast-event` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `bulk-delete` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `bulk-insert` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `bulk-update` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `bulk-upsert` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `cache` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `cache-invalidate` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `calculate-kpis` — tabelas: eventos_triagem, metricas_operacionais, posicoes_estoque; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `calculate-kpis` (verify_jwt=false) — tabelas: eventos_triagem, metricas_operacionais, posicoes_estoque; chamada por 0 arquivo(s) do front, por SQL/cron
 - `calculate-shipping` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `cancel-order` — tabelas: products, sales_orders; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `cancel-order` — tabelas: orders; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `carrier-book` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `carrier-cancel` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `carrier-label` — tabelas: shipping_labels; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `carrier-label` — tabelas: shipments; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `carrier-quote` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `carrier-quote-correios` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `carrier-quote-jadlog` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `carrier-rates-cache` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `carrier-track` (verify_jwt=false) — tabelas: shipments; chamada por 0 arquivo(s) do front
-- `carrier-webhooks` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `check-expiration` — tabelas: lots; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `check-permission` — tabelas: user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `check-reorder` — tabelas: products; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `cleanup-old-data` — tabelas: alertas_historico, notificacoes; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `cleanup-sessions` — tabelas: cache_entries, cron_logs, temp_files, temp_tokens, user_sessions; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `carrier-webhooks` (verify_jwt=false) — tabelas: shipments; chamada por 0 arquivo(s) do front
+- `check-reorder` — tabelas: estoque_posicao, produtos, regras_ponto_pedido; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `cleanup-old-data` — tabelas: alertas_historico, integration_logs, notificacoes; chamada por 0 arquivo(s) do front, por SQL/cron
+- `cleanup-sessions` — tabelas: notificacoes, rastreamento_historico; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `complete-job` — tabelas: job_queue; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `create-customer` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `create-lot` — tabelas: lots; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `create-lot` — tabelas: lotes, produtos; chamada por 1 arquivo(s) do front
 - `create-payment-intent` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `create-purchase-order` — tabelas: purchase_orders; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `create-sales-order` — tabelas: sales_orders; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `create-sales-order` — tabelas: order_items, orders, produtos; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `create-shipment` — tabelas: orders, shipments; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `create-subscription` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `cron-daily` — tabelas: cron_logs, sessions; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `cron-weekly` — tabelas: activity_logs, cron_logs, products, profiles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `cte-import` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `cycle-count` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `danfe-generate` — tabelas: nfe_documents; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `cron-daily` — tabelas: audit_log, produtos; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `cron-weekly` — tabelas: audit_log, estoque_posicao, lotes, produtos; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `cycle-count` — tabelas: estoque_posicao, inventario_ciclos, inventario_config, inventario_contagens, produtos; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `dashboard-stats` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `data-migration` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `db-alert-monitor` — tabelas: user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `delete-file` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `db-alert-monitor` — tabelas: user_roles, webhook_events; chamada por 0 arquivo(s) do front, por SQL/cron
 - `demand-forecast` — tabelas: rastreamento_historico; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `download-file` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `edi-process` — tabelas: edi_documents; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `expiration-check` — tabelas: -; chamada por 0 arquivo(s) do front
+- `edi-process` — tabelas: audit_log; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `eventos-despachante` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front, por SQL/cron
+- `eventos-inbox` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front, por SQL/cron
+- `eventos-painel` — tabelas: evento_destinos, evento_fila_saude, evento_inbox, evento_inbox_erros, evento_publicacao_falha, outbox, outbox_entregas; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `export-data` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `export-pdf` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `export-products` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `external-db-bridge` — tabelas: query_telemetry; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `generate-barcode` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `generate-csv` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `generate-excel` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `generate-pdf-report` — tabelas: eventos_triagem, posicoes_estoque, recebimentos; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `generate-pick-list` — tabelas: location_stock, pick_orders; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `generate-putaway-list` — tabelas: locations, putaway_orders; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `generate-report` — tabelas: eventos_triagem, posicoes_estoque; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `generate-sku` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `gerar-desafios-diarios` — tabelas: desafios_diarios; chamada por 1 arquivo(s) do front
-- `get-permissions` — tabelas: user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `function-slots` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `generate-pdf-report` — tabelas: estoque_posicao, eventos_triagem, receivings; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `generate-pick-list` — tabelas: estoque_posicao, orders, tarefas; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `gerar-desafios-diarios` — tabelas: desafios_diarios, tenants; chamada por 0 arquivo(s) do front, por SQL/cron
+- `get-permissions` — tabelas: role_permissions, user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `grant-xp` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `health` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `health-check` — tabelas: profiles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `import-csv` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `import-data` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `import-products` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `integration-accounting` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `integration-amazon` — tabelas: integration_logs; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `integration-amazon` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `integration-correios` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `integration-ecommerce` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `integration-erp` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `integration-ifood` — tabelas: integration_logs; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `integration-marketplace` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `integration-mercado-livre` — tabelas: integration_logs, products; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `integration-rappi` — tabelas: integration_logs; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `integration-sap` — tabelas: integration_logs; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `integration-totvs` — tabelas: integration_logs, products; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `inventory-batch-adjust` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `inventory-count` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `inventory-reconcile` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `inventory-release` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `inventory-reserve` — tabelas: inventory_reservations; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `inventory-snapshot` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `inventory-sync` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `integration-credenciais` — tabelas: integration_configuracoes, integration_credenciais; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `integration-ifood` — tabelas: webhook_events; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `integration-mercado-livre` — tabelas: estoque_posicao, produtos; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `integration-rappi` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `integration-sap` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `integration-totvs` — tabelas: estoque_posicao, produtos; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `inventory-reserve` — tabelas: estoque_posicao, orders, tarefas; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `inventory-transfer` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `inventory-valuation` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `invoice-generate` — tabelas: invoices; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `kpi-calculator` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `label-print` — tabelas: locations, products, shipments; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `location-utilization` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `invoice-generate` — tabelas: pagamentos; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `label-print` — tabelas: locations, produtos, shipments; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `lot-tracking` — tabelas: inventory_lots, lot_movements; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `merge-pdfs` — tabelas: merged_documents; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `metrics` — tabelas: alertas_historico, audit_log, query_telemetry, user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `merge-pdfs` — tabelas: backups; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `mestres-sync` (verify_jwt=false) — tabelas: cadastros_contatos, cadastros_parceiros, colaboradores_espelho, mestres_sync_estado; chamada por 0 arquivo(s) do front, por SQL/cron
+- `metrics` — tabelas: alertas_historico, audit_log, query_telemetry, user_roles, webhook_events; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `nfe-cancel` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `nfe-correct` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `nfe-distribution` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `nfe-import` (verify_jwt=false) — tabelas: nfe_documents, nfe_items; chamada por 0 arquivo(s) do front
-- `nfe-manifest` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `nfe-process` — tabelas: nfe; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `nfe-import` (verify_jwt=false) — tabelas: nfe_documents, nfe_items, produtos; chamada por 0 arquivo(s) do front
+- `nfe-process` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `nfe-validate` — tabelas: nfe_documents; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `notification-email` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `notification-push` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `notification-sms` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `notification-whatsapp` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `notifications` — tabelas: notifications, profiles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `notifications` — tabelas: notificacoes, profiles, user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `notify-slack` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `notify-user` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `packing-cancel` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `packing-confirm` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `packing-repack` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `packing-split` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `packing-start` — tabelas: audit_log, orders, packings; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `notify-user` — tabelas: notificacoes; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `packing-start` — tabelas: audit_log, order_items, orders; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `parse-excel` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `parse-pdf` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `payment-create` — tabelas: payments; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `picking-assign` — tabelas: pick_lists, users; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `picking-batch` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `payment-create` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `picking-assign` — tabelas: audit_log, tarefas; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `picking-cancel` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `picking-confirm` — tabelas: orders, pick_list_items, pick_lists, stock_movements; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `picking-optimize` — tabelas: order_items, picking_routes; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `picking-confirm` — tabelas: eventos_picking, order_items, orders, rastreamento_historico, tarefas; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `picking-optimize` — tabelas: estoque_posicao, order_items, produtos; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `picking-skip` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `picking-split` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `pix-generate` — tabelas: pix_payments; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `pix-generate` — tabelas: pagamentos; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `previsao-demanda` (verify_jwt=false) — tabelas: produtos, rastreamento_historico; chamada por 0 arquivo(s) do front
-- `print-label` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `print-label` — tabelas: posicoes_estoque, produtos; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `process-queue` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `process-sales-order` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `produtos-sync` (verify_jwt=false) — tabelas: produtos, produtos_sync_estado; chamada por 0 arquivo(s) do front, por SQL/cron
 - `push-notification` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `quality-inspection` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `queue-add` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `queue-job` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `queue-process` — tabelas: job_queue; chamada por 0 arquivo(s) do front
+- `queue-add` — tabelas: job_queue; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `queue-job` — tabelas: job_queue; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `queue-process` — tabelas: integration_logs, job_queue, relatorios_agendados; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `queue-retry` — tabelas: job_queue; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `rate-limit` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `rate-limiter` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `receive-purchase-order` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `receiving-cancel` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `receiving-confirm` — tabelas: audit_log, receiving_items, receivings; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `receiving-create` — tabelas: audit_log, receiving_items, receivings; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `receiving-inspect` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `receiving-putaway` — tabelas: audit_log, location_stock, locations, receiving_items, receivings, stock_movements; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `receiving-reject` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `register-serial` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `release-stock` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `reorder-check` (verify_jwt=false) — tabelas: products, reorder_suggestions, suppliers; chamada por 0 arquivo(s) do front, por SQL/cron
-- `reorder-suggestions` — tabelas: products; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `receiving-putaway` — tabelas: audit_log, estoque_posicao, posicoes_estoque, rastreamento_historico, receiving_items, receivings; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `relatorios-agendados-enviar` — tabelas: relatorios_agendados; chamada por 0 arquivo(s) do front, por SQL/cron
+- `reorder-check` (verify_jwt=false) — tabelas: estoque_posicao, integration_logs, produtos, regras_ponto_pedido, reorder_suggestions, suppliers; chamada por 0 arquivo(s) do front, por SQL/cron
+- `reorder-suggestions` — tabelas: estoque_posicao, produtos; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `report-custom` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `report-daily` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `report-export-excel` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
@@ -438,119 +393,111 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `report-shipping` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `report-supplier-performance` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `report-turnover` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `report-valuation` — tabelas: products; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `report-valuation` — tabelas: estoque_posicao, produtos; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `report-weekly` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `reports` — tabelas: locations, lot_tracking, products, receiving_documents, shipments, stock_balances, stock_movements; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `reserve-stock` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `reports` — tabelas: estoque_posicao, fornecedor_scores, inventario_contagens, lotes, posicoes_estoque, produtos, receivings, shipments, stock_movements, tarefas; chamada por 0 arquivo(s) do front
 - `return-order` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `safety-stock` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
-- `scan-barcode` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `scanner-ocr` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
-- `schedule-task` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `scheduler-cleanup` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `scheduler-daily-tasks` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `scheduler-reports` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `scheduler-sync` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `search-locations` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `search-orders` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `search-products` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `safety-stock` (verify_jwt=false) — tabelas: estoque_posicao, produtos, regras_ponto_pedido; chamada por 0 arquivo(s) do front
+- `scanner-ocr` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
 - `send-email` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `send-email-alert` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
+- `send-email-alert` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
 - `send-push` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `send-sms` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `send-whatsapp` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `shipping-cancel` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `shipping-label` — tabelas: orders, shipments; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `shipping-manifest` — tabelas: shipments, shipping_manifests; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `shipping-pod` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `shipping-rate` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `shipping-track-webhook` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `shipping-manifest` — tabelas: shipments; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `shipping-track-webhook` (verify_jwt=false) — tabelas: shipments; chamada por 0 arquivo(s) do front
 - `simulation-test` — tabelas: alertas_historico; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `stock-alert` (verify_jwt=false) — tabelas: alertas_historico, produtos; chamada por 0 arquivo(s) do front, por SQL/cron
-- `stock-movement` — tabelas: notifications, products, stock_balances, stock_movements, stock_reservations; chamada por 0 arquivo(s) do front
-- `stripe-webhook` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `sync-external-api` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `sync-inventory` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `stock-alert` (verify_jwt=false) — tabelas: alertas_config, alertas_historico, integration_logs, produtos; chamada por 0 arquivo(s) do front, por SQL/cron
+- `stock-movement` — tabelas: estoque_posicao, produtos, rastreamento_historico, stock_alerts; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `stripe-webhook` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
 - `tests` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `track-shipment` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `transfer-stock` — tabelas: location_stock, stock_transfers; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `upload-file` — tabelas: files; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `upload-image` — tabelas: images; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `transfer-stock` — tabelas: estoque_posicao; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `upload-file` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `upload-image` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `upload-multiple` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `validate-data` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `validate-ean` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `warehouse-metrics` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `wave-cancel` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `wave-merge` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `wave-optimize` — tabelas: ondas_separacao, order_items; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `wave-planning` — tabelas: orders, picking_waves; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `wave-release` — tabelas: order_items, orders, pick_list_items, pick_lists, picking_waves; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `wave-split` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `webauthn-auth-options` (verify_jwt=false) — tabelas: passkey_credentials, profiles, webauthn_challenges; chamada por 1 arquivo(s) do front
-- `webauthn-auth-verify` (verify_jwt=false) — tabelas: passkey_credentials, webauthn_challenges; chamada por 1 arquivo(s) do front
-- `webauthn-register-options` (verify_jwt=false) — tabelas: passkey_credentials, webauthn_challenges; chamada por 1 arquivo(s) do front
-- `webauthn-register-verify` (verify_jwt=false) — tabelas: passkey_credentials, webauthn_challenges; chamada por 1 arquivo(s) do front
-- `webhook-handler` — tabelas: alertas_historico; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `webhook-receiver` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `wave-merge` — tabelas: ondas_separacao, tarefas; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `wave-optimize` — tabelas: ondas_separacao, order_items, tarefas; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `wave-planning` — tabelas: ondas_separacao, tarefas; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `wave-release` — tabelas: ondas_separacao, tarefas; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `wave-split` — tabelas: ondas_separacao, tarefas; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `webauthn-auth-options` (verify_jwt=false) — tabelas: passkey_credentials, profiles, webauthn_challenges; chamada por 0 arquivo(s) do front
+- `webauthn-auth-verify` (verify_jwt=false) — tabelas: passkey_credentials, webauthn_challenges; chamada por 0 arquivo(s) do front
+- `webauthn-register-options` (verify_jwt=false) — tabelas: passkey_credentials, webauthn_challenges; chamada por 0 arquivo(s) do front
+- `webauthn-register-verify` (verify_jwt=false) — tabelas: passkey_credentials, webauthn_challenges; chamada por 0 arquivo(s) do front
+- `webhook-handler` (verify_jwt=false) — tabelas: alertas_historico; chamada por 0 arquivo(s) do front
+- `webhook-receiver` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
+- `webhook-replay` (verify_jwt=false) — tabelas: webhook_events; chamada por 1 arquivo(s) do front
 
 ## Cron jobs (pg_cron / vercel)
 - `alert-expiration-daily` 0 7 * * * → edge alert-expiration (20261121130000_AUTO01_alert-expiration-cron.sql)
+- `alert-monitor-daily` 0 9 * * * → edge alert-monitor (20261221170000_CRON_alert_monitor_diario.sql)
+- `calculate-kpis-hourly` 5 * * * * → edge calculate-kpis (20261207170000_F712_cron_calculate_kpis.sql)
+- `cleanup-old-data-daily` 15 3 * * * → edge cleanup-old-data (20261221190000_CRON_cleanup_old_data_diario.sql)
+- `dashboard-mv-refresh` 20 7 * * * (20261126194000_OBS_refresh_mv_dashboard_cron.sql)
+- `db-alert-monitor-5min` */5 * * * * → edge db-alert-monitor (20261221180000_CRON_db_alert_monitor_5min.sql)
 - `db-health-check` @hourly (20261120185000_906555fff2864c878a2c604d14ac6c69.sql)
+- `eventos-despachante-1min` * * * * * → edge eventos-despachante (20261221110000_INTEG_triagem_ok_publica.sql)
+- `gerar-desafios-diarios-daily` 0 4 * * * → edge gerar-desafios-diarios (20261226090000_CRON_gera_desafios_diarios.sql)
+- `mestres-sync-cadastros` 15 * * * * → edge mestres-sync (20261221200000_CRON_reagenda_mestres_sync.sql)
 - `produtos-sync-catalogo` */30 * * * * → edge produtos-sync (20261126130000_CAT_produtos-sync.sql)
+- `relatorios-agendados-enviar-hourly` 10 * * * * → edge relatorios-agendados-enviar (20261205120000_F667_relatorios-agendados-cron.sql)
 - `reorder-check-daily` 30 6 * * * → edge reorder-check (20261121110000_EST01_reorder-check-cron.sql)
 - `stock-alert-daily` 45 6 * * * → edge stock-alert (20261121120000_EST01_stock-alert-cron.sql)
 
 ## Integrações externas
-- SDKs: HTTP (axios), Sentry, Supabase, i18next, react-query, zod
-- hosts mais citados: estoki.app, api.openai.com, estoki-v2.vercel.app, x.supabase.co, ai.gateway.lovable.dev, api.qrserver.com, api.resend.com, api.supabase.com, atacante.test, edge.test, viacep.com.br, agv.local, ai.lovable.dev, api.correios.com.br, api.mercadolibre.com
-- webhooks recebidos: alert-expiration, carrier-track, nfe-import, previsao-demanda, produtos-sync, reorder-check, safety-stock, scanner-ocr, send-email-alert, stock-alert, webauthn-auth-options, webauthn-auth-verify, webauthn-register-options, webauthn-register-verify
-- env de integração (só nomes): CORREIOS_TOKEN, CRON_SECRET, LOVABLE_API_KEY, METRICS_TOKEN, OPENAI_API_KEY, RESEND_API_KEY, STRIPE_SECRET_KEY, VITE_BITRIX24_WEBHOOK_URL, VITE_CORREIOS_API_KEY, VITE_SENTRY_DSN, WEBHOOK_SECRET
+- SDKs: Sentry, Supabase, i18next, react-query, zod
+- hosts mais citados: exemplo.test, estoki.app, api.openai.com, api.resend.com, x.supabase.co, estoki-v2.vercel.app, teste.local, api.anthropic.com, api.supabase.com, atacante.test, edge.test, endereco.invalid, erp.local, agv.local, api.correios.com.br
+- webhooks recebidos: alert-expiration, auth-login, calculate-kpis, carrier-track, carrier-webhooks, eventos-despachante, eventos-inbox, mestres-sync, nfe-import, previsao-demanda, produtos-sync, reorder-check, safety-stock, scanner-ocr, send-email-alert, shipping-track-webhook, stock-alert, stripe-webhook, webauthn-auth-options, webauthn-auth-verify, webauthn-register-options, webauthn-register-verify, webhook-handler, webhook-receiver, webhook-replay
+- env de integração (só nomes): CORREIOS_TOKEN, CRON_SECRET, EDGE_TEST_TOKEN, METRICS_TOKEN, OPENAI_API_KEY, PROMO_EVENTOS_CRON_SECRET, PROMO_EVENTOS_WEBHOOK_SECRETS, RESEND_API_KEY, RESEND_FROM, SLACK_WEBHOOK_URL, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, VITE_SENTRY_DSN, WEBHOOK_SECRET
 
 ## Permissões / papéis
-- papéis no código: admin (17), alert (8), user (8), supervisor (7), group (4), operador (4), status (3), button (2), combobox (2), list (2), listitem (2), region (2), system (2), textbox (2), alertdialog (1), anon (1), application (1), assistant (1), authenticated (1), dialog (1), link (1), navigation (1), owner (1), presentation (1), progressbar (1), separator (1)
+- papéis no código: admin (29), supervisor (21), alert (19), operador (12), status (11), user (9), dialog (4), group (4), system (4), assistant (3), combobox (3), member (3), authenticated (2), button (2), list (2), listitem (2), owner (2), textbox (2), alertdialog (1), anon (1), checkbox (1), cliente (1), fornecedor (1), menuitem (1), progressbar (1), region (1)
 - enums de papel: app_role: operador|supervisor|admin
-- guards: src/components/auth/ProtectedRoute.tsx, src/components/common/LeaveGuard.tsx, src/guards/AuthGuard.tsx, src/guards/PermissionGuard.tsx, src/guards/RoleGuard.tsx · rotas protegidas: 35 · públicas: /, /, /*, /ajuda, /ajustes, /armazenamento, /armazens, /armazens/:id, /assistente-ia, /auth/forgot-password, /auth/login, /auth/reset-password, /auth/verify-email, /categorias, /clientes, /clientes/:id, /configuracoes, /dashboard, /dashboard-gerencial, /dashboard-realtime, /enderecamento, /estoque, /etiquetas, /expedicao, /formulario-triagem, /gamificacao, /hub, /import-export, /inventory, /inventory/movements, /kanban, /lotes, /modo-offline, /monitor, /movimentacao, /notificacoes, /ocupacao, /pedidos, /pedidos/:id, /perfil, /picking, /produtos, /putaway, /qualidade, /recebimento, /recebimento/:id, /recebimento/conferencia/:id, /romaneios, /scanner, /seriais, /tarefas, /transportadoras, /triador, /triagem, /triagem/:id
-- feature flags: ENABLE_GAMIFICATION, ENABLE_OFFLINE_MODE, ENABLE_PWA, novo-inbox
+- guards: src/components/auth/ProtectedRoute.tsx, src/components/common/LeaveGuard.tsx · rotas protegidas: 50 · públicas: /, /, /*, /ajuda, /ajustes, /armazenamento, /armazens, /armazens/:id, /assistente-ia, /auth/forgot-password, /auth/login, /auth/reset-password, /auth/verify-email, /categorias, /clientes, /clientes/:id, /dashboard, /dashboard-gerencial, /dashboard-realtime, /enderecamento, /estoque, /etiquetas, /gamificacao, /hub, /import-export, /kanban, /lotes, /modo-offline, /monitor, /notificacoes, /ocupacao, /pedidos, /pedidos/:id, /perfil, /picking, /picking/:taskId, /produtos, /putaway, /qualidade, /recebimento, /romaneios, /scanner, /seriais, /setor-conserto, /tarefas, /transportadoras, /triador, /triagem, /triagem/:id
+- feature flags: ENABLE_GAMIFICATION, ENABLE_OFFLINE_MODE, ENABLE_PWA, nao.existe, novo-inbox, outra.chave, ui.beta_badge, ui.x
 
 ## Alertas (baseline.json → alertas)
 - rotas_sem_arquivo: 0
 - componentes_ambiguos: 0
 - menu_sem_destino: 0
-- edges_orfas: 230 — ex.: abc-analysis, adjust-inventory, agv-dispatch
-- edges_chamadas_sem_pasta: 0
+- edges_orfas: 139 — ex.: abc-analysis, adjust-inventory, agv-dispatch
+- edges_chamadas_sem_pasta: 4 — ex.: contrato, pedido-brinquedo-v2, stripe-brinquedo
 - tabelas_sem_rls: 0
-- tabelas_usadas_sem_definicao: 38 — ex.: activity_logs, ai_logs, ajustes_inventario
-- tabelas_com_drift_migration_vs_types: 14 — ex.: armazens, audit_log, categorias
-- rpcs_sem_definicao: 3 — ex.: decrease_location_stock, get_inventory_summary, recalculate_weekly_stats
-- componentes_orfaos: 163 — ex.: src/components/a11y/Announce.tsx, src/components/a11y/FocusScope.tsx, src/components/a11y/FocusTrap.tsx
-- componentes_com_nome_duplicado: 46 — ex.: Alert, AvatarGroup, Breadcrumbs
+- tabelas_usadas_sem_definicao: 1 — ex.: backups
+- tabelas_com_drift_migration_vs_types: 11 — ex.: armazens, audit_log, categorias
+- rpcs_sem_definicao: 3 — ex.: tarefas_api_atualizar, tarefas_api_listar, tarefas_processar_evento
+- componentes_orfaos: 92 — ex.: src/components/a11y/FocusScope.tsx, src/components/a11y/LiveRegion.tsx, src/components/a11y/VisuallyHidden.tsx
+- componentes_com_nome_duplicado: 18 — ex.: BulkActionsBar, CardSkeleton, DashboardSkeleton
 - scripts_orfaos: 0
-- env_usadas_nao_declaradas: 5 — ex.: DEV, MODE, PROD
-- ciclos_de_import: 2
-- possiveis_segredos_no_codigo: 1 — ex.: supabase/functions/health-check/index.test.ts:10
+- env_usadas_nao_declaradas: 3 — ex.: DEV, MODE, PROD
+- ciclos_de_import: 3
+- possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
 - não gerado neste run. uvx --from "graphifyy[sql]" graphify update .  (ou: bun run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- package.json (57)
-- package-lock.json (55)
+- docs/qa/08-PROGRESSO-300-ETAPAS.md (76)
+- scripts/db-audit/aplicar-pendentes.mjs (70)
+- package.json (64)
+- src/i18n/locales/pt-BR.json (59)
+- package-lock.json (57)
+- src/i18n/locales/en.json (56)
+- src/i18n/locales/es.json (56)
+- docs/qa/03-ACHADOS.md (39)
+- docs/estado/o-que-falta-2026-12-14-itens.csv (36)
+- supabase/functions/_shared/schemas.ts (27)
+- src/integrations/supabase/types.ts (26)
+- .github/workflows/qa.yml (24)
+- inventario/estado/banco.json (22)
+- scripts/automation.config.json (22)
 - .github/workflows/cd.yml (21)
-- .github/workflows/qa.yml (17)
-- scripts/db-audit/aplicar-pendentes.mjs (17)
-- .github/workflows/ci.yml (11)
-- inventario/estado/edges.json (10)
-- src/pages/Romaneios.tsx (10)
-- docs/PLANO_MELHORIAS_2026.md (9)
-- src/features/picking/pages/PickingPage.tsx (9)
-- src/pages/AjustesEstoque.tsx (9)
-- inventario/estado/banco.json (8)
-- scripts/diag/probe-db.sh (8)
-- scripts/inventario/gerar-banco.mjs (8)
-- src/pages/Armazenamento.tsx (8)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, push, workflow_dispatch)
+- `barramento-supply-estoki.yml` — Barramento Supply -> Estoki (schedule, workflow_dispatch; cron 47 10 * * *)
 - `branch-hygiene-audit.yml` — Branch Hygiene Audit (schedule, workflow_dispatch; cron 56 7 * * 1)
 - `cd.yml` — CD - Deploy Vercel (push, workflow_dispatch)
 - `ci.yml` — CI Pipeline (pull_request, push)
@@ -568,6 +515,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `migrations-producao.yml` — Migrations pendentes em producao (workflow_dispatch)
 - `notifica-falha-main.yml` — Notifica falha na main (workflow_run)
 - `qa.yml` — QA Checklist (PR) (pull_request)
+- `tipos-supabase.yml` — Tipos Supabase (workflow_dispatch)
+- `vigia-vercel-pausa.yml` — Vigia de pausa na Vercel (schedule, workflow_dispatch; cron */20 * * * *)
 
 ## Scripts npm
 - `dev`: `vite`
@@ -580,7 +529,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `test:coverage`: `vitest run --coverage`
 - `test:e2e`: `playwright test`
 - `test:e2e:ui`: `playwright test --ui`
-- `test:e2e:build`: `PW_TARGET=build VITE_APP_URL=http://localhost:4173 playwright test`
+- `test:e2e:build`: `PW_TARGET=build PW_BASE_URL=http://localhost:4173 playwright test`
 - `type-check`: `npm run typecheck`
 - `format`: `prettier --write .`
 - `format:check`: `prettier --check .`
@@ -589,23 +538,26 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `lint:fix`: `eslint . --fix`
 - `typecheck`: `tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json`
 - `validate`: `npm run lint && npm run typecheck && npm run test`
-- `storybook`: `storybook dev -p 6006`
-- `build-storybook`: `storybook build`
+- `test:edge`: `find supabase/functions -name "contract*.ts" -not -path "*/_shared/*" -print0 | xargs -0 deno test --config supabase/functions/deno.json --allow-all --node-modules-dir=none`
 - `analyze`: `npx vite-bundle-visualizer`
 - `analyze:stats`: `ANALYZE=true vite build`
 - `size`: `size-limit`
 - `qa:rls`: `node scripts/rls-audit.mjs`
+- `openapi:check`: `node scripts/gen-openapi.mjs --check`
+- `openapi:apply`: `node scripts/gen-openapi.mjs --apply`
+- `openapi:test`: `node --test scripts/gen-openapi.test.mjs`
+- `qa:edge-stub`: `node scripts/edge-stub-audit.mjs`
+- `qa:migrations`: `node scripts/ci/migrations-replay.mjs --continuar --check`
 - `qa:report`: `node scripts/qa-report.mjs`
 - `qa:all`: `npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run size && npm run qa:rls && npm run audit:deps`
 - `coverage:check`: `vitest run --coverage`
 - `i18n:check`: `node scripts/i18n-check.mjs`
 - `audit:zod`: `node scripts/audit-zod.mjs`
 - `clean`: `rm -rf dist node_modules/.cache`
-- `db:generate`: `supabase gen types typescript --local > src/integrations/supabase/types.ts`
-- `db:migrate`: `supabase db push`
-- `db:seed`: `supabase db seed`
-- `db:reset`: `supabase db reset`
-- `deploy:preview`: `netlify deploy`
+- `db:generate`: `supabase gen types typescript --project-id ookjbflsnoefnsixrspc --schema public > src/integrations/supabase/types.ts`
+- `db:migrate:local`: `node scripts/db-local.mjs migrate`
+- `db:seed:local`: `node scripts/db-local.mjs seed`
+- `db:reset:local`: `node scripts/db-local.mjs reset`
 - `release`: `semantic-release`
 - `i18n:hardcoded`: `node scripts/i18n-hardcoded-check.mjs`
 - `audit:deps`: `node scripts/dep-audit.mjs --level=high`
@@ -632,45 +584,47 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `automation:status`: `node scripts/automation.mjs graph status`
 - `automation:install-hooks`: `node scripts/automation.mjs install-hooks`
 - `automation:uninstall-hooks`: `node scripts/automation.mjs uninstall-hooks`
+- `smoke:webhooks`: `node scripts/smoke-webhooks.mjs`
+- `test:scripts`: `node --test scripts/smoke-webhooks.test.mjs scripts/gen-openapi.test.mjs scripts/graphify-local.unit.mjs`
 
 ## Documentos (raiz e docs/)
-- `AGENTS.md` — AGENTS.md — Estoki V2 (154 linhas)
+- `AGENTS.md` — AGENTS.md — Estoki V2 (209 linhas)
 - `CHANGELOG.md` — Changelog (27 linhas)
 - `CLAUDE.md` (2 linhas)
 - `CONTRIBUTING.md` — Contribuindo com o ESTOKI WMS (76 linhas)
-- `ESTADO_ATUAL.md` — ESTADO ATUAL DO SISTEMA — ESTOKI V2 (332 linhas)
-- `README.md` — 📦 ESTOKI — Warehouse Management System (124 linhas)
-- `README_PT.md` — 📦 ESTOKI — Sistema de Gestão de Armazém (WMS) (124 linhas)
+- `ESTADO_ATUAL.md` — ESTADO ATUAL DO SISTEMA — ESTOKI V2 (539 linhas)
+- `README.md` — 📦 ESTOKI — Warehouse Management System (123 linhas)
+- `README_PT.md` — 📦 ESTOKI — Sistema de Gestão de Armazém (WMS) (123 linhas)
 - `docs/ARCHITECTURE.md` — Arquitetura Técnica - ESTOKI (257 linhas)
-- `docs/AUTOMACAO_LOCAL.md` — Automação local — Estoki_V2 (151 linhas)
-- `docs/OBSERVABILIDADE.md` — 📡 Observabilidade — ESTOKI WMS (190 linhas)
+- `docs/AUTOMACAO_LOCAL.md` — Automação local — Estoki_V2 (124 linhas)
+- `docs/OBSERVABILIDADE.md` — 📡 Observabilidade — ESTOKI WMS (196 linhas)
 - `docs/OBSERVABILITY.md` — Observabilidade & QA (57 linhas)
-- `docs/PLANO_190_ETAPAS_FRONTEND_CONTRATOS.md` — Plano de melhorias e correções — 190 etapas (Front-end + contratos de Edge Functions e Webhooks) (530 linhas)
+- `docs/PLANO_190_ETAPAS_FRONTEND_CONTRATOS.md` — Plano de melhorias e correções — 190 etapas (Front-end + contratos de Edge Functions e Webhooks) (537 linhas)
 - `docs/PLANO_200_ETAPAS_UX_NAVEGACAO.md` — Plano de 200 etapas — Navegabilidade e Usabilidade (Estoki V2) (569 linhas)
 - `docs/PLANO_MELHORIAS_2026.md` — 📋 Plano de Melhorias ESTOKI WMS — 2026 (85 linhas)
 - `docs/PLUGIN_SDK.md` — ESTOKI Plugin SDK (v0.1 — MVP) (49 linhas)
 - `docs/ROADMAP.md` — Roadmap ESTOKI WMS (44 linhas)
-- `docs/SECURITY.md` — 🔒 Política de Segurança - ESTOKI (168 linhas)
+- `docs/SECURITY.md` — 🔒 Política de Segurança - ESTOKI (186 linhas)
 - `docs/SOC2_GAP_ANALYSIS.md` — SOC 2 Type II — Gap Analysis Formal (ESTOKI WMS) (166 linhas)
-- subpastas de docs/: docs/pendencias (11), docs/agentes (6), docs/qa (3), docs/contexto (2), docs/estado (2), docs/history (2), docs/adr (1)
+- subpastas de docs/: docs/estado (187), docs/qa (53), docs/pendencias (18), docs/contexto (8), docs/webhooks (8), docs/agentes (6), docs/auditoria-design (4), docs/adr (3), docs/auditoria (2), docs/history (2), docs/contratos (1), docs/resgate-bd-docker (1)
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
-- 2026-11-26 `bd8f9fe6` fix(ci): prova de guarda aceita a recusa do backend-health + probe de env falha de verdade (#341)
-- 2026-11-26 `d755443f` fix(seguranca): fecha o CORS no dominio atual e falha fechado no webauthn (#340)
-- 2026-11-26 `058be197` fix: revoga anon sem reabrir authenticated nas funcoes de public (#339)
-- 2026-11-26 `ebd79ee7` fix: fecha EXECUTE de anon em toda funcao de public, inclusive as de trigger (#338)
-- 2026-11-26 `68adf296` fix: upsert de estoque usa a chave unica real (42P10) e aplicador cobre as migrations novas
-- 2026-11-26 `5df48423` fix: policies de identidade deixam de valer para a chave publica (#336)
-- 2026-11-26 `ad723f50` ci: roda os 49 testes Deno das edge functions no Quality Gate (#333)
-- 2026-11-26 `61ed6e43` chore: probes de grant por role para RPCs de negocio e tabelas de credencial (#335)
-- 2026-11-26 `2604a1e9` ﻿fix: webauthn exige sessao real (chave publica nao abre mais as 4 edges) (#334)
-- 2026-11-26 `e1d59671` feat: webauthn verifica assinatura de verdade (passkey sai do 503) (#332)
-- 2026-11-26 `f308fcfb` fix: predicado da pendencia entity_versions nao quebra quando a tabela nao existe (#331)
-- 2026-11-26 `b9079031` feat: entrega o historico de versoes (entity_versions) que o front ja tinha pronto (#330)
-- 2026-11-26 `c504b326` fix: a prova do cron usa o request_id do pg_net, nao o max(id) global (#325)
-- 2026-11-26 `7b8535a4` fix: a lista padrao do deploy cobre as 26 edges com guarda de sessao (#324)
-- 2026-11-26 `2e4fd438` fix: CRON 1 do probe calcula o timeout no SQL em vez de truncar o comando (#329)
+- 2026-12-24 `6906c18c0` docs(readme): corrige os numeros de Edge Functions e de Zod (#1428)
+- 2026-12-24 `4a89557af` chore(backlog): fecha 7 achados ja resolvidos no main (#1424)
+- 2026-12-24 `13eac71c6` test(e2e): amplia o gate de acessibilidade para 13 rotas autenticadas (F311) (#1422)
+- 2026-12-24 `72f5e36d0` feat(ondas): recupera o wave-split da PR #1319 e publica o wave-merge (#1426)
+- 2026-12-24 `163823ff8` fix(prefetch): pre-aquece as 4 rotas de wmsRoutes que ficaram sem loader (F428) (#1425)
+- 2026-12-24 `dceb09c0b` fix(a11y): nome acessivel nos botoes de calendario (F153) (#1420)
+- 2026-12-24 `abf8220b9` chore(backlog): 5 achados verificados como ja resolvidos (F149 F374 F117 DIR-V01 DIR-BITRIX) (#1419)
+- 2026-12-24 `867696fee` chore(backlog): 12 achados verificados como ja resolvidos (#1417)
+- 2026-12-24 `f50480f3c` feat(f218): analytics passa a ter destino real (edge aceita o lote do front) (#1416)
+- 2026-12-24 `e162e2bf8` fix(f296): dialog de troca envia valor unitario e exige pedido, cliente e produto (#1418)
+- 2026-12-24 `017eaa1bd` chore(backlog): 11 itens marcados como verificado_ok (#1415)
+- 2026-12-24 `a556f86b1` fix(f697): paginar selects sem teto em roles, ranking e produtividade (#1413)
+- 2026-12-24 `f1ed134fe` fix(f695): logger manda PII mascarada ao Sentry e expoe o SDK no global (#1414)
+- 2026-12-24 `7bfa07f0c` fix(integracoes): iFood polling filtra por merchant, deduplica e confirma eventos (F677) (#1412)
+- 2026-12-24 `e39930d21` feat(observabilidade): log estruturado em stock-alert/reorder-check + sugestão tratada não volta a pending (F269/F268) (
 
 ## Arquivos deste diretório
 - `inventario/ia/rotas.json`
