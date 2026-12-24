@@ -1312,6 +1312,14 @@
       "atualizada_em": null
     },
     {
+      "slug": "push-subscribe",
+      "decisao": "publicada",
+      "motivo": "canal de push Web real (F181): publicada e chamada por src/hooks/usePushNotifications.ts via src/lib/pushSubscription.ts",
+      "verify_jwt": true,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "queue-add",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
