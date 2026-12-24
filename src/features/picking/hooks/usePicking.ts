@@ -7,6 +7,8 @@ import i18n from "@/i18n";
 import { pickingService } from "../services/pickingService";
 import { useFilialAtual } from "@/contexts/TenantContext";
 import type { PickingTask } from "../types";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 export type { PickingTask };
 
 export function usePicking(options?: { enableRealtime?: boolean }) {
@@ -30,7 +32,13 @@ export function usePicking(options?: { enableRealtime?: boolean }) {
       .channel(`picking-tasks-changes-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "tarefas", filter: "tipo=eq.separacao", ...filtroTenant },
+        {
+          event: "*",
+          schema: "public",
+          table: "tarefas",
+          filter: "tipo=eq.separacao",
+          ...filtroTenant,
+        },
         () => {
           queryClient.invalidateQueries({ queryKey: ["picking-tasks"] });
         }

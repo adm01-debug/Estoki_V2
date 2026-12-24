@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { logger } from "@/utils/logger";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 export const useRealtime = (table: string, queryKey: string[]) => {
   const tenantId = useTenantAtualId();

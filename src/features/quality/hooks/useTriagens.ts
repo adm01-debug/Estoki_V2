@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { qualityService } from "@/services/qualityService";
 import type { Database } from "@/integrations/supabase/types";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 type TriagemUpdate = Database["public"]["Tables"]["eventos_triagem"]["Update"];
 
@@ -25,9 +27,13 @@ export const useTriagens = (options?: { enableRealtime?: boolean }) => {
 
     subscriptionRef.current = supabase
       .channel(`triagem-changes-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "eventos_triagem", ...filtroTenant }, () => {
-        queryClient.invalidateQueries({ queryKey: ["triagens"] });
-      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "eventos_triagem", ...filtroTenant },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["triagens"] });
+        }
+      )
       .subscribe();
 
     return () => {

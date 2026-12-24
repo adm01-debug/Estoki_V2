@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { receivingService } from "@/services/receivingService";
 import { mensagemDeErro } from "@/lib/erroPermissao";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 export const useRecebimentos = (options?: { enableRealtime?: boolean }) => {
   const tenantId = useTenantAtualId();
@@ -23,9 +25,13 @@ export const useRecebimentos = (options?: { enableRealtime?: boolean }) => {
 
     subscriptionRef.current = supabase
       .channel(`receiving-changes-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "lotes", ...filtroTenant }, () => {
-        queryClient.invalidateQueries({ queryKey: ["recebimentos"] });
-      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "lotes", ...filtroTenant },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["recebimentos"] });
+        }
+      )
       .subscribe();
 
     return () => {

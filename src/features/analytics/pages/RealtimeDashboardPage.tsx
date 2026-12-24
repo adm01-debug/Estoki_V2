@@ -26,6 +26,8 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 interface RealtimeKPI {
   totalProdutos: number;
@@ -195,27 +197,51 @@ export default function DashboardTempoReal() {
       // F056: topico fixo entre abas. Com o mesmo nome, a segunda aba assumia o canal da
       // primeira, eventos se perdiam e o removeChannel de uma derrubava a outra.
       // Nome unico por montagem (mesmo padrao dos demais hooks de tempo real).
-      .on("postgres_changes", { event: "*", schema: "public", table: "eventos_triagem", ...filtroTenant }, () => {
-        recarregarKpisAgrupado();
-        recarregarFeedAgrupado();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "eventos_picking", ...filtroTenant }, () => {
-        recarregarKpisAgrupado();
-        recarregarFeedAgrupado();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "tarefas", ...filtroTenant }, () => {
-        recarregarKpisAgrupado();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "alertas_historico", ...filtroTenant }, () => {
-        recarregarKpisAgrupado();
-        recarregarFeedAgrupado();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "lotes", ...filtroTenant }, () => {
-        recarregarKpisAgrupado();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "notificacoes", ...filtroTenant }, () => {
-        recarregarFeedAgrupado();
-      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "eventos_triagem", ...filtroTenant },
+        () => {
+          recarregarKpisAgrupado();
+          recarregarFeedAgrupado();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "eventos_picking", ...filtroTenant },
+        () => {
+          recarregarKpisAgrupado();
+          recarregarFeedAgrupado();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "tarefas", ...filtroTenant },
+        () => {
+          recarregarKpisAgrupado();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "alertas_historico", ...filtroTenant },
+        () => {
+          recarregarKpisAgrupado();
+          recarregarFeedAgrupado();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "lotes", ...filtroTenant },
+        () => {
+          recarregarKpisAgrupado();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "notificacoes", ...filtroTenant },
+        () => {
+          recarregarFeedAgrupado();
+        }
+      )
       .subscribe((status) => {
         setIsConnected(status === "SUBSCRIBED");
       });

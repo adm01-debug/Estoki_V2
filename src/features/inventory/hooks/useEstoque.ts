@@ -7,6 +7,8 @@ import { logger } from "@/utils/logger";
 import { mensagemDeErro } from "@/lib/erroPermissao";
 import type { PosicaoEstoque, StatusPosicao, TipoPosicao, SaldoPosicao } from "@/types/inventory";
 import type { Database } from "@/integrations/supabase/types";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 export type { PosicaoEstoque, StatusPosicao, TipoPosicao, SaldoPosicao };
 
@@ -31,13 +33,21 @@ export const useEstoque = (options?: { enableRealtime?: boolean; prefetch?: bool
 
     const channel = supabase
       .channel(`inventory-changes-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "posicoes_estoque", ...filtroTenant }, () => {
-        queryClient.invalidateQueries({ queryKey: ["estoque-posicoes"] });
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "estoque_posicao", ...filtroTenant }, () => {
-        // This table handles occupancy (saldos)
-        queryClient.invalidateQueries({ queryKey: ["estoque-posicoes"] });
-      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "posicoes_estoque", ...filtroTenant },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["estoque-posicoes"] });
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "estoque_posicao", ...filtroTenant },
+        () => {
+          // This table handles occupancy (saldos)
+          queryClient.invalidateQueries({ queryKey: ["estoque-posicoes"] });
+        }
+      )
       .subscribe();
     subscriptionRef.current = channel;
 

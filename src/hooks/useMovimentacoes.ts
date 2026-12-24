@@ -4,6 +4,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { movimentacaoService } from "@/services/movimentacaoService";
 import type { Movimentacao, MovimentacaoInput, TipoMovimentacao } from "@/types/movimentacao";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 export function useMovimentacoes(options?: {
   enableRealtime?: boolean;

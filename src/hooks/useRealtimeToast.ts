@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { useToast } from "./use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 interface UseRealtimeToastOptions {
   table: string;

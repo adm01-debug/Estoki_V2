@@ -46,6 +46,8 @@ import { useProdutividade } from "@/hooks/useProdutividade";
 import { useRanking } from "@/hooks/useRanking";
 import { useAuth } from "@/contexts/AuthContext";
 import { dataLocalISO } from "@/lib/dataLocal";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 interface HistoricoTriagem {
   id: string;
@@ -173,7 +175,7 @@ export default function DashboardTriadorPage() {
           table: "eventos_triagem",
           ...filtroTenant,
           filter: `operador_id=eq.${user.id}`,
-          },
+        },
         () => {
           refetchProdutividade();
           loadHistorico();

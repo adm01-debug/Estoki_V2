@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { LoteKanban } from "./types";
 import { PIPELINE_COLUMNS } from "./constants";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 /** F244: agrupa a janela de eventos realtime — um lote = 1 evento, mas 500 lotes chegando juntos = 500 refetches. */
 const JANELA_REAGENDAMENTO_MS = 800;
@@ -44,13 +46,17 @@ export function useKanbanData() {
   useEffect(() => {
     const channel = supabase
       .channel(`kanban-lotes-realtime-${crypto.randomUUID()}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "lotes", ...filtroTenant }, () => {
-        if (reagendamentoRef.current) clearTimeout(reagendamentoRef.current);
-        reagendamentoRef.current = setTimeout(() => {
-          reagendamentoRef.current = null;
-          refetch();
-        }, JANELA_REAGENDAMENTO_MS);
-      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "lotes", ...filtroTenant },
+        () => {
+          if (reagendamentoRef.current) clearTimeout(reagendamentoRef.current);
+          reagendamentoRef.current = setTimeout(() => {
+            reagendamentoRef.current = null;
+            refetch();
+          }, JANELA_REAGENDAMENTO_MS);
+        }
+      )
       .subscribe();
 
     return () => {

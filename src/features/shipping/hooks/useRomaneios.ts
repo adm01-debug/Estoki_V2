@@ -10,6 +10,8 @@ import type {
   StatusRomaneio,
   StatusEntrega,
 } from "../types";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 export type { Romaneio, RomaneioInput, RomaneioItemInput, StatusRomaneio, StatusEntrega };
 
 export function useRomaneios(options?: { enableRealtime?: boolean }) {
@@ -29,12 +31,20 @@ export function useRomaneios(options?: { enableRealtime?: boolean }) {
 
     subscriptionRef.current = supabase
       .channel(`romaneios-changes-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "romaneios", ...filtroTenant }, () => {
-        queryClient.invalidateQueries({ queryKey: ["romaneios"] });
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "romaneio_itens", ...filtroTenant }, () => {
-        queryClient.invalidateQueries({ queryKey: ["romaneios"] });
-      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "romaneios", ...filtroTenant },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["romaneios"] });
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "romaneio_itens", ...filtroTenant },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["romaneios"] });
+        }
+      )
       .subscribe();
 
     return () => {

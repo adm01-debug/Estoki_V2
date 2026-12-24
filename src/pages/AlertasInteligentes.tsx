@@ -23,6 +23,8 @@ import { ErrorState } from "@/components/common/AsyncStates";
 import { mapSeveridade } from "@/components/notification/notificationHelpers";
 import { SavedFiltersDropdown } from "@/components/filters/SavedFiltersDropdown";
 import { useApplyDefaultSavedFilter } from "@/hooks/useSavedFilters";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 export default function AlertasInteligentesPage() {
   const tenantId = useTenantAtualId();

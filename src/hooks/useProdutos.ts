@@ -6,6 +6,8 @@ import { useAuditLog } from "./useAuditLog";
 import { productService } from "@/services/productService";
 import type { ProdutoUpdate } from "@/types/product";
 import type { Json } from "@/integrations/supabase/types";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 export interface UseProdutosOptions {
   enableRealtime?: boolean;
@@ -39,9 +41,13 @@ export const useProdutos = (options?: UseProdutosOptions) => {
 
     subscriptionRef.current = supabase
       .channel(`products-changes-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "produtos", ...filtroTenant }, () => {
-        queryClient.invalidateQueries({ queryKey: ["produtos"] });
-      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "produtos", ...filtroTenant },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["produtos"] });
+        }
+      )
       .subscribe();
 
     return () => {
