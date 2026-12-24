@@ -18,6 +18,32 @@ import AxeBuilder from "@axe-core/playwright";
  * em estados `opacity: 0`.
  */
 
+/**
+ * F311 — o axe mede a cor computada no instante da varredura. `AppLayout`
+ * envolve toda a pagina em `PageTransition` (fade de 0.3s) e varias paginas
+ * aninham a sua propria transicao, entao durante a entrada do conteudo o
+ * primario e o texto estao misturados com o fundo e o contraste calculado
+ * varia a cada execucao (chegou a acusar 1.89:1 num botao que fecha 5.73:1
+ * em repouso). Esperar um tempo fixo nao resolve: o valor lido depende do
+ * frame em que o axe roda. Aqui esperamos todas as animacoes e transicoes
+ * encerrarem antes de auditar.
+ */
+async function aguardarAnimacoes(page: { evaluate: (fn: () => Promise<void>) => Promise<void> }) {
+  await page.evaluate(async () => {
+    const finitas = document.getAnimations().filter((a) => {
+      if (a.playState !== "running") return false;
+      const t = a.effect?.getComputedTiming();
+      // animate-pulse e spinner tem iteracoes infinitas: esperar o `finished`
+      // delas nunca retorna e trava a varredura.
+      return t?.iterations !== Infinity;
+    });
+    await Promise.race([
+      Promise.all(finitas.map((a) => a.finished.catch(() => undefined))),
+      new Promise((ok) => setTimeout(ok, 1500)),
+    ]);
+  });
+}
+
 const PUBLIC_ROUTES = ["/", "/auth", "/auth/login"];
 
 /**
@@ -61,7 +87,8 @@ for (const route of PUBLIC_ROUTES) {
     if (!resp || resp.status() >= 400) test.skip(true, `route ${route} not available`);
 
     // Deixa suspenses/framer-motion resolverem antes da auditoria
-    await page.waitForTimeout(800);
+    await aguardarAnimacoes(page);
+    await page.waitForTimeout(250);
 
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -88,7 +115,8 @@ for (const route of PRIVATE_ROUTES) {
 
       // Mesmo motivo do loop publico: suspense e framer-motion em opacity 0
       // produzem falso positivo de color-contrast se o axe rodar antes.
-      await page.waitForTimeout(800);
+      await aguardarAnimacoes(page);
+      await page.waitForTimeout(250);
 
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
