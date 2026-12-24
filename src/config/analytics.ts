@@ -83,13 +83,16 @@ async function flushEvents(): Promise<void> {
       });
     }
 
-    // Backend próprio para métricas de negócio
-    if (envConfig.apiUrl && isProduction()) {
-      await fetch(`${envConfig.apiUrl}/api/analytics/events`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ events: eventsToSend }),
-      }).catch(() => {}); // Silencioso se falhar
+    // Backend próprio para métricas de negócio.
+    // F218: o destino era `${apiUrl}/api/analytics/events`, endpoint que nunca
+    // existiu (nada em `api/`, nenhuma function com esse nome) — em produção o
+    // fetch caía no catch vazio e os eventos sumiam. O destino real é a edge
+    // `analytics`, que passou a aceitar o lote neste formato.
+    if (isProduction()) {
+      const { supabase } = await import("@/integrations/supabase/client");
+      await supabase.functions
+        .invoke("analytics", { body: { events: eventsToSend } })
+        .catch(() => {}); // Silencioso se falhar
     }
   } catch {
     // Re-adicionar eventos à fila em caso de falha
