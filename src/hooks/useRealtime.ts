@@ -4,6 +4,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 
 export const useRealtime = (table: string, queryKey: string[]) => {
+  const tenantId = useTenantAtualId();
+  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const queryClient = useQueryClient();
 
   const queryKeyRef = useRef(queryKey);

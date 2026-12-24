@@ -6,6 +6,9 @@ import { receivingService } from "@/services/receivingService";
 import { mensagemDeErro } from "@/lib/erroPermissao";
 
 export const useRecebimentos = (options?: { enableRealtime?: boolean }) => {
+  const tenantId = useTenantAtualId();
+  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const subscriptionRef = useRef<any>(null);
@@ -20,7 +23,7 @@ export const useRecebimentos = (options?: { enableRealtime?: boolean }) => {
 
     subscriptionRef.current = supabase
       .channel(`receiving-changes-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "lotes" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "lotes", ...filtroTenant }, () => {
         queryClient.invalidateQueries({ queryKey: ["recebimentos"] });
       })
       .subscribe();

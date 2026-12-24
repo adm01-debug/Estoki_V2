@@ -14,6 +14,9 @@ type PosicaoInsert = Database["public"]["Tables"]["posicoes_estoque"]["Insert"];
 type PosicaoUpdate = Database["public"]["Tables"]["posicoes_estoque"]["Update"];
 
 export const useEstoque = (options?: { enableRealtime?: boolean; prefetch?: boolean }) => {
+  const tenantId = useTenantAtualId();
+  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const subscriptionRef = useRef<any>(null);
@@ -28,10 +31,10 @@ export const useEstoque = (options?: { enableRealtime?: boolean; prefetch?: bool
 
     const channel = supabase
       .channel(`inventory-changes-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "posicoes_estoque" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "posicoes_estoque", ...filtroTenant }, () => {
         queryClient.invalidateQueries({ queryKey: ["estoque-posicoes"] });
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "estoque_posicao" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "estoque_posicao", ...filtroTenant }, () => {
         // This table handles occupancy (saldos)
         queryClient.invalidateQueries({ queryKey: ["estoque-posicoes"] });
       })

@@ -8,6 +8,9 @@ import { PIPELINE_COLUMNS } from "./constants";
 const JANELA_REAGENDAMENTO_MS = 800;
 
 export function useKanbanData() {
+  const tenantId = useTenantAtualId();
+  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedLote, setSelectedLote] = useState<LoteKanban | null>(null);
 
@@ -41,7 +44,7 @@ export function useKanbanData() {
   useEffect(() => {
     const channel = supabase
       .channel(`kanban-lotes-realtime-${crypto.randomUUID()}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "lotes" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "lotes", ...filtroTenant }, () => {
         if (reagendamentoRef.current) clearTimeout(reagendamentoRef.current);
         reagendamentoRef.current = setTimeout(() => {
           reagendamentoRef.current = null;

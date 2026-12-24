@@ -11,6 +11,9 @@ export function useMovimentacoes(options?: {
   dataInicio?: Date;
   dataFim?: Date;
 }) {
+  const tenantId = useTenantAtualId();
+  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const { pageSize: pageSizeConfig, dataInicio, dataFim } = options ?? {};
   const [movimentacoes, setMovimentacoes] = useState<Movimentacao[]>([]);
   const [loading, setLoading] = useState(true);
@@ -58,7 +61,7 @@ export function useMovimentacoes(options?: {
       .channel(`movements-changes-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "rastreamento_historico" },
+        { event: "*", schema: "public", table: "rastreamento_historico", ...filtroTenant },
         () => {
           fetchMovimentacoes();
         }

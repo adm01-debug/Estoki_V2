@@ -685,7 +685,9 @@ export default function OndasPage() {
         >
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>{t("ondas.dividir.titulo")} {splitDialog?.codigo}</DialogTitle>
+              <DialogTitle>
+                {t("ondas.dividir.titulo")} {splitDialog?.codigo}
+              </DialogTitle>
               <DialogDescription>{t("ondas.dividir.descricao")}</DialogDescription>
             </DialogHeader>
             <form onSubmit={handleDividir} className="space-y-4">

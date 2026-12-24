@@ -112,6 +112,9 @@ const EMPTY_KPI: RealtimeKPI = {
 };
 
 export default function DashboardTempoReal() {
+  const tenantId = useTenantAtualId();
+  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const queryClient = useQueryClient();
   const filialAtual = useFilialAtual();
   const {
@@ -192,25 +195,25 @@ export default function DashboardTempoReal() {
       // F056: topico fixo entre abas. Com o mesmo nome, a segunda aba assumia o canal da
       // primeira, eventos se perdiam e o removeChannel de uma derrubava a outra.
       // Nome unico por montagem (mesmo padrao dos demais hooks de tempo real).
-      .on("postgres_changes", { event: "*", schema: "public", table: "eventos_triagem" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "eventos_triagem", ...filtroTenant }, () => {
         recarregarKpisAgrupado();
         recarregarFeedAgrupado();
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "eventos_picking" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "eventos_picking", ...filtroTenant }, () => {
         recarregarKpisAgrupado();
         recarregarFeedAgrupado();
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "tarefas" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "tarefas", ...filtroTenant }, () => {
         recarregarKpisAgrupado();
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "alertas_historico" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "alertas_historico", ...filtroTenant }, () => {
         recarregarKpisAgrupado();
         recarregarFeedAgrupado();
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "lotes" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "lotes", ...filtroTenant }, () => {
         recarregarKpisAgrupado();
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "notificacoes" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "notificacoes", ...filtroTenant }, () => {
         recarregarFeedAgrupado();
       })
       .subscribe((status) => {

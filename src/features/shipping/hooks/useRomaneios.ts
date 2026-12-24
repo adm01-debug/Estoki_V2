@@ -13,6 +13,9 @@ import type {
 export type { Romaneio, RomaneioInput, RomaneioItemInput, StatusRomaneio, StatusEntrega };
 
 export function useRomaneios(options?: { enableRealtime?: boolean }) {
+  const tenantId = useTenantAtualId();
+  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const queryClient = useQueryClient();
   const subscriptionRef = useRef<any>(null);
 
@@ -26,10 +29,10 @@ export function useRomaneios(options?: { enableRealtime?: boolean }) {
 
     subscriptionRef.current = supabase
       .channel(`romaneios-changes-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "romaneios" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "romaneios", ...filtroTenant }, () => {
         queryClient.invalidateQueries({ queryKey: ["romaneios"] });
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "romaneio_itens" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "romaneio_itens", ...filtroTenant }, () => {
         queryClient.invalidateQueries({ queryKey: ["romaneios"] });
       })
       .subscribe();

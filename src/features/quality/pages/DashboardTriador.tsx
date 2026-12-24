@@ -54,6 +54,9 @@ interface HistoricoTriagem {
 }
 
 export default function DashboardTriadorPage() {
+  const tenantId = useTenantAtualId();
+  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -168,8 +171,9 @@ export default function DashboardTriadorPage() {
           event: "*",
           schema: "public",
           table: "eventos_triagem",
+          ...filtroTenant,
           filter: `operador_id=eq.${user.id}`,
-        },
+          },
         () => {
           refetchProdutividade();
           loadHistorico();

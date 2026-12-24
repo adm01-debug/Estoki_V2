@@ -10,6 +10,9 @@ import type { PickingTask } from "../types";
 export type { PickingTask };
 
 export function usePicking(options?: { enableRealtime?: boolean }) {
+  const tenantId = useTenantAtualId();
+  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const { user } = useAuth();
   const filialAtual = useFilialAtual();
   const queryClient = useQueryClient();
@@ -27,7 +30,7 @@ export function usePicking(options?: { enableRealtime?: boolean }) {
       .channel(`picking-tasks-changes-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "tarefas", filter: "tipo=eq.separacao" },
+        { event: "*", schema: "public", table: "tarefas", filter: "tipo=eq.separacao", ...filtroTenant },
         () => {
           queryClient.invalidateQueries({ queryKey: ["picking-tasks"] });
         }

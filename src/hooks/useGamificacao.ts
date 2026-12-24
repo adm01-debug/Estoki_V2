@@ -3,6 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEffect } from "react";
 
 export const useGamificacao = () => {
+  const tenantId = useTenantAtualId();
+  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const queryClient = useQueryClient();
 
   const {
@@ -44,14 +47,14 @@ export const useGamificacao = () => {
       .channel(`gamificacao-realtime-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "gamificacao_usuarios" },
+        { event: "*", schema: "public", table: "gamificacao_usuarios", ...filtroTenant },
         () => {
           queryClient.invalidateQueries({ queryKey: ["gamificacao-perfil"] });
         }
       )
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "conquistas_definicoes" },
+        { event: "*", schema: "public", table: "conquistas_definicoes", ...filtroTenant },
         () => {
           queryClient.invalidateQueries({ queryKey: ["gamificacao-conquistas"] });
         }

@@ -8,6 +8,9 @@ import type { Database } from "@/integrations/supabase/types";
 type TriagemUpdate = Database["public"]["Tables"]["eventos_triagem"]["Update"];
 
 export const useTriagens = (options?: { enableRealtime?: boolean }) => {
+  const tenantId = useTenantAtualId();
+  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const subscriptionRef = useRef<any>(null);
@@ -22,7 +25,7 @@ export const useTriagens = (options?: { enableRealtime?: boolean }) => {
 
     subscriptionRef.current = supabase
       .channel(`triagem-changes-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "eventos_triagem" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "eventos_triagem", ...filtroTenant }, () => {
         queryClient.invalidateQueries({ queryKey: ["triagens"] });
       })
       .subscribe();

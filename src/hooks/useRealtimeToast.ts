@@ -10,6 +10,9 @@ interface UseRealtimeToastOptions {
 }
 
 export function useRealtimeToast({ table, onInsert, onUpdate, onDelete }: UseRealtimeToastOptions) {
+  const tenantId = useTenantAtualId();
+  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const { toast } = useToast();
 
   useEffect(() => {

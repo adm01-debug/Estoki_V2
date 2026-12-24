@@ -17,6 +17,9 @@ export interface UseProdutosOptions {
 }
 
 export const useProdutos = (options?: UseProdutosOptions) => {
+  const tenantId = useTenantAtualId();
+  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const page = options?.page ?? 1;
   const pageSize = options?.pageSize ?? 100;
   const search = options?.search ?? "";
@@ -36,7 +39,7 @@ export const useProdutos = (options?: UseProdutosOptions) => {
 
     subscriptionRef.current = supabase
       .channel(`products-changes-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "produtos" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "produtos", ...filtroTenant }, () => {
         queryClient.invalidateQueries({ queryKey: ["produtos"] });
       })
       .subscribe();

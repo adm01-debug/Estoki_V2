@@ -25,6 +25,9 @@ import { SavedFiltersDropdown } from "@/components/filters/SavedFiltersDropdown"
 import { useApplyDefaultSavedFilter } from "@/hooks/useSavedFilters";
 
 export default function AlertasInteligentesPage() {
+  const tenantId = useTenantAtualId();
+  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const { hasRole, user } = useAuth();
   const podeTratarAlerta = hasRole("supervisor");
   const queryClient = useQueryClient();
@@ -100,7 +103,7 @@ export default function AlertasInteligentesPage() {
       // Nome unico por montagem (mesmo padrao dos demais hooks de tempo real).
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "alertas_historico" },
+        { event: "*", schema: "public", table: "alertas_historico", ...filtroTenant },
         () => void refetch()
       )
       .subscribe();
