@@ -5,11 +5,12 @@ import { ImportarNFDialog } from "../ImportarNFDialog";
 
 const mocks = vi.hoisted(() => {
   const rpc = vi.fn(async () => ({ data: "nfe-uuid", error: null }));
-  const inFn = vi.fn(async () => ({ data: [{ sku: "SKU-A" }], error: null }));
+  const limitFn = vi.fn(async () => ({ data: [{ sku: "SKU-A" }], error: null }));
+  const inFn = vi.fn(() => ({ limit: limitFn }));
   const select = vi.fn(() => ({ in: inFn }));
   const from = vi.fn(() => ({ select }));
   const toastError = vi.fn();
-  return { rpc, inFn, select, from, toastError };
+  return { rpc, inFn, limitFn, select, from, toastError };
 });
 
 vi.mock("@/integrations/supabase/client", () => ({
@@ -149,7 +150,7 @@ describe("ImportarNFDialog Ã¢â‚¬â€ etapa 207", () => {
   });
 
   it("barra a importacao quando o XML traz SKU sem cadastro, sem chamar a RPC", async () => {
-    mocks.inFn.mockResolvedValueOnce({ data: [], error: null });
+    mocks.limitFn.mockResolvedValueOnce({ data: [], error: null });
     render(<ImportarNFDialog trigger={<button>Importar NF</button>} />);
     await abrirComArquivo();
 

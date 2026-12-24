@@ -28,6 +28,7 @@ vi.mock("@/integrations/supabase/client", () => ({
       const self = () => builder;
       builder.select = vi.fn(self);
       builder.eq = vi.fn(self);
+      builder.limit = vi.fn(self);
       builder.in = vi.fn((column: string, values: string[]) => {
         inArgs.push({ table, column, values });
         return builder;
