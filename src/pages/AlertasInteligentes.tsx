@@ -112,7 +112,7 @@ export default function AlertasInteligentesPage() {
     return () => {
       void supabase.removeChannel(canal);
     };
-  }, [refetch]);
+  }, [refetch, filtroTenant]);
 
   const { data: configAlertas = [] } = useQuery({
     queryKey: ["alertas_config"],

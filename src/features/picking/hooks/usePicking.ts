@@ -51,7 +51,7 @@ export function usePicking(options?: { enableRealtime?: boolean }) {
         subscriptionRef.current = null;
       }
     };
-  }, [options?.enableRealtime, queryClient]);
+  }, [options?.enableRealtime, queryClient, filtroTenant]);
 
   const {
     data: tasks = [],

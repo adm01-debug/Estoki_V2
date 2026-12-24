@@ -193,7 +193,7 @@ export default function DashboardTriadorPage() {
       setRealtimeAtivo(false);
       supabase.removeChannel(channel);
     };
-  }, [user?.id, getMetricasDiarias, refetchProdutividade, loadTriagensHoje]);
+  }, [user?.id, getMetricasDiarias, refetchProdutividade, loadTriagensHoje, filtroTenant]);
 
   // Virou o dia com a aba aberta: reancora a janela e reconsulta. Sem isso o painel ficava
   // congelado no dia anterior ate um novo evento chegar pelo realtime.

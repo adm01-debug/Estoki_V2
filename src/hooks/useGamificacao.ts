@@ -66,7 +66,7 @@ export const useGamificacao = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [queryClient]);
+  }, [queryClient, filtroTenant]);
 
   return {
     perfil,

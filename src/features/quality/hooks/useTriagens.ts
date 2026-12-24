@@ -42,7 +42,7 @@ export const useTriagens = (options?: { enableRealtime?: boolean }) => {
         subscriptionRef.current = null;
       }
     };
-  }, [options?.enableRealtime, queryClient]);
+  }, [options?.enableRealtime, queryClient, filtroTenant]);
 
   const {
     data: triagens = [],

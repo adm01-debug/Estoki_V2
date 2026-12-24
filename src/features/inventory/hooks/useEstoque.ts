@@ -57,7 +57,7 @@ export const useEstoque = (options?: { enableRealtime?: boolean; prefetch?: bool
         subscriptionRef.current = null;
       }
     };
-  }, [options?.enableRealtime, queryClient]);
+  }, [options?.enableRealtime, queryClient, filtroTenant]);
 
   const {
     data: posicoes,

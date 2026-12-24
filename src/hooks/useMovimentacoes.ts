@@ -76,7 +76,7 @@ export function useMovimentacoes(options?: {
         subscriptionRef.current = null;
       }
     };
-  }, [options?.enableRealtime, fetchMovimentacoes]);
+  }, [options?.enableRealtime, fetchMovimentacoes, filtroTenant]);
 
   const registrarMovimentacao = async (input: MovimentacaoInput): Promise<boolean> => {
     try {

@@ -260,7 +260,7 @@ export default function DashboardTempoReal() {
       supabase.removeChannel(channel);
       clearInterval(interval);
     };
-  }, [queryClient]);
+  }, [queryClient, filtroTenant]);
 
   const ocupacao =
     kpis.posicoesTotal > 0 ? Math.round((kpis.posicoesCupadas / kpis.posicoesTotal) * 100) : 0;

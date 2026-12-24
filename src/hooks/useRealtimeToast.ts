@@ -45,7 +45,7 @@ export function useRealtimeToast({ table, onInsert, onUpdate, onDelete }: UseRea
     };
     // os callbacks onInsert/onUpdate/onDelete são objetos novos a cada render; reinscreve só por tabela
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [table, toast]);
+  }, [table, toast, filtroTenant]);
 }
 
 export default useRealtimeToast;

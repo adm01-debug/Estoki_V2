@@ -63,7 +63,7 @@ export function useKanbanData() {
       if (reagendamentoRef.current) clearTimeout(reagendamentoRef.current);
       supabase.removeChannel(channel);
     };
-  }, [refetch]);
+  }, [refetch, filtroTenant]);
 
   const filteredLotes = useMemo(() => {
     if (!searchTerm) return lotes;

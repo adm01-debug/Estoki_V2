@@ -56,7 +56,7 @@ export const useProdutos = (options?: UseProdutosOptions) => {
         subscriptionRef.current = null;
       }
     };
-  }, [options?.enableRealtime, queryClient]);
+  }, [options?.enableRealtime, queryClient, filtroTenant]);
 
   const {
     data: result,
