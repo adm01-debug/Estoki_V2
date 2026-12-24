@@ -48,7 +48,10 @@ const PRIVATE_ROUTES = [
 /** Log de uma linha por violacao, com o HTML do no — sem isso o CI so diz "falhou". */
 function descrever(blocking: { id: string; impact?: string | null; nodes: { html: string }[] }[]) {
   return blocking
-    .map((v) => `${v.id} (${v.impact}) x${v.nodes.length}: ${v.nodes[0]?.html.slice(0, 700).replace(/\s+/g, " ") ?? ""}`)
+    .map(
+      (v) =>
+        `${v.id} (${v.impact}) x${v.nodes.length}: ${(v.nodes[0] as { target?: unknown[] })?.target?.join(" ")} | ${(v.nodes[0] as { failureSummary?: string })?.failureSummary?.replace(/\n/g, " ").slice(0, 500)}`
+    )
     .join(" || ");
 }
 
