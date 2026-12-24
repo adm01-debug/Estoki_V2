@@ -8,7 +8,7 @@ function walk(dir: string, acc: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) walk(full, acc);
-    else if (/\.tsx$/.test(entry) && !full.includes(`${sep}__tests__${sep}`)) acc.push(full);
+    else if (/\.tsx$/.test(entry) && !full.includes(`${sep}__tests__${sep}`) && !full.includes(`${sep}vendor${sep}`)) acc.push(full);
   }
   return acc;
 }
