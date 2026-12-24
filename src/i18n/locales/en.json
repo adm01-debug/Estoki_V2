@@ -62,6 +62,14 @@
       "quantidade": "{{qtd}} units",
       "semEndereco": "Tasks without a stock position are listed last, without a defined order.",
       "erro": "Could not optimize the route."
+    },
+    "dividir": {
+      "titulo": "Split wave",
+      "descricao": "Half of the not-yet-started tasks go to a new wave, balancing the load between both. Tasks already started stay in the original wave.",
+      "codigo": "New wave code",
+      "descricaoOpcional": "Description (optional)",
+      "placeholderDescricao": "Inherited from the original wave if left blank",
+      "acao": "Split wave"
     }
   },
   "inventarioCiclico": {
@@ -1382,5 +1390,19 @@
       "desconectado": "Automatic refresh disconnected: numbers will not update until you reload."
     },
     "atualizarAgora": "Refresh now"
+  },
+  "integracoesCredenciais": {
+    "informeCredencial": "Enter the credential",
+    "credencialUmaVez": "Fill in the token once; it is then stored on the server.",
+    "configGravada": "Configuration saved.",
+    "naoSalvar": "Could not save",
+    "salvarIntegracao": "save the {{nome}} integration",
+    "configRemovida": "Configuration and credential removed.",
+    "naoRemover": "Could not remove",
+    "removerIntegracao": "remove the {{nome}} integration",
+    "credencialFuncionando": "Saved credential is working.",
+    "carregarSalvas": "load the saved configurations",
+    "salvarConfiguracao": "Save configuration",
+    "testarConexao": "Test connection"
   }
 }

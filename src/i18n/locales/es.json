@@ -62,6 +62,14 @@
       "quantidade": "{{qtd}} un.",
       "semEndereco": "Las tareas sin posición de stock aparecen al final, sin orden definido.",
       "erro": "No fue posible optimizar la ruta."
+    },
+    "dividir": {
+      "titulo": "Dividir ola",
+      "descricao": "La mitad de las tareas aún no iniciadas pasa a una ola nueva, equilibrando la carga entre las dos. Las tareas ya iniciadas quedan en la ola original.",
+      "codigo": "Código de la nueva ola",
+      "descricaoOpcional": "Descripción (opcional)",
+      "placeholderDescricao": "Heredada de la ola original si se deja en blanco",
+      "acao": "Dividir ola"
     }
   },
   "inventarioCiclico": {
@@ -1382,5 +1390,19 @@
       "desconectado": "Actualización automática desconectada: los números no cambian sin recargar."
     },
     "atualizarAgora": "Actualizar ahora"
+  },
+  "integracoesCredenciais": {
+    "informeCredencial": "Indique la credencial",
+    "credencialUmaVez": "Rellene el token una vez; después queda guardado en el servidor.",
+    "configGravada": "Configuración guardada.",
+    "naoSalvar": "No fue posible guardar",
+    "salvarIntegracao": "guardar la integración {{nome}}",
+    "configRemovida": "Configuración y credencial eliminadas.",
+    "naoRemover": "No fue posible eliminar",
+    "removerIntegracao": "eliminar la integración {{nome}}",
+    "credencialFuncionando": "La credencial guardada está funcionando.",
+    "carregarSalvas": "cargar las configuraciones guardadas",
+    "salvarConfiguracao": "Guardar configuración",
+    "testarConexao": "Probar conexión"
   }
 }
