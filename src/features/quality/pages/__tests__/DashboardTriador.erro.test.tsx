@@ -128,8 +128,10 @@ describe("DashboardTriador (E-137)", () => {
       </MemoryRouter>
     );
     await screen.findByText(/triador.realtime.desconectado/i);
-    // Todas as assinaturas vivas recebem o status: se o painel recriou o canal, o callback
-    // antigo nao pode deixar o aviso na tela.
+    // F241: o canal so abre com o tenant resolvido; o mock nao devolve tenant,
+    // entao ele fica pendente. Avisar e o comportamento correto nessa janela.
+    // Com tenant, o subscribe dispara e o aviso precisa sair.
+    await waitFor(() => expect(listeners.length).toBeGreaterThan(0), { timeout: 2000 });
     act(() => {
       [...listeners].forEach((cb) => cb("SUBSCRIBED"));
     });

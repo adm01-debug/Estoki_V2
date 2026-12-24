@@ -148,12 +148,23 @@ describe("useRealtimeKPIs", () => {
 
     legacy.forEach((key) => expect(invalidatedKeys).not.toContainEqual([key]));
   });
-  it("amarra o canal ao tenant em uso (F241)", () => {
+  it("amarra o canal ao tenant em uso (F241)", async () => {
     const client = createQueryClient();
     renderRealtime(client);
 
-    // Sem provider o hook nao tem tenant e nao pode inventar filtro.
-    captured.filters.forEach((filter) => expect(filter.tenant_id).toBeUndefined());
+    await waitFor(() => expect(captured.filters.size).toBe(9));
+    captured.filters.forEach((filter) =>
+      expect(filter.tenant_id).toBe(`eq.${TENANT_ID}`)
+    );
+  });
+
+  it("nao assina canal enquanto o tenant nao resolveu (F241)", () => {
+    const client = createQueryClient();
+    renderRealtime(client, null);
+
+    // Tenant nasce null e so chega depois da RPC: assinar agora abriria
+    // canal sem filtro que jamais seria recriado com o tenant.
+    expect(captured.filters.size).toBe(0);
   });
 });
 
