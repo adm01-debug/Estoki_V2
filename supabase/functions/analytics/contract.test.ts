@@ -4,7 +4,7 @@ const VALID_UUID = "550e8400-e29b-41d4-a716-446655440000";
 
 Deno.test("Contract Test: analytics - evento unico continua aceito", async () => {
   const { AnalyticsEventSchema, validateInput } = await import("../_shared/schemas.ts");
-  const v = validateInput<AnalyticsEventoUnico>(AnalyticsEventSchema, {
+  const v = validateInput(AnalyticsEventSchema, {
     event: "inventory:low_stock_alert",
     properties: { sku: "ABC-1" },
     session_id: "session_1",
@@ -14,7 +14,7 @@ Deno.test("Contract Test: analytics - evento unico continua aceito", async () =>
 
 Deno.test("Contract Test: F218 - lote do front (flush de 5s) e aceito", async () => {
   const { AnalyticsLoteSchema, validateInput } = await import("../_shared/schemas.ts");
-  const v = validateInput<AnalyticsLote>(AnalyticsLoteSchema, {
+  const v = validateInput(AnalyticsLoteSchema, {
     events: [
       {
         category: "user",
@@ -34,18 +34,18 @@ Deno.test("Contract Test: F218 - lote do front (flush de 5s) e aceito", async ()
     ],
   });
   assertEquals(v.success, true);
-  if (v.success) assertEquals(v.data.events.length, 2);
+  if (v.success) assertEquals((v.data as { events: unknown[] }).events.length, 2);
 });
 
 Deno.test("Contract Test: F218 - lote vazio e recusado", async () => {
   const { AnalyticsLoteSchema, validateInput } = await import("../_shared/schemas.ts");
-  const v = validateInput<AnalyticsLote>(AnalyticsLoteSchema, { events: [] });
+  const v = validateInput(AnalyticsLoteSchema, { events: [] });
   assertEquals(v.success, false);
 });
 
 Deno.test("Contract Test: F218 - evento do front sem category/action e recusado", async () => {
   const { AnalyticsLoteSchema, validateInput } = await import("../_shared/schemas.ts");
-  const v = validateInput<AnalyticsLote>(AnalyticsLoteSchema, {
+  const v = validateInput(AnalyticsLoteSchema, {
     events: [{ timestamp: new Date().toISOString() }],
   });
   assertEquals(v.success, false);
@@ -53,7 +53,7 @@ Deno.test("Contract Test: F218 - evento do front sem category/action e recusado"
 
 Deno.test("Contract Test: F218 - userId invalido derruba o lote", async () => {
   const { AnalyticsLoteSchema, validateInput } = await import("../_shared/schemas.ts");
-  const v = validateInput<AnalyticsLote>(AnalyticsLoteSchema, {
+  const v = validateInput(AnalyticsLoteSchema, {
     events: [{
       category: "user",
       action: "login",
