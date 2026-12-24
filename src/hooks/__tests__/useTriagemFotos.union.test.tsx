@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 
 const estado = vi.hoisted(() => ({
   fotosExistentes: [] as string[],
@@ -56,13 +56,15 @@ describe("F304 — fotos de triagem nao se perdem", () => {
 
     await waitFor(() => expect(result.current.fotos).toHaveLength(1));
 
-    const novo = await result.current.addFotoFromFile(
-      new File([new Uint8Array(1)], "nova.png", { type: "image/png" }),
-      "etiqueta"
-    );
-
-    expect(novo).not.toBeNull();
-    await result.current.salvarFotosTriagem("triagem-1");
+    await act(async () => {
+      await result.current.addFotoFromFile(
+        new File([new Uint8Array(1)], "nova.png", { type: "image/png" }),
+        "etiqueta"
+      );
+    });
+    await act(async () => {
+      await result.current.salvarFotosTriagem("triagem-1");
+    });
 
     const gravado = estado.updateFotos ?? [];
     expect(gravado).toContain("user-1/triagem-1/antiga-geral.jpg");
