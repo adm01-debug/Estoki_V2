@@ -47,7 +47,10 @@ const tokensCss = lerCss(cssDoHospedeiro('tokens.css'));
 const utilitiesCss = lerCss(cssDoHospedeiro('utilities.css'));
 const acessibilidadeCss = lerCss(cssDoHospedeiro('accessibility.css'));
 const baseCss = lerCss(cssDoHospedeiro('base.css'));
-const indexCss = lerCss(path.resolve(process.cwd(), 'src/index.css'));
+// O host tem um arquivo de tokens PRINCIPAL (`src/index.css` no app; o token de foco
+// mora nele), não necessariamente dentro de `src/styles`. `PROMO_TAREFAS_INDEX_CSS`
+// diz qual é; sem ela vale o caminho do app.
+const indexCss = lerCss(process.env.PROMO_TAREFAS_INDEX_CSS ?? path.resolve(process.cwd(), 'src/index.css'));
 
 /** Variáveis de um bloco (`:root {` / `.dark {`) — mesmo leitor do `movimentoEContraste`. */
 function variaveis(css: string, cabecalho: string): Record<string, string> {

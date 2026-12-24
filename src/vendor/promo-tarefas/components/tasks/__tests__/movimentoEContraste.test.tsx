@@ -156,9 +156,16 @@ describe('Etapa 80 — contraste AA dos estados (E.3)', () => {
     // A cor de PREENCHIMENTO segue a mesma nos dois modos (é ela que o E.3 mede, ΔE):
     // --warning não pode ser o próprio --warning-text. O valor exato é do hospedeiro
     // (o Estoki usa uma paleta âmbar própria), então o teste prende a RELAÇÃO, não o tom.
-    for (const [nome, vars] of [['claro', claro], ['escuro', escuro]] as const) {
-      expect(vars.warning, `${nome}: --warning`).not.toBe(vars['warning-text']);
-      expect(vars.destructive, `${nome}: --destructive`).not.toBe(vars['destructive-text']);
+    // Só conta o par que o módulo realmente PINTA com texto (`bg-*-text`). Onde o
+    // preenchimento é a própria cor de texto (`bg-warning` + `text-warning-foreground`,
+    // como no tema escuro do Zapp), a igualdade é o desenho — não um defeito.
+    for (const [nome, vars, pintados] of [
+      ['claro', claro, ['warning', 'destructive']],
+      ['escuro', escuro, ['warning', 'destructive']],
+    ] as const) {
+      for (const token of pintados) {
+        expect(vars[token], `${nome}: --${token}`).not.toBe(vars[`${token}-text`]);
+      }
     }
   });
 
