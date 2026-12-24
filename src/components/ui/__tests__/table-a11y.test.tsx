@@ -33,7 +33,9 @@ describe("tabelas semânticas", () => {
 
   it("todo <th> escrito à mão declara scope", () => {
     const offenders = walk(ROOT)
-      .filter((file) => file.endsWith(".tsx") && !file.includes("__tests__") && !file.includes("vendor"))
+      .filter(
+        (file) => file.endsWith(".tsx") && !file.includes("__tests__") && !file.includes("vendor")
+      )
       .flatMap((file) =>
         readFileSync(file, "utf8")
           .split("\n")
