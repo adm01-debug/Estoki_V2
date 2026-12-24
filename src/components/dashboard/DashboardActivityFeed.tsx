@@ -86,7 +86,7 @@ export const DashboardActivityFeed = () => {
           </div>
 
           {log.action === "create" && (
-            <div className="absolute top-1/2 right-3 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100">
+            <div className="absolute top-1/2 right-3 -translate-y-1/2 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
               <CheckCircle2 className="h-4 w-4 text-success" />
             </div>
           )}

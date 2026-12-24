@@ -48,7 +48,7 @@ export const LoteCard = memo(function LoteCard({
               aria-label="Ver detalhes"
               variant="ghost"
               size="icon"
-              className="h-6 w-6 opacity-0 group-hover:opacity-100"
+              className="h-6 w-6 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
               onClick={(e) => {
                 e.stopPropagation();
                 onLoteClick(lote);
