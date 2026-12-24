@@ -58,7 +58,8 @@ export const authService = {
         const { data, error } = await supabase
           .from("user_roles")
           .select("role")
-          .eq("user_id", userId);
+          .eq("user_id", userId)
+          .limit(500);
 
         if (error) throw error;
         const papel = (highestRole((data ?? []).map((r) => r.role)) as AppRole) || null;

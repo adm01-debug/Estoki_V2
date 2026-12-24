@@ -163,7 +163,8 @@ export async function fetchFornecedorScores(): Promise<FornecedorScore[]> {
   const { data, error } = await supabase
     .from("fornecedor_scores")
     .select("*")
-    .order("score", { ascending: false });
+    .order("score", { ascending: false })
+    .limit(500);
   if (error) throw error;
   return (data as FornecedorScore[]) || [];
 }

@@ -86,7 +86,8 @@ const renderPage = () =>
 
 const selecionarPrimeira = async (user: ReturnType<typeof userEvent.setup>) => {
   const checkbox = screen.getAllByRole("checkbox")[0];
-  await user.click(checkbox.closest("div") as HTMLElement);
+  // F157: o checkbox passou a ter o proprio handler; clicar no wrapper nao seleciona mais.
+  await user.click(checkbox);
   await screen.findByText(/1 selecionado/);
 };
 

@@ -89,6 +89,17 @@ const routeImports: Record<string, () => Promise<unknown>> = {
   "/triador": () => import("../features/quality/pages/DashboardTriador"),
   "/trocas": () => import("../pages/TrocasDevolucoes"),
   "/trocas-dashboard": () => import("../pages/DashboardTrocas"),
+  // F428: destinos do menu que ainda abriam com spinner. `/inventario`, `/qualidade` e `/inspecoes-qualidade` NAO
+  // entram: sao redirect (wmsRoutes.tsx:179 e :350) e o proprio redirect dispara o prefetch
+  // do destino. `/estoque/seguranca` tem rota propria (wmsRoutes.tsx:411), nao e o `/seguranca`
+  // de admin (adminRoutes.tsx:265) — as duas estavam confundidas no mapa antigo.
+  "/admin/acesso-ip": () => import("../pages/admin/AcessoIpPage"),
+  "/admin/cobrancas": () => import("../pages/admin/CobrancasPage"),
+  "/admin/eventos": () => import("../pages/admin/MalhaEventosPage"),
+  "/admin/webhook-events": () => import("../pages/admin/WebhookEventsPage"),
+  "/estoque/seguranca": () => import("../features/inventory/pages/EstoqueSegurancaPage"),
+  "/pedidos-compra": () => import("../pages/PedidosCompra"),
+  "/setor-conserto": () => import("../pages/SetorConserto"),
 };
 
 const prefetched = new Set<string>();

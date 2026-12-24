@@ -5,6 +5,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { montarAlertas } from "../_shared/alertas.ts";
 import { semValidacao } from "../_shared/envelope.ts";
+import { withLogging } from "../_shared/logger.ts";
 
 /** Pagina de 500 linhas, ordenada: um `.limit` solto devolveria um subconjunto arbitrario. */
 const PAGINA = 500;
@@ -28,7 +29,8 @@ async function buscarPaginado<T>(
   return { linhas, truncado: true };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(
+  withLogging("stock-alert", async (req, log) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const recusaSemSessao = await exigirSessaoOuCron(req);
@@ -166,4 +168,5 @@ Deno.serve(async (req) => {
       // intencional: log é best-effort
     }
   }
-});
+}),
+);

@@ -154,8 +154,13 @@ export function NovoCicloDialog({ open, onOpenChange, criarCiclo }: NovoCicloDia
               <Label>Data Agendada</Label>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button type="button" variant="outline" className="w-full justify-start">
-                    <CalendarIcon className="mr-2 h-4 w-4" />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full justify-start"
+                    aria-label={`Data Agendada: ${format(newCiclo.data_agendada, "dd/MM/yyyy", { locale: ptBR })}`}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" aria-hidden="true" />
                     {format(newCiclo.data_agendada, "dd/MM/yyyy", { locale: ptBR })}
                   </Button>
                 </PopoverTrigger>

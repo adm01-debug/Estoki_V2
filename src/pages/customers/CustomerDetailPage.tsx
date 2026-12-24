@@ -90,13 +90,15 @@ export default function CustomerDetailPage() {
       const porId = await supabase
         .from("orders")
         .select(CAMPOS_PEDIDO)
-        .eq("cliente_id", id as string);
+        .eq("cliente_id", id as string)
+        .limit(500);
       if (porId.error) throw porId.error;
 
       const porNome = await supabase
         .from("orders")
         .select(CAMPOS_PEDIDO)
-        .eq("cliente_nome", cliente?.nome as string);
+        .eq("cliente_nome", cliente?.nome as string)
+        .limit(500);
       if (porNome.error) throw porNome.error;
 
       const unicos = new Map<string, Pedido>();

@@ -1,7 +1,9 @@
-import { useEffect, useCallback, useState, useRef } from "react";
+import { useEffect, useCallback, useState, useRef, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 interface RealtimeKPIOptions {
   onMetricUpdate?: () => void;
@@ -28,6 +30,11 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
   });
 
   const showToasts = options.showToasts ?? false;
+
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
+  const tenantId = useTenantAtualId();
+  const filtroTenant = useMemo(() => filtroRealtimePorTenant(tenantId), [tenantId]);
 
   // Debounced invalidation — batches rapid updates into a single invalidation.
   // As chaves abaixo precisam ser as queryKeys reais do app (E-154):
@@ -65,11 +72,12 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
   }, [options]);
 
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     const channel = supabase
       .channel(`kpi-realtime-updates-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "metricas_operacionais" },
+        { event: "*", schema: "public", table: "metricas_operacionais", ...filtroTenant },
         (payload) => {
           invalidateQueries([["metricas-operacionais"], ["metas-kpi"]]);
           optionsRef.current.onMetricUpdate?.();
@@ -78,22 +86,30 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
           }
         }
       )
-      .on("postgres_changes", { event: "*", schema: "public", table: "posicoes_estoque" }, () => {
-        invalidateQueries([
-          ["estoque-posicoes"],
-          ["ocupacao-visual-v2"],
-          ["operational-live"],
-          ["dashboard-stats"],
-        ]);
-        optionsRef.current.onPositionUpdate?.();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "estoque_posicao" }, () => {
-        invalidateQueries([["estoque-posicoes"], ["posicao-detalhe"], ["dashboard-stats"]]);
-        optionsRef.current.onPositionUpdate?.();
-      })
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "eventos_triagem" },
+        { event: "*", schema: "public", table: "posicoes_estoque", ...filtroTenant },
+        () => {
+          invalidateQueries([
+            ["estoque-posicoes"],
+            ["ocupacao-visual-v2"],
+            ["operational-live"],
+            ["dashboard-stats"],
+          ]);
+          optionsRef.current.onPositionUpdate?.();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "estoque_posicao", ...filtroTenant },
+        () => {
+          invalidateQueries([["estoque-posicoes"], ["posicao-detalhe"], ["dashboard-stats"]]);
+          optionsRef.current.onPositionUpdate?.();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "eventos_triagem", ...filtroTenant },
         (payload) => {
           invalidateQueries([
             ["triagens"],
@@ -107,39 +123,55 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
           }
         }
       )
-      .on("postgres_changes", { event: "*", schema: "public", table: "eventos_picking" }, () => {
-        invalidateQueries([["operational-live"], ["picking-tasks"]]);
-        optionsRef.current.onPickingUpdate?.();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "tarefas" }, () => {
-        invalidateQueries([
-          ["tarefas"],
-          ["picking-tasks"],
-          ["putaway-tasks"],
-          ["operational-live"],
-        ]);
-        optionsRef.current.onTaskUpdate?.();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "lotes" }, (payload) => {
-        invalidateQueries([
-          ["recebimentos"],
-          ["lotes-list"],
-          ["kanban-lotes"],
-          ["curva-abc"],
-          ["dashboard-stats"],
-          ["operational-live"],
-        ]);
-        optionsRef.current.onLoteUpdate?.();
-        if (optionsRef.current.showToasts && payload.eventType === "INSERT") {
-          toast.info("Novo lote recebido", { duration: 2000 });
-        }
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "alertas_historico" }, () => {
-        invalidateQueries([["alertas_historico"], ["operational-live"]]);
-      })
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "rastreamento_historico" },
+        { event: "*", schema: "public", table: "eventos_picking", ...filtroTenant },
+        () => {
+          invalidateQueries([["operational-live"], ["picking-tasks"]]);
+          optionsRef.current.onPickingUpdate?.();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "tarefas", ...filtroTenant },
+        () => {
+          invalidateQueries([
+            ["tarefas"],
+            ["picking-tasks"],
+            ["putaway-tasks"],
+            ["operational-live"],
+          ]);
+          optionsRef.current.onTaskUpdate?.();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "lotes", ...filtroTenant },
+        (payload) => {
+          invalidateQueries([
+            ["recebimentos"],
+            ["lotes-list"],
+            ["kanban-lotes"],
+            ["curva-abc"],
+            ["dashboard-stats"],
+            ["operational-live"],
+          ]);
+          optionsRef.current.onLoteUpdate?.();
+          if (optionsRef.current.showToasts && payload.eventType === "INSERT") {
+            toast.info("Novo lote recebido", { duration: 2000 });
+          }
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "alertas_historico", ...filtroTenant },
+        () => {
+          invalidateQueries([["alertas_historico"], ["operational-live"]]);
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "rastreamento_historico", ...filtroTenant },
         () => {
           invalidateQueries([["rastreamento_historico"], ["curva-abc"], ["dashboard-stats"]]);
         }
@@ -154,7 +186,7 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
       supabase.removeChannel(channel);
       setStatus((prev) => ({ ...prev, isConnected: false }));
     };
-  }, [invalidateQueries]);
+  }, [invalidateQueries, filtroTenant]);
 
   return status;
 }

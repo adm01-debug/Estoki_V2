@@ -11,11 +11,22 @@ interface QualityStatusProps {
   className?: string;
 }
 
+// F156: eram `bg-green-500 text-white` e afins — cor fixa fora do token, e o par `text-white`
+// sobre `bg-yellow-500` reprova contraste AA (4.5:1). Os tokens semanticos ja trazem o par
+// `*-foreground` correto para cada fundo, inclusive nos temas claro e escuro.
 const statusConfig = {
-  approved: { label: "Aprovado", icon: CheckCircle, color: "bg-green-500 text-white" },
-  rejected: { label: "Rejeitado", icon: XCircle, color: "bg-red-500 text-white" },
-  pending: { label: "Pendente", icon: Clock, color: "bg-yellow-500 text-white" },
-  conditional: { label: "Condicional", icon: AlertTriangle, color: "bg-orange-500 text-white" },
+  approved: { label: "Aprovado", icon: CheckCircle, color: "bg-success text-success-foreground" },
+  rejected: {
+    label: "Rejeitado",
+    icon: XCircle,
+    color: "bg-destructive text-destructive-foreground",
+  },
+  pending: { label: "Pendente", icon: Clock, color: "bg-warning text-warning-foreground" },
+  conditional: {
+    label: "Condicional",
+    icon: AlertTriangle,
+    color: "bg-info text-info-foreground",
+  },
 };
 
 export function QualityStatus({

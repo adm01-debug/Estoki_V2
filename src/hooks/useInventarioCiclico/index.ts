@@ -7,6 +7,7 @@ import { contarEscopoCiclo, mapCiclo, mapContagem, updateCicloProgress } from ".
 import { INVENTARIO_CONFIG_PADRAO, divergenciaExcedeTolerancia } from "@/hooks/useInventarioConfig";
 import { canTransition } from "@/lib/state-machines";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 export function useInventarioCiclico() {
   const [ciclos, setCiclos] = useState<Ciclo[]>([]);
@@ -49,7 +50,8 @@ export function useInventarioCiclico() {
           profiles:responsavel_id (nome)
         `
         )
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500);
 
       if (fetchError) throw fetchError;
 
@@ -242,7 +244,8 @@ export function useInventarioCiclico() {
         .from("inventario_contagens")
         .select("*")
         .eq("ciclo_id", cicloId)
-        .eq("posicao_id", posicaoId);
+        .eq("posicao_id", posicaoId)
+        .limit(500);
       if (escopo?.produtoId) {
         consulta = consulta.eq("produto_id", escopo.produtoId);
         consulta = escopo.loteId
@@ -269,17 +272,22 @@ export function useInventarioCiclico() {
       if (!contagem) {
         // Posição do ciclo sem linha prévia em inventario_contagens: busca o saldo
         // real em estoque_posicao (uma linha por lote na posição) em vez de recusar.
-        let saldoConsulta = supabase
-          .from("estoque_posicao")
-          .select("quantidade, lote_id")
-          .eq("posicao_id", posicaoId)
-          .limit(500);
-        if (escopo?.produtoId) {
-          saldoConsulta = saldoConsulta.eq("produto_id", escopo.produtoId);
-        }
-        const { data: estoquePosicao, error: estoqueError } = await saldoConsulta;
-
-        if (estoqueError) throw estoqueError;
+        // Paginado, nao `.limit(500)`: `saldoSistema` abaixo e a SOMA das linhas da posicao e
+        // define a divergencia tolerada da contagem — subconjunto arbitrario libera divergencia
+        // real como se fosse aceitavel.
+        const { linhas: estoquePosicao } = await buscarPaginado<{
+          quantidade: number | null;
+          lote_id: string | null;
+        }>((de, ate) => {
+          let saldoConsulta = supabase
+            .from("estoque_posicao")
+            .select("quantidade, lote_id")
+            .eq("posicao_id", posicaoId);
+          if (escopo?.produtoId) {
+            saldoConsulta = saldoConsulta.eq("produto_id", escopo.produtoId);
+          }
+          return saldoConsulta.order("id").range(de, ate);
+        });
 
         // O lote_id da contagem sai do proprio saldo da posicao: e o unico jeito de o aceite
         // (aceitar_contagem_ciclica) achar a linha certa em estoque_posicao depois.
@@ -368,7 +376,8 @@ export function useInventarioCiclico() {
         .from("inventario_contagens")
         .select("*")
         .eq("ciclo_id", cicloId)
-        .order("created_at");
+        .order("created_at")
+        .limit(500);
 
       if (fetchError) throw fetchError;
 

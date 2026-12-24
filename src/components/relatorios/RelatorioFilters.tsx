@@ -126,8 +126,12 @@ export function RelatorioFilters({
             <Label className="text-xs">Data Início</Label>
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" className="w-full justify-start">
-                  <Calendar className="mr-2 h-4 w-4" />
+                <Button
+                  variant="outline"
+                  className="w-full justify-start"
+                  aria-label={`Data Início: ${format(dataInicio, "dd/MM/yyyy")}`}
+                >
+                  <Calendar className="mr-2 h-4 w-4" aria-hidden="true" />
                   {format(dataInicio, "dd/MM/yyyy")}
                 </Button>
               </PopoverTrigger>
@@ -145,8 +149,12 @@ export function RelatorioFilters({
             <Label className="text-xs">Data Fim</Label>
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" className="w-full justify-start">
-                  <Calendar className="mr-2 h-4 w-4" />
+                <Button
+                  variant="outline"
+                  className="w-full justify-start"
+                  aria-label={`Data Fim: ${format(dataFim, "dd/MM/yyyy")}`}
+                >
+                  <Calendar className="mr-2 h-4 w-4" aria-hidden="true" />
                   {format(dataFim, "dd/MM/yyyy")}
                 </Button>
               </PopoverTrigger>

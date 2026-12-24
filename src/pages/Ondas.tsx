@@ -93,7 +93,8 @@ async function fetchOndas() {
   const { data, error } = await supabase
     .from("ondas_separacao")
     .select("*")
-    .order("data_criacao", { ascending: false });
+    .order("data_criacao", { ascending: false })
+    .limit(500);
   if (error) throw error;
 
   // progresso vem das tarefas vinculadas (onda_id): a verdade esta em tarefas.status,

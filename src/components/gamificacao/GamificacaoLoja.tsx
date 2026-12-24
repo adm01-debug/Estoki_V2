@@ -92,7 +92,8 @@ export function GamificacaoLoja() {
       .from("gamificacao_loja")
       .select("*")
       .eq("ativo", true)
-      .order("preco");
+      .order("preco")
+      .limit(500);
     if (error) {
       setErro(error.message);
       setLoading(false);

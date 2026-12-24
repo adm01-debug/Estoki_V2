@@ -12,6 +12,8 @@ const criarBuilder = (responder: () => { data: unknown; error: unknown }) => {
   builder.select = () => builder;
   builder.eq = () => builder;
   builder.in = () => builder;
+  builder.limit = () => builder;
+  builder.order = () => builder;
   builder.then = (aoResolver: (v: unknown) => unknown, aoRejeitar?: (e: unknown) => unknown) =>
     Promise.resolve(responder()).then(aoResolver, aoRejeitar);
   return builder;

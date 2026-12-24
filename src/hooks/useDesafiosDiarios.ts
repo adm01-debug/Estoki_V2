@@ -75,7 +75,8 @@ export function useDesafiosDiarios() {
         .from("desafios_diarios")
         .select("*")
         .eq("data_ativo", hoje)
-        .eq("ativo", true);
+        .eq("ativo", true)
+        .limit(500);
 
       if (desafiosError) throw desafiosError;
 
@@ -91,7 +92,8 @@ export function useDesafiosDiarios() {
           .from("desafios_usuarios")
           .select("*")
           .eq("user_id", user.id)
-          .in("desafio_id", desafioIds);
+          .in("desafio_id", desafioIds)
+          .limit(500);
 
         if (progressError) throw progressError;
         setDesafiosUsuario(progressData || []);
