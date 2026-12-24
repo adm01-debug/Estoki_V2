@@ -685,15 +685,14 @@ export default function OndasPage() {
         >
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Dividir onda {splitDialog?.codigo}</DialogTitle>
-              <DialogDescription>
-                Metade das tarefas ainda não iniciadas vai para uma onda nova, equilibrando a carga
-                entre as duas. Tarefas já iniciadas ficam na onda original.
-              </DialogDescription>
+              <DialogTitle>
+                {t("ondas.dividir.titulo")} {splitDialog?.codigo}
+              </DialogTitle>
+              <DialogDescription>{t("ondas.dividir.descricao")}</DialogDescription>
             </DialogHeader>
             <form onSubmit={handleDividir} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="onda-nova-codigo">Código da nova onda</Label>
+                <Label htmlFor="onda-nova-codigo">{t("ondas.dividir.codigo")}</Label>
                 <Input
                   id="onda-nova-codigo"
                   value={novaCodigo}
@@ -703,14 +702,14 @@ export default function OndasPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="onda-nova-descricao">Descrição (opcional)</Label>
+                <Label htmlFor="onda-nova-descricao">{t("ondas.dividir.descricaoOpcional")}</Label>
                 <Textarea
                   id="onda-nova-descricao"
                   value={novaDescricao}
                   onChange={(e) => setNovaDescricao(e.target.value)}
                   maxLength={500}
                   rows={2}
-                  placeholder="Herdada da onda original se ficar em branco"
+                  placeholder={t("ondas.dividir.placeholderDescricao")}
                 />
               </div>
               <div className="flex justify-end gap-2">
@@ -719,7 +718,7 @@ export default function OndasPage() {
                 </Button>
                 <Button type="submit" disabled={!!dividindoId}>
                   {dividindoId ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}
-                  Dividir onda
+                  {t("ondas.dividir.acao")}
                 </Button>
               </div>
             </form>
