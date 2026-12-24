@@ -8,12 +8,15 @@ function walk(dir: string, acc: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) walk(full, acc);
-    else if (/\.tsx$/.test(entry) && !full.includes(`${sep}__tests__${sep}`)) acc.push(full);
+    else if (/\.tsx$/.test(entry) && !full.includes(`${sep}__tests__${sep}`) && !full.includes(`${sep}vendor${sep}`)) acc.push(full);
   }
   return acc;
 }
 
-const CONTROLS = /<(Input|Textarea|Checkbox|Switch|SelectTrigger)\b/g;
+// `<input>` também entra, exceto `type="file"`: o gatilho desses é o botão ao lado
+// (o campo fica `hidden` e nunca recebe foco). Antes, nenhum campo escrito à mão era
+// medido — por isso o QuickAdd do módulo de Tarefas passava sem nome acessível.
+const CONTROLS = /<(Input|Textarea|SelectTrigger|input\b(?![^>]*type="file"))/g;
 const LABEL_TAG = /<(Label|label)\b/g;
 const ACCESSIBLE_NAME = /\baria-label\s*=|\baria-labelledby\s*=|\bid\s*=|\{\.\.\./;
 
