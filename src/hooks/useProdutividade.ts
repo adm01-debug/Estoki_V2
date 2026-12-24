@@ -266,6 +266,7 @@ export function useProdutividade() {
       dataInicio.setDate(dataInicio.getDate() - dias);
 
       // Buscar triagens (eventos_triagem)
+<<<<<<< HEAD
       const { data: triagens } = await supabase
         .from("eventos_triagem")
         .select("data_fim, data_inicio")
@@ -273,6 +274,24 @@ export function useProdutividade() {
         .gte("data_fim", dataInicio.toISOString())
         .not("data_fim", "is", null)
         .limit(500);
+=======
+      // F697: sem teto, o PostgREST cortava em 1000 linhas e a media diaria saia subestimada
+      // em operador com volume alto. Paginado por `id` (ordem estavel).
+      const { linhas: triagens } = await buscarPaginado<{
+        id: string;
+        data_fim: string;
+        data_inicio: string;
+      }>((de, ate) =>
+        supabase
+          .from("eventos_triagem")
+          .select("id, data_fim, data_inicio")
+          .eq("operador_id", operadorId)
+          .gte("data_fim", dataInicio.toISOString())
+          .not("data_fim", "is", null)
+          .order("id")
+          .range(de, ate)
+      );
+>>>>>>> 822369ed (fix(f697): paginar selects sem teto em roles, ranking e produtividade)
 
       // Buscar tarefas
       let consultaTarefas = supabase
