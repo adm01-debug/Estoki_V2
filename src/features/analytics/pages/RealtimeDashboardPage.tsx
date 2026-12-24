@@ -26,6 +26,8 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 interface RealtimeKPI {
   totalProdutos: number;
@@ -112,6 +114,10 @@ const EMPTY_KPI: RealtimeKPI = {
 };
 
 export default function DashboardTempoReal() {
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
+  const tenantId = useTenantAtualId();
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const queryClient = useQueryClient();
   const filialAtual = useFilialAtual();
   const {
@@ -142,6 +148,7 @@ export default function DashboardTempoReal() {
   const [historico, setHistorico] = useState<any[]>([]);
 
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     const fetchHistorico = async () => {
       const { data: metricas } = await supabase
         .from("metricas_operacionais")
@@ -192,27 +199,51 @@ export default function DashboardTempoReal() {
       // F056: topico fixo entre abas. Com o mesmo nome, a segunda aba assumia o canal da
       // primeira, eventos se perdiam e o removeChannel de uma derrubava a outra.
       // Nome unico por montagem (mesmo padrao dos demais hooks de tempo real).
-      .on("postgres_changes", { event: "*", schema: "public", table: "eventos_triagem" }, () => {
-        recarregarKpisAgrupado();
-        recarregarFeedAgrupado();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "eventos_picking" }, () => {
-        recarregarKpisAgrupado();
-        recarregarFeedAgrupado();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "tarefas" }, () => {
-        recarregarKpisAgrupado();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "alertas_historico" }, () => {
-        recarregarKpisAgrupado();
-        recarregarFeedAgrupado();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "lotes" }, () => {
-        recarregarKpisAgrupado();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "notificacoes" }, () => {
-        recarregarFeedAgrupado();
-      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "eventos_triagem", ...filtroTenant },
+        () => {
+          recarregarKpisAgrupado();
+          recarregarFeedAgrupado();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "eventos_picking", ...filtroTenant },
+        () => {
+          recarregarKpisAgrupado();
+          recarregarFeedAgrupado();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "tarefas", ...filtroTenant },
+        () => {
+          recarregarKpisAgrupado();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "alertas_historico", ...filtroTenant },
+        () => {
+          recarregarKpisAgrupado();
+          recarregarFeedAgrupado();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "lotes", ...filtroTenant },
+        () => {
+          recarregarKpisAgrupado();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "notificacoes", ...filtroTenant },
+        () => {
+          recarregarFeedAgrupado();
+        }
+      )
       .subscribe((status) => {
         setIsConnected(status === "SUBSCRIBED");
       });
@@ -231,7 +262,7 @@ export default function DashboardTempoReal() {
       supabase.removeChannel(channel);
       clearInterval(interval);
     };
-  }, [queryClient]);
+  }, [queryClient, filtroTenant]);
 
   const ocupacao =
     kpis.posicoesTotal > 0 ? Math.round((kpis.posicoesCupadas / kpis.posicoesTotal) * 100) : 0;

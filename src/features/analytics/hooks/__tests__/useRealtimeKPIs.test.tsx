@@ -2,7 +2,9 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 import { vi, describe, it, expect, beforeEach } from "vitest";
-import { useRealtimeKPIs, filtroRealtimePorTenant } from "../useRealtimeKPIs";
+import { useRealtimeKPIs } from "../useRealtimeKPIs";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
+import { TenantContext } from "@/contexts/TenantContext";
 
 type Handler = (payload: { eventType: string; new: Record<string, unknown> }) => void;
 
@@ -34,9 +36,28 @@ function createQueryClient() {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } });
 }
 
-function renderRealtime(client: QueryClient) {
+const TENANT_ID = "11111111-1111-1111-1111-111111111111";
+
+// Mesmo cenario de producao: useRealtimeKPIs roda dentro do <TenantProvider>,
+// com o tenant ja resolvido, senao o canal sobe sem filtro (F241).
+function renderRealtime(client: QueryClient, tenantAtual: string | null = TENANT_ID) {
   const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    <QueryClientProvider client={client}>
+      <TenantContext.Provider
+        value={{
+          tenants: [],
+          tenantAtual,
+          setTenant: () => {},
+          filiais: [],
+          filialAtual: null,
+          setFilialAtual: () => {},
+          isLoading: false,
+          error: null,
+        }}
+      >
+        {children}
+      </TenantContext.Provider>
+    </QueryClientProvider>
   );
   return renderHook(() => useRealtimeKPIs({ showToasts: false }), { wrapper });
 }
@@ -76,6 +97,7 @@ describe("useRealtimeKPIs", () => {
 
   beforeEach(() => {
     captured.handlers.clear();
+    captured.filters.clear();
     client = createQueryClient();
     invalidateSpy = vi.spyOn(client, "invalidateQueries");
   });
@@ -127,12 +149,23 @@ describe("useRealtimeKPIs", () => {
 
     legacy.forEach((key) => expect(invalidatedKeys).not.toContainEqual([key]));
   });
-  it("amarra o canal ao tenant em uso (F241)", () => {
+  it("amarra o canal ao tenant em uso (F241)", async () => {
     const client = createQueryClient();
     renderRealtime(client);
 
-    // Sem provider o hook nao tem tenant e nao pode inventar filtro.
-    captured.filters.forEach((filter) => expect(filter.tenant_id).toBeUndefined());
+    await waitFor(() => expect(captured.filters.size).toBe(9));
+    captured.filters.forEach((filter) =>
+      expect(filter.tenant_id).toBe(`eq.${TENANT_ID}`)
+    );
+  });
+
+  it("nao assina canal enquanto o tenant nao resolveu (F241)", () => {
+    const client = createQueryClient();
+    renderRealtime(client, null);
+
+    // Tenant nasce null e so chega depois da RPC: assinar agora abriria
+    // canal sem filtro que jamais seria recriado com o tenant.
+    expect(captured.filters.size).toBe(0);
   });
 });
 

@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 interface RealtimeKPIOptions {
   onMetricUpdate?: () => void;
@@ -20,17 +21,6 @@ interface RealtimeStatus {
   updatesCount: number;
 }
 
-/**
- * Filtro do canal realtime por tenant (F241). Sem `filter`, cada aba recebia toda linha de toda
- * empresa que passasse na RLS — quem tem mais de uma unidade recarregava as telas com a mudanca
- * da outra. Sem tenant (fora do provider) o objeto fica vazio e a RLS segue decidindo sozinha.
- */
-export function filtroRealtimePorTenant(
-  tenantId: string | null | undefined
-): Record<string, string> {
-  return tenantId ? { tenant_id: `eq.${tenantId}` } : {};
-}
-
 export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<RealtimeStatus>({
@@ -41,7 +31,8 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
 
   const showToasts = options.showToasts ?? false;
 
-  // Fora do <TenantProvider> vem `null`: o canal segue sem filtro e a RLS decide.
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
   const tenantId = useTenantAtualId();
   const filtroTenant = useMemo(() => filtroRealtimePorTenant(tenantId), [tenantId]);
 
@@ -81,6 +72,7 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
   }, [options]);
 
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     const channel = supabase
       .channel(`kpi-realtime-updates-${Math.random().toString(36).slice(2)}`)
       .on(
