@@ -5,7 +5,7 @@ import { IntegrationActionSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
-import { resumir } from "../_shared/integration-log.ts";
+import { registrarDesfecho, resumir } from "../_shared/integration-log.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 /** Cliente de service_role usado pelo servidor abaixo. Puro o bastante para o teste trocar por um fake. */
@@ -40,12 +40,17 @@ export async function executar(
   const aut = await exigirAdmin(req);
   if (aut instanceof Response) return aut;
 
+  // F675: a trilha precisa saber QUAL acao falhou. `action` so existe dentro do try,
+  // entao o nome e guardado antes e o catch grava o desfecho de erro.
+  let acaoRegistrada = "desconhecida";
+
   try {
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;
     const __v = validateInput(IntegrationActionSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { action, credentials, data } = __raw;
+    acaoRegistrada = action ?? "desconhecida";
 
     if (!action || !credentials?.api_key) {
       throw new Error("action e credentials são obrigatórios");
@@ -157,23 +162,25 @@ export async function executar(
         throw new Error(`Ação desconhecida: ${action}`);
     }
 
-    try {
-      await supabase
-        .from("integration_logs")
-        .insert({
-          integration: "rappi",
-          action,
-          // Sem `data` e sem o corpo cru: pedido de Rappi carrega nome, telefone e endereco.
-          request: { action },
-          response: resumir(result),
-          created_at: new Date().toISOString(),
-        });
-    } catch { /* best-effort: log nao pode quebrar a integracao */ }
+    await registrarDesfecho(supabase, {
+      integration: "rappi",
+      action: acaoRegistrada,
+      request: { action: acaoRegistrada },
+      ok: true,
+      response: resumir(result),
+    });
 
     return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
+    await registrarDesfecho(supabase, {
+      integration: "rappi",
+      action: acaoRegistrada,
+      ok: false,
+      erro: String((error as Error)?.message ?? error),
+    });
+
     if (error instanceof UpstreamError) {
       return new Response(
         JSON.stringify({
