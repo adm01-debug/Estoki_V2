@@ -188,12 +188,12 @@ Deno.serve(
     if (comTenant.length > 0) {
       // F051: supabase-js devolve { error } em vez de lancar; sem esta checagem a
       // funcao respondia success:true com sugestoes que nunca foram gravadas.
+      // F268: a sugestao e uma fila, nao um estado. Sem `status`/`created_at` no payload
+      // o upsert preserva o que ja está na linha (o banco não sobrescreve coluna ausente),
+      // então a sugestão que o comprador já tratou não volta a "pending" a cada rodada,
+      // nem perde a data em que nasceu. Valores de estoque/prazo continuam atualizados.
       const { error: erroUpsert } = await supabase.from("reorder_suggestions").upsert(
-        comTenant.map((s) => ({
-          ...s,
-          status: "pending",
-          created_at: new Date().toISOString(),
-        })),
+        comTenant,
         // Chave por tenant (etapa 219). REDEPLOY SO DEPOIS do apply de
         // supabase/migrations/20261202146000_WMS9_unique_por_tenant_en.sql, que troca
         // uq_reorder_product por uq_reorder_tenant_product: antes disso o upsert nao acha a chave.
