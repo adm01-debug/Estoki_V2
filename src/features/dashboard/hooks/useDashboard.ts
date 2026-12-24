@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
 import { performanceService } from "@/utils/performance";
 import { startOfDay } from "@/utils/date";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 export interface DashboardKPIs {
   totalPosicoes: number;
@@ -164,16 +165,20 @@ export const useDashboard = () => {
         // F193: `entradasHoje`/`saidasHoje` vinham do indice do destructuring de uma consulta que
         // nao existia (sempre `undefined`). A entrada/saida do dia sai dos eventos de
         // rastreamento, os mesmos que alimentam o grafico de 7 dias (F194).
-        const { data: eventosHojeBrutos } = await supabase
-          .from("rastreamento_historico")
-          .select("tipo_evento, quantidade")
-          .gte("data_evento", inicioDoDiaISO)
-          .in("tipo_evento", [...TIPOS_ENTRADA, ...TIPOS_SAIDA])
-          .limit(500);
-        const eventosHoje = (eventosHojeBrutos ?? []) as Array<{
+        // Paginado, nao `.limit(500)`: entradas/saidas do dia sao SOMA dos eventos — um
+        // subconjunto arbitrario mostrava KPI menor que o real em dia movimentado.
+        const { linhas: eventosHoje } = await buscarPaginado<{
           tipo_evento: string;
           quantidade: number | null;
-        }>;
+        }>((de, ate) =>
+          supabase
+            .from("rastreamento_historico")
+            .select("tipo_evento, quantidade")
+            .gte("data_evento", inicioDoDiaISO)
+            .in("tipo_evento", [...TIPOS_ENTRADA, ...TIPOS_SAIDA])
+            .order("id")
+            .range(de, ate)
+        );
         const entradasHojeCalc = eventosHoje
           .filter((e) => (TIPOS_ENTRADA as readonly string[]).includes(e.tipo_evento))
           .reduce((acc, e) => acc + (e.quantidade ?? 0), 0);
@@ -229,12 +234,19 @@ export const useDashboard = () => {
         // F194: `metricas_dashboard` nunca teve quem escrevesse nela (nenhuma edge, nenhum
         // import, nenhum RPC) — o grafico de 7 dias mostrava zero em producao. A serie passa a
         // sair dos eventos de rastreamento reais, que sao o registro de toda entrada e saida.
-        const { data: eventosRastreamento } = await supabase
-          .from("rastreamento_historico")
-          .select("data_evento, tipo_evento, quantidade")
-          .gte("data_evento", seteDiasAtras.toISOString())
-          .in("tipo_evento", [...TIPOS_ENTRADA, ...TIPOS_SAIDA])
-          .limit(500);
+        const { linhas: eventosRastreamento } = await buscarPaginado<{
+          data_evento: string;
+          tipo_evento: string;
+          quantidade: number | null;
+        }>((de, ate) =>
+          supabase
+            .from("rastreamento_historico")
+            .select("data_evento, tipo_evento, quantidade")
+            .gte("data_evento", seteDiasAtras.toISOString())
+            .in("tipo_evento", [...TIPOS_ENTRADA, ...TIPOS_SAIDA])
+            .order("id")
+            .range(de, ate)
+        );
 
         const movimentacoes7dias: Movimentacao7Dias[] = [];
         for (let i = 6; i >= 0; i--) {
