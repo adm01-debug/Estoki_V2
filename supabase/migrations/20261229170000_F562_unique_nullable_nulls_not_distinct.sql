@@ -100,20 +100,22 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_reorder_tenant_product_uidx
   ON public.reorder_suggestions (tenant_id, product_id)
   NULLS NOT DISTINCT;
 
--- Prova: as duas chaves passam a recusar duplicata inclusive com NULL, e nao ha mais
--- constraint UNIQUE simples sobrando nessas tabelas.
+-- Prova: nenhuma constraint UNIQUE sobrando pode ser NULLS DISTINCT em tabela cuja chave
+-- tem coluna nullable. `estoque_posicao` ja usa NULLS NOT DISTINCT e deve continuar assim;
+-- o que nao pode existir e UNIQUE simples nas tabelas de estoque/inventario/reorder.
 DO $prova$
 DECLARE
-  v_sobrando int;
+  v_sobrando text;
 BEGIN
-  SELECT count(*) INTO v_sobrando
+  SELECT string_agg(t.relname || '.' || c.conname, ', ') INTO v_sobrando
     FROM pg_constraint c
     JOIN pg_class t ON t.oid = c.conrelid
    WHERE c.contype = 'u'
-     AND t.relname IN ('inventario_contagens', 'reorder_suggestions', 'estoque_posicao');
+     AND t.relname IN ('inventario_contagens', 'reorder_suggestions', 'estoque_posicao')
+     AND pg_get_constraintdef(c.oid) NOT ILIKE '%NULLS NOT DISTINCT%';
 
-  IF v_sobrando > 0 THEN
-    RAISE EXCEPTION 'F562: % constraint UNIQUE simples sobrando (NULLS DISTINCT) nas tabelas de saldo/inventario/reorder', v_sobrando;
+  IF v_sobrando IS NOT NULL THEN
+    RAISE EXCEPTION 'F562: constraint UNIQUE simples (NULLS DISTINCT) sobrando: %', v_sobrando;
   END IF;
 
   IF NOT EXISTS (
