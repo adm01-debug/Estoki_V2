@@ -13,9 +13,10 @@ function walk(dir: string, acc: string[] = []): string[] {
   return acc;
 }
 
-// `<input>` também entra: o QuickAdd do módulo de Tarefas (vindo do kit, que não
-// usa o `Input` do hospedeiro) escreve o campo à mão, e antes ficava fora da regra.
-const CONTROLS = /<(Input|Textarea|Checkbox|Switch|SelectTrigger|input)\b/g;
+// `<input>` também entra, exceto `type="file"`: o gatilho desses é o botão ao lado
+// (o campo fica `hidden` e nunca recebe foco). Antes, nenhum campo escrito à mão era
+// medido — por isso o QuickAdd do módulo de Tarefas passava sem nome acessível.
+const CONTROLS = /<(Input|Textarea|SelectTrigger|input\b(?![^>]*type="file"))/g;
 const LABEL_TAG = /<(Label|label)\b/g;
 const ACCESSIBLE_NAME = /\baria-label\s*=|\baria-labelledby\s*=|\bid\s*=|\{\.\.\./;
 
