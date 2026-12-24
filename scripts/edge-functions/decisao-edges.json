@@ -1632,6 +1632,22 @@
       "atualizada_em": null
     },
     {
+      "slug": "tarefas-api",
+      "decisao": "mantem",
+      "motivo": "guarda na fabrica do kit (_shared/promo-tarefas/api.ts e inbox.ts): o handler exige a sessao do chamador (Bearer) antes de responder",
+      "verify_jwt": true,
+      "versao": 0,
+      "atualizada_em": null
+    },
+    {
+      "slug": "tarefas-inbox",
+      "decisao": "mantem",
+      "motivo": "guarda na fabrica do kit (_shared/promo-tarefas/api.ts e inbox.ts): o handler exige a sessao do chamador (Bearer) antes de responder",
+      "verify_jwt": true,
+      "versao": 0,
+      "atualizada_em": null
+    },
+    {
       "slug": "transfer-stock",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
