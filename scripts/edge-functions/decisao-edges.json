@@ -1314,7 +1314,7 @@
     {
       "slug": "push-subscribe",
       "decisao": "publicada",
-      "motivo": "registra a inscricao Web Push do navegador em push_subscriptions (F181): publicada e chamada por src/lib/pushSubscription.ts",
+      "motivo": "canal de push Web real (F181): publicada e chamada por src/hooks/usePushNotifications.ts via src/lib/pushSubscription.ts",
       "verify_jwt": true,
       "versao": null,
       "atualizada_em": null
@@ -1710,6 +1710,22 @@
       "verify_jwt": true,
       "versao": 16,
       "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "wave-merge",
+      "decisao": "publicada",
+      "motivo": "junta duas ondas abertas preservando o historico (F181): publicada e chamada por src/pages/Ondas.tsx",
+      "verify_jwt": true,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "wave-split",
+      "decisao": "publicada",
+      "motivo": "divide uma onda de separacao em duas preservando tarefas ja iniciadas (F181): publicada e chamada por src/pages/Ondas.tsx",
+      "verify_jwt": true,
+      "versao": null,
+      "atualizada_em": null
     },
     {
       "slug": "webauthn-auth-options",

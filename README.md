@@ -8,7 +8,7 @@
 
 Full-featured WMS for inbound, quality triage, storage, picking, shipping and
 returns — built on React 18 + TypeScript and a Supabase (PostgreSQL) backend
-with 247 Edge Functions, row-level security on every table and an
+with 171 Edge Functions, row-level security on every table and an
 observability stack ready for production.
 
 ## ✨ Features
@@ -30,7 +30,7 @@ observability stack ready for production.
 
 - **Frontend** — React 18, TypeScript 5 (strict), Vite 6, Tailwind CSS 4, shadcn/ui, TanStack Query, Framer Motion
 - **Backend** — Supabase: PostgreSQL 17, Auth (JWT + WebAuthn), Storage, Realtime, Deno Edge Functions
-- **Validation** — Zod on 209/209 Edge Functions that read a request body (65 of them still use the
+- **Validation** — Zod on 142/142 Edge Functions that read a request body (10 of them still use the
   field-less generic schema — `npm run audit:zod`), plus shared form schemas
 - **Testing** — Vitest 5 + React Testing Library, Playwright (E2E + axe-core a11y), Deno contract tests
 - **Quality** — ESLint, Prettier, size-limit budgets, custom RLS / Zod / i18n / dependency auditors
