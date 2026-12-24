@@ -5,7 +5,11 @@ import { IntegrationActionSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
+<<<<<<< ours
 import { registrarDesfecho, resumir } from "../_shared/integration-log.ts";
+=======
+import { registrarAcaoIntegracao, resumir } from "../_shared/integration-log.ts";
+>>>>>>> theirs
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 /** Cliente de service_role usado pelo servidor abaixo. Puro o bastante para o teste trocar por um fake. */
@@ -40,23 +44,33 @@ export async function executar(
   const aut = await exigirAdmin(req);
   if (aut instanceof Response) return aut;
 
+<<<<<<< ours
   // F675: a trilha precisa saber QUAL acao falhou. `action` so existe dentro do try,
   // entao o nome e guardado antes e o catch grava o desfecho de erro.
   let acaoRegistrada = "desconhecida";
 
+=======
+  // F675: acao/desfecho precisam existir fora do try para o registro em qualquer saida.
+  let acaoRegistrada = "desconhecida";
+  let resultadoResumo: unknown;
+>>>>>>> theirs
   try {
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;
     const __v = validateInput(IntegrationActionSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { action, credentials, data } = __raw;
+<<<<<<< ours
     acaoRegistrada = action ?? "desconhecida";
+=======
+    acaoRegistrada = action;
+>>>>>>> theirs
 
     if (!action || !credentials?.api_key) {
       throw new Error("action e credentials são obrigatórios");
     }
 
-    const headers = {
+    const headers: Record<string, string> = {
       "x-api-key": credentials.api_key,
       "Content-Type": "application/json",
     };
@@ -162,18 +176,29 @@ export async function executar(
         throw new Error(`Ação desconhecida: ${action}`);
     }
 
+<<<<<<< ours
     await registrarDesfecho(supabase, {
       integration: "rappi",
       action: acaoRegistrada,
       request: { action: acaoRegistrada },
       ok: true,
       response: resumir(result),
+=======
+    resultadoResumo = resumir(result);
+
+    await registrarAcaoIntegracao(supabase, {
+      integracao: "rappi",
+      acao: acaoRegistrada,
+      ok: true,
+      resumo: resultadoResumo,
+>>>>>>> theirs
     });
 
     return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
+<<<<<<< ours
     await registrarDesfecho(supabase, {
       integration: "rappi",
       action: acaoRegistrada,
@@ -181,6 +206,16 @@ export async function executar(
       erro: String((error as Error)?.message ?? error),
     });
 
+=======
+    // F675: falha tambem vira linha em integration_logs, senao o incidente some.
+    await registrarAcaoIntegracao(supabase, {
+      integracao: "rappi",
+      acao: acaoRegistrada,
+      ok: false,
+      upstreamStatus: error instanceof UpstreamError ? error.status : null,
+      erro: String((error as Error)?.message ?? error),
+    });
+>>>>>>> theirs
     if (error instanceof UpstreamError) {
       return new Response(
         JSON.stringify({

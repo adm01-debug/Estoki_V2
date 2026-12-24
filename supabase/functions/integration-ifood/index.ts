@@ -5,8 +5,19 @@ import { IntegrationActionSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
+<<<<<<< ours
 import { registrarDesfecho, resumir } from "../_shared/integration-log.ts";
+=======
+import { registrarAcaoIntegracao, resumir } from "../_shared/integration-log.ts";
+>>>>>>> theirs
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
+import {
+  type ClienteEventosIfood,
+  corpoAcknowledgment,
+  gravarEventos,
+  idsNovos,
+  listaDeEventos,
+} from "../_shared/ifood-eventos.ts";
 
 /** Cliente de service_role usado pelo servidor abaixo. Puro o bastante para o teste trocar por um fake. */
 function criarSupabase() {
@@ -40,17 +51,27 @@ export async function executar(
   const aut = await exigirAdmin(req);
   if (aut instanceof Response) return aut;
 
+<<<<<<< ours
   // F675: a trilha precisa saber QUAL acao falhou. `action` so existe dentro do try,
   // entao o nome e guardado antes e o catch grava o desfecho de erro.
   let acaoRegistrada = "desconhecida";
 
+=======
+  // F675: acao/desfecho precisam existir fora do try para o registro em qualquer saida.
+  let acaoRegistrada = "desconhecida";
+  let resultadoResumo: unknown;
+>>>>>>> theirs
   try {
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;
     const __v = validateInput(IntegrationActionSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { action, credentials, data } = __raw;
+<<<<<<< ours
     acaoRegistrada = action ?? "desconhecida";
+=======
+    acaoRegistrada = action;
+>>>>>>> theirs
 
     if (!action || !credentials?.access_token) {
       throw new Error("action e credentials são obrigatórios");
@@ -76,6 +97,7 @@ export async function executar(
 
       case "get_orders": {
         if (!data?.merchant_id) throw new Error("merchant_id é obrigatório");
+<<<<<<< ours
         // F677: o contrato de polling do iFood filtra os eventos pelo merchant; sem o
         // parametro a chamada devolve eventos de todas as lojas da credencial e o
         // `merchant_id` exigido acima nunca era usado.
@@ -118,6 +140,21 @@ export async function executar(
           if (erroRegistro) continue;
           aceitos.push(idExterno);
         }
+=======
+        const ordersResp = await fetchExterno(`${IFOOD_API_BASE}/order/v1.0/events:polling`, {
+          servico: "ifood",
+          timeoutMs: 20000,
+          falharEmErroHttp: false,
+          headers,
+        });
+        const bruto = await readUpstream(ordersResp, "get_orders");
+
+        // F677: o polling nao drena a fila sozinho. Sem ack, a mesma leva volta para sempre e o
+        // mesmo pedido e processado varias vezes. So confirmamos o que ficou registrado aqui.
+        const eventos = listaDeEventos(bruto);
+        const { novos, jaConhecidos } = await idsNovos(supabase as unknown as ClienteEventosIfood, eventos);
+        const { aceitos, falhas } = await gravarEventos(supabase as unknown as ClienteEventosIfood, novos);
+>>>>>>> theirs
 
         if (aceitos.length > 0) {
           const ackResp = await fetchExterno(
@@ -125,6 +162,7 @@ export async function executar(
             {
               servico: "ifood",
               timeoutMs: 20000,
+<<<<<<< ours
               falharEmErroHttp: false,
               headers,
               method: "POST",
@@ -143,6 +181,23 @@ export async function executar(
             result = { eventos: eventos, acknowledgment: { ok: true, ids: aceitos } };
           }
         }
+=======
+              falharEmErroHttp: true,
+              method: "POST",
+              headers,
+              body: JSON.stringify(corpoAcknowledgment(aceitos)),
+            },
+          );
+          await readUpstream(ackResp, "ack_events");
+        }
+
+        result = {
+          events: bruto,
+          novos: aceitos.length,
+          repetidos: jaConhecidos.length,
+          nao_confirmados: falhas,
+        };
+>>>>>>> theirs
         break;
       }
 
@@ -198,18 +253,29 @@ export async function executar(
         throw new Error(`Ação desconhecida: ${action}`);
     }
 
+<<<<<<< ours
     await registrarDesfecho(supabase, {
       integration: "ifood",
       action: acaoRegistrada,
       request: { action: acaoRegistrada },
       ok: true,
       response: resumir(result),
+=======
+    resultadoResumo = resumir(result);
+
+    await registrarAcaoIntegracao(supabase, {
+      integracao: "ifood",
+      acao: acaoRegistrada,
+      ok: true,
+      resumo: resultadoResumo,
+>>>>>>> theirs
     });
 
     return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
+<<<<<<< ours
     await registrarDesfecho(supabase, {
       integration: "ifood",
       action: acaoRegistrada,
@@ -217,6 +283,16 @@ export async function executar(
       erro: String((error as Error)?.message ?? error),
     });
 
+=======
+    // F675: falha tambem vira linha em integration_logs, senao o incidente some.
+    await registrarAcaoIntegracao(supabase, {
+      integracao: "ifood",
+      acao: acaoRegistrada,
+      ok: false,
+      upstreamStatus: error instanceof UpstreamError ? error.status : null,
+      erro: String((error as Error)?.message ?? error),
+    });
+>>>>>>> theirs
     if (error instanceof UpstreamError) {
       return new Response(
         JSON.stringify({
