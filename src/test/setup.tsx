@@ -73,7 +73,10 @@ vi.mock("framer-motion", async () => {
     // direto; sem o export, o mock derrubava o TasksModule inteiro.
     useReducedMotion: () => false,
     LayoutGroup: ({ children }: ChildrenOnlyProps) => <>{children}</>,
-    animate: () => ({ start: () => Promise.resolve(), stop: () => {} }),
+    // O kit faz `void controles.then(...)` para fechar a contagem no valor
+    // exato (TasksKpiStrip), então o retorno precisa ser thenable, não só
+    // { start, stop } como no framer real.
+    animate: () => Object.assign(Promise.resolve(), { start: () => {}, stop: () => {} }),
   };
 });
 
