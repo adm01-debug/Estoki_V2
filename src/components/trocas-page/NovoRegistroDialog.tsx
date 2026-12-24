@@ -57,21 +57,43 @@ export function NovoRegistroDialog({ onSave, saving }: NovoRegistroDialogProps) 
   // NaN, 0 ou truncava a fracao sem aviso e a linha ia para o banco com quantidade errada.
   const quantidadeInteira = Number(quantidade);
 
+  // F296: valor_unitario era limpo no reset mas nunca ia no input — o hook
+  // calculava valor_total a partir dele e o gravava como undefined, deixando os
+  // KPIs de valor em R$ 0,00. Aceita vazio (desconhecido) e recusa negativo.
+  const valorUnitarioNumero = valorUnitario.trim() === "" ? undefined : Number(valorUnitario);
+
   const handleSave = async () => {
+    if (!pedido.trim()) {
+      toast.error("Informe o numero do pedido");
+      return;
+    }
+    if (!cliente.trim()) {
+      toast.error("Informe o cliente");
+      return;
+    }
+    if (!produto.trim()) {
+      toast.error("Informe o produto");
+      return;
+    }
     if (!Number.isInteger(quantidadeInteira) || quantidadeInteira < 1) {
       toast.error("Quantidade deve ser um numero inteiro maior que zero");
       return;
     }
+    if (valorUnitarioNumero !== undefined && (!Number.isFinite(valorUnitarioNumero) || valorUnitarioNumero < 0)) {
+      toast.error("Valor unitario deve ser um numero maior ou igual a zero");
+      return;
+    }
     const salvo = await onSave({
       tipo,
-      pedido,
-      cliente,
-      produto,
-      sku: sku || undefined,
+      pedido: pedido.trim(),
+      cliente: cliente.trim(),
+      produto: produto.trim(),
+      sku: sku.trim() || undefined,
       quantidade: quantidadeInteira,
-      fornecedor: fornecedor || undefined,
+      valor_unitario: valorUnitarioNumero,
+      fornecedor: fornecedor.trim() || undefined,
       motivo,
-      descricao_problema: descricaoProblema || undefined,
+      descricao_problema: descricaoProblema.trim() || undefined,
     });
     // Sem esta guarda o dialogo fechava e limpava os campos mesmo quando a gravacao
     // falhava: o operador perdia tudo o que digitou e nao havia registro no banco.
