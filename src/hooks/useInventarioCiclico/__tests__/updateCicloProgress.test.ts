@@ -28,7 +28,6 @@ describe("updateCicloProgress (F460)", () => {
         };
       }
       if (tabela === "inventario_contagens") {
-<<<<<<< ours
         const contagens = {
           data: [
             { status: "concluido", recontagem_necessaria: false },
@@ -37,19 +36,6 @@ describe("updateCicloProgress (F460)", () => {
           error: null,
         };
         return { select: () => ({ eq: () => ({ limit: () => Promise.resolve(contagens) }) }) };
-=======
-        return {
-          select: () => ({
-            eq: () => ({
-              data: [
-                { status: "concluido", recontagem_necessaria: false },
-                { status: "concluido", recontagem_necessaria: true },
-              ],
-              error: null,
-            }),
-          }),
-        };
->>>>>>> theirs
       }
       // posicoes_estoque
       const filtro: any = {
