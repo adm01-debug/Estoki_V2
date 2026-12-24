@@ -380,6 +380,26 @@ export const AnalyticsEventSchema = z.object({
   session_id: z.string().max(200).optional(),
 });
 
+/**
+ * F218: lote enviado por `src/config/analytics.ts` (flush de 5 s). A edge
+ * `analytics` aceita evento unico e lote; sem este schema o lote era recusado
+ * na validacao e os eventos nunca chegavam ao banco.
+ */
+export const AnalyticsEventoFrontSchema = z.object({
+  category: z.string().min(1).max(100),
+  action: z.string().min(1).max(100),
+  label: z.string().max(500).optional(),
+  value: z.number().finite().optional(),
+  metadata: z.record(z.unknown()).optional(),
+  timestamp: z.string().min(1).max(64),
+  userId: z.string().uuid().optional(),
+  sessionId: z.string().max(200).optional(),
+});
+
+export const AnalyticsLoteSchema = z.object({
+  events: z.array(AnalyticsEventoFrontSchema).min(1).max(100),
+});
+
 export const CacheSchema = z.object({
   action: z.enum(["get", "set", "delete"]),
   key: z.string().min(1).max(500),
