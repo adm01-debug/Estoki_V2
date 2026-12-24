@@ -6296,6 +6296,13 @@ export type Database = {
         Args: { p_desafio_id: string }
         Returns: Json
       }
+      concluir_tarefa_armazenagem: {
+        Args: {
+          p_quantidade?: number
+          p_tarefa_id: string
+        }
+        Returns: string
+      }
       concluir_tarefa_picking: {
         Args: {
           p_codigo_lido?: string

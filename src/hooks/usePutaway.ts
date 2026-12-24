@@ -76,7 +76,7 @@ export function usePutaway() {
         // Uma unica RPC transacional: tarefa + saldo de destino + baixa de origem + trilha.
         const { error } = await supabase.rpc("concluir_tarefa_armazenagem", {
           p_tarefa_id: taskId,
-          p_quantidade: qty ?? null,
+          p_quantidade: qty,
         });
         if (error) throw error;
         return;
