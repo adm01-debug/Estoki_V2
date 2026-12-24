@@ -24,6 +24,9 @@ function mockSupabase(
     const chain: any = {
       select: () => chain,
       eq: () => chain,
+      in: () => chain,
+      order: () => chain,
+      limit: () => chain,
       not: () => Promise.resolve({ data: dados, error: null }),
       then: (resolve: any) => resolve({ data: dados, error: null }),
     };
