@@ -1146,7 +1146,7 @@
     {
       "slug": "notification-push",
       "decisao": "nao-publicada",
-      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "motivo": "chamada pelo app via push-subscribe/webpush (F181): o envio real saiu do envelope vazio",
       "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
@@ -1306,7 +1306,7 @@
     {
       "slug": "push-notification",
       "decisao": "nao-publicada",
-      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "motivo": "chamada pelo app via push-subscribe/webpush (F181): o envio real saiu do envelope vazio",
       "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
@@ -1562,7 +1562,7 @@
     {
       "slug": "send-push",
       "decisao": "nao-publicada",
-      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "motivo": "chamada pelo app via push-subscribe/webpush (F181): o envio real saiu do envelope vazio",
       "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
@@ -1756,6 +1756,14 @@
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
       "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "push-subscribe",
+      "decisao": "mantem",
+      "motivo": "exige sessao no proprio codigo: grava/remove a inscricao Web Push do usuario em push_subscriptions (F181)",
+      "verify_jwt": true,
       "versao": null,
       "atualizada_em": null
     }
