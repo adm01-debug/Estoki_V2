@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { gamificacaoService } from "../gamificacaoService";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -126,5 +126,30 @@ describe("gamificacaoService.checkConquistas", () => {
     insert.mockResolvedValue({ error: new Error("rls") });
 
     expect(await gamificacaoService.checkConquistas("u1")).toEqual([]);
+  });
+});
+
+describe("F403: erro de banco nao vira lista vazia", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("getRanking propaga o erro em vez de devolver []", async () => {
+    const erro = { message: "permission denied for table gamificacao_usuarios", code: "42501" };
+    vi.spyOn(supabase, "from").mockReturnValueOnce({
+      select: () => ({
+        order: () => ({ limit: () => Promise.resolve({ data: null, error: erro }) }),
+      }),
+    } as never);
+
+    // Antes: resolvia `[]` e a tela mostrava "ranking vazio".
+    await expect(gamificacaoService.getRanking()).rejects.toEqual(erro);
+  });
+
+  it("getDesafiosDiarios propaga o erro em vez de devolver []", async () => {
+    const erro = { message: "timeout", code: "57014" };
+    vi.spyOn(supabase, "from").mockReturnValueOnce({
+      select: () => ({ eq: () => Promise.resolve({ data: null, error: erro }) }),
+    } as never);
+
+    await expect(gamificacaoService.getDesafiosDiarios("u1")).rejects.toEqual(erro);
   });
 });
