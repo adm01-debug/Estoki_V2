@@ -8,6 +8,7 @@ import { IMPORT_TEMPLATES, ImportResult } from "./types";
 import { ImportResultsCard } from "./ImportResultsCard";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 export function ImportSection() {
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
@@ -56,17 +57,23 @@ export function ImportSection() {
         }
         let mapaSkuProduto = new Map<string, string>();
         if (skusLotes.size > 0) {
-          const { data: produtos, error: erroProdutos } = await supabase
-            .from("produtos")
-            .select("id, sku")
-            .in("sku", [...skusLotes])
-            .limit(500);
-          if (erroProdutos) {
+          // Sem teto e paginado: aqui a consulta e um MAPA sku -> id usado para gravar o lote em
+          // cada linha. Truncar em 500 fazia a importacao recusar linha cujo SKU existe.
+          try {
+            const pg = await buscarPaginado<{ id: string; sku: string }>((de, ate) =>
+              supabase
+                .from("produtos")
+                .select("id, sku")
+                .in("sku", [...skusLotes])
+                .order("id")
+                .range(de, ate)
+            );
+            mapaSkuProduto = new Map(pg.linhas.map((produto) => [produto.sku, produto.id]));
+          } catch (erro: any) {
             setImporting(false);
-            toast.error(`Não foi possível consultar os SKUs: ${erroProdutos.message}`);
+            toast.error(`Não foi possível consultar os SKUs: ${erro?.message ?? ""}`);
             return;
           }
-          mapaSkuProduto = new Map((produtos ?? []).map((produto) => [produto.sku, produto.id]));
         }
 
         results.data.forEach((row: any, i: number) => {

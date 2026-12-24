@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
@@ -95,11 +96,17 @@ export default function EndereçamentoAutomatico() {
     const livres = posicoes.filter((p) => p.status === "livre");
 
     // Buscar posições que já têm este produto
-    const { data: estoqueExistente } = await supabase
-      .from("estoque_posicao")
-      .select("posicao_id")
-      .eq("produto_id", selectedProduto)
-      .limit(500);
+    // Paginado: o Set abaixo diz "esta posicao JA tem este produto", e um subconjunto
+    // arbitrario faria o enderecamento sugerir posicao que ja guarda o item.
+    const { linhas: estoqueExistente } = await buscarPaginado<{ posicao_id: string | null }>(
+      (de, ate) =>
+        supabase
+          .from("estoque_posicao")
+          .select("posicao_id")
+          .eq("produto_id", selectedProduto)
+          .order("id")
+          .range(de, ate)
+    );
 
     const posicoesComProduto = new Set((estoqueExistente || []).map((e) => e.posicao_id));
 
