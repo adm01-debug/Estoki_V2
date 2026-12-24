@@ -1312,6 +1312,14 @@
       "atualizada_em": null
     },
     {
+      "slug": "push-subscribe",
+      "decisao": "publicada",
+      "motivo": "registra a inscricao Web Push do navegador em push_subscriptions (F181): publicada e chamada por src/lib/pushSubscription.ts",
+      "verify_jwt": true,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "queue-add",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
