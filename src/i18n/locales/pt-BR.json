@@ -62,6 +62,25 @@
       "quantidade": "{{qtd}} un.",
       "semEndereco": "Tarefas sem posição de estoque aparecem no fim, sem ordem definida.",
       "erro": "Não foi possível otimizar a rota."
+    },
+    "dividir": {
+      "botao": "Dividir",
+      "titulo": "Dividir onda {{codigo}}",
+      "descricao": "Metade das tarefas ainda não iniciadas vai para uma onda nova, equilibrando a carga entre as duas. Tarefas já iniciadas ficam na onda original.",
+      "codigo": "Código da nova onda",
+      "descricaoCampo": "Descrição (opcional)",
+      "descricaoPlaceholder": "Herdada da onda original se ficar em branco",
+      "confirmar": "Dividir onda"
+    },
+    "fundir": {
+      "botao": "Fundir",
+      "tituloBotao": "Fundir esta onda em outra onda aberta",
+      "titulo": "Fundir onda {{codigo}}",
+      "descricao": "As tarefas ainda abertas desta onda passam para a onda escolhida e esta fica cancelada. Tarefas já concluídas permanecem onde estão para preservar o histórico.",
+      "destino": "Onda de destino",
+      "escolha": "Escolha a onda",
+      "somenteAbertas": "Só aparecem ondas pendentes ou em andamento desta unidade.",
+      "confirmar": "Fundir ondas"
     }
   },
   "inventarioCiclico": {
