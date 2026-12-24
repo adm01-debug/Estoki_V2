@@ -1712,6 +1712,14 @@
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
+      "slug": "wave-split",
+      "decisao": "publicada",
+      "motivo": "divide uma onda de separacao em duas preservando tarefas ja iniciadas (F181): publicada e chamada por src/pages/Ondas.tsx",
+      "verify_jwt": true,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "webauthn-auth-options",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
