@@ -8,9 +8,11 @@ import "@testing-library/jest-dom";
 
 // Referencias ESTAVEIS entre renders: o efeito de carga depende destes callbacks, e um
 // vi.fn() novo a cada render faria o efeito rodar em loop (no app vem do cache do hook).
-const { listeners, erroSupabase, getMetricasDiariasStub, refetchStub } = vi.hoisted(() => ({
+const { listeners, erroSupabase, supabaseChannelErro, getMetricasDiariasStub, refetchStub } =
+  vi.hoisted(() => ({
   listeners: [] as ((status: string) => void)[],
   erroSupabase: { value: null as null | { message: string } },
+  supabaseChannelErro: { value: false },
   getMetricasDiariasStub: vi.fn(async () => [] as { data: string; triagens: number }[]),
   refetchStub: vi.fn(),
 }));
@@ -38,6 +40,10 @@ vi.mock("@/integrations/supabase/client", () => ({
       on: vi.fn(() => ({
         subscribe: (cb: (status: string) => void) => {
           listeners.push(cb);
+          // O Supabase real avisa "SUBSCRIBED" ao abrir o canal. O mock antigo nao avisava
+          // e o teste disparava na mao; com o canal recriado (tenant resolvido depois do
+          // mount, F241) esse disparo manual nao alcancava o canal novo.
+          if (!supabaseChannelErro.value) cb("SUBSCRIBED");
           return { unsubscribe: vi.fn() };
         },
       })),
@@ -92,18 +98,43 @@ vi.mock("@/hooks/useProdutividade", () => ({
 }));
 
 import DashboardTriadorPage from "../DashboardTriador";
+import { TenantContext } from "@/contexts/TenantContext";
+
+const TENANT_ID = "22222222-2222-2222-2222-222222222222";
+
+// F241: o canal realtime do painel so abre com o tenant resolvido, como em producao
+// (TenantProvider montado em AppProviders). Sem ele, nada assina e o aviso fica na tela.
+function comTenant(ui: React.ReactNode) {
+  return (
+    <TenantContext.Provider
+      value={{
+        tenants: [],
+        tenantAtual: TENANT_ID,
+        setTenant: () => {},
+        filiais: [],
+        filialAtual: null,
+        setFilialAtual: () => {},
+        isLoading: false,
+        error: null,
+      }}
+    >
+      {ui}
+    </TenantContext.Provider>
+  );
+}
 
 describe("DashboardTriador (E-137)", () => {
   beforeEach(() => {
     listeners.length = 0;
     erroSupabase.value = null;
+    supabaseChannelErro.value = false;
   });
 
   it("avisa quando as leituras de atividade falham", async () => {
     erroSupabase.value = { message: "permission denied" };
     render(
       <MemoryRouter>
-        <DashboardTriadorPage />
+        {comTenant(<DashboardTriadorPage />)}
       </MemoryRouter>
     );
     // Qualquer uma das leituras pode falhar primeiro; o importante e que o operador veja o aviso.
@@ -113,9 +144,11 @@ describe("DashboardTriador (E-137)", () => {
   });
 
   it("avisa quando a atualizacao automatica nao conecta", async () => {
+    // Canal que nunca confirma: o Supabase responde CHANNEL_ERROR ou nem responde.
+    supabaseChannelErro.value = true;
     render(
       <MemoryRouter>
-        <DashboardTriadorPage />
+        {comTenant(<DashboardTriadorPage />)}
       </MemoryRouter>
     );
     expect(await screen.findByText(/triador.realtime.desconectado/i)).toBeInTheDocument();
@@ -124,17 +157,12 @@ describe("DashboardTriador (E-137)", () => {
   it("some o aviso quando o canal realtime assina", async () => {
     render(
       <MemoryRouter>
-        <DashboardTriadorPage />
+        {comTenant(<DashboardTriadorPage />)}
       </MemoryRouter>
     );
-    await screen.findByText(/triador.realtime.desconectado/i);
-    // F241: o canal so abre com o tenant resolvido; o mock nao devolve tenant,
-    // entao ele fica pendente. Avisar e o comportamento correto nessa janela.
-    // Com tenant, o subscribe dispara e o aviso precisa sair.
     await waitFor(() => expect(listeners.length).toBeGreaterThan(0), { timeout: 2000 });
-    act(() => {
-      [...listeners].forEach((cb) => cb("SUBSCRIBED"));
-    });
+    // O painel pode recriar o canal (tenant resolvido depois do mount, F241); toda
+    // assinatura viva precisa tirar o aviso da tela.
     await waitFor(
       () => expect(screen.queryByText(/triador.realtime.desconectado/i)).not.toBeInTheDocument(),
       { timeout: 2000 }
