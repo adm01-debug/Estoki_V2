@@ -73,8 +73,13 @@ export function usePutaway() {
         updates.operador_id = user?.id;
       }
       if (status === "concluida") {
-        updates.data_conclusao = new Date().toISOString();
-        updates.quantidade_executada = qty;
+        // Uma unica RPC transacional: tarefa + saldo de destino + baixa de origem + trilha.
+        const { error } = await supabase.rpc("concluir_tarefa_armazenagem", {
+          p_tarefa_id: taskId,
+          p_quantidade: qty ?? null,
+        });
+        if (error) throw error;
+        return;
       }
 
       const resultado = await supabase
@@ -84,82 +89,6 @@ export function usePutaway() {
         .select("id");
 
       exigirLinhaAfetada(resultado, "atualizar a tarefa");
-
-      // Se concluiu, atualizar estoque
-      if (status === "concluida" && qty) {
-        const task = tasks.find((t) => t.id === taskId);
-        if (task && task.produto_id && task.posicao_destino_id) {
-          // Soma no saldo do destino. Nao usar upsert: o DO UPDATE do PostgREST grava o payload
-          // e sobrescreveria o saldo existente da posicao em vez de somar.
-          const { data: estoqueDestino, error: destinoSelectErr } = await supabase
-            .from("estoque_posicao")
-            .select("id,quantidade")
-            .eq("produto_id", task.produto_id)
-            .eq("posicao_id", task.posicao_destino_id)
-            .is("lote_id", null)
-            .maybeSingle();
-          if (destinoSelectErr) throw destinoSelectErr;
-
-          if (estoqueDestino) {
-            const resultadoDestino = await supabase
-              .from("estoque_posicao")
-              .update({ quantidade: estoqueDestino.quantidade + qty })
-              .eq("id", estoqueDestino.id)
-              .select("id");
-            exigirLinhaAfetada(resultadoDestino, "somar o saldo na posição de destino");
-          } else {
-            const { error: destinoInsertErr } = await supabase.from("estoque_posicao").insert({
-              produto_id: task.produto_id,
-              posicao_id: task.posicao_destino_id,
-              quantidade: qty,
-              lote_id: null,
-            });
-            if (destinoInsertErr) throw destinoInsertErr;
-          }
-
-          // Remove do estoque origem, se houver
-          if (task.posicao_origem_id) {
-            const { data: estoqueOrigem, error: origemSelectErr } = await supabase
-              .from("estoque_posicao")
-              .select("id,quantidade")
-              .eq("produto_id", task.produto_id)
-              .eq("posicao_id", task.posicao_origem_id)
-              .maybeSingle();
-            if (origemSelectErr) throw origemSelectErr;
-            if (estoqueOrigem) {
-              const novaQtd = estoqueOrigem.quantidade - qty;
-              if (novaQtd <= 0) {
-                const resultadoOrigemDelete = await supabase
-                  .from("estoque_posicao")
-                  .delete()
-                  .eq("id", estoqueOrigem.id)
-                  .select("id");
-                exigirLinhaAfetada(resultadoOrigemDelete, "zerar a posição de origem");
-              } else {
-                const resultadoOrigemUpdate = await supabase
-                  .from("estoque_posicao")
-                  .update({ quantidade: novaQtd })
-                  .eq("id", estoqueOrigem.id)
-                  .select("id");
-                exigirLinhaAfetada(resultadoOrigemUpdate, "baixar o saldo da posição de origem");
-              }
-            }
-          }
-
-          // Trilha de auditoria
-          const { error: eventoError } = await supabase.from("rastreamento_historico").insert([
-            {
-              produto_id: task.produto_id,
-              posicao_id: task.posicao_destino_id,
-              tipo_evento: "armazenamento",
-              quantidade: qty,
-              descricao: `Armazenamento via tarefa ${task.id}`,
-              operador_id: user?.id ?? null,
-            },
-          ]);
-          if (eventoError) throw eventoError;
-        }
-      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["putaway-tasks"] });
