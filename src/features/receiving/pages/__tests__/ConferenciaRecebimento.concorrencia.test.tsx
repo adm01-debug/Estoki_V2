@@ -78,6 +78,11 @@ vi.mock("@/integrations/supabase/client", () => {
   };
   return {
     supabase: {
+      // F136: a tela passou a ler o usuario logado para gravar o autor da conferencia
+      // (`conferido_por`). Sem este mock a chamada explode e o salvamento nem chega no UPDATE.
+      auth: {
+        getUser: () => Promise.resolve({ data: { user: { id: "usuario-1" } }, error: null }),
+      },
       from: (tabela: string) => {
         if (tabela === "produtos") {
           // F344: o botao de produto agora confere o codigo lido contra SKU/EAN.
