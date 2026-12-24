@@ -400,6 +400,9 @@ export const AnalyticsLoteSchema = z.object({
   events: z.array(AnalyticsEventoFrontSchema).min(1).max(100),
 });
 
+export type AnalyticsEventoFront = z.infer<typeof AnalyticsEventoFrontSchema>;
+export type AnalyticsLote = z.infer<typeof AnalyticsLoteSchema>;
+
 export const CacheSchema = z.object({
   action: z.enum(["get", "set", "delete"]),
   key: z.string().min(1).max(500),
