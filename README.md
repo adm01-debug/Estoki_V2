@@ -35,7 +35,8 @@ observability stack ready for production.
 - **Testing** — Vitest 5 + React Testing Library, Playwright (E2E + axe-core a11y), Deno contract tests
 - **Quality** — ESLint, Prettier, size-limit budgets, custom RLS / Zod / i18n / dependency auditors
 - **CI/CD** — GitHub Actions (`ci.yml`, `qa.yml` quality gate, `cd.yml` staging → manual prod gate)
-- **Mobile** — Capacitor 8 (iOS / Android shells)
+- **Mobile** — PWA instalável (offline queue + scanner). `capacitor.config.ts` é PoC herdado do
+  Lovable: `ios/` e `android/` não existem, então **não há shell nativo publicado**
 
 ## 🚀 Quick Start
 
