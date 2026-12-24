@@ -2,7 +2,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HelmetProvider } from "react-helmet-async";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+// A tela migrou os rotulos (cards, titulos de secao, colunas) para t("automacoes.pagina.*").
+// Sem inicializar o i18next o react-i18next devolve a chave crua e as assercoes por texto
+// deixam de encontrar os rotulos.
+import i18n from "@/i18n";
 import AutomacoesPage from "@/pages/admin/AutomacoesPage";
 
 const { toastError, toastSuccess } = vi.hoisted(() => ({
@@ -160,6 +164,10 @@ const renderPagina = () => {
 };
 
 describe("AutomacoesPage", () => {
+  beforeAll(async () => {
+    await i18n.changeLanguage("pt-BR");
+  });
+
   beforeEach(() => {
     updateMock.mockClear();
     toastError.mockClear();
