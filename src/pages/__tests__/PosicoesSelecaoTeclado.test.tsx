@@ -60,7 +60,9 @@ describe("F157: selecao em massa pelo proprio checkbox", () => {
   it("marcar o checkbox seleciona — antes so o clique no wrapper funcionava", async () => {
     const user = userEvent.setup();
     render(
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
         <PosicoesPage />
       </QueryClientProvider>
     );
