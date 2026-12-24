@@ -123,6 +123,10 @@ const ISOLAMENTO_EXCECOES = {
   // 0.19.30 (20261227090000): o registro do que cada emissor publica. Mesmo desenho do
   // barramento — RLS + revoke de anon/authenticated + grant só service_role.
   contratos_produzidos: "barramento de eventos — só service_role (20261227090000)",
+  // Inscricao de Web Push do navegador: criada com `tenant_id NOT NULL DEFAULT
+  // current_tenant_id()` + RLS por dono, e a `20261223090000` soma a policy RESTRICTIVE
+  // `tenant_isolation`. Esta fora da `v_tabelas` por ser tabela posterior a fase 2.
+  push_subscriptions: "isolado por tenant_isolation restrictive (20261223090000)",
 };
 
 /**

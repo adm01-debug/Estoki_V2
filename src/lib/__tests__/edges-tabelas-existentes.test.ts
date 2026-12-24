@@ -20,6 +20,9 @@ const TYPES = resolve(RAIZ, "src/integrations/supabase/types.ts");
 const TABELAS_CRIADAS_POR_MIGRATION_PENDENTE = new Set([
   "integration_configuracoes",
   "integration_credenciais",
+  // F181: `push_subscriptions` nasce na 20261222100000 e so entra nos tipos gerados
+  // depois que a migration rodar no projeto (o arquivo nao e editado a mao).
+  "push_subscriptions",
 ]);
 const BASELINE = resolve(RAIZ, ".edges-tabelas-baseline.json");
 const FUNCTIONS = resolve(RAIZ, "supabase/functions");
