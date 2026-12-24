@@ -29,6 +29,7 @@ Deno.serve(async (req) => {
         carrier,
         tracking_number: trackingNumber,
         status: "created",
+        current_status: "created",
         shipped_at: new Date().toISOString(),
       })
       .select()
@@ -36,13 +37,17 @@ Deno.serve(async (req) => {
 
     if (error) throw error;
 
-    await supabase
+    // F565: shipment_id fechava o ciclo na tabela de pedidos; sem ele o pedido enviado
+    // nao sabia qual envio era o seu.
+    const { error: erroPedido } = await supabase
       .from("orders")
       .update({
         status: "shipped",
+        shipment_id: shipment.id,
         tracking_number: trackingNumber,
       })
       .eq("id", orderId);
+    if (erroPedido) throw erroPedido;
 
     return new Response(JSON.stringify({ shipment }), { headers });
   } catch (error: unknown) {
