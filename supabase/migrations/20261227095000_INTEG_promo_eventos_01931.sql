@@ -12,7 +12,7 @@
 --   `evento_inbox_processar` chamava `tarefas_processar_evento(p_evento_id)` com
 --   1 argumento, mas a função real tem 4 — `(uuid, text, text, jsonb)`. A guarda
 --   `to_regprocedure(v_fn || '(uuid)')` nunca resolvia e o `return null` deixava
---   TODO evento da inbox sem processar, em silêncio: sem erro em
+--   Todo evento da inbox ficava sem processar, em silêncio: sem erro em
 --   `evento_inbox_erros`, sem `processado_em`, reprocessado a cada INSERT/cron.
 --
 --   No Estoki isso ainda não dói porque não existe `tarefas_processar_evento`
