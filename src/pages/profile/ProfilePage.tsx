@@ -509,7 +509,7 @@ export default function ProfilePage() {
                             size="sm"
                             disabled={encerrandoSessoes}
                             onClick={handleEncerrarOutrasSessoes}
-                            className="rounded-xl text-[10px] font-bold text-destructive uppercase opacity-0 transition-all group-hover:opacity-100"
+                            className="rounded-xl text-[10px] font-bold text-destructive uppercase opacity-0 transition-all group-hover:opacity-100 group-focus-within:opacity-100"
                           >
                             Encerrar
                           </Button>

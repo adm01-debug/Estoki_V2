@@ -188,7 +188,7 @@ const KPIItem = ({
       variant === "warning" && "border-warning/20 bg-warning/5 hover:border-warning/40"
     )}
   >
-    <div className="absolute top-0 right-0 p-2 opacity-0 transition-opacity group-hover:opacity-100">
+    <div className="absolute top-0 right-0 p-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger

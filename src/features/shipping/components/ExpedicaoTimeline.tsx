@@ -140,7 +140,7 @@ export function ExpedicaoTimeline({ romaneios = [] }: { romaneios?: RomaneioLike
                             aria-label="Mais ações"
                             variant="ghost"
                             size="icon"
-                            className="h-6 w-6 opacity-0 transition-opacity group-hover:opacity-100"
+                            className="h-6 w-6 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
                           >
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>

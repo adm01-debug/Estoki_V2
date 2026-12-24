@@ -213,7 +213,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: GlobalSearchDialogPro
                     e.stopPropagation();
                     removeRecentSearch(term);
                   }}
-                  className="rounded-md p-1 opacity-0 transition-all group-hover:opacity-100 hover:bg-muted"
+                  className="rounded-md p-1 opacity-0 focus-visible:opacity-100 transition-all group-hover:opacity-100 group-focus-within:opacity-100 hover:bg-muted"
                 >
                   <X className="h-3 w-3" />
                 </button>

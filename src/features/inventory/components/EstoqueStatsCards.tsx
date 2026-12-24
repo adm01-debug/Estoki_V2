@@ -65,7 +65,7 @@ export const EstoqueStatsCards = memo(function EstoqueStatsCards({
         </CardContent>
       </Card>
       <Card className="group relative overflow-hidden">
-        <div className="absolute top-0 right-0 p-2 opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="absolute top-0 right-0 p-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
           <div className="h-1.5 w-1.5 animate-ping rounded-full bg-success" />
         </div>
         <CardContent className="p-4">

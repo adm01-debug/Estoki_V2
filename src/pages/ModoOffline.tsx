@@ -353,7 +353,7 @@ export default function ModoOffline() {
                                 syncTable(table);
                               }}
                               disabled={!isOnline}
-                              className="h-8 rounded-lg text-[10px] font-black uppercase opacity-0 transition-opacity group-hover:opacity-100"
+                              className="h-8 rounded-lg text-[10px] font-black uppercase opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
                             >
                               <Download className="mr-1.5 h-3 w-3" />
                               Baixar
