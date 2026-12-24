@@ -154,9 +154,7 @@ describe("useRealtimeKPIs", () => {
     renderRealtime(client);
 
     await waitFor(() => expect(captured.filters.size).toBe(9));
-    captured.filters.forEach((filter) =>
-      expect(filter.tenant_id).toBe(`eq.${TENANT_ID}`)
-    );
+    captured.filters.forEach((filter) => expect(filter.tenant_id).toBe(`eq.${TENANT_ID}`));
   });
 
   it("nao assina canal enquanto o tenant nao resolveu (F241)", () => {

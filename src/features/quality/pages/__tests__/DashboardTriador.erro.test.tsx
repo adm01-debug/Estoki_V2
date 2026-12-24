@@ -10,12 +10,12 @@ import "@testing-library/jest-dom";
 // vi.fn() novo a cada render faria o efeito rodar em loop (no app vem do cache do hook).
 const { listeners, erroSupabase, supabaseChannelErro, getMetricasDiariasStub, refetchStub } =
   vi.hoisted(() => ({
-  listeners: [] as ((status: string) => void)[],
-  erroSupabase: { value: null as null | { message: string } },
-  supabaseChannelErro: { value: false },
-  getMetricasDiariasStub: vi.fn(async () => [] as { data: string; triagens: number }[]),
-  refetchStub: vi.fn(),
-}));
+    listeners: [] as ((status: string) => void)[],
+    erroSupabase: { value: null as null | { message: string } },
+    supabaseChannelErro: { value: false },
+    getMetricasDiariasStub: vi.fn(async () => [] as { data: string; triagens: number }[]),
+    refetchStub: vi.fn(),
+  }));
 
 function cadeia() {
   const resultado = Promise.resolve({ data: null, error: erroSupabase.value });
@@ -132,11 +132,7 @@ describe("DashboardTriador (E-137)", () => {
 
   it("avisa quando as leituras de atividade falham", async () => {
     erroSupabase.value = { message: "permission denied" };
-    render(
-      <MemoryRouter>
-        {comTenant(<DashboardTriadorPage />)}
-      </MemoryRouter>
-    );
+    render(<MemoryRouter>{comTenant(<DashboardTriadorPage />)}</MemoryRouter>);
     // Qualquer uma das leituras pode falhar primeiro; o importante e que o operador veja o aviso.
     expect(
       await screen.findByText(/Nao foi possivel (carregar as ultimas triagens|contar as triagens)/i)
@@ -146,20 +142,12 @@ describe("DashboardTriador (E-137)", () => {
   it("avisa quando a atualizacao automatica nao conecta", async () => {
     // Canal que nunca confirma: o Supabase responde CHANNEL_ERROR ou nem responde.
     supabaseChannelErro.value = true;
-    render(
-      <MemoryRouter>
-        {comTenant(<DashboardTriadorPage />)}
-      </MemoryRouter>
-    );
+    render(<MemoryRouter>{comTenant(<DashboardTriadorPage />)}</MemoryRouter>);
     expect(await screen.findByText(/triador.realtime.desconectado/i)).toBeInTheDocument();
   });
 
   it("some o aviso quando o canal realtime assina", async () => {
-    render(
-      <MemoryRouter>
-        {comTenant(<DashboardTriadorPage />)}
-      </MemoryRouter>
-    );
+    render(<MemoryRouter>{comTenant(<DashboardTriadorPage />)}</MemoryRouter>);
     await waitFor(() => expect(listeners.length).toBeGreaterThan(0), { timeout: 2000 });
     // O painel pode recriar o canal (tenant resolvido depois do mount, F241); toda
     // assinatura viva precisa tirar o aviso da tela.
