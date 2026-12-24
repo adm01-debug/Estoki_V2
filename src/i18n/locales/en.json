@@ -1382,5 +1382,27 @@
       "desconectado": "Automatic refresh disconnected: numbers will not update until you reload."
     },
     "atualizarAgora": "Refresh now"
+  },
+  "gamificacao": {
+    "checkin": {
+      "acao": "Check in for today",
+      "enviando": "Saving...",
+      "feito": "Checked in: {{dias}} days in a row",
+      "feitoTexto": "Today's check-in is already saved."
+    }
+  },
+  "integracoesCredenciais": {
+    "informeCredencial": "Enter the credential",
+    "credencialUmaVez": "Fill in the token once; it is then stored on the server.",
+    "configGravada": "Configuration saved.",
+    "naoSalvar": "Could not save",
+    "salvarIntegracao": "save the {{nome}} integration",
+    "configRemovida": "Configuration and credential removed.",
+    "naoRemover": "Could not remove",
+    "removerIntegracao": "remove the {{nome}} integration",
+    "credencialFuncionando": "Saved credential is working.",
+    "carregarSalvas": "load the saved configurations",
+    "salvarConfiguracao": "Save configuration",
+    "testarConexao": "Test connection"
   }
 }
