@@ -5,7 +5,7 @@
   "pastas": {
     "src": {
       "destino": "src/vendor/promo-tarefas",
-      "hash": "d33b986c4ebe31acdab8a205078e3d22fa61684f94a5757cc7499f015c25ac34",
+      "hash": "a307e581210de17f00555b2dfc225abba2b4697e7fdcb519bd17f65d334b3191",
       "arquivos": {
         "adapter.ts": "137f858c79c5df83a649b24609eaa6c3df0ec77fa9ab2cdb192f738ad7406b2a",
         "adapters/__tests__/supabaseModelosAviso.test.ts": "44d9aa1b64fd98e558b384bf51059e64771b1f681276891854d18cdcd2a19b8e",
@@ -72,7 +72,7 @@
         "components/tasks/__tests__/quadroCapturaConcluidoToggleVazios.test.tsx": "dff28b4051e77f07a001d5e47e6d07271025e26a1ba021be722f2df3f084211a",
         "components/tasks/__tests__/quadroLarguraFocoContraste.test.tsx": "39ccc8d7f16d2fed790ac8a78e6eb9ebd3f1331cb00773df7c99211ec1634e0a",
         "components/tasks/__tests__/quadroResponsivoAbas.test.tsx": "fdf949d38eb1da28b60f38774e2284e94f2646f49c312e579e4fc68eee767c27",
-        "components/tasks/__tests__/taskComponents.test.tsx": "a79a9f0b9be2d2d3a20b21c3aa7699e91253a896b7e94fd57995f94a3ffbb353",
+        "components/tasks/__tests__/taskComponents.test.tsx": "cee185812f20b630c4e642a9b4b02f05512323028be6b82fece4e942f1dca4b1",
         "components/tasks/agenda/TasksAgendaMode.tsx": "6e1ff746b1e14d4281398df2c613cae61962077afec8d1947a5919eabb3e5faf",
         "components/tasks/avisos/ModelosAvisoDialog.tsx": "366ec931884fe38b44d6aae447897a8392a88a0522848493114eec712c00634d",
         "components/tasks/avisos/__tests__/ModelosAvisoDialog.test.tsx": "1fc005ed404614249dbaaf252ea40da5c8c97da32e27613848cb21c00a96553d",
