@@ -10,6 +10,7 @@ import {
   erroInterno,
   metodoNaoPermitido,
 } from "../_shared/envelope.ts";
+import { withLogging } from "../_shared/logger.ts";
 import { InventoryCountSchema } from "../_shared/schemas.ts";
 
 /**
@@ -49,7 +50,8 @@ function divergiu(contado: number, sistema: number, limitePercentual: number): b
   return (Math.abs(contado - sistema) / Math.abs(sistema)) * 100 > limitePercentual;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(
+  withLogging("cycle-count", async (req, log) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
@@ -190,6 +192,7 @@ Deno.serve(async (req) => {
       }
     }
 
+    log.info("cycle.count.saved", { ciclo_id: cicloId, contagens: resultado.length, divergencias: resultado.filter((l) => l.recontagem_necessaria === true).length });
     return new Response(
       JSON.stringify({
         success: true,
@@ -206,4 +209,5 @@ Deno.serve(async (req) => {
   } catch (error) {
     return erroInterno(req, error, "cycle-count");
   }
-});
+}),
+);

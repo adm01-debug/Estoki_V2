@@ -11,6 +11,7 @@ import {
   metodoNaoPermitido,
   semValidacao,
 } from "../_shared/envelope.ts";
+import { withLogging } from "../_shared/logger.ts";
 import { StockMovementActionSchema } from "../_shared/schemas.ts";
 
 /**
@@ -189,7 +190,8 @@ async function alertarSeBaixo(supabase: Cliente, produtoId: string): Promise<boo
   return true;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(
+  withLogging("stock-movement", async (req, log) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
@@ -341,4 +343,5 @@ Deno.serve(async (req) => {
     }
     return erroInterno(req, error, "stock-movement");
   }
-});
+}),
+);
