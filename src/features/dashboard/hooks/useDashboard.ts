@@ -169,7 +169,7 @@ export const useDashboard = () => {
           .select("tipo_evento, quantidade")
           .gte("data_evento", inicioDoDiaISO)
           .in("tipo_evento", [...TIPOS_ENTRADA, ...TIPOS_SAIDA])
-          .limit(500);
+    .limit(500);
         const eventosHoje = (eventosHojeBrutos ?? []) as Array<{
           tipo_evento: string;
           quantidade: number | null;
@@ -234,7 +234,7 @@ export const useDashboard = () => {
           .select("data_evento, tipo_evento, quantidade")
           .gte("data_evento", seteDiasAtras.toISOString())
           .in("tipo_evento", [...TIPOS_ENTRADA, ...TIPOS_SAIDA])
-          .limit(500);
+    .limit(500);
 
         const movimentacoes7dias: Movimentacao7Dias[] = [];
         for (let i = 6; i >= 0; i--) {

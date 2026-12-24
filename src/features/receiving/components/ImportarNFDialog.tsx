@@ -88,7 +88,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
         .from("produtos")
         .select("sku")
         .in("sku", codigos)
-        .limit(500);
+    .limit(500);
       if (skuError) throw skuError;
       const skusConhecidos = new Set((existentes ?? []).map((p) => p.sku));
       const desconhecidos = nfeData.produtos

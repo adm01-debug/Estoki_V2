@@ -102,11 +102,8 @@ export default function CategoriesPage() {
   } = useQuery({
     queryKey: ["categorias"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("categorias")
-        .select("*")
-        .order("nome")
-        .limit(500);
+      const { data, error } = await supabase.from("categorias").select("*").order("nome")
+    .limit(500);
       if (error) throw error;
       return data as Categoria[];
     },

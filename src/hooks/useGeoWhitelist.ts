@@ -48,11 +48,8 @@ export function useGeoWhitelist() {
 
   const fetchEntries = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("geo_whitelist")
-      .select("*")
-      .order("country_name")
-      .limit(500);
+    const { data, error } = await supabase.from("geo_whitelist").select("*").order("country_name")
+    .limit(500);
 
     if (error) {
       toast.error("Erro ao carregar países permitidos");

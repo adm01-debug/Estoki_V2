@@ -138,7 +138,7 @@ export function useProdutividade() {
               .in("operador_id", ids)
               .eq("status", "concluida")
               .gte("updated_at", dataInicio.toISOString())
-              .limit(500);
+    .limit(500);
             return (filialAtual ? consulta.eq("warehouse_id", filialAtual) : consulta)
               .order("id")
               .range(de, ate);
@@ -273,7 +273,7 @@ export function useProdutividade() {
         .eq("operador_id", operadorId)
         .gte("data_fim", dataInicio.toISOString())
         .not("data_fim", "is", null)
-        .limit(500);
+    .limit(500);
 
       // Buscar tarefas
       let consultaTarefas = supabase

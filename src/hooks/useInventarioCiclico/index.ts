@@ -50,7 +50,7 @@ export function useInventarioCiclico() {
         `
         )
         .order("created_at", { ascending: false })
-        .limit(500);
+    .limit(500);
 
       if (fetchError) throw fetchError;
 
@@ -244,7 +244,7 @@ export function useInventarioCiclico() {
         .select("*")
         .eq("ciclo_id", cicloId)
         .eq("posicao_id", posicaoId)
-        .limit(500);
+    .limit(500);
       if (escopo?.produtoId) {
         consulta = consulta.eq("produto_id", escopo.produtoId);
         consulta = escopo.loteId
@@ -371,7 +371,7 @@ export function useInventarioCiclico() {
         .select("*")
         .eq("ciclo_id", cicloId)
         .order("created_at")
-        .limit(500);
+    .limit(500);
 
       if (fetchError) throw fetchError;
 

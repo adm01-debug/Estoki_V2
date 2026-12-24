@@ -65,13 +65,13 @@ export function DetalheRegistroDialog({
       .select("id, codigo")
       .order("codigo")
       .then(({ data }) => setPosicoes(data ?? []))
-      .limit(500);
+    .limit(500);
     void supabase
       .from("produtos")
       .select("id, nome, sku")
       .order("nome")
       .then(({ data }) => setProdutos(data ?? []))
-      .limit(500);
+    .limit(500);
   }, [open]);
 
   if (!registro) return null;

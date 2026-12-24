@@ -42,7 +42,9 @@ export function useNotificationOperations(user: { id: string } | null, role?: st
               .eq("warehouse_id", filialAtual)
           : supabase.from("tarefas").select("id, tipo, prioridade, created_at, produto_id")
         )
-          .in("status", ["pendente", "em_andamento"])
+          .in("status"
+    .limit(500)
+    .limit(500), ["pendente", "em_andamento"])
           .order("created_at", { ascending: true })
           .limit(5),
       ]);

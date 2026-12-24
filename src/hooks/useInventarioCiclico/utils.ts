@@ -84,7 +84,7 @@ export const updateCicloProgress = async (cicloId: string): Promise<void> => {
       .from("inventario_contagens")
       .select("*")
       .eq("ciclo_id", cicloId)
-      .limit(500);
+    .limit(500);
 
     if (!contagens) return;
 

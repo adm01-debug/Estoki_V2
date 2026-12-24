@@ -43,11 +43,8 @@ export default function FeatureFlagsPage() {
   const flagsQuery = useQuery({
     queryKey: ["feature-flags-admin"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("feature_flags")
-        .select("*")
-        .order("key")
-        .limit(500);
+      const { data, error } = await supabase.from("feature_flags").select("*").order("key")
+    .limit(500);
       if (error) throw error;
       return (data ?? []) as FeatureFlagRow[];
     },

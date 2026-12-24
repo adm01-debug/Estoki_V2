@@ -119,11 +119,8 @@ export default function AlertasInteligentesPage() {
   const { data: configAlertas = [] } = useQuery({
     queryKey: ["alertas_config"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("alertas_config")
-        .select("*")
-        .order("tipo")
-        .limit(500);
+      const { data, error } = await supabase.from("alertas_config").select("*").order("tipo")
+    .limit(500);
       if (error) throw error;
       return data;
     },

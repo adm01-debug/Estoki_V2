@@ -93,7 +93,7 @@ export function useDivergencias(diasIniciais: number = 30): UseDivergenciasRetur
           )
           .gte("data_recebimento", dataInicio)
           .not("quantidade_pedida", "is", null)
-          .limit(500);
+    .limit(500);
 
         if (queryError) throw queryError;
 

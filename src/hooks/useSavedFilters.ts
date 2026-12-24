@@ -48,7 +48,7 @@ export function useSavedFilters(entityType: string) {
         .select("*")
         .eq("entity_type", entityType)
         .order("usage_count", { ascending: false })
-        .limit(500);
+    .limit(500);
 
       if (error) throw error;
       return data as unknown as SavedFilter[];

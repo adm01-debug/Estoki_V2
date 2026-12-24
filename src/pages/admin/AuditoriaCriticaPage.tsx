@@ -61,7 +61,7 @@ function useProfileMap(userIds: (string | null | undefined)[]) {
         .from("profiles")
         .select("id, nome, email")
         .in("id", ids)
-        .limit(500);
+    .limit(500);
       if (error) throw error;
       const map: ProfileMap = {};
       for (const p of data ?? []) {

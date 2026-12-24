@@ -41,7 +41,7 @@ export default function OcupacaoVisualPage() {
         .order("porta_palete")
         .order("secao")
         .order("nivel")
-        .limit(500);
+    .limit(500);
       if (error) throw error;
       return data as PosicaoVisual[];
     },

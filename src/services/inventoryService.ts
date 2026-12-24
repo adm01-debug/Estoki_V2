@@ -119,7 +119,7 @@ export const inventoryService = {
       .from("posicoes_estoque")
       .select("id, status, codigo")
       .in("id", ids)
-      .limit(500);
+    .limit(500);
 
     if (erroLeitura) {
       logger.error("Erro ao ler status anterior das posições", erroLeitura, { ids });
@@ -137,7 +137,7 @@ export const inventoryService = {
         .from("estoque_posicao")
         .select("posicao_id, quantidade")
         .in("posicao_id", ids)
-        .limit(500);
+    .limit(500);
 
       if (erroSaldos) {
         logger.error("Erro ao ler saldo das posições a liberar", erroSaldos, { ids });
@@ -202,7 +202,7 @@ export const inventoryService = {
       .from("estoque_posicao")
       .select("quantidade")
       .eq("posicao_id", id)
-      .limit(500);
+    .limit(500);
 
     if (erroSaldos) {
       logger.error("Erro ao verificar saldo antes de excluir posição", erroSaldos, { id });

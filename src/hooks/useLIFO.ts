@@ -22,7 +22,7 @@ export function useLIFO(produtoId?: string) {
         )
         .gt("quantidade_atual", 0)
         .order("data_recebimento", { ascending: false })
-        .limit(500);
+    .limit(500);
 
       if (produtoId) {
         query = query.eq("produto_id", produtoId);

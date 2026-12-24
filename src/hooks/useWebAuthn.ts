@@ -64,7 +64,7 @@ export function useWebAuthn() {
         .from("passkey_credentials")
         .select("id, device_name, created_at, last_used_at")
         .order("created_at", { ascending: false })
-        .limit(500);
+    .limit(500);
 
       if (error) throw error;
       setPasskeys(data || []);

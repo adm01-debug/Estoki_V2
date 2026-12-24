@@ -45,7 +45,7 @@ export const SecurityOverview: React.FC = () => {
         .from("user_devices")
         .select("*")
         .eq("user_id", user.id)
-        .limit(500);
+    .limit(500);
       if (error) throw error;
       return data || [];
     },
@@ -86,7 +86,7 @@ export const SecurityOverview: React.FC = () => {
         .from("user_roles")
         .select("role")
         .eq("user_id", user.id)
-        .limit(500);
+    .limit(500);
       if (error) throw error;
       return highestRole((data ?? []).map((r) => r.role)) || "operador";
     },

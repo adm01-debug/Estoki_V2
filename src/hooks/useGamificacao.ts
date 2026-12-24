@@ -39,7 +39,8 @@ export const useGamificacao = () => {
   const { data: conquistas } = useQuery({
     queryKey: ["gamificacao-conquistas"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("conquistas_definicoes").select("*").limit(500);
+      const { data, error } = await supabase.from("conquistas_definicoes").select("*")
+    .limit(500);
       if (error) throw error;
       return data;
     },
