@@ -29,18 +29,15 @@ export const movimentacaoService = {
     const from = (page - 1) * pageSize;
     const to = from + pageSize - 1;
 
-    let query = supabase
-      .from("rastreamento_historico")
-      .select(
-        `
+    let query = supabase.from("rastreamento_historico").select(
+      `
         *,
         produtos (nome),
         lotes (numero_lote),
         profiles:operador_id (nome)
       `,
-        { count: "planned" }
-      )
-      .limit(500);
+      { count: "planned" }
+    );
 
     if (dataInicio) query = query.gte("created_at", new Date(dataInicio).toISOString());
     if (dataFim) query = query.lte("created_at", new Date(dataFim).toISOString());
@@ -167,8 +164,7 @@ export const movimentacaoService = {
       `
       )
       .eq("produto_id", produtoId)
-      .order("created_at", { ascending: false })
-      .limit(500);
+      .order("created_at", { ascending: false });
 
     if (error) {
       logger.error("Erro ao buscar movimentações por produto", error, { produtoId });
@@ -203,8 +199,7 @@ export const movimentacaoService = {
       `
       )
       .eq("lote_id", loteId)
-      .order("created_at", { ascending: false })
-      .limit(500);
+      .order("created_at", { ascending: false });
 
     if (error) {
       logger.error("Erro ao buscar movimentações por lote", error, { loteId });

@@ -91,8 +91,7 @@ export default function MovimentacaoPage() {
         .from("rastreamento_historico")
         .select(`*, produtos(nome), lotes(numero_lote), profiles:operador_id(nome)`, {
           count: "exact",
-        })
-        .limit(500);
+        });
 
       if (desde) query = query.gte("created_at", desde);
       if (searchTerm) {

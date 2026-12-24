@@ -58,7 +58,7 @@ export const auditService = {
     } = filters;
 
     // F377: count("planned") — o COUNT exato varria audit_log inteira a cada pagina.
-    let query = supabase.from("audit_log").select("*", { count: "planned" }).limit(500);
+    let query = supabase.from("audit_log").select("*", { count: "planned" });
 
     if (action) query = query.eq("action", action);
     if (entity_type) query = query.eq("entity_type", entity_type);
