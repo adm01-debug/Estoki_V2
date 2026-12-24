@@ -390,8 +390,12 @@
     --popover: 0 0% 100%;
     --popover-foreground: 220 25% 10%;
 
-    /* AA: #b84f0a sobre branco = 5.03:1; texto branco sobre ele = 5.03:1 */
-    --primary: 24 90% 37%;
+    /* AA: #aa4909 sobre branco = 5.73:1; texto branco sobre ele = 5.73:1.
+       Era 37% (#b34d09, 5.27:1 no estado normal), mas o botao primario usa
+       hover:bg-primary/90: os 10% de transparencia sobre o card branco
+       clareiam a base para #bb5f22 (4.40:1) e o texto do botao reprovava AA
+       justamente no hover. 35% leva o hover a 4.76:1. */
+    --primary: 24 90% 35%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 220 14% 96%;
