@@ -137,8 +137,7 @@ export function useProdutividade() {
               .select("id, operador_id, updated_at")
               .in("operador_id", ids)
               .eq("status", "concluida")
-              .gte("updated_at", dataInicio.toISOString())
-              .limit(500);
+              .gte("updated_at", dataInicio.toISOString());
             return (filialAtual ? consulta.eq("warehouse_id", filialAtual) : consulta)
               .order("id")
               .range(de, ate);
