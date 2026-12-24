@@ -62,6 +62,14 @@
       "quantidade": "{{qtd}} un.",
       "semEndereco": "Tarefas sem posição de estoque aparecem no fim, sem ordem definida.",
       "erro": "Não foi possível otimizar a rota."
+    },
+    "dividir": {
+      "titulo": "Dividir onda",
+      "descricao": "Metade das tarefas ainda não iniciadas vai para uma onda nova, equilibrando a carga entre as duas. Tarefas já iniciadas ficam na onda original.",
+      "codigo": "Código da nova onda",
+      "descricaoOpcional": "Descrição (opcional)",
+      "placeholderDescricao": "Herdada da onda original se ficar em branco",
+      "acao": "Dividir onda"
     }
   },
   "inventarioCiclico": {
