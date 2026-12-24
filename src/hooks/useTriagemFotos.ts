@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
@@ -154,6 +154,56 @@ export function useTriagemFotos(options: UseTriagemFotosOptions = {}) {
     }
   }, []);
 
+  // F304: as fotos ja gravadas na linha nunca voltavam para a tela. Quem reabria a triagem
+  // via o painel vazio, concluia de novo e o `salvarFotosTriagem` regravava por cima.
+  useEffect(() => {
+    const triagemId = options.triagemId;
+    if (!triagemId) return;
+    let cancelado = false;
+
+    (async () => {
+      const { data, error } = await supabase
+        .from("eventos_triagem")
+        .select("fotos")
+        .eq("id", triagemId)
+        .maybeSingle();
+      if (cancelado || error || !Array.isArray(data?.fotos) || data.fotos.length === 0) return;
+
+      const paths = data.fotos as string[];
+      const assinadas = await Promise.all(
+        paths.map(async (path) => {
+          const { data: urlData } = await supabase.storage
+            .from("triagem-fotos")
+            .createSignedUrl(path, 60 * 60 * 24 * 7, { download: false });
+          return { path, url: urlData?.signedUrl };
+        })
+      );
+      if (cancelado) return;
+
+      const existentes: FotoTriagem[] = assinadas
+        .filter((f): f is { path: string; url: string } => Boolean(f.url))
+        .map((f) => ({
+          id: f.path,
+          url: f.url,
+          // O path termina em `-<tipo>.<ext>` (ver uploadFoto); sem sufixo reconhecivel fica "geral".
+          tipo: (f.path.match(/-(geral|etiqueta|detalhe|defeito)\.[a-z0-9]+$/)?.[1] ??
+            "geral") as FotoTriagem["tipo"],
+          timestamp: new Date(),
+          uploading: false,
+        }));
+
+      // Nao apaga o que o operador ja tenha enviado enquanto a leitura corria.
+      setFotos((prev) => {
+        const jaTem = new Set(prev.map((f) => f.id));
+        return [...existentes.filter((f) => !jaTem.has(f.id)), ...prev];
+      });
+    })();
+
+    return () => {
+      cancelado = true;
+    };
+  }, [options.triagemId]);
+
   const addFotoFromFile = useCallback(
     async (file: File, tipo: FotoTriagem["tipo"]) => {
       return uploadFoto(file, tipo);
@@ -167,6 +217,12 @@ export function useTriagemFotos(options: UseTriagemFotosOptions = {}) {
   const requisitosAtendidos = temFotoGeral && temFotoEtiqueta;
 
   // Get all foto URLs for saving
+  // F304: o array guardava a URL assinada (expira em 7 dias). Para salvar, o que interessa e o
+  // path no bucket — a URL e regenerada a cada leitura.
+  const getFotosPaths = useCallback((): string[] => {
+    return fotos.filter((f) => !f.uploading).map((f) => f.id);
+  }, [fotos]);
+
   const getFotosUrls = useCallback((): string[] => {
     return fotos.filter((f) => !f.uploading).map((f) => f.url);
   }, [fotos]);
@@ -174,14 +230,26 @@ export function useTriagemFotos(options: UseTriagemFotosOptions = {}) {
   // Save fotos to triagem record
   const salvarFotosTriagem = useCallback(
     async (triagemId: string) => {
-      const urls = getFotosUrls();
+      const novosPaths = getFotosPaths();
 
-      if (urls.length === 0) return true;
+      if (novosPaths.length === 0) return true;
 
       try {
+        // F304: o update anterior gravava so os paths desta sessao, apagando as fotos que ja
+        // estavam na linha. Agora le o que existe e grava a uniao (sem duplicar).
+        const { data: atual, error: erroLeitura } = await supabase
+          .from("eventos_triagem")
+          .select("fotos")
+          .eq("id", triagemId)
+          .maybeSingle();
+        if (erroLeitura) throw erroLeitura;
+
+        const existentes = Array.isArray(atual?.fotos) ? atual.fotos : [];
+        const uniao = Array.from(new Set([...existentes, ...novosPaths]));
+
         const resultado = await supabase
           .from("eventos_triagem")
-          .update({ fotos: urls })
+          .update({ fotos: uniao })
           .eq("id", triagemId)
           .select("id");
 
@@ -197,7 +265,7 @@ export function useTriagemFotos(options: UseTriagemFotosOptions = {}) {
         return false;
       }
     },
-    [getFotosUrls, toast]
+    [getFotosPaths, toast]
   );
 
   return {
