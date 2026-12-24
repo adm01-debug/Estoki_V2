@@ -159,7 +159,7 @@ export function useSavedFilters(entityType: string) {
   });
 
   const incrementUsage = async (id: string) => {
-    await (supabase.rpc as any)("increment_filter_usage", { filter_id: id });
+    await supabase.rpc("increment_filter_usage", { filter_id: id });
     queryClient.invalidateQueries({ queryKey });
   };
 
