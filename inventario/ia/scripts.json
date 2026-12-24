@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 84,
+ "total": 70,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -26,7 +26,7 @@
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
    "descricao": "Gera o contexto de projeto para agentes de IA (padrão: inventario/ia/*). Zero dependências. Node >= 18. Genérico: funciona em qualquer repositório.",
-   "linhas": 924,
+   "linhas": 925,
    "env": [
     "AI_CONTEXT_DIR",
     "AI_CONTEXT_PUBLICACAO",
@@ -41,9 +41,18 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/audit-queries.mjs",
+   "descricao": "* Audit de queries — `.limit()` obrigatorio em listagem (E-113 do PLANO_190).",
+   "linhas": 205,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/audit-zod.mjs",
    "descricao": "* Audit Zod — varre supabase/functions/*//*index.ts e lista quais Edge",
-   "linhas": 65,
+   "linhas": 116,
    "env": [],
    "npm_scripts": [
     "audit:zod"
@@ -141,7 +150,8 @@
    "env": [],
    "npm_scripts": [],
    "workflows": [
-    "db-manifesto.yml"
+    "db-manifesto.yml",
+    "qa.yml"
    ],
    "orfao": false
   },
@@ -149,6 +159,32 @@
    "arquivo": "scripts/ci/issue-rotativa.mjs",
    "descricao": "* W91 / E51 — política de rotação de issue de alerta.",
    "linhas": 126,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/migrations-replay.mjs",
+   "descricao": "* Ensaia TODAS as migrations de supabase/migrations/ num Postgres descartavel,",
+   "linhas": 186,
+   "env": [
+    "DATABASE_URL",
+    "PGDATABASE",
+    "PGHOST"
+   ],
+   "npm_scripts": [
+    "qa:migrations"
+   ],
+   "workflows": [
+    "qa.yml"
+   ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/pg-bootstrap.sql",
+   "descricao": null,
+   "linhas": 333,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
@@ -175,6 +211,24 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/codemod-422.mjs",
+   "descricao": "* E-019 do PLANO_190: troca o 400 genérico da validacao pelo 422 do envelope.",
+   "linhas": 155,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/contract-inventory.mjs",
+   "descricao": "* Inventario executavel: funcao de Edge x estado do contrato (etapa E-091 do PLANO_190).",
+   "linhas": 211,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/create_cadastros_rls.sql",
    "descricao": null,
    "linhas": 58,
@@ -195,7 +249,7 @@
   {
    "arquivo": "scripts/db-audit/aplicar-pendentes.mjs",
    "descricao": "* Aplica em producao as migrations de `supabase/migrations/` que ainda nao existem no banco.",
-   "linhas": 558,
+   "linhas": 2834,
    "env": [
     "MODO",
     "SUPABASE_ACCESS_TOKEN",
@@ -310,7 +364,7 @@
   {
    "arquivo": "scripts/db-audit/psql-safe.mjs",
    "descricao": "* Proxy transparente para psql: nunca poe a connection string no argv",
-   "linhas": 59,
+   "linhas": 65,
    "env": [
     "DESTINO_URL",
     "PSQL_BIN"
@@ -322,10 +376,35 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/db-local.mjs",
+   "descricao": "* Alvos `db:*:local` — aplica DDL apenas em um Postgres descartavel.",
+   "linhas": 65,
+   "env": [
+    "SUPABASE_DB_URL"
+   ],
+   "npm_scripts": [
+    "db:migrate:local",
+    "db:seed:local",
+    "db:reset:local"
+   ],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/db/bootstrap_local.sql",
+   "descricao": null,
+   "linhas": 36,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/dep-audit.mjs",
    "descricao": "* Auditoria de dependências independente do proxy de registro.",
-   "linhas": 136,
+   "linhas": 183,
    "env": [
+    "DEP_AUDIT_ENDPOINT",
     "NPM_ADVISORY_REGISTRY"
    ],
    "npm_scripts": [
@@ -373,7 +452,7 @@
   {
    "arquivo": "scripts/diag/probe-db.sh",
    "descricao": "Consulta read-only no Postgres de producao via Management API.",
-   "linhas": 150,
+   "linhas": 191,
    "env": [],
    "npm_scripts": [],
    "workflows": [
@@ -393,6 +472,17 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/diag/probe-fk-perfis.sh",
+   "descricao": "Le, somente leitura, as relacoes que apontam para public.profiles e auth.users. Nao grava, nao altera: so responde quantas sao, qual a regra de exclusao de cada uma",
+   "linhas": 80,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "diag-producao.yml"
+   ],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/diag/probe-refs.sh",
    "descricao": "Mostra apenas a REFERENCIA de projeto de cada secret (nunca a chave em claro).",
    "linhas": 24,
@@ -400,6 +490,37 @@
    "npm_scripts": [],
    "workflows": [
     "diag-producao.yml"
+   ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/edge-functions/medir-decisoes.mjs",
+   "descricao": "Remede as decisoes das edge functions publicadas em producao. Uso: node scripts/edge-functions/medir-decisoes.mjs [--escrever]",
+   "linhas": 230,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/edge-functions/medir-stubs.mjs",
+   "descricao": "* Classifica as edge functions pelo que elas REALMENTE fazem, não pelo que importam.",
+   "linhas": 122,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/edge-stub-audit.mjs",
+   "descricao": "* Guard de casca (stub) nas edge functions — falha só em REGRESSÃO.",
+   "linhas": 122,
+   "env": [],
+   "npm_scripts": [
+    "qa:edge-stub"
+   ],
+   "workflows": [
+    "qa.yml"
    ],
    "orfao": false
   },
@@ -423,6 +544,27 @@
    "workflows": [
     "diag-producao.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/gen-contract-test.mjs",
+   "descricao": "* Gerador de contract test (E-006 do PLANO_190).",
+   "linhas": 435,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/gen-openapi.mjs",
+   "descricao": "* E-022 do PLANO_190: o contrato documentado precisa refletir o envelope real.",
+   "linhas": 204,
+   "env": [],
+   "npm_scripts": [
+    "openapi:check",
+    "openapi:apply"
+   ],
+   "workflows": [],
    "orfao": false
   },
   {
@@ -465,7 +607,7 @@
   {
    "arquivo": "scripts/inventario/banco.sql",
    "descricao": null,
-   "linhas": 274,
+   "linhas": 288,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
@@ -483,12 +625,15 @@
   {
    "arquivo": "scripts/inventario/gerar-banco.mjs",
    "descricao": "* Inventario do banco oficial -> inventario/estado/banco.json (fonte de consulta dos agentes).",
-   "linhas": 400,
+   "linhas": 553,
    "env": [
     "INVENTARIO_PERMITIR_OUTRO_PROJETO",
     "SUPABASE_ACCESS_TOKEN",
+    "SUPABASE_ANON_KEY",
     "SUPABASE_API_URL",
-    "SUPABASE_PROJECT_REF"
+    "SUPABASE_PROJECT_REF",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_URL"
    ],
    "npm_scripts": [
     "inventario:banco"
@@ -594,7 +739,7 @@
   {
    "arquivo": "scripts/migrations-todo-check.mjs",
    "descricao": "* P2 #24 — Guarda anti-regressão contra TODOs residuais em migrations.",
-   "linhas": 48,
+   "linhas": 52,
    "env": [],
    "npm_scripts": [],
    "workflows": [
@@ -649,8 +794,8 @@
   },
   {
    "arquivo": "scripts/rls-audit.mjs",
-   "descricao": "* RLS Audit — varre supabase/migrations/*.sql e falha se alguma tabela",
-   "linhas": 80,
+   "descricao": "* RLS Audit — varre supabase/migrations/*.sql e falha quando:",
+   "linhas": 412,
    "env": [],
    "npm_scripts": [
     "qa:rls"
@@ -661,33 +806,39 @@
    "orfao": false
   },
   {
-   "arquivo": "scripts/rls-fix-profile-update.sql",
-   "descricao": null,
-   "linhas": 7,
-   "env": [],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/rls-fix-users.sql",
-   "descricao": null,
-   "linhas": 6,
-   "env": [],
-   "npm_scripts": [],
+   "arquivo": "scripts/smoke-webhooks.mjs",
+   "descricao": "* Smoke pos-deploy dos webhooks (E-046 do PLANO_190).",
+   "linhas": 169,
+   "env": [
+    "SUPABASE_ANON_KEY"
+   ],
+   "npm_scripts": [
+    "smoke:webhooks"
+   ],
    "workflows": [],
    "orfao": false
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
    "descricao": "Somente leitura no banco (sessão read-only, statement_timeout, lock_timeout). Nunca grava linhas de tabelas, valores de segredos, chaves, senhas ou DSN.",
-   "linhas": 1791,
+   "linhas": 1794,
    "env": [],
    "npm_scripts": [
     "contexto:banco"
    ],
    "workflows": [
     "contexto.yml"
+   ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/vigia-vercel/dominios.py",
+   "descricao": "Dominio de producao de cada projeto da conta Vercel, a partir da resposta de /v9/projects.",
+   "linhas": 61,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "vigia-vercel-pausa.yml"
    ],
    "orfao": false
   }
