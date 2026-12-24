@@ -981,6 +981,17 @@
       "codigo": "HTTP {{codigo}}",
       "falhas": "{{count}} de {{total}} execuções falharam (6 h)",
       "recuperado": "voltou ao normal · {{count}} de {{total}} falharam (6 h)"
+    },
+    "reposicao": {
+      "colunaPedido": "Pedido",
+      "produtoRemovido": "Produto removido do catálogo",
+      "produtoGenerico": "produto",
+      "historicoTitulo": "Histórico de decisões de reposição",
+      "historicoVazioTitulo": "Nenhuma decisão registrada ainda",
+      "historicoVazioTexto": "Aprovar ou ignorar uma sugestão acima cria o primeiro registro.",
+      "statusNova": "Nova",
+      "quemAutomatico": "automático",
+      "ariaQuantidadePedida": "Quantidade pedida de {{nome}}"
     }
   },
   "compras": {

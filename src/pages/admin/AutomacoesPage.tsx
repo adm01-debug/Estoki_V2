@@ -37,6 +37,7 @@ import { StatCard } from "@/components/ui/stat-card";
 import { EmptyState, ErrorState } from "@/components/common/AsyncStates";
 import { DashboardSkeleton } from "@/components/ui/loading-skeleton";
 import { exportRowsToCSV } from "@/lib/export";
+import { useTranslation } from "react-i18next";
 import { CronHttpBadge, cronHttpFalhando, type CronHttp } from "@/components/admin/CronHttpBadge";
 
 interface IntegrationLog {
@@ -135,6 +136,7 @@ const falhou = (log: IntegrationLog): boolean => {
 };
 
 export default function AutomacoesPage() {
+  const { t } = useTranslation();
   const [dias, setDias] = useState("7");
   const [integracao, setIntegracao] = useState("todas");
   const queryClient = useQueryClient();
@@ -248,7 +250,10 @@ export default function AutomacoesPage() {
   const sugestoes = reposicaoQuery.data ?? [];
   const historico = historicoQuery.data ?? [];
   const nomePorSugestao = new Map(
-    sugestoes.map((s) => [s.id, s.product_name ?? s.sku ?? t("automacoes.reposicao.produtoRemovido")])
+    sugestoes.map((s) => [
+      s.id,
+      s.product_name ?? s.sku ?? t("automacoes.reposicao.produtoRemovido"),
+    ])
   );
   const falhas = logs.filter(falhou);
   const pendentes = sugestoes.filter((s) => s.status === "pending");
@@ -644,7 +649,10 @@ export default function AutomacoesPage() {
                               type="number"
                               min={1}
                               aria-label={t("automacoes.reposicao.ariaQuantidadePedida", {
-                                nome: sugestao.product_name ?? sugestao.sku ?? t("automacoes.reposicao.produtoGenerico"),
+                                nome:
+                                  sugestao.product_name ??
+                                  sugestao.sku ??
+                                  t("automacoes.reposicao.produtoGenerico"),
                               })}
                               className="h-8 w-24"
                               defaultValue={sugestao.quantidade_ajustada}
@@ -761,13 +769,16 @@ export default function AutomacoesPage() {
                         {nomePorSugestao.get(decisao.suggestion_id) ?? "—"}
                       </TableCell>
                       <TableCell className="text-xs">
-                        {STATUS_REPOSICAO[decisao.status_anterior ?? ""]?.label ?? t("automacoes.reposicao.statusNova")} →{" "}
-                        {STATUS_REPOSICAO[decisao.status_novo]?.label ?? decisao.status_novo}
+                        {STATUS_REPOSICAO[decisao.status_anterior ?? ""]?.label ??
+                          t("automacoes.reposicao.statusNova")}{" "}
+                        → {STATUS_REPOSICAO[decisao.status_novo]?.label ?? decisao.status_novo}
                       </TableCell>
                       <TableCell>{decisao.quantidade_sugerida ?? "—"}</TableCell>
                       <TableCell>{decisao.quantidade_ajustada ?? "—"}</TableCell>
                       <TableCell className="font-mono text-xs">
-                        {decisao.usuario_id ? decisao.usuario_id.slice(0, 8) : t("automacoes.reposicao.quemAutomatico")}
+                        {decisao.usuario_id
+                          ? decisao.usuario_id.slice(0, 8)
+                          : t("automacoes.reposicao.quemAutomatico")}
                       </TableCell>
                     </TableRow>
                   ))}
