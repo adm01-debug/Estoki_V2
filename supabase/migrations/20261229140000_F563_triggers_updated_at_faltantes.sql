@@ -46,19 +46,15 @@ begin
     ) then
       raise exception 'public.% nao tem a coluna updated_at', v_tabela;
     end if;
+    -- Tabela ja mantida por trigger BEFORE UPDATE (proprio ou padrao): nao duplicar o trabalho
+    -- de escrita a cada UPDATE.
     if exists (
-      select 1 from pg_trigger where tgrelid = ('public.' || v_tabela)::regclass and not tgisinternal
+      select 1 from pg_trigger t
+      where t.tgrelid = ('public.' || v_tabela)::regclass
+        and not t.tgisinternal
+        and pg_get_triggerdef(t.oid) like 'CREATE TRIGGER % BEFORE UPDATE %' 
     ) then
-      -- Tabela ja com trigger proprio (pode ser o de updated_at com outro nome): nao duplicar.
-      if exists (
-        select 1 from pg_trigger t
-        join pg_proc p on p.oid = t.tgfoid
-        where t.tgrelid = ('public.' || v_tabela)::regclass
-          and not t.tgisinternal
-          and p.proname = 'update_updated_at_column'
-      ) then
-        continue;
-      end if;
+      continue;
     end if;
 
     v_trigger := 'tr_' || v_tabela || '_updated_at';
@@ -73,7 +69,11 @@ begin
 end;
 $trg$;
 
--- Prova: nenhuma tabela de public com updated_at fica sem trigger da funcao padrao.
+-- Prova: nenhuma tabela de public com updated_at fica sem TRIGGER BEFORE UPDATE.
+--
+-- A prova nao exige a funcao padrao: 8 tabelas ja mantem a coluna por funcao propria
+-- (`update_gamificacao_updated_at`, `touch_pagamentos_updated_at`, `set_system_settings_updated_at`
+-- etc.) e a migration nao as toca. O que se cobra e nao existir coluna congelada.
 do $prova$
 declare
   v_restantes text;
@@ -84,10 +84,9 @@ begin
     and c.column_name = 'updated_at'
     and not exists (
       select 1 from pg_trigger t
-      join pg_proc p on p.oid = t.tgfoid
       where t.tgrelid = (quote_ident(c.table_schema) || '.' || quote_ident(c.table_name))::regclass
         and not t.tgisinternal
-        and p.proname = 'update_updated_at_column'
+        and pg_get_triggerdef(t.oid) like 'CREATE TRIGGER % BEFORE UPDATE %' 
     );
   if v_restantes is not null then
     raise exception 'tabelas com updated_at ainda sem trigger: %', v_restantes;
