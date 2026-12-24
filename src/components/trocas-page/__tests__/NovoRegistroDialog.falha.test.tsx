@@ -54,7 +54,7 @@ describe("NovoRegistroDialog — F296 valor unitario e obrigatorios", () => {
     await usuario.type(screen.getByLabelText(/Cliente/i), "ACME");
     await usuario.type(screen.getByLabelText(/^Produto/i), "Caneta");
     await usuario.type(screen.getByLabelText(/Quantidade/i), "3");
-    await usuario.type(screen.getByLabelText(/Valor Unit/i), "2.5");
+    await usuario.type(screen.getByLabelText(/valorUnitario|Valor unit/i), "2.5");
     await usuario.click(screen.getByRole("button", { name: /^Registrar$/i }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
