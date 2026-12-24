@@ -20,6 +20,8 @@ const TYPES = resolve(RAIZ, "src/integrations/supabase/types.ts");
 const TABELAS_CRIADAS_POR_MIGRATION_PENDENTE = new Set([
   "integration_configuracoes",
   "integration_credenciais",
+  // F181: tabela do canal Web Push; entra quando a migration dona for aplicada.
+  "push_subscriptions",
 ]);
 const BASELINE = resolve(RAIZ, ".edges-tabelas-baseline.json");
 const FUNCTIONS = resolve(RAIZ, "supabase/functions");
