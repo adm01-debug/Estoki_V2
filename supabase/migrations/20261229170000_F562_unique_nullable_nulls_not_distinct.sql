@@ -30,9 +30,9 @@
 -- Nao recriamos a constraint: trocamos por um indice unico equivalente. `ALTER TABLE ... ADD
 -- CONSTRAINT` nao aceita a clausula NULLS NOT DISTINCT, e o indice unico serve igualmente ao
 -- ON CONFLICT (nada aponta para ela hoje) e a nova regra e aplicada ja na criacao.
-DROP INDEX IF EXISTS public.inventario_contagens_ciclo_id_posicao_id_produto_id_lote_id_key;
 ALTER TABLE public.inventario_contagens
   DROP CONSTRAINT IF EXISTS inventario_contagens_ciclo_id_posicao_id_produto_id_lote_id_key;
+DROP INDEX IF EXISTS public.inventario_contagens_ciclo_id_posicao_id_produto_id_lote_id_key;
 
 -- Limpa duplicata herdada antes de criar a regra nova. Mantem a linha mais completa: a que
 -- ja foi contada/recontada e, no empate, a mais recente. Perder a duplicata nao perde dado:
@@ -92,9 +92,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS inventario_contagens_ciclo_pos_prod_lote_uidx
   NULLS NOT DISTINCT;
 
 -- (3) reorder_suggestions --------------------------------------------------------------
-DROP INDEX IF EXISTS public.uq_reorder_tenant_product;
 ALTER TABLE public.reorder_suggestions
   DROP CONSTRAINT IF EXISTS uq_reorder_tenant_product;
+DROP INDEX IF EXISTS public.uq_reorder_tenant_product;
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_reorder_tenant_product_uidx
   ON public.reorder_suggestions (tenant_id, product_id)
