@@ -118,7 +118,8 @@ export function useConquistas() {
         .from("conquistas_definicoes")
         .select("*")
         .eq("ativo", true)
-        .order("categoria", { ascending: true });
+        .order("categoria", { ascending: true })
+        .limit(500);
 
       if (defsError) throw defsError;
 
@@ -133,7 +134,8 @@ export function useConquistas() {
         const { data: userAchievements, error: userError } = await supabase
           .from("conquistas_usuarios")
           .select("*")
-          .eq("user_id", user.id);
+          .eq("user_id", user.id)
+          .limit(500);
 
         if (userError) throw userError;
         setConquistasUsuario((userAchievements as any) || []);

@@ -83,7 +83,8 @@ export const updateCicloProgress = async (cicloId: string): Promise<void> => {
     const { data: contagens } = await supabase
       .from("inventario_contagens")
       .select("*")
-      .eq("ciclo_id", cicloId);
+      .eq("ciclo_id", cicloId)
+      .limit(500);
 
     if (!contagens) return;
 

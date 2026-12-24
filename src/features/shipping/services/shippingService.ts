@@ -63,7 +63,8 @@ async function resolverItens(romaneioId: string): Promise<{
   const { data: itens, error: itensError } = await supabase
     .from("romaneio_itens")
     .select("id")
-    .eq("romaneio_id", romaneioId);
+    .eq("romaneio_id", romaneioId)
+    .limit(500);
 
   if (itensError) {
     logger.error("Erro ao buscar itens do romaneio", itensError, { romaneioId });
@@ -73,7 +74,8 @@ async function resolverItens(romaneioId: string): Promise<{
   const { data: comprovantes, error: comprovantesError } = await supabase
     .from("comprovantes_entrega")
     .select("romaneio_item_id, status")
-    .eq("romaneio_id", romaneioId);
+    .eq("romaneio_id", romaneioId)
+    .limit(500);
 
   if (comprovantesError) {
     logger.error("Erro ao buscar comprovantes do romaneio", comprovantesError, { romaneioId });
@@ -134,7 +136,8 @@ async function sincronizarEntregasRealizadas(romaneioId: string): Promise<void> 
   const { data, error } = await supabase
     .from("comprovantes_entrega")
     .select("romaneio_item_id, status")
-    .eq("romaneio_id", romaneioId);
+    .eq("romaneio_id", romaneioId)
+    .limit(500);
 
   if (error) {
     logger.error("Erro ao recalcular entregas realizadas", error, { romaneioId });
@@ -412,7 +415,8 @@ export const shippingService = {
         .from("romaneio_itens")
         .select("id, lote_id, quantidade")
         .eq("romaneio_id", id)
-        .not("lote_id", "is", null);
+        .not("lote_id", "is", null)
+        .limit(500);
 
       if (itensErr) {
         logger.error("Erro ao buscar itens do romaneio para baixa de estoque", itensErr, { id });

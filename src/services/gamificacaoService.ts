@@ -68,7 +68,8 @@ export const gamificacaoService = {
       const { data: obtidas } = await supabase
         .from("conquistas_usuarios")
         .select("conquista_id")
-        .eq("user_id", userId);
+        .eq("user_id", userId)
+        .limit(500);
 
       const conquistasObtidas = new Set(obtidas?.map((c) => c.conquista_id) || []);
       const novasConquistas: string[] = [];
@@ -117,7 +118,8 @@ export const gamificacaoService = {
     const { data, error } = await supabase
       .from("desafios_diarios")
       .select("*")
-      .eq("data_ativo", today);
+      .eq("data_ativo", today)
+      .limit(500);
 
     if (error) {
       logger.error("Erro ao buscar desafios diários", error, { userId });
@@ -130,7 +132,8 @@ export const gamificacaoService = {
       .from("desafios_usuarios")
       .select("*")
       .eq("user_id", userId)
-      .in("desafio_id", data?.map((d) => d.id) || []);
+      .in("desafio_id", data?.map((d) => d.id) || [])
+      .limit(500);
 
     if (erroProgresso) {
       logger.error("Erro ao buscar progresso dos desafios", erroProgresso, { userId });

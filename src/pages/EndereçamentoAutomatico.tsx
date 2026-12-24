@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
@@ -65,10 +66,12 @@ export default function EndereçamentoAutomatico() {
       await Promise.all([
         supabase
           .from("produtos")
-          .select("id, nome, sku, curva_abc, peso_unitario, volume_unitario"),
+          .select("id, nome, sku, curva_abc, peso_unitario, volume_unitario")
+          .limit(500),
         supabase
           .from("posicoes_estoque")
-          .select("id, codigo, zona, secao, nivel, status, tipo, capacidade_kg"),
+          .select("id, codigo, zona, secao, nivel, status, tipo, capacidade_kg")
+          .limit(500),
       ]);
     if (erroProdutos || erroPosicoes) {
       setErro((erroProdutos ?? erroPosicoes)?.message ?? "Falha ao carregar produtos e posições");
@@ -93,10 +96,17 @@ export default function EndereçamentoAutomatico() {
     const livres = posicoes.filter((p) => p.status === "livre");
 
     // Buscar posições que já têm este produto
-    const { data: estoqueExistente } = await supabase
-      .from("estoque_posicao")
-      .select("posicao_id")
-      .eq("produto_id", selectedProduto);
+    // Paginado: o Set abaixo diz "esta posicao JA tem este produto", e um subconjunto
+    // arbitrario faria o enderecamento sugerir posicao que ja guarda o item.
+    const { linhas: estoqueExistente } = await buscarPaginado<{ posicao_id: string | null }>(
+      (de, ate) =>
+        supabase
+          .from("estoque_posicao")
+          .select("posicao_id")
+          .eq("produto_id", selectedProduto)
+          .order("id")
+          .range(de, ate)
+    );
 
     const posicoesComProduto = new Set((estoqueExistente || []).map((e) => e.posicao_id));
 
@@ -104,14 +114,16 @@ export default function EndereçamentoAutomatico() {
     const { data: produtosMesmaCurva } = await supabase
       .from("produtos")
       .select("id")
-      .eq("curva_abc", produto.curva_abc || "C");
+      .eq("curva_abc", produto.curva_abc || "C")
+      .limit(500);
 
     const idsMesmaCurva = new Set((produtosMesmaCurva || []).map((p) => p.id));
 
     const { data: estoquesMesmaCurva } = await supabase
       .from("estoque_posicao")
       .select("posicao_id, produto_id")
-      .in("produto_id", Array.from(idsMesmaCurva));
+      .in("produto_id", Array.from(idsMesmaCurva))
+      .limit(500);
 
     const posicoesProximas = new Set((estoquesMesmaCurva || []).map((e) => e.posicao_id));
 

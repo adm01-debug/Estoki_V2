@@ -38,8 +38,8 @@ export function usePermissions() {
     setLoading(true);
     try {
       const [permissionsRes, rolePermissionsRes] = await Promise.all([
-        supabase.from("permissions").select("*").order("category", { ascending: true }),
-        supabase.from("role_permissions").select("*"),
+        supabase.from("permissions").select("*").order("category", { ascending: true }).limit(500),
+        supabase.from("role_permissions").select("*").limit(500),
       ]);
 
       if (permissionsRes.error) throw permissionsRes.error;
@@ -59,7 +59,7 @@ export function usePermissions() {
     try {
       // Mesmo filtro de public.has_role(): tenant_id nulo (role global) OU do tenant efetivo.
       // Sem isso a policy de SELECT (user_id = auth.uid()) devolve role de todos os tenants.
-      let consulta = supabase.from("user_roles").select("role").eq("user_id", user.id);
+      let consulta = supabase.from("user_roles").select("role").eq("user_id", user.id).limit(500);
       if (tenantAtual) {
         consulta = consulta.or(`tenant_id.is.null,tenant_id.eq.${tenantAtual}`);
       }

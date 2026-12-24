@@ -43,7 +43,8 @@ async function fetchRelatorios(): Promise<RelatorioAgendado[]> {
   const { data, error } = await supabase
     .from("relatorios_agendados")
     .select("*")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(500);
   if (error) throw error;
   return (data as RelatorioAgendado[]) || [];
 }

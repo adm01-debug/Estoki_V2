@@ -28,6 +28,9 @@ vi.mock("@/integrations/supabase/client", () => ({
       const self = () => builder;
       builder.select = vi.fn(self);
       builder.eq = vi.fn(self);
+      // F068: o mapa sku -> id agora usa leitura paginada (.order().range()).
+      builder.order = vi.fn(self);
+      builder.range = vi.fn(self);
       builder.in = vi.fn((column: string, values: string[]) => {
         inArgs.push({ table, column, values });
         return builder;

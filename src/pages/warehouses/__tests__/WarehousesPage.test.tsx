@@ -53,7 +53,12 @@ beforeEach(() => {
   vi.mocked(supabase.from).mockImplementation((tabela: string) => {
     if (tabela === "armazens") {
       return {
-        select: () => ({ order: () => Promise.resolve({ data: armazens, error: null }) }),
+        select: () => ({
+          order: () => ({
+            limit: () => Promise.resolve({ data: armazens, error: null }),
+            then: (r: any) => r({ data: armazens, error: null }),
+          }),
+        }),
         update: (payload: Record<string, unknown>) => {
           updateMock(payload);
           return {
