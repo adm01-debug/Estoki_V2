@@ -13,7 +13,9 @@ function walk(dir: string, acc: string[] = []): string[] {
   return acc;
 }
 
-const CONTROLS = /<(Input|Textarea|Checkbox|Switch|SelectTrigger)\b/g;
+// `<input>` também entra: o QuickAdd do módulo de Tarefas (vindo do kit, que não
+// usa o `Input` do hospedeiro) escreve o campo à mão, e antes ficava fora da regra.
+const CONTROLS = /<(Input|Textarea|Checkbox|Switch|SelectTrigger|input)\b/g;
 const LABEL_TAG = /<(Label|label)\b/g;
 const ACCESSIBLE_NAME = /\baria-label\s*=|\baria-labelledby\s*=|\bid\s*=|\{\.\.\./;
 
