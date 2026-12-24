@@ -11,7 +11,7 @@ import {
   cabecalhosAssinados,
   type ModoAssinatura,
 } from './assinatura.ts';
-import { type CaixaDeEntrada, criarHandlerRecebedor, type Envelope } from './eventos.ts';
+import { type CaixaDeEntrada, criarHandlerRecebedor, type Envelope } from './eventos_kit.ts';
 
 const AGORA_MS = 1_765_000_000_000;
 const SEGREDO = 'segredo-da-malha';

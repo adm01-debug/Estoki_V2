@@ -10,7 +10,7 @@ import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { cabecalhosAssinados } from './assinatura.ts';
 import { criarHandlerApi } from './api.ts';
 import type { BancoTarefas } from './banco.ts';
-import { criarHandlerDespachante, criarHandlerRecebedor, type CaixaDeEntrada, type FilaDeSaida } from './eventos.ts';
+import { criarHandlerDespachante, criarHandlerRecebedor, type CaixaDeEntrada, type FilaDeSaida } from './eventos_kit.ts';
 import { type LogErro, motivoDoErro, registradorDe } from './http.ts';
 import { criarHandlerInbox } from './inbox.ts';
 

@@ -5,7 +5,7 @@
  *   deno test --node-modules-dir=none edge/_shared/promo-tarefas/despachante-segredo-destino.test.ts
  */
 import { assertEquals } from 'jsr:@std/assert@1';
-import { despacharLote, type EntregaReservada, type Envelope, type FilaDeSaida } from './eventos.ts';
+import { despacharLote, type EntregaReservada, type Envelope, type FilaDeSaida } from './eventos_kit.ts';
 
 const entrega = (id: string, segredo_env = 'PROMO_EVENTOS_HMAC_X'): EntregaReservada => ({
   evento_id: id, destino: 'x', tentativas: 0, url: 'https://destino.invalid/eventos-inbox',

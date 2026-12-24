@@ -4,7 +4,7 @@
  *   deno test --node-modules-dir=none edge/_shared/promo-tarefas/despachante-cron.test.ts
  */
 import { assertEquals } from 'jsr:@std/assert@1';
-import { criarHandlerDespachante, type FilaDeSaida } from './eventos.ts';
+import { criarHandlerDespachante, type FilaDeSaida } from './eventos_kit.ts';
 
 const SEGREDO = 'segredo-do-cron-com-mais-de-32-caracteres!!';
 const filaVazia: FilaDeSaida = { reservarLote: () => Promise.resolve([]), finalizar: () => Promise.resolve(null) };

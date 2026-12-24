@@ -25,7 +25,7 @@ import {
   type EntregaReservada,
   type Envelope,
   type FilaDeSaida,
-} from './eventos.ts';
+} from './eventos_kit.ts';
 
 const K1 = 'chave-ativa-de-teste-sem-valor-em-producao';
 const K2 = 'chave-proxima-de-teste-sem-valor-em-producao';

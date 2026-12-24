@@ -6,7 +6,7 @@
  */
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { cabecalhosAssinados } from './assinatura.ts';
-import { criarHandlerRecebedor, lerModoContrato, type CaixaDeEntrada, type ModoContrato } from './eventos.ts';
+import { criarHandlerRecebedor, lerModoContrato, type CaixaDeEntrada, type ModoContrato } from './eventos_kit.ts';
 
 const SEGREDO = 'segredo-de-teste-sem-valor-em-producao';
 const UUID_A = '11111111-1111-4111-8111-111111111111';
