@@ -15,69 +15,22 @@ type ChildrenOnlyProps = { children?: ReactNode };
 // motion.p, motion.span, motion.section e `motion.create(Link)` (sidebar) —
 // com a lista fixa, o teste quebrava em "motion.create is not a function".
 vi.mock("framer-motion", async () => {
-  const { createElement } = await import("react");
-  type QualquerProps = Record<string, unknown> & { children?: ReactNode };
-
-  // Props que so a framer-motion entende; repassadas ao DOM virariam aviso do
-  // React ("Invalid value for prop"), entao somem no passthrough.
-  const PROPS_DE_ANIMACAO = new Set([
-    "initial",
-    "animate",
-    "exit",
-    "transition",
-    "variants",
-    "whileHover",
-    "whileTap",
-    "whileFocus",
-    "whileInView",
-    "whileDrag",
-    "viewport",
-    "layout",
-    "layoutId",
-    "drag",
-    "dragConstraints",
-    "dragElastic",
-    "onDragEnd",
-    "custom",
-  ]);
-
-  const passthrough = (tipo: unknown) => {
-    const Componente = ({ children, ...props }: QualquerProps) => {
-      const limpas: Record<string, unknown> = {};
-      for (const [chave, valor] of Object.entries(props)) {
-        if (!PROPS_DE_ANIMACAO.has(chave)) limpas[chave] = valor;
-      }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return createElement(tipo as any, limpas, children);
-    };
-    Componente.displayName = `motion.${typeof tipo === "string" ? tipo : "create"}`;
-    return Componente;
-  };
-
-  const cache = new Map<string, unknown>();
-  const motion = new Proxy(
-    {},
-    {
-      get: (_alvo, prop: string) => {
-        if (prop === "create") return (componente: unknown) => passthrough(componente);
-        if (!cache.has(prop)) cache.set(prop, passthrough(prop));
-        return cache.get(prop);
-      },
+  // A framer-motion REAL é obrigatória: o `AnimatePresence` é quem mantém o card
+  // montado durante o `exit` (o teste "etapa 50" do módulo de Tarefas existe
+  // exatamente para pinar isso). Trocar `motion.div` por `div` puro faz o card
+  // sumir no rerender, e a garantia some. O que precisa de ajuste é só o
+  // `animate`: o módulo faz `void controles.then(...)` (TasksKpiStrip) para
+  // fechar a contagem no valor exato.
+  const real = await import("framer-motion");
+  const animate = ((...args: Parameters<typeof real.animate>) => {
+    const controle = real.animate(...(args as [never]));
+    const primeiro = ((Array.isArray(controle) ? controle[0] : controle) ?? {}) as any;
+    if (typeof primeiro.then !== "function") {
+      primeiro.then = () => Promise.resolve();
     }
-  );
-
-  return {
-    motion,
-    AnimatePresence: ({ children }: ChildrenOnlyProps) => <>{children}</>,
-    // O módulo de tarefas (src/vendor/promo-tarefas) chama `useReducedMotion`
-    // direto; sem o export, o mock derrubava o TasksModule inteiro.
-    useReducedMotion: () => false,
-    LayoutGroup: ({ children }: ChildrenOnlyProps) => <>{children}</>,
-    // O kit faz `void controles.then(...)` para fechar a contagem no valor
-    // exato (TasksKpiStrip), então o retorno precisa ser thenable, não só
-    // { start, stop } como no framer real.
-    animate: () => Object.assign(Promise.resolve(), { stop: () => {} }),
-  };
+    return controle;
+  }) as typeof real.animate;
+  return { ...real, animate };
 });
 
 // Mock browser APIs not available in JSDOM
