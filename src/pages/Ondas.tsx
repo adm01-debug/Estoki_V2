@@ -346,23 +346,17 @@ export default function OndasPage() {
       const res = await invokeFn<
         Record<string, unknown>,
         {
-          origem: { id: string; codigo: string; status: string };
-          destino: { id: string; codigo: string; tarefas: number };
-          movidas: number;
-          mantidas_por_estado_final: number;
+          principal: { id: string; codigo: string; tarefas: number };
+          secundaria: { id: string; codigo: string; status: string };
+          tarefas_movidas: number;
         }
       >("wave-merge", {
-        onda_origem_id: mergeDialog.id,
-        onda_destino_id: destinoId,
+        onda_principal_id: destinoId,
+        onda_secundaria_id: mergeDialog.id,
       });
       toast.success(
-        `${res.movidas} tarefa(s) de ${res.origem.codigo} passaram para ${res.destino.codigo}, que agora tem ${res.destino.tarefas}`
+        `${res.tarefas_movidas} tarefa(s) de ${res.secundaria.codigo} passaram para ${res.principal.codigo}, que agora tem ${res.principal.tarefas}`
       );
-      if (res.mantidas_por_estado_final > 0) {
-        toast.info(
-          `${res.mantidas_por_estado_final} tarefa(s) ja concluida(s) ou cancelada(s) nao foram movidas`
-        );
-      }
       setMergeDialog(null);
       reloadOndas();
     } catch {
