@@ -1,0 +1,9 @@
+/* Acessibilidade. O Estoki concentra as regras reais no `src/index.css`
+   (foco, escala de tipografia, textos só para leitor de tela). Este arquivo é
+   o ponto que o módulo de Tarefas procura ao medir o modo de alto contraste. */
+.high-contrast button,
+.high-contrast a,
+.high-contrast [role="button"] {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

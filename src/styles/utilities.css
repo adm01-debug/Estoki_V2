@@ -1,0 +1,30 @@
+/* Utilitários do módulo de Tarefas que o Tailwind do Estoki não cobre.
+   Etapa 79 (movimento reduzido) e etapa 80 (contraste AA dos estados), com as
+   mesmas regras do kit — o módulo tem de se comportar igual aqui. */
+
+@media (prefers-reduced-motion: reduce) {
+  [data-rbd-draggable-id],
+  [data-testid="work-item-card"],
+  [data-testid="work-item-card"] *,
+  [data-testid="tasks-module"],
+  [data-testid="tasks-module"] * {
+    transition: none !important;
+  }
+}
+
+[data-testid="tasks-module"] .text-warning,
+[data-testid="tasks-module"] .text-warning\/80 {
+  color: hsl(var(--warning-text));
+}
+
+[data-testid="tasks-module"] .text-destructive {
+  color: hsl(var(--destructive-text));
+}
+
+[data-testid="tasks-module"] :is(.text-muted-foreground\/70, .text-muted-foreground\/60) {
+  color: hsl(var(--muted-foreground));
+}
+
+.chip-active.chip-active {
+  color: hsl(var(--primary-text));
+}
