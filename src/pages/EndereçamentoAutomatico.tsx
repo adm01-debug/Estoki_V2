@@ -243,6 +243,7 @@ export default function EndereçamentoAutomatico() {
               </label>
               <input
                 type="number"
+                aria-label="Quantidade"
                 value={quantidade}
                 onChange={(e) => setQuantidade(Number(e.target.value))}
                 min={1}
