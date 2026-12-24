@@ -18,19 +18,10 @@ vi.mock("framer-motion", async () => {
   // A framer-motion REAL é obrigatória: o `AnimatePresence` é quem mantém o card
   // montado durante o `exit` (o teste "etapa 50" do módulo de Tarefas existe
   // exatamente para pinar isso). Trocar `motion.div` por `div` puro faz o card
-  // sumir no rerender, e a garantia some. O que precisa de ajuste é só o
-  // `animate`: o módulo faz `void controles.then(...)` (TasksKpiStrip) para
-  // fechar a contagem no valor exato.
+  // sumir no rerender, e a garantia some. O `animate` real já devolve controle
+  // thenable, que é o que o módulo espera (`void controles.then(...)`).
   const real = await import("framer-motion");
-  const animate = ((...args: Parameters<typeof real.animate>) => {
-    const controle = real.animate(...(args as [never]));
-    const primeiro = ((Array.isArray(controle) ? controle[0] : controle) ?? {}) as any;
-    if (typeof primeiro.then !== "function") {
-      primeiro.then = () => Promise.resolve();
-    }
-    return controle;
-  }) as typeof real.animate;
-  return { ...real, animate };
+  return { ...real };
 });
 
 // Mock browser APIs not available in JSDOM
