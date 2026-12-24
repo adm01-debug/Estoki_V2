@@ -181,13 +181,15 @@ export default function PrevisaoDemandaIA() {
 
   const calcularPrevisao = async (produto: Produto): Promise<Previsao> => {
     // Buscar estoque atual
-    const { data: estoque, error: estoqueError } = await supabase
-      .from("estoque_posicao")
-      .select("quantidade")
-      .eq("produto_id", produto.id)
-      .limit(500);
-    if (estoqueError) throw estoqueError;
-    const estoqueAtual = (estoque || []).reduce((s, e) => s + e.quantidade, 0);
+    const estoquePg = await buscarPaginado<{ quantidade: number | null }>((de, ate) =>
+      supabase
+        .from("estoque_posicao")
+        .select("quantidade")
+        .eq("produto_id", produto.id)
+        .order("id")
+        .range(de, ate)
+    );
+    const estoqueAtual = estoquePg.linhas.reduce((s, e) => s + (e.quantidade ?? 0), 0);
 
     // F197: consumo real dos últimos 60 dias manda; o giro do cadastro é o segundo critério e o
     // padrão de 1 un/dia só entra quando os dois não existem. Com `?? 30`, giro zero (produto
