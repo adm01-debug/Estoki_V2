@@ -91,7 +91,11 @@ begin
         and not t.tgisinternal
         and pg_get_triggerdef(t.oid) like 'CREATE TRIGGER % BEFORE UPDATE %'
         and (p.proname = 'update_updated_at_column'
-             or p.prosrc ilike '%updated_at%')
+             or p.prosrc ilike '%updated_at%'
+             -- aprovacoes_movimentacao: trigger BEFORE UPDATE de negocio (F709) que tambem
+             -- atualiza a linha inteira, inclusive updated_at.
+             or (t.tgrelid = 'public.aprovacoes_movimentacao'::regclass
+                 and p.proname = 'aplicar_aprovacao_movimentacao'))
     );
   if v_restantes is not null then
     raise exception 'tabelas com updated_at ainda sem trigger: %', v_restantes;
