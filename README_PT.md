@@ -8,7 +8,7 @@
 
 WMS completo para recebimento, triagem de qualidade, armazenagem, separação,
 expedição e devoluções — React 18 + TypeScript sobre backend Supabase
-(PostgreSQL) com 246 Edge Functions, RLS em todas as tabelas e stack de
+(PostgreSQL) com 171 Edge Functions, RLS em todas as tabelas e stack de
 observabilidade pronta para produção.
 
 ## ✨ Funcionalidades
@@ -30,7 +30,7 @@ observabilidade pronta para produção.
 
 - **Frontend** — React 18, TypeScript 5 (strict), Vite 6, Tailwind CSS 4, shadcn/ui, TanStack Query, Framer Motion
 - **Backend** — Supabase: PostgreSQL 17, Auth (JWT + WebAuthn), Storage, Realtime, Edge Functions (Deno)
-- **Validação** — Zod em 209/209 Edge Functions que leem body (65 delas ainda usam o schema genérico,
+- **Validação** — Zod em 142/142 Edge Functions que leem body (10 delas ainda usam o schema genérico,
   que não valida campo — `npm run audit:zod`), além dos schemas de formulário
 - **Testes** — Vitest 5 + Testing Library, Playwright (E2E + acessibilidade via axe-core), contract tests Deno
 - **Qualidade** — ESLint, Prettier, orçamentos de bundle (size-limit), auditores próprios de RLS/Zod/i18n/dependências
