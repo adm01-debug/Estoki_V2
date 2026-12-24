@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
     const dados = parsed.data;
 
     if (dados.onda_origem_id === dados.onda_destino_id) {
-      return erro(req, 422, "SAME_WAVE", "origem e destino sao a mesma onda");
+      return erro(req, 422, "VALIDATION_ERROR", "origem e destino sao a mesma onda");
     }
 
     const supabase = createClient(
@@ -71,10 +71,20 @@ Deno.serve(async (req) => {
       return erro(req, 409, "CONFLICT", "ondas pertencem a tenants diferentes");
     }
     if (!ABERTAS.has(origem.status)) {
-      return erro(req, 409, "CONFLICT", `onda ${origem.codigo} esta '${origem.status}' e nao aceita merge`);
+      return erro(
+        req,
+        409,
+        "CONFLICT",
+        `onda ${origem.codigo} esta '${origem.status}' e nao aceita merge`,
+      );
     }
     if (!ABERTAS.has(destino.status)) {
-      return erro(req, 409, "CONFLICT", `onda ${destino.codigo} esta '${destino.status}' e nao aceita merge`);
+      return erro(
+        req,
+        409,
+        "CONFLICT",
+        `onda ${destino.codigo} esta '${destino.status}' e nao aceita merge`,
+      );
     }
 
     const { data: tarefas, error: erroTarefas } = await supabase
@@ -88,7 +98,12 @@ Deno.serve(async (req) => {
 
     const moveis = tarefas.filter((t) => ABERTAS.has(t.status)).map((t) => t.id);
     if (moveis.length === 0) {
-      return erro(req, 409, "CONFLICT", "todas as tarefas da origem ja foram concluidas ou canceladas");
+      return erro(
+        req,
+        409,
+        "CONFLICT",
+        "todas as tarefas da origem ja foram concluidas ou canceladas",
+      );
     }
 
     const agora = new Date().toISOString();
