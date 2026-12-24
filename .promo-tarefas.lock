@@ -1,7 +1,7 @@
 {
   "aviso": "Gerado pelo vendor-sync do adm01-debug/promo-tarefas. Não edite a cópia nem este arquivo.",
   "versao": "0.19.33",
-  "commit": "e29f0e46c4c34e1ca9132949bf3faeb23020fcc1",
+  "commit": "bc7e7d01c8f9b527474a45d8274001e01ac6baf6",
   "pastas": {
     "src": {
       "destino": "src/vendor/promo-tarefas",
