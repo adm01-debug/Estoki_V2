@@ -42,14 +42,9 @@ function mockSupabase(
     return {
       select: () => ({
         eq: () => {
-          const aposEq: any = {
-            single: () => Promise.resolve({ data: { status, version }, error: null }),
-            // atualizarStatus("em_transito") busca romaneio_itens com .not("lote_id","is",null)
-            not: () => Promise.resolve({ data: [], error: null }),
-            limit: () => Promise.resolve({ data: [], error: null }),
-          };
-          aposEq.then = (ok: any, bad: any) =>
-            Promise.resolve({ data: [], error: null }).then(ok, bad);
+          // romaneios: leitura de status (single) e o `.not(...)` de itens por lote.
+          const aposEq: any = leitura([]);
+          aposEq.single = () => Promise.resolve({ data: { status, version }, error: null });
           return aposEq;
         },
       }),
@@ -174,7 +169,8 @@ describe("shippingService — transicoes de status (V12)", () => {
       const cadeia: any = {
         select: () => cadeia,
         eq: () => cadeia,
-        not: () => Promise.resolve({ data: [], error: null }),
+        not: () => cadeia,
+        limit: () => Promise.resolve({ data: [], error: null }),
         single: () => Promise.resolve({ data: { status: "confirmado", version: 7 }, error: null }),
         update: (payload: any) => {
           updates.push(payload);
@@ -209,6 +205,8 @@ describe("shippingService — transicoes de status (V12)", () => {
         const chain: any = {
           select: () => chain,
           eq: () => chain,
+          limit: () => Promise.resolve({ data: [], error: null }),
+          not: () => Promise.resolve({ data: [], error: null }),
           single: () =>
             Promise.resolve({ data: { status: "em_transito", version: 2 }, error: null }),
           update: (payload: any) => {
@@ -226,7 +224,8 @@ describe("shippingService — transicoes de status (V12)", () => {
       if (tabela === "romaneio_itens") {
         const chain: any = {
           select: () => chain,
-          eq: () => Promise.resolve({ data: [{ id: "item-1" }], error: null }),
+          eq: () => chain,
+          limit: () => Promise.resolve({ data: [{ id: "item-1" }], error: null }),
         };
         return chain;
       }
