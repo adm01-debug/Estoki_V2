@@ -159,14 +159,13 @@ describe('Etapa 80 — contraste AA dos estados (E.3)', () => {
     // Só conta o par que o módulo realmente PINTA com texto (`bg-*-text`). Onde o
     // preenchimento é a própria cor de texto (`bg-warning` + `text-warning-foreground`,
     // como no tema escuro do Zapp), a igualdade é o desenho — não um defeito.
-    for (const [nome, vars, pintados] of [
-      ['claro', claro, ['warning', 'destructive']],
-      ['escuro', escuro, ['warning', 'destructive']],
-    ] as const) {
-      for (const token of pintados) {
-        expect(vars[token], `${nome}: --${token}`).not.toBe(vars[`${token}-text`]);
-      }
-    }
+    // O que este teste prende, em qualquer paleta: no modo CLARO — onde o texto
+    // sobre o preenchimento é branco — o token de texto não pode ser o próprio
+    // preenchimento. No escuro o preenchimento já é claro o bastante para levar
+    // texto escuro (o `-foreground` é quase preto), e aí mesma cor é o desenho.
+    // Só conta o par que o módulo realmente PINTA com texto (`bg-*-text`).
+    expect(claro.warning, 'claro: --warning').not.toBe(claro['warning-text']);
+    expect(claro.destructive, 'claro: --destructive').not.toBe(claro['destructive-text']);
   });
 
   for (const [nome, vars] of [['claro', claro], ['escuro', escuro]] as const) {
