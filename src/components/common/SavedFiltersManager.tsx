@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { TablesInsert } from "@/integrations/supabase/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,9 +32,9 @@ interface SavedFiltersManagerProps {
 
 interface SavedFilter {
   id: string;
-  nome: string;
-  modulo: string;
-  filtros: Record<string, unknown>;
+  name: string;
+  entity_type: string;
+  filters: Record<string, unknown>;
   created_at: string;
 }
 
@@ -47,15 +48,19 @@ export function SavedFiltersManager({
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [filterName, setFilterName] = useState("");
 
+  // O componente lia "modulo"/"nome"/"filtros": colunas que nunca existiram em
+  // public.saved_filters (as reais sao entity_type/name/filters). O select passava so
+  // porque o .from() estava forjado com `as any`; o insert falhava sempre no banco (F161).
+  // Agora usa a mesma nomenclatura do hook vivo useSavedFilters/SavedFiltersDropdown.
   const { data: savedFilters = [] } = useQuery<SavedFilter[]>({
     queryKey: ["saved-filters", modulo, user?.id],
     queryFn: async () => {
       if (!user?.id) return [];
       const { data, error } = await supabase
-        .from("saved_filters" as any)
+        .from("saved_filters")
         .select("*")
         .eq("user_id", user.id)
-        .eq("modulo", modulo)
+        .eq("entity_type", modulo)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data || []) as unknown as SavedFilter[];
@@ -66,16 +71,18 @@ export function SavedFiltersManager({
   const saveMutation = useMutation({
     mutationFn: async (nome: string) => {
       if (!user?.id) throw new Error("Não autenticado");
-      const { error } = await supabase.from("saved_filters" as any).insert({
+      const { error } = await supabase.from("saved_filters").insert({
         user_id: user.id,
-        nome,
-        modulo,
-        filtros: currentFilters,
-      } as any);
+        name: nome,
+        entity_type: modulo,
+        filters: currentFilters as unknown as TablesInsert<"saved_filters">["filters"],
+        icon: "filter",
+        color: "blue",
+      });
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["saved-filters", modulo] });
+      queryClient.invalidateQueries({ queryKey: ["saved-filters", modulo, user?.id] });
       toast.success("Filtro salvo com sucesso!");
       setShowSaveDialog(false);
       setFilterName("");
@@ -85,15 +92,11 @@ export function SavedFiltersManager({
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const resultado = await supabase
-        .from("saved_filters" as any)
-        .delete()
-        .eq("id", id)
-        .select("id");
+      const resultado = await supabase.from("saved_filters").delete().eq("id", id).select("id");
       exigirLinhaAfetada(resultado, "remover o filtro");
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["saved-filters", modulo] });
+      queryClient.invalidateQueries({ queryKey: ["saved-filters", modulo, user?.id] });
       toast.success("Filtro removido");
     },
   });
@@ -126,9 +129,9 @@ export function SavedFiltersManager({
                 <DropdownMenuItem key={filter.id} className="flex items-center justify-between">
                   <span
                     className="flex-1 cursor-pointer"
-                    onClick={() => onApplyFilter(filter.filtros)}
+                    onClick={() => onApplyFilter(filter.filters)}
                   >
-                    {filter.nome}
+                    {filter.name}
                   </span>
                   <Button
                     aria-label="Excluir filtro salvo"
