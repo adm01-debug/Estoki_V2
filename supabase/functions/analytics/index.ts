@@ -2,7 +2,12 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { AnalyticsEventSchema, AnalyticsLoteSchema, validateInput } from "../_shared/schemas.ts";
+import {
+  AnalyticsEventSchema,
+  type AnalyticsLote,
+  AnalyticsLoteSchema,
+  validateInput,
+} from "../_shared/schemas.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
 import { withLogging } from "../_shared/logger.ts";
@@ -19,6 +24,15 @@ import { withLogging } from "../_shared/logger.ts";
  */
 const MAX_EVENTOS_POR_LOTE = 100;
 
+type AnalyticsEventDoFront = AnalyticsLote["events"][number];
+
+interface AnalyticsEventoUnico {
+  event: string;
+  properties?: Record<string, unknown>;
+  user_id?: string;
+  session_id?: string;
+}
+
 interface LinhaEvento {
   event: string;
   properties: Record<string, unknown>;
@@ -29,12 +43,7 @@ interface LinhaEvento {
 }
 
 /** Converte o evento do front no formato da tabela `analytics_events`. */
-function doFrontParaLinha(
-  ev: { category: string; action: string; label?: string; value?: number;
-    metadata?: Record<string, unknown>; timestamp: string;
-    userId?: string; sessionId?: string },
-  userAgent: string | null,
-): LinhaEvento {
+function doFrontParaLinha(ev: AnalyticsEventDoFront, userAgent: string | null): LinhaEvento {
   return {
     event: `${ev.category}:${ev.action}`.slice(0, 200),
     properties: {
@@ -68,7 +77,7 @@ Deno.serve(
 
       const raw = await req.json().catch(() => ({}));
       const userAgent = req.headers.get("user-agent");
-      const eventoUnico = validateInput(AnalyticsEventSchema, raw);
+      const eventoUnico = validateInput<AnalyticsEventoUnico>(AnalyticsEventSchema, raw);
 
       if (eventoUnico.success) {
         const { event, properties, user_id, session_id } = eventoUnico.data;
@@ -86,7 +95,7 @@ Deno.serve(
         });
       }
 
-      const lote = validateInput(AnalyticsLoteSchema, raw);
+      const lote = validateInput<AnalyticsLote>(AnalyticsLoteSchema, raw);
       if (!lote.success) return semValidacao(req, lote.details ?? {}, "Dados invalidos");
 
       const linhas = lote.data.events
@@ -103,7 +112,9 @@ Deno.serve(
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
     } catch (error: unknown) {
-      log.error("falha ao gravar analytics", error);
+      log.error("falha ao gravar analytics", {
+        erro: error instanceof Error ? error.message : String(error),
+      });
       return new Response(JSON.stringify({ error: mensagemDeErro(error) }), {
         status: 500,
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
