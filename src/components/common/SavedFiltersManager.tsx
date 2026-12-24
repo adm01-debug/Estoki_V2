@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -74,14 +75,15 @@ export function SavedFiltersManager({
         user_id: user.id,
         name: nome,
         entity_type: modulo,
-        filters: currentFilters,
+        // `filters` e Json no banco; o Record do formulario e serializavel por construcao.
+        filters: currentFilters as Json,
         icon: "filter",
         color: "blue",
       });
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["saved-filters", modulo] });
+      queryClient.invalidateQueries({ queryKey: ["saved-filters", modulo, user?.id] });
       toast.success("Filtro salvo com sucesso!");
       setShowSaveDialog(false);
       setFilterName("");
@@ -91,15 +93,11 @@ export function SavedFiltersManager({
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const resultado = await supabase
-        .from("saved_filters")
-        .delete()
-        .eq("id", id)
-        .select("id");
+      const resultado = await supabase.from("saved_filters").delete().eq("id", id).select("id");
       exigirLinhaAfetada(resultado, "remover o filtro");
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["saved-filters", modulo] });
+      queryClient.invalidateQueries({ queryKey: ["saved-filters", modulo, user?.id] });
       toast.success("Filtro removido");
     },
   });
