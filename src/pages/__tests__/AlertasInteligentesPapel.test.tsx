@@ -2,6 +2,7 @@ import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AlertasInteligentes from "../AlertasInteligentes";
+import { TenantContext } from "@/contexts/TenantContext";
 import "@testing-library/jest-dom";
 
 const papel = { atual: "operador" as "operador" | "supervisor" | "admin" };
@@ -92,12 +93,28 @@ vi.mock("@/components/alertas/AlertasHistoricoTable", () => ({
   ),
 }));
 
+// F241: o realtime so assina com o tenant resolvido, como em producao (AppProviders).
+const TENANT_ID = "33333333-3333-3333-3333-333333333333";
+
 const renderizar = () =>
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <AlertasInteligentes />
+      <TenantContext.Provider
+        value={{
+          tenants: [],
+          tenantAtual: TENANT_ID,
+          setTenant: () => {},
+          filiais: [],
+          filialAtual: null,
+          setFilialAtual: () => {},
+          isLoading: false,
+          error: null,
+        }}
+      >
+        <AlertasInteligentes />
+      </TenantContext.Provider>
     </QueryClientProvider>
   );
 
