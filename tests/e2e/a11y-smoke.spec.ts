@@ -45,6 +45,13 @@ const PRIVATE_ROUTES = [
   "/admin/roles",
 ];
 
+/** Log de uma linha por violacao, com o HTML do no — sem isso o CI so diz "falhou". */
+function descrever(blocking: { id: string; impact?: string | null; nodes: { html: string }[] }[]) {
+  return blocking
+    .map((v) => `${v.id} (${v.impact}) x${v.nodes.length}: ${v.nodes[0]?.html.slice(0, 700).replace(/\s+/g, " ") ?? ""}`)
+    .join(" || ");
+}
+
 for (const route of PUBLIC_ROUTES) {
   test(`a11y: ${route} has no critical/serious violations`, async ({ page }) => {
     const resp = await page.goto(route, { waitUntil: "domcontentloaded" });
@@ -62,10 +69,7 @@ for (const route of PUBLIC_ROUTES) {
     );
 
     if (blocking.length) {
-      console.log(
-        "A11y violations:",
-        blocking.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length }))
-      );
+      console.log(`A11y violations em ${route}: ${descrever(blocking)}`);
     }
     expect(blocking, `Blocking a11y issues on ${route}`).toEqual([]);
   });
@@ -92,10 +96,7 @@ for (const route of PRIVATE_ROUTES) {
       );
 
       if (blocking.length) {
-        console.log(
-          `A11y violations em ${route}:`,
-          blocking.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length }))
-        );
+        console.log(`A11y violations em ${route}: ${descrever(blocking)}`);
       }
       expect(blocking, `Blocking a11y issues on ${route}`).toEqual([]);
     }
