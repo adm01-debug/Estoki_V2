@@ -1396,5 +1396,13 @@
       "desconectado": "Atualização automática desconectada: os números não mudam sem recarregar."
     },
     "atualizarAgora": "Atualizar agora"
+  },
+  "gamificacao": {
+    "checkin": {
+      "acao": "Fazer check-in de hoje",
+      "enviando": "Registrando...",
+      "feito": "Check-in feito: {{dias}} dias seguidos",
+      "feitoTexto": "Check-in de hoje já registrado."
+    }
   }
 }

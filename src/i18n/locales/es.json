@@ -1382,5 +1382,27 @@
       "desconectado": "Actualización automática desconectada: los números no cambian sin recargar."
     },
     "atualizarAgora": "Actualizar ahora"
+  },
+  "gamificacao": {
+    "checkin": {
+      "acao": "Registrar el check-in de hoy",
+      "enviando": "Guardando...",
+      "feito": "Check-in hecho: {{dias}} días seguidos",
+      "feitoTexto": "El check-in de hoy ya está registrado."
+    }
+  },
+  "integracoesCredenciais": {
+    "informeCredencial": "Indique la credencial",
+    "credencialUmaVez": "Rellene el token una vez; después queda guardado en el servidor.",
+    "configGravada": "Configuración guardada.",
+    "naoSalvar": "No fue posible guardar",
+    "salvarIntegracao": "guardar la integración {{nome}}",
+    "configRemovida": "Configuración y credencial eliminadas.",
+    "naoRemover": "No fue posible eliminar",
+    "removerIntegracao": "eliminar la integración {{nome}}",
+    "credencialFuncionando": "La credencial guardada está funcionando.",
+    "carregarSalvas": "cargar las configuraciones guardadas",
+    "salvarConfiguracao": "Guardar configuración",
+    "testarConexao": "Probar conexión"
   }
 }
