@@ -37,7 +37,7 @@ export function limparBusca(texto: string): string {
 
 export const pagamentosService = {
   async listar(filtros: FiltrosPagamentos = {}): Promise<Pagamento[]> {
-    let query = supabase.from("pagamentos").select("*").limit(500);
+    let query = supabase.from("pagamentos").select("*");
 
     if (filtros.status) query = query.eq("status", filtros.status);
     if (filtros.metodo) query = query.eq("metodo", filtros.metodo);
