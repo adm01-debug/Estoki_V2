@@ -669,11 +669,13 @@ describe('Tarefas — componentes dos três modos', () => {
       noDue: [item({ id: 'k2', title: 'Fica aqui' })],
       done7d: [item({ id: 'k1', title: 'Concluir agora', status: 'done' })],
     }));
+    console.log('DBG1', JSON.stringify(document.body.textContent));
 
     // Continua montada: e a animacao de saida em curso (sem exit + AnimatePresence
     // o item sumiria no mesmo instante, e este getByText falharia).
     expect(screen.getByText('Fica aqui')).toBeTruthy();
     expect(screen.getByText('Concluir agora')).toBeTruthy();
+    console.log('DBG_HTML', screen.getByText('Fica aqui').closest('[data-testid]')?.outerHTML?.slice(0,200), document.body.textContent?.slice(0,400));
     expect(screen.getByText('Concluídas (7 dias)')).toBeTruthy();
 
     // O fade de 200ms nao acaba num piscar: 60ms depois o item ainda esta em cena

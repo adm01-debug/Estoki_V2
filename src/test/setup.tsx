@@ -76,7 +76,7 @@ vi.mock("framer-motion", async () => {
     // O kit faz `void controles.then(...)` para fechar a contagem no valor
     // exato (TasksKpiStrip), então o retorno precisa ser thenable, não só
     // { start, stop } como no framer real.
-    animate: () => Object.assign(Promise.resolve(), { start: () => {}, stop: () => {} }),
+    animate: () => Object.assign(Promise.resolve(), { stop: () => {} }),
   };
 });
 
@@ -127,9 +127,13 @@ for (const alvo of [window, globalThis] as unknown as Array<Record<string, unkno
   });
 }
 
-Object.defineProperty(window, "matchMedia", {
-  writable: true,
-  value: vi.fn().mockImplementation((query) => ({
+// O framer-motion guarda o resultado de `matchMedia` e compara por IDENTIDADE
+// para saber se a media query mudou; um objeto novo a cada chamada faz ele
+// reiniciar a animação (e o item sumia no meio da saída). Por isso: um objeto
+// só por query.
+const mediaQueries = new Map<string, ReturnType<typeof criarMediaQuery>>();
+function criarMediaQuery(query: string) {
+  return {
     matches: false,
     media: query,
     onchange: null,
@@ -138,5 +142,15 @@ Object.defineProperty(window, "matchMedia", {
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
     dispatchEvent: vi.fn(),
-  })),
+  };
+}
+Object.defineProperty(window, "matchMedia", {
+  writable: true,
+  value: vi.fn((query: string) => {
+    const existente = mediaQueries.get(query);
+    if (existente) return existente;
+    const criada = criarMediaQuery(query);
+    mediaQueries.set(query, criada);
+    return criada;
+  }),
 });
