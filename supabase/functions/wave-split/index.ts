@@ -89,6 +89,7 @@ Deno.serve(async (req) => {
         descricao: dados.descricao ?? onda.descricao,
         zona_alvo: dados.zona_alvo ?? onda.zona_alvo,
         rota: onda.rota,
+        tenant_id: onda.tenant_id,
         status: "pendente",
       })
       .select("id, codigo")
