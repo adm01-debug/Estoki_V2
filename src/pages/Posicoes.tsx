@@ -445,15 +445,17 @@ export default function PosicoesPage() {
                           <CardContent className="flex items-center justify-between p-3">
                             <div
                               className="mr-2 flex items-center gap-2"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleSelection(pos.id);
-                              }}
+                              /* so impede que o clique no checkbox abra o detalhe do Card */
+                              onClick={(e) => e.stopPropagation()}
                             >
                               <input
                                 type="checkbox"
                                 checked={selectedIds.includes(pos.id)}
-                                onChange={() => {}}
+                                /* F157: o onChange era um no-op, entao a selecao em massa so
+                                   funcionava clicando no div em volta — teclado e leitor de tela
+                                   nao alcancavam. O handler passa a ser do proprio checkbox. */
+                                onChange={() => toggleSelection(pos.id)}
+                                aria-label={`Selecionar posicao ${pos.codigo ?? pos.id}`}
                                 className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
                               />
                             </div>
