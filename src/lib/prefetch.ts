@@ -100,6 +100,15 @@ const routeImports: Record<string, () => Promise<unknown>> = {
   "/estoque/seguranca": () => import("../features/inventory/pages/EstoqueSegurancaPage"),
   "/pedidos-compra": () => import("../pages/PedidosCompra"),
   "/setor-conserto": () => import("../pages/SetorConserto"),
+
+  // F428: rotas de wmsRoutes que ficaram sem loader. Quem chegava por hover na
+  // sidebar pagava o download inteiro do chunk; agora sai no idle.
+  // /movimentacao e /inspecoes-qualidade sao redirects (Navigate), mas o chunk
+  // do alvo tambem e pre-aquecido para o redirect nao virar espera.
+  "/inventario": () => import("../features/inventory/pages/InventarioCiclico"),
+  "/qualidade": () => import("../pages/quality/QualityPage"),
+  "/inspecoes-qualidade": () => import("../pages/quality/QualityPage"),
+  "/movimentacao": () => import("../pages/inventory/StockMovementsPage"),
 };
 
 const prefetched = new Set<string>();
