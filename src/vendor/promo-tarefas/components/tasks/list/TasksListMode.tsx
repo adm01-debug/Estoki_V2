@@ -64,7 +64,6 @@ function Section({ title, items, olderItems = [], groups, hint, defaultOpen = tr
   const Icon = open ? ChevronDown : ChevronRight;
   const visible = showOlder ? [...items, ...olderItems] : items;
   const renderCard = (item: WorkItem, index: number) => {
-    if (title === 'Sem prazo') console.log('DBG_CARD', item.title);
     const { doingCount, onOpenContact, onRequestWaitingReason, onComplete, onReopen, onSnooze, onClearReminder, onOpenReminder } = cardActions ?? {};
     return (
       <motion.div
@@ -135,7 +134,6 @@ function Section({ title, items, olderItems = [], groups, hint, defaultOpen = tr
         )}
       </div>
       <AnimatePresence initial={false}>
-        {console.log('DBG_AP', title, open, JSON.stringify(items.map(i=>i.title)))}
         {open && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
