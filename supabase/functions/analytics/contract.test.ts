@@ -34,7 +34,7 @@ Deno.test("Contract Test: F218 - lote do front (flush de 5s) e aceito", async ()
     ],
   });
   assertEquals(v.success, true);
-  if (v.success) assertEquals(v.data.events.length, 2);
+  if (v.success) assertEquals((v.data as { events: unknown[] }).events.length, 2);
 });
 
 Deno.test("Contract Test: F218 - lote vazio e recusado", async () => {
