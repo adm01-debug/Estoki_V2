@@ -97,6 +97,7 @@ describe("useRealtimeKPIs", () => {
 
   beforeEach(() => {
     captured.handlers.clear();
+    captured.filters.clear();
     client = createQueryClient();
     invalidateSpy = vi.spyOn(client, "invalidateQueries");
   });
