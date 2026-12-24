@@ -111,6 +111,22 @@ for (const proto of [window.Range?.prototype, window.Text?.prototype] as any[]) 
   }
 }
 
+// O jsdom não traz ResizeObserver, e o cmd/cmdk (combobox de contato do módulo
+// de tarefas) mede o item selecionado por ele. A mesma classe para window e
+// globalThis; `configurable` permite os testes que instalam o próprio stub.
+class MockResizeObserver {
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+}
+for (const alvo of [window, globalThis] as unknown as Array<Record<string, unknown>>) {
+  Object.defineProperty(alvo, "ResizeObserver", {
+    writable: true,
+    configurable: true,
+    value: MockResizeObserver,
+  });
+}
+
 Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: vi.fn().mockImplementation((query) => ({
