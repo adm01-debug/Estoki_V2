@@ -254,10 +254,15 @@ grant usage on schema vault to postgres, service_role;
 -- --------------------------------------------------------------- storage
 create schema if not exists storage;
 
+-- Colunas do Supabase Storage que as migrations tocam. `file_size_limit` e
+-- `allowed_mime_types` existem no projeto real; sem elas o ensaio acusa coluna
+-- inexistente numa migration que em producao aplica (visto em 24/12, #1383).
 create table if not exists storage.buckets (
   id text primary key,
   name text not null,
   public boolean default false,
+  file_size_limit bigint,
+  allowed_mime_types text[],
   created_at timestamptz default now()
 );
 
