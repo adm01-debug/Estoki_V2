@@ -10,6 +10,9 @@ function sourceFiles(dir = "src"): string[] {
     if (entry.isDirectory()) return sourceFiles(path);
     if (!/\.tsx?$/.test(entry.name)) return [];
     if (/__tests__|\.test\./.test(path)) return [];
+    // `src/vendor/promo-tarefas` é cópia byte a byte do kit (guardado por
+    // `.promo-tarefas.lock`); editar ou filtrar ali quebraria o guard.
+    if (path.startsWith("src/vendor/")) return [];
     return [path];
   });
 }

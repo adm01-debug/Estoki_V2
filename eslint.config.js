@@ -16,6 +16,10 @@ export default tseslint.config(
       "public/**",
       ".vercel/**",
       "supabase/functions/**",
+      // Cópia versionada de adm01-debug/promo-tarefas (ver .promo-tarefas.lock).
+      // Lint dela é no repositório de origem; aqui o que vale é a checagem de
+      // hash em scripts/check-promo-tarefas.mjs.
+      "src/vendor/promo-tarefas/**",
     ],
   },
   js.configs.recommended,
