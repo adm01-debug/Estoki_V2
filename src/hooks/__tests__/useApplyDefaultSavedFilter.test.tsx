@@ -10,9 +10,12 @@ vi.mock("@/integrations/supabase/client", () => {
   const cadeia: Record<string, any> = {};
   cadeia.select = vi.fn(() => cadeia);
   cadeia.eq = vi.fn(() => cadeia);
-  const resolve = () => Promise.resolve({ data: linhas.current, error: null });
-  cadeia.limit = vi.fn(resolve);
-  cadeia.order = vi.fn(resolve);
+  // Cadeia encadeavel E awaited: `.order()` e `.limit()` devolvem o proprio objeto,
+  // que resolve para o resultado quando aguardado (thenable).
+  cadeia.order = vi.fn(() => cadeia);
+  cadeia.limit = vi.fn(() => cadeia);
+  cadeia.then = (ok: any, falha: any) =>
+    Promise.resolve({ data: linhas.current, error: null }).then(ok, falha);
   return {
     supabase: {
       from: vi.fn(() => cadeia),
