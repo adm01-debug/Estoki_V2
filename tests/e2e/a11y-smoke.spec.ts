@@ -20,6 +20,31 @@ import AxeBuilder from "@axe-core/playwright";
 
 const PUBLIC_ROUTES = ["/", "/auth", "/auth/login"];
 
+/**
+ * F311 - o gate cobria so 3 rotas publicas de 93. A autenticacao e mockada
+ * pela fixture (mesma sessao usada pelo routes-smoke), entao a varredura
+ * alcanca o miolo do sistema: e ali que ficam tabelas, dialogs e formularios,
+ * onde vivem os problemas de rotulo e de contraste.
+ *
+ * So entram rotas sem parametro obrigatorio: rota de detalhe (/triagem/:id)
+ * sem id cai no error boundary e geraria falso positivo.
+ */
+const PRIVATE_ROUTES = [
+  "/estoque",
+  "/produtos",
+  "/lotes",
+  "/posicoes",
+  "/picking",
+  "/recebimento",
+  "/triagem",
+  "/romaneios",
+  "/trocas",
+  "/relatorios",
+  "/kpis-operacionais",
+  "/admin/usuarios",
+  "/admin/roles",
+];
+
 for (const route of PUBLIC_ROUTES) {
   test(`a11y: ${route} has no critical/serious violations`, async ({ page }) => {
     const resp = await page.goto(route, { waitUntil: "domcontentloaded" });
@@ -44,6 +69,37 @@ for (const route of PUBLIC_ROUTES) {
     }
     expect(blocking, `Blocking a11y issues on ${route}`).toEqual([]);
   });
+}
+
+for (const route of PRIVATE_ROUTES) {
+  authenticatedTest(
+    `a11y: ${route} (autenticado) sem violacoes critical/serious`,
+    async ({ authenticatedPage }) => {
+      const page = authenticatedPage;
+      const resp = await page.goto(route, { waitUntil: "domcontentloaded" });
+      if (!resp || resp.status() >= 400) test.skip(true, `route ${route} not available`);
+
+      // Mesmo motivo do loop publico: suspense e framer-motion em opacity 0
+      // produzem falso positivo de color-contrast se o axe rodar antes.
+      await page.waitForTimeout(800);
+
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+
+      const blocking = results.violations.filter(
+        (v) => v.impact === "critical" || v.impact === "serious"
+      );
+
+      if (blocking.length) {
+        console.log(
+          `A11y violations em ${route}:`,
+          blocking.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length }))
+        );
+      }
+      expect(blocking, `Blocking a11y issues on ${route}`).toEqual([]);
+    }
+  );
 }
 
 /**
