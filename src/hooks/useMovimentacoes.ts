@@ -4,6 +4,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { movimentacaoService } from "@/services/movimentacaoService";
 import type { Movimentacao, MovimentacaoInput, TipoMovimentacao } from "@/types/movimentacao";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 export function useMovimentacoes(options?: {
   enableRealtime?: boolean;
@@ -11,6 +13,10 @@ export function useMovimentacoes(options?: {
   dataInicio?: Date;
   dataFim?: Date;
 }) {
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
+  const tenantId = useTenantAtualId();
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const { pageSize: pageSizeConfig, dataInicio, dataFim } = options ?? {};
   const [movimentacoes, setMovimentacoes] = useState<Movimentacao[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,6 +53,7 @@ export function useMovimentacoes(options?: {
   }, [fetchMovimentacoes]);
 
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     if (!options?.enableRealtime) return;
 
     if (subscriptionRef.current) {
@@ -58,7 +65,7 @@ export function useMovimentacoes(options?: {
       .channel(`movements-changes-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "rastreamento_historico" },
+        { event: "*", schema: "public", table: "rastreamento_historico", ...filtroTenant },
         () => {
           fetchMovimentacoes();
         }
@@ -71,7 +78,7 @@ export function useMovimentacoes(options?: {
         subscriptionRef.current = null;
       }
     };
-  }, [options?.enableRealtime, fetchMovimentacoes]);
+  }, [options?.enableRealtime, fetchMovimentacoes, filtroTenant]);
 
   const registrarMovimentacao = async (input: MovimentacaoInput): Promise<boolean> => {
     try {
