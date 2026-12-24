@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { test as authenticatedTest } from "./fixtures/auth";
+import type { Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 /**
@@ -28,20 +29,25 @@ import AxeBuilder from "@axe-core/playwright";
  * frame em que o axe roda. Aqui esperamos todas as animacoes e transicoes
  * encerrarem antes de auditar.
  */
-async function aguardarAnimacoes(page: { evaluate: (fn: () => Promise<void>) => Promise<void> }) {
-  await page.evaluate(async () => {
-    const finitas = document.getAnimations().filter((a) => {
-      if (a.playState !== "running") return false;
-      const t = a.effect?.getComputedTiming();
-      // animate-pulse e spinner tem iteracoes infinitas: esperar o `finished`
-      // delas nunca retorna e trava a varredura.
-      return t?.iterations !== Infinity;
-    });
-    await Promise.race([
-      Promise.all(finitas.map((a) => a.finished.catch(() => undefined))),
-      new Promise((ok) => setTimeout(ok, 1500)),
-    ]);
-  });
+/**
+ * F311 — o axe mede a cor computada no instante da varredura. `AppLayout`
+ * envolve toda a pagina em `PageTransition` (fade de 0.3s do framer-motion) e
+ * varias paginas aninham a sua propria transicao, entao durante a entrada do
+ * conteudo o primario e o texto aparecem misturados ao fundo e o contraste
+ * lido varia a cada execucao (chegou a acusar 1.89:1 num botao que fecha
+ * 5.73:1 em repouso). `getAnimations()` nao resolve: o framer-motion anima no
+ * compositor e a animacao nao aparece na lista.
+ *
+ * A saida e `prefers-reduced-motion`, que o proprio framer-motion respeita e
+ * que o sistema ja honra para quem tem sensibilidade a movimento. Com ela as
+ * paginas montam no estado final e o contraste e o de repouso — o mesmo que o
+ * usuario ve.
+ */
+async function auditar(page: Page) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  return new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
 }
 
 const PUBLIC_ROUTES = ["/", "/auth", "/auth/login"];
@@ -86,13 +92,10 @@ for (const route of PUBLIC_ROUTES) {
     const resp = await page.goto(route, { waitUntil: "domcontentloaded" });
     if (!resp || resp.status() >= 400) test.skip(true, `route ${route} not available`);
 
-    // Deixa suspenses/framer-motion resolverem antes da auditoria
-    await aguardarAnimacoes(page);
-    await page.waitForTimeout(250);
+    // Deixa suspenses resolverem antes da auditoria
+    await page.waitForTimeout(800);
 
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
+    const results = await auditar(page);
 
     const blocking = results.violations.filter(
       (v) => v.impact === "critical" || v.impact === "serious"
@@ -113,14 +116,11 @@ for (const route of PRIVATE_ROUTES) {
       const resp = await page.goto(route, { waitUntil: "domcontentloaded" });
       if (!resp || resp.status() >= 400) test.skip(true, `route ${route} not available`);
 
-      // Mesmo motivo do loop publico: suspense e framer-motion em opacity 0
-      // produzem falso positivo de color-contrast se o axe rodar antes.
-      await aguardarAnimacoes(page);
-      await page.waitForTimeout(250);
+      // Mesmo motivo do loop publico: suspense em opacity 0 produziria falso
+      // positivo de color-contrast se o axe rodar antes do conteudo montar.
+      await page.waitForTimeout(800);
 
-      const results = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-        .analyze();
+      const results = await auditar(page);
 
       const blocking = results.violations.filter(
         (v) => v.impact === "critical" || v.impact === "serious"
