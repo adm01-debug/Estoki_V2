@@ -118,7 +118,8 @@ export const inventoryService = {
     const { data: anteriores, error: erroLeitura } = await supabase
       .from("posicoes_estoque")
       .select("id, status, codigo")
-      .in("id", ids);
+      .in("id", ids)
+      .limit(500);
 
     if (erroLeitura) {
       logger.error("Erro ao ler status anterior das posições", erroLeitura, { ids });
@@ -135,7 +136,8 @@ export const inventoryService = {
       const { data: saldos, error: erroSaldos } = await supabase
         .from("estoque_posicao")
         .select("posicao_id, quantidade")
-        .in("posicao_id", ids);
+        .in("posicao_id", ids)
+        .limit(500);
 
       if (erroSaldos) {
         logger.error("Erro ao ler saldo das posições a liberar", erroSaldos, { ids });
@@ -199,7 +201,8 @@ export const inventoryService = {
     const { data: saldos, error: erroSaldos } = await supabase
       .from("estoque_posicao")
       .select("quantidade")
-      .eq("posicao_id", id);
+      .eq("posicao_id", id)
+      .limit(500);
 
     if (erroSaldos) {
       logger.error("Erro ao verificar saldo antes de excluir posição", erroSaldos, { id });

@@ -31,7 +31,8 @@ export function useFEFO(produtoId?: string, estrategia?: EstrategiaConsumo) {
         .select("id, numero_lote, data_validade, data_recebimento, quantidade_atual, produto_id")
         .eq("produto_id", produtoId!)
         .gt("quantidade_atual", 0)
-        .order("data_validade", { ascending: true, nullsFirst: false });
+        .order("data_validade", { ascending: true, nullsFirst: false })
+        .limit(500);
       if (error) throw error;
       return (data ?? []) as LoteEmRotacao[];
     },

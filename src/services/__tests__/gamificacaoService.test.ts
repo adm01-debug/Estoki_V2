@@ -17,6 +17,7 @@ describe("gamificacaoService.addXP", () => {
     const usuario: any = {
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockReturnThis(),
       single: vi.fn().mockResolvedValue({ data: { xp_total: 10, nivel: 1 }, error: null }),
       upsert: vi.fn().mockResolvedValue({ error: null }),
     };
@@ -45,6 +46,7 @@ describe("gamificacaoService.addXP", () => {
     const usuario: any = {
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockReturnThis(),
       single: vi.fn().mockResolvedValue({ data: { xp_total: 0, nivel: 1 }, error: null }),
       upsert: vi.fn().mockResolvedValue({ error: null }),
     };
@@ -70,11 +72,13 @@ describe("gamificacaoService.checkConquistas", () => {
     };
     const obt: any = {
       select: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockResolvedValue({ data: obtidas, error: null }),
+      eq: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue({ data: obtidas, error: null }),
     };
     const gam: any = {
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockReturnThis(),
       single: vi.fn().mockResolvedValue({ data: usuario, error: null }),
     };
     const insert = vi.fn().mockResolvedValue({ error: null });
@@ -147,7 +151,7 @@ describe("F403: erro de banco nao vira lista vazia", () => {
   it("getDesafiosDiarios propaga o erro em vez de devolver []", async () => {
     const erro = { message: "timeout", code: "57014" };
     vi.spyOn(supabase, "from").mockReturnValueOnce({
-      select: () => ({ eq: () => Promise.resolve({ data: null, error: erro }) }),
+      select: () => ({ eq: () => ({ limit: () => Promise.resolve({ data: null, error: erro }) }) }),
     } as never);
 
     await expect(gamificacaoService.getDesafiosDiarios("u1")).rejects.toEqual(erro);

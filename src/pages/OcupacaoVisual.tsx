@@ -40,7 +40,8 @@ export default function OcupacaoVisualPage() {
         .select("id, codigo, zona, porta_palete, secao, nivel, box, status, tipo, capacidade_kg")
         .order("porta_palete")
         .order("secao")
-        .order("nivel");
+        .order("nivel")
+        .limit(500);
       if (error) throw error;
       return data as PosicaoVisual[];
     },

@@ -61,7 +61,8 @@ export function SavedFiltersManager({
         .select("*")
         .eq("user_id", user.id)
         .eq("entity_type", modulo)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500);
       if (error) throw error;
       return (data || []) as unknown as SavedFilter[];
     },

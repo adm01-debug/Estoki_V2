@@ -42,7 +42,8 @@ export const DeviceManagement: React.FC = () => {
         .from("user_devices")
         .select("*")
         .eq("user_id", user.id)
-        .order("last_seen_at", { ascending: false });
+        .order("last_seen_at", { ascending: false })
+        .limit(500);
 
       if (error) throw error;
       return data || [];

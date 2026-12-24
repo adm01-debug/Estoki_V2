@@ -271,7 +271,8 @@ export function useProdutividade() {
         .select("data_fim, data_inicio")
         .eq("operador_id", operadorId)
         .gte("data_fim", dataInicio.toISOString())
-        .not("data_fim", "is", null);
+        .not("data_fim", "is", null)
+        .limit(500);
 
       // Buscar tarefas
       let consultaTarefas = supabase
@@ -279,8 +280,7 @@ export function useProdutividade() {
         .select("updated_at")
         .eq("operador_id", operadorId)
         .eq("status", "concluida")
-        .gte("updated_at", dataInicio.toISOString())
-        .limit(500);
+        .gte("updated_at", dataInicio.toISOString());
       // Sem filial resolvida segue sem filtro, como antes.
       if (filialAtual) consultaTarefas = consultaTarefas.eq("warehouse_id", filialAtual);
       const { data: tarefas } = await consultaTarefas;

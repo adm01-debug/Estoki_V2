@@ -63,7 +63,8 @@ export function useWebAuthn() {
       const { data, error } = await supabase
         .from("passkey_credentials")
         .select("id, device_name, created_at, last_used_at")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500);
 
       if (error) throw error;
       setPasskeys(data || []);

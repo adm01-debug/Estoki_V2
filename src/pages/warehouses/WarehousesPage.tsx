@@ -115,7 +115,11 @@ export default function WarehousesPage() {
   } = useQuery({
     queryKey: ["armazens"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("armazens").select("*").order("codigo");
+      const { data, error } = await supabase
+        .from("armazens")
+        .select("*")
+        .order("codigo")
+        .limit(500);
       if (error) throw error;
       return data as Armazem[];
     },
