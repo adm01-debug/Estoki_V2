@@ -1,8 +1,8 @@
-import { useEffect, useCallback, useState, useRef } from "react";
+import { useEffect, useCallback, useState, useRef, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { useTenant } from "@/contexts/TenantContext";
+import { useTenantAtualId } from "@/contexts/TenantContext";
 
 interface RealtimeKPIOptions {
   onMetricUpdate?: () => void;
@@ -33,13 +33,9 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
   // F241: sem `filter`, cada aba recebia toda linha de toda empresa que passasse na RLS — quem
   // tem mais de uma unidade recarregava as telas com a mudanca da outra. O filtro amarra o canal
   // ao tenant em uso; a RLS continua sendo quem decide o que a linha pode mostrar.
-  let filtroTenant: Record<string, unknown> = {};
-  try {
-    const tenantId = useTenant().tenantAtual;
-    if (tenantId) filtroTenant = { tenant_id: `eq.${tenantId}` };
-  } catch {
-    // Fora do <TenantProvider> (teste, tela isolada) o canal segue sem filtro e a RLS decide.
-  }
+  // Fora do <TenantProvider> vem `null`: o canal segue sem filtro e a RLS decide.
+  const tenantId = useTenantAtualId();
+  const filtroTenant = useMemo(() => (tenantId ? { tenant_id: `eq.${tenantId}` } : {}), [tenantId]);
 
   // Debounced invalidation — batches rapid updates into a single invalidation.
   // As chaves abaixo precisam ser as queryKeys reais do app (E-154):

@@ -3,18 +3,25 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import { useRealtimeKPIs } from "../useRealtimeKPIs";
+import { TenantContext } from "@/contexts/TenantContext";
 
 type Handler = (payload: { eventType: string; new: Record<string, unknown> }) => void;
 
-const captured = vi.hoisted(() => ({ handlers: new Map<string, Handler>() }));
+const captured = vi.hoisted(() => ({
+  handlers: new Map<string, Handler>(),
+  filters: new Map<string, Record<string, unknown>>(),
+}));
 
 vi.mock("@/integrations/supabase/client", () => {
   const channel = () => {
     const builder: Record<string, unknown> = {};
-    builder.on = vi.fn((_type: string, filter: { table: string }, cb: Handler) => {
-      captured.handlers.set(filter.table, cb);
-      return builder;
-    });
+    builder.on = vi.fn(
+      (_type: string, filter: { table: string } & Record<string, unknown>, cb: Handler) => {
+        captured.handlers.set(filter.table, cb);
+        captured.filters.set(filter.table, filter);
+        return builder;
+      },
+    );
     builder.subscribe = vi.fn((cb?: (status: string) => void) => {
       cb?.("SUBSCRIBED");
       return builder;

@@ -184,6 +184,15 @@ export function useTenant(): TenantContextValue {
  * segue sem filtro de filial, como antes. Evita que um hook de lista derrube tela ou teste que
  * ainda nao monta o provider.
  */
+/**
+ * Tenant atual para hooks de dado, SEM exigir o Provider: fora dele devolve `null` e a consulta
+ * segue sem filtro de tenant, como antes. Mesmo criterio de `useFilialAtual` — `useTenant`
+ * lanca fora do Provider e derrubaria tela ou teste que ainda nao monta o provider.
+ */
+export function useTenantAtualId(): string | null {
+  return useContext(TenantContext)?.tenantAtual ?? null;
+}
+
 export function useFilialAtual(): string | null {
   return useContext(TenantContext)?.filialAtual ?? null;
 }
