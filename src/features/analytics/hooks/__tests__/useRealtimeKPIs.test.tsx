@@ -4,6 +4,7 @@ import React from "react";
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import { useRealtimeKPIs } from "../useRealtimeKPIs";
 import { filtroRealtimePorTenant } from "@/lib/realtime";
+import { TenantContext } from "@/contexts/TenantContext";
 
 type Handler = (payload: { eventType: string; new: Record<string, unknown> }) => void;
 
@@ -35,9 +36,28 @@ function createQueryClient() {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } });
 }
 
-function renderRealtime(client: QueryClient) {
+const TENANT_ID = "11111111-1111-1111-1111-111111111111";
+
+// Mesmo cenario de producao: useRealtimeKPIs roda dentro do <TenantProvider>,
+// com o tenant ja resolvido, senao o canal sobe sem filtro (F241).
+function renderRealtime(client: QueryClient, tenantAtual: string | null = TENANT_ID) {
   const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    <QueryClientProvider client={client}>
+      <TenantContext.Provider
+        value={{
+          tenants: [],
+          tenantAtual,
+          setTenant: () => {},
+          filiais: [],
+          filialAtual: null,
+          setFilialAtual: () => {},
+          isLoading: false,
+          error: null,
+        }}
+      >
+        {children}
+      </TenantContext.Provider>
+    </QueryClientProvider>
   );
   return renderHook(() => useRealtimeKPIs({ showToasts: false }), { wrapper });
 }

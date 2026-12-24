@@ -31,7 +31,8 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
 
   const showToasts = options.showToasts ?? false;
 
-  // Fora do <TenantProvider> vem `null`: o canal segue sem filtro e a RLS decide.
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
   const tenantId = useTenantAtualId();
   const filtroTenant = useMemo(() => filtroRealtimePorTenant(tenantId), [tenantId]);
 
@@ -71,6 +72,7 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
   }, [options]);
 
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     const channel = supabase
       .channel(`kpi-realtime-updates-${Math.random().toString(36).slice(2)}`)
       .on(

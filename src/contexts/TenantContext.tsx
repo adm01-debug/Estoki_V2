@@ -72,7 +72,9 @@ function escolherId(
   return ids[0] ?? null;
 }
 
-const TenantContext = createContext<TenantContextValue | undefined>(undefined);
+// Exportado para testes: permite montar a arvore com um tenant fixo.
+export const TenantContext = createContext<TenantContextValue | undefined>(undefined);
+export type { TenantContextValue };
 
 export function TenantProvider({ children }: { children: ReactNode }) {
   const tenantsQuery = useUserTenants();
