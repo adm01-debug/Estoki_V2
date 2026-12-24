@@ -38,3 +38,7 @@ src/integrations/supabase/types.ts
 
 # Gerado pelo Graphify (graphify update .): sai do gerador, não de edição manual.
 graphify-out
+
+# promo-tarefas vendorizado: formatação é do módulo-fonte (adm01-debug/Promo_Tarefas_Integra-o_Sistemas).
+# Rodar prettier aqui quebraria o lock (`check-promo-tarefas`) a cada sincronização.
+src/vendor/promo-tarefas

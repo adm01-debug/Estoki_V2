@@ -454,6 +454,7 @@ export default function PosicoesPage() {
                                 type="checkbox"
                                 checked={selectedIds.includes(pos.id)}
                                 onChange={() => {}}
+                                aria-label={`Selecionar posição ${pos.codigo ?? pos.id}`}
                                 className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
                               />
                             </div>
