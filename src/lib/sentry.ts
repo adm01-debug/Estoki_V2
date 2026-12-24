@@ -10,7 +10,7 @@ interface SentryUser {
  * Remove PII conhecida (email, tokens, senhas) do payload antes de enviar
  * ao Sentry, mesmo quando aparece dentro de mensagens ou contextos custom.
  */
-function scrubPII<T>(value: T): T {
+export function scrubPII<T>(value: T): T {
   if (value == null || typeof value !== "object") return value;
   if (Array.isArray(value)) {
     return value.map((item) => scrubPII(item)) as unknown as T;
