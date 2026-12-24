@@ -248,7 +248,7 @@ export default function AutomacoesPage() {
   const sugestoes = reposicaoQuery.data ?? [];
   const historico = historicoQuery.data ?? [];
   const nomePorSugestao = new Map(
-    sugestoes.map((s) => [s.id, s.product_name ?? s.sku ?? "Produto removido do catálogo"])
+    sugestoes.map((s) => [s.id, s.product_name ?? s.sku ?? t("automacoes.reposicao.produtoRemovido")])
   );
   const falhas = logs.filter(falhou);
   const pendentes = sugestoes.filter((s) => s.status === "pending");
@@ -290,7 +290,7 @@ export default function AutomacoesPage() {
         "Estoque atual",
         "Ponto de reposição",
         "Quantidade sugerida",
-        "Quantidade pedida",
+        t("automacoes.reposicao.colunaPedido"),
         "Fornecedor",
         "Entrega estimada",
         "Status",
@@ -613,7 +613,7 @@ export default function AutomacoesPage() {
                     <TableHead>Estoque</TableHead>
                     <TableHead>Ponto</TableHead>
                     <TableHead>Sugerido</TableHead>
-                    <TableHead>Pedido</TableHead>
+                    <TableHead>{t("automacoes.reposicao.colunaPedido")}</TableHead>
                     <TableHead>Fornecedor</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
@@ -643,7 +643,9 @@ export default function AutomacoesPage() {
                             <Input
                               type="number"
                               min={1}
-                              aria-label={`Quantidade pedida de ${sugestao.product_name ?? sugestao.sku ?? "produto"}`}
+                              aria-label={t("automacoes.reposicao.ariaQuantidadePedida", {
+                                nome: sugestao.product_name ?? sugestao.sku ?? t("automacoes.reposicao.produtoGenerico"),
+                              })}
                               className="h-8 w-24"
                               defaultValue={sugestao.quantidade_ajustada}
                               disabled={alterarStatus.isPending || sugestao.status !== "pending"}
@@ -717,7 +719,7 @@ export default function AutomacoesPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Histórico de decisões de reposição</CardTitle>
+          <CardTitle className="text-base">{t("automacoes.reposicao.historicoTitulo")}</CardTitle>
           <CardDescription>
             Cada aprovação, ignoração ou reabertura, com quem decidiu e quando. É o que o job diário
             não apaga mais (F268).
@@ -733,8 +735,8 @@ export default function AutomacoesPage() {
             />
           ) : historico.length === 0 ? (
             <EmptyState
-              title="Nenhuma decisão registrada ainda"
-              description="Aprovar ou ignorar uma sugestão acima cria o primeiro registro."
+              title={t("automacoes.reposicao.historicoVazioTitulo")}
+              description={t("automacoes.reposicao.historicoVazioTexto")}
             />
           ) : (
             <div className="overflow-x-auto">
@@ -745,7 +747,7 @@ export default function AutomacoesPage() {
                     <TableHead>Produto</TableHead>
                     <TableHead>De → para</TableHead>
                     <TableHead>Sugerido</TableHead>
-                    <TableHead>Pedido</TableHead>
+                    <TableHead>{t("automacoes.reposicao.colunaPedido")}</TableHead>
                     <TableHead>Quem</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -759,13 +761,13 @@ export default function AutomacoesPage() {
                         {nomePorSugestao.get(decisao.suggestion_id) ?? "—"}
                       </TableCell>
                       <TableCell className="text-xs">
-                        {STATUS_REPOSICAO[decisao.status_anterior ?? ""]?.label ?? "Nova"} →{" "}
+                        {STATUS_REPOSICAO[decisao.status_anterior ?? ""]?.label ?? t("automacoes.reposicao.statusNova")} →{" "}
                         {STATUS_REPOSICAO[decisao.status_novo]?.label ?? decisao.status_novo}
                       </TableCell>
                       <TableCell>{decisao.quantidade_sugerida ?? "—"}</TableCell>
                       <TableCell>{decisao.quantidade_ajustada ?? "—"}</TableCell>
                       <TableCell className="font-mono text-xs">
-                        {decisao.usuario_id ? decisao.usuario_id.slice(0, 8) : "automático"}
+                        {decisao.usuario_id ? decisao.usuario_id.slice(0, 8) : t("automacoes.reposicao.quemAutomatico")}
                       </TableCell>
                     </TableRow>
                   ))}

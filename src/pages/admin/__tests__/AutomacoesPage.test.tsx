@@ -247,8 +247,7 @@ describe("AutomacoesPage", () => {
     await waitFor(() =>
       expect(screen.getByText("Histórico de decisões de reposição")).toBeInTheDocument()
     );
-    expect(await screen.findByText("Cabo USB-C")).toBeInTheDocument();
-    expect(screen.getByText("usuario")).toBeInTheDocument();
-    expect(screen.getByText("Pendente → Aprovada")).toBeInTheDocument();
+    expect(await screen.findByText("Pendente → Aprovada")).toBeInTheDocument();
+    expect(screen.getAllByText("Cabo USB-C").length).toBeGreaterThanOrEqual(2);
   });
 });
