@@ -52,7 +52,7 @@ export function SavedFiltersManager({
     queryFn: async () => {
       if (!user?.id) return [];
       const { data, error } = await supabase
-        .from("saved_filters" as any)
+        .from("saved_filters")
         .select("*")
         .eq("user_id", user.id)
         .eq("modulo", modulo)
@@ -66,7 +66,7 @@ export function SavedFiltersManager({
   const saveMutation = useMutation({
     mutationFn: async (nome: string) => {
       if (!user?.id) throw new Error("Não autenticado");
-      const { error } = await supabase.from("saved_filters" as any).insert({
+      const { error } = await supabase.from("saved_filters").insert({
         user_id: user.id,
         nome,
         modulo,
@@ -86,7 +86,7 @@ export function SavedFiltersManager({
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const resultado = await supabase
-        .from("saved_filters" as any)
+        .from("saved_filters")
         .delete()
         .eq("id", id)
         .select("id");
