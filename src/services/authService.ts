@@ -59,7 +59,7 @@ export const authService = {
           .from("user_roles")
           .select("role")
           .eq("user_id", userId)
-    .limit(500);
+          .limit(500);
 
         if (error) throw error;
         const papel = (highestRole((data ?? []).map((r) => r.role)) as AppRole) || null;

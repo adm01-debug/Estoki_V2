@@ -23,7 +23,7 @@ export function useUserTenants() {
         .from("tenant_members")
         .select("papel, tenants:tenant_id ( id, nome, slug, plano )")
         .order("created_at", { ascending: true })
-    .limit(500);
+        .limit(500);
       if (error) throw error;
       return (data ?? [])
         .map((row: any) => {

@@ -32,7 +32,7 @@ export function useFEFO(produtoId?: string, estrategia?: EstrategiaConsumo) {
         .eq("produto_id", produtoId!)
         .gt("quantidade_atual", 0)
         .order("data_validade", { ascending: true, nullsFirst: false })
-    .limit(500);
+        .limit(500);
       if (error) throw error;
       return (data ?? []) as LoteEmRotacao[];
     },

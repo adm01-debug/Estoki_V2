@@ -15,8 +15,7 @@ export const productService = {
     const from = (page - 1) * pageSize;
     const to = from + pageSize - 1;
 
-    let query = supabase.from("produtos").select("*", { count: "exact" }).order("nome")
-    .limit(500);
+    let query = supabase.from("produtos").select("*", { count: "exact" }).order("nome").limit(500);
 
     // Produto inativado sai do catalogo, mas continua existindo para nao quebrar lotes,
     // movimentos e rastreamento que apontam para ele.
@@ -154,7 +153,7 @@ export const productService = {
       .select("*")
       .eq("produto_id", produtoId)
       .order("data_evento", { ascending: false })
-    .limit(500);
+      .limit(500);
 
     if (error) {
       logger.error("Erro ao buscar histórico do produto", error, { produtoId });

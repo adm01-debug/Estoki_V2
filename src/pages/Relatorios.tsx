@@ -351,10 +351,8 @@ export default function RelatoriosPage() {
     queryFn: async () => {
       const em30dias = dataLocalISO(new Date(Date.now() + 30 * 86400000));
       const [produtosRes, posicoesRes, fefoRes] = await Promise.all([
-        supabase.from("produtos").select("id, estoque_minimo")
-    .limit(500),
-        supabase.from("estoque_posicao").select("produto_id, quantidade")
-    .limit(500),
+        supabase.from("produtos").select("id, estoque_minimo").limit(500),
+        supabase.from("estoque_posicao").select("produto_id, quantidade").limit(500),
         supabase
           .from("lotes")
           .select("id", { count: "exact", head: true })

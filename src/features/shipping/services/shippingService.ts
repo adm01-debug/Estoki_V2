@@ -416,7 +416,7 @@ export const shippingService = {
         .select("id, lote_id, quantidade")
         .eq("romaneio_id", id)
         .not("lote_id", "is", null)
-    .limit(500);
+        .limit(500);
 
       if (itensErr) {
         logger.error("Erro ao buscar itens do romaneio para baixa de estoque", itensErr, { id });

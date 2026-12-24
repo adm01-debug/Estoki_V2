@@ -62,8 +62,11 @@ class FeatureFlagsService {
       } = await supabase.auth.getSession();
       if (!session) return;
 
-      const { data, error } = await supabase.from("feature_flags").select("*").eq("active", true)
-    .limit(500);
+      const { data, error } = await supabase
+        .from("feature_flags")
+        .select("*")
+        .eq("active", true)
+        .limit(500);
 
       if (error) {
         if (import.meta.env.DEV) console.error("Failed to load feature flags:", error);

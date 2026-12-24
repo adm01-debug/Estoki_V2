@@ -47,7 +47,7 @@ export function usePosicaoDetalhes(position: PosicaoEstoque | null) {
           `
           )
           .eq("posicao_id", position.id)
-    .limit(500);
+          .limit(500);
 
         if (error) throw error;
 

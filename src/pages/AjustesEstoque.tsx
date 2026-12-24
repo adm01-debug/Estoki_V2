@@ -120,7 +120,7 @@ export default function AjustesEstoquePage() {
         .select("posicao_id, quantidade, posicoes:posicoes_estoque(codigo)")
         .eq("produto_id", newAdj.produto_id)
         .order("quantidade", { ascending: false })
-    .limit(500);
+        .limit(500);
       if (error) throw error;
       return data as unknown as {
         posicao_id: string;

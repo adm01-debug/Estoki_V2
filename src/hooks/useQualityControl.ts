@@ -34,7 +34,7 @@ export function useQualityControl() {
         `
         )
         .order("created_at", { ascending: false })
-    .limit(500);
+        .limit(500);
 
       if (error) throw error;
       return data as any[];

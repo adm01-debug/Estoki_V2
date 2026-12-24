@@ -267,7 +267,7 @@ export function useOcorrenciasPerda() {
       const { data, error } = await supabase
         .from("ocorrencias_perda")
         .select("status, tipo, valor_prejuizo, zona_detectada")
-    .limit(500);
+        .limit(500);
       if (error) throw error;
       const items = (data || []).map((o) => ({
         ...o,

@@ -36,7 +36,7 @@ export function useRanking() {
         `
         )
         .order("xp_total", { ascending: false })
-    .limit(500);
+        .limit(500);
 
       if (gamError) throw gamError;
 
@@ -53,7 +53,7 @@ export function useRanking() {
         .from("profiles")
         .select("id, nome")
         .in("id", userIds)
-    .limit(500);
+        .limit(500);
 
       // Fetch achievement counts
       const { data: conquistasData } = await supabase
@@ -61,7 +61,7 @@ export function useRanking() {
         .select("user_id")
         .eq("desbloqueada", true)
         .in("user_id", userIds)
-    .limit(500);
+        .limit(500);
 
       // Count achievements per user
       const conquistasPorUsuario: Record<string, number> = {};

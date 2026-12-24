@@ -58,8 +58,7 @@ interface UserRoleRow {
 }
 
 async function fetchUserCounts(): Promise<Record<string, number>> {
-  const { data, error } = await supabase.from("user_roles").select("role")
-    .limit(500);
+  const { data, error } = await supabase.from("user_roles").select("role").limit(500);
   if (error) throw error;
   const counts: Record<string, number> = {};
   for (const row of (data ?? []) as UserRoleRow[]) {

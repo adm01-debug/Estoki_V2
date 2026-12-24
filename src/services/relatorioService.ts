@@ -29,7 +29,7 @@ export const relatorioService = {
       .select("*")
       .gte("created_at", inicio)
       .lte("created_at", fim)
-    .limit(500);
+      .limit(500);
     if (error) throw error;
     return data;
   },
@@ -44,7 +44,7 @@ export const relatorioService = {
       .select("tipo_evento")
       .gte("created_at", inicio)
       .lte("created_at", fim)
-    .limit(500);
+      .limit(500);
     if (error) throw error;
 
     const grouped = (data || []).reduce(
@@ -64,7 +64,7 @@ export const relatorioService = {
       .select("operador_id")
       .gte("created_at", inicio)
       .lte("created_at", fim)
-    .limit(500);
+      .limit(500);
     if (error) throw error;
 
     const grouped = (data || []).reduce(
