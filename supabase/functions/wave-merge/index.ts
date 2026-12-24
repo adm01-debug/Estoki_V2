@@ -6,34 +6,23 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 
 /**
- * Funde uma onda de separacao em outra (o inverso de `wave-split`).
+ * Junta duas ondas de separacao em uma.
  *
- * Regra: as tarefas `pendente` ou `em_andamento` da onda de origem passam para a
- * onda de destino; a origem fica `cancelada` com `total_tarefas = 0`. Tarefa
- * `concluida`/`cancelada` nao se move: o trabalho ja foi feito e mudar o `onda_id`
- * reescreveria o historico de produtividade do operador.
+ * Todas as tarefas da onda `secundaria` passam para a `principal` e a secundaria
+ * e cancelada (nao apagada: o historico de `ondas_separacao` fica rastreavel).
  *
- * Ambas as ondas precisam pertencer ao mesmo tenant — merge entre tenants vazaria
- * tarefa de um cliente para o outro.
+ * Só onda `pendente` ou `em_andamento` aceita merge; `concluida` e `cancelada`
+ * sao estado final. As duas ondas precisam ser do mesmo tenant — o filtro roda
+ * sobre `tenant_id` do service role, que ignora RLS, entao a checagem e aqui.
  */
 const WaveMergeSchema = z.object({
-  onda_origem_id: z.string().uuid(),
-  onda_destino_id: z.string().uuid(),
+  onda_principal_id: z.string().uuid(),
+  onda_secundaria_id: z.string().uuid(),
 });
 
+type Cliente = ReturnType<typeof createClient>;
+
 const ABERTAS = new Set(["pendente", "em_andamento"]);
-
-// O `SupabaseClient` generico do esm.sh nao bate com a inferencia local de createClient.
-type Cliente = { from: ReturnType<typeof createClient>["from"] };
-
-async function contarTarefas(supabase: Cliente, ondaId: string) {
-  const { count, error } = await supabase
-    .from("tarefas")
-    .select("id", { count: "exact", head: true })
-    .eq("onda_id", ondaId);
-  if (error) throw error;
-  return count ?? 0;
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -45,10 +34,10 @@ Deno.serve(async (req) => {
   try {
     const parsed = await corpoValidado(req, WaveMergeSchema);
     if (!parsed.ok) return parsed.resposta;
-    const dados = parsed.data;
+    const { onda_principal_id, onda_secundaria_id } = parsed.data;
 
-    if (dados.onda_origem_id === dados.onda_destino_id) {
-      return erro(req, 422, "VALIDATION_ERROR", "origem e destino sao a mesma onda");
+    if (onda_principal_id === onda_secundaria_id) {
+      return erro(req, 400, "VALIDATION_ERROR", "principal e secundaria sao a mesma onda");
     }
 
     const supabase = createClient(
@@ -56,84 +45,62 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    const { data: ondas, error: erroOndas } = await supabase
+    const { data: ondas, error } = await supabase
       .from("ondas_separacao")
       .select("id, codigo, status, tenant_id")
-      .in("id", [dados.onda_origem_id, dados.onda_destino_id]);
-    if (erroOndas) throw erroOndas;
+      .in("id", [onda_principal_id, onda_secundaria_id]);
+    if (error) throw error;
 
-    const origem = ondas?.find((o) => o.id === dados.onda_origem_id);
-    const destino = ondas?.find((o) => o.id === dados.onda_destino_id);
-    if (!origem) return erro(req, 404, "NOT_FOUND", "onda de origem nao encontrada");
-    if (!destino) return erro(req, 404, "NOT_FOUND", "onda de destino nao encontrada");
-
-    if (origem.tenant_id !== destino.tenant_id) {
-      return erro(req, 409, "CONFLICT", "ondas pertencem a tenants diferentes");
+    const principal = ondas?.find((o) => o.id === onda_principal_id);
+    const secundaria = ondas?.find((o) => o.id === onda_secundaria_id);
+    if (!principal) return erro(req, 404, "NOT_FOUND", "onda principal nao encontrada");
+    if (!secundaria) return erro(req, 404, "NOT_FOUND", "onda secundaria nao encontrada");
+    if (principal.tenant_id !== secundaria.tenant_id) {
+      return erro(req, 403, "FORBIDDEN", "ondas de tenants diferentes");
     }
-    if (!ABERTAS.has(origem.status)) {
-      return erro(
-        req,
-        409,
-        "CONFLICT",
-        `onda ${origem.codigo} esta '${origem.status}' e nao aceita merge`,
-      );
-    }
-    if (!ABERTAS.has(destino.status)) {
-      return erro(
-        req,
-        409,
-        "CONFLICT",
-        `onda ${destino.codigo} esta '${destino.status}' e nao aceita merge`,
-      );
+    for (const onda of [principal, secundaria]) {
+      if (!ABERTAS.has(onda.status)) {
+        return erro(req, 409, "CONFLICT", `onda ${onda.codigo} esta '${onda.status}'`);
+      }
     }
 
-    const { data: tarefas, error: erroTarefas } = await supabase
+    const { data: movidas, error: erroMover } = await supabase
       .from("tarefas")
-      .select("id, status")
-      .eq("onda_id", dados.onda_origem_id);
-    if (erroTarefas) throw erroTarefas;
-    if (!tarefas || tarefas.length === 0) {
-      return erro(req, 409, "CONFLICT", "onda de origem nao tem tarefas para mover");
-    }
-
-    const moveis = tarefas.filter((t) => ABERTAS.has(t.status)).map((t) => t.id);
-    if (moveis.length === 0) {
-      return erro(
-        req,
-        409,
-        "CONFLICT",
-        "todas as tarefas da origem ja foram concluidas ou canceladas",
-      );
-    }
-
-    const agora = new Date().toISOString();
-    const { error: erroMover } = await supabase
-      .from("tarefas")
-      .update({ onda_id: dados.onda_destino_id, updated_at: agora })
-      .in("id", moveis);
+      .update({ onda_id: onda_principal_id, updated_at: new Date().toISOString() })
+      .eq("onda_id", onda_secundaria_id)
+      .select("id");
     if (erroMover) throw erroMover;
 
+    const { count: totalPrincipal, error: erroContagem } = await supabase
+      .from("tarefas")
+      .select("id", { count: "exact", head: true })
+      .eq("onda_id", onda_principal_id);
+    if (erroContagem) throw erroContagem;
+
+    const agora = new Date().toISOString();
     const { error: erroFechar } = await supabase
       .from("ondas_separacao")
-      .update({ status: "cancelada", total_tarefas: 0, updated_at: agora })
-      .eq("id", dados.onda_origem_id);
+      .update({
+        status: "cancelada",
+        data_conclusao: agora,
+        total_tarefas: 0,
+        updated_at: agora,
+      })
+      .eq("id", onda_secundaria_id);
     if (erroFechar) throw erroFechar;
 
-    const totalDestino = await contarTarefas(supabase, dados.onda_destino_id);
-    const { error: erroTotal } = await supabase
+    await supabase
       .from("ondas_separacao")
-      .update({ total_tarefas: totalDestino, updated_at: agora })
-      .eq("id", dados.onda_destino_id);
-    if (erroTotal) throw erroTotal;
+      .update({ total_tarefas: totalPrincipal ?? 0, updated_at: agora })
+      .eq("id", onda_principal_id);
 
     return new Response(
       JSON.stringify({
         success: true,
         function: "wave-merge",
-        origem: { id: origem.id, codigo: origem.codigo, status: "cancelada" },
-        destino: { id: destino.id, codigo: destino.codigo, tarefas: totalDestino },
-        movidas: moveis.length,
-        mantidas_por_estado_final: tarefas.length - moveis.length,
+        principal: { id: principal.id, codigo: principal.codigo, tarefas: totalPrincipal ?? 0 },
+        secundaria: { id: secundaria.id, codigo: secundaria.codigo, status: "cancelada" },
+        tarefas_movidas: movidas?.length ?? 0,
       }),
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
