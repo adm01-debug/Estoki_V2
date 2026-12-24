@@ -46,7 +46,11 @@ for (const name of dirs) {
   // Direct zod import OR use of shared validator that internally uses zod.
   // E-008: GenericPayloadSchema (z.record(z.unknown())) aceita qualquer objeto; contá-lo
   // como cobertura fechava o relatório em 100% com dezenas de funções sem contrato.
-  const usaGenerico = /GenericPayloadSchema/.test(src);
+  // Só import/uso real conta: o comentário "antes usava GenericPayloadSchema" da migração
+  // F181 fazia a edge parecer sem contrato e derrubava o baseline inteiro.
+  const usaGenerico =
+    /import\s*\{[^}]*\bGenericPayloadSchema\b[^}]*\}\s*from/.test(src) ||
+    /\bGenericPayloadSchema\s*[,)]/.test(src);
   const hasZod =
     (/from\s+["']https?:\/\/[^"']*zod[^"']*["']/i.test(src) ||
       /from\s+["'][^"']*_shared\/(schemas|validation|http|envelope)[^"']*["']/i.test(src) ||

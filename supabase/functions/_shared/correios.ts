@@ -17,8 +17,18 @@ import { fetchExterno } from "./fetch-resiliente.ts";
 
 const BASE_URL = "https://api.correios.com.br";
 
-/** F279: sem timeout, um Correios lento segurava a function ate o limite da plataforma. */
-const TIMEOUT_CORREIOS_MS = 12_000;
+/** F279: sem deadline, um Correios *degradado* (nao fora) deixava a edge pendurada ate o limite da
+ * plataforma. 8s cobre com folga o pior caso observado no rastreio/preco. */
+const TIMEOUT_CORREIOS_MS = 8_000;
+
+/** `AbortSignal.timeout` isolado: os testes trocam o global `fetch` e nao precisam de rede. */
+function sinalDeTimeout(): AbortSignal | undefined {
+  try {
+    return AbortSignal.timeout(TIMEOUT_CORREIOS_MS);
+  } catch {
+    return undefined;
+  }
+}
 
 export class MissingCredentialsError extends Error {
   constructor() {
@@ -58,6 +68,7 @@ async function fetchToken(): Promise<string> {
       Accept: "application/json",
     },
     body: contrato ? JSON.stringify(body) : undefined,
+    signal: sinalDeTimeout(),
   });
 
   if (!res.ok) {
@@ -84,6 +95,7 @@ async function authedFetch(path: string, init: RequestInit = {}): Promise<Respon
     servico: "correios",
     falharEmErroHttp: false,
     timeoutMs: TIMEOUT_CORREIOS_MS,
+    signal: sinalDeTimeout(),
     headers,
   });
 
@@ -97,6 +109,7 @@ async function authedFetch(path: string, init: RequestInit = {}): Promise<Respon
       servico: "correios",
       falharEmErroHttp: false,
       timeoutMs: TIMEOUT_CORREIOS_MS,
+      signal: sinalDeTimeout(),
       headers,
     });
   }
