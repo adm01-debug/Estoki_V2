@@ -981,6 +981,17 @@
       "codigo": "HTTP {{codigo}}",
       "falhas": "{{count}} of {{total}} runs failed (6 h)",
       "recuperado": "back to normal · {{count}} of {{total}} failed (6 h)"
+    },
+    "reposicao": {
+      "colunaPedido": "Ordered",
+      "produtoRemovido": "Product removed from catalogue",
+      "produtoGenerico": "product",
+      "historicoTitulo": "Replenishment decision history",
+      "historicoVazioTitulo": "No decision recorded yet",
+      "historicoVazioTexto": "Approving or dismissing a suggestion above creates the first record.",
+      "statusNova": "New",
+      "quemAutomatico": "automatic",
+      "ariaQuantidadePedida": "Ordered quantity for {{nome}}"
     }
   },
   "compras": {
