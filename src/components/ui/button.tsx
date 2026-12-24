@@ -22,6 +22,10 @@ const buttonVariants = cva(
         sm: "h-9 rounded-md px-3",
         lg: "h-11 rounded-md px-8",
         icon: "h-10 w-10",
+        // F309: 40px ficava abaixo do minimo de 48px para alvo de toque em telas operacionais
+        // (coletor, celular na expedicao). Mantem o visual compacto no desktop porque o alvo
+        // cresce so em ponteiro grosso; no mouse continua 40px.
+        "max-md:h-12 max-md:w-12",
       },
     },
     defaultVariants: {
