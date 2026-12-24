@@ -10,6 +10,7 @@ vi.mock("@/integrations/supabase/client", () => {
   const cadeia: Record<string, any> = {};
   cadeia.select = vi.fn(() => cadeia);
   cadeia.eq = vi.fn(() => cadeia);
+  cadeia.limit = vi.fn(() => cadeia);
   cadeia.order = vi.fn(() => Promise.resolve({ data: linhas.current, error: null }));
   return {
     supabase: {
