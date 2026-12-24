@@ -184,7 +184,8 @@ export default function PrevisaoDemandaIA() {
     const { data: estoque, error: estoqueError } = await supabase
       .from("estoque_posicao")
       .select("quantidade")
-      .eq("produto_id", produto.id);
+      .eq("produto_id", produto.id)
+      .limit(500);
     if (estoqueError) throw estoqueError;
     const estoqueAtual = (estoque || []).reduce((s, e) => s + e.quantidade, 0);
 

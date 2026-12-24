@@ -90,7 +90,7 @@ export default function CustomersPage() {
   } = useQuery({
     queryKey: ["clientes", { page, search, showInativos }],
     queryFn: async () => {
-      let query = supabase.from("clientes").select("*", { count: "exact" });
+      let query = supabase.from("clientes").select("*", { count: "exact" }).limit(500);
       if (!showInativos) query = query.eq("ativo", true);
       const termo = search.trim();
       if (termo) query = query.or(`nome.ilike.%${termo}%,cpf_cnpj.ilike.%${termo}%`);

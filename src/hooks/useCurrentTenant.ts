@@ -22,7 +22,8 @@ export function useUserTenants() {
       const { data, error } = await supabase
         .from("tenant_members")
         .select("papel, tenants:tenant_id ( id, nome, slug, plano )")
-        .order("created_at", { ascending: true });
+        .order("created_at", { ascending: true })
+        .limit(500);
       if (error) throw error;
       return (data ?? [])
         .map((row: any) => {

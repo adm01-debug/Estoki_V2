@@ -27,7 +27,8 @@ export function usePasswordResetRequests() {
     const { data, error } = await supabase
       .from("password_reset_requests")
       .select("*")
-      .order("solicitado_em", { ascending: false });
+      .order("solicitado_em", { ascending: false })
+      .limit(500);
 
     if (error) {
       if (import.meta.env.DEV) console.error("Error fetching requests:", error);
@@ -47,7 +48,8 @@ export function usePasswordResetRequests() {
       .from("password_reset_requests")
       .select("*")
       .eq("user_id", user.id)
-      .order("solicitado_em", { ascending: false });
+      .order("solicitado_em", { ascending: false })
+      .limit(500);
 
     if (error) {
       if (import.meta.env.DEV) console.error("Error fetching my requests:", error);

@@ -64,12 +64,14 @@ export function DetalheRegistroDialog({
       .from("posicoes_estoque")
       .select("id, codigo")
       .order("codigo")
-      .then(({ data }) => setPosicoes(data ?? []));
+      .then(({ data }) => setPosicoes(data ?? []))
+      .limit(500);
     void supabase
       .from("produtos")
       .select("id, nome, sku")
       .order("nome")
-      .then(({ data }) => setProdutos(data ?? []));
+      .then(({ data }) => setProdutos(data ?? []))
+      .limit(500);
   }, [open]);
 
   if (!registro) return null;

@@ -127,7 +127,8 @@ export default function Automacoes() {
             .from("lotes")
             .select("id, numero_lote, data_validade, produto_id, status")
             .lt("data_validade", new Date().toISOString())
-            .neq("status", "quarentena");
+            .neq("status", "quarentena")
+            .limit(500);
 
           if (error) throw error;
 

@@ -69,7 +69,9 @@ export default function EndereçamentoAutomatico() {
         supabase
           .from("posicoes_estoque")
           .select("id, codigo, zona, secao, nivel, status, tipo, capacidade_kg"),
-      ]);
+      ])
+        .limit(500)
+        .limit(500);
     if (erroProdutos || erroPosicoes) {
       setErro((erroProdutos ?? erroPosicoes)?.message ?? "Falha ao carregar produtos e posições");
       return;
@@ -96,7 +98,8 @@ export default function EndereçamentoAutomatico() {
     const { data: estoqueExistente } = await supabase
       .from("estoque_posicao")
       .select("posicao_id")
-      .eq("produto_id", selectedProduto);
+      .eq("produto_id", selectedProduto)
+      .limit(500);
 
     const posicoesComProduto = new Set((estoqueExistente || []).map((e) => e.posicao_id));
 
@@ -104,14 +107,16 @@ export default function EndereçamentoAutomatico() {
     const { data: produtosMesmaCurva } = await supabase
       .from("produtos")
       .select("id")
-      .eq("curva_abc", produto.curva_abc || "C");
+      .eq("curva_abc", produto.curva_abc || "C")
+      .limit(500);
 
     const idsMesmaCurva = new Set((produtosMesmaCurva || []).map((p) => p.id));
 
     const { data: estoquesMesmaCurva } = await supabase
       .from("estoque_posicao")
       .select("posicao_id, produto_id")
-      .in("produto_id", Array.from(idsMesmaCurva));
+      .in("produto_id", Array.from(idsMesmaCurva))
+      .limit(500);
 
     const posicoesProximas = new Set((estoquesMesmaCurva || []).map((e) => e.posicao_id));
 

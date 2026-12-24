@@ -46,7 +46,8 @@ export function usePosicaoDetalhes(position: PosicaoEstoque | null) {
             lotes (id, numero_lote, quantidade_inicial, quantidade_atual, data_recebimento, data_validade, data_fabricacao, fornecedor, nf_entrada, pedido_compra, status)
           `
           )
-          .eq("posicao_id", position.id);
+          .eq("posicao_id", position.id)
+          .limit(500);
 
         if (error) throw error;
 

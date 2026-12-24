@@ -59,7 +59,11 @@ export default function QualityPage() {
     queryKey: ["qualidade-produtos"],
     enabled: dialogAberto,
     queryFn: async () => {
-      const { data, error } = await supabase.from("produtos").select("id, nome, sku").order("nome");
+      const { data, error } = await supabase
+        .from("produtos")
+        .select("id, nome, sku")
+        .order("nome")
+        .limit(500);
       if (error) throw error;
       return data as { id: string; nome: string; sku: string }[];
     },
@@ -74,7 +78,8 @@ export default function QualityPage() {
         .from("lotes")
         .select("id, numero_lote, quantidade_atual")
         .eq("produto_id", nova.produto_id)
-        .order("data_validade", { ascending: true, nullsFirst: false });
+        .order("data_validade", { ascending: true, nullsFirst: false })
+        .limit(500);
       if (error) throw error;
       return data as { id: string; numero_lote: string; quantidade_atual: number }[];
     },

@@ -28,7 +28,8 @@ export const relatorioService = {
       .from("eventos_triagem")
       .select("*")
       .gte("created_at", inicio)
-      .lte("created_at", fim);
+      .lte("created_at", fim)
+      .limit(500);
     if (error) throw error;
     return data;
   },
@@ -42,7 +43,8 @@ export const relatorioService = {
       .from("rastreamento_historico")
       .select("tipo_evento")
       .gte("created_at", inicio)
-      .lte("created_at", fim);
+      .lte("created_at", fim)
+      .limit(500);
     if (error) throw error;
 
     const grouped = (data || []).reduce(
@@ -61,7 +63,8 @@ export const relatorioService = {
       .from("eventos_triagem")
       .select("operador_id")
       .gte("created_at", inicio)
-      .lte("created_at", fim);
+      .lte("created_at", fim)
+      .limit(500);
     if (error) throw error;
 
     const grouped = (data || []).reduce(

@@ -49,7 +49,8 @@ export function useInventarioCiclico() {
           profiles:responsavel_id (nome)
         `
         )
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500);
 
       if (fetchError) throw fetchError;
 
@@ -242,7 +243,8 @@ export function useInventarioCiclico() {
         .from("inventario_contagens")
         .select("*")
         .eq("ciclo_id", cicloId)
-        .eq("posicao_id", posicaoId);
+        .eq("posicao_id", posicaoId)
+        .limit(500);
       if (escopo?.produtoId) {
         consulta = consulta.eq("produto_id", escopo.produtoId);
         consulta = escopo.loteId
@@ -368,7 +370,8 @@ export function useInventarioCiclico() {
         .from("inventario_contagens")
         .select("*")
         .eq("ciclo_id", cicloId)
-        .order("created_at");
+        .order("created_at")
+        .limit(500);
 
       if (fetchError) throw fetchError;
 

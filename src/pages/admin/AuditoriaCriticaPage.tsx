@@ -60,7 +60,8 @@ function useProfileMap(userIds: (string | null | undefined)[]) {
       const { data, error } = await supabase
         .from("profiles")
         .select("id, nome, email")
-        .in("id", ids);
+        .in("id", ids)
+        .limit(500);
       if (error) throw error;
       const map: ProfileMap = {};
       for (const p of data ?? []) {

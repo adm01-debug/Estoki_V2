@@ -31,7 +31,8 @@ export const orderService = {
         `,
           { count: "planned" }
         )
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500);
 
       if (filters?.status) query = query.eq("status", filters.status);
 

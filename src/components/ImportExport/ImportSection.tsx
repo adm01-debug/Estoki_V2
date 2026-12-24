@@ -59,7 +59,8 @@ export function ImportSection() {
           const { data: produtos, error: erroProdutos } = await supabase
             .from("produtos")
             .select("id, sku")
-            .in("sku", [...skusLotes]);
+            .in("sku", [...skusLotes])
+            .limit(500);
           if (erroProdutos) {
             setImporting(false);
             toast.error(`Não foi possível consultar os SKUs: ${erroProdutos.message}`);
