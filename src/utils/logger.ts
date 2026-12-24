@@ -74,7 +74,13 @@ class Logger {
       // e o buffer fica consultavel via `logger.getBuffer()` em campo.
       this.pushBuffer("info", message, metadata);
       const sentry = typeof window !== "undefined" ? window.Sentry : undefined;
-      sentry?.addBreadcrumb?.({ category: "app", level: "info", message, data: metadata });
+      // F695: `metadata` ia cru para o Sentry, driblando o maskPII do console.
+      sentry?.addBreadcrumb?.({
+        category: "app",
+        level: "info",
+        message,
+        data: maskPII(metadata) as LogMetadata,
+      });
     }
   }
 
@@ -106,7 +112,7 @@ class Logger {
     if (isProduction() && envConfig.sentryDsn && typeof window !== "undefined") {
       if (window.Sentry) {
         window.Sentry.captureException(error || new Error(message), {
-          extra: metadata,
+          extra: maskPII(metadata) as LogMetadata,
           tags: { level: "error" },
         });
       }

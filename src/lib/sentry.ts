@@ -86,3 +86,24 @@ export function setUser(user: SentryUser | null) {
 export function clearUser() {
   Sentry.setUser(null);
 }
+
+// F695: `src/utils/logger.ts` chamava `window.Sentry.*`, mas nada atribuia esse global — o SDK
+// era inicializado como modulo e todo erro de producao do logger morria no vazio (so o
+// console e o buffer local recebiam). Ponteiro unico: o SDK real exposto no global que o
+// logger ja consulta, para nao haver dois Sentry na mesma pagina.
+export function publicarSentryNoGlobal(): void {
+  if (typeof window === "undefined") return;
+  window.Sentry = {
+    captureException: (error, context) => {
+      Sentry.captureException(error, { extra: context?.extra, tags: context?.tags });
+    },
+    addBreadcrumb: (breadcrumb) => {
+      Sentry.addBreadcrumb({
+        category: breadcrumb.category,
+        level: (breadcrumb.level ?? "info") as Parameters<typeof Sentry.addBreadcrumb>[0]["level"],
+        message: breadcrumb.message,
+        data: breadcrumb.data,
+      });
+    },
+  };
+}
