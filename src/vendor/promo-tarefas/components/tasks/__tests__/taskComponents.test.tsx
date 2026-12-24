@@ -669,23 +669,11 @@ describe('Tarefas — componentes dos três modos', () => {
       noDue: [item({ id: 'k2', title: 'Fica aqui' })],
       done7d: [item({ id: 'k1', title: 'Concluir agora', status: 'done' })],
     }));
-    renderBuckets(buckets({
-      noDue: [item({ id: 'k2', title: 'Fica aqui' })],
-      done7d: [item({ id: 'k1', title: 'Concluir agora', status: 'done' })],
-    }));
-    console.log('DBG2', JSON.stringify([...document.querySelectorAll('button')].map(b=>b.textContent).slice(0,20)));
-    await new Promise(resolve => setTimeout(resolve, 300));
-    console.log('DBG3', JSON.stringify([...document.querySelectorAll('button')].map(b=>b.textContent).slice(0,20)));
-    console.log('DBG1', JSON.stringify(document.body.textContent));
-    console.log('DBG_BTN', JSON.stringify([...document.querySelectorAll('button')].map(b=>b.textContent).slice(0,20)));
-    console.log('DBG_OLDER', JSON.stringify(document.body.innerHTML.match(/ver mais[^<]*/g)));
-    console.log('DBG_SEC', JSON.stringify((document.body.innerHTML.match(/<section[^>]*>/g)||[])));
 
     // Continua montada: e a animacao de saida em curso (sem exit + AnimatePresence
     // o item sumiria no mesmo instante, e este getByText falharia).
     expect(screen.getByText('Fica aqui')).toBeTruthy();
     expect(screen.getByText('Concluir agora')).toBeTruthy();
-    console.log('DBG_HTML', screen.getByText('Fica aqui').closest('[data-testid]')?.outerHTML?.slice(0,200), document.body.textContent?.slice(0,400));
     expect(screen.getByText('Concluídas (7 dias)')).toBeTruthy();
 
     // O fade de 200ms nao acaba num piscar: 60ms depois o item ainda esta em cena
