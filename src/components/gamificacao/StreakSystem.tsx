@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Flame, Calendar, Gift, Zap, Star, Trophy, Crown } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { useStreaks, STREAK_BONUSES } from "@/hooks/useStreaks";
 import { dataLocalISO } from "@/lib/dataLocal";
 
@@ -29,20 +30,28 @@ export const StreakResumo: React.FC = () => {
     checkedInToday,
     loading,
   } = useStreaks();
+  const { t } = useTranslation();
 
   const [showCelebration, setShowCelebration] = useState(false);
+  const [checkinEmCurso, setCheckinEmCurso] = useState(false);
 
-  // Auto check-in when component mounts
-  useEffect(() => {
-    if (!checkedInToday && !loading) {
-      registrarCheckin().then((result) => {
-        if (result && STREAK_BONUSES.some((b) => b.dias === result.streak_atual)) {
-          setShowCelebration(true);
-          setTimeout(() => setShowCelebration(false), 3000);
-        }
-      });
+  // F189: o check-in era automatico no mount, entao streak e XP eram concedidos so por
+  // abrir a pagina — quem abria e nao fazia nada ganhava o mesmo que quem trabalhou.
+  // Agora e acao explicita do operador; o backend ja recusa o segundo check-in do dia.
+  const fazerCheckin = async () => {
+    setCheckinEmCurso(true);
+    try {
+      const result = await registrarCheckin();
+      if (!result) return;
+      if (STREAK_BONUSES.some((b) => b.dias === result.streak_atual)) {
+        setShowCelebration(true);
+        setTimeout(() => setShowCelebration(false), 3000);
+      }
+      toast.success(t("gamificacao.checkin.feito", { dias: result.streak_atual }));
+    } finally {
+      setCheckinEmCurso(false);
     }
-  }, [checkedInToday, loading, registrarCheckin]);
+  };
 
   if (loading) {
     return (
@@ -105,6 +114,22 @@ export const StreakResumo: React.FC = () => {
             </div>
             <Progress value={progressoParaProximo} className="h-1.5" />
           </div>
+        )}
+
+        {!checkedInToday ? (
+          <Button
+            size="sm"
+            className="mt-3 w-full gap-1"
+            onClick={fazerCheckin}
+            disabled={checkinEmCurso}
+          >
+            <Flame className="h-4 w-4" />
+            {checkinEmCurso ? t("gamificacao.checkin.enviando") : t("gamificacao.checkin.acao")}
+          </Button>
+        ) : (
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            {t("gamificacao.checkin.feitoTexto")}
+          </p>
         )}
 
         <AnimatePresence>
