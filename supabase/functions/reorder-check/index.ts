@@ -5,6 +5,7 @@ import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { lerTodas } from "../_shared/paginar.ts";
+import { withLogging } from "../_shared/logger.ts";
 
 interface Produto {
   id: string;
@@ -40,7 +41,8 @@ interface Fornecedor {
 const LEAD_TIME_PADRAO = 15;
 const FATOR_SEGURANCA = 1.5;
 
-Deno.serve(async (req) => {
+Deno.serve(
+  withLogging("reorder-check", async (req, log) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const recusaSemSessao = await exigirSessaoOuCron(req);
@@ -233,4 +235,5 @@ Deno.serve(async (req) => {
       // intencional: log é best-effort
     }
   }
-});
+}),
+);
