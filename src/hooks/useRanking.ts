@@ -25,19 +25,21 @@ export function useRanking() {
     setLoading(true);
     try {
       // Fetch all users gamification data with profiles
-      const { data: gamificacaoData, error: gamError } = await supabase
-        .from("gamificacao_usuarios")
-        .select(
-          `
-          id,
-          user_id,
-          xp_total,
-          nivel
-        `
-        )
-        .order("xp_total", { ascending: false });
-
-      if (gamError) throw gamError;
+      // F697: sem teto, o PostgREST cortava em 1000 linhas e o ranking do topo mentia.
+      // Paginado por `id` (ordem estavel entre paginas); a ordenacao por XP vem depois.
+      const { linhas: gamificacaoBruta } = await buscarPaginado<{
+        id: string;
+        user_id: string;
+        xp_total: number;
+        nivel: number;
+      }>((de, ate) =>
+        supabase
+          .from("gamificacao_usuarios")
+          .select("id, user_id, xp_total, nivel")
+          .order("id")
+          .range(de, ate)
+      );
+      const gamificacaoData = gamificacaoBruta.sort((a, b) => b.xp_total - a.xp_total);
 
       if (!gamificacaoData?.length) {
         setRanking([]);
@@ -48,17 +50,20 @@ export function useRanking() {
       const userIds = gamificacaoData.map((g) => g.user_id);
 
       // Fetch profiles
-      const { data: profilesData } = await supabase
-        .from("profiles")
-        .select("id, nome")
-        .in("id", userIds);
+      const { linhas: profilesData } = await buscarPaginado<{ id: string; nome: string | null }>(
+        (de, ate) => supabase.from("profiles").select("id, nome").in("id", userIds).order("id").range(de, ate)
+      );
 
       // Fetch achievement counts
-      const { data: conquistasData } = await supabase
-        .from("conquistas_usuarios")
-        .select("user_id")
-        .eq("desbloqueada", true)
-        .in("user_id", userIds);
+      const { linhas: conquistasData } = await buscarPaginado<{ user_id: string }>((de, ate) =>
+        supabase
+          .from("conquistas_usuarios")
+          .select("id, user_id")
+          .eq("desbloqueada", true)
+          .in("user_id", userIds)
+          .order("id")
+          .range(de, ate)
+      );
 
       // Count achievements per user
       const conquistasPorUsuario: Record<string, number> = {};
