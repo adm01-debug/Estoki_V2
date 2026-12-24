@@ -69,11 +69,13 @@ begin
 end;
 $trg$;
 
--- Prova: nenhuma tabela de public com updated_at fica sem TRIGGER BEFORE UPDATE.
+-- Prova: nenhuma tabela de public com updated_at fica sem trigger dedicado a ela.
 --
--- A prova nao exige a funcao padrao: 8 tabelas ja mantem a coluna por funcao propria
+-- A prova nao exige a funcao padrao: 8 tabelas mantem a coluna por funcao propria
 -- (`update_gamificacao_updated_at`, `touch_pagamentos_updated_at`, `set_system_settings_updated_at`
--- etc.) e a migration nao as toca. O que se cobra e nao existir coluna congelada.
+-- etc.) e a migration nao as toca. `aprovacoes_movimentacao` tem trigger BEFORE UPDATE de regra
+-- de negocio com WHEN, que nao toca updated_at — por isso o criterio e a funcao de trigger ser
+-- a padrao do schema ou citar `updated_at` no proprio corpo.
 do $prova$
 declare
   v_restantes text;
@@ -84,9 +86,12 @@ begin
     and c.column_name = 'updated_at'
     and not exists (
       select 1 from pg_trigger t
+      join pg_proc p on p.oid = t.tgfoid
       where t.tgrelid = (quote_ident(c.table_schema) || '.' || quote_ident(c.table_name))::regclass
         and not t.tgisinternal
-        and pg_get_triggerdef(t.oid) like 'CREATE TRIGGER % BEFORE UPDATE %' 
+        and pg_get_triggerdef(t.oid) like 'CREATE TRIGGER % BEFORE UPDATE %'
+        and (p.proname = 'update_updated_at_column'
+             or p.prosrc ilike '%updated_at%')
     );
   if v_restantes is not null then
     raise exception 'tabelas com updated_at ainda sem trigger: %', v_restantes;
