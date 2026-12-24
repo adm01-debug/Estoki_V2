@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
 import { useAdjustments, Adjustment } from "@/hooks/useAdjustments";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "react-i18next";
@@ -68,6 +69,7 @@ import {
 
 export default function AjustesEstoquePage() {
   const { t } = useTranslation();
+  const { toast } = useToast();
   const { user, role } = useAuth();
   const { adjustments, isLoading, isError, refetch, createAdjustment, updateStatus } =
     useAdjustments();
@@ -128,21 +130,60 @@ export default function AjustesEstoquePage() {
   });
 
   const handleCreate = async () => {
-    if (!newAdj.produto_id || (!newAdj.lote_id && !newAdj.posicao_id)) {
+    // F020: antes o envio invalido saia sem aviso nenhum e o operador achava que tinha
+    // enviado. Agora cada bloqueio diz o que falta.
+    if (!newAdj.produto_id) {
+      toast({
+        title: "Escolha o produto",
+        description: "O ajuste precisa apontar para um produto.",
+        variant: "destructive",
+      });
       return;
     }
-    if (isNaN(newAdj.quantidade_anterior) || isNaN(newAdj.quantidade_nova)) {
+    if (!newAdj.lote_id && !newAdj.posicao_id) {
+      toast({
+        title: "Escolha o destino do ajuste",
+        description: "Selecione um lote ou uma posição; sem isso o saldo não muda.",
+        variant: "destructive",
+      });
       return;
     }
-    await createAdjustment.mutateAsync({
-      produto_id: newAdj.produto_id,
-      lote_id: newAdj.lote_id,
-      posicao_id: newAdj.posicao_id,
-      quantidade_anterior: newAdj.quantidade_anterior,
-      quantidade_nova: newAdj.quantidade_nova,
-      motivo: newAdj.motivo,
-      observacoes: newAdj.observacoes,
-    });
+    if (newAdj.quantidade_anterior < 0 || newAdj.quantidade_nova < 0) {
+      toast({
+        title: "Quantidade negativa",
+        description: "A quantidade não pode ser menor que zero.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (newAdj.quantidade_anterior === newAdj.quantidade_nova) {
+      toast({
+        title: "Nenhuma diferença",
+        description: "A nova quantidade é igual à atual; não há ajuste a enviar.",
+        variant: "destructive",
+      });
+      return;
+    }
+    // F020: erro do banco/hook (ex.: produto sem selecao valida) virava rejeicao sem
+    // tratamento e o operador nao sabia que o ajuste nao foi enviado.
+    try {
+      await createAdjustment.mutateAsync({
+        produto_id: newAdj.produto_id,
+        lote_id: newAdj.lote_id,
+        posicao_id: newAdj.posicao_id,
+        quantidade_anterior: newAdj.quantidade_anterior,
+        quantidade_nova: newAdj.quantidade_nova,
+        motivo: newAdj.motivo,
+        observacoes: newAdj.observacoes,
+      });
+    } catch (erro) {
+      toast({
+        title: "Não foi possível enviar o ajuste",
+        description: erro instanceof Error ? erro.message : "Tente novamente.",
+        variant: "destructive",
+      });
+      return;
+    }
     setIsDialogOpen(false);
     setNewAdj({
       produto_id: "",
@@ -234,7 +275,9 @@ export default function AjustesEstoquePage() {
                     onSubmit={(e) => {
                       e.preventDefault();
                       if (createAdjustment.isPending) return;
-                      handleCreate();
+                      // F020: sem `await`, a falta de campo nunca desabilitava o botao e a
+                      // validacao do hook terminava fora do render, sem nenhum aviso.
+                      void handleCreate();
                     }}
                   >
                     <div className="space-y-4 py-4">
@@ -342,11 +385,14 @@ export default function AjustesEstoquePage() {
                             id="qtd-atual"
                             type="number"
                             min={0}
+                            step={1}
+                            inputMode="numeric"
                             value={newAdj.quantidade_anterior}
                             onChange={(e) =>
                               setNewAdj({
                                 ...newAdj,
-                                quantidade_anterior: parseInt(e.target.value),
+                                // campo vazio vira 0; parseInt("") gerava NaN
+                                quantidade_anterior: Math.max(0, parseInt(e.target.value, 10) || 0),
                               })
                             }
                           />
@@ -357,9 +403,14 @@ export default function AjustesEstoquePage() {
                             id="nova-qtd"
                             type="number"
                             min={0}
+                            step={1}
+                            inputMode="numeric"
                             value={newAdj.quantidade_nova}
                             onChange={(e) =>
-                              setNewAdj({ ...newAdj, quantidade_nova: parseInt(e.target.value) })
+                              setNewAdj({
+                                ...newAdj,
+                                quantidade_nova: Math.max(0, parseInt(e.target.value, 10) || 0),
+                              })
                             }
                           />
                         </div>
@@ -404,7 +455,8 @@ export default function AjustesEstoquePage() {
                         disabled={
                           createAdjustment.isPending ||
                           !newAdj.produto_id ||
-                          (!newAdj.lote_id && !newAdj.posicao_id)
+                          (!newAdj.lote_id && !newAdj.posicao_id) ||
+                          newAdj.quantidade_nova === newAdj.quantidade_anterior
                         }
                       >
                         Enviar para Aprovação
