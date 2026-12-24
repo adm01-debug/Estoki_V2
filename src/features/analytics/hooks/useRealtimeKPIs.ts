@@ -20,6 +20,17 @@ interface RealtimeStatus {
   updatesCount: number;
 }
 
+/**
+ * Filtro do canal realtime por tenant (F241). Sem `filter`, cada aba recebia toda linha de toda
+ * empresa que passasse na RLS — quem tem mais de uma unidade recarregava as telas com a mudanca
+ * da outra. Sem tenant (fora do provider) o objeto fica vazio e a RLS segue decidindo sozinha.
+ */
+export function filtroRealtimePorTenant(
+  tenantId: string | null | undefined
+): Record<string, string> {
+  return tenantId ? { tenant_id: `eq.${tenantId}` } : {};
+}
+
 export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<RealtimeStatus>({
@@ -30,12 +41,9 @@ export function useRealtimeKPIs(options: RealtimeKPIOptions = {}) {
 
   const showToasts = options.showToasts ?? false;
 
-  // F241: sem `filter`, cada aba recebia toda linha de toda empresa que passasse na RLS — quem
-  // tem mais de uma unidade recarregava as telas com a mudanca da outra. O filtro amarra o canal
-  // ao tenant em uso; a RLS continua sendo quem decide o que a linha pode mostrar.
   // Fora do <TenantProvider> vem `null`: o canal segue sem filtro e a RLS decide.
   const tenantId = useTenantAtualId();
-  const filtroTenant = useMemo(() => (tenantId ? { tenant_id: `eq.${tenantId}` } : {}), [tenantId]);
+  const filtroTenant = useMemo(() => filtroRealtimePorTenant(tenantId), [tenantId]);
 
   // Debounced invalidation — batches rapid updates into a single invalidation.
   // As chaves abaixo precisam ser as queryKeys reais do app (E-154):

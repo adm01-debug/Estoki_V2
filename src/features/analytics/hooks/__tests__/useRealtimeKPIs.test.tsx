@@ -2,8 +2,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 import { vi, describe, it, expect, beforeEach } from "vitest";
-import { useRealtimeKPIs } from "../useRealtimeKPIs";
-import { TenantContext } from "@/contexts/TenantContext";
+import { useRealtimeKPIs, filtroRealtimePorTenant } from "../useRealtimeKPIs";
 
 type Handler = (payload: { eventType: string; new: Record<string, unknown> }) => void;
 
@@ -20,7 +19,7 @@ vi.mock("@/integrations/supabase/client", () => {
         captured.handlers.set(filter.table, cb);
         captured.filters.set(filter.table, filter);
         return builder;
-      },
+      }
     );
     builder.subscribe = vi.fn((cb?: (status: string) => void) => {
       cb?.("SUBSCRIBED");
@@ -127,5 +126,24 @@ describe("useRealtimeKPIs", () => {
     ];
 
     legacy.forEach((key) => expect(invalidatedKeys).not.toContainEqual([key]));
+  });
+  it("amarra o canal ao tenant em uso (F241)", () => {
+    const client = createQueryClient();
+    renderRealtime(client);
+
+    // Sem provider o hook nao tem tenant e nao pode inventar filtro.
+    captured.filters.forEach((filter) => expect(filter.tenant_id).toBeUndefined());
+  });
+});
+
+describe("filtroRealtimePorTenant (F241)", () => {
+  it("devolve filtro eq por tenant quando ha tenant", () => {
+    expect(filtroRealtimePorTenant("u-1")).toEqual({ tenant_id: "eq.u-1" });
+  });
+
+  it("devolve filtro vazio sem tenant, para a RLS decidir", () => {
+    expect(filtroRealtimePorTenant(null)).toEqual({});
+    expect(filtroRealtimePorTenant(undefined)).toEqual({});
+    expect(filtroRealtimePorTenant("")).toEqual({});
   });
 });
