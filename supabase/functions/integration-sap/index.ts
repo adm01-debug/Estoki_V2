@@ -8,7 +8,7 @@ import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { assertExternalHttpsUrl } from "../_shared/url-guard.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
-import { resumir } from "../_shared/integration-log.ts";
+import { registrarDesfecho, resumir } from "../_shared/integration-log.ts";
 
 /** Cliente de service_role usado pelo servidor abaixo. Puro o bastante para o teste trocar por um fake. */
 function criarSupabase() {
@@ -40,6 +40,10 @@ export async function executar(
   const aut = await exigirAdmin(req);
   if (aut instanceof Response) return aut;
 
+  // F675: a trilha precisa saber QUAL acao falhou. `action` so existe dentro do try,
+  // entao o nome e guardado antes e o catch grava o desfecho de erro.
+  let acaoRegistrada = "desconhecida";
+
   try {
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;
@@ -49,6 +53,7 @@ export async function executar(
     );
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { action, config, data } = __v.data;
+    acaoRegistrada = action ?? "desconhecida";
 
     if (!action || !config?.base_url || !config?.session_id) {
       throw new Error("action, config.base_url e config.session_id são obrigatórios");
@@ -159,23 +164,25 @@ export async function executar(
         throw new Error(`Ação desconhecida: ${action}`);
     }
 
-    try {
-      await supabase
-        .from("integration_logs")
-        .insert({
-          integration: "sap_b1",
-          action,
-          // Sem `data` e sem o corpo cru: o payload do ERP carrega dado de parceiro de negócio.
-          request: { action, idempotency_key: idem },
-          response: resumir(result),
-          created_at: new Date().toISOString(),
-        });
-    } catch { /* best-effort: log nao pode quebrar a integracao */ }
+    await registrarDesfecho(supabase, {
+      integration: "sap_b1",
+      action: acaoRegistrada,
+      request: { action: acaoRegistrada, idempotency_key: idem },
+      ok: true,
+      response: resumir(result),
+    });
 
     return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
+    await registrarDesfecho(supabase, {
+      integration: "sap_b1",
+      action: acaoRegistrada,
+      ok: false,
+      erro: String((error as Error)?.message ?? error),
+    });
+
     if (error instanceof UpstreamError) {
       return new Response(
         JSON.stringify({
