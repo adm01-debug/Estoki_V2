@@ -15,13 +15,15 @@ import { filtroRealtimePorTenant } from "@/lib/realtime";
 export type { Romaneio, RomaneioInput, RomaneioItemInput, StatusRomaneio, StatusEntrega };
 
 export function useRomaneios(options?: { enableRealtime?: boolean }) {
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
   const tenantId = useTenantAtualId();
-  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
   const filtroTenant = filtroRealtimePorTenant(tenantId);
   const queryClient = useQueryClient();
   const subscriptionRef = useRef<any>(null);
 
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     if (!options?.enableRealtime) return;
 
     if (subscriptionRef.current) {

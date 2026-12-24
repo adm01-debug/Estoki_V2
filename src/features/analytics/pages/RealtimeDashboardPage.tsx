@@ -114,8 +114,9 @@ const EMPTY_KPI: RealtimeKPI = {
 };
 
 export default function DashboardTempoReal() {
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
   const tenantId = useTenantAtualId();
-  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
   const filtroTenant = filtroRealtimePorTenant(tenantId);
   const queryClient = useQueryClient();
   const filialAtual = useFilialAtual();
@@ -147,6 +148,7 @@ export default function DashboardTempoReal() {
   const [historico, setHistorico] = useState<any[]>([]);
 
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     const fetchHistorico = async () => {
       const { data: metricas } = await supabase
         .from("metricas_operacionais")

@@ -27,8 +27,9 @@ import { useTenantAtualId } from "@/contexts/TenantContext";
 import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 export default function AlertasInteligentesPage() {
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
   const tenantId = useTenantAtualId();
-  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
   const filtroTenant = filtroRealtimePorTenant(tenantId);
   const { hasRole, user } = useAuth();
   const podeTratarAlerta = hasRole("supervisor");
@@ -98,6 +99,7 @@ export default function AlertasInteligentesPage() {
   // A tela so recarregava depois de uma acao local: alerta criado pelo cron
   // (stock-alert, 06:45) ou tratado em outra aba nao aparecia até o F5.
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     const canal = supabase
       .channel(`alertas_inteligentes_page-${Math.random().toString(36).slice(2)}`)
       // F056: topico fixo entre abas. Com o mesmo nome, a segunda aba assumia o canal da

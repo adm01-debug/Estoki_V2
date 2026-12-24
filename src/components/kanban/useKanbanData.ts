@@ -10,8 +10,9 @@ import { filtroRealtimePorTenant } from "@/lib/realtime";
 const JANELA_REAGENDAMENTO_MS = 800;
 
 export function useKanbanData() {
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
   const tenantId = useTenantAtualId();
-  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
   const filtroTenant = filtroRealtimePorTenant(tenantId);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedLote, setSelectedLote] = useState<LoteKanban | null>(null);
@@ -44,6 +45,7 @@ export function useKanbanData() {
   // Realtime subscription
   const reagendamentoRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     const channel = supabase
       .channel(`kanban-lotes-realtime-${crypto.randomUUID()}`)
       .on(

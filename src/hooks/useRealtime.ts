@@ -6,8 +6,9 @@ import { useTenantAtualId } from "@/contexts/TenantContext";
 import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 export const useRealtime = (table: string, queryKey: string[]) => {
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
   const tenantId = useTenantAtualId();
-  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
   const filtroTenant = filtroRealtimePorTenant(tenantId);
   const queryClient = useQueryClient();
 
@@ -15,6 +16,7 @@ export const useRealtime = (table: string, queryKey: string[]) => {
   queryKeyRef.current = queryKey;
 
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     const channelId = `${table}-realtime-${queryKey.join("-")}`;
     const channel = supabase
       .channel(channelId)

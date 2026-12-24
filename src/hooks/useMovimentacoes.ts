@@ -13,8 +13,9 @@ export function useMovimentacoes(options?: {
   dataInicio?: Date;
   dataFim?: Date;
 }) {
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
   const tenantId = useTenantAtualId();
-  // F241: o canal entrega toda linha que passe na RLS; amarra na unidade em uso.
   const filtroTenant = filtroRealtimePorTenant(tenantId);
   const { pageSize: pageSizeConfig, dataInicio, dataFim } = options ?? {};
   const [movimentacoes, setMovimentacoes] = useState<Movimentacao[]>([]);
@@ -52,6 +53,7 @@ export function useMovimentacoes(options?: {
   }, [fetchMovimentacoes]);
 
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     if (!options?.enableRealtime) return;
 
     if (subscriptionRef.current) {
