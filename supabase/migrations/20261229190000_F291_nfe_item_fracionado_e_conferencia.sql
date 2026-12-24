@@ -116,6 +116,9 @@ BEGIN
      LIMIT 1;
     IF v_produto_id IS NULL THEN
       CONTINUE;
+    END IF;
+
+    v_numero_lote := v_numero || '-' || (v_item->>'codigo');
 
     -- F291: fracao nao cabe em lotes.quantidade_* (INTEGER). Arredondar 0,4 para 0 criava lote vazio;
     -- arredondar 1,5 para 2 inflaria o saldo conferido. Recusa o item com o numero da nota na mensagem.
@@ -125,6 +128,7 @@ BEGIN
         v_numero, coalesce(v_item->>'descricao', v_item->>'codigo'), v_qtd
         USING ERRCODE = '22023';
     END IF;
+
     -- Regra de lote preservada do cliente: numero `${numero_nf}-${codigo}`, status 'recebido'.
     -- A existencia e checada na mao em vez de `on conflict`: a etapa 206 reescopa a unique de
     -- (produto_id, numero_lote) para (tenant_id, produto_id, numero_lote), e um `on conflict`
