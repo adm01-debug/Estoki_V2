@@ -52,7 +52,8 @@ export function useRanking() {
 
       // Fetch profiles
       const { linhas: profilesData } = await buscarPaginado<{ id: string; nome: string | null }>(
-        (de, ate) => supabase.from("profiles").select("id, nome").in("id", userIds).order("id").range(de, ate)
+        (de, ate) =>
+          supabase.from("profiles").select("id, nome").in("id", userIds).order("id").range(de, ate)
       );
 
       // Fetch achievement counts
