@@ -27,8 +27,10 @@ function mockSupabase(
       in: () => chain,
       order: () => chain,
       limit: () => chain,
-      not: () => Promise.resolve({ data: dados, error: null }),
-      then: (resolve: any) => resolve({ data: dados, error: null }),
+      not: () => chain,
+      maybeSingle: () => Promise.resolve({ data: dados, error: null }),
+      then: (resolve: any, rejeitar?: any) =>
+        Promise.resolve({ data: dados, error: null }).then(resolve, rejeitar),
     };
     return chain;
   };
@@ -39,11 +41,17 @@ function mockSupabase(
 
     return {
       select: () => ({
-        eq: () => ({
-          single: () => Promise.resolve({ data: { status, version }, error: null }),
-          // atualizarStatus("em_transito") busca romaneio_itens com .not("lote_id","is",null)
-          not: () => Promise.resolve({ data: [], error: null }),
-        }),
+        eq: () => {
+          const aposEq: any = {
+            single: () => Promise.resolve({ data: { status, version }, error: null }),
+            // atualizarStatus("em_transito") busca romaneio_itens com .not("lote_id","is",null)
+            not: () => Promise.resolve({ data: [], error: null }),
+            limit: () => Promise.resolve({ data: [], error: null }),
+          };
+          aposEq.then = (ok: any, bad: any) =>
+            Promise.resolve({ data: [], error: null }).then(ok, bad);
+          return aposEq;
+        },
       }),
       update: (payload: unknown) => {
         updates.push(payload);
