@@ -1,0 +1,96 @@
+-- F563: tabelas com `updated_at` e sem trigger que mantenha a coluna.
+--
+-- Medicao no replay do schema atual (information_schema.columns cruzado com pg_trigger):
+-- 56 tabelas tem `updated_at` e 16 delas ficam com a coluna congelada no valor do INSERT.
+-- `shipments` e a pior: `shipping-label` grava o envio e o rastreio atualiza
+-- `current_status`/`last_tracking_update`, mas `updated_at` nunca anda — relatorio e tela
+-- ordenam por uma data que nao muda.
+--
+-- Nada e removido e nada muda de nome: cada trigger usa a funcao que o resto do schema ja usa
+-- (`public.update_updated_at_column()`, ver `tr_lotes_updated_at` no baseline), e e criado so
+-- onde a tabela ainda nao tem trigger dedicado a updated_at (funcao padrao ou funcao propria
+-- cujo corpo cite `updated_at`, como `update_gamificacao_updated_at`). Trigger de regra de
+-- negocio nao conta: `trg_aplicar_aprovacao_movimentacao` e AFTER UPDATE e nao toca a coluna.
+-- A migration e idempotente e sobrevive a reaplicacao.
+do $trg$
+declare
+  v_tabela text;
+  v_trigger text;
+  v_tabelas text[] := array[
+    'cadastros_contatos',
+    'cadastros_parceiros',
+    'colaboradores_espelho',
+    'fornecedor_scores',
+    'inventario_config',
+    'locations',
+    'login_attempts',
+    'mestres_sync_estado',
+    'metricas_dashboard',
+    'password_reset_requests',
+    'produtos_sync_estado',
+    'purchase_orders',
+    'receivings',
+    'relatorios_agendados',
+    'shipments',
+    'suppliers'
+  ];
+begin
+  if to_regprocedure('public.update_updated_at_column()') is null then
+    raise exception 'public.update_updated_at_column() ausente: a migration depende dela';
+  end if;
+
+  foreach v_tabela in array v_tabelas loop
+    if to_regclass('public.' || v_tabela) is null then
+      raise exception 'tabela public.% nao existe', v_tabela;
+    end if;
+    if not exists (
+      select 1 from information_schema.columns
+      where table_schema = 'public' and table_name = v_tabela and column_name = 'updated_at'
+    ) then
+      raise exception 'public.% nao tem a coluna updated_at', v_tabela;
+    end if;
+
+    -- Ja mantida por trigger de linha (BEFORE ou AFTER, FOR EACH ROW) que escreve updated_at.
+    if exists (
+      select 1
+      from pg_trigger t
+      join pg_proc p on p.oid = t.tgfoid
+      where t.tgrelid = ('public.' || v_tabela)::regclass
+        and not t.tgisinternal
+        and (p.proname = 'update_updated_at_column' or p.prosrc ilike '%updated_at%')
+    ) then
+      continue;
+    end if;
+
+    v_trigger := 'tr_' || v_tabela || '_updated_at';
+    execute format('drop trigger if exists %I on public.%I', v_trigger, v_tabela);
+    execute format(
+      'create trigger %I before update on public.%I for each row execute function public.update_updated_at_column()',
+      v_trigger, v_tabela
+    );
+  end loop;
+end;
+$trg$;
+
+-- Prova: nenhuma tabela de public com updated_at fica sem trigger dedicado a ela.
+do $prova$
+declare
+  v_restantes text;
+begin
+  select string_agg(c.table_name, ', ' order by c.table_name) into v_restantes
+  from information_schema.columns c
+  where c.table_schema = 'public'
+    and c.column_name = 'updated_at'
+    and not exists (
+      select 1
+      from pg_trigger t
+      join pg_proc p on p.oid = t.tgfoid
+      where t.tgrelid = (quote_ident(c.table_schema) || '.' || quote_ident(c.table_name))::regclass
+        and not t.tgisinternal
+        and (p.proname = 'update_updated_at_column' or p.prosrc ilike '%updated_at%')
+    );
+  if v_restantes is not null then
+    raise exception 'tabelas com updated_at ainda sem trigger: %', v_restantes;
+  end if;
+end;
+$prova$;

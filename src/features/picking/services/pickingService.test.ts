@@ -134,6 +134,7 @@ describe("pickingService", () => {
     expect(res).toHaveLength(517);
     expect(range).toHaveBeenNthCalledWith(1, 0, 499);
     expect(range).toHaveBeenNthCalledWith(2, 500, 999);
+<<<<<<< ours
   });
 
   it("F284: com version informada, o UPDATE filtra pela versao lida (lock otimista)", async () => {
@@ -161,6 +162,8 @@ describe("pickingService", () => {
     await expect(
       pickingService.updateTaskStatus("t1", "bloqueada", "user-1", undefined, 7)
     ).rejects.toThrow(/recarregue a fila/);
+=======
+>>>>>>> theirs
   });
 
   it("cancelarTarefa chama a RPC cancelar_tarefa_picking com o motivo aparado", async () => {
