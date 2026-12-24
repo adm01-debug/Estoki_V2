@@ -72,7 +72,9 @@ function escolherId(
   return ids[0] ?? null;
 }
 
-const TenantContext = createContext<TenantContextValue | undefined>(undefined);
+// Exportado para testes: permite montar a arvore com um tenant fixo.
+export const TenantContext = createContext<TenantContextValue | undefined>(undefined);
+export type { TenantContextValue };
 
 export function TenantProvider({ children }: { children: ReactNode }) {
   const tenantsQuery = useUserTenants();
@@ -184,6 +186,15 @@ export function useTenant(): TenantContextValue {
  * segue sem filtro de filial, como antes. Evita que um hook de lista derrube tela ou teste que
  * ainda nao monta o provider.
  */
+/**
+ * Tenant atual para hooks de dado, SEM exigir o Provider: fora dele devolve `null` e a consulta
+ * segue sem filtro de tenant, como antes. Mesmo criterio de `useFilialAtual` — `useTenant`
+ * lanca fora do Provider e derrubaria tela ou teste que ainda nao monta o provider.
+ */
+export function useTenantAtualId(): string | null {
+  return useContext(TenantContext)?.tenantAtual ?? null;
+}
+
 export function useFilialAtual(): string | null {
   return useContext(TenantContext)?.filialAtual ?? null;
 }

@@ -6,6 +6,8 @@ import { useAuditLog } from "./useAuditLog";
 import { productService } from "@/services/productService";
 import type { ProdutoUpdate } from "@/types/product";
 import type { Json } from "@/integrations/supabase/types";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 export interface UseProdutosOptions {
   enableRealtime?: boolean;
@@ -17,6 +19,10 @@ export interface UseProdutosOptions {
 }
 
 export const useProdutos = (options?: UseProdutosOptions) => {
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
+  const tenantId = useTenantAtualId();
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const page = options?.page ?? 1;
   const pageSize = options?.pageSize ?? 100;
   const search = options?.search ?? "";
@@ -27,6 +33,7 @@ export const useProdutos = (options?: UseProdutosOptions) => {
   const subscriptionRef = useRef<any>(null);
 
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     if (!options?.enableRealtime) return;
 
     if (subscriptionRef.current) {
@@ -36,9 +43,13 @@ export const useProdutos = (options?: UseProdutosOptions) => {
 
     subscriptionRef.current = supabase
       .channel(`products-changes-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "produtos" }, () => {
-        queryClient.invalidateQueries({ queryKey: ["produtos"] });
-      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "produtos", ...filtroTenant },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["produtos"] });
+        }
+      )
       .subscribe();
 
     return () => {
@@ -47,7 +58,7 @@ export const useProdutos = (options?: UseProdutosOptions) => {
         subscriptionRef.current = null;
       }
     };
-  }, [options?.enableRealtime, queryClient]);
+  }, [options?.enableRealtime, queryClient, filtroTenant]);
 
   const {
     data: result,

@@ -1,8 +1,14 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect } from "react";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 export const useGamificacao = () => {
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
+  const tenantId = useTenantAtualId();
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const queryClient = useQueryClient();
 
   const {
@@ -40,18 +46,19 @@ export const useGamificacao = () => {
   });
 
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     const channel = supabase
       .channel(`gamificacao-realtime-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "gamificacao_usuarios" },
+        { event: "*", schema: "public", table: "gamificacao_usuarios", ...filtroTenant },
         () => {
           queryClient.invalidateQueries({ queryKey: ["gamificacao-perfil"] });
         }
       )
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "conquistas_definicoes" },
+        { event: "*", schema: "public", table: "conquistas_definicoes", ...filtroTenant },
         () => {
           queryClient.invalidateQueries({ queryKey: ["gamificacao-conquistas"] });
         }
@@ -61,7 +68,7 @@ export const useGamificacao = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [queryClient]);
+  }, [queryClient, filtroTenant]);
 
   return {
     perfil,

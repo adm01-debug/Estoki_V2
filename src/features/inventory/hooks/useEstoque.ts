@@ -7,6 +7,8 @@ import { logger } from "@/utils/logger";
 import { mensagemDeErro } from "@/lib/erroPermissao";
 import type { PosicaoEstoque, StatusPosicao, TipoPosicao, SaldoPosicao } from "@/types/inventory";
 import type { Database } from "@/integrations/supabase/types";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 export type { PosicaoEstoque, StatusPosicao, TipoPosicao, SaldoPosicao };
 
@@ -14,11 +16,16 @@ type PosicaoInsert = Database["public"]["Tables"]["posicoes_estoque"]["Insert"];
 type PosicaoUpdate = Database["public"]["Tables"]["posicoes_estoque"]["Update"];
 
 export const useEstoque = (options?: { enableRealtime?: boolean; prefetch?: boolean }) => {
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
+  const tenantId = useTenantAtualId();
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const subscriptionRef = useRef<any>(null);
 
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     if (!options?.enableRealtime) return;
 
     if (subscriptionRef.current) {
@@ -28,13 +35,21 @@ export const useEstoque = (options?: { enableRealtime?: boolean; prefetch?: bool
 
     const channel = supabase
       .channel(`inventory-changes-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "posicoes_estoque" }, () => {
-        queryClient.invalidateQueries({ queryKey: ["estoque-posicoes"] });
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "estoque_posicao" }, () => {
-        // This table handles occupancy (saldos)
-        queryClient.invalidateQueries({ queryKey: ["estoque-posicoes"] });
-      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "posicoes_estoque", ...filtroTenant },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["estoque-posicoes"] });
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "estoque_posicao", ...filtroTenant },
+        () => {
+          // This table handles occupancy (saldos)
+          queryClient.invalidateQueries({ queryKey: ["estoque-posicoes"] });
+        }
+      )
       .subscribe();
     subscriptionRef.current = channel;
 
@@ -44,7 +59,7 @@ export const useEstoque = (options?: { enableRealtime?: boolean; prefetch?: bool
         subscriptionRef.current = null;
       }
     };
-  }, [options?.enableRealtime, queryClient]);
+  }, [options?.enableRealtime, queryClient, filtroTenant]);
 
   const {
     data: posicoes,
