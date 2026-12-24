@@ -46,13 +46,16 @@ begin
     ) then
       raise exception 'public.% nao tem a coluna updated_at', v_tabela;
     end if;
-    -- Tabela ja mantida por trigger BEFORE UPDATE (proprio ou padrao): nao duplicar o trabalho
-    -- de escrita a cada UPDATE.
+    -- Tabela ja mantida por trigger dedicado a updated_at (padrao ou funcao propria): nao
+    -- duplicar o trabalho de escrita a cada UPDATE. Trigger de regra de negocio nao conta:
+    -- `aplicar_aprovacao_movimentacao` e BEFORE UPDATE e nao toca updated_at.
     if exists (
       select 1 from pg_trigger t
+      join pg_proc p on p.oid = t.tgfoid
       where t.tgrelid = ('public.' || v_tabela)::regclass
         and not t.tgisinternal
-        and pg_get_triggerdef(t.oid) like 'CREATE TRIGGER % BEFORE UPDATE %' 
+        and pg_get_triggerdef(t.oid) like 'CREATE TRIGGER % BEFORE UPDATE %'
+        and (p.proname = 'update_updated_at_column' or p.prosrc ilike '%updated_at%')
     ) then
       continue;
     end if;
@@ -91,11 +94,7 @@ begin
         and not t.tgisinternal
         and pg_get_triggerdef(t.oid) like 'CREATE TRIGGER % BEFORE UPDATE %'
         and (p.proname = 'update_updated_at_column'
-             or p.prosrc ilike '%updated_at%'
-             -- aprovacoes_movimentacao: trigger BEFORE UPDATE de negocio (F709) que tambem
-             -- atualiza a linha inteira, inclusive updated_at.
-             or (t.tgrelid = 'public.aprovacoes_movimentacao'::regclass
-                 and p.proname = 'aplicar_aprovacao_movimentacao'))
+             or p.prosrc ilike '%updated_at%')
     );
   if v_restantes is not null then
     raise exception 'tabelas com updated_at ainda sem trigger: %', v_restantes;
