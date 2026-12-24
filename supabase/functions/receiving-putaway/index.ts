@@ -10,6 +10,7 @@ import {
   erroInterno,
   metodoNaoPermitido,
 } from "../_shared/envelope.ts";
+import { withLogging } from "../_shared/logger.ts";
 import { ReceivingPutawaySchema } from "../_shared/schemas.ts";
 
 /**
@@ -24,7 +25,8 @@ import { ReceivingPutawaySchema } from "../_shared/schemas.ts";
  */
 type Cliente = any;
 
-Deno.serve(async (req) => {
+Deno.serve(
+  withLogging("receiving-putaway", async (req, log) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
@@ -225,6 +227,7 @@ Deno.serve(async (req) => {
     });
     if (erroAuditoria) console.error("audit_log (receiving_putaway):", erroAuditoria.message);
 
+    log.info("receiving.putaway.done", { recebimento_id: receiving_id, armazenados: armazenados.length, falhas: falhas.length });
     return new Response(
       JSON.stringify({
         success: true,
@@ -239,4 +242,5 @@ Deno.serve(async (req) => {
   } catch (error) {
     return erroInterno(req, error, "receiving-putaway");
   }
-});
+}),
+);
