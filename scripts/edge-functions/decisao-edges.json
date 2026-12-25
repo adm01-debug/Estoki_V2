@@ -1,5 +1,5 @@
 {
-  "_medido_em": "2026-12-25T00:03:00Z",
+  "_medido_em": "2026-12-22T10:20:56Z",
   "_fonte": "inventario/estado/banco.json (publicadas) + supabase/functions/**/index.ts + inventario/estado/edges.json",
   "_gerado_por": "node scripts/edge-functions/medir-decisoes.mjs --escrever",
   "_criterios": {
@@ -965,8 +965,8 @@
     },
     {
       "slug": "integration-credenciais",
-      "decisao": "removido",
-      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app | nao estava publicada na remedicao de 2026-12-25",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
       "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
@@ -1473,8 +1473,8 @@
     },
     {
       "slug": "push-subscribe",
-      "decisao": "removido",
-      "motivo": "canal de push Web real (F181): publicada e chamada por src/hooks/usePushNotifications.ts via src/lib/pushSubscription.ts | nao estava publicada na remedicao de 2026-12-25",
+      "decisao": "publicada",
+      "motivo": "canal de push Web real (F181): publicada e chamada por src/hooks/usePushNotifications.ts via src/lib/pushSubscription.ts",
       "verify_jwt": true,
       "versao": null,
       "atualizada_em": null
@@ -2065,9 +2065,9 @@
     },
     {
       "slug": "wave-merge",
-      "decisao": "nao-publicada",
-      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
-      "verify_jwt": null,
+      "decisao": "publicada",
+      "motivo": "junta duas ondas abertas preservando o historico (F181): publicada e chamada por src/pages/Ondas.tsx",
+      "verify_jwt": true,
       "versao": null,
       "atualizada_em": null
     },
@@ -2097,9 +2097,9 @@
     },
     {
       "slug": "wave-split",
-      "decisao": "nao-publicada",
-      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
-      "verify_jwt": null,
+      "decisao": "publicada",
+      "motivo": "divide uma onda de separacao em duas preservando tarefas ja iniciadas (F181): publicada e chamada por src/pages/Ondas.tsx",
+      "verify_jwt": true,
       "versao": null,
       "atualizada_em": null
     },
