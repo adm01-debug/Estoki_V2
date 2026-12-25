@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import { logger } from "@/utils/logger";
 import { useNotificacaoPushAtiva } from "@/hooks/useNotificacaoPushAtiva";
+import { ativarPushNoNavegador, desativarPushNoNavegador } from "@/lib/pushSubscription";
 
 interface PushNotificationOptions {
   title: string;
@@ -39,6 +40,9 @@ export function usePushNotifications() {
       setPermission(result);
 
       if (result === "granted") {
+        // Sem isto a inscricao Web Push morria no browser e nenhum push remoto
+        // (alerta de estoque, aviso de operacao) chegava ao operador.
+        void ativarPushNoNavegador();
         toast.success("Notificações ativadas com sucesso");
         // Show a test notification
         showNotification({
@@ -97,6 +101,11 @@ export function usePushNotifications() {
     },
     [isSupported, permission, pushAtiva]
   );
+
+  // Desligar o switch de /configuracoes precisa parar o envio remoto, nao so o local.
+  useEffect(() => {
+    if (!pushAtiva) void desativarPushNoNavegador();
+  }, [pushAtiva]);
 
   const showSecurityAlert = useCallback(
     (type: "new_device" | "failed_login" | "password_change" | "mfa_change", details?: string) => {
