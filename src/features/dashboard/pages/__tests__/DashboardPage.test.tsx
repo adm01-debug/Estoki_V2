@@ -39,6 +39,7 @@ vi.mock("@/features/inventory/hooks/useEstoque", () => ({
     loading: false,
     getEstatisticas: () => ({
       posicoesOcupadas: 1234,
+      posicoesLivres: 766,
       taxaOcupacaoPortaPalete: 61.4,
       taxaOcupacaoBox: 38.6,
     }),
@@ -53,7 +54,13 @@ vi.mock("@/features/analytics/hooks/useRealtimeKPIs", () => ({
 vi.mock("../components/IndexHero", () => ({
   IndexHero: ({ userName }: { userName: string }) => <div data-testid="hero">{userName}</div>,
 }));
+vi.mock("@/features/dashboard/components/IndexHero", () => ({
+  IndexHero: ({ userName }: { userName: string }) => <div data-testid="hero">{userName}</div>,
+}));
 vi.mock("../components/SystemHealthMonitor", () => ({
+  SystemHealthMonitor: () => <div data-testid="health" />,
+}));
+vi.mock("@/features/dashboard/components/SystemHealthMonitor", () => ({
   SystemHealthMonitor: () => <div data-testid="health" />,
 }));
 vi.mock("../components/IndexKPIs", () => ({
@@ -67,16 +74,39 @@ vi.mock("../components/IndexKPIs", () => ({
     </div>
   ),
 }));
+vi.mock("@/features/dashboard/components/IndexKPIs", () => ({
+  IndexKPIs: ({ items }: { items: { label: string; value: unknown }[] }) => (
+    <div data-testid="kpis">
+      {items.map((i, n) => (
+        <span key={n} data-testid={`kpi-${i.label}`}>
+          {String(i.value)}
+        </span>
+      ))}
+    </div>
+  ),
+}));
 vi.mock("../components/IndexOcupacaoCard", () => ({
+  IndexOcupacaoCard: () => <div data-testid="ocupacao" />,
+}));
+vi.mock("@/features/dashboard/components/IndexOcupacaoCard", () => ({
   IndexOcupacaoCard: () => <div data-testid="ocupacao" />,
 }));
 vi.mock("../components/IndexQuickStats", () => ({
   IndexQuickStats: () => <div data-testid="quickstats" />,
 }));
+vi.mock("@/features/dashboard/components/IndexQuickStats", () => ({
+  IndexQuickStats: () => <div data-testid="quickstats" />,
+}));
 vi.mock("../components/IndexOperations", () => ({
   IndexOperations: () => <div data-testid="operations" />,
 }));
+vi.mock("@/features/dashboard/components/IndexOperations", () => ({
+  IndexOperations: () => <div data-testid="operations" />,
+}));
 vi.mock("../components/IndexAtividade", () => ({
+  IndexAtividade: () => <div data-testid="atividade" />,
+}));
+vi.mock("@/features/dashboard/components/IndexAtividade", () => ({
   IndexAtividade: () => <div data-testid="atividade" />,
 }));
 vi.mock("@/components/layout/PageTransition", () => ({
