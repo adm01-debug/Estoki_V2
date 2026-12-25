@@ -37,3 +37,8 @@ jobs:
         run: node scripts/automation.mjs doctor --static
       - name: Executa suites registradas de automação
         run: node scripts/automation.mjs test
+      # F068: o PostgREST corta em 1000 linhas sem avisar; uma query de lista nova sem
+      # .limit()/.range() devolve recorte silencioso e a tela mostra numero errado.
+      # O teto em scripts/ci/f068-queries-sem-limite.json so pode cair.
+      - name: Queries de lista respeitam limite (F068)
+        run: node scripts/ci/f068-queries-sem-limite.mjs
