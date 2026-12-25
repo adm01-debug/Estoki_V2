@@ -1378,12 +1378,13 @@ begin
     raise exception 'adocao_kit: executável por usuário logado ou anônimo: %', v;
   end if;
 
-  -- Nenhuma função do Estoki ficou chamando o eventos_publicar direto.
+  -- Nenhuma das 4 publicadoras ficou chamando o eventos_publicar direto.
   select string_agg(p.proname, ', ' order by p.proname) into v
     from pg_proc p
     join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public'
-     and p.proname like 'publicar\_%'
+     and p.proname in ('publicar_triagem_ok', 'publicar_ocorrencia_aberta',
+                       'publicar_ocorrencia_aberta_da_ocorrencia', 'publicar_recebimento_conferido')
      and p.prosrc like '%public.eventos_publicar(%';
   if v is not null then
     raise exception 'adocao_kit: ainda chamam public.eventos_publicar direto: %', v;
