@@ -1,7 +1,7 @@
 {
   "aviso": "Gerado pelo vendor-sync do adm01-debug/promo-tarefas. Não edite a cópia nem este arquivo.",
-  "versao": "0.19.33",
-  "commit": "bc7e7d01c8f9b527474a45d8274001e01ac6baf6",
+  "versao": "0.20.7",
+  "commit": "03d86e82d7c8d3d8f74e0b88dc22d08c39fa6689",
   "pastas": {
     "src": {
       "destino": "src/vendor/promo-tarefas",
@@ -211,7 +211,7 @@
     },
     "edge/_shared/promo-tarefas": {
       "destino": "supabase/functions/_shared/promo-tarefas",
-      "hash": "0c9b4b71f2a3fe5b2e434dafacb98fa5d1065f58a111c7a6e4116964f23e4af1",
+      "hash": "f8a5e850eb946eca63b59ac7a7b24d844411419b29552fb450a18186fe746d4c",
       "arquivos": {
         "api.ts": "60edcf34dee299e17a14acacc8612a6bc2e4f68586ec76f93e45b78513376576",
         "assinatura.compativel.test.ts": "c8c9b11787eb89cd1a0a6feb87b350ccb90a23fc435779f4de732d221048c3b2",
@@ -221,9 +221,9 @@
         "chaveNegocio.test.ts": "d7fb4c481a0b736f21a9baf229d94d96e4f816b64b2b2857c172bceec20ff3d8",
         "chaveNegocio.ts": "696d0a9ef4aaedf6bf8a5da00de4c1654d15e71fe15935dec85887b70a08b265",
         "contrato.receptor.test.ts": "7d93391eb3fc518a9779ea91e0e274bec13b3dc0a80268521e1c02a6b2b3e45b",
-        "contrato.test.ts": "67b56c8d32aa7653d92f0b6e80259eaf9d014f3df8090bef2a049d8d0f2b4a4d",
+        "contrato.test.ts": "7ea4a6d87a324a042c31b02fc53fd3ecd206385b7c85871e9421bbfee0775781",
         "contrato.ts": "f52d0dfd9690a2d84f14df96e36586a0cd40723f55901d7d1c46abb66b54609f",
-        "contratos.gerado.ts": "6f82a1bcd6da97d70885d816391e12d956186244e709a30f763a19faaeacea39",
+        "contratos.gerado.ts": "4d730308a651713ba2ff0c8b4e4c006f34702fdebe25fe6173966518b555a885",
         "despachante-cron.test.ts": "8378ee55af43f21ff3bb9ac916294ec80285aee2c443fc2c6bb77340403d60f8",
         "despachante-segredo-destino.test.ts": "3c46b068ba3ad076a6796f868671815fbcfe6510078d255f95bfdc0bb0494f3a",
         "envelope.test.ts": "b53629c48dbcc72606cf2a4726680ac5a221a9295394dfc99d5efa59ae76e6f1",
@@ -267,12 +267,12 @@
     },
     "sql": {
       "destino": "supabase/promo-tarefas",
-      "hash": "8260bebef88ef4f598b9a02ddb2ba06bb4eae2659b7babda56d4e997c1b836ab",
+      "hash": "49a84efc789ebad2772927ab666d4544b6d8d761107bfc647079d3b042f0a9bb",
       "arquivos": {
         "modelo_chaves_mestras.sql": "570d3b0b5b7eb859dd02c9f1ffbba5b45fc5461227b6da109231db16f451e988",
         "promo_acessos_modelo.sql": "889e91463074b08d80ae76ecd72644e047400e56b2521b81f44930daf6efd2d8",
-        "promo_eventos_modelo.sql": "b8f19a24cb77be95898c3c676f932ad2386f007443712d516f615a4eeac4d4cb",
-        "promo_tarefas_modelo.sql": "5118bc5a52710d5496db4bad104a3789aa55af7d32895e1ac06a4cf829c8b8e1"
+        "promo_eventos_modelo.sql": "3dedb7e5065baf7b0dccd769eb5d8053d24aee8ecb193c6295f8169acb7a285f",
+        "promo_tarefas_modelo.sql": "b22cfac2a4de67595e7f7250555f5fa42604b63bb7af36d95f80cbea523a5e7a"
       }
     }
   }

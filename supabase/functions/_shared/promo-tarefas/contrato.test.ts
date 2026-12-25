@@ -15,9 +15,9 @@ function erro(r: { erros: string[] }): string {
   return r.erros.join(' | ');
 }
 
-Deno.test('o registro tem os 63 contratos da espinha e dos acrescimos', () => {
+Deno.test('o registro tem os 64 contratos da espinha e dos acrescimos', () => {
   const tipos = tiposRegistrados();
-  assertEquals(tipos.length, 63);   // 35 v1 + concluida v2, cancelada v2, reaberta v1, atrasada v1, compra.emitida v2, singu.carteira.transferida v1, tarefa.aviso v1, tarefa.solicitada v1, ligacao.registrada v1, conversa.aberta v1
+  assertEquals(tipos.length, 64);   // kit.rota.teste v1 (teste de rota, 0.20.0) + 35 v1 + concluida v2, cancelada v2, reaberta v1, atrasada v1, compra.emitida v2, singu.carteira.transferida v1, tarefa.aviso v1, tarefa.solicitada v1, ligacao.registrada v1, conversa.aberta v1
   for (
     const t of [
       'orcamento.criado', 'pedido.criado', 'os.aberta', 'os.fechada', 'compra.emitida',
@@ -632,7 +632,7 @@ const TAREFA_CONCLUIDA = {
 };
 
 Deno.test('tarefa.concluida v2 e tarefa.cancelada v2: o payload da ponte passa', () => {
-  assertEquals(registroDo('tarefa.concluida', 2)?.destinos, ['Task_Gifts_V2', 'Zapp_Web_V2']);
+  assertEquals(registroDo('tarefa.concluida', 2)?.destinos, ['Task_Gifts_V2', 'Zapp_Web_V2', 'Promo_360']);
   const c = validarContrato('tarefa.concluida', 2, TAREFA_CONCLUIDA);
   assertEquals(c.ok, true, erro(c));
   const x = validarContrato('tarefa.cancelada', 2, {

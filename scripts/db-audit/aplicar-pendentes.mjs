@@ -469,6 +469,27 @@ const FILIAL_ISOLADA =
   "and p.tablename = t.tabela and p.policyname = 'filial_isolation' " +
   "and p.permissive = 'RESTRICTIVE'))";
 
+// Kit de eventos promo-tarefas 0.20.7 adotado (20261230100000): o tratador do Estoki atras do
+// roteador do kit, `eventos_publicar` devolvendo text, uma so `eventos_receber` (7 argumentos), o
+// teste de rota e as 4 publicadoras passando por `estoki_evento_publicar`. Serve de prova da
+// propria migration e de trava das copias antigas do kit (01930/01931) -- ver as tres entradas.
+const KIT_EVENTOS_0207_NO_BANCO =
+  "to_regprocedure('public.eventos_tratador_do_sistema(uuid)') is not null and " +
+  "to_regprocedure('public.evento_inbox_processar(uuid,text)') is not null and " +
+  "to_regprocedure('public.eventos_rota_testar(text,text)') is not null and " +
+  "to_regprocedure('public.eventos_receber(uuid,text,text,timestamptz,jsonb,jsonb,text)') is not null and " +
+  "to_regprocedure('public.eventos_receber(uuid,text,text,timestamptz,jsonb,jsonb)') is null and " +
+  "coalesce(pg_get_function_result(to_regprocedure(" +
+  "'public.eventos_publicar(text,text,jsonb,jsonb,text,integer)')), '') = 'text' and " +
+  "to_regprocedure('public.estoki_evento_publicar(text,text,jsonb,jsonb,text,integer)') is not null and " +
+  "to_regclass('public.contratos_produzidos') is not null and " +
+  "not exists (select 1 from pg_trigger where tgname = 'trg_evento_inbox_reprocessar' " +
+  "and not tgisinternal) and " +
+  "not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+  "where n.nspname = 'public' and p.proname in ('publicar_triagem_ok','publicar_ocorrencia_aberta'," +
+  "'publicar_ocorrencia_aberta_da_ocorrencia','publicar_recebimento_conferido') " +
+  "and p.prosrc like '%public.eventos_publicar(%')";
+
 // Toda migration com timestamp >= este corte precisa de entrada em PENDENCIAS, senao o job falha.
 // 20261127 escondia a 20261126194000 (refresh das matviews do dashboard), criada fora de ordem.
 const CORTE_COBERTURA = "20261126";
@@ -2618,6 +2639,61 @@ const PENDENCIAS = [
       ["public.tenant_members", "to_regclass('public.tenant_members') is not null"],
       ["public.user_roles", "to_regclass('public.user_roles') is not null"],
       ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
+    ],
+  },
+  {
+    // Adocao do kit de eventos 0.20.7 em cima do barramento que esta no banco (0.15.4 +
+    // tratador proprio). Precisa das 4 publicadoras e do transformador de `compra.emitida`: a
+    // migration troca uma chamada em cada publicadora e aborta se alguma faltar.
+    // As provas das migrations antigas do barramento continuam verdadeiras depois dela (as 7
+    // funcoes `eventos_*`, o gatilho `trg_evento_inbox_processar`, `eventos_publicar` de 6
+    // argumentos de entrada), entao nenhuma delas volta a ficar pendente.
+    arquivo: "20261230100000_INTEG_promo_eventos_0207.sql",
+    nome: "promo_eventos_0207",
+    aplicado: KIT_EVENTOS_0207_NO_BANCO,
+    dependencias: [
+      ["public.evento_inbox", "to_regclass('public.evento_inbox') is not null"],
+      ["public.evento_destinos", "to_regclass('public.evento_destinos') is not null"],
+      ["public.evento_inbox_erros", "to_regclass('public.evento_inbox_erros') is not null"],
+      [
+        "public.lote_previsto_de_compra_emitida(jsonb,jsonb)",
+        "to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)') is not null",
+      ],
+      ["public.publicar_triagem_ok(uuid)", "to_regprocedure('public.publicar_triagem_ok(uuid)') is not null"],
+      ["public.publicar_ocorrencia_aberta(uuid)", "to_regprocedure('public.publicar_ocorrencia_aberta(uuid)') is not null"],
+      [
+        "public.publicar_ocorrencia_aberta_da_ocorrencia",
+        "to_regprocedure('public.publicar_ocorrencia_aberta_da_ocorrencia(uuid)') is not null",
+      ],
+      [
+        "public.publicar_recebimento_conferido(uuid)",
+        "to_regprocedure('public.publicar_recebimento_conferido(uuid)') is not null",
+      ],
+    ],
+  },
+  {
+    // Copias antigas do modelo de eventos do kit (0.19.30 e 0.19.31), mergeadas e nunca
+    // aplicadas em producao. Sao copia pura, sem o tratador do Estoki: rodadas por cima da
+    // 0.20.7 devolveriam `evento_inbox_processar` sem o desvio para o tratador do sistema
+    // (`compra.emitida` deixaria de virar lote), trocariam as permissoes que a 0.20.7 define
+    // e deixariam duas `eventos_receber`. A 0.20.7 entrega tudo o que elas
+    // entregavam, entao a prova das duas e a propria 0.20.7 no banco; e a unica dependencia e
+    // essa mesma prova: enquanto a 0.20.7 nao entrou elas sao recusadas (dependencia ausente),
+    // depois dela constam como aplicadas. Em nenhum dos dois estados o SQL delas roda por aqui.
+    // Os arquivos ficam no repo: o replay do CI os aplica em ordem, antes da 0.20.7.
+    arquivo: "20261227090000_INTEG_promo_eventos_01930.sql",
+    nome: "promo_eventos_01930_coberta_pela_0207",
+    aplicado: KIT_EVENTOS_0207_NO_BANCO,
+    dependencias: [
+      ["kit de eventos 0.20.7 no banco (20261230100000 entra antes da 01930)", KIT_EVENTOS_0207_NO_BANCO],
+    ],
+  },
+  {
+    arquivo: "20261227095000_INTEG_promo_eventos_01931.sql",
+    nome: "promo_eventos_01931_coberta_pela_0207",
+    aplicado: KIT_EVENTOS_0207_NO_BANCO,
+    dependencias: [
+      ["kit de eventos 0.20.7 no banco (20261230100000 entra antes da 01931)", KIT_EVENTOS_0207_NO_BANCO],
     ],
   },
 ];
