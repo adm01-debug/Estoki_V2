@@ -744,7 +744,11 @@ export default function OndasPage() {
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>
+<<<<<<< HEAD
                 {t("ondas.dividir.titulo", { codigo: splitDialog?.codigo })}
+=======
+                {t("ondas.dividir.titulo")} {splitDialog?.codigo}
+>>>>>>> 1eda0207d (fix(i18n): traduz o dialogo de dividir onda e completa as traducoes de credenciais (#1380))
               </DialogTitle>
               <DialogDescription>{t("ondas.dividir.descricao")}</DialogDescription>
             </DialogHeader>
@@ -760,14 +764,22 @@ export default function OndasPage() {
                 />
               </div>
               <div className="space-y-1.5">
+<<<<<<< HEAD
                 <Label htmlFor="onda-nova-descricao">{t("ondas.dividir.descricaoCampo")}</Label>
+=======
+                <Label htmlFor="onda-nova-descricao">{t("ondas.dividir.descricaoOpcional")}</Label>
+>>>>>>> 1eda0207d (fix(i18n): traduz o dialogo de dividir onda e completa as traducoes de credenciais (#1380))
                 <Textarea
                   id="onda-nova-descricao"
                   value={novaDescricao}
                   onChange={(e) => setNovaDescricao(e.target.value)}
                   maxLength={500}
                   rows={2}
+<<<<<<< HEAD
                   placeholder={t("ondas.dividir.descricaoPlaceholder")}
+=======
+                  placeholder={t("ondas.dividir.placeholderDescricao")}
+>>>>>>> 1eda0207d (fix(i18n): traduz o dialogo de dividir onda e completa as traducoes de credenciais (#1380))
                 />
               </div>
               <div className="flex justify-end gap-2">
@@ -776,7 +788,11 @@ export default function OndasPage() {
                 </Button>
                 <Button type="submit" disabled={!!dividindoId}>
                   {dividindoId ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}
+<<<<<<< HEAD
                   {t("ondas.dividir.confirmar")}
+=======
+                  {t("ondas.dividir.acao")}
+>>>>>>> 1eda0207d (fix(i18n): traduz o dialogo de dividir onda e completa as traducoes de credenciais (#1380))
                 </Button>
               </div>
             </form>
