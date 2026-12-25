@@ -1,10 +1,18 @@
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { filtroOr, limitar, sanitizarTermo } from "../_shared/busca.ts";
-import { erroInterno } from "../_shared/envelope.ts";
+import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
 
 const COLUNAS = ["sku", "nome", "barcode", "descricao"];
+
+const BuscaSchema = z.object({
+  termo: z.union([z.string(), z.number()]).optional(),
+  q: z.union([z.string(), z.number()]).optional(),
+  limite: z.union([z.number(), z.string()]).optional(),
+  incluir_inativos: z.boolean().optional(),
+});
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -14,16 +22,18 @@ Deno.serve(async (req) => {
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
   try {
-    const raw = await req.json().catch(() => ({}));
-    const termo = sanitizarTermo((raw as { termo?: string; q?: string }).termo ?? (raw as { q?: string }).q);
+    const corpo = await corpoValidado(req, BuscaSchema);
+    if (!corpo.ok) return corpo.resposta;
+    const raw = corpo.data;
+    const termo = sanitizarTermo(raw.termo ?? raw.q);
     if (!termo) {
       return new Response(JSON.stringify({ success: false, error: "informe 'termo' com ao menos 2 caracteres" }), {
         status: 400,
         headers,
       });
     }
-    const limite = limitar((raw as { limite?: unknown }).limite);
-    const incluirInativos = (raw as { incluir_inativos?: boolean }).incluir_inativos === true;
+    const limite = limitar(raw.limite);
+    const incluirInativos = raw.incluir_inativos === true;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
