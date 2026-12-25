@@ -532,6 +532,22 @@
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-72c9a41e0b5d3f11",
+      "kind": "legacy",
+      "files": ["scripts/check-promo-tarefas.mjs"],
+      "manual": ["node", "scripts/check-promo-tarefas.mjs"],
+      "triggers": ["manual"],
+      "reason": "Trava da copia vendorizada do promo-tarefas; referencias literais: .promo-tarefas.lock e supabase/functions/_shared/promo-tarefas. Roda sob demanda depois de cada vendor-sync; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-72c9a41e0b5d3f12",
+      "kind": "legacy",
+      "files": ["scripts/check-migrations.mjs"],
+      "manual": ["node", "scripts/check-migrations.mjs"],
+      "triggers": ["manual"],
+      "reason": "Conferencia de imutabilidade das migrations contra o ledger do projeto; roda com --ledger supabase/migrations/ledger.json depois do replay. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-158bfb803799545f",
       "kind": "legacy",
       "files": ["scripts/check-agents-integrity.mjs"],

@@ -136,6 +136,35 @@ const ISOLAMENTO_EXCECOES = {
   // então o parser textual não a enxerga — mesmo caso de integration_configuracoes.
   push_subscriptions:
     "isolada na própria migration (20261223090000, policy tenant_isolation RESTRICTIVE em bloco DO)",
+  // Kit de tarefas 0.19.33 (20261228100000). As telas leem por `tarefas-api` e
+  // `tarefas-inbox`, nunca pelo PostgREST; `acesso_*` é a base de papéis/delegação,
+  // administrada por `promo_acessos_modelo.sql`, e o resto do `tarefa_*` é estado
+  // técnico (fila, posição do rodízio, espelho do Singu, fila de papel vago).
+  acesso_usuario: "kit de tarefas — acesso por API (20261228090000/20261228100000)",
+  acesso_papeis: "kit de tarefas — acesso por API (20261228090000)",
+  acesso_delegacao: "kit de tarefas — acesso por API (20261228090000)",
+  acesso_auditoria: "kit de tarefas — acesso por API (20261228090000)",
+  tarefa_feriados: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_quadros: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_colunas: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_motivos_cancelamento: "kit de tarefas — acesso por API (20261228100000)",
+  regras_tarefa: "kit de tarefas — acesso por API (20261228100000)",
+  tarefas_kit: "kit de tarefas — acesso por tarefas-api, não por tenant_id (20261228100000)",
+  tarefa_checklist: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_comentarios: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_anexos: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_eventos: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_times_dp: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_config: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_modelos_aviso: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_robos: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_robo_versoes: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_robo_execucoes: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_robo_passos: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_inbox: "fila técnica do kit — só service_role (20261228100000)",
+  tarefa_rodizio_posicao: "estado técnico do kit — só service_role (20261228100000)",
+  tarefa_carteira: "espelho do Singu — só service_role (20261228100000)",
+  tarefa_papeis_vagos: "estado técnico do kit — só service_role (20261228100000)",
 };
 
 /**
@@ -147,6 +176,13 @@ const ISOLAMENTO_EXCECOES = {
 const SEM_POLICY_EXCECOES = {
   evento_inbox_erros: "só service_role (20261221100000)",
   contratos_produzidos: "só service_role (20261227090000)",
+  // Kit de tarefas (20261228100000): fila de evento, posição do rodízio, espelho de
+  // carteira do Singu e fila de papel vago — todas com `revoke all` de anon/authenticated
+  // e grant só service_role, conferido em pg por information_schema.role_table_grants.
+  tarefa_inbox: "só service_role (20261228100000)",
+  tarefa_rodizio_posicao: "só service_role (20261228100000)",
+  tarefa_carteira: "só service_role (20261228100000)",
+  tarefa_papeis_vagos: "só service_role (20261228100000)",
 };
 
 if (!existsSync(MIGRATIONS_DIR)) {
