@@ -88,7 +88,8 @@ async function fetchLotes() {
   const { data, error } = await supabase
     .from("lotes")
     .select("*, produtos(nome, sku)")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(500);
   if (error) throw error;
   return data || [];
 }

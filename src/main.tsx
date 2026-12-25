@@ -6,12 +6,14 @@ import { prefetchCriticalRoutes } from "./lib/prefetch";
 import { initWebVitals } from "./lib/web-vitals";
 import { setupGlobalErrorHandler } from "./config/error-handler";
 import { initAnalytics } from "./lib/analytics";
-import { initSentry } from "./lib/sentry";
+import { initSentry, publicarSentryNoGlobal } from "./lib/sentry";
 import { logError } from "./lib/monitoring";
 import { iniciarEscalaFonte } from "./lib/fontScale";
 // 0) Setup global monitoring
 setupGlobalErrorHandler();
 initSentry();
+// F695: sem o global, o logger de producao nao tinha para onde mandar o erro.
+publicarSentryNoGlobal();
 
 // Boot (lib/init.ts): valida o ambiente e liga a telemetria de performance.
 // `validateConfig()` existia desde o inicio, mas so era chamada por `initializeApp()` de

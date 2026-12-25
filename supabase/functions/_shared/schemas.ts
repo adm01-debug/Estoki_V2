@@ -380,6 +380,29 @@ export const AnalyticsEventSchema = z.object({
   session_id: z.string().max(200).optional(),
 });
 
+/**
+ * F218: lote enviado por `src/config/analytics.ts` (flush de 5 s). A edge
+ * `analytics` aceita evento unico e lote; sem este schema o lote era recusado
+ * na validacao e os eventos nunca chegavam ao banco.
+ */
+export const AnalyticsEventoFrontSchema = z.object({
+  category: z.string().min(1).max(100),
+  action: z.string().min(1).max(100),
+  label: z.string().max(500).optional(),
+  value: z.number().finite().optional(),
+  metadata: z.record(z.unknown()).optional(),
+  timestamp: z.string().min(1).max(64),
+  userId: z.string().uuid().optional(),
+  sessionId: z.string().max(200).optional(),
+});
+
+export const AnalyticsLoteSchema = z.object({
+  events: z.array(AnalyticsEventoFrontSchema).min(1).max(100),
+});
+
+export type AnalyticsEventoFront = z.infer<typeof AnalyticsEventoFrontSchema>;
+export type AnalyticsLote = z.infer<typeof AnalyticsLoteSchema>;
+
 export const CacheSchema = z.object({
   action: z.enum(["get", "set", "delete"]),
   key: z.string().min(1).max(500),
@@ -1510,6 +1533,21 @@ export const QueueRetrySchema = z.object({
   job_id: z.string().uuid("Job invalido").optional(),
   max_retries: z.number().int().min(1).max(10).optional(),
   backoff_minutes: z.number().int().min(1).max(1440).optional(),
+});
+
+// ── Notificacao (push/SMS/WhatsApp) — F181 ──────────────
+// Mesmo contrato do antigo `NotificationPushSchema` local de `notification-push`, agora
+// compartilhado por `send-push`, `push-notification`, `send-sms`, `send-whatsapp` e
+// `notification-whatsapp`; opcionalmente aponta para o registro de origem.
+export const NotificacaoEnvioSchema = z.object({
+  user_id: z.string().uuid().optional(),
+  user_ids: z.array(z.string().uuid()).min(1).max(500).optional(),
+  titulo: z.string().trim().min(1, "Titulo obrigatorio").max(200),
+  corpo: z.string().max(2000).optional(),
+  url: z.string().max(500).optional(),
+  tag: z.string().max(100).optional(),
+  referencia_tipo: z.string().max(80).optional(),
+  referencia_id: z.string().uuid().optional(),
 });
 
 // ── Notificacao (push/SMS/WhatsApp) — F181 ──────────────

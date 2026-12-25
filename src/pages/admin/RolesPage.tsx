@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { useQuery } from "@tanstack/react-query";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
@@ -58,10 +59,13 @@ interface UserRoleRow {
 }
 
 async function fetchUserCounts(): Promise<Record<string, number>> {
-  const { data, error } = await supabase.from("user_roles").select("role");
-  if (error) throw error;
+  // F697: `select("role")` sem teto — o PostgREST corta em 1000 linhas e a contagem por papel
+  // passava a mentir. Paginado por `id` para ler todas.
+  const { linhas } = await buscarPaginado<UserRoleRow & { id: string }>((de, ate) =>
+    supabase.from("user_roles").select("id, role").order("id").range(de, ate)
+  );
   const counts: Record<string, number> = {};
-  for (const row of (data ?? []) as UserRoleRow[]) {
+  for (const row of linhas) {
     counts[row.role] = (counts[row.role] ?? 0) + 1;
   }
   return counts;

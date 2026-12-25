@@ -59,9 +59,13 @@ Deno.serve(async (req) => {
     const { data: receiving, error: receivingError } = await supabase
       .from("receivings")
       .insert({
-        receiving_number: receiptNumber,
+        receipt_number: receiptNumber,
         purchase_order_id,
+        supplier_id,
+        warehouse_id,
+        expected_date,
         status: "pending",
+        notes,
         created_at: new Date().toISOString(),
       })
       .select()
@@ -75,6 +79,7 @@ Deno.serve(async (req) => {
       product_id: item.product_id,
       expected_quantity: item.expected_quantity,
       received_quantity: 0,
+      unit_cost: item.unit_cost,
       lot_number: item.lot_number,
       expiration_date: item.expiration_date,
       status: "pending",
@@ -89,17 +94,11 @@ Deno.serve(async (req) => {
       action: "receiving_created",
       entity_type: "receiving",
       entity_id: receiving.id,
-      metadata: {
-        receiving_number: receiptNumber,
-        supplier_id,
-        expected_date,
-        items_count: items.length,
-        notes: notes ?? null,
-      },
+      details: { receipt_number: receiptNumber, items_count: items.length },
     });
 
     return new Response(
-      JSON.stringify({ success: true, receiving, receiving_number: receiptNumber }),
+      JSON.stringify({ success: true, receiving, receipt_number: receiptNumber }),
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error: unknown) {

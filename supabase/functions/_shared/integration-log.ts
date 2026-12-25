@@ -110,44 +110,41 @@ export async function registrarRodadaCron(
 }
 
 /**
- * Grava o desfecho de uma ACAO de integracao em `integration_logs` — sucesso **e** erro (F675).
+ * Grava em `integration_logs` o desfecho de UMA acao de integracao, inclusive quando falha (F675).
  *
- * Antes, cada uma das 6 integracoes fazia o insert no fim do caminho feliz: quando o Mercado Livre
- * recusava o token ou o SAP caia, nao sobrava linha nenhuma e o diagnostico dependia dos logs do
- * Supabase (que expiram). `status` existia na tabela e nunca era preenchido.
- *
- * Best-effort por contrato: log nunca pode derrubar a integracao.
+ * Antes, as 6 functions `integration-*` so gravavam dentro do `try` de sucesso: toda recusa de
+ * credencial, timeout e erro 5xx do ERP/marketplace sumia da trilha, e `/admin/automacoes`
+ * mostrava a integracao como sempre sauda vel. O `status` separa o que deu certo do que nao deu,
+ * e o corpo e sempre `resumir(...)`/mensagem — nunca a resposta crua do terceiro.
  */
-export async function registrarAcaoIntegracao(
+export async function registrarDesfecho(
+  // `unknown` + cast pelo mesmo motivo de `registrarRodadaCron`: o insert e best-effort e nao
+  // pode obrigar toda edge a bater com os genericos da tabela.
   supabase: unknown,
-  entrada: {
-    integracao: string;
-    acao: string;
+  desfecho: {
+    integration: string;
+    action: string;
     ok: boolean;
-    upstreamStatus?: number | null;
-    /** Corpo ja passado por `resumir()` (nunca o cru: carrega PII do comprador). */
-    resumo?: unknown;
+    request?: Record<string, unknown>;
+    response?: unknown;
     erro?: string;
   },
 ): Promise<void> {
   const client = supabase as {
     from: (tabela: string) => { insert: (valor: Record<string, unknown>) => Promise<unknown> };
   };
-  const response: Record<string, unknown> = { ok: entrada.ok };
-  if (entrada.resumo !== undefined) response.data = entrada.resumo;
-  if (entrada.upstreamStatus != null) response.upstream_status = entrada.upstreamStatus;
-  if (entrada.erro) response.error = entrada.erro.slice(0, 500);
-
   try {
     await client.from("integration_logs").insert({
-      // Sem o corpo cru: pedido de marketplace carrega PII do comprador final.
-      integration: entrada.integracao,
-      action: entrada.acao || "desconhecida",
-      request: { action: entrada.acao || "desconhecida" },
-      response,
-      status: entrada.ok ? "success" : "error",
+      integration: desfecho.integration,
+      action: desfecho.action,
+      request: desfecho.request ?? { action: desfecho.action },
+      response: desfecho.ok
+        ? desfecho.response
+        : { ok: false, ...(desfecho.erro ? { error: desfecho.erro } : {}) },
+      status: desfecho.ok ? "success" : "error",
+      created_at: new Date().toISOString(),
     });
   } catch {
-    // intencional: log best-effort
+    // intencional: log best-effort, nunca derruba a integracao
   }
 }

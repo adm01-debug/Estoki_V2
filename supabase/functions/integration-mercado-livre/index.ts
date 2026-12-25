@@ -5,7 +5,7 @@ import { IntegrationActionSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
-import { registrarAcaoIntegracao, resumir } from "../_shared/integration-log.ts";
+import { registrarDesfecho, resumir } from "../_shared/integration-log.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 /** Cliente de service_role usado pelo servidor abaixo. Puro o bastante para o teste trocar por um fake. */
@@ -46,16 +46,17 @@ export async function executar(
   const aut = await exigirAdmin(req);
   if (aut instanceof Response) return aut;
 
-  // F675: acao/desfecho precisam existir fora do try para o registro em qualquer saida.
+  // F675: a trilha precisa saber QUAL acao falhou. `action` so existe dentro do try,
+  // entao o nome e guardado antes e o catch grava o desfecho de erro.
   let acaoRegistrada = "desconhecida";
-  let resultadoResumo: unknown;
+
   try {
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;
     const __v = validateInput(IntegrationActionSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { action, credentials, data } = __raw;
-    acaoRegistrada = action;
+    acaoRegistrada = action ?? "desconhecida";
 
     if (!action || !credentials?.access_token) {
       throw new Error("action e credentials.access_token são obrigatórios");
@@ -183,27 +184,26 @@ export async function executar(
         throw new Error(`Ação desconhecida: ${action}`);
     }
 
-    resultadoResumo = resumir(result);
-
-    await registrarAcaoIntegracao(supabase, {
-      integracao: "mercado_livre",
-      acao: acaoRegistrada,
+    // Log da integração
+    await registrarDesfecho(supabase, {
+      integration: "mercado_livre",
+      action: acaoRegistrada,
+      request: { action: acaoRegistrada },
       ok: true,
-      resumo: resultadoResumo,
+      response: resumir(result),
     });
 
     return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    // F675: falha tambem vira linha em integration_logs, senao o incidente some.
-    await registrarAcaoIntegracao(supabase, {
-      integracao: "mercado_livre",
-      acao: acaoRegistrada,
+    await registrarDesfecho(supabase, {
+      integration: "mercado_livre",
+      action: acaoRegistrada,
       ok: false,
-      upstreamStatus: error instanceof UpstreamError ? error.status : null,
       erro: String((error as Error)?.message ?? error),
     });
+
     if (error instanceof UpstreamError) {
       return new Response(
         JSON.stringify({

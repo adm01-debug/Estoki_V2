@@ -4,13 +4,20 @@ import { useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { receivingService } from "@/services/receivingService";
 import { mensagemDeErro } from "@/lib/erroPermissao";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 export const useRecebimentos = (options?: { enableRealtime?: boolean }) => {
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
+  const tenantId = useTenantAtualId();
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const subscriptionRef = useRef<any>(null);
 
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     if (!options?.enableRealtime) return;
 
     if (subscriptionRef.current) {
@@ -20,9 +27,13 @@ export const useRecebimentos = (options?: { enableRealtime?: boolean }) => {
 
     subscriptionRef.current = supabase
       .channel(`receiving-changes-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "lotes" }, () => {
-        queryClient.invalidateQueries({ queryKey: ["recebimentos"] });
-      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "lotes", ...filtroTenant },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["recebimentos"] });
+        }
+      )
       .subscribe();
 
     return () => {
@@ -31,7 +42,7 @@ export const useRecebimentos = (options?: { enableRealtime?: boolean }) => {
         subscriptionRef.current = null;
       }
     };
-  }, [options?.enableRealtime, queryClient]);
+  }, [options?.enableRealtime, queryClient, filtroTenant]);
 
   const {
     data: recebimentos,

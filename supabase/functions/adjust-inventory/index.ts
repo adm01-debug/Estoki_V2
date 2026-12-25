@@ -10,6 +10,7 @@ import {
   erroInterno,
   metodoNaoPermitido,
 } from "../_shared/envelope.ts";
+import { withLogging } from "../_shared/logger.ts";
 import { InventoryAdjustSchema } from "../_shared/schemas.ts";
 
 /**
@@ -50,7 +51,8 @@ async function saldoDoSistema(
   return (data?.quantidade as number | null) ?? 0;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(
+  withLogging("adjust-inventory", async (req, log) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
@@ -110,6 +112,7 @@ Deno.serve(async (req) => {
       .single();
     if (error) throw error;
 
+    log.info("adjust.inventory.created", { ajuste_id: (ajuste as any)?.id ?? null, diferenca });
     return new Response(
       JSON.stringify({
         success: true,
@@ -122,4 +125,5 @@ Deno.serve(async (req) => {
   } catch (error) {
     return erroInterno(req, error, "adjust-inventory");
   }
-});
+}),
+);

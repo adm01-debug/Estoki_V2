@@ -10,6 +10,7 @@ import {
   erroInterno,
   metodoNaoPermitido,
 } from "../_shared/envelope.ts";
+import { withLogging } from "../_shared/logger.ts";
 import { PickingConfirmSchema } from "../_shared/schemas.ts";
 
 /**
@@ -25,7 +26,8 @@ import { PickingConfirmSchema } from "../_shared/schemas.ts";
  */
 type Cliente = any;
 
-Deno.serve(async (req) => {
+Deno.serve(
+  withLogging("picking-confirm", async (req, log) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
@@ -195,6 +197,7 @@ Deno.serve(async (req) => {
       });
     }
 
+    log.info("picking.confirmed", { pick_list_id, confirmados: resultados.length, falhas: falhas.length, pedido_completo: pedidoCompleto });
     return new Response(
       JSON.stringify({
         success: true,
@@ -210,4 +213,5 @@ Deno.serve(async (req) => {
   } catch (error) {
     return erroInterno(req, error, "picking-confirm");
   }
-});
+}),
+);

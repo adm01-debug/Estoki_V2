@@ -46,6 +46,8 @@ import { useProdutividade } from "@/hooks/useProdutividade";
 import { useRanking } from "@/hooks/useRanking";
 import { useAuth } from "@/contexts/AuthContext";
 import { dataLocalISO } from "@/lib/dataLocal";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 interface HistoricoTriagem {
   id: string;
@@ -54,6 +56,10 @@ interface HistoricoTriagem {
 }
 
 export default function DashboardTriadorPage() {
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
+  const tenantId = useTenantAtualId();
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -158,6 +164,7 @@ export default function DashboardTriadorPage() {
   }, [user?.id]);
 
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     if (!user?.id) return;
 
     const channel = supabase
@@ -168,6 +175,7 @@ export default function DashboardTriadorPage() {
           event: "*",
           schema: "public",
           table: "eventos_triagem",
+          ...filtroTenant,
           filter: `operador_id=eq.${user.id}`,
         },
         () => {
@@ -187,7 +195,7 @@ export default function DashboardTriadorPage() {
       setRealtimeAtivo(false);
       supabase.removeChannel(channel);
     };
-  }, [user?.id, getMetricasDiarias, refetchProdutividade, loadTriagensHoje]);
+  }, [user?.id, getMetricasDiarias, refetchProdutividade, loadTriagensHoje, filtroTenant]);
 
   // Virou o dia com a aba aberta: reancora a janela e reconsulta. Sem isso o painel ficava
   // congelado no dia anterior ate um novo evento chegar pelo realtime.

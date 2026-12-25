@@ -10,6 +10,17 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: rpcMock } })
 vi.mock("@/lib/sentry", () => ({
   captureException: captureExceptionMock,
   addBreadcrumb: addBreadcrumbMock,
+  // Reaproveita a implementacao real: e ela que o teste abaixo cobra.
+  scrubPII: <T>(valor: T): T => {
+    if (valor == null || typeof valor !== "object") return valor;
+    const clone: Record<string, unknown> = { ...(valor as Record<string, unknown>) };
+    for (const chave of Object.keys(clone)) {
+      if (/token|password|secret|authorization|email|cpf|cnpj/i.test(chave)) {
+        clone[chave] = "[redacted]";
+      }
+    }
+    return clone as T;
+  },
 }));
 
 // O dedupe vive no estado do modulo: cada teste carrega uma copia limpa.
@@ -38,6 +49,24 @@ describe("logError", () => {
       expect.objectContaining({ p_action: "error", p_entity_type: "system" })
     );
     expect(captureExceptionMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("F695: nao grava PII em audit_log", async () => {
+    const { logError } = await carregar();
+
+    logError(new Error("Falha ao enviar para joao@cliente.com"), {
+      origem: "window.error",
+      email: "joao@cliente.com",
+      cpf: "123.456.789-00",
+      token: "abc123",
+    });
+
+    expect(rpcMock).toHaveBeenCalledTimes(1);
+    const metadata = rpcMock.mock.calls[0][1].p_metadata as Record<string, unknown>;
+    expect(metadata.email).toBe("[redacted]");
+    expect(metadata.cpf).toBe("[redacted]");
+    expect(metadata.token).toBe("[redacted]");
+    expect(metadata.origem).toBe("window.error");
   });
 
   it("trata a mesma mensagem de origens diferentes como registros distintos", async () => {

@@ -8,9 +8,9 @@ import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { assertExternalHttpsUrl } from "../_shared/url-guard.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
-import { registrarAcaoIntegracao, resumir } from "../_shared/integration-log.ts";
 import { documentoParaQuantidade, linhaEstoqueSap } from "../_shared/sap-estoque.ts";
 import { validarAtualizacaoEstoque } from "../_shared/sap-estoque-validacao.ts";
+import { registrarDesfecho, resumir } from "../_shared/integration-log.ts";
 
 /** Cliente de service_role usado pelo servidor abaixo. Puro o bastante para o teste trocar por um fake. */
 function criarSupabase() {
@@ -42,9 +42,14 @@ export async function executar(
   const aut = await exigirAdmin(req);
   if (aut instanceof Response) return aut;
 
-  // F675: acao/desfecho precisam existir fora do try para o registro em qualquer saida.
+  // F675: a trilha precisa saber QUAL acao falhou. `action` so existe dentro do try,
+  // entao o nome e guardado antes e o catch grava o desfecho de erro.
   let acaoRegistrada = "desconhecida";
+<<<<<<< HEAD
+
+=======
   let resultadoResumo: unknown;
+>>>>>>> 58d81bc03 (feat(ondas): publica o wave-split e liga o botao de dividir onda na tela (F181, #1319))
   try {
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;
@@ -54,6 +59,7 @@ export async function executar(
     );
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { action, config, data } = __v.data;
+    acaoRegistrada = action ?? "desconhecida";
 
     if (!action || !config?.base_url || !config?.session_id) {
       throw new Error("action, config.base_url e config.session_id são obrigatórios");
@@ -164,27 +170,25 @@ export async function executar(
         throw new Error(`Ação desconhecida: ${action}`);
     }
 
-    resultadoResumo = resumir(result);
-
-    await registrarAcaoIntegracao(supabase, {
-      integracao: "sap_b1",
-      acao: acaoRegistrada,
+    await registrarDesfecho(supabase, {
+      integration: "sap_b1",
+      action: acaoRegistrada,
+      request: { action: acaoRegistrada, idempotency_key: idem },
       ok: true,
-      resumo: resultadoResumo,
+      response: resumir(result),
     });
 
     return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    // F675: falha tambem vira linha em integration_logs, senao o incidente some.
-    await registrarAcaoIntegracao(supabase, {
-      integracao: "sap_b1",
-      acao: acaoRegistrada,
+    await registrarDesfecho(supabase, {
+      integration: "sap_b1",
+      action: acaoRegistrada,
       ok: false,
-      upstreamStatus: error instanceof UpstreamError ? error.status : null,
       erro: String((error as Error)?.message ?? error),
     });
+
     if (error instanceof UpstreamError) {
       return new Response(
         JSON.stringify({

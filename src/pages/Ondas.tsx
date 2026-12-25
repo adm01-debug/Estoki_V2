@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { invokeFn } from "@/lib/edge/invoke";
 import { useTranslation } from "react-i18next";
-import { Download, Scissors } from "lucide-react";
+import { Download, Merge, Scissors } from "lucide-react";
 import { useState, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorState } from "@/components/common/AsyncStates";
@@ -95,7 +95,8 @@ async function fetchOndas() {
   const { data, error } = await supabase
     .from("ondas_separacao")
     .select("*")
-    .order("data_criacao", { ascending: false });
+    .order("data_criacao", { ascending: false })
+    .limit(500);
   if (error) throw error;
 
   // progresso vem das tarefas vinculadas (onda_id): a verdade esta em tarefas.status,
@@ -135,6 +136,9 @@ export default function OndasPage() {
   const [splitDialog, setSplitDialog] = useState<{ id: string; codigo: string } | null>(null);
   const [novaCodigo, setNovaCodigo] = useState("");
   const [novaDescricao, setNovaDescricao] = useState("");
+  const [fundindoId, setFundindoId] = useState<string | null>(null);
+  const [mergeDialog, setMergeDialog] = useState<{ id: string; codigo: string } | null>(null);
+  const [destinoId, setDestinoId] = useState("");
   const [rotaDialog, setRotaDialog] = useState<{
     codigo: string;
     itens: ItemDaRota[];
@@ -317,6 +321,48 @@ export default function OndasPage() {
       toast.error("Erro ao dividir a onda");
     } finally {
       setDividindoId(null);
+    }
+  };
+
+  const ondasAbertas = useMemo(
+    () => ondas.filter((o) => o.status === "pendente" || o.status === "em_andamento"),
+    [ondas]
+  );
+
+  const abrirFundir = (id: string, codigo: string) => {
+    setDestinoId("");
+    setMergeDialog({ id, codigo });
+  };
+
+  const handleFundir = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!mergeDialog || fundindoId) return;
+    if (!destinoId) {
+      toast.error("Escolha a onda de destino");
+      return;
+    }
+    setFundindoId(mergeDialog.id);
+    try {
+      const res = await invokeFn<
+        Record<string, unknown>,
+        {
+          principal: { id: string; codigo: string; tarefas: number };
+          secundaria: { id: string; codigo: string; status: string };
+          tarefas_movidas: number;
+        }
+      >("wave-merge", {
+        onda_principal_id: destinoId,
+        onda_secundaria_id: mergeDialog.id,
+      });
+      toast.success(
+        `${res.tarefas_movidas} tarefa(s) de ${res.secundaria.codigo} passaram para ${res.principal.codigo}, que agora tem ${res.principal.tarefas}`
+      );
+      setMergeDialog(null);
+      reloadOndas();
+    } catch {
+      toast.error("Erro ao fundir as ondas");
+    } finally {
+      setFundindoId(null);
     }
   };
 
@@ -611,7 +657,19 @@ export default function OndasPage() {
                                     onClick={() => abrirDividir(onda.id, onda.codigo)}
                                     disabled={!!dividindoId}
                                   >
-                                    <Scissors className="h-3 w-3" /> Dividir
+                                    <Scissors className="h-3 w-3" /> {t("ondas.dividir.botao")}
+                                  </Button>
+                                )}
+                                {(onda.status === "pendente" || onda.status === "em_andamento") && (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="gap-1"
+                                    onClick={() => abrirFundir(onda.id, onda.codigo)}
+                                    disabled={!!fundindoId}
+                                    title={t("ondas.fundir.tituloBotao")}
+                                  >
+                                    <Merge className="h-3 w-3" /> {t("ondas.fundir.botao")}
                                   </Button>
                                 )}
                                 {onda.status === "pendente" && (
@@ -685,15 +743,14 @@ export default function OndasPage() {
         >
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Dividir onda {splitDialog?.codigo}</DialogTitle>
-              <DialogDescription>
-                Metade das tarefas ainda não iniciadas vai para uma onda nova, equilibrando a carga
-                entre as duas. Tarefas já iniciadas ficam na onda original.
-              </DialogDescription>
+              <DialogTitle>
+                {t("ondas.dividir.titulo", { codigo: splitDialog?.codigo })}
+              </DialogTitle>
+              <DialogDescription>{t("ondas.dividir.descricao")}</DialogDescription>
             </DialogHeader>
             <form onSubmit={handleDividir} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="onda-nova-codigo">Código da nova onda</Label>
+                <Label htmlFor="onda-nova-codigo">{t("ondas.dividir.codigo")}</Label>
                 <Input
                   id="onda-nova-codigo"
                   value={novaCodigo}
@@ -703,14 +760,14 @@ export default function OndasPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="onda-nova-descricao">Descrição (opcional)</Label>
+                <Label htmlFor="onda-nova-descricao">{t("ondas.dividir.descricaoCampo")}</Label>
                 <Textarea
                   id="onda-nova-descricao"
                   value={novaDescricao}
                   onChange={(e) => setNovaDescricao(e.target.value)}
                   maxLength={500}
                   rows={2}
-                  placeholder="Herdada da onda original se ficar em branco"
+                  placeholder={t("ondas.dividir.descricaoPlaceholder")}
                 />
               </div>
               <div className="flex justify-end gap-2">
@@ -719,7 +776,7 @@ export default function OndasPage() {
                 </Button>
                 <Button type="submit" disabled={!!dividindoId}>
                   {dividindoId ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}
-                  Dividir onda
+                  {t("ondas.dividir.confirmar")}
                 </Button>
               </div>
             </form>
@@ -764,6 +821,46 @@ export default function OndasPage() {
                 )}
               </div>
             )}
+          </DialogContent>
+        </Dialog>
+        <Dialog
+          open={mergeDialog !== null}
+          onOpenChange={(aberto) => !aberto && setMergeDialog(null)}
+        >
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>{t("ondas.fundir.titulo", { codigo: mergeDialog?.codigo })}</DialogTitle>
+              <DialogDescription>{t("ondas.fundir.descricao")}</DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleFundir} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="onda-destino">{t("ondas.fundir.destino")}</Label>
+                <Select value={destinoId} onValueChange={setDestinoId}>
+                  <SelectTrigger id="onda-destino">
+                    <SelectValue placeholder={t("ondas.fundir.escolha")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ondasAbertas
+                      .filter((o) => o.id !== mergeDialog?.id)
+                      .map((o) => (
+                        <SelectItem key={o.id} value={o.id}>
+                          {o.codigo} — {o.status}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">{t("ondas.fundir.somenteAbertas")}</p>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="ghost" onClick={() => setMergeDialog(null)}>
+                  Cancelar
+                </Button>
+                <Button type="submit" disabled={!!fundindoId || !destinoId}>
+                  {fundindoId ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}
+                  {t("ondas.fundir.confirmar")}
+                </Button>
+              </div>
+            </form>
           </DialogContent>
         </Dialog>
       </AppLayout>

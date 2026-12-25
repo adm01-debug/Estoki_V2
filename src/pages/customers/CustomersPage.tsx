@@ -389,8 +389,13 @@ export default function CustomersPage() {
                     </div>
                   </div>
                   <div className="flex gap-1">
-                    <Button size="icon" variant="ghost" asChild>
-                      <Link to={`/clientes/${c.id}`} aria-label={`Ver detalhes de ${c.nome}`}>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      asChild
+                      aria-label={`Ver detalhes de ${c.nome}`}
+                    >
+                      <Link to={`/clientes/${c.id}`}>
                         <Eye className="h-4 w-4" />
                       </Link>
                     </Button>
