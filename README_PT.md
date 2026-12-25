@@ -8,7 +8,7 @@
 
 WMS completo para recebimento, triagem de qualidade, armazenagem, separação,
 expedição e devoluções — React 18 + TypeScript sobre backend Supabase
-(PostgreSQL) com 171 Edge Functions, RLS em todas as tabelas e stack de
+(PostgreSQL) com 175 Edge Functions, RLS em todas as tabelas e stack de
 observabilidade pronta para produção.
 
 ## ✨ Funcionalidades
