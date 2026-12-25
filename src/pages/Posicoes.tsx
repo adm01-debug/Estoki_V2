@@ -451,11 +451,16 @@ export default function PosicoesPage() {
                               <input
                                 type="checkbox"
                                 checked={selectedIds.includes(pos.id)}
+<<<<<<< HEAD
                                 /* F157: o onChange era um no-op, entao a selecao em massa so
                                    funcionava clicando no div em volta — teclado e leitor de tela
                                    nao alcancavam. O handler passa a ser do proprio checkbox. */
                                 onChange={() => toggleSelection(pos.id)}
                                 aria-label={`Selecionar posicao ${pos.codigo ?? pos.id}`}
+=======
+                                onChange={() => {}}
+                                aria-label={`Selecionar posição ${pos.codigo ?? pos.id}`}
+>>>>>>> 93bd5bb3f (feat(tarefas): adota o kit promo-tarefas 0.19.33 na rota de convivência (E077))
                                 className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
                               />
                             </div>

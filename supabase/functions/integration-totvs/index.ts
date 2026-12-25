@@ -209,7 +209,6 @@ export async function executar(
       integration: "totvs_protheus",
       action: acaoRegistrada,
       ok: false,
-      upstreamStatus: error instanceof UpstreamError ? error.status : null,
       erro: String((error as Error)?.message ?? error),
     });
 

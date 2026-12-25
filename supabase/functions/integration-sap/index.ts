@@ -180,7 +180,6 @@ export async function executar(
       integration: "sap_b1",
       action: acaoRegistrada,
       ok: false,
-      upstreamStatus: error instanceof UpstreamError ? error.status : null,
       erro: String((error as Error)?.message ?? error),
     });
 

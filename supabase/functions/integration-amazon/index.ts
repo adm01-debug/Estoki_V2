@@ -225,7 +225,6 @@ export async function executar(
       integration: "amazon",
       action: acaoRegistrada,
       ok: false,
-      upstreamStatus: error instanceof UpstreamError ? error.status : null,
       erro: String((error as Error)?.message ?? error),
     });
 

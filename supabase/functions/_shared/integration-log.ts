@@ -127,8 +127,6 @@ export async function registrarDesfecho(
     ok: boolean;
     request?: Record<string, unknown>;
     response?: unknown;
-    /** HTTP devolvido pelo ERP/marketplace — separa recusa de credencial (401) de queda (5xx). */
-    upstreamStatus?: number | null;
     erro?: string;
   },
 ): Promise<void> {
@@ -142,11 +140,7 @@ export async function registrarDesfecho(
       request: desfecho.request ?? { action: desfecho.action },
       response: desfecho.ok
         ? desfecho.response
-        : {
-          ok: false,
-          ...(desfecho.erro ? { error: desfecho.erro } : {}),
-          ...(desfecho.upstreamStatus != null ? { upstream_status: desfecho.upstreamStatus } : {}),
-        },
+        : { ok: false, ...(desfecho.erro ? { error: desfecho.erro } : {}) },
       status: desfecho.ok ? "success" : "error",
       created_at: new Date().toISOString(),
     });

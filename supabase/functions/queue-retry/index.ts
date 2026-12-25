@@ -3,9 +3,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { QueueRetrySchema } from "../_shared/schemas.ts";
-import { corpoValidado } from "../_shared/envelope.ts";
-import { mensagemDeErro } from "../_shared/envelope.ts";
+import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -21,11 +20,17 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    // F181: antes validava com `GenericPayloadSchema` ("e um objeto") e lia os campos do corpo
-    // cru. `QueueRetrySchema` recusa `job_id` que nao e UUID e tetos fora de faixa.
-    const parsed = await corpoValidado(req, QueueRetrySchema);
-    if (!parsed.ok) return parsed.resposta;
-    const { job_id, max_retries = 3, backoff_minutes = 5 } = parsed.data;
+    const __raw = await req.json();
+    const __v = validateInput(GenericPayloadSchema, __raw);
+    if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
+    // F181: desestruturar de `__raw` ignorava o resultado da validacao (corpo nao-objeto virava
+    // `{}` silenciosamente); `__v.data` e o payload que passou pelo schema.
+    const corpo = (__v.data ?? {}) as {
+      job_id?: string;
+      max_retries?: number;
+      backoff_minutes?: number;
+    };
+    const { job_id, max_retries = 3, backoff_minutes = 5 } = corpo;
 
     let query = supabase.from("job_queue").select("*").eq("status", "failed");
 

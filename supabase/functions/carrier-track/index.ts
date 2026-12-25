@@ -6,10 +6,8 @@ import { hasCredentials, track as correiosTrack } from "../_shared/correios.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { CODIGOS, corpoValidado, erro, erroInterno } from "../_shared/envelope.ts";
 import { podePersistir, resolverRastreio } from "../_shared/rastreio.ts";
-import { withLogging } from "../_shared/logger.ts";
 
-// F279: sem withLogging, Correios degradado nao aparecia em /admin/saude-backend.
-Deno.serve(withLogging("carrier-track", async (req: Request) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
@@ -146,4 +144,4 @@ Deno.serve(withLogging("carrier-track", async (req: Request) => {
     const msg = error instanceof Error ? error.message : String(error);
     return erroInterno(req, msg, "carrier-track");
   }
-}));
+});
