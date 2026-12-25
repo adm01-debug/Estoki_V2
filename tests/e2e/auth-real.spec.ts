@@ -21,6 +21,8 @@ test.skip(!EMAIL || !PASSWORD, "E2E_USER_EMAIL/E2E_USER_PASSWORD não definidos"
 // Repo público: trace, vídeo e screenshot de uma falha subiriam como artefato com a
 // senha de teste, o token da sessão e dados de produção.
 test.use({ trace: "off", screenshot: "off", video: "off" });
+// O Playwright ainda grava um retrato da página (error-context.md) em caso de falha.
+process.env.PLAYWRIGHT_NO_COPY_PROMPT = "1";
 
 test.describe("fluxo logado real (sem mocks)", () => {
   test("login, sessão real e RPCs de picking autorizadas", async ({ page, request }) => {
@@ -153,24 +155,38 @@ test("telas ligadas na auditoria de órfãos funcionam com sessão real", async 
   await page.locator('form button[type="submit"]').first().click();
   await page.waitForURL((u) => !u.pathname.startsWith("/auth"), { timeout: 25_000 });
 
-  // Somente leitura: qualquer escrita REST disparada pela navegação é abortada.
-  await page.route(/\/rest\/v1\/(?!rpc\/)/, (route) => {
+  // Somente leitura: aborta escrita em REST, Edge Functions e Storage. RPC só passa se for
+  // de leitura (/gamificacao, por exemplo, pode chamar uma edge que grava desafios).
+  const rpcDeLeitura = ["current_tenant_id"];
+  await page.route(/\/(rest|functions|storage)\/v1\//, (route) => {
     const metodo = route.request().method();
-    if (["GET", "HEAD", "OPTIONS"].includes(metodo)) return route.continue();
-    console.log(`PROVA escrita-abortada ${metodo} ${new URL(route.request().url()).pathname}`);
+    const caminho = new URL(route.request().url()).pathname;
+    const rpc = caminho.split("/rest/v1/rpc/")[1];
+    if (["GET", "HEAD", "OPTIONS"].includes(metodo) || (rpc && rpcDeLeitura.includes(rpc))) {
+      return route.continue();
+    }
+    console.log(`PROVA escrita-abortada ${metodo} ${caminho}`);
     return route.abort();
   });
 
-  // Só tabela, status e contagem vão para o log; nunca o conteúdo das linhas.
-  const vistas = new Map<string, { status: number; linhas: unknown[] }>();
+  // Só tabela e status vão para o log (repo público).
+  const vistas = new Map<string, number>();
+  const recusadas: string[] = [];
+  let filiaisAtivas: number | null = null;
   page.on("response", async (res) => {
-    const caminho = new URL(res.url()).pathname;
-    if (!caminho.startsWith("/rest/v1/") || res.request().method() === "OPTIONS") return;
-    const tabela = caminho.slice("/rest/v1/".length);
-    const corpo: unknown = await res.json().catch(() => null);
-    const linhas = Array.isArray(corpo) ? corpo : [];
-    vistas.set(tabela, { status: res.status(), linhas });
-    console.log(`PROVA rest ${tabela} status=${res.status()} linhas=${linhas.length}`);
+    const url = new URL(res.url());
+    if (!url.pathname.startsWith("/rest/v1/") || res.request().method() === "OPTIONS") return;
+    const tabela = url.pathname.slice("/rest/v1/".length);
+    vistas.set(tabela, res.status());
+    if (res.status() === 401 || res.status() === 403) recusadas.push(`${tabela}:${res.status()}`);
+    console.log(`PROVA rest ${tabela} status=${res.status()}`);
+    // A consulta de filiais do cabeçalho é a que pede a coluna `ativo`.
+    if (tabela === "armazens" && url.searchParams.get("select")?.includes("ativo")) {
+      const corpo: unknown = await res.json().catch(() => null);
+      if (Array.isArray(corpo)) {
+        filiaisAtivas = corpo.filter((a) => (a as { ativo?: boolean }).ativo).length;
+      }
+    }
   });
 
   await page.goto("/gamificacao");
@@ -189,19 +205,17 @@ test("telas ligadas na auditoria de órfãos funcionam com sessão real", async 
     );
   console.log(`PROVA gamificacao aviso-de-conquista=${aviso}`);
 
-  const filiaisAtivas = (vistas.get("armazens")?.linhas ?? []).filter(
-    (a) => (a as { ativo?: boolean }).ativo
-  ).length;
+  await expect.poll(() => filiaisAtivas, { timeout: 25_000 }).not.toBeNull();
   const filial = page.getByRole("combobox", { name: "Filial em uso" });
-  const unidade = page.getByRole("combobox", { name: "Unidade em uso" });
-  console.log(
-    `PROVA header filiais-ativas=${filiaisAtivas} seletor-filial=${await filial.isVisible()} seletor-unidade=${await unidade.isVisible()}`
-  );
-  expect(await filial.isVisible()).toBe(filiaisAtivas >= 2);
-  if (filiaisAtivas >= 2) {
+  if ((filiaisAtivas ?? 0) >= 2) {
+    await expect(filial).toBeVisible();
     await filial.click();
-    await expect(page.getByRole("option")).toHaveCount(filiaisAtivas);
+    await expect(page.getByRole("option")).toHaveCount(filiaisAtivas ?? 0);
     await page.keyboard.press("Escape");
+    console.log("PROVA header seletor-filial=ok");
+  } else {
+    await expect(filial).toBeHidden();
+    console.log("PROVA header uma-filial-so seletor-oculto=ok");
   }
 
   await page.goto("/inventory/movements");
@@ -218,7 +232,10 @@ test("telas ligadas na auditoria de órfãos funcionam com sessão real", async 
     const dialogo = page.getByRole("dialog");
     await expect(dialogo.getByText("Tipo de Movimento:")).toBeVisible();
     await expect(dialogo.getByText(/DETALHES/)).toBeVisible();
-    await dialogo.getByText("Remanejamento").click();
+    // O tipo padrão já mostra a origem: primeiro um tipo sem origem, para a troca provar algo.
+    await dialogo.getByRole("radio", { name: "Separação" }).click();
+    await expect(dialogo.getByLabel("Localização Origem")).toBeHidden();
+    await dialogo.getByRole("radio", { name: "Remanejamento" }).click();
     await expect(dialogo.getByLabel("Localização Origem")).toBeVisible();
     await dialogo.getByRole("button", { name: "Cancelar" }).click();
     await expect(dialogo).toBeHidden();
@@ -230,11 +247,8 @@ test("telas ligadas na auditoria de órfãos funcionam com sessão real", async 
   await expect(page.locator("#password-forca")).not.toBeEmpty();
   console.log("PROVA reset-password medidor-de-forca=ok");
 
-  const recusadas = [...vistas]
-    .filter(([, v]) => v.status === 401 || v.status === 403)
-    .map(([tabela, v]) => `${tabela}:${v.status}`);
   expect(recusadas).toEqual([]);
   for (const tabela of ["conquistas_definicoes", "conquistas_usuarios", "armazens"]) {
-    expect(vistas.get(tabela)?.status, tabela).toBe(200);
+    expect(vistas.get(tabela), tabela).toBe(200);
   }
 });
