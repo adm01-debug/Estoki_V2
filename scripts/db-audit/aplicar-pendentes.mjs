@@ -2675,8 +2675,8 @@ const PENDENCIAS = [
     // Copias antigas do modelo de eventos do kit (0.19.30 e 0.19.31), mergeadas e nunca
     // aplicadas em producao. Sao copia pura, sem o tratador do Estoki: rodadas por cima da
     // 0.20.7 devolveriam `evento_inbox_processar` sem o desvio para o tratador do sistema
-    // (`compra.emitida` deixaria de virar lote), reabririam `eventos_publicar` para
-    // `authenticated` e deixariam duas `eventos_receber`. A 0.20.7 entrega tudo o que elas
+    // (`compra.emitida` deixaria de virar lote), trocariam as permissoes que a 0.20.7 define
+    // e deixariam duas `eventos_receber`. A 0.20.7 entrega tudo o que elas
     // entregavam, entao a prova das duas e a propria 0.20.7 no banco; e a unica dependencia e
     // essa mesma prova: enquanto a 0.20.7 nao entrou elas sao recusadas (dependencia ausente),
     // depois dela constam como aplicadas. Em nenhum dos dois estados o SQL delas roda por aqui.
