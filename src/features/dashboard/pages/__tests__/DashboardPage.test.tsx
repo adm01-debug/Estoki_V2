@@ -12,6 +12,7 @@ const estado = vi.hoisted(() => ({
   stats: null as null | Record<string, unknown>,
   recebimentos: [] as { status: string }[],
   atividades: [] as unknown[],
+  loadingEstoque: false,
 }));
 
 vi.mock("react-i18next", () => ({
@@ -139,6 +140,7 @@ beforeEach(() => {
   estado.stats = { triagensPendentes: 7 };
   estado.recebimentos = [];
   estado.atividades = [];
+  estado.loadingEstoque = false;
 });
 
 describe("DashboardPage (F416)", () => {
@@ -170,8 +172,9 @@ describe("DashboardPage (F416)", () => {
     await waitFor(() => expect(screen.getByTestId("kpi-Triagem")).toHaveTextContent("0"));
   });
 
-  it("so mostra a tela de carregamento no primeiro carregamento", async () => {
+  it("so mostra a tela de carregamento quando KPIs e estoque ainda nao chegaram", async () => {
     estado.loadingKpis = true;
+    estado.loadingEstoque = true;
     estado.stats = null;
     montar();
     expect(screen.getByTestId("loading")).toBeInTheDocument();
@@ -179,6 +182,7 @@ describe("DashboardPage (F416)", () => {
 
   it("nao trava em carregamento quando os KPIs ja chegaram", async () => {
     estado.loadingKpis = true;
+    estado.loadingEstoque = true;
     estado.stats = { triagensPendentes: 1 };
     montar();
     await waitFor(() => expect(screen.queryByTestId("loading")).not.toBeInTheDocument());
