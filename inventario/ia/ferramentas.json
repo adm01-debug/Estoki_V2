@@ -3,14 +3,14 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1580)",
-   "SQL (208)",
-   "JavaScript (82)",
-   "Markdown (55)",
-   "JSON (25)",
-   "YAML (19)",
+   "TypeScript (1741)",
+   "SQL (417)",
+   "Markdown (323)",
+   "JavaScript (74)",
+   "JSON (66)",
+   "YAML (22)",
    "Shell (11)",
-   "Python (5)"
+   "Python (6)"
   ],
   "linguagem_principal": "TypeScript",
   "framework": "React",
@@ -20,8 +20,7 @@
   "banco": "Supabase",
   "testes": [
    "vitest",
-   "playwright",
-   "cypress"
+   "playwright"
   ],
   "ui": [
    "tailwind",
@@ -33,7 +32,7 @@
    "jotai"
   ],
   "gerenciador_pacotes": "bun",
-  "node": null,
+  "node": "22",
   "python": null,
   "deploy": [
    "vercel",
@@ -64,7 +63,6 @@
    "automation:test": "node scripts/automation.mjs test",
    "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks",
    "build": "vite build",
-   "build-storybook": "storybook build",
    "build:dev": "vite build --mode development",
    "clean": "rm -rf dist node_modules/.cache",
    "contexto:banco": "python3 scripts/supabase_snapshot/snapshot.py",
@@ -72,11 +70,10 @@
    "contexto:ia:test": "node --test scripts/ai-context/gerar.unit.mjs",
    "contexto:regras": "python3 scripts/regras_negocio/generate.py --repo . --out docs/contexto/regras --profile regras --schema-snapshot docs/contexto/supabase --index-path docs/contexto/00-INDEX.md --no-pointer",
    "coverage:check": "vitest run --coverage",
-   "db:generate": "supabase gen types typescript --local > src/integrations/supabase/types.ts",
-   "db:migrate": "supabase db push",
-   "db:reset": "supabase db reset",
-   "db:seed": "supabase db seed",
-   "deploy:preview": "netlify deploy",
+   "db:generate": "supabase gen types typescript --project-id ookjbflsnoefnsixrspc --schema public > src/integrations/supabase/types.ts",
+   "db:migrate:local": "node scripts/db-local.mjs migrate",
+   "db:reset:local": "node scripts/db-local.mjs reset",
+   "db:seed:local": "node scripts/db-local.mjs seed",
    "dev": "vite",
    "format": "prettier --write .",
    "format:check": "prettier --check .",
@@ -92,48 +89,49 @@
    "maintenance:check": "sh scripts/maintenance/run.sh check --root . --ref origin/main",
    "maintenance:doctor": "sh scripts/maintenance/run.sh doctor --root .",
    "maintenance:heal": "sh scripts/maintenance/run.sh heal --root . --ref origin/main",
+   "openapi:apply": "node scripts/gen-openapi.mjs --apply",
+   "openapi:check": "node scripts/gen-openapi.mjs --check",
+   "openapi:test": "node --test scripts/gen-openapi.test.mjs",
    "prepare": "echo 'skip husky'",
    "preview": "vite preview",
    "qa:all": "npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run size && npm run qa:rls && npm run audit:deps",
+   "qa:edge-stub": "node scripts/edge-stub-audit.mjs",
+   "qa:migrations": "node scripts/ci/migrations-replay.mjs --continuar --check",
    "qa:report": "node scripts/qa-report.mjs",
    "qa:rls": "node scripts/rls-audit.mjs",
    "release": "semantic-release",
    "size": "size-limit",
-   "storybook": "storybook dev -p 6006",
+   "smoke:webhooks": "node scripts/smoke-webhooks.mjs",
    "test": "vitest",
    "test:coverage": "vitest run --coverage",
    "test:e2e": "playwright test",
-   "test:e2e:build": "PW_TARGET=build VITE_APP_URL=http://localhost:4173 playwright test",
+   "test:e2e:build": "PW_TARGET=build PW_BASE_URL=http://localhost:4173 playwright test",
    "test:e2e:ui": "playwright test --ui",
+   "test:edge": "find supabase/functions -name \"contract*.ts\" -not -path \"*/_shared/*\" -print0 | xargs -0 deno test --config supabase/functions/deno.json --allow-all --node-modules-dir=none",
    "test:maintenance": "node --test scripts/maintenance/maintenance.unit.mjs",
+   "test:scripts": "node --test scripts/smoke-webhooks.test.mjs scripts/gen-openapi.test.mjs scripts/graphify-local.unit.mjs",
    "test:ui": "vitest --ui",
    "test:watch": "vitest --watch",
    "type-check": "npm run typecheck",
    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
    "validate": "npm run lint && npm run typecheck && npm run test"
   },
-  "dependencias": 106,
-  "dev_dependencias": 43,
+  "dependencias": 84,
+  "dev_dependencias": 34,
   "principais": {
-   "@supabase/supabase-js": "^2.87.3",
+   "@supabase/supabase-js": "^2.120.0",
    "@tanstack/react-query": "^5.104.1",
-   "@tanstack/react-virtual": "^3.14.8",
-   "axios": "^1.21.1",
+   "@tanstack/react-virtual": "^3.14.34",
    "date-fns": "^3.6.0",
-   "dayjs": "^1.11.21",
    "framer-motion": "^12.23.26",
    "i18next": "^26.4.2",
    "i18next-browser-languagedetector": "^8.2.1",
    "react": "^18.3.1",
    "react-day-picker": "^10.0.1",
    "react-dom": "^18.3.1",
-   "react-error-boundary": "^6.1.6",
    "react-helmet-async": "^3.1.0",
    "react-hook-form": "^7.61.1",
-   "react-hot-toast": "^2.6.1",
-   "react-i18next": "^16.5.8",
-   "react-leaflet": "^4.2.1",
-   "react-resizable-panels": "^2.1.9",
+   "react-i18next": "^18.0.3",
    "react-router-dom": "^7.18.5",
    "recharts": "^2.15.4",
    "tailwindcss-animate": "^1.0.7",
@@ -141,7 +139,9 @@
    "zod": "^4.6.6",
    "zustand": "^5.0.15"
   },
-  "engines": null,
+  "engines": {
+   "node": ">=22"
+  },
   "packageManager": null
  },
  "python": {
@@ -151,6 +151,7 @@
  },
  "configs": [
   ".github/dependabot.yml",
+  ".nvmrc",
   ".prettierrc",
   "Dockerfile",
   "Dockerfile.dev",
@@ -199,6 +200,36 @@
    ]
   },
   {
+   "arquivo": ".github/workflows/barramento-supply-estoki.yml",
+   "nome": "Barramento Supply -> Estoki",
+   "gatilhos": [
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "crons": [
+    "47 10 * * *"
+   ],
+   "branches": [],
+   "jobs": [
+    "consultar",
+    "publicar",
+    "limpar-teste",
+    "verificar-diario"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [],
+   "npm_scripts": [],
+   "secrets": [
+    "PROMO_EVENTOS_WEBHOOK_SECRETS",
+    "SUPABASE_ACCESS_TOKEN",
+    "SUPABASE_DB_URL",
+    "SUPABASE_MANAGEMENT_TOKEN"
+   ],
+   "actions": []
+  },
+  {
    "arquivo": ".github/workflows/branch-hygiene-audit.yml",
    "nome": "Branch Hygiene Audit",
    "gatilhos": [
@@ -244,7 +275,9 @@
     "deploy_staging",
     "deploy_production"
    ],
-   "permissoes": [],
+   "permissoes": [
+    "contents: read"
+   ],
    "scripts_usados": [],
    "npm_scripts": [
     "build",
@@ -279,7 +312,9 @@
     "validate",
     "e2e-tests"
    ],
-   "permissoes": [],
+   "permissoes": [
+    "contents: read"
+   ],
    "scripts_usados": [],
    "npm_scripts": [
     "build",
@@ -293,7 +328,8 @@
    "actions": [
     "actions/checkout",
     "actions/setup-node",
-    "actions/upload-artifact"
+    "actions/upload-artifact",
+    "denoland/setup-deno"
    ]
   },
   {
@@ -441,6 +477,7 @@
     "db",
     "auth",
     "migracao",
+    "fk",
     "edges"
    ],
    "permissoes": [
@@ -452,6 +489,7 @@
     "scripts/diag/probe-auth.sh",
     "scripts/diag/probe-db.sh",
     "scripts/diag/probe-edge-env.sh",
+    "scripts/diag/probe-fk-perfis.sh",
     "scripts/diag/probe-refs.sh",
     "scripts/edge/provar-cors.sh"
    ],
@@ -482,7 +520,9 @@
    "jobs": [
     "login-real"
    ],
-   "permissoes": [],
+   "permissoes": [
+    "contents: read"
+   ],
    "scripts_usados": [],
    "npm_scripts": [],
    "secrets": [
@@ -626,7 +666,10 @@
    "npm_scripts": [],
    "secrets": [
     "SUPABASE_ACCESS_TOKEN",
-    "SUPABASE_MANAGEMENT_TOKEN"
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_MANAGEMENT_TOKEN",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_URL"
    ],
    "actions": [
     "actions/checkout",
@@ -697,13 +740,17 @@
     "master"
    ],
    "jobs": [
-    "qa"
+    "qa",
+    "migrations"
    ],
    "permissoes": [],
    "scripts_usados": [
     "scripts/audit-zod.mjs",
     "scripts/check-agents-integrity.mjs",
+    "scripts/ci/install-postgresql-client.sh",
+    "scripts/ci/migrations-replay.mjs",
     "scripts/dep-audit.mjs",
+    "scripts/edge-stub-audit.mjs",
     "scripts/i18n-check.mjs",
     "scripts/i18n-hardcoded-check.mjs",
     "scripts/migrations-todo-check.mjs",
@@ -724,6 +771,62 @@
     "actions/upload-artifact",
     "denoland/setup-deno"
    ]
+  },
+  {
+   "arquivo": ".github/workflows/tipos-supabase.yml",
+   "nome": "Tipos Supabase",
+   "gatilhos": [
+    "workflow_dispatch"
+   ],
+   "crons": [],
+   "branches": [],
+   "jobs": [
+    "gerar"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [],
+   "npm_scripts": [
+    "db:generate"
+   ],
+   "secrets": [
+    "SUPABASE_MANAGEMENT_TOKEN"
+   ],
+   "actions": [
+    "actions/checkout",
+    "actions/setup-node",
+    "actions/upload-artifact"
+   ]
+  },
+  {
+   "arquivo": ".github/workflows/vigia-vercel-pausa.yml",
+   "nome": "Vigia de pausa na Vercel",
+   "gatilhos": [
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "crons": [
+    "*/20 * * * *"
+   ],
+   "branches": [],
+   "jobs": [
+    "verificar"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [
+    "scripts/vigia-vercel/dominios.py"
+   ],
+   "npm_scripts": [],
+   "secrets": [
+    "VERCEL_ORG_ID",
+    "VERCEL_TOKEN"
+   ],
+   "actions": [
+    "actions/checkout"
+   ]
   }
  ],
  "hooks_git": [],
@@ -731,7 +834,7 @@
   {
    "arquivo": "AGENTS.md",
    "titulo": "AGENTS.md — Estoki V2",
-   "linhas": 154
+   "linhas": 209
   },
   {
    "arquivo": "CHANGELOG.md",
@@ -751,17 +854,17 @@
   {
    "arquivo": "ESTADO_ATUAL.md",
    "titulo": "ESTADO ATUAL DO SISTEMA — ESTOKI V2",
-   "linhas": 332
+   "linhas": 539
   },
   {
    "arquivo": "README.md",
    "titulo": "📦 ESTOKI — Warehouse Management System",
-   "linhas": 124
+   "linhas": 123
   },
   {
    "arquivo": "README_PT.md",
    "titulo": "📦 ESTOKI — Sistema de Gestão de Armazém (WMS)",
-   "linhas": 124
+   "linhas": 123
   },
   {
    "arquivo": "docs/ARCHITECTURE.md",
@@ -771,12 +874,12 @@
   {
    "arquivo": "docs/AUTOMACAO_LOCAL.md",
    "titulo": "Automação local — Estoki_V2",
-   "linhas": 150
+   "linhas": 124
   },
   {
    "arquivo": "docs/OBSERVABILIDADE.md",
    "titulo": "📡 Observabilidade — ESTOKI WMS",
-   "linhas": 190
+   "linhas": 196
   },
   {
    "arquivo": "docs/OBSERVABILITY.md",
@@ -786,7 +889,7 @@
   {
    "arquivo": "docs/PLANO_190_ETAPAS_FRONTEND_CONTRATOS.md",
    "titulo": "Plano de melhorias e correções — 190 etapas (Front-end + contratos de Edge Functions e Webhooks)",
-   "linhas": 530
+   "linhas": 537
   },
   {
    "arquivo": "docs/PLANO_200_ETAPAS_UX_NAVEGACAO.md",
@@ -811,7 +914,7 @@
   {
    "arquivo": "docs/SECURITY.md",
    "titulo": "🔒 Política de Segurança - ESTOKI",
-   "linhas": 168
+   "linhas": 186
   },
   {
    "arquivo": "docs/SOC2_GAP_ANALYSIS.md",
@@ -821,23 +924,39 @@
  ],
  "docs_em_subpastas": [
   {
+   "pasta": "docs/estado",
+   "arquivos_md": 187
+  },
+  {
+   "pasta": "docs/qa",
+   "arquivos_md": 53
+  },
+  {
    "pasta": "docs/pendencias",
-   "arquivos_md": 11
+   "arquivos_md": 18
+  },
+  {
+   "pasta": "docs/contexto",
+   "arquivos_md": 8
+  },
+  {
+   "pasta": "docs/webhooks",
+   "arquivos_md": 8
   },
   {
    "pasta": "docs/agentes",
    "arquivos_md": 6
   },
   {
-   "pasta": "docs/qa",
+   "pasta": "docs/auditoria-design",
+   "arquivos_md": 4
+  },
+  {
+   "pasta": "docs/adr",
    "arquivos_md": 3
   },
   {
-   "pasta": "docs/contexto",
-   "arquivos_md": 2
-  },
-  {
-   "pasta": "docs/estado",
+   "pasta": "docs/auditoria",
    "arquivos_md": 2
   },
   {
@@ -845,31 +964,34 @@
    "arquivos_md": 2
   },
   {
-   "pasta": "docs/adr",
+   "pasta": "docs/contratos",
+   "arquivos_md": 1
+  },
+  {
+   "pasta": "docs/resgate-bd-docker",
    "arquivos_md": 1
   }
  ],
  "changelog_topo": "[Unreleased]",
  "env": {
   "declaradas_no_env_example": [
+   "PW_BASE_URL",
    "VITE_API_URL",
    "VITE_APP_ENV",
-   "VITE_APP_URL",
    "VITE_APP_VERSION",
-   "VITE_BITRIX",
-   "VITE_CORREIOS_API_KEY",
    "VITE_ENABLE_GAMIFICATION",
    "VITE_ENABLE_OFFLINE_MODE",
    "VITE_ENABLE_PWA",
    "VITE_GA_ID",
-   "VITE_GA_TRACKING_ID",
-   "VITE_NFE_CERTIFICATE_PATH",
+   "VITE_HELLO_URL",
+   "VITE_PUBLIC_SITE_URL",
    "VITE_SENTRY_DSN",
    "VITE_SUPABASE_ANON_KEY",
    "VITE_SUPABASE_PROJECT_ID",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
    "VITE_SUPABASE_URL",
-   "VITE_VAPID_PUBLIC_KEY"
+   "VITE_VAPID_PUBLIC_KEY",
+   "VITE_ZAPP_URL"
   ],
   "usadas_no_front": [
    "DEV",
@@ -878,14 +1000,10 @@
    "VITE_API_URL",
    "VITE_APP_ENV",
    "VITE_APP_VERSION",
-   "VITE_BITRIX24_WEBHOOK_URL",
-   "VITE_CORREIOS_API_KEY",
    "VITE_ENABLE_GAMIFICATION",
    "VITE_ENABLE_OFFLINE_MODE",
    "VITE_ENABLE_PWA",
    "VITE_GA_ID",
-   "VITE_GA_TRACKING_ID",
-   "VITE_NFE_CERTIFICATE_PATH",
    "VITE_PUBLIC_SITE_URL",
    "VITE_SENTRY_DSN",
    "VITE_SUPABASE_ANON_KEY",
@@ -894,30 +1012,43 @@
    "VITE_VAPID_PUBLIC_KEY"
   ],
   "usadas_nas_edges": [
+   "ALERT_EMAIL_TO",
    "APP_ORIGINS",
-   "APP_URL",
    "APP_VERSION",
+   "CARRIER_LABEL_API_URL",
    "CORREIOS_CARTAO",
    "CORREIOS_CONTRATO",
    "CORREIOS_TOKEN",
    "CORREIOS_USER",
    "CRON_SECRET",
+   "DENO_ENV",
+   "EDGE_TEST_TOKEN",
+   "EDGE_TEST_URL",
+   "ENVIRONMENT",
+   "ERP_ALLOWED_HOSTS",
    "ERP_SIMULATION",
-   "LOVABLE_API_KEY",
+   "ESTOKI_WEB_ORIGIN",
+   "FUNCTION_SLOTS_LIMIT",
    "MERCHANT_NAME",
    "METRICS_TOKEN",
    "OPENAI_API_KEY",
    "PIX_KEY",
+   "PROMO_EVENTOS_ASSINATURA",
+   "PROMO_EVENTOS_CONTRATO",
+   "PROMO_EVENTOS_CRON_SECRET",
+   "PROMO_EVENTOS_ENVELOPE",
+   "PROMO_EVENTOS_WEBHOOK_SECRETS",
    "RESEND_API_KEY",
+   "RESEND_FROM",
+   "SLACK_WEBHOOK_URL",
    "SRC_SERVICE_KEY",
    "SRC_SUPABASE_URL",
    "STRIPE_SECRET_KEY",
+   "STRIPE_WEBHOOK_SECRET",
    "SUPABASE_ANON_KEY",
    "SUPABASE_PUBLISHABLE_KEY",
    "SUPABASE_SERVICE_ROLE_KEY",
    "SUPABASE_URL",
-   "VITE_SUPABASE_PUBLISHABLE_KEY",
-   "VITE_SUPABASE_URL",
    "WEBAUTHN_ORIGINS",
    "WEBAUTHN_RP_ID",
    "WEBHOOK_SECRET"
@@ -944,21 +1075,23 @@
   "usadas_mas_nao_declaradas": [
    "DEV",
    "MODE",
-   "PROD",
-   "VITE_BITRIX24_WEBHOOK_URL",
-   "VITE_PUBLIC_SITE_URL"
+   "PROD"
   ],
   "secrets_em_workflows": [
    "DESTINO_URL",
    "E2E_USER_EMAIL",
    "E2E_USER_PASSWORD",
    "GITHUB_TOKEN",
+   "PROMO_EVENTOS_WEBHOOK_SECRETS",
    "SRC_SERVICE_KEY",
    "SRC_SUPABASE_URL",
    "SUPABASE_ACCESS_TOKEN",
    "SUPABASE_ANON_KEY",
    "SUPABASE_DB_URL",
    "SUPABASE_MANAGEMENT_TOKEN",
+   "SUPABASE_PUBLISHABLE_KEY",
+   "SUPABASE_URL",
+   "VERCEL_ORG_ID",
    "VERCEL_TOKEN",
    "VITE_SUPABASE_ANON_KEY",
    "json"
@@ -973,8 +1106,8 @@
    {
     "arquivo": "Dockerfile",
     "base": [
-     "nginx:1.25-alpine",
-     "node:18-alpine"
+     "nginx:1.27-alpine",
+     "node:22-alpine"
     ],
     "portas": [
      "80"
@@ -996,18 +1129,13 @@
    "build": "npm run build",
    "rewrites": 1,
    "redirects": 0,
-   "headers": 0,
+   "headers": 1,
    "ignore_command": null,
    "crons": []
   }
  },
  "integracoes": {
   "sdks": [
-   {
-    "pacote": "axios",
-    "servico": "HTTP (axios)",
-    "versao": "^1.21.1"
-   },
    {
     "pacote": "i18next",
     "servico": "i18next",
@@ -1016,7 +1144,7 @@
    {
     "pacote": "react-i18next",
     "servico": "i18next",
-    "versao": "^16.5.8"
+    "versao": "^18.0.3"
    },
    {
     "pacote": "@tanstack/react-query",
@@ -1026,12 +1154,12 @@
    {
     "pacote": "@sentry/react",
     "servico": "Sentry",
-    "versao": "^11.4.0"
+    "versao": "^11.27.0"
    },
    {
     "pacote": "@supabase/supabase-js",
     "servico": "Supabase",
-    "versao": "^2.87.3"
+    "versao": "^2.120.0"
    },
    {
     "pacote": "zod",
@@ -1041,6 +1169,10 @@
   ],
   "hosts_externos": [
    {
+    "host": "exemplo.test",
+    "arquivos": 8
+   },
+   {
     "host": "estoki.app",
     "arquivos": 6
    },
@@ -1049,23 +1181,23 @@
     "arquivos": 5
    },
    {
+    "host": "api.resend.com",
+    "arquivos": 5
+   },
+   {
+    "host": "x.supabase.co",
+    "arquivos": 5
+   },
+   {
     "host": "estoki-v2.vercel.app",
     "arquivos": 3
    },
    {
-    "host": "x.supabase.co",
+    "host": "teste.local",
     "arquivos": 3
    },
    {
-    "host": "ai.gateway.lovable.dev",
-    "arquivos": 2
-   },
-   {
-    "host": "api.qrserver.com",
-    "arquivos": 2
-   },
-   {
-    "host": "api.resend.com",
+    "host": "api.anthropic.com",
     "arquivos": 2
    },
    {
@@ -1081,15 +1213,15 @@
     "arquivos": 2
    },
    {
-    "host": "viacep.com.br",
+    "host": "endereco.invalid",
+    "arquivos": 2
+   },
+   {
+    "host": "erp.local",
     "arquivos": 2
    },
    {
     "host": "agv.local",
-    "arquivos": 1
-   },
-   {
-    "host": "ai.lovable.dev",
     "arquivos": 1
    },
    {
@@ -1101,11 +1233,23 @@
     "arquivos": 1
    },
    {
-    "host": "api.pwnedpasswords.com",
+    "host": "api.qrserver.com",
+    "arquivos": 1
+   },
+   {
+    "host": "api.teste",
+    "arquivos": 1
+   },
+   {
+    "host": "app.exemplo.test",
     "arquivos": 1
    },
    {
     "host": "app.promobrindes.com.br",
+    "arquivos": 1
+   },
+   {
+    "host": "app.zappweb.app.br",
     "arquivos": 1
    },
    {
@@ -1121,10 +1265,6 @@
     "arquivos": 1
    },
    {
-    "host": "endereco.invalid",
-    "arquivos": 1
-   },
-   {
     "host": "estoki-main.vercel.app",
     "arquivos": 1
    },
@@ -1137,7 +1277,23 @@
     "arquivos": 1
    },
    {
+    "host": "exemplo.invalid",
+    "arquivos": 1
+   },
+   {
+    "host": "exemplo.supabase.co",
+    "arquivos": 1
+   },
+   {
+    "host": "hello-v3.vercel.app",
+    "arquivos": 1
+   },
+   {
     "host": "id-preview--0b6dd81f-1d9c-4b9d-85ea-f3b4f874dadd.lovable.app",
+    "arquivos": 1
+   },
+   {
+    "host": "lento.test",
     "arquivos": 1
    },
    {
@@ -1153,7 +1309,15 @@
     "arquivos": 1
    },
    {
+    "host": "metadata.google.internal",
+    "arquivos": 1
+   },
+   {
     "host": "novo.test",
+    "arquivos": 1
+   },
+   {
+    "host": "outro.exemplo.com",
     "arquivos": 1
    },
    {
@@ -1165,10 +1329,6 @@
     "arquivos": 1
    },
    {
-    "host": "oztttjpqtbubfyhiypld.supabase.co",
-    "arquivos": 1
-   },
-   {
     "host": "production.invalid",
     "arquivos": 1
    },
@@ -1177,11 +1337,19 @@
     "arquivos": 1
    },
    {
-    "host": "promobrindes.bitrix24.com.br",
+    "host": "projeto.supabase.co",
+    "arquivos": 1
+   },
+   {
+    "host": "protheus.local",
     "arquivos": 1
    },
    {
     "host": "registry.npmjs.org",
+    "arquivos": 1
+   },
+   {
+    "host": "sap.cliente.com.br",
     "arquivos": 1
    },
    {
@@ -1193,7 +1361,19 @@
     "arquivos": 1
    },
    {
-    "host": "supabase.com",
+    "host": "site-falso.example",
+    "arquivos": 1
+   },
+   {
+    "host": "teste.supabase.co",
+    "arquivos": 1
+   },
+   {
+    "host": "viacep.com.br",
+    "arquivos": 1
+   },
+   {
+    "host": "www.google.com",
     "arquivos": 1
    },
    {
@@ -1212,19 +1392,28 @@
   "env_de_integracao": [
    "CORREIOS_TOKEN",
    "CRON_SECRET",
-   "LOVABLE_API_KEY",
+   "EDGE_TEST_TOKEN",
    "METRICS_TOKEN",
    "OPENAI_API_KEY",
+   "PROMO_EVENTOS_CRON_SECRET",
+   "PROMO_EVENTOS_WEBHOOK_SECRETS",
    "RESEND_API_KEY",
+   "RESEND_FROM",
+   "SLACK_WEBHOOK_URL",
    "STRIPE_SECRET_KEY",
-   "VITE_BITRIX24_WEBHOOK_URL",
-   "VITE_CORREIOS_API_KEY",
+   "STRIPE_WEBHOOK_SECRET",
    "VITE_SENTRY_DSN",
    "WEBHOOK_SECRET"
   ],
   "webhooks_recebidos": [
    "alert-expiration",
+   "auth-login",
+   "calculate-kpis",
    "carrier-track",
+   "carrier-webhooks",
+   "eventos-despachante",
+   "eventos-inbox",
+   "mestres-sync",
    "nfe-import",
    "previsao-demanda",
    "produtos-sync",
@@ -1232,24 +1421,28 @@
    "safety-stock",
    "scanner-ocr",
    "send-email-alert",
+   "shipping-track-webhook",
    "stock-alert",
+   "stripe-webhook",
    "webauthn-auth-options",
    "webauthn-auth-verify",
    "webauthn-register-options",
-   "webauthn-register-verify"
+   "webauthn-register-verify",
+   "webhook-handler",
+   "webhook-receiver",
+   "webhook-replay"
   ],
   "realtime": [
-   "${table}-toast",
-   "alertas_changes-${Math.random().toString(36).slice(2)}",
+   "${table}-toast-${Math.random().toString(36).slice(2)}",
+   "alertas_inteligentes_page-${Math.random().toString(36).slice(2)}",
    "gamificacao-realtime-${Math.random().toString(36).slice(2)}",
    "inventory-changes-${Math.random().toString(36).slice(2)}",
-   "kanban-lotes-realtime-${Math.random().toString(36).slice(2)}",
+   "kanban-lotes-realtime-${crypto.randomUUID()}",
    "kpi-realtime-updates-${Math.random().toString(36).slice(2)}",
    "movements-changes-${Math.random().toString(36).slice(2)}",
-   "notificacoes_changes-${Math.random().toString(36).slice(2)}",
    "picking-tasks-changes-${Math.random().toString(36).slice(2)}",
    "products-changes-${Math.random().toString(36).slice(2)}",
-   "realtime-dashboard",
+   "realtime-dashboard-${Math.random().toString(36).slice(2)}",
    "realtime_alertas-${Math.random().toString(36).slice(2)}",
    "realtime_notificacoes-${Math.random().toString(36).slice(2)}",
    "receiving-changes-${Math.random().toString(36).slice(2)}",
@@ -1262,38 +1455,58 @@
   "papeis_no_codigo": [
    {
     "papel": "admin",
-    "ocorrencias": 17
-   },
-   {
-    "papel": "alert",
-    "ocorrencias": 8
-   },
-   {
-    "papel": "user",
-    "ocorrencias": 8
+    "ocorrencias": 29
    },
    {
     "papel": "supervisor",
-    "ocorrencias": 7
+    "ocorrencias": 21
+   },
+   {
+    "papel": "alert",
+    "ocorrencias": 19
+   },
+   {
+    "papel": "operador",
+    "ocorrencias": 12
+   },
+   {
+    "papel": "status",
+    "ocorrencias": 11
+   },
+   {
+    "papel": "user",
+    "ocorrencias": 9
+   },
+   {
+    "papel": "dialog",
+    "ocorrencias": 4
    },
    {
     "papel": "group",
     "ocorrencias": 4
    },
    {
-    "papel": "operador",
+    "papel": "system",
     "ocorrencias": 4
    },
    {
-    "papel": "status",
+    "papel": "assistant",
     "ocorrencias": 3
    },
    {
-    "papel": "button",
+    "papel": "combobox",
+    "ocorrencias": 3
+   },
+   {
+    "papel": "member",
+    "ocorrencias": 3
+   },
+   {
+    "papel": "authenticated",
     "ocorrencias": 2
    },
    {
-    "papel": "combobox",
+    "papel": "button",
     "ocorrencias": 2
    },
    {
@@ -1305,11 +1518,7 @@
     "ocorrencias": 2
    },
    {
-    "papel": "region",
-    "ocorrencias": 2
-   },
-   {
-    "papel": "system",
+    "papel": "owner",
     "ocorrencias": 2
    },
    {
@@ -1325,35 +1534,19 @@
     "ocorrencias": 1
    },
    {
-    "papel": "application",
+    "papel": "checkbox",
     "ocorrencias": 1
    },
    {
-    "papel": "assistant",
+    "papel": "cliente",
     "ocorrencias": 1
    },
    {
-    "papel": "authenticated",
+    "papel": "fornecedor",
     "ocorrencias": 1
    },
    {
-    "papel": "dialog",
-    "ocorrencias": 1
-   },
-   {
-    "papel": "link",
-    "ocorrencias": 1
-   },
-   {
-    "papel": "navigation",
-    "ocorrencias": 1
-   },
-   {
-    "papel": "owner",
-    "ocorrencias": 1
-   },
-   {
-    "papel": "presentation",
+    "papel": "menuitem",
     "ocorrencias": 1
    },
    {
@@ -1361,7 +1554,7 @@
     "ocorrencias": 1
    },
    {
-    "papel": "separator",
+    "papel": "region",
     "ocorrencias": 1
    }
   ],
@@ -1375,17 +1568,12 @@
     ]
    }
   ],
-  "rpcs_de_autorizacao": [
-   "get_current_user_permissions"
-  ],
+  "rpcs_de_autorizacao": [],
   "guards": [
    "src/components/auth/ProtectedRoute.tsx",
-   "src/components/common/LeaveGuard.tsx",
-   "src/guards/AuthGuard.tsx",
-   "src/guards/PermissionGuard.tsx",
-   "src/guards/RoleGuard.tsx"
+   "src/components/common/LeaveGuard.tsx"
   ],
-  "rotas_protegidas": 35,
+  "rotas_protegidas": 50,
   "rotas_publicas": [
    "/",
    "/",
@@ -1403,51 +1591,160 @@
    "/categorias",
    "/clientes",
    "/clientes/:id",
-   "/configuracoes",
    "/dashboard",
    "/dashboard-gerencial",
    "/dashboard-realtime",
    "/enderecamento",
    "/estoque",
    "/etiquetas",
-   "/expedicao",
-   "/formulario-triagem",
    "/gamificacao",
    "/hub",
    "/import-export",
-   "/inventory",
-   "/inventory/movements",
    "/kanban",
    "/lotes",
    "/modo-offline",
    "/monitor",
-   "/movimentacao",
    "/notificacoes",
    "/ocupacao",
    "/pedidos",
    "/pedidos/:id",
    "/perfil",
    "/picking",
+   "/picking/:taskId",
    "/produtos",
    "/putaway",
    "/qualidade",
    "/recebimento",
-   "/recebimento/:id",
-   "/recebimento/conferencia/:id",
    "/romaneios",
    "/scanner",
    "/seriais",
+   "/setor-conserto",
    "/tarefas",
    "/transportadoras",
    "/triador",
    "/triagem",
    "/triagem/:id"
   ],
-  "menu_com_papeis": [],
+  "menu_com_papeis": [
+   {
+    "rotulo": "Armazéns",
+    "papeis": [
+     "admin",
+     "supervisor"
+    ]
+   },
+   {
+    "rotulo": "Categorias",
+    "papeis": [
+     "admin",
+     "supervisor"
+    ]
+   },
+   {
+    "rotulo": "Clientes",
+    "papeis": [
+     "admin",
+     "supervisor"
+    ]
+   },
+   {
+    "rotulo": "Dashboard Multi-Filial",
+    "papeis": [
+     "admin",
+     "supervisor"
+    ]
+   },
+   {
+    "rotulo": "Estoque de Segurança",
+    "papeis": [
+     "admin",
+     "supervisor"
+    ]
+   },
+   {
+    "rotulo": "Formulário de Triagem",
+    "papeis": [
+     "admin",
+     "operador",
+     "supervisor"
+    ]
+   },
+   {
+    "rotulo": "Import/Export",
+    "papeis": [
+     "admin",
+     "supervisor"
+    ]
+   },
+   {
+    "rotulo": "Inspeções de Qualidade",
+    "papeis": [
+     "admin",
+     "operador",
+     "supervisor"
+    ]
+   },
+   {
+    "rotulo": "Inventário Cíclico",
+    "papeis": [
+     "admin",
+     "supervisor"
+    ]
+   },
+   {
+    "rotulo": "Inventário Geral",
+    "papeis": [
+     "admin",
+     "supervisor"
+    ]
+   },
+   {
+    "rotulo": "Movimentação",
+    "papeis": [
+     "admin",
+     "supervisor"
+    ]
+   },
+   {
+    "rotulo": "Movimentações de Estoque",
+    "papeis": [
+     "admin",
+     "supervisor"
+    ]
+   },
+   {
+    "rotulo": "Pedidos",
+    "papeis": [
+     "admin",
+     "supervisor"
+    ]
+   },
+   {
+    "rotulo": "Pedidos de Compra",
+    "papeis": [
+     "admin",
+     "supervisor"
+    ]
+   },
+   {
+    "rotulo": "Tempo Real",
+    "papeis": [
+     "admin",
+     "supervisor"
+    ]
+   },
+   {
+    "rotulo": "Transportadoras",
+    "papeis": [
+     "admin",
+     "supervisor"
+    ]
+   }
+  ],
   "tabelas_sem_rls": []
  },
  "feature_flags": {
-  "total": 4,
+  "total": 8,
   "flags": [
    {
     "flag": "ENABLE_GAMIFICATION",
@@ -1462,7 +1759,23 @@
     "arquivos": 1
    },
    {
+    "flag": "nao.existe",
+    "arquivos": 1
+   },
+   {
     "flag": "novo-inbox",
+    "arquivos": 1
+   },
+   {
+    "flag": "outra.chave",
+    "arquivos": 1
+   },
+   {
+    "flag": "ui.beta_badge",
+    "arquivos": 1
+   },
+   {
+    "flag": "ui.x",
     "arquivos": 1
    }
   ],
@@ -1475,7 +1788,7 @@
   "entrada": "src/main.tsx",
   "providers": [
    "BrowserRouter",
-   "HelmetProvider",
+   "PluginContextProvider",
    "RouteErrorBoundary"
   ]
  },
