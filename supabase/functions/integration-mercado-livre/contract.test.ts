@@ -70,3 +70,7 @@ Deno.test(`${TIPADO}: update_stock do SAP passa com item_code, warehouse e quant
 
 });
 
+Deno.test(`${TIPADO}: access_token vazio e recusado em vez de virar "Bearer "`, () => {
+  const v = validar({ action: "get_user", credentials: { access_token: "" } });
+  assertEquals(v.success, false);
+});
