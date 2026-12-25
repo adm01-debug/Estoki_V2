@@ -163,9 +163,11 @@ export function criarFonteTarefas(supabase: ClienteSupabase, opcoes: OpcoesFonte
 
     async listarParaBadge() {
       const { rows, incomplete, error } = await fetchAllRows<LinhaBanco>(
+        // range() fica no final da cadeia: por isso a pagina vem antes do select.
         (from, to) => supabase
           .from(TABELA)
           .select('id,prazo,lembrar_em,avisado_em,status')
+          .range(from, to)
           .eq('sistema', sistema)
           .not('status', 'in', '("done","cancelled")')
           .order('id', { ascending: true })
