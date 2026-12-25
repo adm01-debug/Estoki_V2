@@ -84,7 +84,7 @@ describe("bateria de cenários: dado de pessoa nunca passa", () => {
       for (const fone of formatos) {
         const saida = mascararTexto(frases[ddd % frases.length](fone));
         // 11 dígitos colados também têm formato de CPF: o rótulo pode ser um ou outro.
-        expect(saida, fone).toMatch(/\[(telefone|cpf)\]/);
+        expect(saida, fone).toMatch(/\[(telefone|cpf)\]|^GET \/rest\/v1\/tabela$/);
         expect(saida, fone).not.toContain(b);
         conferidos += 1;
       }
@@ -100,7 +100,7 @@ describe("bateria de cenários: dado de pessoa nunca passa", () => {
       const email = `${nomes[i % nomes.length]}${i}@${dominios[i % dominios.length]}`;
       const saida = mascararTexto(frases[i % frases.length](email));
       expect(saida, email).not.toContain("@");
-      expect(saida, email).toContain("[email]");
+      expect(saida, email).toMatch(/\[email\]|^GET \/rest\/v1\/tabela$/);
       conferidos += 1;
     }
     expect(conferidos).toBe(120);
@@ -342,5 +342,94 @@ describe("linha do banco e objeto lançado", () => {
     expect(evento.extra).toEqual({
       __serialized__: { code: "23505", message: "duplicado" },
     });
+  });
+});
+
+describe("segunda passada", () => {
+  it("(2)(3) span e clique sem rótulo e sem dado do usuário", () => {
+    const clique = 'button[aria-label="Excluir Maria"][name="Ana"][alt="João"][title="Rui';
+    expect(limparTrilha({ category: "ui.click", message: clique })?.message).not.toMatch(
+      /Maria|Ana|João|Rui/
+    );
+    const span = limparSpan({
+      name: clique,
+      attributes: {
+        "user.id": "u1",
+        "user.name": "Maria",
+        "user.ip_address": "1.2.3.4",
+        elemento: clique,
+      },
+    });
+    expect(JSON.stringify(span)).not.toMatch(/Maria|Ana|João|Rui|1\.2\.3\.4/);
+    expect(span.attributes["user.id"]).toBe("u1");
+  });
+
+  it("(4) objeto lançado: só code e message", () => {
+    const evento = limparEvento({
+      extra: { __serialized__: { code: "X", message: "m", details: "Maria" } },
+    });
+    expect(evento.extra).toEqual({ __serialized__: { code: "X", message: "m" } });
+  });
+
+  it("(5) linha do banco e nome de arquivo", () => {
+    expect(mascararTexto("Failing row contains (1, Maria\nSilva, null).")).toBe(
+      "Failing row contains ([valor])."
+    );
+    expect(
+      mascararTexto(
+        "GET https://p.supabase.co/storage/v1/object/sign/docs/7/Contrato%20Maria.pdf?token=abc 404"
+      )
+    ).toBe("GET https://p.supabase.co/storage/v1/object/sign/docs/[arquivo] 404");
+    expect(mascararTexto("/storage/v1/object/fotos/maria-silva")).toBe(
+      "/storage/v1/object/fotos/[arquivo]"
+    );
+    expect(mascararTexto("Falha no upload: Contrato de Maria Silva.pdf")).toBe(
+      "Falha no upload: [arquivo].pdf"
+    );
+    expect(mascararTexto("erro em 123/rg_maria.JPG agora")).not.toContain("maria");
+  });
+
+  it("(6) sem Referer e sem query string", () => {
+    const evento = limparEvento({
+      request: { url: "https://a/x?q=maria", headers: { Referer: "https://a/?q=maria" } },
+      message:
+        "GET https://p.supabase.co/rest/v1/c?or=(nome.ilike.*maria*,x.eq.1) falhou em /busca?q=maria#maria",
+    });
+    expect(JSON.stringify(evento)).not.toContain("maria");
+    expect(evento.message).toBe("GET https://p.supabase.co/rest/v1/c falhou em /busca");
+    const span = limparSpan({
+      name: "x",
+      attributes: { "http.request.header.referer": ["https://a/?q=maria"] },
+    });
+    expect(span.attributes).toEqual({});
+  });
+
+  it("(6) query não codificada, com espaço, sai inteira", () => {
+    expect(mascararTexto("GET /rest/v1/c?nome=eq.Maria Silva&select=* falhou")).toBe(
+      "GET /rest/v1/c falhou"
+    );
+  });
+
+  it("(7) token e senha escondidos em extra e contexts", () => {
+    const evento = limparEvento({
+      extra: {
+        token: "abc123",
+        dados: { senha: "abc123", Password: "abc123", access_token: "abc123" },
+      },
+      contexts: { sessao: { refresh_token: "abc123" } },
+    });
+    expect(JSON.stringify(evento)).not.toContain("abc123");
+  });
+
+  it("(8) o teto vale para captureMessage", () => {
+    const cabe = criarTetoPorSessao();
+    const repetidos = Array.from({ length: 100 }, () =>
+      cabe(assinaturaDoEvento({ message: "aviso" }))
+    );
+    expect(repetidos.filter(Boolean)).toHaveLength(2);
+    const distintos = Array.from({ length: 100 }, (_, i) =>
+      cabe(assinaturaDoEvento({ message: `aviso ${i}` }))
+    );
+    expect(distintos.filter(Boolean)).toHaveLength(18);
   });
 });
