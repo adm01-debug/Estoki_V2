@@ -10,13 +10,20 @@ import type {
   StatusRomaneio,
   StatusEntrega,
 } from "../types";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 export type { Romaneio, RomaneioInput, RomaneioItemInput, StatusRomaneio, StatusEntrega };
 
 export function useRomaneios(options?: { enableRealtime?: boolean }) {
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
+  const tenantId = useTenantAtualId();
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const queryClient = useQueryClient();
   const subscriptionRef = useRef<any>(null);
 
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     if (!options?.enableRealtime) return;
 
     if (subscriptionRef.current) {
@@ -26,12 +33,20 @@ export function useRomaneios(options?: { enableRealtime?: boolean }) {
 
     subscriptionRef.current = supabase
       .channel(`romaneios-changes-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "romaneios" }, () => {
-        queryClient.invalidateQueries({ queryKey: ["romaneios"] });
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "romaneio_itens" }, () => {
-        queryClient.invalidateQueries({ queryKey: ["romaneios"] });
-      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "romaneios", ...filtroTenant },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["romaneios"] });
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "romaneio_itens", ...filtroTenant },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["romaneios"] });
+        }
+      )
       .subscribe();
 
     return () => {
@@ -40,7 +55,7 @@ export function useRomaneios(options?: { enableRealtime?: boolean }) {
         subscriptionRef.current = null;
       }
     };
-  }, [options?.enableRealtime, queryClient]);
+  }, [options?.enableRealtime, queryClient, filtroTenant]);
 
   const {
     data: romaneios = [],

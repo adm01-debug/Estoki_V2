@@ -36,6 +36,36 @@ describe("logger.info em producao (F345)", () => {
     );
   });
 
+  // F695: `extra` e `data` iam crus para o Sentry. Um `email` de cliente no metadata
+  // vazava para o provedor de erro, mesmo com o console ja mascarando.
+  it("mascara PII no metadata enviado ao Sentry", async () => {
+    const addBreadcrumb = vi.fn();
+    const captureException = vi.fn();
+    (window as any).Sentry = { captureException, addBreadcrumb };
+    const { logger } = await import("@/utils/logger");
+
+    logger.info("[Login]", { email: "cliente@example.com", id: "abc" });
+    expect(addBreadcrumb).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ email: "***" }) })
+    );
+
+    // `error` so vai ao Sentry com DSN configurado (o guard do proprio logger).
+    vi.doMock("@/config/environment", () => ({
+      isProduction: () => true,
+      envConfig: { sentryDsn: "https://chave@sentry.example/1" },
+    }));
+    vi.resetModules();
+    const { logger: loggerComDsn } = await import("@/utils/logger");
+    loggerComDsn.error("[Falha]", new Error("boom"), {
+      email: "cliente@example.com",
+      id: "abc",
+    });
+    expect(captureException).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ extra: expect.objectContaining({ email: "***" }) })
+    );
+  });
+
   it("limita o buffer a 200 entradas", async () => {
     const { logger } = await import("@/utils/logger");
     for (let i = 0; i < 250; i++) logger.info(`m${i}`);

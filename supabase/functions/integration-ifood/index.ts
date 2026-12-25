@@ -5,7 +5,7 @@ import { IntegrationActionSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
-import { resumir } from "../_shared/integration-log.ts";
+import { registrarDesfecho, resumir } from "../_shared/integration-log.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
 /** Cliente de service_role usado pelo servidor abaixo. Puro o bastante para o teste trocar por um fake. */
@@ -40,12 +40,17 @@ export async function executar(
   const aut = await exigirAdmin(req);
   if (aut instanceof Response) return aut;
 
+  // F675: a trilha precisa saber QUAL acao falhou. `action` so existe dentro do try,
+  // entao o nome e guardado antes e o catch grava o desfecho de erro.
+  let acaoRegistrada = "desconhecida";
+
   try {
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;
     const __v = validateInput(IntegrationActionSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { action, credentials, data } = __raw;
+    acaoRegistrada = action ?? "desconhecida";
 
     if (!action || !credentials?.access_token) {
       throw new Error("action e credentials são obrigatórios");
@@ -69,16 +74,77 @@ export async function executar(
         result = await readUpstream(merchantsResp, "get_merchants");
         break;
 
-      case "get_orders":
+      case "get_orders": {
         if (!data?.merchant_id) throw new Error("merchant_id é obrigatório");
-        const ordersResp = await fetchExterno(`${IFOOD_API_BASE}/order/v1.0/events:polling`, {
-          servico: "ifood",
-          timeoutMs: 20000,
-          falharEmErroHttp: false,
-          headers,
-        });
+        // F677: o contrato de polling do iFood filtra os eventos pelo merchant; sem o
+        // parametro a chamada devolve eventos de todas as lojas da credencial e o
+        // `merchant_id` exigido acima nunca era usado.
+        const ordersResp = await fetchExterno(
+          `${IFOOD_API_BASE}/order/v1.0/events:polling?merchantId=${
+            encodeURIComponent(String(data.merchant_id))
+          }`,
+          {
+            servico: "ifood",
+            timeoutMs: 20000,
+            falharEmErroHttp: false,
+            headers,
+          },
+        );
         result = await readUpstream(ordersResp, "get_orders");
+
+        // F677: polling sem acknowledgment devolve a MESMA leva para sempre. Confirmar
+        // só o que foi consumido; evento que colidir com um já registrado em
+        // webhook_events é descartado antes de qualquer efeito colateral.
+        const eventos = Array.isArray(result) ? result : [];
+        const aceitos: string[] = [];
+        for (const evento of eventos) {
+          const idExterno = typeof evento?.id === "string" ? evento.id : null;
+          if (!idExterno) continue;
+          const { data: jaRegistrado } = await supabase
+            .from("webhook_events")
+            .select("id")
+            .eq("source", "ifood")
+            .eq("external_id", idExterno)
+            .limit(1)
+            .maybeSingle();
+          if (jaRegistrado) continue;
+          const { error: erroRegistro } = await supabase.from("webhook_events").insert({
+            source: "ifood",
+            external_id: idExterno,
+            event_type: typeof evento?.code === "string" ? evento.code : "ifood_event",
+            payload: evento,
+          });
+          // Conflito de unicidade = outra rodada registrou primeiro: nao confirmar de novo.
+          if (erroRegistro) continue;
+          aceitos.push(idExterno);
+        }
+
+        if (aceitos.length > 0) {
+          const ackResp = await fetchExterno(
+            `${IFOOD_API_BASE}/order/v1.0/events/acknowledgment`,
+            {
+              servico: "ifood",
+              timeoutMs: 20000,
+              falharEmErroHttp: false,
+              headers,
+              method: "POST",
+              body: JSON.stringify(aceitos),
+            },
+          );
+          // Falha no ack nao perde o dado: o evento ja esta em webhook_events e volta
+          // na proxima leva. Devolver erro aqui faria o chamador reprocessar a leva
+          // inteira, duplicando o que ja tinha sido aceito.
+          if (!ackResp.ok) {
+            result = {
+              eventos: eventos,
+              acknowledgment: { ok: false, status: ackResp.status, ids: aceitos },
+            };
+          } else {
+            result = { eventos: eventos, acknowledgment: { ok: true, ids: aceitos } };
+          }
+        }
         break;
+      }
 
       case "get_order_details":
         if (!data?.order_id) throw new Error("order_id é obrigatório");
@@ -132,23 +198,25 @@ export async function executar(
         throw new Error(`Ação desconhecida: ${action}`);
     }
 
-    try {
-      await supabase
-        .from("integration_logs")
-        .insert({
-          integration: "ifood",
-          action,
-          // Sem `data` e sem o corpo cru: pedido de iFood carrega nome, telefone e endereco.
-          request: { action },
-          response: resumir(result),
-          created_at: new Date().toISOString(),
-        });
-    } catch { /* best-effort: log nao pode quebrar a integracao */ }
+    await registrarDesfecho(supabase, {
+      integration: "ifood",
+      action: acaoRegistrada,
+      request: { action: acaoRegistrada },
+      ok: true,
+      response: resumir(result),
+    });
 
     return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
+    await registrarDesfecho(supabase, {
+      integration: "ifood",
+      action: acaoRegistrada,
+      ok: false,
+      erro: String((error as Error)?.message ?? error),
+    });
+
     if (error instanceof UpstreamError) {
       return new Response(
         JSON.stringify({

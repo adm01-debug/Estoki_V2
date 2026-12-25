@@ -123,6 +123,12 @@ const ISOLAMENTO_EXCECOES = {
   // 0.19.30 (20261227090000): o registro do que cada emissor publica. Mesmo desenho do
   // barramento — RLS + revoke de anon/authenticated + grant só service_role.
   contratos_produzidos: "barramento de eventos — só service_role (20261227090000)",
+  // Push Web (F181, 20261222100000): nasceu depois da Fase 2 com `tenant_id NOT NULL DEFAULT
+  // public.current_tenant_id()` e policy por dono; a 20261223090000 soma FK, índice e a policy
+  // RESTRICTIVE `tenant_isolation`. A policy nasce em bloco `DO` (create policy nao e idempotente),
+  // então o parser textual não a enxerga — mesmo caso de integration_configuracoes.
+  push_subscriptions:
+    "isolada na própria migration (20261223090000, policy tenant_isolation RESTRICTIVE em bloco DO)",
   // Kit de tarefas 0.19.33 (20261228100000). As telas leem por `tarefas-api` e
   // `tarefas-inbox`, nunca pelo PostgREST; `acesso_*` é a base de papéis/delegação,
   // administrada por `promo_acessos_modelo.sql`, e o resto do `tarefa_*` é estado

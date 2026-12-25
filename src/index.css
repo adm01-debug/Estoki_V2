@@ -347,9 +347,16 @@
   box-shadow: 0 0 15px hsl(var(--primary) / 0.2);
 }
 
+/* F309: o minimo era 44px, mas telas operacionais (coletor, expedicao no celular) sao usadas
+   com luva e a diretriz de alvo de toque e 48px. Cresce para 48px e mantem 44px onde o
+   ponteiro e fino, para nao inflar a densidade em tela grande. */
 @utility touch-friendly {
   min-height: 44px;
   min-width: 44px;
+  @media (max-width: 767px) {
+    min-height: 48px;
+    min-width: 48px;
+  }
 }
 
 @utility safe-area-bottom {

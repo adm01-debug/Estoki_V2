@@ -30,6 +30,8 @@ vi.mock("@/integrations/supabase/client", () => ({
       builder.order = vi.fn(self);
       builder.limit = vi.fn(self);
       builder.in = vi.fn(self);
+      // F068: leitura paginada de rastreamento_historico usa .order().range()
+      builder.range = vi.fn(self);
       builder.gte = vi.fn((column: string, value: string) => {
         gteCalls.push({ table, column, value });
         return builder;

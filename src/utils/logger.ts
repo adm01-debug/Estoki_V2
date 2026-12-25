@@ -21,6 +21,17 @@ const PII_FIELDS = new Set([
   "authorization",
   "cookie",
   "session",
+  // F695: dado de pessoa que nao estava na lista e vazava para o Sentry e para o console.
+  "email",
+  "e-mail",
+  "nome",
+  "name",
+  "telefone",
+  "phone",
+  "celular",
+  "endereco",
+  "endereço",
+  "address",
 ]);
 
 function maskPII(valor: unknown): unknown {
@@ -74,7 +85,13 @@ class Logger {
       // e o buffer fica consultavel via `logger.getBuffer()` em campo.
       this.pushBuffer("info", message, metadata);
       const sentry = typeof window !== "undefined" ? window.Sentry : undefined;
-      sentry?.addBreadcrumb?.({ category: "app", level: "info", message, data: metadata });
+      // F695: `metadata` ia cru para o Sentry, driblando o maskPII do console.
+      sentry?.addBreadcrumb?.({
+        category: "app",
+        level: "info",
+        message,
+        data: maskPII(metadata) as LogMetadata,
+      });
     }
   }
 
@@ -106,7 +123,7 @@ class Logger {
     if (isProduction() && envConfig.sentryDsn && typeof window !== "undefined") {
       if (window.Sentry) {
         window.Sentry.captureException(error || new Error(message), {
-          extra: metadata,
+          extra: maskPII(metadata) as LogMetadata,
           tags: { level: "error" },
         });
       }

@@ -36,7 +36,7 @@ export function KanbanCard({
       onClick={onClick}
     >
       <div className="flex items-start gap-2">
-        <div className="mt-1 cursor-grab opacity-0 group-hover:opacity-100">
+        <div className="mt-1 cursor-grab opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
           <GripVertical className="h-4 w-4 text-muted-foreground" />
         </div>
         <div className="min-w-0 flex-1">
@@ -46,7 +46,7 @@ export function KanbanCard({
               aria-label="Mais ações do lote"
               variant="ghost"
               size="icon"
-              className="h-6 w-6 opacity-0 group-hover:opacity-100"
+              className="h-6 w-6 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
               onClick={(e) => {
                 e.stopPropagation();
                 onMenuClick?.();

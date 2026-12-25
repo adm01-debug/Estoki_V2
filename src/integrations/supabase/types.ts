@@ -6184,6 +6184,55 @@ export type Database = {
         ]
       }
     }
+      push_subscriptions: {
+        Row: {
+          ativo: boolean
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          tenant_id: string
+          ultima_falha_em: string | null
+          ultimo_erro: string | null
+          ultimo_sucesso_em: string | null
+          updated_at: string
+          user_agent: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          tenant_id?: string
+          ultima_falha_em?: string | null
+          ultimo_erro?: string | null
+          ultimo_sucesso_em?: string | null
+          updated_at?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          ativo?: boolean
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          tenant_id?: string
+          ultima_falha_em?: string | null
+          ultimo_erro?: string | null
+          ultimo_sucesso_em?: string | null
+          updated_at?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Relationships: []
+      }
     Views: {
       evento_fila_saude: {
         Row: {
@@ -6295,6 +6344,13 @@ export type Database = {
       collect_challenge_reward: {
         Args: { p_desafio_id: string }
         Returns: Json
+      }
+      concluir_tarefa_armazenagem: {
+        Args: {
+          p_quantidade?: number
+          p_tarefa_id: string
+        }
+        Returns: string
       }
       concluir_tarefa_picking: {
         Args: {

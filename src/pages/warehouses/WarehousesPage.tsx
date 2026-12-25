@@ -115,7 +115,11 @@ export default function WarehousesPage() {
   } = useQuery({
     queryKey: ["armazens"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("armazens").select("*").order("codigo");
+      const { data, error } = await supabase
+        .from("armazens")
+        .select("*")
+        .order("codigo")
+        .limit(500);
       if (error) throw error;
       return data as Armazem[];
     },
@@ -383,8 +387,13 @@ export default function WarehousesPage() {
                     </div>
                   </div>
                   <div className="flex gap-1">
-                    <Button size="icon" variant="ghost" asChild>
-                      <Link to={`/armazens/${a.id}`} aria-label={`Ver detalhes de ${a.nome}`}>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      asChild
+                      aria-label={`Ver detalhes de ${a.nome}`}
+                    >
+                      <Link to={`/armazens/${a.id}`}>
                         <Eye className="h-4 w-4" />
                       </Link>
                     </Button>

@@ -7,15 +7,22 @@ import i18n from "@/i18n";
 import { pickingService } from "../services/pickingService";
 import { useFilialAtual } from "@/contexts/TenantContext";
 import type { PickingTask } from "../types";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 export type { PickingTask };
 
 export function usePicking(options?: { enableRealtime?: boolean }) {
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
+  const tenantId = useTenantAtualId();
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const { user } = useAuth();
   const filialAtual = useFilialAtual();
   const queryClient = useQueryClient();
   const subscriptionRef = useRef<any>(null);
 
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     if (!options?.enableRealtime) return;
 
     if (subscriptionRef.current) {
@@ -27,7 +34,13 @@ export function usePicking(options?: { enableRealtime?: boolean }) {
       .channel(`picking-tasks-changes-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "tarefas", filter: "tipo=eq.separacao" },
+        {
+          event: "*",
+          schema: "public",
+          table: "tarefas",
+          filter: "tipo=eq.separacao",
+          ...filtroTenant,
+        },
         () => {
           queryClient.invalidateQueries({ queryKey: ["picking-tasks"] });
         }
@@ -40,7 +53,7 @@ export function usePicking(options?: { enableRealtime?: boolean }) {
         subscriptionRef.current = null;
       }
     };
-  }, [options?.enableRealtime, queryClient]);
+  }, [options?.enableRealtime, queryClient, filtroTenant]);
 
   const {
     data: tasks = [],

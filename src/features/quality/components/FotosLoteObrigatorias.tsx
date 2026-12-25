@@ -208,7 +208,7 @@ export function FotosLoteObrigatorias({
                   {!foto.uploading && (
                     <button
                       onClick={() => onRemoveFoto(foto.id)}
-                      className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-destructive text-destructive-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                      className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-destructive text-destructive-foreground opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100"
                     >
                       <X className="h-4 w-4" />
                     </button>

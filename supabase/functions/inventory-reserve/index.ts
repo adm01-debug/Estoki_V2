@@ -10,6 +10,7 @@ import {
   erroInterno,
   metodoNaoPermitido,
 } from "../_shared/envelope.ts";
+import { withLogging } from "../_shared/logger.ts";
 import { InventoryReserveSchema } from "../_shared/schemas.ts";
 
 /**
@@ -24,7 +25,8 @@ import { InventoryReserveSchema } from "../_shared/schemas.ts";
  */
 type Cliente = any;
 
-Deno.serve(async (req) => {
+Deno.serve(
+  withLogging("inventory-reserve", async (req, log) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
@@ -105,6 +107,7 @@ Deno.serve(async (req) => {
         return acc;
       }, []);
 
+    log.info("inventory.reserved", { produto_id, quantidade, disponivel, tarefa_id: tarefaId });
     return new Response(
       JSON.stringify({
         success: true,
@@ -120,4 +123,5 @@ Deno.serve(async (req) => {
   } catch (error) {
     return erroInterno(req, error, "inventory-reserve");
   }
-});
+}),
+);

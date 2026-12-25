@@ -341,6 +341,11 @@ export default function ConferenciaRecebimento() {
     setSalvando(true);
     try {
       const novoStatus = quantidadeConferida === quantidadeEsperada ? "conferido" : "divergencia";
+      // F136: quem conferiu. A coluna `conferido_por` existia e ficava sempre nula — sem isso a
+      // conferencia nao tinha autor, e contestar divergencia com o fornecedor nao tinha de quem cobrar.
+      const {
+        data: { user: usuarioConferente },
+      } = await supabase.auth.getUser();
       // Lock otimista: sem .eq("version") duas conferencias simultaneas sobrescreviam uma a
       // outra, e um UPDATE barrado pela RLS voltava "sucesso" com 0 linhas.
       const resultadoLote = await supabase
@@ -357,6 +362,21 @@ export default function ConferenciaRecebimento() {
             .join(" | "),
           status: novoStatus,
           data_conferencia: new Date().toISOString(),
+          // F136: peso pesado na balanca e embalagem usada. Ficavam so no estado do React e
+          // sumiam ao recarregar a pagina; sao a prova da conferencia para o fornecedor.
+          peso_conferido_kg: pesoConferido > 0 ? pesoConferido : null,
+          tipo_embalagem: tipoEmbalagem || null,
+          conferido_por: usuarioConferente?.id ?? null,
+          conferencia_contexto: {
+            quantidade_esperada: quantidadeEsperada,
+            quantidade_conferida: quantidadeConferida,
+            peso_conferido_kg: pesoConferido > 0 ? pesoConferido : null,
+            tipo_embalagem: tipoEmbalagem || null,
+            volumes_com_avaria: volumes.filter(
+              (v) => v.integridade === "avaiado" || v.integridade === "critico"
+            ).length,
+            volumes_conferidos: volumes.filter((v) => v.conferido).length,
+          },
           // F724: volumes conferidos (quantidade + integridade) ficam no lote, nao so na tela.
           volumes_conferencia: volumes.map((v) => ({
             id: v.id,

@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { t } from "i18next";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export interface SavedFilter {
   id: string;
@@ -42,10 +43,12 @@ export function useSavedFilters(entityType: string) {
   } = useQuery({
     queryKey,
     queryFn: async () => {
-      const { data, error } = await (supabase.from("saved_filters" as any) as any)
+      const { data, error } = await supabase
+        .from("saved_filters")
         .select("*")
         .eq("entity_type", entityType)
-        .order("usage_count", { ascending: false });
+        .order("usage_count", { ascending: false })
+        .limit(500);
 
       if (error) throw error;
       return data as unknown as SavedFilter[];
@@ -61,7 +64,8 @@ export function useSavedFilters(entityType: string) {
       } = await supabase.auth.getUser();
       if (!user) throw new Error("Usuário não autenticado");
 
-      const { data, error } = await (supabase.from("saved_filters" as any) as any)
+      const { data, error } = await supabase
+        .from("saved_filters")
         .insert({
           user_id: user.id,
           entity_type: entityType,
@@ -89,7 +93,8 @@ export function useSavedFilters(entityType: string) {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, ...updates }: Partial<SavedFilter> & { id: string }) => {
-      const { data, error } = await (supabase.from("saved_filters" as any) as any)
+      const { data, error } = await supabase
+        .from("saved_filters")
         .update(updates)
         .eq("id", id)
         .select()
@@ -108,9 +113,8 @@ export function useSavedFilters(entityType: string) {
     mutationFn: async (id: string) => {
       // U-126: guarda o filtro antes do delete para poder recriar no "Desfazer".
       const removido = filters.find((f) => f.id === id);
-      const { error } = await (supabase.from("saved_filters" as any) as any).delete().eq("id", id);
-
-      if (error) throw error;
+      const resultado = await supabase.from("saved_filters").delete().eq("id", id).select("id");
+      exigirLinhaAfetada(resultado, "remover o filtro salvo");
       return removido;
     },
     onSuccess: (removido) => {
@@ -141,16 +145,20 @@ export function useSavedFilters(entityType: string) {
       } = await supabase.auth.getUser();
       if (!user) throw new Error("Usuário não autenticado");
 
-      await (supabase.from("saved_filters" as any) as any)
+      const limpeza = await supabase
+        .from("saved_filters")
         .update({ is_default: false })
         .eq("entity_type", entityType)
-        .eq("user_id", user.id);
+        .eq("user_id", user.id)
+        .select("id");
+      if (limpeza.error) throw limpeza.error;
 
-      const { error } = await (supabase.from("saved_filters" as any) as any)
+      const resultado = await supabase
+        .from("saved_filters")
         .update({ is_default: true })
-        .eq("id", id);
-
-      if (error) throw error;
+        .eq("id", id)
+        .select("id");
+      exigirLinhaAfetada(resultado, "definir o filtro padrão");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
@@ -159,7 +167,7 @@ export function useSavedFilters(entityType: string) {
   });
 
   const incrementUsage = async (id: string) => {
-    await (supabase.rpc as any)("increment_filter_usage", { filter_id: id });
+    await supabase.rpc("increment_filter_usage", { filter_id: id });
     queryClient.invalidateQueries({ queryKey });
   };
 
@@ -170,7 +178,8 @@ export function useSavedFilters(entityType: string) {
       } = await supabase.auth.getUser();
       if (!user) throw new Error("Usuário não autenticado");
 
-      const { data, error } = await (supabase.from("saved_filters" as any) as any)
+      const { data, error } = await supabase
+        .from("saved_filters")
         .insert({
           user_id: user.id,
           entity_type: entityType,

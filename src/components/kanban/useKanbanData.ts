@@ -3,11 +3,17 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { LoteKanban } from "./types";
 import { PIPELINE_COLUMNS } from "./constants";
+import { useTenantAtualId } from "@/contexts/TenantContext";
+import { filtroRealtimePorTenant } from "@/lib/realtime";
 
 /** F244: agrupa a janela de eventos realtime — um lote = 1 evento, mas 500 lotes chegando juntos = 500 refetches. */
 const JANELA_REAGENDAMENTO_MS = 800;
 
 export function useKanbanData() {
+  // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
+  // depois da RPC, entao assinar antes abriria canal sem filtro que nao seria recriado.
+  const tenantId = useTenantAtualId();
+  const filtroTenant = filtroRealtimePorTenant(tenantId);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedLote, setSelectedLote] = useState<LoteKanban | null>(null);
 
@@ -39,22 +45,27 @@ export function useKanbanData() {
   // Realtime subscription
   const reagendamentoRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
+    if (!tenantId) return; // sem tenant nao assina: evita canal sem filtro (F241)
     const channel = supabase
       .channel(`kanban-lotes-realtime-${crypto.randomUUID()}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "lotes" }, () => {
-        if (reagendamentoRef.current) clearTimeout(reagendamentoRef.current);
-        reagendamentoRef.current = setTimeout(() => {
-          reagendamentoRef.current = null;
-          refetch();
-        }, JANELA_REAGENDAMENTO_MS);
-      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "lotes", ...filtroTenant },
+        () => {
+          if (reagendamentoRef.current) clearTimeout(reagendamentoRef.current);
+          reagendamentoRef.current = setTimeout(() => {
+            reagendamentoRef.current = null;
+            refetch();
+          }, JANELA_REAGENDAMENTO_MS);
+        }
+      )
       .subscribe();
 
     return () => {
       if (reagendamentoRef.current) clearTimeout(reagendamentoRef.current);
       supabase.removeChannel(channel);
     };
-  }, [refetch]);
+  }, [refetch, filtroTenant]);
 
   const filteredLotes = useMemo(() => {
     if (!searchTerm) return lotes;
