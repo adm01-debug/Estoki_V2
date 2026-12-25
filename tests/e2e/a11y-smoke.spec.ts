@@ -45,7 +45,9 @@ import AxeBuilder from "@axe-core/playwright";
  */
 async function auditar(page: Page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  return new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  return new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
 }
 
 const PUBLIC_ROUTES = ["/", "/auth", "/auth/login"];
