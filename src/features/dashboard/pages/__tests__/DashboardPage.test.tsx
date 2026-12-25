@@ -25,7 +25,7 @@ vi.mock("@/contexts/AuthContext", () => ({
 
 // Le os campos do objeto de estado em CADA render (getter), nao no import do modulo:
 // um objeto literal congelaria os valores antes do beforeEach do teste rodar.
-vi.mock("../hooks/useDashboard", () => ({
+vi.mock("@/features/dashboard/hooks/useDashboard", () => ({
   useDashboard: () => ({
     get kpis() {
       return estado.stats;
@@ -36,7 +36,7 @@ vi.mock("../hooks/useDashboard", () => ({
   }),
 }));
 
-vi.mock("../hooks/useAtividadeRecente", () => ({
+vi.mock("@/features/dashboard/hooks/useAtividadeRecente", () => ({
   useAtividadeRecente: () => ({ atividades: estado.atividades, loading: false }),
 }));
 
