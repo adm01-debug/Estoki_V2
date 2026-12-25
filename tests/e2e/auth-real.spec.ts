@@ -18,6 +18,10 @@ const ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY ?? "";
 
 test.skip(!EMAIL || !PASSWORD, "E2E_USER_EMAIL/E2E_USER_PASSWORD não definidos");
 
+// Repo público: trace, vídeo e screenshot de uma falha subiriam como artefato com a
+// senha de teste, o token da sessão e dados de produção.
+test.use({ trace: "off", screenshot: "off", video: "off" });
+
 test.describe("fluxo logado real (sem mocks)", () => {
   test("login, sessão real e RPCs de picking autorizadas", async ({ page, request }) => {
     await page.goto("/auth");
@@ -139,4 +143,98 @@ test.describe("fluxo logado real (sem mocks)", () => {
       expect(r.status(), `${fn} aceitou chamada sem sessão`).toBe(401);
     }
   });
+});
+
+test("telas ligadas na auditoria de órfãos funcionam com sessão real", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/auth");
+  await page.fill("#login-email", EMAIL);
+  await page.fill("#login-password", PASSWORD);
+  await page.locator('form button[type="submit"]').first().click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/auth"), { timeout: 25_000 });
+
+  // Somente leitura: qualquer escrita REST disparada pela navegação é abortada.
+  await page.route(/\/rest\/v1\/(?!rpc\/)/, (route) => {
+    const metodo = route.request().method();
+    if (["GET", "HEAD", "OPTIONS"].includes(metodo)) return route.continue();
+    console.log(`PROVA escrita-abortada ${metodo} ${new URL(route.request().url()).pathname}`);
+    return route.abort();
+  });
+
+  // Só tabela, status e contagem vão para o log; nunca o conteúdo das linhas.
+  const vistas = new Map<string, { status: number; linhas: unknown[] }>();
+  page.on("response", async (res) => {
+    const caminho = new URL(res.url()).pathname;
+    if (!caminho.startsWith("/rest/v1/") || res.request().method() === "OPTIONS") return;
+    const tabela = caminho.slice("/rest/v1/".length);
+    const corpo: unknown = await res.json().catch(() => null);
+    const linhas = Array.isArray(corpo) ? corpo : [];
+    vistas.set(tabela, { status: res.status(), linhas });
+    console.log(`PROVA rest ${tabela} status=${res.status()} linhas=${linhas.length}`);
+  });
+
+  await page.goto("/gamificacao");
+  await expect
+    .poll(() => vistas.has("conquistas_definicoes") && vistas.has("conquistas_usuarios"), {
+      timeout: 25_000,
+    })
+    .toBe(true);
+  const aviso = await page
+    .getByText(/Nova Conquista/)
+    .first()
+    .waitFor({ timeout: 6_000 })
+    .then(
+      () => true,
+      () => false
+    );
+  console.log(`PROVA gamificacao aviso-de-conquista=${aviso}`);
+
+  const filiaisAtivas = (vistas.get("armazens")?.linhas ?? []).filter(
+    (a) => (a as { ativo?: boolean }).ativo
+  ).length;
+  const filial = page.getByRole("combobox", { name: "Filial em uso" });
+  const unidade = page.getByRole("combobox", { name: "Unidade em uso" });
+  console.log(
+    `PROVA header filiais-ativas=${filiaisAtivas} seletor-filial=${await filial.isVisible()} seletor-unidade=${await unidade.isVisible()}`
+  );
+  expect(await filial.isVisible()).toBe(filiaisAtivas >= 2);
+  if (filiaisAtivas >= 2) {
+    await filial.click();
+    await expect(page.getByRole("option")).toHaveCount(filiaisAtivas);
+    await page.keyboard.press("Escape");
+  }
+
+  await page.goto("/inventory/movements");
+  const nova = page.getByRole("button", { name: "Nova movimentação" });
+  await expect
+    .poll(async () => page.url().includes("/unauthorized") || (await nova.isVisible()), {
+      timeout: 25_000,
+    })
+    .toBe(true);
+  if (page.url().includes("/unauthorized")) {
+    console.log("PROVA movimentacao usuario-sem-papel redirecionou=/unauthorized");
+  } else {
+    await nova.click();
+    const dialogo = page.getByRole("dialog");
+    await expect(dialogo.getByText("Tipo de Movimento:")).toBeVisible();
+    await expect(dialogo.getByText(/DETALHES/)).toBeVisible();
+    await dialogo.getByText("Remanejamento").click();
+    await expect(dialogo.getByLabel("Localização Origem")).toBeVisible();
+    await dialogo.getByRole("button", { name: "Cancelar" }).click();
+    await expect(dialogo).toBeHidden();
+    console.log("PROVA movimentacao dialogo=ok origem-no-remanejamento=ok");
+  }
+
+  await page.goto("/auth/reset-password");
+  await page.fill("#password", "abc");
+  await expect(page.locator("#password-forca")).not.toBeEmpty();
+  console.log("PROVA reset-password medidor-de-forca=ok");
+
+  const recusadas = [...vistas]
+    .filter(([, v]) => v.status === 401 || v.status === 403)
+    .map(([tabela, v]) => `${tabela}:${v.status}`);
+  expect(recusadas).toEqual([]);
+  for (const tabela of ["conquistas_definicoes", "conquistas_usuarios", "armazens"]) {
+    expect(vistas.get(tabela)?.status, tabela).toBe(200);
+  }
 });
