@@ -70,8 +70,8 @@ function tags(s) {
 function temNome(tag, arquivo) {
   if (/aria-label\s*=/.test(tag)) return true;
   if (/aria-labelledby\s*=/.test(tag)) return true;
-  if (/placeholder\s*=/.test(tag)) return false; // placeholder NAO e nome acessivel
   // <Label htmlFor="x"> no mesmo arquivo, associado ao id do controle (com ou sem chaves JSX)
+  if (/aria-labelledby\s*=/.test(tag)) return true;
   const m = tag.match(/\bid=\{?["'`]([\w.-]+)["'`]/);
   if (!m) return false;
   const alvo = m[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
