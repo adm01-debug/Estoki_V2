@@ -846,6 +846,36 @@ export const IntegrationActionSchema = z.object({
     .optional(),
 });
 
+/**
+ * F689: `label-print` e `shipping-label` validavam com `GenericPayloadSchema` — que so confere
+ * "objeto de ate 100KB" — e depois liam `type`/`data`/`order_id` do corpo. Sem estes contratos, um
+ * `data` ausente virava `TypeError` (500) em vez de 400.
+ */
+const LabelDataSchema = z
+  .object({
+    product_id: z.string().max(100).optional(),
+    location_id: z.string().max(100).optional(),
+    shipment_id: z.string().max(100).optional(),
+    quantity: z.number().int().positive().max(1000).optional(),
+    template: z.string().max(100).optional(),
+  })
+  .passthrough();
+
+export const LabelPrintSchema = z
+  .object({
+    type: z.enum(["product_label", "location_label", "shipping_label"]),
+    data: LabelDataSchema,
+  })
+  .passthrough();
+
+export const ShippingLabelSchema = z
+  .object({
+    order_id: z.string().min(1).max(100),
+    carrier_id: z.string().min(1).max(100),
+    service_type: z.string().max(100).optional(),
+  })
+  .passthrough();
+
 export const IntegrationCorreiosSchema = z.object({
   action: z.enum(["cep", "frete", "rastreio", "prazo", "prepostagem"]),
   cep: z.string().max(20).optional(),
