@@ -1,5 +1,5 @@
 {
-  "_medido_em": "2026-12-25T00:01:26Z",
+  "_medido_em": "2026-12-25T00:03:00Z",
   "_fonte": "inventario/estado/banco.json (publicadas) + supabase/functions/**/index.ts + inventario/estado/edges.json",
   "_gerado_por": "node scripts/edge-functions/medir-decisoes.mjs --escrever",
   "_criterios": {
