@@ -82,6 +82,8 @@ const ISOLAMENTO_EXCECOES = {
   pagamentos: "isolada na própria migration (20261130140000:27, coluna tenant_id)",
   triagem_reprovacoes:
     "isolada na própria migration (20261206235000: coluna tenant_id + policy tenant_isolation RESTRICTIVE)",
+  historico_reposicao:
+    "isolada na própria migration (20261228090000: tenant_id NOT NULL + policy tenant_isolation RESTRICTIVE)",
   // PENDENTE: sem tenant_id em nenhuma migration mergeada hoje (02/12/2026).
   audit_logs: "PENDENTE — tabela legada duplicada de audit_log (20240115000002); decidir se sai",
   // A #517 entrou na main em 03/12/2026 e trouxe o isolamento de `products`
