@@ -34,14 +34,32 @@ function arquivos(dir, acc = []) {
   return acc;
 }
 
-// Recorta a tag de abertura (trata props quebradas em varias linhas).
+// Recorta a tag de abertura. O ">" dentro de expressao JSX ({cond ? a : b > c})
+// fecha a tag cedo se nao contarmos chaves/aspas: por isso o scanner abaixo.
+function fimDaTag(s, ini) {
+  let chaves = 0, aspas = null;
+  for (let i = ini; i < s.length; i++) {
+    const c = s[i];
+    if (aspas) {
+      if (c === "\\") i++;
+      else if (c === aspas) aspas = null;
+      continue;
+    }
+    if (c === '"' || c === "'" || c === "`") aspas = c;
+    else if (c === "{") chaves++;
+    else if (c === "}") chaves--;
+    else if (c === ">" && chaves === 0) return i;
+  }
+  return -1;
+}
+
 function tags(s) {
   const out = [];
   const re = /<(Input|Textarea|Select|input|textarea|select)\b/g;
   let m;
   while ((m = re.exec(s))) {
     const ini = m.index;
-    let fim = s.indexOf(">", ini);
+    const fim = fimDaTag(s, ini);
     if (fim === -1) continue;
     out.push({ tag: m[1], texto: s.slice(ini, fim + 1), linha: s.slice(0, ini).split("\n").length });
     re.lastIndex = fim;
@@ -49,7 +67,7 @@ function tags(s) {
   return out;
 }
 
-function temNome(tag, trecho) {
+function temNome(tag, arquivo) {
   if (/aria-label\s*=/.test(tag)) return true;
   if (/aria-labelledby\s*=/.test(tag)) return true;
   if (/placeholder\s*=/.test(tag)) return false; // placeholder NAO e nome acessivel
@@ -57,7 +75,7 @@ function temNome(tag, trecho) {
   const m = tag.match(/\bid=\{?["'`]([\w.-]+)["'`]/);
   if (!m) return false;
   const alvo = m[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`htmlFor=(\\{)?["'\`]${alvo}["'\`]`).test(trecho);
+  return new RegExp(`htmlFor=(\\{)?["'\`]${alvo}["'\`]`).test(arquivo);
 }
 
 const achados = [];
