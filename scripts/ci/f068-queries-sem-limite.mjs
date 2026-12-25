@@ -1,0 +1,102 @@
+#!/usr/bin/env node
+/**
+ * F068: nenhuma query de lista pode crescer sem limite.
+ *
+ * O PostgREST devolve no maximo 1000 linhas por request e nao avisa: uma tela que
+ * filtra no cliente recebe um recorte silencioso e mostra numero errado. A regra
+ * aqui nao exige .limit() em tudo (parte das queries e de tabela de configuracao,
+ * com poucas dezenas de linhas), ela proibe AUMENTAR o numero de queries sem
+ * limite: o teto abaixo e o medido no commit que introduziu a guarda.
+ *
+ * Quando alguem corrigir queries, rode com --atualizar para baixar o teto.
+ * Usa somente node (sem ts-morph) para rodar no job de contratos, que nao instala
+ * dependencias.
+ */
+import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const ARQUIVO_TETO = "scripts/ci/f068-queries-sem-limite.json";
+const RAIZ = "src";
+
+function arquivos(dir, acc = []) {
+  for (const nome of readdirSync(dir)) {
+    const p = join(dir, nome);
+    const st = statSync(p);
+    if (st.isDirectory()) {
+      if (nome === "__tests__" || nome === "node_modules") continue;
+      arquivos(p, acc);
+    } else if (/\.(ts|tsx)$/.test(nome) && !/\.test\.(ts|tsx)$/.test(nome)) {
+      acc.push(p);
+    }
+  }
+  return acc;
+}
+
+// Recorta a janela entre o .from('x') e o fim da cadeia (proximo .from/, ; ou }).
+function queries(s) {
+  const out = [];
+  const re = /\.from\(\s*['"]([a-z_]+)['"]\s*\)/g;
+  let m;
+  while ((m = re.exec(s))) {
+    const resto = s.slice(m.index, m.index + 600);
+    const fim = resto.slice(1).search(/\.from\(|;\s*\n|\n\s*\}/);
+    out.push({ tabela: m[1], bloco: fim === -1 ? resto : resto.slice(0, fim + 1) });
+  }
+  return out;
+}
+
+const semLimite = [];
+for (const f of arquivos(RAIZ)) {
+  const s = readFileSync(f, "utf8");
+  for (const q of queries(s)) {
+    if (!q.bloco.includes(".select(")) continue;
+    if (q.bloco.includes(".limit(") || q.bloco.includes(".range(")) continue;
+    if (q.bloco.includes("single()") || q.bloco.includes("maybeSingle()")) continue;
+    if (q.bloco.includes("csv()") || q.bloco.includes("count:")) continue;
+    semLimite.push(`${f}::${q.tabela}`);
+  }
+}
+
+const atual = { total: semLimite.length, por_arquivo: {} };
+for (const chave of semLimite) {
+  const f = chave.split("::")[0];
+  atual.por_arquivo[f] = (atual.por_arquivo[f] || 0) + 1;
+}
+
+if (process.argv.includes("--atualizar")) {
+  writeFileSync(ARQUIVO_TETO, JSON.stringify(atual, null, 2) + "\n");
+  console.log(`[f068] teto atualizado: ${atual.total} queries sem limite`);
+  process.exit(0);
+}
+
+let teto;
+try {
+  teto = JSON.parse(readFileSync(ARQUIVO_TETO, "utf8"));
+} catch {
+  console.log(`[f068] ${ARQUIVO_TETO} ausente; rode com --atualizar`);
+  process.exit(1);
+}
+
+const piores = Object.entries(atual.por_arquivo)
+  .filter(([f, n]) => n > (teto.por_arquivo[f] || 0))
+  .sort((a, b) => b[1] - a[1]);
+
+if (atual.total > teto.total) {
+  console.error(
+    `[f068] ${atual.total} queries de lista sem .limit()/.range() (teto ${teto.total}).`,
+  );
+  for (const [f, n] of piores.slice(0, 10)) {
+    console.error(`  ${n} (era ${teto.por_arquivo[f] || 0})  ${f}`);
+  }
+  console.error(
+    "  Corrija com .limit(n) quando a tela filtra no cliente, ou .range() na paginacao.",
+  );
+  process.exit(1);
+}
+
+const ganho = teto.total - atual.total;
+console.log(
+  `[f068] ok: ${atual.total} sem limite (teto ${teto.total}` +
+    (ganho > 0 ? `, reducao de ${ganho} - rode --atualizar para baixar o teto` : "") +
+    ")",
+);
