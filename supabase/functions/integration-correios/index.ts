@@ -22,9 +22,12 @@ Deno.serve(async (req) => {
 
   try {
     const __raw = await req.json();
-    const __v = validateInput(IntegrationCorreiosSchema, __raw);
+    const __v = validateInput<z.infer<typeof IntegrationCorreiosSchema>>(
+      IntegrationCorreiosSchema,
+      __raw,
+    );
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
-    const { action, ...params } = __raw;
+const { action, ...params } = __v.data;
 
     let result;
     switch (action) {
