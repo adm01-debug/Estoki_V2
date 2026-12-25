@@ -48,6 +48,7 @@ interface LinhaExistente {
   quantidade_ajustada: number | null;
   preco_unitario: number | null;
   observacao: string | null;
+  created_at: string | null;
 }
 const FATOR_SEGURANCA = 1.5;
 
