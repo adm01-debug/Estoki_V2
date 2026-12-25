@@ -1,9 +1,16 @@
 # RLS Audit
 
+<<<<<<< HEAD
 - Tabelas ativas em `public`: **109**
 - Sem RLS habilitado: **0**
 - Sem policy: **0**
 - Com RLS e sem isolamento por tenant: **0** (76 em `v_tabelas`, 43 exceções declaradas)
+=======
+- Tabelas ativas em `public`: **107**
+- Sem RLS habilitado: **0**
+- Sem policy: **0**
+- Com RLS e sem isolamento por tenant: **0** (76 em `v_tabelas`, 41 exceções declaradas)
+>>>>>>> 537b2dd14 (fix(rls): historico_reposicao entra no gate de isolamento (F268))
 - Policies sem cláusula `TO`: **69** (baseline 69)
 - Policies de escrita sem `WITH CHECK`: **17** (baseline 17)
 - Funções `SECURITY DEFINER` sem `SET search_path`: **0** (baseline —)

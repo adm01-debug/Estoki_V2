@@ -111,6 +111,21 @@ ALTER TABLE public.historico_reposicao ENABLE ROW LEVEL SECURITY;
 GRANT SELECT ON public.historico_reposicao TO authenticated;
 GRANT ALL ON public.historico_reposicao TO service_role;
 
+-- Isolamento por tenant (mesmo padrao da Fase 2 / `products`): a lista `v_tabelas` da
+-- migration 20261122134000 esta congelada em `_history`, entao tabela nascida depois declara
+-- aqui a policy RESTRICTIVE que o `scripts/rls-audit.mjs` cobra.
+CREATE INDEX IF NOT EXISTS idx_historico_reposicao_tenant_id
+  ON public.historico_reposicao (tenant_id);
+
+DROP POLICY IF EXISTS tenant_isolation ON public.historico_reposicao;
+CREATE POLICY tenant_isolation
+  ON public.historico_reposicao
+  AS RESTRICTIVE
+  FOR ALL
+  TO authenticated, service_role
+  USING (tenant_id IS NULL OR tenant_id = public.effective_tenant_id())
+  WITH CHECK (tenant_id IS NULL OR tenant_id = public.effective_tenant_id());
+
 DROP POLICY IF EXISTS "historico_reposicao_leitura_tenant" ON public.historico_reposicao;
 CREATE POLICY "historico_reposicao_leitura_tenant"
   ON public.historico_reposicao
