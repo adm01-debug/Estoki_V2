@@ -15,6 +15,40 @@ async function enfileirarMovimentacao(input: MovimentacaoInput) {
   });
 }
 
+async function buscarPosicao(codigo: string): Promise<string> {
+  const { data } = await supabase
+    .from("posicoes_estoque")
+    .select("id")
+    .eq("codigo", codigo)
+    .maybeSingle();
+  // Codigo que nao existe nao pode virar "sem posicao": a RPC aplicaria so o outro lado.
+  if (!data) throw new Error(`Posição "${codigo}" não encontrada`);
+  return data.id;
+}
+
+/** Codigos de posicao -> UUID e o tipo a enviar; usado no envio online e no reenvio offline. */
+export async function resolverMovimentacao(input: MovimentacaoInput) {
+  const toPosicaoId =
+    input.to_posicao_id || (input.localizacao ? await buscarPosicao(input.localizacao) : null);
+  // A tela manual coleta o codigo da posicao (`localizacao_origem`), nao o UUID.
+  const fromPosicaoId =
+    input.from_posicao_id ||
+    (input.localizacao_origem ? await buscarPosicao(input.localizacao_origem) : null);
+
+  // `transferencia` nao existe no enum `tipo_evento_rastreamento`
+  // (src/integrations/supabase/types.ts). O `move_stock` recebe o evento `armazenamento`.
+  const tipoEvento = input.tipo === "transferencia" ? "armazenamento" : input.tipo;
+
+  // Sem lote, a RPC so debita a origem quando o tipo e `transferencia`; `armazenamento`
+  // apenas soma no destino. Alocacao com origem e um deslocamento entre posicoes.
+  const tipoSemLote =
+    input.tipo === "transferencia" || (input.tipo === "armazenamento" && fromPosicaoId)
+      ? "transferencia"
+      : input.tipo;
+
+  return { toPosicaoId, fromPosicaoId, tipoEvento, tipoSemLote };
+}
+
 export const movimentacaoService = {
   async getAll(options?: {
     page?: number;
@@ -73,40 +107,15 @@ export const movimentacaoService = {
   async registrar(
     input: MovimentacaoInput & { operador_id: string }
   ): Promise<{ offline?: true } | void> {
-    // Resolve posicao code -> UUID when needed
-    let toPosicaoId = input.to_posicao_id || null;
-    if (!toPosicaoId && input.localizacao) {
-      const { data: pos } = await supabase
-        .from("posicoes_estoque")
-        .select("id")
-        .eq("codigo", input.localizacao)
-        .maybeSingle();
-      if (pos) toPosicaoId = pos.id;
-    }
-
-    // Mesma resolucao para a origem: a tela manual coleta o codigo da posicao
-    // (`localizacao_origem`), nao o UUID.
-    let fromPosicaoId = input.from_posicao_id || null;
-    if (!fromPosicaoId && input.localizacao_origem) {
-      const { data: pos } = await supabase
-        .from("posicoes_estoque")
-        .select("id")
-        .eq("codigo", input.localizacao_origem)
-        .maybeSingle();
-      if (pos) fromPosicaoId = pos.id;
-    }
-
-    // `transferencia` nao existe no enum `tipo_evento_rastreamento`
-    // (src/integrations/supabase/types.ts) — e rotulo de UI. Grava como
-    // `armazenamento`, como o caminho com lote ja fazia.
-    const tipoEvento = input.tipo === "transferencia" ? "armazenamento" : input.tipo;
-
     // V064: sem rede a chamada abaixo falharia e a movimentacao seria perdida.
     // Enfileira em `wms-pending-ops`; `syncPendingOps` reenvia quando a conexao volta.
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       await enfileirarMovimentacao(input);
       return { offline: true as const };
     }
+
+    const { fromPosicaoId, toPosicaoId, tipoEvento, tipoSemLote } =
+      await resolverMovimentacao(input);
 
     if (input.lote_id) {
       // Full move_stock RPC path
@@ -135,7 +144,7 @@ export const movimentacaoService = {
         {
           p_produto_id: input.produto_id,
           p_quantidade: input.quantidade,
-          p_tipo: tipoEvento,
+          p_tipo: tipoSemLote,
           p_descricao: input.descricao,
           p_posicao_destino: toPosicaoId,
           p_posicao_origem: fromPosicaoId,
