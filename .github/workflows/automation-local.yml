@@ -42,3 +42,6 @@ jobs:
       # O teto em scripts/ci/f068-queries-sem-limite.json so pode cair.
       - name: Queries de lista respeitam limite (F068)
         run: node scripts/ci/f068-queries-sem-limite.mjs
+
+      - name: Controles de formulario tem nome acessivel (F153)
+        run: node scripts/ci/f153-controles-sem-nome.mjs
