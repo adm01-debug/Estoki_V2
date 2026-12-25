@@ -126,6 +126,7 @@ export function FotosLoteObrigatorias({
       {/* Input oculto */}
       <input
         ref={fileInputRef}
+        aria-label="Anexar foto do lote"
         type="file"
         accept="image/*"
         capture="environment"
