@@ -1,5 +1,5 @@
 {
-  "_medido_em": "2026-12-25T22:05:08Z",
+  "_medido_em": "2026-12-22T10:20:56Z",
   "_fonte": "inventario/estado/banco.json (publicadas) + supabase/functions/**/index.ts + inventario/estado/edges.json",
   "_gerado_por": "node scripts/edge-functions/medir-decisoes.mjs --escrever",
   "_criterios": {
@@ -965,8 +965,8 @@
     },
     {
       "slug": "integration-credenciais",
-      "decisao": "removido",
-      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app | nao estava publicada na remedicao de 2026-12-25",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
       "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
@@ -1473,8 +1473,8 @@
     },
     {
       "slug": "push-subscribe",
-      "decisao": "removido",
-      "motivo": "canal de push Web real (F181): publicada e chamada por src/hooks/usePushNotifications.ts via src/lib/pushSubscription.ts | nao estava publicada na remedicao de 2026-12-25",
+      "decisao": "publicada",
+      "motivo": "canal de push Web real (F181): publicada e chamada por src/hooks/usePushNotifications.ts via src/lib/pushSubscription.ts",
       "verify_jwt": true,
       "versao": null,
       "atualizada_em": null
@@ -1840,22 +1840,6 @@
       "atualizada_em": null
     },
     {
-      "slug": "search-orders",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
-      "slug": "search-products",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
       "slug": "send-email",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
@@ -1993,16 +1977,16 @@
     },
     {
       "slug": "tarefas-api",
-      "decisao": "removido",
-      "motivo": "guarda na fabrica do kit (_shared/promo-tarefas/api.ts e inbox.ts): o handler exige a sessao do chamador (Bearer) antes de responder | nao estava publicada na remedicao de 2026-12-25",
+      "decisao": "mantem",
+      "motivo": "guarda na fabrica do kit (_shared/promo-tarefas/api.ts e inbox.ts): o handler exige a sessao do chamador (Bearer) antes de responder",
       "verify_jwt": true,
       "versao": 0,
       "atualizada_em": null
     },
     {
       "slug": "tarefas-inbox",
-      "decisao": "removido",
-      "motivo": "guarda na fabrica do kit (_shared/promo-tarefas/api.ts e inbox.ts): o handler exige a sessao do chamador (Bearer) antes de responder | nao estava publicada na remedicao de 2026-12-25",
+      "decisao": "mantem",
+      "motivo": "guarda na fabrica do kit (_shared/promo-tarefas/api.ts e inbox.ts): o handler exige a sessao do chamador (Bearer) antes de responder",
       "verify_jwt": true,
       "versao": 0,
       "atualizada_em": null
@@ -2056,14 +2040,6 @@
       "atualizada_em": null
     },
     {
-      "slug": "validate-ean",
-      "decisao": "nao-publicada",
-      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
-      "verify_jwt": null,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
       "slug": "warehouse-metrics",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
@@ -2081,9 +2057,9 @@
     },
     {
       "slug": "wave-merge",
-      "decisao": "nao-publicada",
-      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
-      "verify_jwt": null,
+      "decisao": "publicada",
+      "motivo": "junta duas ondas abertas preservando o historico (F181): publicada e chamada por src/pages/Ondas.tsx",
+      "verify_jwt": true,
       "versao": null,
       "atualizada_em": null
     },
@@ -2113,9 +2089,9 @@
     },
     {
       "slug": "wave-split",
-      "decisao": "nao-publicada",
-      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
-      "verify_jwt": null,
+      "decisao": "publicada",
+      "motivo": "divide uma onda de separacao em duas preservando tarefas ja iniciadas (F181): publicada e chamada por src/pages/Ondas.tsx",
+      "verify_jwt": true,
       "versao": null,
       "atualizada_em": null
     },
