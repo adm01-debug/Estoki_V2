@@ -1,6 +1,6 @@
 # Controles de formulario sem nome acessivel (F153)
 
-Total: **49**
+Total: **45**
 
 | Arquivo | Linha | Controle | Trecho |
 | --- | --- | --- | --- |
@@ -46,10 +46,6 @@ Total: **49**
 | src/pages/admin/IntegrationsPage.tsx | 378 | `<Input>` | `<Input id={`${def.kind}-cred`} type="password" placeholder={ salva?.credencial_sufixo ? `••••${salva.credencia` |
 | src/pages/admin/IntegrationsPage.tsx | 395 | `<Input>` | `<Input id={`${def.kind}-key`} placeholder="ex.: ATVPDKIKX0DER" value={cfg.key} onChange={(e) => setCreds((c) =` |
 | src/vendor/promo-tarefas/components/tasks/agenda/TasksAgendaMode.tsx | 20 | `<Input>` | `<Input\|null>` |
-| src/vendor/promo-tarefas/components/tasks/exemplo/TarefasExemplo.tsx | 170 | `<select>` | `<select value={filtros.prio} onChange={(e) => setFiltros({ ...filtros, prio: e.target.value as TasksFilters['p` |
-| src/vendor/promo-tarefas/components/tasks/exemplo/TarefasExemplo.tsx | 178 | `<select>` | `<select value={raia} onChange={(e) => setRaia(e.target.value as RaiaModo)}>` |
-| src/vendor/promo-tarefas/components/tasks/shared/CancelarTarefaDialog.tsx | 40 | `<input>` | `<input type="radio" name="motivo-cancelamento" value={m} checked={escolhido === m} onChange={() => setEscolhid` |
 | src/vendor/promo-tarefas/components/tasks/shared/QuickAdd.tsx | 59 | `<input>` | `<input disabled>` |
 | src/vendor/promo-tarefas/components/tasks/shared/QuickAdd.tsx | 331 | `<input>` | `<input>` |
-| src/vendor/promo-tarefas/components/tasks/shared/new-task/TaskTitleField.tsx | 39 | `<Input>` | `<Input id={id} autoFocus value={value} maxLength={TITLE_MAX} onChange={(e) => onChange(e.target.value)} onBlur` |
 | src/vendor/promo-tarefas/components/tasks/shared/sheet/PainelColaboracao.tsx | 154 | `<input>` | `<input type="checkbox" checked={i.feito} disabled={fechada} onChange={() => rodar(() => painel.marcarItem(i.id` |
