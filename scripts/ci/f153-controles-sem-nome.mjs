@@ -115,10 +115,11 @@ function principal() {
       "| Arquivo | Linha | Controle | Trecho |",
       "| --- | --- | --- | --- |",
       ...achados.map(
-        (a) => `| ${a.arquivo} | ${a.linha} | \`<${a.tag}>\` | \`${a.trecho.replace(/\|/g, "\\|")}\` |`,
+        (a) =>
+          `| ${a.arquivo} | ${a.linha} | \`<${a.tag}>\` | \`${a.trecho.replace(/\|/g, "\\|")}\` |`
       ),
       "",
-    ].join("\n"),
+    ].join("\n")
   );
 
   if (process.argv.includes("--atualizar")) {

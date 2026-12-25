@@ -84,7 +84,10 @@
     {
       "id": "a11y-formularios",
       "kind": "test",
-      "files": ["scripts/ci/f153-controles-sem-nome.mjs"],
+      "files": [
+        "scripts/ci/f153-controles-sem-nome.mjs",
+        "scripts/ci/f153-controles-sem-nome.test.mjs"
+      ],
       "manual": ["node", "scripts/ci/f153-controles-sem-nome.mjs"],
       "triggers": ["manual", "PR"]
     },
