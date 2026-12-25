@@ -20,9 +20,22 @@ test.skip(!EMAIL || !PASSWORD, "E2E_USER_EMAIL/E2E_USER_PASSWORD não definidos"
 
 // Repo público: trace, vídeo e screenshot de uma falha subiriam como artefato com a
 // senha de teste, o token da sessão e dados de produção.
-test.use({ trace: "off", screenshot: "off", video: "off" });
-// O Playwright ainda grava um retrato da página (error-context.md) em caso de falha.
+test.use({ trace: "off", screenshot: "off", video: "off", serviceWorkers: "block" });
+// O Playwright ainda grava retratos da página em test-results/**/error-context.md: um no fim
+// do teste (desligado pela variável) e um em cada asserção de tela que falha (apagado abaixo,
+// junto com os detalhes da mensagem, que podem trazer texto da tela).
 process.env.PLAYWRIGHT_NO_COPY_PROMPT = "1";
+// eslint-disable-next-line no-empty-pattern
+test.afterEach(({}, testInfo) => {
+  for (const erro of testInfo.errors as Array<Record<string, string | undefined>>) {
+    const linhas = (erro.message ?? "").split("\n");
+    erro.message = [linhas[0], linhas.find((l) => l.includes("Locator:"))]
+      .filter(Boolean)
+      .join("\n");
+    delete erro.stack;
+    delete erro.errorContext;
+  }
+});
 
 test.describe("fluxo logado real (sem mocks)", () => {
   test("login, sessão real e RPCs de picking autorizadas", async ({ page, request }) => {
@@ -149,25 +162,25 @@ test.describe("fluxo logado real (sem mocks)", () => {
 
 test("telas ligadas na auditoria de órfãos funcionam com sessão real", async ({ page }) => {
   test.setTimeout(90_000);
-  await page.goto("/auth");
-  await page.fill("#login-email", EMAIL);
-  await page.fill("#login-password", PASSWORD);
-  await page.locator('form button[type="submit"]').first().click();
-  await page.waitForURL((u) => !u.pathname.startsWith("/auth"), { timeout: 25_000 });
-
-  // Somente leitura: aborta escrita em REST, Edge Functions e Storage. RPC só passa se for
-  // de leitura (/gamificacao, por exemplo, pode chamar uma edge que grava desafios).
-  const rpcDeLeitura = ["current_tenant_id"];
+  // Somente leitura, desde antes do login: aborta escrita em REST, Edge Functions e Storage.
+  // Passam a edge do login e as RPCs de leitura (/gamificacao, por exemplo, pode chamar uma
+  // edge que grava desafios).
+  const liberadas = ["/functions/v1/auth-login", "/rest/v1/rpc/current_tenant_id"];
   await page.route(/\/(rest|functions|storage)\/v1\//, (route) => {
     const metodo = route.request().method();
     const caminho = new URL(route.request().url()).pathname;
-    const rpc = caminho.split("/rest/v1/rpc/")[1];
-    if (["GET", "HEAD", "OPTIONS"].includes(metodo) || (rpc && rpcDeLeitura.includes(rpc))) {
+    if (["GET", "HEAD", "OPTIONS"].includes(metodo) || liberadas.includes(caminho)) {
       return route.continue();
     }
     console.log(`PROVA escrita-abortada ${metodo} ${caminho}`);
     return route.abort();
   });
+
+  await page.goto("/auth");
+  await page.fill("#login-email", EMAIL);
+  await page.fill("#login-password", PASSWORD);
+  await page.locator('form button[type="submit"]').first().click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/auth"), { timeout: 25_000 });
 
   // Só tabela e status vão para o log (repo público).
   const vistas = new Map<string, number>();
@@ -226,7 +239,7 @@ test("telas ligadas na auditoria de órfãos funcionam com sessão real", async 
     })
     .toBe(true);
   if (page.url().includes("/unauthorized")) {
-    console.log("PROVA movimentacao usuario-sem-papel redirecionou=/unauthorized");
+    console.log("PROVA movimentacao papel-insuficiente redirecionou=/unauthorized");
   } else {
     await nova.click();
     const dialogo = page.getByRole("dialog");
