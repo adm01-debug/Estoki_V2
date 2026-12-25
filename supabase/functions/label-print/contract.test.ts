@@ -6,7 +6,6 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import {
   LabelPrintSchema,
-  ShippingLabelSchema,
   validateInput,
 } from "../_shared/schemas.ts";
 
@@ -19,7 +18,7 @@ type LabelProduct = z.infer<typeof LabelPrintSchema> & {
 const validarLabel = (corpo: unknown) =>
   validateInput<LabelProduct>(LabelPrintSchema, corpo);
 const validarEnvio = (corpo: unknown) =>
-  validateInput<z.infer<typeof ShippingLabelSchema>>(ShippingLabelSchema, corpo);
+  validateInput<z.infer<typeof LabelPrintSchema>>(LabelPrintSchema, corpo);
 
 Deno.test("label-print: etiqueta de produto passa e preserva os campos", () => {
   const v = validarLabel({
