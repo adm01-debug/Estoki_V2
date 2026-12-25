@@ -1,8 +1,15 @@
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { validarEan } from "../_shared/ean.ts";
-import { erroInterno } from "../_shared/envelope.ts";
+import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
+
+const EanSchema = z.object({
+  codigo: z.union([z.string(), z.number()]).optional(),
+  barcode: z.union([z.string(), z.number()]).optional(),
+  ean: z.union([z.string(), z.number()]).optional(),
+});
 
 const json = (req: Request, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -17,10 +24,10 @@ Deno.serve(async (req) => {
   if (semSessao) return semSessao;
 
   try {
-    const raw = await req.json().catch(() => ({}));
-    const codigo = (raw as { codigo?: string; barcode?: string; ean?: string }).codigo ??
-      (raw as { barcode?: string }).barcode ??
-      (raw as { ean?: string }).ean;
+    const corpo = await corpoValidado(req, EanSchema);
+    if (!corpo.ok) return corpo.resposta;
+    const raw = corpo.data;
+    const codigo = raw.codigo ?? raw.barcode ?? raw.ean;
 
     if (codigo === undefined || codigo === null) {
       return json(req, { success: false, error: "informe 'codigo' (codigo de barras)" }, 400);
