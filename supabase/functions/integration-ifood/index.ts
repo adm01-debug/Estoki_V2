@@ -7,6 +7,13 @@ import { semValidacao } from "../_shared/envelope.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
 import { registrarDesfecho, resumir } from "../_shared/integration-log.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
+import {
+  type ClienteEventosIfood,
+  corpoAcknowledgment,
+  gravarEventos,
+  idsNovos,
+  listaDeEventos,
+} from "../_shared/ifood-eventos.ts";
 
 /** Cliente de service_role usado pelo servidor abaixo. Puro o bastante para o teste trocar por um fake. */
 function criarSupabase() {
@@ -76,6 +83,7 @@ export async function executar(
 
       case "get_orders": {
         if (!data?.merchant_id) throw new Error("merchant_id é obrigatório");
+<<<<<<< HEAD
         // F677: o contrato de polling do iFood filtra os eventos pelo merchant; sem o
         // parametro a chamada devolve eventos de todas as lojas da credencial e o
         // `merchant_id` exigido acima nunca era usado.
@@ -118,6 +126,21 @@ export async function executar(
           if (erroRegistro) continue;
           aceitos.push(idExterno);
         }
+=======
+        const ordersResp = await fetchExterno(`${IFOOD_API_BASE}/order/v1.0/events:polling`, {
+          servico: "ifood",
+          timeoutMs: 20000,
+          falharEmErroHttp: false,
+          headers,
+        });
+        const bruto = await readUpstream(ordersResp, "get_orders");
+
+        // F677: o polling nao drena a fila sozinho. Sem ack, a mesma leva volta para sempre e o
+        // mesmo pedido e processado varias vezes. So confirmamos o que ficou registrado aqui.
+        const eventos = listaDeEventos(bruto);
+        const { novos, jaConhecidos } = await idsNovos(supabase as unknown as ClienteEventosIfood, eventos);
+        const { aceitos, falhas } = await gravarEventos(supabase as unknown as ClienteEventosIfood, novos);
+>>>>>>> 3b4439ea4 (fix(ifood): idempotencia e acknowledgment dos eventos de pedido (F677))
 
         if (aceitos.length > 0) {
           const ackResp = await fetchExterno(
@@ -125,6 +148,7 @@ export async function executar(
             {
               servico: "ifood",
               timeoutMs: 20000,
+<<<<<<< HEAD
               falharEmErroHttp: false,
               headers,
               method: "POST",
@@ -143,6 +167,23 @@ export async function executar(
             result = { eventos: eventos, acknowledgment: { ok: true, ids: aceitos } };
           }
         }
+=======
+              falharEmErroHttp: true,
+              method: "POST",
+              headers,
+              body: JSON.stringify(corpoAcknowledgment(aceitos)),
+            },
+          );
+          await readUpstream(ackResp, "ack_events");
+        }
+
+        result = {
+          events: bruto,
+          novos: aceitos.length,
+          repetidos: jaConhecidos.length,
+          nao_confirmados: falhas,
+        };
+>>>>>>> 3b4439ea4 (fix(ifood): idempotencia e acknowledgment dos eventos de pedido (F677))
         break;
       }
 
