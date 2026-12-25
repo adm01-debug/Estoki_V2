@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { Save, RotateCcw } from "lucide-react";
+import { ativarPushNoNavegador, desativarPushNoNavegador } from "@/lib/pushSubscription";
 import { LeaveGuard } from "@/components/common/LeaveGuard";
 import {
   AlertasConfigCard,
@@ -138,6 +139,13 @@ const ConfiguracoesPage = () => {
   const updateAlertas = (updates: Partial<ConfiguracaoAlertas>) => {
     setAlertas((p) => ({ ...p, ...updates }));
     setAlterado(true);
+    // Liga/desliga a inscricao Web Push de verdade: sem isto o interruptor so
+    // gravava a preferencia e o navegador nunca recebia nada.
+    if (updates.notificacaoPush === true) {
+      void ativarPushNoNavegador();
+    } else if (updates.notificacaoPush === false) {
+      void desativarPushNoNavegador();
+    }
   };
   const updateEstoque = (updates: Partial<ConfiguracaoEstoque>) => {
     setEstoque((p) => ({ ...p, ...updates }));
