@@ -48,6 +48,7 @@ interface LinhaExistente {
   quantidade_ajustada: number | null;
   preco_unitario: number | null;
   observacao: string | null;
+  created_at: string | null;
 }
 const FATOR_SEGURANCA = 1.5;
 
@@ -211,7 +212,7 @@ Deno.serve(
         supabase
           .from("reorder_suggestions")
           .select(
-            "product_id, tenant_id, status, quantidade_ajustada, preco_unitario, observacao",
+            "product_id, tenant_id, status, quantidade_ajustada, preco_unitario, observacao, created_at",
           )
           .in("product_id", comTenant.map((s) => s.product_id))
           .order("id")
