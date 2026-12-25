@@ -138,6 +138,18 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://ookjbflsnoefnsixrspc.supabase.co' }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'sb_publishable_lBoxcGwOv0lccSjiahKbng_0XD1m9RO' }}
 
+      # F311: a spec de acessibilidade existia desde a E-170 mas nenhum workflow a
+      # executava — o "gate" de a11y nunca rodou. Aqui ela entra no CI cobrindo as
+      # 3 rotas publicas e 13 rotas autenticadas, falhando em violacao
+      # critical/serious (mesmo criterio do axe usado na spec).
+      - name: Acessibilidade (axe-core)
+        id: a11y
+        run: |
+          npx playwright test tests/e2e/a11y-smoke.spec.ts --project=chromium --reporter=list
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://ookjbflsnoefnsixrspc.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'sb_publishable_lBoxcGwOv0lccSjiahKbng_0XD1m9RO' }}
+
       - name: Security (npm audit)
         id: security
         run: npm audit --omit=dev --audit-level=high | tee .qa-report/security.md || true
