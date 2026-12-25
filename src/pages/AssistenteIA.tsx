@@ -325,6 +325,7 @@ export default function AssistenteIA() {
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder="Pergunte sobre seu estoque..."
+                  aria-label="Suas perguntas sobre o estoque"
                   rows={1}
                   className="flex-1 resize-none rounded-xl border border-border/50 bg-background/50 px-4 py-3 text-sm placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/30 focus:outline-hidden"
                   disabled={loading}

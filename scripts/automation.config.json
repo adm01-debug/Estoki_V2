@@ -12,7 +12,8 @@
     "scripts/audit-queries.test.mjs",
     "scripts/smoke-webhooks.test.mjs",
     "scripts/contract-inventory.test.mjs",
-    "scripts/ci/f068-queries-sem-limite.test.mjs"
+    "scripts/ci/f068-queries-sem-limite.test.mjs",
+    "scripts/ci/f153-controles-sem-nome.test.mjs"
   ],
   "motor": ["sh", "scripts/maintenance/run.sh"],
   "motorConfig": "scripts/maintenance/config.json",
@@ -89,6 +90,16 @@
         "scripts/ci/f068-queries-sem-limite.test.mjs"
       ],
       "manual": ["node", "scripts/ci/f068-queries-sem-limite.mjs"],
+      "triggers": ["manual", "PR"]
+    },
+    {
+      "id": "a11y-formularios",
+      "kind": "test",
+      "files": [
+        "scripts/ci/f153-controles-sem-nome.mjs",
+        "scripts/ci/f153-controles-sem-nome.test.mjs"
+      ],
+      "manual": ["node", "scripts/ci/f153-controles-sem-nome.mjs"],
       "triggers": ["manual", "PR"]
     },
     {
