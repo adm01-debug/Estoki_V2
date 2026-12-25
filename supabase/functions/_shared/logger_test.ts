@@ -7,8 +7,8 @@ import { redact, withLogging } from "./logger.ts";
 // dentro de `user`, de item de array, de objeto dentro de array) ia inteira
 // para o log. Estes testes falham na versao shallow.
 Deno.test("redact: campo sensivel no primeiro nivel continua redigido", () => {
-  const out = redact({ senha: "segredo", nome: "Ana" });
-  assertEquals(out.senha, "[REDACTED]");
+  const out = redact({ password: "segredo", nome: "Ana" });
+  assertEquals(out.password, "[REDACTED]");
   assertEquals(out.nome, "Ana");
 });
 
