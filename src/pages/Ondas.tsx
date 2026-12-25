@@ -11,7 +11,11 @@ import {
 } from "@/components/ui/dialog";
 import { invokeFn } from "@/lib/edge/invoke";
 import { useTranslation } from "react-i18next";
+<<<<<<< HEAD
 import { Download, Merge, Scissors } from "lucide-react";
+=======
+import { Download, Scissors } from "lucide-react";
+>>>>>>> 58d81bc03 (feat(ondas): publica o wave-split e liga o botao de dividir onda na tela (F181, #1319))
 import { useState, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorState } from "@/components/common/AsyncStates";
@@ -136,9 +140,12 @@ export default function OndasPage() {
   const [splitDialog, setSplitDialog] = useState<{ id: string; codigo: string } | null>(null);
   const [novaCodigo, setNovaCodigo] = useState("");
   const [novaDescricao, setNovaDescricao] = useState("");
+<<<<<<< HEAD
   const [fundindoId, setFundindoId] = useState<string | null>(null);
   const [mergeDialog, setMergeDialog] = useState<{ id: string; codigo: string } | null>(null);
   const [destinoId, setDestinoId] = useState("");
+=======
+>>>>>>> 58d81bc03 (feat(ondas): publica o wave-split e liga o botao de dividir onda na tela (F181, #1319))
   const [rotaDialog, setRotaDialog] = useState<{
     codigo: string;
     itens: ItemDaRota[];
@@ -324,6 +331,7 @@ export default function OndasPage() {
     }
   };
 
+<<<<<<< HEAD
   const ondasAbertas = useMemo(
     () => ondas.filter((o) => o.status === "pendente" || o.status === "em_andamento"),
     [ondas]
@@ -366,6 +374,8 @@ export default function OndasPage() {
     }
   };
 
+=======
+>>>>>>> 58d81bc03 (feat(ondas): publica o wave-split e liga o botao de dividir onda na tela (F181, #1319))
   const handlePlanejarOndas = async () => {
     setPlanejando(true);
     try {
@@ -657,6 +667,7 @@ export default function OndasPage() {
                                     onClick={() => abrirDividir(onda.id, onda.codigo)}
                                     disabled={!!dividindoId}
                                   >
+<<<<<<< HEAD
                                     <Scissors className="h-3 w-3" /> {t("ondas.dividir.botao")}
                                   </Button>
                                 )}
@@ -670,6 +681,9 @@ export default function OndasPage() {
                                     title={t("ondas.fundir.tituloBotao")}
                                   >
                                     <Merge className="h-3 w-3" /> {t("ondas.fundir.botao")}
+=======
+                                    <Scissors className="h-3 w-3" /> Dividir
+>>>>>>> 58d81bc03 (feat(ondas): publica o wave-split e liga o botao de dividir onda na tela (F181, #1319))
                                   </Button>
                                 )}
                                 {onda.status === "pendente" && (
@@ -743,6 +757,7 @@ export default function OndasPage() {
         >
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
+<<<<<<< HEAD
               <DialogTitle>
                 {t("ondas.dividir.titulo", { codigo: splitDialog?.codigo })}
               </DialogTitle>
@@ -751,6 +766,17 @@ export default function OndasPage() {
             <form onSubmit={handleDividir} className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="onda-nova-codigo">{t("ondas.dividir.codigo")}</Label>
+=======
+              <DialogTitle>Dividir onda {splitDialog?.codigo}</DialogTitle>
+              <DialogDescription>
+                Metade das tarefas ainda não iniciadas vai para uma onda nova, equilibrando a carga
+                entre as duas. Tarefas já iniciadas ficam na onda original.
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleDividir} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="onda-nova-codigo">Código da nova onda</Label>
+>>>>>>> 58d81bc03 (feat(ondas): publica o wave-split e liga o botao de dividir onda na tela (F181, #1319))
                 <Input
                   id="onda-nova-codigo"
                   value={novaCodigo}
@@ -760,14 +786,22 @@ export default function OndasPage() {
                 />
               </div>
               <div className="space-y-1.5">
+<<<<<<< HEAD
                 <Label htmlFor="onda-nova-descricao">{t("ondas.dividir.descricaoCampo")}</Label>
+=======
+                <Label htmlFor="onda-nova-descricao">Descrição (opcional)</Label>
+>>>>>>> 58d81bc03 (feat(ondas): publica o wave-split e liga o botao de dividir onda na tela (F181, #1319))
                 <Textarea
                   id="onda-nova-descricao"
                   value={novaDescricao}
                   onChange={(e) => setNovaDescricao(e.target.value)}
                   maxLength={500}
                   rows={2}
+<<<<<<< HEAD
                   placeholder={t("ondas.dividir.descricaoPlaceholder")}
+=======
+                  placeholder="Herdada da onda original se ficar em branco"
+>>>>>>> 58d81bc03 (feat(ondas): publica o wave-split e liga o botao de dividir onda na tela (F181, #1319))
                 />
               </div>
               <div className="flex justify-end gap-2">
@@ -776,7 +810,11 @@ export default function OndasPage() {
                 </Button>
                 <Button type="submit" disabled={!!dividindoId}>
                   {dividindoId ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}
+<<<<<<< HEAD
                   {t("ondas.dividir.confirmar")}
+=======
+                  Dividir onda
+>>>>>>> 58d81bc03 (feat(ondas): publica o wave-split e liga o botao de dividir onda na tela (F181, #1319))
                 </Button>
               </div>
             </form>

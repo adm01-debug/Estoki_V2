@@ -19,7 +19,6 @@ import {
 } from "../_shared/schemas.ts";
 
 // `LabelPrintSchema` e uma uniao discriminada por `type`: o acesso a `data.quantity` so
-<<<<<<< HEAD
 
 // compila depois do cast para o membro da uniao (o TS nao estreita pelo literal do teste).
 
@@ -34,30 +33,15 @@ type LabelProduct = z.infer<typeof LabelPrintSchema> & {
 const validarLabel = (corpo: unknown) =>
 
   validateInput<LabelProduct>(LabelPrintSchema, corpo);
-=======
-// compila depois do cast para o membro da uniao (o TS nao estreita pelo literal do teste).
-type LabelProduct = z.infer<typeof LabelPrintSchema> & {
-  type: "product_label";
-  data: { product_id: string; quantity?: number; template?: string };
-};
-const validarLabel = (corpo: unknown) =>
-  validateInput<LabelProduct>(LabelPrintSchema, corpo);
-const validarEnvio = (corpo: unknown) =>
-  validateInput<z.infer<typeof ShippingLabelSchema>>(ShippingLabelSchema, corpo);
->>>>>>> e95306c32 (fix(label-print): teste de contrato tipado na uniao discriminada)
 
 Deno.test("label-print: etiqueta de produto passa e preserva os campos", () => {
 
   const v = validarLabel({
 
     type: "product_label",
-<<<<<<< HEAD
 
     data: { product_id: "3f2504e0-4f89-41d3-9a0c-0305e82c3301", quantity: 3, template: "default" },
 
-=======
-    data: { product_id: "3f2504e0-4f89-41d3-9a0c-0305e82c3301", quantity: 3, template: "default" },
->>>>>>> e95306c32 (fix(label-print): teste de contrato tipado na uniao discriminada)
   });
 
   if (!v.success) throw new Error("payload valido foi recusado");
