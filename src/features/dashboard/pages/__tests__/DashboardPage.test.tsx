@@ -46,7 +46,9 @@ vi.mock("@/features/receiving/hooks/useRecebimentos", () => ({
 
 vi.mock("@/features/inventory/hooks/useEstoque", () => ({
   useEstoque: () => ({
-    loading: false,
+    get loading() {
+      return estado.loadingEstoque;
+    },
     getEstatisticas: () => ({
       posicoesOcupadas: 1234,
       posicoesLivres: 766,
