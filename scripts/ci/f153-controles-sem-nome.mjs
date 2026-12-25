@@ -2,16 +2,14 @@
 /**
  * F153 ? controles de formulario sem nome acessivel.
  *
- * Leitor de tela anuncia so "caixa de edicao" quando o controle nao tem <label>,
- * aria-label nem aria-labelledby: quem navega por teclado/leitor nao sabe o que
- * preencher. A varredura procura <Input>, <Textarea>, <Select> e <input> crus sem
- * nenhuma dessas tres fontes de nome.
+ * Leitor de tela anuncia "caixa de edicao" quando o campo nao tem <label>,
+ * aria-label nem aria-labelledby: quem usa teclado ou leitor nao sabe o que
+ * preencher. Varre <Input>, <Textarea>, <Select> (inclusive os crus) sem nenhuma
+ * dessas tres fontes de nome.
  *
- * Nao exige zero de imediato (muitos campos so ganham nome quando a tela for
- * retrabalhada): fixa o teto em scripts/ci/f153-controles-sem-nome.json e falha se
- * o numero crescer. Rode com --atualizar quando corrigir campos.
- *
- * Saida tambem em .qa-report/a11y-formularios.md (informativo).
+ * Nao exige zero (muitos campos dependem de retrabalho da tela): fixa o teto em
+ * scripts/ci/f153-controles-sem-nome.json e falha se o numero crescer. Rode com
+ * --atualizar quando corrigir campos. Relatorio em .qa-report/a11y-formularios.md.
  */
 import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
@@ -23,21 +21,21 @@ const REPORT = ".qa-report/a11y-formularios.md";
 function arquivos(dir, acc = []) {
   for (const nome of readdirSync(dir)) {
     const p = join(dir, nome);
-    const st = statSync(p);
-    if (st.isDirectory()) {
+    if (statSync(p).isDirectory()) {
       if (nome === "__tests__" || nome === "node_modules" || nome === "ui") continue;
       arquivos(p, acc);
-    } else if (/\.tsx$/.test(nome) && !/\.test\.tsx$/.test(nome)) {
+    } else if (nome.endsWith(".tsx") && !nome.endsWith(".test.tsx")) {
       acc.push(p);
     }
   }
   return acc;
 }
 
-// Recorta a tag de abertura. O ">" dentro de expressao JSX ({cond ? a : b > c})
-// fecha a tag cedo se nao contarmos chaves/aspas: por isso o scanner abaixo.
+// O ">" dentro de expressao JSX ({a ? b : c > d}) fecha a tag cedo. Conta chaves e
+// aspas para achar o ">" que de fato encerra a abertura.
 function fimDaTag(s, ini) {
-  let chaves = 0, aspas = null;
+  let chaves = 0;
+  let aspas = null;
   for (let i = ini; i < s.length; i++) {
     const c = s[i];
     if (aspas) {
@@ -61,7 +59,13 @@ function tags(s) {
     const ini = m.index;
     const fim = fimDaTag(s, ini);
     if (fim === -1) continue;
-    out.push({ tag: m[1], texto: s.slice(ini, fim + 1), linha: s.slice(0, ini).split("\n").length });
+    let texto = s.slice(ini, fim + 1);
+    // No shadcn o <Select> nao recebe id: o rotulo entra no <SelectTrigger id>.
+    if (m[1] === "Select") {
+      const fecha = s.indexOf("</Select>", fim);
+      if (fecha !== -1) texto = s.slice(ini, fecha);
+    }
+    out.push({ tag: m[1], texto, linha: s.slice(0, ini).split("\n").length });
     re.lastIndex = fim;
   }
   return out;
@@ -69,8 +73,6 @@ function tags(s) {
 
 function temNome(tag, arquivo) {
   if (/aria-label\s*=/.test(tag)) return true;
-  if (/aria-labelledby\s*=/.test(tag)) return true;
-  // <Label htmlFor="x"> no mesmo arquivo, associado ao id do controle (com ou sem chaves JSX)
   if (/aria-labelledby\s*=/.test(tag)) return true;
   const m = tag.match(/\bid=\{?["'`]([\w.-]+)["'`]/);
   if (!m) return false;
@@ -83,7 +85,7 @@ for (const f of arquivos(RAIZ)) {
   const s = readFileSync(f, "utf8");
   for (const t of tags(s)) {
     if (temNome(t.texto, s)) continue;
-    achados.push({ arquivo: f, linha: t.linha, tag: t.tag, trecho: t.texto.replace(/\s+/g, " ").slice(0, 100) });
+    achados.push({ arquivo: f, linha: t.linha, tag: t.tag, trecho: t.texto.replace(/\s+/g, " ").slice(0, 110) });
   }
 }
 
@@ -91,17 +93,19 @@ const atual = { total: achados.length, por_arquivo: {} };
 for (const a of achados) atual.por_arquivo[a.arquivo] = (atual.por_arquivo[a.arquivo] || 0) + 1;
 
 if (!existsSync(".qa-report")) mkdirSync(".qa-report");
-const md = [
-  "# Controles de formulario sem nome acessivel (F153)",
-  "",
-  `Total: **${atual.total}**`,
-  "",
-  "| Arquivo | Linha | Controle | Trecho |",
-  "| --- | --- | --- | --- |",
-  ...achados.map((a) => `| ${a.arquivo} | ${a.linha} | \`<${a.tag}>\` | \`${a.trecho.replace(/\|/g, "\\|")}\` |`),
-  "",
-].join("\n");
-writeFileSync(REPORT, md);
+writeFileSync(
+  REPORT,
+  [
+    "# Controles de formulario sem nome acessivel (F153)",
+    "",
+    `Total: **${atual.total}**`,
+    "",
+    "| Arquivo | Linha | Controle | Trecho |",
+    "| --- | --- | --- | --- |",
+    ...achados.map((a) => `| ${a.arquivo} | ${a.linha} | \`<${a.tag}>\` | \`${a.trecho.replace(/\|/g, "\\|")}\` |`),
+    "",
+  ].join("\n"),
+);
 
 if (process.argv.includes("--atualizar")) {
   writeFileSync(ARQUIVO_TETO, JSON.stringify(atual, null, 2) + "\n");
@@ -119,12 +123,14 @@ try {
 
 if (atual.total > teto.total) {
   console.error(`[f153] ${atual.total} controles sem nome acessivel (teto ${teto.total}).`);
-  const piores = Object.entries(atual.por_arquivo)
+  for (const [f, n] of Object.entries(atual.por_arquivo)
     .filter(([f, n]) => n > (teto.por_arquivo[f] || 0))
-    .sort((a, b) => b[1] - a[1]);
-  for (const [f, n] of piores.slice(0, 10)) console.error(`  ${n} (era ${teto.por_arquivo[f] || 0})  ${f}`);
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)) {
+    console.error(`  ${n} (era ${teto.por_arquivo[f] || 0})  ${f}`);
+  }
   console.error("  Use <Label htmlFor> com id no controle, ou aria-label quando nao ha espaco.");
   process.exit(1);
 }
 
-console.log(`[f153] ok: ${atual.total} sem nome (teto ${teto.total}) ? relatorio em ${REPORT}`);
+console.log(`[f153] ok: ${atual.total} sem nome (teto ${teto.total})`);
