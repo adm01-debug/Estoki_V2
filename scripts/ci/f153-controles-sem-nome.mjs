@@ -116,7 +116,7 @@ function principal() {
       "| --- | --- | --- | --- |",
       ...achados.map(
         (a) =>
-          `| ${a.arquivo} | ${a.linha} | \`<${a.tag}>\` | \`${a.trecho.replace(/\|/g, "\\|")}\` |`
+          `| ${a.arquivo} | ${a.linha} | \`<${a.tag}>\` | \`${a.trecho.replace(/\\/g, "\\\\").replace(/\|/g, "\\|")}\` |`
       ),
       "",
     ].join("\n")
