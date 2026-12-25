@@ -201,6 +201,7 @@ export async function executar(
       integration: "mercado_livre",
       action: acaoRegistrada,
       ok: false,
+      upstreamStatus: error instanceof UpstreamError ? error.status : null,
       erro: String((error as Error)?.message ?? error),
     });
 

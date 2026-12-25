@@ -214,6 +214,7 @@ export async function executar(
       integration: "ifood",
       action: acaoRegistrada,
       ok: false,
+      upstreamStatus: error instanceof UpstreamError ? error.status : null,
       erro: String((error as Error)?.message ?? error),
     });
 

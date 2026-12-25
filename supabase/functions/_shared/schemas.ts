@@ -799,8 +799,38 @@ export const ImportProductsSchema = z.object({
 
 export const IntegrationActionSchema = z.object({
   action: z.string().min(1).max(100),
-  credentials: z.record(z.unknown()).optional(),
-  data: z.record(z.unknown()).optional(),
+  // F329: `credentials` era `z.record(z.unknown())` e quem lia `__v.data` nao conseguia acessar
+  // `access_token`/`user_id` — o codigo voltava para o `__raw` (nao validado) so para compilar.
+  // Com os campos declarados, o payload tipado serve e o Zod vale de fato.
+  credentials: z
+    .object({
+      access_token: z.string().min(1).max(4000).optional(),
+      // Rappi autentica por api_key, nao por bearer.
+      api_key: z.string().max(4000).optional(),
+      refresh_token: z.string().max(4000).optional(),
+      user_id: z.string().max(100).optional(),
+      seller_id: z.string().max(100).optional(),
+      client_id: z.string().max(200).optional(),
+      client_secret: z.string().max(200).optional(),
+      merchant_id: z.string().max(100).optional(),
+    })
+    .passthrough()
+    .optional(),
+  data: z
+    .object({
+      // SAP/TOTVS estoque
+      item_code: z.string().max(100).optional(),
+      warehouse: z.string().max(50).optional(),
+      quantity: z.number().optional(),
+      // pedidos
+      order_id: z.string().max(200).optional(),
+      card_code: z.string().max(100).optional(),
+      lines: z.array(z.record(z.unknown())).max(500).optional(),
+      sku: z.string().max(200).optional(),
+      limit: z.number().int().positive().max(500).optional(),
+    })
+    .passthrough()
+    .optional(),
   marketplace_id: z.string().max(100).optional(),
   // Sem este campo declarado, z.object DESCARTA `config` e `__v.data.config` fica undefined —
   // integration-sap/integration-totvs leem a base_url daqui.
@@ -815,6 +845,14 @@ export const IntegrationActionSchema = z.object({
     })
     .optional(),
 });
+
+export const ShippingLabelSchema = z
+  .object({
+    order_id: z.string().min(1).max(100),
+    carrier_id: z.string().min(1).max(100),
+    service_type: z.string().max(100).optional(),
+  })
+  .passthrough();
 
 export const IntegrationCorreiosSchema = z.object({
   action: z.enum(["cep", "frete", "rastreio", "prazo", "prepostagem"]),
@@ -1400,9 +1438,10 @@ export const LabelPrintSchema = z.discriminatedUnion("type", [
 ]);
 
 export const LocationUtilizationQuerySchema = z.object({
-  warehouse_id: z.string().uuid().optional(),
-  zone: z.string().max(20).optional(),
-  limit: z.number().int().positive().max(1000).optional(),
+  zona: z.string().max(60).optional(),
+  somente_ociosas: z.boolean().optional(),
+  dias_ociosa: z.number().int().min(1).max(3650).optional(),
+  limite: z.number().int().min(1).max(2000).optional(),
 });
 
 export const PackingRepackSchema = PackingActionSchema.extend({
@@ -1454,6 +1493,51 @@ export const QueueJobIdSchema = z.object({
   id: z.string().uuid(),
 });
 
+<<<<<<< HEAD
+=======
+// ── Recebimento: abrir carga e confirmar conferencia ──────
+// F181: estas duas edges validavam com `GenericPayloadSchema` ("e um objeto") e depois liam
+// campos especificos do corpo. Corpo sem `items` virava 500 no `items.map`; `received_quantity`
+// negativo so era barrado pelo CHECK do banco, ja depois do update.
+const ReceivingItemSchema = z.object({
+  product_id: z.string().uuid("Produto invalido"),
+  expected_quantity: z.number().int().min(0).max(1_000_000),
+  lot_number: z.string().trim().max(120).optional(),
+  expiration_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data invalida (AAAA-MM-DD)").optional(),
+});
+
+/** Corpo da edge `receiving-create`: abre um recebimento com os itens esperados. */
+export const ReceivingCreateSchema = z.object({
+  purchase_order_id: z.string().uuid().optional(),
+  supplier_id: z.string().uuid("Fornecedor invalido"),
+  expected_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data invalida (AAAA-MM-DD)"),
+  items: z.array(ReceivingItemSchema).min(1, "Informe ao menos um item").max(500),
+  notes: z.string().trim().max(1000).optional(),
+});
+
+const ReceivingConfirmItemSchema = z.object({
+  item_id: z.string().uuid("Item invalido"),
+  received_quantity: z.number().int().min(0).max(1_000_000),
+  lot_number: z.string().trim().max(120).optional(),
+  expiration_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data invalida (AAAA-MM-DD)").optional(),
+  quality_status: z.enum(["approved", "rejected", "pending_inspection"]).optional(),
+  notes: z.string().trim().max(1000).optional(),
+});
+
+/** Corpo da edge `receiving-confirm`: confere uma carga item a item. */
+export const ReceivingConfirmSchema = z.object({
+  receiving_id: z.string().uuid("Recebimento invalido"),
+  items: z.array(ReceivingConfirmItemSchema).min(1).max(500),
+});
+
+/** Corpo da edge `queue-retry` (F181): reprocessa jobs `failed` de `job_queue`. */
+export const QueueRetrySchema = z.object({
+  job_id: z.string().uuid("Job invalido").optional(),
+  max_retries: z.number().int().min(1).max(10).optional(),
+  backoff_minutes: z.number().int().min(1).max(1440).optional(),
+});
+
+>>>>>>> 0c22b4db3 (feat(edges): recupera logica real do F181 perdida na branch do agente)
 // ── Notificacao (push/SMS/WhatsApp) — F181 ──────────────
 // Mesmo contrato do antigo `NotificationPushSchema` local de `notification-push`, agora
 // compartilhado por `send-push`, `push-notification`, `send-sms`, `send-whatsapp` e
