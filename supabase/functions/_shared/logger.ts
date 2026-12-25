@@ -10,11 +10,34 @@ export type LogLevel = "debug" | "info" | "warn" | "error";
 
 const SENSITIVE_KEY = /(pass(word)?|token|secret|apikey|api_key|authorization|cookie|cpf|cnpj)/i;
 
-/** Shallow redaction of sensitive fields before serialization. */
-export function redact(fields: Record<string, unknown>): Record<string, unknown> {
+const MAX_DEPTH = 6;
+
+/**
+ * Redaction of sensitive fields before serialization.
+ *
+ * F695: so o primeiro nivel era redigido, entao `{ user: { cpf } }` e
+ * `{ resposta: [{ cnpj }] }` saiam inteiros no log. Agora desce em objetos e
+ * arrays. `MAX_DEPTH` evita estouro em estrutura ciclica; a partir do limite o
+ * valor vira `[DEPTH]`, que e mais seguro do que serializar sem olhar.
+ */
+export function redact(fields: Record<string, unknown>, depth = 0): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(fields)) {
-    out[k] = SENSITIVE_KEY.test(k) ? "[REDACTED]" : v;
+    if (SENSITIVE_KEY.test(k)) {
+      out[k] = "[REDACTED]";
+    } else if (depth >= MAX_DEPTH) {
+      out[k] = v === null || typeof v !== "object" ? v : "[DEPTH]";
+    } else if (Array.isArray(v)) {
+      out[k] = v.map((item) =>
+        item !== null && typeof item === "object"
+          ? redact(item as Record<string, unknown>, depth + 1)
+          : item
+      );
+    } else if (v !== null && typeof v === "object") {
+      out[k] = redact(v as Record<string, unknown>, depth + 1);
+    } else {
+      out[k] = v;
+    }
   }
   return out;
 }
