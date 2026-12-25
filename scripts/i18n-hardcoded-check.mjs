@@ -29,6 +29,10 @@ function walk(dir, out = []) {
     if (s.isDirectory()) {
       if (/node_modules|\.git|dist|build|coverage|integrations\/supabase|i18n\/locales/.test(p))
         continue;
+      // `src/vendor` é cópia byte-a-byte de outro repositório (kit promo-tarefas), presa
+      // por `.promo-tarefas.lock`. Traduzir aqui some no próximo `vendor-sync` e ainda
+      // quebra `check-promo-tarefas`; o texto do kit é PT-BR por desenho, não dívida deste repo.
+      if (/(^|[\\/])src[\\/]vendor([\\/]|$)/.test(p)) continue;
       walk(p, out);
     } else if (/\.(tsx|jsx)$/.test(name)) out.push(p);
   }
