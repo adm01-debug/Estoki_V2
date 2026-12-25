@@ -87,7 +87,12 @@ for (const f of arquivos(RAIZ)) {
   const s = readFileSync(f, "utf8");
   for (const t of tags(s)) {
     if (temNome(t.texto, s)) continue;
-    achados.push({ arquivo: f, linha: t.linha, tag: t.tag, trecho: t.texto.replace(/\s+/g, " ").slice(0, 110) });
+    achados.push({
+      arquivo: f,
+      linha: t.linha,
+      tag: t.tag,
+      trecho: t.texto.replace(/\s+/g, " ").slice(0, 110),
+    });
   }
 }
 
@@ -104,9 +109,12 @@ writeFileSync(
     "",
     "| Arquivo | Linha | Controle | Trecho |",
     "| --- | --- | --- | --- |",
-    ...achados.map((a) => `| ${a.arquivo} | ${a.linha} | \`<${a.tag}>\` | \`${a.trecho.replace(/\|/g, "\\|")}\` |`),
+    ...achados.map(
+      (a) =>
+        `| ${a.arquivo} | ${a.linha} | \`<${a.tag}>\` | \`${a.trecho.replace(/\|/g, "\\|")}\` |`
+    ),
     "",
-  ].join("\n"),
+  ].join("\n")
 );
 
 if (process.argv.includes("--atualizar")) {
