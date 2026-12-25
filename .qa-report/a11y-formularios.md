@@ -1,6 +1,6 @@
 # Controles de formulario sem nome acessivel (F153)
 
-Total: **45**
+Total: **40**
 
 | Arquivo | Linha | Controle | Trecho |
 | --- | --- | --- | --- |
@@ -28,8 +28,7 @@ Total: **45**
 | src/components/romaneios/NovoRomaneioDialog.tsx | 194 | `<Input>` | `<Input id={`volumes-${index}`} type="number" min={1} value={item.quantidade} onChange={(e) => onItemChange(ind` |
 | src/components/romaneios/NovoRomaneioDialog.tsx | 211 | `<Input>` | `<Input id={`endereco-${index}`} value={item.endereco_entrega} onChange={(e) => onItemChange(index, "endereco_e` |
 | src/components/romaneios/NovoRomaneioDialog.tsx | 229 | `<Input>` | `<Input id={`peso-kg-${index}`} type="number" min={0} step="0.01" value={item.peso_kg} onChange={(e) => onItemC` |
-| src/components/scanner/ScannerOCR.tsx | 126 | `<input>` | `<input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={ha` |
-| src/components/scanner/ScannerOCR.tsx | 144 | `<input>` | `<input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileSelect} />` |
+| src/components/scanner/ScannerOCR.tsx | 126 | `<input>` | `<input ref={cameraInputRef} type="file" accept="image } <Button variant="outline" className="h-24 flex-col gap` |
 | src/features/inventory/components/BoxForm.tsx | 125 | `<Input>` | `<Input placeholder="01" maxLength={10} {...field} />` |
 | src/features/inventory/components/BoxForm.tsx | 140 | `<Input>` | `<Input placeholder="Picking" maxLength={20} {...field} />` |
 | src/features/inventory/components/BoxForm.tsx | 153 | `<Input>` | `<Input type="number" min={0} max={10000} {...field} />` |
@@ -45,7 +44,3 @@ Total: **45**
 | src/pages/admin/IntegrationsPage.tsx | 366 | `<Input>` | `<Input id={`${def.kind}-url`} placeholder="https://..." value={cfg.url} onChange={(e) => setCreds((c) => ({ ..` |
 | src/pages/admin/IntegrationsPage.tsx | 378 | `<Input>` | `<Input id={`${def.kind}-cred`} type="password" placeholder={ salva?.credencial_sufixo ? `••••${salva.credencia` |
 | src/pages/admin/IntegrationsPage.tsx | 395 | `<Input>` | `<Input id={`${def.kind}-key`} placeholder="ex.: ATVPDKIKX0DER" value={cfg.key} onChange={(e) => setCreds((c) =` |
-| src/vendor/promo-tarefas/components/tasks/agenda/TasksAgendaMode.tsx | 20 | `<Input>` | `<Input\|null>` |
-| src/vendor/promo-tarefas/components/tasks/shared/QuickAdd.tsx | 59 | `<input>` | `<input disabled>` |
-| src/vendor/promo-tarefas/components/tasks/shared/QuickAdd.tsx | 331 | `<input>` | `<input>` |
-| src/vendor/promo-tarefas/components/tasks/shared/sheet/PainelColaboracao.tsx | 154 | `<input>` | `<input type="checkbox" checked={i.feito} disabled={fechada} onChange={() => rodar(() => painel.marcarItem(i.id` |
