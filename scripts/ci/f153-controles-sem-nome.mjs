@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+/**
+ * F153 ? controles de formulario sem nome acessivel.
+ *
+ * Leitor de tela anuncia so "caixa de edicao" quando o controle nao tem <label>,
+ * aria-label nem aria-labelledby: quem navega por teclado/leitor nao sabe o que
+ * preencher. A varredura procura <Input>, <Textarea>, <Select> e <input> crus sem
+ * nenhuma dessas tres fontes de nome.
+ *
+ * Nao exige zero de imediato (muitos campos so ganham nome quando a tela for
+ * retrabalhada): fixa o teto em scripts/ci/f153-controles-sem-nome.json e falha se
+ * o numero crescer. Rode com --atualizar quando corrigir campos.
+ *
+ * Saida tambem em .qa-report/a11y-formularios.md (informativo).
+ */
+import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { join } from "node:path";
+
+const ARQUIVO_TETO = "scripts/ci/f153-controles-sem-nome.json";
+const RAIZ = "src";
+const REPORT = ".qa-report/a11y-formularios.md";
+
+function arquivos(dir, acc = []) {
+  for (const nome of readdirSync(dir)) {
+    const p = join(dir, nome);
+    const st = statSync(p);
+    if (st.isDirectory()) {
+      if (nome === "__tests__" || nome === "node_modules" || nome === "ui") continue;
+      arquivos(p, acc);
+    } else if (/\.tsx$/.test(nome) && !/\.test\.tsx$/.test(nome)) {
+      acc.push(p);
+    }
+  }
+  return acc;
+}
+
+// Recorta a tag de abertura (trata props quebradas em varias linhas).
+function tags(s) {
+  const out = [];
+  const re = /<(Input|Textarea|Select|input|textarea|select)\b/g;
+  let m;
+  while ((m = re.exec(s))) {
+    const ini = m.index;
+    let fim = s.indexOf(">", ini);
+    if (fim === -1) continue;
+    out.push({ tag: m[1], texto: s.slice(ini, fim + 1), linha: s.slice(0, ini).split("\n").length });
+    re.lastIndex = fim;
+  }
+  return out;
+}
+
+function temNome(tag, trecho) {
+  if (/aria-label\s*=/.test(tag)) return true;
+  if (/aria-labelledby\s*=/.test(tag)) return true;
+  if (/placeholder\s*=/.test(tag)) return false; // placeholder NAO e nome acessivel
+  // <Label htmlFor="x"> no mesmo arquivo, associado ao id do controle (com ou sem chaves JSX)
+  const m = tag.match(/\bid=\{?["'`]([\w.-]+)["'`]/);
+  if (!m) return false;
+  const alvo = m[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`htmlFor=(\\{)?["'\`]${alvo}["'\`]`).test(trecho);
+}
+
+const achados = [];
+for (const f of arquivos(RAIZ)) {
+  const s = readFileSync(f, "utf8");
+  for (const t of tags(s)) {
+    if (temNome(t.texto, s)) continue;
+    achados.push({ arquivo: f, linha: t.linha, tag: t.tag, trecho: t.texto.replace(/\s+/g, " ").slice(0, 100) });
+  }
+}
+
+const atual = { total: achados.length, por_arquivo: {} };
+for (const a of achados) atual.por_arquivo[a.arquivo] = (atual.por_arquivo[a.arquivo] || 0) + 1;
+
+if (!existsSync(".qa-report")) mkdirSync(".qa-report");
+const md = [
+  "# Controles de formulario sem nome acessivel (F153)",
+  "",
+  `Total: **${atual.total}**`,
+  "",
+  "| Arquivo | Linha | Controle | Trecho |",
+  "| --- | --- | --- | --- |",
+  ...achados.map((a) => `| ${a.arquivo} | ${a.linha} | \`<${a.tag}>\` | \`${a.trecho.replace(/\|/g, "\\|")}\` |`),
+  "",
+].join("\n");
+writeFileSync(REPORT, md);
+
+if (process.argv.includes("--atualizar")) {
+  writeFileSync(ARQUIVO_TETO, JSON.stringify(atual, null, 2) + "\n");
+  console.log(`[f153] teto atualizado: ${atual.total} controles sem nome`);
+  process.exit(0);
+}
+
+let teto;
+try {
+  teto = JSON.parse(readFileSync(ARQUIVO_TETO, "utf8"));
+} catch {
+  console.log(`[f153] ${ARQUIVO_TETO} ausente; rode com --atualizar`);
+  process.exit(1);
+}
+
+if (atual.total > teto.total) {
+  console.error(`[f153] ${atual.total} controles sem nome acessivel (teto ${teto.total}).`);
+  const piores = Object.entries(atual.por_arquivo)
+    .filter(([f, n]) => n > (teto.por_arquivo[f] || 0))
+    .sort((a, b) => b[1] - a[1]);
+  for (const [f, n] of piores.slice(0, 10)) console.error(`  ${n} (era ${teto.por_arquivo[f] || 0})  ${f}`);
+  console.error("  Use <Label htmlFor> com id no controle, ou aria-label quando nao ha espaco.");
+  process.exit(1);
+}
+
+console.log(`[f153] ok: ${atual.total} sem nome (teto ${teto.total}) ? relatorio em ${REPORT}`);
