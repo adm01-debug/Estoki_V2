@@ -1,5 +1,5 @@
 {
-  "_medido_em": "2026-12-22T10:20:56Z",
+  "_medido_em": "2026-12-25T22:03:22Z",
   "_fonte": "inventario/estado/banco.json (publicadas) + supabase/functions/**/index.ts + inventario/estado/edges.json",
   "_gerado_por": "node scripts/edge-functions/medir-decisoes.mjs --escrever",
   "_criterios": {
@@ -928,6 +928,14 @@
       "atualizada_em": null
     },
     {
+      "slug": "import-products",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "integration-accounting",
       "decisao": "removido",
       "motivo": "casca vazia de 20 linhas: devolve {ok:true} sem executar nada; nenhum chamador no repo nem no app (grep repo-wide em 25/11/2026); respondia HTTP 200 com a chave publica. Rollback: o fonte permanece no repo",
@@ -957,8 +965,8 @@
     },
     {
       "slug": "integration-credenciais",
-      "decisao": "nao-publicada",
-      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "decisao": "removido",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app | nao estava publicada na remedicao de 2026-12-25",
       "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
@@ -1040,6 +1048,38 @@
       "atualizada_em": "2026-12-12T19:47Z"
     },
     {
+      "slug": "inventory-batch-adjust",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "inventory-count",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "inventory-reconcile",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "inventory-release",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "inventory-reserve",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
@@ -1048,9 +1088,33 @@
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
+      "slug": "inventory-snapshot",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "inventory-sync",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "inventory-transfer",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "inventory-valuation",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
       "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
@@ -1064,9 +1128,25 @@
       "atualizada_em": null
     },
     {
+      "slug": "kpi-calculator",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "label-print",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "location-utilization",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
       "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
@@ -1112,12 +1192,36 @@
       "atualizada_em": null
     },
     {
+      "slug": "nfe-correct",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "nfe-distribution",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "nfe-import",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
       "versao": 30,
       "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "nfe-manifest",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
     },
     {
       "slug": "nfe-process",
@@ -1192,6 +1296,38 @@
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
+      "slug": "packing-cancel",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "packing-confirm",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "packing-repack",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "packing-split",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "packing-start",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
@@ -1232,6 +1368,14 @@
       "atualizada_em": "2026-12-07T04:20Z"
     },
     {
+      "slug": "picking-batch",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "picking-cancel",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
@@ -1259,6 +1403,14 @@
       "slug": "picking-skip",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "picking-split",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
       "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
@@ -1296,6 +1448,14 @@
       "atualizada_em": null
     },
     {
+      "slug": "process-sales-order",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "produtos-sync",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
@@ -1313,9 +1473,17 @@
     },
     {
       "slug": "push-subscribe",
-      "decisao": "publicada",
-      "motivo": "canal de push Web real (F181): publicada e chamada por src/hooks/usePushNotifications.ts via src/lib/pushSubscription.ts",
+      "decisao": "removido",
+      "motivo": "canal de push Web real (F181): publicada e chamada por src/hooks/usePushNotifications.ts via src/lib/pushSubscription.ts | nao estava publicada na remedicao de 2026-12-25",
       "verify_jwt": true,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "quality-inspection",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
     },
@@ -1347,6 +1515,38 @@
       "slug": "queue-retry",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "rate-limit",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "rate-limiter",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "receive-purchase-order",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "receiving-cancel",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
       "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
@@ -1384,12 +1584,36 @@
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
+      "slug": "receiving-reject",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "register-serial",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "relatorios-agendados-enviar",
       "decisao": "mantem",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
       "versao": 17,
       "atualizada_em": "2026-12-09T18:42Z"
+    },
+    {
+      "slug": "release-stock",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
     },
     {
       "slug": "reorder-check",
@@ -1528,6 +1752,14 @@
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
+      "slug": "reserve-stock",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "return-order",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
@@ -1544,12 +1776,84 @@
       "atualizada_em": "2026-12-10T23:02Z"
     },
     {
+      "slug": "scan-barcode",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "scanner-ocr",
       "decisao": "mantem",
       "motivo": "exige sessao no proprio codigo",
       "verify_jwt": false,
       "versao": 38,
       "atualizada_em": "2026-12-15T23:59Z"
+    },
+    {
+      "slug": "schedule-task",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "scheduler-cleanup",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "scheduler-daily-tasks",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "scheduler-reports",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "scheduler-sync",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "search-locations",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "search-orders",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "search-products",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
     },
     {
       "slug": "send-email",
@@ -1592,6 +1896,14 @@
       "atualizada_em": null
     },
     {
+      "slug": "shipping-cancel",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "shipping-label",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
@@ -1606,6 +1918,22 @@
       "verify_jwt": true,
       "versao": 16,
       "atualizada_em": "2026-12-13T05:24Z"
+    },
+    {
+      "slug": "shipping-pod",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "shipping-rate",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
     },
     {
       "slug": "shipping-track-webhook",
@@ -1648,19 +1976,43 @@
       "atualizada_em": null
     },
     {
+      "slug": "sync-external-api",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "sync-inventory",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "tarefas-api",
-      "decisao": "mantem",
-      "motivo": "guarda na fabrica do kit (_shared/promo-tarefas/api.ts e inbox.ts): o handler exige a sessao do chamador (Bearer) antes de responder",
+      "decisao": "removido",
+      "motivo": "guarda na fabrica do kit (_shared/promo-tarefas/api.ts e inbox.ts): o handler exige a sessao do chamador (Bearer) antes de responder | nao estava publicada na remedicao de 2026-12-25",
       "verify_jwt": true,
       "versao": 0,
       "atualizada_em": null
     },
     {
       "slug": "tarefas-inbox",
-      "decisao": "mantem",
-      "motivo": "guarda na fabrica do kit (_shared/promo-tarefas/api.ts e inbox.ts): o handler exige a sessao do chamador (Bearer) antes de responder",
+      "decisao": "removido",
+      "motivo": "guarda na fabrica do kit (_shared/promo-tarefas/api.ts e inbox.ts): o handler exige a sessao do chamador (Bearer) antes de responder | nao estava publicada na remedicao de 2026-12-25",
       "verify_jwt": true,
       "versao": 0,
+      "atualizada_em": null
+    },
+    {
+      "slug": "track-shipment",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
       "atualizada_em": null
     },
     {
@@ -1696,7 +2048,39 @@
       "atualizada_em": null
     },
     {
+      "slug": "validate-data",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "validate-ean",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "warehouse-metrics",
+      "decisao": "nao-publicada",
+      "motivo": "listada como sem deploy sem pasta/index.ts no repo: nada a implantar",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "wave-cancel",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "wave-merge",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
       "verify_jwt": null,
@@ -1728,18 +2112,10 @@
       "atualizada_em": "2026-12-13T05:24Z"
     },
     {
-      "slug": "wave-merge",
-      "decisao": "publicada",
-      "motivo": "junta duas ondas abertas preservando o historico (F181): publicada e chamada por src/pages/Ondas.tsx",
-      "verify_jwt": true,
-      "versao": null,
-      "atualizada_em": null
-    },
-    {
       "slug": "wave-split",
-      "decisao": "publicada",
-      "motivo": "divide uma onda de separacao em duas preservando tarefas ja iniciadas (F181): publicada e chamada por src/pages/Ondas.tsx",
-      "verify_jwt": true,
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
       "versao": null,
       "atualizada_em": null
     },
