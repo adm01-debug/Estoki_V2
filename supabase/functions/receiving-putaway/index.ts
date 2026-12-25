@@ -10,6 +10,7 @@ import {
   erroInterno,
   metodoNaoPermitido,
 } from "../_shared/envelope.ts";
+import { withLogging } from "../_shared/logger.ts";
 import { ReceivingPutawaySchema } from "../_shared/schemas.ts";
 
 /**
@@ -24,7 +25,8 @@ import { ReceivingPutawaySchema } from "../_shared/schemas.ts";
  */
 type Cliente = any;
 
-Deno.serve(async (req) => {
+Deno.serve(
+  withLogging("receiving-putaway", async (req, log) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   const recusaSemSessao = await exigirSessao(req);
   if (recusaSemSessao) return recusaSemSessao;
@@ -97,23 +99,39 @@ Deno.serve(async (req) => {
         continue;
       }
 
-      const { data: existente } = await supabase
+      // O filtro por lote não é detalhe: sem ele a busca casava com a linha de QUALQUER
+      // lote do mesmo produto na mesma posição e a quantidade entrava no lote errado,
+      // enquanto o insert abaixo sempre grava `lote_id`. O `version` fecha o lost update
+      // (dois armazenamentos simultâneos liam o mesmo saldo e um sobrescrevia o outro).
+      const busca = supabase
         .from("estoque_posicao")
-        .select("id, quantidade")
+        .select("id, quantidade, version")
         .eq("produto_id", itemRecebimento.product_id)
-        .eq("posicao_id", item.location_id)
-        .maybeSingle();
+        .eq("posicao_id", item.location_id);
+      const { data: existente } = await (lote_id
+        ? busca.eq("lote_id", lote_id)
+        : busca.is("lote_id", null)
+      ).maybeSingle();
 
       if (existente) {
-        const { error: erroSaldo } = await supabase
+        const { data: gravado, error: erroSaldo } = await supabase
           .from("estoque_posicao")
           .update({
             quantidade: Number(existente.quantidade) + item.quantity,
             updated_at: new Date().toISOString(),
           })
-          .eq("id", existente.id);
+          .eq("id", existente.id)
+          .eq("version", existente.version)
+          .select("id");
         if (erroSaldo) {
           falhas.push({ receiving_item_id: item.receiving_item_id, motivo: erroSaldo.message });
+          continue;
+        }
+        if (!gravado || gravado.length === 0) {
+          falhas.push({
+            receiving_item_id: item.receiving_item_id,
+            motivo: "saldo da posição alterado por outra operação; refaça a armazenagem do item",
+          });
           continue;
         }
       } else {
@@ -209,6 +227,7 @@ Deno.serve(async (req) => {
     });
     if (erroAuditoria) console.error("audit_log (receiving_putaway):", erroAuditoria.message);
 
+    log.info("receiving.putaway.done", { recebimento_id: receiving_id, armazenados: armazenados.length, falhas: falhas.length });
     return new Response(
       JSON.stringify({
         success: true,
@@ -223,4 +242,5 @@ Deno.serve(async (req) => {
   } catch (error) {
     return erroInterno(req, error, "receiving-putaway");
   }
-});
+}),
+);

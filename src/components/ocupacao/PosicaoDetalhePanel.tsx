@@ -29,7 +29,8 @@ export function PosicaoDetalhePanel({ posicao, open, onClose }: PosicaoDetalhePa
       const { data, error } = await supabase
         .from("estoque_posicao")
         .select("*, produtos(nome, sku, peso_unitario), lotes(numero_lote, data_validade)")
-        .eq("posicao_id", posicao!.id);
+        .eq("posicao_id", posicao!.id)
+        .limit(500);
       if (error) throw error;
       return data;
     },

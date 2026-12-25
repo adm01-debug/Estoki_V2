@@ -117,7 +117,8 @@ export default function OrdersPage() {
         .from("armazens")
         .select("id, codigo, nome")
         .eq("ativo", true)
-        .order("codigo");
+        .order("codigo")
+        .limit(500);
       if (error) throw error;
       return (data ?? []) as Armazem[];
     },

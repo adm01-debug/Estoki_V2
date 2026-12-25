@@ -1,4 +1,3 @@
-// E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -9,9 +8,30 @@ import { exigirAdmin } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { assertExternalHttpsUrl } from "../_shared/url-guard.ts";
 import { readUpstream, UpstreamError } from "../_shared/upstream.ts";
-import { resumir } from "../_shared/integration-log.ts";
+import { registrarDesfecho, resumir } from "../_shared/integration-log.ts";
 
-Deno.serve(async (req) => {
+/** Cliente de service_role usado pelo servidor abaixo. Puro o bastante para o teste trocar por um fake. */
+function criarSupabase() {
+  return createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  );
+}
+
+/**
+ * Nucleo puro do handler: a mesma receita do `Deno.serve` original, sem a rede de entrada.
+ * Existe para (a) o contract test chamar o handler sem subir servidor e (b) o nucleo
+ * `_shared/credencial-config.ts` reaproveitar esta receita quando o admin so quer
+ * "Testar conexão" na tela de integracoes.
+ */
+export async function executar(
+  req: Request,
+  corpo: Record<string, unknown>,
+  deps: { supabase: any },
+): Promise<Response> {
+  // `deps.supabase` tambem e injetado; o nome curto e o que o corpo original ja usava.
+  const { supabase } = deps;
+
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
@@ -20,19 +40,20 @@ Deno.serve(async (req) => {
   const aut = await exigirAdmin(req);
   if (aut instanceof Response) return aut;
 
-  try {
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    );
+  // F675: a trilha precisa saber QUAL acao falhou. `action` so existe dentro do try,
+  // entao o nome e guardado antes e o catch grava o desfecho de erro.
+  let acaoRegistrada = "desconhecida";
 
-    const __raw = await req.json();
+  try {
+    // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
+    const __raw = corpo as any;
     const __v = validateInput<z.infer<typeof IntegrationActionSchema>>(
       IntegrationActionSchema,
       __raw,
     );
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { action, config, data } = __v.data;
+    acaoRegistrada = action ?? "desconhecida";
 
     if (!action || !config?.base_url || !config?.token) {
       throw new Error("action, config.base_url e config.token são obrigatórios");
@@ -129,7 +150,7 @@ Deno.serve(async (req) => {
 
         // Saldo real = soma de `estoque_posicao`; `produtos` nao guarda quantidade.
         const saldoPorProduto = new Map<string, number>();
-        const idsComMapeamento = (localProducts ?? []).map((p) => p.id);
+        const idsComMapeamento = (localProducts ?? []).map((p: { id: string }) => p.id);
         if (idsComMapeamento.length > 0) {
           const { data: posicoes } = await supabase
             .from("estoque_posicao")
@@ -172,23 +193,25 @@ Deno.serve(async (req) => {
         throw new Error(`Ação desconhecida: ${action}`);
     }
 
-    try {
-      await supabase
-        .from("integration_logs")
-        .insert({
-          integration: "totvs_protheus",
-          action,
-          // Sem `data` e sem o corpo cru: o payload do ERP carrega dado de cliente.
-          request: { action, idempotency_key: idem },
-          response: resumir(result),
-          created_at: new Date().toISOString(),
-        });
-    } catch { /* best-effort: log nao pode quebrar a integracao */ }
+    await registrarDesfecho(supabase, {
+      integration: "totvs_protheus",
+      action: acaoRegistrada,
+      request: { action: acaoRegistrada, idempotency_key: idem },
+      ok: true,
+      response: resumir(result),
+    });
 
     return new Response(JSON.stringify({ success: true, upstream_ok: true, data: result }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
+    await registrarDesfecho(supabase, {
+      integration: "totvs_protheus",
+      action: acaoRegistrada,
+      ok: false,
+      erro: String((error as Error)?.message ?? error),
+    });
+
     if (error instanceof UpstreamError) {
       return new Response(
         JSON.stringify({
@@ -213,4 +236,20 @@ Deno.serve(async (req) => {
       },
     );
   }
-});
+}
+
+// `import.meta.main` em vez de `Deno.serve` no topo: com o serve incondicional, qualquer
+// modulo que importe este handler (o nucleo `_shared/credencial-config.ts`, usado pela tela de
+// integracoes para "Testar conexão" com a credencial salva) subia servidor na porta 8000 e o
+// segundo import estourava AddrInUse. Em producao o arquivo E o entrypoint, entao `main` e
+// sempre verdadeiro e o comportamento publicado nao muda.
+if (import.meta.main) {
+  Deno.serve(async (req) => {
+    // O corpo e lido aqui, nao dentro de `executar`: com `{}` fixo o handler recebia sempre um
+    // corpo vazio e recusava toda acao de verdade com o 422 de `IntegrationActionSchema`.
+    const corpo = req.method === "OPTIONS"
+      ? {}
+      : await req.json().catch(() => ({})) as Record<string, unknown>;
+    return executar(req, corpo, { supabase: criarSupabase() });
+  });
+}

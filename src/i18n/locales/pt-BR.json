@@ -62,6 +62,25 @@
       "quantidade": "{{qtd}} un.",
       "semEndereco": "Tarefas sem posição de estoque aparecem no fim, sem ordem definida.",
       "erro": "Não foi possível otimizar a rota."
+    },
+    "dividir": {
+      "botao": "Dividir",
+      "titulo": "Dividir onda {{codigo}}",
+      "descricao": "Metade das tarefas ainda não iniciadas vai para uma onda nova, equilibrando a carga entre as duas. Tarefas já iniciadas ficam na onda original.",
+      "codigo": "Código da nova onda",
+      "descricaoCampo": "Descrição (opcional)",
+      "descricaoPlaceholder": "Herdada da onda original se ficar em branco",
+      "confirmar": "Dividir onda"
+    },
+    "fundir": {
+      "botao": "Fundir",
+      "tituloBotao": "Fundir esta onda em outra onda aberta",
+      "titulo": "Fundir onda {{codigo}}",
+      "descricao": "As tarefas ainda abertas desta onda passam para a onda escolhida e esta fica cancelada. Tarefas já concluídas permanecem onde estão para preservar o histórico.",
+      "destino": "Onda de destino",
+      "escolha": "Escolha a onda",
+      "somenteAbertas": "Só aparecem ondas pendentes ou em andamento desta unidade.",
+      "confirmar": "Fundir ondas"
     }
   },
   "inventarioCiclico": {
@@ -688,6 +707,7 @@
       "avisoDivergencia": "Diferente da quantidade pedida ({{pedido}}). Ao confirmar, será registrada uma divergência.",
       "excessoColeta": "A coleta informada ({coletado}) é maior que o pedido ({pedido}). Use a divergência de picking para registrar sobra.",
       "divergenciaRegistrada": "Divergência registrada: {{coletado}} de {{pedido}} unidades.",
+      "quantidadeInteira": "Quantidade inválida: informe um número inteiro maior que zero.",
       "proximaPosicao": "Próxima posição da rota: {{posicao}}",
       "descricaoScanner": "Aponte a câmera para o código do produto. Esperado: {{esperado}}.",
       "tarefasVivas": "{{total}} tarefas na fila",
@@ -1331,6 +1351,20 @@
   "conferenciaRecebimento": {
     "volumesRecebidos": "Volumes recebidos"
   },
+  "integracoesCredenciais": {
+    "informeCredencial": "Informe a credencial",
+    "credencialUmaVez": "Preencha o token uma vez; depois ele fica gravado no servidor.",
+    "configGravada": "Configuração gravada.",
+    "naoSalvar": "Não foi possível salvar",
+    "salvarIntegracao": "salvar a integração {{nome}}",
+    "configRemovida": "Configuração e credencial removidas.",
+    "naoRemover": "Não foi possível remover",
+    "removerIntegracao": "remover a integração {{nome}}",
+    "credencialFuncionando": "Credencial salva está funcionando.",
+    "carregarSalvas": "carregar as configurações salvas",
+    "salvarConfiguracao": "Salvar configuração",
+    "testarConexao": "Testar conexão"
+  },
   "malhaEventos": {
     "titulo": "Malha de eventos",
     "descricao": "Fila de integração entre os sistemas: o que foi publicado para cada destino, o que chegou de fora e o que falhou.",
@@ -1420,6 +1454,20 @@
       "ate": "Até",
       "confirmar": "Reenviar",
       "enviada": "Janela reenviada"
+    }
+  },
+  "triador": {
+    "realtime": {
+      "desconectado": "Atualização automática desconectada: os números não mudam sem recarregar."
+    },
+    "atualizarAgora": "Atualizar agora"
+  },
+  "gamificacao": {
+    "checkin": {
+      "acao": "Fazer check-in de hoje",
+      "enviando": "Registrando...",
+      "feito": "Check-in feito: {{dias}} dias seguidos",
+      "feitoTexto": "Check-in de hoje já registrado."
     }
   }
 }

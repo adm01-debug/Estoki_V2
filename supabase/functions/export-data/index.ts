@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirSupervisao } from "../_shared/auth.ts";
 import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
 
 const jsonResponse = (body: unknown, status = 200, request?: Request) =>
@@ -23,9 +23,16 @@ const ALLOWED_TABLES = [
   "inventario_ciclos",
 ];
 
+/**
+ * `columns` vai cru para o `select()` do PostgREST, que aceita embed de outra tabela
+ * (`*,user_roles(*)`). Sem esta trava, a allowlist de tabelas era contornável pelo
+ * parametro de colunas. Aqui so passam `*` ou uma lista de identificadores simples.
+ */
+const COLUNAS_PERMITIDAS = /^(\*|[a-z_][a-z0-9_]*(\s*,\s*[a-z_][a-z0-9_]*)*)$/;
+
 const ExportSchema = z.object({
   table: z.string().min(1).max(100),
-  columns: z.string().max(500).default("*"),
+  columns: z.string().max(500).regex(COLUNAS_PERMITIDAS, "colunas invalidas").default("*"),
   filters: z.record(z.unknown()).default({}),
   format: z.enum(["json", "csv"]).default("json"),
   limit: z.number().int().min(1).max(10000).default(10000),
@@ -33,8 +40,8 @@ const ExportSchema = z.object({
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
+  const aut = await exigirSupervisao(req);
+  if (aut instanceof Response) return aut;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
 
   try {
@@ -55,6 +62,13 @@ Deno.serve(async (req) => {
     );
 
     let query = supabase.from(table).select(columns).limit(limit);
+    // O client acima e service_role, que ignora a RLS: sem este filtro o export
+    // devolvia linha de qualquer tenant. Todas as tabelas da allowlist tem a coluna.
+    // Chamada interna (cron/service role) vem com tenantId nulo e exporta tudo.
+    if (!aut.interno) {
+      if (!aut.tenantId) return jsonResponse({ error: "Sessao sem tenant resolvido" }, 403, req);
+      query = query.eq("tenant_id", aut.tenantId);
+    }
     Object.entries(filters).forEach(([key, value]) => {
       query = query.eq(key, value as string);
     });

@@ -89,6 +89,26 @@ const routeImports: Record<string, () => Promise<unknown>> = {
   "/triador": () => import("../features/quality/pages/DashboardTriador"),
   "/trocas": () => import("../pages/TrocasDevolucoes"),
   "/trocas-dashboard": () => import("../pages/DashboardTrocas"),
+  // F428: destinos do menu que ainda abriam com spinner. `/inventario`, `/qualidade` e `/inspecoes-qualidade` NAO
+  // entram: sao redirect (wmsRoutes.tsx:179 e :350) e o proprio redirect dispara o prefetch
+  // do destino. `/estoque/seguranca` tem rota propria (wmsRoutes.tsx:411), nao e o `/seguranca`
+  // de admin (adminRoutes.tsx:265) — as duas estavam confundidas no mapa antigo.
+  "/admin/acesso-ip": () => import("../pages/admin/AcessoIpPage"),
+  "/admin/cobrancas": () => import("../pages/admin/CobrancasPage"),
+  "/admin/eventos": () => import("../pages/admin/MalhaEventosPage"),
+  "/admin/webhook-events": () => import("../pages/admin/WebhookEventsPage"),
+  "/estoque/seguranca": () => import("../features/inventory/pages/EstoqueSegurancaPage"),
+  "/pedidos-compra": () => import("../pages/PedidosCompra"),
+  "/setor-conserto": () => import("../pages/SetorConserto"),
+
+  // F428: rotas de wmsRoutes que ficaram sem loader. Quem chegava por hover na
+  // sidebar pagava o download inteiro do chunk; agora sai no idle.
+  // /movimentacao e /inspecoes-qualidade sao redirects (Navigate), mas o chunk
+  // do alvo tambem e pre-aquecido para o redirect nao virar espera.
+  "/inventario": () => import("../features/inventory/pages/InventarioCiclico"),
+  "/qualidade": () => import("../pages/quality/QualityPage"),
+  "/inspecoes-qualidade": () => import("../pages/quality/QualityPage"),
+  "/movimentacao": () => import("../pages/inventory/StockMovementsPage"),
 };
 
 const prefetched = new Set<string>();

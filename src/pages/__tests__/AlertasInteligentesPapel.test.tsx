@@ -2,6 +2,7 @@ import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AlertasInteligentes from "../AlertasInteligentes";
+import { TenantContext } from "@/contexts/TenantContext";
 import "@testing-library/jest-dom";
 
 const papel = { atual: "operador" as "operador" | "supervisor" | "admin" };
@@ -15,16 +16,16 @@ vi.mock("@/contexts/AuthContext", () => ({
   }),
 }));
 
-const { update, filtroStatus, toastErro, toastSucesso, removeChannel, subscribe } = vi.hoisted(
-  () => ({
+const { update, filtroStatus, toastErro, toastSucesso, removeChannel, subscribe, topicos } =
+  vi.hoisted(() => ({
     update: vi.fn(),
+    topicos: [] as string[],
     filtroStatus: vi.fn(),
     toastErro: vi.fn(),
     toastSucesso: vi.fn(),
     removeChannel: vi.fn(),
     subscribe: vi.fn(),
-  })
-);
+  }));
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -47,7 +48,8 @@ vi.mock("@/integrations/supabase/client", () => ({
         };
       },
     }),
-    channel: () => {
+    channel: (topico: string) => {
+      topicos.push(topico);
       const canal = {
         on: () => canal,
         subscribe: () => {
@@ -91,12 +93,28 @@ vi.mock("@/components/alertas/AlertasHistoricoTable", () => ({
   ),
 }));
 
+// F241: o realtime so assina com o tenant resolvido, como em producao (AppProviders).
+const TENANT_ID = "33333333-3333-3333-3333-333333333333";
+
 const renderizar = () =>
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <AlertasInteligentes />
+      <TenantContext.Provider
+        value={{
+          tenants: [],
+          tenantAtual: TENANT_ID,
+          setTenant: () => {},
+          filiais: [],
+          filialAtual: null,
+          setFilialAtual: () => {},
+          isLoading: false,
+          error: null,
+        }}
+      >
+        <AlertasInteligentes />
+      </TenantContext.Provider>
     </QueryClientProvider>
   );
 
@@ -108,6 +126,7 @@ describe("AlertasInteligentes — reconhecer alerta por papel", () => {
     toastSucesso.mockClear();
     removeChannel.mockClear();
     subscribe.mockClear();
+    topicos.length = 0;
   });
 
   it("nao grava nada quando o papel nao pode tratar alerta", async () => {
@@ -150,5 +169,19 @@ describe("AlertasInteligentes — reconhecer alerta por papel", () => {
     await waitFor(() => expect(subscribe).toHaveBeenCalled());
     unmount();
     expect(removeChannel).toHaveBeenCalled();
+  });
+
+  it("F056: cada montagem assina um topico proprio, sem colidir entre abas", async () => {
+    papel.atual = "supervisor";
+    const primeira = renderizar();
+    await waitFor(() => expect(subscribe).toHaveBeenCalledTimes(1));
+    primeira.unmount();
+
+    renderizar();
+    await waitFor(() => expect(subscribe).toHaveBeenCalledTimes(2));
+
+    expect(topicos).toHaveLength(2);
+    expect(topicos[0]).not.toBe(topicos[1]);
+    expect(topicos[0]).toContain("alertas_inteligentes_page");
   });
 });

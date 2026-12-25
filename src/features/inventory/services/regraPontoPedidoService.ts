@@ -30,7 +30,7 @@ const COLUNAS =
 
 export const regraPontoPedidoService = {
   async listar(): Promise<RegraPontoPedido[]> {
-    const { data, error } = await supabase.from("regras_ponto_pedido").select(COLUNAS);
+    const { data, error } = await supabase.from("regras_ponto_pedido").select(COLUNAS).limit(500);
     if (error) throw error;
     const parsed = z.array(RegraPontoPedidoSchema).safeParse(data ?? []);
     if (!parsed.success) throw new Error("Resposta de regras de ponto de pedido inválida");

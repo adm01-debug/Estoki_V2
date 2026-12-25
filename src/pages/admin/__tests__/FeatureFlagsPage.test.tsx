@@ -45,7 +45,8 @@ const flags = [
 const cadeia = () => {
   const chain: Record<string, unknown> = {};
   chain.select = vi.fn(() => chain);
-  chain.order = vi.fn(() => Promise.resolve({ data: flags, error: null }));
+  chain.order = vi.fn(() => chain);
+  chain.limit = vi.fn(() => Promise.resolve({ data: flags, error: null }));
   chain.eq = vi.fn(() => Promise.resolve({ data: null, error: null }));
   chain.update = updateMock.mockImplementation(() => ({
     eq: vi.fn(() => Promise.resolve({ data: null, error: null })),

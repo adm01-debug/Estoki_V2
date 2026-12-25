@@ -62,6 +62,25 @@
       "quantidade": "{{qtd}} un.",
       "semEndereco": "Las tareas sin posición de stock aparecen al final, sin orden definido.",
       "erro": "No fue posible optimizar la ruta."
+    },
+    "dividir": {
+      "botao": "Dividir",
+      "titulo": "Dividir ola {{codigo}}",
+      "descricao": "La mitad de las tareas aún no iniciadas pasa a una ola nueva, equilibrando la carga entre las dos. Las tareas ya iniciadas quedan en la ola original.",
+      "codigo": "Código de la nueva ola",
+      "descricaoCampo": "Descripción (opcional)",
+      "descricaoPlaceholder": "Heredada de la ola original si queda en blanco",
+      "confirmar": "Dividir ola"
+    },
+    "fundir": {
+      "botao": "Fusionar",
+      "tituloBotao": "Fusionar esta ola en otra ola abierta",
+      "titulo": "Fusionar ola {{codigo}}",
+      "descricao": "Las tareas aún abiertas de esta ola pasan a la ola elegida y esta queda cancelada. Las tareas ya terminadas permanecen donde están para preservar el historial.",
+      "destino": "Ola de destino",
+      "escolha": "Elija la ola",
+      "somenteAbertas": "Solo aparecen olas pendientes o en curso de esta unidad.",
+      "confirmar": "Fusionar olas"
     }
   },
   "inventarioCiclico": {
@@ -688,6 +707,7 @@
       "avisoDivergencia": "Distinta de la cantidad pedida ({{pedido}}). Al confirmar se registrará una diferencia.",
       "excessoColeta": "La cantidad recogida ({coletado}) es mayor que el pedido ({pedido}). Usa la divergencia de picking para registrar el sobrante.",
       "divergenciaRegistrada": "Diferencia registrada: {{coletado}} de {{pedido}} unidades.",
+      "quantidadeInteira": "Cantidad inválida: ingrese un número entero mayor que cero.",
       "proximaPosicao": "Siguiente ubicación de la ruta: {{posicao}}",
       "descricaoScanner": "Apunte la cámara al código del producto. Esperado: {{esperado}}.",
       "tarefasVivas": "{{total}} tareas en cola",
@@ -1421,5 +1441,33 @@
       "confirmar": "Reenviar",
       "enviada": "Ventana reenviada"
     }
+  },
+  "triador": {
+    "realtime": {
+      "desconectado": "Actualización automática desconectada: los números no cambian sin recargar."
+    },
+    "atualizarAgora": "Actualizar ahora"
+  },
+  "gamificacao": {
+    "checkin": {
+      "acao": "Registrar el check-in de hoy",
+      "enviando": "Guardando...",
+      "feito": "Check-in hecho: {{dias}} días seguidos",
+      "feitoTexto": "El check-in de hoy ya está registrado."
+    }
+  },
+  "integracoesCredenciais": {
+    "informeCredencial": "Indique la credencial",
+    "credencialUmaVez": "Rellene el token una vez; después queda guardado en el servidor.",
+    "configGravada": "Configuración guardada.",
+    "naoSalvar": "No fue posible guardar",
+    "salvarIntegracao": "guardar la integración {{nome}}",
+    "configRemovida": "Configuración y credencial eliminadas.",
+    "naoRemover": "No fue posible eliminar",
+    "removerIntegracao": "eliminar la integración {{nome}}",
+    "credencialFuncionando": "La credencial guardada está funcionando.",
+    "carregarSalvas": "cargar las configuraciones guardadas",
+    "salvarConfiguracao": "Guardar configuración",
+    "testarConexao": "Probar conexión"
   }
 }

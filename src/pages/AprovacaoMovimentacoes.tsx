@@ -32,7 +32,8 @@ async function fetchAprovacoes(): Promise<Aprovacao[]> {
   const { data, error } = await supabase
     .from("aprovacoes_movimentacao")
     .select("*")
-    .order("data_solicitacao", { ascending: false });
+    .order("data_solicitacao", { ascending: false })
+    .limit(500);
   if (error) throw error;
   return (data as Aprovacao[]) || [];
 }

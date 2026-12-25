@@ -12,7 +12,8 @@ vi.mock("@/utils/logger", () => ({
 
 function cadeia(resultado: unknown) {
   const c: any = {};
-  for (const m of ["select", "update", "in", "eq", "delete"]) c[m] = vi.fn().mockReturnValue(c);
+  for (const m of ["select", "update", "in", "eq", "delete", "limit", "order"])
+    c[m] = vi.fn().mockReturnValue(c);
   c.then = (ok: any, falha: any) => Promise.resolve(resultado).then(ok, falha);
   return c;
 }

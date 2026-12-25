@@ -5,6 +5,7 @@ import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 import { lerTodas } from "../_shared/paginar.ts";
+import { withLogging } from "../_shared/logger.ts";
 
 interface Produto {
   id: string;
@@ -50,7 +51,8 @@ interface LinhaExistente {
 }
 const FATOR_SEGURANCA = 1.5;
 
-Deno.serve(async (req) => {
+Deno.serve(
+  withLogging("reorder-check", async (req, log) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const recusaSemSessao = await exigirSessaoOuCron(req);
@@ -221,18 +223,22 @@ Deno.serve(async (req) => {
 
       // F051: supabase-js devolve { error } em vez de lancar; sem esta checagem a
       // funcao respondia success:true com sugestoes que nunca foram gravadas.
+      // F268: a sugestao e uma fila, nao um estado. Sem `status`/`created_at` no payload
+      // o upsert preserva o que ja está na linha (o banco não sobrescreve coluna ausente),
+      // então a sugestão que o comprador já tratou não volta a "pending" a cada rodada,
+      // nem perde a data em que nasceu. Valores de estoque/prazo continuam atualizados.
       const { error: erroUpsert } = await supabase.from("reorder_suggestions").upsert(
         comTenant.map((s) => {
           const gravada = porProduto.get(`${s.tenant_id ?? ""}|${s.product_id ?? ""}`);
+          // F268: sugerencia ja decidida (ignorada/encomendada) nao volta para a fila,
+          // e a data de nascimento nao e reescrita a cada rodada.
           return {
             ...s,
-            // Sugestao ja decidida nao volta para a fila: comprador que ignorou o alerta
-            // nao pode ser avisado de novo a cada rodada.
             status: gravada?.status ?? "pending",
             quantidade_ajustada: gravada?.quantidade_ajustada ?? null,
             preco_unitario: gravada?.preco_unitario ?? null,
             observacao: gravada?.observacao ?? null,
-            created_at: new Date().toISOString(),
+            created_at: gravada?.created_at ?? new Date().toISOString(),
           };
         }),
         // Chave por tenant (etapa 219). REDEPLOY SO DEPOIS do apply de
@@ -276,4 +282,5 @@ Deno.serve(async (req) => {
       // intencional: log é best-effort
     }
   }
-});
+}),
+);

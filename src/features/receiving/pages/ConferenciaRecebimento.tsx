@@ -341,6 +341,11 @@ export default function ConferenciaRecebimento() {
     setSalvando(true);
     try {
       const novoStatus = quantidadeConferida === quantidadeEsperada ? "conferido" : "divergencia";
+      // F136: quem conferiu. A coluna `conferido_por` existia e ficava sempre nula — sem isso a
+      // conferencia nao tinha autor, e contestar divergencia com o fornecedor nao tinha de quem cobrar.
+      const {
+        data: { user: usuarioConferente },
+      } = await supabase.auth.getUser();
       // Lock otimista: sem .eq("version") duas conferencias simultaneas sobrescreviam uma a
       // outra, e um UPDATE barrado pela RLS voltava "sucesso" com 0 linhas.
       const resultadoLote = await supabase
@@ -357,6 +362,21 @@ export default function ConferenciaRecebimento() {
             .join(" | "),
           status: novoStatus,
           data_conferencia: new Date().toISOString(),
+          // F136: peso pesado na balanca e embalagem usada. Ficavam so no estado do React e
+          // sumiam ao recarregar a pagina; sao a prova da conferencia para o fornecedor.
+          peso_conferido_kg: pesoConferido > 0 ? pesoConferido : null,
+          tipo_embalagem: tipoEmbalagem || null,
+          conferido_por: usuarioConferente?.id ?? null,
+          conferencia_contexto: {
+            quantidade_esperada: quantidadeEsperada,
+            quantidade_conferida: quantidadeConferida,
+            peso_conferido_kg: pesoConferido > 0 ? pesoConferido : null,
+            tipo_embalagem: tipoEmbalagem || null,
+            volumes_com_avaria: volumes.filter(
+              (v) => v.integridade === "avaiado" || v.integridade === "critico"
+            ).length,
+            volumes_conferidos: volumes.filter((v) => v.conferido).length,
+          },
           // F724: volumes conferidos (quantidade + integridade) ficam no lote, nao so na tela.
           volumes_conferencia: volumes.map((v) => ({
             id: v.id,
@@ -560,13 +580,14 @@ export default function ConferenciaRecebimento() {
     return 3;
   }, [itemScanned, locationScanned, volumes]);
 
-  const volumesFaltantes = useMemo(() => {
+  // F135: antes o alerta vermelho pulsava para qualquer volume ainda não marcado — ou seja, desde o
+  // primeiro render o operador era avisado de "inconsistência" sem nenhuma ter sido registrada.
+  // Inconsistência só existe para volume que já foi conferido e saiu crítico.
+  const volumesCriticos = useMemo(() => {
     return volumes.filter((v) => v.conferido && v.integridade === "critico").length;
   }, [volumes]);
 
-  const volumesNaoEncontrados = useMemo(() => {
-    return volumes.filter((v) => !v.conferido).length;
-  }, [volumes]);
+  const volumesNaoConferidos = useMemo(() => volumes.filter((v) => !v.conferido).length, [volumes]);
 
   const steps = [
     { id: 1, label: "Validação", description: "Escanear item e local" },
@@ -763,7 +784,7 @@ export default function ConferenciaRecebimento() {
         </div>
 
         <div className="space-y-2">
-          {(volumesNaoEncontrados > 0 || volumesFaltantes > 0) && (
+          {volumesCriticos > 0 && (
             <div className="flex animate-pulse items-start gap-3 rounded-2xl border border-destructive/20 bg-destructive/10 p-4">
               <AlertTriangle className="mt-0.5 h-5 w-5 text-destructive" />
               <div>
@@ -771,10 +792,9 @@ export default function ConferenciaRecebimento() {
                   Atenção: Inconsistência Detectada
                 </p>
                 <p className="text-xs font-medium text-destructive/80">
-                  {volumesNaoEncontrados > 0 &&
-                    `${volumesNaoEncontrados} volume(s) ainda não foram localizados no pátio. `}
-                  {volumesFaltantes > 0 &&
-                    `${volumesFaltantes} volume(s) marcados com avaria crítica.`}
+                  {`${volumesCriticos} volume(s) marcados com avaria crítica. `}
+                  {volumesNaoConferidos > 0 &&
+                    `${volumesNaoConferidos} volume(s) ainda sem conferência.`}
                 </p>
               </div>
             </div>

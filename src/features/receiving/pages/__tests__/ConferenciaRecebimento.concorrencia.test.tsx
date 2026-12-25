@@ -78,6 +78,11 @@ vi.mock("@/integrations/supabase/client", () => {
   };
   return {
     supabase: {
+      // F136: a tela passou a ler o usuario logado para gravar o autor da conferencia
+      // (`conferido_por`). Sem este mock a chamada explode e o salvamento nem chega no UPDATE.
+      auth: {
+        getUser: () => Promise.resolve({ data: { user: { id: "usuario-1" } }, error: null }),
+      },
       from: (tabela: string) => {
         if (tabela === "produtos") {
           // F344: o botao de produto agora confere o codigo lido contra SKU/EAN.
@@ -193,5 +198,20 @@ describe("ConferenciaRecebimento — lock otimista no salvamento", () => {
     const ultimo = toastMock.mock.calls.at(-1)?.[0] as Record<string, string>;
     expect(ultimo.variant).toBe("destructive");
     expect(ultimo.description).toContain("Sem permiss");
+  });
+
+  // F135: recebimento de ate 100 un chega com 1 volume. Volume apenas nao conferido nao e
+  // inconsistencia — o alerta vermelho pulsante aparecia antes de o operador comecar a conferir.
+  it("nao acusa inconsistencia com volume recem-aberto e ainda nao conferido", async () => {
+    estado.lotes = [{ ...lote, quantidade_inicial: 80, quantidade_pedida: 80 }];
+
+    render(
+      <MemoryRouter>
+        <ConferenciaRecebimento />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => expect(screen.getByText(/LOTE-1/)).toBeInTheDocument());
+    expect(screen.queryByText(/Inconsistência Detectada/i)).not.toBeInTheDocument();
   });
 });

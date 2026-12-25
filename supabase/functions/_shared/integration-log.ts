@@ -108,3 +108,43 @@ export async function registrarRodadaCron(
     // intencional: log best-effort
   }
 }
+
+/**
+ * Grava em `integration_logs` o desfecho de UMA acao de integracao, inclusive quando falha (F675).
+ *
+ * Antes, as 6 functions `integration-*` so gravavam dentro do `try` de sucesso: toda recusa de
+ * credencial, timeout e erro 5xx do ERP/marketplace sumia da trilha, e `/admin/automacoes`
+ * mostrava a integracao como sempre sauda vel. O `status` separa o que deu certo do que nao deu,
+ * e o corpo e sempre `resumir(...)`/mensagem — nunca a resposta crua do terceiro.
+ */
+export async function registrarDesfecho(
+  // `unknown` + cast pelo mesmo motivo de `registrarRodadaCron`: o insert e best-effort e nao
+  // pode obrigar toda edge a bater com os genericos da tabela.
+  supabase: unknown,
+  desfecho: {
+    integration: string;
+    action: string;
+    ok: boolean;
+    request?: Record<string, unknown>;
+    response?: unknown;
+    erro?: string;
+  },
+): Promise<void> {
+  const client = supabase as {
+    from: (tabela: string) => { insert: (valor: Record<string, unknown>) => Promise<unknown> };
+  };
+  try {
+    await client.from("integration_logs").insert({
+      integration: desfecho.integration,
+      action: desfecho.action,
+      request: desfecho.request ?? { action: desfecho.action },
+      response: desfecho.ok
+        ? desfecho.response
+        : { ok: false, ...(desfecho.erro ? { error: desfecho.erro } : {}) },
+      status: desfecho.ok ? "success" : "error",
+      created_at: new Date().toISOString(),
+    });
+  } catch {
+    // intencional: log best-effort, nunca derruba a integracao
+  }
+}

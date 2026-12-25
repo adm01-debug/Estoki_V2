@@ -82,6 +82,8 @@ const ISOLAMENTO_EXCECOES = {
   pagamentos: "isolada na própria migration (20261130140000:27, coluna tenant_id)",
   triagem_reprovacoes:
     "isolada na própria migration (20261206235000: coluna tenant_id + policy tenant_isolation RESTRICTIVE)",
+  historico_reposicao:
+    "isolada na própria migration (20261228090000: tenant_id NOT NULL + policy tenant_isolation RESTRICTIVE)",
   // PENDENTE: sem tenant_id em nenhuma migration mergeada hoje (02/12/2026).
   audit_logs: "PENDENTE — tabela legada duplicada de audit_log (20240115000002); decidir se sai",
   // A #517 entrou na main em 03/12/2026 e trouxe o isolamento de `products`
@@ -104,6 +106,14 @@ const ISOLAMENTO_EXCECOES = {
   convites_usuario:
     "PENDENTE — convite de acesso ao tenant, sem `tenant_id` na tabela; isolar exige coluna + policy nova",
   feature_flags: "PENDENTE — flag global de plataforma, mesmo caso de system_settings",
+  // F081 (20261223100000): o isolamento existe e usa `public.effective_tenant_id()`, mas as
+  // policies nascem dentro de bloco `DO $$ ... EXCEPTION` (create policy nao e idempotente), e o
+  // parser textual nao enxerga corpo dentro de DO — mesmo caso da Fase 2 (linhas 82-87 do
+  // arquivo de isolamento). O gate de policy confere estas duas diretamente no arquivo.
+  integration_configuracoes:
+    "F081 — policy em bloco DO com effective_tenant_id() (nao lida pelo parser textual)",
+  integration_credenciais:
+    "F081 — policy em bloco DO com effective_tenant_id() (nao lida pelo parser textual)",
   // Barramento de eventos do ecossistema (kit promo-tarefas, 20261221090000/20261221100000):
   // fila técnica entre sistemas, só service_role; anon e authenticated não veem linha nenhuma.
   evento_destinos: "barramento de eventos — só service_role (20261221090000)",
@@ -115,6 +125,12 @@ const ISOLAMENTO_EXCECOES = {
   // 0.19.30 (20261227090000): o registro do que cada emissor publica. Mesmo desenho do
   // barramento — RLS + revoke de anon/authenticated + grant só service_role.
   contratos_produzidos: "barramento de eventos — só service_role (20261227090000)",
+  // Push Web (F181, 20261222100000): nasceu depois da Fase 2 com `tenant_id NOT NULL DEFAULT
+  // public.current_tenant_id()` e policy por dono; a 20261223090000 soma FK, índice e a policy
+  // RESTRICTIVE `tenant_isolation`. A policy nasce em bloco `DO` (create policy nao e idempotente),
+  // então o parser textual não a enxerga — mesmo caso de integration_configuracoes.
+  push_subscriptions:
+    "isolada na própria migration (20261223090000, policy tenant_isolation RESTRICTIVE em bloco DO)",
 };
 
 /**

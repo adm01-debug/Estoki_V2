@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import type { PosicaoEstoque } from "@/types/inventory";
 import type {
   EstoquePosicaoDetalhes,
@@ -35,22 +36,26 @@ export function usePosicaoDetalhes(position: PosicaoEstoque | null) {
         // Sem `.single()`: uma posição pode guardar mais de um lote/produto, e o `.single()`
         // estourava com 406 nesse caso. Soma a quantidade de todas as linhas e mostra o
         // primeiro produto/lote — antes a falha era engolida e o diálogo ficava vazio.
-        const { data, error } = await supabase
-          .from("estoque_posicao")
-          .select(
-            `
+        // Paginado, nao `.limit(500)`: `quantidade` abaixo e a SOMA das linhas da posicao, entao
+        // um subconjunto arbitrario mostraria saldo menor que o real.
+        const { linhas: linhasBrutas } = await buscarPaginado<LinhaEstoque>((de, ate) =>
+          supabase
+            .from("estoque_posicao")
+            .select(
+              `
             id,
             quantidade,
             data_entrada,
             produtos (id, sku, nome, descricao, unidade, curva_abc, peso_unitario, fornecedor_principal),
             lotes (id, numero_lote, quantidade_inicial, quantidade_atual, data_recebimento, data_validade, data_fabricacao, fornecedor, nf_entrada, pedido_compra, status)
           `
-          )
-          .eq("posicao_id", position.id);
+            )
+            .eq("posicao_id", position.id)
+            .order("id")
+            .range(de, ate)
+        );
 
-        if (error) throw error;
-
-        const linhas = (data || []) as unknown as LinhaEstoque[];
+        const linhas = linhasBrutas as unknown as LinhaEstoque[];
         if (linhas.length > 0) {
           const primeira = linhas[0];
           setDetalhes({
