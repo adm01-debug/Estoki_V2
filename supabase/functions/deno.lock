@@ -446,6 +446,7 @@
     "https://esm.sh/dunder-proto@1.0.1/get?target=deno": "b3a91a22beb33d072a3cc69bd906888487f49a554f42218ebb7382b9da9300fe",
     "https://esm.sh/es-object-atoms@1.1.2/deno/es-object-atoms.mjs": "ee93139185ac5d3b1975c2d5e07775f24f0193b6ffae0ea7d4c87c88941a692d",
     "https://esm.sh/es-object-atoms@1.1.2?target=deno": "8a1029c5e6bd5ec088832baba67d5ce12dd912c1e8fe4506dc4c6971b64fab16",
+    "https://esm.sh/fast-xml-parser@4.3.2": "01f85b520419b2ba994f4a5de108ddfe33f183204e2c19dd1225c4132486ac76",
     "https://esm.sh/generator-function@2.0.1/deno/generator-function.mjs": "c0830dd65531f61823dd69e7d9f8fedace61f5810aa3ef4a47c876638ccce5a2",
     "https://esm.sh/generator-function@2.0.1?target=deno": "209e4dbe043ad32a2ac889df521ac0fd4dc17aebef95554cdaa5a8fa80939b96",
     "https://esm.sh/get-intrinsic@1.3.1/deno/get-intrinsic.mjs": "f4a5f1ff0abdbf6e62e36801e099c6dd2e65d01b9ff28eff957613c641753a0b",
