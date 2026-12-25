@@ -55,7 +55,9 @@ export function fimDaTag(s, ini) {
 // quebras de linha, para o numero da linha e o indice continuarem validos.
 export function semComentarios(s) {
   const branco = (m) => m.replace(/[^\n]/g, " ");
-  return s.replace(/\/\*[\s\S]*?\*\//g, branco).replace(/(^|[^:])\/\/[^\n]*/g, (m, p1) => p1 + branco(m.slice(p1.length)));
+  return s
+    .replace(/\/\*[\s\S]*?\*\//g, branco)
+    .replace(/(^|[^:])\/\/[^\n]*/g, (m, p1) => p1 + branco(m.slice(p1.length)));
 }
 
 export function tags(s) {
