@@ -29,10 +29,10 @@ jobs:
       pull-requests: write
       actions: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
       - name: ripgrep (o inventario de edges falha fechado sem ele)
@@ -68,7 +68,7 @@ jobs:
       - name: Abrir PR com o inventario novo
         id: pr
         if: steps.mudou.outputs.mudou == 'true'
-        uses: peter-evans/create-pull-request@v8.1.3
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           base: main
           branch: automation/inventario-estado
@@ -93,7 +93,7 @@ jobs:
 
       - name: Destravar os checks da PR automatica
         if: steps.pr.outputs.pull-request-number != ''
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
             // PR aberta com GITHUB_TOKEN nao dispara workflow (anti-loop): os checks nascem
@@ -107,7 +107,7 @@ jobs:
               catch (erro) { core.warning(`run ${run.id}: ${erro.message}`); }
             }
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: inventario-estado

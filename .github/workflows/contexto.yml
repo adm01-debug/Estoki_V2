@@ -55,7 +55,7 @@ jobs:
       regras: ${{ steps.decide.outputs.regras }}
       banco: ${{ steps.decide.outputs.banco }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - id: decide
@@ -90,19 +90,19 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # o baseline usa `git log` dos ultimos 90 dias
           fetch-depth: 300
           persist-credentials: false
-      - uses: actions/setup-node@v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
       - name: Testes do gerador
         run: node --test scripts/ai-context/gerar.unit.mjs scripts/lib/seguranca-processo.test.mjs
       - name: Gerar docs/contexto/codigo
         run: node scripts/ai-context/gerar.mjs --out docs/contexto/codigo
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: contexto-codigo
           path: docs/contexto/codigo
@@ -117,11 +117,11 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 60
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
       - name: Testes do gerador
@@ -131,7 +131,7 @@ jobs:
           python3 scripts/regras_negocio/generate.py --repo . --out docs/contexto/regras \
             --profile regras --schema-snapshot docs/contexto/supabase \
             --index-path docs/contexto/00-INDEX.md --no-pointer
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: contexto-regras
           path: docs/contexto/regras
@@ -150,10 +150,10 @@ jobs:
       PGDUMP: "false"
       GEN_TYPES: "false"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
       - name: Dependencias
@@ -187,7 +187,7 @@ jobs:
           if grep -rEl "eyJ[A-Za-z0-9_-]{20,}\.|sb_secret_|sb_publishable_|postgres(ql)?://[^:]+:[^@]+@" "$SNAPSHOT_DIR"; then
             echo "::error::a saida do snapshot tem algo com cara de segredo; nada sera publicado."; exit 1
           fi
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.snap.outputs.gerou == 'true'
         with:
           name: contexto-supabase
@@ -203,15 +203,15 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
       - name: Baixar o que foi gerado
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: contexto-*
           path: ${{ runner.temp }}/artefatos
