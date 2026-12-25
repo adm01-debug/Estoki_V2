@@ -184,6 +184,7 @@ export default function InventarioCiclicoPage() {
                             aria-label={ciclo.id}
                             checked={selectedIds.includes(ciclo.id)}
                             readOnly
+                            aria-label={`Selecionar ciclo ${ciclo.id}`}
                             className="h-4 w-4 cursor-pointer rounded border-gray-300 text-primary focus:ring-primary"
                           />
                         </div>

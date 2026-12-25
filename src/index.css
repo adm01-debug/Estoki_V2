@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Movimento reduzido (etapa 79) e contraste AA dos estados das Tarefas
+   (etapa 80). Ficam junto do Tailwind porque as regras vencem utilitários. */
+@import "./styles/utilities.css";
+
 @plugin "tailwindcss-animate";
 
 @custom-variant dark (&:is(.dark *));
@@ -447,6 +451,15 @@
     /* Amber autoral: text-safe em superfícies escuras (6.89:1 sobre #0d1016) */
     --primary-bright: 24 95% 53%;
 
+    /* Pares de TEXTO dos estados: --warning/--destructive são preenchimento e
+       não fecham 4,5:1 como texto. Medidos sobre o card e sobre a tinta /15:
+       6,70:1 / 5,43:1 (âmbar) e 7,47:1 / 5,79:1 (vermelho). */
+    --warning-text: 32 95% 28%;
+    --destructive-text: 0 72% 38%;
+    --primary-glow: 24 95% 53%;
+    --primary-text: 24 90% 30%;
+    --layout-gutter: 1.5rem;
+
     /* Glow */
     --glow-primary: 24 95% 53%;
     --glow-secondary: 30 100% 45%;
@@ -504,6 +517,12 @@
 
     --kpi-card: 220 25% 8%;
     --kpi-icon-bg: 24 95% 15%;
+
+    /* 11,41:1 / 8,88:1 (âmbar) e 8,15:1 / 6,72:1 (vermelho). */
+    --warning-text: 38 92% 68%;
+    --destructive-text: 0 84% 76%;
+    --primary-glow: 24 95% 53%;
+    --primary-text: 24 85% 72%;
 
     /* Chart colors for dark mode */
     --chart-success: 160 70% 50%;

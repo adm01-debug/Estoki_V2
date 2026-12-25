@@ -2,7 +2,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HelmetProvider } from "react-helmet-async";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+// A tela migrou os rotulos (cards, titulos de secao, colunas) para t("automacoes.pagina.*").
+// Sem inicializar o i18next o react-i18next devolve a chave crua e as assercoes por texto
+// deixam de encontrar os rotulos.
+import i18n from "@/i18n";
 import AutomacoesPage from "@/pages/admin/AutomacoesPage";
 
 const { toastError, toastSuccess } = vi.hoisted(() => ({
@@ -47,6 +51,9 @@ const sugestoes = [
     estimated_delivery: "2026-12-01",
     status: "pending",
     created_at: new Date().toISOString(),
+    quantidade_ajustada: null,
+    decidido_em: null,
+    observacao: null,
   },
   {
     id: "sug-2",
@@ -59,6 +66,24 @@ const sugestoes = [
     estimated_delivery: null,
     status: "approved",
     created_at: new Date().toISOString(),
+    quantidade_ajustada: 30,
+    decidido_em: "2026-12-26T10:00:00.000Z",
+    observacao: null,
+  },
+];
+
+// F268: uma decisao ja registrada pela trigger, para a tela exibir o rastro.
+const historico = [
+  {
+    id: "hist-1",
+    suggestion_id: "sug-2",
+    product_id: "prod-2",
+    status_anterior: "pending",
+    status_novo: "approved",
+    quantidade_sugerida: 20,
+    quantidade_ajustada: 30,
+    usuario_id: "usuario-12345678",
+    criado_em: "2026-12-26T10:00:00.000Z",
   },
 ];
 
@@ -94,7 +119,14 @@ const saude = {
 
 const tabela = (nome: string) => {
   const resultado = {
-    data: nome === "integration_logs" ? logs : nome === "reorder_suggestions" ? sugestoes : [],
+    data:
+      nome === "integration_logs"
+        ? logs
+        : nome === "reorder_suggestions"
+          ? sugestoes
+          : nome === "historico_reposicao"
+            ? historico
+            : [],
     error: null,
   };
   const chain: Record<string, unknown> = {};
@@ -132,6 +164,10 @@ const renderPagina = () => {
 };
 
 describe("AutomacoesPage", () => {
+  beforeAll(async () => {
+    await i18n.changeLanguage("pt-BR");
+  });
+
   beforeEach(() => {
     updateMock.mockClear();
     toastError.mockClear();
@@ -195,5 +231,31 @@ describe("AutomacoesPage", () => {
       )
     );
     expect(toastSuccess).not.toHaveBeenCalled();
+  });
+
+  // F268: aprovar sem digitar quantidade grava o sugerido, para o pedido de compra nao sair
+  // sem numero quando o comprador so clica no botao.
+  it("registra a quantidade pedida quando o comprador aprova", async () => {
+    const usuario = userEvent.setup();
+    renderPagina();
+
+    await waitFor(() => expect(screen.getAllByText("Fone Bluetooth").length).toBeGreaterThan(0));
+    await usuario.click(screen.getAllByRole("button", { name: "Aprovar" })[0]);
+
+    await waitFor(() =>
+      expect(updateMock).toHaveBeenCalledWith(
+        expect.objectContaining({ status: "approved", quantidade_ajustada: 40 })
+      )
+    );
+  });
+
+  it("mostra o historico de decisoes de reposicao", async () => {
+    renderPagina();
+
+    await waitFor(() =>
+      expect(screen.getByText("Histórico de decisões de reposição")).toBeInTheDocument()
+    );
+    expect(await screen.findByText("Pendente → Aprovada")).toBeInTheDocument();
+    expect(screen.getAllByText("Cabo USB-C").length).toBeGreaterThanOrEqual(2);
   });
 });

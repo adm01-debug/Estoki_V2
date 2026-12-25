@@ -48,6 +48,11 @@ const caminhoMigration = (arquivo) => {
   return existsSync(direto) ? direto : join(HISTORY_DIR, arquivo);
 };
 const RE_V_TABELAS = /v_tabelas\s+text\[\]\s*:=\s*ARRAY\[([\s\S]*?)\]\s*;/i;
+// Tabelas que nasceram DEPOIS da Fase 2 isolam na propria migration de criacao (coluna
+// `tenant_id` + `CREATE POLICY tenant_isolation ... AS RESTRICTIVE`). A Fase 2 nunca mais
+// vai rodar, entao exigi-las em `v_tabelas` era falso positivo em todas as PRs.
+const RE_POLICY_RESTRICTIVE =
+  /CREATE POLICY[^;]*tenant_isolation[^;]*AS RESTRICTIVE[\s\S]{0,400}?effective_tenant_id/i;
 
 /**
  * Tabela com RLS que NÃO está em `v_tabelas` e não é exceção declarada aqui reprova.
@@ -82,6 +87,8 @@ const ISOLAMENTO_EXCECOES = {
   pagamentos: "isolada na própria migration (20261130140000:27, coluna tenant_id)",
   triagem_reprovacoes:
     "isolada na própria migration (20261206235000: coluna tenant_id + policy tenant_isolation RESTRICTIVE)",
+  historico_reposicao:
+    "isolada na própria migration (20261228090000: tenant_id NOT NULL + policy tenant_isolation RESTRICTIVE)",
   // PENDENTE: sem tenant_id em nenhuma migration mergeada hoje (02/12/2026).
   audit_logs: "PENDENTE — tabela legada duplicada de audit_log (20240115000002); decidir se sai",
   // A #517 entrou na main em 03/12/2026 e trouxe o isolamento de `products`
@@ -129,6 +136,35 @@ const ISOLAMENTO_EXCECOES = {
   // então o parser textual não a enxerga — mesmo caso de integration_configuracoes.
   push_subscriptions:
     "isolada na própria migration (20261223090000, policy tenant_isolation RESTRICTIVE em bloco DO)",
+  // Kit de tarefas 0.19.33 (20261228100000). As telas leem por `tarefas-api` e
+  // `tarefas-inbox`, nunca pelo PostgREST; `acesso_*` é a base de papéis/delegação,
+  // administrada por `promo_acessos_modelo.sql`, e o resto do `tarefa_*` é estado
+  // técnico (fila, posição do rodízio, espelho do Singu, fila de papel vago).
+  acesso_usuario: "kit de tarefas — acesso por API (20261228090000/20261228100000)",
+  acesso_papeis: "kit de tarefas — acesso por API (20261228090000)",
+  acesso_delegacao: "kit de tarefas — acesso por API (20261228090000)",
+  acesso_auditoria: "kit de tarefas — acesso por API (20261228090000)",
+  tarefa_feriados: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_quadros: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_colunas: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_motivos_cancelamento: "kit de tarefas — acesso por API (20261228100000)",
+  regras_tarefa: "kit de tarefas — acesso por API (20261228100000)",
+  tarefas_kit: "kit de tarefas — acesso por tarefas-api, não por tenant_id (20261228100000)",
+  tarefa_checklist: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_comentarios: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_anexos: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_eventos: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_times_dp: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_config: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_modelos_aviso: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_robos: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_robo_versoes: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_robo_execucoes: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_robo_passos: "kit de tarefas — acesso por API (20261228100000)",
+  tarefa_inbox: "fila técnica do kit — só service_role (20261228100000)",
+  tarefa_rodizio_posicao: "estado técnico do kit — só service_role (20261228100000)",
+  tarefa_carteira: "espelho do Singu — só service_role (20261228100000)",
+  tarefa_papeis_vagos: "estado técnico do kit — só service_role (20261228100000)",
 };
 
 /**
@@ -140,6 +176,13 @@ const ISOLAMENTO_EXCECOES = {
 const SEM_POLICY_EXCECOES = {
   evento_inbox_erros: "só service_role (20261221100000)",
   contratos_produzidos: "só service_role (20261227090000)",
+  // Kit de tarefas (20261228100000): fila de evento, posição do rodízio, espelho de
+  // carteira do Singu e fila de papel vago — todas com `revoke all` de anon/authenticated
+  // e grant só service_role, conferido em pg por information_schema.role_table_grants.
+  tarefa_inbox: "só service_role (20261228100000)",
+  tarefa_rodizio_posicao: "só service_role (20261228100000)",
+  tarefa_carteira: "só service_role (20261228100000)",
+  tarefa_papeis_vagos: "só service_role (20261228100000)",
 };
 
 if (!existsSync(MIGRATIONS_DIR)) {
@@ -252,6 +295,23 @@ if (fase2Existe && !vTabelas.size) {
   );
   process.exit(1);
 }
+// A tabela conta como isolada tambem quando alguma migration de `supabase/migrations`
+// (nao `_history`) cria a policy RESTRICTIVE de tenant para ela.
+const tabelasComPolicyRestrictive = (() => {
+  const set = new Set();
+  if (!existsSync(MIGRATIONS_DIR)) return set;
+  for (const arquivo of readdirSync(MIGRATIONS_DIR)) {
+    if (!arquivo.endsWith(".sql")) continue;
+    const sql = readFileSync(join(MIGRATIONS_DIR, arquivo), "utf8");
+    if (!RE_POLICY_RESTRICTIVE.test(sql)) continue;
+    for (const m of sql.matchAll(
+      /CREATE POLICY[\s\S]*?\bON\s+(?:public\.)?"?([a-z0-9_]+)"?[\s\S]*?AS RESTRICTIVE/gis
+    )) {
+      set.add(m[1].toLowerCase());
+    }
+  }
+  return set;
+})();
 const gateTenantAtivo = fase2Existe && vTabelas.size > 0;
 if (!gateTenantAtivo) {
   console.log(
@@ -259,7 +319,13 @@ if (!gateTenantAtivo) {
   );
 }
 const semIsolamento = gateTenantAtivo
-  ? active.filter((t) => rlsEnabled.has(t) && !vTabelas.has(t) && !(t in ISOLAMENTO_EXCECOES))
+  ? active.filter(
+      (t) =>
+        rlsEnabled.has(t) &&
+        !vTabelas.has(t) &&
+        !tabelasComPolicyRestrictive.has(t) &&
+        !(t in ISOLAMENTO_EXCECOES)
+    )
   : [];
 const pendentes = Object.entries(ISOLAMENTO_EXCECOES)
   .filter(([t, motivo]) => motivo.startsWith("PENDENTE") && active.includes(t))

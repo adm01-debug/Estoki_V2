@@ -12,6 +12,8 @@ import {
 
   LabelPrintSchema,
 
+  ShippingLabelSchema,
+
   validateInput,
 
 } from "../_shared/schemas.ts";
@@ -62,3 +64,13 @@ Deno.test("label-print: sem data nao passa (antes virava TypeError no switch)", 
 
 });
 
+const validarEnvio = (corpo: unknown) =>
+  validateInput<z.infer<typeof ShippingLabelSchema>>(ShippingLabelSchema, corpo);
+
+Deno.test("shipping-label: order_id e carrier_id obrigatorios", () => {
+
+  assertEquals(validarEnvio({ order_id: "o1" }).success, false);
+
+  assertEquals(validarEnvio({ order_id: "o1", carrier_id: "c1" }).success, true);
+
+});
