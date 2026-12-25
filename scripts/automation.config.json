@@ -89,7 +89,10 @@
         "scripts/ci/f068-queries-sem-limite.mjs",
         "scripts/ci/f068-queries-sem-limite.test.mjs"
       ],
-      "manual": ["node", "scripts/ci/f068-queries-sem-limite.mjs"],,
+      "manual": ["node", "scripts/ci/f068-queries-sem-limite.mjs"],
+      "triggers": ["manual", "PR"]
+    },
+    {
       "id": "a11y-formularios",
       "kind": "test",
       "files": [
