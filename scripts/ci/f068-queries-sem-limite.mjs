@@ -83,13 +83,13 @@ const piores = Object.entries(atual.por_arquivo)
 
 if (atual.total > teto.total) {
   console.error(
-    `[f068] ${atual.total} queries de lista sem .limit()/.range() (teto ${teto.total}).`,
+    `[f068] ${atual.total} queries de lista sem .limit()/.range() (teto ${teto.total}).`
   );
   for (const [f, n] of piores.slice(0, 10)) {
     console.error(`  ${n} (era ${teto.por_arquivo[f] || 0})  ${f}`);
   }
   console.error(
-    "  Corrija com .limit(n) quando a tela filtra no cliente, ou .range() na paginacao.",
+    "  Corrija com .limit(n) quando a tela filtra no cliente, ou .range() na paginacao."
   );
   process.exit(1);
 }
@@ -98,5 +98,5 @@ const ganho = teto.total - atual.total;
 console.log(
   `[f068] ok: ${atual.total} sem limite (teto ${teto.total}` +
     (ganho > 0 ? `, reducao de ${ganho} - rode --atualizar para baixar o teto` : "") +
-    ")",
+    ")"
 );
