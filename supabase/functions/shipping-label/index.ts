@@ -27,11 +27,9 @@ Deno.serve(async (req) => {
       });
     }
 
-    // F565: customers e packings nao existem no schema - o embed derrubava a edge em toda
-    // chamada. O nome do destinatario vem de orders.cliente_nome; peso/cubagem vem do corpo.
     const { data: order } = await supabase
       .from("orders")
-      .select("id,codigo,cliente_nome")
+      .select("*, customer:customers(*), packing:packings(*)")
       .eq("id", order_id)
       .single();
     if (!order) {
@@ -40,11 +38,6 @@ Deno.serve(async (req) => {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
     }
-
-    // O pedido nao guarda embalagem: peso e cubagem chegam no corpo da chamada.
-    const medidas = __raw as { total_weight?: unknown; total_volume?: unknown };
-    const pesoInformado = Number(medidas.total_weight) > 0 ? Number(medidas.total_weight) : 1;
-    const volumeInformado = Number(medidas.total_volume) > 0 ? Number(medidas.total_volume) : 0.01;
 
     const trackingNumber = `${carrier_id.substring(0, 3).toUpperCase()}${Date.now()}BR`;
     const labelData = {
@@ -57,15 +50,15 @@ Deno.serve(async (req) => {
         zip: "01310-100",
       },
       recipient: {
-        name: order.cliente_nome,
-        address: null,
-        city: null,
-        state: null,
-        zip: null,
+        name: order.customer?.name,
+        address: order.shipping_address,
+        city: order.shipping_city,
+        state: order.shipping_state,
+        zip: order.shipping_zip,
       },
       package: {
-        weight: pesoInformado,
-        volume: volumeInformado,
+        weight: order.packing?.total_weight || 1,
+        volume: order.packing?.total_volume || 0.01,
       },
       service: service_type || "SEDEX",
       barcode: trackingNumber,
@@ -80,8 +73,8 @@ Deno.serve(async (req) => {
         service_type: service_type || "SEDEX",
         status: "label_generated",
         label_data: labelData,
-        total_weight: pesoInformado,
-        total_volume: volumeInformado,
+        total_weight: order.packing?.total_weight,
+        total_volume: order.packing?.total_volume,
       })
       .select()
       .single();

@@ -128,6 +128,8 @@ export async function registrarDesfecho(
     request?: Record<string, unknown>;
     response?: unknown;
     erro?: string;
+    /** HTTP devolvido pelo ERP/marketplace: separa recusa de credencial (401) de queda (5xx). */
+    upstreamStatus?: number | null;
   },
 ): Promise<void> {
   const client = supabase as {
@@ -140,7 +142,11 @@ export async function registrarDesfecho(
       request: desfecho.request ?? { action: desfecho.action },
       response: desfecho.ok
         ? desfecho.response
-        : { ok: false, ...(desfecho.erro ? { error: desfecho.erro } : {}) },
+        : {
+            ok: false,
+            ...(desfecho.erro ? { error: desfecho.erro } : {}),
+            ...(desfecho.upstreamStatus != null ? { upstream_status: desfecho.upstreamStatus } : {}),
+          },
       status: desfecho.ok ? "success" : "error",
       created_at: new Date().toISOString(),
     });
