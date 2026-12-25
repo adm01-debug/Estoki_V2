@@ -212,7 +212,7 @@ Deno.serve(
         supabase
           .from("reorder_suggestions")
           .select(
-            "product_id, tenant_id, status, quantidade_ajustada, preco_unitario, observacao",
+            "product_id, tenant_id, status, quantidade_ajustada, preco_unitario, observacao, created_at",
           )
           .in("product_id", comTenant.map((s) => s.product_id))
           .order("id")
