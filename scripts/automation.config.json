@@ -81,6 +81,13 @@
       "reason": "Legado mantido no fluxo existente; referencias literais: .github/workflows/qa.yml (job migrations), scripts/ci/pg-bootstrap.sql. O dispatcher nao executa esta operacao."
     },
     {
+      "id": "queries-sem-limite",
+      "kind": "test",
+      "files": ["scripts/ci/f068-queries-sem-limite.mjs"],
+      "manual": ["node", "scripts/ci/f068-queries-sem-limite.mjs"],
+      "triggers": ["manual", "PR"]
+    },
+    {
       "id": "motor-isolado",
       "kind": "motor",
       "files": [
