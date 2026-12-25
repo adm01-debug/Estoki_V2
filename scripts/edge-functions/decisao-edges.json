@@ -1552,6 +1552,22 @@
       "atualizada_em": "2026-12-15T23:59Z"
     },
     {
+      "slug": "search-orders",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "search-products",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "send-email",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
@@ -1696,10 +1712,26 @@
       "atualizada_em": null
     },
     {
+      "slug": "validate-ean",
+      "decisao": "nao-publicada",
+      "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
+      "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
       "slug": "wave-cancel",
       "decisao": "nao-publicada",
       "motivo": "tem index.ts no repo e nunca foi implantada: nao ha endpoint publico nem chamador no app",
       "verify_jwt": null,
+      "versao": null,
+      "atualizada_em": null
+    },
+    {
+      "slug": "wave-merge",
+      "decisao": "publicada",
+      "motivo": "junta duas ondas abertas preservando o historico (F181): publicada e chamada por src/pages/Ondas.tsx",
+      "verify_jwt": true,
       "versao": null,
       "atualizada_em": null
     },
@@ -1726,14 +1758,6 @@
       "verify_jwt": true,
       "versao": 16,
       "atualizada_em": "2026-12-13T05:24Z"
-    },
-    {
-      "slug": "wave-merge",
-      "decisao": "publicada",
-      "motivo": "junta duas ondas abertas preservando o historico (F181): publicada e chamada por src/pages/Ondas.tsx",
-      "verify_jwt": true,
-      "versao": null,
-      "atualizada_em": null
     },
     {
       "slug": "wave-split",
