@@ -68,6 +68,7 @@ export default function AssistenteIA() {
   const { user } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
+  const rotuloEntrada = "Pergunte sobre seu estoque...";
   const [loading, setLoading] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -324,8 +325,8 @@ export default function AssistenteIA() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  aria-label="Mensagem para o assistente"
-                  placeholder="Pergunte sobre seu estoque..."
+                  aria-label={rotuloEntrada}
+                  placeholder={rotuloEntrada}
                   rows={1}
                   className="flex-1 resize-none rounded-xl border border-border/50 bg-background/50 px-4 py-3 text-sm placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/30 focus:outline-hidden"
                   disabled={loading}
