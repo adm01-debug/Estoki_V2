@@ -15,10 +15,13 @@ Variáveis:
 | `SENTRY_PROJECT`    | CI (build) | Slug do projeto no Sentry            |
 
 O plugin do Sentry só carrega quando as três variáveis do build estão
-presentes — do contrário, o build produz sourcemaps `hidden` sem upload.
+presentes — do contrário, o build não gera sourcemaps. Com o plugin, os mapas são
+apagados depois do envio.
 
-PII (email, tokens, senhas, CPF/CNPJ) é removida pelo `beforeSend` /
-`scrubPII` em `src/lib/sentry.ts`. Nenhum email é enviado no evento.
+Nenhuma informação de pessoa sai do sistema: não há gravação de tela, a coleta
+automática do SDK fica desligada (`dataCollection`) e eventos, trilhas e spans
+passam por `src/lib/sentryPrivacidade.ts` (máscara e teto de envio por aba).
+A trilha de `console` é descartada. O usuário vai só com o id.
 
 ### Rastros custom
 
