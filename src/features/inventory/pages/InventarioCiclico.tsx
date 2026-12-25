@@ -181,7 +181,7 @@ export default function InventarioCiclicoPage() {
                         >
                           <input
                             type="checkbox"
-                            aria-label={`Selecionar ciclo ${ciclo.id}`}
+                            aria-label={ciclo.id}
                             checked={selectedIds.includes(ciclo.id)}
                             readOnly
                             aria-label={`Selecionar ciclo ${ciclo.id}`}
