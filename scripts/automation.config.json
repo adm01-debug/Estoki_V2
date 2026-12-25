@@ -11,7 +11,8 @@
     "scripts/rls-audit.test.mjs",
     "scripts/audit-queries.test.mjs",
     "scripts/smoke-webhooks.test.mjs",
-    "scripts/contract-inventory.test.mjs"
+    "scripts/contract-inventory.test.mjs",
+    "scripts/ci/f153-controles-sem-nome.test.mjs"
   ],
   "motor": ["sh", "scripts/maintenance/run.sh"],
   "motorConfig": "scripts/maintenance/config.json",
@@ -82,11 +83,10 @@
     },
     {
       "id": "a11y-formularios",
-      "kind": "legacy",
+      "kind": "test",
       "files": ["scripts/ci/f153-controles-sem-nome.mjs"],
       "manual": ["node", "scripts/ci/f153-controles-sem-nome.mjs"],
-      "triggers": ["manual", "PR"],
-      "reason": "Guarda de acessibilidade executada como step proprio em .github/workflows/automation-local.yml (job Contratos da automacao local). O dispatcher nao executa esta operacao."
+      "triggers": ["manual", "PR"]
     },
     {
       "id": "motor-isolado",

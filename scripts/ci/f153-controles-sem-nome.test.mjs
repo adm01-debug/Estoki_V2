@@ -24,7 +24,7 @@ test("Label htmlFor literal associado ao id resolve", () => {
 });
 
 test("Label htmlFor condicional nao conta como nome", () => {
-  const arquivo = `{label && <Label htmlFor="uid">X</Label>}\n<Input id="uid" />`;
+  const arquivo = `{label && <Label htmlFor={uid}>X</Label>}\n<Input id="uid" />`;
   const t = primeiro(arquivo);
   assert.equal(temNome(t.texto, arquivo), false);
 });
