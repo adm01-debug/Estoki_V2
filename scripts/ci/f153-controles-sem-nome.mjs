@@ -77,6 +77,8 @@ function temNome(tag, arquivo) {
   const m = tag.match(/\bid=\{?["'`]([\w.-]+)["'`]/);
   if (!m) return false;
   const alvo = m[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // <Label htmlFor={uid}> so da nome quando a prop label existe: nome condicional nao conta.
+  if (new RegExp(`htmlFor\\s*=\\{[^}]*\\b${alvo}\\b[^}]*\\}`).test(arquivo)) return false;
   return new RegExp(`htmlFor=(\\{)?["'\`]${alvo}["'\`]`).test(arquivo);
 }
 
