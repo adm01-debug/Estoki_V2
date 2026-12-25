@@ -94,7 +94,6 @@ const ROUTES: string[] = [
   "/seriais",
   "/setor-conserto",
   "/tarefas",
-  "/tarefas-kit",
   "/transportadoras",
   "/triador",
   "/triagem",

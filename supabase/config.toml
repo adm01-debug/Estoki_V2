@@ -108,13 +108,3 @@ verify_jwt = false
 # header `x-cron-secret` (PROMO_EVENTOS_CRON_SECRET).
 [functions.eventos-despachante]
 verify_jwt = false
-
-# API REST das tarefas do kit (0.19.31), consumida pelo front sem sessao de cron:
-# a autorizacao e feita dentro do handler por `autorizarApi` (dono do recurso).
-[functions.tarefas-api]
-verify_jwt = false
-
-# Entrada de eventos do kit de tarefas; fechada no codigo pela assinatura HMAC
-# (PROMO_EVENTOS_WEBHOOK_SECRETS), igual ao eventos-inbox.
-[functions.tarefas-inbox]
-verify_jwt = false

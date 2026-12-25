@@ -42,7 +42,6 @@ const EndereçamentoAutomatico = lazy(() => import("@/pages/EndereçamentoAutoma
 const IntegracaoTransportadoras = lazy(() => import("@/pages/IntegracaoTransportadoras"));
 const PrevisaoDemandaIA = lazy(() => import("@/features/analytics/pages/DemandForecastPage"));
 const Etiquetas = lazy(() => import("@/pages/Etiquetas"));
-const TarefasKit = lazy(() => import("@/features/tarefas/pages/TarefasPage"));
 
 export const featureRoutes = (
   <>
@@ -373,22 +372,6 @@ export const featureRoutes = (
         }
       />
     </Route>
-
-    {/* E077: tarefas do kit (promo-tarefas sobre `tarefas_kit`). Convive com a
-        tela antiga — nenhum papel novo é exigido porque quem vê o próprio
-        trabalho é todo mundo; a permissão real é a RLS de `tarefas_kit`. */}
-    <Route
-      path="tarefas-kit"
-      element={
-        <RouteErrorBoundary>
-          <Suspense fallback={<RouteLoadingFallback type="table" />}>
-            <ProtectedRoute>
-              <TarefasKit />
-            </ProtectedRoute>
-          </Suspense>
-        </RouteErrorBoundary>
-      }
-    />
 
     {/* Sem papel de proposito (etapa 112): o catch-all nunca entra em grupo de papel. */}
     <Route

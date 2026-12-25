@@ -40,10 +40,13 @@ export async function executar(
   const aut = await exigirAdmin(req);
   if (aut instanceof Response) return aut;
 
+<<<<<<< HEAD
   // F675: a trilha precisa saber QUAL acao falhou. `action` so existe dentro do try,
   // entao o nome e guardado antes e o catch grava o desfecho de erro.
   let acaoRegistrada = "desconhecida";
 
+=======
+>>>>>>> 488b812fa (feat(integracoes): credencial de integracao persistida por tenant, cifrada e testavel (F081))
   try {
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;
@@ -212,6 +215,7 @@ export async function executar(
 // segundo import estourava AddrInUse. Em producao o arquivo E o entrypoint, entao `main` e
 // sempre verdadeiro e o comportamento publicado nao muda.
 if (import.meta.main) {
+<<<<<<< HEAD
   Deno.serve(async (req) => {
     // O corpo e lido aqui, nao dentro de `executar`: com `{}` fixo o handler recebia sempre um
     // corpo vazio e recusava toda acao de verdade com o 422 de `IntegrationActionSchema`.
@@ -220,4 +224,7 @@ if (import.meta.main) {
       : await req.json().catch(() => ({})) as Record<string, unknown>;
     return executar(req, corpo, { supabase: criarSupabase() });
   });
+=======
+  Deno.serve((req) => executar(req, {}, { supabase: criarSupabase() }));
+>>>>>>> 488b812fa (feat(integracoes): credencial de integracao persistida por tenant, cifrada e testavel (F081))
 }

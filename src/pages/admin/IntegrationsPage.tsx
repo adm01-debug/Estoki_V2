@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
+<<<<<<< HEAD
 import { useTranslation } from "react-i18next";
+=======
+>>>>>>> 488b812fa (feat(integracoes): credencial de integracao persistida por tenant, cifrada e testavel (F081))
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -140,7 +143,11 @@ export default function IntegrationsPage() {
       setErroCarga(null);
     } catch (err) {
       // Falha de leitura nao trava a tela: o admin ainda consegue testar digitando.
+<<<<<<< HEAD
       setErroCarga(mensagemDeErro(err, t("integracoesCredenciais.carregarSalvas")));
+=======
+      setErroCarga(mensagemDeErro(err, "carregar as configuracoes salvas"));
+>>>>>>> 488b812fa (feat(integracoes): credencial de integracao persistida por tenant, cifrada e testavel (F081))
     }
   }, []);
 
@@ -153,8 +160,13 @@ export default function IntegrationsPage() {
     const credencial = cfg.cred.trim();
     if (!credencial && !salvas[def.kind]?.credencial_sufixo) {
       toast({
+<<<<<<< HEAD
         title: t("integracoesCredenciais.informeCredencial"),
         description: t("integracoesCredenciais.credencialUmaVez"),
+=======
+        title: "Informe a credencial",
+        description: "Preencha o token uma vez; depois ele fica gravado no servidor.",
+>>>>>>> 488b812fa (feat(integracoes): credencial de integracao persistida por tenant, cifrada e testavel (F081))
         variant: "destructive",
       });
       return;
@@ -169,16 +181,25 @@ export default function IntegrationsPage() {
         // Sem token digitado, nao manda o campo: mantem o segredo que ja esta gravado.
         ...(credencial ? { credencial } : {}),
       });
+<<<<<<< HEAD
       toast({ title: def.name, description: t("integracoesCredenciais.configGravada") });
+=======
+      toast({ title: def.name, description: "Configuracao gravada." });
+>>>>>>> 488b812fa (feat(integracoes): credencial de integracao persistida por tenant, cifrada e testavel (F081))
       setCreds((c) => ({ ...c, [def.kind]: { ...cfg, cred: "" } }));
       await carregarConfiguracoes();
     } catch (err) {
       toast({
+<<<<<<< HEAD
         title: t("integracoesCredenciais.naoSalvar"),
         description: mensagemDeErro(
           err,
           t("integracoesCredenciais.salvarIntegracao", { nome: def.name })
         ),
+=======
+        title: "Nao foi possivel salvar",
+        description: mensagemDeErro(err, `salvar a integracao ${def.name}`),
+>>>>>>> 488b812fa (feat(integracoes): credencial de integracao persistida por tenant, cifrada e testavel (F081))
         variant: "destructive",
       });
     } finally {
@@ -190,7 +211,11 @@ export default function IntegrationsPage() {
     setSalvando(def.kind);
     try {
       await invokeFn("integration-credenciais", { action: "remover", provedor: def.kind });
+<<<<<<< HEAD
       toast({ title: def.name, description: t("integracoesCredenciais.configRemovida") });
+=======
+      toast({ title: def.name, description: "Configuracao e credencial removidas." });
+>>>>>>> 488b812fa (feat(integracoes): credencial de integracao persistida por tenant, cifrada e testavel (F081))
       setCreds((c) => ({ ...c, [def.kind]: { url: "", cred: "", key: "" } }));
       setResults((r) => {
         const proximo = { ...r };
@@ -200,11 +225,16 @@ export default function IntegrationsPage() {
       await carregarConfiguracoes();
     } catch (err) {
       toast({
+<<<<<<< HEAD
         title: t("integracoesCredenciais.naoRemover"),
         description: mensagemDeErro(
           err,
           t("integracoesCredenciais.removerIntegracao", { nome: def.name })
         ),
+=======
+        title: "Nao foi possivel remover",
+        description: mensagemDeErro(err, `remover a integracao ${def.name}`),
+>>>>>>> 488b812fa (feat(integracoes): credencial de integracao persistida por tenant, cifrada e testavel (F081))
         variant: "destructive",
       });
     } finally {
@@ -229,10 +259,14 @@ export default function IntegrationsPage() {
             ...r,
             [def.kind]: { ok: true, detail: "Conexão OK — credencial salva funcionou." },
           }));
+<<<<<<< HEAD
           toast({
             title: def.name,
             description: t("integracoesCredenciais.credencialFuncionando"),
           });
+=======
+          toast({ title: def.name, description: "Credencial salva esta funcionando." });
+>>>>>>> 488b812fa (feat(integracoes): credencial de integracao persistida por tenant, cifrada e testavel (F081))
         } else {
           setResults((r) => ({
             ...r,
@@ -318,10 +352,16 @@ export default function IntegrationsPage() {
           <strong>{t("integracoesCredenciais.testarConexao")}</strong>.
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
+<<<<<<< HEAD
           <strong>{t("integracoesCredenciais.salvarConfiguracao")}</strong> grava a URL e o token no
           servidor, cifrados; o token nunca volta para esta tela (aparecem só os 4 últimos
           caracteres). Depois de salvo, <strong>{t("integracoesCredenciais.testarConexao")}</strong>{" "}
           usa a credencial gravada sem você redigitar nada.
+=======
+          <strong>Salvar configuração</strong> grava a URL e o token no servidor, cifrados; o token
+          nunca volta para esta tela (aparecem só os 4 últimos caracteres). Depois de salvo,{" "}
+          <strong>Testar conexão</strong> usa a credencial gravada sem você redigitar nada.
+>>>>>>> 488b812fa (feat(integracoes): credencial de integracao persistida por tenant, cifrada e testavel (F081))
         </p>
         {erroCarga && (
           <p role="alert" className="mt-2 text-sm text-destructive">

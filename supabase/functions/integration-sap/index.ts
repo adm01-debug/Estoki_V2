@@ -32,6 +32,31 @@ export async function executar(
   // `deps.supabase` tambem e injetado; o nome curto e o que o corpo original ja usava.
   const { supabase } = deps;
 
+<<<<<<< HEAD
+=======
+/** Cliente de service_role usado pelo servidor abaixo. Puro o bastante para o teste trocar por um fake. */
+function criarSupabase() {
+  return createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  );
+}
+
+/**
+ * Nucleo puro do handler: a mesma receita do `Deno.serve` original, sem a rede de entrada.
+ * Existe para (a) o contract test chamar o handler sem subir servidor e (b) o nucleo
+ * `_shared/credencial-config.ts` reaproveitar esta receita quando o admin so quer
+ * "Testar conexão" na tela de integracoes.
+ */
+export async function executar(
+  req: Request,
+  corpo: Record<string, unknown>,
+  deps: { supabase: any },
+): Promise<Response> {
+  // `deps.supabase` tambem e injetado; o nome curto e o que o corpo original ja usava.
+  const { supabase } = deps;
+
+>>>>>>> 488b812fa (feat(integracoes): credencial de integracao persistida por tenant, cifrada e testavel (F081))
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
@@ -40,10 +65,13 @@ export async function executar(
   const aut = await exigirAdmin(req);
   if (aut instanceof Response) return aut;
 
+<<<<<<< HEAD
   // F675: a trilha precisa saber QUAL acao falhou. `action` so existe dentro do try,
   // entao o nome e guardado antes e o catch grava o desfecho de erro.
   let acaoRegistrada = "desconhecida";
 
+=======
+>>>>>>> 488b812fa (feat(integracoes): credencial de integracao persistida por tenant, cifrada e testavel (F081))
   try {
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;
@@ -215,6 +243,7 @@ export async function executar(
 // segundo import estourava AddrInUse. Em producao o arquivo E o entrypoint, entao `main` e
 // sempre verdadeiro e o comportamento publicado nao muda.
 if (import.meta.main) {
+<<<<<<< HEAD
   Deno.serve(async (req) => {
     // O corpo e lido aqui, nao dentro de `executar`: com `{}` fixo o handler recebia sempre um
     // corpo vazio e recusava toda acao de verdade com o 422 de `IntegrationActionSchema`.
@@ -223,4 +252,7 @@ if (import.meta.main) {
       : await req.json().catch(() => ({})) as Record<string, unknown>;
     return executar(req, corpo, { supabase: criarSupabase() });
   });
+=======
+  Deno.serve((req) => executar(req, {}, { supabase: criarSupabase() }));
+>>>>>>> 488b812fa (feat(integracoes): credencial de integracao persistida por tenant, cifrada e testavel (F081))
 }
