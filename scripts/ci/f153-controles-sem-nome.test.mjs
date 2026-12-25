@@ -43,3 +43,13 @@ test("Select do shadcn recebe o nome pelo SelectTrigger id", () => {
   const t = primeiro(arquivo);
   assert.equal(temNome(t.texto, arquivo), true);
 });
+
+test("tag citada em comentario nao conta como controle", () => {
+  const src = `{/* o foco do campo, no <input> acima, apenas revela */}\n// veja <Input|null>\n<Input aria-label="Nome" />`;
+  assert.equal(tags(src).length, 1);
+});
+
+test("comentario com tag nao desloca o numero da linha", () => {
+  const src = `// <input>\n/* <Input> */\n<Input />`;
+  assert.equal(tags(src)[0].linha, 3);
+});

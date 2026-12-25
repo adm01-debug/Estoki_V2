@@ -51,8 +51,18 @@ export function fimDaTag(s, ini) {
   return -1;
 }
 
+// Comentario que cita "<input>" nao e controle: troca por espacos preservando as
+// quebras de linha, para o numero da linha e o indice continuarem validos.
+export function semComentarios(s) {
+  const branco = (m) => m.replace(/[^\n]/g, " ");
+  return s
+    .replace(/\/\*[\s\S]*?\*\//g, branco)
+    .replace(/(^|[^:])\/\/[^\n]*/g, (m, p1) => p1 + branco(m.slice(p1.length)));
+}
+
 export function tags(s) {
   const out = [];
+  s = semComentarios(s);
   const re = /<(Input|Textarea|Select|input|textarea|select)\b/g;
   let m;
   while ((m = re.exec(s))) {
