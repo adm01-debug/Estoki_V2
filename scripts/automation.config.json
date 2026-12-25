@@ -81,6 +81,14 @@
       "reason": "Legado mantido no fluxo existente; referencias literais: .github/workflows/qa.yml (job migrations), scripts/ci/pg-bootstrap.sql. O dispatcher nao executa esta operacao."
     },
     {
+      "id": "a11y-formularios",
+      "kind": "legacy",
+      "files": ["scripts/ci/f153-controles-sem-nome.mjs"],
+      "manual": ["node", "scripts/ci/f153-controles-sem-nome.mjs"],
+      "triggers": ["manual", "PR"],
+      "reason": "Guarda de acessibilidade executada como step proprio em .github/workflows/automation-local.yml (job Contratos da automacao local). O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "motor-isolado",
       "kind": "motor",
       "files": [
