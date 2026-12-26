@@ -87,8 +87,13 @@ jobs:
           set -e
           cat /tmp/vercel.out
           if [ "$rc" -ne 0 ] && grep -qi "token provided via the .--token. option is not valid" /tmp/vercel.out; then
-            echo "::error::VERCEL_TOKEN invalido. Rotacione (gh secret set VERCEL_TOKEN) ou remova o secret para usar so a integracao Git. Ver docs/agentes/deploy.md"
-            exit 1
+            # Restaurado do comportamento prescrito em docs/agentes/deploy.md:77-82 (branch
+            # claude/fix-cd-vercel-token-native-* nao foi mergeada e o codigo se perdeu). O token
+            # do secret esta invalido e o caminho CLI e redundante - nao pode derrubar o deploy.
+            # A verificacao de publicacao logo abaixo continua valendo: se nada subir, ela falha.
+            echo "::warning::VERCEL_TOKEN invalido - seguindo pela integracao Git. Rotacione (gh secret set VERCEL_TOKEN). Ver docs/agentes/deploy.md"
+            echo "VERCEL_URL_PUBLICADA=" >> "$GITHUB_ENV"
+            exit 0
           fi
           if [ "$rc" -eq 0 ]; then
             # F162: a CLI imprime a URL do deployment na ultima linha. Sem URL nao houve deploy.
@@ -157,8 +162,13 @@ jobs:
           set -e
           cat /tmp/vercel.out
           if [ "$rc" -ne 0 ] && grep -qi "token provided via the .--token. option is not valid" /tmp/vercel.out; then
-            echo "::error::VERCEL_TOKEN invalido. Rotacione (gh secret set VERCEL_TOKEN) ou remova o secret para usar so a integracao Git. Ver docs/agentes/deploy.md"
-            exit 1
+            # Restaurado do comportamento prescrito em docs/agentes/deploy.md:77-82 (branch
+            # claude/fix-cd-vercel-token-native-* nao foi mergeada e o codigo se perdeu). O token
+            # do secret esta invalido e o caminho CLI e redundante - nao pode derrubar o deploy.
+            # A verificacao de publicacao logo abaixo continua valendo: se nada subir, ela falha.
+            echo "::warning::VERCEL_TOKEN invalido - seguindo pela integracao Git. Rotacione (gh secret set VERCEL_TOKEN). Ver docs/agentes/deploy.md"
+            echo "VERCEL_URL_PUBLICADA=" >> "$GITHUB_ENV"
+            exit 0
           fi
           if [ "$rc" -eq 0 ]; then
             # F162: a CLI imprime a URL do deployment na ultima linha. Sem URL nao houve deploy.
