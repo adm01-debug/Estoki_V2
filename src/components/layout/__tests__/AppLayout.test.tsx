@@ -35,6 +35,7 @@ vi.mock("@/hooks/useRouteSideEffects", () => ({
   useRouteSideEffects: () => "Dashboard",
 }));
 vi.mock("@/hooks/useSwipeBack", () => ({ useSwipeBack: () => undefined }));
+vi.mock("@/hooks/useReenvioFilaOffline", () => ({ useReenvioFilaOffline: () => undefined }));
 vi.mock("@/hooks/useDocumentTitle", () => ({ useDocumentTitle: () => undefined }));
 vi.mock("@/hooks/useBreakpoint", () => ({ usePonteiroGrosso: () => false }));
 

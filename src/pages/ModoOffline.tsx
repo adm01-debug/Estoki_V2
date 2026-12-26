@@ -139,9 +139,13 @@ export default function ModoOffline() {
 
   const handleSyncPending = async () => {
     setSyncing(true);
-    await syncPendingOps();
+    const restantes = await syncPendingOps();
     setSyncing(false);
-    toast.success("Operações pendentes sincronizadas!");
+    if (restantes > 0) {
+      toast.error(`${restantes} operação(ões) não foram enviadas e continuam na fila.`);
+    } else {
+      toast.success("Operações pendentes sincronizadas!");
+    }
   };
 
   const toggleAutoSync = (checked: boolean) => {
