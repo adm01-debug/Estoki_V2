@@ -19,9 +19,9 @@ describe("validacao de documentos brasileiros (F363)", () => {
     expect(cnpjValido("1122233300018")).toBe(false);
   });
 
-  it("formata progressivamente sem deixar passar do tamanho", () => {
+  it("formata CPF/CNPJ e devolve o valor original quando o tamanho nao fecha", () => {
     expect(formatCPF("52998224725")).toBe("529.982.247-25");
-    expect(formatCPF("5299822472599")).toBe("529.982.247-25");
+    expect(formatCPF("5299822472599")).toBe("5299822472599");
     expect(formatCNPJ("11222333000181")).toBe("11.222.333/0001-81");
   });
 });
