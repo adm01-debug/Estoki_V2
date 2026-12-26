@@ -3,7 +3,7 @@
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { IntegrationCorreiosSchema, validateInput } from "../_shared/schemas.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { erroInterno, semValidacao } from "../_shared/envelope.ts";
 import {
   hasCredentials,
   MissingCredentialsError,
@@ -150,12 +150,6 @@ Deno.serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : String(error) }),
-      {
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        status: 400,
-      },
-    );
+    return erroInterno(req, error, "integration-correios");
   }
 });

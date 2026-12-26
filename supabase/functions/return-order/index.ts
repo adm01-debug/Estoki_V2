@@ -23,11 +23,11 @@ Deno.serve(async (req) => {
       (raw ?? {}) as Record<string, unknown>;
     if (!tipo || !pedido || !produto || !quantidade || !motivo) {
       return semValidacao(req, {
-        tipo: "obrigatorio",
-        pedido: "obrigatorio",
-        produto: "obrigatorio",
-        quantidade: "obrigatorio",
-        motivo: "obrigatorio",
+        tipo: ["obrigatorio"],
+        pedido: ["obrigatorio"],
+        produto: ["obrigatorio"],
+        quantidade: ["obrigatorio"],
+        motivo: ["obrigatorio"],
       }, "Dados invalidos");
     }
     const { data: id, error } = await supabase.rpc("registrar_devolucao", {

@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { filtroOr, limitar, sanitizarTermo } from "../_shared/busca.ts";
-import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
+import { corpoValidado, erroInterno, semValidacao } from "../_shared/envelope.ts";
 
 const COLUNAS = ["sku", "nome", "barcode", "descricao"];
 
@@ -27,10 +27,11 @@ Deno.serve(async (req) => {
     const raw = corpo.data;
     const termo = sanitizarTermo(raw.termo ?? raw.q);
     if (!termo) {
-      return new Response(JSON.stringify({ success: false, error: "informe 'termo' com ao menos 2 caracteres" }), {
-        status: 400,
-        headers,
-      });
+      return semValidacao(
+        req,
+        { termo: ["informe 'termo' com ao menos 2 caracteres"], q: ["aceito no lugar de 'termo'"] },
+        "informe 'termo' com ao menos 2 caracteres",
+      );
     }
     const limite = limitar(raw.limite);
     const incluirInativos = raw.incluir_inativos === true;

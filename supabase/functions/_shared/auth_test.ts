@@ -67,7 +67,14 @@ test("chave publica do site (nao e JWT) nao passa pela guarda", async () => {
     );
     assert.notEqual(recusa, null);
     assert.equal(recusa?.status, 401);
-    assert.deepEqual(await recusa?.json(), { error: "sessao obrigatoria" });
+    // Envelope unico (`semSessao`): `code` e o que deixa o front distinguir "faca login" de
+    // qualquer outra falha. Antes aqui vinha `{ error: "sessao obrigatoria" }` cru.
+    assert.deepEqual(await recusa?.json(), {
+      success: false,
+      error: "Sessão obrigatória",
+      code: "UNAUTHORIZED",
+    });
+    assert.notEqual(recusa?.headers.get("x-request-id"), null);
   });
 });
 

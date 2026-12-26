@@ -3,7 +3,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { CarrierQuoteSchema, validateInput } from "../_shared/schemas.ts";
-import { erroInterno, mensagemDeErro } from "../_shared/envelope.ts";
+import { erroInterno, mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -14,10 +14,7 @@ Deno.serve(async (req) => {
     const raw = await req.json().catch(() => null);
     const validation = validateInput<z.infer<typeof CarrierQuoteSchema>>(CarrierQuoteSchema, raw);
     if (!validation.success) {
-      return new Response(
-        JSON.stringify({ error: validation.error, details: validation.details }),
-        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
-      );
+      return semValidacao(req, validation.details, validation.error);
     }
     const {
       origin_zip,
