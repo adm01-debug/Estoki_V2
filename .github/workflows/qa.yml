@@ -119,15 +119,21 @@ jobs:
           # lint, test.include). O deno 2.9 nao descobre esse arquivo por conta propria
           # quando a raiz do repo tem outro contexto.
           CFG=supabase/functions/deno.json
+          # --no-lock: o lock do supabase/functions fixa o SHA256 que o esm.sh serve e o
+          # esm.sh devolve bytes diferentes por regiao/CDN, entao o CI morria com
+          # "Integrity check failed for remote specifier" em PRs que nao tocavam em
+          # dependencia nenhuma (tslib, stripe). Os testes aqui rodam contra o codigo do
+          # checkout; travar o hash remoto nao e o que este passo quer garantir.
+          DENO_FLAGS="--config $CFG --allow-all --node-modules-dir=none --no-lock"
           deno check --config "$CFG" supabase/functions/_shared/*.ts
-          deno test --config "$CFG" --allow-all --node-modules-dir=none supabase/functions/_shared/
+          deno test $DENO_FLAGS supabase/functions/_shared/
           # contract*: contrato HTTP de cada funcao, gerado por scripts/gen-contract-test.mjs (E-006).
           # *_test.ts e *.test.ts das edges (F406): 13 arquivos ficavam fora de todo runner
           # (vitest exclui supabase/**, e este find so pegava contract*). Os testes de rede
           # antigos (health-check, tests/simulation_test) ficam ignorados sem EDGE_TEST_URL.
           find supabase/functions \( -name 'contract*.ts' -o -name '*_test.ts' -o -name '*.test.ts' \) \
             -not -path '*/_shared/*' -print0 \
-            | xargs -0 deno test --config "$CFG" --allow-all --node-modules-dir=none
+            | xargs -0 deno test $DENO_FLAGS
 
       - name: E2E smoke (Playwright)
         id: e2e
