@@ -68,13 +68,17 @@ describe("headers de seguranca no vercel.json", () => {
   it.each(["index.html", "public/offline.html"])(
     "%s nao tem script inline que a politica bloqueie",
     (arquivo) => {
-      const html = readFileSync(resolve(process.cwd(), arquivo), "utf8")
-        .replace(/\r\n/g, "\n")
-        .replace(/<!--[\s\S]*?-->/g, "");
-      expect(html).not.toMatch(/<[a-z][^>]*\son[a-z]+\s*=/i);
-      for (const [, atributos, corpo] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
-        if (/\bsrc=|application\/ld\+json/.test(atributos)) continue;
-        const hash = createHash("sha256").update(corpo).digest("base64");
+      const html = readFileSync(resolve(process.cwd(), arquivo), "utf8");
+      const documento = new DOMParser().parseFromString(html, "text/html");
+      const atributos = [...documento.querySelectorAll("*")].flatMap((el) =>
+        el.getAttributeNames()
+      );
+      expect(atributos.filter((nome) => nome.startsWith("on"))).toEqual([]);
+      for (const script of documento.querySelectorAll("script:not([src])")) {
+        if (script.getAttribute("type") === "application/ld+json") continue;
+        const hash = createHash("sha256")
+          .update(script.textContent ?? "")
+          .digest("base64");
         expect(diretivas.get("script-src")).toContain(`'sha256-${hash}'`);
       }
     }
