@@ -46,9 +46,6 @@ export const sanitizeHTML = (html: string): string => {
     ],
     ALLOWED_ATTR: ["href", "target", "rel", "class", "id"],
     ALLOW_DATA_ATTR: false,
-    // Link com esquema perigoso (javascript:, data:) e link sem texto não passam:
-    // a lista de atributos sozinha deixaria o href intacto.
-    ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|tel):|[^a-z]|[a-z+.-]+(?:[^a-z+\-.:]|$))/i,
   });
 };
 
