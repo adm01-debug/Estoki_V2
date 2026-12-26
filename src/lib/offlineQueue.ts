@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import type { MovimentacaoInput } from "@/types/movimentacao";
 
 /**
  * V064 — fila de operacoes feitas sem conexao.
@@ -60,17 +61,21 @@ async function executarOp(op: PendingOp): Promise<boolean> {
   if (op.table === "movimentacoes_offline") {
     // Reenvio de movimentacao: a RPC e refeita com os mesmos parametros.
     const { kind, input } = op.data as { kind: string; input: Record<string, any> };
+    // A fila guarda o que a tela digitou (codigos de posicao): resolve e mapeia como no envio
+    // online. Import dinamico porque o servico importa este modulo.
+    const { resolverMovimentacao } = await import("@/services/movimentacaoService");
+    const r = await resolverMovimentacao(input as MovimentacaoInput);
     const { error } =
       kind === "move_stock"
         ? await supabase.rpc(
             "move_stock" as never,
             {
               p_lote_id: input.lote_id,
-              p_from_posicao_id: input.from_posicao_id || null,
-              p_to_posicao_id: input.to_posicao_id || null,
+              p_from_posicao_id: r.fromPosicaoId,
+              p_to_posicao_id: r.toPosicaoId,
               p_quantidade: input.quantidade,
               p_operador_id: input.operador_id,
-              p_tipo_evento: input.tipo === "transferencia" ? "armazenamento" : input.tipo,
+              p_tipo_evento: r.tipoEvento,
               p_descricao: input.descricao,
             } as never
           )
@@ -79,10 +84,10 @@ async function executarOp(op: PendingOp): Promise<boolean> {
             {
               p_produto_id: input.produto_id,
               p_quantidade: input.quantidade,
-              p_tipo: input.tipo,
+              p_tipo: r.tipoSemLote,
               p_descricao: input.descricao,
-              p_posicao_destino: input.to_posicao_id || null,
-              p_posicao_origem: input.from_posicao_id || null,
+              p_posicao_destino: r.toPosicaoId,
+              p_posicao_origem: r.fromPosicaoId,
             } as never
           );
     return !error;

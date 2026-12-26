@@ -98,7 +98,8 @@ export function useMovimentacoes(options?: {
 
       return true;
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Erro ao registrar movimentação";
+      // O erro da RPC e um objeto simples, nao um Error: sem isto "Saldo insuficiente" se perde.
+      const message = (err as { message?: string })?.message || "Erro ao registrar movimentação";
       toast({ title: "Erro", description: message, variant: "destructive" });
       return false;
     }
