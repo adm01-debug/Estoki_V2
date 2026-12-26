@@ -102,15 +102,14 @@ begin
 
   if v_delta <> 0 then
     v_posicao := p_posicao_id;
+    -- Sem posicao informada pela tela, usa a ultima posicao conhecida do produto (a do proprio
+    -- lote primeiro). Se nem isso existir, para com mensagem de negocio em vez de adivinhar.
     if v_posicao is null then
-      continue_fallback: begin
-        select ep.posicao_id into v_posicao
-          from public.estoque_posicao ep
-         where ep.produto_id = v_lote.produto_id
-         order by (ep.lote_id = v_lote.id) desc, ep.updated_at desc
-         limit 1;
-        exit continue_fallback;
-      end continue_fallback;
+      select ep.posicao_id into v_posicao
+        from public.estoque_posicao ep
+       where ep.produto_id = v_lote.produto_id
+       order by (ep.lote_id = v_lote.id) desc, ep.updated_at desc
+       limit 1;
     end if;
 
     if v_posicao is null then
@@ -129,10 +128,13 @@ begin
       do update set quantidade = public.estoque_posicao.quantidade + excluded.quantidade,
                     updated_at = now();
     else
+      -- Baixa pelo lote inteiro (todas as posicoes), porque o material conferido a menos nao
+      -- esta em lugar nenhum: a falta e fisica, nao uma transferencia. `for update` nao pode vir
+      -- junto de agregacao; a trava e feita nas linhas antes de contar.
+      perform 1 from public.estoque_posicao ep where ep.lote_id = v_lote.id for update;
       select coalesce(sum(ep.quantidade), 0) into v_saldo
         from public.estoque_posicao ep
-       where ep.lote_id = v_lote.id
-         for update;
+       where ep.lote_id = v_lote.id;
       if v_saldo + v_delta < 0 then
         raise exception
           'lote %: nao e possivel baixar % un, so ha % un no estoque deste lote',
