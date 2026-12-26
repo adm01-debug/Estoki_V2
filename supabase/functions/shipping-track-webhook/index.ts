@@ -129,7 +129,8 @@ Deno.serve(withLogging("shipping-track-webhook", async (req: Request, log: Logge
     const { data: alvos, error: erroBusca } = await supabase
       .from("shipments")
       .select("id, tracking_events")
-      .eq("tracking_number", corpo.tracking_number);
+      .eq("tracking_number", corpo.tracking_number)
+      .limit(100);
     if (erroBusca) return erroInterno(req, erroBusca, "shipping-track-webhook");
 
     const eventosAnteriores = Array.isArray(alvos?.[0]?.tracking_events)
