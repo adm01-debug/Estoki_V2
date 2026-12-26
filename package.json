@@ -70,7 +70,7 @@
     "automation:install-hooks": "node scripts/automation.mjs install-hooks",
     "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks",
     "smoke:webhooks": "node scripts/smoke-webhooks.mjs",
-    "test:scripts": "node --test scripts/smoke-webhooks.test.mjs scripts/gen-openapi.test.mjs scripts/graphify-local.unit.mjs"
+    "test:scripts": "node --test scripts/smoke-webhooks.test.mjs scripts/gen-openapi.test.mjs scripts/audit-zod.test.mjs scripts/graphify-local.unit.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",
