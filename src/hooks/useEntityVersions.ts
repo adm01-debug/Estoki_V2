@@ -2,21 +2,19 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
+/** Espelha a tabela public.entity_versions (types.ts:1474) — nada alem dela. */
 export interface EntityVersion {
   id: string;
+  tenant_id: string;
   entity_type: string;
   entity_id: string;
   version_number: number;
   data: Record<string, unknown>;
-  diff?: Record<string, { old: unknown; new: unknown }>;
-  changed_by: string;
+  diff: Record<string, { old?: unknown; new?: unknown }> | null;
+  changed_by: string | null;
   changed_at: string;
-  change_summary?: string;
-  change_type: "create" | "update" | "restore";
-  user?: {
-    full_name?: string;
-    email?: string;
-  };
+  change_summary: string | null;
+  change_type: string;
 }
 
 interface UseEntityVersionsOptions {
@@ -51,7 +49,7 @@ export function useEntityVersions({
         .limit(limit);
 
       if (error) throw error;
-      return data as EntityVersion[];
+      return (data ?? []) as unknown as EntityVersion[];
     },
     enabled: enabled && !!entityId,
   });
