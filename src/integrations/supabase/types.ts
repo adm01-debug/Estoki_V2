@@ -6397,6 +6397,14 @@ export type Database = {
         Args: { p_desafio_id: string }
         Returns: Json
       }
+      concluir_conferencia_lote: {
+        Args: {
+          p_lote_id: string
+          p_posicao_id?: string | null
+          p_quantidade: number
+        }
+        Returns: Json
+      }
       concluir_tarefa_armazenagem: {
         Args: {
           p_quantidade?: number

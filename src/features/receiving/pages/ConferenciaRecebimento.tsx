@@ -467,21 +467,22 @@ export default function ConferenciaRecebimento() {
         // `try` porque a chamada pode nem existir no cliente (ambiente antigo) e isso lanca em vez
         // de devolver `error`. No cliente novo a funcao existe e sempre devolve `error`.
         let rpcAusente = false;
-        let resposta: Awaited<ReturnType<typeof supabase.rpc>> | null = null;
+        let erroRpc: { code?: string; message?: string } | null = null;
         try {
-          resposta = await supabase.rpc("concluir_conferencia_lote", {
+          const { error } = await supabase.rpc("concluir_conferencia_lote", {
             p_lote_id: id,
             p_quantidade: quantidadeConferida,
             p_posicao_id: posicaoDestinoId,
-          } as never);
+          });
+          erroRpc = error;
         } catch {
           rpcAusente = true;
         }
 
-        if (resposta?.error) {
+        if (erroRpc) {
           // 42883 = funcao inexistente: falta aplicar a migration. So nesse caso (ou no cliente sem
           // `rpc`) a tela cai no caminho antigo; qualquer outro erro e real e precisa aparecer.
-          if (!RPC_CONFERENCIA_AUSENTE.has(resposta.error.code ?? "")) throw resposta.error;
+          if (!RPC_CONFERENCIA_AUSENTE.has(erroRpc.code ?? "")) throw erroRpc;
           rpcAusente = true;
         }
 
