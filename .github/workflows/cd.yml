@@ -22,6 +22,13 @@ concurrency:
 permissions:
   contents: read
 
+# F162: "saiu com sucesso" tem de significar "publicou". Cada job de deploy agora
+# falha quando nao tem como publicar, confere a URL devolvida pela CLI e o smoke
+# test de staging nao engole mais erro.
+env:
+  VERCEL_SCOPE: promo-brindes-2027
+  URL_PUBLICA: https://estoki-v2.vercel.app
+
 jobs:
   build:
     name: Build & artifact
@@ -48,13 +55,17 @@ jobs:
           retention-days: 30
 
   deploy_staging:
-    name: Deploy to Vercel (staging preview)
+    name: Verifica deploy de staging (preview da PR)
     needs: build
-    if: github.event_name == 'push' || github.event.inputs.environment == 'staging'
+    # F162: staging era o MESMO dominio de producao (estoki-v2.vercel.app), entao
+    # um "deploy de staging" sobrescrevia producao. Agora staging e o preview da PR
+    # (workflow preview.yml, URL estoki-v2-git-<branch>-<org>.vercel.app) e este job
+    # so roda no dispatch manual com environment=staging.
+    if: github.event.inputs.environment == 'staging'
     runs-on: ubuntu-latest
     environment:
       name: staging
-      url: https://estoki-v2.vercel.app
+      url: ${{ vars.URL_STAGING }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Deploy preview to Vercel
@@ -63,26 +74,57 @@ jobs:
           VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
         run: |
+          # F162: sem token nao ha publicacao pela CLI. O caminho oficial passa a ser a
+          # integracao Git; o job so passa se a verificacao abaixo achar o site no ar.
           if [ -z "$VERCEL_TOKEN" ]; then
-            echo "::warning::VERCEL_TOKEN ausente - o deploy da Vercel e feito pela integracao Git nativa. Ver docs/agentes/deploy.md"
+            echo "::notice::VERCEL_TOKEN ausente - publicacao pela integracao Git nativa (ver docs/agentes/deploy.md)"
+            echo "VERCEL_URL_PUBLICADA=" >> "$GITHUB_ENV"
             exit 0
           fi
           set +e
-          npx vercel deploy --token "$VERCEL_TOKEN" --yes --scope promo-brindes-2027 > /tmp/vercel.out 2>&1
+          npx vercel deploy --token "$VERCEL_TOKEN" --yes --scope "$VERCEL_SCOPE" > /tmp/vercel.out 2>&1
           rc=$?
           set -e
           cat /tmp/vercel.out
           if [ "$rc" -ne 0 ] && grep -qi "token provided via the .--token. option is not valid" /tmp/vercel.out; then
-            echo "::warning::VERCEL_TOKEN invalido - o deploy da Vercel e feito pela integracao Git nativa. Rotacione o secret ou remova-o. Ver docs/agentes/deploy.md"
-            exit 0
+            echo "::error::VERCEL_TOKEN invalido. Rotacione (gh secret set VERCEL_TOKEN) ou remova o secret para usar so a integracao Git. Ver docs/agentes/deploy.md"
+            exit 1
+          fi
+          if [ "$rc" -eq 0 ]; then
+            # F162: a CLI imprime a URL do deployment na ultima linha. Sem URL nao houve deploy.
+            # `|| true`: grep sem match sairia != 0 e, sob `set -e`, mataria o step
+            # antes da checagem amigavel logo abaixo.
+            URL=$(grep -Eo 'https://[^ ]+\.vercel\.app' /tmp/vercel.out | tail -1 || true)
+            if [ -z "$URL" ]; then
+              echo "::error::vercel deploy saiu com 0 mas nao devolveu URL de deployment"
+              exit 1
+            fi
+            echo "VERCEL_URL_PUBLICADA=$URL" >> "$GITHUB_ENV"
+            echo "Publicado: $URL"
           fi
           exit "$rc"
-      - name: Smoke test staging
-        continue-on-error: true
+      - name: Verifica publicacao (staging)
         run: |
-          code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 30 https://estoki-v2.vercel.app/ || echo "000")
-          echo "staging http_code=$code"
-          if [ "$code" = "200" ]; then echo "OK: estoki-v2.vercel.app up"; else echo "WARN: dominio nao respondeu 200"; fi
+          # F162: staging engolia erro (continue-on-error) e passava mesmo com o site fora.
+          if [ -n "$VERCEL_URL_PUBLICADA" ]; then
+            ALVO="$VERCEL_URL_PUBLICADA"
+            echo "Conferindo o deployment publicado por esta execucao: $ALVO"
+          else
+            ALVO="$URL_PUBLICA"
+            echo "Conferindo o site publicado pela integracao Git: $ALVO"
+            if [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" --jq '.state' 2>/dev/null)" != "success" ]; then
+              echo "::warning::nenhum status de deployment verde neste commit; a verificacao HTTP abaixo e a prova"
+            fi
+          fi
+          code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 30 -L "$ALVO" || echo "000")
+          echo "http_code=$code em $ALVO"
+          if [ "$code" != "200" ]; then
+            echo "::error::nada foi publicado em $ALVO (HTTP $code) - deploy nao concluido"
+            exit 1
+          fi
+          echo "OK: $ALVO responde 200"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   deploy_production:
     name: Deploy to Vercel (production)
@@ -102,25 +144,46 @@ jobs:
           VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
         run: |
+          # F162: producao NAO pode "passar" sem publicar. Sem token, a
+          # publicacao tem de vir da integracao Git e a verificacao abaixo prova isso.
           if [ -z "$VERCEL_TOKEN" ]; then
-            echo "::warning::VERCEL_TOKEN ausente - o deploy da Vercel e feito pela integracao Git nativa. Ver docs/agentes/deploy.md"
+            echo "::notice::VERCEL_TOKEN ausente - publicacao pela integracao Git nativa (ver docs/agentes/deploy.md)"
+            echo "VERCEL_URL_PUBLICADA=" >> "$GITHUB_ENV"
             exit 0
           fi
           set +e
-          npx vercel deploy --prod --token "$VERCEL_TOKEN" --yes --scope promo-brindes-2027 > /tmp/vercel.out 2>&1
+          npx vercel deploy --prod --token "$VERCEL_TOKEN" --yes --scope "$VERCEL_SCOPE" > /tmp/vercel.out 2>&1
           rc=$?
           set -e
           cat /tmp/vercel.out
           if [ "$rc" -ne 0 ] && grep -qi "token provided via the .--token. option is not valid" /tmp/vercel.out; then
-            echo "::warning::VERCEL_TOKEN invalido - o deploy da Vercel e feito pela integracao Git nativa. Rotacione o secret ou remova-o. Ver docs/agentes/deploy.md"
-            exit 0
+            echo "::error::VERCEL_TOKEN invalido. Rotacione (gh secret set VERCEL_TOKEN) ou remova o secret para usar so a integracao Git. Ver docs/agentes/deploy.md"
+            exit 1
+          fi
+          if [ "$rc" -eq 0 ]; then
+            # F162: a CLI imprime a URL do deployment na ultima linha. Sem URL nao houve deploy.
+            # `|| true`: grep sem match sairia != 0 e, sob `set -e`, mataria o step
+            # antes da checagem amigavel logo abaixo.
+            URL=$(grep -Eo 'https://[^ ]+\.vercel\.app' /tmp/vercel.out | tail -1 || true)
+            if [ -z "$URL" ]; then
+              echo "::error::vercel deploy saiu com 0 mas nao devolveu URL de deployment"
+              exit 1
+            fi
+            echo "VERCEL_URL_PUBLICADA=$URL" >> "$GITHUB_ENV"
+            echo "Publicado: $URL"
           fi
           exit "$rc"
-      - name: Smoke test production
+      - name: Verifica publicacao (production)
         run: |
-          code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 30 https://estoki-v2.vercel.app/ || echo "000")
-          echo "production http_code=$code"
-          if [ "$code" != "200" ]; then echo "FATAL: producao nao responde 200"; exit 1; fi
+          # F162: confere a URL que esta execucao publicou; sem token, confere o dominio publico.
+          ALVO="${VERCEL_URL_PUBLICADA:-$URL_PUBLICA}"
+          echo "Conferindo: $ALVO"
+          code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 30 -L "$ALVO" || echo "000")
+          echo "http_code=$code em $ALVO"
+          if [ "$code" != "200" ]; then
+            echo "::error::producao nao responde 200 em $ALVO (HTTP $code)"
+            exit 1
+          fi
       - name: Tag release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

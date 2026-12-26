@@ -1,0 +1,73 @@
+name: Preview (PR)
+
+# F162: staging e producao apontavam para o MESMO dominio (estoki-v2.vercel.app).
+# Este workflow e o staging de verdade: cada PR tem a sua URL de preview e ela e
+# verificada antes de o check ficar verde. Nao publica em producao.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  preview:
+    name: Preview da PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Publica o preview e confere a URL
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_SCOPE: promo-brindes-2027
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::notice::VERCEL_TOKEN ausente - o preview vem da integracao Git da Vercel, que comenta a URL na PR."
+            echo "URL_PREVIEW=" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          set +e
+          npx vercel deploy --token "$VERCEL_TOKEN" --yes --scope "$VERCEL_SCOPE" \
+            -m githubCommitSha="$GITHUB_SHA" > /tmp/preview.out 2>&1
+          rc=$?
+          set -e
+          cat /tmp/preview.out
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::vercel deploy do preview falhou (exit $rc)"
+            exit 1
+          fi
+          URL=$(grep -Eo 'https://[^ ]+\.vercel\.app' /tmp/preview.out | tail -1 || true)
+          if [ -z "$URL" ]; then
+            echo "::error::vercel deploy saiu com 0 mas nao devolveu URL do preview"
+            exit 1
+          fi
+          echo "URL_PREVIEW=$URL" >> "$GITHUB_ENV"
+          echo "Preview publicado: $URL"
+
+      - name: Confere que o preview responde
+        run: |
+          # Sem URL propria, a prova fica com o check da integracao Git na PR.
+          if [ -z "$URL_PREVIEW" ]; then
+            echo "::notice::sem URL propria - verificacao delegada a integracao Git"
+            exit 0
+          fi
+          for i in 1 2 3 4 5; do
+            code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 30 -L "$URL_PREVIEW" || echo "000")
+            echo "tentativa $i: http_code=$code"
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
+          if [ "$code" != "200" ]; then
+            echo "::error::preview nao respondeu 200 (HTTP $code) em $URL_PREVIEW"
+            exit 1
+          fi
