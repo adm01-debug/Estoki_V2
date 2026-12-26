@@ -66,7 +66,7 @@ export function useEntityVersions({
       const nomePorId = new Map((perfis ?? []).map((p) => [p.id, p.nome]));
       return versoes.map((v) => ({
         ...v,
-        autor_nome: v.changed_by ? nomePorId.get(v.changed_by) ?? null : null,
+        autor_nome: v.changed_by ? (nomePorId.get(v.changed_by) ?? null) : null,
       }));
     },
     enabled: enabled && !!entityId,
