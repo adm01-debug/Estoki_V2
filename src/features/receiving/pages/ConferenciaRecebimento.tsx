@@ -445,22 +445,45 @@ export default function ConferenciaRecebimento() {
         );
       }
 
-      // F026: registrar estoque na posicao de destino quando disponivel
-      if (posicaoDestinoId && recebimento?.produto_id && quantidadeConferida > 0) {
-        const { error: estoqueError } = await supabase.from("estoque_posicao").upsert(
-          {
-            produto_id: recebimento.produto_id,
-            posicao_id: posicaoDestinoId,
-            lote_id: id,
-            quantidade: quantidadeConferida,
-            data_entrada: new Date().toISOString(),
-          },
-          // Precisa casar com a UNIQUE (posicao_id, produto_id, lote_id) de estoque_posicao;
-          // com a chave de 2 colunas o upsert falhava com 42P10 e o saldo nao era gravado.
-          { onConflict: "posicao_id,produto_id,lote_id" }
-        );
+      // F291 (2/2): a conferencia move o saldo para a posicao de destino numa unica transacao
+      // (`concluir_conferencia_lote`). Antes eram dois passos independentes e o upsert da F026
+      // GRAVAVA `quantidade = quantidadeConferida` em vez de somar: uma recontagem (100 -> 94)
+      // trocava o saldo em vez de baixar a falta, e lote vindo da importacao de NF-e, que e criado
+      // com saldo 0, ficava com estoque zero no sistema e cheio no chao de fabrica.
+      //
+      // O UPDATE direto acima continua valido como registro do lote: a RPC regrava
+      // quantidade_atual/status a partir do mesmo numero, entao roda depois dele sem conflito.
+      //
+      // Compatibilidade de deploy: enquanto a RPC nao existe no ambiente (migration aplicada
+      // depois da tela), cai no caminho antigo e a conferencia continua salvando.
+      if (recebimento?.produto_id) {
+        const { error: estoqueError } = await supabase.rpc("concluir_conferencia_lote", {
+          p_lote_id: id,
+          p_quantidade: quantidadeConferida,
+          p_posicao_id: posicaoDestinoId,
+        } as never);
 
-        if (estoqueError) throw estoqueError;
+        if (estoqueError && !RPC_CONFERENCIA_AUSENTE.has(estoqueError.code ?? "")) {
+          throw estoqueError;
+        }
+        if (estoqueError) {
+          logger.warn("concluir_conferencia_lote ausente; usando o upsert antigo", {
+            code: estoqueError.code,
+          });
+          if (posicaoDestinoId && quantidadeConferida > 0) {
+            const { error: upsertError } = await supabase.from("estoque_posicao").upsert(
+              {
+                produto_id: recebimento.produto_id,
+                posicao_id: posicaoDestinoId,
+                lote_id: id,
+                quantidade: quantidadeConferida,
+                data_entrada: new Date().toISOString(),
+              },
+              { onConflict: "posicao_id,produto_id,lote_id" }
+            );
+            if (upsertError) throw upsertError;
+          }
+        }
       }
 
       setHasChanges(false);
