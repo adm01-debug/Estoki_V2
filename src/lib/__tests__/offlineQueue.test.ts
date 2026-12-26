@@ -69,4 +69,43 @@ describe("fila de operacoes offline", () => {
       expect.objectContaining({ p_quantidade: 5 })
     );
   });
+
+  it("dois envios ao mesmo tempo nao lancam a movimentacao em dobro", async () => {
+    insert.mockResolvedValue({ error: null });
+    await enfileirarOp({ table: "lotes", type: "insert", data: { id: "x" } });
+
+    await Promise.all([sincronizarOpsPendentes(), sincronizarOpsPendentes()]);
+    expect(insert).toHaveBeenCalledTimes(1);
+  });
+
+  it("preserva o que entrou na fila durante o envio", async () => {
+    insert.mockImplementationOnce(async () => {
+      await enfileirarOp({ table: "lotes", type: "insert", data: { id: "novo" } });
+      return { error: null };
+    });
+    await enfileirarOp({ table: "lotes", type: "insert", data: { id: "x" } });
+
+    expect(await sincronizarOpsPendentes()).toBe(1);
+    expect(listarOpsPendentes()[0].data.id).toBe("novo");
+  });
+
+  it("no envio automatico deixa operacao antiga ou de outro operador para envio manual", async () => {
+    insert.mockResolvedValue({ error: null });
+    localStorage.setItem(
+      PENDING_OPS_KEY,
+      JSON.stringify([
+        { id: 1, createdAt: "2020-01-01T00:00:00Z", table: "lotes", type: "insert", data: {} },
+        {
+          id: 2,
+          createdAt: new Date().toISOString(),
+          table: "lotes",
+          type: "insert",
+          data: { input: { operador_id: "outro" } },
+        },
+      ])
+    );
+
+    expect(await sincronizarOpsPendentes({ maxIdadeMs: 60_000, operadorId: "eu" })).toBe(2);
+    expect(insert).not.toHaveBeenCalled();
+  });
 });
