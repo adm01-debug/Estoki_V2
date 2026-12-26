@@ -197,4 +197,60 @@ describe("movimentacaoService", () => {
       expect.objectContaining({ p_tipo: "separacao", p_posicao_destino: "pos-9", p_quantidade: 2 })
     );
   });
+
+  function posicoes(porCodigo: Record<string, string>) {
+    (supabase.from as any).mockImplementation(() => ({
+      select: () => ({
+        eq: (_coluna: string, codigo: string) => ({
+          maybeSingle: async () => ({
+            data: porCodigo[codigo] ? { id: porCodigo[codigo] } : null,
+          }),
+        }),
+      }),
+    }));
+  }
+
+  it.each(["armazenamento", "transferencia"])(
+    "registrar sem lote debita a origem em %s com origem informada",
+    async (tipo) => {
+      (supabase.rpc as any).mockResolvedValue({ error: null });
+      posicoes({ A: "pos-a", B: "pos-b" });
+
+      await movimentacaoService.registrar({
+        tipo,
+        produto_id: "p1",
+        localizacao_origem: "A",
+        localizacao: "B",
+        quantidade: 3,
+        descricao: "mover",
+        operador_id: "u1",
+      } as any);
+
+      expect(supabase.rpc).toHaveBeenCalledWith(
+        "registrar_movimentacao_produto",
+        expect.objectContaining({
+          p_tipo: "transferencia",
+          p_posicao_origem: "pos-a",
+          p_posicao_destino: "pos-b",
+        })
+      );
+    }
+  );
+
+  it("registrar recusa codigo de posicao inexistente sem chamar a RPC", async () => {
+    posicoes({ B: "pos-b" });
+
+    await expect(
+      movimentacaoService.registrar({
+        tipo: "armazenamento",
+        produto_id: "p1",
+        localizacao_origem: "ERRADA",
+        localizacao: "B",
+        quantidade: 3,
+        descricao: "mover",
+        operador_id: "u1",
+      } as any)
+    ).rejects.toThrow("ERRADA");
+    expect(supabase.rpc).not.toHaveBeenCalled();
+  });
 });

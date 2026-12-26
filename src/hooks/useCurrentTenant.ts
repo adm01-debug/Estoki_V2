@@ -19,9 +19,16 @@ export function useUserTenants() {
     queryKey: ["user-tenants"],
     staleTime: 5 * 60_000,
     queryFn: async (): Promise<TenantSummary[]> => {
+      // A RLS deixa o admin ler os vinculos de todos os membros: sem filtrar pelo proprio
+      // usuario, a mesma empresa vinha repetida, uma por membro.
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) return [];
       const { data, error } = await supabase
         .from("tenant_members")
         .select("papel, tenants:tenant_id ( id, nome, slug, plano )")
+        .eq("user_id", session.user.id)
         .order("created_at", { ascending: true })
         .limit(500);
       if (error) throw error;
