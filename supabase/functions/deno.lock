@@ -2,7 +2,8 @@
   "version": "5",
   "specifiers": {
     "jsr:@std/assert@1": "1.0.19",
-    "jsr:@std/internal@^1.0.12": "1.0.14"
+    "jsr:@std/internal@^1.0.12": "1.0.14",
+    "npm:@supabase/supabase-js@2": "2.121.0"
   },
   "jsr": {
     "@std/assert@1.0.19": {
@@ -13,6 +14,59 @@
     },
     "@std/internal@1.0.14": {
       "integrity": "291516b3d4c35024d6ffbc0a9df5bf4c64116e05b50012cf846710152d2ffdf7"
+    }
+  },
+  "npm": {
+    "@supabase/auth-js@2.121.0": {
+      "integrity": "sha512-NFOwPDrGJ+ojtTh2MAph3XRalBpwgCIg39owOxJL/MJGp0MN1SKO//J8N0XVmyA1rzc+xnKBM/NwW8RXdXG8Cw==",
+      "dependencies": [
+        "tslib"
+      ]
+    },
+    "@supabase/functions-js@2.121.0": {
+      "integrity": "sha512-IS8YaVHLm1CnWgkhc4qKPL5u1/MFTwpWoLviwEHci3vIBcu0k4pTAnTtHcoMEN+AziBdV+TKpAPxOrkU9ByZxA==",
+      "dependencies": [
+        "tslib"
+      ]
+    },
+    "@supabase/phoenix@0.4.5": {
+      "integrity": "sha512-aAn9H9ovVyeApKy11OWOrrOGq8DV68yWeH4ud2lN9fzn4aO8Zb5GLL9m1pUg9nLqIcT+ZDfAcsZe0E/nqdv2lw=="
+    },
+    "@supabase/postgrest-js@2.121.0": {
+      "integrity": "sha512-g710VW5TFaohikX4W/+ZAdIJ8CmUVgcfgWWwPUSaOjHIylU4suQ47maYmVK4REVfVce4Js/jYAula/MEzqqX4g==",
+      "dependencies": [
+        "tslib"
+      ]
+    },
+    "@supabase/realtime-js@2.121.0": {
+      "integrity": "sha512-gk1Aiil16xCysb78Ek7/jhHQgpHmjEFu0Hcjvox5r4AxP2OmceYIn4BxwiOre0MBjlpiu+A8ywFPSl4teFg58A==",
+      "dependencies": [
+        "@supabase/phoenix",
+        "tslib"
+      ]
+    },
+    "@supabase/storage-js@2.121.0": {
+      "integrity": "sha512-tMkwdlhazVsPlvvtFUmI9Xqa0nxAgaICGd0EvufpygNPZdU9JIVN4TL9VA5ZmABmrpOS7G7LZ2Xe9b0egT0mnw==",
+      "dependencies": [
+        "iceberg-js",
+        "tslib"
+      ]
+    },
+    "@supabase/supabase-js@2.121.0": {
+      "integrity": "sha512-SvsOszZwEBWk3UFlt8uaRcrKjPVnL56rj3qTEVk7FpoB4neJfZac4cc9yKSpvSeYamtJUAL23nkedcfzjAZavQ==",
+      "dependencies": [
+        "@supabase/auth-js",
+        "@supabase/functions-js",
+        "@supabase/postgrest-js",
+        "@supabase/realtime-js",
+        "@supabase/storage-js"
+      ]
+    },
+    "iceberg-js@0.8.1": {
+      "integrity": "sha512-1dhVQZXhcHje7798IVM+xoo/1ZdVfzOMIc8/rgVSijRK38EDqOJoGula9N/8ZI5RD8QTxNQtK/Gozpr+qUqRRA=="
+    },
+    "tslib@2.8.1": {
+      "integrity": "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="
     }
   },
   "redirects": {
@@ -28,25 +82,42 @@
     "https://esm.sh/@peculiar/utils@%5E2.0.2/bytes?target=denonext": "https://esm.sh/@peculiar/utils@2.0.3/bytes?target=denonext",
     "https://esm.sh/@peculiar/utils@%5E2.0.2/encoding?target=denonext": "https://esm.sh/@peculiar/utils@2.0.3/encoding?target=denonext",
     "https://esm.sh/@peculiar/utils@%5E2.0.2?target=denonext": "https://esm.sh/@peculiar/utils@2.0.3?target=denonext",
-    "https://esm.sh/@supabase/supabase-js@2": "https://esm.sh/@supabase/supabase-js@2.119.2",
+    "https://esm.sh/@supabase/supabase-js@2": "https://esm.sh/@supabase/supabase-js@2.121.0",
     "https://esm.sh/asn1js@%5E3.0.10?target=denonext": "https://esm.sh/asn1js@3.1.0?target=denonext",
     "https://esm.sh/async-function@%5E1.0.0?target=deno": "https://esm.sh/async-function@1.0.0?target=deno",
+    "https://esm.sh/async-function@^1.0.0?target=deno": "https://esm.sh/async-function@1.0.0?target=deno",
     "https://esm.sh/async-generator-function@%5E1.0.0?target=deno": "https://esm.sh/async-generator-function@1.0.0?target=deno",
+    "https://esm.sh/async-generator-function@^1.0.0?target=deno": "https://esm.sh/async-generator-function@1.0.0?target=deno",
     "https://esm.sh/call-bind-apply-helpers@%5E1.0.1?target=deno": "https://esm.sh/call-bind-apply-helpers@1.0.2?target=deno",
     "https://esm.sh/call-bind-apply-helpers@%5E1.0.2/functionApply?target=deno": "https://esm.sh/call-bind-apply-helpers@1.0.2/functionApply?target=deno",
     "https://esm.sh/call-bind-apply-helpers@%5E1.0.2/functionCall?target=deno": "https://esm.sh/call-bind-apply-helpers@1.0.2/functionCall?target=deno",
     "https://esm.sh/call-bind-apply-helpers@%5E1.0.2?target=deno": "https://esm.sh/call-bind-apply-helpers@1.0.2?target=deno",
+    "https://esm.sh/call-bind-apply-helpers@^1.0.1?target=deno": "https://esm.sh/call-bind-apply-helpers@1.0.2?target=deno",
+    "https://esm.sh/call-bind-apply-helpers@^1.0.2/functionApply?target=deno": "https://esm.sh/call-bind-apply-helpers@1.0.2/functionApply?target=deno",
+    "https://esm.sh/call-bind-apply-helpers@^1.0.2/functionCall?target=deno": "https://esm.sh/call-bind-apply-helpers@1.0.2/functionCall?target=deno",
+    "https://esm.sh/call-bind-apply-helpers@^1.0.2?target=deno": "https://esm.sh/call-bind-apply-helpers@1.0.2?target=deno",
     "https://esm.sh/call-bound@%5E1.0.2?target=deno": "https://esm.sh/call-bound@1.0.4?target=deno",
+    "https://esm.sh/call-bound@^1.0.2?target=deno": "https://esm.sh/call-bound@1.0.4?target=deno",
     "https://esm.sh/dunder-proto@%5E1.0.1/get?target=deno": "https://esm.sh/dunder-proto@1.0.1/get?target=deno",
+    "https://esm.sh/dunder-proto@^1.0.1/get?target=deno": "https://esm.sh/dunder-proto@1.0.1/get?target=deno",
     "https://esm.sh/es-object-atoms@%5E1.0.0?target=deno": "https://esm.sh/es-object-atoms@1.1.2?target=deno",
     "https://esm.sh/es-object-atoms@%5E1.1.1?target=deno": "https://esm.sh/es-object-atoms@1.1.2?target=deno",
+    "https://esm.sh/es-object-atoms@^1.0.0?target=deno": "https://esm.sh/es-object-atoms@1.1.2?target=deno",
+    "https://esm.sh/es-object-atoms@^1.1.1?target=deno": "https://esm.sh/es-object-atoms@1.1.2?target=deno",
     "https://esm.sh/generator-function@%5E2.0.0?target=deno": "https://esm.sh/generator-function@2.0.1?target=deno",
+    "https://esm.sh/generator-function@^2.0.0?target=deno": "https://esm.sh/generator-function@2.0.1?target=deno",
     "https://esm.sh/get-intrinsic@%5E1.2.5?target=deno": "https://esm.sh/get-intrinsic@1.3.1?target=deno",
     "https://esm.sh/get-intrinsic@%5E1.3.0?target=deno": "https://esm.sh/get-intrinsic@1.3.1?target=deno",
+    "https://esm.sh/get-intrinsic@^1.2.5?target=deno": "https://esm.sh/get-intrinsic@1.3.1?target=deno",
+    "https://esm.sh/get-intrinsic@^1.3.0?target=deno": "https://esm.sh/get-intrinsic@1.3.1?target=deno",
     "https://esm.sh/get-proto@%5E1.0.1/Object.getPrototypeOf?target=deno": "https://esm.sh/get-proto@1.0.1/Object.getPrototypeOf?target=deno",
     "https://esm.sh/get-proto@%5E1.0.1/Reflect.getPrototypeOf?target=deno": "https://esm.sh/get-proto@1.0.1/Reflect.getPrototypeOf?target=deno",
     "https://esm.sh/get-proto@%5E1.0.1?target=deno": "https://esm.sh/get-proto@1.0.1?target=deno",
+    "https://esm.sh/get-proto@^1.0.1/Object.getPrototypeOf?target=deno": "https://esm.sh/get-proto@1.0.1/Object.getPrototypeOf?target=deno",
+    "https://esm.sh/get-proto@^1.0.1/Reflect.getPrototypeOf?target=deno": "https://esm.sh/get-proto@1.0.1/Reflect.getPrototypeOf?target=deno",
+    "https://esm.sh/get-proto@^1.0.1?target=deno": "https://esm.sh/get-proto@1.0.1?target=deno",
     "https://esm.sh/iceberg-js@%5E0.8.1?target=denonext": "https://esm.sh/iceberg-js@0.8.1?target=denonext",
+    "https://esm.sh/iceberg-js@^0.8.1?target=denonext": "https://esm.sh/iceberg-js@0.8.1?target=denonext",
     "https://esm.sh/math-intrinsics@%5E1.1.0/abs?target=deno": "https://esm.sh/math-intrinsics@1.1.0/abs?target=deno",
     "https://esm.sh/math-intrinsics@%5E1.1.0/floor?target=deno": "https://esm.sh/math-intrinsics@1.1.0/floor?target=deno",
     "https://esm.sh/math-intrinsics@%5E1.1.0/max?target=deno": "https://esm.sh/math-intrinsics@1.1.0/max?target=deno",
@@ -54,15 +125,29 @@
     "https://esm.sh/math-intrinsics@%5E1.1.0/pow?target=deno": "https://esm.sh/math-intrinsics@1.1.0/pow?target=deno",
     "https://esm.sh/math-intrinsics@%5E1.1.0/round?target=deno": "https://esm.sh/math-intrinsics@1.1.0/round?target=deno",
     "https://esm.sh/math-intrinsics@%5E1.1.0/sign?target=deno": "https://esm.sh/math-intrinsics@1.1.0/sign?target=deno",
+    "https://esm.sh/math-intrinsics@^1.1.0/abs?target=deno": "https://esm.sh/math-intrinsics@1.1.0/abs?target=deno",
+    "https://esm.sh/math-intrinsics@^1.1.0/floor?target=deno": "https://esm.sh/math-intrinsics@1.1.0/floor?target=deno",
+    "https://esm.sh/math-intrinsics@^1.1.0/max?target=deno": "https://esm.sh/math-intrinsics@1.1.0/max?target=deno",
+    "https://esm.sh/math-intrinsics@^1.1.0/min?target=deno": "https://esm.sh/math-intrinsics@1.1.0/min?target=deno",
+    "https://esm.sh/math-intrinsics@^1.1.0/pow?target=deno": "https://esm.sh/math-intrinsics@1.1.0/pow?target=deno",
+    "https://esm.sh/math-intrinsics@^1.1.0/round?target=deno": "https://esm.sh/math-intrinsics@1.1.0/round?target=deno",
+    "https://esm.sh/math-intrinsics@^1.1.0/sign?target=deno": "https://esm.sh/math-intrinsics@1.1.0/sign?target=deno",
     "https://esm.sh/object-inspect@%5E1.13.3?target=deno": "https://esm.sh/object-inspect@1.14.0?target=deno",
     "https://esm.sh/object-inspect@%5E1.13.4?target=deno": "https://esm.sh/object-inspect@1.14.0?target=deno",
+    "https://esm.sh/object-inspect@^1.13.3?target=deno": "https://esm.sh/object-inspect@1.14.0?target=deno",
+    "https://esm.sh/object-inspect@^1.13.4?target=deno": "https://esm.sh/object-inspect@1.14.0?target=deno",
     "https://esm.sh/pvtsutils@%5E1.3.6?target=denonext": "https://esm.sh/pvtsutils@1.3.6?target=denonext",
     "https://esm.sh/pvutils@%5E1.2.0?target=denonext": "https://esm.sh/pvutils@1.2.0?target=denonext",
     "https://esm.sh/qs@%5E6.11.0?target=deno": "https://esm.sh/qs@6.17.2?target=deno",
+    "https://esm.sh/qs@^6.11.0?target=deno": "https://esm.sh/qs@6.17.2?target=deno",
     "https://esm.sh/side-channel-list@%5E1.0.1?target=deno": "https://esm.sh/side-channel-list@1.0.1?target=deno",
+    "https://esm.sh/side-channel-list@^1.0.1?target=deno": "https://esm.sh/side-channel-list@1.0.1?target=deno",
     "https://esm.sh/side-channel-map@%5E1.0.1?target=deno": "https://esm.sh/side-channel-map@1.0.1?target=deno",
+    "https://esm.sh/side-channel-map@^1.0.1?target=deno": "https://esm.sh/side-channel-map@1.0.1?target=deno",
     "https://esm.sh/side-channel-weakmap@%5E1.0.2?target=deno": "https://esm.sh/side-channel-weakmap@1.0.2?target=deno",
+    "https://esm.sh/side-channel-weakmap@^1.0.2?target=deno": "https://esm.sh/side-channel-weakmap@1.0.2?target=deno",
     "https://esm.sh/side-channel@%5E1.1.1?target=deno": "https://esm.sh/side-channel@1.1.1?target=deno",
+    "https://esm.sh/side-channel@^1.1.1?target=deno": "https://esm.sh/side-channel@1.1.1?target=deno",
     "https://esm.sh/tslib@%5E2.8.1?target=denonext": "https://esm.sh/tslib@2.9.1?target=denonext"
   },
   "remote": {
@@ -364,14 +449,22 @@
     "https://esm.sh/@simplewebauthn/server@13.1.2/denonext/server.mjs": "2b71b38675559400e4c0d4c20f3c5ff15c566a2b9ce7c122c21b24e133afeafb",
     "https://esm.sh/@simplewebauthn/server@13.1.2/helpers": "b4c15d615814b432ac97c34dc63d20dd1ab191a417de44fbd6e79ae1434dee6e",
     "https://esm.sh/@supabase/auth-js@2.119.2/denonext/auth-js.mjs": "0732bb8902c05fd8b72fd72dc6676b45b54b0daf6e6fb683c68858176a112e66",
+    "https://esm.sh/@supabase/auth-js@2.121.0/denonext/auth-js.mjs": "f9e2225076aae8752c88f0de630aff6e8fd163afff32dd671204478d2045f8ea",
     "https://esm.sh/@supabase/functions-js@2.119.2/denonext/functions-js.mjs": "75548f6b2c2017ba566fae400831fd181b2df2408d2c02502de3cc034c70c95a",
+    "https://esm.sh/@supabase/functions-js@2.121.0/denonext/functions-js.mjs": "b8247332e3154c0300eb24c41356bf4fea4f75bb241c018af63a31a66f3c861c",
     "https://esm.sh/@supabase/phoenix@0.4.5/denonext/phoenix.mjs": "40bd2a70829cd847848baac58e635bacd83fd62188f6624b44e2c295341004eb",
     "https://esm.sh/@supabase/postgrest-js@2.119.2/denonext/postgrest-js.mjs": "a895ab4672102edc04cfa084460cdeb5f5e0bdf67847eafd9f493ce95e0b3756",
+    "https://esm.sh/@supabase/postgrest-js@2.121.0/denonext/postgrest-js.mjs": "0066708a9ebaa45baeb0c1ca2bdfb083b893577bdb095cd8ccca54298de39938",
     "https://esm.sh/@supabase/realtime-js@2.119.2/denonext/realtime-js.mjs": "c22aa641972b170e3eb8cb24f651d3a67b8a455e224df6385ae4f376a29ddcbe",
+    "https://esm.sh/@supabase/realtime-js@2.121.0/denonext/realtime-js.mjs": "2b398598cd2089a996f55e801fba1e313a576c5b7e0d619504af074b3c303264",
     "https://esm.sh/@supabase/storage-js@2.119.2/denonext/storage-js.mjs": "c990980d22c66435e6cb76f00e453ce53ff6b608d32612e28b42eee8be9a8e2f",
+    "https://esm.sh/@supabase/storage-js@2.121.0/denonext/storage-js.mjs": "018c64ec2a1e1a533f45dfcf83522caf9de5e752a8a12a187fce9d98a1206e6a",
     "https://esm.sh/@supabase/supabase-js@2.119.2": "e7729dec88af13b1d17953717407c06705450383f619c26efa6d542b8f73f8c3",
     "https://esm.sh/@supabase/supabase-js@2.119.2/denonext/dist/tracingRegistry.mjs": "529e146bb4d00e2bb8817718291608903aa9c23eacf3b13e14c9d7a0cd4d1949",
     "https://esm.sh/@supabase/supabase-js@2.119.2/denonext/supabase-js.mjs": "014da52afdf1ae9ff710c94bba49a209946a7dfe2aa8cbd0868dd5237e4a1843",
+    "https://esm.sh/@supabase/supabase-js@2.121.0": "08b9b5f91e81806f5b8bbeea9951f7e8c271694b56f67faee42af1bb96be1242",
+    "https://esm.sh/@supabase/supabase-js@2.121.0/denonext/dist/tracingRegistry.mjs": "825fb7e6455dc9fc03051737b3e14b7f176d8da10e0bc6e75796a29979032cbb",
+    "https://esm.sh/@supabase/supabase-js@2.121.0/denonext/supabase-js.mjs": "41f3d1525f04317d2a797c22315d1faddd714e2a6741d7388dc4d2098e4fa0bf",
     "https://esm.sh/asn1js@3.1.0/denonext/asn1js.mjs": "791113efbc012b3589970047ee155e59ac7a65eae69e0fa38e83802808f79f58",
     "https://esm.sh/asn1js@3.1.0?target=denonext": "f827ddc520f7bc74d51537a080e97214e615ece8a31592e47c0a0429fc856967",
     "https://esm.sh/async-function@1.0.0/deno/async-function.mjs": "9a68a79494e7318827f19367915e5e8c902d81d395a2a429114371d8f506afd8",
