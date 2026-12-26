@@ -86,8 +86,9 @@ begin
     raise exception 'lote pertence a outro tenant' using errcode = '42501';
   end if;
 
-  if v_lote.status not in ('recebido', 'em_conferencia') then
-    raise exception 'lote % esta em % e nao aceita nova conferencia', v_lote.numero_lote, v_lote.status
+  if v_lote.status not in ('aguardando', 'em_transito', 'recebido', 'em_conferencia', 'conferido')
+     and v_lote.quantidade_conferida is null then
+    raise exception 'lote % esta em % e nao aceita conferencia', v_lote.numero_lote, v_lote.status
       using errcode = 'check_violation';
   end if;
 
