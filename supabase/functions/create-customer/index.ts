@@ -25,13 +25,7 @@ Deno.serve(async (req) => {
     const parsed = CustomerSchema.safeParse(body);
 
     if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: "Validation failed", details: parsed.error.flatten().fieldErrors }),
-        {
-          status: 400,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        },
-      );
+      return semValidacao(req, parsed.error.flatten().fieldErrors);
     }
 
     const { email, name, metadata } = parsed.data;
