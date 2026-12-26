@@ -21,7 +21,11 @@ export const LoteCard = memo(function LoteCard({
   animarLayout = true,
 }: LoteCardProps) {
   const isOverdue = lote.data_validade && new Date(lote.data_validade) < new Date();
-  const isDivergent = lote.quantidade_atual !== lote.quantidade_inicial;
+  // F132: divergencia de recebimento e entre o que o fornecedor mandou e o que foi contado.
+  // Comparar o saldo (`quantidade_atual`) com o inicial marcava como divergente todo lote
+  // que o picking ja tinha consumido. Sem contagem registrada nao ha divergencia a apontar.
+  const isDivergent =
+    lote.quantidade_conferida != null && lote.quantidade_conferida !== lote.quantidade_inicial;
 
   return (
     <motion.div

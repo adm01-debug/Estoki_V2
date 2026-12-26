@@ -220,7 +220,10 @@ export default function ConferenciaRecebimento() {
       const rec = recebimentos.find((r) => r.id === id);
       if (rec) {
         setRecebimento(rec as unknown as Recebimento);
-        setQuantidadeConferida(rec.quantidade_atual || 0);
+        // F132: ao reabrir a conferencia, o campo parte da contagem ja registrada. Cair para
+        // `quantidade_atual` so quando ainda nao houve conferencia evita mostrar o saldo
+        // remanescente como se fosse a contagem.
+        setQuantidadeConferida(rec.quantidade_conferida ?? rec.quantidade_atual ?? 0);
         setObservacoes(rec.observacoes_conferencia || "");
       }
     }
@@ -356,7 +359,10 @@ export default function ConferenciaRecebimento() {
       const resultadoLote = await supabase
         .from("lotes")
         .update({
-          quantidade_atual: quantidadeConferida,
+          // F132: a contagem do conferente vai para `quantidade_conferida`, nao para
+          // `quantidade_atual` — este ultimo e o saldo do lote, debitado pelo picking. Gravar
+          // a contagem nele devolvia ao saldo o que ja tinha sido consumido.
+          quantidade_conferida: quantidadeConferida,
           // Prova de que o produto e a posicao foram lidos de verdade, nao apenas sinalizados.
           observacoes_conferencia: [
             observacoes,
