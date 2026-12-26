@@ -20,7 +20,8 @@ export function useVersions(entityType: string, entityId: string) {
   const { data: versions = [], isLoading } = useQuery({
     queryKey,
     queryFn: async () => {
-      const { data, error } = await (supabase.from("entity_versions" as any) as any)
+      const { data, error } = await supabase
+        .from("entity_versions")
         .select("*")
         .eq("entity_type", entityType)
         .eq("entity_id", entityId)
