@@ -123,18 +123,21 @@ serviu produção. Qual deployment o alias `estoki-v2-juca1.vercel.app` serve ho
 ## Build (`vite.config.ts`) — o que não mexer
 
 - Dev server na porta **8080**, host `::`, alias `@ → ./src`.
-- **`manualChunks` é deliberadamente mínimo** (só `recharts`/`d3-` e `framer-motion`). O comentário em
-  `vite.config.ts:189-194` (dentro do `manualChunks`, `:188-202`) registra que separar mais causou o crash de produção
+- **`manualChunks` é deliberadamente mínimo** (só `framer-motion`). O comentário dentro do `manualChunks`
+  em `vite.config.ts` registra que separar mais causou o crash de produção
   `Cannot read properties of undefined (reading 'forwardRef')`. **Não ampliar.**
+  `recharts` não volta para lá: o chunk manual levava o ReactDOM junto e punha todo o recharts na
+  primeira carga (F069). O Rollup o separa sozinho em `generateCategoricalChart-*.js`, só baixado por
+  tela com gráfico; o mesmo nome está em `workbox.globIgnores` e em `.size-limit.json`.
 - PWA (`vite-plugin-pwa`) só em produção: `sw.js`, `injectRegister: null` (o registro é manual em
   `src/lib/register-sw.ts`), `NetworkFirst` para navegação HTML e para o Supabase, `CacheFirst` só para
   asset com hash.
 - Sentry: plugin de build só carrega com `SENTRY_AUTH_TOKEN` + `SENTRY_ORG` + `SENTRY_PROJECT`; senão
   sourcemap fica `hidden` sem upload. Em runtime, só ativa com `PROD === true` **e** `VITE_SENTRY_DSN`.
 - `visualizer` só com `ANALYZE=true` (gera `dist/stats.html`); terser com `drop_console`/`drop_debugger`.
-- Budget de bundle em `.size-limit.json` (7 alvos, gzip): index 220 KB, vendor-recharts 170 KB,
-  vendor-motion 50 KB, exceljs 270 KB, jspdf 140 KB, html2canvas 55 KB, CSS 80 KB. Bloqueante no `cd.yml`
-  e no `qa:all`; **informativo** no `qa.yml`.
+- Budget de bundle em `.size-limit.json` (7 alvos, gzip): entry 305 KB, recharts (lazy) 110 KB,
+  vendor-motion 50 KB, exceljs 270 KB, jspdf 140 KB, html2canvas 55 KB, CSS 80 KB. Bloqueante no `cd.yml`,
+  no `qa:all` e no gate final do `qa.yml`.
 
 ## Container e mobile — não são caminho de deploy
 

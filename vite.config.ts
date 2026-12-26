@@ -154,7 +154,8 @@ export default defineConfig(async ({ mode, command }) => {
               "**/assets/jspdf*",
               "**/assets/papaparse*",
               "**/assets/purify.es*",
-              "**/assets/vendor-recharts*",
+              // recharts + d3 (nome dado pelo Rollup; `.size-limit.json` falha se ele mudar)
+              "**/assets/generateCategoricalChart*",
               "**/assets/useScanner*",
             ],
             // Complemento do SW (fila offline + fallback /offline.html). O workbox
@@ -263,8 +264,10 @@ export default defineConfig(async ({ mode, command }) => {
             // order and avoids circular cross-chunk imports that produced the
             // "Cannot read properties of undefined (reading 'forwardRef')"
             // crash in production.
+            // recharts fica fora de proposito: um chunk manual leva junto as
+            // dependencias dele (ReactDOM, scheduler, clsx), o entry passa a
+            // importa-lo estaticamente e todo o recharts entra na primeira carga.
             if (id.includes("node_modules")) {
-              if (id.includes("recharts") || id.includes("d3-")) return "vendor-recharts";
               if (id.includes("framer-motion")) return "vendor-motion";
               // jspdf/exceljs/papaparse are all consumed via dynamic import().
               // Let Rollup auto-code-split so each ends up in its own async chunk
