@@ -4,8 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { QueueRetrySchema } from "../_shared/schemas.ts";
-import { corpoValidado } from "../_shared/envelope.ts";
-import { mensagemDeErro } from "../_shared/envelope.ts";
+import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -82,9 +81,6 @@ Deno.serve(async (req) => {
       },
     );
   } catch (error: unknown) {
-    return new Response(JSON.stringify({ error: mensagemDeErro(error) }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
-    });
+    return erroInterno(req, error, "queue-retry");
   }
 });

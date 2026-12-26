@@ -33,11 +33,11 @@ Deno.serve(async (req) => {
   try {
     const formulario = await req.formData().catch(() => null);
     if (!formulario) {
-      return semValidacao(req, { campo: "file" }, "Envie multipart/form-data com o campo `file`.");
+      return semValidacao(req, { campo: ["file"] }, "Envie multipart/form-data com o campo `file`.");
     }
     const arquivo = formulario.get("file");
     if (!(arquivo instanceof File)) {
-      return semValidacao(req, { campo: "file" }, "Campo `file` ausente ou inválido.");
+      return semValidacao(req, { campo: ["file"] }, "Campo `file` ausente ou inválido.");
     }
     if (!TIPOS.has(arquivo.type)) {
       return semValidacao(
@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
       );
     }
     if (arquivo.size > MAX_BYTES) {
-      return semValidacao(req, { tamanho_bytes: arquivo.size }, "Arquivo acima de 10 MB.");
+      return semValidacao(req, { tamanho_bytes: [`${arquivo.size}`] }, "Arquivo acima de 10 MB.");
     }
 
     const bucket = String(formulario.get("bucket") ?? "triagem-fotos");

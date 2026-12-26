@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
       return semValidacao(
         req,
         {
-          status_atual: statusAtual,
+          status_atual: [statusAtual],
           status_permitidos: ["pendente", "em_separacao", "embalagem", "aguardando_transporte"],
         },
         `Pedido ${pedido.codigo ?? orderId} está "${statusAtual}" e não pode mais ser cancelado.`,

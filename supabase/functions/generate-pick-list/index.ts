@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
       return erro(
         req,
         409,
-        CODIGOS.VALIDATION_ERROR,
+        CODIGOS.CONFLICT,
         `O pedido ${pedido.codigo ?? orderId} já tem ${abertas} tarefa(s) de separação em aberto.`,
         { tarefas_abertas: abertas },
       );

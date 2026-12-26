@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao, usuarioDaSessao, veioDoInterno } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { CODIGOS, corpoValidado, erro, erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
 import { chavesVapid, enviarWebPush, registrarNotificacao } from "../_shared/notificacoes.ts";
 import { NotificacaoEnvioSchema } from "../_shared/schemas.ts";
 
@@ -35,7 +35,10 @@ Deno.serve(async (req) => {
     if (interno) {
       destinatarios = dados.user_ids ?? (dados.user_id ? [dados.user_id] : []);
       if (destinatarios.length === 0) {
-        return erro(req, 400, CODIGOS.VALIDATION_ERROR, "informe user_id ou user_ids");
+        return semValidacao(req, {
+          user_id: ["informe user_id ou user_ids"],
+          user_ids: ["informe user_id ou user_ids"],
+        });
       }
     } else {
       const proprio = await usuarioDaSessao(req);
