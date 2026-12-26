@@ -64,6 +64,13 @@ build). Não há `netlify.toml`, e o script
 `deploy:preview` que chamava `netlify deploy` já saiu do `package.json` (`grep -n netlify package.json`
 não devolve nada, 02/12/2026).
 
+**CSP:** a fonte é o header `Content-Security-Policy` do `vercel.json`. O build copia a mesma política
+para um `<meta>` no `index.html` (`cspMetaPlugin`, `vite.config.ts`; o dev server fica sem) e o
+`nginx.conf` repete o texto (`src/test/headers-seguranca.test.ts` trava a igualdade). Host novo de imagem,
+fonte, estilo ou script entra **também no `connect-src`**: o service worker (`sw-extra.js`) refaz todo GET
+com `fetch()`. Não há `'unsafe-eval'` nem script inline; o zod roda `jitless` (`src/lib/zodSemEval.ts`).
+`VITE_GA_ID` sozinho não basta: o Google Analytics não está liberado na política.
+
 ## Como o deploy acontece
 
 - **Push em `main`** → `cd.yml`: job `build` (lint, typecheck, test, build, `size-limit`, artefato
