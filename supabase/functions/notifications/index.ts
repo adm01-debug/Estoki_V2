@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
         if (!destinatario) return semValidacao(req, {}, "Sessão sem usuário: informe `user_id`.");
         const tipo = texto(corpo.tipo) ?? texto(corpo.type) ?? "info";
         if (!TIPOS.includes(tipo as (typeof TIPOS)[number])) {
-          return semValidacao(req, { tipo }, `Campo \`tipo\` deve ser um de: ${TIPOS.join(", ")}.`);
+          return semValidacao(req, { tipo: [tipo] }, `Campo \`tipo\` deve ser um de: ${TIPOS.join(", ")}.`);
         }
         if (destinatario !== autor && !interno && !(await ehAdministrador(supabase, autor))) {
           return semValidacao(req, {}, "Sem permissão para criar notificação para outro usuário.");

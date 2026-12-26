@@ -59,6 +59,14 @@ const NAO_SERVIVEIS: ReadonlyMap<string, string> = new Map([
  */
 const STATUS_PUBLICO = new Set(["health", "rate-limit"]);
 
+/**
+ * Funcao cujo corpo de resposta E o contrato, em qualquer status: `health-check` devolve o mesmo
+ * objeto de diagnostico com 200 ou 503, e `/admin/saude-backend` le esse objeto. Enveloper o 503
+ * quebraria o painel sem resolver nada -- nenhum front trata esse corpo como erro de campo.
+ * Lista congelada: entrada nova aqui so com motivo, igual a `NAO_SERVIVEIS`.
+ */
+const PAYLOAD_DE_STATUS = new Set(["health-check"]);
+
 /** Codigos aceitos num envelope de erro: o catalogo de `envelope.ts` mais o da negociacao de versao. */
 const CODIGOS_VALIDOS: ReadonlySet<string> = new Set<string>([
   ...Object.values(CODIGOS),
@@ -67,11 +75,20 @@ const CODIGOS_VALIDOS: ReadonlySet<string> = new Set<string>([
 
 type Handler = (req: Request) => Response | Promise<Response>;
 
+/**
+ * Chave de mentira usada como Bearer na sonda autenticada. `veioDoInterno` (`_shared/auth.ts:26`)
+ * considera interna a chamada cujo Bearer e igual a `SUPABASE_SERVICE_ROLE_KEY`, entao mandar este
+ * valor atravessa a guarda de sessao e leva a sonda ao caminho de VALIDACAO DE CORPO -- que e onde
+ * mora o 422 e, portanto, a parte do contrato que o front usa para marcar campo. Sem isto a
+ * varredura parava no 401 de toda funcao e nunca via o que vem depois da guarda.
+ */
+const SERVICE_ROLE_DE_MENTIRA = "contrato-service-role";
+
 /** Ambiente minimo: sem isto 3 funcoes lancam no import (`createClient` no topo do modulo). */
 function prepararAmbiente(): void {
   const dummies: Record<string, string> = {
     SUPABASE_URL: "http://contrato.local",
-    SUPABASE_SERVICE_ROLE_KEY: "contrato-service-role",
+    SUPABASE_SERVICE_ROLE_KEY: SERVICE_ROLE_DE_MENTIRA,
     SUPABASE_ANON_KEY: "contrato-anon",
   };
   for (const [chave, valor] of Object.entries(dummies)) {
@@ -125,6 +142,8 @@ interface Sonda {
   readonly metodo: string;
   /** Ja serializado: permite mandar JSON invalido de proposito. */
   readonly corpo?: string;
+  /** Manda o Bearer que `veioDoInterno` aceita, para passar da guarda de sessao. */
+  readonly comoInterno?: boolean;
 }
 
 /**
@@ -135,11 +154,15 @@ const SONDAS: readonly Sonda[] = [
   { rotulo: "GET sem corpo", metodo: "GET" },
   { rotulo: "POST com JSON invalido", metodo: "POST", corpo: "{" },
   { rotulo: "POST com objeto vazio", metodo: "POST", corpo: "{}" },
+  // As tres acima param na guarda de sessao (401). Esta atravessa e exercita a validacao do corpo.
+  { rotulo: "POST interno com objeto vazio", metodo: "POST", corpo: "{}", comoInterno: true },
+  { rotulo: "POST interno com JSON invalido", metodo: "POST", corpo: "{", comoInterno: true },
 ];
 
 function requisicao(sonda: Sonda): Request {
   const headers = new Headers({ origin: "https://contrato.teste" });
   if (sonda.corpo !== undefined) headers.set("content-type", "application/json");
+  if (sonda.comoInterno) headers.set("authorization", `Bearer ${SERVICE_ROLE_DE_MENTIRA}`);
   return new Request("http://contrato.local/functions/v1/alvo", {
     method: sonda.metodo,
     headers,
@@ -222,6 +245,7 @@ Deno.test("contrato universal: toda Edge Function responde erro no envelope unic
       continue;
     }
     servidas++;
+    if (PAYLOAD_DE_STATUS.has(nome)) continue;
 
     for (const sonda of SONDAS) {
       let resposta: Response;
