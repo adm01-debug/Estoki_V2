@@ -503,6 +503,15 @@ const KIT_EVENTOS_0207_NO_BANCO =
   "'publicar_ocorrencia_aberta_da_ocorrencia','publicar_recebimento_conferido') " +
   "and p.prosrc like '%public.eventos_publicar(%')";
 
+// Kit de eventos promo-tarefas 0.23.0 (20270104110000): so passa quando a 0.20.7 continua inteira
+// (tratador do Estoki, assinatura unica) e o aviso sem tratador ganhou motivo e reprocesso.
+const KIT_EVENTOS_0230_NO_BANCO =
+  `${KIT_EVENTOS_0207_NO_BANCO} and ` +
+  "to_regclass('public.evento_inbox_sem_tratador') is not null and " +
+  "to_regprocedure('public.eventos_reprocessar_sem_tratador(text,timestamptz,integer)') is not null and " +
+  "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+  "and table_name = 'evento_inbox' and column_name = 'motivo')";
+
 // 20261223190000 reescreve as policies de INSERT do audit_log (e 20261229160000 as derruba). Sem
 // este "ja superada", as duas entradas antigas voltariam a PENDENTE e recriariam o INSERT aberto.
 const AUDIT_LOG_REESCRITO_POR_223190000 =
@@ -3056,6 +3065,13 @@ const PENDENCIAS = [
         "to_regprocedure('public.publicar_recebimento_conferido(uuid)') is not null",
       ],
     ],
+  },
+  {
+    // Modelo de eventos do kit na 0.23.0, por cima da 0.20.7. Nao toca no tratador do Estoki.
+    arquivo: "20270104110000_INTEG_promo_eventos_0230.sql",
+    nome: "promo_eventos_0230",
+    aplicado: KIT_EVENTOS_0230_NO_BANCO,
+    dependencias: [["kit de eventos 0.20.7 no banco (20261230100000)", KIT_EVENTOS_0207_NO_BANCO]],
   },
   {
     // Copias antigas do modelo de eventos do kit (0.19.30 e 0.19.31), mergeadas e nunca
