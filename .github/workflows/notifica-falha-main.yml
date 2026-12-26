@@ -8,6 +8,7 @@
 # nao-e-bug:
 #   - uma-issue-por-workflow: a issue e reaproveitada por workflow; fecha quando o workflow volta ao verde
 #   - cancelado-ou-pulado: nao abre nem fecha a issue (nao prova que voltou ao verde)
+#   - run-de-pull-request: ignorado (PR de fork com branch `main` abriria ou fecharia a issue da main)
 #   - vigia-vercel-pausa: fora da lista de proposito (Vercel pausada por custo; viraria spam)
 name: Notifica falha na main
 
@@ -41,6 +42,8 @@ jobs:
         with:
           script: |
             const run = context.payload.workflow_run;
+            // PR de fork com branch chamada `main` passa no filtro de branch e nao e a main.
+            if (run.event === 'pull_request') return;
             const falhou = ['failure', 'timed_out', 'startup_failure'].includes(run.conclusion);
             // Cancelado (ex.: concurrency) ou pulado nao prova que voltou ao verde.
             if (!falhou && run.conclusion !== 'success') return;
