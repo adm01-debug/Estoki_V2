@@ -3,7 +3,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import {
-  Package,
   BarChart3,
   AlertTriangle,
   History,
@@ -23,17 +22,26 @@ interface ProductCardProps {
     id: string;
     nome: string;
     sku: string;
-    categoria?: string;
+    unidade: string | null;
     estoque_atual: number;
     estoque_minimo: number;
-    curva_abc?: string;
-    imagem_url?: string;
+    curva_abc: string | null;
   };
-  onViewDetails?: (id: string) => void;
+  onViewDetails: (id: string) => void;
+  onViewHistory: (id: string) => void;
+  onGenerateLabel: (id: string) => void;
+  /** Ausente para quem não acessa a Previsão de Demanda. */
+  onAnalyzeDemand?: (id: string) => void;
 }
 
-export function ProductCardAvancado({ produto, onViewDetails }: ProductCardProps) {
-  const isLowStock = produto.estoque_atual <= (produto.estoque_minimo || 0);
+export function ProductCardAvancado({
+  produto,
+  onViewDetails,
+  onViewHistory,
+  onGenerateLabel,
+  onAnalyzeDemand,
+}: ProductCardProps) {
+  const isLowStock = produto.estoque_atual <= produto.estoque_minimo;
   const stockProgress = Math.min(
     100,
     (produto.estoque_atual / ((produto.estoque_minimo || 1) * 2)) * 100
@@ -41,36 +49,23 @@ export function ProductCardAvancado({ produto, onViewDetails }: ProductCardProps
 
   return (
     <Card
-      className={`group overflow-hidden transition-all hover:shadow-lg ${isLowStock ? "border-destructive/30" : ""}`}
+      data-testid={`product-card-${produto.sku}`}
+      className={`overflow-hidden transition-all hover:shadow-lg ${isLowStock ? "border-destructive/30" : ""}`}
     >
-      <div className="relative flex h-40 items-center justify-center overflow-hidden bg-muted">
-        {produto.imagem_url ? (
-          <img
-            src={produto.imagem_url}
-            alt={produto.nome}
-            className="h-full w-full object-cover transition-transform group-hover:scale-110"
-          />
-        ) : (
-          <Package className="h-16 w-16 text-muted-foreground" />
-        )}
-        <div className="absolute top-2 left-2 flex gap-1">
+      <CardHeader className="space-y-2 p-4 pb-2">
+        <div className="flex items-center justify-between gap-2">
           <Badge
-            className={
-              produto.curva_abc === "A"
-                ? "bg-success"
-                : produto.curva_abc === "B"
-                  ? "bg-primary"
-                  : "bg-secondary"
+            variant={
+              produto.curva_abc === "A" || produto.curva_abc === "B" ? "default" : "secondary"
             }
+            className={produto.curva_abc === "A" ? "bg-success" : undefined}
           >
-            Curva {produto.curva_abc || "C"}
+            {produto.curva_abc ? `Curva ${produto.curva_abc}` : "Sem curva"}
           </Badge>
-        </div>
-        <div className="absolute top-2 right-2 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
-                aria-label="Mais ações do produto"
+                aria-label={`Mais ações do produto ${produto.sku}`}
                 variant="secondary"
                 size="icon"
                 className="h-8 w-8"
@@ -79,21 +74,20 @@ export function ProductCardAvancado({ produto, onViewDetails }: ProductCardProps
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => onGenerateLabel(produto.id)}>
                 <QrCode className="mr-2 h-4 w-4" /> Gerar Etiqueta
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => onViewHistory(produto.id)}>
                 <History className="mr-2 h-4 w-4" /> Ver Histórico
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                <BarChart3 className="mr-2 h-4 w-4" /> Analisar Demanda
-              </DropdownMenuItem>
+              {onAnalyzeDemand && (
+                <DropdownMenuItem onSelect={() => onAnalyzeDemand(produto.id)}>
+                  <BarChart3 className="mr-2 h-4 w-4" /> Analisar Demanda
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-      </div>
-
-      <CardHeader className="p-4 pb-2">
         <p className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
           {produto.sku}
         </p>
@@ -106,7 +100,9 @@ export function ProductCardAvancado({ produto, onViewDetails }: ProductCardProps
             <p className="text-[10px] text-muted-foreground uppercase">Estoque Disponível</p>
             <p className={`text-xl font-bold ${isLowStock ? "text-destructive" : "text-primary"}`}>
               {produto.estoque_atual}
-              <span className="ml-1 text-xs font-normal text-muted-foreground">un</span>
+              <span className="ml-1 text-xs font-normal text-muted-foreground">
+                {produto.unidade ?? "UN"}
+              </span>
             </p>
           </div>
           {isLowStock && (
@@ -119,7 +115,9 @@ export function ProductCardAvancado({ produto, onViewDetails }: ProductCardProps
         <div className="space-y-1">
           <div className="flex justify-between text-[10px]">
             <span>Nível de Segurança</span>
-            <span>{produto.estoque_minimo} un</span>
+            <span>
+              {produto.estoque_minimo} {produto.unidade ?? "UN"}
+            </span>
           </div>
           <Progress
             value={stockProgress}
@@ -132,7 +130,7 @@ export function ProductCardAvancado({ produto, onViewDetails }: ProductCardProps
         <Button
           variant="ghost"
           className="flex h-8 w-full items-center justify-between text-xs"
-          onClick={() => onViewDetails?.(produto.id)}
+          onClick={() => onViewDetails(produto.id)}
         >
           Ver detalhes
           <ArrowUpRight className="h-3 w-3" />
