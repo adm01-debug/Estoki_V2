@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { useRoutePreload } from "@/hooks/useRoutePreload";
 import { useSidebarFavorites } from "@/hooks/useSidebarFavorites";
 import { useGruposDePlugins } from "@/plugins/host/menu";
-import { motion } from "framer-motion";
 import {
   SidebarNavButton,
   SidebarAccordionGroup,
@@ -101,11 +100,7 @@ export const Sidebar = memo(function Sidebar({
         >
           {!isCollapsed && (
             <div className="sticky top-0 z-20 mb-4 bg-sidebar/95 px-3 py-2 backdrop-blur-xs">
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="group relative"
-              >
+              <div className="animate-auth-fade group relative">
                 <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-sidebar-foreground/70 transition-colors group-focus-within:text-primary" />
                 <Input
                   aria-label="Buscar função"
@@ -114,7 +109,7 @@ export const Sidebar = memo(function Sidebar({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="h-9 rounded-lg border-sidebar-border/20 bg-sidebar-accent/30 pl-9 text-sm transition-all focus:bg-sidebar-accent/50 focus:ring-1 focus:ring-primary/20"
                 />
-              </motion.div>
+              </div>
             </div>
           )}
 

@@ -122,6 +122,28 @@
       transform: translateY(0);
     }
   }
+  /* F424: AuthLoading sem framer-motion (44,6 KB gzip de vendor-motion saíam do carregamento inicial). */
+  @keyframes auth-fade {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes auth-dot {
+    0%,
+    100% {
+      opacity: 0.3;
+      transform: scale(0.8);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+  }
   @keyframes slide-in-bottom {
     from {
       transform: translateY(100%);
@@ -341,6 +363,15 @@
 
 @utility animate-bounce-subtle {
   animation: bounce-subtle 3s infinite ease-in-out;
+}
+
+/* F424: equivalentes CSS puros das animações do AuthLoading (antes framer-motion). */
+@utility animate-auth-fade {
+  animation: auth-fade 0.3s ease-out both;
+}
+
+@utility animate-auth-dot {
+  animation: auth-dot 1s infinite ease-in-out;
 }
 
 @utility shadow-glow-sm {
@@ -654,7 +685,9 @@
     animation: none !important;
   }
 
-  .shimmer {
+  .shimmer,
+  .animate-auth-fade,
+  .animate-auth-dot {
     animation: none !important;
   }
 }

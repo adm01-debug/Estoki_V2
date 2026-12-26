@@ -36,10 +36,18 @@ import { AuthLoading } from "./AuthLoading";
 const PageTransitionAnimada = lazy(() =>
   import("./PageTransitionAnimada").then((m) => ({ default: m.PageTransitionAnimada }))
 );
-import { MobileMenuDrawer } from "./MobileMenuDrawer";
 import { Header } from "@/components/organisms/layout/Header";
 import { Sidebar } from "@/components/organisms/layout/Sidebar";
-import { MobileNavigation } from "@/components/organisms/layout/MobileNavigation";
+// F424: os dois consomem framer-motion (44,6 KB gzip) e só aparecem em tela pequena.
+// Em desktop continuam fora do carregamento inicial.
+const MobileNavigation = lazy(() =>
+  import("@/components/organisms/layout/MobileNavigation").then((m) => ({
+    default: m.MobileNavigation,
+  }))
+);
+const MobileMenuDrawer = lazy(() =>
+  import("./MobileMenuDrawer").then((m) => ({ default: m.MobileMenuDrawer }))
+);
 // Overlays de desenvolvimento/atalhos: nao sao necessarios no primeiro render
 // (o OnboardingTour abaixo segue o mesmo padrao). Tirá-los do chunk de entrada
 // libera espaco no orcamento de bundle do `size-limit`.
@@ -234,17 +242,24 @@ export function AppLayout({ children, title, showBack = false, rightAction }: Ap
             </div>
           </main>
 
-          <MobileNavigation
-            fabOpen={fabOpen}
-            setFabOpen={setFabOpen}
-            pathname={location.pathname}
-            onNavigate={handleNavigate}
-            onBack={handleBack}
-          />
+          <Suspense fallback={null}>
+            <MobileNavigation
+              fabOpen={fabOpen}
+              setFabOpen={setFabOpen}
+              pathname={location.pathname}
+              onNavigate={handleNavigate}
+              onBack={handleBack}
+            />
+          </Suspense>
 
-          <MobileMenuDrawer aberto={mobileMenuOpen} onFechar={() => setMobileMenuOpen(false)}>
-            {sidebar(true)}
-          </MobileMenuDrawer>
+          <Suspense fallback={null}>
+            <MobileMenuDrawer
+              aberto={mobileMenuOpen}
+              onFechar={() => setMobileMenuOpen(false)}
+            >
+              {sidebar(true)}
+            </MobileMenuDrawer>
+          </Suspense>
 
           <Suspense fallback={null}>
             <OnboardingTour />
