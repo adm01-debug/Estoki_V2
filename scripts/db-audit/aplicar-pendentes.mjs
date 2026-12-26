@@ -2696,6 +2696,13 @@ const PENDENCIAS = [
       ["kit de eventos 0.20.7 no banco (20261230100000 entra antes da 01931)", KIT_EVENTOS_0207_NO_BANCO],
     ],
   },
+  {
+    arquivo: "20261229220000_conquistas_definicoes_leitura_autenticada.sql",
+    nome: "conquistas_definicoes_leitura_autenticada",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'conquistas_definicoes' and policyname = 'conquistas_definicoes_leitura_autenticada')",
+    dependencias: [["public.conquistas_definicoes", "to_regclass('public.conquistas_definicoes') is not null"]],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
