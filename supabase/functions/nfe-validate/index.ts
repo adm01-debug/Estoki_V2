@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { NfeActionSchema, validateInput } from "../_shared/schemas.ts";
-import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
+import { erroInterno, semValidacao } from "../_shared/envelope.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -20,9 +20,9 @@ Deno.serve(async (req) => {
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { access_key, nfe_id } = __raw;
     if (!access_key && !nfe_id) {
-      return new Response(JSON.stringify({ error: "access_key or nfe_id required" }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      return semValidacao(req, {
+        access_key: ["informe access_key ou nfe_id"],
+        nfe_id: ["informe access_key ou nfe_id"],
       });
     }
 
@@ -131,9 +131,6 @@ Deno.serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error: unknown) {
-    return new Response(JSON.stringify({ error: mensagemDeErro(error) }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, error, "nfe-validate");
   }
 });

@@ -8,7 +8,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { PROM_CONTENT_TYPE, PrometheusRegistry } from "../_shared/prometheus.ts";
 import { type Logger, withLogging } from "../_shared/logger.ts";
-import { CODIGOS, erro, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { erro, metodoNaoPermitido, semSessao } from "../_shared/envelope.ts";
 import { agregarContratos, type EventoVersaoRow } from "./contratos.ts";
 import { adicionarWebhooksAoRegistry, agregarWebhooks, type WebhookEventRow } from "./webhooks.ts";
 
@@ -234,7 +234,7 @@ const handler = async (req: Request, log: Logger): Promise<Response> => {
     log.warn("metrics.unauthorized");
     // Texto puro nao dizia nada a quem consome: agora e o mesmo envelope das
     // demais edges, com code e request_id para rastrear no log.
-    return erro(req, 401, CODIGOS.VALIDATION_ERROR, "Credencial de metricas invalida");
+    return semSessao(req, "Credencial de metricas invalida");
   }
 
   try {

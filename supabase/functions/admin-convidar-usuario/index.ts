@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
     }
     const parsed = ConvidarSchema.safeParse(corpo);
     if (!parsed.success) {
-      return semValidacao(req, parsed.error.flatten().fieldErrors as Record<string, unknown>);
+      return semValidacao(req, parsed.error.flatten().fieldErrors);
     }
     const { email, nome, role } = parsed.data;
     const emailNormalizado = email.toLowerCase();

@@ -156,7 +156,7 @@ export function useReenfileirar() {
   });
 }
 
-/** Limpa `processado_em` e roda o processador de novo (RPC + `reprocessar_evento_recebido`). */
+/** Limpa `processado_em` e processa de novo (RPC `eventos_reprocessar_entrada` do kit, uma chamada). */
 export function useReprocessarEntrada() {
   const qc = useQueryClient();
   return useMutation({

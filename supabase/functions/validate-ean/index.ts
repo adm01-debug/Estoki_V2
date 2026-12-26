@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { validarEan } from "../_shared/ean.ts";
-import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
+import { CODIGOS, corpoValidado, erroInterno, semValidacao } from "../_shared/envelope.ts";
 
 const EanSchema = z.object({
   codigo: z.union([z.string(), z.number()]).optional(),
@@ -30,13 +30,25 @@ Deno.serve(async (req) => {
     const codigo = raw.codigo ?? raw.barcode ?? raw.ean;
 
     if (codigo === undefined || codigo === null) {
-      return json(req, { success: false, error: "informe 'codigo' (codigo de barras)" }, 400);
+      // `EanSchema` aceita `{}` (codigo, barcode e ean sao todos opcionais): o corpo vazio passa no
+      // Zod e so entao a funcao reclama. Campo ausente e 422 com a lista de campos, nao 400 cru.
+      return semValidacao(
+        req,
+        {
+          codigo: ["informe 'codigo' (codigo de barras)"],
+          barcode: ["aceito no lugar de 'codigo'"],
+          ean: ["aceito no lugar de 'codigo'"],
+        },
+        "informe 'codigo' (codigo de barras)",
+      );
     }
 
     const resultado = validarEan(codigo);
     if (!resultado.valido) {
       return json(req, {
         success: false,
+        error: resultado.motivo ?? "EAN invalido",
+        code: CODIGOS.VALIDATION_ERROR,
         function: "validate-ean",
         valido: false,
         codigo: resultado.codigo,

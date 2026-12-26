@@ -63,6 +63,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Página (navegação): rede primeiro. Em cache primeiro, uma rota aberta direto (ex.: /auth)
+  // ficava presa no HTML da versão antiga e os consertos nunca chegavam ao navegador.
+  if (request.mode === "navigate") {
+    event.respondWith(paginaDaRede(request));
+    return;
+  }
+
   // Static assets - cache first
   event.respondWith(cacheFirst(request));
 });
@@ -79,12 +86,21 @@ async function cacheFirst(request: Request): Promise<Response> {
     }
     return response;
   } catch {
-    // Navegacao que falhou: entrega a pagina offline em vez de texto puro.
-    if (request.mode === "navigate") {
-      const offline = await caches.match("/offline.html");
-      if (offline) return offline;
-    }
     return new Response("Offline", { status: 503 });
+  }
+}
+
+async function paginaDaRede(request: Request): Promise<Response> {
+  try {
+    const response = await fetch(request);
+    if (response.ok) {
+      const cache = await caches.open(CACHE_NAME);
+      cache.put(request, response.clone());
+    }
+    return response;
+  } catch {
+    const cached = (await caches.match(request)) ?? (await caches.match("/offline.html"));
+    return cached ?? new Response("Offline", { status: 503 });
   }
 }
 

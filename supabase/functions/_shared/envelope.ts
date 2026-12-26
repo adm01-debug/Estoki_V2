@@ -46,20 +46,27 @@ export const CODIGOS = {
 
 export type CodigoErro = (typeof CODIGOS)[keyof typeof CODIGOS];
 
-export type ValidationDetails = Record<string, string[]>;
+export type ValidationDetails = Record<string, string[] | undefined>;
+
+/**
+ * Contexto de diagnóstico dos erros que NÃO são 422: serviço indisponível, variável ausente,
+ * status atual do pedido. Vai no mesmo campo `details`, mas não é lista de campos de formulário --
+ * só o 422 promete `ValidationDetails`, e é esse que `semValidacao` exige.
+ */
+export type ContextoErro = Record<string, unknown>;
 
 export interface ErroEnvelope {
   success: false;
   error: string;
   code: CodigoErro;
-  details?: ValidationDetails;
+  details?: ValidationDetails | ContextoErro;
 }
 
 /** Monta o corpo do erro. Puro: não toca em rede, dá para testar isolado. */
 export function montarErro(
   code: CodigoErro,
   error: string,
-  details?: ValidationDetails | Record<string, unknown>,
+  details?: ValidationDetails | ContextoErro,
 ): ErroEnvelope {
   const limpos = details && Object.keys(details).length ? details : undefined;
   return limpos
@@ -72,7 +79,7 @@ export function erro(
   status: number,
   code: CodigoErro,
   mensagem: string,
-  details?: ValidationDetails | Record<string, unknown>,
+  details?: ValidationDetails | ContextoErro,
   extraHeaders: Record<string, string> = {},
 ): Response {
   return new Response(JSON.stringify(montarErro(code, mensagem, details)), {
@@ -95,7 +102,8 @@ export function semSessao(req: Request, mensagem = "Sessão obrigatória"): Resp
 /**
  * 501: a rota está no ar mas a capacidade não existe. Use em endpoint publicado e inacabado, em vez
  * de devolver `success: true`: um eco com sucesso faz o front dar a ação por feita.
- * `details.falta` descreve, em uma linha, o que precisa ser construído.
+ * `details.falta` descreve, em uma linha, o que precisa ser construído: é `ContextoErro`, não a
+ * lista de campos do 422.
  */
 export function naoImplementado(req: Request, mensagem: string, falta?: string): Response {
   return erro(
@@ -120,7 +128,7 @@ export function semPermissao(
 
 export function semValidacao(
   req: Request,
-  details: ValidationDetails | Record<string, unknown>,
+  details: ValidationDetails,
   mensagem = "Dados inválidos",
 ): Response {
   return erro(req, 422, CODIGOS.VALIDATION_ERROR, mensagem, details);
@@ -233,7 +241,7 @@ export function erroInterno(req: Request, error: unknown, funcao: string): Respo
       status,
       CODIGOS.DEPENDENCY_ERROR,
       `${error.servico} indisponível no momento`,
-      { servico: error.servico, status_externo: [String(error.status)] },
+      { servico: error.servico, status_externo: String(error.status) },
     );
   }
 

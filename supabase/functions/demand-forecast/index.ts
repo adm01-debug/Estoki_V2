@@ -5,7 +5,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { validateInput } from "../_shared/schemas.ts";
 import { autoForecast, bucketDaily, type ForecastModel, runModel } from "../_shared/forecast.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { erroInterno, semValidacao } from "../_shared/envelope.ts";
 
 /**
  * demand-forecast — previsão real de demanda diária por produto.
@@ -112,10 +112,7 @@ Deno.serve(async (req) => {
       { headers },
     );
   } catch (error) {
-    return new Response(JSON.stringify({ success: false, error: (error as Error).message }), {
-      status: 500,
-      headers,
-    });
+    return erroInterno(req, error, "demand-forecast");
   }
 });
 
