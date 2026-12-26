@@ -1,14 +1,17 @@
-import { useState, useCallback } from "react";
-import { useMounted } from "./useMounted";
+import { useState, useCallback, useEffect, useRef } from "react";
+
 export function useSafeState<T>(initial: T) {
   const [state, setState] = useState(initial);
-  const isMounted = useMounted();
-  const setSafeState = useCallback(
-    (value: T | ((prev: T) => T)) => {
-      if (isMounted()) setState(value);
+  const montado = useRef(true);
+  useEffect(
+    () => () => {
+      montado.current = false;
     },
-    [isMounted]
+    []
   );
+  const setSafeState = useCallback((value: T | ((prev: T) => T)) => {
+    if (montado.current) setState(value);
+  }, []);
   return [state, setSafeState] as const;
 }
 export default useSafeState;
