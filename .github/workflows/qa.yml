@@ -89,6 +89,12 @@ jobs:
         run: node scripts/edge-stub-audit.mjs
         continue-on-error: true
 
+      # F153: campo de formulario sem nome acessivel (leitor de tela le "campo de edicao").
+      - name: Campos de formulario com nome acessivel
+        id: a11y_campos
+        run: node scripts/audit-a11y-campos.mjs
+        continue-on-error: true
+
       - name: i18n parity
         id: i18n
         run: node scripts/i18n-check.mjs
@@ -235,6 +241,7 @@ jobs:
           [ "${{ steps.rls.outcome }}"       = "success" ] || fail "rls-audit"
           [ "${{ steps['edge-stub'].outcome }}" = "success" ] || fail "casca de edge function"
           [ "${{ steps.i18n_hard.outcome }}" = "success" ] || fail "i18n hardcoded"
+          [ "${{ steps.a11y_campos.outcome }}" = "success" ] || fail "campo sem nome acessivel"
           [ "${{ steps.deno.outcome }}"       = "success" ] || fail "deno test (edge functions)"
           [ "${{ steps.deps.outcome }}"      = "success" ] || fail "dep-audit"
           [ "${{ steps.e2e.outcome }}"       = "success" ] || fail "e2e smoke"

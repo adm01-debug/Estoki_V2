@@ -95,8 +95,10 @@ export function DataImporter<T>({
             {/* Upload Area */}
             <div className="flex gap-2">
               <label className="flex-1">
+                <span className="sr-only">Escolher arquivo para importar</span>
                 <Input
                   type="file"
+                  aria-label="Escolher arquivo para importar"
                   accept=".csv,.xlsx,.xls"
                   onChange={handleFileChange}
                   disabled={isProcessing}
