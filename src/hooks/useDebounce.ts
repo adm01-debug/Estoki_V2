@@ -35,6 +35,3 @@ export function useDebouncedCallback<Args extends unknown[], R>(
     [callback, delay]
   );
 }
-
-// Alias do nome que a busca de texto usa (`useDebouncedValue`).
-export { useDebounce as useDebouncedValue };
