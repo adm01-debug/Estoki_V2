@@ -42,7 +42,8 @@
     "justificationPlaceholder": "Describe the reason for the rejection",
     "reject": "Reject",
     "label": "Label",
-    "selectPositionForLabel": "Select a position on the map to generate the label"
+    "selectPositionForLabel": "Select a position on the map to generate the label",
+    "selected": "selected"
   },
   "ondas": {
     "planejar": {
@@ -1469,5 +1470,30 @@
     "carregarSalvas": "load the saved configurations",
     "salvarConfiguracao": "Save configuration",
     "testarConexao": "Test connection"
+  },
+  "wms": {
+    "location": {
+      "placeholder": "Select location...",
+      "search": "Search location...",
+      "empty": "No location found",
+      "zone": "Zone {{zone}}",
+      "status": {
+        "available": "Available",
+        "occupied": "Occupied",
+        "reserved": "Reserved",
+        "blocked": "Blocked"
+      }
+    }
+  },
+  "editor": {
+    "modes": "Editor modes",
+    "edit": "Edit",
+    "preview": "Preview",
+    "bold": "Bold",
+    "italic": "Italic",
+    "bulletList": "Bullet list",
+    "orderedList": "Numbered list",
+    "blockquote": "Quote",
+    "formatting": "Formatting"
   }
 }
