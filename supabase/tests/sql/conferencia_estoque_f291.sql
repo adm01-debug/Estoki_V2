@@ -38,11 +38,11 @@ select public.concluir_conferencia_lote(
   '66666666-6666-6666-6666-666666666666', 100, '55555555-5555-5555-5555-555555555555');
 select ok(3, 'reenviar a mesma conferencia nao duplica o estoque',
   (select quantidade from public.estoque_posicao
-    where lote_id = '66666666-6666-6666-6666-666666666666') = 100);
+    where lote_id = '66666666-6666-6666-6666-666666666666') = 100
+  and (select status from public.lotes
+        where id = '66666666-6666-6666-6666-666666666666') = 'conferido');
 
--- Segunda conferencia achando falta: 94. O estoque tem que cair 6, nao virar 94.
-update public.lotes set status = 'em_conferencia'
- where id = '66666666-6666-6666-6666-666666666666';
+-- Recontagem achando falta: 94. O estoque tem que cair 6 (delta), nao virar 94.
 select public.concluir_conferencia_lote(
   '66666666-6666-6666-6666-666666666666', 94, '55555555-5555-5555-5555-555555555555');
 select ok(4, 'falta na reconferencia baixa so a diferenca e abre divergencia',

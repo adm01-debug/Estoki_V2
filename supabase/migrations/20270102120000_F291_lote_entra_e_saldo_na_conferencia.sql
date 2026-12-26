@@ -165,6 +165,17 @@ begin
                 else 'divergencia'
               end;
 
+  -- Lote ja fechado (conferido/cancelado/bloqueado) so aceita conferencia quando a contagem muda
+  -- de verdade: assim corrigir uma contagem errada funciona, mas reabrir lote fechado com o mesmo
+  -- numero nao reescreve a trilha de quem conferiu.
+  if v_lote.status in ('conferido', 'cancelado', 'quarentena') and v_delta = 0 then
+    return jsonb_build_object(
+      'lote_id', p_lote_id, 'status', v_lote.status,
+      'quantidade_conferida', v_conferida, 'delta_estoque', 0, 'posicao_id', v_posicao,
+      'inalterado', true
+    );
+  end if;
+
   update public.lotes
      set quantidade_atual     = p_quantidade,
          quantidade_conferida = p_quantidade,
