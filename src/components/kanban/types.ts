@@ -4,6 +4,8 @@ export interface LoteKanban {
   status: string;
   quantidade_atual: number;
   quantidade_inicial: number;
+  /** F132: unidades contadas na conferencia. E o que define divergencia de recebimento. */
+  quantidade_conferida?: number | null;
   fornecedor: string | null;
   nf_entrada: string | null;
   data_recebimento: string;
