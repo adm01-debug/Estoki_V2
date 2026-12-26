@@ -24,7 +24,6 @@ const OnboardingTour = lazy(() =>
 );
 import { useAuth } from "@/contexts/AuthContext";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AnimatePresence } from "framer-motion";
 import { useSwipeBack } from "@/hooks/useSwipeBack";
 import { useAppLayoutState } from "@/hooks/useAppLayoutState";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -32,7 +31,11 @@ import { useRouteSideEffects } from "@/hooks/useRouteSideEffects";
 import { useReenvioFilaOffline } from "@/hooks/useReenvioFilaOffline";
 import { usePonteiroGrosso } from "@/hooks/useBreakpoint";
 import { AuthLoading } from "./AuthLoading";
-import { PageTransition } from "./PageTransition";
+// F424: motion (~142 KB) sai do caminho critico. Sem ele a rota aparece direto,
+// so sem a animacao de saida — nenhuma logica depende do import.
+const PageTransitionAnimada = lazy(() =>
+  import("./PageTransitionAnimada").then((m) => ({ default: m.PageTransitionAnimada }))
+);
 import { MobileMenuDrawer } from "./MobileMenuDrawer";
 import { Header } from "@/components/organisms/layout/Header";
 import { Sidebar } from "@/components/organisms/layout/Sidebar";
@@ -223,9 +226,11 @@ export function AppLayout({ children, title, showBack = false, rightAction }: Ap
             <div className="mx-auto flex min-h-full max-w-[1600px] flex-col pb-28 lg:pb-6">
               <Breadcrumbs className="pt-4 pb-2 lg:px-8" />
               {/* U-051: o exit dos presets de transição só roda dentro de AnimatePresence. */}
-              <AnimatePresence mode="wait">
-                <PageTransition key={location.pathname}>{children || <Outlet />}</PageTransition>
-              </AnimatePresence>
+              <Suspense fallback={children || <Outlet />}>
+                <PageTransitionAnimada rota={location.pathname}>
+                  {children || <Outlet />}
+                </PageTransitionAnimada>
+              </Suspense>
             </div>
           </main>
 
