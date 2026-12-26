@@ -85,7 +85,6 @@ export function documentoValido(valor: string): boolean {
   return false;
 }
 
-// F363: validadores de CPF/CNPJ com teste (src/lib/__tests__/cadastros.test.ts) vivem aqui.
 const textoOpcional = (max: number) => z.string().trim().max(max, `Máximo de ${max} caracteres`);
 
 const ufOpcional = z.enum(UFS).or(z.literal(""));

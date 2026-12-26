@@ -2,7 +2,7 @@ import { Database } from "@/integrations/supabase/types";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useDebouncedValue } from "@/hooks/useDebounce";
+import { useDebounce } from "@/hooks/useDebounce";
 
 interface FulltextSearchOptions<T> {
   table: string;
@@ -42,7 +42,7 @@ export function useFulltextSearch<T = unknown>(options: FulltextSearchOptions<T>
   } = options;
 
   const [searchTerm, setSearchTerm] = useState("");
-  const debouncedSearchTerm = useDebouncedValue(searchTerm, debounceMs);
+  const debouncedSearchTerm = useDebounce(searchTerm, debounceMs);
 
   const shouldSearch = useMemo(
     () => enabled && debouncedSearchTerm.length >= minChars,
