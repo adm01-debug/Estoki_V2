@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { logger } from "@/utils/logger";
 import { mensagemDeErro } from "@/lib/erroPermissao";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -38,6 +39,10 @@ import { AssinaturaConferenciaDialog } from "@/components/conferencia/Assinatura
 import { useDraft } from "@/hooks/useDraft";
 import { flowFinish, flowStart, flowStep } from "@/lib/flowTelemetry";
 import { Recebimento, TipoEmbalagem, VolumeData } from "@/components/conferencia/types";
+
+// Codigos de erro de "funcao nao existe" no PostgREST/Postgres: enquanto a migration que cria a
+// RPC de conferencia nao chegou no ambiente, a tela usa o caminho antigo (ver handleSalvar).
+const RPC_CONFERENCIA_AUSENTE = new Set(["PGRST202", "42883"]);
 import { Mic, MicOff, Printer } from "lucide-react";
 import {
   Dialog,
@@ -445,22 +450,70 @@ export default function ConferenciaRecebimento() {
         );
       }
 
-      // F026: registrar estoque na posicao de destino quando disponivel
-      if (posicaoDestinoId && recebimento?.produto_id && quantidadeConferida > 0) {
-        const { error: estoqueError } = await supabase.from("estoque_posicao").upsert(
-          {
-            produto_id: recebimento.produto_id,
-            posicao_id: posicaoDestinoId,
-            lote_id: id,
-            quantidade: quantidadeConferida,
-            data_entrada: new Date().toISOString(),
-          },
-          // Precisa casar com a UNIQUE (posicao_id, produto_id, lote_id) de estoque_posicao;
-          // com a chave de 2 colunas o upsert falhava com 42P10 e o saldo nao era gravado.
-          { onConflict: "posicao_id,produto_id,lote_id" }
-        );
+      // F291 (2/2): a conferencia move o saldo para a posicao de destino numa unica transacao
+      // (`concluir_conferencia_lote`). Antes eram dois passos independentes e o upsert da F026
+      // GRAVAVA `quantidade = quantidadeConferida` em vez de somar: uma recontagem (100 -> 94)
+      // trocava o saldo em vez de baixar a falta, e lote vindo da importacao de NF-e, que e criado
+      // com saldo 0, ficava com estoque zero no sistema e cheio no chao de fabrica.
+      //
+      // O UPDATE direto acima continua valido como registro do lote: a RPC regrava
+      // quantidade_atual/status a partir do mesmo numero, entao roda depois dele sem conflito.
+      //
+      // Compatibilidade de deploy: enquanto a RPC nao existe no ambiente (migration aplicada
+      // depois da tela), cai no caminho antigo e a conferencia continua salvando.
+      if (recebimento?.produto_id) {
+        // `try` porque a chamada pode nao existir no cliente (versao antiga da tela/ambiente) e
+        // isso lanca em vez de devolver `error`. Em qualquer um dos dois casos mantem o recebimento.
+        // `try` porque a chamada pode nem existir no cliente (ambiente antigo) e isso lanca em vez
+        // de devolver `error`. No cliente novo a funcao existe e sempre devolve `error`.
+        let rpcAusente = false;
+        let resposta: Awaited<ReturnType<typeof supabase.rpc>> | null = null;
+        try {
+          resposta = await supabase.rpc("concluir_conferencia_lote", {
+            p_lote_id: id,
+            p_quantidade: quantidadeConferida,
+            p_posicao_id: posicaoDestinoId,
+          } as never);
+        } catch {
+          rpcAusente = true;
+        }
 
-        if (estoqueError) throw estoqueError;
+        if (resposta?.error) {
+          // 42883 = funcao inexistente: falta aplicar a migration. So nesse caso (ou no cliente sem
+          // `rpc`) a tela cai no caminho antigo; qualquer outro erro e real e precisa aparecer.
+          if (!RPC_CONFERENCIA_AUSENTE.has(resposta.error.code ?? "")) throw resposta.error;
+          rpcAusente = true;
+        }
+
+        if (rpcAusente) {
+          logger.warn("concluir_conferencia_lote ausente; usando o upsert antigo");
+          // A posicao de destino pode nao ter sido bipada. Antes o upsert era pulado e o saldo sumia;
+          // agora cai na posicao padrao de entrada para o estoque nao ficar invisivel.
+          let posicaoId = posicaoDestinoId;
+          if (!posicaoId && quantidadeConferida > 0) {
+            const { data: padrao } = await supabase
+              .from("posicoes_estoque")
+              .select("id")
+              .eq("status", "livre")
+              .order("codigo")
+              .limit(1)
+              .maybeSingle();
+            posicaoId = padrao?.id ?? null;
+          }
+          if (posicaoId && quantidadeConferida > 0) {
+            const { error: upsertError } = await supabase.from("estoque_posicao").upsert(
+              {
+                produto_id: recebimento.produto_id,
+                posicao_id: posicaoId,
+                lote_id: id,
+                quantidade: quantidadeConferida,
+                data_entrada: new Date().toISOString(),
+              },
+              { onConflict: "posicao_id,produto_id,lote_id" }
+            );
+            if (upsertError) throw upsertError;
+          }
+        }
       }
 
       setHasChanges(false);
