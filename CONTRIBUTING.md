@@ -33,11 +33,16 @@ npm run format:check
 npm run i18n:hardcoded
 npm run qa:edge-stub
 node scripts/check-agents-integrity.mjs
+npm run automation:test
+node scripts/ci/f068-queries-sem-limite.mjs
+node scripts/ci/f153-controles-sem-nome.mjs
 npx playwright test tests/e2e/routes-smoke.spec.ts tests/e2e/a11y-smoke.spec.ts --project=chromium
 # se mexeu em supabase/functions/:
 deno check --no-lock supabase/functions/<nome>/index.ts
 deno test --config supabase/functions/deno.json --allow-all --node-modules-dir=none --no-lock \
   $(find supabase/functions -name 'contract*.ts' -o -name '*_test.ts' -o -name '*.test.ts')
+# se mexeu em supabase/migrations/ (PG* apontando para um Postgres 17 descartável):
+npm run qa:migrations
 ```
 
 A `main` exige quatro checks verdes:
