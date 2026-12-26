@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -63,6 +64,21 @@ describe("headers de seguranca no vercel.json", () => {
       }
     }
   });
+
+  it.each(["index.html", "public/offline.html"])(
+    "%s nao tem script inline que a politica bloqueie",
+    (arquivo) => {
+      const html = readFileSync(resolve(process.cwd(), arquivo), "utf8")
+        .replace(/\r\n/g, "\n")
+        .replace(/<!--[\s\S]*?-->/g, "");
+      expect(html).not.toMatch(/<[a-z][^>]*\son[a-z]+\s*=/i);
+      for (const [, atributos, corpo] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+        if (/\bsrc=|application\/ld\+json/.test(atributos)) continue;
+        const hash = createHash("sha256").update(corpo).digest("base64");
+        expect(diretivas.get("script-src")).toContain(`'sha256-${hash}'`);
+      }
+    }
+  );
 
   it("nginx.conf envia a mesma politica", () => {
     const nginx = readFileSync(resolve(process.cwd(), "nginx.conf"), "utf8");
