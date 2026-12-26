@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { SEO } from "@/components/common/SEO";
 import { useAuth } from "@/contexts/AuthContext";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -24,7 +24,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Search, Plus, Filter, X, Download, AlertCircle } from "lucide-react";
+import { Search, Plus, Filter, X, Download, AlertCircle, LayoutGrid, List } from "lucide-react";
+import { ProductCardGrid } from "@/components/produtos/ProductCardGrid";
 import { SavedFiltersDropdown } from "@/components/filters/SavedFiltersDropdown";
 import { useApplyDefaultSavedFilter } from "@/hooks/useSavedFilters";
 import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
@@ -53,6 +54,9 @@ export default function ProdutosPage() {
   // A curva ABC manda o usuario para ca com ?busca= e ?curva= (botao "Resolver"),
   // entao o filtro nasce do que veio na URL em vez de abrir a lista inteira.
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [visao, setVisao] = useState<"lista" | "grade">("lista");
+  const [abaDetalhe, setAbaDetalhe] = useState<"detalhes" | "historico">("detalhes");
   const [search, setSearch] = useState(() => searchParams.get("busca") ?? "");
   const debouncedSearch = useDebounce(search, 300);
   const [isSearching, setIsSearching] = useState(false);
@@ -128,6 +132,11 @@ export default function ProdutosPage() {
       ativo = false;
     };
   }, [produtoParam, produtos, productsLoading, isFetching]);
+
+  const abrirDetalhe = (produto: Produto, aba: "detalhes" | "historico" = "detalhes") => {
+    setAbaDetalhe(aba);
+    setSelectedProduto(produto);
+  };
 
   const initialData = useMemo<Partial<ProdutoFormData> | undefined>(() => {
     if (!editingProduto) return undefined;
@@ -324,6 +333,19 @@ export default function ProdutosPage() {
                   {mostrarInativos ? "Ocultar inativos" : "Mostrar inativos"}
                 </Button>
               )}
+              <Button
+                size="icon"
+                variant="outline"
+                aria-label={visao === "lista" ? "Ver em grade" : "Ver em lista"}
+                onClick={() => setVisao((atual) => (atual === "lista" ? "grade" : "lista"))}
+                data-testid="produtos-toggle-visao"
+              >
+                {visao === "lista" ? (
+                  <LayoutGrid className="h-4 w-4" />
+                ) : (
+                  <List className="h-4 w-4" />
+                )}
+              </Button>
               <SavedFiltersDropdown
                 entityType="produtos"
                 currentFilters={filtrosAtuais}
@@ -343,12 +365,24 @@ export default function ProdutosPage() {
               </div>
             )}
 
-            <ProductGrid
-              produtos={produtos}
-              loading={isSearching || isFetching}
-              onSelect={setSelectedProduto}
-              getCurvaBadge={getCurvaBadge}
-            />
+            {visao === "grade" && produtos.length > 0 && !isSearching && !isFetching ? (
+              <ProductCardGrid
+                produtos={produtos}
+                onViewDetails={abrirDetalhe}
+                onViewHistory={(p) => abrirDetalhe(p, "historico")}
+                onGenerateLabel={(p) => navigate(`/etiquetas?sku=${encodeURIComponent(p.sku)}`)}
+                onAnalyzeDemand={
+                  podeEscrever ? (p) => navigate(`/previsao-demanda?produto=${p.id}`) : undefined
+                }
+              />
+            ) : (
+              <ProductGrid
+                produtos={produtos}
+                loading={isSearching || isFetching}
+                onSelect={abrirDetalhe}
+                getCurvaBadge={getCurvaBadge}
+              />
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
               <span data-testid="produtos-contagem">
@@ -393,7 +427,11 @@ export default function ProdutosPage() {
 
         <ProdutoDetailDialog
           produto={selectedProduto}
-          onClose={() => setSelectedProduto(null)}
+          onClose={() => {
+            setSelectedProduto(null);
+            setAbaDetalhe("detalhes");
+          }}
+          abaInicial={abaDetalhe}
           getCurvaBadge={getCurvaBadge}
           onEdit={
             podeEscrever

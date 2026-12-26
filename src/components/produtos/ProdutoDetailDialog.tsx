@@ -45,6 +45,7 @@ interface Props {
   onInativar?: (produto: Produto) => void;
   onReativar?: (produto: Produto) => void;
   alternandoStatus?: boolean;
+  abaInicial?: "detalhes" | "historico";
 }
 
 export function ProdutoDetailDialog({
@@ -55,6 +56,7 @@ export function ProdutoDetailDialog({
   onInativar,
   onReativar,
   alternandoStatus,
+  abaInicial = "detalhes",
 }: Props) {
   const {
     data: historico,
@@ -97,7 +99,7 @@ export function ProdutoDetailDialog({
           <DialogDescription>SKU: {produto?.sku}</DialogDescription>
         </DialogHeader>
 
-        <Tabs defaultValue="detalhes" className="w-full">
+        <Tabs defaultValue={abaInicial} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="detalhes" className="gap-2">
               <Info className="h-4 w-4" /> Detalhes
