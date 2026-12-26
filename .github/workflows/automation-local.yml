@@ -51,3 +51,8 @@ jobs:
       # scripts/ci/f415-arquivos-grandes.json so pode cair.
       - name: Componentes e paginas dentro do limite de tamanho (F415)
         run: node scripts/ci/f415-arquivos-grandes.mjs
+      # F697: select("*") traz colunas que a tela nunca mostra — peso de trafego no
+      # PostgREST e cache maior no cliente. O teto em scripts/ci/f697-select-estreito.json
+      # so pode cair.
+      - name: Consultas listam so as colunas usadas (F697)
+        run: node scripts/ci/f697-select-estreito.mjs
