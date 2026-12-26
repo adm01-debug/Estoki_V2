@@ -25,7 +25,9 @@ export function useVersions(entityType: string, entityId: string) {
         .select("*")
         .eq("entity_type", entityType)
         .eq("entity_id", entityId)
-        .order("version_number", { ascending: false });
+        .order("version_number", { ascending: false })
+        // F068: versao nao precisa de centenas; o detalhe mostra as mais recentes.
+        .limit(100);
       if (error) throw error;
       return data as Version[];
     },
