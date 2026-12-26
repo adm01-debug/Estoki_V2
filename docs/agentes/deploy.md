@@ -127,8 +127,9 @@ serviu produção. Qual deployment o alias `estoki-v2-juca1.vercel.app` serve ho
   em `vite.config.ts` registra que separar mais causou o crash de produção
   `Cannot read properties of undefined (reading 'forwardRef')`. **Não ampliar.**
   `recharts` não volta para lá: o chunk manual levava o ReactDOM junto e punha todo o recharts na
-  primeira carga (F069). O Rollup o separa sozinho em `generateCategoricalChart-*.js`, só baixado por
-  tela com gráfico; o mesmo nome está em `workbox.globIgnores` e em `.size-limit.json`.
+  primeira carga (F069). O Rollup o separa sozinho em `generateCategoricalChart-*.js`, fora da carga
+  inicial (o prefetch ocioso de `src/lib/prefetch.ts` ainda o baixa em seguida, até no login); o mesmo
+  nome está em `workbox.globIgnores` e em `.size-limit.json`.
 - PWA (`vite-plugin-pwa`) só em produção: `sw.js`, `injectRegister: null` (o registro é manual em
   `src/lib/register-sw.ts`), `NetworkFirst` para navegação HTML e para o Supabase, `CacheFirst` só para
   asset com hash.
