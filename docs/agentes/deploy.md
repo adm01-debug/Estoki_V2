@@ -83,7 +83,8 @@ não devolve nada, 02/12/2026).
   CLI (`vca_*`, expira em ~1h) **não serve**.
 - **Rollback** está documentado como comentário no fim do `cd.yml`: re-rodar o dispatch apontando para a
   tag boa anterior; a hospedagem republica aquele bundle; exige registro em `CHANGELOG.md`.
-- **Edge functions não têm deploy automático.** Nenhum workflow roda `supabase functions deploy` — ver
+- **Edge functions não têm deploy automático.** Os workflows que rodam `supabase functions deploy`
+  (ex.: `deploy-functions.yml`) só disparam por `workflow_dispatch` — ver
   `docs/agentes/edge-functions.md`.
 
 ## Integração GitHub → Vercel

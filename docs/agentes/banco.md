@@ -310,10 +310,10 @@ leitura) e leia `inventario/estado/banco.json` na branch `automation/inventario-
 2. **Ordem: arquivo → PR → merge em `main` → deploy do código → aplicar o DDL.** Nunca aplicar DDL de
    branch aberta. `REVOKE`, `DROP`, rename ou mudança de contrato de função usada pelo front/edge
    functions: nunca antes do deploy do código correspondente.
-3. **Nenhum workflow aplica DDL.** `.github/workflows/` não tem `supabase db push`, `apply_migration`,
-   `supabase link` nem deploy de edge function (confirmado por grep). `cd.yml:56,77` dizem
-   explicitamente que a publicação é da hospedagem Lovable. Aplicar migration é, hoje, **ato manual** —
-   e portanto ponto único de erro: registre o que aplicou na PR.
+3. **Nada aplica DDL sozinho.** Os workflows que aplicam migration (`migrations-producao.yml`,
+   `edges-guarda-cron.yml`, `edges-produtos-sync.yml`) só rodam por `workflow_dispatch`, com confirmação
+   digitada (relido em 26/12/2026). Aplicar migration é, hoje, **ato manual** e portanto ponto único de
+   erro: registre o que aplicou na PR.
 4. **Antes de criar arquivo de migration:** confira o maior timestamp (`ls supabase/migrations | tail`) e
    se há PR aberta tocando `supabase/migrations/`. Sessões paralelas usam o mesmo repo e o mesmo banco.
 5. Migrations são **append-only** — regra que existe só como comentário em
@@ -418,7 +418,7 @@ acesso real: o que barra `anon` é a ausência de policy para ele (`tenant_isola
 ## O que estes docs não respondem (saiba antes de prometer)
 
 - **Qual é o caminho sancionado para aplicar uma migration.** O fluxo é `arquivo → PR → merge → deploy do
-código → apply`, mas nenhum workflow aplica DDL e `db:migrate:local` está proibido contra produção. O último passo depende do
+código → apply`, mas nenhum workflow aplica DDL sozinho e `db:migrate:local` está proibido contra produção. O último passo depende do
   dono definir o meio (MCP, painel ou `db push` com `--db-url` próprio). Não improvise.
 - **Como regenerar `src/integrations/supabase/types.ts` sem stack local.** `db:generate` já aponta para o
   projeto de produção (`package.json:39`, `supabase gen types typescript --project-id

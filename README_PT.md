@@ -1,15 +1,15 @@
 # 📦 ESTOKI — Sistema de Gestão de Armazém (WMS)
 
-[![CI](https://github.com/adm01-debug/estoki/actions/workflows/ci.yml/badge.svg)](https://github.com/adm01-debug/estoki/actions/workflows/ci.yml)
-[![QA Quality Gate](https://github.com/adm01-debug/estoki/actions/workflows/qa.yml/badge.svg)](https://github.com/adm01-debug/estoki/actions/workflows/qa.yml)
-[![CD](https://github.com/adm01-debug/estoki/actions/workflows/cd.yml/badge.svg)](https://github.com/adm01-debug/estoki/actions/workflows/cd.yml)
+[![CI](https://github.com/adm01-debug/Estoki_V2/actions/workflows/ci.yml/badge.svg)](https://github.com/adm01-debug/Estoki_V2/actions/workflows/ci.yml)
+[![QA Quality Gate](https://github.com/adm01-debug/Estoki_V2/actions/workflows/qa.yml/badge.svg)](https://github.com/adm01-debug/Estoki_V2/actions/workflows/qa.yml)
+[![CD](https://github.com/adm01-debug/Estoki_V2/actions/workflows/cd.yml/badge.svg)](https://github.com/adm01-debug/Estoki_V2/actions/workflows/cd.yml)
 
 [English](README.md) | **Português**
 
 WMS completo para recebimento, triagem de qualidade, armazenagem, separação,
 expedição e devoluções — React 18 + TypeScript sobre backend Supabase
-(PostgreSQL) com 175 Edge Functions, RLS em todas as tabelas e stack de
-observabilidade pronta para produção.
+(PostgreSQL) com 223 Edge Functions no repositório (nem todas publicadas),
+RLS em todas as tabelas e stack de observabilidade pronta para produção.
 
 ## ✨ Funcionalidades
 
@@ -30,7 +30,7 @@ observabilidade pronta para produção.
 
 - **Frontend** — React 18, TypeScript 5 (strict), Vite 6, Tailwind CSS 4, shadcn/ui, TanStack Query, Framer Motion
 - **Backend** — Supabase: PostgreSQL 17, Auth (JWT + WebAuthn), Storage, Realtime, Edge Functions (Deno)
-- **Validação** — Zod em 143/143 Edge Functions que leem body, nenhuma no schema genérico
+- **Validação** — Zod em 192/192 Edge Functions que leem body, nenhuma no schema genérico
   (`npm run audit:zod`), além dos schemas de formulário
 - **Testes** — Vitest 5 + Testing Library, Playwright (E2E + acessibilidade via axe-core), contract tests Deno
 - **Qualidade** — ESLint, Prettier, orçamentos de bundle (size-limit), auditores próprios de RLS/Zod/i18n/dependências
@@ -40,15 +40,15 @@ observabilidade pronta para produção.
 ## 🏃 Início rápido
 
 ```bash
-git clone https://github.com/adm01-debug/estoki.git
-cd estoki
+git clone https://github.com/adm01-debug/Estoki_V2.git
+cd Estoki_V2
 npm ci
 
 cp .env.example .env.local     # preencha com os dados do seu projeto Supabase
 npm run dev                    # http://localhost:8080
 ```
 
-Pré-requisitos: **Node.js 20+**, npm 10+ e um projeto Supabase (ou backend Lovable Cloud).
+Pré-requisitos: **Node.js 22+**, npm 10+ e um projeto Supabase (ou backend Lovable Cloud).
 
 ## 📋 Scripts
 
@@ -65,7 +65,7 @@ Pré-requisitos: **Node.js 20+**, npm 10+ e um projeto Supabase (ou backend Lova
 | `npm run audit:zod`                     | Cobertura de Zod nas Edge Functions                            |
 | `npm run i18n:check` / `i18n:hardcoded` | Paridade de traduções + trava anti-regressão de strings fixas  |
 | `npm run audit:deps`                    | Advisories de dependências (auditor independente do registry)  |
-| `npm run qa:all`                        | Quality gate completo local                                    |
+| `npm run qa:all`                        | Parte dos gates do CI (ver CONTRIBUTING.md)                    |
 
 ## 🔐 Segurança
 
@@ -107,7 +107,7 @@ scripts/             # Auditores de QA (RLS, Zod, i18n, dependências)
 - [Segurança](docs/SECURITY.md) · [Gap Analysis SOC 2](docs/SOC2_GAP_ANALYSIS.md)
 - [Observabilidade](docs/OBSERVABILIDADE.md) · [SDK de Plugins](docs/PLUGIN_SDK.md)
 - [Plano de Melhorias 2026](docs/PLANO_MELHORIAS_2026.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
-- Portal de API interativo: `/admin/api` (OpenAPI 3.1 em [`public/openapi.json`](public/openapi.json))
+- Portal de API interativo: `/admin/api` (OpenAPI 3.1 em [`src/contracts/openapi.json`](src/contracts/openapi.json))
 
 ## 🤝 Contribuindo
 
