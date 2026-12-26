@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { PrevisaoDemandaSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirSessao } from "../_shared/auth.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { erroInterno, semValidacao } from "../_shared/envelope.ts";
 import { fetchIA, lerChaveIA, NOME_CHAVE_IA } from "../_shared/ai-provider.ts";
 import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
 
@@ -288,15 +288,6 @@ Forneça previsões e recomendações práticas.`,
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Erro desconhecido";
     console.error("Erro na previsão de demanda:", error);
-    return new Response(
-      JSON.stringify({
-        success: false,
-        error: errorMessage,
-      }),
-      {
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        status: 500,
-      },
-    );
+    return erroInterno(req, error, "previsao-demanda");
   }
 });

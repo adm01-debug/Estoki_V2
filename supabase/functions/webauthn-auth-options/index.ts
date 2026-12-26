@@ -2,7 +2,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { usuarioDaSessao } from "../_shared/auth.ts";
-import { semValidacao } from "../_shared/envelope.ts";
+import { semSessao, semValidacao } from "../_shared/envelope.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { WebAuthnAuthOptionsSchema, validateInput } from "../_shared/schemas.ts";
 import { buildAuthenticationOptions, resolveRp } from "../_shared/webauthn.ts";
@@ -14,10 +14,7 @@ Deno.serve(async (req) => {
 
   const sessaoUserId = await usuarioDaSessao(req);
   if (!sessaoUserId) {
-    return new Response(JSON.stringify({ error: "sessao obrigatoria" }), {
-      status: 401,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return semSessao(req);
   }
 
   // Guarda de sessao real: a checagem de prefixo Bearer aceitava a chave publica do site

@@ -5,6 +5,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirAdmin, type SeamsAutorizacao } from "../_shared/auth.ts";
+import { comHeadersDeVersao, resolveVersion } from "../_shared/contracts/registry.ts";
+import { ContratoWebhookReplay } from "../_shared/contracts/webhooks/webhook-replay.v1.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   CODIGOS,
@@ -14,7 +16,6 @@ import {
   semValidacao,
 } from "../_shared/envelope.ts";
 import type { Logger } from "../_shared/logger.ts";
-import { ReplaySchema } from "../_shared/schemas.ts";
 import {
   assinarHmacSha256,
   lerCarrier,
@@ -109,7 +110,13 @@ export async function processarReplay(
   } catch {
     return erro(req, 400, CODIGOS.INVALID_JSON, "Corpo não é JSON válido");
   }
-  const validado = ReplaySchema.safeParse(corpo);
+  // Versao do contrato antes do parse: sem header vem a mais antiga ativa (v1). Como a v1 e a
+  // unica, o comportamento de quem ja chamava o replay nao muda -- ganha so o header de versao.
+  const versaoContrato = resolveVersion(req, ContratoWebhookReplay);
+  if (!versaoContrato.ok) return versaoContrato.resposta;
+  const { versao } = versaoContrato.data;
+
+  const validado = versao.schema.safeParse(corpo);
   if (!validado.success) {
     return semValidacao(
       req,
@@ -265,16 +272,19 @@ export async function processarReplay(
       });
     }
 
-    return new Response(
-      JSON.stringify({
-        success: true,
-        event_id: evento.id,
-        source: evento.source,
-        destino: destino.funcao,
-        handler_status: resposta.status,
-        resultado,
-      }),
-      { status: 200, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
+    return comHeadersDeVersao(
+      new Response(
+        JSON.stringify({
+          success: true,
+          event_id: evento.id,
+          source: evento.source,
+          destino: destino.funcao,
+          handler_status: resposta.status,
+          resultado,
+        }),
+        { status: 200, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
+      ),
+      versao,
     );
   } catch (error) {
     return erroInterno(req, error, "webhook-replay");

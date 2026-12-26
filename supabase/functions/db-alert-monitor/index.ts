@@ -12,7 +12,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { type Logger, withLogging } from "../_shared/logger.ts";
 import { veioDoCron } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { erroInterno } from "../_shared/envelope.ts";
+import { erroInterno, semSessao, semValidacao } from "../_shared/envelope.ts";
 import { ContratoStripeWebhook } from "../_shared/contracts/webhooks/stripe-webhook.v1.ts";
 import {
   alertasDeVersaoDepreciada,
@@ -113,16 +113,16 @@ const handler = async (req: Request, log: Logger): Promise<Response> => {
   const headers = { ...cors, "Content-Type": "application/json" };
 
   if (!(await authorize(req))) {
-    return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers });
+    return semSessao(req);
   }
 
   const raw = req.method === "POST" ? await req.json().catch(() => ({})) : {};
   const parsed = DbAlertMonitorSchema.safeParse(raw ?? {});
   if (!parsed.success) {
-    return new Response(
-      JSON.stringify({ error: "invalid_input", details: parsed.error.flatten().fieldErrors }),
-      { status: 400, headers },
-    );
+    // 422, nao 400: o corpo e JSON legivel e viola o schema -- a regra de status do envelope
+    // (`_shared/http.ts`) reserva 400 para requisicao malformada. O `code` do envelope tambem
+    // destrava o ramo de erro de campo do front (`src/lib/edge/invoke.ts`), que so trata 422.
+    return semValidacao(req, parsed.error.flatten().fieldErrors);
   }
 
   const { walLimitMb, rollbackRatio } = parsed.data;
@@ -133,7 +133,7 @@ const handler = async (req: Request, log: Logger): Promise<Response> => {
 
   if (error) {
     log.error("db_alert.rpc_failed", { error: error.message });
-    return erroInterno(req, error.message, "db-alert-monitor");
+    return erroInterno(req, error, "db-alert-monitor");
   }
 
   const result = data as Record<string, unknown>;

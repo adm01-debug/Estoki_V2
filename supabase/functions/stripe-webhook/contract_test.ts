@@ -41,10 +41,8 @@ Deno.test("stripe-webhook: POST sem `stripe-signature` é 401, não 200", async 
     const fn = await servir(FN);
     try {
       const res = await fn.post({ id: "evt_1", type: "checkout.session.completed" });
+      // `expectSemSessao` ja confere status, `success: false`, `code` e mensagem.
       await expectSemSessao(res);
-      const json = await res.json();
-      assertEquals(json.success, false);
-      assertEquals(json.code, "UNAUTHORIZED");
     } finally {
       await fn.parar();
     }

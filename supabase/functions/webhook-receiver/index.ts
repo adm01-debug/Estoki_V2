@@ -3,7 +3,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
-import { validateInput } from "../_shared/schemas.ts";
+import { aplicarUpcasts, comHeadersDeVersao, resolveVersion } from "../_shared/contracts/registry.ts";
+import { ContratoWebhookReceiver } from "../_shared/contracts/webhooks/webhook-receiver.v1.ts";
+import { validateInput, WebhookReceiverSchema, WebhookReceiverV2Schema } from "../_shared/schemas.ts";
 import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
 import { type Logger, withLogging } from "../_shared/logger.ts";
 import {
@@ -23,21 +25,10 @@ import {
   verificarHmacSha256,
 } from "../_shared/webhooks.ts";
 
-/**
- * Envelope minimo de um webhook generico de provedor externo.
- *
- * Antes aceitava qualquer objeto (`GenericPayloadSchema`), gravava nada e respondia
- * `success: true` ecoando o corpo: o provedor ficava convencido de que o evento entrou no
- * sistema. Agora o evento vai para `webhook_events`, que e a caixa de entrada auditavel que o
- * `webhook-handler` tambem usa -- e o `event_id`, quando existe, deduplica o retry do provedor.
- */
-export const WebhookReceiverSchema = z.object({
-  event: z.string().min(1).max(120),
-  event_id: z.string().max(120).optional(),
-  source: z.string().min(1).max(60).optional(),
-  data: z.record(z.unknown()).optional(),
-});
-type Corpo = z.infer<typeof WebhookReceiverSchema>;
+/** Reexportado: `contract_test.ts` e o inventario ja importavam o schema daqui. */
+export { WebhookReceiverSchema };
+/** Formato canonico: o handler le so este, qualquer que seja a versao que o provedor mandou. */
+type Corpo = z.infer<typeof WebhookReceiverV2Schema>;
 
 Deno.serve(withLogging("webhook-receiver", async (req: Request, log: Logger) => {
   // E-048: webhook de entrada e chamada maquina-a-maquina (HMAC no corpo), nunca fetch de
@@ -79,35 +70,49 @@ Deno.serve(withLogging("webhook-receiver", async (req: Request, log: Logger) => 
         return {};
       }
     })();
-    const v = validateInput<Corpo>(WebhookReceiverSchema, raw);
+    // A versao e resolvida ANTES do parse: o schema do corpo depende dela. Sem header, vem a mais
+    // antiga ativa (v1), que e o comportamento de todo emissor ja publicado.
+    const versaoContrato = resolveVersion(req, ContratoWebhookReceiver);
+    if (!versaoContrato.ok) return versaoContrato.resposta;
+    const { versao } = versaoContrato.data;
+
+    const v = validateInput(versao.schema, raw);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
+    // `aplicarUpcasts` leva o payload da versao recebida ate a canonica; da v2 em diante e no-op.
+    const corpo = aplicarUpcasts<Corpo>(ContratoWebhookReceiver, versao.versao, v.data);
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     const registro = await registrarEventoOuDuplicado(supabase, {
-      source: v.data.source ?? "webhook-receiver",
-      externalId: v.data.event_id ?? null,
-      eventType: v.data.event,
+      source: corpo.source,
+      externalId: corpo.event_id ?? null,
+      eventType: corpo.event,
       payload: raw,
     });
     if (registro.duplicado) {
-      return new Response(
-        JSON.stringify({ success: true, duplicado: true, event: v.data.event }),
-        { headers },
+      return comHeadersDeVersao(
+        new Response(
+          JSON.stringify({ success: true, duplicado: true, event: corpo.event }),
+          { headers },
+        ),
+        versao,
       );
     }
 
-    log.info("webhook.evento_registrado", { evento: v.data.event, id: registro.id });
-    return new Response(
-      JSON.stringify({
-        success: true,
-        function: "webhook-receiver",
-        event: v.data.event,
-        id: registro.id,
-      }),
-      { headers },
+    log.info("webhook.evento_registrado", { evento: corpo.event, id: registro.id });
+    return comHeadersDeVersao(
+      new Response(
+        JSON.stringify({
+          success: true,
+          function: "webhook-receiver",
+          event: corpo.event,
+          id: registro.id,
+        }),
+        { headers },
+      ),
+      versao,
     );
   } catch (error) {
     return erroInterno(req, error, "webhook-receiver");

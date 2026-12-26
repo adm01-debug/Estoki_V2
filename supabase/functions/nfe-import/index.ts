@@ -4,7 +4,7 @@ import { XMLParser } from "https://esm.sh/fast-xml-parser@4.3.2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { NfeImportSchema, validateInput } from "../_shared/schemas.ts";
 import { exigirSessao } from "../_shared/auth.ts";
-import { erroInterno, mensagemDeErro, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
 import { codigosUnicos, encontrarSkusNaoCadastrados } from "../_shared/nfe.ts";
 
 Deno.serve(async (req) => {
@@ -21,10 +21,7 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const validation = validateInput(NfeImportSchema, body);
     if (!validation.success) {
-      return new Response(
-        JSON.stringify({ error: validation.error, details: validation.details }),
-        { status: 400, headers },
-      );
+      return semValidacao(req, validation.details, validation.error);
     }
 
     const { xml_content, access_key } = validation.data;
