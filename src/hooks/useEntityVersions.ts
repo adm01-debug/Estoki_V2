@@ -15,6 +15,8 @@ export interface EntityVersion {
   changed_at: string;
   change_summary: string | null;
   change_type: string;
+  /** Hidratado com public.profiles.nome pelo hook, nao existe na tabela. */
+  autor_nome?: string | null;
 }
 
 interface UseEntityVersionsOptions {
@@ -49,7 +51,23 @@ export function useEntityVersions({
         .limit(limit);
 
       if (error) throw error;
-      return (data ?? []) as unknown as EntityVersion[];
+
+      const versoes = (data ?? []) as unknown as EntityVersion[];
+      const autores = [...new Set(versoes.map((v) => v.changed_by).filter(Boolean))] as string[];
+      if (autores.length === 0) return versoes;
+
+      // changed_by aponta para auth.users; o nome exibivel vive em profiles.
+      const { data: perfis } = await supabase
+        .from("profiles")
+        .select("id, nome")
+        .in("id", autores)
+        .order("id")
+        .range(0, autores.length - 1);
+      const nomePorId = new Map((perfis ?? []).map((p) => [p.id, p.nome]));
+      return versoes.map((v) => ({
+        ...v,
+        autor_nome: v.changed_by ? nomePorId.get(v.changed_by) ?? null : null,
+      }));
     },
     enabled: enabled && !!entityId,
   });
