@@ -2932,6 +2932,7 @@ export type Database = {
           previsao_chegada: string | null
           produto_id: string
           quantidade_atual: number
+          quantidade_conferida: number | null
           quantidade_inicial: number
           quantidade_pedida: number | null
           singu_fornecedor_id: string | null
@@ -2962,6 +2963,7 @@ export type Database = {
           previsao_chegada?: string | null
           produto_id: string
           quantidade_atual: number
+          quantidade_conferida?: number | null
           quantidade_inicial: number
           quantidade_pedida?: number | null
           singu_fornecedor_id?: string | null
@@ -2991,6 +2993,7 @@ export type Database = {
           previsao_chegada?: string | null
           produto_id?: string
           quantidade_atual?: number
+          quantidade_conferida?: number | null
           quantidade_inicial?: number
           quantidade_pedida?: number | null
           singu_fornecedor_id?: string | null
