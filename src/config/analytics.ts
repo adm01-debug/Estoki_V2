@@ -90,9 +90,12 @@ async function flushEvents(): Promise<void> {
     // `analytics`, que passou a aceitar o lote neste formato.
     if (isProduction()) {
       const { supabase } = await import("@/integrations/supabase/client");
-      await supabase.functions
-        .invoke("analytics", { body: { events: eventsToSend } })
-        .catch(() => {}); // Silencioso se falhar
+      const { error } = await supabase.functions.invoke("analytics", {
+        body: { events: eventsToSend },
+      });
+      // F218: sem conferir `error` o lote sumia sem rastro. Lancar mantem os eventos
+      // na fila para a proxima tentativa.
+      if (error) throw error;
     }
   } catch {
     // Re-adicionar eventos à fila em caso de falha
