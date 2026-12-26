@@ -250,10 +250,14 @@ export default function EndereçamentoAutomatico() {
               </Select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-muted-foreground">
+              <label
+                htmlFor="enderecamento-quantidade"
+                className="mb-1 block text-xs font-semibold text-muted-foreground"
+              >
                 Quantidade
               </label>
               <input
+                id="enderecamento-quantidade"
                 type="number"
                 value={quantidade}
                 onChange={(e) => setQuantidade(Number(e.target.value))}

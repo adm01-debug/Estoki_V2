@@ -22,6 +22,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { format, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
+import { ativarPushNoNavegador, desativarPushNoNavegador } from "@/lib/pushSubscription";
 import { toast } from "sonner";
 
 export const SecurityAlerts: React.FC = () => {
@@ -74,9 +75,15 @@ export const SecurityAlerts: React.FC = () => {
     if (enabled && permission !== "granted") {
       const granted = await requestPermission();
       setPushEnabled(granted);
+      // F181: semear a permissao nao bastava — a inscricao do navegador morria no browser e a
+      // edge de envio ficava sem destinatario. Aqui o endpoint vira linha em `push_subscriptions`.
+      if (granted && !(await ativarPushNoNavegador())) {
+        toast.error("Notificação ativada, mas o registro no servidor falhou");
+      }
     } else {
       setPushEnabled(enabled);
       if (!enabled) {
+        await desativarPushNoNavegador();
         toast.info("Para desativar completamente, acesse as configurações do navegador");
       }
     }

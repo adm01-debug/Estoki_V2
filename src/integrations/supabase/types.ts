@@ -2233,6 +2233,46 @@ export type Database = {
           },
         ]
       }
+      historico_reposicao: {
+        Row: {
+          criado_em: string
+          id: string
+          product_id: string | null
+          quantidade_ajustada: number | null
+          quantidade_sugerida: number | null
+          status_anterior: string | null
+          status_novo: string
+          suggestion_id: string
+          tenant_id: string
+          usuario_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          id?: string
+          product_id?: string | null
+          quantidade_ajustada?: number | null
+          quantidade_sugerida?: number | null
+          status_anterior?: string | null
+          status_novo: string
+          suggestion_id: string
+          tenant_id?: string
+          usuario_id?: string | null
+        }
+        Update: {
+          criado_em?: string
+          id?: string
+          product_id?: string | null
+          quantidade_ajustada?: number | null
+          quantidade_sugerida?: number | null
+          status_anterior?: string | null
+          status_novo?: string
+          suggestion_id?: string
+          tenant_id?: string
+          usuario_id?: string | null
+        }
+        Relationships: []
+      }
       integration_logs: {
         Row: {
           action: string
@@ -4827,10 +4867,14 @@ export type Database = {
         Row: {
           created_at: string
           current_stock: number
+          decidido_em: string | null
+          decidido_por: string | null
           estimated_delivery: string | null
           id: string
+          observacao: string | null
           product_id: string | null
           product_name: string | null
+          quantidade_ajustada: number | null
           reorder_point: number
           sku: string | null
           status: string
@@ -4843,10 +4887,14 @@ export type Database = {
         Insert: {
           created_at?: string
           current_stock?: number
+          decidido_em?: string | null
+          decidido_por?: string | null
           estimated_delivery?: string | null
           id?: string
+          observacao?: string | null
           product_id?: string | null
           product_name?: string | null
+          quantidade_ajustada?: number | null
           reorder_point?: number
           sku?: string | null
           status?: string
@@ -4858,10 +4906,14 @@ export type Database = {
         Update: {
           created_at?: string
           current_stock?: number
+          decidido_em?: string | null
+          decidido_por?: string | null
           estimated_delivery?: string | null
           id?: string
+          observacao?: string | null
           product_id?: string | null
           product_name?: string | null
+          quantidade_ajustada?: number | null
           reorder_point?: number
           sku?: string | null
           status?: string
@@ -6184,6 +6236,55 @@ export type Database = {
         ]
       }
     }
+      push_subscriptions: {
+        Row: {
+          ativo: boolean
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          tenant_id: string
+          ultima_falha_em: string | null
+          ultimo_erro: string | null
+          ultimo_sucesso_em: string | null
+          updated_at: string
+          user_agent: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          tenant_id?: string
+          ultima_falha_em?: string | null
+          ultimo_erro?: string | null
+          ultimo_sucesso_em?: string | null
+          updated_at?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          ativo?: boolean
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          tenant_id?: string
+          ultima_falha_em?: string | null
+          ultimo_erro?: string | null
+          ultimo_sucesso_em?: string | null
+          updated_at?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Relationships: []
+      }
     Views: {
       evento_fila_saude: {
         Row: {
@@ -6295,6 +6396,13 @@ export type Database = {
       collect_challenge_reward: {
         Args: { p_desafio_id: string }
         Returns: Json
+      }
+      concluir_tarefa_armazenagem: {
+        Args: {
+          p_quantidade?: number
+          p_tarefa_id: string
+        }
+        Returns: string
       }
       concluir_tarefa_picking: {
         Args: {

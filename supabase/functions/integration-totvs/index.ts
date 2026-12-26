@@ -43,7 +43,6 @@ export async function executar(
   // F675: a trilha precisa saber QUAL acao falhou. `action` so existe dentro do try,
   // entao o nome e guardado antes e o catch grava o desfecho de erro.
   let acaoRegistrada = "desconhecida";
-
   try {
     // `any` porque o corpo chega validado por `IntegrationActionSchema` logo abaixo.
     const __raw = corpo as any;

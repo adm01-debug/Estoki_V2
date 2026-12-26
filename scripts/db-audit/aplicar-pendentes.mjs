@@ -11,6 +11,7 @@
  *
  *   SUPABASE_ACCESS_TOKEN=... node scripts/db-audit/aplicar-pendentes.mjs          # so le
  *   SUPABASE_ACCESS_TOKEN=... MODO=aplicar node scripts/db-audit/aplicar-pendentes.mjs
+ *   ... ARQUIVO=<migration>.sql limita leitura e aplicacao a essa migration (ela precisa de entrada)
  *
  * Exit: 0 = estado esperado (nada pendente, ou tudo aplicado); 1 = dependency faltando,
  * SQL que nao rodou, ou objeto continuando ausente depois de aplicar.
@@ -23,6 +24,7 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const PROJETO = "ookjbflsnoefnsixrspc";
 const API = `${(process.env.SUPABASE_API_URL || "https://api.supabase.com").replace(/\/$/, "")}/v1/projects/${PROJETO}`;
 const MODO = (process.env.MODO || "ler").trim();
+const ARQUIVO = (process.env.ARQUIVO || "").trim();
 const TOKEN = process.env.SUPABASE_ACCESS_TOKEN?.trim();
 
 // Colunas que o SQL das migrations pendentes usa. Sem todas, aplicar criaria funcao quebrada.
@@ -2485,6 +2487,22 @@ const PENDENCIAS = [
     ],
   },
   {
+    arquivo: "20261223190000_SEC_audit_log_tenant_e_insert.sql",
+    nome: "audit_log_tenant_e_insert",
+    // Prova pelo efeito, nao pelo nome da policy de INSERT: a PR #1398 remove essa policy e a
+    // migration nao pode voltar a parecer pendente depois dela.
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'audit_log' " +
+      "and policyname = 'audit_log_tenant_restritivo' and permissive = 'RESTRICTIVE') " +
+      "and not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'audit_log' " +
+      "and cmd in ('INSERT', 'ALL') and permissive = 'PERMISSIVE' and 'authenticated' = any(roles) " +
+      "and coalesce(with_check, '') !~* 'ip_address is null')",
+    dependencias: [
+      ["public.audit_log", "to_regclass('public.audit_log') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+    ],
+  },
+  {
     arquivo: "20261223122000_SEC_um_unico_trigger_de_cadastro.sql",
     nome: "um_unico_trigger_cadastro",
     aplicado:
@@ -2770,7 +2788,10 @@ async function main() {
   }
 
   // Falha ruidosa antes de tocar no banco: cobertura incompleta = DDL mergeada que nunca sobe.
-  const semEntrada = migrationsSemEntrada();
+  // Com ARQUIVO, so a migration pedida e lida e aplicada: as outras nao entram de carona.
+  const alvo = ARQUIVO ? PENDENCIAS.filter((p) => p.arquivo === ARQUIVO) : PENDENCIAS;
+  if (!alvo.length) throw new Error(`${ARQUIVO} nao tem entrada em PENDENCIAS (nada foi lido nem aplicado)`);
+  const semEntrada = ARQUIVO ? [] : migrationsSemEntrada();
   if (semEntrada.length) {
     throw new Error(
       `migration sem entrada em PENDENCIAS (nunca seria lida nem aplicada): ${semEntrada.join(", ")}`,
@@ -2781,7 +2802,7 @@ async function main() {
   imprimir(antes);
 
   const aplicar = MODO === "aplicar";
-  const faltando = PENDENCIAS.filter((p) => !antes.aplicado[p.nome]);
+  const faltando = alvo.filter((p) => !antes.aplicado[p.nome]);
   if (!faltando.length) {
     console.log("nada pendente: banco ja tem os objetos das migrations do repo");
     return;
@@ -2822,7 +2843,7 @@ async function main() {
 
   const depois = await lerEstado();
   imprimir(depois);
-  const restou = PENDENCIAS.filter((p) => !depois.aplicado[p.nome]);
+  const restou = alvo.filter((p) => !depois.aplicado[p.nome]);
   if (restou.length) throw new Error(`continua pendente depois de aplicar: ${restou.map((p) => p.arquivo).join(", ")}`);
   console.log("banco de producao sincronizado com supabase/migrations");
 }

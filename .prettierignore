@@ -36,5 +36,13 @@ src/integrations/supabase/types.ts
 # montada pelo gerador; reformatar na mao produziria diff em toda rodada.
 .qa-report/dep-audit.md
 
+# Gerado por scripts/ci/f153-controles-sem-nome.mjs (npm run qa:a11y-formularios).
+# Mesmo caso dos dois acima: a tabela sai montada pelo gerador.
+.qa-report/a11y-formularios.md
+
 # Gerado pelo Graphify (graphify update .): sai do gerador, não de edição manual.
 graphify-out
+
+# promo-tarefas vendorizado: formatação é do módulo-fonte (adm01-debug/Promo_Tarefas_Integra-o_Sistemas).
+# Rodar prettier aqui quebraria o lock (`check-promo-tarefas`) a cada sincronização.
+src/vendor/promo-tarefas

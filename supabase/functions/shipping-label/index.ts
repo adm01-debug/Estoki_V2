@@ -1,8 +1,9 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { GenericPayloadSchema, validateInput } from "../_shared/schemas.ts";
+import { ShippingLabelSchema, validateInput } from "../_shared/schemas.ts";
 import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
 
 Deno.serve(async (req) => {
@@ -16,9 +17,9 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
     const __raw = await req.json();
-    const __v = validateInput(GenericPayloadSchema, __raw);
+    const __v = validateInput<z.infer<typeof ShippingLabelSchema>>(ShippingLabelSchema, __raw);
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
-    const { order_id, carrier_id, service_type } = __raw;
+    const { order_id, carrier_id, service_type } = __v.data;
     if (!order_id || !carrier_id) {
       return new Response(JSON.stringify({ error: "order_id and carrier_id required" }), {
         status: 400,
@@ -26,9 +27,11 @@ Deno.serve(async (req) => {
       });
     }
 
+    // F565: customers e packings nao existem no schema - o embed derrubava a edge em toda
+    // chamada. O nome do destinatario vem de orders.cliente_nome; peso/cubagem vem do corpo.
     const { data: order } = await supabase
       .from("orders")
-      .select("*, customer:customers(*), packing:packings(*)")
+      .select("id,codigo,cliente_nome")
       .eq("id", order_id)
       .single();
     if (!order) {
@@ -37,6 +40,11 @@ Deno.serve(async (req) => {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
     }
+
+    // O pedido nao guarda embalagem: peso e cubagem chegam no corpo da chamada.
+    const medidas = __raw as { total_weight?: unknown; total_volume?: unknown };
+    const pesoInformado = Number(medidas.total_weight) > 0 ? Number(medidas.total_weight) : 1;
+    const volumeInformado = Number(medidas.total_volume) > 0 ? Number(medidas.total_volume) : 0.01;
 
     const trackingNumber = `${carrier_id.substring(0, 3).toUpperCase()}${Date.now()}BR`;
     const labelData = {
@@ -49,15 +57,15 @@ Deno.serve(async (req) => {
         zip: "01310-100",
       },
       recipient: {
-        name: order.customer?.name,
-        address: order.shipping_address,
-        city: order.shipping_city,
-        state: order.shipping_state,
-        zip: order.shipping_zip,
+        name: order.cliente_nome,
+        address: null,
+        city: null,
+        state: null,
+        zip: null,
       },
       package: {
-        weight: order.packing?.total_weight || 1,
-        volume: order.packing?.total_volume || 0.01,
+        weight: pesoInformado,
+        volume: volumeInformado,
       },
       service: service_type || "SEDEX",
       barcode: trackingNumber,
@@ -72,8 +80,8 @@ Deno.serve(async (req) => {
         service_type: service_type || "SEDEX",
         status: "label_generated",
         label_data: labelData,
-        total_weight: order.packing?.total_weight,
-        total_volume: order.packing?.total_volume,
+        total_weight: pesoInformado,
+        total_volume: volumeInformado,
       })
       .select()
       .single();

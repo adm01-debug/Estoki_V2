@@ -5,6 +5,7 @@ import { limparCacheQueries } from "@/lib/queryCache";
 import { logger } from "@/utils/logger";
 import { authService, type AppRole, type Profile } from "@/services/authService";
 import { entrarComBloqueio } from "@/services/loginComLockout";
+import { limparCacheDeQueries } from "@/lib/queryClient";
 
 interface AuthContextType {
   user: User | null;
@@ -82,6 +83,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfile(null);
         setRole(null);
         setRoleLoading(false);
+        // F272: troca de operador na mesma aba nao pode herdar o cache do anterior.
+        limparCacheDeQueries();
       }
 
       // Any auth event (including INITIAL_SESSION) means hydration is done.
@@ -128,6 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
     setProfile(null);
     setRole(null);
+    limparCacheDeQueries();
     return { error: null };
   };
 

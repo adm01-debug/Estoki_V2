@@ -11,7 +11,9 @@
     "scripts/rls-audit.test.mjs",
     "scripts/audit-queries.test.mjs",
     "scripts/smoke-webhooks.test.mjs",
-    "scripts/contract-inventory.test.mjs"
+    "scripts/contract-inventory.test.mjs",
+    "scripts/ci/f068-queries-sem-limite.test.mjs",
+    "scripts/ci/f153-controles-sem-nome.test.mjs"
   ],
   "motor": ["sh", "scripts/maintenance/run.sh"],
   "motorConfig": "scripts/maintenance/config.json",
@@ -79,6 +81,26 @@
       "manual": ["node", "scripts/ci/migrations-replay.mjs", "--continuar", "--check"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referencias literais: .github/workflows/qa.yml (job migrations), scripts/ci/pg-bootstrap.sql. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "queries-sem-limite",
+      "kind": "test",
+      "files": [
+        "scripts/ci/f068-queries-sem-limite.mjs",
+        "scripts/ci/f068-queries-sem-limite.test.mjs"
+      ],
+      "manual": ["node", "scripts/ci/f068-queries-sem-limite.mjs"],
+      "triggers": ["manual", "PR"]
+    },
+    {
+      "id": "a11y-formularios",
+      "kind": "test",
+      "files": [
+        "scripts/ci/f153-controles-sem-nome.mjs",
+        "scripts/ci/f153-controles-sem-nome.test.mjs"
+      ],
+      "manual": ["node", "scripts/ci/f153-controles-sem-nome.mjs"],
+      "triggers": ["manual", "PR"]
     },
     {
       "id": "motor-isolado",
@@ -530,6 +552,22 @@
       "manual": ["python3", "scripts/supabase_snapshot/test_snapshot.py"],
       "triggers": ["manual"],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-72c9a41e0b5d3f11",
+      "kind": "legacy",
+      "files": ["scripts/check-promo-tarefas.mjs"],
+      "manual": ["node", "scripts/check-promo-tarefas.mjs"],
+      "triggers": ["manual"],
+      "reason": "Trava da copia vendorizada do promo-tarefas; referencias literais: .promo-tarefas.lock e supabase/functions/_shared/promo-tarefas. Roda sob demanda depois de cada vendor-sync; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-72c9a41e0b5d3f12",
+      "kind": "legacy",
+      "files": ["scripts/check-migrations.mjs"],
+      "manual": ["node", "scripts/check-migrations.mjs"],
+      "triggers": ["manual"],
+      "reason": "Conferencia de imutabilidade das migrations contra o ledger do projeto; roda com --ledger supabase/migrations/ledger.json depois do replay. O dispatcher nao executa esta operacao."
     },
     {
       "id": "legacy-158bfb803799545f",

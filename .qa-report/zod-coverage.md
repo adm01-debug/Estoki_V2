@@ -1,13 +1,15 @@
 # Zod Coverage — Edge Functions
 
-- Total de functions: **171**
-- Com leitura de corpo (req.json/text ou corpoValidado/parseBody/parseMultipart): **142**
-- Com Zod: **132**
-- **Schema genérico (GenericPayloadSchema — não valida campo): 10**
+- Total de functions: **220**
+- Com leitura de corpo (req.json/text ou corpoValidado/parseBody/parseMultipart): **189**
+- Com Zod: **178**
+- **Schema genérico (GenericPayloadSchema — não valida campo): 11**
 - **Faltando Zod: 0**
 
 ## Functions com GenericPayloadSchema (contrato vazio)
 
+- `notification-push`
+- `notification-whatsapp`
 - `push-notification`
 - `queue-retry`
 - `receiving-confirm`
@@ -15,6 +17,5 @@
 - `send-push`
 - `send-sms`
 - `send-whatsapp`
-- `shipping-label`
 - `shipping-track-webhook`
 - `webhook-receiver`

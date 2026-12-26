@@ -3,36 +3,36 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (72)",
-   "src/features (14)",
+   "src/pages (79)",
+   "src/features (16)",
    "src/components (2)"
   ],
   "componentes": [
-   "src/components (463)",
-   "src/pages (72)",
-   "src/features (68)"
+   "src/components (378)",
+   "src/pages (91)",
+   "src/features (79)"
   ],
   "hooks": [
-   "src/hooks (266)",
-   "src/features (17)",
-   "src/components (7)"
+   "src/hooks (285)",
+   "src/features (20)",
+   "src/contexts (7)"
   ],
   "servicos_logica": [
-   "src/lib (110)",
-   "src/services (26)",
-   "src/utils (15)"
+   "src/lib (84)",
+   "src/services (22)",
+   "src/utils (12)"
   ],
   "testes": [
-   "co-localizado (__tests__) (67)",
-   "co-localizado (*.test) (43)",
-   "outro (17)"
+   "co-localizado (__tests__) (252)",
+   "co-localizado (*.test) (57)",
+   "outro (16)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
    "scripts/db-audit (12)",
-   "scripts/ci (7)",
-   "scripts/diag (6)"
+   "scripts/ci (9)",
+   "scripts/diag (7)"
   ],
   "docs": [
    "docs (11)",
@@ -40,15 +40,15 @@
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (87%)",
+  "componentes": "PascalCase (92%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (95%)",
-  "edge_functions": "kebab-case (97%)",
+  "edge_functions": "kebab-case (96%)",
   "tabelas": "snake_case (79%)"
  },
- "barrels_index": 27,
+ "barrels_index": 22,
  "extensao_componentes": [
-  ".tsx (620)"
+  ".tsx (560)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -69,11 +69,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
-   "fix(ci): prova de guarda aceita a recusa do backend-health + probe de env falha de verdade (#341)",
-   "fix(seguranca): fecha o CORS no dominio atual e falha fechado no webauthn (#340)",
-   "fix: revoga anon sem reabrir authenticated nas funcoes de public (#339)",
-   "fix: fecha EXECUTE de anon em toda funcao de public, inclusive as de trigger (#338)",
-   "fix: upsert de estoque usa a chave unica real (42P10) e aplicador cobre as migrations novas"
+   "docs(readme): corrige os numeros de Edge Functions e de Zod (#1428)",
+   "chore(backlog): fecha 7 achados ja resolvidos no main (#1424)",
+   "test(e2e): amplia o gate de acessibilidade para 13 rotas autenticadas (F311) (#1422)",
+   "feat(ondas): recupera o wave-split da PR #1319 e publica o wave-merge (#1426)",
+   "fix(prefetch): pre-aquece as 4 rotas de wmsRoutes que ficaram sem loader (F428) (#1425)"
   ]
  },
  "pr_template": null,

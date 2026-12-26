@@ -1,5 +1,12 @@
 import * as Sentry from "@sentry/react";
 import { logger } from "@/utils/logger";
+import {
+  assinaturaDoEvento,
+  criarTetoPorSessao,
+  limparEvento,
+  limparSpan,
+  limparTrilha,
+} from "@/lib/sentryPrivacidade";
 
 interface SentryUser {
   id: string;
@@ -36,25 +43,43 @@ export function initSentry(): void {
     return;
   }
 
+  const cabeNoTeto = criarTetoPorSessao();
+
+  // Decisão do dono (25/12/2026): Sentry online e nenhuma informação de pessoa sai
+  // do sistema. Sem gravação de tela; a última barreira é `lib/sentryPrivacidade`.
   Sentry.init({
     dsn,
     environment: import.meta.env.MODE,
     release: import.meta.env.VITE_APP_VERSION as string | undefined,
-    integrations: [
-      Sentry.browserTracingIntegration(),
-      Sentry.replayIntegration({ maskAllText: true, blockAllMedia: true }),
-    ],
+    integrations: [Sentry.browserTracingIntegration()],
     tracesSampleRate: 0.15,
-    replaysSessionSampleRate: 0.1,
-    replaysOnErrorSampleRate: 1.0,
+    replaysSessionSampleRate: 0,
+    replaysOnErrorSampleRate: 0,
+    // GUARD: a partir do SDK 11 a coleta vem LIGADA por padrão (IP, cookies, cabeçalhos,
+    // corpo e query string das requisições). Cada categoria é desligada às claras.
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: { allow: ["user-agent"] },
+      httpBodies: [],
+      urlQueryParams: false,
+      graphQL: { document: false, variables: false },
+      genAI: { inputs: false, outputs: false },
+      mcp: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      queues: false,
+      stackFrameVariables: false,
+    },
+    denyUrls: [/^chrome-extension:\/\//, /^moz-extension:\/\//, /^safari(-web)?-extension:\/\//],
+    beforeBreadcrumb: limparTrilha,
+    // Spans não passam pelo `beforeSend`.
+    beforeSendSpan: limparSpan,
     beforeSend(event) {
-      if (event.user) {
-        delete event.user.email;
-        delete event.user.ip_address;
-      }
       if (event.extra) event.extra = scrubPII(event.extra);
       if (event.contexts) event.contexts = scrubPII(event.contexts);
-      return event;
+      limparEvento(event);
+      // O plano gratuito aceita 5.000 erros por mês somando todos os sistemas.
+      return cabeNoTeto(assinaturaDoEvento(event)) ? event : null;
     },
   });
   initialized = true;

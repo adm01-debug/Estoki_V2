@@ -17,6 +17,7 @@ import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -36,6 +37,7 @@ import { StatCard } from "@/components/ui/stat-card";
 import { EmptyState, ErrorState } from "@/components/common/AsyncStates";
 import { DashboardSkeleton } from "@/components/ui/loading-skeleton";
 import { exportRowsToCSV } from "@/lib/export";
+import { useTranslation } from "react-i18next";
 import { CronHttpBadge, cronHttpFalhando, type CronHttp } from "@/components/admin/CronHttpBadge";
 
 interface IntegrationLog {
@@ -59,6 +61,22 @@ interface ReorderSuggestion {
   estimated_delivery: string | null;
   status: string;
   created_at: string;
+  // F268: o que o comprador decidiu fica gravado e sobrevive as rodadas do cron.
+  quantidade_ajustada: number | null;
+  decidido_em: string | null;
+  observacao: string | null;
+}
+
+interface DecisaoReposicao {
+  id: string;
+  suggestion_id: string;
+  product_id: string | null;
+  status_anterior: string | null;
+  status_novo: string;
+  quantidade_sugerida: number | null;
+  quantidade_ajustada: number | null;
+  usuario_id: string | null;
+  criado_em: string;
 }
 
 interface CronSaude {
@@ -118,6 +136,7 @@ const falhou = (log: IntegrationLog): boolean => {
 };
 
 export default function AutomacoesPage() {
+  const { t } = useTranslation();
   const [dias, setDias] = useState("7");
   const [integracao, setIntegracao] = useState("todas");
   const queryClient = useQueryClient();
@@ -160,12 +179,29 @@ export default function AutomacoesPage() {
       const { data, error } = await supabase
         .from("reorder_suggestions")
         .select(
-          "id, product_name, sku, current_stock, reorder_point, suggested_quantity, supplier_name, estimated_delivery, status, created_at"
+          "id, product_name, sku, current_stock, reorder_point, suggested_quantity, supplier_name, estimated_delivery, status, created_at, quantidade_ajustada, decidido_em, observacao"
         )
         .order("created_at", { ascending: false })
         .limit(200);
       if (error) throw error;
       return (data ?? []) as ReorderSuggestion[];
+    },
+  });
+
+  // F268: o historico e o que faltava para auditar reposicao (quem aprovou, quando e quanto
+  // pediu). A tabela e alimentada por trigger; aqui so leitura.
+  const historicoQuery = useQuery({
+    queryKey: ["automacoes-historico-reposicao"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("historico_reposicao")
+        .select(
+          "id, suggestion_id, product_id, status_anterior, status_novo, quantidade_sugerida, quantidade_ajustada, usuario_id, criado_em"
+        )
+        .order("criado_em", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return (data ?? []) as DecisaoReposicao[];
     },
   });
 
@@ -180,19 +216,31 @@ export default function AutomacoesPage() {
   });
 
   const alterarStatus = useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+    mutationFn: async ({
+      id,
+      status,
+      quantidadeAjustada,
+    }: {
+      id: string;
+      status: string;
+      quantidadeAjustada?: number | null;
+    }) => {
       // Etapa 285: `authenticated` tem GRANT UPDATE (status), mas a policy de UPDATE da tabela
       // pode barrar e o PostgREST devolve "sucesso" com 0 linhas — a tela dizia "atualizada" sem
       // ter mudado nada. `.select("id")` faz voltar a linha afetada e `exigirLinhaAfetada` barra.
       const { data, error } = await supabase
         .from("reorder_suggestions")
-        .update({ status })
+        .update({
+          status,
+          ...(quantidadeAjustada === undefined ? {} : { quantidade_ajustada: quantidadeAjustada }),
+        })
         .eq("id", id)
         .select("id");
       exigirLinhaAfetada({ data, error }, "alterar a sugestão de reposição");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["automacoes-reposicao"] });
+      queryClient.invalidateQueries({ queryKey: ["automacoes-historico-reposicao"] });
       toast.success("Sugestão de reposição atualizada");
     },
     onError: (erro: Error) => toast.error(erro.message),
@@ -200,6 +248,13 @@ export default function AutomacoesPage() {
 
   const logs = logsQuery.data ?? [];
   const sugestoes = reposicaoQuery.data ?? [];
+  const historico = historicoQuery.data ?? [];
+  const nomePorSugestao = new Map(
+    sugestoes.map((s) => [
+      s.id,
+      s.product_name ?? s.sku ?? t("automacoes.reposicao.produtoRemovido"),
+    ])
+  );
   const falhas = logs.filter(falhou);
   const pendentes = sugestoes.filter((s) => s.status === "pending");
   const ultimaExecucao = logs[0]?.created_at;
@@ -240,6 +295,7 @@ export default function AutomacoesPage() {
         "Estoque atual",
         "Ponto de reposição",
         "Quantidade sugerida",
+        t("automacoes.reposicao.colunaPedido"),
         "Fornecedor",
         "Entrega estimada",
         "Status",
@@ -250,6 +306,7 @@ export default function AutomacoesPage() {
         String(s.current_stock),
         String(s.reorder_point),
         String(s.suggested_quantity),
+        s.quantidade_ajustada != null ? String(s.quantidade_ajustada) : "",
         s.supplier_name ?? "",
         s.estimated_delivery ?? "",
         STATUS_REPOSICAO[s.status]?.label ?? s.status,
@@ -287,7 +344,7 @@ export default function AutomacoesPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Select value={dias} onValueChange={setDias}>
-            <SelectTrigger className="w-[150px]" aria-label="Período dos logs">
+            <SelectTrigger className="w-[150px]" aria-label={t("automacoes.pagina.periodoLogs")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -308,11 +365,23 @@ export default function AutomacoesPage() {
       {erro && <ErrorState message={erro.message} onRetry={recarregarTudo} />}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard title="Execuções registradas" value={logs.length} icon={Workflow} />
-        <StatCard title="Execuções com erro" value={falhas.length} icon={AlertTriangle} />
-        <StatCard title="Sugestões pendentes" value={pendentes.length} icon={PackageSearch} />
         <StatCard
-          title="Última execução"
+          title={t("automacoes.pagina.execucoesRegistradas")}
+          value={logs.length}
+          icon={Workflow}
+        />
+        <StatCard
+          title={t("automacoes.pagina.execucoesComErro")}
+          value={falhas.length}
+          icon={AlertTriangle}
+        />
+        <StatCard
+          title={t("automacoes.pagina.sugestoesPendentes")}
+          value={pendentes.length}
+          icon={PackageSearch}
+        />
+        <StatCard
+          title={t("automacoes.pagina.ultimaExecucao")}
           value={
             ultimaExecucao
               ? formatDistanceToNow(new Date(ultimaExecucao), { addSuffix: true, locale: ptBR })
@@ -325,7 +394,7 @@ export default function AutomacoesPage() {
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-4">
           <div>
-            <CardTitle className="text-base">Saúde da sincronização</CardTitle>
+            <CardTitle className="text-base">{t("automacoes.pagina.saudeSincronizacao")}</CardTitle>
             <CardDescription>
               Jobs agendados no banco e replicação do catálogo mestre
               {saude
@@ -385,17 +454,17 @@ export default function AutomacoesPage() {
 
               {crons.length === 0 ? (
                 <EmptyState
-                  title="Nenhum job agendado"
+                  title={t("automacoes.pagina.semJobTitulo")}
                   description="O banco não reporta jobs ativos do pg_cron."
                 />
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Job</TableHead>
-                      <TableHead>Agenda</TableHead>
-                      <TableHead>Última execução</TableHead>
-                      <TableHead>Status</TableHead>
+                      <TableHead>{t("automacoes.pagina.colunaJob")}</TableHead>
+                      <TableHead>{t("automacoes.pagina.colunaAgenda")}</TableHead>
+                      <TableHead>{t("automacoes.pagina.colunaUltimaExecucao")}</TableHead>
+                      <TableHead>{t("automacoes.pagina.colunaStatus")}</TableHead>
                       <TableHead className="text-right">Falhas 48h</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -434,7 +503,9 @@ export default function AutomacoesPage() {
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-4">
           <div>
-            <CardTitle className="text-base">Execuções das integrações</CardTitle>
+            <CardTitle className="text-base">
+              {t("automacoes.pagina.execucoesIntegracoes")}
+            </CardTitle>
             <CardDescription>
               Cada chamada às edges de ERP e marketplace deixa um registro aqui. Hoje a tabela
               <code className="mx-1 rounded bg-muted px-1">integration_logs</code>
@@ -443,11 +514,14 @@ export default function AutomacoesPage() {
           </div>
           <div className="flex items-center gap-2">
             <Select value={integracao} onValueChange={setIntegracao}>
-              <SelectTrigger className="w-[190px]" aria-label="Filtrar por integração">
-                <SelectValue placeholder="Todas" />
+              <SelectTrigger
+                className="w-[190px]"
+                aria-label={t("automacoes.pagina.filtrarPorIntegracao")}
+              >
+                <SelectValue placeholder={t("automacoes.pagina.todas")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="todas">Todas as integrações</SelectItem>
+                <SelectItem value="todas">{t("automacoes.pagina.todasIntegracoes")}</SelectItem>
                 {(integracoesQuery.data ?? []).map((slug) => (
                   <SelectItem key={slug} value={slug}>
                     {rotuloIntegracao(slug)}
@@ -463,10 +537,12 @@ export default function AutomacoesPage() {
         </CardHeader>
         <CardContent>
           {logsQuery.isLoading ? (
-            <p className="text-sm text-muted-foreground">Carregando execuções…</p>
+            <p className="text-sm text-muted-foreground">
+              {t("automacoes.pagina.carregandoExecucoes")}
+            </p>
           ) : logs.length === 0 ? (
             <EmptyState
-              title="Nenhuma execução no período"
+              title={t("automacoes.pagina.semExecucaoTitulo")}
               description="As integrações não registraram chamadas neste intervalo. Amplie o período ou dispare uma sincronização."
               icon={<Workflow className="h-8 w-8" />}
             />
@@ -475,11 +551,11 @@ export default function AutomacoesPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Integração</TableHead>
-                    <TableHead>Ação</TableHead>
-                    <TableHead>Resultado</TableHead>
-                    <TableHead>Detalhe</TableHead>
-                    <TableHead>Quando</TableHead>
+                    <TableHead>{t("automacoes.pagina.colunaIntegracao")}</TableHead>
+                    <TableHead>{t("automacoes.pagina.colunaAcao")}</TableHead>
+                    <TableHead>{t("automacoes.pagina.colunaResultado")}</TableHead>
+                    <TableHead>{t("automacoes.pagina.colunaDetalhe")}</TableHead>
+                    <TableHead>{t("automacoes.pagina.colunaQuando")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -531,7 +607,7 @@ export default function AutomacoesPage() {
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-4">
           <div>
-            <CardTitle className="text-base">Reposição sugerida</CardTitle>
+            <CardTitle className="text-base">{t("automacoes.pagina.reposicaoSugerida")}</CardTitle>
             <CardDescription>
               Gerada pelo job diário de ponto de pedido. Aprovar aqui não compra nada — registra a
               decisão para o comprador.
@@ -544,10 +620,12 @@ export default function AutomacoesPage() {
         </CardHeader>
         <CardContent>
           {reposicaoQuery.isLoading ? (
-            <p className="text-sm text-muted-foreground">Carregando sugestões…</p>
+            <p className="text-sm text-muted-foreground">
+              {t("automacoes.pagina.carregandoSugestoes")}
+            </p>
           ) : sugestoes.length === 0 ? (
             <EmptyState
-              title="Nenhuma sugestão de reposição"
+              title={t("automacoes.pagina.semSugestaoTitulo")}
               description="O job ainda não encontrou produto abaixo do ponto de pedido."
               icon={<PackageSearch className="h-8 w-8" />}
             />
@@ -557,12 +635,13 @@ export default function AutomacoesPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>SKU</TableHead>
-                    <TableHead>Produto</TableHead>
-                    <TableHead>Estoque</TableHead>
-                    <TableHead>Ponto</TableHead>
-                    <TableHead>Sugerido</TableHead>
-                    <TableHead>Fornecedor</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>{t("automacoes.pagina.colunaProduto")}</TableHead>
+                    <TableHead>{t("automacoes.pagina.colunaEstoque")}</TableHead>
+                    <TableHead>{t("automacoes.pagina.colunaPonto")}</TableHead>
+                    <TableHead>{t("automacoes.pagina.colunaSugerido")}</TableHead>
+                    <TableHead>{t("automacoes.reposicao.colunaPedido")}</TableHead>
+                    <TableHead>{t("automacoes.pagina.colunaFornecedor")}</TableHead>
+                    <TableHead>{t("automacoes.pagina.colunaStatus")}</TableHead>
                     <TableHead className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                       Ações
                     </TableHead>
@@ -585,9 +664,43 @@ export default function AutomacoesPage() {
                         <TableCell className="font-semibold">
                           {sugestao.suggested_quantity}
                         </TableCell>
+                        <TableCell>
+                          {sugestao.quantidade_ajustada != null ? (
+                            <Input
+                              type="number"
+                              min={1}
+                              aria-label={t("automacoes.reposicao.ariaQuantidadePedida", {
+                                nome:
+                                  sugestao.product_name ??
+                                  sugestao.sku ??
+                                  t("automacoes.reposicao.produtoGenerico"),
+                              })}
+                              className="h-8 w-24"
+                              defaultValue={sugestao.quantidade_ajustada}
+                              disabled={alterarStatus.isPending || sugestao.status !== "pending"}
+                              onBlur={(evento) => {
+                                const valor = Number(evento.target.value);
+                                if (!Number.isInteger(valor) || valor < 1) return;
+                                if (valor === sugestao.quantidade_ajustada) return;
+                                alterarStatus.mutate({
+                                  id: sugestao.id,
+                                  status: sugestao.status,
+                                  quantidadeAjustada: valor,
+                                });
+                              }}
+                            />
+                          ) : (
+                            <span className="text-xs text-muted-foreground">—</span>
+                          )}
+                        </TableCell>
                         <TableCell>{sugestao.supplier_name ?? "—"}</TableCell>
                         <TableCell>
                           <Badge variant={meta.variant}>{meta.label}</Badge>
+                          {sugestao.decidido_em ? (
+                            <span className="mt-1 block text-xs text-muted-foreground">
+                              {format(new Date(sugestao.decidido_em), "dd/MM/yyyy HH:mm")}
+                            </span>
+                          ) : null}
                         </TableCell>
                         <TableCell className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                           {sugestao.status === "pending" ? (
@@ -597,7 +710,13 @@ export default function AutomacoesPage() {
                                 variant="outline"
                                 disabled={alterarStatus.isPending}
                                 onClick={() =>
-                                  alterarStatus.mutate({ id: sugestao.id, status: "approved" })
+                                  alterarStatus.mutate({
+                                    id: sugestao.id,
+                                    status: "approved",
+                                    // F268: aprovar sem quantidade gravada = pedir o sugerido.
+                                    quantidadeAjustada:
+                                      sugestao.quantidade_ajustada ?? sugestao.suggested_quantity,
+                                  })
                                 }
                               >
                                 Aprovar
@@ -620,6 +739,72 @@ export default function AutomacoesPage() {
                       </TableRow>
                     );
                   })}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">{t("automacoes.reposicao.historicoTitulo")}</CardTitle>
+          <CardDescription>
+            Cada aprovação, ignoração ou reabertura, com quem decidiu e quando. É o que o job diário
+            não apaga mais (F268).
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {historicoQuery.isLoading ? (
+            <p className="text-sm text-muted-foreground">
+              {t("automacoes.pagina.carregandoHistorico")}
+            </p>
+          ) : historicoQuery.isError ? (
+            <ErrorState
+              message={`Não foi possível carregar o histórico: ${(historicoQuery.error as Error).message}`}
+              onRetry={() => historicoQuery.refetch()}
+            />
+          ) : historico.length === 0 ? (
+            <EmptyState
+              title={t("automacoes.reposicao.historicoVazioTitulo")}
+              description={t("automacoes.reposicao.historicoVazioTexto")}
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("automacoes.pagina.colunaQuando")}</TableHead>
+                    <TableHead>{t("automacoes.pagina.colunaProduto")}</TableHead>
+                    <TableHead>{t("automacoes.pagina.dePara")}</TableHead>
+                    <TableHead>{t("automacoes.pagina.colunaSugerido")}</TableHead>
+                    <TableHead>{t("automacoes.reposicao.colunaPedido")}</TableHead>
+                    <TableHead>{t("automacoes.pagina.colunaQuem")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {historico.map((decisao) => (
+                    <TableRow key={decisao.id}>
+                      <TableCell className="text-xs whitespace-nowrap">
+                        {format(new Date(decisao.criado_em), "dd/MM/yyyy HH:mm")}
+                      </TableCell>
+                      <TableCell className="font-medium">
+                        {nomePorSugestao.get(decisao.suggestion_id) ?? "—"}
+                      </TableCell>
+                      <TableCell className="text-xs">
+                        {STATUS_REPOSICAO[decisao.status_anterior ?? ""]?.label ??
+                          t("automacoes.reposicao.statusNova")}{" "}
+                        → {STATUS_REPOSICAO[decisao.status_novo]?.label ?? decisao.status_novo}
+                      </TableCell>
+                      <TableCell>{decisao.quantidade_sugerida ?? "—"}</TableCell>
+                      <TableCell>{decisao.quantidade_ajustada ?? "—"}</TableCell>
+                      <TableCell className="font-mono text-xs">
+                        {decisao.usuario_id
+                          ? decisao.usuario_id.slice(0, 8)
+                          : t("automacoes.reposicao.quemAutomatico")}
+                      </TableCell>
+                    </TableRow>
+                  ))}
                 </TableBody>
               </Table>
             </div>

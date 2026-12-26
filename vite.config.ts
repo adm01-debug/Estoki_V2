@@ -71,7 +71,8 @@ async function loadSentryPlugin(): Promise<PluginOption | null> {
       authToken: SENTRY_AUTH_TOKEN,
       org: SENTRY_ORG,
       project: SENTRY_PROJECT,
-      sourcemaps: { assets: "./dist/**" },
+      // `delete`: os mapas servem só para o envio e não vão para o site publicado.
+      sourcemaps: { assets: "./dist/**", delete: true },
       telemetry: false,
     });
   } catch {
@@ -138,6 +139,8 @@ export default defineConfig(async ({ mode, command }) => {
           // Desligado aqui para não gerar /manifest.webmanifest divergente.
           manifest: false,
           workbox: {
+            // O SW é gerado depois do envio ao Sentry: o mapa dele ficaria publicado.
+            sourcemap: false,
             maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
             globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
             // F243: o precache e eager. Os chunks de biblioteca e de tela inteira sao
@@ -234,7 +237,8 @@ export default defineConfig(async ({ mode, command }) => {
       },
       cssCodeSplit: true,
       // 'hidden' gera sourcemaps para upload ao Sentry mas não referencia no bundle.
-      sourcemap: (mode === "production" ? "hidden" : false) as "hidden" | false,
+      // Sem o plugin não há envio, e mapa gerado só publicaria o código-fonte.
+      sourcemap: (sentryPlugin ? "hidden" : false) as "hidden" | false,
       minify: "terser",
       terserOptions: {
         compress: {
