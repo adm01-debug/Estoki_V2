@@ -107,7 +107,8 @@ Deno.serve(
         .from("estoque_posicao")
         .select("id, quantidade, version")
         .eq("produto_id", itemRecebimento.product_id)
-        .eq("posicao_id", item.location_id);
+        .eq("posicao_id", item.location_id)
+        .limit(1);
       const { data: existente } = await (lote_id
         ? busca.eq("lote_id", lote_id)
         : busca.is("lote_id", null)

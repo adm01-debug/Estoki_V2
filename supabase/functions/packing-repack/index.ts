@@ -49,7 +49,8 @@ Deno.serve(async (req) => {
     const { data: itens, error: erroItens } = await supabase
       .from("romaneio_itens")
       .select("peso_kg")
-      .eq("romaneio_id", romaneio.id);
+      .eq("romaneio_id", romaneio.id)
+      .limit(20_000);
     if (erroItens) throw erroItens;
 
     const antes = {
