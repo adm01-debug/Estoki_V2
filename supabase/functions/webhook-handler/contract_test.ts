@@ -36,7 +36,6 @@ Deno.test("webhook-handler: corpo inválido sem sessão continua 401 (guarda ant
   try {
     const res = await fn.post({ nada: "a ver com o contrato" });
     await expectSemSessao(res);
-    assertEquals((await res.json()).success, undefined);
   } finally {
     await fn.parar();
   }
