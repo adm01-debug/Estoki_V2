@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 66,
+ "total": 74,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -38,6 +38,15 @@
    "workflows": [
     "contexto.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/audit-queries.mjs",
+   "descricao": "* Audit de queries — `.limit()` obrigatorio em listagem (E-113 do PLANO_190).",
+   "linhas": 205,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
    "orfao": false
   },
   {
@@ -91,6 +100,24 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/check-migrations.mjs",
+   "descricao": "* check-migrations — o repositorio continua sendo a verdade do banco.",
+   "linhas": 211,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-promo-tarefas.mjs",
+   "descricao": "* check-promo-tarefas — reprova edição local da cópia vendor do promo-tarefas.",
+   "linhas": 202,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/ci/actions-kpi.mjs",
    "descricao": "E79: KPI de uso do GitHub Actions, para o branch-hygiene-audit semanal. Medido antes de escrever (03/10/2026): a API devolve `run_started_at` e",
    "linhas": 271,
@@ -135,6 +162,28 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/ci/f068-queries-sem-limite.mjs",
+   "descricao": "* F068: nenhuma query de lista pode crescer sem limite.",
+   "linhas": 103,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "automation-local.yml"
+   ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/f153-controles-sem-nome.mjs",
+   "descricao": "* F153 ? controles de formulario sem nome acessivel.",
+   "linhas": 168,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "automation-local.yml"
+   ],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/ci/install-postgresql-client.sh",
    "descricao": "GitHub-hosted runners incluem repositorios de terceiros (Chrome, Microsoft, etc.). Um espelho inconsistente nesses repositorios nao pode impedir jobs que",
    "linhas": 37,
@@ -175,7 +224,7 @@
   {
    "arquivo": "scripts/ci/pg-bootstrap.sql",
    "descricao": null,
-   "linhas": 333,
+   "linhas": 338,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
@@ -211,6 +260,15 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/contract-inventory.mjs",
+   "descricao": "* Inventario executavel: funcao de Edge x estado do contrato (etapa E-091 do PLANO_190).",
+   "linhas": 211,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/create_cadastros_rls.sql",
    "descricao": null,
    "linhas": 58,
@@ -231,8 +289,9 @@
   {
    "arquivo": "scripts/db-audit/aplicar-pendentes.mjs",
    "descricao": "* Aplica em producao as migrations de `supabase/migrations/` que ainda nao existem no banco.",
-   "linhas": 1985,
+   "linhas": 2938,
    "env": [
+    "ARQUIVO",
     "MODO",
     "SUPABASE_ACCESS_TOKEN",
     "SUPABASE_API_URL"
@@ -478,7 +537,7 @@
   {
    "arquivo": "scripts/edge-functions/medir-decisoes.mjs",
    "descricao": "Remede as decisoes das edge functions publicadas em producao. Uso: node scripts/edge-functions/medir-decisoes.mjs [--escrever]",
-   "linhas": 223,
+   "linhas": 230,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
@@ -540,9 +599,12 @@
   {
    "arquivo": "scripts/gen-openapi.mjs",
    "descricao": "* E-022 do PLANO_190: o contrato documentado precisa refletir o envelope real.",
-   "linhas": 134,
+   "linhas": 204,
    "env": [],
-   "npm_scripts": [],
+   "npm_scripts": [
+    "openapi:check",
+    "openapi:apply"
+   ],
    "workflows": [],
    "orfao": false
   },
@@ -573,7 +635,7 @@
   {
    "arquivo": "scripts/i18n-hardcoded-check.mjs",
    "descricao": "* i18n Hardcoded Check — detecta strings PT-BR hard-coded em JSX (fora de t()).",
-   "linhas": 102,
+   "linhas": 106,
    "env": [],
    "npm_scripts": [
     "i18n:hardcoded"
@@ -718,7 +780,7 @@
   {
    "arquivo": "scripts/migrations-todo-check.mjs",
    "descricao": "* P2 #24 — Guarda anti-regressão contra TODOs residuais em migrations.",
-   "linhas": 48,
+   "linhas": 52,
    "env": [],
    "npm_scripts": [],
    "workflows": [
@@ -774,7 +836,7 @@
   {
    "arquivo": "scripts/rls-audit.mjs",
    "descricao": "* RLS Audit — varre supabase/migrations/*.sql e falha quando:",
-   "linhas": 338,
+   "linhas": 484,
    "env": [],
    "npm_scripts": [
     "qa:rls"
@@ -782,6 +844,19 @@
    "workflows": [
     "qa.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/smoke-webhooks.mjs",
+   "descricao": "* Smoke pos-deploy dos webhooks (E-046 do PLANO_190).",
+   "linhas": 169,
+   "env": [
+    "SUPABASE_ANON_KEY"
+   ],
+   "npm_scripts": [
+    "smoke:webhooks"
+   ],
+   "workflows": [],
    "orfao": false
   },
   {
@@ -794,6 +869,17 @@
    ],
    "workflows": [
     "contexto.yml"
+   ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/vigia-vercel/dominios.py",
+   "descricao": "Dominio de producao de cada projeto da conta Vercel, a partir da resposta de /v9/projects.",
+   "linhas": 61,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "vigia-vercel-pausa.yml"
    ],
    "orfao": false
   }
