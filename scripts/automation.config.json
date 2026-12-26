@@ -148,7 +148,7 @@
     {
       "id": "legacy-fef9410e7da8946c",
       "kind": "legacy",
-      "files": ["scripts/audit-zod.mjs"],
+      "files": ["scripts/audit-zod.mjs", "scripts/audit-zod.test.mjs"],
       "manual": ["node", "scripts/audit-zod.mjs"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/qa.yml. O dispatcher não executa esta operação."
