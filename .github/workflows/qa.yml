@@ -266,6 +266,7 @@ jobs:
           [ "${{ steps.build.outcome }}"     = "success" ] || fail "build"
           [ "${{ steps.size.outcome }}"      = "success" ] || fail "size-limit (orcamento de bundle)"
           [ "${{ steps.rls.outcome }}"       = "success" ] || fail "rls-audit"
+          [ "${{ steps.zod.outcome }}"       = "success" ] || fail "audit-zod (contrato das edge functions)"
           [ "${{ steps['edge-stub'].outcome }}" = "success" ] || fail "casca de edge function"
           [ "${{ steps.i18n_hard.outcome }}" = "success" ] || fail "i18n hardcoded"
           [ "${{ steps.deno.outcome }}"       = "success" ] || fail "deno test (edge functions)"

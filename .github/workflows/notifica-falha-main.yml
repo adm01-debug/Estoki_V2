@@ -1,10 +1,14 @@
 # docs:
 #   gatilho: workflow_run (completed) dos workflows criticos na main
 #   prova: nenhum cron morre calado - toda falha na main vira issue
+#   lista: nomes EXATOS do `name:` de cada workflow (nome errado nunca dispara e nao da erro nenhum);
+#          src/lib/__tests__/notifica-falha-main.test.ts barra nome que nao existe
 #   falha: so se a propria API do GitHub recusar abrir a issue
 #   avisa: issue [falha-main] no repo
 # nao-e-bug:
 #   - uma-issue-por-workflow: a issue e reaproveitada por workflow; fecha quando o workflow volta ao verde
+#   - cancelado-ou-pulado: nao abre nem fecha a issue (nao prova que voltou ao verde)
+#   - vigia-vercel-pausa: fora da lista de proposito (Vercel pausada por custo; viraria spam)
 name: Notifica falha na main
 
 on:
@@ -12,10 +16,17 @@ on:
     types: [completed]
     branches: [main]
     workflows:
+      - "Automação local"
+      - "Barramento Supply -> Estoki"
+      - "Branch Hygiene Audit"
+      - "CD - Deploy Vercel"
       - "CI Pipeline"
-      - "CD — Staging & Production"
       - "Contexto para agentes de IA"
+      - "Deploy edge functions em producao"
+      - "E2E real (produção)"
       - "Inventario do estado real (semanal)"
+      - "Manifesto do banco (catalogo, manifesto e grants)"
+      - "Migrations pendentes em producao"
 
 permissions: {}
 
@@ -30,7 +41,9 @@ jobs:
         with:
           script: |
             const run = context.payload.workflow_run;
-            const falhou = run.conclusion === 'failure';
+            const falhou = ['failure', 'timed_out', 'startup_failure'].includes(run.conclusion);
+            // Cancelado (ex.: concurrency) ou pulado nao prova que voltou ao verde.
+            if (!falhou && run.conclusion !== 'success') return;
             const titulo = `[falha-main] ${run.name}`;
             const { data: abertas } = await github.rest.issues.listForRepo({
               owner: context.repo.owner, repo: context.repo.repo,
