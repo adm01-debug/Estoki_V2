@@ -12,6 +12,14 @@ on:
 permissions:
   contents: read
 
+# Um run por branch. Sem isto, cada push empilhava mais 3 runs na fila do mesmo
+# commit-logico: em conta pessoal (4 workers no plano free) a fila travava por horas
+# e o E2E de um commit antigo segurava a vaga de todas as PRs. `cancel-in-progress`
+# derruba o run anterior porque ele ja nao interessa: vale o topo da branch.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     name: Validate Codebase
