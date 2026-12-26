@@ -1438,6 +1438,38 @@ export const ShippingTrackWebhookSchema = z.object({
 });
 
 /**
+ * `shipping-track-webhook` v2: `status` fechado no mesmo vocabulario que `carrier-webhooks` usa.
+ *
+ * Por que a versao existe: as duas rotas gravam na MESMA coluna `shipments.current_status`
+ * (`shipping-track-webhook/index.ts:165` e `carrier-webhooks/index.ts:122`), mas a v1 aceita
+ * `z.string().max(120)` -- qualquer texto. O proprio `STATUS_RASTREIO_CARRIER` diz, no comentario
+ * dele, que transportadora com vocabulario novo entra acrescentando valor na lista, "nao afrouxar
+ * o campo". A v1 afrouxava. O efeito na tela: `IntegracaoTransportadoras.tsx:132` cai em
+ * "desconhecido" para todo status que nao sabe ler.
+ *
+ * `"desconhecido"` entra no enum DESTA versao, e nao em `STATUS_RASTREIO_CARRIER`, para nao alargar
+ * o que `carrier-webhooks` aceita. E a palavra que a propria tela ja usa, entao o `upcast` da v1
+ * mapeia texto nao reconhecido para ela em vez de inventar um status de entrega.
+ */
+export const STATUS_RASTREIO_SHIPPING_V2 = [
+  ...STATUS_RASTREIO_CARRIER,
+  "desconhecido",
+] as const;
+
+export const ShippingTrackWebhookV2Schema = z.object({
+  tracking_number: z.string().min(1).max(120),
+  status: z.enum(STATUS_RASTREIO_SHIPPING_V2),
+  /** Texto cru que a transportadora mandou, preservado para auditoria do que foi normalizado. */
+  status_original: z.string().max(120).optional(),
+  carrier: z.string().max(60).optional(),
+  occurred_at: z.string().datetime({ offset: true }).optional(),
+  event_id: z.string().max(120).optional(),
+  description: z.string().max(500).optional(),
+  location: z.string().max(200).optional(),
+  events: z.array(z.record(z.unknown())).max(200).optional(),
+});
+
+/**
  * `webhook-receiver` v1: envelope minimo de um webhook generico de provedor externo.
  *
  * `source` e OPCIONAL aqui e cai no literal "webhook-receiver" quando falta. Isso joga os eventos
