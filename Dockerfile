@@ -15,8 +15,6 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Vêm por --build-arg. `.dockerignore` exclui o .env, então sem eles o guard do
-# vite.config.ts derruba o build — que era o motivo de `docker build .` falhar.
 ARG VITE_SUPABASE_URL
 ARG VITE_SUPABASE_ANON_KEY
 ARG VITE_APP_ENV=production
@@ -25,11 +23,6 @@ ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL
 ENV VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
 ENV VITE_APP_ENV=$VITE_APP_ENV
 
-RUN test -n "$VITE_SUPABASE_URL" && test -n "$VITE_SUPABASE_ANON_KEY" || { \
-      echo "ERRO: passe --build-arg VITE_SUPABASE_URL=... --build-arg VITE_SUPABASE_ANON_KEY=..." >&2; \
-      echo "      (o .dockerignore exclui o .env, então o build não tem de onde ler)" >&2; \
-      exit 1; \
-    }
 RUN npm run build
 
 # Stage 3: Production
