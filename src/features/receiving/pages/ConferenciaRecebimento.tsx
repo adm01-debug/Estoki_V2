@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { logger } from "@/utils/logger";
 import { mensagemDeErro } from "@/lib/erroPermissao";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -38,6 +39,10 @@ import { AssinaturaConferenciaDialog } from "@/components/conferencia/Assinatura
 import { useDraft } from "@/hooks/useDraft";
 import { flowFinish, flowStart, flowStep } from "@/lib/flowTelemetry";
 import { Recebimento, TipoEmbalagem, VolumeData } from "@/components/conferencia/types";
+
+// Codigos de erro de "funcao nao existe" no PostgREST/Postgres: enquanto a migration que cria a
+// RPC de conferencia nao chegou no ambiente, a tela usa o caminho antigo (ver handleSalvar).
+const RPC_CONFERENCIA_AUSENTE = new Set(["PGRST202", "42883"]);
 import { Mic, MicOff, Printer } from "lucide-react";
 import {
   Dialog,
