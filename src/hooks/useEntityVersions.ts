@@ -42,7 +42,7 @@ export function useEntityVersions({
   } = useQuery({
     queryKey,
     queryFn: async () => {
-      const { data, error } = await (supabase.from("entity_versions" as any) as any)
+      const { data, error } = await supabase.from("entity_versions")
         .select(`*`)
         .eq("entity_type", entityType)
         .eq("entity_id", entityId)
@@ -57,7 +57,8 @@ export function useEntityVersions({
 
   const restoreMutation = useMutation({
     mutationFn: async (versionNumber: number) => {
-      const { data, error } = await (supabase.rpc as any)("restore_entity_version", {
+      const { data, error } = await supabase.rpc(
+        "restore_entity_version", {
         p_entity_type: entityType,
         p_entity_id: entityId,
         p_version_number: versionNumber,
