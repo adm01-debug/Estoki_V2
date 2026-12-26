@@ -462,11 +462,19 @@ export default function ConferenciaRecebimento() {
       // Compatibilidade de deploy: enquanto a RPC nao existe no ambiente (migration aplicada
       // depois da tela), cai no caminho antigo e a conferencia continua salvando.
       if (recebimento?.produto_id) {
-        const { error: estoqueError } = await supabase.rpc("concluir_conferencia_lote", {
-          p_lote_id: id,
-          p_quantidade: quantidadeConferida,
-          p_posicao_id: posicaoDestinoId,
-        } as never);
+        // `try` porque a chamada pode nao existir no cliente (versao antiga da tela/ambiente) e
+        // isso lanca em vez de devolver `error`. Em qualquer um dos dois casos mantem o recebimento.
+        let estoqueError: { code?: string; message?: string } | null = null;
+        try {
+          const rpc = await supabase.rpc("concluir_conferencia_lote", {
+            p_lote_id: id,
+            p_quantidade: quantidadeConferida,
+            p_posicao_id: posicaoDestinoId,
+          } as never);
+          estoqueError = rpc.error;
+        } catch (falhaRpc) {
+          estoqueError = { message: mensagemDeErro(falhaRpc, "salvar o estoque da conferencia") };
+        }
 
         if (estoqueError && !RPC_CONFERENCIA_AUSENTE.has(estoqueError.code ?? "")) {
           throw estoqueError;
