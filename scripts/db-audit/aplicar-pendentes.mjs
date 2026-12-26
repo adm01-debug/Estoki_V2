@@ -509,6 +509,18 @@ const AUDIT_LOG_REESCRITO_POR_223190000 =
   "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'audit_log' " +
   "and policyname = 'audit_log_tenant_restritivo')";
 
+// 20261229160000 (F693): nenhuma policy permissiva de escrita no audit_log para o navegador. Tambem
+// supera as duas policies de INSERT antigas: com F693 no banco e 20261223190000 ainda nao, elas
+// voltariam a PENDENTE e reabririam a escrita.
+const AUDIT_LOG_SEM_ESCRITA_DE_USUARIO =
+  "to_regclass('public.audit_log') is not null and not exists (select 1 from pg_policies " +
+  "where schemaname = 'public' and tablename = 'audit_log' and permissive = 'PERMISSIVE' " +
+  "and cmd in ('INSERT','UPDATE','DELETE','ALL') " +
+  "and ('authenticated' = any(roles) or 'public' = any(roles)))";
+
+const AUDIT_LOG_INSERT_ANTIGO_SUPERADO =
+  `(${AUDIT_LOG_REESCRITO_POR_223190000}) or (${AUDIT_LOG_SEM_ESCRITA_DE_USUARIO})`;
+
 // F564: a policy de leitura ja existia; o que e novo e o recorte por tenant e a FK validada.
 const NOTIFICACOES_DONO_E_POR_TENANT =
   "exists (select 1 from pg_constraint where conname = 'notificacoes_user_id_fkey' and convalidated) " +
@@ -1983,7 +1995,7 @@ const PENDENCIAS = [
       "exists (select 1 from pg_policies where schemaname = 'public' " +
       "and tablename = 'audit_log' " +
       "and policyname = 'Authenticated users can create own audit logs') " +
-      `or ${AUDIT_LOG_REESCRITO_POR_223190000}`,
+      `or ${AUDIT_LOG_INSERT_ANTIGO_SUPERADO}`,
     dependencias: [
       ["public.audit_log", "to_regclass('public.audit_log') is not null"],
     ],
@@ -2181,7 +2193,7 @@ const PENDENCIAS = [
     aplicado:
       "exists (select 1 from pg_policies where schemaname = 'public' " +
       "and policyname = 'Usuario autenticado insere a propria auditoria') " +
-      `or ${AUDIT_LOG_REESCRITO_POR_223190000}`,
+      `or ${AUDIT_LOG_INSERT_ANTIGO_SUPERADO}`,
     dependencias: [],
   },
   {
@@ -2782,15 +2794,18 @@ const PENDENCIAS = [
     ],
   },
   {
-    // Nao cobra o corpo de publicar_recebimento_conferido: 20261230100000 o reescreve.
+    // Nao cobra o corpo de publicar_recebimento_conferido: 20261230100000 o reescreve. Reaplicar esta
+    // depois da 0.20.7 devolve a chamada antiga, entao com a 0.20.7 no banco a assinatura do destino
+    // (dado editavel em evento_destinos) deixa de contar.
     arquivo: "20261226100000_INTEG_recebimento_conferido_publica.sql",
     nome: "recebimento_conferido_publica",
     aplicado:
       "to_regprocedure('public.publicar_recebimento_conferido(uuid)') is not null and " +
       "exists (select 1 from pg_trigger where tgname = 'a3_publica_recebimento_conferido' " +
       "and tgrelid = to_regclass('public.lotes')) and " +
+      `((${KIT_EVENTOS_0207_NO_BANCO}) or ` +
       "not exists (select 1 from public.evento_destinos where nome = 'finance' " +
-      "and not ('recebimento.conferido' = any (tipos)))",
+      "and not ('recebimento.conferido' = any (tipos))))",
     dependencias: [
       ["public.lotes", "to_regclass('public.lotes') is not null"],
       ["public.evento_destinos", "to_regclass('public.evento_destinos') is not null"],
@@ -2948,11 +2963,7 @@ const PENDENCIAS = [
     // Prova pelo efeito: nenhuma policy permissiva de escrita no audit_log para o navegador.
     arquivo: "20261229160000_F693_audit_log_insert_restrito.sql",
     nome: "audit_log_insert_restrito",
-    aplicado:
-      "to_regclass('public.audit_log') is not null and not exists (select 1 from pg_policies " +
-      "where schemaname = 'public' and tablename = 'audit_log' and permissive = 'PERMISSIVE' " +
-      "and cmd in ('INSERT','UPDATE','DELETE','ALL') " +
-      "and ('authenticated' = any(roles) or 'public' = any(roles)))",
+    aplicado: AUDIT_LOG_SEM_ESCRITA_DE_USUARIO,
     dependencias: [
       ["public.audit_log", "to_regclass('public.audit_log') is not null"],
     ],
@@ -3112,6 +3123,10 @@ const PENDENCIAS = [
       "where n.nspname = 'public' and p.proname = 'import_nfe' " +
       "and p.prosrc like '%''aguardando''::public.status_recebimento%')",
     dependencias: [
+      [
+        "public.concluir_conferencia_lote(uuid,integer,uuid)",
+        "to_regprocedure('public.concluir_conferencia_lote(uuid,integer,uuid)') is not null",
+      ],
       ["public.nfe_items", "to_regclass('public.nfe_items') is not null"],
       ["public.lotes", "to_regclass('public.lotes') is not null"],
       ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
