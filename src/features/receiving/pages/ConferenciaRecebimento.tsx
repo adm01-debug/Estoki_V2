@@ -464,30 +464,48 @@ export default function ConferenciaRecebimento() {
       if (recebimento?.produto_id) {
         // `try` porque a chamada pode nao existir no cliente (versao antiga da tela/ambiente) e
         // isso lanca em vez de devolver `error`. Em qualquer um dos dois casos mantem o recebimento.
-        let estoqueError: { code?: string; message?: string } | null = null;
+        // `try` porque a chamada pode nem existir no cliente (ambiente antigo) e isso lanca em vez
+        // de devolver `error`. No cliente novo a funcao existe e sempre devolve `error`.
+        let rpcAusente = false;
+        let erroRpc: { code?: string; message?: string } | null = null;
         try {
-          const rpc = await supabase.rpc("concluir_conferencia_lote", {
+          const { error } = await supabase.rpc("concluir_conferencia_lote", {
             p_lote_id: id,
             p_quantidade: quantidadeConferida,
             p_posicao_id: posicaoDestinoId,
-          } as never);
-          estoqueError = rpc.error;
-        } catch (falhaRpc) {
-          estoqueError = { message: mensagemDeErro(falhaRpc, "salvar o estoque da conferencia") };
+          });
+          erroRpc = error;
+        } catch {
+          rpcAusente = true;
         }
 
-        if (estoqueError && !RPC_CONFERENCIA_AUSENTE.has(estoqueError.code ?? "")) {
-          throw estoqueError;
+        if (erroRpc) {
+          // 42883 = funcao inexistente: falta aplicar a migration. So nesse caso (ou no cliente sem
+          // `rpc`) a tela cai no caminho antigo; qualquer outro erro e real e precisa aparecer.
+          if (!RPC_CONFERENCIA_AUSENTE.has(erroRpc.code ?? "")) throw erroRpc;
+          rpcAusente = true;
         }
-        if (estoqueError) {
-          logger.warn("concluir_conferencia_lote ausente; usando o upsert antigo", {
-            code: estoqueError.code,
-          });
-          if (posicaoDestinoId && quantidadeConferida > 0) {
+
+        if (rpcAusente) {
+          logger.warn("concluir_conferencia_lote ausente; usando o upsert antigo");
+          // A posicao de destino pode nao ter sido bipada. Antes o upsert era pulado e o saldo sumia;
+          // agora cai na posicao padrao de entrada para o estoque nao ficar invisivel.
+          let posicaoId = posicaoDestinoId;
+          if (!posicaoId && quantidadeConferida > 0) {
+            const { data: padrao } = await supabase
+              .from("posicoes_estoque")
+              .select("id")
+              .eq("status", "livre")
+              .order("codigo")
+              .limit(1)
+              .maybeSingle();
+            posicaoId = padrao?.id ?? null;
+          }
+          if (posicaoId && quantidadeConferida > 0) {
             const { error: upsertError } = await supabase.from("estoque_posicao").upsert(
               {
                 produto_id: recebimento.produto_id,
-                posicao_id: posicaoDestinoId,
+                posicao_id: posicaoId,
                 lote_id: id,
                 quantidade: quantidadeConferida,
                 data_entrada: new Date().toISOString(),
