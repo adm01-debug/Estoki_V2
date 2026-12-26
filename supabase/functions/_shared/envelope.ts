@@ -60,6 +60,8 @@ export interface ErroEnvelope {
   error: string;
   code: CodigoErro;
   details?: ValidationDetails | ContextoErro;
+  /** Referência para achar a chamada no log; `erro()` preenche. */
+  request_id?: string;
 }
 
 /** Monta o corpo do erro. Puro: não toca em rede, dá para testar isolado. */
@@ -82,13 +84,17 @@ export function erro(
   details?: ValidationDetails | ContextoErro,
   extraHeaders: Record<string, string> = {},
 ): Response {
-  return new Response(JSON.stringify(montarErro(code, mensagem, details)), {
+  const requestId = requestIdFrom(req);
+  // Sem esta linha a referência mostrada ao usuário não aparece no log de quem não usa withLogging.
+  console.warn(`[envelope] request_id=${requestId} status=${status} code=${code}`);
+  const corpo = { ...montarErro(code, mensagem, details), request_id: requestId };
+  return new Response(JSON.stringify(corpo), {
     status,
     headers: {
       ...getCorsHeaders(req),
       "Content-Type": "application/json",
       // Rastreabilidade mesmo em funcao que nao usa withLogging.
-      "x-request-id": requestIdFrom(req),
+      "x-request-id": requestId,
       ...extraHeaders,
     },
   });
@@ -235,7 +241,10 @@ export function erroInterno(req: Request, error: unknown, funcao: string): Respo
 
   if (error instanceof ErroExterno) {
     const status = error.status === 504 ? 504 : 502;
-    console.error(`[${funcao}] terceiro ${error.servico} respondeu ${error.status}:`, error.detalhe);
+    console.error(
+      `[${funcao}] request_id=${requestIdFrom(req)} terceiro ${error.servico} respondeu ${error.status}:`,
+      error.detalhe,
+    );
     return erro(
       req,
       status,
@@ -249,13 +258,16 @@ export function erroInterno(req: Request, error: unknown, funcao: string): Respo
   if (pg) {
     // 23505/42501/PGRST116/23514 nao sao bug nosso: o status diz ao front o que fazer
     // (corrigir o dado, pedir acesso, recarregar) em vez de "erro interno" para tudo.
-    console.error(`[${funcao}] erro do banco ${pg.codigoPostgres}:`, error);
+    console.error(
+      `[${funcao}] request_id=${requestIdFrom(req)} erro do banco ${pg.codigoPostgres}:`,
+      error,
+    );
     return erro(req, pg.status, pg.codigo, pg.mensagem, {
       codigo_postgres: [pg.codigoPostgres],
     });
   }
 
-  console.error(`[${funcao}] erro não tratado:`, error);
+  console.error(`[${funcao}] request_id=${requestIdFrom(req)} erro não tratado:`, error);
   const detalhe = error instanceof Error ? error.message : String(error);
   return erro(
     req,
