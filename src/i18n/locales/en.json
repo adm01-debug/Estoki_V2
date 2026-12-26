@@ -1469,5 +1469,10 @@
     "carregarSalvas": "load the saved configurations",
     "salvarConfiguracao": "Save configuration",
     "testarConexao": "Test connection"
+  },
+  "saudeBackend": {
+    "semColeta": "No data",
+    "nadaGravado": "No telemetry recorded in the last 24h",
+    "errosSemColeta": "No telemetry is being collected: an empty list does not mean there were no errors."
   }
 }

@@ -107,3 +107,12 @@ Deno.test("erro() reaproveita o x-request-id que veio do cliente", () => {
   const r = erro(inbound, 400, CODIGOS.VALIDATION_ERROR, "y");
   assertEquals(r.headers.get("x-request-id"), "abc-123");
 });
+
+// O front lê `request_id` do corpo (src/lib/edge/invoke.ts): o header não serve, porque o CORS
+// não o expõe ao navegador.
+Deno.test("erro() devolve request_id no corpo, igual ao header", async () => {
+  const r = erro(req("{}"), 403, CODIGOS.FORBIDDEN, "y");
+  const b = await corpo(r);
+  assert(b.request_id);
+  assertEquals(b.request_id, r.headers.get("x-request-id"));
+});

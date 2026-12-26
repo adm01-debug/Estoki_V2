@@ -45,8 +45,9 @@ autenticado em `<Route path="/" element={<AppLayout />}>`. **85 `path=` registra
 81 nos 5 arquivos de `src/routes/`).
 
 Convivem dois esquemas de página: legado flat em `src/pages/*.tsx` (PT-BR) e por domínio em
-`src/pages/<dominio>/` (EN), mais `src/features/*/pages/`. Ao criar página nova, siga o esquema do módulo
-em que ela entra — não misture.
+`src/pages/<dominio>/` (EN), mais `src/features/*/pages/`. Tela nova nasce em
+`src/features/<dominio>/pages/`; as de `src/pages/` só migram quando tocadas
+(`docs/adr/0004-telas-novas-em-features.md`).
 
 ## Testes
 
