@@ -3,8 +3,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
-import { validateInput } from "../_shared/schemas.ts";
-import { erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
+import { comHeadersDeVersao, resolveVersion } from "../_shared/contracts/registry.ts";
+import { ContratoShippingTrackWebhook } from "../_shared/contracts/webhooks/shipping-track-webhook.v1.ts";
+import { ShippingTrackWebhookSchema, validateInput } from "../_shared/schemas.ts";
+import {
+  CODIGOS,
+  erro,
+  erroInterno,
+  metodoNaoPermitido,
+  naoEncontrado,
+  semValidacao,
+} from "../_shared/envelope.ts";
 import { type Logger, withLogging } from "../_shared/logger.ts";
 import {
   corpoExcedeLimite,
@@ -23,25 +32,8 @@ import {
   verificarHmacSha256,
 } from "../_shared/webhooks.ts";
 
-/**
- * Corpo de uma notificacao de rastreio da transportadora.
- *
- * Antes validava com `GenericPayloadSchema` (aceita qualquer objeto) e devolvia o proprio corpo
- * com `success: true`: nada era gravado e a transportadora recebia confirmacao de um evento que o
- * sistema ignorou. Agora o corpo e tipado e o evento e persistido em `shipments`, as mesmas
- * colunas que `carrier-track` grava (`current_status`, `last_tracking_update`, `tracking_events`).
- */
-export const ShippingTrackWebhookSchema = z.object({
-  tracking_number: z.string().min(1).max(120),
-  status: z.string().min(1).max(120),
-  carrier: z.string().max(60).optional(),
-  occurred_at: z.string().datetime({ offset: true }).optional(),
-  /** Identificador do evento no emissor: permite deduplicar retries da transportadora. */
-  event_id: z.string().max(120).optional(),
-  description: z.string().max(500).optional(),
-  location: z.string().max(200).optional(),
-  events: z.array(z.record(z.unknown())).max(200).optional(),
-});
+/** Reexportado: `contract_test.ts` e o inventario ja importavam o schema daqui. */
+export { ShippingTrackWebhookSchema };
 type Corpo = z.infer<typeof ShippingTrackWebhookSchema>;
 
 Deno.serve(withLogging("shipping-track-webhook", async (req: Request, log: Logger) => {
@@ -85,7 +77,13 @@ Deno.serve(withLogging("shipping-track-webhook", async (req: Request, log: Logge
         return {};
       }
     })();
-    const v = validateInput<Corpo>(ShippingTrackWebhookSchema, raw);
+    // Versao resolvida antes do parse: sem header vem a mais antiga ativa (v1), que e o
+    // comportamento de toda transportadora ja integrada.
+    const versaoContrato = resolveVersion(req, ContratoShippingTrackWebhook);
+    if (!versaoContrato.ok) return versaoContrato.resposta;
+    const { versao } = versaoContrato.data;
+
+    const v = validateInput<Corpo>(versao.schema, raw);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
 
     const supabase = createClient(
@@ -102,9 +100,16 @@ Deno.serve(withLogging("shipping-track-webhook", async (req: Request, log: Logge
       payload: raw,
     });
     if (registro.duplicado) {
-      return new Response(
-        JSON.stringify({ success: true, duplicado: true, tracking_number: v.data.tracking_number }),
-        { headers },
+      return comHeadersDeVersao(
+        new Response(
+          JSON.stringify({
+            success: true,
+            duplicado: true,
+            tracking_number: v.data.tracking_number,
+          }),
+          { headers },
+        ),
+        versao,
       );
     }
 
@@ -124,13 +129,9 @@ Deno.serve(withLogging("shipping-track-webhook", async (req: Request, log: Logge
       // Sem embarque casado o evento fica registrado no log para reconciliacao manual; devolver
       // 200 aqui faria a transportadora achar que entregou o evento ao sistema.
       log.warn("webhook.embarque_desconhecido", { tracking_number: v.data.tracking_number });
-      return new Response(
-        JSON.stringify({
-          success: false,
-          error: "embarque nao encontrado para este codigo de rastreio",
-          tracking_number: v.data.tracking_number,
-        }),
-        { status: 404, headers },
+      return comHeadersDeVersao(
+        naoEncontrado(req, "embarque nao encontrado para este codigo de rastreio"),
+        versao,
       );
     }
     if (alvos.length > 1) {
@@ -138,12 +139,15 @@ Deno.serve(withLogging("shipping-track-webhook", async (req: Request, log: Logge
         tracking_number: v.data.tracking_number,
         embarques: alvos.length,
       });
-      return new Response(
-        JSON.stringify({
-          success: false,
-          error: "mais de um embarque com este codigo; evento nao aplicado",
-        }),
-        { status: 409, headers },
+      return comHeadersDeVersao(
+        erro(
+          req,
+          409,
+          CODIGOS.CONFLICT,
+          "mais de um embarque com este codigo; evento nao aplicado",
+          { tracking_number: v.data.tracking_number, embarques: alvos.length },
+        ),
+        versao,
       );
     }
 
@@ -169,15 +173,18 @@ Deno.serve(withLogging("shipping-track-webhook", async (req: Request, log: Logge
       tracking_number: v.data.tracking_number,
       status: v.data.status,
     });
-    return new Response(
-      JSON.stringify({
-        success: true,
-        function: "shipping-track-webhook",
-        tracking_number: v.data.tracking_number,
-        status: v.data.status,
-        gravado_em: evento.ocorrido_em,
-      }),
-      { headers },
+    return comHeadersDeVersao(
+      new Response(
+        JSON.stringify({
+          success: true,
+          function: "shipping-track-webhook",
+          tracking_number: v.data.tracking_number,
+          status: v.data.status,
+          gravado_em: evento.ocorrido_em,
+        }),
+        { headers },
+      ),
+      versao,
     );
   } catch (error) {
     return erroInterno(req, error, "shipping-track-webhook");

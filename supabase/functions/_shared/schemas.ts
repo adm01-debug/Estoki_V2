@@ -1416,6 +1416,55 @@ export const ReplaySchema = z
   })
   .strict();
 
+// ── Webhooks de entrada versionados (contratos em `_shared/contracts/webhooks/`) ──
+// Moram aqui, e nao no `index.ts` da funcao, porque o arquivo de contrato precisa importar o
+// schema sem importar o handler -- importar o `index.ts` dispararia `Deno.serve` no carregamento
+// e quebraria a varredura de `descobrirContratos`.
+
+/**
+ * Corpo de uma notificacao de rastreio da transportadora (`shipping-track-webhook`).
+ * O evento e persistido em `shipments` nas mesmas colunas que `carrier-track` grava.
+ */
+export const ShippingTrackWebhookSchema = z.object({
+  tracking_number: z.string().min(1).max(120),
+  status: z.string().min(1).max(120),
+  carrier: z.string().max(60).optional(),
+  occurred_at: z.string().datetime({ offset: true }).optional(),
+  /** Identificador do evento no emissor: permite deduplicar retries da transportadora. */
+  event_id: z.string().max(120).optional(),
+  description: z.string().max(500).optional(),
+  location: z.string().max(200).optional(),
+  events: z.array(z.record(z.unknown())).max(200).optional(),
+});
+
+/**
+ * `webhook-receiver` v1: envelope minimo de um webhook generico de provedor externo.
+ *
+ * `source` e OPCIONAL aqui e cai no literal "webhook-receiver" quando falta. Isso joga os eventos
+ * de todos os provedores debaixo da mesma origem, e `registrarEventoOuDuplicado` deduplica por
+ * (source, external_id): dois provedores que usem o mesmo `event_id` colidem, e o segundo evento
+ * vira "duplicado" em silencio. E a razao de existir a v2 -- esta versao fica para nao quebrar
+ * emissor ja publicado.
+ */
+export const WebhookReceiverSchema = z.object({
+  event: z.string().min(1).max(120),
+  event_id: z.string().max(120).optional(),
+  source: z.string().min(1).max(60).optional(),
+  data: z.record(z.unknown()).optional(),
+});
+
+/**
+ * `webhook-receiver` v2: mesma forma da v1 com `source` OBRIGATORIO, que e o que fecha a colisao
+ * de `event_id` entre provedores descrita na v1. Formato canonico: o handler le so este, e o
+ * payload v1 chega ate aqui pelo `upcast` do contrato.
+ */
+export const WebhookReceiverV2Schema = z.object({
+  event: z.string().min(1).max(120),
+  event_id: z.string().max(120).optional(),
+  source: z.string().min(1).max(60),
+  data: z.record(z.unknown()).optional(),
+});
+
 // ── Contratos das edges que voltaram a ler o corpo sem schema próprio ──
 // E-008: cada `data` abaixo é exatamente o que o handler desestrutura.
 export const LabelPrintSchema = z.discriminatedUnion("type", [
