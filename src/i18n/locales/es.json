@@ -1469,5 +1469,10 @@
     "carregarSalvas": "cargar las configuraciones guardadas",
     "salvarConfiguracao": "Guardar configuración",
     "testarConexao": "Probar conexión"
+  },
+  "saudeBackend": {
+    "semColeta": "Sin datos",
+    "nadaGravado": "Sin telemetría registrada en las últimas 24 h",
+    "errosSemColeta": "No hay recolección de telemetría: la lista vacía no significa que no hubo errores."
   }
 }
