@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,7 +35,6 @@ export function CampoUnicoDialog({
   onFechar,
 }: Props) {
   const { t } = useTranslation();
-  const id = useId();
   const [valor, setValor] = useState(valorInicial);
   const limpo = valor.trim();
 
@@ -47,16 +46,16 @@ export function CampoUnicoDialog({
           <DialogDescription>{descricao}</DialogDescription>
         </DialogHeader>
         <form
-          id={`${id}-form`}
+          id="form-campo-unico"
           className="space-y-1.5"
           onSubmit={(e) => {
             e.preventDefault();
             if (limpo) onConfirmar(limpo);
           }}
         >
-          <Label htmlFor={id}>{rotulo}</Label>
+          <Label htmlFor="campo-unico">{rotulo}</Label>
           <Input
-            id={id}
+            id="campo-unico"
             autoFocus
             maxLength={500}
             value={valor}
@@ -67,7 +66,7 @@ export function CampoUnicoDialog({
           <Button type="button" variant="ghost" onClick={onFechar}>
             {t("chegada.voltar")}
           </Button>
-          <Button type="submit" form={`${id}-form`} disabled={!limpo || enviando}>
+          <Button type="submit" form="form-campo-unico" disabled={!limpo || enviando}>
             {acao}
           </Button>
         </DialogFooter>
