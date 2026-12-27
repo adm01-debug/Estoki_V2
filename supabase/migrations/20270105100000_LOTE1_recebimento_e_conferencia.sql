@@ -504,3 +504,7 @@ BEGIN
   RETURN NEW;
 END;
 $function$;
+
+-- Recriar a funcao devolve EXECUTE a `authenticated` (gatilho fechar_execute_anon_funcao_nova); esta
+-- so dispara por gatilho e estava fechada.
+revoke all on function public.trigger_notificacao_recebimento() from public, anon, authenticated;
