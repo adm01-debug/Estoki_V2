@@ -3160,6 +3160,24 @@ const LOTES_261227 = [
     ],
   },
   {
+    arquivo: "20270105120000_LOTE3_movimentacao_de_estoque.sql",
+    nome: "lote3_movimentacao_de_estoque",
+    aplicado:
+      "to_regprocedure('public.pode_movimentar_estoque(uuid,uuid)') is not null and " +
+      "(select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.prosrc like '%pode_movimentar_estoque(%' and p.proname in ('move_stock'," +
+      "'registrar_movimentacao_produto','transferir_estoque','confirmar_armazenamento'," +
+      "'ajustar_saldo_posicao','iniciar_tarefa_picking','concluir_tarefa_picking','pular_item_picking')) = 8",
+    dependencias: [
+      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
+      [
+        "armazenagem sem baixa no lote (20270105105000)",
+        "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+          "and p.proname = 'concluir_tarefa_armazenagem' and p.prosrc not like '%quantidade_atual%')",
+      ],
+    ],
+  },
+  {
     arquivo: "20270105130000_LOTE4_acesso_auditoria_conquistas.sql",
     nome: "lote4_acesso_auditoria_conquistas",
     aplicado:
@@ -3175,6 +3193,25 @@ const LOTES_261227 = [
       ["public.pagamentos", "to_regclass('public.pagamentos') is not null"],
       ["public.conquistas_definicoes", "to_regclass('public.conquistas_definicoes') is not null"],
       ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+    ],
+  },
+  {
+    arquivo: "20270105140000_LOTE5_credenciais_de_integracao.sql",
+    nome: "lote5_credenciais_de_integracao",
+    aplicado:
+      "to_regclass('public.integration_configuracoes') is not null and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'integration_credenciais' " +
+      "and policyname = 'integration_credenciais_sem_acesso_de_usuario' and permissive = 'RESTRICTIVE') and " +
+      "to_regprocedure('public.integration_credencial_salvar(uuid,text)') is not null and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'integration_credencial_ler' and p.prosrc like '%vault.decrypted_secrets%') and " +
+      "not has_function_privilege('authenticated', " +
+      "to_regprocedure('public.integration_credencial_ler(uuid)'), 'EXECUTE') and " +
+      "exists (select 1 from pg_trigger where tgname = 'trg_integration_configuracao_trocou_destino')",
+    dependencias: [
+      ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
     ],
   },
   {
@@ -3217,6 +3254,20 @@ const LOTES_261227 = [
       ["public.tenant_members", "to_regclass('public.tenant_members') is not null"],
       ["public.eventos_picking", "to_regclass('public.eventos_picking') is not null"],
       ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
+    ],
+  },
+  {
+    arquivo: "20270105180000_LOTE9_giro_mensal.sql",
+    nome: "lote9_giro_mensal",
+    aplicado:
+      "to_regprocedure('public.recalcular_giro_mensal(uuid)') is not null and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'recalcular_giro_mensal' and p.prosrc like '%audit_log%') and " +
+      "not has_function_privilege('authenticated', to_regprocedure('public.recalcular_giro_mensal(uuid)'), 'EXECUTE') and " +
+      "exists (select 1 from cron.job where jobname = 'recalcular-giro-mensal-diario')",
+    dependencias: [
+      ["public.stock_movements", "to_regclass('public.stock_movements') is not null"],
+      ["public.produtos", "to_regclass('public.produtos') is not null"],
     ],
   },
 ];
