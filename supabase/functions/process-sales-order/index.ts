@@ -51,7 +51,8 @@ Deno.serve(async (req) => {
     const { data: itens, error: erroItens } = await supabase
       .from("order_items")
       .select("id, produto_id, quantidade")
-      .eq("order_id", pedidoId);
+      .eq("order_id", pedidoId)
+      .limit(20_000);
     if (erroItens) throw erroItens;
     if (!itens?.length) {
       return erro(req, 422, CODIGOS.VALIDATION_ERROR, `Pedido ${pedido.codigo} não tem itens.`);

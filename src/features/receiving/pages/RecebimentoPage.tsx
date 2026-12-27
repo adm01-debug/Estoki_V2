@@ -510,6 +510,7 @@ export default function RecebimentoPage() {
                           lote={item}
                           podeReceber={!!role}
                           podeDecidir={podeRegistrar}
+                          podeReabrir={role === "admin"}
                         />
 
                         {(item.status === "em_conferencia" ||

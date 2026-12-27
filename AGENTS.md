@@ -171,6 +171,7 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 - Barram o `Quality Gate` — **são 13** (relido em 26/12/2026): acessibilidade axe-core
   (`qa.yml:151-157`, step sem `continue-on-error`) e os 12 do passo
   `Falhar se qualquer verificação crítica quebrou` (`qa.yml:224-241`): `check-agents-integrity`,
+  **`audit-zod`** (regressão contra `.zod-audit-baseline.json`; só chamada de validação conta, import não),
   `lint`, `typecheck`, testes unitários, `build`, **`size-limit`**, `rls-audit`, **`casca de edge function`** (`edge-stub`), **`i18n:hardcoded`**,
   **`deno check` + `deno test` das edge functions**, `dep-audit` e **E2E smoke**
   (`tests/e2e/routes-smoke.spec.ts`, que é outra coisa que o job `Playwright E2E (build)`, esse sim não
@@ -180,7 +181,7 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
   informativo: o gate final lê `steps.size.outcome` (o resultado real do step, que `continue-on-error`
   não mascara — só `.conclusion` seria mascarado), então orçamento de bundle estourado barra a PR na
   mesma hora que lint/build barram. Confundir isso foi erro desta mesma seção até 10/12/2026.
-  Rodam e **não** barram: cobertura Zod, `i18n:check`, `migrations-todo-check`, `npm audit`.
+  Rodam e **não** barram: `i18n:check`, `migrations-todo-check`, `npm audit`.
   `i18n:hardcoded` e E2E smoke estavam listados aqui como "não barram" — **errado, e custou uma
   reprovação**: a PR #509 foi barrada em `i18n hardcoded` por 3 strings PT num arquivo de teste
   (`atual=1581 baseline=1578`). Escape hatch sancionado pelo próprio script quando o PT é legítimo

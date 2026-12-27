@@ -138,6 +138,13 @@ describe("PutawayPage: separar e cancelar", () => {
     expect(screen.queryByRole("button", { name: "putaway.cancelar" })).toBeNull();
   });
 
+  it("com parte das peças na origem, dá para guardar essa parte", async () => {
+    naOrigem = 20;
+    abrir();
+    expect(await screen.findByRole("button", { name: /Iniciar/ })).toBeInTheDocument();
+    expect(screen.getByText("putaway.naOrigem")).toBeInTheDocument();
+  });
+
   it("sem a função no banco a lista continua como era", async () => {
     naOrigem = null;
     abrir();

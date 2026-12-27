@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { mensagemDeErro } from "@/lib/erroPermissao";
-import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import type { LoteDeChegada } from "../utils/chegada";
 
 export interface ChegadaInput {
@@ -15,12 +14,39 @@ export interface ChegadaInput {
   restoVem: boolean | null;
   observacao: string;
   avaria: boolean;
+  /** O supervisor confirmou que a nota já importada é esta mesma mercadoria. */
+  mesmaMercadoria?: boolean;
+}
+
+export interface NotaImportada {
+  lote: string;
+  fornecedor: string | null;
+  nota: string;
+  quantidade: number;
+}
+
+/** A nota já foi importada e criou outro lote: a janela mostra as duas em vez de só avisar. */
+export class NotaJaImportada extends Error {
+  readonly importada: NotaImportada;
+
+  constructor(mensagem: string, detalhe: string) {
+    super(mensagem);
+    this.importada = JSON.parse(detalhe) as NotaImportada;
+  }
 }
 
 interface ChegadaResposta {
   status: string;
   lote_resto_numero?: string | null;
   sem_nota: boolean;
+}
+
+/** As duas funções do banco que recebem nota respondem 23505 com os dados da nota já importada. */
+function falhar(erro: { code?: string; message: string; details?: string | null }): never {
+  if (erro.code === "23505" && erro.details?.startsWith("{")) {
+    throw new NotaJaImportada(erro.message, erro.details);
+  }
+  throw new Error(erro.message);
 }
 
 export function useRegistrarChegada() {
@@ -32,8 +58,11 @@ export function useRegistrarChegada() {
     void queryClient.invalidateQueries({ queryKey: ["recebimentos"] });
     void queryClient.invalidateQueries({ queryKey: ["kanban-lotes"] });
   };
-  const avisarErro = (erro: unknown) =>
+  // A nota repetida não vira aviso: a janela aberta mostra as duas e pergunta.
+  const avisarErro = (erro: unknown) => {
+    if (erro instanceof NotaJaImportada) return;
     toast({ title: mensagemDeErro(erro, t("chegada.registrar")), variant: "destructive" });
+  };
 
   const registrar = useMutation({
     mutationFn: async (dados: ChegadaInput) => {
@@ -47,9 +76,10 @@ export function useRegistrarChegada() {
           p_resto_vem: dados.restoVem,
           p_observacao: dados.observacao.trim() || null,
           p_avaria: dados.avaria,
+          ...(dados.mesmaMercadoria ? { p_mesma_mercadoria: true } : {}),
         } as never
       );
-      if (error) throw new Error(error.message);
+      if (error) falhar(error);
       return data as unknown as ChegadaResposta;
     },
     onSuccess: (resposta) => {
@@ -68,14 +98,16 @@ export function useRegistrarChegada() {
   });
 
   const informarNota = useMutation({
-    mutationFn: async ({ loteId, nota }: { loteId: string; nota: string }) => {
-      const resultado = await supabase
-        .from("lotes")
-        .update({ nf_entrada: nota.trim() })
-        .eq("id", loteId)
-        .is("nf_entrada", null)
-        .select("id");
-      exigirLinhaAfetada(resultado, t("chegada.informarNota"));
+    mutationFn: async (dados: { loteId: string; nota: string; mesmaMercadoria?: boolean }) => {
+      const { error } = await supabase.rpc(
+        "informar_nota_lote" as never,
+        {
+          p_lote_id: dados.loteId,
+          p_nota: dados.nota.trim(),
+          ...(dados.mesmaMercadoria ? { p_mesma_mercadoria: true } : {}),
+        } as never
+      );
+      if (error) falhar(error);
     },
     onSuccess: () => {
       atualizarListas();
@@ -108,5 +140,21 @@ export function useRegistrarChegada() {
     onError: avisarErro,
   });
 
-  return { registrar, informarNota, lancarNoEstoque };
+  /** O administrador devolve ao lote importado as peças confirmadas por engano como da compra. */
+  const reabrirNota = useMutation({
+    mutationFn: async ({ loteId, motivo }: { loteId: string; motivo: string }) => {
+      const { error } = await supabase.rpc(
+        "reabrir_nota_importada" as never,
+        { p_lote_id: loteId, p_motivo: motivo } as never
+      );
+      if (error) falhar(error);
+    },
+    onSuccess: () => {
+      atualizarListas();
+      toast({ title: t("chegada.notaReaberta") });
+    },
+    onError: avisarErro,
+  });
+
+  return { registrar, informarNota, lancarNoEstoque, reabrirNota };
 }

@@ -4,16 +4,18 @@ import { PackageCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { CampoUnicoDialog } from "@/components/common/CampoUnicoDialog";
 import { Button } from "@/components/ui/button";
-import { useRegistrarChegada } from "../hooks/useRegistrarChegada";
+import { NotaJaImportada, useRegistrarChegada } from "../hooks/useRegistrarChegada";
 import {
   chegadaAtrasada,
   contagemNaoLancada,
-  esperandoChegada,
   notaPendente,
+  podeReabrirNota,
+  podeRegistrarChegada,
   posicaoLida,
   type LoteDeChegada,
 } from "../utils/chegada";
 
+import { CompararNotas } from "./CompararNotas";
 import { RegistrarChegadaDialog } from "./RegistrarChegadaDialog";
 
 interface Props {
@@ -22,6 +24,8 @@ interface Props {
   podeReceber: boolean;
   /** Supervisor ou administrador. */
   podeDecidir: boolean;
+  /** Só administrador. */
+  podeReabrir: boolean;
 }
 
 /**
@@ -30,17 +34,26 @@ interface Props {
  */
 export function AcoesDaChegada(props: Props) {
   const { lote } = props;
-  const temPendencia = esperandoChegada(lote) || notaPendente(lote) || contagemNaoLancada(lote);
+  const temPendencia =
+    chegadaAtrasada(lote) ||
+    podeRegistrarChegada(lote) ||
+    notaPendente(lote) ||
+    contagemNaoLancada(lote) ||
+    (props.podeReabrir && podeReabrirNota(lote));
   return temPendencia ? <Pendencias {...props} /> : null;
 }
 
-function Pendencias({ lote, podeReceber, podeDecidir }: Props) {
+function Pendencias({ lote, podeReceber, podeDecidir, podeReabrir }: Props) {
   const { t } = useTranslation();
-  const { informarNota, lancarNoEstoque } = useRegistrarChegada();
-  const [janela, setJanela] = useState<"chegada" | "nota" | "lancar" | null>(null);
-  const fechar = () => setJanela(null);
+  const { informarNota, lancarNoEstoque, reabrirNota } = useRegistrarChegada();
+  const [janela, setJanela] = useState<"chegada" | "nota" | "lancar" | "reabrir" | null>(null);
+  const fechar = () => {
+    informarNota.reset();
+    setJanela(null);
+  };
+  const importada = informarNota.error instanceof NotaJaImportada && informarNota.error.importada;
 
-  const espera = esperandoChegada(lote);
+  const espera = podeRegistrarChegada(lote);
   const semNota = notaPendente(lote);
   const naoLancada = contagemNaoLancada(lote);
 
@@ -72,6 +85,12 @@ function Pendencias({ lote, podeReceber, podeDecidir }: Props) {
         </Button>
       )}
 
+      {podeReabrir && podeReabrirNota(lote) && (
+        <Button size="sm" variant="outline" onClick={() => setJanela("reabrir")}>
+          {t("chegada.reabrirNota")}
+        </Button>
+      )}
+
       {janela === "chegada" && (
         <RegistrarChegadaDialog lote={lote} podeDecidir={podeDecidir} onFechar={fechar} />
       )}
@@ -82,6 +101,27 @@ function Pendencias({ lote, podeReceber, podeDecidir }: Props) {
           rotulo={t("chegada.nota")}
           acao={t("chegada.salvarNota")}
           enviando={informarNota.isPending}
+          extra={(nota) =>
+            importada && (
+              <CompararNotas
+                importada={importada}
+                compra={{
+                  lote: lote.numero_lote,
+                  fornecedor: lote.fornecedor,
+                  nota,
+                  quantidade: lote.quantidade_inicial,
+                }}
+                podeConfirmar={!!nota}
+                enviando={informarNota.isPending}
+                onConfirmar={() =>
+                  informarNota.mutate(
+                    { loteId: lote.id, nota, mesmaMercadoria: true },
+                    { onSuccess: fechar }
+                  )
+                }
+              />
+            )
+          }
           onFechar={fechar}
           onConfirmar={(nota) =>
             informarNota.mutate({ loteId: lote.id, nota }, { onSuccess: fechar })
@@ -101,6 +141,22 @@ function Pendencias({ lote, podeReceber, podeDecidir }: Props) {
           enviando={lancarNoEstoque.isPending}
           onFechar={fechar}
           onConfirmar={(codigo) => lancarNoEstoque.mutate({ lote, codigo }, { onSuccess: fechar })}
+        />
+      )}
+      {janela === "reabrir" && (
+        <CampoUnicoDialog
+          titulo={t("chegada.reabrirNota")}
+          descricao={t("chegada.reabrirDescricao", {
+            lote: lote.numero_lote,
+            quantidade: lote.nota_abatida,
+          })}
+          rotulo={t("chegada.observacaoMotivo")}
+          acao={t("chegada.reabrirNota")}
+          enviando={reabrirNota.isPending}
+          onFechar={fechar}
+          onConfirmar={(motivo) =>
+            reabrirNota.mutate({ loteId: lote.id, motivo }, { onSuccess: fechar })
+          }
         />
       )}
     </div>

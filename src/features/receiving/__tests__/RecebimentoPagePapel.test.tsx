@@ -120,7 +120,9 @@ describe("RecebimentoPage — acoes de escrita por papel", () => {
 
   it("operador registra a chegada do lote que ainda nao chegou", () => {
     papel.atual = "operador";
-    lotes.atuais = [{ ...loteEmConferencia, status: "aguardando", quantidade_atual: 0 }];
+    lotes.atuais = [
+      { ...loteEmConferencia, status: "aguardando", quantidade_atual: 0, recebido_em: null },
+    ];
     renderizar();
 
     expect(screen.getByRole("button", { name: "chegada.registrar" })).toBeInTheDocument();

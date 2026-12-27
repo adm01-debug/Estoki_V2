@@ -62,7 +62,8 @@ Deno.serve(async (req) => {
       .select("id, posicao_id, produto_id, lote_id, quantidade_sistema, quantidade_contada, status, ajuste_realizado")
       .eq("ciclo_id", cicloId)
       .eq("status", "divergencia")
-      .eq("ajuste_realizado", false);
+      .eq("ajuste_realizado", false)
+      .limit(20_000);
     if (erroCont) throw erroCont;
 
     const pendentes = (contagens ?? []) as Array<{
