@@ -3,7 +3,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const rpc = vi.fn();
-const update = vi.fn();
 const aviso = vi.fn();
 
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: aviso }) }));
@@ -17,14 +16,6 @@ vi.mock("@/integrations/supabase/client", () => ({
             Promise.resolve({ data: codigo === "A-01" ? { id: "pos-1" } : null, error: null }),
         }),
       }),
-      update: (dados: unknown) => {
-        update(dados);
-        return {
-          eq: () => ({
-            is: () => ({ select: () => Promise.resolve({ data: [{ id: "l1" }], error: null }) }),
-          }),
-        };
-      },
     }),
   },
 }));
@@ -46,7 +37,7 @@ const LOTE = {
 
 const abrir = (
   lote: Partial<LoteDeChegada> = {},
-  papel: { podeReceber?: boolean; podeDecidir?: boolean } = {}
+  papel: { podeReceber?: boolean; podeDecidir?: boolean; podeReabrir?: boolean } = {}
 ) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -54,6 +45,7 @@ const abrir = (
         lote={{ ...LOTE, ...lote }}
         podeReceber={papel.podeReceber ?? true}
         podeDecidir={papel.podeDecidir ?? false}
+        podeReabrir={papel.podeReabrir ?? false}
       />
     </QueryClientProvider>
   );
@@ -223,5 +215,47 @@ describe("AcoesDaChegada", () => {
     const quadro = await tentar(60, true);
     expect(quadro).toHaveTextContent("chegada.passaDaNota");
     expect(screen.queryByRole("button", { name: "chegada.mesmaMercadoria" })).toBeNull();
+  });
+
+  it("nota informada depois passa pela mesma comparação", async () => {
+    rpc.mockResolvedValueOnce(notaImportada(100));
+    abrir(
+      { status: "recebido", recebido_em: "2026-12-27T12:00:00Z", quantidade_inicial: 100 },
+      { podeDecidir: true }
+    );
+    fireEvent.click(botao("chegada.informarNota"));
+    escrever("chegada.nota", "1234");
+    fireEvent.click(botao("chegada.salvarNota"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Outra Ltda");
+    fireEvent.click(botao("chegada.mesmaMercadoria"));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenLastCalledWith("informar_nota_lote", {
+        p_lote_id: "l1",
+        p_nota: "1234",
+        p_mesma_mercadoria: true,
+      })
+    );
+  });
+
+  it("confirmado por engano: só o administrador reabre, com motivo", async () => {
+    const importado = {
+      status: "cancelado" as const,
+      nota_abatida: 60,
+      quantidade_conferida: null,
+    };
+    const { container, unmount } = abrir(importado, { podeDecidir: true });
+    expect(container).toBeEmptyDOMElement();
+    unmount();
+
+    abrir(importado, { podeDecidir: true, podeReabrir: true });
+    fireEvent.click(botao("chegada.reabrirNota"));
+    escrever("chegada.observacaoMotivo", "era de outro fornecedor");
+    fireEvent.click(screen.getAllByRole("button", { name: "chegada.reabrirNota" }).at(-1)!);
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith("reabrir_nota_importada", {
+        p_lote_id: "l1",
+        p_motivo: "era de outro fornecedor",
+      })
+    );
   });
 });

@@ -686,7 +686,10 @@
     "compareNotas": "Si es la misma mercancía, confirme: vale el lote de la compra, y estas piezas salen del importado. Si no lo es, verifique el número de la factura.",
     "passaDaNota": "Informó más piezas de las que trae la factura. No es la misma mercancía, o la cantidad está mal.",
     "chameSupervisor": "Llame a un supervisor para comparar y confirmar.",
-    "mesmaMercadoria": "Es la misma mercancía"
+    "mesmaMercadoria": "Es la misma mercancía",
+    "reabrirNota": "Reabrir factura",
+    "reabrirDescricao": "Devuelve al lote {{lote}} las {{quantidade}} un que se confirmaron como de la compra. Vuelve a esperar la verificación. Queda registrado quién la reabrió y por qué.",
+    "notaReaberta": "Factura reabierta"
   },
   "putaway": {
     "daParaGuardar": "Se puede guardar",

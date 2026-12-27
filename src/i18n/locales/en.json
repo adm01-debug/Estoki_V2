@@ -686,7 +686,10 @@
     "compareNotas": "If it is the same goods, confirm: the purchase lot is kept, and these pieces leave the imported one. If not, check the invoice number.",
     "passaDaNota": "You entered more pieces than the invoice has. It is not the same goods, or the quantity is wrong.",
     "chameSupervisor": "Ask a supervisor to compare and confirm.",
-    "mesmaMercadoria": "It is the same goods"
+    "mesmaMercadoria": "It is the same goods",
+    "reabrirNota": "Reopen invoice",
+    "reabrirDescricao": "Returns to lot {{lote}} the {{quantidade}} units that were confirmed as part of the purchase. It waits for checking again. Who reopened it and why is recorded.",
+    "notaReaberta": "Invoice reopened"
   },
   "putaway": {
     "daParaGuardar": "Ready to store",

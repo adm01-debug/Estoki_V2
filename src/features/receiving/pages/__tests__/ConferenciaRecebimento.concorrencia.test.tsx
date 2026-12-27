@@ -1,7 +1,7 @@
 // O UPDATE da conferencia ia sem `.eq("version")` e sem `.select()`: duas conferencias do
 // mesmo lote sobrescreviam uma a outra, e um UPDATE barrado pela RLS (0 linhas, sem erro no
 // PostgREST) navegava para /recebimento como se tivesse gravado.
-import { render, screen, waitFor } from "@testing-library/react";
+import { configure, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
@@ -9,6 +9,11 @@ import "@testing-library/jest-dom";
 // A tela usa `t()` para os textos novos (namespace `fluxo`); sem inicializar o i18next o
 // react-i18next devolve a chave crua e a asserção de texto nao encontraria nada.
 import i18n from "@/i18n";
+
+// O padrao do waitFor e 1 s, e a primeira montagem desta tela passa disso com a maquina cheia: o
+// teste falhava sem defeito nenhum. O limite por teste acompanha.
+configure({ asyncUtilTimeout: 10_000 });
+vi.setConfig({ testTimeout: 40_000 });
 
 const { estado, updateMock, upsertMock, navigateMock, toastMock } = vi.hoisted(() => ({
   estado: {

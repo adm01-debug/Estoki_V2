@@ -3181,6 +3181,8 @@ const PENDENCIAS = [
     nome: "e356_chegada_do_material",
     aplicado:
       "to_regprocedure('public.registrar_chegada_lote(uuid,integer,integer,text,boolean,text,boolean,boolean)') is not null and " +
+      "to_regprocedure('public.informar_nota_lote(uuid,text,boolean)') is not null and " +
+      "to_regprocedure('public.reabrir_nota_importada(uuid,text)') is not null and " +
       "exists (select 1 from information_schema.columns where table_schema = 'public' " +
       "and table_name = 'lotes' and column_name = 'lote_origem_id') and " +
       "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +

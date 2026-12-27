@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +19,8 @@ interface Props {
   acao: string;
   valorInicial?: string;
   enviando: boolean;
+  /** Mostrado abaixo do campo com o valor atual, como a comparação de duas notas. */
+  extra?: (valor: string) => ReactNode;
   onConfirmar: (valor: string) => void;
   onFechar: () => void;
 }
@@ -31,6 +33,7 @@ export function CampoUnicoDialog({
   acao,
   valorInicial = "",
   enviando,
+  extra,
   onConfirmar,
   onFechar,
 }: Props) {
@@ -62,6 +65,7 @@ export function CampoUnicoDialog({
             onChange={(e) => setValor(e.target.value)}
           />
         </form>
+        {extra?.(limpo)}
         <DialogFooter className="gap-2">
           <Button type="button" variant="ghost" onClick={onFechar}>
             {t("chegada.voltar")}
