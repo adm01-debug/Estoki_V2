@@ -15,6 +15,7 @@ import { executar as executarMercadoLivre } from "../integration-mercado-livre/i
 import { executar as executarRappi } from "../integration-rappi/index.ts";
 import { executar as executarSap } from "../integration-sap/index.ts";
 import { executar as executarTotvs } from "../integration-totvs/index.ts";
+import { assertDestinoDeCredencial } from "./url-guard.ts";
 
 export type Provedor = "sap" | "totvs" | "amazon" | "mercado-livre" | "ifood" | "rappi";
 
@@ -106,11 +107,21 @@ export async function testarCredencialSalva(
     return { ok: false, status: 409, motivo: "configuracao_inativa", configuracao: cfg };
   }
 
+  // Marketplace tem endereco fixo no handler; no ERP quem escolhe e o administrador. Confere antes de
+  // ler o segredo.
+  if (cfg.provedor === "sap" || cfg.provedor === "totvs") {
+    if (!cfg.base_url) {
+      return { ok: false, status: 409, motivo: "base_url_ausente", configuracao: cfg };
+    }
+    try {
+      assertDestinoDeCredencial(cfg.base_url);
+    } catch {
+      return { ok: false, status: 409, motivo: "endereco_nao_permitido", configuracao: cfg };
+    }
+  }
+
   const segredo = await deps.lerSegredo(id);
   if (!segredo) return { ok: false, status: 409, motivo: "credencial_ausente", configuracao: cfg };
-  if ((cfg.provedor === "sap" || cfg.provedor === "totvs") && !cfg.base_url) {
-    return { ok: false, status: 409, motivo: "base_url_ausente", configuracao: cfg };
-  }
 
   const handler = HANDLERS[cfg.provedor];
   const corpo = montarCorpoDoProvedor(cfg, segredo);

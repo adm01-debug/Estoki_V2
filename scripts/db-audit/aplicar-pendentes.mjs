@@ -3196,6 +3196,25 @@ const LOTES_261227 = [
     ],
   },
   {
+    arquivo: "20270105140000_LOTE5_credenciais_de_integracao.sql",
+    nome: "lote5_credenciais_de_integracao",
+    aplicado:
+      "to_regclass('public.integration_configuracoes') is not null and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'integration_credenciais' " +
+      "and policyname = 'integration_credenciais_sem_acesso_de_usuario' and permissive = 'RESTRICTIVE') and " +
+      "to_regprocedure('public.integration_credencial_salvar(uuid,text)') is not null and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'integration_credencial_ler' and p.prosrc like '%vault.decrypted_secrets%') and " +
+      "not has_function_privilege('authenticated', " +
+      "to_regprocedure('public.integration_credencial_ler(uuid)'), 'EXECUTE') and " +
+      "exists (select 1 from pg_trigger where tgname = 'trg_integration_configuracao_trocou_destino')",
+    dependencias: [
+      ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
     arquivo: "20270105150000_LOTE6_aviso_no_navegador.sql",
     nome: "lote6_aviso_no_navegador",
     aplicado:
