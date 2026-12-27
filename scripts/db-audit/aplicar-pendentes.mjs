@@ -503,6 +503,15 @@ const KIT_EVENTOS_0207_NO_BANCO =
   "'publicar_ocorrencia_aberta_da_ocorrencia','publicar_recebimento_conferido') " +
   "and p.prosrc like '%public.eventos_publicar(%')";
 
+// Kit de eventos promo-tarefas 0.23.0 (20270104110000): so passa quando a 0.20.7 continua inteira
+// (tratador do Estoki, assinatura unica) e o aviso sem tratador ganhou motivo e reprocesso.
+const KIT_EVENTOS_0230_NO_BANCO =
+  `${KIT_EVENTOS_0207_NO_BANCO} and ` +
+  "to_regclass('public.evento_inbox_sem_tratador') is not null and " +
+  "to_regprocedure('public.eventos_reprocessar_sem_tratador(text,timestamptz,integer)') is not null and " +
+  "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+  "and table_name = 'evento_inbox' and column_name = 'motivo')";
+
 // 20261223190000 reescreve as policies de INSERT do audit_log (e 20261229160000 as derruba). Sem
 // este "ja superada", as duas entradas antigas voltariam a PENDENTE e recriariam o INSERT aberto.
 const AUDIT_LOG_REESCRITO_POR_223190000 =
@@ -2887,8 +2896,9 @@ const PENDENCIAS = [
     dependencias: [],
   },
   {
-    // Arquivo grande e atomico: tabelas do comeco e a funcao/FK do fim bastam. Os crons do kit
-    // ficam fora da prova porque so nascem onde ha a extensao pg_cron.
+    // Arquivo grande e atomico: tabelas do comeco e a funcao do fim bastam. A chave do chefe nao
+    // serve de prova: a 20270104120000 a derruba, e esta voltaria a pendente para sempre. Os crons
+    // do kit ficam fora porque so nascem onde ha a extensao pg_cron.
     arquivo: "20261228100000_INTEG_promo_tarefas_kit.sql",
     nome: "promo_tarefas_kit",
     aplicado:
@@ -2896,11 +2906,21 @@ const PENDENCIAS = [
       "to_regclass('public.tarefa_robo_versoes') is not null and " +
       "to_regprocedure('public.tarefas_processar_evento(uuid,text,text,jsonb)') is not null and " +
       "to_regprocedure('public.promo_tarefas_agenda_saude()') is not null and " +
-      "exists (select 1 from pg_constraint where conname = 'acesso_usuario_chefe_fk')",
+      "to_regprocedure('public.tarefas_pode(text,uuid,uuid,text)') is not null",
     dependencias: [
       ["public.acesso_usuario", "to_regclass('public.acesso_usuario') is not null"],
       ["public.acesso_meu_colaborador_id()", "to_regprocedure('public.acesso_meu_colaborador_id()') is not null"],
     ],
+  },
+  {
+    // Tira a chave que as duas acima criam. Enquanto elas nao entram, a tabela nao existe e esta
+    // fica pendente de proposito: a ordem da lista a aplica depois delas.
+    arquivo: "20270104120000_INTEG_acesso_sem_chave_do_chefe.sql",
+    nome: "acesso_sem_chave_do_chefe",
+    aplicado:
+      "to_regclass('public.acesso_usuario') is not null and " +
+      "not exists (select 1 from pg_constraint where conname = 'acesso_usuario_chefe_fk')",
+    dependencias: [["public.acesso_usuario", "to_regclass('public.acesso_usuario') is not null"]],
   },
   {
     arquivo: "20261229100000_F124_concluir_tarefa_armazenagem.sql",
@@ -3058,6 +3078,13 @@ const PENDENCIAS = [
     ],
   },
   {
+    // Modelo de eventos do kit na 0.23.0, por cima da 0.20.7. Nao toca no tratador do Estoki.
+    arquivo: "20270104110000_INTEG_promo_eventos_0230.sql",
+    nome: "promo_eventos_0230",
+    aplicado: KIT_EVENTOS_0230_NO_BANCO,
+    dependencias: [["kit de eventos 0.20.7 no banco (20261230100000)", KIT_EVENTOS_0207_NO_BANCO]],
+  },
+  {
     // Copias antigas do modelo de eventos do kit (0.19.30 e 0.19.31), mergeadas e nunca
     // aplicadas em producao. Sao copia pura, sem o tratador do Estoki: rodadas por cima da
     // 0.20.7 devolveriam `evento_inbox_processar` sem o desvio para o tratador do sistema
@@ -3080,6 +3107,16 @@ const PENDENCIAS = [
     aplicado: KIT_EVENTOS_0207_NO_BANCO,
     dependencias: [
       ["kit de eventos 0.20.7 no banco (20261230100000 entra antes da 01931)", KIT_EVENTOS_0207_NO_BANCO],
+    ],
+  },
+  {
+    // Copia literal da 0.20.7 que ja esta no banco (20261230100000). Rodada depois da
+    // 20270104110000, devolveria as funcoes a versao antiga. Mesma regra das duas acima.
+    arquivo: "20270103130000_promo_eventos_outbox_inbox.sql",
+    nome: "promo_eventos_outbox_inbox_coberta_pela_0207",
+    aplicado: KIT_EVENTOS_0207_NO_BANCO,
+    dependencias: [
+      ["kit de eventos 0.20.7 no banco (20261230100000 entra antes desta)", KIT_EVENTOS_0207_NO_BANCO],
     ],
   },
   {
