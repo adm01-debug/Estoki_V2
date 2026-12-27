@@ -638,6 +638,33 @@
       "muitoGrande": "Muy grande"
     }
   },
+  "vaiChegar": {
+    "titulo": "Lo que va a llegar",
+    "compra": "Compra {{numero}}",
+    "pecas_one": "{{count}} pieza",
+    "pecas_other": "{{count}} piezas",
+    "grupo": {
+      "atrasadas": "Atrasadas",
+      "hoje": "Llegan hoy",
+      "estaSemana": "Esta semana",
+      "depois": "Después",
+      "semPrevisao": "Sin fecha"
+    },
+    "vazio": "Ninguna compra en camino",
+    "vazioDescricao": "Las compras hechas en Compras aparecen aquí con la fecha prevista.",
+    "semCompra_one": "{{count}} lote sin compra vinculada",
+    "semCompra_other": "{{count}} lotes sin compra vinculada",
+    "semCompraDescricao": "Lotes antiguos o creados a mano, sin número de compra. Quedan aquí hasta que alguien registre la llegada. Nada se borra.",
+    "comprasSemLote_one": "{{count}} compra no se convirtió en lote",
+    "comprasSemLote_other": "{{count}} compras no se convirtieron en lote",
+    "comprasSemLoteOrientacao": "La mercancía puede llegar sin estar en la lista. Corrija lo que falta (en general, registrar el producto) y pida al administrador que lo intente de nuevo.",
+    "semNumero": "Compra sin número",
+    "motivoDesconhecido": "Falla al tratar la compra. Llame al administrador.",
+    "tentarDeNovo": "Intentar de nuevo",
+    "virouLote": "La compra se convirtió en lote",
+    "aindaNao": "La compra todavía no se convirtió en lote. Revise el motivo.",
+    "erroCompras": "No fue posible verificar si hay compras sin lote."
+  },
   "chegada": {
     "registrar": "Registrar llegada",
     "titulo": "Registrar llegada",

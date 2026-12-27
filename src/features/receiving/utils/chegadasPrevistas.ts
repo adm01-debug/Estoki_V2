@@ -44,7 +44,8 @@ export function chegadasPrevistas(
   const porGrupo = new Map<GrupoPrevisto, LotePrevisto[]>(GRUPOS_PREVISTOS.map((g) => [g, []]));
   const semCompra: LotePrevisto[] = [];
   for (const lote of lotes.filter(esperandoChegada)) {
-    if (ligadoACompra(lote)) porGrupo.get(grupoDaPrevisao(lote.previsao_chegada, agora))?.push(lote);
+    if (ligadoACompra(lote))
+      porGrupo.get(grupoDaPrevisao(lote.previsao_chegada, agora))?.push(lote);
     else semCompra.push(lote);
   }
   const ordem = (a: LotePrevisto, b: LotePrevisto) =>
