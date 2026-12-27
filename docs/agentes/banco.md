@@ -76,6 +76,9 @@ gatilhos e permissões.
 - 25 migrations da `main` nunca tinham ido ao banco, 4 delas escondidas atrás de um número já usado.
   Estão em `supabase/migrations/_archived/2026-12-27-nunca-aplicadas/`, com o motivo e o destino de cada
   uma. O que valia virou os lotes `20270105100000` a `20270105180000`.
+- Destino de cada uma e das 97 versões que só o banco tem: `docs/banco/versoes-main-e-banco.md`. A trava
+  `scripts/ci/migrations-preservadas.mjs` recusa, em toda PR, a volta de qualquer uma para a pasta. A
+  "Lista 3" mais abaixo é a medição antiga da mesma coisa.
 - Aplicar é uma por vez: `migrations-producao.yml` com o campo `arquivo`. Sem ele, com mais de uma
   pendente, o aplicador para antes de tocar no banco.
 - Antes de criar migration, confira se o número já existe na `main` **e** em
