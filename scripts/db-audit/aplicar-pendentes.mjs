@@ -3256,6 +3256,20 @@ const LOTES_261227 = [
       ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
     ],
   },
+  {
+    arquivo: "20270105180000_LOTE9_giro_mensal.sql",
+    nome: "lote9_giro_mensal",
+    aplicado:
+      "to_regprocedure('public.recalcular_giro_mensal(uuid)') is not null and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'recalcular_giro_mensal' and p.prosrc like '%audit_log%') and " +
+      "not has_function_privilege('authenticated', to_regprocedure('public.recalcular_giro_mensal(uuid)'), 'EXECUTE') and " +
+      "exists (select 1 from cron.job where jobname = 'recalcular-giro-mensal-diario')",
+    dependencias: [
+      ["public.stock_movements", "to_regclass('public.stock_movements') is not null"],
+      ["public.produtos", "to_regclass('public.produtos') is not null"],
+    ],
+  },
 ];
 
 /** Migration arquivada nao e lida nem aplicada, mesmo que alguem a peca pelo nome. */
