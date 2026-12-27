@@ -89,8 +89,12 @@ for (const route of WMS_ROUTES) {
     // `Cross-Origin Request Blocked`, que nao tem mensagem estavel para
     // ignorar. O teste mede renderizacao e roteamento, nao rede -- entao a
     // rede e abortada antes da navegacao, como em `stress.spec.ts`.
-    await page.route("**/rest/v1/**", (route) => route.abort("failed"));
-    await page.route("**/functions/v1/**", (route) => route.abort("failed"));
+    await page.route("**/rest/v1/**", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: "[]" })
+    );
+    await page.route("**/functions/v1/**", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: "{}" })
+    );
 
     const consoleErrors: string[] = [];
     const pending: Promise<void>[] = [];
@@ -149,8 +153,12 @@ test("WMS: fluxo picking → expedição (navegação sequencial)", async ({
   authenticatedPage: page,
 }) => {
   // Mesmo motivo do smoke acima: sem rede real, sem preflight CORS bloqueado.
-  await page.route("**/rest/v1/**", (route) => route.abort("failed"));
-  await page.route("**/functions/v1/**", (route) => route.abort("failed"));
+  await page.route("**/rest/v1/**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: "[]" })
+  );
+  await page.route("**/functions/v1/**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: "{}" })
+  );
 
   await page.goto("/picking", { waitUntil: "domcontentloaded", timeout: 20_000 });
   // O título do Header fica oculto em viewports pequenas (hidden sm:block);
