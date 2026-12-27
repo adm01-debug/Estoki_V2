@@ -2,12 +2,14 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { ArrowLeft, CalendarDays, Package, ShoppingCart, User, Warehouse } from "lucide-react";
+import { ArrowLeft, CalendarDays, Package, ShoppingCart, Truck, User, Warehouse } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { orderService } from "@/services/orderService";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { GerarListaSeparacaoDialog } from "./components/GerarListaSeparacaoDialog";
 import { EmbalagemPedido } from "./components/EmbalagemPedido";
+import { useEnvioDoPedido } from "./hooks/useEnvioDoPedido";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -66,6 +68,7 @@ export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { hasRole } = useAuth();
+  const { t } = useTranslation();
 
   const pedidoQuery = useQuery({
     queryKey: ["pedido", id],
@@ -77,6 +80,9 @@ export default function OrderDetailPage() {
   });
 
   const pedido = pedidoQuery.data ?? null;
+
+  const envioQuery = useEnvioDoPedido(pedido?.id);
+  const envio = envioQuery.data ?? null;
 
   const armazemQuery = useQuery({
     queryKey: ["pedido-armazem", pedido?.warehouse_id],
@@ -244,6 +250,49 @@ export default function OrderDetailPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Truck className="h-4 w-4 text-muted-foreground" />
+            {t("fluxo.transportadora.titulo")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2 text-sm">
+          {envioQuery.isLoading ? (
+            <p className="text-muted-foreground">{t("common.loading", "Carregando...")}</p>
+          ) : envio ? (
+            <>
+              <p className="flex items-center gap-2">
+                <Truck className="h-4 w-4 text-muted-foreground" />
+                {t("fluxo.transportadora.transportadora")}:{" "}
+                <span className="font-medium">
+                  {envio.carrier || t("fluxo.transportadora.semDado")}
+                </span>
+              </p>
+              <p className="flex items-center gap-2">
+                <Package className="h-4 w-4 text-muted-foreground" />
+                {t("fluxo.transportadora.rastreio")}:{" "}
+                <span className="font-mono font-medium">
+                  {envio.tracking_number || t("fluxo.transportadora.semDado")}
+                </span>
+              </p>
+              <p className="text-muted-foreground">
+                {t("fluxo.transportadora.situacao")}:{" "}
+                {envio.current_status || t("fluxo.transportadora.semDado")}
+              </p>
+              {envio.last_tracking_update && (
+                <p className="text-muted-foreground">
+                  {t("fluxo.transportadora.ultimaAtualizacao")}:{" "}
+                  {formatarData(envio.last_tracking_update, true)}
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="text-muted-foreground">{t("fluxo.transportadora.semEnvio")}</p>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
