@@ -1410,6 +1410,7 @@
     },
     "repescar": "Repescar ({{n}}/{{max}})",
     "repescagem": "Repescagem {{n}}",
+    "limiteRepescagens": "Reprovada nas {{max}} repescagens. Avise Compras: ela decide se encerra a ordem com as peças aprovadas.",
     "repescagemAberta": "Repescagem aberta",
     "repescagemFalhou": "Não foi possível repescar"
   },

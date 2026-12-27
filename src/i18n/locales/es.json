@@ -1410,6 +1410,7 @@
     },
     "repescar": "Reinspeccionar ({{n}}/{{max}})",
     "repescagem": "Reinspección {{n}}",
+    "limiteRepescagens": "Rechazada en las {{max}} reinspecciones. Avise a Compras: decide si cierra la orden con las piezas aprobadas.",
     "repescagemAberta": "Reinspección abierta",
     "repescagemFalhou": "No se pudo abrir la reinspección"
   },
