@@ -1,5 +1,4 @@
 import { Suspense, lazy, memo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Menu, Box } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -70,19 +69,11 @@ export const Header = memo(function Header({
             <Menu className="h-5 w-5" />
           </Button>
 
-          <AnimatePresence mode="wait">
-            {shouldShowBack && (
-              <motion.div
-                initial={{ opacity: 0, x: -10, width: 0 }}
-                animate={{ opacity: 1, x: 0, width: "auto" }}
-                exit={{ opacity: 0, x: -10, width: 0 }}
-                transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                className="flex items-center"
-              >
-                <BackButton />
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {shouldShowBack && (
+            <div className="flex animate-auth-fade items-center">
+              <BackButton />
+            </div>
+          )}
 
           {isHome && (
             <div className="flex items-center gap-2 lg:hidden">

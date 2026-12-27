@@ -1,11 +1,14 @@
 # docs:
 #   gatilho: workflow_dispatch (slugs vazio = as 26 edges com guarda de sessao de _shared/auth.ts).
-#   prova: depois do deploy cada slug recusa a chave publica do site com 401 {"error":"sessao obrigatoria"}
-#          (a resposta tem de ser a guarda, nao o "Invalid API key" da plataforma).
+#   prova: depois do deploy cada slug tem de estar na lista de publicadas (Management API) E recusar a
+#          chave publica do site com 401 {"error":"sessao obrigatoria"} (a resposta tem de ser a guarda,
+#          nao o "Invalid API key" da plataforma). O 401 sozinho nao prova que a funcao existe: slug
+#          fora da lista sai como NAO PROVADO no resumo do run.
 #   rollback: o artefato rollback-edges-<sha> guarda o index.ts anterior de cada slug; para voltar,
 #             copie o corpo para supabase/functions/<slug>/index.ts em uma branch fix: e rode este
 #             workflow de novo com o slug.
-#   falha: sem token, slug sem pasta local, deploy recusado pela API ou funcao que nao responda a guarda.
+#   falha: sem token, slug sem pasta local, deploy recusado pela API, slug que nao ficou publicado ou
+#          funcao que nao responda a guarda.
 # nao-e-bug:
 #   - sem-token: avisa e sai verde sem tocar no projeto oficial
 #   - backup parcial: funcao que a API nao devolve corpo fica sem backup, o log avisa e o deploy segue
@@ -107,7 +110,7 @@ jobs:
           done
           echo "atualizar no lugar: $(wc -l < /tmp/atualizar.txt) · novas: $(wc -l < /tmp/novas.txt)"
           if [ -s /tmp/novas.txt ]; then
-            echo "::warning::$(wc -l < /tmp/novas.txt) slug(s) nunca publicados ficam de fora (plano free = $PUBLICADAS publicadas): $(tr '\n' ' ' < /tmp/novas.txt)"
+            echo "::warning::$(wc -l < /tmp/novas.txt) slug(s) nunca publicados so sobem se o plano tiver vaga (hoje $PUBLICADAS publicadas): $(tr '\n' ' ' < /tmp/novas.txt)"
           fi
           if [ ! -s /tmp/atualizar.txt ] && [ ! -s /tmp/novas.txt ]; then
             echo "::error::nenhum slug publicado para atualizar e nenhum novo com folga no plano — confira a lista de slugs"
@@ -138,6 +141,7 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
       - name: Deploy das funcoes
+        id: deploy
         if: env.SEM_TOKEN != '1'
         run: |
           set -euo pipefail
@@ -196,10 +200,25 @@ jobs:
           chmod +x /tmp/deploy.sh
           xargs -P 6 -n 1 /tmp/deploy.sh "$REF" < /tmp/slugs.txt
       - name: Provar que a chave publica nao executa mais
-        if: env.SEM_TOKEN != '1'
+        # Roda tambem quando o deploy falha: e aqui que sai a lista do que ficou NAO PROVADO.
+        if: ${{ !cancelled() && env.SEM_TOKEN != '1' && (steps.deploy.outcome == 'success' || steps.deploy.outcome == 'failure') }}
         run: |
           set -euo pipefail
           mkdir -p provas
+          # O gateway responde 401 tambem para funcao que NAO existe: sem esta conferencia o slug
+          # nunca publicado (plano no teto) passava como "guarda ok". So prova quem esta na lista.
+          curl -sS -f -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$REF/functions" -o /tmp/publicadas-depois.json
+          node -e 'const f=require("/tmp/publicadas-depois.json");console.log(f.map(x=>x.slug).join("\n"))' > /tmp/publicadas-depois.txt
+          : > /tmp/provar.txt
+          while read -r s; do
+            if grep -qx "$s" /tmp/publicadas-depois.txt; then
+              echo "$s" >> /tmp/provar.txt
+            else
+              echo "NAO PROVADO: $s nao esta publicado"
+              echo "$s" >> provas/nao-provados.txt
+            fi
+          done < /tmp/slugs.txt
           cat > /tmp/prova.sh <<'SH'
           #!/usr/bin/env bash
           # guardas conhecidas: _shared/auth.ts responde 401 "sessao obrigatoria";
@@ -230,10 +249,17 @@ jobs:
           rm -f "$corpo"
           SH
           chmod +x /tmp/prova.sh
-          xargs -P 8 -n 1 /tmp/prova.sh < /tmp/slugs.txt
+          xargs -r -P 8 -n 1 /tmp/prova.sh < /tmp/provar.txt
+          RC=0
+          if [ -s provas/nao-provados.txt ]; then
+            echo "::error::$(wc -l < provas/nao-provados.txt) slug(s) NAO PROVADOS (nao publicados): $(tr '\n' ' ' < provas/nao-provados.txt)"
+            echo "NAO PROVADOS (nao publicados): $(tr '\n' ' ' < provas/nao-provados.txt)" >> "$GITHUB_STEP_SUMMARY"
+            RC=1
+          fi
           if [ -s provas/falhas.txt ]; then
             echo "::error::$(wc -l < provas/falhas.txt) funcoes sem guarda"
             cat provas/falhas.txt
-            exit 1
+            RC=1
           fi
-          echo "todas as funcoes recusam a chave publica"
+          [ "$RC" -eq 0 ] || exit 1
+          echo "$(wc -l < /tmp/provar.txt) funcoes publicadas recusam a chave publica"

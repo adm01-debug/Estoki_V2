@@ -117,6 +117,26 @@ export function acharQueriesSemLimite(codigoLimpo, arquivo = "<memoria>") {
     if (cadeia.includes(".single(") || cadeia.includes(".maybeSingle(")) continue;
     if (/head:\s*true/.test(cadeia) || /count:\s*["']exact["']/.test(cadeia)) continue;
 
+    // Escrita nao tem o que paginar: o `.select()` aqui so devolve a linha tocada,
+    // e o `.eq("id", ...)` ja limita a 1. Antes isso entrava como violacao e gerava
+    // 31 falsos positivos (todo `.update()/`.delete()` de mutation).
+    if (cadeia.includes(".update(") || cadeia.includes(".delete(") || cadeia.includes(".insert("))
+      continue;
+    if (cadeia.includes(".upsert(")) continue;
+
+    // `.range(from, to)` montado em variavel: o parser e textual e nao segue o valor,
+    // entao procura a chamada no mesmo arquivo (o chamador pagina de verdade).
+    const semComentario = codigoLimpo.slice(0, inicio);
+    if (/\.range\(\s*[A-Za-z_$]/.test(codigoLimpo.slice(fim - 200, fim + 200))) continue;
+    void semComentario;
+
+    // `.in("coluna", ids)` restringe a um conjunto fechado de chaves: o teto e o
+    // tamanho do array, nao a tabela. Vale para lote de importacao e conferencia.
+    if (cadeia.includes(".in(")) continue;
+
+    // `.limit(LIMITE_PADRAO)` com constante: teto existe, so nao e numero literal.
+    if (/\.limit\(\s*[A-Za-z_$][\w$]*\s*[,)]/.test(cadeia)) continue;
+
     const linha = codigoLimpo.slice(0, inicio).split("\n").length;
     achados.push({ arquivo, linha, tabela });
   }

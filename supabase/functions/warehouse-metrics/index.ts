@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    let consultaPosicoes = supabase.from("posicoes_estoque").select("id, zona, status");
+    let consultaPosicoes = supabase.from("posicoes_estoque").select("id, zona, status").limit(20_000);
     if (corpo.zona) consultaPosicoes = consultaPosicoes.eq("zona", corpo.zona);
     const { data: posicoes, error: erroPosicoes } = await consultaPosicoes;
     if (erroPosicoes) throw erroPosicoes;

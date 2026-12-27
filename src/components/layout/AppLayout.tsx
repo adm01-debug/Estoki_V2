@@ -24,7 +24,6 @@ const OnboardingTour = lazy(() =>
 );
 import { useAuth } from "@/contexts/AuthContext";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AnimatePresence } from "framer-motion";
 import { useSwipeBack } from "@/hooks/useSwipeBack";
 import { useAppLayoutState } from "@/hooks/useAppLayoutState";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -32,11 +31,23 @@ import { useRouteSideEffects } from "@/hooks/useRouteSideEffects";
 import { useReenvioFilaOffline } from "@/hooks/useReenvioFilaOffline";
 import { usePonteiroGrosso } from "@/hooks/useBreakpoint";
 import { AuthLoading } from "./AuthLoading";
-import { PageTransition } from "./PageTransition";
-import { MobileMenuDrawer } from "./MobileMenuDrawer";
+// F424: motion (~142 KB) sai do caminho critico. Sem ele a rota aparece direto,
+// so sem a animacao de saida — nenhuma logica depende do import.
+const PageTransitionAnimada = lazy(() =>
+  import("./PageTransitionAnimada").then((m) => ({ default: m.PageTransitionAnimada }))
+);
 import { Header } from "@/components/organisms/layout/Header";
 import { Sidebar } from "@/components/organisms/layout/Sidebar";
-import { MobileNavigation } from "@/components/organisms/layout/MobileNavigation";
+// F424: os dois consomem framer-motion (44,6 KB gzip) e só aparecem em tela pequena.
+// Em desktop continuam fora do carregamento inicial.
+const MobileNavigation = lazy(() =>
+  import("@/components/organisms/layout/MobileNavigation").then((m) => ({
+    default: m.MobileNavigation,
+  }))
+);
+const MobileMenuDrawer = lazy(() =>
+  import("./MobileMenuDrawer").then((m) => ({ default: m.MobileMenuDrawer }))
+);
 // Overlays de desenvolvimento/atalhos: nao sao necessarios no primeiro render
 // (o OnboardingTour abaixo segue o mesmo padrao). Tirá-los do chunk de entrada
 // libera espaco no orcamento de bundle do `size-limit`.
@@ -223,23 +234,29 @@ export function AppLayout({ children, title, showBack = false, rightAction }: Ap
             <div className="mx-auto flex min-h-full max-w-[1600px] flex-col pb-28 lg:pb-6">
               <Breadcrumbs className="pt-4 pb-2 lg:px-8" />
               {/* U-051: o exit dos presets de transição só roda dentro de AnimatePresence. */}
-              <AnimatePresence mode="wait">
-                <PageTransition key={location.pathname}>{children || <Outlet />}</PageTransition>
-              </AnimatePresence>
+              <Suspense fallback={children || <Outlet />}>
+                <PageTransitionAnimada rota={location.pathname}>
+                  {children || <Outlet />}
+                </PageTransitionAnimada>
+              </Suspense>
             </div>
           </main>
 
-          <MobileNavigation
-            fabOpen={fabOpen}
-            setFabOpen={setFabOpen}
-            pathname={location.pathname}
-            onNavigate={handleNavigate}
-            onBack={handleBack}
-          />
+          <Suspense fallback={null}>
+            <MobileNavigation
+              fabOpen={fabOpen}
+              setFabOpen={setFabOpen}
+              pathname={location.pathname}
+              onNavigate={handleNavigate}
+              onBack={handleBack}
+            />
+          </Suspense>
 
-          <MobileMenuDrawer aberto={mobileMenuOpen} onFechar={() => setMobileMenuOpen(false)}>
-            {sidebar(true)}
-          </MobileMenuDrawer>
+          <Suspense fallback={null}>
+            <MobileMenuDrawer aberto={mobileMenuOpen} onFechar={() => setMobileMenuOpen(false)}>
+              {sidebar(true)}
+            </MobileMenuDrawer>
+          </Suspense>
 
           <Suspense fallback={null}>
             <OnboardingTour />

@@ -168,7 +168,8 @@ Deno.serve(async (req) => {
         .from("integration_configuracoes")
         .select("id, provedor, rotulo, base_url, marketplace_id, ativo, atualizado_em")
         .eq("tenant_id", tenantId)
-        .order("provedor");
+        .order("provedor")
+        .limit(1_000);
       if (error) throw error;
 
       const ids = (configs ?? []).map((c) => c.id as string);
