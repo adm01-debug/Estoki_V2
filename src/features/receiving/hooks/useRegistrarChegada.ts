@@ -27,6 +27,8 @@ export interface NotaRepetida {
   importado: boolean;
   /** As peças deste lote já foram contadas, e ele ainda não é de nenhuma compra: pode fechar esta. */
   ja_contado?: boolean;
+  /** Chegou sem o papel: outras notas deste produto, contadas há pouco. */
+  contadas?: string;
 }
 
 /** A nota já tem lote deste produto: a janela mostra os dois e pergunta, em vez de só avisar. */

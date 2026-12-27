@@ -365,6 +365,7 @@ declare
   v_rep_qtd integer;
   v_rep_forn text;
   v_rep_espera boolean;
+  v_contadas    text;
 begin
   -- SECURITY DEFINER nao passa por RLS: papel, unidade e filial sao conferidos aqui.
   v_chefia := v_user is not null and v_tenant is not null
@@ -434,27 +435,32 @@ begin
   if (v_nota is null or coalesce(p_avaria, false)) and v_obs is null then
     raise exception 'Escreva o motivo de receber sem nota ou a avaria dos volumes' using errcode = '22023';
   end if;
-  -- Veio sem o papel, mas a nota pode ja ter sido importada: o lote dela espera a mercadoria, ou foi contado ha
-  -- pouco. Pergunta igual.
+  -- Veio sem o papel, mas a nota pode ja ter sido importada. Pergunta pelos lotes que esperam a mercadoria e diz
+  -- quais notas foram contadas ha pouco; se nenhum espera, pergunta pelos contados.
   if v_nota is null then
-    select array_agg(distinct public.numero_da_nota(o.nf_entrada)),
-           string_agg(o.numero_lote, ', ' order by o.created_at),
-           sum(coalesce(o.quantidade_conferida, o.quantidade_inicial)), max(o.fornecedor),
-           bool_or(o.quantidade_conferida is null)
-      into v_notas, v_rep_lote, v_rep_qtd, v_rep_forn, v_rep_espera
-      from public.lotes o
-     where o.tenant_id = v_tenant and o.produto_id = v_lote.produto_id and o.id <> v_lote.id
-       and o.supply_pedido_compra_id is null and o.recebido_em is null
-       and public.numero_da_nota(o.nf_entrada) is not null
-       and ((o.status = 'recebido' and o.quantidade_conferida is null and o.quantidade_atual = 0)
-            or (o.status in ('conferido', 'divergencia') and o.quantidade_conferida > 0
-                and o.data_conferencia > now() - interval '30 days'));
+    select array_agg(distinct o.nota) filter (where o.espera or not o.alguma_espera),
+           string_agg(o.numero_lote, ', ' order by o.created_at) filter (where o.espera or not o.alguma_espera),
+           sum(coalesce(o.quantidade_conferida, o.quantidade_inicial)) filter (where o.espera or not o.alguma_espera),
+           max(o.fornecedor) filter (where o.espera or not o.alguma_espera),
+           bool_or(o.espera),
+           string_agg(distinct o.nota, ', ') filter (where o.alguma_espera and not o.espera)
+      into v_notas, v_rep_lote, v_rep_qtd, v_rep_forn, v_rep_espera, v_contadas
+      from (select x.*, public.numero_da_nota(x.nf_entrada) as nota, x.quantidade_conferida is null as espera,
+                   bool_or(x.quantidade_conferida is null) over () as alguma_espera
+              from public.lotes x
+             where x.tenant_id = v_tenant and x.produto_id = v_lote.produto_id and x.id <> v_lote.id
+               and x.supply_pedido_compra_id is null and x.recebido_em is null
+               and public.numero_da_nota(x.nf_entrada) is not null
+               and ((x.status = 'recebido' and x.quantidade_conferida is null and x.quantidade_atual = 0)
+                    or (x.status in ('conferido', 'divergencia') and x.quantidade_conferida > 0
+                        and x.data_conferencia > now() - interval '30 days'))) o;
     if v_notas is not null and p_mesma_mercadoria is null then
       raise exception 'Há nota importada deste produto: lote %', v_rep_lote
         using errcode = '23505',
-              detail = jsonb_build_object('lote', v_rep_lote, 'fornecedor', v_rep_forn,
-                                          'nota', array_to_string(v_notas, ', '), 'quantidade', v_rep_qtd,
-                                          'importado', v_rep_espera, 'ja_contado', not v_rep_espera)::text;
+              detail = jsonb_strip_nulls(jsonb_build_object(
+                'lote', v_rep_lote, 'fornecedor', v_rep_forn, 'nota', array_to_string(v_notas, ', '),
+                'quantidade', v_rep_qtd, 'importado', v_rep_espera, 'ja_contado', not v_rep_espera,
+                'contadas', v_contadas))::text;
     elsif v_notas is not null and p_mesma_mercadoria then
       if cardinality(v_notas) > 1 then
         raise exception 'Há mais de uma nota importada deste produto (%). Digite o número da que chegou',
@@ -462,7 +468,8 @@ begin
       end if;
       v_nota := v_notas[1];
     elsif v_notas is not null then
-      v_repetida := jsonb_build_object('lote', v_rep_lote, 'resposta', 'outra');
+      v_repetida := jsonb_strip_nulls(jsonb_build_object('lote', v_rep_lote, 'contadas', v_contadas,
+                                                       'resposta', 'outra'));
     end if;
   end if;
   v_repetida := coalesce(

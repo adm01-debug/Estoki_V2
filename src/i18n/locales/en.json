@@ -706,6 +706,7 @@
     "notaImportadaAntes": "It arrived without the document, but invoice {{nota}} for this product was already imported. Compare:",
     "jaContado": "The pieces of this lot were already counted. If it is the same goods, the purchase closes through it and stock does not change. If it is another part of the invoice, continue.",
     "jaEntrouPelaNota": "Already in through this invoice",
+    "notasContadas": "Also already counted for this product: invoice {{notas}}. If it is one of them, do not answer here: type the invoice number.",
     "fechadaPelaNota": "Purchase closed through lot {{lote}}",
     "saldoNaoMudou": "Stock did not change."
   },
