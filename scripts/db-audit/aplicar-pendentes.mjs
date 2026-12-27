@@ -2918,21 +2918,6 @@ const PENDENCIAS = [
     ],
   },
   {
-    arquivo: "20270105120000_LOTE3_movimentacao_de_estoque.sql",
-    nome: "lote3_movimentacao_de_estoque",
-    aplicado:
-      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
-      "and p.proname = 'registrar_movimentacao_produto' and p.prosrc like '%pode movimentar estoque%') and " +
-      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
-      "and p.proname = 'move_stock' and p.prosrc like '%pode movimentar estoque%') and " +
-      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
-      "and p.proname = 'move_stock' and p.prosrc like '%perda_confirmada%')",
-    dependencias: [
-      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
-      ["public.has_role", EXISTE_HAS_ROLE],
-    ],
-  },
-  {
     arquivo: "20270105130000_LOTE4_acesso_auditoria_conquistas.sql",
     nome: "lote4_acesso_auditoria_conquistas",
     aplicado:
@@ -2948,24 +2933,6 @@ const PENDENCIAS = [
       ["public.pagamentos", "to_regclass('public.pagamentos') is not null"],
       ["public.conquistas_definicoes", "to_regclass('public.conquistas_definicoes') is not null"],
       ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
-    ],
-  },
-  {
-    arquivo: "20270105140000_LOTE5_credenciais_de_integracao.sql",
-    nome: "lote5_credenciais_de_integracao",
-    aplicado:
-      "to_regclass('public.integration_configuracoes') is not null and " +
-      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'integration_credenciais' " +
-      "and policyname = 'integration_credenciais_sem_acesso_de_usuario' and permissive = 'RESTRICTIVE') and " +
-      "to_regprocedure('public.integration_credencial_salvar(uuid,text)') is not null and " +
-      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
-      "and p.proname = 'integration_credencial_ler' and p.prosrc like '%vault.decrypted_secrets%') and " +
-      "not has_function_privilege('authenticated', " +
-      "to_regprocedure('public.integration_credencial_ler(uuid)'), 'EXECUTE')",
-    dependencias: [
-      ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
-      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
-      ["public.has_role", EXISTE_HAS_ROLE],
     ],
   },
   {
@@ -3008,18 +2975,6 @@ const PENDENCIAS = [
       ["public.tenant_members", "to_regclass('public.tenant_members') is not null"],
       ["public.eventos_picking", "to_regclass('public.eventos_picking') is not null"],
       ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
-    ],
-  },
-  {
-    arquivo: "20270105180000_LOTE9_giro_mensal.sql",
-    nome: "lote9_giro_mensal",
-    aplicado:
-      "to_regprocedure('public.recalcular_giro_mensal(uuid)') is not null and " +
-      "not has_function_privilege('authenticated', to_regprocedure('public.recalcular_giro_mensal(uuid)'), 'EXECUTE') and " +
-      "exists (select 1 from cron.job where jobname = 'recalcular-giro-mensal-diario')",
-    dependencias: [
-      ["public.stock_movements", "to_regclass('public.stock_movements') is not null"],
-      ["public.produtos", "to_regclass('public.produtos') is not null"],
     ],
   },
 ];

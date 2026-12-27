@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
+import { contagemDoLote } from "@/lib/contagemDoLote";
 import { tooltipStyle, chartCardClass } from "./chartStyles";
 
 interface LotesChartsProps {
@@ -35,10 +36,10 @@ export function LotesCharts({ lotes }: LotesChartsProps) {
   }, [lotes]);
 
   const consumoData = useMemo(() => {
-    const consumido = lotes.reduce(
-      (acc, l) => acc + (l.quantidade_inicial - l.quantidade_atual),
-      0
-    );
+    // Lote por conferir tem saldo zero porque ainda nao entrou, nao porque foi consumido.
+    const consumido = lotes
+      .filter((l) => contagemDoLote(l) !== null)
+      .reduce((acc, l) => acc + Math.max(0, l.quantidade_inicial - l.quantidade_atual), 0);
     const restante = lotes.reduce((acc, l) => acc + l.quantidade_atual, 0);
     return [
       { name: "Consumido", value: consumido, color: "hsl(var(--primary))" },
