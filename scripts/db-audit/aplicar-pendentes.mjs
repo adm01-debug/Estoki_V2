@@ -2914,12 +2914,14 @@ const PENDENCIAS = [
     ],
   },
   {
-    // Corrige a de cima: mudar de posicao nao baixa o saldo do lote. A prova e o corpo sem o UPDATE.
+    // Corrige a de cima: mudar de posicao nao baixa o saldo do lote. A prova e o corpo sem o UPDATE em
+    // lotes e com a recusa de origem vazia.
     arquivo: "20270105105000_ARMAZENAGEM_nao_baixa_saldo_do_lote.sql",
     nome: "armazenagem_nao_baixa_saldo_do_lote",
     aplicado:
       "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
-      "and p.proname = 'concluir_tarefa_armazenagem' and p.prosrc not like '%quantidade_atual%')",
+      "and p.proname = 'concluir_tarefa_armazenagem' and p.prosrc not like '%quantidade_atual%' " +
+      "and p.prosrc like '%COALESCE(v_estoque_qtd, 0) < v_quantidade%')",
     dependencias: [
       [
         "public.concluir_tarefa_armazenagem(uuid,numeric)",
