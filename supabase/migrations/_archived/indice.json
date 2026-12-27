@@ -97,7 +97,7 @@
       "versao_em_uso_por_outra": true,
       "destino": "coberta",
       "por": ["20270105150000"],
-      "motivo": "Tabela do aviso no navegador; entra quando a 20270105150000 for aplicada.",
+      "motivo": "Tabela do aviso no navegador; entra quando a 20270105150000 for aplicada. A permissão de apagar a própria inscrição ficou de fora: desligar o aviso só a marca como inativa.",
       "sha256": "a330f070efc16a15976b6a12c0446222cda9631742336b8258f25141af5e2b19"
     },
     {
@@ -133,7 +133,7 @@
       "versao_em_uso_por_outra": false,
       "destino": "coberta",
       "por": ["20270105160000"],
-      "motivo": "Colunas do envio; entram quando a 20270105160000 for aplicada. A trava de situação do original não entra: conflita com as telas.",
+      "motivo": "Colunas do envio; entram quando a 20270105160000 for aplicada. Ficaram de fora a trava de situação e o valor `shipped` do pedido: as telas só conhecem `enviado`.",
       "sha256": "87128627629e9cbd071bc53f11d1e6f2323bbb7acc61367644dac23107308cfd"
     },
     {
@@ -178,7 +178,7 @@
       "versao_em_uso_por_outra": false,
       "destino": "nunca",
       "por": ["20261230100000", "20270104110000"],
-      "motivo": "Barramento 0.19.31. Os 36 objetos já estão no banco, em versão mais nova; rodar voltaria 3 funções.",
+      "motivo": "Barramento 0.19.31. Os 36 objetos já estão no banco, em versão mais nova; rodar voltaria 3 funções e desligaria o tratador do Estoki.",
       "sha256": "7637e3af93adc425e1554da70c8b96ac0ed59f0bdc7045db5d1f3434565e5c8e"
     },
     {
@@ -322,7 +322,7 @@
       "versao_em_uso_por_outra": false,
       "destino": "nunca",
       "por": ["20261230100000", "20270104110000"],
-      "motivo": "Cópia do barramento 0.20.7. Os 37 objetos já estão no banco; rodar voltaria uma função.",
+      "motivo": "Cópia do barramento 0.20.7. Os 37 objetos já estão no banco; rodar voltaria a função `evento_inbox_processar` e a visão `evento_fila_motivos` a versões antigas.",
       "sha256": "0d91208e824875411b644bd77d3dc71fcc5eb478a65ba8ce881484f830be2580"
     },
     {

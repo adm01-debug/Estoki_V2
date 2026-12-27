@@ -8,11 +8,11 @@ O registro do banco (`supabase_migrations.schema_migrations`) tem 97 versões se
 
 A migration foi registrada duas vezes, com dois números. O outro número está na `main` e no registro.
 
-| Quantas | Como se sabe que é a mesma                                                                                                                    |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| 36      | o nome guardado no registro é o nome do arquivo da `main`                                                                                     |
-| 4       | o arquivo original, achado no Git, tem o mesmo conteúdo, byte a byte                                                                          |
-| 52      | só pelo horário: 1 a 4 segundos antes do arquivo da `main`, um para um. O registro não guardou nome nem conteúdo; é a melhor prova que existe |
+| Quantas | Como se sabe que é a mesma                                                                                                                                                                              |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 36      | o nome guardado no registro é o nome do arquivo da `main`                                                                                                                                               |
+| 4       | o arquivo original, achado no Git, tem o mesmo conteúdo, byte a byte. Duas (`20261214013000` e `20261214027000`) têm outra versão no Git: na primeira muda só `concurrently`, na segunda só comentários |
+| 52      | só pelo horário: 1 a 4 segundos antes do arquivo da `main`, um para um. O registro não guardou nome nem conteúdo; é a melhor prova que existe                                                           |
 
 ## 5 têm o arquivo guardado aqui
 

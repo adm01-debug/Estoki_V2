@@ -24,6 +24,13 @@ const SO_NO_BANCO = "docs/banco/aplicadas-sem-arquivo";
 
 const sha256 = (arquivo) =>
   crypto.createHash("sha256").update(fs.readFileSync(arquivo)).digest("hex");
+/** O que o arquivo faz, sem comentários nem espaços: mudar só isso não o torna outra migration. */
+const efeitoDe = (arquivo) =>
+  fs
+    .readFileSync(arquivo, "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/--[^\n]*/g, "")
+    .replace(/\s+/g, "");
 const versaoDe = (nome) => nome.split("_")[0];
 const ler = (raiz, pasta) =>
   JSON.parse(fs.readFileSync(path.join(raiz, pasta, "indice.json"), "utf8"));
@@ -45,8 +52,13 @@ export function verificar(raiz = ".") {
   conferir(SO_NO_BANCO, guardadas);
 
   const nomes = new Map(preservadas.map((p) => [path.basename(p.arquivo), p.motivo]));
-  const conteudos = new Map(
-    [...preservadas, ...guardadas].map((p) => [p.sha256, path.basename(p.arquivo)])
+  const efeitos = new Map(
+    [
+      ...preservadas.map((p) => `${ARQUIVADAS}/${p.arquivo}`),
+      ...guardadas.map((p) => `${SO_NO_BANCO}/${p.arquivo}`),
+    ]
+      .filter((f) => fs.existsSync(path.join(raiz, f)))
+      .map((f) => [efeitoDe(path.join(raiz, f)), path.basename(f)])
   );
   // Número que outra migration já usou no banco não pode ser recusado: ela é legítima na pasta.
   const versoes = new Map([
@@ -58,7 +70,7 @@ export function verificar(raiz = ".") {
   ]);
 
   for (const nome of fs.readdirSync(path.join(raiz, PASTA)).filter((f) => f.endsWith(".sql"))) {
-    const igual = conteudos.get(sha256(path.join(raiz, PASTA, nome)));
+    const igual = efeitos.get(efeitoDe(path.join(raiz, PASTA, nome)));
     const motivo =
       nomes.get(nome) ??
       versoes.get(versaoDe(nome)) ??

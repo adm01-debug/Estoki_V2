@@ -28,6 +28,8 @@ test("o repositório está em dia: nada voltou, nada se perdeu", () => {
 test("nenhuma das preservadas pode voltar com o próprio nome", (t) => {
   const raiz = copia(t);
   const { preservadas } = indice(ARQUIVADAS);
+  // A lista só cresce. Sem este piso, tirar a linha do índice e mover o arquivo passaria.
+  assert.ok(preservadas.length >= 38, `só ${preservadas.length} preservadas no índice`);
   for (const p of preservadas) {
     fs.copyFileSync(`${ARQUIVADAS}/${p.arquivo}`, path.join(raiz, PASTA, path.basename(p.arquivo)));
   }
@@ -43,11 +45,19 @@ test("versão que só existe no banco não pode ganhar arquivo na pasta", (t) =>
   assert.equal(verificar(raiz).length, versoes.length);
 });
 
-test("o mesmo conteúdo com outro número também é recusado", (t) => {
+test("o mesmo conteúdo com outro número é recusado, mesmo com comentário ou espaço a mais", (t) => {
   const raiz = copia(t);
   const [p] = indice(ARQUIVADAS).preservadas.filter((x) => x.versao === "20270104120000");
-  por(raiz, "20280101000000_nova.sql", fs.readFileSync(`${ARQUIVADAS}/${p.arquivo}`));
-  assert.match(verificar(raiz).join(), /20280101000000_nova\.sql.*mesmo conteúdo/);
+  const original = fs.readFileSync(`${ARQUIVADAS}/${p.arquivo}`, "utf8");
+  por(raiz, "20280101000000_nova.sql", original);
+  por(
+    raiz,
+    "20280101000001_nova.sql",
+    `-- outro cabeçalho\n\n${original.replaceAll("\n", "\n\n")}`
+  );
+  const erros = verificar(raiz);
+  assert.equal(erros.length, 2);
+  for (const e of erros) assert.match(e, /mesmo conteúdo/);
 });
 
 test("migration nova entra, e número já usado por outra continua livre para ela", (t) => {
