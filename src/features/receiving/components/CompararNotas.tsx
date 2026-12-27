@@ -60,6 +60,9 @@ export function CompararNotas({ repetida, compra, podeResponder, enviando, onRes
         </tbody>
       </table>
       <p className="text-sm">{t(orientacao)}</p>
+      {repetida.contadas && (
+        <p className="text-sm">{t("chegada.notasContadas", { notas: repetida.contadas })}</p>
+      )}
       {podeResponder && (
         <div className="flex flex-wrap gap-2">
           {repetida.importado && !passaDaNota && (

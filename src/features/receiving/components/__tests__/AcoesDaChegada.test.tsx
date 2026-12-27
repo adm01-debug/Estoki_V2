@@ -168,7 +168,12 @@ describe("AcoesDaChegada", () => {
     expect(screen.getByLabelText("chegada.quantidade")).toHaveValue("100");
   });
 
-  const notaImportada = (quantidade: number, importado = true, ja_contado = false) => ({
+  const notaImportada = (
+    quantidade: number,
+    importado = true,
+    ja_contado = false,
+    contadas?: string
+  ) => ({
     data: null,
     error: {
       code: "23505",
@@ -180,6 +185,7 @@ describe("AcoesDaChegada", () => {
         quantidade,
         importado,
         ja_contado,
+        contadas,
       }),
     },
   });
@@ -231,7 +237,7 @@ describe("AcoesDaChegada", () => {
   });
 
   it("veio sem nota, em lote que ja tem numero: a pergunta aparece e a resposta segue", async () => {
-    rpc.mockResolvedValueOnce(notaImportada(100));
+    rpc.mockResolvedValueOnce(notaImportada(100, true, false, "1200"));
     abrir({ nf_entrada: "1234" }, { podeDecidir: true });
     fireEvent.click(botao("chegada.registrar"));
     escrever("chegada.volumes", "4");
@@ -239,7 +245,9 @@ describe("AcoesDaChegada", () => {
     escrever("chegada.observacaoMotivo", "veio sem papel");
     fireEvent.click(botao("chegada.confirmar"));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("chegada.notaImportadaAntes");
+    const quadro = await screen.findByRole("alert");
+    expect(quadro).toHaveTextContent("chegada.notaImportadaAntes");
+    expect(quadro).toHaveTextContent("chegada.notasContadas");
     fireEvent.click(botao("chegada.mesmaMercadoria"));
     await waitFor(() =>
       expect(rpc).toHaveBeenLastCalledWith(

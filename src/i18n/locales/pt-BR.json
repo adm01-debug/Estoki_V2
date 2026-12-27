@@ -722,6 +722,7 @@
     "notaImportadaAntes": "Chegou sem o papel, mas a nota {{nota}} deste produto já foi importada. Compare:",
     "jaContado": "As peças deste lote já foram contadas. Se é a mesma mercadoria, a compra fecha por ele e o estoque não muda. Se é outra parte da nota, siga.",
     "jaEntrouPelaNota": "Já entrou por esta nota",
+    "notasContadas": "Deste produto também já foram contadas: nota {{notas}}. Se for uma delas, não responda aqui: digite o número da nota.",
     "fechadaPelaNota": "Compra fechada pelo lote {{lote}}",
     "saldoNaoMudou": "O estoque não mudou."
   },
