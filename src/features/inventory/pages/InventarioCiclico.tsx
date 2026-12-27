@@ -77,10 +77,7 @@ export default function InventarioCiclicoPage() {
 
   const handleIniciarCiclo = async (id: string) => {
     const success = await iniciarCiclo(id);
-    if (success) {
-      toast({ title: "Inventário Iniciado", description: "O ciclo de inventário foi iniciado" });
-      await refetch({ silencioso: true });
-    }
+    if (success) await refetch({ silencioso: true });
   };
 
   // F110: NovoCicloDialog so fecha e avisa sucesso quando criarCiclo devolve o ciclo —

@@ -101,6 +101,22 @@
       "titulo": "Excluir ciclo de inventário",
       "descricao": "Este ciclo não tem nenhuma contagem registrada, então a exclusão não apaga auditoria. O cabeçalho do ciclo sai da lista de inventário e a ação não pode ser desfeita.",
       "confirmar": "Excluir ciclo"
+    },
+    "gerar": {
+      "acao": "iniciar o ciclo",
+      "botao": "Gerar contagens",
+      "vazio": "Este ciclo ainda não tem contagens.",
+      "sucesso": "Ciclo em andamento",
+      "sucessoDesc": "{{total}} contagens prontas para fazer"
+    },
+    "enderecoVazio": "Endereço vazio no sistema",
+    "lote": "lote {{numero}}",
+    "novo": {
+      "todasZonas": "Todas as zonas",
+      "portaPalete": "Porta-palete",
+      "todosPortaPaletes": "Todos",
+      "faltaZona": "Escolha a zona",
+      "faltaPortaPalete": "Escolha a zona e o porta-palete"
     }
   },
   "nav": {

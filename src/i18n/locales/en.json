@@ -101,6 +101,22 @@
       "titulo": "Delete inventory cycle",
       "descricao": "This cycle has no recorded count, so deleting it erases no audit trail. The cycle header leaves the inventory list and the action cannot be undone.",
       "confirmar": "Delete cycle"
+    },
+    "gerar": {
+      "acao": "start the cycle",
+      "botao": "Generate counts",
+      "vazio": "This cycle has no counts yet.",
+      "sucesso": "Cycle in progress",
+      "sucessoDesc": "{{total}} counts ready to do"
+    },
+    "enderecoVazio": "Empty address in the system",
+    "lote": "lot {{numero}}",
+    "novo": {
+      "todasZonas": "All zones",
+      "portaPalete": "Pallet rack",
+      "todosPortaPaletes": "All",
+      "faltaZona": "Choose the zone",
+      "faltaPortaPalete": "Choose the zone and the pallet rack"
     }
   },
   "nav": {
