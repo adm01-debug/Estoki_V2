@@ -42,7 +42,8 @@
     "justificationPlaceholder": "Describa el motivo del rechazo",
     "reject": "Rechazar",
     "label": "Etiqueta",
-    "selectPositionForLabel": "Seleccione una posicion en el mapa para generar la etiqueta"
+    "selectPositionForLabel": "Seleccione una posicion en el mapa para generar la etiqueta",
+    "selected": "seleccionado"
   },
   "ondas": {
     "planejar": {
@@ -1573,6 +1574,31 @@
     "carregarSalvas": "cargar las configuraciones guardadas",
     "salvarConfiguracao": "Guardar configuración",
     "testarConexao": "Probar conexión"
+  },
+  "wms": {
+    "location": {
+      "placeholder": "Seleccionar ubicación...",
+      "search": "Buscar ubicación...",
+      "empty": "No se encontró ninguna ubicación",
+      "zone": "Zona {{zone}}",
+      "status": {
+        "available": "Libre",
+        "occupied": "Ocupada",
+        "reserved": "Reservada",
+        "blocked": "Bloqueada"
+      }
+    }
+  },
+  "editor": {
+    "modes": "Modos del editor",
+    "edit": "Editar",
+    "preview": "Vista previa",
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "bulletList": "Lista con viñetas",
+    "orderedList": "Lista numerada",
+    "blockquote": "Cita",
+    "formatting": "Formato"
   },
   "saudeBackend": {
     "semColeta": "Sin datos",
