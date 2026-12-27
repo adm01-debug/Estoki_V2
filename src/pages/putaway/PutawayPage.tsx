@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { ActionBar } from "@/components/layout/ActionBar";
@@ -21,13 +22,21 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 const QRScanner = lazy(() =>
   import("@/components/scanner/QRScanner").then((m) => ({ default: m.QRScanner }))
 );
+import { CampoUnicoDialog } from "@/components/common/CampoUnicoDialog";
+import { useAuth } from "@/contexts/AuthContext";
 import { usePutaway, PutawayTask } from "@/hooks/usePutaway";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 export default function PutawayPage() {
-  const { tasks, isLoading, isFinishing, startTask, finishTask } = usePutaway();
+  const { t } = useTranslation();
+  const { role } = useAuth();
+  const podeCancelar = role === "admin" || role === "supervisor";
+  const { tasks, isLoading, isFinishing, startTask, finishTask, cancelarTarefa, cancelando } =
+    usePutaway();
+  const [aCancelar, setACancelar] = useState<PutawayTask | null>(null);
   const [activeTask, setActiveTask] = useState<PutawayTask | null>(null);
   const [scannedLocation, setScannedLocation] = useState("");
   const [confirmQty, setConfirmQty] = useState<number | "">("");
@@ -35,11 +44,22 @@ export default function PutawayPage() {
   const [scanOpen, setScanOpen] = useState(false);
 
   const filteredTasks = tasks.filter(
-    (t) =>
-      t.status !== "concluida" &&
-      (t.produto_nome?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        t.posicao_destino_codigo?.toLowerCase().includes(searchTerm.toLowerCase()))
+    (task) =>
+      task.status !== "concluida" &&
+      task.status !== "cancelada" &&
+      (task.produto_nome?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        task.posicao_destino_codigo?.toLowerCase().includes(searchTerm.toLowerCase()))
   );
+
+  // Sem o numero do banco a tarefa segue como executavel: quem decide e a conclusao.
+  // Com parte das pecas na origem da para guardar essa parte.
+  const semMaterial = (task: PutawayTask) => task.disponivel === 0;
+  const incompleta = (task: PutawayTask) =>
+    task.disponivel !== undefined && task.disponivel < task.quantidade;
+  const grupos = [
+    { chave: "daParaGuardar", tarefas: filteredTasks.filter((task) => !semMaterial(task)) },
+    { chave: "semMaterial", tarefas: filteredTasks.filter(semMaterial) },
+  ].filter((grupo) => grupo.tarefas.length > 0);
 
   const handleStartTask = (task: PutawayTask) => {
     startTask(task.id);
@@ -221,45 +241,84 @@ export default function PutawayPage() {
               ))}
             </div>
           ) : (
-            <div className="grid gap-4">
-              {filteredTasks.map((task) => (
-                <Card key={task.id} className="overflow-hidden border-l-4 border-l-success">
-                  <CardContent className="p-4">
-                    <div className="mb-4 flex items-start justify-between">
-                      <div className="space-y-1">
-                        <h3 className="text-lg font-bold">{task.produto_nome}</h3>
-                        <div className="flex items-center gap-2">
-                          <Badge variant="outline" className="text-[10px]">
-                            QTD: {task.quantidade}
-                          </Badge>
-                          <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                            <Clock className="h-3 w-3" /> Criada {new Date().toLocaleDateString()}
-                          </span>
+            <div className="space-y-8">
+              {grupos.map((grupo) => (
+                <section
+                  key={grupo.chave}
+                  aria-labelledby={`putaway-${grupo.chave}`}
+                  className="space-y-4"
+                >
+                  <h2 id={`putaway-${grupo.chave}`} className="text-sm font-bold uppercase">
+                    {t(`putaway.${grupo.chave}`)} ({grupo.tarefas.length})
+                  </h2>
+                  {grupo.chave === "semMaterial" && (
+                    <p className="text-sm text-muted-foreground">{t("putaway.semMaterialAjuda")}</p>
+                  )}
+                  {grupo.tarefas.map((task) => (
+                    <Card
+                      key={task.id}
+                      className={cn(
+                        "overflow-hidden border-l-4",
+                        semMaterial(task) ? "border-l-warning" : "border-l-success"
+                      )}
+                    >
+                      <CardContent className="p-4">
+                        <div className="mb-4 flex items-start justify-between">
+                          <div className="space-y-1">
+                            <h3 className="text-lg font-bold">{task.produto_nome}</h3>
+                            <div className="flex items-center gap-2">
+                              <Badge variant="outline" className="text-[10px]">
+                                QTD: {task.quantidade}
+                              </Badge>
+                              <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                                <Clock className="h-3 w-3" />{" "}
+                                {task.created_at &&
+                                  t("putaway.criada", {
+                                    data: new Date(task.created_at).toLocaleDateString("pt-BR"),
+                                  })}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="min-w-[80px] rounded-lg bg-success/10 p-2 text-center">
+                            <p className="text-[8px] font-bold text-success uppercase">Destino</p>
+                            <p className="font-mono text-sm font-bold text-success">
+                              {task.posicao_destino_codigo}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                      <div className="min-w-[80px] rounded-lg bg-success/10 p-2 text-center">
-                        <p className="text-[8px] font-bold text-success uppercase">Destino</p>
-                        <p className="font-mono text-sm font-bold text-success">
-                          {task.posicao_destino_codigo}
-                        </p>
-                      </div>
-                    </div>
 
-                    <div className="flex items-center justify-between border-t border-dashed pt-2">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <MapPin className="h-3 w-3" />
-                        Zona: {task.zona || "A"}
-                      </div>
-                      <Button
-                        size="sm"
-                        className="bg-success hover:bg-success/90"
-                        onClick={() => handleStartTask(task)}
-                      >
-                        Iniciar <Play className="ml-2 h-3 w-3" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                        <div className="flex items-center justify-between border-t border-dashed pt-2">
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <MapPin className="h-3 w-3" />
+                            {incompleta(task)
+                              ? t("putaway.naOrigem", {
+                                  origem: task.posicao_origem_codigo ?? "—",
+                                  disponivel: task.disponivel,
+                                  quantidade: task.quantidade,
+                                })
+                              : `Zona: ${task.zona || "A"}`}
+                          </div>
+                          <div className="flex gap-2">
+                            {podeCancelar && (
+                              <Button size="sm" variant="ghost" onClick={() => setACancelar(task)}>
+                                {t("putaway.cancelar")}
+                              </Button>
+                            )}
+                            {!semMaterial(task) && (
+                              <Button
+                                size="sm"
+                                className="bg-success hover:bg-success/90"
+                                onClick={() => handleStartTask(task)}
+                              >
+                                Iniciar <Play className="ml-2 h-3 w-3" />
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </section>
               ))}
 
               {filteredTasks.length === 0 && (
@@ -271,6 +330,30 @@ export default function PutawayPage() {
             </div>
           )}
         </div>
+        {aCancelar && (
+          <CampoUnicoDialog
+            titulo={t("putaway.cancelar")}
+            descricao={t("putaway.cancelarDescricao", {
+              produto: aCancelar.produto_nome,
+              quantidade: aCancelar.quantidade,
+            })}
+            rotulo={t("putaway.motivo")}
+            acao={t("putaway.confirmar")}
+            enviando={cancelando}
+            onFechar={() => setACancelar(null)}
+            onConfirmar={(motivo) =>
+              cancelarTarefa(
+                { taskId: aCancelar.id, motivo },
+                {
+                  onSuccess: () => {
+                    setACancelar(null);
+                    toast.success(t("putaway.cancelada"));
+                  },
+                }
+              )
+            }
+          />
+        )}
       </PageTransition>
     </AppLayout>
   );

@@ -8,6 +8,7 @@ interface Resposta {
 }
 
 const metodosChamados = vi.hoisted(() => [] as string[]);
+const gravados = vi.hoisted(() => [] as unknown[]);
 const respostas = vi.hoisted(() => new Map<string, Resposta>());
 const toast = vi.hoisted(() => vi.fn());
 
@@ -27,7 +28,10 @@ vi.mock("@/integrations/supabase/client", () => {
         }
         metodosChamados.push(`${tabela}.${String(prop)}`);
         if (prop === "update" || prop === "delete" || prop === "insert") escrita = true;
-        return () => chain;
+        return (valor: unknown) => {
+          if (prop === "update") gravados.push(valor);
+          return chain;
+        };
       },
     });
     return chain;
@@ -106,11 +110,13 @@ describe("registrarContagem — contagem fantasma (etapa 133)", () => {
     );
   });
 
-  it("atualiza a linha existente do ciclo", async () => {
+  it("atualiza a linha existente do ciclo, com o saldo da hora da contagem", async () => {
     respostas.set("inventario_contagens", {
-      data: { id: "cont-1", quantidade_sistema: 10 },
+      data: { id: "cont-1", quantidade_sistema: 90, produto_id: "prod-1", lote_id: "lote-A" },
       error: null,
     });
+    // Sairam 80 depois que o ciclo começou: contar 10 está certo.
+    respostas.set("estoque_posicao", { data: [{ quantidade: 10 }], error: null });
 
     const result = await montar();
     metodosChamados.length = 0;
@@ -120,6 +126,12 @@ describe("registrarContagem — contagem fantasma (etapa 133)", () => {
     expect(ok).toBe(true);
     expect(metodosChamados).toContain("inventario_contagens.update");
     expect(metodosChamados).not.toContain("inventario_contagens.insert");
+    expect(gravados.at(-1)).toMatchObject({
+      quantidade_sistema: 10,
+      quantidade_contada: 10,
+      status: "concluido",
+      recontagem_necessaria: false,
+    });
   });
 
   it("recorta a contagem pelo produto/lote da linha em vez de somar todos os lotes da posicao", async () => {

@@ -38,11 +38,7 @@ describe("RichTextEditor (forms)", () => {
 
   it("área editável tem nome acessível e a barra é anunciada como formatação", async () => {
     const { container } = render(
-      <FormRichTextEditor
-        value="<p>texto</p>"
-        onChange={vi.fn()}
-        ariaLabel="Observação do ajuste"
-      />
+      <FormRichTextEditor value="<p>texto</p>" onChange={vi.fn()} ariaLabel="Observação do ajuste" />
     );
     await screen.findByText("texto");
     expect(container.querySelector('[contenteditable="true"]')).toHaveAttribute(

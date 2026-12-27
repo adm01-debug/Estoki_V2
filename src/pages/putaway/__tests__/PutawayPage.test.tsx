@@ -6,6 +6,9 @@ import type { ReactNode } from "react";
 const rpc = vi.fn();
 const toastErro = vi.fn();
 const toastOk = vi.fn();
+const papel = { atual: "operador" };
+/** `null` = banco sem a função que informa o saldo na origem. */
+let naOrigem: number | null = 32;
 const TAREFA = {
   id: "t1",
   status: "em_andamento",
@@ -24,7 +27,14 @@ vi.mock("sonner", () => ({
 }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    rpc: (...a: unknown[]) => rpc(...a),
+    rpc: (nome: string, dados?: unknown) =>
+      nome === "armazenagem_saldo_na_origem"
+        ? Promise.resolve(
+            naOrigem === null
+              ? { data: null, error: new Error("não existe") }
+              : { data: [{ tarefa_id: "t1", disponivel: naOrigem }], error: null }
+          )
+        : rpc(nome, dados),
     from: () => ({
       select: () => ({
         eq: () => ({
@@ -37,7 +47,9 @@ vi.mock("@/integrations/supabase/client", () => ({
     }),
   },
 }));
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "operador-1" } }) }));
+vi.mock("@/contexts/AuthContext", () => ({
+  useAuth: () => ({ user: { id: "operador-1" }, role: papel.atual }),
+}));
 vi.mock("@/contexts/TenantContext", () => ({ useFilialAtual: () => null }));
 vi.mock("@/components/layout/AppLayout", () => ({
   AppLayout: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -48,7 +60,7 @@ vi.mock("@/components/layout/PageTransition", () => ({
 
 import PutawayPage from "@/pages/putaway/PutawayPage";
 
-async function guardar(quantidade: string) {
+const abrir = () =>
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -56,6 +68,9 @@ async function guardar(quantidade: string) {
       <PutawayPage />
     </QueryClientProvider>
   );
+
+async function guardar(quantidade: string) {
+  abrir();
   fireEvent.click(await screen.findByRole("button", { name: /Iniciar/ }));
   fireEvent.change(await screen.findByLabelText("Confirmar Local (Scan)"), {
     target: { value: "A-01" },
@@ -68,6 +83,8 @@ async function guardar(quantidade: string) {
 
 describe("PutawayPage: concluir a armazenagem", () => {
   beforeEach(() => {
+    papel.atual = "operador";
+    naOrigem = 32;
     rpc.mockReset();
     toastErro.mockReset();
     toastOk.mockReset();
@@ -100,5 +117,57 @@ describe("PutawayPage: concluir a armazenagem", () => {
     await guardar("2.5");
     await waitFor(() => expect(toastErro).toHaveBeenCalledWith("Quantidade inválida"));
     expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("PutawayPage: separar e cancelar", () => {
+  beforeEach(() => {
+    papel.atual = "supervisor";
+    naOrigem = 0;
+    rpc.mockReset();
+    toastErro.mockReset();
+    toastOk.mockReset();
+  });
+
+  it("origem sem as peças: fica à parte, explica e não oferece iniciar", async () => {
+    papel.atual = "operador";
+    abrir();
+    expect(await screen.findByText(/putaway.semMaterial \(1\)/)).toBeInTheDocument();
+    expect(screen.getByText("putaway.semMaterialAjuda")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Iniciar/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "putaway.cancelar" })).toBeNull();
+  });
+
+  it("com parte das peças na origem, dá para guardar essa parte", async () => {
+    naOrigem = 20;
+    abrir();
+    expect(await screen.findByRole("button", { name: /Iniciar/ })).toBeInTheDocument();
+    expect(screen.getByText("putaway.naOrigem")).toBeInTheDocument();
+  });
+
+  it("sem a função no banco a lista continua como era", async () => {
+    naOrigem = null;
+    abrir();
+    expect(await screen.findByRole("button", { name: /Iniciar/ })).toBeInTheDocument();
+    expect(screen.getByText(/putaway.daParaGuardar \(1\)/)).toBeInTheDocument();
+  });
+
+  it("supervisor cancela, e só com motivo", async () => {
+    rpc.mockResolvedValue({ data: null, error: null });
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: "putaway.cancelar" }));
+    const confirmar = await screen.findByRole("button", { name: "putaway.confirmar" });
+    expect(confirmar).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("putaway.motivo"), {
+      target: { value: " material não existe mais " },
+    });
+    fireEvent.click(confirmar);
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith("cancelar_tarefa_armazenagem", {
+        p_tarefa_id: "t1",
+        p_motivo: "material não existe mais",
+      })
+    );
+    await waitFor(() => expect(toastOk).toHaveBeenCalledWith("putaway.cancelada"));
   });
 });

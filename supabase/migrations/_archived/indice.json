@@ -1,0 +1,347 @@
+{
+  "nao_colocar_em_supabase_migrations": true,
+  "preservadas": [
+    {
+      "arquivo": "20240115000001_notifications.sql",
+      "versao": "20240115000001",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["00000000000000"],
+      "motivo": "Projeto antigo: cria tabela que o sistema não usa. Quem faz o papel é `notificacoes`.",
+      "sha256": "b039ab7889103b16bce2aa7086b89cc09601c1393679c79208dc3ea97943ff98"
+    },
+    {
+      "arquivo": "20240115000002_audit_logs.sql",
+      "versao": "20240115000002",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["00000000000000"],
+      "motivo": "Projeto antigo: cria tabela que o sistema não usa. Quem faz o papel é `audit_log`.",
+      "sha256": "7194bfa4b816b6ace6752bbc0644630aaf0440f682613401dc59481acd0f4995"
+    },
+    {
+      "arquivo": "20240115000003_inventory_counts.sql",
+      "versao": "20240115000003",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["00000000000000"],
+      "motivo": "Projeto antigo: cria tabela que o sistema não usa. Quem faz o papel são `inventario_ciclos` e `inventario_contagens`; a regra dela deixaria qualquer pessoa ler as contagens de todas as unidades.",
+      "sha256": "4945088a72bd53c08ca0382859a2ec449c8282c7fdab679c58294507caf4644b"
+    },
+    {
+      "arquivo": "20240115_notifications.sql",
+      "versao": "20240115",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["00000000000000"],
+      "motivo": "Projeto antigo: cria tabela que o sistema não usa. Quem faz o papel é `notificacoes`.",
+      "sha256": "6a8d85046a04a57e96766c273d7f3b4fb13c6dc4ae208359df5176d99ecc827a"
+    },
+    {
+      "arquivo": "20240116_audit_logs.sql",
+      "versao": "20240116",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["00000000000000"],
+      "motivo": "Projeto antigo: cria tabela que o sistema não usa. Quem faz o papel é `audit_log`.",
+      "sha256": "5952760024a9d7e3f6b7c5aecd4f432985cea4873299bcc6a0ac8c9819ca520a"
+    },
+    {
+      "arquivo": "20240117_inventory_count.sql",
+      "versao": "20240117",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["00000000000000"],
+      "motivo": "Projeto antigo: cria tabela que o sistema não usa. Quem faz o papel são `inventario_ciclos` e `inventario_contagens`.",
+      "sha256": "37cb87b9ca5ff32223fad873c00a9bf4b283f8df58ea4bfb52d93cb0b0be19b0"
+    },
+    {
+      "arquivo": "20240118_stock_reservations.sql",
+      "versao": "20240118",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": [],
+      "motivo": "Projeto antigo: cria tabela que o sistema não usa. Depende de `stock_balances`, que não existe.",
+      "sha256": "59346e8eeacd0581a4801cdd5f9ded73807cdf2a413293ce3670131c786f037a"
+    },
+    {
+      "arquivo": "20240119_import_logs.sql",
+      "versao": "20240119",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": [],
+      "motivo": "Projeto antigo: cria tabela que o sistema não usa. Nenhuma tela ou função lê `import_logs`.",
+      "sha256": "24395458b608d491271d3390a8367305981b0116610cd5d375af7a2f819d829a"
+    },
+    {
+      "arquivo": "20241231000000_saved_filters.sql",
+      "versao": "20241231000000",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["00000000000000"],
+      "motivo": "A tabela existe, com outras regras. Rodar de novo poria quatro regras sem separação por unidade.",
+      "sha256": "469293cee5bd6c995061419b9a2e87e3424ad55bd88468efe89890370465cc41"
+    },
+    {
+      "arquivo": "20241231000001_entity_versions.sql",
+      "versao": "20241231000001",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["00000000000000"],
+      "motivo": "A tabela existe, com outras regras. Rodar de novo deixaria qualquer pessoa ler o histórico de todas as unidades.",
+      "sha256": "f143708789008002b9c657f7173279cbc58517c3e8d9dbe1134162e4665f7ed9"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261222100000_CRON_push_subscriptions_e_canal_push.sql",
+      "versao": "20261222100000",
+      "versao_em_uso_por_outra": true,
+      "destino": "coberta",
+      "por": ["20270105150000"],
+      "motivo": "Tabela do aviso no navegador; entra quando a 20270105150000 for aplicada. A permissão de apagar a própria inscrição ficou de fora: desligar o aviso só a marca como inativa.",
+      "sha256": "a330f070efc16a15976b6a12c0446222cda9631742336b8258f25141af5e2b19"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261223090000_RLS_push_subscriptions_isolamento_tenant.sql",
+      "versao": "20261223090000",
+      "versao_em_uso_por_outra": false,
+      "destino": "coberta",
+      "por": ["20270105150000"],
+      "motivo": "Regra de unidade da tabela do aviso no navegador; entra junto com ela.",
+      "sha256": "23659c0b2b0ad34193cd3d7786ac553173d76780e8e1820d125340b1d37e578e"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261223100000_F081_credenciais_integracao.sql",
+      "versao": "20261223100000",
+      "versao_em_uso_por_outra": false,
+      "destino": "coberta",
+      "por": ["20270105140000"],
+      "motivo": "Os 7 objetos estão no banco. As 2 funções foram corrigidas: a chave vem do cofre e só o servidor lê o segredo.",
+      "sha256": "f370e952f6b387c83ab7aa8df7874e12fd493cb2a28d980ec274019d0efb4153"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261226090000_F365_tenant_restrictivo_pagamentos_membros.sql",
+      "versao": "20261226090000",
+      "versao_em_uso_por_outra": true,
+      "destino": "coberta",
+      "por": ["20270105130000"],
+      "motivo": "As 2 regras estão no banco, iguais.",
+      "sha256": "ea0dd3042f4902d038caaf20eeaa1f96faa88aa8358cb18d2b0247c105683ee8"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261226095000_F565_shipments_colunas_e_orders_envio.sql",
+      "versao": "20261226095000",
+      "versao_em_uso_por_outra": false,
+      "destino": "coberta",
+      "por": ["20270105160000"],
+      "motivo": "Colunas do envio; entram quando a 20270105160000 for aplicada. Ficaram de fora a trava de situação e o valor `shipped` do pedido: as telas só conhecem `enviado`.",
+      "sha256": "87128627629e9cbd071bc53f11d1e6f2323bbb7acc61367644dac23107308cfd"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261226100000_F365b_auditoria_trigger_tenant_id.sql",
+      "versao": "20261226100000",
+      "versao_em_uso_por_outra": true,
+      "destino": "coberta",
+      "por": ["20270105130000"],
+      "motivo": "A função está no banco com o mesmo corpo.",
+      "sha256": "18fdf92cb52f16b837942b71ee93bd4a90f948e7ebb4255bd5810962df83b4d2"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261226101000_F564_notificacoes_dono_e_broadcast_por_tenant.sql",
+      "versao": "20261226101000",
+      "versao_em_uso_por_outra": false,
+      "destino": "coberta",
+      "por": ["20270105170000"],
+      "motivo": "A chave e o índice estão no banco. A chave recusa apagar a pessoa em vez de apagar os avisos dela. A regra de leitura do original não entrou: `tenant_isolation` já separa os avisos por unidade.",
+      "sha256": "75c76a07c6ad233d9fd357c4566102a2bcc046813622d4e9bb61f8f796c6a32a"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261226110000_F313_move_stock_saldo_todos_eventos.sql",
+      "versao": "20261226110000",
+      "versao_em_uso_por_outra": false,
+      "destino": "coberta",
+      "por": ["20270105120000"],
+      "motivo": "`move_stock` está no banco, corrigida: ajuste para mais baixava o lote.",
+      "sha256": "1c120500ae15685e8a13607292a30d14405ff211772cfade19a6f31e537fb1b2"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261227090000_INTEG_promo_eventos_01930.sql",
+      "versao": "20261227090000",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["20261230100000", "20270104110000"],
+      "motivo": "Barramento 0.19.30. Os 38 objetos já estão no banco, em versão mais nova; rodar voltaria 3 funções.",
+      "sha256": "13c54614f9009ce715415f99cb5dbb2373924a1cc89c61eee69c82fb51df64b1"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261227095000_INTEG_promo_eventos_01931.sql",
+      "versao": "20261227095000",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["20261230100000", "20270104110000"],
+      "motivo": "Barramento 0.19.31. Os 36 objetos já estão no banco, em versão mais nova; rodar voltaria 3 funções e desligaria o tratador do Estoki.",
+      "sha256": "7637e3af93adc425e1554da70c8b96ac0ed59f0bdc7045db5d1f3434565e5c8e"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261228090000_F268_historico_reposicao.sql",
+      "versao": "20261228090000",
+      "versao_em_uso_por_outra": false,
+      "destino": "coberta",
+      "por": ["20270105110000"],
+      "motivo": "Os 12 objetos estão no banco. A função de decisão foi corrigida: a rodada diária parava.",
+      "sha256": "1c13b26b9b98ce593c273ecf66e130ef942e9f11eae91ed330018798df6c1947"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261228090000_INTEG_promo_acessos.sql",
+      "versao": "20261228090000",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["20270105190000"],
+      "motivo": "Pessoas e papéis do kit 0.19.31. A versão atual do kit vem na 20270105190000 (PR #1500).",
+      "sha256": "3d29efb1043f4017ea99a677129a667bf65a7a4e8e109807256ae9ec57e889ef"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261228100000_INTEG_promo_tarefas_kit.sql",
+      "versao": "20261228100000",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["20270105190000"],
+      "motivo": "Tarefas do kit 0.19.31. A versão atual do kit vem na 20270105190000 (PR #1500).",
+      "sha256": "67101f635c138153b37b5b3df425db91e264494b421405014d1c2efc6d5b2d08"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261229110000_F564_notificacoes_user_id_fk_e_policy.sql",
+      "versao": "20261229110000",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["20270105170000"],
+      "motivo": "Cópia da 20261226101000.",
+      "sha256": "75c76a07c6ad233d9fd357c4566102a2bcc046813622d4e9bb61f8f796c6a32a"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261229130000_F178_cron_daily_agendada.sql",
+      "versao": "20261229130000",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": [],
+      "motivo": "Agendaria `cron-daily`, que não está publicada. `reorder-check-daily` e `stock-alert-daily` já fazem o mesmo.",
+      "sha256": "eb98b40ad98239feb8408d820740f1b9eb6ebed3dedf00b92351af2a1ce5d4f6"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261229150000_F178_queue_process_agendada.sql",
+      "versao": "20261229150000",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": [],
+      "motivo": "Agendaria `queue-process` a cada 5 minutos, e ela não está publicada: erro 404 em toda rodada. Ao publicar a função, criar migration nova.",
+      "sha256": "5d9c975da923ce467cdee6a7521af119784361c4fe023d85a0bf2ec7b4a0eea9"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261229180000_F561_fk_colunas_id_orfaos.sql",
+      "versao": "20261229180000",
+      "versao_em_uso_por_outra": false,
+      "destino": "coberta",
+      "por": ["20270105170000"],
+      "motivo": "16 das 17 chaves nasceram no lote 8; `reorder_suggestions.product_id` já tinha a sua. O original apagava 8 vínculos.",
+      "sha256": "3dfb226c5a7a0d6708abcf17b39ba392f7f691cc45d9ee00c8e2852c27199a2c"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261229190000_F291_nfe_item_fracionado_e_conferencia.sql",
+      "versao": "20261229190000",
+      "versao_em_uso_por_outra": false,
+      "destino": "coberta",
+      "por": ["20270105100000"],
+      "motivo": "`import_nfe` está no banco com o mesmo corpo.",
+      "sha256": "1149779be4e0e5fb0f89c3071d5b7c726817c1742e345f624a13856341515c6c"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261229220000_conquistas_definicoes_leitura_autenticada.sql",
+      "versao": "20261229220000",
+      "versao_em_uso_por_outra": true,
+      "destino": "aplicada",
+      "por": ["20270105130000"],
+      "motivo": "Aplicada em 27/12/2026 com este número, por outra frente. A 20270105130000 repete a mesma regra.",
+      "sha256": "7fc26647c8168022bf554a9335e8940a6fd1c99b417a22159059c8db3b1f242f"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261230100000_ABC1_giro_mensal_pipeline.sql",
+      "versao": "20261230100000",
+      "versao_em_uso_por_outra": true,
+      "destino": "coberta",
+      "por": ["20270105180000"],
+      "motivo": "As 2 funções e a rotina estão no banco. Corrigida: o original zeraria o giro de 15 produtos.",
+      "sha256": "8035f73eec56e5ed3e68bc11ceb4cbe388535d0dc9c707e640355410beff23d2"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261230110000_F132_lotes_quantidade_conferida.sql",
+      "versao": "20261230110000",
+      "versao_em_uso_por_outra": false,
+      "destino": "coberta",
+      "por": ["20270105100000"],
+      "motivo": "A coluna, a regra e o índice estão no banco, iguais.",
+      "sha256": "3e5fea3264d439dc5c7aa77ccada3a40c45273cd44762193ae1e50a930191255"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20261230120000_SEC_movimentacao_produto_exige_papel.sql",
+      "versao": "20261230120000",
+      "versao_em_uso_por_outra": true,
+      "destino": "aplicada",
+      "por": ["20270105120000"],
+      "motivo": "Aplicada em 27/12/2026 com este número, por outra frente. A 20270105120000 a refez, exigindo papel também na movimentação com lote; rodar esta de novo desfaria isso.",
+      "sha256": "8f71d459e3794180834beb7d5866ed6764f893192c87000c3837f8c3e23314ad"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20270102120000_F291_lote_entra_e_saldo_na_conferencia.sql",
+      "versao": "20270102120000",
+      "versao_em_uso_por_outra": false,
+      "destino": "coberta",
+      "por": ["20270105100000"],
+      "motivo": "`concluir_conferencia_lote` está no banco, corrigida: com a tela atual, nada entrava no estoque.",
+      "sha256": "4e53ab8983a40080579aa0081e0c8465a10df43e89a5dae1b7d733d743f44037"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20270102120001_F291_import_nfe_lote_previsto.sql",
+      "versao": "20270102120001",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["20270105100000"],
+      "motivo": "Faria o lote da nota nascer `aguardando`, e nenhuma tela o tira daí.",
+      "sha256": "62940f0fe1d123a5cc958516b209b947365c785cacfde9aefc163f0e964604fe"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20270103100000_F242_indices_colunas_quentes.sql",
+      "versao": "20270103100000",
+      "versao_em_uso_por_outra": false,
+      "destino": "coberta",
+      "por": ["20270105170000"],
+      "motivo": "Os 3 índices estão no banco, iguais.",
+      "sha256": "3a9700a12adb08dbc409aecb9b60780d0d0d6a2279dee8c3d1c5b5ba5251c7ae"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20270103130000_promo_eventos_outbox_inbox.sql",
+      "versao": "20270103130000",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["20261230100000", "20270104110000"],
+      "motivo": "Cópia do barramento 0.20.7. Os 37 objetos já estão no banco; rodar voltaria a função `evento_inbox_processar` e a visão `evento_fila_motivos` a versões antigas.",
+      "sha256": "0d91208e824875411b644bd77d3dc71fcc5eb478a65ba8ce881484f830be2580"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20270104100000_F563_updated_at_triggers_faltantes.sql",
+      "versao": "20270104100000",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["20261229140000"],
+      "motivo": "As 16 tabelas já têm o gatilho, com outro nome; ficariam em dobro.",
+      "sha256": "ab9ee4c45005125547025cbf6e88d75dd15146eda8b413d17e50b5f62dea5946"
+    },
+    {
+      "arquivo": "2026-12-27-nunca-aplicadas/20270104120000_INTEG_acesso_sem_chave_do_chefe.sql",
+      "versao": "20270104120000",
+      "versao_em_uso_por_outra": false,
+      "destino": "nunca",
+      "por": ["20270105190000"],
+      "motivo": "Tira uma chave que só as duas do kit antigo criam. Sem elas, não faz nada; a 20270105190000 já nasce sem a chave.",
+      "sha256": "a9f260834316f7ccf78b8aa1dd67b575196a4b9a257b3d0b6a781ac34f4c09d2"
+    }
+  ]
+}

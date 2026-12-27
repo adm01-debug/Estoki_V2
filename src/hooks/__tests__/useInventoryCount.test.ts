@@ -110,7 +110,7 @@ describe("useInventoryCount — consulta enviada ao banco (etapas 224/247)", () 
       "quantidade_sistema, quantidade_contada, produto:produtos(sku)",
     ]);
     expect(porMetodo("not")).toEqual(["quantidade_contada", "is", null]);
-    expect(porMetodo("order")).toEqual(["created_at", { ascending: false }]);
+    expect(porMetodo("order")).toEqual(["data_contagem", { ascending: false }]);
     expect(porMetodo("limit")).toEqual([500]);
   });
 
@@ -120,7 +120,7 @@ describe("useInventoryCount — consulta enviada ao banco (etapas 224/247)", () 
     await waitFor(() => expect(chamadas.map((c) => c.metodo)).toContain("gte"));
 
     const gte = chamadas.find((c) => c.metodo === "gte")?.args ?? [];
-    expect(gte[0]).toBe("created_at");
+    expect(gte[0]).toBe("data_contagem");
     const desde = new Date(String(gte[1])).getTime();
     const decorrido = Date.now() - desde;
     // 24h de janela, com folga para o tempo do teste

@@ -1,6 +1,6 @@
 # Consultas que trazem a tabela inteira (F697)
 
-Total: **79**
+Total: **77**
 
 | Arquivo | Linha |
 | --- | --- |
@@ -38,9 +38,7 @@ Total: **79**
 | src/hooks/useGovernanca.ts | 133 |
 | src/hooks/useGovernanca.ts | 149 |
 | src/hooks/useGovernanca.ts | 188 |
-| src/hooks/useInventarioCiclico/index.ts | 245 |
-| src/hooks/useInventarioCiclico/index.ts | 377 |
-| src/hooks/useInventarioCiclico/utils.ts | 85 |
+| src/hooks/useInventarioCiclico/index.ts | 217 |
 | src/hooks/useNotificationOperations.ts | 25 |
 | src/hooks/useNotificationOperations.ts | 32 |
 | src/hooks/usePasswordResetRequests.ts | 29 |

@@ -13,10 +13,6 @@ export default defineConfig({
     // runners and break when collected here, so they are excluded explicitly.
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
     exclude: ["node_modules", "dist", "tests/e2e/**", "supabase/**"],
-    // Teste que estoura o teto de 5s por contencao do runner (nao por regressao)
-    // derrubava o Quality Gate e travava a PR por 30+ min. Repetir uma vez separa
-    // os dois casos: teste que depende de tempo real/networkidle continua falhando.
-    retry: 1,
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov", "html", "json-summary"],

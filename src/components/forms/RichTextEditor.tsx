@@ -30,12 +30,7 @@ export function RichTextEditor({ value = "", onChange, ariaLabel }: RichTextEdit
   if (!editor) return null;
   return (
     <div className="rounded-md border">
-      <div
-        role="toolbar"
-        aria-label={t("editor.formatting")}
-        aria-controls={areaId}
-        className="flex gap-1 border-b p-2"
-      >
+      <div role="toolbar" aria-label={t("editor.formatting")} aria-controls={areaId} className="flex gap-1 border-b p-2">
         <Button
           aria-label={t("editor.bold")}
           aria-pressed={editor.isActive("bold")}

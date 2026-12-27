@@ -4,10 +4,6 @@
  * A tela de Posicoes tinha um botao "Etiquetas" que so mostrava um toast. Aqui
  * o PDF e gerado de verdade, uma etiqueta por posicao, com o codigo tambem em
  * CODE128 para o leitor conferir o endereco no putaway.
- *
- * Desde a tarefa 225 a etiqueta tambem leva o QR do endereco: o coletor do
- * Scanner interpreta o conteudo como JSON { posicao } e abre a posicao.
- * Sem o QR, o operador precisava digitar o codigo do endereco a mao.
  */
 
 export type PosicaoParaEtiqueta = {
@@ -21,9 +17,6 @@ export type PosicaoParaEtiqueta = {
 
 const LARGURA_MM = 100;
 const ALTURA_MM = 50;
-
-/** Formato que `useScanner.processQRCode` reconhece como posicao (JSON com `posicao`). */
-export const payloadQrPosicao = (codigo: string): string => JSON.stringify({ posicao: codigo });
 
 const codigoBarrasDataUrl = async (codigo: string): Promise<string | null> => {
   const JsBarcode = (await import("jsbarcode")).default;
@@ -40,19 +33,6 @@ const codigoBarrasDataUrl = async (codigo: string): Promise<string | null> => {
     return null;
   }
   return canvas.toDataURL("image/png");
-};
-
-const qrPosicaoDataUrl = async (codigo: string): Promise<string | null> => {
-  try {
-    const QRCode = (await import("qrcode")).default;
-    return await QRCode.toDataURL(payloadQrPosicao(codigo), {
-      errorCorrectionLevel: "M",
-      margin: 0,
-      width: 256,
-    });
-  } catch {
-    return null;
-  }
 };
 
 export const gerarEtiquetasPosicao = async (posicoes: PosicaoParaEtiqueta[]): Promise<number> => {
@@ -79,16 +59,11 @@ export const gerarEtiquetasPosicao = async (posicoes: PosicaoParaEtiqueta[]): Pr
 
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(28);
-    doc.text(posicao.codigo, (LARGURA_MM - 24) / 2, 24, { align: "center" });
-
-    const qr = await qrPosicaoDataUrl(posicao.codigo);
-    if (qr) {
-      doc.addImage(qr, "PNG", LARGURA_MM - 24, 11, 20, 20);
-    }
+    doc.text(posicao.codigo, LARGURA_MM / 2, 24, { align: "center" });
 
     const barcode = await codigoBarrasDataUrl(posicao.codigo);
     if (barcode) {
-      doc.addImage(barcode, "PNG", 14, 28, 60, 12);
+      doc.addImage(barcode, "PNG", 20, 28, 60, 12);
     }
 
     doc.setFont("helvetica", "normal");

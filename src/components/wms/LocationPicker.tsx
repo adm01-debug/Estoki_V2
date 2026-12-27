@@ -110,10 +110,15 @@ export function LocationPicker({
                   >
                     <Check
                       aria-hidden="true"
-                      className={cn("mr-2 h-4 w-4", value === loc.id ? "opacity-100" : "opacity-0")}
+                      className={cn(
+                        "mr-2 h-4 w-4",
+                        value === loc.id ? "opacity-100" : "opacity-0"
+                      )}
                     />
                     <span>{loc.code}</span>
-                    {value === loc.id && <span className="sr-only">{t("common.selected")}</span>}
+                    {value === loc.id && (
+                      <span className="sr-only">{t("common.selected")}</span>
+                    )}
                     <Badge variant={VARIANTE_STATUS[loc.status]} className="ml-auto">
                       {t(`wms.location.status.${loc.status}`)}
                     </Badge>
