@@ -1,7 +1,8 @@
-import { assertEquals } from "https://deno.land/std@0.203.0/assert/mod.ts";
+import { assertEquals, assertRejects } from "https://deno.land/std@0.203.0/assert/mod.ts";
 import {
   cursorAvancou,
   cursorDaEmpresa,
+  inicioDaLeitura,
   lotesDeContatos,
   passadaDaVez,
   percorrerEmpresas,
@@ -104,6 +105,38 @@ Deno.test("mestres-sync: passada da semana retoma de onde parou e pega o que a d
   const parte2 = await percorrerEmpresas(emCurso.cursor, 600, c.buscar, c.gravar);
   assertEquals([parte2.processados, parte2.terminou], [300, true]);
   assertEquals(c.espelho.get("e0800")?.nome_crm, "Outro");
+});
+
+Deno.test("mestres-sync: quem esta em dia rele os ultimos 10 minutos; quem esta atrasado, nao", () => {
+  const cursor = { atualizadoAte: "2026-12-27T18:00:00.5+00:00", id: "x" };
+  assertEquals(inicioDaLeitura(cursor, true), {
+    atualizadoAte: "2026-12-27T17:50:00.500Z",
+    id: "00000000-0000-0000-0000-000000000000",
+  });
+  assertEquals(inicioDaLeitura(cursor, false), cursor);
+  assertEquals(inicioDaLeitura(null, true), null);
+});
+
+Deno.test("mestres-sync: falha no meio guarda ate a ultima pagina gravada", async () => {
+  const { buscar, gravar } = cenario(
+    Array.from({ length: 1200 }, (_, i) => empresa(String(i).padStart(4, "0"), "2026-12-20T00:00:00+00:00")),
+  );
+  const guardados: string[] = [];
+  let pagina = 0;
+  const falhaNaTerceira = (empresas: Parameters<typeof gravar>[0]) => {
+    pagina += 1;
+    return pagina === 3 ? Promise.reject(new Error("contatos do Singu responderam 500")) : gravar(empresas);
+  };
+  await assertRejects(
+    () =>
+      percorrerEmpresas(null, 5000, buscar, falhaNaTerceira, (cursor) => {
+        guardados.push(cursor!.id);
+        return Promise.resolve();
+      }),
+    Error,
+    "responderam 500",
+  );
+  assertEquals(guardados, ["0499", "0999"]);
 });
 
 Deno.test("mestres-sync: a passada completa e semanal, e o modo completo a antecipa", () => {
