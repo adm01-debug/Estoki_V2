@@ -35,13 +35,6 @@ for (const route of WMS_ROUTES) {
     // mensagem estavel para ignorar. O teste mede renderizacao e roteamento,
     // nao rede -- por isso a rede do Supabase e respondida localmente.
     await semRedeDoSupabase(page);
-    await page.addInitScript(() => {
-      window.addEventListener("unhandledrejection", (e: PromiseRejectionEvent) => {
-        const r = e.reason;
-        const d = r && typeof r === "object" ? `${r.name}: ${r.message} | ${r.stack}` : String(r);
-        console.warn("[DIAG-REJ] " + d);
-      });
-    });
 
 
     const consoleErrors: string[] = [];
