@@ -656,6 +656,21 @@
       "muitoGrande": "Muito grande"
     }
   },
+  "ocorrencia": {
+    "quantidade": "Quantas peças",
+    "naoSei": "Não sei quantas peças",
+    "motivo": "Por que não se sabe",
+    "desconhecida": "Quantidade desconhecida: {{motivo}}",
+    "devolvidas": "Dessas, quantas já voltaram ao fornecedor",
+    "devolvidasResumo_one": "{{count}} devolvida",
+    "devolvidasResumo_other": "{{count}} devolvidas",
+    "informar": "Informar quantidade",
+    "corrigir": "Corrigir quantidade",
+    "reabrir": "Reabrir",
+    "salvar": "Salvar",
+    "informarTitulo": "Quantidade da ocorrência {{codigo}}",
+    "reabrirTitulo": "Reabrir a ocorrência {{codigo}}"
+  },
   "vaiChegar": {
     "titulo": "O que vai chegar",
     "compra": "Compra {{numero}}",
@@ -1428,6 +1443,10 @@
     },
     "repescar": "Repescar ({{n}}/{{max}})",
     "repescagem": "Repescagem {{n}}",
+    "aceite": {
+      "aceita_com_desconto": "Compras aceitou estas peças com desconto do fornecedor. Confira e aprove. Se ainda não servirem, reprove de novo.",
+      "aceita_como_veio": "Compras aceitou estas peças como vieram. Confira e aprove. Se ainda não servirem, reprove de novo."
+    },
     "limiteRepescagens": "Reprovada nas {{max}} repescagens. Avise Compras: ela decide se encerra a ordem com as peças aprovadas.",
     "repescagemAberta": "Repescagem aberta",
     "repescagemFalhou": "Não foi possível repescar"

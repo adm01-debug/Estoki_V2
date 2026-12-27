@@ -3280,6 +3280,19 @@ const PENDENCIAS = [
       ],
     ],
   },
+  {
+    arquivo: "20270105260000_OCORRENCIA_quantidade_real_e_reprovacao.sql",
+    nome: "ocorrencia_quantidade_real_e_reprovacao",
+    aplicado:
+      "to_regprocedure('public.publicar_ocorrencia_da_triagem(uuid)') is not null and " +
+      "exists (select 1 from pg_trigger where tgname = 'triagem_avisa_reprovacao' and not tgisinternal)",
+    dependencias: [
+      [
+        "20270105250000 (ocorrencia resolvida)",
+        "to_regprocedure('public.registrar_ocorrencia_resolvida(jsonb,jsonb)') is not null",
+      ],
+    ],
+  },
 ];
 
 /**
