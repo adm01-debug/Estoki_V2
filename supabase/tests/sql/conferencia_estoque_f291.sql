@@ -12,8 +12,7 @@ values ('55555555-5555-5555-5555-555555555555', 'P-F291', 'box',
         '11111111-1111-1111-1111-111111111111')
   on conflict (id) do nothing;
 
--- Lote vindo da importacao de NF-e: criado com saldo 0, esperando conferencia (a migration
--- 20270102120001 deixou 'recebido' de fora da lista de status que nascem com saldo ja no estoque).
+-- Lote vindo da importacao de NF-e: criado com saldo 0, esperando conferencia (20270105100000).
 insert into public.lotes (id, produto_id, numero_lote, quantidade_inicial, quantidade_atual,
                           quantidade_pedida, status, tenant_id)
 values ('66666666-6666-6666-6666-666666666666', '33333333-3333-3333-3333-333333333333',
@@ -53,8 +52,8 @@ select ok(4, 'falta na reconferencia baixa so a diferenca e abre divergencia',
   and (select quantidade_atual from public.lotes
         where id = '66666666-6666-6666-6666-666666666666') = 94);
 
--- Lote do recebimento manual antigo: ja tem saldo no estoque. A primeira conferencia nao pode
--- ver tudo como excedente (o UPDATE da migration marcou quantidade_conferida = quantidade_atual).
+-- Lote do recebimento antigo: ja tem saldo na posicao. A primeira conferencia nao pode ver tudo
+-- como excedente. `quantidade_conferida` vem preenchida porque a tela grava a contagem antes.
 insert into public.lotes (id, produto_id, numero_lote, quantidade_inicial, quantidade_atual,
                           quantidade_pedida, status, tenant_id, quantidade_conferida)
 values ('77777777-7777-7777-7777-777777777777', '33333333-3333-3333-3333-333333333333',
@@ -73,7 +72,7 @@ select ok(5, 'lote que ja estava no estoque nao e contado duas vezes',
 
 -- Falta que passa do que existe no estoque precisa parar com mensagem, nao zerar em silencio.
 insert into public.lotes (id, produto_id, numero_lote, quantidade_inicial, quantidade_atual,
-                          quantidade_pedida, status, tenant_id, quantidade_conferida)
+                          quantidade_pedida, status, tenant_id, quantidade_lancada)
 values ('88888888-8888-8888-8888-888888888888', '33333333-3333-3333-3333-333333333333',
         'L-F291-3', 10, 10, 10, 'em_conferencia', '11111111-1111-1111-1111-111111111111', 10)
   on conflict (id) do nothing;
@@ -91,4 +90,16 @@ $$;
 select ok(7, 'lote de outra sessao sem papel de conferente nao e aceito',
   not has_function_privilege('anon', 'public.concluir_conferencia_lote(uuid,integer,uuid)', 'execute'));
 
-\echo 'PROVA DE F291 (conferencia x estoque): 7/7'
+-- A tela grava a contagem no lote e so depois chama a funcao: o saldo tem de entrar mesmo assim.
+insert into public.lotes (id, produto_id, numero_lote, quantidade_inicial, quantidade_atual,
+                          quantidade_pedida, status, tenant_id, quantidade_conferida)
+values ('99999999-9999-9999-9999-999999999999', '33333333-3333-3333-3333-333333333333',
+        'L-F291-4', 40, 0, 40, 'conferido', '11111111-1111-1111-1111-111111111111', 40)
+  on conflict (id) do nothing;
+select public.concluir_conferencia_lote(
+  '99999999-9999-9999-9999-999999999999', 40, '55555555-5555-5555-5555-555555555555');
+select ok(8, 'contagem gravada antes pela tela nao impede o lancamento',
+  (select quantidade from public.estoque_posicao
+    where lote_id = '99999999-9999-9999-9999-999999999999') = 40);
+
+\echo 'PROVA DE F291 (conferencia x estoque): 8/8'

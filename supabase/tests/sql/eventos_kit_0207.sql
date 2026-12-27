@@ -100,15 +100,20 @@ select ok(12, 'eventos_reprocessar_entrada em evento processado roda de novo e n
   and (select v = 'false' from prova_ret where passo = 'reprocessar_fora'));
 
 -- 4. Tipo que ninguem trata: erro aberto e visivel (antes ficava parado em silencio).
+-- Com o modulo de tarefas (20270105190000) o motivo passa a ser `sem_tratador`, no lugar do erro.
 select public.eventos_receber('aaaaaaaa-0000-0000-0000-000000000004', 'assunto.desconhecido', 'supply', now(),
   '{}'::jsonb, '{"qualquer":"coisa"}'::jsonb);
-select ok(13, 'tipo desconhecido: erro aberto tipo_nao_tratado, sem carimbo',
+select ok(13, 'tipo desconhecido: sem carimbo, com erro aberto ou motivo sem_tratador',
   (select processado_em is null from public.evento_inbox where evento_id = 'aaaaaaaa-0000-0000-0000-000000000004')
-  and (select erro = 'tipo_nao_tratado: assunto.desconhecido' and resolvido_em is null
-         from public.evento_inbox_erros where evento_id = 'aaaaaaaa-0000-0000-0000-000000000004'));
-select ok(14, 'nenhum evento recebido aqui ficou sem carimbo E sem erro aberto',
+  and (exists (select 1 from public.evento_inbox_erros
+                where evento_id = 'aaaaaaaa-0000-0000-0000-000000000004'
+                  and erro = 'tipo_nao_tratado: assunto.desconhecido' and resolvido_em is null)
+       or (select to_jsonb(i) ->> 'motivo' = 'sem_tratador' from public.evento_inbox i
+            where evento_id = 'aaaaaaaa-0000-0000-0000-000000000004')));
+select ok(14, 'nenhum evento recebido aqui ficou sem carimbo E sem explicacao',
   not exists (select 1 from public.evento_inbox i
                where i.evento_id::text like 'aaaaaaaa-0000-0000-0000-%' and i.processado_em is null
+                 and to_jsonb(i) ->> 'motivo' is distinct from 'sem_tratador'
                  and not exists (select 1 from public.evento_inbox_erros x
                                   where x.evento_id = i.evento_id and x.resolvido_em is null)));
 

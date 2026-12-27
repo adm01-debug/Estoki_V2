@@ -5450,6 +5450,26 @@ revoke all on function public.acesso_colegas_do_time() from public, anon;
 grant execute on function public.acesso_colegas_do_time() to authenticated, service_role;
 
 -- -----------------------------------------------------------------------------
+-- Quem nao entrou nao executa funcao nenhuma do kit. O modelo fecha uma a uma, mas deixa abertas as
+-- que so conferem formato; e o privilegio padrao do banco abre toda funcao nova.
+-- -----------------------------------------------------------------------------
+do $fecho$
+declare
+  r record;
+begin
+  for r in
+    select p.oid::regprocedure as funcao
+      from pg_proc p
+     where p.pronamespace = 'public'::regnamespace
+       and p.prokind = 'f'
+       and (p.proname like 'tarefa%' or p.proname like 'acesso\_%' or p.proname like 'promo\_tarefas%')
+  loop
+    execute format('revoke all on function %s from public, anon', r.funcao);
+  end loop;
+end
+$fecho$;
+
+-- -----------------------------------------------------------------------------
 -- Prova do que esta migration criou.
 -- -----------------------------------------------------------------------------
 do $prova$
