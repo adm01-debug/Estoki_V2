@@ -13,6 +13,7 @@ import { ErrorState } from "@/components/common/AsyncStates";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useTranslation } from "react-i18next";
 
 type HealthReport = {
   generated_at: string;
@@ -121,6 +122,7 @@ function StatCard({
 }
 
 export default function BackendHealthPage() {
+  const { t } = useTranslation();
   const { data, isLoading, isFetching, refetch, error } = useQuery({
     queryKey: ["backend-health"],
     queryFn: async () => {
@@ -158,6 +160,8 @@ export default function BackendHealthPage() {
   const conn = data?.db.connections;
   const dbInfo = data?.db.database;
   const lat = data?.queries.latency;
+  // Sem linha em `query_telemetry` não houve medição: zero ali não é latência nem taxa de erro.
+  const semColeta = data?.queries.total === 0;
 
   const connTone: "success" | "warning" | "danger" =
     (conn?.saturation_pct ?? 0) > 80
@@ -234,19 +238,31 @@ export default function BackendHealthPage() {
               <StatCard
                 icon={Zap}
                 label="Queries 24h"
-                value={data.queries.total.toLocaleString("pt-BR")}
-                hint={`Taxa de erro: ${data.queries.errorRatePct}%`}
-                tone={errorTone}
-                trend={history.err}
+                value={
+                  semColeta
+                    ? t("saudeBackend.semColeta")
+                    : data.queries.total.toLocaleString("pt-BR")
+                }
+                hint={
+                  semColeta
+                    ? t("saudeBackend.nadaGravado")
+                    : `Taxa de erro: ${data.queries.errorRatePct}%`
+                }
+                tone={semColeta ? "default" : errorTone}
+                trend={semColeta ? undefined : history.err}
                 trendColor="hsl(var(--destructive))"
               />
               <StatCard
                 icon={Clock}
                 label="Latência p95"
-                value={`${lat!.p95Ms}ms`}
-                hint={`avg ${lat!.avgMs}ms · p99 ${lat!.p99Ms}ms`}
-                tone={lat!.p95Ms > 1000 ? "warning" : "success"}
-                trend={history.p95}
+                value={semColeta ? t("saudeBackend.semColeta") : `${lat!.p95Ms}ms`}
+                hint={
+                  semColeta
+                    ? t("saudeBackend.nadaGravado")
+                    : `avg ${lat!.avgMs}ms · p99 ${lat!.p99Ms}ms`
+                }
+                tone={semColeta ? "default" : lat!.p95Ms > 1000 ? "warning" : "success"}
+                trend={semColeta ? undefined : history.p95}
                 trendColor="hsl(var(--warning))"
               />
             </div>
@@ -402,7 +418,9 @@ export default function BackendHealthPage() {
                 <ScrollArea className="h-[240px] pr-3">
                   {data.recentErrors.length === 0 && (
                     <p className="py-8 text-center text-xs text-muted-foreground">
-                      Nenhum erro registrado nas últimas 24h. 🎉
+                      {semColeta
+                        ? t("saudeBackend.errosSemColeta")
+                        : "Nenhum erro registrado nas últimas 24h. 🎉"}
                     </p>
                   )}
                   {data.recentErrors.map((e, i) => (

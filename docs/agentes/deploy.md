@@ -64,6 +64,15 @@ build). Não há `netlify.toml`, e o script
 `deploy:preview` que chamava `netlify deploy` já saiu do `package.json` (`grep -n netlify package.json`
 não devolve nada, 02/12/2026).
 
+**CSP:** a fonte é o header `Content-Security-Policy` do `vercel.json`. O build copia a mesma política
+para um `<meta>` no `index.html` (`cspMetaPlugin`, `vite.config.ts`; o dev server fica sem) e o
+`nginx.conf` repete o texto (`src/test/headers-seguranca.test.ts` trava a igualdade). Host novo de imagem,
+fonte, estilo ou script entra **também no `connect-src`**: o service worker (`sw-extra.js`) refaz todo GET
+com `fetch()`. Não há `'unsafe-eval'` nem `'unsafe-inline'` em script; o zod roda `jitless` (`src/lib/zodSemEval.ts`).
+O único script inline é o do `public/offline.html`, liberado por hash `sha256` (mudou o script → mudar o hash
+no `vercel.json` e no `nginx.conf`; o mesmo teste cobra).
+`VITE_GA_ID` sozinho não basta: o Google Analytics não está liberado na política.
+
 ## Como o deploy acontece
 
 - **Push em `main`** → `cd.yml`: job `build` (lint, typecheck, test, build, `size-limit`, artefato
@@ -83,7 +92,8 @@ não devolve nada, 02/12/2026).
   CLI (`vca_*`, expira em ~1h) **não serve**.
 - **Rollback** está documentado como comentário no fim do `cd.yml`: re-rodar o dispatch apontando para a
   tag boa anterior; a hospedagem republica aquele bundle; exige registro em `CHANGELOG.md`.
-- **Edge functions não têm deploy automático.** Nenhum workflow roda `supabase functions deploy` — ver
+- **Edge functions não têm deploy automático.** Os workflows que rodam `supabase functions deploy`
+  (ex.: `deploy-functions.yml`) só disparam por `workflow_dispatch` — ver
   `docs/agentes/edge-functions.md`.
 
 ## Integração GitHub → Vercel
@@ -123,18 +133,22 @@ serviu produção. Qual deployment o alias `estoki-v2-juca1.vercel.app` serve ho
 ## Build (`vite.config.ts`) — o que não mexer
 
 - Dev server na porta **8080**, host `::`, alias `@ → ./src`.
-- **`manualChunks` é deliberadamente mínimo** (só `recharts`/`d3-` e `framer-motion`). O comentário em
-  `vite.config.ts:189-194` (dentro do `manualChunks`, `:188-202`) registra que separar mais causou o crash de produção
+- **`manualChunks` é deliberadamente mínimo** (só `framer-motion`). O comentário dentro do `manualChunks`
+  em `vite.config.ts` registra que separar mais causou o crash de produção
   `Cannot read properties of undefined (reading 'forwardRef')`. **Não ampliar.**
+  `recharts` não volta para lá: o chunk manual levava o ReactDOM junto e punha todo o recharts na
+  primeira carga (F069). O Rollup o separa sozinho em `generateCategoricalChart-*.js`, fora da carga
+  inicial (o prefetch ocioso de `src/lib/prefetch.ts` ainda o baixa em seguida, até no login); o mesmo
+  nome está em `workbox.globIgnores` e em `.size-limit.json`.
 - PWA (`vite-plugin-pwa`) só em produção: `sw.js`, `injectRegister: null` (o registro é manual em
   `src/lib/register-sw.ts`), `NetworkFirst` para navegação HTML e para o Supabase, `CacheFirst` só para
   asset com hash.
 - Sentry: plugin de build só carrega com `SENTRY_AUTH_TOKEN` + `SENTRY_ORG` + `SENTRY_PROJECT`; senão
   sourcemap fica `hidden` sem upload. Em runtime, só ativa com `PROD === true` **e** `VITE_SENTRY_DSN`.
 - `visualizer` só com `ANALYZE=true` (gera `dist/stats.html`); terser com `drop_console`/`drop_debugger`.
-- Budget de bundle em `.size-limit.json` (7 alvos, gzip): index 220 KB, vendor-recharts 170 KB,
-  vendor-motion 50 KB, exceljs 270 KB, jspdf 140 KB, html2canvas 55 KB, CSS 80 KB. Bloqueante no `cd.yml`
-  e no `qa:all`; **informativo** no `qa.yml`.
+- Budget de bundle em `.size-limit.json` (7 alvos, gzip): entry 305 KB, recharts (lazy) 110 KB,
+  vendor-motion 50 KB, exceljs 270 KB, jspdf 140 KB, html2canvas 55 KB, CSS 80 KB. Bloqueante no `cd.yml`,
+  no `qa:all` e no gate final do `qa.yml`.
 
 ## Container e mobile — não são caminho de deploy
 

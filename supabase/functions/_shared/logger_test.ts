@@ -1,6 +1,7 @@
 // F339: excecao nao tratada num handler envolto por withLogging deve sair como
 // 500 com CORS e JSON — antes ela escapava do Deno.serve.
 import { assertEquals, assertNotEquals } from "https://deno.land/std@0.168.0/testing/asserts.ts";
+import { semSessao } from "./envelope.ts";
 import { redact, withLogging } from "./logger.ts";
 
 // F695: `redact` so olhava o primeiro nivel, entao PII aninhada (cpf/cnpj de
@@ -79,4 +80,20 @@ Deno.test("withLogging: resposta normal continua passando", async () => {
   assertEquals(res.status, 200);
   assertEquals(await res.text(), "ok");
   assertNotEquals(res.headers.get("x-request-id"), null);
+});
+
+// Sem header de entrada o id é sorteado: log, header e corpo do erro têm de receber o mesmo.
+Deno.test("withLogging: request_id do corpo do erro é o mesmo do log e do header", async () => {
+  const linhas: string[] = [];
+  const original = console.log;
+  console.log = (linha: string) => void linhas.push(linha);
+  try {
+    const handler = withLogging("teste", (r) => Promise.resolve(semSessao(r)));
+    const res = await handler(new Request("https://exemplo.test/fn"));
+    const corpo = await res.json();
+    assertEquals(corpo.request_id, res.headers.get("x-request-id"));
+    assertEquals(corpo.request_id, JSON.parse(linhas[0]).requestId);
+  } finally {
+    console.log = original;
+  }
 });

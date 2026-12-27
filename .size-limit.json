@@ -2,13 +2,13 @@
   {
     "name": "main entry (entry)",
     "path": "dist/assets/entry-*.js",
-    "limit": "260 KB",
+    "limit": "305 KB",
     "gzip": true
   },
   {
-    "name": "vendor-recharts",
-    "path": "dist/assets/vendor-recharts-*.js",
-    "limit": "170 KB",
+    "name": "lazy: recharts",
+    "path": "dist/assets/generateCategoricalChart-*.js",
+    "limit": "110 KB",
     "gzip": true
   },
   {

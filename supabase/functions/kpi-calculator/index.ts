@@ -74,13 +74,17 @@ Deno.serve(async (req) => {
       .select(COLUNAS.join(", "))
       .gte("data", inicio)
       .lte("data", fim)
-      .order("data", { ascending: true });
+      .order("data", { ascending: true })
+      // Teto explicito: o intervalo e o filtro, mas sem limite a edge tentaria devolver
+      // tudo que existir na janela. 366 dias de metricas diarias cabem com folga.
+      .limit(20_000);
     if (erroMetricas) throw erroMetricas;
 
     const { data: metas, error: erroMetas } = await supabase
       .from("metas_kpi")
       .select("nome, metrica, valor_meta, unidade, tipo")
-      .eq("ativo", true);
+      .eq("ativo", true)
+      .limit(1_000);
     if (erroMetas) throw erroMetas;
 
     const serie = (linhas ?? []) as unknown as Record<string, number | string | null>[];
