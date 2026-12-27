@@ -5,6 +5,7 @@
  */
 
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,6 +53,7 @@ export function DataImporter<T>({
   entityName,
   trigger,
 }: DataImporterProps<T>) {
+  const { t } = useTranslation();
   const { status, progress, result, processFile, confirmImport, reset, isProcessing } =
     useImportData({ schema, onImport });
 
@@ -95,10 +97,10 @@ export function DataImporter<T>({
             {/* Upload Area */}
             <div className="flex gap-2">
               <label className="flex-1">
-                <span className="sr-only">Escolher arquivo para importar</span>
+                <span className="sr-only">{t("common.import")}</span>
                 <Input
                   type="file"
-                  aria-label="Escolher arquivo para importar"
+                  aria-label={t("common.import")}
                   accept=".csv,.xlsx,.xls"
                   onChange={handleFileChange}
                   disabled={isProcessing}
