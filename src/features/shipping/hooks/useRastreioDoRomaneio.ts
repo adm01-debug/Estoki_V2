@@ -62,9 +62,9 @@ export function useRastreioDoRomaneio(
       if (erroEnvio) throw erroEnvio;
 
       const envioPorId = new Map(
-        ((envios ?? []) as { id: string; carrier: string | null; tracking_number: string | null }[]).map(
-          (envio) => [envio.id, envio]
-        )
+        (
+          (envios ?? []) as { id: string; carrier: string | null; tracking_number: string | null }[]
+        ).map((envio) => [envio.id, envio])
       );
 
       const saida: Record<string, RastreioDoLote> = {};

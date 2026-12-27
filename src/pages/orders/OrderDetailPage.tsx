@@ -2,7 +2,15 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { ArrowLeft, CalendarDays, Package, ShoppingCart, Truck, User, Warehouse } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Package,
+  ShoppingCart,
+  Truck,
+  User,
+  Warehouse,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { orderService } from "@/services/orderService";
 import { supabase } from "@/integrations/supabase/client";
