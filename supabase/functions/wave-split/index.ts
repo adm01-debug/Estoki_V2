@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirSupervisao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 
@@ -43,8 +43,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
 
-  const semSessao = await exigirSessao(req);
-  if (semSessao) return semSessao;
+  const aut = await exigirSupervisao(req);
+  if (aut instanceof Response) return aut;
 
   try {
     const parsed = await corpoValidado(req, WaveSplitSchema);
@@ -62,7 +62,9 @@ Deno.serve(async (req) => {
       .eq("id", dados.onda_id)
       .maybeSingle();
     if (erroOnda) throw erroOnda;
-    if (!onda) return erro(req, 404, "NOT_FOUND", "onda nao encontrada");
+    if (!onda || (!aut.interno && onda.tenant_id !== aut.tenantId)) {
+      return erro(req, 404, "NOT_FOUND", "onda nao encontrada");
+    }
     if (onda.status !== "pendente") {
       return erro(req, 409, "CONFLICT", `onda ${onda.codigo} esta '${onda.status}'; so onda pendente pode ser dividida`);
     }
