@@ -702,7 +702,12 @@
     "haMaterialSemNota": "Goods of these products arrived without an invoice:",
     "perguntaSemNota": "Are they from invoice {{nota}}? If so, enter the invoice on the lot, using the button in the receiving list, and import afterwards: only what is missing comes in. Importing now would count the same goods twice.",
     "informarAntes": "Yes, I will enter it on the lot",
-    "outroMaterial": "No, import"
+    "outroMaterial": "No, import",
+    "notaImportadaAntes": "It arrived without the document, but invoice {{nota}} for this product was already imported. Compare:",
+    "jaContado": "The pieces of this lot were already counted. If it is the same goods, the purchase closes through it and stock does not change. If it is another part of the invoice, continue.",
+    "jaEntrouPelaNota": "Already in through this invoice",
+    "fechadaPelaNota": "Purchase closed through lot {{lote}}",
+    "saldoNaoMudou": "Stock did not change."
   },
   "putaway": {
     "daParaGuardar": "Ready to store",

@@ -17,7 +17,7 @@ export function CompararNotas({ repetida, compra, podeResponder, enviando, onRes
   const linhas = [
     ["chegada.colunaLote", repetida.lote, compra.lote],
     ["chegada.colunaFornecedor", repetida.fornecedor || "—", compra.fornecedor || "—"],
-    ["chegada.colunaNota", repetida.nota, compra.nota],
+    ["chegada.colunaNota", repetida.nota, compra.nota || "—"],
     ["chegada.colunaPecas", repetida.quantidade, compra.quantidade ?? "—"],
   ] as const;
   // O banco recusa: a compra não pode levar mais peças do que a nota importada traz.
@@ -28,11 +28,17 @@ export function CompararNotas({ repetida, compra, podeResponder, enviando, onRes
       ? "chegada.passaDaNota"
       : repetida.importado
         ? "chegada.compareNotas"
-        : "chegada.jaEntrou";
+        : repetida.ja_contado
+          ? "chegada.jaContado"
+          : "chegada.jaEntrou";
 
   return (
     <div role="alert" className="space-y-3 rounded-lg border border-warning/40 bg-warning/10 p-3">
-      <p className="text-sm font-medium">{t("chegada.notaRepetida", { nota: repetida.nota })}</p>
+      <p className="text-sm font-medium">
+        {t(compra.nota ? "chegada.notaRepetida" : "chegada.notaImportadaAntes", {
+          nota: repetida.nota,
+        })}
+      </p>
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-xs text-muted-foreground">
@@ -59,6 +65,11 @@ export function CompararNotas({ repetida, compra, podeResponder, enviando, onRes
           {repetida.importado && !passaDaNota && (
             <Button type="button" size="sm" disabled={enviando} onClick={() => onResponder(true)}>
               {t("chegada.mesmaMercadoria")}
+            </Button>
+          )}
+          {!repetida.importado && repetida.ja_contado && (
+            <Button type="button" size="sm" disabled={enviando} onClick={() => onResponder(true)}>
+              {t("chegada.jaEntrouPelaNota")}
             </Button>
           )}
           <Button
