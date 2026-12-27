@@ -2,6 +2,7 @@ import { defineConfig, loadEnv, type PluginOption, type UserConfig } from "vite"
 import { aliasSupabaseEnv } from "./src/config/supabaseEnvAlias";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { readFileSync } from "fs";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 import { visualizer } from "rollup-plugin-visualizer";
@@ -50,6 +51,36 @@ function swExtraPlugin(): PluginOption {
           this.emitFile({ type: "asset", fileName: "sw-extra.js", source: arquivo.code });
         }
       }
+    },
+  };
+}
+
+/**
+ * A CSP tem fonte única: o header do `vercel.json`. O build copia a mesma política para um
+ * `<meta>`, que cobre hospedagem que ignora aquele arquivo (e o `vite preview` do E2E).
+ * Só no build: o dev server injeta script inline para o hot reload.
+ */
+function cspMetaPlugin(): PluginOption {
+  return {
+    name: "estoki-csp-meta",
+    apply: "build",
+    transformIndexHtml(html) {
+      const vercel = JSON.parse(readFileSync(path.resolve(__dirname, "vercel.json"), "utf8")) as {
+        headers: { headers: { key: string; value: string }[] }[];
+      };
+      const csp = vercel.headers
+        .flatMap((bloco) => bloco.headers)
+        .find((h) => h.key === "Content-Security-Policy")?.value;
+      const charset = '<meta charset="UTF-8" />';
+      if (!csp || !html.includes(charset)) {
+        throw new Error("[ESTOKI] CSP ausente no vercel.json ou index.html sem meta charset.");
+      }
+      // `frame-ancestors` não vale em <meta> e o navegador reclama no console.
+      const politica = csp.replace(/;\s*frame-ancestors[^;]*/, "");
+      return html.replace(
+        charset,
+        `${charset}\n    <meta http-equiv="Content-Security-Policy" content="${politica}" />`
+      );
     },
   };
 }
@@ -120,6 +151,7 @@ export default defineConfig(async ({ mode, command }) => {
       // Roda depois do build: o bundle da entrada `serviceWorker` (abaixo) já
       // existe para copiar como sw-extra.js.
       swExtraPlugin(),
+      cspMetaPlugin(),
       process.env.ANALYZE === "true" &&
         visualizer({
           filename: "dist/stats.html",
@@ -154,7 +186,8 @@ export default defineConfig(async ({ mode, command }) => {
               "**/assets/jspdf*",
               "**/assets/papaparse*",
               "**/assets/purify.es*",
-              "**/assets/vendor-recharts*",
+              // recharts + d3 (nome dado pelo Rollup; `.size-limit.json` falha se ele mudar)
+              "**/assets/generateCategoricalChart*",
               "**/assets/useScanner*",
             ],
             // Complemento do SW (fila offline + fallback /offline.html). O workbox
@@ -263,8 +296,10 @@ export default defineConfig(async ({ mode, command }) => {
             // order and avoids circular cross-chunk imports that produced the
             // "Cannot read properties of undefined (reading 'forwardRef')"
             // crash in production.
+            // recharts fica fora de proposito: um chunk manual leva junto as
+            // dependencias dele (ReactDOM, scheduler, clsx), o entry passa a
+            // importa-lo estaticamente e todo o recharts entra na primeira carga.
             if (id.includes("node_modules")) {
-              if (id.includes("recharts") || id.includes("d3-")) return "vendor-recharts";
               if (id.includes("framer-motion")) return "vendor-motion";
               // jspdf/exceljs/papaparse are all consumed via dynamic import().
               // Let Rollup auto-code-split so each ends up in its own async chunk

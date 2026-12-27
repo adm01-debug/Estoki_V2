@@ -5,7 +5,7 @@ de forma estranha.
 
 ## Escrita no GitHub
 
-- Repo **`adm01-debug/Estoki_V2`**, **privado**, branch padrão `main`. `homepage` do repo aponta para
+- Repo **`adm01-debug/Estoki_V2`**, **público**, branch padrão `main`. `homepage` do repo aponta para
   `https://estoki-v2.vercel.app`, que **não** está na lista de domínios do projeto Vercel — ver
   `docs/agentes/deploy.md`.
 - **Escrita: somente MCP `GITHUB - MCP - FOREVER`** (`github_push_files`: aceita `files` + `delete` no
@@ -23,17 +23,18 @@ de forma estranha.
 
 | Campo                       | Estado real                                                                                                                                    | Observação                                                                                               |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Visibilidade                | `private`                                                                                                                                      | —                                                                                                        |
-| Branch protection em `main` | **nenhuma** (`GET /branches/main/protection` → 404 "Branch not protected")                                                                     | não há required check, nem `enforce_admins`, nem histórico linear                                        |
+| Visibilidade                | `public` (medido 26/12/2026)                                                                                                                   | —                                                                                                        |
+| Branch protection em `main` | **4 checks obrigatórios**, `enforcement_level: everyone` (26/12/2026, `GET /branches/main`)                                                    | `Quality Gate`, `Validate Codebase`, `Replay das migrations (…)`, `Contratos da automação local`         |
 | Rulesets                    | **nenhum** (`GET /rulesets` → `[]`)                                                                                                            | —                                                                                                        |
 | Merge                       | `allow_squash_merge=true` · `allow_merge_commit=true` · `allow_rebase_merge=true` · `allow_auto_merge=false` · `delete_branch_on_merge=false`  | merge commit e rebase estão **abertos**; a regra de squash-only é do dono, não do repo                   |
 | Squash                      | `squash_merge_commit_title=COMMIT_OR_PR_TITLE` · `squash_merge_commit_message=COMMIT_MESSAGES`                                                 | diferente do Zapp (que usa PR_TITLE/PR_BODY)                                                             |
-| Environments                | **4**: `copilot` · `Preview` · `Production` · `staging`                                                                                        | **nenhum tem protection rule** (`protection_rules: []`), nem revisor obrigatório, nem política de branch |
+| Environments                | **6**: `copilot` · `Preview` · `Preview – estoki-v2` · `Production` · `Production – estoki-v2` · `staging`                                     | **nenhum tem protection rule** (`protection_rules: []`), nem revisor obrigatório, nem política de branch |
 | PRs abertas                 | **12**: 10 do `dependabot` (#50-#59, só `package.json` + `package-lock.json`) + #60 e #61, de agente (instruções e `.github/workflows/qa.yml`) | o limite de 10 do dependabot está saturado                                                               |
 | Issues abertas              | **0** (o `open_issues_count=12` do repo conta as PRs)                                                                                          | —                                                                                                        |
 
-**Consequência prática:** nada no GitHub impede um push direto em `main` nem um merge com CI vermelha.
-A disciplina é inteiramente das regras do `AGENTS.md`. Não trate "o merge passou" como "o CI aprovou".
+**Consequência prática:** o GitHub exige os 4 checks acima; checks fora dessa lista podem estar vermelhos
+no merge. Aprovações exigidas e histórico linear não foram lidos em 26/12/2026 (API 403). O resto da
+disciplina é das regras do `AGENTS.md`.
 
 ## Workflows — 19 arquivos em `.github/workflows/` (medido 10/12/2026, era o F166/docs/qa/03-ACHADOS.md — confira com `ls .github/workflows/`, a contagem já subiu 2x desde que o achado foi escrito)
 
@@ -58,9 +59,10 @@ Além dos 19 arquivos em `.github/workflows/`, a API lista mais 2 workflows ativ
 PR. Somados aos 2 status da Vercel, "CI vermelha" na PR pode ser qualquer um deles: leia o nome do check
 antes de culpar o seu diff.
 
-`qa.yml` tem um passo final ("Falhar se qualquer verificação crítica quebrou", `qa.yml:202-218`, relido em
-12/12/2026 — número de linha já mudou algumas vezes, confira no arquivo antes de citar) que reavalia os
-outcomes. **Bloqueiam (12, lista em `AGENTS.md` seção "Qualidade e guardas"):**
+`qa.yml` tem um passo final ("Falhar se qualquer verificação crítica quebrou", `qa.yml:224-241`, relido em
+26/12/2026 — número de linha já mudou algumas vezes, confira no arquivo antes de citar) que reavalia os
+outcomes. A acessibilidade (axe-core, `qa.yml:151-157`) fica fora desse passo mas também barra o job, por
+não ter `continue-on-error`. **Bloqueiam (13, lista em `AGENTS.md` seção "Qualidade e guardas"):**
 `check-agents-integrity`, `lint`, `typecheck`, testes unitários, `build`, **`size-limit`**, `rls-audit`,
 **`casca de edge function`** (`edge-stub`), `i18n:hardcoded`, `deno check`+`deno test` das edge functions, `dep-audit` e E2E smoke
 (`tests/e2e/routes-smoke.spec.ts`). `size-limit` tem `continue-on-error: true` no próprio step, mas o
@@ -68,7 +70,7 @@ gate final lê `steps.size.outcome` (resultado real, não mascarado por `continu
 `.conclusion` seria) — por isso bloqueia igual aos outros, apesar da aparência de "informativo". Esta
 seção já listou `i18n:hardcoded`/E2E smoke como informativos (errado, custou a reprovação da PR #509) e
 depois `size-limit` como informativo (também errado) — **não repita esse padrão**: confira o bloco
-`qa.yml:207-218` linha por linha antes de classificar um check.
+`qa.yml:224-241` linha por linha antes de classificar um check.
 
 **São informativos de verdade** (rodam, relatam, não entram no gate final): cobertura Zod, `i18n:check`,
 `migrations-todo-check`, `npm audit`.
@@ -94,16 +96,16 @@ na lista de gates** — então na prática não barra nada.
   config, zero import em `src/`) e a remoção delas elimina o problema na raiz. Antes de qualquer patch,
   rode `npm ci` e leia o erro atual.
 - **Convivem três lockfiles:** `package-lock.json` (1,0 MB), `bun.lock` (592 KB) e `bun.lockb` (199 KB).
-  O CI usa `npm ci` com `cache: npm` e Node **20**; o `package.json` não declara `packageManager`.
+  O CI usa `npm ci` com `cache: npm` e Node **22**; o `package.json` não declara `packageManager`.
   Manter os três sincronizados não é possível na prática — qualquer correção de dependência precisa
   decidir **um** gerenciador primeiro (decisão do dono).
 - **Não existe hook de git.** Não há `.husky/`; `package.json` tem `"prepare": "echo 'skip husky'"`; nem
   `husky` nem `lint-staged` estão em `devDependencies`. Logo `.lintstagedrc` **e** `.lintstagedrc.json`
   (que existem, e divergem entre si nos globs) são **config morta**, e `git commit --no-verify` é inócuo.
   Nada é validado no commit: lint/format só no CI.
-- **Nenhum workflow aplica DDL nem faz deploy de edge function.** Confirmado por grep em `.github/`:
-  zero ocorrência de `db push`, `apply_migration`, `supabase link`, `supabase/setup-cli` ou
-  `functions deploy`. Migration e edge function são, hoje, aplicadas à mão.
+- **Nada aplica DDL nem publica edge function sozinho.** `migrations-producao.yml` e
+  `deploy-functions.yml` fazem isso só por `workflow_dispatch`, com confirmação digitada
+  (`APLICAR` / `IMPLANTAR`).
 - **`qa:all` não é o CI.** `npm run qa:all` = `lint + typecheck + test:coverage + build + size + qa:rls +
 audit:deps`; **não** inclui `i18n:check`, `i18n:hardcoded` nem `audit:zod`, que o `qa.yml` roda.
 - **`npm audit` é inútil aqui** (o mirror devolve 404): o gate real de supply chain é

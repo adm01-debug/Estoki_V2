@@ -18,8 +18,19 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2 # o escopo compara a PR com a main
+
+      # PR só de documentação responde verde sem instalar nem testar.
+      - name: Ver se a mudança exige esta verificação
+        id: escopo
+        uses: ./.github/actions/escopo
+        with:
+          exige: "^docs/webhooks/" # lido por contracts.test.ts
+          dispensa: '^docs/|\.md$'
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.escopo.outputs.rodar == 'true'
         with:
           node-version: "22"
           cache: "npm"
@@ -34,26 +45,34 @@ jobs:
           AGENTS_MD_BASE=FETCH_HEAD node scripts/check-agents-integrity.mjs
         continue-on-error: true
 
+      - name: Falhar se a integridade das instruções quebrou
+        if: steps.agents_md.outcome != 'success'
+        run: exit 1
+
       - name: Install
+        if: steps.escopo.outputs.rodar == 'true'
         run: npm ci
 
       - name: Lint
+        if: steps.escopo.outputs.rodar == 'true'
         id: lint
         run: npm run lint
         continue-on-error: true
 
       - name: Type-check
+        if: steps.escopo.outputs.rodar == 'true'
         id: typecheck
         run: npm run typecheck
         continue-on-error: true
 
       - name: Unit tests
+        if: steps.escopo.outputs.rodar == 'true'
         id: test
         run: npm run test:coverage
         continue-on-error: true
 
       - name: Publicar cobertura
-        if: always()
+        if: always() && steps.escopo.outputs.rodar == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage-report
@@ -61,6 +80,7 @@ jobs:
           retention-days: 14
 
       - name: Build (com análise de bundle)
+        if: steps.escopo.outputs.rodar == 'true'
         id: build
         env:
           ANALYZE: "true"
@@ -70,21 +90,25 @@ jobs:
         continue-on-error: true
 
       - name: Bundle budget (size-limit)
+        if: steps.escopo.outputs.rodar == 'true'
         id: size
         run: npx size-limit
         continue-on-error: true
 
       - name: RLS audit
+        if: steps.escopo.outputs.rodar == 'true'
         id: rls
         run: node scripts/rls-audit.mjs
         continue-on-error: true
 
       - name: Zod coverage (Edge Functions)
+        if: steps.escopo.outputs.rodar == 'true'
         id: zod
         run: node scripts/audit-zod.mjs
         continue-on-error: true
 
       - name: Casca nas Edge Functions (anti-regressão)
+        if: steps.escopo.outputs.rodar == 'true'
         id: edge-stub
         run: node scripts/edge-stub-audit.mjs
         continue-on-error: true
@@ -96,16 +120,19 @@ jobs:
         continue-on-error: true
 
       - name: i18n parity
+        if: steps.escopo.outputs.rodar == 'true'
         id: i18n
         run: node scripts/i18n-check.mjs
         continue-on-error: true
 
       - name: i18n hardcoded (anti-regressão)
+        if: steps.escopo.outputs.rodar == 'true'
         id: i18n_hard
         run: node scripts/i18n-hardcoded-check.mjs
         continue-on-error: true
 
       - name: Migrations TODO guard
+        if: steps.escopo.outputs.rodar == 'true'
         id: migrations_todo
         run: node scripts/migrations-todo-check.mjs
         continue-on-error: true
@@ -114,11 +141,13 @@ jobs:
       # executasse: 49 testes de auth, erp, forecast, tsp, inventory, prometheus, agv, shared e
       # webauthn nunca foram gate. --node-modules-dir=none porque a raiz tem package.json.
       - name: Instalar Deno
+        if: steps.escopo.outputs.rodar == 'true'
         uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: v2.9.8
 
       - name: Testes das Edge Functions (deno)
+        if: steps.escopo.outputs.rodar == 'true'
         id: deno
         run: |
           # E-004/E-006: --config aponta para supabase/functions/deno.json (import map,
@@ -142,6 +171,7 @@ jobs:
             | xargs -0 deno test $DENO_FLAGS
 
       - name: E2E smoke (Playwright)
+        if: steps.escopo.outputs.rodar == 'true'
         id: e2e
         run: |
           npx playwright install --with-deps chromium
@@ -155,6 +185,7 @@ jobs:
       # 3 rotas publicas e 13 rotas autenticadas, falhando em violacao
       # critical/serious (mesmo criterio do axe usado na spec).
       - name: Acessibilidade (axe-core)
+        if: steps.escopo.outputs.rodar == 'true'
         id: a11y
         run: |
           npx playwright test tests/e2e/a11y-smoke.spec.ts --project=chromium --reporter=list
@@ -163,17 +194,19 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'sb_publishable_lBoxcGwOv0lccSjiahKbng_0XD1m9RO' }}
 
       - name: Security (npm audit)
+        if: steps.escopo.outputs.rodar == 'true'
         id: security
         run: npm audit --omit=dev --audit-level=high | tee .qa-report/security.md || true
         continue-on-error: true
 
       - name: Auditoria de dependências (advisories + allowlist)
+        if: steps.escopo.outputs.rodar == 'true'
         id: deps
         run: node scripts/dep-audit.mjs --level=high
         continue-on-error: true
 
       - name: Gerar relatório consolidado
-        if: always()
+        if: always() && steps.escopo.outputs.rodar == 'true'
         env:
           QA_LINT_STATUS: ${{ steps.lint.outcome }}
           QA_TYPECHECK_STATUS: ${{ steps.typecheck.outcome }}
@@ -185,7 +218,7 @@ jobs:
         run: node scripts/qa-report.mjs
 
       - name: Publicar análise de bundle
-        if: always() && hashFiles('dist/stats.html') != ''
+        if: always() && hashFiles('dist/stats.html') != '' && steps.escopo.outputs.rodar == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: bundle-analysis
@@ -193,7 +226,7 @@ jobs:
           retention-days: 14
 
       - name: Publicar QA report
-        if: always()
+        if: always() && steps.escopo.outputs.rodar == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: qa-report
@@ -201,7 +234,7 @@ jobs:
           retention-days: 14
 
       - name: Comentar no PR
-        if: always() && github.event_name == 'pull_request'
+        if: always() && github.event_name == 'pull_request' && steps.escopo.outputs.rodar == 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
@@ -228,7 +261,7 @@ jobs:
             }
 
       - name: Falhar se qualquer verificação crítica quebrou
-        if: always()
+        if: always() && steps.escopo.outputs.rodar == 'true'
         run: |
           set -e
           fail() { echo "❌ $1 falhou"; exit 1; }

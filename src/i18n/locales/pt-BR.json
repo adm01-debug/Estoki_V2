@@ -1469,5 +1469,10 @@
       "feito": "Check-in feito: {{dias}} dias seguidos",
       "feitoTexto": "Check-in de hoje já registrado."
     }
+  },
+  "saudeBackend": {
+    "semColeta": "Sem coleta",
+    "nadaGravado": "Nenhuma telemetria gravada nas últimas 24h",
+    "errosSemColeta": "Sem coleta de telemetria: a lista vazia não significa que não houve erro."
   }
 }

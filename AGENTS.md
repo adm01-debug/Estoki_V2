@@ -77,8 +77,10 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
   produção do SEC-01 (ver `## Postura`). Fechar o repo é decisão do dono (SEC-02). Escrita no
   GitHub: MCP **`GITHUB - MCP - FOREVER`**
   (`github_push_files`: `files` + `delete` num commit); `git push`/`gh` só em repo autorizado na sessão.
-- **Nada no GitHub te protege:** `main` sem branch protection e sem ruleset, 4 environments sem revisor,
-  merge commit e rebase habilitados. A disciplina é só esta lista.
+- **O GitHub só protege parte:** `main` tem branch protection com 4 checks obrigatórios (`Quality Gate`,
+  `Validate Codebase`, `Replay das migrations (Postgres descartável)`, `Contratos da automação local`;
+  `enforcement_level: everyone`) e nenhum ruleset (medido 26/12/2026, `GET /repos/.../branches/main`);
+  6 environments sem revisor, merge commit e rebase habilitados. O resto da disciplina é só esta lista.
 - Nunca commite em `main`. Só escreva em branch que **você** criou nesta sessão; branch alheia ou já
   existente é somente leitura. Antes do push, confira que o último commit é seu.
 - PR aberta nos mesmos arquivos → pare e avise o dono (liste via `github_graphql`).
@@ -114,7 +116,8 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
   (`20261202030000`, `20261202031000`, `20261202032000`), medidas em produção em 22/12/2026 e
   **presentes no ledger; não estão pendentes**. Medição antiga deste parágrafo (215 arquivos / 125
   registros / "3 pendentes") está vencida. Ordem: arquivo → PR → merge → deploy do código → apply.
-  Nenhum workflow aplica DDL: é manual, registre na PR.
+  Nada aplica DDL sozinho: é manual (inclusive `migrations-producao.yml`, só por `workflow_dispatch`
+  com confirmação `APLICAR`), registre na PR.
 - Todo `CREATE TABLE` em `public` leva, na mesma migration, `GRANT` → `ENABLE ROW LEVEL SECURITY` →
   `CREATE POLICY` por `auth.uid()`/`has_role()`; sem `anon` salvo tabela pública; `SECURITY DEFINER` exige
   `SET search_path`, guarda de autorização na 1ª linha do corpo e nasce sem `EXECUTE` para `anon`.
@@ -150,7 +153,7 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 
 ## Stack e comandos — detalhe em `docs/agentes/mapa-repo.md`
 
-- Vite 5 + React 18 + TS strict (`src/`), Tailwind + shadcn/ui, TanStack Query, Zod, i18next
+- Vite 6 + React 18 + TS strict (`src/`), Tailwind + shadcn/ui, TanStack Query, Zod, i18next
   (pt-BR/en/es), Supabase (`supabase/functions/` Deno, `supabase/migrations/`), Vitest
   (`src/**/__tests__/`), Playwright (`tests/e2e/`), Capacitor (PoC). **Node 22+** (`package.json` `engines.node: >=22`; todos os workflows fixam 22, exceto `automation-local.yml`, que usa 24), `npm ci` no CI.
 - `npm run dev` sobe em **http://localhost:8080** (`vite.config.ts:40`), não 5173.
@@ -165,12 +168,15 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
 
 ## Qualidade e guardas
 
-- Barram a PR — **são 12**, decididos no passo `Falhar se qualquer verificação crítica quebrou`
-  (`qa.yml:202-218`, relido em 12/12/2026): `check-agents-integrity`,
+- Barram o `Quality Gate` — **são 13** (relido em 26/12/2026): acessibilidade axe-core
+  (`qa.yml:151-157`, step sem `continue-on-error`) e os 12 do passo
+  `Falhar se qualquer verificação crítica quebrou` (`qa.yml:224-241`): `check-agents-integrity`,
   `lint`, `typecheck`, testes unitários, `build`, **`size-limit`**, `rls-audit`, **`casca de edge function`** (`edge-stub`), **`i18n:hardcoded`**,
   **`deno check` + `deno test` das edge functions**, `dep-audit` e **E2E smoke**
   (`tests/e2e/routes-smoke.spec.ts`, que é outra coisa que o job `Playwright E2E (build)`, esse sim não
-  barra). `size-limit` tem `continue-on-error: true` no próprio step (`qa.yml:75`) mas isso não o torna
+  barra). Os outros 3 checks obrigatórios (ver `## Fluxo Git`) também barram a PR, inclusive
+  `format:check` (`Validate Codebase`). `size-limit` tem `continue-on-error: true` no próprio step
+  (`qa.yml:75`) mas isso não o torna
   informativo: o gate final lê `steps.size.outcome` (o resultado real do step, que `continue-on-error`
   não mascara — só `.conclusion` seria mascarado), então orçamento de bundle estourado barra a PR na
   mesma hora que lint/build barram. Confundir isso foi erro desta mesma seção até 10/12/2026.

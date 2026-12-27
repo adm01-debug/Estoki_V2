@@ -6,7 +6,7 @@ import { hasCredentials, track as correiosTrack } from "../_shared/correios.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { CODIGOS, corpoValidado, erro, erroInterno } from "../_shared/envelope.ts";
 import { podePersistir, resolverRastreio } from "../_shared/rastreio.ts";
-import { withLogging } from "../_shared/logger.ts";
+import { requestIdFrom, withLogging } from "../_shared/logger.ts";
 
 // F279: sem withLogging, Correios degradado nao aparecia em /admin/saude-backend.
 Deno.serve(withLogging("carrier-track", async (req: Request) => {
@@ -24,7 +24,8 @@ Deno.serve(withLogging("carrier-track", async (req: Request) => {
       const q = new URL(req.url).searchParams;
       reqCorpo = new Request(req.url, {
         method: "POST",
-        headers: req.headers,
+        // Mesmo id de `req`: senão o 422 sai com um request_id que não é o do log.
+        headers: { ...Object.fromEntries(req.headers), "x-request-id": requestIdFrom(req) },
         body: JSON.stringify({
           tracking_number: q.get("codigo") ?? q.get("tracking_number") ?? "",
           carrier: q.get("transportadora") ?? q.get("carrier") ?? undefined,

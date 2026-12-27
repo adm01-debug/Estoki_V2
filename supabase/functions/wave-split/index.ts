@@ -71,7 +71,8 @@ Deno.serve(async (req) => {
       .from("tarefas")
       .select("id, quantidade_executada")
       .eq("onda_id", dados.onda_id)
-      .order("created_at");
+      .order("created_at")
+      .limit(20_000);
     if (erroTarefas) throw erroTarefas;
     if (!tarefas || tarefas.length < 2) {
       return erro(
