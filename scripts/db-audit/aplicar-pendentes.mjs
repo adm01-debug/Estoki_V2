@@ -521,12 +521,6 @@ const AUDIT_LOG_SEM_ESCRITA_DE_USUARIO =
 const AUDIT_LOG_INSERT_ANTIGO_SUPERADO =
   `(${AUDIT_LOG_REESCRITO_POR_223190000}) or (${AUDIT_LOG_SEM_ESCRITA_DE_USUARIO})`;
 
-// F564: a policy de leitura ja existia; o que e novo e o recorte por tenant e a FK validada.
-const NOTIFICACOES_DONO_E_POR_TENANT =
-  "exists (select 1 from pg_constraint where conname = 'notificacoes_user_id_fkey' and convalidated) " +
-  "and exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'notificacoes' " +
-  "and policyname = 'Users can read own notifications' and qual like '%effective_tenant_id%')";
-
 // Toda migration com timestamp >= este corte precisa de entrada em PENDENCIAS, senao o job falha.
 // 20261127 escondia a 20261126194000 (refresh das matviews do dashboard), criada fora de ordem.
 const CORTE_COBERTURA = "20261126";
@@ -3203,6 +3197,15 @@ async function main() {
   if (!aplicar) {
     console.log(`${faltando.length} migration(oes) pendente(s); rode com MODO=aplicar para aplicar`);
     return;
+  }
+
+  // Aplicar tudo de uma vez levaria ao banco, na ordem da lista, migration que ainda espera outra ou
+  // que foi superada (27/12/2026). Em producao entra uma por vez, com o nome dito por quem pediu.
+  if (!ARQUIVO && faltando.length > 1) {
+    throw new Error(
+      `${faltando.length} pendentes: aplique uma por vez, com o campo arquivo (nada foi aplicado): ` +
+        faltando.map((p) => p.arquivo).join(", "),
+    );
   }
 
   // `colunas_faltando` e global (o app espera essas colunas em qualquer ordem de aplicacao).
