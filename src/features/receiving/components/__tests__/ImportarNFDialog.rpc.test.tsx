@@ -170,6 +170,7 @@ describe("ImportarNFDialog Ã¢â‚¬â€ etapa 207", () => {
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
 
+  const GATILHO = "Importar NF";
   const comLote = (sku: string) =>
     mocks.rpc.mockResolvedValueOnce({
       data: [
@@ -181,9 +182,9 @@ describe("ImportarNFDialog Ã¢â‚¬â€ etapa 207", () => {
   it.each([
     ["chegada.mesmaNota", true],
     ["chegada.outraNota", false],
-  ])("nota que já tem lote: pergunta, e %s segue com a resposta", async (resposta, mesma) => {
+  ])("nota que ja tem lote: pergunta, e %s segue com a resposta", async (resposta, mesma) => {
     comLote("SKU-A");
-    render(<ImportarNFDialog trigger={<button>Importar NF</button>} />);
+    render(<ImportarNFDialog trigger={<button>{GATILHO}</button>} />);
     await abrirComArquivo();
     fireEvent.click(screen.getByText(/Importar 1 itens/));
 
@@ -195,9 +196,9 @@ describe("ImportarNFDialog Ã¢â‚¬â€ etapa 207", () => {
     expect(gravacoes()[0][1].p_payload).toMatchObject({ mesma_nota: mesma });
   });
 
-  it("nota de mesmo número só com outros produtos: não pergunta", async () => {
+  it("nota de mesmo numero so com outros produtos: nao pergunta", async () => {
     comLote("SKU-Z");
-    render(<ImportarNFDialog trigger={<button>Importar NF</button>} />);
+    render(<ImportarNFDialog trigger={<button>{GATILHO}</button>} />);
     await abrirComArquivo();
     fireEvent.click(screen.getByText(/Importar 1 itens/));
     await waitFor(() => expect(gravacoes()).toHaveLength(1));
