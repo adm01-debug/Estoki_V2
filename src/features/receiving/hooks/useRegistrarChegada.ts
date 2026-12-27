@@ -14,24 +14,26 @@ export interface ChegadaInput {
   restoVem: boolean | null;
   observacao: string;
   avaria: boolean;
-  /** O supervisor confirmou que a nota já importada é esta mesma mercadoria. */
+  /** Resposta do supervisor quando a nota já tem lote. Sem resposta, o banco pergunta. */
   mesmaMercadoria?: boolean;
 }
 
-export interface NotaImportada {
+export interface NotaRepetida {
   lote: string;
   fornecedor: string | null;
   nota: string;
   quantidade: number;
+  /** Lote criado pela importação e ainda não contado: as peças da compra podem sair dele. */
+  importado: boolean;
 }
 
-/** A nota já foi importada e criou outro lote: a janela mostra as duas em vez de só avisar. */
-export class NotaJaImportada extends Error {
-  readonly importada: NotaImportada;
+/** A nota já tem lote deste produto: a janela mostra os dois e pergunta, em vez de só avisar. */
+export class NotaJaTemLote extends Error {
+  readonly repetida: NotaRepetida;
 
   constructor(mensagem: string, detalhe: string) {
     super(mensagem);
-    this.importada = JSON.parse(detalhe) as NotaImportada;
+    this.repetida = JSON.parse(detalhe) as NotaRepetida;
   }
 }
 
@@ -41,10 +43,10 @@ interface ChegadaResposta {
   sem_nota: boolean;
 }
 
-/** As duas funções do banco que recebem nota respondem 23505 com os dados da nota já importada. */
+/** As duas funções do banco que recebem nota respondem 23505 com os dados do lote que ela já tem. */
 function falhar(erro: { code?: string; message: string; details?: string | null }): never {
   if (erro.code === "23505" && erro.details?.startsWith("{")) {
-    throw new NotaJaImportada(erro.message, erro.details);
+    throw new NotaJaTemLote(erro.message, erro.details);
   }
   throw new Error(erro.message);
 }
@@ -60,7 +62,7 @@ export function useRegistrarChegada() {
   };
   // A nota repetida não vira aviso: a janela aberta mostra as duas e pergunta.
   const avisarErro = (erro: unknown) => {
-    if (erro instanceof NotaJaImportada) return;
+    if (erro instanceof NotaJaTemLote) return;
     toast({ title: mensagemDeErro(erro, t("chegada.registrar")), variant: "destructive" });
   };
 
@@ -76,7 +78,9 @@ export function useRegistrarChegada() {
           p_resto_vem: dados.restoVem,
           p_observacao: dados.observacao.trim() || null,
           p_avaria: dados.avaria,
-          ...(dados.mesmaMercadoria ? { p_mesma_mercadoria: true } : {}),
+          ...(dados.mesmaMercadoria === undefined
+            ? {}
+            : { p_mesma_mercadoria: dados.mesmaMercadoria }),
         } as never
       );
       if (error) falhar(error);
@@ -104,7 +108,9 @@ export function useRegistrarChegada() {
         {
           p_lote_id: dados.loteId,
           p_nota: dados.nota.trim(),
-          ...(dados.mesmaMercadoria ? { p_mesma_mercadoria: true } : {}),
+          ...(dados.mesmaMercadoria === undefined
+            ? {}
+            : { p_mesma_mercadoria: dados.mesmaMercadoria }),
         } as never
       );
       if (error) falhar(error);

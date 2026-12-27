@@ -4,7 +4,10 @@ import "@testing-library/jest-dom";
 import { ImportarNFDialog } from "../ImportarNFDialog";
 
 const mocks = vi.hoisted(() => {
-  const rpc = vi.fn(async () => ({ data: "nfe-uuid", error: null }));
+  const rpc = vi.fn(async (_fn: string): Promise<{ data: unknown; error: null }> => ({
+    data: "nfe-uuid",
+    error: null,
+  }));
   const limitFn = vi.fn(async () => ({ data: [{ sku: "SKU-A" }], error: null }));
   const inFn = vi.fn(() => ({ limit: limitFn }));
   const select = vi.fn(() => ({ in: inFn }));
@@ -97,6 +100,12 @@ describe("ImportarNFDialog Ã¢â‚¬â€ etapa 207", () => {
 
   afterEach(() => cleanup());
 
+  /** A consulta de lotes da nota vem antes: aqui interessa a gravação. */
+  const gravacoes = () =>
+    (mocks.rpc.mock.calls as unknown as [string, { p_payload: Record<string, unknown> }][]).filter(
+      ([fn]) => fn === "import_nfe"
+    );
+
   const abrirComArquivo = async () => {
     fireEvent.click(screen.getByText("Importar NF"));
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
@@ -111,12 +120,9 @@ describe("ImportarNFDialog Ã¢â‚¬â€ etapa 207", () => {
 
     fireEvent.click(screen.getByText(/Importar 1 itens/));
 
-    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledTimes(1));
-    const [fn, args] = mocks.rpc.mock.calls[0] as unknown as [
-      string,
-      { p_payload: Record<string, unknown> },
-    ];
-    expect(fn).toBe("import_nfe");
+    await waitFor(() => expect(gravacoes()).toHaveLength(1));
+    const [, args] = gravacoes()[0];
+    expect(args.p_payload).not.toHaveProperty("mesma_nota");
     expect(args.p_payload).toMatchObject({
       chave_acesso: "35240112345678901234550010000000011000000010",
       numero: "1",
@@ -143,7 +149,7 @@ describe("ImportarNFDialog Ã¢â‚¬â€ etapa 207", () => {
     await abrirComArquivo();
 
     fireEvent.click(screen.getByText(/Importar 1 itens/));
-    await waitFor(() => expect(mocks.rpc).toHaveBeenCalled());
+    await waitFor(() => expect(gravacoes()).toHaveLength(1));
 
     const tabelas = mocks.from.mock.calls.map((c) => (c as unknown as [string])[0]);
     expect(tabelas).toEqual(["produtos"]);
@@ -162,5 +168,38 @@ describe("ImportarNFDialog Ã¢â‚¬â€ etapa 207", () => {
     );
     expect(String(mocks.toastError.mock.calls[0][0])).toMatch(/SKU-A/);
     expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  const comLote = (sku: string) =>
+    mocks.rpc.mockResolvedValueOnce({
+      data: [
+        { numero_lote: "1-SKU-A", fornecedor: "Outro", produto: "Produto A", sku, quantidade: 4 },
+      ],
+      error: null,
+    });
+
+  it.each([
+    ["chegada.mesmaNota", true],
+    ["chegada.outraNota", false],
+  ])("nota que já tem lote: pergunta, e %s segue com a resposta", async (resposta, mesma) => {
+    comLote("SKU-A");
+    render(<ImportarNFDialog trigger={<button>Importar NF</button>} />);
+    await abrirComArquivo();
+    fireEvent.click(screen.getByText(/Importar 1 itens/));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("1-SKU-A");
+    expect(gravacoes()).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole("button", { name: resposta }));
+    await waitFor(() => expect(gravacoes()).toHaveLength(1));
+    expect(gravacoes()[0][1].p_payload).toMatchObject({ mesma_nota: mesma });
+  });
+
+  it("nota de mesmo número só com outros produtos: não pergunta", async () => {
+    comLote("SKU-Z");
+    render(<ImportarNFDialog trigger={<button>Importar NF</button>} />);
+    await abrirComArquivo();
+    fireEvent.click(screen.getByText(/Importar 1 itens/));
+    await waitFor(() => expect(gravacoes()).toHaveLength(1));
   });
 });

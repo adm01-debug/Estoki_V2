@@ -19,13 +19,16 @@
 -- Na mesma migration, tres acertos do recebimento: lote que ainda nao chegou nao e conferido; posicao
 -- de outra filial e recusada; mercadoria em duas linhas da nota soma num lote so.
 --
--- A mesma nota pode entrar por dois caminhos, a chegada da compra e a importacao da NF-e, e cada um
--- criava um lote: conferidos os dois, 100 pecas viravam 200. Agora vale um so, o da compra, que tem o
--- vinculo com o pedido. Se a nota ja foi importada, a tela mostra as duas lado a lado e um supervisor
--- confirma: o que veio pela compra sai do lote importado, ainda sem contagem, e quando nao sobra nada ele
--- fica cancelado. Uma nota de 100 pode atender uma compra de 60 e outra de 40: por isso a protecao e uma
--- comparacao, e nao uma chave unica por nota e produto. As tres portas (chegada, nota informada depois e
--- importacao) usam a mesma rotina e a mesma trava. Confirmou por engano: o administrador reabre.
+-- A mesma nota pode entrar por mais de um caminho, e cada um criava um lote: conferidos os dois, 100 pecas
+-- viravam 200. Quando a nota e o produto ja tem lote, a tela mostra os dois lado a lado e pergunta; um
+-- supervisor responde:
+--   * e a mesma mercadoria -> vale o lote da compra, que tem o vinculo com o pedido; as pecas saem do lote
+--     importado, ainda sem contagem, e quando nao sobra nada ele fica cancelado;
+--   * e outra parte da nota, ou outra nota de mesmo numero -> seguem os dois.
+-- Nao e uma chave unica por nota e produto porque uma nota de 100 atende uma compra de 60 e outra de 40, e
+-- em 27/12/2026 ja ha 9 notas com dois lotes do mesmo produto. A comparacao e a trava sao uma rotina so,
+-- usada pela chegada, pela nota informada depois e pela importacao; Novo Recebimento e a tela de importar
+-- perguntam antes de gravar. Respondeu por engano: o administrador reabre.
 --
 -- Nenhum lote muda sozinho: a migration nao atualiza linha nenhuma. O saldo continua entrando so na
 -- conferencia (20270105100000). Nada e apagado. Idempotente. Depende da 20270105100000.
@@ -94,27 +97,28 @@ as $$
 $$;
 revoke all on function public.travar_nota(uuid, text) from public, anon, authenticated, service_role;
 
--- A mesma nota ja importada criou outro lote deste produto: receber os dois dobraria o estoque. Recusa com
--- os dados da importada para a tela comparar; confirmado por supervisor, as pecas da compra saem do lote
--- importado. Devolve o numero do importado, ou nulo se nao havia. So as funcoes de recebimento a chamam.
-create or replace function public.abater_nota_importada(
+-- O lote de uma compra que ainda nao chegou nao conta: nada entrou por ele. Partes da mesma compra tambem
+-- nao: cada uma tem a sua quantidade. Devolve o que foi respondido, ou nulo se a nota nao tinha lote.
+-- So as funcoes de recebimento a chamam.
+create or replace function public.comparar_nota(
   p_lote public.lotes,
   p_nota text,
   p_quantidade integer,
   p_chefia boolean,
   p_mesma_mercadoria boolean
 )
-returns text
+returns jsonb
 language plpgsql
 set search_path = ''
 as $fn$
 declare
   v_numero    text := public.numero_da_nota(p_nota);
-  v_importado public.lotes%rowtype;
+  v_ids       uuid[];
+  v_abativeis uuid[];
   v_qtd       integer;
   v_lotes     text;
   v_fornecedor text;
-  v_entrou    boolean;
+  v_importado public.lotes%rowtype;
   v_falta     integer := p_quantidade;
   v_sai       integer;
 begin
@@ -125,32 +129,43 @@ begin
 
   perform 1 from public.lotes o
     where o.tenant_id = p_lote.tenant_id and o.produto_id = p_lote.produto_id and o.id <> p_lote.id
-      and o.supply_pedido_compra_id is null and o.recebido_em is null and o.status <> 'cancelado'
       and public.numero_da_nota(o.nf_entrada) = v_numero
       for update;
-  select sum(o.quantidade_inicial), string_agg(o.numero_lote, ', ' order by o.created_at), max(o.fornecedor),
-         bool_or(o.quantidade_conferida is not null or o.quantidade_atual <> 0 or o.status <> 'recebido')
-    into v_qtd, v_lotes, v_fornecedor, v_entrou
+  select array_agg(o.id), array_agg(o.id) filter (where o.status = 'recebido' and o.supply_pedido_compra_id is null
+                                                    and o.recebido_em is null and o.quantidade_conferida is null
+                                                    and o.quantidade_atual = 0)
+    into v_ids, v_abativeis
     from public.lotes o
    where o.tenant_id = p_lote.tenant_id and o.produto_id = p_lote.produto_id and o.id <> p_lote.id
-     and o.supply_pedido_compra_id is null and o.recebido_em is null and o.status <> 'cancelado'
-     and public.numero_da_nota(o.nf_entrada) = v_numero;
-  if v_lotes is null then
+     and public.numero_da_nota(o.nf_entrada) = v_numero
+     and o.status not in ('aguardando', 'em_transito', 'cancelado')
+     and not (o.status = 'divergencia' and coalesce(o.quantidade_conferida, -1) = 0)
+     and coalesce(o.lote_origem_id, o.id) <> coalesce(p_lote.lote_origem_id, p_lote.id)
+     and (p_lote.supply_pedido_compra_id is null
+          or o.supply_pedido_compra_id is distinct from p_lote.supply_pedido_compra_id);
+  if v_ids is null then
     return null;
   end if;
 
-  if v_entrou then
-    raise exception 'A mercadoria da nota % já entrou pelo lote %. Chame o administrador antes de receber de novo',
-      v_numero, v_lotes using errcode = '23514';
-  end if;
-  if not coalesce(p_mesma_mercadoria, false) then
-    raise exception 'A nota % já foi importada e criou o lote %', v_numero, v_lotes
+  select sum(o.quantidade_inicial), string_agg(o.numero_lote, ', ' order by o.created_at), max(o.fornecedor)
+    into v_qtd, v_lotes, v_fornecedor
+    from public.lotes o where o.id = any (coalesce(v_abativeis, v_ids));
+
+  if p_mesma_mercadoria is null then
+    raise exception 'A nota % já tem o lote %', v_numero, v_lotes
       using errcode = '23505',
             detail = jsonb_build_object('lote', v_lotes, 'fornecedor', v_fornecedor, 'nota', v_numero,
-                                        'quantidade', v_qtd)::text;
+                                        'quantidade', v_qtd, 'importado', v_abativeis is not null)::text;
   end if;
   if not p_chefia then
-    raise exception 'Só supervisor ou administrador confirma que é a mesma mercadoria' using errcode = '42501';
+    raise exception 'Só supervisor ou administrador responde se é a mesma mercadoria' using errcode = '42501';
+  end if;
+  if not p_mesma_mercadoria then
+    return jsonb_build_object('lote', v_lotes, 'resposta', 'outra');
+  end if;
+  if v_abativeis is null then
+    raise exception 'A mercadoria da nota % já entrou pelo lote %. Não registre de novo', v_numero, v_lotes
+      using errcode = '23514';
   end if;
   if p_quantidade > v_qtd then
     raise exception 'A nota importada traz % peças e você informou %. Não é a mesma mercadoria, ou a quantidade está errada',
@@ -158,11 +173,7 @@ begin
   end if;
 
   for v_importado in
-    select * from public.lotes o
-     where o.tenant_id = p_lote.tenant_id and o.produto_id = p_lote.produto_id and o.id <> p_lote.id
-       and o.supply_pedido_compra_id is null and o.recebido_em is null and o.status <> 'cancelado'
-       and public.numero_da_nota(o.nf_entrada) = v_numero
-     order by o.created_at, o.id
+    select * from public.lotes o where o.id = any (v_abativeis) order by o.created_at, o.id
   loop
     exit when v_falta <= 0;
     v_sai := least(v_falta, v_importado.quantidade_inicial);
@@ -176,11 +187,37 @@ begin
      where id = v_importado.id;
     v_falta := v_falta - v_sai;
   end loop;
-  return v_lotes;
+  return jsonb_build_object('lote', v_lotes, 'resposta', 'mesma');
 end;
 $fn$;
-revoke all on function public.abater_nota_importada(public.lotes, text, integer, boolean, boolean)
+revoke all on function public.comparar_nota(public.lotes, text, integer, boolean, boolean)
   from public, anon, authenticated, service_role;
+
+-- Para as telas que perguntam ANTES de gravar (Novo Recebimento e importar NF-e): os lotes que a nota ja tem.
+create or replace function public.lotes_da_nota(p_nota text, p_produto_id uuid default null)
+returns table (numero_lote text, fornecedor text, produto text, sku text, quantidade integer, situacao text)
+language sql
+stable
+security definer
+set search_path = ''
+as $fn$
+  select l.numero_lote, l.fornecedor, p.nome, p.sku,
+         coalesce(nullif(l.quantidade_inicial, 0), l.quantidade_pedida, 0), l.status::text
+    from public.lotes l
+    join public.produtos p on p.id = l.produto_id
+   where l.tenant_id = public.effective_tenant_id()
+     and l.status <> 'cancelado'
+     and (p_produto_id is null or l.produto_id = p_produto_id)
+     and public.numero_da_nota(l.nf_entrada) = public.numero_da_nota(p_nota)
+     and (public.has_role(auth.uid(), 'admin') or public.has_role(auth.uid(), 'supervisor')
+          or public.has_role(auth.uid(), 'operador'))
+   order by l.created_at
+   limit 50
+$fn$;
+comment on function public.lotes_da_nota(text, uuid) is
+  'E356: lotes da unidade que ja tem esta nota, para a tela perguntar antes de criar outro.';
+revoke all on function public.lotes_da_nota(text, uuid) from public, anon;
+grant execute on function public.lotes_da_nota(text, uuid) to authenticated;
 
 -- 2. Registrar a chegada ------------------------------------------------------------------------
 create or replace function public.registrar_chegada_lote(
@@ -191,7 +228,7 @@ create or replace function public.registrar_chegada_lote(
   p_resto_vem boolean default null,
   p_observacao text default null,
   p_avaria boolean default false,
-  p_mesma_mercadoria boolean default false
+  p_mesma_mercadoria boolean default null
 )
 returns jsonb
 language plpgsql
@@ -211,7 +248,7 @@ declare
   v_base    text;
   v_numero  text;
   v_n       integer := 1;
-  v_importado text;
+  v_repetida jsonb;
 begin
   -- SECURITY DEFINER nao passa por RLS: papel, unidade e filial sao conferidos aqui.
   v_chefia := v_user is not null and v_tenant is not null
@@ -278,7 +315,7 @@ begin
   if (v_nota is null or coalesce(p_avaria, false)) and v_obs is null then
     raise exception 'Escreva o motivo de receber sem nota ou a avaria dos volumes' using errcode = '22023';
   end if;
-  v_importado := public.abater_nota_importada(v_lote, v_nota, p_quantidade, v_chefia, p_mesma_mercadoria);
+  v_repetida := public.comparar_nota(v_lote, v_nota, p_quantidade, v_chefia, p_mesma_mercadoria);
   if v_pedida is not null and p_quantidade < v_pedida then
     v_falta := v_pedida - p_quantidade;
     if p_resto_vem is null then
@@ -337,7 +374,7 @@ begin
             'chegada', case when v_falta = 0 then 'total' else 'parcial' end,
             'quantidade_pedida', v_pedida, 'volumes', p_volumes, 'avaria', coalesce(p_avaria, false),
             'sem_nota', v_nota is null, 'resto_vem', case when v_falta > 0 then p_resto_vem end,
-            'lote_resto_id', v_resto, 'lote_importado', v_importado)));
+            'lote_resto_id', v_resto, 'nota_repetida', v_repetida)));
 
   return jsonb_build_object('lote_id', v_lote.id, 'status', 'recebido',
                             'lote_resto_id', v_resto, 'lote_resto_numero', case when v_resto is not null then v_numero end,
@@ -356,7 +393,7 @@ grant execute on function public.registrar_chegada_lote(uuid, integer, integer, 
 create or replace function public.informar_nota_lote(
   p_lote_id uuid,
   p_nota text,
-  p_mesma_mercadoria boolean default false
+  p_mesma_mercadoria boolean default null
 )
 returns void
 language plpgsql
@@ -368,7 +405,7 @@ declare
   v_tenant uuid := public.effective_tenant_id();
   v_nota   text := nullif(btrim(coalesce(p_nota, '')), '');
   v_lote   public.lotes%rowtype;
-  v_importado text;
+  v_repetida jsonb;
 begin
   -- SECURITY DEFINER nao passa por RLS: papel, unidade e filial sao conferidos aqui.
   if v_user is null or v_tenant is null
@@ -395,12 +432,12 @@ begin
     raise exception 'O lote % não está esperando a nota', v_lote.numero_lote using errcode = '23514';
   end if;
 
-  v_importado := public.abater_nota_importada(v_lote, v_nota, v_lote.quantidade_inicial, true, p_mesma_mercadoria);
+  v_repetida := public.comparar_nota(v_lote, v_nota, v_lote.quantidade_inicial, true, p_mesma_mercadoria);
   update public.lotes set nf_entrada = v_nota where id = v_lote.id;
   insert into public.audit_log (user_id, action, entity_type, entity_id, entity_label, old_values, new_values, tenant_id)
   values (v_user, 'update', 'lote', v_lote.id::text, v_lote.numero_lote,
           jsonb_build_object('nf_entrada', null),
-          jsonb_strip_nulls(jsonb_build_object('nf_entrada', v_nota, 'lote_importado', v_importado)), v_tenant);
+          jsonb_strip_nulls(jsonb_build_object('nf_entrada', v_nota, 'nota_repetida', v_repetida)), v_tenant);
 end;
 $fn$;
 
@@ -704,7 +741,11 @@ end;
 $fn$;
 
 -- 5. Importar nota: a mesma mercadoria em duas linhas soma num lote so ---------------------------
--- Corpo da 20270105100000 com essa soma.
+-- Corpo da 20270105100000 com essa soma e com a resposta da tela quando a nota ja tem lote (mesma_nota):
+--   * true: e a nota desses lotes -> cria so o que falta neles;
+--   * false: e outra nota de mesmo numero, de outro fornecedor -> cria tudo, sem descontar;
+--   * sem resposta (tela antiga): desconta o que ja chegou pela compra.
+-- A mesma chave de acesso e sempre a mesma nota, responda o que responder.
 CREATE OR REPLACE FUNCTION public.import_nfe(p_payload jsonb)
 RETURNS uuid
 LANGUAGE plpgsql
@@ -726,6 +767,7 @@ DECLARE
   v_skus_faltando text;
   -- Uma entrada por produto da nota: {produto_id: {numero, qtd}}.
   v_lotes       jsonb := '{}'::jsonb;
+  v_mesma       boolean := (p_payload->>'mesma_nota')::boolean;
 BEGIN
   IF NOT (public.has_role(v_user, 'admin') OR public.has_role(v_user, 'supervisor')) THEN
     RAISE EXCEPTION 'nao autorizado a importar NF-e'
@@ -761,6 +803,9 @@ BEGIN
   END IF;
 
   PERFORM public.travar_nota(v_tenant, v_numero);
+  IF v_mesma IS NOT NULL AND EXISTS (SELECT 1 FROM public.nfe_documents d WHERE d.access_key = v_access_key) THEN
+    v_mesma := true;
+  END IF;
 
   INSERT INTO public.nfe_documents (
     access_key, number, series, issue_date, emitter_cnpj, emitter_name, total_nfe,
@@ -843,21 +888,34 @@ BEGIN
     produto_id, numero_lote, quantidade_inicial, quantidade_atual, quantidade_pedida,
     fornecedor, nf_entrada, status
   )
-  -- O que ja chegou pela compra com esta nota nao entra de novo: importa so o que sobra.
-  SELECT e.produto_id::uuid, e.lote ->> 'numero', n.qtd, 0, n.qtd,
+  -- O que ja tem lote com esta nota nao entra de novo: importa so o que sobra.
+  SELECT e.produto_id::uuid, num.numero, n.qtd, 0, n.qtd,
          v_emitente, v_numero, 'recebido'::public.status_recebimento
     FROM jsonb_each(v_lotes) AS e(produto_id, lote)
    CROSS JOIN LATERAL (
-     SELECT (e.lote ->> 'qtd')::integer - coalesce(sum(r.quantidade_inicial), 0)::integer AS qtd
+     SELECT (e.lote ->> 'qtd')::integer - coalesce(sum(
+              CASE WHEN r.recebido_em IS NULL
+                   THEN coalesce(nullif(r.quantidade_inicial, 0), r.quantidade_pedida, 0)
+                   ELSE r.quantidade_inicial END), 0)::integer AS qtd
        FROM public.lotes r
-      WHERE r.produto_id = e.produto_id::uuid AND r.recebido_em IS NOT NULL AND r.status <> 'cancelado'
+      WHERE r.produto_id = e.produto_id::uuid AND r.status <> 'cancelado'
+        AND CASE WHEN v_mesma IS NULL THEN r.recebido_em IS NOT NULL ELSE v_mesma END
         AND public.numero_da_nota(r.nf_entrada) = public.numero_da_nota(v_numero)
         AND (v_tenant IS NULL OR r.tenant_id = v_tenant)
    ) n
+   -- Outra nota de mesmo numero e mesmo codigo: o lote ganha /2, /3, senao bateria no que ja existe.
+   CROSS JOIN LATERAL (
+     SELECT (e.lote ->> 'numero')
+            || CASE WHEN v_mesma IS FALSE AND count(*) > 0 THEN '/' || (count(*) + 1)::text ELSE '' END AS numero
+       FROM public.lotes o
+      WHERE o.produto_id = e.produto_id::uuid
+        AND (o.numero_lote = e.lote ->> 'numero' OR starts_with(o.numero_lote, (e.lote ->> 'numero') || '/'))
+        AND (v_tenant IS NULL OR o.tenant_id IS NULL OR o.tenant_id = v_tenant)
+   ) num
    WHERE n.qtd > 0 AND NOT EXISTS (
      SELECT 1 FROM public.lotes l
       WHERE l.produto_id = e.produto_id::uuid
-        AND l.numero_lote = e.lote ->> 'numero'
+        AND l.numero_lote = num.numero
         AND (v_tenant IS NULL OR l.tenant_id IS NULL OR l.tenant_id = v_tenant)
    );
 

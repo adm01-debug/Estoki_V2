@@ -13,7 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { NotaJaImportada, useRegistrarChegada } from "../hooks/useRegistrarChegada";
+import { NotaJaTemLote, useRegistrarChegada } from "../hooks/useRegistrarChegada";
 import { dadoComoNaoEntregue, quantidadeEsperada, type LoteDeChegada } from "../utils/chegada";
 import { CompararNotas } from "./CompararNotas";
 
@@ -33,7 +33,6 @@ export function RegistrarChegadaDialog({ lote, podeDecidir, onFechar }: Props) {
   const pedida = quantidadeEsperada(lote);
   // Quem ja foi dado como nao entregue so volta aqui porque chegou.
   const podeDesistir = podeDecidir && !dadoComoNaoEntregue(lote);
-  const importada = registrar.error instanceof NotaJaImportada ? registrar.error.importada : null;
 
   const [naoVem, setNaoVem] = useState(false);
   const [quantidade, setQuantidade] = useState(pedida ? String(pedida) : "");
@@ -56,7 +55,13 @@ export function RegistrarChegadaDialog({ lote, podeDecidir, onFechar }: Props) {
       (falta === 0 || restoVem !== null) &&
       (!pedeMotivo || !!observacao.trim());
 
-  const enviar = (mesmaMercadoria = false) =>
+  // Mudou o número depois da pergunta: a resposta seria sobre outra nota. Pergunta de novo.
+  const repetida =
+    registrar.error instanceof NotaJaTemLote && registrar.variables?.nota === nota
+      ? registrar.error.repetida
+      : null;
+
+  const enviar = (mesmaMercadoria?: boolean) =>
     registrar.mutate(
       {
         loteId: lote.id,
@@ -185,13 +190,13 @@ export function RegistrarChegadaDialog({ lote, podeDecidir, onFechar }: Props) {
           </div>
         </form>
 
-        {importada && !naoVem && (
+        {repetida && !naoVem && (
           <CompararNotas
-            importada={importada}
+            repetida={repetida}
             compra={{ lote: lote.numero_lote, fornecedor: lote.fornecedor, nota, quantidade: qtd }}
-            podeConfirmar={podeDecidir && completo}
+            podeResponder={podeDecidir && completo}
             enviando={registrar.isPending}
-            onConfirmar={() => enviar(true)}
+            onResponder={enviar}
           />
         )}
 

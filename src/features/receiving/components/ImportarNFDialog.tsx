@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { useState, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -25,12 +26,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Upload, FileText, Check, AlertTriangle, Package, Building2, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { parseNFeXML, NFeParsed, validateNFeXML } from "@/utils/parseNFXML";
+import { buscarLotesDaNota, type LoteDaNota } from "../utils/lotesDaNota";
+import { PerguntaNotaRepetida } from "./PerguntaNotaRepetida";
 interface ImportarNFDialogProps {
   trigger?: React.ReactNode;
   onSuccess?: () => void;
 }
 
 export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [nfeData, setNfeData] = useState<NFeParsed | null>(null);
@@ -38,6 +42,8 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
   // `xml_content` na RPC (antes chegava vazio e a nota ficava sem o arquivo de origem).
   const [xmlTexto, setXmlTexto] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
+  /** Lotes que a nota já tem: enquanto houver, a janela pergunta em vez de importar. */
+  const [lotesDaNota, setLotesDaNota] = useState<LoteDaNota[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,7 +80,8 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
     }
   };
 
-  const handleImport = async () => {
+  /** `mesmaNota` é a resposta quando a nota já tem lote; sem ela, a janela pergunta. */
+  const handleImport = async (mesmaNota?: boolean) => {
     if (!nfeData) return;
 
     setLoading(true);
@@ -100,6 +107,13 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
         );
       }
 
+      if (mesmaNota === undefined) {
+        const daNota = await buscarLotesDaNota(nfeData.numero);
+        const existentes = daNota.filter((l) => codigos.includes(l.sku));
+        setLotesDaNota(existentes);
+        if (existentes.length > 0) return;
+      }
+
       // 1. Documento, itens e lotes entram numa unica chamada (etapa 207/F028): antes eram N+2
       // escritas independentes e uma falha no meio deixava cabecalho + parte dos itens gravados,
       // com a retentativa colidindo em access_key UNIQUE. A RPC e transacional e idempotente por
@@ -116,6 +130,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
           },
           valor_total: nfeData.totais.valorTotal,
           xml_content: xmlTexto,
+          ...(mesmaNota === undefined ? {} : { mesma_nota: mesmaNota }),
           itens: nfeData.produtos.map((produto) => ({
             codigo: produto.codigo,
             ean: produto.ean || null,
@@ -131,8 +146,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
 
       toast.success(`${nfeData.produtos.length} itens da NF-e nº ${nfeData.numero} importados!`);
       setOpen(false);
-      setNfeData(null);
-      setXmlTexto("");
+      handleReset();
       onSuccess?.();
     } catch (err) {
       toast.error(
@@ -147,6 +161,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
     setNfeData(null);
     setXmlTexto("");
     setError(null);
+    setLotesDaNota([]);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -185,7 +200,7 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
           onSubmit={(e) => {
             e.preventDefault();
             if (loading) return;
-            handleImport();
+            void handleImport();
           }}
         >
           <div className="flex-1 overflow-hidden">
@@ -352,6 +367,19 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
               </ScrollArea>
             )}
           </div>
+
+          {nfeData && lotesDaNota.length > 0 && (
+            <PerguntaNotaRepetida
+              nota={nfeData.numero}
+              lotes={lotesDaNota}
+              enviando={loading}
+              pergunta={t("chegada.perguntaImportar")}
+              mesma={t("chegada.mesmaNota")}
+              outra={t("chegada.outraNota")}
+              onMesma={() => void handleImport(true)}
+              onOutra={() => void handleImport(false)}
+            />
+          )}
 
           <DialogFooter className="gap-2">
             {nfeData ? (
