@@ -3210,6 +3210,18 @@ const PENDENCIAS = [
     ],
   },
   {
+    arquivo: "20270105215000_AJUSTES_aprovar_muda_o_saldo.sql",
+    nome: "ajustes_aprovar_muda_o_saldo",
+    aplicado:
+      "exists (select 1 from pg_proc where proname = 'aplicar_ajuste_estoque' and prosrc like '%estoque_posicao%') and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'ajustes_estoque' " +
+      "and cmd = 'INSERT' and with_check like '%pendente%')",
+    dependencias: [
+      ["public.ajustes_estoque", "to_regclass('public.ajustes_estoque') is not null"],
+      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
+    ],
+  },
+  {
     arquivo: "20270105220000_INVENTARIO_ciclo_gera_contagens.sql",
     nome: "inventario_ciclo_gera_contagens",
     aplicado:
@@ -3218,6 +3230,10 @@ const PENDENCIAS = [
     dependencias: [
       ["public.inventario_ciclos", "to_regclass('public.inventario_ciclos') is not null"],
       ["public.inventario_contagens", "to_regclass('public.inventario_contagens') is not null"],
+      [
+        "20270105215000 (aprovar ajuste muda o saldo)",
+        "exists (select 1 from pg_proc where proname = 'aplicar_ajuste_estoque' and prosrc like '%estoque_posicao%')",
+      ],
     ],
   },
 ];

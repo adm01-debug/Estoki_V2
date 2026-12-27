@@ -1,0 +1,507 @@
+{
+  "nao_colocar_em_supabase_migrations": true,
+  "com_arquivo_aqui": [
+    {
+      "versao": "20261202160000",
+      "arquivo": "20261202160000_WEBHOOK_events.sql",
+      "sha256": "50c7632b87db3a6f108d51322846fde0c4825f7c225985d7f0cac6513b9cf00c",
+      "origem": "58b14977b",
+      "na_main_como": ["20261222100000"],
+      "conferido": "A tabela, as 2 travas, os 2 índices, as 2 regras e as 2 funções existem."
+    },
+    {
+      "versao": "20261210030000",
+      "arquivo": "20261210030000_OBS_watchdog_cron_alerta_26h.sql",
+      "sha256": "1703aa171cc69fb0e3b8b4201e4a7632e87291a67e1ea4b5ff8d5c3b65900bca",
+      "origem": "ec74839bd",
+      "na_main_como": ["20261210190000", "20261221180000"],
+      "conferido": "`check_db_alert_thresholds` existe, com o alerta de 26 horas."
+    },
+    {
+      "versao": "20261212090000",
+      "arquivo": "20261212090000_SEC_produtos_ativo_e_fk_restrict_085_118.sql",
+      "sha256": "10d03298be5f166a1294cf3ec5b16aac228975e2a543f57f080bd884b15fe441",
+      "origem": "77781fce2",
+      "na_main_como": ["20261214018000", "20261214029000"],
+      "conferido": "A coluna, o índice e as 2 chaves que recusam exclusão existem."
+    },
+    {
+      "versao": "20261214023000",
+      "arquivo": "20261214023000_SEC090_integration_logs_leitura_admin.sql",
+      "sha256": "f67c7cffcaeb205c974c1eefb472821fe4c03f9a7359df9b6531a0ffc126724d",
+      "origem": "2ad18b77b",
+      "na_main_como": ["20261214002000", "20261223121000"],
+      "conferido": "A regra `integration_logs_read_admin` existe."
+    },
+    {
+      "versao": "20261214025000",
+      "arquivo": "20261214025000_SEC113_solicitante_ve_ajuste.sql",
+      "sha256": "473256d4d93d1799bac36c58ee093f97aed8b926b4bc76c1195baa535d857cc7",
+      "origem": "84b0e1396",
+      "na_main_como": ["20261214040000"],
+      "conferido": "A regra `Solicitante ve o proprio ajuste` existe."
+    }
+  ],
+  "registro_em_dobro": [
+    {
+      "versao": "20260512154025",
+      "par": "20260512154028_f6e87c7d-35b1-41d9-9cee-b45e216c3279.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260512154359",
+      "par": "20260512154401_e6a926c0-7cb0-4327-8272-cbbcb8030f78.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260512162850",
+      "par": "20260512162853_259744d5-019f-4d46-a661-f617be7355d2.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260512174931",
+      "par": "20260512174934_e668fb50-a788-4a81-8f37-6c071e42fb6e.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260512175154",
+      "par": "20260512175156_0b1e5e11-0681-4fd3-b23d-e93c9d248dd6.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260512175223",
+      "par": "20260512175225_da3abfa7-9242-450f-b0e6-007c4d9ee375.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260512180114",
+      "par": "20260512180116_3205b2c7-9a11-48f3-b9b2-e5ed6a3ae7b9.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260512184348",
+      "par": "20260512184350_7521ec5d-dede-4abe-af59-a1a559379106.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260512184406",
+      "par": "20260512184408_2787b9aa-8cc5-49a3-86b3-f20b007b4b95.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260512191301",
+      "par": "20260512191304_f45b7ac0-59d1-4047-861a-9908726062f2.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260512191835",
+      "par": "20260512191837_f5adf735-91d3-42eb-ad33-5df7971ca664.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260512193748",
+      "par": "20260512193751_e5fcb1fd-f193-4ba6-a6d6-781e544b9a92.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260512213300",
+      "par": "20260512213303_322cd0fe-5712-4da3-96a3-6a0d598b883b.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260513140131",
+      "par": "20260513140135_415e8ffb-e33e-407b-a9ee-996af6aee255.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260513191532",
+      "par": "20260513191534_43ec03c9-2c3b-43e8-baa2-25506b598d75.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260513191847",
+      "par": "20260513191848_cf991444-9a15-4486-94cd-3d43a5f8c14d.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260513191946",
+      "par": "20260513191947_b8986fae-d0ff-4b3e-802f-56f6df6f1f6b.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260515143029",
+      "par": "20260515143030_945240eb-ed05-4e45-bd28-3b136fe97649.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260515144648",
+      "par": "20260515144649_78c67800-4aac-4ed3-b0c7-50a01e9ee3b6.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260516140929",
+      "par": "20260516140930_06010ed1-5d32-4d8d-9c17-6c2c9a3a68b6.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260516141405",
+      "par": "20260516141406_c4b86d53-6670-4edd-87b9-8b6f9750c1fe.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260517130723",
+      "par": "20260517130725_ce0a1234-45a0-40c5-90a4-d9b4318a68fc.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260519161330",
+      "par": "20260519161332_5e98c9d7-a46b-4cbc-810a-515bd8ac62e4.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260519173949",
+      "par": "20260519173951_11901ebe-750d-49ab-acd9-a0f944dc31ac.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260519174113",
+      "par": "20260519174114_d6f7e171-f96f-44ba-aa92-5e663db37eb5.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260519174136",
+      "par": "20260519174137_131fa22a-461d-4e85-9815-b44fda8638e3.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260519174224",
+      "par": "20260519174225_c28d71d5-708f-42b1-9300-97ef1ecdd54c.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260519174246",
+      "par": "20260519174247_f82a4d3a-42ce-4f4f-966b-034df2664e90.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260519174314",
+      "par": "20260519174315_f285d96c-116e-4423-86f2-06005b023329.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260521103247",
+      "par": "20260521103249_ac506458-f9b6-4a80-b501-91b5d21a6c4c.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260522135905",
+      "par": "20260522135907_d6535911-4dd9-4eed-9112-efc0ed8e5940.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260522141940",
+      "par": "20260522141942_17dd4f70-30b6-4ecb-a540-81c4ca564a44.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260522150303",
+      "par": "20260522150305_c91848b9-ad97-4820-ad38-dfdd040be84a.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260522151809",
+      "par": "20260522151811_fa914833-cc0e-404b-988f-73094af06cf3.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260531123939",
+      "par": "20260531123940_6a67e103-f200-4e50-a035-02cf2546e07c.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260531125119",
+      "par": "20260531125120_59015d9b-23c6-463b-a314-f807c5b7602c.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260619145955",
+      "par": "20260619145956_5d74c594-96c1-4e81-848b-52808469f596.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260619150427",
+      "par": "20260619150429_bd079333-b6ad-46bc-90a1-a8292d5abecb.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260619150506",
+      "par": "20260619150507_cbb22a07-a6a7-43c3-8886-21b56a6ad915.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260619150657",
+      "par": "20260619150658_fa74c9a2-c344-4ee0-b464-05056e6f49c0.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260619150919",
+      "par": "20260619150921_322af6f6-8d6b-46f0-b213-fe999435edc1.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260619151320",
+      "par": "20260619151321_3c8f5a19-45f9-4e3c-86f0-793d9d4c052e.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260619151449",
+      "par": "20260619151450_bcf6e38e-31ce-4e4c-83e4-e4fe783a80ef.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260619151559",
+      "par": "20260619151600_0ea37dcb-f583-4127-b038-94f7b27b3ba7.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260619151637",
+      "par": "20260619151639_16c56f29-0f9d-46ca-8897-dbbb2a087fc2.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260619152033",
+      "par": "20260619152035_0550e51e-8155-46a7-a362-b07422016f27.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260619152231",
+      "par": "20260619152232_4fd2a7f7-c390-4ec6-a225-19c25c2c4dc2.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260619152500",
+      "par": "20260619152502_70584e7e-872a-4130-af8a-c174642ab11a.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260619153601",
+      "par": "20260619153602_2ef12eef-3253-40dd-adaa-f52b5a194d38.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260619183228",
+      "par": "20260619183230_f9687bf2-124a-4e6c-b216-4c8b5bf9eef2.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260619183457",
+      "par": "20260619183459_a8f96720-766a-415e-92aa-fcc75e932fad.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260619201507",
+      "par": "20260619201509_d5557536-26d7-4286-828b-8e84c1ec773d.sql",
+      "prova": "horario"
+    },
+    {
+      "versao": "20260712221349",
+      "par": "20260712221346_18c4c09b-cff2-4e08-9ad2-1305266cddc8.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260712221607",
+      "par": "20260712221606_7a435ddf-56fc-4028-9278-b25ae89c61b7.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260712221845",
+      "par": "20260712221844_1c79c221-9294-4335-8f50-b4681a2570d2.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260712222111",
+      "par": "20260712222109_df467d81-33ae-40a6-8a68-bba66a0acf12.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260712222330",
+      "par": "20260712222326_18df344b-aaa0-428d-a1fc-e08349f41f48.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260712222552",
+      "par": "20260712222551_834d08bb-8703-422d-aeaf-ae5c6bd443c4.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260712222822",
+      "par": "20260712222818_625661f5-6323-4a17-936b-8ac9a64ddb27.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260712223706",
+      "par": "20260712223703_4a76e5e0-3a25-43d6-8283-b700a8a659a5.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260712232046",
+      "par": "20260712232041_ca8dfdf7-578a-43e8-a1fa-80fe5aa0bb16.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260712232219",
+      "par": "20260712232217_87a3f433-9ad6-44e5-94f5-723ed0c00a07.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260712232314",
+      "par": "20260712232307_63eaf038-eefe-407c-b988-8a0bc0a5f8c6.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260712232444",
+      "par": "20260712232442_8728739b-7868-466a-9995-e6a3a88b1917.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260713102243",
+      "par": "20260713102242_1ebdfcbc-00e4-4985-9d07-2623fca0aa82.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260713104839",
+      "par": "20260713104838_09833c38-e0d9-4435-8687-7df227b97c37.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260713104925",
+      "par": "20260713104923_d20b30b3-1da0-4d49-8d8c-9f69eb8f2f9f.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260713105127",
+      "par": "20260713105124_36c810d8-e085-40c0-b7ac-2439f814f664.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260713105206",
+      "par": "20260713105204_8576d8a3-2e45-418c-8b39-fa3c979db81c.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260713105352",
+      "par": "20260713105350_d9d31578-c39f-4e12-94dc-dfd638e13e55.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260713105445",
+      "par": "20260713105443_865dfc58-538d-4fb7-8566-837286eeeef8.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260713105557",
+      "par": "20260713105554_713da96b-72bf-412d-a27d-7c8beceb2f97.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260713105702",
+      "par": "20260713105700_a8d08ecb-f6a5-4dbd-b127-e19accb90d2f.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260713105812",
+      "par": "20260713105810_26be9f48-73b8-468f-8ce2-afe952a40ae5.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260713122435",
+      "par": "20260713122433_ebc44c79-e831-405f-a2c8-5f309e379057.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260713122453",
+      "par": "20260713122452_d237c146-04f9-4680-8f86-442fae1a02b3.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260713124547",
+      "par": "20260713124545_e57887ba-fe8a-4524-b11b-15731f1c1a47.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260715150838",
+      "par": "20260715150837_a6b3e6c5-6198-4344-be9b-27cfdd9170a6.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260715150901",
+      "par": "20260715150859_a42205e5-9fb6-427d-be59-c270912f0366.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260715174655",
+      "par": "20260715174652_804d6330-54cb-4cd2-876b-d6eb2fa585c6.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260715174909",
+      "par": "20260715174907_1610e522-0ec7-43d5-93ed-38c625a19cb0.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260715174928",
+      "par": "20260715174925_f05c7df1-16ec-4eb2-bede-01d6dd3fb627.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260715181404",
+      "par": "20260715181401_23bbed71-fd85-4ffb-a059-01ac6868420a.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260723151623",
+      "par": "20260723151620_f5a04e04-21b9-449f-858b-d364e3162e33.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260723153521",
+      "par": "20260723153520_cbc1631c-2a8f-43fe-832b-18563a710c15.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260723162827",
+      "par": "20260723162825_46412ce8-6c5c-4fd6-99a5-44c0e1e5b2e8.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260726161303",
+      "par": "20260726161300_32dcb402-05e3-478d-b5e1-e89efa0baba5.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20260726161908",
+      "par": "20260726161907_d9e2dad7-6254-4fc2-a1ec-3490475ef55d.sql",
+      "prova": "nome"
+    },
+    {
+      "versao": "20261214012000",
+      "par": "20261214045000_FIX_colunas_ausentes_types_vs_repo.sql",
+      "prova": "conteudo"
+    },
+    {
+      "versao": "20261214013000",
+      "par": "20261214046000_WMS204_215_indices_kanban_produtividade.sql",
+      "prova": "conteudo"
+    },
+    {
+      "versao": "20261214014000",
+      "par": "20261214047000_FIX_documento_sem_codigo_obrigatorio.sql",
+      "prova": "conteudo"
+    },
+    {
+      "versao": "20261214027000",
+      "par": "20261214044000_ENUM_status_recebimento_alinhado.sql",
+      "prova": "conteudo"
+    }
+  ]
+}

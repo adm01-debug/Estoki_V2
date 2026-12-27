@@ -16,10 +16,11 @@
 --
 -- Roda como quem chama: a regra de acesso das tabelas vale (supervisor ou administrador, da unidade).
 --
--- `aceitar_contagem_ciclica`: aceitar a diferenca gravava o ajuste como aprovado e nao mudava o saldo do
--- endereco. Passa a mudar o saldo do endereco e o do lote contado, pela diferenca encontrada na contagem: o que
--- entrou ou saiu depois de contar continua valendo. Endereco com dois lotes do produto deixa de ser recusado,
--- porque a contagem ja diz qual e. Em 27/12/2026 nenhuma contagem tinha sido aceita: nada a corrigir.
+-- `aceitar_contagem_ciclica`: aceitar a diferenca gravava o ajuste como aprovado sem dizer o lote, e o saldo nao
+-- mudava. Passa a dizer o endereco e o lote contados; quem muda o saldo e a aprovacao do ajuste (20270105215000,
+-- que entra antes). Vale a diferenca encontrada na contagem: o que entrou ou saiu depois de contar continua valendo.
+-- Se o lote foi conferido depois da contagem, pede para contar de novo: a diferenca pode ja estar no saldo.
+-- Endereco com dois lotes do produto deixa de ser recusado. Em 27/12/2026 nenhuma contagem tinha sido aceita.
 --
 -- Nenhum ciclo, contagem ou saldo muda aqui. Idempotente. Volta: estado-anterior-estoki/volta-inventario.sql (coordenacao).
 set local lock_timeout = '5s';
@@ -140,12 +141,8 @@ declare
   v_c         public.inventario_contagens%rowtype;
   v_final     integer;
   v_diferenca integer;
-  v_linha     uuid;
-  v_lote      uuid;
-  v_linhas    integer;
   v_anterior  integer;
-  v_saldo_lote integer;
-  v_nome_lote text;
+  v_quando    timestamptz;
   v_ajuste    uuid;
 begin
   -- SECURITY DEFINER nao passa por RLS: papel e unidade sao conferidos aqui.
@@ -176,55 +173,37 @@ begin
     raise exception 'contagem sem quantidade valida' using errcode = '22023';
   end if;
   v_diferenca := v_final - v_c.quantidade_sistema;
+  -- Lote conferido, ou reconferido, depois desta contagem: a diferenca pode ja estar no saldo. A hora da contagem
+  -- vem do aparelho; a da linha limita um relogio adiantado.
+  -- A trava do lote vem antes da pergunta, para nao ler no meio de uma conferencia.
+  perform 1 from public.lotes l where l.id = v_c.lote_id for update;
+  v_quando := least(case when v_c.quantidade_recontada is null then v_c.data_contagem
+                         else coalesce(v_c.data_recontagem, v_c.data_contagem) end, v_c.updated_at);
+  if v_diferenca <> 0 and v_c.lote_id is not null and (
+       exists (select 1 from public.lotes l
+                where l.id = v_c.lote_id and l.data_conferencia > v_quando)
+       or exists (select 1 from public.rastreamento_historico h
+                   where h.lote_id = v_c.lote_id and h.detalhes ? 'reconferencia'
+                     and h.created_at > v_quando)) then
+    raise exception 'O lote foi conferido depois desta contagem. Conte de novo' using errcode = '22023';
+  end if;
 
-  -- O saldo contado: endereco, produto e lote. Contagem antiga sem lote vale para a unica linha do produto ali.
-  perform 1 from public.estoque_posicao e
-    where e.posicao_id = v_c.posicao_id and e.produto_id = v_c.produto_id for update;
-  select e.id, e.lote_id, e.quantidade into v_linha, v_lote, v_anterior
+  select coalesce(sum(e.quantidade), 0)::integer into v_anterior
     from public.estoque_posicao e
    where e.posicao_id = v_c.posicao_id and e.produto_id = v_c.produto_id
-     and e.lote_id is not distinct from v_c.lote_id;
-  if v_linha is null and v_c.lote_id is null then
-    select count(*) into v_linhas from public.estoque_posicao e
-     where e.posicao_id = v_c.posicao_id and e.produto_id = v_c.produto_id;
-    if v_linhas > 1 then
-      raise exception 'O endereço tem mais de um lote deste produto e a contagem não diz qual. Conte por lote'
-        using errcode = '22023';
-    end if;
-    select e.id, e.lote_id, e.quantidade into v_linha, v_lote, v_anterior
-      from public.estoque_posicao e
-     where e.posicao_id = v_c.posicao_id and e.produto_id = v_c.produto_id;
-  end if;
-  v_lote := coalesce(v_lote, v_c.lote_id);
-  v_anterior := coalesce(v_anterior, 0);
+     and (v_c.lote_id is null or e.lote_id = v_c.lote_id);
 
   if v_diferenca <> 0 then
     if v_anterior + v_diferenca < 0 then
       raise exception 'O endereço tem % peças agora e a diferença é de %. Conte de novo', v_anterior, v_diferenca
         using errcode = '23514';
     end if;
-    if v_lote is not null then
-      select l.quantidade_atual, l.numero_lote into v_saldo_lote, v_nome_lote
-        from public.lotes l where l.id = v_lote for update;
-      if v_saldo_lote + v_diferenca < 0 then
-        raise exception 'O lote % tem % peças no cadastro, menos do que o endereço dele. Acerte o lote antes',
-          v_nome_lote, v_saldo_lote using errcode = '23514';
-      end if;
-    end if;
-
-    if v_linha is null then
-      insert into public.estoque_posicao (posicao_id, produto_id, lote_id, quantidade, tenant_id)
-      values (v_c.posicao_id, v_c.produto_id, v_c.lote_id, v_diferenca, v_tenant);
-    else
-      update public.estoque_posicao set quantidade = v_anterior + v_diferenca, updated_at = now() where id = v_linha;
-    end if;
-
-    -- Aprovar muda o saldo do lote, pelo gatilho que ja existe em `ajustes_estoque`.
+    -- Aprovar o ajuste e o que muda o saldo do endereco e o do lote.
     insert into public.ajustes_estoque
       (produto_id, posicao_id, lote_id, quantidade_anterior, quantidade_nova, motivo, observacoes,
        status, operador_id, tenant_id)
     values
-      (v_c.produto_id, v_c.posicao_id, v_lote, v_anterior, v_anterior + v_diferenca,
+      (v_c.produto_id, v_c.posicao_id, v_c.lote_id, v_anterior, v_anterior + v_diferenca,
        'inventario', btrim(p_justificativa), 'pendente', v_uid, v_tenant)
     returning id into v_ajuste;
     update public.ajustes_estoque

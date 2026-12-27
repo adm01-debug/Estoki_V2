@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirSupervisao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 
@@ -28,8 +28,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST"]);
 
-  const semSessao = await exigirSessao(req);
-  if (semSessao) return semSessao;
+  const aut = await exigirSupervisao(req);
+  if (aut instanceof Response) return aut;
 
   try {
     const parsed = await corpoValidado(req, WaveMergeSchema);
@@ -55,6 +55,12 @@ Deno.serve(async (req) => {
     const secundaria = ondas?.find((o) => o.id === onda_secundaria_id);
     if (!principal) return erro(req, 404, "NOT_FOUND", "onda principal nao encontrada");
     if (!secundaria) return erro(req, 404, "NOT_FOUND", "onda secundaria nao encontrada");
+    if (!aut.interno && principal.tenant_id !== aut.tenantId) {
+      return erro(req, 404, "NOT_FOUND", "onda principal nao encontrada");
+    }
+    if (!aut.interno && secundaria.tenant_id !== aut.tenantId) {
+      return erro(req, 404, "NOT_FOUND", "onda secundaria nao encontrada");
+    }
     if (principal.tenant_id !== secundaria.tenant_id) {
       return erro(req, 403, "FORBIDDEN", "ondas de tenants diferentes");
     }

@@ -86,7 +86,7 @@
   "inventarioCiclico": {
     "aceitar": {
       "titulo": "Aceptar conteo",
-      "descricao": "Sistema: {{sistema}} · Contado: {{contado}}. El saldo de la posición pasa a ser {{contado}} ({{produto}}). La corrección queda registrada en Ajustes de Stock y en la auditoría.",
+      "descricao": "Sistema: {{sistema}} · Contado: {{contado}}. El saldo de la posición cambia por la diferencia entre los dos ({{produto}}). La corrección queda registrada en Ajustes de Stock y en la auditoría.",
       "justificativa": "Justificación *",
       "placeholder": "Ej.: verificado físicamente con el supervisor",
       "aviso": "Mínimo {{minimo}} caracteres. Esta acción modifica el stock y no se puede repetir.",
@@ -94,7 +94,7 @@
       "botao": "Aceptar conteo",
       "ajustado": "Ajustado",
       "sucesso": "Stock ajustado",
-      "sucessoDesc": "El saldo se corrigió a la cantidad contada."
+      "sucessoDesc": "El saldo se corrigió por la diferencia del conteo."
     },
     "excluir": {
       "botao": "Eliminar ciclo",
@@ -109,6 +109,7 @@
       "sucesso": "Ciclo en curso",
       "sucessoDesc": "{{total}} conteos listos para hacer"
     },
+    "contarDeNovo": "Contar de nuevo",
     "enderecoVazio": "Dirección vacía en el sistema",
     "lote": "lote {{numero}}",
     "novo": {
@@ -237,6 +238,7 @@
     "motivo": "Motivo",
     "status": "Status",
     "criadoEm": "Criado em",
+    "saldoNaoAlterado": "Saldo no modificado: sin lote ni dirección",
     "decididoEm": "Decidido em",
     "observacoes": "Observações",
     "fechar": "Fechar",
@@ -718,7 +720,13 @@
     "haMaterialSemNota": "Llegó material de estos productos sin factura:",
     "perguntaSemNota": "¿Es el de la factura {{nota}}? Si lo es, informe la factura en el lote, con el botón de la lista de recepción, e importe después: entra solo lo que falta. Importar ahora contaría la misma mercancía dos veces.",
     "informarAntes": "Sí, la informaré en el lote",
-    "outroMaterial": "No es, importar"
+    "outroMaterial": "No es, importar",
+    "notaImportadaAntes": "Llegó sin el papel, pero la factura {{nota}} de este producto ya fue importada. Compare:",
+    "jaContado": "Las piezas de este lote ya fueron contadas. Si es la misma mercancía, la compra se cierra por él y el stock no cambia. Si es otra parte de la factura, siga.",
+    "jaEntrouPelaNota": "Ya entró por esta factura",
+    "notasContadas": "De este producto también ya se contaron: factura {{notas}}. Si es una de ellas, no responda aquí: escriba el número de la factura.",
+    "fechadaPelaNota": "Compra cerrada por el lote {{lote}}",
+    "saldoNaoMudou": "El stock no cambió."
   },
   "putaway": {
     "daParaGuardar": "Se puede guardar",

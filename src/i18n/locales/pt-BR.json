@@ -86,7 +86,7 @@
   "inventarioCiclico": {
     "aceitar": {
       "titulo": "Aceitar contagem",
-      "descricao": "Sistema: {{sistema}} · Contado: {{contado}}. O saldo da posição passa a ser {{contado}} ({{produto}}). A correção fica registrada em Ajustes de Estoque e na auditoria.",
+      "descricao": "Sistema: {{sistema}} · Contado: {{contado}}. O saldo da posição muda pela diferença entre os dois ({{produto}}). A correção fica registrada em Ajustes de Estoque e na auditoria.",
       "justificativa": "Justificativa *",
       "placeholder": "Ex.: conferido fisicamente com o supervisor",
       "aviso": "Mínimo de {{minimo}} caracteres. Esta ação altera o estoque e não pode ser repetida.",
@@ -94,7 +94,7 @@
       "botao": "Aceitar contagem",
       "ajustado": "Ajustado",
       "sucesso": "Estoque ajustado",
-      "sucessoDesc": "O saldo foi corrigido para a quantidade contada."
+      "sucessoDesc": "O saldo foi corrigido pela diferença da contagem."
     },
     "excluir": {
       "botao": "Excluir ciclo",
@@ -109,6 +109,7 @@
       "sucesso": "Ciclo em andamento",
       "sucessoDesc": "{{total}} contagens prontas para fazer"
     },
+    "contarDeNovo": "Contar de novo",
     "enderecoVazio": "Endereço vazio no sistema",
     "lote": "lote {{numero}}",
     "novo": {
@@ -237,6 +238,7 @@
     "motivo": "Motivo",
     "status": "Status",
     "criadoEm": "Criado em",
+    "saldoNaoAlterado": "Saldo não alterado: sem lote nem endereço",
     "decididoEm": "Decidido em",
     "observacoes": "Observações",
     "fechar": "Fechar",
@@ -718,7 +720,13 @@
     "haMaterialSemNota": "Material destes produtos chegou sem nota:",
     "perguntaSemNota": "É o da nota {{nota}}? Se for, informe a nota no lote, pelo botão da lista de recebimento, e importe depois: entra só o que falta. Importar agora contaria a mesma mercadoria duas vezes.",
     "informarAntes": "É, vou informar no lote",
-    "outroMaterial": "Não é, importar"
+    "outroMaterial": "Não é, importar",
+    "notaImportadaAntes": "Chegou sem o papel, mas a nota {{nota}} deste produto já foi importada. Compare:",
+    "jaContado": "As peças deste lote já foram contadas. Se é a mesma mercadoria, a compra fecha por ele e o estoque não muda. Se é outra parte da nota, siga.",
+    "jaEntrouPelaNota": "Já entrou por esta nota",
+    "notasContadas": "Deste produto também já foram contadas: nota {{notas}}. Se for uma delas, não responda aqui: digite o número da nota.",
+    "fechadaPelaNota": "Compra fechada pelo lote {{lote}}",
+    "saldoNaoMudou": "O estoque não mudou."
   },
   "putaway": {
     "daParaGuardar": "Dá para guardar",
