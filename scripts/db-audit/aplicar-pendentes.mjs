@@ -217,8 +217,8 @@ const ANON_SEM_ESCRITA =
 // pelo predicado -- `tenant_id = effective_tenant_id()`, sem `is null` --, entao linha sem unidade
 // fica invisivel para qualquer sessao e so o service_role (que ignora RLS) a le.
 const TENANT_NULLABLE_POR_DESIGN = ["integration_logs"];
-// Kit promo-tarefas (20261228100000): RLS ligada sem policy de proposito (so service_role le).
-const SEM_POLICY_POR_DESIGN = ["tarefa_rodizio_posicao", "tarefa_carteira", "tarefa_papeis_vagos", "tarefa_inbox"];
+// Kit promo-tarefas (20270105190000): RLS ligada sem policy de proposito (so service_role le).
+const SEM_POLICY_POR_DESIGN = ["tarefa_rodizio_posicao", "tarefa_carteira", "tarefa_papeis_vagos", "tarefa_inbox", "tarefa_ferias"];
 
 const TENANT_NOT_NULL =
   // (1) e (2) sao o efeito permanente e verificavel direto no catalogo.
@@ -2884,37 +2884,25 @@ const PENDENCIAS = [
     ],
   },
   {
-    // Mesma versao de F268 (20261228090000): o ledger guarda uma so das duas.
-    arquivo: "20261228090000_INTEG_promo_acessos.sql",
-    nome: "promo_acessos",
-    aplicado:
-      "to_regclass('public.acesso_papeis') is not null and " +
-      "to_regclass('public.acesso_delegacao') is not null and " +
-      "to_regclass('public.acesso_auditoria') is not null and " +
-      "to_regprocedure('public.acesso_meu_colaborador_id()') is not null and " +
-      "to_regprocedure('public.acesso_auditar(text,text,text,uuid,jsonb,jsonb,text,uuid)') is not null",
-    dependencias: [],
-  },
-  {
-    // Arquivo grande e atomico: tabelas do comeco e a funcao do fim bastam. A chave do chefe nao
-    // serve de prova: a 20270104120000 a derruba, e esta voltaria a pendente para sempre. Os crons
-    // do kit ficam fora porque so nascem onde ha a extensao pg_cron.
-    arquivo: "20261228100000_INTEG_promo_tarefas_kit.sql",
-    nome: "promo_tarefas_kit",
+    // Pessoas e tarefas do kit 0.23.1. Substitui 20261228090000 e 20261228100000 (0.19.31), que
+    // nunca foram ao banco (_archived/2026-12-27-nunca-aplicadas). Os crons do kit ficam fora da
+    // prova: so nascem onde ha pg_cron.
+    arquivo: "20270105190000_LOTE10_INTEG_pessoas_e_tarefas_0231.sql",
+    nome: "lote10_pessoas_e_tarefas_0231",
     aplicado:
       "to_regclass('public.tarefas_kit') is not null and " +
-      "to_regclass('public.tarefa_robo_versoes') is not null and " +
+      "to_regclass('public.tarefa_ferias') is not null and " +
       "to_regprocedure('public.tarefas_processar_evento(uuid,text,text,jsonb)') is not null and " +
-      "to_regprocedure('public.promo_tarefas_agenda_saude()') is not null and " +
-      "to_regprocedure('public.tarefas_pode(text,uuid,uuid,text)') is not null",
+      "to_regprocedure('public.tarefas_trata_tipo(text)') is not null and " +
+      "to_regprocedure('public.acesso_colegas_do_time()') is not null",
     dependencias: [
-      ["public.acesso_usuario", "to_regclass('public.acesso_usuario') is not null"],
-      ["public.acesso_meu_colaborador_id()", "to_regprocedure('public.acesso_meu_colaborador_id()') is not null"],
+      ["kit de eventos 0.23.0 no banco (20270104110000)", KIT_EVENTOS_0230_NO_BANCO],
+      ["public.outbox", "to_regclass('public.outbox') is not null"],
     ],
   },
   {
-    // Tira a chave que as duas acima criam. Enquanto elas nao entram, a tabela nao existe e esta
-    // fica pendente de proposito: a ordem da lista a aplica depois delas.
+    // Garantia: o lote acima ja nasce sem a chave. Enquanto ele nao entra, a tabela nao existe e
+    // esta fica pendente de proposito.
     arquivo: "20270104120000_INTEG_acesso_sem_chave_do_chefe.sql",
     nome: "acesso_sem_chave_do_chefe",
     aplicado:
