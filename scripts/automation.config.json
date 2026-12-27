@@ -173,6 +173,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/qa.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-a11y-campos-audit",
+      "kind": "legacy",
+      "files": ["scripts/audit-a11y-campos.mjs"],
+      "manual": ["node", "scripts/audit-a11y-campos.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate de nome acessivel em campos de formulario (F153). Referencias literais: package.json:scripts (qa:a11y-campos), .github/workflows/qa.yml. Falha so em regressao contra .a11y-campos-baseline.json; --update regrava o baseline. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-edge-stub-audit",
       "kind": "legacy",
       "manual": ["node", "scripts/edge-stub-audit.mjs"],
