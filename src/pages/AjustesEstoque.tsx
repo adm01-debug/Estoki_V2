@@ -103,29 +103,31 @@ export default function AjustesEstoquePage() {
     observacoes: "",
   });
 
-  // O estoque real vive em lotes.quantidade_atual (produtos nao tem coluna de saldo) e o
-  // trigger aplicar_ajuste_estoque so escreve quando o ajuste aponta para um lote. Sem esta
-  // lista o ajuste era aprovado com lote_id nulo e o estoque nunca mudava.
+  // Aprovar muda o saldo do endereço e o do lote (trigger aplicar_ajuste_estoque), e recusa o
+  // pedido que não diz nem um nem outro.
   // A lista ja vem na ordem de consumo (FEFO com validade, FIFO sem) e o primeiro e o sugerido.
   const { lotesOrdenados: lotesDoProduto, sugerido: loteDoFEFO } = useFEFO(newAdj.produto_id);
 
-  // F016: o trigger so altera estoque quando o ajuste aponta para um alvo (lote ou
-  // posicao); antes, ajuste sem lote era aprovado e o saldo ficava intacto.
+  // Um endereço pode ter dois lotes do mesmo produto: cada linha é uma opção, com o seu lote.
   const { data: posicoesDoProduto = [] } = useQuery({
     queryKey: ["posicoes-select", newAdj.produto_id],
     enabled: Boolean(newAdj.produto_id),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("estoque_posicao")
-        .select("posicao_id, quantidade, posicoes:posicoes_estoque(codigo)")
+        .select(
+          "posicao_id, lote_id, quantidade, posicoes:posicoes_estoque(codigo), lote:lotes(numero_lote)"
+        )
         .eq("produto_id", newAdj.produto_id)
         .order("quantidade", { ascending: false })
         .limit(500);
       if (error) throw error;
       return data as unknown as {
         posicao_id: string;
+        lote_id: string | null;
         quantidade: number;
         posicoes: { codigo: string } | null;
+        lote: { numero_lote: string } | null;
       }[];
     },
   });
@@ -302,10 +304,10 @@ export default function AjustesEstoquePage() {
                         <Label htmlFor="lote">Lote ou posição *</Label>
                         <Select
                           value={
-                            newAdj.lote_id
-                              ? `lote:${newAdj.lote_id}`
-                              : newAdj.posicao_id
-                                ? `pos:${newAdj.posicao_id}`
+                            newAdj.posicao_id
+                              ? `pos:${newAdj.posicao_id}:${newAdj.lote_id ?? ""}`
+                              : newAdj.lote_id
+                                ? `lote:${newAdj.lote_id}`
                                 : ""
                           }
                           disabled={
@@ -313,7 +315,7 @@ export default function AjustesEstoquePage() {
                             (lotesDoProduto.length === 0 && posicoesDoProduto.length === 0)
                           }
                           onValueChange={(v) => {
-                            const [tipo, id] = v.split(":");
+                            const [tipo, id, loteDaPosicao] = v.split(":");
                             if (tipo === "lote") {
                               const lote = lotesDoProduto.find((l) => l.id === id);
                               setNewAdj({
@@ -323,10 +325,12 @@ export default function AjustesEstoquePage() {
                                 quantidade_anterior: lote?.quantidade_atual ?? 0,
                               });
                             } else {
-                              const pos = posicoesDoProduto.find((p) => p.posicao_id === id);
+                              const pos = posicoesDoProduto.find(
+                                (p) => p.posicao_id === id && (p.lote_id ?? "") === loteDaPosicao
+                              );
                               setNewAdj({
                                 ...newAdj,
-                                lote_id: null,
+                                lote_id: loteDaPosicao || null,
                                 posicao_id: id,
                                 quantidade_anterior: pos?.quantidade ?? 0,
                               });
@@ -365,8 +369,12 @@ export default function AjustesEstoquePage() {
                               );
                             })}
                             {posicoesDoProduto.map((p) => (
-                              <SelectItem key={p.posicao_id} value={`pos:${p.posicao_id}`}>
+                              <SelectItem
+                                key={`${p.posicao_id}:${p.lote_id ?? ""}`}
+                                value={`pos:${p.posicao_id}:${p.lote_id ?? ""}`}
+                              >
                                 Posição {p.posicoes?.codigo ?? p.posicao_id.slice(0, 8)}
+                                {p.lote && ` · Lote ${p.lote.numero_lote}`}
                                 <span className="text-muted-foreground">
                                   {" "}
                                   · saldo {p.quantidade}
