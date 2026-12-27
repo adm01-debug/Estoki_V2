@@ -1,4 +1,5 @@
 import { test, expect } from "./fixtures/auth";
+import { isIgnorable, semRedeDoSupabase } from "./console-guard";
 
 /**
  * Fluxo crítico: exportação de relatórios.
@@ -19,9 +20,38 @@ test.describe("Fluxo crítico: exportação de relatórios (admin)", () => {
   test("rota /admin/auditoria existe e bloqueia perfil sem role admin", async ({
     authenticatedPage: page,
   }) => {
+    await semRedeDoSupabase(page);
+
     const consoleErrors: string[] = [];
+    const pending: Promise<void>[] = [];
     page.on("console", (msg) => {
-      if (msg.type() === "error") consoleErrors.push(msg.text());
+      if (msg.type() !== "error") return;
+      const text = msg.text();
+      // console.error com args vira "[ERROR] JSHandle@object" no Firefox;
+      // resolve os args e aplica a whitelist pelo conteudo.
+      if (text.includes("[object Object]") || /JSHandle@object/.test(text)) {
+        pending.push(
+          Promise.all(msg.args().map((a) => a.jsonValue().catch(() => undefined))).then(
+            (values) => {
+              const joined = values
+                .map((v) =>
+                  v && typeof v === "object"
+                    ? `[${JSON.stringify(v).slice(0, 300)}]`
+                    : String(v ?? "")
+                )
+                .filter(Boolean)
+                .join(" ");
+              if (joined && !isIgnorable(joined)) consoleErrors.push(joined);
+            }
+          )
+        );
+        return;
+      }
+      if (!isIgnorable(text)) consoleErrors.push(text);
+    });
+    page.on("pageerror", (err) => {
+      const text = `[pageerror] ${err.message}`;
+      if (!isIgnorable(text)) consoleErrors.push(text);
     });
 
     const resp = await page.goto("/admin/auditoria", {
@@ -38,5 +68,11 @@ test.describe("Fluxo crítico: exportação de relatórios (admin)", () => {
 
     // Não caiu no Error Boundary global
     await expect(page.locator("text=/Something went wrong/i")).toHaveCount(0);
+
+    await Promise.all(pending);
+    expect(
+      consoleErrors,
+      `Console errors em /admin/auditoria: ${consoleErrors.join("\n")}`
+    ).toEqual([]);
   });
 });
