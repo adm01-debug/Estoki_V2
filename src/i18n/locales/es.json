@@ -1511,6 +1511,7 @@
   "integracoesCredenciais": {
     "informeCredencial": "Indique la credencial",
     "credencialUmaVez": "Rellene el token una vez; después queda guardado en el servidor.",
+    "credencialApagada": "La dirección cambió y la credencial anterior se eliminó: solo vale para la dirección con la que se guardó. Escriba la credencial y guarde de nuevo.",
     "configGravada": "Configuración guardada.",
     "naoSalvar": "No fue posible guardar",
     "salvarIntegracao": "guardar la integración {{nome}}",

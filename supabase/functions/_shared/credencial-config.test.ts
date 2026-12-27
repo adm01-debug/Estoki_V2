@@ -105,3 +105,60 @@ Deno.test("configuracao inexistente devolve 404", async () => {
   assert(r.ok === false);
   assertEquals(r.status, 404);
 });
+
+const ERPS = [["sap", "SESSAO-GRAVADA"], ["totvs", "TOKEN-GRAVADO"]] as const;
+
+/** Rede falsa: guarda para onde se tentou sair e se o segredo foi junto. */
+async function sondar(provedor: "sap" | "totvs", segredo: string, lista: string | null) {
+  const saidas: string[] = [];
+  let leuSegredo = false;
+  const original = globalThis.fetch;
+  // O handler do ERP aceita a chamada interna: o `Bearer interno` de `req` e a chave de servico daqui.
+  Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "interno");
+  Deno.env.set("SUPABASE_URL", "http://banco.teste.invalid");
+  if (lista === null) Deno.env.delete("ERP_ALLOWED_HOSTS");
+  else Deno.env.set("ERP_ALLOWED_HOSTS", lista);
+  globalThis.fetch = ((entrada: string | URL | Request, init: RequestInit = {}) => {
+    const h = JSON.stringify([...new Headers(init.headers).entries()]);
+    saidas.push(`${new URL(String(entrada)).hostname} ${h.includes(segredo)}`);
+    return Promise.resolve(Response.json({ value: [], items: [] }));
+  }) as typeof fetch;
+  try {
+    const r = await testarCredencialSalva(req, base.id, {
+      supabase: { from: () => ({ insert: () => Promise.resolve({ error: null }) }) },
+      lerConfiguracao: () =>
+        Promise.resolve({
+          ...base,
+          provedor,
+          base_url: "https://erp.combinado.example",
+          marketplace_id: null,
+        }),
+      lerSegredo: () => {
+        leuSegredo = true;
+        return Promise.resolve(segredo);
+      },
+    });
+    return { r, saidas, leuSegredo };
+  } finally {
+    globalThis.fetch = original;
+    Deno.env.delete("ERP_ALLOWED_HOSTS");
+  }
+}
+
+for (const [provedor, segredo] of ERPS) {
+  for (const lista of [null, "", " , ", "outro.example"]) {
+    Deno.test(`${provedor}: lista ${JSON.stringify(lista)} nao le nem envia a credencial`, async () => {
+      const { r, saidas, leuSegredo } = await sondar(provedor, segredo, lista);
+      assert(r.ok === false);
+      assertEquals(r.motivo, "endereco_nao_permitido");
+      assertEquals(saidas, []);
+      assertEquals(leuSegredo, false);
+    });
+  }
+
+  Deno.test(`${provedor}: endereco da lista recebe a credencial`, async () => {
+    const { saidas } = await sondar(provedor, segredo, "erp.combinado.example");
+    assert(saidas.length > 0);
+    assert(saidas.every((s) => s === "erp.combinado.example true"));
+  });
+}
