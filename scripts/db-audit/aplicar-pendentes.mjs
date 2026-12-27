@@ -521,6 +521,12 @@ const AUDIT_LOG_SEM_ESCRITA_DE_USUARIO =
 const AUDIT_LOG_INSERT_ANTIGO_SUPERADO =
   `(${AUDIT_LOG_REESCRITO_POR_223190000}) or (${AUDIT_LOG_SEM_ESCRITA_DE_USUARIO})`;
 
+// F564: a policy de leitura ja existia; o que e novo e o recorte por tenant e a FK validada.
+const NOTIFICACOES_DONO_E_POR_TENANT =
+  "exists (select 1 from pg_constraint where conname = 'notificacoes_user_id_fkey' and convalidated) " +
+  "and exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'notificacoes' " +
+  "and policyname = 'Users can read own notifications' and qual like '%effective_tenant_id%')";
+
 // Toda migration com timestamp >= este corte precisa de entrada em PENDENCIAS, senao o job falha.
 // 20261127 escondia a 20261126194000 (refresh das matviews do dashboard), criada fora de ordem.
 const CORTE_COBERTURA = "20261126";
@@ -2503,6 +2509,20 @@ const PENDENCIAS = [
     ],
   },
   {
+    arquivo: "20261222100000_CRON_push_subscriptions_e_canal_push.sql",
+    nome: "push_subscriptions",
+    aplicado:
+      "to_regclass('public.push_subscriptions_user_ativo_idx') is not null and " +
+      "(select count(*) from pg_policies where schemaname = 'public' and tablename = 'push_subscriptions' " +
+      "and policyname in ('push_subscriptions_select_proprias','push_subscriptions_insert_proprias'," +
+      "'push_subscriptions_update_proprias','push_subscriptions_delete_proprias')) = 4",
+    dependencias: [
+      ["public.current_tenant_id()", "to_regprocedure('public.current_tenant_id()') is not null"],
+      ["public.is_tenant_admin(uuid,uuid)", "to_regprocedure('public.is_tenant_admin(uuid,uuid)') is not null"],
+      ["public.update_updated_at_column()", "to_regprocedure('public.update_updated_at_column()') is not null"],
+    ],
+  },
+  {
     arquivo: "20261222100000_SEC_webhook_events_retomada.sql",
     nome: "webhook_events_retomada",
     // A migration e aditiva: a tabela ja existia; o que ela acrescenta sao as colunas de estado.
@@ -2531,6 +2551,34 @@ const PENDENCIAS = [
       "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'trocas_devolucoes' " +
       "and policyname = 'Operadores podem inserir trocas' and with_check like '%has_role%')",
     dependencias: [
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
+    arquivo: "20261223090000_RLS_push_subscriptions_isolamento_tenant.sql",
+    nome: "push_subscriptions_tenant",
+    aplicado:
+      "to_regclass('public.idx_push_subscriptions_tenant_id') is not null and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'push_subscriptions' " +
+      "and policyname = 'tenant_isolation' and permissive = 'RESTRICTIVE')",
+    dependencias: [
+      ["public.push_subscriptions", "to_regclass('public.push_subscriptions') is not null"],
+      ["public.tenants", "to_regclass('public.tenants') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261223100000_F081_credenciais_integracao.sql",
+    nome: "credenciais_integracao",
+    aplicado:
+      "to_regclass('public.integration_configuracoes') is not null and " +
+      "to_regprocedure('public.integration_credencial_salvar(uuid,text)') is not null and " +
+      "to_regprocedure('public.integration_credencial_ler(uuid)') is not null and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'integration_credenciais' " +
+      "and policyname = 'integration_credenciais_sem_acesso_de_usuario' and permissive = 'RESTRICTIVE')",
+    dependencias: [
+      ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
       ["public.has_role", EXISTE_HAS_ROLE],
     ],
   },
@@ -2706,6 +2754,46 @@ const PENDENCIAS = [
     ],
   },
   {
+    arquivo: "20261226090000_F365_tenant_restrictivo_pagamentos_membros.sql",
+    nome: "tenant_restritivo_pagamentos_membros",
+    aplicado:
+      "(select count(*) from pg_policies where schemaname = 'public' and policyname = 'tenant_isolation' " +
+      "and permissive = 'RESTRICTIVE' and tablename in ('pagamentos','tenant_members')) = 2",
+    dependencias: [
+      ["public.pagamentos", "to_regclass('public.pagamentos') is not null"],
+      ["public.tenant_members", "to_regclass('public.tenant_members') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261226095000_F565_shipments_colunas_e_orders_envio.sql",
+    nome: "shipments_colunas_orders_envio",
+    aplicado:
+      "(select count(*) from information_schema.columns where table_schema = 'public' and " +
+      "((table_name = 'shipments' and column_name in ('order_id','carrier_id','service_type','status'," +
+      "'label_data','total_weight','total_volume','shipped_at')) or " +
+      "(table_name = 'orders' and column_name in ('shipment_id','tracking_number')))) = 10 and " +
+      "(select count(*) from pg_constraint where conname in ('shipments_order_id_fkey'," +
+      "'orders_shipment_id_fkey','shipments_current_status_check') and convalidated) = 3",
+    dependencias: [
+      ["public.shipments", "to_regclass('public.shipments') is not null"],
+      ["public.orders", "to_regclass('public.orders') is not null"],
+    ],
+  },
+  {
+    // A funcao ja existia: a prova e a variavel nova no corpo.
+    arquivo: "20261226100000_F365b_auditoria_trigger_tenant_id.sql",
+    nome: "auditoria_trigger_tenant_id",
+    aplicado:
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'audit_sensitive_row_change' " +
+      "and p.prosrc like '%v_tenant_id%')",
+    dependencias: [
+      ["public.audit_log", "to_regclass('public.audit_log') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+    ],
+  },
+  {
     // Nao cobra o corpo de publicar_recebimento_conferido: 20261230100000 o reescreve. Reaplicar esta
     // depois da 0.20.7 devolve a chamada antiga, entao com a 0.20.7 no banco a assinatura do destino
     // (dado editavel em evento_destinos) deixa de contar.
@@ -2723,6 +2811,28 @@ const PENDENCIAS = [
       ["public.evento_destinos", "to_regclass('public.evento_destinos') is not null"],
       ["public.evento_publicacao_falha", "to_regclass('public.evento_publicacao_falha') is not null"],
       ["public.eventos_publicar", "to_regprocedure('public.eventos_publicar(text,text,jsonb,jsonb,text,integer)') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261226101000_F564_notificacoes_dono_e_broadcast_por_tenant.sql",
+    nome: "notificacoes_dono_broadcast_tenant",
+    aplicado: NOTIFICACOES_DONO_E_POR_TENANT,
+    dependencias: [
+      ["public.notificacoes", "to_regclass('public.notificacoes') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
+    arquivo: "20261226110000_F313_move_stock_saldo_todos_eventos.sql",
+    nome: "move_stock_saldo_todos_eventos",
+    aplicado:
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'move_stock' " +
+      "and p.prosrc like '%perda_confirmada%')",
+    dependencias: [
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
     ],
   },
   {
@@ -2745,6 +2855,23 @@ const PENDENCIAS = [
       "exists (select 1 from pg_constraint where conname = 'ck_lotes_peso_conferido_nao_negativo')",
     dependencias: [
       ["public.lotes", "to_regclass('public.lotes') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261228090000_F268_historico_reposicao.sql",
+    nome: "historico_reposicao",
+    aplicado:
+      "to_regclass('public.historico_reposicao') is not null and " +
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'reorder_suggestions' " +
+      "and column_name in ('quantidade_ajustada','decidido_por','decidido_em','observacao')) = 4 and " +
+      "exists (select 1 from pg_trigger where tgname = 'trg_reorder_registrar_decisao') and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'historico_reposicao' " +
+      "and policyname = 'historico_reposicao_leitura_tenant')",
+    dependencias: [
+      ["public.reorder_suggestions", "to_regclass('public.reorder_suggestions') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
     ],
   },
   {
@@ -2787,6 +2914,27 @@ const PENDENCIAS = [
     ],
   },
   {
+    // Copia byte a byte de 20261226101000: mesma prova, entao uma aplicacao cobre as duas.
+    arquivo: "20261229110000_F564_notificacoes_user_id_fk_e_policy.sql",
+    nome: "notificacoes_fk_e_policy",
+    aplicado: NOTIFICACOES_DONO_E_POR_TENANT,
+    dependencias: [
+      ["public.notificacoes", "to_regclass('public.notificacoes') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
+    arquivo: "20261229130000_F178_cron_daily_agendada.sql",
+    nome: "cron_daily_diario",
+    aplicado:
+      "exists (select 1 from cron.job where jobname = 'cron-daily-diario')",
+    dependencias: [
+      ["vault.secrets.cron_secret", "exists (select 1 from vault.secrets where name = 'cron_secret')"],
+      ["vault.secrets.service_role_key", "exists (select 1 from vault.secrets where name = 'service_role_key')"],
+    ],
+  },
+  {
     arquivo: "20261229140000_F563_triggers_updated_at_faltantes.sql",
     nome: "triggers_updated_at_faltantes",
     aplicado:
@@ -2799,6 +2947,16 @@ const PENDENCIAS = [
       "and (p.proname = 'update_updated_at_column' or p.prosrc ilike '%updated_at%')))",
     dependencias: [
       ["public.update_updated_at_column()", "to_regprocedure('public.update_updated_at_column()') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261229150000_F178_queue_process_agendada.sql",
+    nome: "cron_queue_process",
+    aplicado:
+      "exists (select 1 from cron.job where jobname = 'queue-process-5min')",
+    dependencias: [
+      ["vault.secrets.cron_secret", "exists (select 1 from vault.secrets where name = 'cron_secret')"],
+      ["vault.secrets.service_role_key", "exists (select 1 from vault.secrets where name = 'service_role_key')"],
     ],
   },
   {
@@ -2821,6 +2979,25 @@ const PENDENCIAS = [
     dependencias: [
       ["public.inventario_contagens", "to_regclass('public.inventario_contagens') is not null"],
       ["public.reorder_suggestions", "to_regclass('public.reorder_suggestions') is not null"],
+    ],
+  },
+  {
+    arquivo: "20261229180000_F561_fk_colunas_id_orfaos.sql",
+    nome: "fk_colunas_id_orfaos",
+    aplicado:
+      "(select count(*) from pg_constraint where contype = 'f' and convalidated and conname in (" +
+      "'fk_notificacoes_user_id','fk_locations_warehouse_id','fk_stock_movements_user_id'," +
+      "'fk_reorder_suggestions_product_id','fk_reorder_suggestions_supplier_id','fk_stock_alerts_product_id'," +
+      "'fk_tenant_members_user_id','fk_agv_missions_order_id','fk_aprovacoes_movimentacao_solicitante_id'," +
+      "'fk_aprovacoes_movimentacao_aprovador_id','fk_checkpoints_zona_operador_id'," +
+      "'fk_custodia_transferencias_operador_origem_id','fk_custodia_transferencias_operador_destino_id'," +
+      "'fk_ocorrencias_perda_ultimo_operador_id','fk_saved_filters_user_id','fk_query_telemetry_user_id'," +
+      "'fk_lotes_conferido_por')) = 17",
+    dependencias: [
+      ["public.tenant_members", "to_regclass('public.tenant_members') is not null"],
+      ["public.agv_missions", "to_regclass('public.agv_missions') is not null"],
+      ["public.stock_movements", "to_regclass('public.stock_movements') is not null"],
+      ["public.query_telemetry", "to_regclass('public.query_telemetry') is not null"],
     ],
   },
   {
@@ -2867,8 +3044,64 @@ const PENDENCIAS = [
     ],
   },
   {
-    // Lotes de 27/12/2026: juntam as migrations que nunca foram ao banco (o porque de cada uma em
-    // _archived/2026-12-27-nunca-aplicadas/README.md). Um lote por vez, com o campo `arquivo`.
+    // Copias antigas do modelo de eventos do kit (0.19.30 e 0.19.31), mergeadas e nunca
+    // aplicadas em producao. Sao copia pura, sem o tratador do Estoki: rodadas por cima da
+    // 0.20.7 devolveriam `evento_inbox_processar` sem o desvio para o tratador do sistema
+    // (`compra.emitida` deixaria de virar lote), trocariam as permissoes que a 0.20.7 define
+    // e deixariam duas `eventos_receber`. A 0.20.7 entrega tudo o que elas
+    // entregavam, entao a prova das duas e a propria 0.20.7 no banco; e a unica dependencia e
+    // essa mesma prova: enquanto a 0.20.7 nao entrou elas sao recusadas (dependencia ausente),
+    // depois dela constam como aplicadas. Em nenhum dos dois estados o SQL delas roda por aqui.
+    // Os arquivos ficam no repo: o replay do CI os aplica em ordem, antes da 0.20.7.
+    arquivo: "20261227090000_INTEG_promo_eventos_01930.sql",
+    nome: "promo_eventos_01930_coberta_pela_0207",
+    aplicado: KIT_EVENTOS_0207_NO_BANCO,
+    dependencias: [
+      ["kit de eventos 0.20.7 no banco (20261230100000 entra antes da 01930)", KIT_EVENTOS_0207_NO_BANCO],
+    ],
+  },
+  {
+    arquivo: "20261227095000_INTEG_promo_eventos_01931.sql",
+    nome: "promo_eventos_01931_coberta_pela_0207",
+    aplicado: KIT_EVENTOS_0207_NO_BANCO,
+    dependencias: [
+      ["kit de eventos 0.20.7 no banco (20261230100000 entra antes da 01931)", KIT_EVENTOS_0207_NO_BANCO],
+    ],
+  },
+  {
+    arquivo: "20261229220000_conquistas_definicoes_leitura_autenticada.sql",
+    nome: "conquistas_definicoes_leitura_autenticada",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'conquistas_definicoes' and policyname = 'conquistas_definicoes_leitura_autenticada')",
+    dependencias: [["public.conquistas_definicoes", "to_regclass('public.conquistas_definicoes') is not null"]],
+  },
+  {
+    arquivo: "20261230120000_SEC_movimentacao_produto_exige_papel.sql",
+    nome: "movimentacao_produto_exige_papel",
+    aplicado:
+      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+      "where n.nspname = 'public' and p.proname = 'registrar_movimentacao_produto' " +
+      "and p.prosrc like '%pode movimentar estoque%')",
+    dependencias: [
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
+    arquivo: "20270103100000_F242_indices_colunas_quentes.sql",
+    nome: "indices_colunas_quentes",
+    aplicado:
+      "to_regclass('public.idx_eventos_picking_tenant_data_inicio') is not null and " +
+      "to_regclass('public.idx_eventos_triagem_tenant_data_inicio') is not null and " +
+      "to_regclass('public.idx_metricas_operacionais_tenant_data') is not null",
+    dependencias: [
+      ["public.eventos_picking", "to_regclass('public.eventos_picking') is not null"],
+      ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
+      ["public.metricas_operacionais", "to_regclass('public.metricas_operacionais') is not null"],
+    ],
+  },
+  {
+    // Junta F132 e F291, que nunca foram ao banco e se anulavam (originais em
+    // _archived/2026-12-27-nunca-aplicadas). Aplicar com o campo `arquivo`.
     arquivo: "20270105100000_LOTE1_recebimento_e_conferencia.sql",
     nome: "lote1_recebimento_e_conferencia",
     aplicado:
@@ -2888,6 +3121,13 @@ const PENDENCIAS = [
       ["public.has_role", EXISTE_HAS_ROLE],
     ],
   },
+];
+
+/**
+ * Lotes de 27/12/2026, no lugar das migrations que nunca foram ao banco. O motivo de cada uma esta em
+ * `_archived/2026-12-27-nunca-aplicadas/README.md`. Um lote por vez, com o campo `arquivo`.
+ */
+const LOTES_261227 = [
   {
     arquivo: "20270105110000_LOTE2_reposicao_com_historico.sql",
     nome: "lote2_reposicao_com_historico",
@@ -2899,21 +3139,6 @@ const PENDENCIAS = [
     dependencias: [
       ["public.reorder_suggestions", "to_regclass('public.reorder_suggestions') is not null"],
       ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
-      ["public.has_role", EXISTE_HAS_ROLE],
-    ],
-  },
-  {
-    arquivo: "20270105120000_LOTE3_movimentacao_de_estoque.sql",
-    nome: "lote3_movimentacao_de_estoque",
-    aplicado:
-      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
-      "and p.proname = 'registrar_movimentacao_produto' and p.prosrc like '%pode movimentar estoque%') and " +
-      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
-      "and p.proname = 'move_stock' and p.prosrc like '%pode movimentar estoque%') and " +
-      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
-      "and p.proname = 'move_stock' and p.prosrc like '%perda_confirmada%')",
-    dependencias: [
-      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
       ["public.has_role", EXISTE_HAS_ROLE],
     ],
   },
@@ -2933,24 +3158,6 @@ const PENDENCIAS = [
       ["public.pagamentos", "to_regclass('public.pagamentos') is not null"],
       ["public.conquistas_definicoes", "to_regclass('public.conquistas_definicoes') is not null"],
       ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
-    ],
-  },
-  {
-    arquivo: "20270105140000_LOTE5_credenciais_de_integracao.sql",
-    nome: "lote5_credenciais_de_integracao",
-    aplicado:
-      "to_regclass('public.integration_configuracoes') is not null and " +
-      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'integration_credenciais' " +
-      "and policyname = 'integration_credenciais_sem_acesso_de_usuario' and permissive = 'RESTRICTIVE') and " +
-      "to_regprocedure('public.integration_credencial_salvar(uuid,text)') is not null and " +
-      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
-      "and p.proname = 'integration_credencial_ler' and p.prosrc like '%vault.decrypted_secrets%') and " +
-      "not has_function_privilege('authenticated', " +
-      "to_regprocedure('public.integration_credencial_ler(uuid)'), 'EXECUTE')",
-    dependencias: [
-      ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
-      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
-      ["public.has_role", EXISTE_HAS_ROLE],
     ],
   },
   {
@@ -2995,19 +3202,13 @@ const PENDENCIAS = [
       ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
     ],
   },
-  {
-    arquivo: "20270105180000_LOTE9_giro_mensal.sql",
-    nome: "lote9_giro_mensal",
-    aplicado:
-      "to_regprocedure('public.recalcular_giro_mensal(uuid)') is not null and " +
-      "not has_function_privilege('authenticated', to_regprocedure('public.recalcular_giro_mensal(uuid)'), 'EXECUTE') and " +
-      "exists (select 1 from cron.job where jobname = 'recalcular-giro-mensal-diario')",
-    dependencias: [
-      ["public.stock_movements", "to_regclass('public.stock_movements') is not null"],
-      ["public.produtos", "to_regclass('public.produtos') is not null"],
-    ],
-  },
 ];
+
+/** Migration arquivada nao e lida nem aplicada, mesmo que alguem a peca pelo nome. */
+const ARQUIVADAS = "supabase/migrations/_archived/2026-12-27-nunca-aplicadas";
+const ATIVAS = [...PENDENCIAS, ...LOTES_261227].filter(
+  (p) => !fs.existsSync(path.join(RAIZ, ARQUIVADAS, p.arquivo)),
+);
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
 // (110 argumentos) e 79 dependencias (158) a consulta estourava o limite e a leitura morria em
@@ -3025,8 +3226,8 @@ function sqlEstado() {
   const pares = Object.entries(COLUNAS)
     .flatMap(([tabela, cols]) => cols.map((col) => `('${tabela}','${col}')`))
     .join(",");
-  const pendencias = PENDENCIAS.map((p) => `'${p.nome}', ${p.aplicado}`);
-  const deps = PENDENCIAS.flatMap((p) => p.dependencias).map(
+  const pendencias = ATIVAS.map((p) => `'${p.nome}', ${p.aplicado}`);
+  const deps = ATIVAS.flatMap((p) => p.dependencias).map(
     ([rotulo, expr]) => `'${rotulo}', ${expr}`,
   );
   return `select json_build_object(
@@ -3073,7 +3274,7 @@ async function lerEstado() {
 }
 
 function imprimir(estado) {
-  for (const p of PENDENCIAS) console.log(`${estado.aplicado[p.nome] ? "aplicado " : "PENDENTE "} ${p.arquivo}`);
+  for (const p of ATIVAS) console.log(`${estado.aplicado[p.nome] ? "aplicado " : "PENDENTE "} ${p.arquivo}`);
   const depsFaltando = Object.entries(estado.dependencias).filter(([, ok]) => !ok).map(([d]) => d);
   if (depsFaltando.length) console.log(`dependencias faltando: ${depsFaltando.join(", ")}`);
   const colunas = estado.colunas_faltando ?? [];
@@ -3102,7 +3303,7 @@ function migrationsSemEntrada() {
   return fs
     .readdirSync(path.join(RAIZ, "supabase/migrations"))
     .filter((f) => f.endsWith(".sql") && f.slice(0, 8) >= CORTE_COBERTURA)
-    .filter((f) => !PENDENCIAS.some((p) => p.arquivo === f))
+    .filter((f) => !ATIVAS.some((p) => p.arquivo === f))
     .sort();
 }
 
@@ -3176,7 +3377,7 @@ async function main() {
 
   // Falha ruidosa antes de tocar no banco: cobertura incompleta = DDL mergeada que nunca sobe.
   // Com ARQUIVO, so a migration pedida e lida e aplicada: as outras nao entram de carona.
-  const alvo = ARQUIVO ? PENDENCIAS.filter((p) => p.arquivo === ARQUIVO) : PENDENCIAS;
+  const alvo = ARQUIVO ? ATIVAS.filter((p) => p.arquivo === ARQUIVO) : ATIVAS;
   if (!alvo.length) throw new Error(`${ARQUIVO} nao tem entrada em PENDENCIAS (nada foi lido nem aplicado)`);
   const semEntrada = ARQUIVO ? [] : migrationsSemEntrada();
   if (semEntrada.length) {

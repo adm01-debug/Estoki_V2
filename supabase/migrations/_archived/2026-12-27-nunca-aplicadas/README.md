@@ -3,8 +3,9 @@
 Estavam na `main` e fora do banco de produção, conferido em 27/12/2026 objeto por objeto. Saíram da
 pasta ativa para que nenhum caminho as aplique por engano. O conteúdo está inteiro aqui.
 
-O que valia entrou nos lotes `20270105100000` a `20270105180000`, com a correção indicada. Nenhuma
-destas deve ser executada nem registrada.
+O que valia entrou, ou vai entrar, nos lotes `20270105100000` a `20270105180000`, com a correção
+indicada. Os lotes 3, 5 e 9 ainda não estão na pasta ativa. Nenhuma destas deve ser executada nem
+registrada.
 
 | Migration                                                      | O que faz                                    | Por que não entrou                           | Destino                                                                                                                             |
 | -------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
