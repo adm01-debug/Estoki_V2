@@ -638,6 +638,37 @@
       "muitoGrande": "Muito grande"
     }
   },
+  "chegada": {
+    "registrar": "Registrar chegada",
+    "titulo": "Registrar chegada",
+    "descricao": "Lote {{lote}}, {{pedida}} un esperadas. Informe o que a nota diz, sem abrir as caixas: a contagem é na conferência.",
+    "quantidade": "Peças na nota",
+    "volumes": "Volumes que chegaram",
+    "nota": "Número da nota",
+    "semNota": "Veio sem nota",
+    "avaria": "Há volume com avaria",
+    "restoVem": "Faltam {{falta}} un. O resto ainda vem?",
+    "sim": "Sim, vem depois",
+    "nao": "Não vem",
+    "observacao": "Observação",
+    "observacaoMotivo": "Motivo",
+    "naoVem": "O material não vem mais",
+    "naoVemDescricao": "O lote {{lote}} vai para divergência com contagem zero e Compras é avisado da falta. Se chegar depois, registre a chegada.",
+    "voltar": "Voltar",
+    "cancelar": "Cancelar",
+    "confirmar": "Confirmar chegada",
+    "confirmarNaoVem": "Confirmar que não vem",
+    "sucesso": "Chegada registrada",
+    "sucessoNaoVem": "Material dado como não entregue",
+    "restoAguardando": "O resto ficou aguardando no lote {{lote}}.",
+    "notaPendente": "Falta informar a nota.",
+    "badgeSemNota": "Sem nota",
+    "badgeAtrasado": "Atrasado",
+    "informarNota": "Informar nota",
+    "informarNotaDescricao": "O lote {{lote}} foi recebido sem nota.",
+    "salvarNota": "Salvar nota",
+    "notaSalva": "Nota informada"
+  },
   "fluxo": {
     "fila": {
       "proximo": "Próximo item: {{item}}",

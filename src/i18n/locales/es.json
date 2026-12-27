@@ -638,6 +638,37 @@
       "muitoGrande": "Muy grande"
     }
   },
+  "chegada": {
+    "registrar": "Registrar llegada",
+    "titulo": "Registrar llegada",
+    "descricao": "Lote {{lote}}, {{pedida}} un esperadas. Informe lo que dice la factura, sin abrir las cajas: el conteo es en la verificación.",
+    "quantidade": "Piezas en la factura",
+    "volumes": "Bultos que llegaron",
+    "nota": "Número de la factura",
+    "semNota": "Llegó sin factura",
+    "avaria": "Hay un bulto dañado",
+    "restoVem": "Faltan {{falta}} un. ¿El resto todavía viene?",
+    "sim": "Sí, después",
+    "nao": "No viene",
+    "observacao": "Observación",
+    "observacaoMotivo": "Motivo",
+    "naoVem": "El material ya no viene",
+    "naoVemDescricao": "El lote {{lote}} pasa a divergencia con conteo cero y Compras recibe el aviso de la falta. Si llega después, registre la llegada.",
+    "voltar": "Volver",
+    "cancelar": "Cancelar",
+    "confirmar": "Confirmar llegada",
+    "confirmarNaoVem": "Confirmar que no viene",
+    "sucesso": "Llegada registrada",
+    "sucessoNaoVem": "Material marcado como no entregado",
+    "restoAguardando": "El resto quedó esperando en el lote {{lote}}.",
+    "notaPendente": "Falta informar la factura.",
+    "badgeSemNota": "Sin factura",
+    "badgeAtrasado": "Atrasado",
+    "informarNota": "Informar factura",
+    "informarNotaDescricao": "El lote {{lote}} se recibió sin factura.",
+    "salvarNota": "Guardar factura",
+    "notaSalva": "Factura informada"
+  },
   "fluxo": {
     "fila": {
       "proximo": "Siguiente ítem: {{item}}",
