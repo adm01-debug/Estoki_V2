@@ -237,6 +237,7 @@
     "motivo": "Motivo",
     "status": "Status",
     "criadoEm": "Criado em",
+    "saldoNaoAlterado": "Stock not changed: no lot or location",
     "decididoEm": "Decidido em",
     "observacoes": "Observações",
     "fechar": "Fechar",

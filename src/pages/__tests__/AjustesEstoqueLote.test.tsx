@@ -200,6 +200,16 @@ describe("AjustesEstoque — aprovacao confirmada", () => {
     );
   });
 
+  it("aprovado antigo sem lote nem endereço: diz que o saldo não mudou", async () => {
+    const base = { ...lista[0], status: "aprovado" };
+    lista = [
+      { ...base, id: "com-lote" },
+      { ...base, id: "sem-alvo", lote_id: null, lote: null },
+    ];
+    renderPagina();
+    expect(await screen.findAllByText("Saldo não alterado: sem lote nem endereço")).toHaveLength(1);
+  });
+
   it("cancelar fecha a confirmacao sem mexer no ajuste", async () => {
     const usuario = userEvent.setup();
     renderPagina();

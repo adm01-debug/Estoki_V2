@@ -237,6 +237,7 @@
     "motivo": "Motivo",
     "status": "Status",
     "criadoEm": "Criado em",
+    "saldoNaoAlterado": "Saldo não alterado: sem lote nem endereço",
     "decididoEm": "Decidido em",
     "observacoes": "Observações",
     "fechar": "Fechar",

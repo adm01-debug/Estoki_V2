@@ -67,6 +67,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+/** Aprovado antes de a aprovação exigir lote ou endereço: não havia onde aplicar. */
+const aprovadoSemEfeito = (ajuste: Pick<Adjustment, "status" | "lote_id" | "posicao_id">) =>
+  ajuste.status === "aprovado" && !ajuste.lote_id && !ajuste.posicao_id;
+
 export default function AjustesEstoquePage() {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -535,7 +539,14 @@ export default function AjustesEstoquePage() {
                             </span>
                           </TableCell>
                           <TableCell className="text-xs capitalize">{adj.motivo}</TableCell>
-                          <TableCell>{getStatusBadge(adj.status)}</TableCell>
+                          <TableCell>
+                            {getStatusBadge(adj.status)}
+                            {aprovadoSemEfeito(adj) && (
+                              <p className="mt-1 text-xs text-muted-foreground">
+                                {t("stock.saldoNaoAlterado")}
+                              </p>
+                            )}
+                          </TableCell>
                           <TableCell className="sticky right-0 bg-card text-right before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border">
                             {adj.status === "pendente" && isAdmin ? (
                               <div className="flex justify-end gap-1">
@@ -671,7 +682,10 @@ export default function AjustesEstoquePage() {
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">{t("stock.status")}</dt>
-                <dd className="font-medium">{detalhe.status}</dd>
+                <dd className="font-medium">
+                  {detalhe.status}
+                  {aprovadoSemEfeito(detalhe) && ` · ${t("stock.saldoNaoAlterado")}`}
+                </dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">{t("stock.criadoEm")}</dt>
