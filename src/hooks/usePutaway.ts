@@ -93,13 +93,21 @@ export function usePutaway() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["putaway-tasks"] });
     },
+    // O banco manda o motivo em `message` e o que fazer em `hint`; o aviso geral so mostra o motivo.
+    onError: (erro: Error & { hint?: string | null }) => {
+      toast.error("Não foi possível concluir a ação", {
+        description: [erro.message, erro.hint].filter(Boolean).join(". "),
+        duration: 15000,
+      });
+    },
   });
 
   return {
     tasks,
     isLoading,
     startTask: (taskId: string) => updateTaskStatus.mutate({ taskId, status: "em_andamento" }),
-    finishTask: (taskId: string, qty: number) =>
-      updateTaskStatus.mutate({ taskId, status: "concluida", qty }),
+    isFinishing: updateTaskStatus.isPending,
+    finishTask: (taskId: string, qty: number, aoConcluir?: () => void) =>
+      updateTaskStatus.mutate({ taskId, status: "concluida", qty }, { onSuccess: aoConcluir }),
   };
 }
