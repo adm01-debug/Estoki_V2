@@ -95,7 +95,7 @@
     },
     {
       "slug": "ai-summarize",
-      "decisao": "mantem",
+      "decisao": "remover",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
       "versao": 16,
@@ -103,7 +103,7 @@
     },
     {
       "slug": "ai-translate",
-      "decisao": "mantem",
+      "decisao": "remover",
       "motivo": "index.ts verifica a sessao (_shared/auth.ts) ou cria o cliente com o Authorization do chamador",
       "verify_jwt": true,
       "versao": 16,
