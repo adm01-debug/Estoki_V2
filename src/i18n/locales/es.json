@@ -743,6 +743,15 @@
     "criada": "Creada {{data}}"
   },
   "fluxo": {
+    "transportadora": {
+      "titulo": "Transporte",
+      "transportadora": "Transportista",
+      "rastreio": "Seguimiento",
+      "situacao": "Estado",
+      "ultimaAtualizacao": "Última actualización",
+      "semEnvio": "Ningún envío vinculado a este pedido.",
+      "semDado": "No informado"
+    },
     "fila": {
       "proximo": "Siguiente ítem: {{item}}",
       "vazia": "La cola está vacía: no hay nada pendiente.",
