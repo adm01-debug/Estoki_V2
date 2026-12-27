@@ -3110,6 +3110,16 @@ const PENDENCIAS = [
     ],
   },
   {
+    // Copia literal da 0.20.7 que ja esta no banco (20261230100000). Rodada depois da
+    // 20270104110000, devolveria as funcoes a versao antiga. Mesma regra das duas acima.
+    arquivo: "20270103130000_promo_eventos_outbox_inbox.sql",
+    nome: "promo_eventos_outbox_inbox_coberta_pela_0207",
+    aplicado: KIT_EVENTOS_0207_NO_BANCO,
+    dependencias: [
+      ["kit de eventos 0.20.7 no banco (20261230100000 entra antes desta)", KIT_EVENTOS_0207_NO_BANCO],
+    ],
+  },
+  {
     arquivo: "20261229220000_conquistas_definicoes_leitura_autenticada.sql",
     nome: "conquistas_definicoes_leitura_autenticada",
     aplicado:
