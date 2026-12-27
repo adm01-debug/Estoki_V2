@@ -2,6 +2,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirPapel, usuarioDaSessao } from "../_shared/auth.ts";
+import { escopoDeTenant } from "../_shared/escopo-tenant.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   CODIGOS,
@@ -9,6 +10,7 @@ import {
   erro,
   erroInterno,
   metodoNaoPermitido,
+  naoEncontrado,
 } from "../_shared/envelope.ts";
 import { withLogging } from "../_shared/logger.ts";
 import { InventoryAdjustSchema } from "../_shared/schemas.ts";
@@ -20,22 +22,38 @@ import { InventoryAdjustSchema } from "../_shared/schemas.ts";
  *
  * O ajuste NÃO altera saldo aqui: quem aplica é o trigger
  * `trigger_aplicar_ajuste_estoque` ao passar `status` de 'pendente' para
- * 'aprovado', no endereço e no lote juntos (migration 20270105215000). O lote
- * é obrigatório quando o produto tem lote: o endereço pode ter mais de um.
+ * 'aprovado' (migration 20260512184350), e ele só escreve em `lotes` quando
+ * há `lote_id`. Por isso o lote é obrigatório quando o produto tem lote.
  */
 type Cliente = any;
 
+/** Saldo atual, sempre dentro do tenant. `null` = lote nao e deste produto/tenant. */
 async function saldoDoSistema(
   supabase: Cliente,
+  tenantId: string,
   produtoId: string,
   posicaoId: string,
   loteId: string | null,
-): Promise<number> {
-  // O pedido e por endereco: comparar com o total do lote daria a diferenca errada quando ele esta em dois.
+): Promise<number | null> {
+  if (loteId) {
+    // Sem os filtros, aprovar o ajuste alteraria o lote de outro produto ou de outro tenant.
+    const { data, error } = await supabase
+      .from("lotes")
+      .select("quantidade_atual")
+      .eq("id", loteId)
+      .eq("produto_id", produtoId)
+      .eq("tenant_id", tenantId)
+      .maybeSingle();
+    if (error) throw error;
+    return data ? ((data.quantidade_atual as number | null) ?? 0) : null;
+  }
+
   const { data, error } = await supabase
     .from("estoque_posicao")
     .select("quantidade")
-    .match({ produto_id: produtoId, posicao_id: posicaoId, ...(loteId ? { lote_id: loteId } : {}) })
+    .eq("produto_id", produtoId)
+    .eq("posicao_id", posicaoId)
+    .eq("tenant_id", tenantId)
     .maybeSingle();
   if (error) throw error;
   return (data?.quantidade as number | null) ?? 0;
@@ -45,8 +63,8 @@ Deno.serve(
   withLogging("adjust-inventory", async (req, log) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
   // Mesma regra das funcoes de movimentacao: quem grava tem papel na unidade.
-  const autorizacao = await exigirPapel(req, ["admin", "supervisor", "operador"]);
-  if (autorizacao instanceof Response) return autorizacao;
+  const recusaSemSessao = await exigirPapel(req, ["admin", "supervisor", "operador"]);
+  if (recusaSemSessao instanceof Response) return recusaSemSessao;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
@@ -62,10 +80,30 @@ Deno.serve(
     );
     const autor = await usuarioDaSessao(req);
 
+    // service_role ignora RLS: produto e posicao precisam ser do tenant de quem pede.
+    const escopo = await escopoDeTenant(req);
+    if (escopo instanceof Response) return escopo;
+    let buscaProduto = supabase.from("produtos").select("id, tenant_id").eq("id", produto_id);
+    if (escopo) buscaProduto = buscaProduto.eq("tenant_id", escopo);
+    const { data: produto, error: erroProduto } = await buscaProduto.maybeSingle();
+    if (erroProduto) throw erroProduto;
+    if (!produto) return naoEncontrado(req, "Produto não encontrado");
+    const tenantId = produto.tenant_id as string;
+
+    const { data: posicao, error: erroPosicao } = await supabase
+      .from("posicoes_estoque")
+      .select("id")
+      .eq("id", posicao_id)
+      .eq("tenant_id", tenantId)
+      .maybeSingle();
+    if (erroPosicao) throw erroPosicao;
+    if (!posicao) return naoEncontrado(req, "Posição não encontrada");
+
     const { count: lotesDoProduto, error: erroLotes } = await supabase
       .from("lotes")
       .select("id", { count: "exact", head: true })
-      .eq("produto_id", produto_id);
+      .eq("produto_id", produto_id)
+      .eq("tenant_id", tenantId);
     if (erroLotes) throw erroLotes;
 
     if (!lote_id && (lotesDoProduto ?? 0) > 0) {
@@ -78,18 +116,26 @@ Deno.serve(
       );
     }
 
-    const anterior = await saldoDoSistema(supabase, produto_id, posicao_id, lote_id ?? null);
+    const anterior = await saldoDoSistema(
+      supabase,
+      tenantId,
+      produto_id,
+      posicao_id,
+      lote_id ?? null,
+    );
+    if (anterior === null) return naoEncontrado(req, "Lote não encontrado para este produto");
     const diferenca = Number((quantidade_nova - anterior).toFixed(3));
 
     const { data: ajuste, error } = await supabase
       .from("ajustes_estoque")
       .insert({
+        // Sob service_role o default `effective_tenant_id()` e nulo e a coluna e NOT NULL.
+        tenant_id: tenantId,
         produto_id,
         posicao_id,
         lote_id: lote_id ?? null,
         quantidade_anterior: anterior,
         quantidade_nova,
-        // `diferenca` é calculada pelo banco e recusa valor escrito.
         motivo,
         status: "pendente",
         operador_id: autor,
@@ -108,7 +154,7 @@ Deno.serve(
       JSON.stringify({
         success: true,
         ajuste,
-        origem_do_saldo: "estoque_posicao.quantidade",
+        origem_do_saldo: lote_id ? "lotes.quantidade_atual" : "estoque_posicao.quantidade",
         observacao: "O saldo muda quando o ajuste for aprovado (trigger aplicar_ajuste_estoque).",
       }),
       { headers },
