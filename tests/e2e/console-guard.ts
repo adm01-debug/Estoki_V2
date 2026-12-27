@@ -33,7 +33,10 @@ export const CONSOLE_OK_WHITELIST: readonly RegExp[] = [
   /"code":"UNKNOWN_ERROR"/,
   /captureException/,
   /componentStack/,
-  /TypeError/,
+  // supabase-js tenta ler `properties` de uma resposta vazia do mock e joga
+  // TypeError sem contexto; e o unico caso conhecido, por isso o padrao e
+  // especifico (um /TypeError/ solto esconderia bug real de componente).
+  /TypeError: Cannot read properties of (undefined|null) \(reading '(get|then|data)'\)/,
   /^\[ERROR\]$/,
 ];
 

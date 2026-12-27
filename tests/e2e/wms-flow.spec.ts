@@ -27,14 +27,21 @@ const WMS_ROUTES = [
   { path: "/kanban", label: "kanban|pipeline" },
 ] as const;
 
+for (const route of WMS_ROUTES) {
   test(`WMS: rota ${route.path} renderiza sem crash`, async ({ authenticatedPage: page }) => {
     // Sem sessao real, toda chamada ao Supabase sai com a anon key falsa do
-    // bundle. O Firefox nao trata isso como `Failed to load resource` (a
-    // whitelist abaixo): o preflight CORS da edge `analytics` cai como
-    // `Cross-Origin Request Blocked`, que nao tem mensagem estavel para
-    // ignorar. O teste mede renderizacao e roteamento, nao rede -- entao a
-    // rede e abortada antes da navegacao, como em `stress.spec.ts`.
+    // bundle. O Firefox nao trata isso como `Failed to load resource`: o
+    // preflight CORS cai como `Cross-Origin Request Blocked`, que nao tem
+    // mensagem estavel para ignorar. O teste mede renderizacao e roteamento,
+    // nao rede -- por isso a rede do Supabase e respondida localmente.
     await semRedeDoSupabase(page);
+    await page.addInitScript(() => {
+      window.addEventListener("unhandledrejection", (e: PromiseRejectionEvent) => {
+        const r = e.reason;
+        const d = r && typeof r === "object" ? `${r.name}: ${r.message} | ${r.stack}` : String(r);
+        console.warn("[DIAG-REJ] " + d);
+      });
+    });
 
 
     const consoleErrors: string[] = [];
@@ -52,7 +59,7 @@ const WMS_ROUTES = [
               const joined = values
                 .map((v) =>
                   v && typeof v === "object"
-                    ? `[${JSON.stringify(v).slice(0, 300)}]`
+                    ? `[${Object.keys(v).length ? JSON.stringify(v).slice(0, 300) : String(v)}]`
                     : String(v ?? "")
                 )
                 .filter(Boolean)
