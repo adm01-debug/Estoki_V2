@@ -13,12 +13,14 @@ on:
         default: staging
 
 concurrency:
-  group: cd-${{ github.ref }}
-  # cancel-in-progress: true. Antes era `false`: cada merge empilhava um build de ~15 min
+  group: cd-${{ github.event_name }}-${{ github.ref }}
+  # No push, cancel-in-progress: true. Antes era `false`: cada merge empilhava um build de ~15 min
   # com a suite inteira, e o run antigo segurava a vaga mesmo depois de a main avancar.
   # Como o deploy real e feito pela integracao Git da Vercel, um run de CD atrasado nao
   # tem valor: e sempre o ultimo commit que deve ir para producao.
-  cancel-in-progress: true
+  # A publicacao manual (dispatch) tem grupo proprio e nunca e cancelada: um merge no meio
+  # dela interrompia o deploy.
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 # Least privilege para o GITHUB_TOKEN (CodeQL actions/missing-workflow-permissions).
 # Nenhum job deste arquivo usa o token para escrever; quem precisa de mais declara
