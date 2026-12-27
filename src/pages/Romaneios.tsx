@@ -153,7 +153,10 @@ export default function RomaneiosPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [romaneioSelecionadoId, setRomaneioSelecionadoId] = useState<string | null>(null);
   const romaneioSelecionado = romaneios.find((r) => r.id === romaneioSelecionadoId) ?? null;
-  const rastreioPorLote = useRastreioDoRomaneio(romaneioSelecionado?.itens, romaneioSelecionado?.id);
+  const rastreioPorLote = useRastreioDoRomaneio(
+    romaneioSelecionado?.itens,
+    romaneioSelecionado?.id
+  );
   const [novoRomaneioOpen, setNovoRomaneioOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});

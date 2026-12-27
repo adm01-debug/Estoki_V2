@@ -183,7 +183,9 @@ export function RomaneioDetalhesDialog({
                         <TableCell>{item.quantidade}</TableCell>
                         <TableCell className="text-sm">
                           {(() => {
-                            const rastreio = item.lote_id ? rastreioPorLote?.[item.lote_id] : undefined;
+                            const rastreio = item.lote_id
+                              ? rastreioPorLote?.[item.lote_id]
+                              : undefined;
                             if (!rastreio) return <span className="text-muted-foreground">-</span>;
                             return (
                               <>
