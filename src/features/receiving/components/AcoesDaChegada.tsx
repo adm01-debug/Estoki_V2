@@ -8,8 +8,8 @@ import { useRegistrarChegada } from "../hooks/useRegistrarChegada";
 import {
   chegadaAtrasada,
   contagemNaoLancada,
-  esperandoChegada,
   notaPendente,
+  podeRegistrarChegada,
   posicaoLida,
   type LoteDeChegada,
 } from "../utils/chegada";
@@ -24,17 +24,29 @@ interface Props {
   podeDecidir: boolean;
 }
 
-/** Crachás e botões do que falta no recebimento do lote: chegada, nota e lançamento no estoque. */
-export function AcoesDaChegada({ lote, podeReceber, podeDecidir }: Props) {
+/**
+ * Crachás e botões do que falta no recebimento do lote: chegada, nota e lançamento no estoque.
+ * A maior parte da lista não tem pendência: nesses, nada é montado.
+ */
+export function AcoesDaChegada(props: Props) {
+  const { lote } = props;
+  const temPendencia =
+    chegadaAtrasada(lote) ||
+    podeRegistrarChegada(lote) ||
+    notaPendente(lote) ||
+    contagemNaoLancada(lote);
+  return temPendencia ? <Pendencias {...props} /> : null;
+}
+
+function Pendencias({ lote, podeReceber, podeDecidir }: Props) {
   const { t } = useTranslation();
   const { informarNota, lancarNoEstoque } = useRegistrarChegada();
   const [janela, setJanela] = useState<"chegada" | "nota" | "lancar" | null>(null);
   const fechar = () => setJanela(null);
 
-  const espera = esperandoChegada(lote);
+  const espera = podeRegistrarChegada(lote);
   const semNota = notaPendente(lote);
   const naoLancada = contagemNaoLancada(lote);
-  if (!espera && !semNota && !naoLancada) return null;
 
   return (
     // O cartão inteiro abre a ficha do lote: o clique daqui não pode chegar nele.

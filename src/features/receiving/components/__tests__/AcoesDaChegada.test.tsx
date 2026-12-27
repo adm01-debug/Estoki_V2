@@ -40,6 +40,8 @@ const LOTE = {
   previsao_chegada: null,
   quantidade_pedida: 100,
   quantidade_inicial: 0,
+  fornecedor: "Canecas Sul",
+  recebido_em: null,
 } as LoteDeChegada;
 
 const abrir = (
@@ -150,12 +152,76 @@ describe("AcoesDaChegada", () => {
   });
 
   it("lote antigo, sem as colunas novas, não ganha pendência", () => {
-    const { container } = abrir({ status: "conferido" }, { podeDecidir: true });
+    const { container } = abrir(
+      { status: "conferido", recebido_em: undefined },
+      { podeDecidir: true }
+    );
     expect(container).toBeEmptyDOMElement();
   });
 
   it("conta sem papel não registra chegada", () => {
     abrir({}, { podeReceber: false });
     expect(screen.queryByRole("button", { name: "chegada.registrar" })).toBeNull();
+  });
+
+  it("sem a função no banco o botão não aparece", () => {
+    const { container } = abrir({ recebido_em: undefined }, { podeDecidir: true });
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("dado como não entregue e chegou depois: registra, sem oferecer desistir de novo", () => {
+    abrir({ status: "divergencia", quantidade_conferida: 0 }, { podeDecidir: true });
+    fireEvent.click(botao("chegada.registrar"));
+    expect(screen.queryByRole("button", { name: "chegada.naoVem" })).toBeNull();
+    expect(screen.getByLabelText("chegada.quantidade")).toHaveValue("100");
+  });
+
+  const notaImportada = (quantidade: number) => ({
+    data: null,
+    error: {
+      code: "23505",
+      message: "A nota 1234 já foi importada",
+      details: JSON.stringify({
+        lote: "1234-CAN",
+        fornecedor: "Outra Ltda",
+        nota: "1234",
+        quantidade,
+      }),
+    },
+  });
+  const tentar = async (quantidadeDaNota: number, podeDecidir: boolean) => {
+    rpc.mockResolvedValueOnce(notaImportada(quantidadeDaNota));
+    abrir({}, { podeDecidir });
+    fireEvent.click(botao("chegada.registrar"));
+    escrever("chegada.volumes", "4");
+    escrever("chegada.nota", "1234");
+    fireEvent.click(botao("chegada.confirmar"));
+    return await screen.findByRole("alert");
+  };
+
+  it("nota já importada: mostra as duas lado a lado antes do sim do supervisor", async () => {
+    const quadro = await tentar(100, true);
+    for (const texto of ["1234-CAN", "Outra Ltda", "OC-1", "Canecas Sul"]) {
+      expect(quadro).toHaveTextContent(texto);
+    }
+    fireEvent.click(botao("chegada.mesmaMercadoria"));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenLastCalledWith(
+        "registrar_chegada_lote",
+        expect.objectContaining({ p_nota: "1234", p_mesma_mercadoria: true })
+      )
+    );
+  });
+
+  it("operador vê a comparação e chama o supervisor", async () => {
+    const quadro = await tentar(100, false);
+    expect(quadro).toHaveTextContent("chegada.chameSupervisor");
+    expect(screen.queryByRole("button", { name: "chegada.mesmaMercadoria" })).toBeNull();
+  });
+
+  it("mais peças do que a nota traz: não deixa confirmar", async () => {
+    const quadro = await tentar(60, true);
+    expect(quadro).toHaveTextContent("chegada.passaDaNota");
+    expect(screen.queryByRole("button", { name: "chegada.mesmaMercadoria" })).toBeNull();
   });
 });

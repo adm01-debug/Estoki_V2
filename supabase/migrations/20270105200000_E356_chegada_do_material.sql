@@ -19,6 +19,12 @@
 -- Na mesma migration, tres acertos do recebimento: lote que ainda nao chegou nao e conferido; posicao
 -- de outra filial e recusada; mercadoria em duas linhas da nota soma num lote so.
 --
+-- A mesma nota pode entrar por dois caminhos, a chegada da compra e a importacao da NF-e, e cada um
+-- criava um lote: conferidos os dois, 100 pecas viravam 200. Agora vale um so, o da compra, que tem o
+-- vinculo com o pedido. Se a nota ja foi importada, a tela mostra as duas lado a lado e um supervisor
+-- confirma: o que veio pela compra sai do lote importado, ainda sem contagem, e quando nao sobra nada ele
+-- fica cancelado. Uma nota de 100 pode atender uma compra de 60 e outra de 40.
+--
 -- Nenhum lote muda sozinho: a migration nao atualiza linha nenhuma. O saldo continua entrando so na
 -- conferencia (20270105100000). Nada e apagado. Idempotente. Depende da 20270105100000.
 -- Volta: estado-anterior-estoki/volta-chegada.sql (coordenacao).
@@ -53,6 +59,17 @@ create unique index if not exists lotes_compra_item_produto_uidx
   on public.lotes (supply_pedido_compra_id, champions_item_id, produto_id)
   where supply_pedido_compra_id is not null and champions_item_id is not null and lote_origem_id is null;
 
+-- Numero da nota so com digitos e sem zeros a esquerda: '000.970' e '970' sao a mesma nota.
+create or replace function public.numero_da_nota(p_nota text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select nullif(ltrim(regexp_replace(coalesce(p_nota, ''), '[^0-9]', '', 'g'), '0'), '')
+$$;
+revoke all on function public.numero_da_nota(text) from public, anon, authenticated, service_role;
+
 -- 2. Registrar a chegada ------------------------------------------------------------------------
 create or replace function public.registrar_chegada_lote(
   p_lote_id uuid,
@@ -61,7 +78,8 @@ create or replace function public.registrar_chegada_lote(
   p_nota text default null,
   p_resto_vem boolean default null,
   p_observacao text default null,
-  p_avaria boolean default false
+  p_avaria boolean default false,
+  p_mesma_mercadoria boolean default false
 )
 returns jsonb
 language plpgsql
@@ -81,6 +99,12 @@ declare
   v_base    text;
   v_numero  text;
   v_n       integer := 1;
+  v_importado   public.lotes%rowtype;
+  v_imp_qtd     integer;
+  v_imp_lotes   text;
+  v_imp_forn    text;
+  v_imp_entrou  boolean;
+  v_abater      integer;
 begin
   -- SECURITY DEFINER nao passa por RLS: papel, unidade e filial sao conferidos aqui.
   v_chefia := v_user is not null and v_tenant is not null
@@ -144,6 +168,62 @@ begin
   if (v_nota is null or coalesce(p_avaria, false)) and v_obs is null then
     raise exception 'Escreva o motivo de receber sem nota ou a avaria dos volumes' using errcode = '22023';
   end if;
+
+  -- A mesma nota ja importada criou outro lote deste produto: receber os dois dobraria o estoque.
+  if public.numero_da_nota(v_nota) is not null then
+    perform 1 from public.lotes o
+      where o.tenant_id = v_tenant and o.produto_id = v_lote.produto_id and o.id <> v_lote.id
+        and o.supply_pedido_compra_id is null and o.recebido_em is null and o.status <> 'cancelado'
+        and public.numero_da_nota(o.nf_entrada) = public.numero_da_nota(v_nota)
+        for update;
+    select sum(o.quantidade_inicial), string_agg(o.numero_lote, ', ' order by o.created_at), max(o.fornecedor),
+           bool_or(o.quantidade_conferida is not null or o.quantidade_atual <> 0 or o.status <> 'recebido')
+      into v_imp_qtd, v_imp_lotes, v_imp_forn, v_imp_entrou
+      from public.lotes o
+     where o.tenant_id = v_tenant and o.produto_id = v_lote.produto_id and o.id <> v_lote.id
+       and o.supply_pedido_compra_id is null and o.recebido_em is null and o.status <> 'cancelado'
+       and public.numero_da_nota(o.nf_entrada) = public.numero_da_nota(v_nota);
+  end if;
+  if v_imp_lotes is not null then
+    if v_imp_entrou then
+      raise exception 'A mercadoria da nota % já entrou pelo lote %. Chame o administrador antes de receber de novo',
+        v_nota, v_imp_lotes using errcode = '23514';
+    end if;
+    if not coalesce(p_mesma_mercadoria, false) then
+      raise exception 'A nota % já foi importada e criou o lote %', v_nota, v_imp_lotes
+        using errcode = '23505',
+              detail = jsonb_build_object('lote', v_imp_lotes, 'fornecedor', v_imp_forn, 'nota', v_nota,
+                                          'quantidade', v_imp_qtd)::text;
+    end if;
+    if not v_chefia then
+      raise exception 'Só supervisor ou administrador confirma que é a mesma mercadoria' using errcode = '42501';
+    end if;
+    if p_quantidade > v_imp_qtd then
+      raise exception 'A nota importada traz % peças e você informou %. Não é a mesma mercadoria, ou a quantidade está errada',
+        v_imp_qtd, p_quantidade using errcode = '23514';
+    end if;
+    v_abater := p_quantidade;
+    for v_importado in
+      select * from public.lotes o
+       where o.tenant_id = v_tenant and o.produto_id = v_lote.produto_id and o.id <> v_lote.id
+         and o.supply_pedido_compra_id is null and o.recebido_em is null and o.status <> 'cancelado'
+         and public.numero_da_nota(o.nf_entrada) = public.numero_da_nota(v_nota)
+       order by o.created_at, o.id
+    loop
+      exit when v_abater <= 0;
+      update public.lotes
+         set status = case when v_importado.quantidade_inicial <= v_abater then 'cancelado' else status end,
+             quantidade_inicial = case when v_importado.quantidade_inicial <= v_abater then quantidade_inicial
+                                       else quantidade_inicial - v_abater end,
+             quantidade_pedida  = case when v_importado.quantidade_inicial <= v_abater then quantidade_pedida
+                                       else quantidade_inicial - v_abater end,
+             observacoes_conferencia = concat_ws(' | ', nullif(observacoes_conferencia, ''),
+               format('%s un recebidas pela compra, no lote %s',
+                      least(v_abater, v_importado.quantidade_inicial), v_lote.numero_lote))
+       where id = v_importado.id;
+      v_abater := v_abater - least(v_abater, v_importado.quantidade_inicial);
+    end loop;
+  end if;
   if v_pedida is not null and p_quantidade < v_pedida then
     v_falta := v_pedida - p_quantidade;
     if p_resto_vem is null then
@@ -202,7 +282,7 @@ begin
             'chegada', case when v_falta = 0 then 'total' else 'parcial' end,
             'quantidade_pedida', v_pedida, 'volumes', p_volumes, 'avaria', coalesce(p_avaria, false),
             'sem_nota', v_nota is null, 'resto_vem', case when v_falta > 0 then p_resto_vem end,
-            'lote_resto_id', v_resto)));
+            'lote_resto_id', v_resto, 'lote_importado', v_imp_lotes)));
 
   return jsonb_build_object('lote_id', v_lote.id, 'status', 'recebido',
                             'lote_resto_id', v_resto, 'lote_resto_numero', case when v_resto is not null then v_numero end,
@@ -210,15 +290,17 @@ begin
 end;
 $fn$;
 
-comment on function public.registrar_chegada_lote(uuid, integer, integer, text, boolean, text, boolean) is
+comment on function public.registrar_chegada_lote(uuid, integer, integer, text, boolean, text, boolean, boolean) is
   'E356: registra a chegada do material na doca (aguardando ou em_transito -> recebido), inclusive parcial, sem nota e "nao vem mais". Nao mexe em saldo.';
 
-revoke all on function public.registrar_chegada_lote(uuid, integer, integer, text, boolean, text, boolean) from public, anon;
-grant execute on function public.registrar_chegada_lote(uuid, integer, integer, text, boolean, text, boolean) to authenticated;
+revoke all on function public.registrar_chegada_lote(uuid, integer, integer, text, boolean, text, boolean, boolean) from public, anon;
+grant execute on function public.registrar_chegada_lote(uuid, integer, integer, text, boolean, text, boolean, boolean) to authenticated;
 
 -- 3. Triagem de chegada parcial nao diz "total" --------------------------------------------------
 -- O aviso `triagem.ok` leva `liberacao` total ou parcial, e o pagamento do saldo depende disso. Com
--- parte da compra ainda por chegar, aprovar o que veio nao completa o item.
+-- parte da compra por chegar, por conferir ou por triar, aprovar o que veio nao completa o item. As
+-- quantidades continuam as do lote triado; quem recebe soma por lote. `lote_quantidade_liberada` e o que
+-- esse lote ja liberou ao todo, contando a repescagem.
 CREATE OR REPLACE FUNCTION public.triagem_evento_ok(p_triagem_id uuid)
  RETURNS jsonb
  LANGUAGE sql
@@ -242,18 +324,24 @@ AS $function$
         WHEN coalesce(t.quantidade_reprovada, 0) = 0
              AND t.quantidade_liberada = coalesce(t.quantidade_aprovada, 0)
              AND (t.quantidade_recebida IS NULL OR t.quantidade_liberada >= t.quantidade_recebida)
-             -- E356: o item so esta completo quando nao ha outro lote da mesma compra por conferir.
+             -- E356: outro lote da mesma compra por conferir, ou conferido e nao liberado inteiro.
              AND NOT EXISTS (
                SELECT 1 FROM public.lotes o
                 WHERE o.supply_pedido_compra_id = l.supply_pedido_compra_id
                   AND o.champions_item_id = l.champions_item_id
                   AND o.produto_id = l.produto_id
-                  AND o.id <> l.id AND o.status NOT IN ('conferido', 'cancelado'))
+                  AND o.id <> l.id AND o.status <> 'cancelado'
+                  AND (o.status <> 'conferido'
+                       OR (SELECT coalesce(sum(x.quantidade_liberada), 0) FROM public.eventos_triagem x
+                            WHERE x.lote_id = o.id AND x.data_fim IS NOT NULL)
+                          < coalesce(o.quantidade_conferida, o.quantidade_inicial, 0)))
           THEN 'total' ELSE 'parcial' END,
       'quantidade_recebida', t.quantidade_recebida,
       'quantidade_aprovada', t.quantidade_aprovada,
       'quantidade_reprovada', t.quantidade_reprovada,
       'quantidade_liberada', t.quantidade_liberada,
+      'lote_quantidade_liberada', (SELECT sum(x.quantidade_liberada) FROM public.eventos_triagem x
+                                    WHERE x.lote_id = t.lote_id AND x.data_fim IS NOT NULL),
       'repescagem', t.repescagem,
       'triagem_origem_id', t.triagem_origem_id,
       'fornecedor', l.fornecedor,
@@ -565,10 +653,18 @@ BEGIN
     produto_id, numero_lote, quantidade_inicial, quantidade_atual, quantidade_pedida,
     fornecedor, nf_entrada, status
   )
-  SELECT e.produto_id::uuid, e.lote ->> 'numero', (e.lote ->> 'qtd')::integer, 0, (e.lote ->> 'qtd')::integer,
+  -- O que ja chegou pela compra com esta nota nao entra de novo: importa so o que sobra.
+  SELECT e.produto_id::uuid, e.lote ->> 'numero', n.qtd, 0, n.qtd,
          v_emitente, v_numero, 'recebido'::public.status_recebimento
     FROM jsonb_each(v_lotes) AS e(produto_id, lote)
-   WHERE NOT EXISTS (
+   CROSS JOIN LATERAL (
+     SELECT (e.lote ->> 'qtd')::integer - coalesce(sum(r.quantidade_inicial), 0)::integer AS qtd
+       FROM public.lotes r
+      WHERE r.produto_id = e.produto_id::uuid AND r.recebido_em IS NOT NULL AND r.status <> 'cancelado'
+        AND public.numero_da_nota(r.nf_entrada) = public.numero_da_nota(v_numero)
+        AND (v_tenant IS NULL OR r.tenant_id = v_tenant)
+   ) n
+   WHERE n.qtd > 0 AND NOT EXISTS (
      SELECT 1 FROM public.lotes l
       WHERE l.produto_id = e.produto_id::uuid
         AND l.numero_lote = e.lote ->> 'numero'
@@ -578,3 +674,140 @@ BEGIN
   RETURN v_nfe_id;
 END;
 $fn$;
+
+-- 6. Falta que diminui: avisa de novo --------------------------------------------------------------
+-- "Nao vem mais" avisa a falta inteira. Se depois chega parte, ou se a recontagem muda o numero, o aviso
+-- novo leva a mesma ocorrencia com a falta certa; zero quer dizer que nao falta mais nada. Antes o segundo
+-- aviso tinha a mesma chave do primeiro e nao saia. Corpo da 20270105100000 com essa mudanca.
+CREATE OR REPLACE FUNCTION public.publicar_ocorrencia_aberta(p_lote_id uuid)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_lote    record;
+  v_motivo  text;
+  v_faltam  text[] := '{}';
+  v_pedido     numeric;
+  v_recebido   numeric;
+  v_divergente numeric;
+  v_ids     jsonb;
+  v_dados   jsonb;
+  v_chave   text := 'ocorrencia:lote:' || p_lote_id::text;
+  v_id      uuid;
+  v_avisos  integer;
+  v_ultima  numeric;
+begin
+  select l.supply_pedido_compra_id, l.champions_pedido_id, l.champions_item_id,
+         l.singu_fornecedor_id, l.numero_lote, l.fornecedor, l.quantidade_pedida,
+         l.quantidade_inicial, l.quantidade_atual, l.quantidade_conferida,
+         l.nf_entrada, l.tenant_id, l.created_at
+    into v_lote
+    from public.lotes l
+   where l.id = p_lote_id;
+
+  if not found then
+    return null;
+  end if;
+
+  if nullif(btrim(v_lote.supply_pedido_compra_id), '') is null then v_faltam := v_faltam || 'supply_pedido_compra_id'::text; end if;
+  if nullif(btrim(v_lote.champions_item_id), '') is null then v_faltam := v_faltam || 'champions_item_id'::text; end if;
+  if array_length(v_faltam, 1) is not null then
+    insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
+    values ('ocorrencia.aberta', v_chave, 'estoki', 'sem_ids:' || array_to_string(v_faltam, ','));
+    return null;
+  end if;
+
+  -- pedido = o que a OC pediu; recebido = o que o conferente contou. O saldo (quantidade_atual) so
+  -- entra depois, quando a contagem vai para a posicao: usa-lo aqui acusaria falta do lote inteiro.
+  v_pedido   := coalesce(v_lote.quantidade_pedida, v_lote.quantidade_inicial);
+  v_recebido := coalesce(v_lote.quantidade_conferida, v_lote.quantidade_atual, 0);
+  v_divergente := coalesce(v_pedido, 0) - v_recebido;
+
+  -- Ja avisada antes? A ocorrencia e a mesma (dados.ocorrencia_id); vale a ultima quantidade.
+  select count(*), (array_agg((o.dados ->> 'quantidade_divergente')::numeric
+                                order by o.ocorrido_em desc, length(o.chave_unica) desc, o.chave_unica desc))[1]
+    into v_avisos, v_ultima
+    from public.outbox o
+   where o.tipo = 'ocorrencia.aberta' and o.dados ->> 'estoki_lote_id' = p_lote_id::text;
+  if v_avisos > 0 then
+    v_divergente := greatest(v_divergente, 0);
+    if v_divergente = v_ultima then
+      return null;
+    end if;
+    v_chave := v_chave || ':v' || (v_avisos + 1)::text;
+  end if;
+
+  -- Divergencia para mais (recebeu o que pediu ou mais) nao retem dinheiro nenhum.
+  if v_divergente <= 0 and v_avisos = 0 then
+    insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
+    values ('ocorrencia.aberta', v_chave, 'estoki',
+            'sem_divergencia:' || coalesce(v_pedido, 0)::text || '/' || v_recebido::text);
+    return null;
+  end if;
+
+  v_motivo := 'Divergencia no recebimento do lote ' || coalesce(nullif(btrim(v_lote.numero_lote), ''), p_lote_id::text)
+    || coalesce(' (' || nullif(btrim(v_lote.fornecedor), '') || ')', '')
+    || ': pedido ' || coalesce(v_pedido, 0)::text
+    || ' un, recebido ' || v_recebido::text || ' un.'
+    || case when v_avisos > 0 then ' Corrige o aviso anterior, de ' || v_ultima::text || ' un.' else '' end;
+
+  begin
+    v_ids := jsonb_strip_nulls(jsonb_build_object(
+      'supply_pedido_compra_id', v_lote.supply_pedido_compra_id,
+      'champions_item_id', v_lote.champions_item_id,
+      'champions_pedido_id', nullif(btrim(v_lote.champions_pedido_id), ''),
+      'singu_fornecedor_id', nullif(btrim(v_lote.singu_fornecedor_id), '')
+    ));
+    -- ids internos do Estoki vao para `dados` (que aceita extra no contrato).
+    v_dados := jsonb_strip_nulls(jsonb_build_object(
+      'ocorrencia_id', p_lote_id,
+      'quantidade_divergente', v_divergente,
+      'motivo', left(v_motivo, 500),
+      'aberta_em', coalesce(v_lote.created_at, now()),
+      'estoki_lote_id', p_lote_id,
+      'estoki_tenant_id', v_lote.tenant_id,
+      'numero_lote', nullif(btrim(v_lote.numero_lote), ''),
+      'nf_entrada', nullif(btrim(v_lote.nf_entrada), '')
+    ));
+    v_id := public.estoki_evento_publicar('ocorrencia.aberta', 'estoki', v_dados, v_ids, v_chave, 1);
+  exception when others then
+    insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
+    values ('ocorrencia.aberta', v_chave, 'estoki', left('erro:' || sqlstate || ':' || sqlerrm, 500));
+    return null;
+  end;
+  return v_id;                                         -- null = sem destino ativo (o kit registra)
+end
+$function$;
+
+-- O gatilho so chamava na passagem para `divergencia`. Chama tambem quando a contagem muda e quando o lote
+-- fica certo depois de uma falta ja avisada.
+create or replace function public.a2_publica_ocorrencia_aberta()
+returns trigger
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+begin
+  -- O recebimento nao pode depender do barramento: sem este bloco, uma falha nos
+  -- registros de `evento_publicacao_falha` (ou em `eventos_publicar`) desfaz o
+  -- update do lote e ele nunca chega a `divergencia`.
+  begin
+    if new.status = 'divergencia'
+       and (old.status is distinct from new.status
+            or old.quantidade_conferida is distinct from new.quantidade_conferida) then
+      perform public.publicar_ocorrencia_aberta(new.id);
+    elsif new.status = 'conferido' and old.status is distinct from new.status
+       and exists (select 1 from public.outbox o
+                    where o.tipo = 'ocorrencia.aberta' and o.dados ->> 'estoki_lote_id' = new.id::text) then
+      perform public.publicar_ocorrencia_aberta(new.id);
+    end if;
+  exception when others then
+    raise warning 'RN-34: falha ao publicar ocorrencia.aberta do lote % (sqlstate %, %); recebimento preservado',
+      new.id, sqlstate, sqlerrm;
+  end;
+  return new;
+end;
+$function$;
+revoke all on function public.a2_publica_ocorrencia_aberta() from public, anon, authenticated;

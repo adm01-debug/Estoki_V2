@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import RecebimentoPage from "../pages/RecebimentoPage";
 import "@testing-library/jest-dom";
 
@@ -70,9 +71,11 @@ vi.mock("../components/ImportarNFDialog", () => ({
 
 const renderizar = () =>
   render(
-    <MemoryRouter>
-      <RecebimentoPage />
-    </MemoryRouter>
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <RecebimentoPage />
+      </MemoryRouter>
+    </QueryClientProvider>
   );
 
 describe("RecebimentoPage — acoes de escrita por papel", () => {
@@ -113,5 +116,32 @@ describe("RecebimentoPage — acoes de escrita por papel", () => {
     renderizar();
 
     expect(screen.getByRole("button", { name: /Continuar/i })).toBeInTheDocument();
+  });
+
+  it("operador registra a chegada do lote que ainda nao chegou", () => {
+    papel.atual = "operador";
+    lotes.atuais = [
+      { ...loteEmConferencia, status: "aguardando", quantidade_atual: 0, recebido_em: null },
+    ];
+    renderizar();
+
+    expect(screen.getByRole("button", { name: "chegada.registrar" })).toBeInTheDocument();
+  });
+
+  it("lote conferido e ja separado nao vira falta: compara a contagem, nao o saldo", () => {
+    papel.atual = "supervisor";
+    lotes.atuais = [
+      {
+        ...loteEmConferencia,
+        status: "conferido",
+        quantidade_atual: 1,
+        quantidade_conferida: 4,
+        quantidade_lancada: 4,
+      },
+    ];
+    renderizar();
+
+    expect(screen.getByText("4 / 4")).toBeInTheDocument();
+    expect(screen.queryByText(/-3 UN/)).toBeNull();
   });
 });

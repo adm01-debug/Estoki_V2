@@ -675,7 +675,18 @@
     "posicao": "Código de la posición",
     "posicaoInexistente": "Posición no encontrada",
     "lancado": "Conteo registrado en el stock",
-    "posicaoOutraFilial": "La posición {{codigo}} es de otra sucursal."
+    "posicaoOutraFilial": "La posición {{codigo}} es de otra sucursal.",
+    "notaRepetida": "La factura {{nota}} ya fue importada. Compare las dos:",
+    "colunaImportada": "Factura importada",
+    "colunaCompra": "Esta compra",
+    "colunaLote": "Lote",
+    "colunaFornecedor": "Proveedor",
+    "colunaNota": "Factura",
+    "colunaPecas": "Piezas",
+    "compareNotas": "Si es la misma mercancía, confirme: vale el lote de la compra, y estas piezas salen del importado. Si no lo es, verifique el número de la factura.",
+    "passaDaNota": "Informó más piezas de las que trae la factura. No es la misma mercancía, o la cantidad está mal.",
+    "chameSupervisor": "Llame a un supervisor para comparar y confirmar.",
+    "mesmaMercadoria": "Es la misma mercancía"
   },
   "putaway": {
     "daParaGuardar": "Se puede guardar",

@@ -11,6 +11,7 @@ export type LoteDeChegada = Pick<
   | "previsao_chegada"
   | "quantidade_pedida"
   | "quantidade_inicial"
+  | "fornecedor"
 > & {
   recebido_em?: string | null;
   quantidade_conferida?: number | null;
@@ -21,6 +22,14 @@ export type LoteDeChegada = Pick<
 /** Material que ainda não chegou: só estes pedem registro de chegada. */
 export const esperandoChegada = (lote: Pick<LoteDeChegada, "status">): boolean =>
   lote.status === "aguardando" || lote.status === "em_transito";
+
+/** Declarado "não vem mais": se chegar depois, a chegada ainda pode ser registrada. */
+export const dadoComoNaoEntregue = (lote: LoteDeChegada): boolean =>
+  lote.status === "divergencia" && lote.quantidade_conferida === 0 && lote.recebido_em === null;
+
+/** `recebido_em` só existe no banco que já tem a função da chegada: sem ela o botão daria erro. */
+export const podeRegistrarChegada = (lote: LoteDeChegada): boolean =>
+  lote.recebido_em !== undefined && (esperandoChegada(lote) || dadoComoNaoEntregue(lote));
 
 export const quantidadeEsperada = (lote: LoteDeChegada): number =>
   lote.quantidade_pedida || lote.quantidade_inicial || 0;

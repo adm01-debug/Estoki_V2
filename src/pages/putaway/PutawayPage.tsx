@@ -52,7 +52,9 @@ export default function PutawayPage() {
   );
 
   // Sem o numero do banco a tarefa segue como executavel: quem decide e a conclusao.
-  const semMaterial = (task: PutawayTask) =>
+  // Com parte das pecas na origem da para guardar essa parte.
+  const semMaterial = (task: PutawayTask) => task.disponivel === 0;
+  const incompleta = (task: PutawayTask) =>
     task.disponivel !== undefined && task.disponivel < task.quantidade;
   const grupos = [
     { chave: "daParaGuardar", tarefas: filteredTasks.filter((task) => !semMaterial(task)) },
@@ -288,7 +290,7 @@ export default function PutawayPage() {
                         <div className="flex items-center justify-between border-t border-dashed pt-2">
                           <div className="flex items-center gap-2 text-xs text-muted-foreground">
                             <MapPin className="h-3 w-3" />
-                            {semMaterial(task)
+                            {incompleta(task)
                               ? t("putaway.naOrigem", {
                                   origem: task.posicao_origem_codigo ?? "—",
                                   disponivel: task.disponivel,

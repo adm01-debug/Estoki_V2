@@ -15,6 +15,25 @@ export interface ChegadaInput {
   restoVem: boolean | null;
   observacao: string;
   avaria: boolean;
+  /** O supervisor confirmou que a nota já importada é esta mesma mercadoria. */
+  mesmaMercadoria?: boolean;
+}
+
+export interface NotaImportada {
+  lote: string;
+  fornecedor: string | null;
+  nota: string;
+  quantidade: number;
+}
+
+/** A nota já foi importada e criou outro lote: a janela mostra as duas em vez de só avisar. */
+export class NotaJaImportada extends Error {
+  readonly importada: NotaImportada;
+
+  constructor(mensagem: string, detalhe: string) {
+    super(mensagem);
+    this.importada = JSON.parse(detalhe) as NotaImportada;
+  }
 }
 
 interface ChegadaResposta {
@@ -47,8 +66,12 @@ export function useRegistrarChegada() {
           p_resto_vem: dados.restoVem,
           p_observacao: dados.observacao.trim() || null,
           p_avaria: dados.avaria,
+          ...(dados.mesmaMercadoria ? { p_mesma_mercadoria: true } : {}),
         } as never
       );
+      if (error?.code === "23505" && error.details?.startsWith("{")) {
+        throw new NotaJaImportada(error.message, error.details);
+      }
       if (error) throw new Error(error.message);
       return data as unknown as ChegadaResposta;
     },
@@ -64,7 +87,9 @@ export function useRegistrarChegada() {
         description: avisos.join(" ") || undefined,
       });
     },
-    onError: avisarErro,
+    onError: (erro) => {
+      if (!(erro instanceof NotaJaImportada)) avisarErro(erro);
+    },
   });
 
   const informarNota = useMutation({

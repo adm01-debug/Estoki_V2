@@ -675,7 +675,18 @@
     "posicao": "Position code",
     "posicaoInexistente": "Position not found",
     "lancado": "Count posted to stock",
-    "posicaoOutraFilial": "Position {{codigo}} belongs to another branch."
+    "posicaoOutraFilial": "Position {{codigo}} belongs to another branch.",
+    "notaRepetida": "Invoice {{nota}} was already imported. Compare both:",
+    "colunaImportada": "Imported invoice",
+    "colunaCompra": "This purchase",
+    "colunaLote": "Lot",
+    "colunaFornecedor": "Supplier",
+    "colunaNota": "Invoice",
+    "colunaPecas": "Pieces",
+    "compareNotas": "If it is the same goods, confirm: the purchase lot is kept, and these pieces leave the imported one. If not, check the invoice number.",
+    "passaDaNota": "You entered more pieces than the invoice has. It is not the same goods, or the quantity is wrong.",
+    "chameSupervisor": "Ask a supervisor to compare and confirm.",
+    "mesmaMercadoria": "It is the same goods"
   },
   "putaway": {
     "daParaGuardar": "Ready to store",

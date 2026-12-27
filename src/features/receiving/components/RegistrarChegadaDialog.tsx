@@ -13,8 +13,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useRegistrarChegada } from "../hooks/useRegistrarChegada";
-import { quantidadeEsperada, type LoteDeChegada } from "../utils/chegada";
+import { NotaJaImportada, useRegistrarChegada } from "../hooks/useRegistrarChegada";
+import { dadoComoNaoEntregue, quantidadeEsperada, type LoteDeChegada } from "../utils/chegada";
+import { CompararNotas } from "./CompararNotas";
 
 interface Props {
   lote: LoteDeChegada;
@@ -30,6 +31,9 @@ export function RegistrarChegadaDialog({ lote, podeDecidir, onFechar }: Props) {
   const { t } = useTranslation();
   const { registrar } = useRegistrarChegada();
   const pedida = quantidadeEsperada(lote);
+  // Quem ja foi dado como nao entregue so volta aqui porque chegou.
+  const podeDesistir = podeDecidir && !dadoComoNaoEntregue(lote);
+  const importada = registrar.error instanceof NotaJaImportada ? registrar.error.importada : null;
 
   const [naoVem, setNaoVem] = useState(false);
   const [quantidade, setQuantidade] = useState(pedida ? String(pedida) : "");
@@ -52,7 +56,7 @@ export function RegistrarChegadaDialog({ lote, podeDecidir, onFechar }: Props) {
       (falta === 0 || restoVem !== null) &&
       (!pedeMotivo || !!observacao.trim());
 
-  const enviar = () =>
+  const enviar = (mesmaMercadoria = false) =>
     registrar.mutate(
       {
         loteId: lote.id,
@@ -62,6 +66,7 @@ export function RegistrarChegadaDialog({ lote, podeDecidir, onFechar }: Props) {
         restoVem: naoVem ? false : falta > 0 ? restoVem : null,
         observacao,
         avaria: !naoVem && avaria,
+        mesmaMercadoria,
       },
       { onSuccess: onFechar }
     );
@@ -180,8 +185,18 @@ export function RegistrarChegadaDialog({ lote, podeDecidir, onFechar }: Props) {
           </div>
         </form>
 
+        {importada && !naoVem && (
+          <CompararNotas
+            importada={importada}
+            compra={{ lote: lote.numero_lote, fornecedor: lote.fornecedor, nota, quantidade: qtd }}
+            podeConfirmar={podeDecidir && completo}
+            enviando={registrar.isPending}
+            onConfirmar={() => enviar(true)}
+          />
+        )}
+
         <DialogFooter className="gap-2 sm:justify-between">
-          {podeDecidir ? (
+          {podeDesistir ? (
             <Button
               type="button"
               variant="ghost"

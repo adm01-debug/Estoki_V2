@@ -675,7 +675,18 @@
     "posicao": "Código da posição",
     "posicaoInexistente": "Posição não encontrada",
     "lancado": "Contagem lançada no estoque",
-    "posicaoOutraFilial": "A posição {{codigo}} é de outra filial."
+    "posicaoOutraFilial": "A posição {{codigo}} é de outra filial.",
+    "notaRepetida": "A nota {{nota}} já foi importada. Compare as duas:",
+    "colunaImportada": "Nota importada",
+    "colunaCompra": "Esta compra",
+    "colunaLote": "Lote",
+    "colunaFornecedor": "Fornecedor",
+    "colunaNota": "Nota",
+    "colunaPecas": "Peças",
+    "compareNotas": "Se é a mesma mercadoria, confirme: vale o lote da compra, e estas peças saem do importado. Se não é, confira o número da nota.",
+    "passaDaNota": "Você informou mais peças do que a nota traz. Não é a mesma mercadoria, ou a quantidade está errada.",
+    "chameSupervisor": "Chame um supervisor para comparar e confirmar.",
+    "mesmaMercadoria": "É a mesma mercadoria"
   },
   "putaway": {
     "daParaGuardar": "Dá para guardar",
