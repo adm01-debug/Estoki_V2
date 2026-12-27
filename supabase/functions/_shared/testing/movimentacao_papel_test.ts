@@ -56,6 +56,13 @@ const CASOS = [
       items: [{ pick_item_id: UUID, picked_quantity: 1 }],
     },
   },
+  {
+    modulo: "../../receiving-putaway/index.ts",
+    corpo: {
+      receiving_id: UUID,
+      items: [{ receiving_item_id: UUID, location_id: UUID, quantity: 1 }],
+    },
+  },
 ];
 
 for (const { modulo, corpo } of CASOS) {

@@ -198,7 +198,8 @@ security definer
 set search_path = ''
 as $$
 begin
-  delete from public.integration_credenciais where configuracao_id = new.id;
+  -- old e new: trocar o numero entre duas linhas levaria a credencial para o endereco da outra.
+  delete from public.integration_credenciais where configuracao_id in (old.id, new.id);
   return null;
 end $$;
 
@@ -208,7 +209,8 @@ create trigger trg_integration_configuracao_trocou_destino
   for each row
   when (old.base_url is distinct from new.base_url
         or old.provedor is distinct from new.provedor
-        or old.tenant_id is distinct from new.tenant_id)
+        or old.tenant_id is distinct from new.tenant_id
+        or old.id is distinct from new.id)
   execute function public.integration_configuracao_trocou_destino();
 
 revoke all on function public.integration_configuracao_trocou_destino() from public, anon, authenticated, service_role;
