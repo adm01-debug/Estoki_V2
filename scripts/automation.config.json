@@ -15,7 +15,8 @@
     "scripts/ci/f068-queries-sem-limite.test.mjs",
     "scripts/ci/f153-controles-sem-nome.test.mjs",
     "scripts/ci/f415-arquivos-grandes.test.mjs",
-    "scripts/ci/f697-select-estreito.test.mjs"
+    "scripts/ci/f697-select-estreito.test.mjs",
+    "scripts/ci/migrations-preservadas.test.mjs"
   ],
   "motor": ["sh", "scripts/maintenance/run.sh"],
   "motorConfig": "scripts/maintenance/config.json",
@@ -119,6 +120,16 @@
       "kind": "test",
       "files": ["scripts/ci/f697-select-estreito.mjs", "scripts/ci/f697-select-estreito.test.mjs"],
       "manual": ["node", "scripts/ci/f697-select-estreito.mjs"],
+      "triggers": ["manual", "PR"]
+    },
+    {
+      "id": "migrations-preservadas",
+      "kind": "test",
+      "files": [
+        "scripts/ci/migrations-preservadas.mjs",
+        "scripts/ci/migrations-preservadas.test.mjs"
+      ],
+      "manual": ["node", "scripts/ci/migrations-preservadas.mjs"],
       "triggers": ["manual", "PR"]
     },
     {
