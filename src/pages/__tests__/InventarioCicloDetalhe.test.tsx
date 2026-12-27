@@ -6,6 +6,7 @@ const hook = vi.hoisted(() => ({
   ciclos: [] as { id: string; status: string }[],
   iniciarCiclo: vi.fn(),
   getContagensCiclo: vi.fn(),
+  registrarContagem: vi.fn(),
   refetch: vi.fn(),
 }));
 
@@ -79,6 +80,38 @@ describe("InventarioCicloDetalhe", () => {
     await waitFor(() => expect(botao).toBeDisabled());
     fireEvent.click(botao);
     expect(hook.iniciarCiclo).toHaveBeenCalledTimes(1);
+  });
+
+  it("divergencia pode ser contada de novo, e so grava ao salvar", async () => {
+    const divergente = {
+      id: "k1",
+      ciclo_id: "c1",
+      posicao_id: "p1",
+      posicao_codigo: "A-01-02",
+      produto_id: "x",
+      produto_nome: "Caneca",
+      lote_id: "l9",
+      quantidade_sistema: 100,
+      quantidade_contada: 94,
+      status: "divergencia",
+    };
+    hook.getContagensCiclo.mockResolvedValue([divergente]);
+    hook.registrarContagem.mockResolvedValue(true);
+    abrir("em_andamento");
+    fireEvent.click(await screen.findByRole("button", { name: "inventarioCiclico.contarDeNovo" }));
+    expect(hook.registrarContagem).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Contado"), { target: { value: "100" } });
+    hook.getContagensCiclo.mockResolvedValue([
+      { ...divergente, quantidade_contada: 100, status: "concluido" },
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() =>
+      expect(hook.registrarContagem).toHaveBeenCalledWith("c1", "p1", 100, undefined, {
+        produtoId: "x",
+        loteId: "l9",
+      })
+    );
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Salvar" })).toBeNull());
   });
 
   it("ciclo encerrado nao gera", async () => {

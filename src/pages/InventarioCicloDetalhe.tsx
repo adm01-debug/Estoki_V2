@@ -93,6 +93,8 @@ export default function InventarioCicloDetalhe() {
   const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
   const [quantidades, setQuantidades] = useState<Record<string, string>>({});
   const [salvando, setSalvando] = useState<Record<string, boolean>>({});
+  /** Divergências que voltaram para a lista de contar. Nada é gravado até salvar a contagem nova. */
+  const [recontando, setRecontando] = useState<string[]>([]);
 
   const ciclo: Ciclo | undefined = ciclos.find((c) => c.id === id);
 
@@ -151,6 +153,7 @@ export default function InventarioCicloDetalhe() {
       if (!registrou) return;
       toast({ title: "Contagem registrada", description: `${qty} un. salvo.` });
       await fetchContagens();
+      setRecontando((prev) => prev.filter((idContagem) => idContagem !== contagem.id));
       setQuantidades((prev) => {
         const next = { ...prev };
         delete next[contagem.id];
@@ -216,9 +219,13 @@ export default function InventarioCicloDetalhe() {
     }
   };
 
-  const pendentes = contagens.filter((c) => c.status === "pendente" || c.status === "em_andamento");
+  const contaDeNovo = (c: Contagem) =>
+    c.status === "divergencia" && !c.ajuste_realizado && recontando.includes(c.id);
+  const pendentes = contagens.filter(
+    (c) => c.status === "pendente" || c.status === "em_andamento" || contaDeNovo(c)
+  );
   const concluidas = contagens.filter(
-    (c) => c.status === "concluido" || c.status === "divergencia"
+    (c) => c.status === "concluido" || (c.status === "divergencia" && !contaDeNovo(c))
   );
 
   // V37: deleteCiclo existia no hook e nenhuma tela chamava. Só admin, e só ciclo sem
@@ -385,6 +392,15 @@ export default function InventarioCicloDetalhe() {
                           ) : (
                             <>
                               <AlertTriangle className="h-4 w-4 text-destructive" />
+                              {ciclo?.status === "em_andamento" && (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => setRecontando((prev) => [...prev, cont.id])}
+                                >
+                                  {t("inventarioCiclico.contarDeNovo")}
+                                </Button>
+                              )}
                               {podeAjustar && (
                                 <Button
                                   size="sm"

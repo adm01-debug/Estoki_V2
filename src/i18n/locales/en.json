@@ -86,7 +86,7 @@
   "inventarioCiclico": {
     "aceitar": {
       "titulo": "Accept count",
-      "descricao": "System: {{sistema}} · Counted: {{contado}}. The position balance becomes {{contado}} ({{produto}}). The correction is recorded in Stock Adjustments and in the audit trail.",
+      "descricao": "System: {{sistema}} · Counted: {{contado}}. The position balance changes by the difference between the two ({{produto}}). The correction is recorded in Stock Adjustments and in the audit trail.",
       "justificativa": "Justification *",
       "placeholder": "E.g.: physically verified with the supervisor",
       "aviso": "Minimum {{minimo}} characters. This changes stock and cannot be repeated.",
@@ -94,7 +94,7 @@
       "botao": "Accept count",
       "ajustado": "Adjusted",
       "sucesso": "Stock adjusted",
-      "sucessoDesc": "The balance was corrected to the counted quantity."
+      "sucessoDesc": "The balance was corrected by the count difference."
     },
     "excluir": {
       "botao": "Delete cycle",
@@ -109,6 +109,7 @@
       "sucesso": "Cycle in progress",
       "sucessoDesc": "{{total}} counts ready to do"
     },
+    "contarDeNovo": "Count again",
     "enderecoVazio": "Empty address in the system",
     "lote": "lot {{numero}}",
     "novo": {
