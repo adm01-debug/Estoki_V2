@@ -29,7 +29,7 @@ export function OQueVaiChegar({ lotes, papel }: Props) {
               lote.produto?.sku,
               lote.fornecedor,
               lote.pedido_compra && t("vaiChegar.compra", { numero: lote.pedido_compra }),
-              lote.numero_lote,
+              lote.produto && lote.numero_lote,
             ]
               .filter(Boolean)
               .join(" · ")}
