@@ -207,7 +207,7 @@ describe("AjustesEstoque — aprovacao confirmada", () => {
       { ...base, id: "sem-alvo", lote_id: null, lote: null },
     ];
     renderPagina();
-    expect(await screen.findAllByText("Saldo não alterado: sem lote nem endereço")).toHaveLength(1);
+    expect(await screen.findAllByText("stock.saldoNaoAlterado")).toHaveLength(1);
   });
 
   it("cancelar fecha a confirmacao sem mexer no ajuste", async () => {
