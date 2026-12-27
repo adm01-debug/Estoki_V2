@@ -638,6 +638,37 @@
       "muitoGrande": "Extra large"
     }
   },
+  "chegada": {
+    "registrar": "Register arrival",
+    "titulo": "Register arrival",
+    "descricao": "Lot {{lote}}, {{pedida}} units expected. Enter what the invoice says without opening the boxes: counting happens at the check.",
+    "quantidade": "Units on the invoice",
+    "volumes": "Packages that arrived",
+    "nota": "Invoice number",
+    "semNota": "Arrived without invoice",
+    "avaria": "There is a damaged package",
+    "restoVem": "{{falta}} units are missing. Is the rest still coming?",
+    "sim": "Yes, later",
+    "nao": "It is not coming",
+    "observacao": "Note",
+    "observacaoMotivo": "Reason",
+    "naoVem": "The goods are not coming",
+    "naoVemDescricao": "Lot {{lote}} becomes a discrepancy with a zero count and Purchasing is told about the shortage. If it arrives later, register the arrival.",
+    "voltar": "Back",
+    "cancelar": "Cancel",
+    "confirmar": "Confirm arrival",
+    "confirmarNaoVem": "Confirm it is not coming",
+    "sucesso": "Arrival registered",
+    "sucessoNaoVem": "Goods marked as not delivered",
+    "restoAguardando": "The rest is waiting in lot {{lote}}.",
+    "notaPendente": "The invoice is still missing.",
+    "badgeSemNota": "No invoice",
+    "badgeAtrasado": "Late",
+    "informarNota": "Enter invoice",
+    "informarNotaDescricao": "Lot {{lote}} was received without an invoice.",
+    "salvarNota": "Save invoice",
+    "notaSalva": "Invoice saved"
+  },
   "fluxo": {
     "fila": {
       "proximo": "Next item: {{item}}",
