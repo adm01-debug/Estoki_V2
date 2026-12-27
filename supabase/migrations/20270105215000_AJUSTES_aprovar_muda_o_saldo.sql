@@ -10,6 +10,7 @@
 --   * saldo que ficaria negativo e pedido sem lote nem endereco sao recusados, e o pedido continua pendente.
 -- Uma vez so: aplica na passagem de pendente para aprovado. Recusar nao muda nada. Fica em
 -- `rastreamento_historico` e em `audit_log`. Pedido novo so nasce pendente: aprovado de nascenca nao aplicava nada.
+-- Decidido, o pedido nao muda de quantidade: o estorno devolveria outro numero.
 --
 -- Nenhum ajuste antigo e aplicado. Os 2 aprovados em 12/08/2026 nao apontam lote nem endereco e ficam como estao.
 -- Idempotente. Volta: estado-anterior-estoki/volta-ajustes.sql (coordenacao).
@@ -30,6 +31,13 @@ declare
   v_total  integer;
   v_nome   text;
 begin
+  -- Decidido, o pedido nao muda: o estorno devolveria outra quantidade.
+  if (old.status <> 'pendente' or new.status <> 'pendente')
+     and (new.produto_id, new.lote_id, new.posicao_id, new.quantidade_anterior, new.quantidade_nova)
+         is distinct from (old.produto_id, old.lote_id, old.posicao_id, old.quantidade_anterior, old.quantidade_nova) then
+    raise exception 'O pedido de ajuste não muda depois de decidido, nem na aprovação. Recuse e peça outro'
+      using errcode = '22023';
+  end if;
   if old.status = 'pendente' and new.status = 'aprovado' then
     v_dif := new.diferenca;
   elsif old.status = 'aprovado' and new.status in ('pendente', 'rejeitado') then
@@ -38,10 +46,6 @@ begin
     return new;
   end if;
 
-  if (new.produto_id, new.lote_id, new.posicao_id, new.quantidade_anterior, new.quantidade_nova)
-     is distinct from (old.produto_id, old.lote_id, old.posicao_id, old.quantidade_anterior, old.quantidade_nova) then
-    raise exception 'O pedido de ajuste não muda na aprovação. Recuse e peça outro' using errcode = '22023';
-  end if;
   if new.lote_id is null and new.posicao_id is null then
     -- Aprovado antigo sem lote nem endereco nunca mudou saldo: nao ha o que estornar.
     if old.status = 'aprovado' then
@@ -124,6 +128,12 @@ $fn$;
 comment on function public.aplicar_ajuste_estoque() is
   'Ao aprovar um ajuste, aplica a diferenca no endereco e no lote, uma vez so. Recusar nao muda nada.';
 revoke all on function public.aplicar_ajuste_estoque() from public, anon, authenticated;
+
+-- Disparava so quando a situacao mudava, e a quantidade de um ajuste aprovado podia ser trocada antes do estorno.
+drop trigger if exists trigger_aplicar_ajuste_estoque on public.ajustes_estoque;
+create trigger trigger_aplicar_ajuste_estoque
+  after update on public.ajustes_estoque
+  for each row execute function public.aplicar_ajuste_estoque();
 
 drop policy if exists "Qualquer operador autenticado pode criar pedido de ajuste" on public.ajustes_estoque;
 create policy "Qualquer operador autenticado pode criar pedido de ajuste" on public.ajustes_estoque
