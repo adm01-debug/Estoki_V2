@@ -667,7 +667,28 @@
     "informarNota": "Informar nota",
     "informarNotaDescricao": "O lote {{lote}} foi recebido sem nota.",
     "salvarNota": "Salvar nota",
-    "notaSalva": "Nota informada"
+    "notaSalva": "Nota informada",
+    "semNotaSupervisor": "Sem o número da nota, chame um supervisor para receber.",
+    "badgeNaoLancado": "Fora do estoque",
+    "lancar": "Lançar no estoque",
+    "lancarDescricao": "O lote {{lote}} foi contado ({{quantidade}} un), mas a contagem não entrou no estoque. Confirme a posição onde o material está.",
+    "posicao": "Código da posição",
+    "posicaoInexistente": "Posição não encontrada",
+    "lancado": "Contagem lançada no estoque",
+    "posicaoOutraFilial": "A posição {{codigo}} é de outra filial."
+  },
+  "putaway": {
+    "daParaGuardar": "Dá para guardar",
+    "semMaterial": "Sem material na origem",
+    "semMaterialAjuda": "Estas tarefas não podem ser concluídas: a posição de origem não tem as peças. Se o material acabou de chegar, confira o recebimento lendo essa posição. Se não existe mais, um supervisor cancela a tarefa.",
+    "naOrigem": "Na origem {{origem}}: {{disponivel}} de {{quantidade}} un",
+    "cancelar": "Cancelar tarefa",
+    "cancelarDescricao": "{{produto}}, {{quantidade}} un. A tarefa sai da lista e fica guardada com o seu nome e o motivo. O estoque não muda.",
+    "motivo": "Motivo",
+    "voltar": "Voltar",
+    "confirmar": "Cancelar a tarefa",
+    "cancelada": "Tarefa cancelada",
+    "criada": "Criada {{data}}"
   },
   "fluxo": {
     "fila": {

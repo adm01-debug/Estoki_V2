@@ -35,6 +35,8 @@ import { Badge } from "@/components/ui/badge";
 import { useRecebimentos } from "../hooks/useRecebimentos";
 import { NovoRecebimentoDialog } from "../components/NovoRecebimentoDialog";
 import { ImportarNFDialog } from "../components/ImportarNFDialog";
+import { AcoesDaChegada } from "../components/AcoesDaChegada";
+import { contagemDoLote } from "@/lib/contagemDoLote";
 import { Progress } from "@/components/ui/progress";
 
 type StatusRecebimento =
@@ -410,11 +412,13 @@ export default function RecebimentoPage() {
                   icon: null,
                 };
                 const qtdPedida = item.quantidade_pedida || item.quantidade_inicial;
-                const progresso =
-                  qtdPedida > 0 ? Math.min(100, (item.quantidade_atual / qtdPedida) * 100) : 0;
+                // Contagem, não saldo: o saldo do lote cai com a separação e acusaria falta.
+                const contagem = contagemDoLote(item);
+                const contado = contagem ?? 0;
+                const progresso = qtdPedida > 0 ? Math.min(100, (contado / qtdPedida) * 100) : 0;
                 const temDivergencia =
                   item.status === "divergencia" ||
-                  (item.status === "conferido" && item.quantidade_atual !== qtdPedida);
+                  (item.status === "conferido" && contado !== qtdPedida);
 
                 return (
                   <motion.div
@@ -494,10 +498,19 @@ export default function RecebimentoPage() {
                             <Clock className="h-3 w-3" />
                             <span>
                               Previsão:{" "}
-                              {new Date(item.previsao_chegada).toLocaleDateString("pt-BR")}
+                              {/* Data pura: sem a hora, o fuso mostraria o dia anterior. */}
+                              {new Date(`${item.previsao_chegada}T00:00`).toLocaleDateString(
+                                "pt-BR"
+                              )}
                             </span>
                           </div>
                         )}
+
+                        <AcoesDaChegada
+                          lote={item}
+                          podeReceber={!!role}
+                          podeDecidir={podeRegistrar}
+                        />
 
                         {(item.status === "em_conferencia" ||
                           item.status === "recebido" ||
@@ -524,7 +537,7 @@ export default function RecebimentoPage() {
                                   title="Volumes Conferidos"
                                   className={cn(
                                     "flex h-6 w-6 items-center justify-center rounded-lg border transition-all",
-                                    item.quantidade_atual > 0
+                                    contado > 0
                                       ? "border-success/30 bg-success/10 text-success"
                                       : "border-border/20 bg-muted text-muted-foreground"
                                   )}
@@ -583,7 +596,7 @@ export default function RecebimentoPage() {
                               temDivergencia ? "text-destructive" : "text-foreground"
                             )}
                           >
-                            {item.quantidade_atual} / {qtdPedida}
+                            {contado} / {qtdPedida}
                           </p>
                           <p className="text-[10px] font-bold text-muted-foreground uppercase">
                             Unidades
@@ -593,8 +606,8 @@ export default function RecebimentoPage() {
                         {temDivergencia && (
                           <div className="flex items-center gap-1 rounded-full border border-destructive/20 bg-destructive/10 px-2 py-0.5 text-[10px] font-black text-destructive">
                             <AlertTriangle className="h-2.5 w-2.5" />
-                            {item.quantidade_atual - qtdPedida > 0 ? "+" : ""}
-                            {item.quantidade_atual - qtdPedida} UN
+                            {contado - qtdPedida > 0 ? "+" : ""}
+                            {contado - qtdPedida} UN
                           </div>
                         )}
 

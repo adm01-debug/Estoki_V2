@@ -4,6 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { mensagemDeErro } from "@/lib/erroPermissao";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import type { LoteDeChegada } from "../utils/chegada";
 
 export interface ChegadaInput {
   loteId: string;
@@ -83,5 +84,29 @@ export function useRegistrarChegada() {
     onError: avisarErro,
   });
 
-  return { registrar, informarNota };
+  /** Completa a conferência cuja contagem foi salva e não chegou ao estoque. */
+  const lancarNoEstoque = useMutation({
+    mutationFn: async ({ lote, codigo }: { lote: LoteDeChegada; codigo: string }) => {
+      const { data: posicao, error: erroPosicao } = await supabase
+        .from("posicoes_estoque")
+        .select("id")
+        .eq("codigo", codigo)
+        .maybeSingle();
+      if (erroPosicao) throw new Error(erroPosicao.message);
+      if (!posicao) throw new Error(t("chegada.posicaoInexistente"));
+      const { error } = await supabase.rpc("concluir_conferencia_lote", {
+        p_lote_id: lote.id,
+        p_quantidade: lote.quantidade_conferida ?? 0,
+        p_posicao_id: posicao.id,
+      });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => {
+      atualizarListas();
+      toast({ title: t("chegada.lancado") });
+    },
+    onError: avisarErro,
+  });
+
+  return { registrar, informarNota, lancarNoEstoque };
 }

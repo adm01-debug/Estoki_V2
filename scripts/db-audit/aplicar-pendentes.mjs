@@ -3138,6 +3138,37 @@ const PENDENCIAS = [
       ["public.has_role", EXISTE_HAS_ROLE],
     ],
   },
+  {
+    // Traz tambem a conferencia e a importacao de nota do lote 1 com tres recusas: por isso vem depois.
+    arquivo: "20270105200000_E356_chegada_do_material.sql",
+    nome: "e356_chegada_do_material",
+    aplicado:
+      "to_regprocedure('public.registrar_chegada_lote(uuid,integer,integer,text,boolean,text,boolean)') is not null and " +
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'lotes' and column_name = 'lote_origem_id') and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'concluir_conferencia_lote' and p.prosrc like '%Registre a chegada%') and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'import_nfe' and p.prosrc like '%jsonb_each(v_lotes)%')",
+    dependencias: [
+      [
+        "conferencia do lote 1 (20270105100000)",
+        "to_regprocedure('public.concluir_conferencia_lote(uuid,integer,uuid)') is not null",
+      ],
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
+    arquivo: "20270105210000_ARMAZENAGEM_cancelar_com_motivo.sql",
+    nome: "armazenagem_cancelar_com_motivo",
+    aplicado:
+      "to_regprocedure('public.cancelar_tarefa_armazenagem(uuid,text)') is not null and " +
+      "to_regprocedure('public.armazenagem_saldo_na_origem()') is not null",
+    dependencias: [
+      ["public.tarefas", "to_regclass('public.tarefas') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
 ];
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias

@@ -667,7 +667,28 @@
     "informarNota": "Informar factura",
     "informarNotaDescricao": "El lote {{lote}} se recibió sin factura.",
     "salvarNota": "Guardar factura",
-    "notaSalva": "Factura informada"
+    "notaSalva": "Factura informada",
+    "semNotaSupervisor": "Sin el número de la factura, llame a un supervisor para recibirlo.",
+    "badgeNaoLancado": "Fuera del stock",
+    "lancar": "Registrar en el stock",
+    "lancarDescricao": "El lote {{lote}} fue contado ({{quantidade}} un), pero el conteo no entró al stock. Confirme la posición donde está el material.",
+    "posicao": "Código de la posición",
+    "posicaoInexistente": "Posición no encontrada",
+    "lancado": "Conteo registrado en el stock",
+    "posicaoOutraFilial": "La posición {{codigo}} es de otra sucursal."
+  },
+  "putaway": {
+    "daParaGuardar": "Se puede guardar",
+    "semMaterial": "Sin material en el origen",
+    "semMaterialAjuda": "Estas tareas no se pueden concluir: la posición de origen no tiene las piezas. Si el material acaba de llegar, verifique la recepción leyendo esa posición. Si ya no existe, un supervisor cancela la tarea.",
+    "naOrigem": "En el origen {{origem}}: {{disponivel}} de {{quantidade}} un",
+    "cancelar": "Cancelar tarea",
+    "cancelarDescricao": "{{produto}}, {{quantidade}} un. La tarea sale de la lista y queda guardada con su nombre y el motivo. El stock no cambia.",
+    "motivo": "Motivo",
+    "voltar": "Volver",
+    "confirmar": "Cancelar la tarea",
+    "cancelada": "Tarea cancelada",
+    "criada": "Creada {{data}}"
   },
   "fluxo": {
     "fila": {
