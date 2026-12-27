@@ -42,7 +42,8 @@
     "rejectWarning": "A recusa é definitiva para o cliente. O motivo fica registrado no histórico.",
     "justification": "Justificativa",
     "justificationPlaceholder": "Descreva o motivo da recusa",
-    "reject": "Recusar"
+    "reject": "Recusar",
+    "selected": "selecionado"
   },
   "ondas": {
     "planejar": {
@@ -1573,6 +1574,31 @@
       "feito": "Check-in feito: {{dias}} dias seguidos",
       "feitoTexto": "Check-in de hoje já registrado."
     }
+  },
+  "wms": {
+    "location": {
+      "placeholder": "Selecionar localização...",
+      "search": "Buscar localização...",
+      "empty": "Nenhuma localização encontrada",
+      "zone": "Zona {{zone}}",
+      "status": {
+        "available": "Livre",
+        "occupied": "Ocupada",
+        "reserved": "Reservada",
+        "blocked": "Bloqueada"
+      }
+    }
+  },
+  "editor": {
+    "modes": "Modos do editor",
+    "edit": "Editar",
+    "preview": "Pré-visualização",
+    "bold": "Negrito",
+    "italic": "Itálico",
+    "bulletList": "Lista com marcadores",
+    "orderedList": "Lista numerada",
+    "blockquote": "Citação",
+    "formatting": "Formatação"
   },
   "saudeBackend": {
     "semColeta": "Sem coleta",
