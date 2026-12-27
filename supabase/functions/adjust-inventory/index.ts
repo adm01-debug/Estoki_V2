@@ -32,13 +32,11 @@ async function saldoDoSistema(
   loteId: string | null,
 ): Promise<number> {
   // O pedido e por endereco: comparar com o total do lote daria a diferenca errada quando ele esta em dois.
-  let consulta = supabase
+  const { data, error } = await supabase
     .from("estoque_posicao")
     .select("quantidade")
-    .eq("produto_id", produtoId)
-    .eq("posicao_id", posicaoId);
-  if (loteId) consulta = consulta.eq("lote_id", loteId);
-  const { data, error } = await consulta.maybeSingle();
+    .match({ produto_id: produtoId, posicao_id: posicaoId, ...(loteId ? { lote_id: loteId } : {}) })
+    .maybeSingle();
   if (error) throw error;
   return (data?.quantidade as number | null) ?? 0;
 }
