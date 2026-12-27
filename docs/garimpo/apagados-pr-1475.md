@@ -281,10 +281,10 @@ Da maior para a menor falta no dia a dia. A coluna do meio diz o que ainda falta
 | `src/components/feedback/LoadingOverlay.tsx` | C | — | Camada de carregamento sobre a area. O vivo `src/components/common/LoadingSpinner.tsx` e spinner centralizado, sem camada. |
 | `src/components/feedback/Message.tsx` | C | — | Mensagem inline de erro/sucesso com icone e acao. O vivo `src/components/ui/alert.tsx` e estatico. |
 | `src/components/feedback/index.ts` | B | Barrel de uma linha que reexporta `Toast`; `src/components/ui/sonner.tsx` cobre o mesmo papel e e o que as telas usam. | Sem logica propria: nada a recuperar. |
-| `src/components/forms/MarkdownEditor.tsx` | A | src/components/forms/MarkdownEditor.tsx:1 | O proprio arquivo, restaurado e corrigido (rotulo acessivel, i18n, sanitizacao). |
-| `src/components/forms/RichTextEditor.tsx` | A | src/components/forms/RichTextEditor.tsx:1 | O proprio arquivo, restaurado com nome acessivel e botoes com `aria-pressed`. |
-| `src/components/forms/__tests__/MarkdownEditor.test.tsx` | A | src/components/forms/__tests__/MarkdownEditor.test.tsx:1 | Teste do editor, restaurado e ampliado (link `javascript:` bloqueado). |
-| `src/components/forms/__tests__/RichTextEditor.test.tsx` | A | src/components/forms/__tests__/RichTextEditor.test.tsx:1 | Teste do editor, restaurado com as props novas. |
+| `src/components/forms/MarkdownEditor.tsx` | C | — | Editor markdown com pre-visualizacao. Nao existe componente vivo equivalente; foi devolvido ao caminho original. Tela: /tarefas (descricao longa). |
+| `src/components/forms/RichTextEditor.tsx` | C | — | Editor de texto rico. Nao existe componente vivo equivalente; foi devolvido ao caminho original. Tela: /tarefas (descricao longa). |
+| `src/components/forms/__tests__/MarkdownEditor.test.tsx` | C | — | Teste do editor markdown devolvido; acompanha o componente. |
+| `src/components/forms/__tests__/RichTextEditor.test.tsx` | C | — | Teste do editor rico devolvido; acompanha o componente. |
 | `src/components/kanban/KanbanCard.tsx` | C | — | Cartao de tarefa com dado de prazo e etiqueta. O vivo `src/components/ui/kanban/KanbanBoard.tsx` desenha o cartao por dentro e nao expoe o componente. Tela: /tarefas. |
 | `src/components/kpi/index.ts` | B | Equivale a `src/components/feedback/index.ts` no vazio util: so linha de comentario, nenhum export. | Sem logica propria: nada a recuperar. |
 | `src/components/layout/AspectRatio.tsx` | C | — | Wrapper de proporcao fixa (`@radix-ui/react-aspect-ratio` instalado, sem componente). Hoje cada tela usa `aspect-video` solto. |
@@ -298,14 +298,14 @@ Da maior para a menor falta no dia a dia. A coluna do meio diz o que ainda falta
 | `src/components/layout/SplitPane.tsx` | C | — | Duas areas com divisor arrastavel. Nao existe. |
 | `src/components/layout/Stack.tsx` | C | — | Primitivo de layout vertical com props tipadas. Hoje e class Tailwind solta. |
 | `src/components/layout/index.ts` | B | Reexporta `SimpleSidebar` e `Footer`, que continuam vivos e sao importados direto por caminho; o barrel e so a copia desse mapeamento e nao tem consumidor. | Sem logica propria: nada a recuperar. |
-| `src/components/navigation/ContextMenu.tsx` | A | src/components/navigation/ContextMenu.tsx:1 | O proprio arquivo, restaurado com `role=menu`, Shift+F10 e devolucao de foco. |
+| `src/components/navigation/ContextMenu.tsx` | C | — | Menu de contexto por `role=menu` com Shift+F10. Nao existe componente vivo; foi devolvido ao caminho original. Tela: /tarefas. |
 | `src/components/ui/chart.tsx` | C | — | Wrapper shadcn do Recharts (`ChartContainer`, `ChartTooltip`, `ChartLegend`, cores por tema); recharts esta instalado e cada tela monta o grafico solto. Tela: /dashboard. |
-| `src/components/ui/editor/RichTextEditor.tsx` | A | src/components/ui/editor/RichTextEditor.tsx:1 | O proprio arquivo, restaurado com `label` obrigatorio e toolbar nomeada. |
+| `src/components/ui/editor/RichTextEditor.tsx` | C | — | Editor rico no padrao shadcn (toolbar nomeada, `label` obrigatorio). Nao existe componente vivo; foi devolvido ao caminho original. Tela: /tarefas. |
 | `src/components/ui/slider.tsx` | C | — | Wrapper shadcn do Radix Slider; nunca houve outro e o pacote `@radix-ui/react-slider` esta instalado sem componente. Tela: /admin/configuracoes (limiares). |
 | `src/components/ui/toggle.tsx` | C | — | Wrapper shadcn do Radix Toggle e base do editor restaurado `src/components/ui/editor/RichTextEditor.tsx`. |
 | `src/components/user/index.ts` | B | Copia identica de `src/components/export/index.ts` (ambos com 0 byte). | Sem logica propria: nada a recuperar. |
 | `src/components/wms/CarrierLogo.tsx` | C | — | Logo da transportadora com iniciais de reserva. Nao existe. Tela: /expedicao. |
-| `src/components/wms/LocationPicker.tsx` | A | src/components/wms/LocationPicker.tsx:1 | O proprio arquivo, restaurado com `aria-label`, `aria-expanded` e status traduzido. |
+| `src/components/wms/LocationPicker.tsx` | C | — | Seletor de posicao do galpao com status traduzido. Nao existe componente vivo; foi devolvido ao caminho original. Tela: /inventario e /transferencias. |
 | `src/hooks/__tests__/useIndexedDB.test.tsx` | C | — | Teste do `useIndexedDB`; acompanha o hook. |
 | `src/hooks/use-data-table.ts` | C | — | ('Estado da tabela generica (pagina, ordenacao, filtro, selecao) para o `DataTable`', 'listas'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /armazenagem. |
 | `src/hooks/useAbortController.ts` | C | — | ('Cancela requisicao em voo ao desmontar', 'todas as listas'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /armazenagem. |
@@ -327,7 +327,7 @@ Da maior para a menor falta no dia a dia. A coluna do meio diz o que ainda falta
 | `src/hooks/useChannel.ts` | C | — | ('Assina canal de realtime', 'avisos em tempo real'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: formularios. |
 | `src/hooks/useCheckboxState.ts` | C | — | ('Estado de selecao multipla com parcial', 'listas com checkbox'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /tarefas. |
 | `src/hooks/useClickAway.ts` | C | — | ('Fecha popover ao clicar fora', 'menus e popovers'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /dashboard. |
-| `src/hooks/useClickOutside.ts` | A | src/hooks/useClickOutside.ts:1 | Hook vivo (exporta `useClickAway`). |
+| `src/hooks/useClickOutside.ts` | A | src/hooks/useClickAway.ts:1 | `useClickAway` vivo cobre o mesmo caso (fechar ao clicar fora). |
 | `src/hooks/useClock.ts` | C | — | ('Hora atual reativa', 'cabecalho do painel'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: formularios. |
 | `src/hooks/useColorScheme.ts` | A | src/contexts/ThemeContext.tsx:1 | Esquema claro/escuro vive no `useTheme`. |
 | `src/hooks/useCompass.ts` | C | — | ('Bussola do dispositivo', 'app movel'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /dashboard. |
@@ -339,7 +339,7 @@ Da maior para a menor falta no dia a dia. A coluna do meio diz o que ainda falta
 | `src/hooks/useCountdown.ts` | A | src/hooks/useCountdown.ts |  |
 | `src/hooks/useCounter.ts` | A | src/hooks/useCounter.ts |  |
 | `src/hooks/useDarkMode.ts` | A | src/contexts/ThemeContext.tsx:1 | Tema vive no contexto `useTheme`. |
-| `src/hooks/useDebouncedValue.ts` | A | src/hooks/useDebouncedValue.ts:1 | Hook vivo, mesma API. |
+| `src/hooks/useDebouncedValue.ts` | B | `src/hooks/useDebounce.ts:1` | Uma linha que so reexporta o vivo como `useDebouncedValue`; nenhum consumidor usa esse nome. Nada proprio a recuperar. |
 | `src/hooks/useDebugLog.ts` | C | — | ('Log de render em desenvolvimento', 'diagnostico local'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: formularios. |
 | `src/hooks/useDebugState.ts` | C | — | ('Snapshot de estado para depuracao', 'diagnostico local'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /dashboard. |
 | `src/hooks/useDeviceMotion.ts` | C | — | ('Acelerometro do dispositivo', 'app movel'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /armazenagem. |
@@ -348,7 +348,7 @@ Da maior para a menor falta no dia a dia. A coluna do meio diz o que ainda falta
 | `src/hooks/useDocumentVisibility.ts` | C | — | ('Visibilidade da aba para pausar polling', 'painel de KPIs'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /dashboard. |
 | `src/hooks/useDoubleClick.ts` | C | — | ('Diferencia clique simples de duplo', 'listas'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /tarefas. |
 | `src/hooks/useDuplicate.ts` | C | — | ('Duplica registro existente', '/produtos'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: formularios. |
-| `src/hooks/useEffectOnce.ts` | A | src/hooks/useIsMounted.ts:1 | Efeito de montagem coberto pelo vivo. |
+| `src/hooks/useEffectOnce.ts` | A | src/hooks/useMount.ts:1 | Efeito de montagem coberto pelo devolvido `useMount` (controle de montagem); nenhum arquivo vivo fazia isso. |
 | `src/hooks/useElementSize.ts` | A | src/hooks/useElementSize.ts |  |
 | `src/hooks/useErrorBoundaryState.ts` | C | — | ('Estado de erro para error boundary', 'global'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /dashboard. |
 | `src/hooks/useEventListener.ts` | C | — | ('Assina evento do DOM com limpeza', 'global'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /armazenagem. |
@@ -360,7 +360,7 @@ Da maior para a menor falta no dia a dia. A coluna do meio diz o que ainda falta
 | `src/hooks/useFileDownload.ts` | C | — | ('Baixa arquivo gerado no cliente', 'etiquetas e relatorios'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: formularios. |
 | `src/hooks/useFileDrop.ts` | C | — | ('Zona de arrastar e soltar arquivo', 'importacao de planilha'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /armazenagem. |
 | `src/hooks/useFileReader.ts` | C | — | ('Le arquivo escolhido pelo operador', 'importacao de planilha'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /tarefas. |
-| `src/hooks/useFirstRender.ts` | A | src/hooks/useIsMounted.ts:1 | Mesmo que o vivo de montagem. |
+| `src/hooks/useFirstRender.ts` | A | src/hooks/useMount.ts:1 | Mesmo que o devolvido `useMount` (controle de montagem); nenhum arquivo vivo fazia isso. |
 | `src/hooks/useFocus.ts` | A | src/hooks/useRouteFocus.ts:6 | Foco controlado coberto pelo vivo de rota. |
 | `src/hooks/useFocusReturn.ts` | A | src/hooks/useFocusReturn.ts |  |
 | `src/hooks/useFocusWithin.ts` | A | src/components/a11y/FocusTrap.tsx:9 | Foco contido coberto pelo componente vivo. |
@@ -385,8 +385,8 @@ Da maior para a menor falta no dia a dia. A coluna do meio diz o que ainda falta
 | `src/hooks/useInput.ts` | C | — | ('Estado de campo com validacao no blur', 'formularios'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: formularios. |
 | `src/hooks/useIntersectionObserver.ts` | C | — | ('Observe se elemento entrou na tela', 'listas longas'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /dashboard. |
 | `src/hooks/useInterval.ts` | A | src/hooks/useInterval.ts |  |
-| `src/hooks/useIsFirstRender.ts` | A | src/hooks/useIsMounted.ts:1 | Primeiro render coberto pelo vivo de montagem. |
-| `src/hooks/useIsMounted.ts` | A | src/hooks/useIsMounted.ts:1 | Hook vivo. |
+| `src/hooks/useIsFirstRender.ts` | A | src/hooks/useMount.ts:1 | Primeiro render coberto pelo devolvido `useMount` (controle de montagem). |
+| `src/hooks/useIsMounted.ts` | B | `src/hooks/useMounted.ts:1` | Quatro linhas de controle de montagem, identicas ao devolvido `src/hooks/useMounted.ts` (mesmo `useRef` + `useEffect` + `useCallback`); so o nome muda. Nada proprio a recuperar. |
 | `src/hooks/useKeyPress.ts` | A | src/hooks/use-keyboard-shortcuts.ts:161 | Mesmo papel do `useKeyboardShortcut` vivo. |
 | `src/hooks/useLatest.ts` | A | src/hooks/useLatest.ts |  |
 | `src/hooks/useLazyLoad.ts` | C | — | ('Carrega componente ou dado ao ficar visivel', 'listas longas'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /armazenagem. |
@@ -394,7 +394,7 @@ Da maior para a menor falta no dia a dia. A coluna do meio diz o que ainda falta
 | `src/hooks/useList.ts` | C | — | ('Lista com append/prepend/remover', 'selecao multipla'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /tarefas. |
 | `src/hooks/useLockBodyScroll.ts` | A | src/hooks/useLockBodyScroll.ts |  |
 | `src/hooks/useLogger.ts` | C | — | ('Logger com nivel por ambiente', 'diagnostico local'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /tarefas. |
-| `src/hooks/useLongPress.ts` | A | src/hooks/useLongPress.ts:1 | Hook vivo. |
+| `src/hooks/useLongPress.ts` | A | src/hooks/useTouchGestures.ts:190 | `useLongPress` vivo no arquivo de gestos, com o mesmo papel (`onLongPress` + `delay`). |
 | `src/hooks/useMap.ts` | C | — | ('Estado de mapa com operacoes', 'selecao por id'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /armazenagem. |
 | `src/hooks/useMeasure.ts` | A | src/hooks/useMeasure.ts |  |
 | `src/hooks/useMediaDevices.ts` | A | src/hooks/useMediaDevices.ts |  |
@@ -403,7 +403,7 @@ Da maior para a menor falta no dia a dia. A coluna do meio diz o que ainda falta
 | `src/hooks/useMicrophone.ts` | C | — | ('Captura audio do microfone', 'voz para busca'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /tarefas. |
 | `src/hooks/useMotionTemplate.ts` | C | — | ('Interpola estilo a partir de valor animado (framer-motion)', 'animacoes'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /armazenagem. |
 | `src/hooks/useMotionValue.ts` | C | — | ('Valor animado do framer-motion', 'animacoes'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: formularios. |
-| `src/hooks/useMounted.ts` | A | src/hooks/useIsMounted.ts:1 | Mesmo que o hook vivo. |
+| `src/hooks/useMounted.ts` | C | — | ('Atualiza estado so com componente montado', 'global'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: formularios. |
 | `src/hooks/useNavigationGuard.ts` | C | — | ('Impede sair da tela com alteracao pendente', 'formularios longos'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /armazenagem. |
 | `src/hooks/useNotificationChannel.ts` | C | — | ('Canal de notificacao com nivel', 'avisos'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: formularios. |
 | `src/hooks/useNotificationPermission.ts` | A | src/hooks/usePushNotifications.ts:1 | Permissao de notificacao coberta pelo hook vivo. |
@@ -456,7 +456,7 @@ Da maior para a menor falta no dia a dia. A coluna do meio diz o que ainda falta
 | `src/hooks/useStopwatch.ts` | C | — | ('Cronometro com voltas', 'conferencia cronometrada'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /armazenagem. |
 | `src/hooks/useStyleSheet.ts` | C | — | ('Injeta folha de estilo em tempo de execucao', 'temas'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /dashboard. |
 | `src/hooks/useSubscription.ts` | C | — | ('Assina dados empurrados pelo servidor', 'avisos em tempo real'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: formularios. |
-| `src/hooks/useTable.ts` | A | src/components/ui/table.tsx:1 |  |
+| `src/hooks/useTable.ts` | C | — | Estado de tabela (ordenacao, pagina, filtro) para quem monta a tabela a mao; o vivo `src/components/ui/table.tsx:1` e so markup estilizado, sem estado nenhum. Tela: /armazenagem. |
 | `src/hooks/useTelemetry.ts` | C | — | ('Envia evento de uso', 'metricas de operacao'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /dashboard. |
 | `src/hooks/useTextareaState.ts` | C | — | ('Estado de textarea com auto-resize', 'ocorrencias'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /tarefas. |
 | `src/hooks/useThrottle.ts` | C | — | ('Limita taxa de chamada', 'busca e scroll'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /tarefas. |
@@ -468,11 +468,11 @@ Da maior para a menor falta no dia a dia. A coluna do meio diz o que ainda falta
 | `src/hooks/useTracking.ts` | C | — | ('Registra trilha de uso da tela', 'metricas de operacao'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /tarefas. |
 | `src/hooks/useTrapFocus.ts` | A | src/components/a11y/FocusTrap.tsx:9 | Componente vivo de foco preso. |
 | `src/hooks/useUndo.ts` | C | — | ('Desfazer a ultima alteracao', 'edicao de ficha'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: formularios. |
-| `src/hooks/useUnmount.ts` | A | src/hooks/useIsMounted.ts:1 | Ciclo de vida coberto pelo hook vivo de montagem. |
+| `src/hooks/useUnmount.ts` | A | src/hooks/useMount.ts:1 | Desmontagem coberta pelo devolvido `useMount` (controle de montagem). |
 | `src/hooks/useUpdateEffect.ts` | A | src/hooks/useDebouncedCallback.ts:1 | Reexecucao controlada de efeito coberta pelo vivo. |
 | `src/hooks/useVelocity.ts` | C | — | ('Velocidade de um gesto do framer-motion', 'gestos'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /dashboard. |
-| `src/hooks/useVersioning.ts` | A | src/hooks/useVersioning.ts:1 | Hook vivo. |
-| `src/hooks/useVersions.ts` | A | src/hooks/useVersioning.ts:1 | Hook vivo (exporta `useVersions`). |
+| `src/hooks/useVersioning.ts` | A | src/hooks/useVersions.ts:1 | Alias de `useVersions`; nenhum dos dois estava vivo e so o `useVersions` tem corpo proprio. |
+| `src/hooks/useVersions.ts` | C | — | ('Historico de versoes do registro, via Supabase', 'ficha de qualquer cadastro'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /recebimentos (detalhe). |
 | `src/hooks/useVibration.ts` | C | — | ('Vibra do aparelho', 'app movel'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /dashboard. |
 | `src/hooks/useVideo.ts` | C | — | ('Reproducao de video', 'treinamento da operacao'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /tarefas. |
 | `src/hooks/useWakeLock.ts` | C | — | ('Impede a tela dormir durante a conferencia', 'coleta e inventario'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /tarefas. |
@@ -481,7 +481,7 @@ Da maior para a menor falta no dia a dia. A coluna do meio diz o que ainda falta
 | `src/hooks/useWebSocket.ts` | C | — | ('Conexao WebSocket', 'avisos em tempo real'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /armazenagem. |
 | `src/hooks/useWhyDidYouUpdate.ts` | A | src/hooks/useWhyDidYouUpdate.ts |  |
 | `src/hooks/useWindowSize.ts` | A | src/hooks/useWindowSize.ts |  |
-| `src/lib/__tests__/validators-documentos.test.ts` | A | src/lib/__tests__/validators-documentos.test.ts:1 | Teste dos dois validadores acima, reapontado para os arquivos vivos. |
+| `src/lib/__tests__/validators-documentos.test.ts` | C | — | Teste dos validadores de CPF/CNPJ/CNH/documentos devolvidos; o teste foi devolvido e reapontado para os modulos vivos. |
 | `src/lib/a11y.ts` | A | src/components/a11y/Announce.tsx:6; src/components/a11y/FocusTrap.tsx:9; src/hooks/use-keyboard-shortcuts.ts:171 | `announceToScreenReader`/`trapFocus` viraram componente; `handleListKeyboard` = `useArrowNavigation`. |
 | `src/lib/arrays.ts` | B | Stub de 5 linhas: `export const arraysLib` com comentario, igual a `src/lib/calculators.ts` e os demais stubs de lib. | Sem logica propria: nada a recuperar. |
 | `src/lib/calculators.ts` | B | Stub de 5 linhas, igual aos demais `src/lib/<area>.ts`. | Sem logica propria: nada a recuperar. |
