@@ -286,7 +286,7 @@ Da maior para a menor falta no dia a dia. A coluna do meio diz o que ainda falta
 | `src/components/forms/__tests__/MarkdownEditor.test.tsx` | C | — | Teste do editor markdown devolvido; acompanha o componente. |
 | `src/components/forms/__tests__/RichTextEditor.test.tsx` | C | — | Teste do editor rico devolvido; acompanha o componente. |
 | `src/components/kanban/KanbanCard.tsx` | C | — | Cartao de tarefa com dado de prazo e etiqueta. O vivo `src/components/ui/kanban/KanbanBoard.tsx` desenha o cartao por dentro e nao expoe o componente. Tela: /tarefas. |
-| `src/components/kpi/index.ts` | B | Arquivo com so comentario, nenhum export (mesmo caso de `src/components/feedback/index.ts`, tambem vazio) | Sem logica propria: nada a recuperar. Tela: nenhuma. |
+| `src/components/kpi/index.ts` | B | Arquivo com so comentario, nenhum export, no mesmo padrao dos demais `index.ts` de pasta apagados | Sem logica propria: nada a recuperar. Tela: nenhuma. |
 | `src/components/layout/AspectRatio.tsx` | C | — | Wrapper de proporcao fixa (`@radix-ui/react-aspect-ratio` instalado, sem componente). Hoje cada tela usa `aspect-video` solto. |
 | `src/components/layout/Divider.tsx` | C | — | Separador com rotulo no meio. O vivo `src/components/ui/separator.tsx` nao tem rotulo. |
 | `src/components/layout/Flex.tsx` | C | — | Primitivo de layout flex com props tipadas. Hoje e class Tailwind solta em cada arquivo. |
@@ -303,7 +303,7 @@ Da maior para a menor falta no dia a dia. A coluna do meio diz o que ainda falta
 | `src/components/ui/editor/RichTextEditor.tsx` | C | — | Editor rico no padrao shadcn (toolbar nomeada, `label` obrigatorio). Nao existe componente vivo; foi devolvido ao caminho original. Tela: /tarefas. |
 | `src/components/ui/slider.tsx` | C | — | Wrapper shadcn do Radix Slider; nunca houve outro e o pacote `@radix-ui/react-slider` esta instalado sem componente. Tela: /admin/configuracoes (limiares). |
 | `src/components/ui/toggle.tsx` | C | — | Wrapper shadcn do Radix Toggle e base do editor restaurado `src/components/ui/editor/RichTextEditor.tsx`. |
-| `src/components/user/index.ts` | B | Arquivo vazio (0 byte), igual em conteudo a `src/components/export/index.ts` (tambem vazio) | Arquivo vazio, sem um unico export: nao ha o que recuperar. Tela: nenhuma. |
+| `src/components/user/index.ts` | B | Arquivo vazio (0 byte), no mesmo padrao dos demais `index.ts` de pasta apagados | Arquivo vazio, sem um unico export: nao ha o que recuperar. Tela: nenhuma. |
 | `src/components/wms/CarrierLogo.tsx` | C | — | Logo da transportadora com iniciais de reserva. Nao existe. Tela: /expedicao. |
 | `src/components/wms/LocationPicker.tsx` | C | — | Seletor de posicao do galpao com status traduzido. Nao existe componente vivo; foi devolvido ao caminho original. Tela: /inventario e /transferencias. |
 | `src/hooks/__tests__/useIndexedDB.test.tsx` | C | — | Teste do `useIndexedDB`; acompanha o hook. |
@@ -421,7 +421,7 @@ Da maior para a menor falta no dia a dia. A coluna do meio diz o que ainda falta
 | `src/hooks/usePreventScroll.ts` | A | src/components/ui/dialog.tsx:1 | Trava a rolagem guardando a posicao, ja coberto pelo `RemoveScroll` do Radix nos modais vivos. Tela: modais. |
 | `src/hooks/usePrevious.ts` | C | — | Valor do render anterior por `ref`. Nenhum arquivo vivo expoe isso. Tela: /recebimentos (comparar antes/depois no detalhe). |
 | `src/hooks/useProfiler.ts` | A | src/hooks/useDebugLog.ts:1 (devolvido) | Mede tempo e contagem de render; o devolvido `useDebugLog` registra o mesmo no logger. Ferramenta de diagnostico, sem efeito na operacao. |
-| `src/hooks/useProfiler.tsx` | B | `src/hooks/useProfiler.ts` (devolvido) | Copia `.tsx` do mesmo hook de medicao de render; difere so a extensao. Nada proprio a recuperar. |
+| `src/hooks/useProfiler.tsx` | B | useProfiler.ts devolvido | Copia `.tsx` do mesmo hook de medicao de render; difere so a extensao. Nada proprio a recuperar. |
 | `src/hooks/usePromise.ts` | C | — | ('Executa promise com estado', 'consultas pontuais'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /tarefas. |
 | `src/hooks/usePushSubscription.ts` | A | src/hooks/usePushNotifications.ts:1 | Hook vivo. |
 | `src/hooks/useQRCode.ts` | C | — | ('Gera QR no cliente', 'etiqueta de posicao'). Nenhum hook vivo cobre esse caso (regra: na duvida, C). Tela: /tarefas. |
@@ -483,7 +483,7 @@ Da maior para a menor falta no dia a dia. A coluna do meio diz o que ainda falta
 | `src/hooks/useWindowSize.ts` | A | src/hooks/use-mobile.ts:5 | Tamanho da janela; o vivo `use-mobile.ts` le o breakpoint com `matchMedia`, que e o unico uso nas telas. Tela: layout. |
 | `src/lib/__tests__/validators-documentos.test.ts` | C | — | Teste dos validadores de CPF/CNPJ/CNH/documentos devolvidos; o teste foi devolvido e reapontado para os modulos vivos. |
 | `src/lib/a11y.ts` | A | src/components/a11y/Announce.tsx:6; src/components/a11y/FocusTrap.tsx:9; src/hooks/use-keyboard-shortcuts.ts:171 | `announceToScreenReader`/`trapFocus` viraram componente; `handleListKeyboard` = `useArrowNavigation`. |
-| `src/lib/arrays.ts` | B | Stub de 5 linhas: `export const arraysLib` com comentario, no mesmo padrao dos demais stubs de lib apagados (ex.: `src/lib/calculators.ts`) | Sem logica propria: nada a recuperar. Tela: nenhuma. |
+| `src/lib/arrays.ts` | B | Stub de 5 linhas: `export const arraysLib` com comentario, no mesmo padrao dos demais stubs de lib apagados | Sem logica propria: nada a recuperar. Tela: nenhuma. |
 | `src/lib/calculators.ts` | B | Stub de 5 linhas, igual aos demais `src/lib/<area>.ts`. | Sem logica propria: nada a recuperar. |
 | `src/lib/color.ts` | B | Stub de 5 linhas, igual aos demais `src/lib/<area>.ts`. | Sem logica propria: nada a recuperar. |
 | `src/lib/converters.ts` | B | Stub de 5 linhas, igual aos demais `src/lib/<area>.ts`. | Sem logica propria: nada a recuperar. |
