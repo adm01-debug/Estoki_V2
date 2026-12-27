@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
     await supabase
       .from("orders")
       .update({
-        status: "shipped",
+        status: "enviado",
         tracking_number: trackingNumber,
       })
       .eq("id", orderId);

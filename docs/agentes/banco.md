@@ -67,6 +67,26 @@ enxergava tabela criada por migration, passou a ver o schema inteiro e revelou `
 `00000000000000`; sem registrar, o push tentaria reaplicar o baseline e falharia em `type "app_role"
 already exists`. Rode `supabase migration repair --status applied 00000000000000` (dono).
 
+## Migrations: `main` × banco em 27/12/2026
+
+Vence o quadro de 12/12 mais abaixo. Conferido objeto por objeto, só leitura: montado do zero com a
+`main` já aplicada, o banco de ensaio fica igual ao de produção em colunas, chaves, índices, policies,
+gatilhos e permissões.
+
+- 25 migrations da `main` nunca tinham ido ao banco, 4 delas escondidas atrás de um número já usado.
+  Estão em `supabase/migrations/_archived/2026-12-27-nunca-aplicadas/`, com o motivo e o destino de cada
+  uma. O que valia virou os lotes `20270105100000` a `20270105180000`.
+- Aplicar é uma por vez: `migrations-producao.yml` com o campo `arquivo`. Sem ele, com mais de uma
+  pendente, o aplicador para antes de tocar no banco.
+- Antes de criar migration, confira se o número já existe na `main` **e** em
+  `supabase_migrations.schema_migrations`: número repetido é aplicado uma vez só, em silêncio.
+- **Função nova ou recriada em `public` nasce executável por `authenticated`** (gatilho de evento
+  `fechar_execute_anon_funcao_nova`, em produção; o replay do CI não o tem). `revoke ... from public, anon`
+  não basta: função só do servidor precisa de `revoke ... from public, anon, authenticated` depois do
+  `create or replace`.
+- Tabela nova com chave estrangeira leva índice na coluna, senão a prova da `20261126150000` volta a acusar
+  pendência.
+
 ## Onde se trabalha
 
 | Situação                                    | Onde                                               | Como                                                             |
