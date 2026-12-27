@@ -391,7 +391,7 @@ begin
       v_quando := null;
     end;
     v_quando := coalesce(v_quando, v_ev.ocorrido_em, now());
-    v_total  := coalesce((v_ev.dados ->> 'entrega_total')::boolean, false);
+    v_total  := coalesce(nullif(coalesce(v_ev.dados ->> 'entrega_total', ''), '')::boolean, false);
 
     perform 1 from public.orders o where o.id = v_pedido for update;
 
@@ -454,7 +454,8 @@ begin
      and s.label_data ->> 'remessa_id' = v_remessa;
 
   update public.orders o
-     set status = case when coalesce((v_ev.dados ->> 'entrega_total')::boolean, false)
+     set status = case when v_ev.tipo = 'pedido.entregue' then 'enviado'::public.order_status
+                       when coalesce(nullif(coalesce(v_ev.dados ->> 'entrega_total', ''), '')::boolean, false)
                        then 'enviado'::public.order_status else o.status end,
          updated_at = now()
    where o.id = v_pedido;
