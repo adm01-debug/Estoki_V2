@@ -86,7 +86,7 @@
   "inventarioCiclico": {
     "aceitar": {
       "titulo": "Aceitar contagem",
-      "descricao": "Sistema: {{sistema}} · Contado: {{contado}}. O saldo da posição passa a ser {{contado}} ({{produto}}). A correção fica registrada em Ajustes de Estoque e na auditoria.",
+      "descricao": "Sistema: {{sistema}} · Contado: {{contado}}. O saldo da posição muda pela diferença entre os dois ({{produto}}). A correção fica registrada em Ajustes de Estoque e na auditoria.",
       "justificativa": "Justificativa *",
       "placeholder": "Ex.: conferido fisicamente com o supervisor",
       "aviso": "Mínimo de {{minimo}} caracteres. Esta ação altera o estoque e não pode ser repetida.",
@@ -94,13 +94,30 @@
       "botao": "Aceitar contagem",
       "ajustado": "Ajustado",
       "sucesso": "Estoque ajustado",
-      "sucessoDesc": "O saldo foi corrigido para a quantidade contada."
+      "sucessoDesc": "O saldo foi corrigido pela diferença da contagem."
     },
     "excluir": {
       "botao": "Excluir ciclo",
       "titulo": "Excluir ciclo de inventário",
       "descricao": "Este ciclo não tem nenhuma contagem registrada, então a exclusão não apaga auditoria. O cabeçalho do ciclo sai da lista de inventário e a ação não pode ser desfeita.",
       "confirmar": "Excluir ciclo"
+    },
+    "gerar": {
+      "acao": "iniciar o ciclo",
+      "botao": "Gerar contagens",
+      "vazio": "Este ciclo ainda não tem contagens.",
+      "sucesso": "Ciclo em andamento",
+      "sucessoDesc": "{{total}} contagens prontas para fazer"
+    },
+    "contarDeNovo": "Contar de novo",
+    "enderecoVazio": "Endereço vazio no sistema",
+    "lote": "lote {{numero}}",
+    "novo": {
+      "todasZonas": "Todas as zonas",
+      "portaPalete": "Porta-palete",
+      "todosPortaPaletes": "Todos",
+      "faltaZona": "Escolha a zona",
+      "faltaPortaPalete": "Escolha a zona e o porta-palete"
     }
   },
   "nav": {
@@ -221,6 +238,7 @@
     "motivo": "Motivo",
     "status": "Status",
     "criadoEm": "Criado em",
+    "saldoNaoAlterado": "Saldo não alterado: sem lote nem endereço",
     "decididoEm": "Decidido em",
     "observacoes": "Observações",
     "fechar": "Fechar",

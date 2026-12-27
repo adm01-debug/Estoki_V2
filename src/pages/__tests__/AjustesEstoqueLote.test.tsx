@@ -35,6 +35,24 @@ const lotes = [
   },
 ];
 
+// O mesmo endereço com dois lotes do produto.
+const posicoes = [
+  {
+    posicao_id: "pos-1",
+    lote_id: "lote-1",
+    quantidade: 5,
+    posicoes: { codigo: "A-01" },
+    lote: { numero_lote: "LOTE-A" },
+  },
+  {
+    posicao_id: "pos-1",
+    lote_id: "lote-2",
+    quantidade: 3,
+    posicoes: { codigo: "A-01" },
+    lote: { numero_lote: "LOTE-B" },
+  },
+];
+
 vi.mock("@/components/layout/AppLayout", () => ({
   AppLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -60,7 +78,11 @@ vi.mock("@/integrations/supabase/client", () => {
   const chain: Record<string, unknown> = {};
   chain.select = vi.fn(() => chain);
   chain.eq = vi.fn((coluna: string) =>
-    coluna === "produto_id" ? Promise.resolve({ data: lotes, error: null }) : chain
+    coluna === "produto_id"
+      ? Object.assign(Promise.resolve({ data: lotes, error: null }), {
+          order: () => ({ limit: () => Promise.resolve({ data: posicoes, error: null }) }),
+        })
+      : chain
   );
   // A busca de produto agora termina em `.limit()` (50 por vez, no servidor).
   chain.order = vi.fn(() => chain);
@@ -106,6 +128,36 @@ describe("AjustesEstoque — lote obrigatorio", () => {
     await waitFor(() => expect(enviar).toBeDisabled());
     expect(createAdjustment).not.toHaveBeenCalled();
   });
+
+  it("endereço com dois lotes: o pedido leva o endereço e o lote escolhidos", async () => {
+    const usuario = userEvent.setup();
+    renderPagina();
+
+    await usuario.click(screen.getByRole("button", { name: /novo ajuste/i }));
+    await usuario.click(screen.getByRole("combobox", { name: /produto/i }));
+    const opcoes = await screen.findAllByText(/Fone/);
+    await usuario.click(opcoes[opcoes.length - 1]);
+
+    const alvo = screen.getByRole("combobox", { name: /lote ou posição/i });
+    await waitFor(() => expect(alvo).toBeEnabled());
+    await usuario.click(alvo);
+    await usuario.click(await screen.findByRole("option", { name: /A-01 · Lote LOTE-B/ }));
+    const nova = screen.getByLabelText("Nova Qtd.");
+    await usuario.clear(nova);
+    await usuario.type(nova, "4");
+    await usuario.click(screen.getByRole("button", { name: /enviar para aprovação/i }));
+
+    await waitFor(() =>
+      expect(createAdjustment).toHaveBeenCalledWith(
+        expect.objectContaining({
+          posicao_id: "pos-1",
+          lote_id: "lote-2",
+          quantidade_anterior: 3,
+          quantidade_nova: 4,
+        })
+      )
+    );
+  });
 });
 
 describe("AjustesEstoque — aprovacao confirmada", () => {
@@ -146,6 +198,16 @@ describe("AjustesEstoque — aprovacao confirmada", () => {
     await waitFor(() =>
       expect(updateStatus).toHaveBeenCalledWith({ id: "adj-1", status: "aprovado" })
     );
+  });
+
+  it("aprovado antigo sem lote nem endereço: diz que o saldo não mudou", async () => {
+    const base = { ...lista[0], status: "aprovado" };
+    lista = [
+      { ...base, id: "com-lote" },
+      { ...base, id: "sem-alvo", lote_id: null, lote: null },
+    ];
+    renderPagina();
+    expect(await screen.findAllByText("stock.saldoNaoAlterado")).toHaveLength(1);
   });
 
   it("cancelar fecha a confirmacao sem mexer no ajuste", async () => {

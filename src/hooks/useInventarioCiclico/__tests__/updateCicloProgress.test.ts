@@ -8,7 +8,7 @@ vi.mock("@/lib/erroPermissao", () => ({ exigirLinhaAfetada: vi.fn() }));
 describe("updateCicloProgress (F460)", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("usa as posicoes do escopo como total, nao a amostra ja contada", async () => {
+  it("usa o total guardado no ciclo, nao a amostra ja contada", async () => {
     const updates: any[] = [];
     (supabase.from as any).mockImplementation((tabela: string) => {
       if (tabela === "inventario_ciclos") {
@@ -16,7 +16,7 @@ describe("updateCicloProgress (F460)", () => {
           select: () => ({
             eq: () => ({
               maybeSingle: () => ({
-                data: { zona_alvo: "A", porta_palete_alvo: null },
+                data: { total_posicoes: 10 },
                 error: null,
               }),
             }),
@@ -35,21 +35,19 @@ describe("updateCicloProgress (F460)", () => {
           ],
           error: null,
         };
-        return { select: () => ({ eq: () => ({ limit: () => Promise.resolve(contagens) }) }) };
+        return {
+          select: () => ({
+            eq: () => ({ order: () => ({ range: () => Promise.resolve(contagens) }) }),
+          }),
+        };
       }
-      // posicoes_estoque
-      const filtro: any = {
-        neq: () => filtro,
-        eq: () => filtro,
-        then: (ok: any) => ok({ count: 10, error: null }),
-      };
-      return { select: () => filtro };
+      throw new Error(`tabela inesperada: ${tabela}`);
     });
 
     await updateCicloProgress("c1");
 
     expect(updates).toHaveLength(1);
-    // 2 contadas de 10 posicoes da zona A (nao 2 de 2 = 100%).
+    // 2 contadas de 10 (nao 2 de 2 = 100%).
     expect(updates[0].total_posicoes).toBe(10);
     expect(updates[0].posicoes_contadas).toBe(2);
     expect(updates[0].acuracidade).toBe(50);

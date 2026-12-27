@@ -86,7 +86,7 @@
   "inventarioCiclico": {
     "aceitar": {
       "titulo": "Accept count",
-      "descricao": "System: {{sistema}} · Counted: {{contado}}. The position balance becomes {{contado}} ({{produto}}). The correction is recorded in Stock Adjustments and in the audit trail.",
+      "descricao": "System: {{sistema}} · Counted: {{contado}}. The position balance changes by the difference between the two ({{produto}}). The correction is recorded in Stock Adjustments and in the audit trail.",
       "justificativa": "Justification *",
       "placeholder": "E.g.: physically verified with the supervisor",
       "aviso": "Minimum {{minimo}} characters. This changes stock and cannot be repeated.",
@@ -94,13 +94,30 @@
       "botao": "Accept count",
       "ajustado": "Adjusted",
       "sucesso": "Stock adjusted",
-      "sucessoDesc": "The balance was corrected to the counted quantity."
+      "sucessoDesc": "The balance was corrected by the count difference."
     },
     "excluir": {
       "botao": "Delete cycle",
       "titulo": "Delete inventory cycle",
       "descricao": "This cycle has no recorded count, so deleting it erases no audit trail. The cycle header leaves the inventory list and the action cannot be undone.",
       "confirmar": "Delete cycle"
+    },
+    "gerar": {
+      "acao": "start the cycle",
+      "botao": "Generate counts",
+      "vazio": "This cycle has no counts yet.",
+      "sucesso": "Cycle in progress",
+      "sucessoDesc": "{{total}} counts ready to do"
+    },
+    "contarDeNovo": "Count again",
+    "enderecoVazio": "Empty address in the system",
+    "lote": "lot {{numero}}",
+    "novo": {
+      "todasZonas": "All zones",
+      "portaPalete": "Pallet rack",
+      "todosPortaPaletes": "All",
+      "faltaZona": "Choose the zone",
+      "faltaPortaPalete": "Choose the zone and the pallet rack"
     }
   },
   "nav": {
@@ -221,6 +238,7 @@
     "motivo": "Motivo",
     "status": "Status",
     "criadoEm": "Criado em",
+    "saldoNaoAlterado": "Stock not changed: no lot or location",
     "decididoEm": "Decidido em",
     "observacoes": "Observações",
     "fechar": "Fechar",

@@ -3210,6 +3210,46 @@ const PENDENCIAS = [
     ],
   },
   {
+    arquivo: "20270105215000_AJUSTES_aprovar_muda_o_saldo.sql",
+    nome: "ajustes_aprovar_muda_o_saldo",
+    aplicado:
+      "exists (select 1 from pg_proc where proname = 'aplicar_ajuste_estoque' and prosrc like '%estoque_posicao%') and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'ajustes_estoque' " +
+      "and cmd = 'INSERT' and with_check like '%pendente%')",
+    dependencias: [
+      ["public.ajustes_estoque", "to_regclass('public.ajustes_estoque') is not null"],
+      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
+    ],
+  },
+  {
+    arquivo: "20270105220000_INVENTARIO_ciclo_gera_contagens.sql",
+    nome: "inventario_ciclo_gera_contagens",
+    aplicado:
+      "to_regprocedure('public.iniciar_ciclo_inventario(uuid)') is not null and " +
+      "exists (select 1 from pg_proc where proname = 'aceitar_contagem_ciclica' and prosrc like '%v_diferenca%')",
+    dependencias: [
+      ["public.inventario_ciclos", "to_regclass('public.inventario_ciclos') is not null"],
+      ["public.inventario_contagens", "to_regclass('public.inventario_contagens') is not null"],
+      [
+        "20270105215000 (aprovar ajuste muda o saldo)",
+        "exists (select 1 from pg_proc where proname = 'aplicar_ajuste_estoque' and prosrc like '%estoque_posicao%')",
+      ],
+    ],
+  },
+  {
+    arquivo: "20270105225000_INVENTARIO_hora_do_servidor.sql",
+    nome: "inventario_hora_do_servidor",
+    aplicado:
+      "exists (select 1 from pg_trigger where tgname = 'hora_da_contagem' and not tgisinternal) and " +
+      "exists (select 1 from pg_proc where proname = 'aceitar_contagem_ciclica' and prosrc like '%10 seconds%')",
+    dependencias: [
+      [
+        "20270105220000 (ciclo gera contagens)",
+        "to_regprocedure('public.iniciar_ciclo_inventario(uuid)') is not null",
+      ],
+    ],
+  },
+  {
     arquivo: "20270105230000_RECEBIMENTO_compras_sem_lote.sql",
     nome: "recebimento_compras_sem_lote",
     aplicado: "to_regprocedure('public.compras_sem_lote()') is not null",

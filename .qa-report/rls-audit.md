@@ -1,6 +1,6 @@
 # RLS Audit
 
-- Tabelas ativas em `public`: **135**
+- Tabelas ativas em `public`: **110**
 - Sem RLS habilitado: **0**
 - Sem policy: **0**
 - Com RLS e sem isolamento por tenant: **0** (76 em `v_tabelas`, 69 exceções declaradas)
