@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   Check,
   AlertTriangle,
@@ -59,6 +60,7 @@ export default function ConferenciaRecebimento() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const { recebimentos, isLoading } = useRecebimentos();
   const balanca = useBalanca();
 
@@ -292,7 +294,7 @@ export default function ConferenciaRecebimento() {
 
       const { data: posicao, error } = await supabase
         .from("posicoes_estoque")
-        .select("id, codigo, status")
+        .select("id, codigo, status, warehouse_id")
         .eq("codigo", lido)
         .maybeSingle();
 
@@ -300,6 +302,15 @@ export default function ConferenciaRecebimento() {
         toast({
           title: "Posição não encontrada",
           description: `Nenhuma posição com o código "${lido}".`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // O banco recusa ao salvar, quando a contagem ja foi gravada: avisa na leitura.
+      if (recebimento?.warehouse_id && posicao.warehouse_id !== recebimento.warehouse_id) {
+        toast({
+          title: t("chegada.posicaoOutraFilial", { codigo: posicao.codigo }),
           variant: "destructive",
         });
         return;
@@ -322,7 +333,7 @@ export default function ConferenciaRecebimento() {
         description: `Posição de destino ${posicao.codigo} confirmada.`,
       });
     },
-    [toast]
+    [recebimento?.warehouse_id, t, toast]
   );
 
   const handleSalvar = async () => {

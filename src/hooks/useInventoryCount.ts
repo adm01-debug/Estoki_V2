@@ -47,8 +47,8 @@ async function fetchContagens(): Promise<CountItem[]> {
     .from("inventario_contagens")
     .select("quantidade_sistema, quantidade_contada, produto:produtos(sku)")
     .not("quantidade_contada", "is", null)
-    .gte("created_at", desde)
-    .order("created_at", { ascending: false })
+    .gte("data_contagem", desde)
+    .order("data_contagem", { ascending: false })
     .limit(500);
   if (error) throw error;
 

@@ -33,7 +33,7 @@ async function comBancoFalso(
     });
   globalThis.fetch = (async (entrada: string | URL | Request, init: RequestInit = {}) => {
     const pedido = entrada instanceof Request ? entrada : new Request(entrada, init);
-    if (!pedido.url.startsWith(BANCO)) return original(entrada, init);
+    if (!pedido.url.startsWith(`${BANCO}/`)) return original(entrada, init);
     const tabela = new URL(pedido.url).pathname.split("/").pop() ?? "";
     const texto = pedido.method === "GET" ? "" : await pedido.text();
     const chamada = { metodo: pedido.method, tabela, corpo: texto ? JSON.parse(texto) : null };

@@ -3175,6 +3175,67 @@ const PENDENCIAS = [
       ["public.has_role", EXISTE_HAS_ROLE],
     ],
   },
+  {
+    // Traz tambem a conferencia e a importacao de nota do lote 1 com tres recusas: por isso vem depois.
+    arquivo: "20270105200000_E356_chegada_do_material.sql",
+    nome: "e356_chegada_do_material",
+    aplicado:
+      "to_regprocedure('public.registrar_chegada_lote(uuid,integer,integer,text,boolean,text,boolean,boolean)') is not null and " +
+      "to_regprocedure('public.informar_nota_lote(uuid,text,boolean)') is not null and " +
+      "to_regprocedure('public.reabrir_nota_importada(uuid,text)') is not null and " +
+      "to_regprocedure('public.lotes_da_nota(text,uuid)') is not null and " +
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'lotes' and column_name = 'lote_origem_id') and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'concluir_conferencia_lote' and p.prosrc like '%Registre a chegada%') and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'import_nfe' and p.prosrc like '%jsonb_each(v_lotes)%')",
+    dependencias: [
+      [
+        "conferencia do lote 1 (20270105100000)",
+        "to_regprocedure('public.concluir_conferencia_lote(uuid,integer,uuid)') is not null",
+      ],
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
+    arquivo: "20270105210000_ARMAZENAGEM_cancelar_com_motivo.sql",
+    nome: "armazenagem_cancelar_com_motivo",
+    aplicado:
+      "to_regprocedure('public.cancelar_tarefa_armazenagem(uuid,text)') is not null and " +
+      "to_regprocedure('public.armazenagem_saldo_na_origem()') is not null",
+    dependencias: [
+      ["public.tarefas", "to_regclass('public.tarefas') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
+    arquivo: "20270105215000_AJUSTES_aprovar_muda_o_saldo.sql",
+    nome: "ajustes_aprovar_muda_o_saldo",
+    aplicado:
+      "exists (select 1 from pg_proc where proname = 'aplicar_ajuste_estoque' and prosrc like '%estoque_posicao%') and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'ajustes_estoque' " +
+      "and cmd = 'INSERT' and with_check like '%pendente%')",
+    dependencias: [
+      ["public.ajustes_estoque", "to_regclass('public.ajustes_estoque') is not null"],
+      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
+    ],
+  },
+  {
+    arquivo: "20270105220000_INVENTARIO_ciclo_gera_contagens.sql",
+    nome: "inventario_ciclo_gera_contagens",
+    aplicado:
+      "to_regprocedure('public.iniciar_ciclo_inventario(uuid)') is not null and " +
+      "exists (select 1 from pg_proc where proname = 'aceitar_contagem_ciclica' and prosrc like '%v_diferenca%')",
+    dependencias: [
+      ["public.inventario_ciclos", "to_regclass('public.inventario_ciclos') is not null"],
+      ["public.inventario_contagens", "to_regclass('public.inventario_contagens') is not null"],
+      [
+        "20270105215000 (aprovar ajuste muda o saldo)",
+        "exists (select 1 from pg_proc where proname = 'aplicar_ajuste_estoque' and prosrc like '%estoque_posicao%')",
+      ],
+    ],
+  },
 ];
 
 /**
