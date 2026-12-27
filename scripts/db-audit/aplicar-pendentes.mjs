@@ -3160,6 +3160,24 @@ const LOTES_261227 = [
     ],
   },
   {
+    arquivo: "20270105120000_LOTE3_movimentacao_de_estoque.sql",
+    nome: "lote3_movimentacao_de_estoque",
+    aplicado:
+      "to_regprocedure('public.pode_movimentar_estoque(uuid,uuid)') is not null and " +
+      "(select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.prosrc like '%pode_movimentar_estoque(%' and p.proname in ('move_stock'," +
+      "'registrar_movimentacao_produto','transferir_estoque','confirmar_armazenamento'," +
+      "'ajustar_saldo_posicao','iniciar_tarefa_picking','concluir_tarefa_picking','pular_item_picking')) = 8",
+    dependencias: [
+      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
+      [
+        "armazenagem sem baixa no lote (20270105105000)",
+        "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+          "and p.proname = 'concluir_tarefa_armazenagem' and p.prosrc not like '%quantidade_atual%')",
+      ],
+    ],
+  },
+  {
     arquivo: "20270105130000_LOTE4_acesso_auditoria_conquistas.sql",
     nome: "lote4_acesso_auditoria_conquistas",
     aplicado:
