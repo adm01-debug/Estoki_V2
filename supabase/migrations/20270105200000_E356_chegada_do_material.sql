@@ -261,7 +261,11 @@ begin
      set status = case when not v_espera then 'cancelado'
                        when status = 'em_transito' then status
                        else 'aguardando' end::public.status_recebimento,
-         quantidade_pedida = case when v_espera then v_falta else quantidade_pedida end,
+         -- Dado antes como "nao vem mais": com zero pedido, a falta avisada deste lote passa a zero. O pedido
+         -- original fica no historico.
+         quantidade_pedida = case when v_espera then v_falta
+                                  when p_lote.quantidade_conferida = 0 then 0
+                                  else quantidade_pedida end,
          observacoes_conferencia = concat_ws(' | ', nullif(observacoes_conferencia, ''),
            format('%s un já entraram pela nota %s, no lote %s', v_e.quantidade_conferida, p_nota, v_e.numero_lote))
    where id = p_lote.id;
@@ -284,6 +288,12 @@ begin
   if nullif(btrim(p_lote.supply_pedido_compra_id), '') is not null then
     if v_falta > 0 and not v_espera then
       perform public.publicar_ocorrencia_aberta(v_e.id);
+    end if;
+    -- A falta avisada quando a compra foi dada como "nao vem mais" e corrigida para o que falta de verdade.
+    if p_lote.quantidade_conferida = 0
+       and exists (select 1 from public.outbox o
+                    where o.tipo = 'ocorrencia.aberta' and o.dados ->> 'estoki_lote_id' = p_lote.id::text) then
+      perform public.publicar_ocorrencia_aberta(p_lote.id);
     end if;
     for r in select t.id from public.eventos_triagem t
               where t.lote_id = v_e.id and t.data_fim is not null order by t.data_fim, t.id loop
