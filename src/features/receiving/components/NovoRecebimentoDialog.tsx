@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { z } from "zod";
+import { useTranslation } from "react-i18next";
 import { Loader2, Plus, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +17,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useRecebimentos } from "../hooks/useRecebimentos";
 import { Produto, RecebimentoFormData, recebimentoSchema } from "./novo-recebimento/types";
 import { FormFields } from "./novo-recebimento/FormFields";
+import { mensagemDeErro } from "@/lib/erroPermissao";
+import { buscarLotesDaNota, type LoteDaNota } from "../utils/lotesDaNota";
+import { PerguntaNotaRepetida } from "./PerguntaNotaRepetida";
 
 interface NovoRecebimentoDialogProps {
   trigger?: React.ReactNode;
@@ -43,9 +47,15 @@ export function NovoRecebimentoDialog({ trigger, onSuccess }: NovoRecebimentoDia
   const [loadingProdutos, setLoadingProdutos] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { toast } = useToast();
+  const { t } = useTranslation();
   const { createRecebimento } = useRecebimentos();
 
   const [formData, setFormData] = useState<RecebimentoFormData>(INITIAL_FORM_DATA);
+  /** Lotes que a nota digitada já tem: a janela pergunta em vez de criar. */
+  const [repetida, setRepetida] = useState<{ chave: string; lotes: LoteDaNota[] } | null>(null);
+  // Mudou a nota ou o produto: a pergunta anterior não vale mais.
+  const chaveDaNota = `${formData.produto_id}|${formData.nf_entrada ?? ""}`;
+  const lotesDaNota = repetida?.chave === chaveDaNota ? repetida.lotes : [];
 
   useEffect(() => {
     const fetchProdutos = async () => {
@@ -93,10 +103,28 @@ export function NovoRecebimentoDialog({ trigger, onSuccess }: NovoRecebimentoDia
     }
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (outraParte = false) => {
     if (!validateForm()) return;
 
     setLoading(true);
+
+    if (!outraParte) {
+      try {
+        const existentes = await buscarLotesDaNota(formData.nf_entrada ?? "", formData.produto_id);
+        setRepetida({ chave: chaveDaNota, lotes: existentes });
+        if (existentes.length > 0) {
+          setLoading(false);
+          return;
+        }
+      } catch (err) {
+        toast({
+          title: mensagemDeErro(err, "consultar a nota"),
+          variant: "destructive",
+        });
+        setLoading(false);
+        return;
+      }
+    }
 
     try {
       const result = await createRecebimento.mutateAsync({
@@ -127,6 +155,7 @@ export function NovoRecebimentoDialog({ trigger, onSuccess }: NovoRecebimentoDia
   const resetForm = () => {
     setFormData(INITIAL_FORM_DATA);
     setErrors({});
+    setRepetida(null);
   };
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -166,11 +195,29 @@ export function NovoRecebimentoDialog({ trigger, onSuccess }: NovoRecebimentoDia
           loadingProdutos={loadingProdutos}
         />
 
+        {lotesDaNota.length > 0 && (
+          <PerguntaNotaRepetida
+            titulo={t(
+              lotesDaNota.every((l) => l.sem_nota)
+                ? "chegada.haMaterialSemNota"
+                : "chegada.notaRepetida",
+              { nota: formData.nf_entrada }
+            )}
+            lotes={lotesDaNota}
+            enviando={loading}
+            pergunta={t("chegada.perguntaNota")}
+            mesma={t("chegada.mesmaNaoCriar")}
+            outra={t("chegada.outraParte")}
+            onMesma={() => handleOpenChange(false)}
+            onOutra={() => void handleSubmit(true)}
+          />
+        )}
+
         <DialogFooter>
           <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={loading}>
             Cancelar
           </Button>
-          <Button onClick={handleSubmit} disabled={loading} className="gap-2">
+          <Button onClick={() => void handleSubmit()} disabled={loading} className="gap-2">
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             Criar Recebimento
           </Button>

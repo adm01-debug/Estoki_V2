@@ -15,6 +15,8 @@ export type TipoEmbalagem = "original" | "plastica" | "generica";
 
 export interface Recebimento {
   id: string;
+  /** Filial do lote: a posição de destino tem de ser dela. */
+  warehouse_id?: string | null;
   numero_lote: string;
   produto_id: string;
   quantidade_inicial: number;

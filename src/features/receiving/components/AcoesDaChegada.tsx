@@ -4,7 +4,7 @@ import { PackageCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { CampoUnicoDialog } from "@/components/common/CampoUnicoDialog";
 import { Button } from "@/components/ui/button";
-import { NotaJaImportada, useRegistrarChegada } from "../hooks/useRegistrarChegada";
+import { NotaJaTemLote, useRegistrarChegada } from "../hooks/useRegistrarChegada";
 import {
   chegadaAtrasada,
   contagemNaoLancada,
@@ -51,7 +51,7 @@ function Pendencias({ lote, podeReceber, podeDecidir, podeReabrir }: Props) {
     informarNota.reset();
     setJanela(null);
   };
-  const importada = informarNota.error instanceof NotaJaImportada && informarNota.error.importada;
+  const repetida = informarNota.error instanceof NotaJaTemLote && informarNota.error.repetida;
 
   const espera = podeRegistrarChegada(lote);
   const semNota = notaPendente(lote);
@@ -102,20 +102,21 @@ function Pendencias({ lote, podeReceber, podeDecidir, podeReabrir }: Props) {
           acao={t("chegada.salvarNota")}
           enviando={informarNota.isPending}
           extra={(nota) =>
-            importada && (
+            repetida &&
+            informarNota.variables?.nota === nota && (
               <CompararNotas
-                importada={importada}
+                repetida={repetida}
                 compra={{
                   lote: lote.numero_lote,
                   fornecedor: lote.fornecedor,
                   nota,
                   quantidade: lote.quantidade_inicial,
                 }}
-                podeConfirmar={!!nota}
+                podeResponder={!!nota}
                 enviando={informarNota.isPending}
-                onConfirmar={() =>
+                onResponder={(mesmaMercadoria) =>
                   informarNota.mutate(
-                    { loteId: lote.id, nota, mesmaMercadoria: true },
+                    { loteId: lote.id, nota, mesmaMercadoria },
                     { onSuccess: fechar }
                   )
                 }

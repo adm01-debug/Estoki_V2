@@ -168,21 +168,23 @@ describe("AcoesDaChegada", () => {
     expect(screen.getByLabelText("chegada.quantidade")).toHaveValue("100");
   });
 
-  const notaImportada = (quantidade: number) => ({
+  const notaImportada = (quantidade: number, importado = true, ja_contado = false) => ({
     data: null,
     error: {
       code: "23505",
-      message: "A nota 1234 já foi importada",
+      message: "A nota 1234 já tem o lote",
       details: JSON.stringify({
         lote: "1234-CAN",
         fornecedor: "Outra Ltda",
         nota: "1234",
         quantidade,
+        importado,
+        ja_contado,
       }),
     },
   });
-  const tentar = async (quantidadeDaNota: number, podeDecidir: boolean) => {
-    rpc.mockResolvedValueOnce(notaImportada(quantidadeDaNota));
+  const tentar = async (quantidadeDaNota: number, podeDecidir: boolean, importado = true) => {
+    rpc.mockResolvedValueOnce(notaImportada(quantidadeDaNota, importado));
     abrir({}, { podeDecidir });
     fireEvent.click(botao("chegada.registrar"));
     escrever("chegada.volumes", "4");
@@ -215,6 +217,85 @@ describe("AcoesDaChegada", () => {
     const quadro = await tentar(60, true);
     expect(quadro).toHaveTextContent("chegada.passaDaNota");
     expect(screen.queryByRole("button", { name: "chegada.mesmaMercadoria" })).toBeNull();
+  });
+
+  it("outra parte da nota: segue os dois, sem abater", async () => {
+    await tentar(100, true);
+    fireEvent.click(botao("chegada.outraParte"));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenLastCalledWith(
+        "registrar_chegada_lote",
+        expect.objectContaining({ p_mesma_mercadoria: false })
+      )
+    );
+  });
+
+  it("veio sem nota, em lote que ja tem numero: a pergunta aparece e a resposta segue", async () => {
+    rpc.mockResolvedValueOnce(notaImportada(100));
+    abrir({ nf_entrada: "1234" }, { podeDecidir: true });
+    fireEvent.click(botao("chegada.registrar"));
+    escrever("chegada.volumes", "4");
+    fireEvent.click(screen.getByLabelText("chegada.semNota"));
+    escrever("chegada.observacaoMotivo", "veio sem papel");
+    fireEvent.click(botao("chegada.confirmar"));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("chegada.notaImportadaAntes");
+    fireEvent.click(botao("chegada.mesmaMercadoria"));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenLastCalledWith(
+        "registrar_chegada_lote",
+        expect.objectContaining({ p_nota: null, p_mesma_mercadoria: true })
+      )
+    );
+  });
+
+  it("nota ja contada: fecha a compra por ela e diz que o estoque nao mudou", async () => {
+    rpc.mockResolvedValueOnce(notaImportada(100, false, true));
+    abrir({}, { podeDecidir: true });
+    fireEvent.click(botao("chegada.registrar"));
+    escrever("chegada.volumes", "4");
+    escrever("chegada.nota", "1234");
+    fireEvent.click(botao("chegada.confirmar"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("chegada.jaContado");
+
+    rpc.mockResolvedValueOnce({
+      data: { status: "ja_entrou", lote_existente: "1234-CAN", sem_nota: false },
+      error: null,
+    });
+    fireEvent.click(botao("chegada.jaEntrouPelaNota"));
+    await waitFor(() =>
+      expect(aviso).toHaveBeenCalledWith({
+        title: "chegada.fechadaPelaNota",
+        description: "chegada.saldoNaoMudou",
+      })
+    );
+  });
+
+  it("duas chegadas no mesmo instante: tenta de novo sozinho", async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "40P01", message: "deadlock" } });
+    abrir();
+    fireEvent.click(botao("chegada.registrar"));
+    escrever("chegada.volumes", "4");
+    escrever("chegada.nota", "1234");
+    fireEvent.click(botao("chegada.confirmar"));
+    await waitFor(() => expect(rpc).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(aviso).toHaveBeenCalledWith(expect.objectContaining({ title: "chegada.sucesso" }))
+    );
+  });
+
+  it("mudou o número depois da pergunta: some a resposta, compara de novo", async () => {
+    await tentar(100, true);
+    escrever("chegada.nota", "1235");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("button", { name: "chegada.outraParte" })).toBeNull();
+  });
+
+  it("mercadoria que já entrou: só oferece outra parte", async () => {
+    const quadro = await tentar(100, true, false);
+    expect(quadro).toHaveTextContent("chegada.jaEntrou");
+    expect(screen.queryByRole("button", { name: "chegada.mesmaMercadoria" })).toBeNull();
+    expect(botao("chegada.outraParte")).toBeInTheDocument();
   });
 
   it("nota informada depois passa pela mesma comparação", async () => {
