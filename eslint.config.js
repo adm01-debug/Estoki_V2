@@ -15,6 +15,8 @@ export default tseslint.config(
       "**/*.min.js",
       "public/**",
       ".vercel/**",
+      // Worktrees de agente dentro do checkout: sem isto o teto de warnings do `lint` estoura.
+      ".claude/worktrees/**",
       "supabase/functions/**",
       // Cópia versionada de adm01-debug/promo-tarefas (ver .promo-tarefas.lock).
       // Lint dela é no repositório de origem; aqui o que vale é a checagem de

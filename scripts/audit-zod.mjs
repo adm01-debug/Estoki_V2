@@ -5,7 +5,7 @@
  * usam Zod para validar. Alimenta o item P0 #2 do plano.
  *
  * Saída: relatório em .qa-report/zod-coverage.md
- * Exit 0 sempre (informativo — não bloqueia CI até P0 #2 concluir).
+ * Exit 1 em regressão contra .zod-audit-baseline.json — barra a PR (qa.yml).
  */
 import { readdirSync, readFileSync, existsSync, mkdirSync, writeFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -41,12 +41,14 @@ export function classificar(src) {
   // E-008: GenericPayloadSchema (z.record(z.unknown())) aceita qualquer objeto; conta-lo
   // como cobertura fechava o relatorio em 100% com dezenas de funcoes sem contrato.
   const usaGenerico = /GenericPayloadSchema/.test(src);
-  const hasZod =
-    (/from\s+["']https?:\/\/[^"']*zod[^"']*["']/i.test(src) ||
-      /from\s+["'][^"']*_shared\/(schemas|validation|http|envelope)[^"']*["']/i.test(src) ||
-      /validateInput\s*\(/.test(src) ||
-      /\b(corpoValidado|parseBody|parseMultipart)\s*(<|\()/.test(src)) &&
-    (!usaGenerico || /\.safeParse\(/.test(src));
+  // So conta CHAMADA de validacao. Importar nao valida nada: 9 funcoes importavam
+  // `_shared/envelope.ts` so pelo `erroInterno`, liam o corpo cru e contavam como "com Zod".
+  const valida =
+    /\bvalidateInput\s*[<(]/.test(src) ||
+    /\b(corpoValidado|parseBody|parseMultipart)\s*(<|\()/.test(src) ||
+    /\.(safeParse|safeParseAsync|parseAsync)\s*\(/.test(src) ||
+    /(Schema\b|\}\))\s*\.parse\s*\(/.test(src);
+  const hasZod = valida && (!usaGenerico || /\.safeParse\(/.test(src));
   return { hasBody, hasZod, usaGenerico };
 }
 
@@ -127,6 +129,10 @@ function principal() {
     pior.push(`sem Zod subiu ${base.faltandoZod} -> ${atual.faltandoZod}`);
   if (pior.length) {
     console.error(`\n[audit-zod] REGRESSAO DE CONTRATO:\n  - ` + pior.join("\n  - "));
+    console.error(
+      "Valide o corpo com Zod; se a mudanca for legitima (ex.: funcao removida), rode " +
+        "`node scripts/audit-zod.mjs --write-baseline` e justifique na PR."
+    );
     process.exit(1);
   }
   console.log("\n[audit-zod] baseline respeitado (sem regressao).");
