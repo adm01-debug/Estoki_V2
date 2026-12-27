@@ -110,7 +110,14 @@
       "sucessoDesc": "{{total}} conteos listos para hacer"
     },
     "enderecoVazio": "Dirección vacía en el sistema",
-    "lote": "lote {{numero}}"
+    "lote": "lote {{numero}}",
+    "novo": {
+      "todasZonas": "Todas las zonas",
+      "portaPalete": "Estantería",
+      "todosPortaPaletes": "Todas",
+      "faltaZona": "Elija la zona",
+      "faltaPortaPalete": "Elija la zona y la estantería"
+    }
   },
   "nav": {
     "dashboard": "Panel",

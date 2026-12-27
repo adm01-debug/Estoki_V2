@@ -15,7 +15,13 @@
 -- as mesmas contagens, sem criar outras. Ciclo ja aberto e sem contagem: a mesma funcao gera.
 --
 -- Roda como quem chama: a regra de acesso das tabelas vale (supervisor ou administrador, da unidade).
--- Nenhum ciclo muda aqui. Idempotente. Volta: estado-anterior-estoki/volta-inventario.sql (coordenacao).
+--
+-- `aceitar_contagem_ciclica`: aceitar a diferenca gravava o ajuste como aprovado e nao mudava o saldo do
+-- endereco. Passa a mudar o saldo do endereco e o do lote contado, pela diferenca encontrada na contagem: o que
+-- entrou ou saiu depois de contar continua valendo. Endereco com dois lotes do produto deixa de ser recusado,
+-- porque a contagem ja diz qual e. Em 27/12/2026 nenhuma contagem tinha sido aceita: nada a corrigir.
+--
+-- Nenhum ciclo, contagem ou saldo muda aqui. Idempotente. Volta: estado-anterior-estoki/volta-inventario.sql (coordenacao).
 set local lock_timeout = '5s';
 
 create or replace function public.iniciar_ciclo_inventario(p_ciclo_id uuid)
@@ -121,3 +127,125 @@ comment on function public.iniciar_ciclo_inventario(uuid) is
   'Inicia o ciclo e cria as contagens dos enderecos e produtos do escopo, uma vez so. Em ciclo aberto sem contagem, gera as que faltam.';
 revoke all on function public.iniciar_ciclo_inventario(uuid) from public, anon;
 grant execute on function public.iniciar_ciclo_inventario(uuid) to authenticated;
+
+create or replace function public.aceitar_contagem_ciclica(p_contagem_id uuid, p_justificativa text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $fn$
+declare
+  v_uid       uuid := auth.uid();
+  v_tenant    uuid := public.effective_tenant_id();
+  v_c         public.inventario_contagens%rowtype;
+  v_final     integer;
+  v_diferenca integer;
+  v_linha     uuid;
+  v_lote      uuid;
+  v_linhas    integer;
+  v_anterior  integer;
+  v_saldo_lote integer;
+  v_nome_lote text;
+  v_ajuste    uuid;
+begin
+  -- SECURITY DEFINER nao passa por RLS: papel e unidade sao conferidos aqui.
+  if v_uid is null or v_tenant is null
+     or not (public.has_role(v_uid, 'admin') or public.has_role(v_uid, 'supervisor')) then
+    raise exception 'aceitar contagem exige admin ou supervisor' using errcode = '42501';
+  end if;
+  if p_justificativa is null or length(btrim(p_justificativa)) < 5 then
+    raise exception 'justificativa obrigatoria (minimo 5 caracteres)' using errcode = '22023';
+  end if;
+
+  select * into v_c from public.inventario_contagens where id = p_contagem_id for update;
+  if not found or v_c.tenant_id is distinct from v_tenant then
+    raise exception 'contagem nao encontrada' using errcode = 'P0002';
+  end if;
+  if v_c.status <> 'divergencia' then
+    raise exception 'so contagem em divergencia pode ser aceita' using errcode = '22023';
+  end if;
+  if coalesce(v_c.ajuste_realizado, false) then
+    raise exception 'contagem ja ajustada' using errcode = '22023';
+  end if;
+  if v_c.produto_id is null then
+    raise exception 'O sistema não tem produto neste endereço. Dê entrada do que foi achado e conte de novo'
+      using errcode = '22023';
+  end if;
+  v_final := coalesce(v_c.quantidade_recontada, v_c.quantidade_contada);
+  if v_final is null or v_final < 0 then
+    raise exception 'contagem sem quantidade valida' using errcode = '22023';
+  end if;
+  v_diferenca := v_final - v_c.quantidade_sistema;
+
+  -- O saldo contado: endereco, produto e lote. Contagem antiga sem lote vale para a unica linha do produto ali.
+  perform 1 from public.estoque_posicao e
+    where e.posicao_id = v_c.posicao_id and e.produto_id = v_c.produto_id for update;
+  select e.id, e.lote_id, e.quantidade into v_linha, v_lote, v_anterior
+    from public.estoque_posicao e
+   where e.posicao_id = v_c.posicao_id and e.produto_id = v_c.produto_id
+     and e.lote_id is not distinct from v_c.lote_id;
+  if v_linha is null and v_c.lote_id is null then
+    select count(*) into v_linhas from public.estoque_posicao e
+     where e.posicao_id = v_c.posicao_id and e.produto_id = v_c.produto_id;
+    if v_linhas > 1 then
+      raise exception 'O endereço tem mais de um lote deste produto e a contagem não diz qual. Conte por lote'
+        using errcode = '22023';
+    end if;
+    select e.id, e.lote_id, e.quantidade into v_linha, v_lote, v_anterior
+      from public.estoque_posicao e
+     where e.posicao_id = v_c.posicao_id and e.produto_id = v_c.produto_id;
+  end if;
+  v_lote := coalesce(v_lote, v_c.lote_id);
+  v_anterior := coalesce(v_anterior, 0);
+
+  if v_diferenca <> 0 then
+    if v_anterior + v_diferenca < 0 then
+      raise exception 'O endereço tem % peças agora e a diferença é de %. Conte de novo', v_anterior, v_diferenca
+        using errcode = '23514';
+    end if;
+    if v_lote is not null then
+      select l.quantidade_atual, l.numero_lote into v_saldo_lote, v_nome_lote
+        from public.lotes l where l.id = v_lote for update;
+      if v_saldo_lote + v_diferenca < 0 then
+        raise exception 'O lote % tem % peças no cadastro, menos do que o endereço dele. Acerte o lote antes',
+          v_nome_lote, v_saldo_lote using errcode = '23514';
+      end if;
+    end if;
+
+    if v_linha is null then
+      insert into public.estoque_posicao (posicao_id, produto_id, lote_id, quantidade, tenant_id)
+      values (v_c.posicao_id, v_c.produto_id, v_c.lote_id, v_diferenca, v_tenant);
+    else
+      update public.estoque_posicao set quantidade = v_anterior + v_diferenca, updated_at = now() where id = v_linha;
+    end if;
+
+    -- Aprovar muda o saldo do lote, pelo gatilho que ja existe em `ajustes_estoque`.
+    insert into public.ajustes_estoque
+      (produto_id, posicao_id, lote_id, quantidade_anterior, quantidade_nova, motivo, observacoes,
+       status, operador_id, tenant_id)
+    values
+      (v_c.produto_id, v_c.posicao_id, v_lote, v_anterior, v_anterior + v_diferenca,
+       'inventario', btrim(p_justificativa), 'pendente', v_uid, v_tenant)
+    returning id into v_ajuste;
+    update public.ajustes_estoque
+       set status = 'aprovado', aprovado_por = v_uid, data_aprovacao = now()
+     where id = v_ajuste;
+  end if;
+
+  update public.inventario_contagens
+     set ajuste_realizado = true,
+         justificativa_ajuste = btrim(p_justificativa),
+         ajustado_por = v_uid,
+         data_ajuste = now()
+   where id = p_contagem_id;
+
+  return jsonb_build_object(
+    'contagem_id', p_contagem_id,
+    'ajuste_id', v_ajuste,
+    'quantidade_anterior', v_anterior,
+    'quantidade_nova', v_anterior + v_diferenca
+  );
+end;
+$fn$;
+revoke all on function public.aceitar_contagem_ciclica(uuid, text) from public, anon;
+grant execute on function public.aceitar_contagem_ciclica(uuid, text) to authenticated, service_role;

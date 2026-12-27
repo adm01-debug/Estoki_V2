@@ -3212,7 +3212,9 @@ const PENDENCIAS = [
   {
     arquivo: "20270105220000_INVENTARIO_ciclo_gera_contagens.sql",
     nome: "inventario_ciclo_gera_contagens",
-    aplicado: "to_regprocedure('public.iniciar_ciclo_inventario(uuid)') is not null",
+    aplicado:
+      "to_regprocedure('public.iniciar_ciclo_inventario(uuid)') is not null and " +
+      "exists (select 1 from pg_proc where proname = 'aceitar_contagem_ciclica' and prosrc like '%v_diferenca%')",
     dependencias: [
       ["public.inventario_ciclos", "to_regclass('public.inventario_ciclos') is not null"],
       ["public.inventario_contagens", "to_regclass('public.inventario_contagens') is not null"],

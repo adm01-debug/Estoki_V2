@@ -128,7 +128,7 @@ export function useInventarioCiclico() {
         "iniciar_ciclo_inventario" as never,
         { p_ciclo_id: id } as never
       );
-      if (rpcError) throw rpcError;
+      if (rpcError) throw new Error(rpcError.message);
 
       const { contagens } = data as unknown as { contagens: number };
       toast({
@@ -305,9 +305,25 @@ export function useInventarioCiclico() {
         return true;
       }
 
+      // A linha nasce ao iniciar o ciclo, e o estoque anda até alguém contar: compara com o saldo de
+      // agora, senão toda saída no meio do ciclo viraria divergência.
+      let saldoAgora = supabase
+        .from("estoque_posicao")
+        .select("quantidade")
+        .eq("posicao_id", posicaoId);
+      if (contagem.produto_id) {
+        saldoAgora = saldoAgora.eq("produto_id", contagem.produto_id);
+        saldoAgora = contagem.lote_id
+          ? saldoAgora.eq("lote_id", contagem.lote_id)
+          : saldoAgora.is("lote_id", null);
+      }
+      const { data: saldos, error: saldoError } = await saldoAgora.limit(500);
+      if (saldoError) throw saldoError;
+      const quantidadeSistema = (saldos ?? []).reduce((soma, s) => soma + (s.quantidade ?? 0), 0);
+
       const divergencia = divergenciaExcedeTolerancia(
         quantidadeContada,
-        contagem.quantidade_sistema,
+        quantidadeSistema,
         thresholdDivergencia
       );
       const newStatus: StatusContagem = divergencia ? "divergencia" : "concluido";
@@ -315,6 +331,7 @@ export function useInventarioCiclico() {
       const resultado = await supabase
         .from("inventario_contagens")
         .update({
+          quantidade_sistema: quantidadeSistema,
           quantidade_contada: quantidadeContada,
           status: newStatus,
           recontagem_necessaria: divergencia,
@@ -356,13 +373,11 @@ export function useInventarioCiclico() {
           .range(de, ate)
       );
 
-      return linhas
-        .map(mapContagem)
-        .sort((a, b) =>
-          (a.posicao_codigo ?? "").localeCompare(b.posicao_codigo ?? "", undefined, {
-            numeric: true,
-          })
-        );
+      return linhas.map(mapContagem).sort((a, b) =>
+        (a.posicao_codigo ?? "").localeCompare(b.posicao_codigo ?? "", undefined, {
+          numeric: true,
+        })
+      );
     } catch (err) {
       if (import.meta.env.DEV) console.error("Erro ao buscar contagens:", err);
       return [];

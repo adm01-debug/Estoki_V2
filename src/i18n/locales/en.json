@@ -110,7 +110,14 @@
       "sucessoDesc": "{{total}} counts ready to do"
     },
     "enderecoVazio": "Empty address in the system",
-    "lote": "lot {{numero}}"
+    "lote": "lot {{numero}}",
+    "novo": {
+      "todasZonas": "All zones",
+      "portaPalete": "Pallet rack",
+      "todosPortaPaletes": "All",
+      "faltaZona": "Choose the zone",
+      "faltaPortaPalete": "Choose the zone and the pallet rack"
+    }
   },
   "nav": {
     "dashboard": "Dashboard",
