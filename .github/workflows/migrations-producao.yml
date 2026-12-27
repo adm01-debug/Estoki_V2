@@ -64,4 +64,9 @@ jobs:
             echo "::error::modo aplicar exige confirmacao = APLICAR"
             exit 1
           fi
+          # Vazio aplicaria todas as pendentes de uma vez, inclusive as que nao devem rodar (27/12/2026: 23).
+          if [ "${MODO}" = "aplicar" ] && [ -z "${ARQUIVO//[[:space:]]/}" ]; then
+            echo "::error::modo aplicar exige o campo arquivo: uma migration por vez. Nada foi aplicado."
+            exit 1
+          fi
           node scripts/db-audit/aplicar-pendentes.mjs
