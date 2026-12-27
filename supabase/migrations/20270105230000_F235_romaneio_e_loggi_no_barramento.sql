@@ -117,7 +117,8 @@ declare
   v_champ   text;
   v_dados   jsonb;
   v_itens   jsonb;
-  v_id      uuid;
+  v_id      text;
+  v_saida   uuid;
 begin
   select r.tenant_id into v_tenant from public.romaneios r where r.id = p_romaneio_id;
   if auth.uid() is not null and v_tenant is distinct from public.effective_tenant_id() then
@@ -197,13 +198,18 @@ begin
   ));
 
   begin
+    -- O kit 0.23 devolve text: o uuid do evento, ou 'sem_destino_ativo'.
     v_id := public.eventos_publicar('romaneio.pronto', 'estoki', v_dados, v_ids, v_chave, 1);
   exception when others then
     insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
     values ('romaneio.pronto', v_chave, 'estoki', left('erro:' || sqlstate || ':' || sqlerrm, 500));
     return null;                                       -- nunca derruba a confirmacao do romaneio
   end;
-  return v_id;                                         -- null = sem destino ativo (o kit ja registra)
+  if v_id is null or v_id !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+    return null;                                       -- sem destino ativo (o kit ja registra o motivo)
+  end if;
+  v_saida := v_id::uuid;
+  return v_saida;
 end
 $fn$;
 
@@ -285,25 +291,22 @@ security definer
 set search_path = ''
 as $fn$
 declare
-  v_champions uuid;
   v_numero    text;
   v_pedido    uuid;
   v_lote_ped  text;
+  v_champ_txt text;
 begin
   v_numero := nullif(btrim(coalesce(p_dados ->> 'pedido_numero', '')), '');
 
-  begin
-    v_champions := nullif(btrim(coalesce(p_ids ->> 'champions_pedido_id', '')), '')::uuid;
-  exception when others then
-    v_champions := null;
-  end;
+  v_champ_txt := nullif(btrim(coalesce(p_ids ->> 'champions_pedido_id', '')), '');
 
   -- 1) pelo lote que chegou com o pedido do Champions: o codigo do pedido no Estoki esta na coluna
   --    `pedido_compra` do lote (`compra.emitida` do Supply trouxe os dois).
-  if v_champions is not null then
+  --    `lotes.champions_pedido_id` e texto livre (nao uuid): comparar sempre como texto.
+  if v_champ_txt is not null then
     select l.pedido_compra into v_lote_ped
       from public.lotes l
-     where l.champions_pedido_id = v_champions::text
+     where l.champions_pedido_id = v_champ_txt
        and nullif(btrim(coalesce(l.pedido_compra, '')), '') is not null
      order by l.created_at desc
      limit 1;
