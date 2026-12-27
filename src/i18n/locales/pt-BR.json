@@ -845,6 +845,15 @@
     "criada": "Criada {{data}}"
   },
   "fluxo": {
+    "transportadora": {
+      "titulo": "Transporte",
+      "transportadora": "Transportadora",
+      "rastreio": "Rastreio",
+      "situacao": "Situação",
+      "ultimaAtualizacao": "Última atualização",
+      "semEnvio": "Nenhuma remessa vinculada a este pedido.",
+      "semDado": "Não informado"
+    },
     "fila": {
       "proximo": "Próximo item: {{item}}",
       "vazia": "A fila está vazia — nenhum item pendente.",
