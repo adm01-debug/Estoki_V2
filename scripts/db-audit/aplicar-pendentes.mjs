@@ -2934,6 +2934,21 @@ const PENDENCIAS = [
     ],
   },
   {
+    // Corrige a de cima: mudar de posicao nao baixa o saldo do lote. A prova e o corpo sem o UPDATE.
+    arquivo: "20270105105000_ARMAZENAGEM_nao_baixa_saldo_do_lote.sql",
+    nome: "armazenagem_nao_baixa_saldo_do_lote",
+    aplicado:
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'concluir_tarefa_armazenagem' and p.prosrc not like '%quantidade_atual%')",
+    dependencias: [
+      [
+        "public.concluir_tarefa_armazenagem(uuid,numeric)",
+        "to_regprocedure('public.concluir_tarefa_armazenagem(uuid,numeric)') is not null",
+      ],
+      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
+    ],
+  },
+  {
     // Copia byte a byte de 20261226101000: mesma prova, entao uma aplicacao cobre as duas.
     arquivo: "20261229110000_F564_notificacoes_user_id_fk_e_policy.sql",
     nome: "notificacoes_fk_e_policy",
