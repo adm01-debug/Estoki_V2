@@ -36,6 +36,8 @@ import { useRecebimentos } from "../hooks/useRecebimentos";
 import { NovoRecebimentoDialog } from "../components/NovoRecebimentoDialog";
 import { ImportarNFDialog } from "../components/ImportarNFDialog";
 import { AcoesDaChegada } from "../components/AcoesDaChegada";
+import { OQueVaiChegar } from "../components/OQueVaiChegar";
+import { chegadasPrevistas } from "../utils/chegadasPrevistas";
 import { contagemDoLote } from "@/lib/contagemDoLote";
 import { Progress } from "@/components/ui/progress";
 
@@ -81,6 +83,9 @@ const statusConfig: Record<
     icon: <ShieldAlert className="h-3 w-3" />,
   },
 };
+
+/** Não é status: reúne o que ainda não chegou, por prazo. */
+const VAI_CHEGAR = "vai_chegar";
 
 /** Linha de onde o operador saiu, para o retorno realçar a mesma posição da lista (U-032). */
 const CHAVE_ULTIMO_ABERTO = "estoki:recebimento:ultimoAberto";
@@ -133,7 +138,8 @@ export default function RecebimentoPage() {
         (item.produto?.nome && item.produto.nome.toLowerCase().includes(lowerSearch)) ||
         (item.produto?.sku && item.produto.sku.toLowerCase().includes(lowerSearch));
 
-      const matchesStatus = statusFilter === "todos" || item.status === statusFilter;
+      const matchesStatus =
+        statusFilter === "todos" || statusFilter === VAI_CHEGAR || item.status === statusFilter;
 
       return matchesSearch && matchesStatus;
     });
@@ -207,6 +213,8 @@ export default function RecebimentoPage() {
 
     return counts;
   }, [items]);
+
+  const totalPrevisto = useMemo(() => chegadasPrevistas(items).total, [items]);
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return null;
@@ -307,6 +315,20 @@ export default function RecebimentoPage() {
             </button>
             <button
               type="button"
+              aria-pressed={statusFilter === VAI_CHEGAR}
+              onClick={() => setStatusFilter(VAI_CHEGAR)}
+              className={cn(
+                FILTRO_ITEM_CLASS,
+                statusFilter === VAI_CHEGAR && FILTRO_ITEM_ATIVO_CLASS
+              )}
+            >
+              <Truck className="mr-1 h-3 w-3" /> {t("vaiChegar.titulo")}{" "}
+              <Badge variant="secondary" className="ml-1 text-[10px]">
+                {totalPrevisto}
+              </Badge>
+            </button>
+            <button
+              type="button"
               aria-pressed={statusFilter === "aguardando"}
               onClick={() => setStatusFilter("aguardando")}
               className={cn(
@@ -391,8 +413,10 @@ export default function RecebimentoPage() {
             </button>
           </FiltroRolavel>
 
+          {statusFilter === VAI_CHEGAR && <OQueVaiChegar lotes={filteredItems} papel={role} />}
+
           <div className="grid gap-3">
-            {filteredItems.length === 0 ? (
+            {statusFilter === VAI_CHEGAR ? null : filteredItems.length === 0 ? (
               <EmptyState
                 title="Nenhum recebimento encontrado"
                 description={

@@ -3209,6 +3209,23 @@ const PENDENCIAS = [
       ["public.has_role", EXISTE_HAS_ROLE],
     ],
   },
+  {
+    arquivo: "20270105230000_RECEBIMENTO_compras_sem_lote.sql",
+    nome: "recebimento_compras_sem_lote",
+    aplicado: "to_regprocedure('public.compras_sem_lote()') is not null",
+    dependencias: [
+      ["public.evento_inbox", "to_regclass('public.evento_inbox') is not null"],
+      ["public.evento_inbox_erros", "to_regclass('public.evento_inbox_erros') is not null"],
+    ],
+  },
+  {
+    arquivo: "20270105240000_INTEG_ocorrencia_ao_finance_desligada.sql",
+    nome: "integ_ocorrencia_ao_finance_desligada",
+    aplicado: "exists (select 1 from public.evento_destinos where nome = 'finance_ocorrencias')",
+    dependencias: [
+      ["destino finance", "exists (select 1 from public.evento_destinos where nome = 'finance')"],
+    ],
+  },
 ];
 
 /**

@@ -638,6 +638,33 @@
       "muitoGrande": "Extra large"
     }
   },
+  "vaiChegar": {
+    "titulo": "What is coming",
+    "compra": "Purchase {{numero}}",
+    "pecas_one": "{{count}} piece",
+    "pecas_other": "{{count}} pieces",
+    "grupo": {
+      "atrasadas": "Late",
+      "hoje": "Arriving today",
+      "estaSemana": "This week",
+      "depois": "Later",
+      "semPrevisao": "No date"
+    },
+    "vazio": "No purchases on the way",
+    "vazioDescricao": "Purchases made in Purchasing appear here with the expected date.",
+    "semCompra_one": "{{count}} lot with no linked purchase",
+    "semCompra_other": "{{count}} lots with no linked purchase",
+    "semCompraDescricao": "Old or manually created lots, with no purchase number. They stay here until someone registers the arrival. Nothing is deleted.",
+    "comprasSemLote_one": "{{count}} purchase did not become a lot",
+    "comprasSemLote_other": "{{count}} purchases did not become lots",
+    "comprasSemLoteOrientacao": "The goods may arrive without being on the list. Fix what is missing (usually, register the product) and ask the administrator to try again.",
+    "semNumero": "Purchase without number",
+    "motivoDesconhecido": "Failed to handle the purchase. Call the administrator.",
+    "tentarDeNovo": "Try again",
+    "virouLote": "The purchase became a lot",
+    "aindaNao": "The purchase has not become a lot yet. Check the reason.",
+    "erroCompras": "Could not check for purchases without a lot."
+  },
   "chegada": {
     "registrar": "Register arrival",
     "titulo": "Register arrival",
