@@ -35,7 +35,8 @@ Deno.serve(async (req) => {
       .select("posicao_id, quantidade, data_entrada")
       .eq("produto_id", produto_id)
       .gt("quantidade", 0)
-      .order("data_entrada", { ascending: true });
+      .order("data_entrada", { ascending: true })
+      .limit(20_000);
     if (posicao_id) consulta = consulta.eq("posicao_id", posicao_id);
 
     const { data: saldos, error: erroSaldos } = await consulta;
