@@ -36,7 +36,6 @@ for (const route of WMS_ROUTES) {
     // nao rede -- por isso a rede do Supabase e respondida localmente.
     await semRedeDoSupabase(page);
 
-
     const consoleErrors: string[] = [];
     const pending: Promise<void>[] = [];
     // A rede do Supabase respondida localmente ainda faz o supabase-js
@@ -107,7 +106,6 @@ test("WMS: fluxo picking → expedição (navegação sequencial)", async ({
 }) => {
   // Mesmo motivo do smoke acima: sem rede real, sem preflight CORS bloqueado.
   await semRedeDoSupabase(page);
-
 
   await page.goto("/picking", { waitUntil: "domcontentloaded", timeout: 20_000 });
   // O título do Header fica oculto em viewports pequenas (hidden sm:block);
