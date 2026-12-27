@@ -61,4 +61,11 @@ export async function semRedeDoSupabase(page: PageLike): Promise<void> {
   await page.route("**/functions/v1/**", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: "{}" })
   );
+  await page.route("**/auth/v1/**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ access_token: null, user: null, session: null }),
+    })
+  );
 }

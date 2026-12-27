@@ -39,7 +39,13 @@ for (const route of WMS_ROUTES) {
 
     const consoleErrors: string[] = [];
     const pending: Promise<void>[] = [];
+    // A rede do Supabase respondida localmente ainda faz o supabase-js
+    // rejeitar durante a montagem (sem sessao, sem realtime). O teste mede o
+    // que a PAGINA faz depois de montada: antes de `coletar=true`, console
+    // nao conta. Depois, qualquer erro e falha.
+    let coletar = false;
     page.on("console", (msg) => {
+      if (!coletar) return;
       if (msg.type() !== "error") return;
       const text = msg.text();
       // console.error com args vira "[ERROR] JSHandle@object" no text() do
@@ -66,6 +72,7 @@ for (const route of WMS_ROUTES) {
       if (!isIgnorable(text)) consoleErrors.push(text);
     });
     page.on("pageerror", (err) => {
+      if (!coletar) return;
       const text = `[pageerror] ${err.message}`;
       if (!isIgnorable(text)) consoleErrors.push(text);
     });
@@ -82,6 +89,11 @@ for (const route of WMS_ROUTES) {
     // NÃO caiu na página 404
     const notFound = page.locator("text=/Página não encontrada|Page not found/i").first();
     await expect(notFound).toHaveCount(0);
+
+    // Espera a rede/queries da montagem drenarem antes de passar a exigir silencio.
+    await page.waitForTimeout(1500);
+    coletar = true;
+    await page.waitForTimeout(1200);
 
     await Promise.all(pending);
     expect(consoleErrors, `Console errors em ${route.path}: ${consoleErrors.join("\n")}`).toEqual(

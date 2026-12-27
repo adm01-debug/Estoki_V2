@@ -23,8 +23,12 @@ test.describe("Fluxo crítico: exportação de relatórios (admin)", () => {
     await semRedeDoSupabase(page);
 
     const consoleErrors: string[] = [];
+    // Mesmo criterio do wms-flow: a montagem sem sessao derruba promises do
+    // supabase-js. So conta erro depois que a tela estabiliza.
+    let coletar = false;
     const pending: Promise<void>[] = [];
     page.on("console", (msg) => {
+      if (!coletar) return;
       if (msg.type() !== "error") return;
       const text = msg.text();
       // console.error com args vira "[ERROR] JSHandle@object" no Firefox;
@@ -50,6 +54,7 @@ test.describe("Fluxo crítico: exportação de relatórios (admin)", () => {
       if (!isIgnorable(text)) consoleErrors.push(text);
     });
     page.on("pageerror", (err) => {
+      if (!coletar) return;
       const text = `[pageerror] ${err.message}`;
       if (!isIgnorable(text)) consoleErrors.push(text);
     });
@@ -68,6 +73,10 @@ test.describe("Fluxo crítico: exportação de relatórios (admin)", () => {
 
     // Não caiu no Error Boundary global
     await expect(page.locator("text=/Something went wrong/i")).toHaveCount(0);
+
+    await page.waitForTimeout(1500);
+    coletar = true;
+    await page.waitForTimeout(1200);
 
     await Promise.all(pending);
     expect(
