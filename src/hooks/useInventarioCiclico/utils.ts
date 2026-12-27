@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { Ciclo, TipoCiclo, StatusCiclo, Contagem, StatusContagem } from "./types";
 
 export const mapCiclo = (data: any): Ciclo => ({
@@ -28,8 +29,12 @@ export const mapContagem = (c: any): Contagem => ({
   id: c.id,
   ciclo_id: c.ciclo_id,
   posicao_id: c.posicao_id,
+  posicao_codigo: c.posicao?.codigo || undefined,
   produto_id: c.produto_id || undefined,
+  produto_nome: c.produto?.nome || undefined,
+  produto_sku: c.produto?.sku || undefined,
   lote_id: c.lote_id || undefined,
+  numero_lote: c.lote?.numero_lote || undefined,
   quantidade_sistema: c.quantidade_sistema,
   quantidade_contada: c.quantidade_contada ?? undefined,
   quantidade_recontada: c.quantidade_recontada ?? undefined,
@@ -71,24 +76,29 @@ export const contarEscopoCiclo = async (ciclo: {
 
 export const updateCicloProgress = async (cicloId: string): Promise<void> => {
   try {
-    // F460: `total` era `contagens.length` — o progresso media a amostra contra ela mesma, e a
-    // acuracidade tambem (so contagens existentes entravam na conta). O denominador passa a ser
-    // o escopo do ciclo, e posicao do escopo ainda sem contagem conta como pendente.
-    const { data: ciclo } = await supabase
+    // F460: `total` era `contagens.length` — o progresso media a amostra contra ela mesma. O
+    // denominador e o que o ciclo guarda: o escopo na criacao e, ao iniciar, as contagens geradas.
+    // Curva e amostragem nao cobrem todos os enderecos: recalcular pelo escopo inflaria o total.
+    const { data: ciclo, error } = await supabase
       .from("inventario_ciclos")
-      .select("zona_alvo, porta_palete_alvo")
+      .select("total_posicoes")
       .eq("id", cicloId)
       .maybeSingle();
+    if (error) throw error;
 
-    const { data: contagens } = await supabase
-      .from("inventario_contagens")
-      .select("*")
-      .eq("ciclo_id", cicloId)
-      .limit(500);
+    const { linhas: contagens } = await buscarPaginado<{
+      status: string;
+      recontagem_necessaria: boolean | null;
+    }>((de, ate) =>
+      supabase
+        .from("inventario_contagens")
+        .select("status, recontagem_necessaria")
+        .eq("ciclo_id", cicloId)
+        .order("id")
+        .range(de, ate)
+    );
 
-    if (!contagens) return;
-
-    const total = Math.max(await contarEscopoCiclo(ciclo ?? {}), contagens.length);
+    const total = Math.max(ciclo?.total_posicoes ?? 0, contagens.length);
     const contados = contagens.filter((c) => c.status !== "pendente").length;
     const divergentes = contagens.filter((c) => c.recontagem_necessaria).length;
     const acuracidade = contados > 0 ? ((contados - divergentes) / contados) * 100 : 0;

@@ -743,6 +743,8 @@ async function inventoryAccuracy(supabase: Cliente, params: Parametros) {
   const { data, error } = await supabase
     .from("inventario_contagens")
     .select("*")
+    // Contagem gerada ao iniciar o ciclo e ainda nao feita nao e acerto nem divergencia.
+    .not("quantidade_contada", "is", null)
     .order("created_at", { ascending: false })
     .limit(5000);
 

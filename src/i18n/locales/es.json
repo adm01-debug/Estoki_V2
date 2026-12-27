@@ -101,7 +101,16 @@
       "titulo": "Eliminar ciclo de inventario",
       "descricao": "Este ciclo no tiene ningún conteo registrado, así que eliminarlo no borra auditoría. El encabezado del ciclo sale de la lista de inventario y la acción no se puede deshacer.",
       "confirmar": "Eliminar ciclo"
-    }
+    },
+    "gerar": {
+      "acao": "iniciar el ciclo",
+      "botao": "Generar conteos",
+      "vazio": "Este ciclo todavía no tiene conteos.",
+      "sucesso": "Ciclo en curso",
+      "sucessoDesc": "{{total}} conteos listos para hacer"
+    },
+    "enderecoVazio": "Dirección vacía en el sistema",
+    "lote": "lote {{numero}}"
   },
   "nav": {
     "dashboard": "Panel",

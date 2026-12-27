@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   Loader2,
   ClipboardList,
+  ListPlus,
   RefreshCw,
   XCircle,
   Trash2,
@@ -42,6 +43,28 @@ const STATUS_CONTAGEM: Record<string, { label: string; variant: BadgeVariant }> 
   divergencia: { label: "Divergencia", variant: "destructive" },
 };
 
+/** O que ir contar: endereço, produto e lote. */
+function DescricaoContagem({ contagem }: { contagem: Contagem }) {
+  const { t } = useTranslation();
+  return (
+    <p className="text-sm font-medium">
+      {contagem.posicao_codigo && <span className="font-mono">{contagem.posicao_codigo} · </span>}
+      {contagem.produto_id
+        ? (contagem.produto_nome ?? contagem.produto_id)
+        : t("inventarioCiclico.enderecoVazio")}
+      {contagem.produto_sku && (
+        <span className="text-muted-foreground"> · {contagem.produto_sku}</span>
+      )}
+      {contagem.numero_lote && (
+        <span className="text-muted-foreground">
+          {" "}
+          · {t("inventarioCiclico.lote", { numero: contagem.numero_lote })}
+        </span>
+      )}
+    </p>
+  );
+}
+
 export default function InventarioCicloDetalhe() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -52,6 +75,7 @@ export default function InventarioCicloDetalhe() {
   const [aceitando, setAceitando] = useState<Contagem | null>(null);
   const {
     ciclos,
+    iniciarCiclo,
     registrarContagem,
     getContagensCiclo,
     finalizarCiclo,
@@ -64,6 +88,7 @@ export default function InventarioCicloDetalhe() {
   const [contagens, setContagens] = useState<Contagem[]>([]);
   const [loadingContagens, setLoadingContagens] = useState(true);
   const [finalizando, setFinalizando] = useState(false);
+  const [gerando, setGerando] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
   const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
   const [quantidades, setQuantidades] = useState<Record<string, string>>({});
@@ -90,6 +115,15 @@ export default function InventarioCicloDetalhe() {
   useEffect(() => {
     fetchContagens();
   }, [fetchContagens]);
+
+  const handleGerar = async () => {
+    if (!id) return;
+    setGerando(true);
+    if (await iniciarCiclo(id)) {
+      await Promise.all([fetchContagens(), refetch({ silencioso: true })]);
+    }
+    setGerando(false);
+  };
 
   const handleRegistrar = async (contagem: Contagem) => {
     const qty = parseInt(quantidades[contagem.id] ?? "", 10);
@@ -230,7 +264,17 @@ export default function InventarioCicloDetalhe() {
           <Card>
             <CardContent className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
               <ClipboardList className="h-10 w-10" />
-              <p>Nenhuma posicao atribuida a este ciclo.</p>
+              <p>{t("inventarioCiclico.gerar.vazio")}</p>
+              {ciclo && ["agendado", "em_andamento"].includes(ciclo.status) && (
+                <Button size="sm" onClick={handleGerar} disabled={gerando}>
+                  {gerando ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <ListPlus className="mr-2 h-4 w-4" />
+                  )}
+                  {t("inventarioCiclico.gerar.botao")}
+                </Button>
+              )}
               {podeExcluirCiclo && (
                 <Button
                   variant="ghost"
@@ -264,9 +308,7 @@ export default function InventarioCicloDetalhe() {
                     return (
                       <div key={cont.id} className="flex items-end gap-2 rounded-lg border p-3">
                         <div className="flex-1 space-y-1">
-                          <p className="text-sm font-medium">
-                            {cont.produto_nome ?? cont.produto_id ?? "Produto desconhecido"}
-                          </p>
+                          <DescricaoContagem contagem={cont} />
                           <p className="text-xs text-muted-foreground">
                             Sistema: {cont.quantidade_sistema} un.
                           </p>
@@ -323,9 +365,7 @@ export default function InventarioCicloDetalhe() {
                       className="flex items-center justify-between rounded-lg border p-3"
                     >
                       <div>
-                        <p className="text-sm font-medium">
-                          {cont.produto_nome ?? cont.produto_id ?? "Produto desconhecido"}
-                        </p>
+                        <DescricaoContagem contagem={cont} />
                         <p className="text-xs text-muted-foreground">
                           Sistema: {cont.quantidade_sistema} &middot; Contado:{" "}
                           {cont.quantidade_contada ?? ""}

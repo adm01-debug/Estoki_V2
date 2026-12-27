@@ -3209,6 +3209,15 @@ const PENDENCIAS = [
       ["public.has_role", EXISTE_HAS_ROLE],
     ],
   },
+  {
+    arquivo: "20270105220000_INVENTARIO_ciclo_gera_contagens.sql",
+    nome: "inventario_ciclo_gera_contagens",
+    aplicado: "to_regprocedure('public.iniciar_ciclo_inventario(uuid)') is not null",
+    dependencias: [
+      ["public.inventario_ciclos", "to_regclass('public.inventario_ciclos') is not null"],
+      ["public.inventario_contagens", "to_regclass('public.inventario_contagens') is not null"],
+    ],
+  },
 ];
 
 /**
