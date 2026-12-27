@@ -75,7 +75,7 @@ gatilhos e permissões.
 
 - 25 migrations da `main` nunca tinham ido ao banco, 4 delas escondidas atrás de um número já usado.
   Estão em `supabase/migrations/_archived/2026-12-27-nunca-aplicadas/`, com o motivo e o destino de cada
-  uma. O que valia virou os lotes `20270105100000` a `20270105180000`.
+  uma. O que valia virou os lotes `20270105100000` a `20270105180000` (o 3, o 5 e o 9 entram depois).
 - Aplicar é uma por vez: `migrations-producao.yml` com o campo `arquivo`. Sem ele, com mais de uma
   pendente, o aplicador para antes de tocar no banco.
 - Antes de criar migration, confira se o número já existe na `main` **e** em

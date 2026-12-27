@@ -29,11 +29,12 @@ Deno.serve(async (req) => {
 
     // F565: customers e packings nao existem no schema - o embed derrubava a edge em toda
     // chamada. O nome do destinatario vem de orders.cliente_nome; peso/cubagem vem do corpo.
-    const { data: order } = await supabase
+    const { data: order, error: erroPedido } = await supabase
       .from("orders")
-      .select("id,codigo,cliente_nome")
+      .select("id,codigo,cliente_nome,tenant_id")
       .eq("id", order_id)
-      .single();
+      .maybeSingle();
+    if (erroPedido) throw erroPedido;
     if (!order) {
       return naoEncontrado(req, "Pedido não encontrado");
     }
@@ -68,10 +69,12 @@ Deno.serve(async (req) => {
       barcode: trackingNumber,
     };
 
-    const { data: shipment } = await supabase
+    // Servidor grava sem sessao: a unidade do envio e a do pedido, senao o banco recusa a linha.
+    const { data: shipment, error: erroEnvio } = await supabase
       .from("shipments")
       .insert({
         order_id,
+        tenant_id: order.tenant_id,
         carrier_id,
         tracking_number: trackingNumber,
         service_type: service_type || "SEDEX",
@@ -83,10 +86,14 @@ Deno.serve(async (req) => {
       .select()
       .single();
 
-    await supabase
+    // Sem envio gravado o pedido nao saiu: marcar "enviado" esconderia a falha.
+    if (erroEnvio) throw erroEnvio;
+
+    const { error: erroSituacao } = await supabase
       .from("orders")
-      .update({ status: "enviado", shipment_id: shipment?.id, tracking_number: trackingNumber })
+      .update({ status: "enviado", shipment_id: shipment.id, tracking_number: trackingNumber })
       .eq("id", order_id);
+    if (erroSituacao) throw erroSituacao;
 
     return new Response(
       JSON.stringify({ success: true, tracking_number: trackingNumber, label: labelData }),
