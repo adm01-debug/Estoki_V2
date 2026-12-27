@@ -12,6 +12,10 @@
 -- `rastreamento_historico` e em `audit_log`. Pedido novo so nasce pendente: aprovado de nascenca nao aplicava nada.
 -- Decidido, o pedido nao muda de quantidade: o estorno devolveria outro numero.
 --
+-- Lote ja ajustado nao e reconferido com outra quantidade: a mesma falta seria descontada duas vezes (100 com ajuste
+-- de menos 6 da 94; reconferir com 94 daria 88). Corrige-se com outro ajuste. A reconferencia que muda a quantidade
+-- passa a ficar no historico do lote.
+--
 -- Nenhum ajuste antigo e aplicado. Os 2 aprovados em 12/08/2026 nao apontam lote nem endereco e ficam como estao.
 -- Idempotente. Volta: estado-anterior-estoki/volta-ajustes.sql (coordenacao).
 set local lock_timeout = '5s';
@@ -139,3 +143,36 @@ drop policy if exists "Qualquer operador autenticado pode criar pedido de ajuste
 create policy "Qualquer operador autenticado pode criar pedido de ajuste" on public.ajustes_estoque
   for insert to authenticated
   with check ((select auth.uid()) = operador_id and status = 'pendente' and aprovado_por is null);
+
+create or replace function public.guarda_reconferencia_do_lote()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $fn$
+begin
+  -- Ajuste estornado soma zero e nao impede.
+  if (select coalesce(sum((h.detalhes ->> 'diferenca')::integer), 0) from public.rastreamento_historico h
+       where h.lote_id = new.id and h.tipo_evento = 'ajuste_estoque' and h.detalhes ? 'ajuste_id') <> 0 then
+    raise exception 'O lote % já teve ajuste de estoque. Corrija com outro ajuste, sem conferir de novo', new.numero_lote
+      using errcode = '23514';
+  end if;
+  insert into public.rastreamento_historico
+    (tipo_evento, produto_id, lote_id, quantidade, descricao, operador_id, tenant_id, detalhes)
+  values ('conferencia', new.produto_id, new.id, new.quantidade_lancada,
+          format('Conferência corrigida: de %s para %s un', old.quantidade_lancada, new.quantidade_lancada),
+          auth.uid(), new.tenant_id,
+          jsonb_build_object('reconferencia', true, 'antes', old.quantidade_lancada, 'agora', new.quantidade_lancada));
+  return new;
+end;
+$fn$;
+comment on function public.guarda_reconferencia_do_lote() is
+  'Recusa reconferir lote que ja teve ajuste e guarda no historico a conferencia corrigida.';
+revoke all on function public.guarda_reconferencia_do_lote() from public, anon, authenticated;
+
+drop trigger if exists guarda_reconferencia_do_lote on public.lotes;
+create trigger guarda_reconferencia_do_lote
+  before update of quantidade_lancada on public.lotes
+  for each row
+  when (old.quantidade_lancada is not null and new.quantidade_lancada is distinct from old.quantidade_lancada)
+  execute function public.guarda_reconferencia_do_lote();

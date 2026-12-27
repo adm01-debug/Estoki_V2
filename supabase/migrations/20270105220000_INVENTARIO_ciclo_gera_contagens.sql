@@ -19,6 +19,7 @@
 -- `aceitar_contagem_ciclica`: aceitar a diferenca gravava o ajuste como aprovado sem dizer o lote, e o saldo nao
 -- mudava. Passa a dizer o endereco e o lote contados; quem muda o saldo e a aprovacao do ajuste (20270105215000,
 -- que entra antes). Vale a diferenca encontrada na contagem: o que entrou ou saiu depois de contar continua valendo.
+-- Se o lote foi conferido depois da contagem, pede para contar de novo: a diferenca pode ja estar no saldo.
 -- Endereco com dois lotes do produto deixa de ser recusado. Em 27/12/2026 nenhuma contagem tinha sido aceita.
 --
 -- Nenhum ciclo, contagem ou saldo muda aqui. Idempotente. Volta: estado-anterior-estoki/volta-inventario.sql (coordenacao).
@@ -141,6 +142,7 @@ declare
   v_final     integer;
   v_diferenca integer;
   v_anterior  integer;
+  v_quando    timestamptz;
   v_ajuste    uuid;
 begin
   -- SECURITY DEFINER nao passa por RLS: papel e unidade sao conferidos aqui.
@@ -171,6 +173,20 @@ begin
     raise exception 'contagem sem quantidade valida' using errcode = '22023';
   end if;
   v_diferenca := v_final - v_c.quantidade_sistema;
+  -- Lote conferido, ou reconferido, depois desta contagem: a diferenca pode ja estar no saldo. A hora da contagem
+  -- vem do aparelho; a da linha limita um relogio adiantado.
+  -- A trava do lote vem antes da pergunta, para nao ler no meio de uma conferencia.
+  perform 1 from public.lotes l where l.id = v_c.lote_id for update;
+  v_quando := least(case when v_c.quantidade_recontada is null then v_c.data_contagem
+                         else coalesce(v_c.data_recontagem, v_c.data_contagem) end, v_c.updated_at);
+  if v_diferenca <> 0 and v_c.lote_id is not null and (
+       exists (select 1 from public.lotes l
+                where l.id = v_c.lote_id and l.data_conferencia > v_quando)
+       or exists (select 1 from public.rastreamento_historico h
+                   where h.lote_id = v_c.lote_id and h.detalhes ? 'reconferencia'
+                     and h.created_at > v_quando)) then
+    raise exception 'O lote foi conferido depois desta contagem. Conte de novo' using errcode = '22023';
+  end if;
 
   select coalesce(sum(e.quantidade), 0)::integer into v_anterior
     from public.estoque_posicao e
