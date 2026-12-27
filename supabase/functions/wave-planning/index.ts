@@ -1,7 +1,7 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+import { exigirPapel, usuarioDaSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { CODIGOS, corpoValidado, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 import { WavePlanningSchema } from "../_shared/schemas.ts";
@@ -22,8 +22,9 @@ const STATUS_PENDENTES = ["pendente", "em_separacao"];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
+  // service_role nao passa por RLS: sem conferir o papel, qualquer conta com login gravava aqui.
+  const autorizacao = await exigirPapel(req, ["admin", "supervisor", "operador"]);
+  if (autorizacao instanceof Response) return autorizacao;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
