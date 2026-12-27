@@ -2,6 +2,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+import { escopoDeTenant } from "../_shared/escopo-tenant.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   CODIGOS,
@@ -9,6 +10,7 @@ import {
   erro,
   erroInterno,
   metodoNaoPermitido,
+  naoEncontrado,
 } from "../_shared/envelope.ts";
 import { withLogging } from "../_shared/logger.ts";
 import { InventoryCountSchema } from "../_shared/schemas.ts";
@@ -34,10 +36,11 @@ interface ItemContado {
   counted: number;
 }
 
-async function limiteDivergencia(supabase: Cliente): Promise<number> {
+async function limiteDivergencia(supabase: Cliente, tenantId: string): Promise<number> {
   const { data, error } = await supabase
     .from("inventario_config")
     .select("threshold_divergencia")
+    .eq("tenant_id", tenantId)
     .limit(1)
     .maybeSingle();
   if (error) throw error;
@@ -74,26 +77,39 @@ Deno.serve(
     );
     const autor = await usuarioDaSessao(req);
 
-    let cicloId = cycleId ?? null;
-    if (!cicloId) {
-      const { data: cicloAberto, error: erroCiclo } = await supabase
-        .from("inventario_ciclos")
+    // service_role ignora RLS: o ciclo tem de ser do tenant de quem pede, e e ele que define
+    // o tenant de tudo o que vem depois (inclusive na chamada interna).
+    const escopo = await escopoDeTenant(req);
+    if (escopo instanceof Response) return escopo;
+    let buscaCiclo = supabase.from("inventario_ciclos").select("id, tenant_id");
+    buscaCiclo = cycleId
+      ? buscaCiclo.eq("id", cycleId)
+      : buscaCiclo.eq("status", "em_andamento").order("created_at", { ascending: false }).limit(1);
+    if (escopo) buscaCiclo = buscaCiclo.eq("tenant_id", escopo);
+    const { data: ciclo, error: erroCiclo } = await buscaCiclo.maybeSingle();
+    if (erroCiclo) throw erroCiclo;
+    if (!ciclo) {
+      if (cycleId) return naoEncontrado(req, "Ciclo de inventário não encontrado");
+      return erro(
+        req,
+        422,
+        CODIGOS.VALIDATION_ERROR,
+        "Nenhum ciclo de inventário em andamento: informe `cycleId`.",
+        { ciclos_em_andamento: 0 },
+      );
+    }
+    const cicloId = ciclo.id as string;
+    const tenantId = ciclo.tenant_id as string;
+
+    if (locationId) {
+      const { data: posicao, error: erroPosicao } = await supabase
+        .from("posicoes_estoque")
         .select("id")
-        .eq("status", "em_andamento")
-        .order("created_at", { ascending: false })
-        .limit(1)
+        .eq("id", locationId)
+        .eq("tenant_id", tenantId)
         .maybeSingle();
-      if (erroCiclo) throw erroCiclo;
-      if (!cicloAberto) {
-        return erro(
-          req,
-          422,
-          CODIGOS.VALIDATION_ERROR,
-          "Nenhum ciclo de inventário em andamento: informe `cycleId`.",
-          { ciclos_em_andamento: 0 },
-        );
-      }
-      cicloId = cicloAberto.id as string;
+      if (erroPosicao) throw erroPosicao;
+      if (!posicao) return naoEncontrado(req, "Posição não encontrada");
     }
 
     const identificados = items.filter((item) => item.productId);
@@ -105,6 +121,7 @@ Deno.serve(
       const { data: produtos, error: erroProdutos } = await supabase
         .from("produtos")
         .select("id, sku")
+        .eq("tenant_id", tenantId)
         .in("sku", skus);
       if (erroProdutos) throw erroProdutos;
       for (const produto of (produtos ?? []) as { id: string; sku: string }[]) {
@@ -115,7 +132,7 @@ Deno.serve(
 
     const naoEncontrados: string[] = [];
     const linhas: Record<string, unknown>[] = [];
-    const limite = await limiteDivergencia(supabase);
+    const limite = await limiteDivergencia(supabase, tenantId);
     const agora = new Date().toISOString();
 
     for (const item of identificados) {
@@ -133,12 +150,28 @@ Deno.serve(
     const resultado: Record<string, unknown>[] = [];
 
     for (let inicio = 0; inicio < linhas.length; inicio += TAMANHO_LOTE) {
-      const fatia = linhas.slice(inicio, inicio + TAMANHO_LOTE);
+      const candidatas = linhas.slice(inicio, inicio + TAMANHO_LOTE);
+      const { data: doTenant, error: erroDoTenant } = await supabase
+        .from("produtos")
+        .select("id")
+        .eq("tenant_id", tenantId)
+        .in("id", candidatas.map((linha) => linha.produtoId as string));
+      if (erroDoTenant) throw erroDoTenant;
+      // `productId` vem do corpo: o que nao e deste tenant nao e contado.
+      const validos = new Set((doTenant ?? []).map((p: Cliente) => p.id as string));
+      const fatia = candidatas.filter((linha) => validos.has(linha.produtoId as string));
+      for (const linha of candidatas) {
+        if (!validos.has(linha.produtoId as string)) {
+          naoEncontrados.push(linha.produtoId as string);
+        }
+      }
+      if (fatia.length === 0) continue;
       const ids = fatia.map((linha) => linha.produtoId as string);
 
       const { data: saldos, error: erroSaldos } = await supabase
         .from("estoque_posicao")
         .select("produto_id, quantidade")
+        .eq("tenant_id", tenantId)
         .in("produto_id", ids);
       if (erroSaldos) throw erroSaldos;
 
@@ -156,6 +189,8 @@ Deno.serve(
         const contado = linha.counted as number;
         const temDivergencia = divergiu(contado, sistema, limite);
         return {
+          // Sob service_role o default `effective_tenant_id()` e nulo e a coluna e NOT NULL.
+          tenant_id: tenantId,
           ciclo_id: cicloId,
           produto_id: produtoId,
           posicao_id: locationId ?? null,

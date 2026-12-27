@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { contagemDoLote } from "../_shared/contagem-lote.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirSupervisao } from "../_shared/auth.ts";
 import { erroInterno } from "../_shared/envelope.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 import { AlertaDivergenciaFornecedorSchema, validateInput } from "../_shared/schemas.ts";
@@ -23,8 +23,10 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
+  // Manda e-mail a fornecedor e devolve metricas: so admin/supervisor (mesmo papel da rota
+  // /divergencias). Cron e service role passam e analisam todos os tenants.
+  const aut = await exigirSupervisao(req);
+  if (aut instanceof Response) return aut;
 
   try {
     // O corpo diz QUAL fornecedor a tela escolheu. Sem ele a analise continua valendo para
@@ -48,7 +50,7 @@ Deno.serve(async (req) => {
     const dataLimite = new Date();
     dataLimite.setDate(dataLimite.getDate() - 30);
 
-    const { data: lotes, error: lotesError } = await supabase
+    let consultaLotes = supabase
       .from("lotes")
       // `*` e nao a lista: `quantidade_conferida` so existe depois da 20270105100000.
       .select("*")
@@ -57,6 +59,9 @@ Deno.serve(async (req) => {
       // Lote orfao nao tem a quem alertar: alerta/notificacao gravados com service_role
       // nasceriam com tenant_id nulo e ficariam invisiveis (RLS `tenant_isolation`).
       .not("tenant_id", "is", null);
+    // service_role ignora RLS: sessao de usuario so analisa (e so recebe) o proprio tenant.
+    if (aut.tenantId) consultaLotes = consultaLotes.eq("tenant_id", aut.tenantId);
+    const { data: lotes, error: lotesError } = await consultaLotes;
 
     if (lotesError) {
       console.error("Erro ao buscar lotes:", lotesError);

@@ -40,6 +40,8 @@ Deno.serve(async (req) => {
             // trilha no nome de outro usuario. Em chamada interna (cron/service
             // role) nao ha usuario, e a coluna e nullable.
             user_id: aut.userId,
+            // Sob service_role o default `effective_tenant_id()` e nulo e a coluna e NOT NULL.
+            ...(aut.tenantId ? { tenant_id: aut.tenantId } : {}),
             action: escrita.action,
             entity_type: escrita.entity_type,
             entity_id: escrita.entity_id ?? null,
@@ -84,6 +86,8 @@ Deno.serve(async (req) => {
           // (entrada = saida), entao o `.default(100)` do schema nao aparece no
           // tipo, embora valha em runtime. Teto de 500 e a convencao do repo.
           .limit(Math.min(limit ?? 100, 500));
+        // service_role ignora RLS: admin so le a trilha do proprio tenant.
+        if (aut.tenantId) query = query.eq("tenant_id", aut.tenantId);
         if (user_id) query = query.eq("user_id", user_id);
         if (entity_type) query = query.eq("entity_type", entity_type);
         if (entity_id) query = query.eq("entity_id", entity_id);

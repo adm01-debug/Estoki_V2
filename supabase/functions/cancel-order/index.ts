@@ -1,7 +1,7 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+import { exigirSupervisao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   corpoValidado,
@@ -22,8 +22,9 @@ const FINAIS = new Set(["enviado", "cancelado"]);
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
+  // Mesma regra da RLS de `orders` (escrita so admin/supervisor); service_role a ignora.
+  const aut = await exigirSupervisao(req);
+  if (aut instanceof Response) return aut;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
@@ -38,11 +39,13 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    const { data: pedido, error: erroBusca } = await supabase
+    let busca = supabase
       .from("orders")
       .select("id, codigo, status, cliente_nome")
-      .eq("id", orderId)
-      .maybeSingle();
+      .eq("id", orderId);
+    // Pedido de outro tenant responde 404: o UPDATE abaixo so roda depois desta leitura.
+    if (aut.tenantId) busca = busca.eq("tenant_id", aut.tenantId);
+    const { data: pedido, error: erroBusca } = await busca.maybeSingle();
     if (erroBusca) throw erroBusca;
     if (!pedido) return naoEncontrado(req, `Pedido ${orderId} não encontrado.`);
 
@@ -58,7 +61,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const autor = await usuarioDaSessao(req);
+    const autor = aut.userId;
     const { error: erroUpdate } = await supabase
       .from("orders")
       .update({
