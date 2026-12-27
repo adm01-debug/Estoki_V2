@@ -161,15 +161,26 @@ export default function IntegrationsPage() {
     }
     setSalvando(def.kind);
     try {
-      await invokeFn("integration-credenciais", {
-        action: "salvar",
-        provedor: def.kind,
-        base_url: def.hasUrl !== false ? cfg.url.trim() : undefined,
-        marketplace_id: def.needsKey ? cfg.key.trim() : undefined,
-        // Sem token digitado, nao manda o campo: mantem o segredo que ja esta gravado.
-        ...(credencial ? { credencial } : {}),
-      });
-      toast({ title: def.name, description: t("integracoesCredenciais.configGravada") });
+      const salvo = await invokeFn<Record<string, unknown>, { credencial_apagada?: boolean }>(
+        "integration-credenciais",
+        {
+          action: "salvar",
+          provedor: def.kind,
+          base_url: def.hasUrl !== false ? cfg.url.trim() : undefined,
+          marketplace_id: def.needsKey ? cfg.key.trim() : undefined,
+          // Sem token digitado, nao manda o campo: mantem o segredo que ja esta gravado.
+          ...(credencial ? { credencial } : {}),
+        }
+      );
+      toast(
+        salvo?.credencial_apagada
+          ? {
+              title: def.name,
+              description: t("integracoesCredenciais.credencialApagada"),
+              variant: "destructive",
+            }
+          : { title: def.name, description: t("integracoesCredenciais.configGravada") }
+      );
       setCreds((c) => ({ ...c, [def.kind]: { ...cfg, cred: "" } }));
       await carregarConfiguracoes();
     } catch (err) {

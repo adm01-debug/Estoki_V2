@@ -1,0 +1,161 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+const rpc = vi.fn();
+const update = vi.fn();
+const aviso = vi.fn();
+
+vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: aviso }) }));
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    rpc: (...a: unknown[]) => rpc(...a),
+    from: () => ({
+      select: () => ({
+        eq: (_c: string, codigo: string) => ({
+          maybeSingle: () =>
+            Promise.resolve({ data: codigo === "A-01" ? { id: "pos-1" } : null, error: null }),
+        }),
+      }),
+      update: (dados: unknown) => {
+        update(dados);
+        return {
+          eq: () => ({
+            is: () => ({ select: () => Promise.resolve({ data: [{ id: "l1" }], error: null }) }),
+          }),
+        };
+      },
+    }),
+  },
+}));
+
+import { AcoesDaChegada } from "../AcoesDaChegada";
+import type { LoteDeChegada } from "../../utils/chegada";
+
+const LOTE = {
+  id: "l1",
+  numero_lote: "OC-1",
+  status: "aguardando",
+  nf_entrada: null,
+  previsao_chegada: null,
+  quantidade_pedida: 100,
+  quantidade_inicial: 0,
+} as LoteDeChegada;
+
+const abrir = (
+  lote: Partial<LoteDeChegada> = {},
+  papel: { podeReceber?: boolean; podeDecidir?: boolean } = {}
+) =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <AcoesDaChegada
+        lote={{ ...LOTE, ...lote }}
+        podeReceber={papel.podeReceber ?? true}
+        podeDecidir={papel.podeDecidir ?? false}
+      />
+    </QueryClientProvider>
+  );
+const escrever = (campo: string, valor: string) =>
+  fireEvent.change(screen.getByLabelText(campo), { target: { value: valor } });
+const botao = (nome: string) => screen.getByRole("button", { name: nome });
+
+describe("AcoesDaChegada", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    rpc.mockResolvedValue({ data: { status: "recebido", sem_nota: false }, error: null });
+  });
+
+  it("operador registra a chegada completa", async () => {
+    abrir();
+    fireEvent.click(botao("chegada.registrar"));
+    expect(botao("chegada.confirmar")).toBeDisabled();
+    escrever("chegada.volumes", "4");
+    escrever("chegada.nota", "1234");
+    fireEvent.click(botao("chegada.confirmar"));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith("registrar_chegada_lote", {
+        p_lote_id: "l1",
+        p_quantidade: 100,
+        p_volumes: 4,
+        p_nota: "1234",
+        p_resto_vem: null,
+        p_observacao: null,
+        p_avaria: false,
+      })
+    );
+  });
+
+  it("chegada parcial obriga dizer se o resto vem", async () => {
+    abrir();
+    fireEvent.click(botao("chegada.registrar"));
+    escrever("chegada.quantidade", "60");
+    escrever("chegada.volumes", "2");
+    escrever("chegada.nota", "1234");
+    expect(botao("chegada.confirmar")).toBeDisabled();
+    fireEvent.click(botao("chegada.sim"));
+    fireEvent.click(botao("chegada.confirmar"));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith(
+        "registrar_chegada_lote",
+        expect.objectContaining({ p_quantidade: 60, p_resto_vem: true })
+      )
+    );
+  });
+
+  it("sem nota e 'não vem mais' são só de supervisor, com motivo", async () => {
+    const { unmount } = abrir();
+    fireEvent.click(botao("chegada.registrar"));
+    expect(screen.queryByText("chegada.semNota")).toBeNull();
+    expect(screen.queryByRole("button", { name: "chegada.naoVem" })).toBeNull();
+    unmount();
+
+    abrir({}, { podeDecidir: true });
+    fireEvent.click(botao("chegada.registrar"));
+    fireEvent.click(botao("chegada.naoVem"));
+    expect(botao("chegada.confirmarNaoVem")).toBeDisabled();
+    escrever("chegada.observacaoMotivo", "fornecedor cancelou");
+    fireEvent.click(botao("chegada.confirmarNaoVem"));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith(
+        "registrar_chegada_lote",
+        expect.objectContaining({
+          p_quantidade: 0,
+          p_resto_vem: false,
+          p_observacao: "fornecedor cancelou",
+        })
+      )
+    );
+  });
+
+  it("contagem salva e não lançada: completa com a posição que foi lida", async () => {
+    abrir(
+      {
+        status: "conferido",
+        quantidade_conferida: 98,
+        quantidade_lancada: null,
+        observacoes_conferencia: "ok | Scan produto: 789 | Scan posicao: A-01",
+      },
+      { podeDecidir: true }
+    );
+    fireEvent.click(botao("chegada.lancar"));
+    expect(screen.getByLabelText("chegada.posicao")).toHaveValue("A-01");
+    fireEvent.click(screen.getAllByRole("button", { name: "chegada.lancar" }).at(-1)!);
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith("concluir_conferencia_lote", {
+        p_lote_id: "l1",
+        p_quantidade: 98,
+        p_posicao_id: "pos-1",
+      })
+    );
+  });
+
+  it("lote antigo, sem as colunas novas, não ganha pendência", () => {
+    const { container } = abrir({ status: "conferido" }, { podeDecidir: true });
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("conta sem papel não registra chegada", () => {
+    abrir({}, { podeReceber: false });
+    expect(screen.queryByRole("button", { name: "chegada.registrar" })).toBeNull();
+  });
+});

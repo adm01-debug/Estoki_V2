@@ -5,6 +5,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import IntegrationsPage from "@/pages/admin/IntegrationsPage";
 
 const invokeFnMock = vi.fn();
+const toastMock = vi.fn();
+
+vi.mock("@/hooks/use-toast", () => ({
+  toast: (...args: unknown[]) => toastMock(...args),
+  useToast: () => ({ toast: toastMock, toasts: [], dismiss: vi.fn() }),
+}));
 
 vi.mock("@/lib/edge/invoke", () => ({
   invokeFn: (...args: unknown[]) => invokeFnMock(...args),
@@ -193,5 +199,41 @@ describe("IntegrationsPage — persistencia da credencial (F081)", () => {
       expect(chamadas[0]).toMatchObject({ action: "testar", provedor: "sap" });
       expect(within(cartaoSap()).getByText(/credencial salva funcionou/i)).toBeInTheDocument();
     });
+  });
+
+  it("trocar o endereco sem digitar a credencial avisa que a antiga foi apagada", async () => {
+    invokeFnMock.mockImplementation((_fn: string, body: Record<string, unknown>) =>
+      Promise.resolve(
+        body?.action === "salvar"
+          ? { success: true, credencial_gravada: false, credencial_apagada: true }
+          : respostaListar([
+              {
+                id: "c1",
+                provedor: "sap",
+                rotulo: "",
+                base_url: "https://erp.local",
+                marketplace_id: null,
+                ativo: true,
+                atualizado_em: null,
+                credencial_sufixo: "4f2a",
+              },
+            ])
+      )
+    );
+    renderPage();
+
+    await waitFor(() => expect(within(cartaoSap()).getByText(/••••4f2a/)).toBeInTheDocument());
+    const url = within(cartaoSap()).getByLabelText(/Base URL do Service Layer/i);
+    await userEvent.clear(url);
+    await userEvent.type(url, "https://outro.local");
+    await userEvent.click(
+      within(cartaoSap()).getByRole("button", { name: /Salvar configuração/i })
+    );
+
+    await waitFor(() =>
+      expect(toastMock).toHaveBeenCalledWith(
+        expect.objectContaining({ description: "integracoesCredenciais.credencialApagada" })
+      )
+    );
   });
 });

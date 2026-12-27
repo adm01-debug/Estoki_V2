@@ -667,7 +667,28 @@
     "informarNota": "Enter invoice",
     "informarNotaDescricao": "Lot {{lote}} was received without an invoice.",
     "salvarNota": "Save invoice",
-    "notaSalva": "Invoice saved"
+    "notaSalva": "Invoice saved",
+    "semNotaSupervisor": "Without the invoice number, ask a supervisor to receive it.",
+    "badgeNaoLancado": "Not in stock",
+    "lancar": "Post to stock",
+    "lancarDescricao": "Lot {{lote}} was counted ({{quantidade}} units), but the count did not reach the stock. Confirm the position where the material is.",
+    "posicao": "Position code",
+    "posicaoInexistente": "Position not found",
+    "lancado": "Count posted to stock",
+    "posicaoOutraFilial": "Position {{codigo}} belongs to another branch."
+  },
+  "putaway": {
+    "daParaGuardar": "Ready to store",
+    "semMaterial": "No material at origin",
+    "semMaterialAjuda": "These tasks cannot be completed: the origin position does not have the pieces. If the material has just arrived, check the receipt by scanning that position. If it no longer exists, a supervisor cancels the task.",
+    "naOrigem": "At origin {{origem}}: {{disponivel}} of {{quantidade}} units",
+    "cancelar": "Cancel task",
+    "cancelarDescricao": "{{produto}}, {{quantidade}} units. The task leaves the list and is kept with your name and the reason. Stock does not change.",
+    "motivo": "Reason",
+    "voltar": "Back",
+    "confirmar": "Cancel the task",
+    "cancelada": "Task cancelled",
+    "criada": "Created {{data}}"
   },
   "fluxo": {
     "fila": {
@@ -1490,6 +1511,7 @@
   "integracoesCredenciais": {
     "informeCredencial": "Enter the credential",
     "credencialUmaVez": "Fill in the token once; it is then stored on the server.",
+    "credencialApagada": "The address changed, so the old credential was deleted: it is only valid for the address it was saved with. Type the credential and save again.",
     "configGravada": "Configuration saved.",
     "naoSalvar": "Could not save",
     "salvarIntegracao": "save the {{nome}} integration",

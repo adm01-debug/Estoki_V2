@@ -1,7 +1,7 @@
 import { dataLocalISO } from "@/lib/dataLocal";
 import type { RecebimentoItem } from "../types";
 
-/** Colunas da 20270105200000 que o tipo gerado do banco ainda não conhece. */
+/** Colunas da 20270105100000 e da 20270105200000 que o tipo gerado do banco ainda não conhece. */
 export type LoteDeChegada = Pick<
   RecebimentoItem,
   | "id"
@@ -11,7 +11,12 @@ export type LoteDeChegada = Pick<
   | "previsao_chegada"
   | "quantidade_pedida"
   | "quantidade_inicial"
-> & { recebido_em?: string | null };
+> & {
+  recebido_em?: string | null;
+  quantidade_conferida?: number | null;
+  quantidade_lancada?: number | null;
+  observacoes_conferencia?: string | null;
+};
 
 /** Material que ainda não chegou: só estes pedem registro de chegada. */
 export const esperandoChegada = (lote: Pick<LoteDeChegada, "status">): boolean =>
@@ -27,3 +32,16 @@ export const chegadaAtrasada = (lote: LoteDeChegada): boolean =>
 /** Só quem passou pelo registro de chegada: lote antigo sem nota não vira pendência. */
 export const notaPendente = (lote: LoteDeChegada): boolean =>
   !!lote.recebido_em && !lote.nf_entrada && !esperandoChegada(lote);
+
+/**
+ * A contagem foi salva e o estoque não recebeu: a conexão caiu entre os dois passos da conferência.
+ * O lote já saiu da fila de conferência, então sem isto não havia como completar pela tela.
+ */
+export const contagemNaoLancada = (lote: LoteDeChegada): boolean =>
+  (lote.status === "conferido" || lote.status === "divergencia") &&
+  !!lote.quantidade_conferida &&
+  lote.quantidade_lancada === null;
+
+/** Posição que o conferente leu: a conferência a guarda na observação do lote. */
+export const posicaoLida = (lote: LoteDeChegada): string =>
+  /Scan posicao: ([^|]+)/.exec(lote.observacoes_conferencia ?? "")?.[1].trim() ?? "";
