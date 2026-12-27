@@ -1,8 +1,9 @@
 /**
  * Liga o módulo `promo-tarefas` ao Estoki (rota de convivência, E077).
  *
- * A cópia vendorizada fala com a tabela `tarefas_kit` — a `public.tarefas` do
- * WMS (picking/putaway/ondas) continua intacta e com o módulo antigo.
+ * No banco do Estoki `public.tarefas` é a fila do armazém (picking, armazenagem, ondas) e a
+ * tabela do kit é `tarefas_kit`. A cópia vendorizada pede `tarefas` e não pode ser editada:
+ * `clienteDoKit` troca o nome no caminho.
  */
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -15,6 +16,7 @@ import {
 // Supabase e o que a tela usa), mas o adaptador as aceita.
 import { criarFonteDeRobos } from "@/vendor/promo-tarefas/adapters/supabaseRobosTarefa";
 import { criarFonteDeAvisos } from "@/vendor/promo-tarefas/adapters/supabaseModelosAviso";
+import { clienteDoKit } from "./clienteDoKit";
 
 /** Sistema dono das linhas criadas por esta tela (`tarefas_kit.sistema`). */
 export const SISTEMA_TAREFAS = "estoki-v2";
@@ -41,15 +43,15 @@ export function registrarModuloTarefas(): void {
   registrado = true;
   espelharSessao();
 
-  const fonte = criarFonteTarefas(supabase, { sistema: SISTEMA_TAREFAS });
+  const fonte = criarFonteTarefas(clienteDoKit, { sistema: SISTEMA_TAREFAS });
   // A-06: o painel (checklist, comentários, anexos, cronômetro) lê a mesma
   // tabela da fonte; sem ele o Sheet fica sem as abas de detalhe.
   registrarAdaptadorTarefas({
-    fonte: { ...fonte, painel: criarPainelTarefas(supabase) },
+    fonte: { ...fonte, painel: criarPainelTarefas(clienteDoKit) },
     useUsuarioId: () => usuarioId,
-    regras: criarFonteDeRegras(supabase),
-    robos: criarFonteDeRobos(supabase),
-    avisos: criarFonteDeAvisos(supabase),
+    regras: criarFonteDeRegras(clienteDoKit),
+    robos: criarFonteDeRobos(clienteDoKit),
+    avisos: criarFonteDeAvisos(clienteDoKit),
     log: { error: (...args: unknown[]) => console.error("[tarefas]", ...args) },
   });
 }
