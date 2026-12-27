@@ -697,7 +697,12 @@
     "mesmaNaoCriar": "Same goods, do not create",
     "perguntaImportar": "Is this the invoice of these lots? If so, only what is missing comes in. If it is another invoice with the same number, everything comes in.",
     "mesmaNota": "Same invoice",
-    "outraNota": "Another invoice"
+    "outraNota": "Another invoice",
+    "chegouSemNota": "arrived without invoice",
+    "haMaterialSemNota": "Goods of these products arrived without an invoice:",
+    "perguntaSemNota": "Are they from invoice {{nota}}? If so, enter the invoice on the lot, using the button in the receiving list, and import afterwards: only what is missing comes in. Importing now would count the same goods twice.",
+    "informarAntes": "Yes, I will enter it on the lot",
+    "outroMaterial": "No, import"
   },
   "putaway": {
     "daParaGuardar": "Ready to store",

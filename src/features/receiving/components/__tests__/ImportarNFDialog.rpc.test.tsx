@@ -171,10 +171,17 @@ describe("ImportarNFDialog Ã¢â‚¬â€ etapa 207", () => {
   });
 
   const GATILHO = "Importar NF";
-  const comLote = (sku: string) =>
+  const comLote = (sku: string, sem_nota = false) =>
     mocks.rpc.mockResolvedValueOnce({
       data: [
-        { numero_lote: "1-SKU-A", fornecedor: "Outro", produto: "Produto A", sku, quantidade: 4 },
+        {
+          numero_lote: "1-SKU-A",
+          fornecedor: "Outro",
+          produto: "Produto A",
+          sku,
+          quantidade: 4,
+          sem_nota,
+        },
       ],
       error: null,
     });
@@ -202,5 +209,27 @@ describe("ImportarNFDialog Ã¢â‚¬â€ etapa 207", () => {
     await abrirComArquivo();
     fireEvent.click(screen.getByText(/Importar 1 itens/));
     await waitFor(() => expect(gravacoes()).toHaveLength(1));
+  });
+
+  it("material que chegou sem nota: avisa antes, e so importa se nao for o mesmo", async () => {
+    comLote("SKU-A", true);
+    render(<ImportarNFDialog trigger={<button>{GATILHO}</button>} />);
+    await abrirComArquivo();
+    fireEvent.click(screen.getByText(/Importar 1 itens/));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("chegada.haMaterialSemNota");
+    fireEvent.click(screen.getByRole("button", { name: "chegada.outroMaterial" }));
+    await waitFor(() => expect(gravacoes()).toHaveLength(1));
+    expect(gravacoes()[0][1].p_payload).not.toHaveProperty("mesma_nota");
+  });
+
+  it("material que chegou sem nota e e o desta nota: fecha sem importar", async () => {
+    comLote("SKU-A", true);
+    render(<ImportarNFDialog trigger={<button>{GATILHO}</button>} />);
+    await abrirComArquivo();
+    fireEvent.click(screen.getByText(/Importar 1 itens/));
+    fireEvent.click(await screen.findByRole("button", { name: "chegada.informarAntes" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(gravacoes()).toHaveLength(0);
   });
 });

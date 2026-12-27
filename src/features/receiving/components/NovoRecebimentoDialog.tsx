@@ -197,7 +197,12 @@ export function NovoRecebimentoDialog({ trigger, onSuccess }: NovoRecebimentoDia
 
         {lotesDaNota.length > 0 && (
           <PerguntaNotaRepetida
-            nota={formData.nf_entrada ?? ""}
+            titulo={t(
+              lotesDaNota.every((l) => l.sem_nota)
+                ? "chegada.haMaterialSemNota"
+                : "chegada.notaRepetida",
+              { nota: formData.nf_entrada }
+            )}
             lotes={lotesDaNota}
             enviando={loading}
             pergunta={t("chegada.perguntaNota")}

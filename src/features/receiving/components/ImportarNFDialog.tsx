@@ -80,8 +80,14 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
     }
   };
 
-  /** `mesmaNota` é a resposta quando a nota já tem lote; sem ela, a janela pergunta. */
-  const handleImport = async (mesmaNota?: boolean) => {
+  // Primeiro o material que chegou sem nota; respondido, os lotes que a nota já tem.
+  const semNota = lotesDaNota.some((l) => l.sem_nota);
+
+  /**
+   * `mesmaNota` é a resposta quando a nota já tem lote; sem ela, a janela pergunta.
+   * `outroMaterial`: o que chegou sem nota não é desta nota.
+   */
+  const handleImport = async (mesmaNota?: boolean, outroMaterial = false) => {
     if (!nfeData) return;
 
     setLoading(true);
@@ -109,7 +115,9 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
 
       if (mesmaNota === undefined) {
         const daNota = await buscarLotesDaNota(nfeData.numero);
-        const existentes = daNota.filter((l) => codigos.includes(l.sku));
+        const doXml = daNota.filter((l) => codigos.includes(l.sku));
+        const pendentes = outroMaterial ? [] : doXml.filter((l) => l.sem_nota);
+        const existentes = pendentes.length > 0 ? pendentes : doXml.filter((l) => !l.sem_nota);
         setLotesDaNota(existentes);
         if (existentes.length > 0) return;
       }
@@ -370,14 +378,22 @@ export function ImportarNFDialog({ trigger, onSuccess }: ImportarNFDialogProps) 
 
           {nfeData && lotesDaNota.length > 0 && (
             <PerguntaNotaRepetida
-              nota={nfeData.numero}
+              titulo={t(semNota ? "chegada.haMaterialSemNota" : "chegada.notaRepetida", {
+                nota: nfeData.numero,
+              })}
               lotes={lotesDaNota}
               enviando={loading}
-              pergunta={t("chegada.perguntaImportar")}
-              mesma={t("chegada.mesmaNota")}
-              outra={t("chegada.outraNota")}
-              onMesma={() => void handleImport(true)}
-              onOutra={() => void handleImport(false)}
+              pergunta={t(semNota ? "chegada.perguntaSemNota" : "chegada.perguntaImportar", {
+                nota: nfeData.numero,
+              })}
+              mesma={t(semNota ? "chegada.informarAntes" : "chegada.mesmaNota")}
+              outra={t(semNota ? "chegada.outroMaterial" : "chegada.outraNota")}
+              onMesma={() => {
+                if (!semNota) return void handleImport(true);
+                handleReset();
+                setOpen(false);
+              }}
+              onOutra={() => void (semNota ? handleImport(undefined, true) : handleImport(false))}
             />
           )}
 

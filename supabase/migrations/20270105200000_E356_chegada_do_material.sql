@@ -193,22 +193,25 @@ $fn$;
 revoke all on function public.comparar_nota(public.lotes, text, integer, boolean, boolean)
   from public, anon, authenticated, service_role;
 
--- Para as telas que perguntam ANTES de gravar (Novo Recebimento e importar NF-e): os lotes que a nota ja tem.
+-- Para as telas que perguntam ANTES de gravar (Novo Recebimento e importar NF-e): os lotes que a nota ja tem,
+-- e os que chegaram sem nota e ainda esperam o numero dela (sem_nota): pode ser esta mesma mercadoria.
 create or replace function public.lotes_da_nota(p_nota text, p_produto_id uuid default null)
-returns table (numero_lote text, fornecedor text, produto text, sku text, quantidade integer, situacao text)
+returns table (numero_lote text, fornecedor text, produto text, sku text, quantidade integer, situacao text, sem_nota boolean)
 language sql
 stable
 security definer
 set search_path = ''
 as $fn$
   select l.numero_lote, l.fornecedor, p.nome, p.sku,
-         coalesce(nullif(l.quantidade_inicial, 0), l.quantidade_pedida, 0), l.status::text
+         coalesce(nullif(l.quantidade_inicial, 0), l.quantidade_pedida, 0), l.status::text, l.nf_entrada is null
     from public.lotes l
     join public.produtos p on p.id = l.produto_id
    where l.tenant_id = public.effective_tenant_id()
      and l.status <> 'cancelado'
      and (p_produto_id is null or l.produto_id = p_produto_id)
-     and public.numero_da_nota(l.nf_entrada) = public.numero_da_nota(p_nota)
+     and public.numero_da_nota(p_nota) is not null
+     and (public.numero_da_nota(l.nf_entrada) = public.numero_da_nota(p_nota)
+          or (l.nf_entrada is null and l.recebido_em is not null))
      and (public.has_role(auth.uid(), 'admin') or public.has_role(auth.uid(), 'supervisor')
           or public.has_role(auth.uid(), 'operador'))
    order by l.created_at
