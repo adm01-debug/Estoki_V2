@@ -3001,20 +3001,6 @@ const PENDENCIAS = [
     ],
   },
   {
-    arquivo: "20261229190000_F291_nfe_item_fracionado_e_conferencia.sql",
-    nome: "nfe_item_fracionado",
-    aplicado:
-      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
-      "where n.nspname = 'public' and p.proname = 'import_nfe' " +
-      "and p.prosrc like '%quantidade fracionada%')",
-    dependencias: [
-      ["public.nfe_items", "to_regclass('public.nfe_items') is not null"],
-      ["public.lotes", "to_regclass('public.lotes') is not null"],
-      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
-      ["public.has_role", EXISTE_HAS_ROLE],
-    ],
-  },
-  {
     // So pausa o job que existe: sem `exists` a prova seria verdadeira antes de 20261221190000
     // criar o job no mesmo lote, e ele ficaria ativo. Sem cron.alter_job (replay) a migration
     // nao faz nada, igual a guarda dela. Se o dono religar o job, esta entrada volta a PENDENTE.
@@ -3101,39 +3087,6 @@ const PENDENCIAS = [
     ],
   },
   {
-    arquivo: "20270102120000_F291_lote_entra_e_saldo_na_conferencia.sql",
-    nome: "lote_saldo_na_conferencia",
-    aplicado:
-      "to_regprocedure('public.concluir_conferencia_lote(uuid,integer,uuid)') is not null and " +
-      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
-      "and table_name = 'lotes' and column_name = 'quantidade_conferida')",
-    dependencias: [
-      ["public.lotes", "to_regclass('public.lotes') is not null"],
-      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
-      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
-      ["public.has_role", EXISTE_HAS_ROLE],
-    ],
-  },
-  {
-    // Reescreve import_nfe de 20261229190000: o trecho novo e o status do lote previsto.
-    arquivo: "20270102120001_F291_import_nfe_lote_previsto.sql",
-    nome: "import_nfe_lote_previsto",
-    aplicado:
-      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
-      "where n.nspname = 'public' and p.proname = 'import_nfe' " +
-      "and p.prosrc like '%''aguardando''::public.status_recebimento%')",
-    dependencias: [
-      [
-        "public.concluir_conferencia_lote(uuid,integer,uuid)",
-        "to_regprocedure('public.concluir_conferencia_lote(uuid,integer,uuid)') is not null",
-      ],
-      ["public.nfe_items", "to_regclass('public.nfe_items') is not null"],
-      ["public.lotes", "to_regclass('public.lotes') is not null"],
-      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
-      ["public.has_role", EXISTE_HAS_ROLE],
-    ],
-  },
-  {
     arquivo: "20270103100000_F242_indices_colunas_quentes.sql",
     nome: "indices_colunas_quentes",
     aplicado:
@@ -3144,6 +3097,28 @@ const PENDENCIAS = [
       ["public.eventos_picking", "to_regclass('public.eventos_picking') is not null"],
       ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
       ["public.metricas_operacionais", "to_regclass('public.metricas_operacionais') is not null"],
+    ],
+  },
+  {
+    // Junta F132 e F291, que nunca foram ao banco e se anulavam (originais em
+    // _archived/2026-12-27-nunca-aplicadas). Aplicar com o campo `arquivo`.
+    arquivo: "20270105100000_LOTE1_recebimento_e_conferencia.sql",
+    nome: "lote1_recebimento_e_conferencia",
+    aplicado:
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'lotes' and column_name in ('quantidade_conferida','quantidade_lancada')) = 2 and " +
+      "to_regprocedure('public.concluir_conferencia_lote(uuid,integer,uuid)') is not null and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'concluir_conferencia_lote' and p.prosrc like '%quantidade_lancada%') and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'import_nfe' and p.prosrc like '%quantidade fracionada%') and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'publicar_ocorrencia_aberta' and p.prosrc like '%quantidade_conferida%')",
+    dependencias: [
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
     ],
   },
 ];
