@@ -67,7 +67,8 @@ export function IniciarTriagemDialog({
   // A quantidade recebida e um dado real do lote; o campo so acompanha o lote escolhido e
   // continua editavel porque a contagem fisica pode divergir do saldo.
   useEffect(() => {
-    setQuantidade(lote ? String(lote.quantidade_atual) : "");
+    // Saldo zero = ainda sem conferencia: parte da quantidade pedida, nao de zero.
+    setQuantidade(lote ? String(lote.quantidade_atual || lote.quantidade_pedida || 0) : "");
   }, [lote]);
 
   const quantidadeNumero = quantidade.trim() === "" ? null : Number(quantidade);
