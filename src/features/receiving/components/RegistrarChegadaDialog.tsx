@@ -55,9 +55,10 @@ export function RegistrarChegadaDialog({ lote, podeDecidir, onFechar }: Props) {
       (falta === 0 || restoVem !== null) &&
       (!pedeMotivo || !!observacao.trim());
 
+  const notaEnviada = naoVem || semNota ? "" : nota;
   // Mudou o número depois da pergunta: a resposta seria sobre outra nota. Pergunta de novo.
   const repetida =
-    registrar.error instanceof NotaJaTemLote && registrar.variables?.nota === nota
+    registrar.error instanceof NotaJaTemLote && registrar.variables?.nota === notaEnviada
       ? registrar.error.repetida
       : null;
 
@@ -67,7 +68,7 @@ export function RegistrarChegadaDialog({ lote, podeDecidir, onFechar }: Props) {
         loteId: lote.id,
         quantidade: naoVem ? 0 : (qtd ?? 0),
         volumes: naoVem ? null : vols,
-        nota: naoVem || semNota ? "" : nota,
+        nota: notaEnviada,
         restoVem: naoVem ? false : falta > 0 ? restoVem : null,
         observacao,
         avaria: !naoVem && avaria,
@@ -193,7 +194,12 @@ export function RegistrarChegadaDialog({ lote, podeDecidir, onFechar }: Props) {
         {repetida && !naoVem && (
           <CompararNotas
             repetida={repetida}
-            compra={{ lote: lote.numero_lote, fornecedor: lote.fornecedor, nota, quantidade: qtd }}
+            compra={{
+              lote: lote.numero_lote,
+              fornecedor: lote.fornecedor,
+              nota: notaEnviada,
+              quantidade: qtd,
+            }}
             podeResponder={podeDecidir && completo}
             enviando={registrar.isPending}
             onResponder={enviar}

@@ -718,7 +718,12 @@
     "haMaterialSemNota": "Material destes produtos chegou sem nota:",
     "perguntaSemNota": "É o da nota {{nota}}? Se for, informe a nota no lote, pelo botão da lista de recebimento, e importe depois: entra só o que falta. Importar agora contaria a mesma mercadoria duas vezes.",
     "informarAntes": "É, vou informar no lote",
-    "outroMaterial": "Não é, importar"
+    "outroMaterial": "Não é, importar",
+    "notaImportadaAntes": "Chegou sem o papel, mas a nota {{nota}} deste produto já foi importada. Compare:",
+    "jaContado": "As peças deste lote já foram contadas. Se é a mesma mercadoria, a compra fecha por ele e o estoque não muda. Se é outra parte da nota, siga.",
+    "jaEntrouPelaNota": "Já entrou por esta nota",
+    "fechadaPelaNota": "Compra fechada pelo lote {{lote}}",
+    "saldoNaoMudou": "O estoque não mudou."
   },
   "putaway": {
     "daParaGuardar": "Dá para guardar",
