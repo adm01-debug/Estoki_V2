@@ -22,7 +22,7 @@ on:
         type: string
         default: ""
       arquivo:
-        description: "uma migration so (ex. 2026..._NOME.sql); vazio = todas as pendentes"
+        description: "a migration (ex. 2026..._NOME.sql). Para aplicar com mais de uma pendente e obrigatorio; vazio so le"
         type: string
         default: ""
 
