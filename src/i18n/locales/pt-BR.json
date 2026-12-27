@@ -1354,6 +1354,7 @@
   "integracoesCredenciais": {
     "informeCredencial": "Informe a credencial",
     "credencialUmaVez": "Preencha o token uma vez; depois ele fica gravado no servidor.",
+    "credencialApagada": "O endereço mudou, e a credencial antiga foi apagada: ela só vale para o endereço em que foi gravada. Digite a credencial e salve de novo.",
     "configGravada": "Configuração gravada.",
     "naoSalvar": "Não foi possível salvar",
     "salvarIntegracao": "salvar a integração {{nome}}",

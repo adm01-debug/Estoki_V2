@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeFn } from "@/lib/edge/invoke";
+import { contagemDoLote } from "@/lib/contagemDoLote";
 import { subDays } from "date-fns";
 import { toast } from "sonner";
 
@@ -79,18 +80,9 @@ export function useDivergencias(diasIniciais: number = 30): UseDivergenciasRetur
 
         const { data: lotes, error: queryError } = await supabase
           .from("lotes")
-          .select(
-            `
-          id,
-          numero_lote,
-          pedido_compra,
-          quantidade_pedida,
-          quantidade_atual,
-          data_recebimento,
-          fornecedor,
-          produtos (nome)
-        `
-          )
+          // `*` e nao a lista: `quantidade_conferida` so existe depois da 20270105100000, e coluna
+          // pedida que nao existe derruba a consulta inteira.
+          .select("*, produtos (nome)")
           .gte("data_recebimento", dataInicio)
           .not("quantidade_pedida", "is", null)
           .limit(500);
@@ -101,8 +93,10 @@ export function useDivergencias(diasIniciais: number = 30): UseDivergenciasRetur
         const fornecedoresMap = new Map<string, FornecedorMetrica>();
 
         (lotes || []).forEach((lote: any) => {
+          const recebida = contagemDoLote(lote);
+          // Ainda nao conferido: nao e recebimento contado nem divergencia do fornecedor.
+          if (recebida === null) return;
           const pedida = lote.quantidade_pedida || 0;
-          const recebida = lote.quantidade_atual || 0;
           const diferenca = recebida - pedida;
           const percentual = pedida > 0 ? (Math.abs(diferenca) / pedida) * 100 : 0;
           const fornecedor = lote.fornecedor || "Não informado";

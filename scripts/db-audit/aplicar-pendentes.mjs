@@ -2934,6 +2934,23 @@ const PENDENCIAS = [
     ],
   },
   {
+    // Corrige a de cima: mudar de posicao nao baixa o saldo do lote. A prova e o corpo sem o UPDATE em
+    // lotes e com a recusa de origem vazia.
+    arquivo: "20270105105000_ARMAZENAGEM_nao_baixa_saldo_do_lote.sql",
+    nome: "armazenagem_nao_baixa_saldo_do_lote",
+    aplicado:
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'concluir_tarefa_armazenagem' and p.prosrc not like '%quantidade_atual%' " +
+      "and p.prosrc like '%COALESCE(v_estoque_qtd, 0) < v_quantidade%')",
+    dependencias: [
+      [
+        "public.concluir_tarefa_armazenagem(uuid,numeric)",
+        "to_regprocedure('public.concluir_tarefa_armazenagem(uuid,numeric)') is not null",
+      ],
+      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
+    ],
+  },
+  {
     // Copia byte a byte de 20261226101000: mesma prova, entao uma aplicacao cobre as duas.
     arquivo: "20261229110000_F564_notificacoes_user_id_fk_e_policy.sql",
     nome: "notificacoes_fk_e_policy",
@@ -3018,20 +3035,6 @@ const PENDENCIAS = [
       ["public.agv_missions", "to_regclass('public.agv_missions') is not null"],
       ["public.stock_movements", "to_regclass('public.stock_movements') is not null"],
       ["public.query_telemetry", "to_regclass('public.query_telemetry') is not null"],
-    ],
-  },
-  {
-    arquivo: "20261229190000_F291_nfe_item_fracionado_e_conferencia.sql",
-    nome: "nfe_item_fracionado",
-    aplicado:
-      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
-      "where n.nspname = 'public' and p.proname = 'import_nfe' " +
-      "and p.prosrc like '%quantidade fracionada%')",
-    dependencias: [
-      ["public.nfe_items", "to_regclass('public.nfe_items') is not null"],
-      ["public.lotes", "to_regclass('public.lotes') is not null"],
-      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
-      ["public.has_role", EXISTE_HAS_ROLE],
     ],
   },
   {
@@ -3138,39 +3141,6 @@ const PENDENCIAS = [
     ],
   },
   {
-    arquivo: "20270102120000_F291_lote_entra_e_saldo_na_conferencia.sql",
-    nome: "lote_saldo_na_conferencia",
-    aplicado:
-      "to_regprocedure('public.concluir_conferencia_lote(uuid,integer,uuid)') is not null and " +
-      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
-      "and table_name = 'lotes' and column_name = 'quantidade_conferida')",
-    dependencias: [
-      ["public.lotes", "to_regclass('public.lotes') is not null"],
-      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
-      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
-      ["public.has_role", EXISTE_HAS_ROLE],
-    ],
-  },
-  {
-    // Reescreve import_nfe de 20261229190000: o trecho novo e o status do lote previsto.
-    arquivo: "20270102120001_F291_import_nfe_lote_previsto.sql",
-    nome: "import_nfe_lote_previsto",
-    aplicado:
-      "exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
-      "where n.nspname = 'public' and p.proname = 'import_nfe' " +
-      "and p.prosrc like '%''aguardando''::public.status_recebimento%')",
-    dependencias: [
-      [
-        "public.concluir_conferencia_lote(uuid,integer,uuid)",
-        "to_regprocedure('public.concluir_conferencia_lote(uuid,integer,uuid)') is not null",
-      ],
-      ["public.nfe_items", "to_regclass('public.nfe_items') is not null"],
-      ["public.lotes", "to_regclass('public.lotes') is not null"],
-      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
-      ["public.has_role", EXISTE_HAS_ROLE],
-    ],
-  },
-  {
     arquivo: "20270103100000_F242_indices_colunas_quentes.sql",
     nome: "indices_colunas_quentes",
     aplicado:
@@ -3183,7 +3153,167 @@ const PENDENCIAS = [
       ["public.metricas_operacionais", "to_regclass('public.metricas_operacionais') is not null"],
     ],
   },
+  {
+    // Junta F132 e F291, que nunca foram ao banco e se anulavam (originais em
+    // _archived/2026-12-27-nunca-aplicadas). Aplicar com o campo `arquivo`.
+    arquivo: "20270105100000_LOTE1_recebimento_e_conferencia.sql",
+    nome: "lote1_recebimento_e_conferencia",
+    aplicado:
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'lotes' and column_name in ('quantidade_conferida','quantidade_lancada')) = 2 and " +
+      "to_regprocedure('public.concluir_conferencia_lote(uuid,integer,uuid)') is not null and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'concluir_conferencia_lote' and p.prosrc like '%quantidade_lancada%') and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'import_nfe' and p.prosrc like '%quantidade fracionada%') and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'publicar_ocorrencia_aberta' and p.prosrc like '%quantidade_conferida%')",
+    dependencias: [
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      ["public.estoque_posicao", "to_regclass('public.estoque_posicao') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
 ];
+
+/**
+ * Lotes de 27/12/2026, no lugar das migrations que nunca foram ao banco. O motivo de cada uma esta em
+ * `_archived/2026-12-27-nunca-aplicadas/README.md`. Um lote por vez, com o campo `arquivo`.
+ */
+const LOTES_261227 = [
+  {
+    arquivo: "20270105110000_LOTE2_reposicao_com_historico.sql",
+    nome: "lote2_reposicao_com_historico",
+    aplicado:
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'reorder_suggestions' and column_name in ('quantidade_ajustada','preco_unitario','decidido_por','decidido_em','observacao')) = 5 and " +
+      "to_regclass('public.historico_reposicao') is not null and " +
+      "exists (select 1 from pg_trigger where tgname = 'trg_reorder_gravar_historico')",
+    dependencias: [
+      ["public.reorder_suggestions", "to_regclass('public.reorder_suggestions') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
+    arquivo: "20270105120000_LOTE3_movimentacao_de_estoque.sql",
+    nome: "lote3_movimentacao_de_estoque",
+    aplicado:
+      "to_regprocedure('public.pode_movimentar_estoque(uuid,uuid)') is not null and " +
+      "(select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.prosrc like '%pode_movimentar_estoque(%' and p.proname in ('move_stock'," +
+      "'registrar_movimentacao_produto','transferir_estoque','confirmar_armazenamento'," +
+      "'ajustar_saldo_posicao','iniciar_tarefa_picking','concluir_tarefa_picking','pular_item_picking')) = 8",
+    dependencias: [
+      ["public.user_roles", "to_regclass('public.user_roles') is not null"],
+      [
+        "armazenagem sem baixa no lote (20270105105000)",
+        "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+          "and p.proname = 'concluir_tarefa_armazenagem' and p.prosrc not like '%quantidade_atual%')",
+      ],
+    ],
+  },
+  {
+    arquivo: "20270105130000_LOTE4_acesso_auditoria_conquistas.sql",
+    nome: "lote4_acesso_auditoria_conquistas",
+    aplicado:
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'pagamentos' " +
+      "and policyname = 'tenant_isolation' and permissive = 'RESTRICTIVE') and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'tenant_members' " +
+      "and policyname = 'tenant_isolation' and permissive = 'RESTRICTIVE') and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'conquistas_definicoes' " +
+      "and policyname = 'conquistas_definicoes_leitura_autenticada') and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'audit_sensitive_row_change' and p.prosrc like '%v_tenant_id%')",
+    dependencias: [
+      ["public.pagamentos", "to_regclass('public.pagamentos') is not null"],
+      ["public.conquistas_definicoes", "to_regclass('public.conquistas_definicoes') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+    ],
+  },
+  {
+    arquivo: "20270105140000_LOTE5_credenciais_de_integracao.sql",
+    nome: "lote5_credenciais_de_integracao",
+    aplicado:
+      "to_regclass('public.integration_configuracoes') is not null and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'integration_credenciais' " +
+      "and policyname = 'integration_credenciais_sem_acesso_de_usuario' and permissive = 'RESTRICTIVE') and " +
+      "to_regprocedure('public.integration_credencial_salvar(uuid,text)') is not null and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'integration_credencial_ler' and p.prosrc like '%vault.decrypted_secrets%') and " +
+      "not has_function_privilege('authenticated', " +
+      "to_regprocedure('public.integration_credencial_ler(uuid)'), 'EXECUTE') and " +
+      "exists (select 1 from pg_trigger where tgname = 'trg_integration_configuracao_trocou_destino')",
+    dependencias: [
+      ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+      ["public.has_role", EXISTE_HAS_ROLE],
+    ],
+  },
+  {
+    arquivo: "20270105150000_LOTE6_aviso_no_navegador.sql",
+    nome: "lote6_aviso_no_navegador",
+    aplicado:
+      "to_regclass('public.push_subscriptions') is not null and " +
+      "exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'push_subscriptions' " +
+      "and policyname = 'tenant_isolation' and permissive = 'RESTRICTIVE') and " +
+      "exists (select 1 from pg_trigger where tgname = 'push_subscriptions_definir_unidade')",
+    dependencias: [
+      ["public.tenants", "to_regclass('public.tenants') is not null"],
+      ["public.tenant_members", "to_regclass('public.tenant_members') is not null"],
+      ["public.is_tenant_admin(uuid,uuid)", "to_regprocedure('public.is_tenant_admin(uuid,uuid)') is not null"],
+    ],
+  },
+  {
+    arquivo: "20270105160000_LOTE7_envio_ligado_ao_pedido.sql",
+    nome: "lote7_envio_ligado_ao_pedido",
+    aplicado:
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'shipments' and column_name in ('order_id','carrier_id','service_type','status','label_data','total_weight','total_volume','shipped_at')) = 8 and " +
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'orders' and column_name in ('shipment_id','tracking_number')) = 2",
+    dependencias: [
+      ["public.shipments", "to_regclass('public.shipments') is not null"],
+      ["public.orders", "to_regclass('public.orders') is not null"],
+    ],
+  },
+  {
+    arquivo: "20270105170000_LOTE8_vinculos_e_indices.sql",
+    nome: "lote8_vinculos_e_indices",
+    aplicado:
+      "(select count(*) from pg_constraint where contype = 'f' and connamespace = 'public'::regnamespace " +
+      "and conname in ('notificacoes_user_id_fkey','stock_alerts_product_id_fkey','tenant_members_user_id_fkey'," +
+      "'lotes_conferido_por_fkey','aprovacoes_movimentacao_aprovador_id_fkey')) = 5 and " +
+      "to_regclass('public.idx_eventos_picking_tenant_data_inicio') is not null and " +
+      "to_regclass('public.idx_eventos_triagem_tenant_data_inicio') is not null",
+    dependencias: [
+      ["public.tenant_members", "to_regclass('public.tenant_members') is not null"],
+      ["public.eventos_picking", "to_regclass('public.eventos_picking') is not null"],
+      ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
+    ],
+  },
+  {
+    arquivo: "20270105180000_LOTE9_giro_mensal.sql",
+    nome: "lote9_giro_mensal",
+    aplicado:
+      "to_regprocedure('public.recalcular_giro_mensal(uuid)') is not null and " +
+      "exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace " +
+      "and p.proname = 'recalcular_giro_mensal' and p.prosrc like '%audit_log%') and " +
+      "not has_function_privilege('authenticated', to_regprocedure('public.recalcular_giro_mensal(uuid)'), 'EXECUTE') and " +
+      "exists (select 1 from cron.job where jobname = 'recalcular-giro-mensal-diario')",
+    dependencias: [
+      ["public.stock_movements", "to_regclass('public.stock_movements') is not null"],
+      ["public.produtos", "to_regclass('public.produtos') is not null"],
+    ],
+  },
+];
+
+/** Migration arquivada nao e lida nem aplicada, mesmo que alguem a peca pelo nome. */
+const ARQUIVADAS = "supabase/migrations/_archived/2026-12-27-nunca-aplicadas";
+const ATIVAS = [...PENDENCIAS, ...LOTES_261227].filter(
+  (p) => !fs.existsSync(path.join(RAIZ, ARQUIVADAS, p.arquivo)),
+);
 
 // Postgres recusa json_build_object com mais de 100 argumentos (SQLSTATE 54023). Com 55 pendencias
 // (110 argumentos) e 79 dependencias (158) a consulta estourava o limite e a leitura morria em
@@ -3201,8 +3331,8 @@ function sqlEstado() {
   const pares = Object.entries(COLUNAS)
     .flatMap(([tabela, cols]) => cols.map((col) => `('${tabela}','${col}')`))
     .join(",");
-  const pendencias = PENDENCIAS.map((p) => `'${p.nome}', ${p.aplicado}`);
-  const deps = PENDENCIAS.flatMap((p) => p.dependencias).map(
+  const pendencias = ATIVAS.map((p) => `'${p.nome}', ${p.aplicado}`);
+  const deps = ATIVAS.flatMap((p) => p.dependencias).map(
     ([rotulo, expr]) => `'${rotulo}', ${expr}`,
   );
   return `select json_build_object(
@@ -3249,7 +3379,7 @@ async function lerEstado() {
 }
 
 function imprimir(estado) {
-  for (const p of PENDENCIAS) console.log(`${estado.aplicado[p.nome] ? "aplicado " : "PENDENTE "} ${p.arquivo}`);
+  for (const p of ATIVAS) console.log(`${estado.aplicado[p.nome] ? "aplicado " : "PENDENTE "} ${p.arquivo}`);
   const depsFaltando = Object.entries(estado.dependencias).filter(([, ok]) => !ok).map(([d]) => d);
   if (depsFaltando.length) console.log(`dependencias faltando: ${depsFaltando.join(", ")}`);
   const colunas = estado.colunas_faltando ?? [];
@@ -3278,7 +3408,7 @@ function migrationsSemEntrada() {
   return fs
     .readdirSync(path.join(RAIZ, "supabase/migrations"))
     .filter((f) => f.endsWith(".sql") && f.slice(0, 8) >= CORTE_COBERTURA)
-    .filter((f) => !PENDENCIAS.some((p) => p.arquivo === f))
+    .filter((f) => !ATIVAS.some((p) => p.arquivo === f))
     .sort();
 }
 
@@ -3352,7 +3482,7 @@ async function main() {
 
   // Falha ruidosa antes de tocar no banco: cobertura incompleta = DDL mergeada que nunca sobe.
   // Com ARQUIVO, so a migration pedida e lida e aplicada: as outras nao entram de carona.
-  const alvo = ARQUIVO ? PENDENCIAS.filter((p) => p.arquivo === ARQUIVO) : PENDENCIAS;
+  const alvo = ARQUIVO ? ATIVAS.filter((p) => p.arquivo === ARQUIVO) : ATIVAS;
   if (!alvo.length) throw new Error(`${ARQUIVO} nao tem entrada em PENDENCIAS (nada foi lido nem aplicado)`);
   const semEntrada = ARQUIVO ? [] : migrationsSemEntrada();
   if (semEntrada.length) {
@@ -3373,6 +3503,15 @@ async function main() {
   if (!aplicar) {
     console.log(`${faltando.length} migration(oes) pendente(s); rode com MODO=aplicar para aplicar`);
     return;
+  }
+
+  // Aplicar tudo de uma vez levaria ao banco, na ordem da lista, migration que ainda espera outra ou
+  // que foi superada (27/12/2026). Em producao entra uma por vez, com o nome dito por quem pediu.
+  if (!ARQUIVO && faltando.length > 1) {
+    throw new Error(
+      `${faltando.length} pendentes: aplique uma por vez, com o campo arquivo (nada foi aplicado): ` +
+        faltando.map((p) => p.arquivo).join(", "),
+    );
   }
 
   // `colunas_faltando` e global (o app espera essas colunas em qualquer ordem de aplicacao).

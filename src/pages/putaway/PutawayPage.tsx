@@ -27,7 +27,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 
 export default function PutawayPage() {
-  const { tasks, isLoading, startTask, finishTask } = usePutaway();
+  const { tasks, isLoading, isFinishing, startTask, finishTask } = usePutaway();
   const [activeTask, setActiveTask] = useState<PutawayTask | null>(null);
   const [scannedLocation, setScannedLocation] = useState("");
   const [confirmQty, setConfirmQty] = useState<number | "">("");
@@ -56,16 +56,18 @@ export default function PutawayPage() {
     }
 
     const qty = Number(confirmQty);
-    if (isNaN(qty) || qty <= 0) {
+    if (!Number.isInteger(qty) || qty <= 0) {
       toast.error("Quantidade inválida");
       return;
     }
 
-    finishTask(activeTask.id, qty);
-    setActiveTask(null);
-    setScannedLocation("");
-    setConfirmQty("");
-    toast.success("Armazenamento concluído!");
+    // So fecha a tarefa quando o banco gravou: recusada, ela fica na tela com o motivo.
+    finishTask(activeTask.id, qty, () => {
+      setActiveTask(null);
+      setScannedLocation("");
+      setConfirmQty("");
+      toast.success("Armazenamento concluído!");
+    });
   };
 
   if (activeTask) {
@@ -185,7 +187,7 @@ export default function PutawayPage() {
                 <Button
                   type="submit"
                   className="h-12 w-full bg-success text-lg hover:bg-success/90"
-                  disabled={!confirmQty || !scannedLocation}
+                  disabled={!confirmQty || !scannedLocation || isFinishing}
                 >
                   <CheckCircle2 className="mr-2 h-5 w-5" /> Finalizar Armazenamento
                 </Button>

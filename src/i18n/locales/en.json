@@ -1459,6 +1459,7 @@
   "integracoesCredenciais": {
     "informeCredencial": "Enter the credential",
     "credencialUmaVez": "Fill in the token once; it is then stored on the server.",
+    "credencialApagada": "The address changed, so the old credential was deleted: it is only valid for the address it was saved with. Type the credential and save again.",
     "configGravada": "Configuration saved.",
     "naoSalvar": "Could not save",
     "salvarIntegracao": "save the {{nome}} integration",
