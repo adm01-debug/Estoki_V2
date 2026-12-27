@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { corpoValidado, erro, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { corpoValidado, erro, erroInterno, metodoNaoPermitido, semSessao } from "../_shared/envelope.ts";
 import { usuarioDaSessao } from "../_shared/auth.ts";
 
 /**
@@ -29,10 +29,7 @@ Deno.serve(async (req) => {
 
   const userId = await usuarioDaSessao(req);
   if (!userId) {
-    return new Response(JSON.stringify({ error: "sessao obrigatoria" }), {
-      status: 401,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return semSessao(req);
   }
 
   try {

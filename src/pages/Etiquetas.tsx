@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { SEO } from "@/components/common/SEO";
 import { ErrorState } from "@/components/common/AsyncStates";
@@ -96,7 +97,10 @@ async function fetchEntregasList(): Promise<EntregaItem[]> {
 export default function Etiquetas() {
   const { toast } = useToast();
   const [fonte, setFonte] = useState<FonteData>("lotes");
-  const [searchTerm, setSearchTerm] = useState("");
+  // Produtos manda ?sku=<sku> para já chegar com os lotes daquele produto.
+  const [searchParams] = useSearchParams();
+  const skuInicial = searchParams.get("sku") ?? "";
+  const [searchTerm, setSearchTerm] = useState(skuInicial);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [tamanho, setTamanho] = useState<TamanhoEtiqueta>("10x15");
   const [volumesPorLote, setVolumesPorLote] = useState(1);
@@ -144,10 +148,11 @@ export default function Etiquetas() {
 
   useEffect(() => {
     if (!previewId) {
-      if (fonte === "lotes" && lotes.length > 0) setPreviewId(lotes[0].id);
+      const loteInicial = skuInicial ? lotes.find((l) => l.produto_sku === skuInicial) : lotes[0];
+      if (fonte === "lotes" && loteInicial) setPreviewId(loteInicial.id);
       else if (fonte === "entregas" && entregas.length > 0) setPreviewId(entregas[0].id);
     }
-  }, [lotes, entregas, fonte, previewId]);
+  }, [lotes, entregas, fonte, previewId, skuInicial]);
 
   useEffect(() => {
     if (!previewId) {

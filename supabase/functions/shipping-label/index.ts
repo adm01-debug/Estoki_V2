@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { ShippingLabelSchema, validateInput } from "../_shared/schemas.ts";
-import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
+import { erroInterno, naoEncontrado, semValidacao } from "../_shared/envelope.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
@@ -21,9 +21,9 @@ Deno.serve(async (req) => {
     if (!__v.success) return semValidacao(req, __v.details ?? {}, "Dados invalidos");
     const { order_id, carrier_id, service_type } = __v.data;
     if (!order_id || !carrier_id) {
-      return new Response(JSON.stringify({ error: "order_id and carrier_id required" }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      return semValidacao(req, {
+        order_id: ["obrigatorio"],
+        carrier_id: ["obrigatorio"],
       });
     }
 
@@ -35,10 +35,7 @@ Deno.serve(async (req) => {
       .eq("id", order_id)
       .single();
     if (!order) {
-      return new Response(JSON.stringify({ error: "Order not found" }), {
-        status: 404,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
+      return naoEncontrado(req, "Pedido não encontrado");
     }
 
     // O pedido nao guarda embalagem: peso e cubagem chegam no corpo da chamada.
@@ -96,9 +93,6 @@ Deno.serve(async (req) => {
       { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
     );
   } catch (error: unknown) {
-    return new Response(JSON.stringify({ error: mensagemDeErro(error) }), {
-      status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
+    return erroInterno(req, error, "shipping-label");
   }
 });

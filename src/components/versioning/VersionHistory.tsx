@@ -146,7 +146,7 @@ export function VersionHistory({ entityType, entityId, onRestore }: VersionHisto
                         addSuffix: true,
                         locale: ptBR,
                       })}
-                      {version.user?.full_name && ` por ${version.user.full_name}`}
+                      {version.autor_nome && ` por ${version.autor_nome}`}
                     </p>
 
                     {version.diff && Object.keys(version.diff).length > 0 && (

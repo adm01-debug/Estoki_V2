@@ -1,6 +1,6 @@
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
-import { erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
+import { CODIGOS, erro, erroInterno, metodoNaoPermitido, semValidacao } from "../_shared/envelope.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 import { parseBody } from "../_shared/http.ts";
 import { rateLimit, RateLimitPresets, rateLimitResponse } from "../_shared/rate-limit.ts";
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
 
     const resendKey = Deno.env.get("RESEND_API_KEY");
     if (!resendKey) {
-      return jsonResponse({ error: "Email service not configured" }, 503, req);
+      return erro(req, 503, CODIGOS.DEPENDENCY_ERROR, "Serviço de e-mail não configurado");
     }
 
     // Chamada externa (sessao admin) nunca escolhe destinatario -- vai sempre para o endereco
@@ -47,17 +47,13 @@ Deno.serve(async (req) => {
     let destinatarios: string[];
     if (aut.interno) {
       if (!to) {
-        return jsonResponse(
-          { error: "Validation failed", details: { to: ["Required"] } },
-          400,
-          req,
-        );
+        return semValidacao(req, { to: ["Required"] });
       }
       destinatarios = Array.isArray(to) ? to : [to];
     } else {
       const alertEmailTo = Deno.env.get("ALERT_EMAIL_TO");
       if (!alertEmailTo) {
-        return jsonResponse({ error: "ALERT_EMAIL_TO not configured" }, 503, req);
+        return erro(req, 503, CODIGOS.DEPENDENCY_ERROR, "ALERT_EMAIL_TO não configurado");
       }
       destinatarios = [alertEmailTo];
     }
@@ -85,7 +81,7 @@ Deno.serve(async (req) => {
     if (!response.ok) {
       const errorText = await response.text();
       console.error(`Resend error: ${response.status} - ${errorText}`);
-      return jsonResponse({ error: "Failed to send email" }, 502, req);
+      return erro(req, 502, CODIGOS.DEPENDENCY_ERROR, "Falha ao enviar o e-mail");
     }
 
     const data = await response.json();

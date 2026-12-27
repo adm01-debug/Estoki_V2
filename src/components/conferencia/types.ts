@@ -19,6 +19,8 @@ export interface Recebimento {
   produto_id: string;
   quantidade_inicial: number;
   quantidade_atual: number;
+  /** F132: unidades contadas na conferencia. Separado do saldo (`quantidade_atual`). */
+  quantidade_conferida?: number | null;
   quantidade_pedida: number | null;
   fornecedor: string | null;
   nf_entrada: string | null;

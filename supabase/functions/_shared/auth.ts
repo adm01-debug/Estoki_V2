@@ -9,7 +9,6 @@
  * interno (service role) ou por outra edge interna.
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { getCorsHeaders } from "./cors.ts";
 import { CODIGOS, erro, semPermissao, semSessao } from "./envelope.ts";
 
 /** Token do header `Authorization: Bearer <token>`, ou `null` quando ausente. */
@@ -46,10 +45,12 @@ export async function usuarioDaSessao(req: Request): Promise<string | null> {
 export async function exigirSessao(req: Request): Promise<Response | null> {
   if (veioDoInterno(req)) return null;
   if (await usuarioDaSessao(req)) return null;
-  return new Response(JSON.stringify({ error: "sessao obrigatoria" }), {
-    status: 401,
-    headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-  });
+  // `semSessao` em vez de Response montada a mao: medido em 25/12/2026, 177 das 210 funcoes
+  // servidas respondiam a recusa de sessao com `{ "error": "..." }` cru -- sem `code`, sem
+  // `success` e sem `x-request-id`. O front nao tinha como distinguir "faca login" de qualquer
+  // outra falha, e era o erro MAIS comum de todos. `exigirPapel`, logo abaixo, ja usava
+  // `semSessao`: o envelope valia para a guarda de papel e nao para a de sessao.
+  return semSessao(req);
 }
 
 /**

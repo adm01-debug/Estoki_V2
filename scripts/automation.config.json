@@ -13,7 +13,9 @@
     "scripts/smoke-webhooks.test.mjs",
     "scripts/contract-inventory.test.mjs",
     "scripts/ci/f068-queries-sem-limite.test.mjs",
-    "scripts/ci/f153-controles-sem-nome.test.mjs"
+    "scripts/ci/f153-controles-sem-nome.test.mjs",
+    "scripts/ci/f415-arquivos-grandes.test.mjs",
+    "scripts/ci/f697-select-estreito.test.mjs"
   ],
   "motor": ["sh", "scripts/maintenance/run.sh"],
   "motorConfig": "scripts/maintenance/config.json",
@@ -103,6 +105,23 @@
       "triggers": ["manual", "PR"]
     },
     {
+      "id": "arquivos-grandes",
+      "kind": "test",
+      "files": [
+        "scripts/ci/f415-arquivos-grandes.mjs",
+        "scripts/ci/f415-arquivos-grandes.test.mjs"
+      ],
+      "manual": ["node", "scripts/ci/f415-arquivos-grandes.mjs"],
+      "triggers": ["manual", "PR"]
+    },
+    {
+      "id": "select-estreito",
+      "kind": "test",
+      "files": ["scripts/ci/f697-select-estreito.mjs", "scripts/ci/f697-select-estreito.test.mjs"],
+      "manual": ["node", "scripts/ci/f697-select-estreito.mjs"],
+      "triggers": ["manual", "PR"]
+    },
+    {
       "id": "motor-isolado",
       "kind": "motor",
       "files": [
@@ -148,7 +167,7 @@
     {
       "id": "legacy-fef9410e7da8946c",
       "kind": "legacy",
-      "files": ["scripts/audit-zod.mjs"],
+      "files": ["scripts/audit-zod.mjs", "scripts/audit-zod.test.mjs"],
       "manual": ["node", "scripts/audit-zod.mjs"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/qa.yml. O dispatcher não executa esta operação."

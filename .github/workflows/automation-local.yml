@@ -46,3 +46,13 @@ jobs:
       # de tela. O teto em scripts/ci/f153-controles-sem-nome.json so pode cair.
       - name: Controles de formulario tem nome acessivel (F153)
         run: node scripts/ci/f153-controles-sem-nome.mjs
+      # F415/F421: componente acima de 150 linhas mistura layout e regra de negocio, o
+      # merge vira conflito e a regra nao da para testar sozinha. O teto em
+      # scripts/ci/f415-arquivos-grandes.json so pode cair.
+      - name: Componentes e paginas dentro do limite de tamanho (F415)
+        run: node scripts/ci/f415-arquivos-grandes.mjs
+      # F697: select("*") traz colunas que a tela nunca mostra — peso de trafego no
+      # PostgREST e cache maior no cliente. O teto em scripts/ci/f697-select-estreito.json
+      # so pode cair.
+      - name: Consultas listam so as colunas usadas (F697)
+        run: node scripts/ci/f697-select-estreito.mjs

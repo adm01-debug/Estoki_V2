@@ -4,7 +4,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { CleanupOldDataSchema, validateInput } from "../_shared/schemas.ts";
-import { erroInterno } from "../_shared/envelope.ts";
+import { erroInterno, semValidacao } from "../_shared/envelope.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -27,10 +27,7 @@ Deno.serve(async (req) => {
       raw,
     );
     if (!validation.success) {
-      return new Response(
-        JSON.stringify({ error: validation.error, details: validation.details }),
-        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } },
-      );
+      return semValidacao(req, validation.details, validation.error);
     }
     const { days } = validation.data;
     const cutoffDate = new Date();

@@ -69,6 +69,41 @@ describe("LoteCard (F244 — kanban de lotes)", () => {
     expect(onLoteClick).toHaveBeenCalledWith(lote);
   });
 
+  // F132: o selo "Divergente" comparava o SALDO com o inicial, entao todo lote que o
+  // picking ja tinha consumido aparecia divergente.
+  it("nao marca divergente um lote ja consumido pelo picking", () => {
+    render(
+      <LoteCard
+        lote={{ ...lote, quantidade_inicial: 10, quantidade_atual: 3 }}
+        onLoteClick={vi.fn()}
+      />
+    );
+
+    expect(screen.queryByText("Divergente")).not.toBeInTheDocument();
+  });
+
+  it("marca divergente quando a contagem da conferencia difere do inicial", () => {
+    render(
+      <LoteCard
+        lote={{ ...lote, quantidade_inicial: 10, quantidade_atual: 3, quantidade_conferida: 8 }}
+        onLoteClick={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText("Divergente")).toBeInTheDocument();
+  });
+
+  it("nao marca divergente quando a contagem bate com o inicial", () => {
+    render(
+      <LoteCard
+        lote={{ ...lote, quantidade_inicial: 10, quantidade_atual: 3, quantidade_conferida: 10 }}
+        onLoteClick={vi.fn()}
+      />
+    );
+
+    expect(screen.queryByText("Divergente")).not.toBeInTheDocument();
+  });
+
   it("renderiza com a animação de layout desligada (coluna cheia)", () => {
     render(<LoteCard lote={lote} onLoteClick={vi.fn()} animarLayout={false} />);
     expect(screen.getByText("Camiseta")).toBeInTheDocument();

@@ -64,11 +64,18 @@ export async function entrarComBloqueio(
     // `EdgeRateLimitError` estende `Error`, não `EdgeHttpError` (src/lib/edge/invoke.ts:76):
     // sem citá-lo aqui o 429 da edge caía no fallback abaixo e o login direto testava a senha
     // assim mesmo — o limite de 10 tentativas por minuto por IP não valia nada.
+    //
+    // `invokeFn` também embrulha em `EdgeHttpError` o que não é resposta da função: falha de rede
+    // ou CORS (sem `status`), 404 (não publicada) e 5xx. Nesses casos vale o login direto.
+    const foraDoAr =
+      erro instanceof EdgeHttpError &&
+      (erro.status === undefined || erro.status === 404 || erro.status >= 500);
     if (
-      erro instanceof EdgeValidationError ||
-      erro instanceof EdgeHttpError ||
-      erro instanceof EdgeRateLimitError ||
-      ehBloqueio(mensagem)
+      !foraDoAr &&
+      (erro instanceof EdgeValidationError ||
+        erro instanceof EdgeHttpError ||
+        erro instanceof EdgeRateLimitError ||
+        ehBloqueio(mensagem))
     ) {
       return { error: new Error(mensagem) };
     }

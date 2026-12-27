@@ -4,7 +4,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { AiSentimentSchema, validateInput } from "../_shared/schemas.ts";
-import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
+import { erroInterno, semValidacao } from "../_shared/envelope.ts";
 
 interface SentimentResult {
   sentiment: "positive" | "negative" | "neutral";
@@ -119,9 +119,6 @@ Deno.serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error: unknown) {
-    return new Response(JSON.stringify({ error: mensagemDeErro(error) }), {
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
-    });
+    return erroInterno(req, error, "ai-sentiment");
   }
 });

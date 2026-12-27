@@ -29,6 +29,7 @@ import { useSwipeBack } from "@/hooks/useSwipeBack";
 import { useAppLayoutState } from "@/hooks/useAppLayoutState";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useRouteSideEffects } from "@/hooks/useRouteSideEffects";
+import { useReenvioFilaOffline } from "@/hooks/useReenvioFilaOffline";
 import { usePonteiroGrosso } from "@/hooks/useBreakpoint";
 import { AuthLoading } from "./AuthLoading";
 import { PageTransition } from "./PageTransition";
@@ -99,6 +100,7 @@ export function AppLayout({ children, title, showBack = false, rightAction }: Ap
   // prop que a instância externa nunca recebe — era por isso que a aba ficava só em APP_NAME.
   const tituloDocumento = rotuloRota ? `${rotuloRota} · ${APP_NAME}` : APP_NAME;
   useDocumentTitle(isNested ? undefined : tituloDocumento);
+  useReenvioFilaOffline(isNested ? undefined : user?.id);
 
   useEffect(() => {
     if (!isNested) return;

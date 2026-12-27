@@ -59,11 +59,9 @@ export function useOfflineCache() {
   const [pendingOps, setPendingOps] = useState(0);
   const { user } = useAuth();
 
+  // O reenvio ao voltar a conexao e global (useReenvioFilaOffline, no AppLayout).
   useEffect(() => {
-    const online = () => {
-      setIsOnline(true);
-      syncPendingOps();
-    };
+    const online = () => setIsOnline(true);
     const offline = () => setIsOnline(false);
 
     window.addEventListener("online", online);
@@ -72,8 +70,6 @@ export function useOfflineCache() {
       window.removeEventListener("online", online);
       window.removeEventListener("offline", offline);
     };
-    // registra listeners uma vez na montagem
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const cacheData = useCallback(async (key: string, data: unknown) => {
@@ -113,6 +109,7 @@ export function useOfflineCache() {
     const restantes = await sincronizarOpsPendentes();
     setPendingOps(restantes);
     void espelharFilaNoServiceWorker();
+    return restantes;
   }, []);
 
   return { isOnline, pendingOps, cacheData, getCachedData, queueOfflineOp, syncPendingOps };

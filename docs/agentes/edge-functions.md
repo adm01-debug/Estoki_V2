@@ -124,15 +124,18 @@ Testes Deno ao lado: `agv_test.ts`, `erp_test.ts`, `forecast_test.ts`, `inventor
 exclui `supabase/**`) e **não rodam em nenhum workflow** — rode à mão com `deno test` ao tocar em
 `_shared/`.
 
-## Regras ao escrever função (do `CONTRIBUTING.md:60-63`)
+## Regras ao escrever função (do `CONTRIBUTING.md`, seção "Edge Functions")
 
-- Um `index.ts` por função, sem subpastas.
-- Sempre: CORS + validação Zod do body devolvendo **400** + `try/catch` + log estruturado.
+- `index.ts` por função (módulos auxiliares e testes ao lado), sem subpastas.
+- Sempre: CORS + validação Zod do body devolvendo **422** pelo envelope de `_shared/http.ts` +
+  `try/catch` + log estruturado.
 - Segredos só por `Deno.env.get()`. Nunca SQL cru vindo do cliente.
 - Função sensível usa `_shared/rate-limit.ts`.
 - Log: JSON de uma linha via `_shared/logger.ts` + `withLogging("<nome-da-fn>", handler)`; campos
   `ts level msg fn requestId duration_ms status`; `redact()` mascara
-  `pass|token|secret|apikey|authorization|cookie|cpf|cnpj`; resposta sempre com `x-request-id`.
+  `pass|token|secret|apikey|authorization|cookie|cpf|cnpj`; resposta sempre com `x-request-id`, e o
+  envelope de erro repete o mesmo id em `request_id` no corpo (é o que o front lê; o header não é
+  exposto pelo CORS).
 
 ## Superfícies que exigem cuidado extra
 

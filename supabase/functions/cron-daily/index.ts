@@ -2,7 +2,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { erroInterno } from "../_shared/envelope.ts";
+import { CODIGOS, erroInterno } from "../_shared/envelope.ts";
 import { withLogging } from "../_shared/logger.ts";
 import { fetchExterno } from "../_shared/fetch-resiliente.ts";
 
@@ -87,13 +87,24 @@ Deno.serve(
       const funcoesComFalha = resultados.filter((r) => !r.ok).map((r) => r.nome);
       const houveFalha = falhas.length > 0 || funcoesComFalha.length > 0;
 
+      const listaDeFalhas = [...falhas, ...funcoesComFalha.map((n) => `funcao ${n}`)];
+
+      // A rodada com falha devolvia 500 so com `success: false`: sem `code` e sem `error`, nenhum
+      // cliente conseguia distinguir "cron quebrou" de "funcao do cron quebrou". O resumo continua
+      // no corpo (`resultados`, `falhas`); o envelope entra por cima dele.
       return new Response(
         JSON.stringify({
           success: !houveFalha,
+          ...(houveFalha
+            ? {
+              code: CODIGOS.DEPENDENCY_ERROR,
+              error: `Rodada diaria com ${listaDeFalhas.length} falha(s)`,
+            }
+            : {}),
           executado_em: new Date().toISOString(),
           duracao_ms: Date.now() - inicio,
           resultados,
-          falhas: [...falhas, ...funcoesComFalha.map((n) => `funcao ${n}`)],
+          falhas: listaDeFalhas,
         }),
         {
           status: houveFalha ? 500 : 200,
@@ -101,7 +112,7 @@ Deno.serve(
         },
       );
     } catch (error) {
-      return erroInterno(req, error instanceof Error ? error.message : String(error), "cron-daily");
+      return erroInterno(req, error, "cron-daily");
     }
   }),
 );

@@ -6,7 +6,7 @@
 // tem GRANT e policy SO para `service_role`
 // (supabase/migrations/20261221090000_INTEG_promo_eventos.sql:470-500), e os RPCs
 // de operacao (`eventos_reenfileirar`, `eventos_reprocessar_entrada`,
-// `eventos_reenviar_janela`, `reprocessar_evento_recebido`) tem `REVOKE ALL ... FROM
+// `eventos_reenviar_janela`) tem `REVOKE ALL ... FROM
 // authenticated`. Qualquer leitura pelo cliente devolveria zero linha e qualquer RPC
 // devolveria 42501. A propria migration previa o painel entrando por fora do app.
 //
@@ -211,25 +211,32 @@ Deno.serve(
           return json(req, { success: true, data: { afetados: Number(data ?? 0) } });
         }
         case "reprocessar_entrada": {
-          // Limpa o `processado_em` e roda o processador de novo: o gatilho da inbox
-          // so dispara no INSERT, entao sem o segundo passo a entrada ficaria parada.
+          // Kit 0.20.7 (20261230100000): `eventos_reprocessar_entrada` limpa o
+          // `processado_em` E ja processa de novo, numa chamada so; devolve false apenas
+          // quando o evento nao esta na inbox. Chamar `reprocessar_evento_recebido` em
+          // seguida, como antes, rodava o tratador duas vezes na falha e respondia
+          // `processado: false` no sucesso (o evento ja estava carimbado). O desfecho
+          // vem do proprio evento: carimbado = processado; sem carimbo = o motivo esta
+          // em `evento_inbox_erros`.
           const { data: liberado, error } = await supabase.rpc("eventos_reprocessar_entrada", {
             p_evento_id: payload.evento_id,
           });
           if (error) throw error;
-          const { data: processado, error: erroProc } = await supabase.rpc(
-            "reprocessar_evento_recebido",
-            { p_evento_id: payload.evento_id }
-          );
-          if (erroProc) throw erroProc;
+          const { data: evento, error: erroEvento } = await supabase
+            .from("evento_inbox")
+            .select("processado_em")
+            .eq("evento_id", payload.evento_id)
+            .maybeSingle();
+          if (erroEvento) throw erroEvento;
+          const processado = Boolean(evento?.processado_em);
           log.info("eventos.entrada_reprocessada", {
             evento_id: payload.evento_id,
             liberado: Boolean(liberado),
-            processado: Boolean(processado),
+            processado,
           });
           return json(req, {
             success: true,
-            data: { liberado: Boolean(liberado), processado: Boolean(processado) },
+            data: { liberado: Boolean(liberado), processado },
           });
         }
         case "reenviar_janela": {

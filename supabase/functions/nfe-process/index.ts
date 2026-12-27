@@ -3,7 +3,7 @@
 import { exigirSessao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { NfeProcessSchema, validateInput } from "../_shared/schemas.ts";
-import { CODIGOS, naoImplementado, semValidacao } from "../_shared/envelope.ts";
+import { erroInterno, naoImplementado, semValidacao } from "../_shared/envelope.ts";
 
 /**
  * `validate` e `calculate` sao calculo local e continuam. `generate` exigia a chave de acesso
@@ -88,17 +88,6 @@ Deno.serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(
-      JSON.stringify({
-        error: {
-          code: CODIGOS.INTERNAL_ERROR,
-          message: error instanceof Error ? error.message : String(error),
-        },
-      }),
-      {
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        status: 400,
-      },
-    );
+    return erroInterno(req, error, "nfe-process");
   }
 });

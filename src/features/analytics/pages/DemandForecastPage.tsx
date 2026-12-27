@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { ErrorState } from "@/components/common/AsyncStates";
@@ -72,15 +73,26 @@ interface Previsao {
   projecao: { dia: string; estoque: number; previsao: number }[];
 }
 
-async function fetchProdutosPrevisao(): Promise<Produto[]> {
+const COLUNAS_PREVISAO = "id, nome, sku, giro_mensal, estoque_minimo, ponto_pedido";
+
+async function fetchProdutosPrevisao(produtoId: string): Promise<Produto[]> {
   const { data, error } = await supabase
     .from("produtos")
-    .select("id, nome, sku, giro_mensal, estoque_minimo, ponto_pedido")
+    .select(COLUNAS_PREVISAO)
     // F349: a consulta baixava o catalogo inteiro a cada visita.
     .order("nome")
     .limit(500);
   if (error) throw error;
-  return (data as Produto[]) || [];
+  const lista = (data as Produto[]) || [];
+  // O produto pedido por ?produto= pode estar além do teto de 500.
+  if (!produtoId || lista.some((p) => p.id === produtoId)) return lista;
+  const pedido = await supabase
+    .from("produtos")
+    .select(COLUNAS_PREVISAO)
+    .eq("id", produtoId)
+    .maybeSingle();
+  if (pedido.error) throw pedido.error;
+  return pedido.data ? [pedido.data as Produto, ...lista] : lista;
 }
 
 interface ConsumoReal {
@@ -139,7 +151,9 @@ async function fetchConsumoReal(): Promise<Record<string, ConsumoReal>> {
 }
 
 export default function PrevisaoDemandaIA() {
-  const [selectedProduto, setSelectedProduto] = useState("");
+  const [searchParams] = useSearchParams();
+  const produtoInicial = searchParams.get("produto") ?? "";
+  const [selectedProduto, setSelectedProduto] = useState(produtoInicial);
   const [previsao, setPrevisao] = useState<Previsao | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -149,8 +163,8 @@ export default function PrevisaoDemandaIA() {
     error: erroProdutosObj,
     refetch: recarregarProdutos,
   } = useQuery({
-    queryKey: ["produtos-previsao"],
-    queryFn: fetchProdutosPrevisao,
+    queryKey: ["produtos-previsao", produtoInicial],
+    queryFn: () => fetchProdutosPrevisao(produtoInicial),
     staleTime: 1000 * 60 * 5,
   });
 

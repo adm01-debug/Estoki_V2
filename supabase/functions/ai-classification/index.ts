@@ -35,13 +35,7 @@ Deno.serve(async (req) => {
     );
 
     if (!validation.success) {
-      return new Response(
-        JSON.stringify({ error: validation.error, details: validation.details }),
-        {
-          status: 400,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        },
-      );
+      return semValidacao(req, validation.details, validation.error);
     }
 
     const { text, categories, model } = validation.data;

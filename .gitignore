@@ -92,3 +92,9 @@ deno.lock
 # Worktrees criados por agente de IA com isolamento (Workflow/EnterWorktree). Sao copias
 # temporarias do repo: nunca devem entrar em commit.
 .claude/worktrees/
+
+# Relatorio de auditoria fica LOCAL: o repo e publico (`AGENTS.md`, SEC-02) e um relatorio de
+# auditoria lista, por arquivo e linha, buraco explorado de um sistema em producao. Commitar aqui
+# entrega o mapa de ataque a qualquer pessoa. Os relatorios GERADOS por script (rls-audit.md,
+# zod-coverage.md e companhia) continuam versionados: sao contagem de baseline, nao achado.
+.qa-report/auditoria-*.md

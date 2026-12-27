@@ -1,1 +1,0 @@
-export { PhotoCapture } from "./PhotoCapture";

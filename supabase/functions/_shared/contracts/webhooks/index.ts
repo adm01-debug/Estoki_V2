@@ -11,14 +11,20 @@
 import type { Contrato } from "../registry.ts";
 
 import { ContratoCarrierWebhooks } from "./carrier-webhooks.v1.ts";
+import { ContratoShippingTrackWebhook } from "./shipping-track-webhook.v1.ts";
 import { ContratoStripeWebhook } from "./stripe-webhook.v1.ts";
 import { ContratoWebhookHandler } from "./webhook-handler.v1.ts";
+import { ContratoWebhookReceiver } from "./webhook-receiver.v1.ts";
+import { ContratoWebhookReplay } from "./webhook-replay.v1.ts";
 
 /** Todos os contratos de webhook por nome de funcao. */
 export const CONTRATOS_WEBHOOK: readonly Contrato[] = [
   ContratoCarrierWebhooks,
+  ContratoShippingTrackWebhook,
   ContratoStripeWebhook,
   ContratoWebhookHandler,
+  ContratoWebhookReceiver,
+  ContratoWebhookReplay,
 ];
 
 export function contratoDeWebhook(nome: string): Contrato | undefined {

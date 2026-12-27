@@ -3,7 +3,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessaoOuCron } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
-import { erroInterno } from "../_shared/envelope.ts";
+import { erroInterno, semValidacao } from "../_shared/envelope.ts";
 
 const jsonResponse = (body: unknown, status = 200, request?: Request) =>
   new Response(JSON.stringify(body), {
@@ -38,11 +38,7 @@ Deno.serve(async (req) => {
   try {
     const parsed = ImportSchema.safeParse(await req.json());
     if (!parsed.success) {
-      return jsonResponse(
-        { error: "Validation failed", details: parsed.error.flatten().fieldErrors },
-        400,
-        req,
-      );
+      return semValidacao(req, parsed.error.flatten().fieldErrors);
     }
 
     const { table, data, mode, unique_key } = parsed.data;

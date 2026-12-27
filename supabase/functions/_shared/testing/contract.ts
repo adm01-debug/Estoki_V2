@@ -153,6 +153,12 @@ export async function expectEnvelope(res: Response): Promise<Record<string, unkn
 /** Atalho para o 401 da guarda de sessão, que varias funções compartilham. */
 export async function expectSemSessao(res: Response): Promise<void> {
   assertEquals(res.status, 401, `esperava 401 sem sessão, veio ${res.status}`);
+  // A recusa de sessao tambem e envelope: ate 25/12/2026 ela saia como `{ "error": "..." }` cru em
+  // 177 das 210 funcoes servidas, e este helper nao via porque so conferia o status.
+  const corpo = await res.json();
+  assertEquals(corpo.success, false, `401 sem "success: false": ${JSON.stringify(corpo)}`);
+  assertEquals(corpo.code, "UNAUTHORIZED", `401 com code ${JSON.stringify(corpo.code)}`);
+  assertEquals(typeof corpo.error === "string" && corpo.error.length > 0, true, "401 sem mensagem");
 }
 
 // deno-lint-ignore no-explicit-any

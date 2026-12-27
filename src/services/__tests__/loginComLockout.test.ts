@@ -82,4 +82,20 @@ describe("entrarComBloqueio (F093)", () => {
     expect(r.error).toBeNull();
     expect(signInWithPassword).toHaveBeenCalledWith({ email: "a@b.com", password: "segredo123" });
   });
+
+  // Produção em 26/12/2026: `auth-login` não publicada. O preflight leva 404, o navegador aborta
+  // e o supabase-js devolve `FunctionsFetchError`, sem status. Ninguém entrava.
+  it.each([
+    ["rede ou CORS", { name: "FunctionsFetchError", message: "Failed to send a request" }],
+    ["404 (não publicada)", { message: "non-2xx", context: new Response("{}", { status: 404 }) }],
+    ["503", { message: "non-2xx", context: new Response("{}", { status: 503 }) }],
+  ])("cai para o login direto quando o invoke falha: %s", async (_caso, error) => {
+    invoke.mockResolvedValue({ data: null, error });
+    signInWithPassword.mockResolvedValue({ error: null });
+
+    const r = await entrarComBloqueio("a@b.com", "segredo123");
+
+    expect(r.error).toBeNull();
+    expect(signInWithPassword).toHaveBeenCalledWith({ email: "a@b.com", password: "segredo123" });
+  });
 });

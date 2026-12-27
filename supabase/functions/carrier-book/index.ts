@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { CarrierBookSchema } from "../_shared/schemas.ts";
-import { corpoValidado, erroInterno } from "../_shared/envelope.ts";
+import { corpoValidado, erroInterno, semSessao } from "../_shared/envelope.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -21,10 +21,7 @@ Deno.serve(async (req) => {
       data: { user },
     } = await supabaseClient.auth.getUser();
     if (!user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
+      return semSessao(req);
     }
 
     const corpo = await corpoValidado(req, CarrierBookSchema);

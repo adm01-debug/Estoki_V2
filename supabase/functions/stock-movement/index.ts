@@ -218,7 +218,7 @@ Deno.serve(
         if (!TIPOS.includes(tipo as (typeof TIPOS)[number])) {
           return semValidacao(
             req,
-            { tipo: data.type ?? null },
+            { tipo: [tipo || "ausente"] },
             `Campo \`type\` deve ser um de: ${TIPOS.join(", ")}.`,
           );
         }

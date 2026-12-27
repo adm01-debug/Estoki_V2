@@ -74,13 +74,17 @@ export class Logger {
   error = (m: string, f?: Record<string, unknown>) => this.log("error", m, f);
 }
 
+// Sem header de entrada o id é sorteado uma vez por requisição: `withLogging`, o header e o
+// corpo do erro chamam `requestIdFrom` separadamente e precisam do mesmo valor.
+const idsSorteados = new WeakMap<Request, string>();
+
 /** Correlation id: reuses inbound header when present so traces stitch across hops. */
 export function requestIdFrom(req: Request): string {
-  return (
-    req.headers.get("x-request-id") ??
-      req.headers.get("x-correlation-id") ??
-      crypto.randomUUID()
-  );
+  const recebido = req.headers.get("x-request-id") ?? req.headers.get("x-correlation-id");
+  if (recebido !== null) return recebido;
+  const id = idsSorteados.get(req) ?? crypto.randomUUID();
+  idsSorteados.set(req, id);
+  return id;
 }
 
 export function createLogger(fn: string, req: Request): Logger {
