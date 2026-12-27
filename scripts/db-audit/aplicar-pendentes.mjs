@@ -3226,6 +3226,20 @@ const PENDENCIAS = [
       ["destino finance", "exists (select 1 from public.evento_destinos where nome = 'finance')"],
     ],
   },
+  {
+    arquivo: "20270105250000_INTEG_ocorrencia_resolvida.sql",
+    nome: "integ_ocorrencia_resolvida",
+    aplicado:
+      "to_regprocedure('public.registrar_ocorrencia_resolvida(jsonb,jsonb)') is not null and " +
+      "exists (select 1 from pg_proc where proname = 'eventos_tratador_do_sistema' and prosrc like '%ocorrencia.resolvida%')",
+    dependencias: [
+      ["public.ocorrencias_perda", "to_regclass('public.ocorrencias_perda') is not null"],
+      [
+        "tratador do kit 0.23",
+        "to_regprocedure('public.eventos_tratador_do_sistema(uuid)') is not null",
+      ],
+    ],
+  },
 ];
 
 /**
