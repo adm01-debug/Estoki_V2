@@ -36,12 +36,11 @@ set local lock_timeout = '5s';
 -- 0. Qual Estoki e este: `evento_destinos` guarda o NOME da origem. O kit usa o nome do sistema no registro
 --    (`dono` = 'Estoki_V2'); aqui a origem passa a ser `estoki` (com um alias legado aceito no tratador).
 -- -----------------------------------------------------------------------------
-insert into public.contratos_produzidos (tipo, versao, dono, chave_negocio, schema_versao)
-select 'romaneio.pronto', 1, 'Estoki_V2', 'romaneio:{id}', 'contratos/eventos/romaneio.pronto/v1.json'
+insert into public.contratos_produzidos (tipo, versao, dono, chave_negocio)
+select 'romaneio.pronto', 1, 'Estoki_V2', 'romaneio:{id}'
 where to_regclass('public.contratos_produzidos') is not null
 on conflict (tipo) do update
-  set versao = excluded.versao, dono = excluded.dono,
-      chave_negocio = excluded.chave_negocio, schema_versao = excluded.schema_versao;
+  set versao = excluded.versao, dono = excluded.dono, chave_negocio = excluded.chave_negocio;
 
 -- -----------------------------------------------------------------------------
 -- 1. O que falta para dizer que o romaneio esta pronto para sair
@@ -115,6 +114,7 @@ declare
   v_chave   text;
   v_falta   text[];
   v_ids     jsonb;
+  v_champ   text;
   v_dados   jsonb;
   v_itens   jsonb;
   v_id      uuid;
@@ -169,7 +169,7 @@ begin
     return null;
   end if;
 
-  select l.champions_pedido_id into v_ids
+  select l.champions_pedido_id into v_champ
     from public.romaneio_itens i
     join public.lotes l on l.id = i.lote_id
    where i.romaneio_id = p_romaneio_id
@@ -178,7 +178,7 @@ begin
    limit 1;
 
   v_ids := jsonb_strip_nulls(jsonb_build_object(
-    'champions_pedido_id', v_ids ->> 'champions_pedido_id',
+    'champions_pedido_id', v_champ,
     -- Numero da NF de saida que o romaneio leva, quando houver: o Finance usa para achar a nota.
     'finance_nf_id', nullif(btrim((select i.nf_saida from public.romaneio_itens i
                                      where i.romaneio_id = p_romaneio_id
@@ -256,8 +256,11 @@ set search_path = ''
 as $fn$
 begin
   if new.tenant_id is null then
-    new.tenant_id := coalesce(public.effective_tenant_id(),
-                              (select min(t.id) from public.tenants t));
+    -- A inbox e global: quem grava e service_role, que nao tem tenant de sessao. Entao a unidade e a unica do
+    -- banco; com mais de uma, fica nula e o vinculo com o pedido volta a depender so do codigo do pedido (o
+    -- tratador continua correto, mas o aviso nao e preso a uma unidade errada).
+    new.tenant_id := (select t.id from public.tenants t limit 2)
+                     having count(*) = 1;
   end if;
   return new;
 end
@@ -285,6 +288,7 @@ declare
   v_champions uuid;
   v_numero    text;
   v_pedido    uuid;
+  v_lote_ped  text;
 begin
   v_numero := nullif(btrim(coalesce(p_dados ->> 'pedido_numero', '')), '');
 
@@ -294,14 +298,21 @@ begin
     v_champions := null;
   end;
 
-  -- 1) pelo lote que chegou com o pedido do Champions
+  -- 1) pelo lote que chegou com o pedido do Champions: o codigo do pedido no Estoki esta na coluna
+  --    `pedido_compra` do lote (`compra.emitida` do Supply trouxe os dois).
   if v_champions is not null then
-    select o.id into v_pedido
+    select l.pedido_compra into v_lote_ped
       from public.lotes l
-      join public.orders o on o.codigo = l.pedido_compra
      where l.champions_pedido_id = v_champions::text
-       and o.tenant_id = p_tenant
-     order by o.created_at desc
+       and nullif(btrim(coalesce(l.pedido_compra, '')), '') is not null
+     order by l.created_at desc
+     limit 1;
+  end if;
+
+  if v_lote_ped is not null then
+    select o.id into v_pedido from public.orders o
+     where o.codigo = v_lote_ped
+       and (p_tenant is null or o.tenant_id = p_tenant)
      limit 1;
     if v_pedido is not null then
       return v_pedido;
@@ -311,7 +322,7 @@ begin
   -- 2) pelo numero que as pessoas falam
   if v_numero is not null then
     select o.id into v_pedido from public.orders o
-     where o.codigo = v_numero and o.tenant_id = p_tenant
+     where o.codigo = v_numero and (p_tenant is null or o.tenant_id = p_tenant)
      limit 1;
   end if;
 
@@ -342,8 +353,8 @@ begin
     return jsonb_build_object('tratado', false, 'motivo', 'evento_desconhecido');
   end if;
 
-  -- Origem aceita: `estoki` e o nome do contrato; `Loggi_Flow_V2` e o nome do registro (o destino usa o nome do
-  -- sistema). Qualquer outra origem nao e tratada aqui e continua com `sem_tratador`.
+  -- Origem aceita: `estoki` e o nome que este banco assina; `Loggi_Flow_V2` e o nome do sistema dono do aviso no
+  -- registro. Qualquer outra origem nao e tratada aqui e continua com `sem_tratador` (sem olhar o tipo).
   if coalesce(v_ev.origem, '') not in ('estoki', 'Estoki_V2', 'Loggi_Flow_V2', 'loggi') then
     update public.evento_inbox set motivo = 'sem_tratador'
      where evento_id = p_evento_id and motivo is distinct from 'sem_tratador';
@@ -464,11 +475,18 @@ grant execute on function public.eventos_tratador_do_sistema(uuid) to service_ro
 insert into public.evento_destinos (nome, url, tipos, segredo_env, ativo, max_tentativas)
 select 'estoki',
        'https://ookjbflsnoefnsixrspc.supabase.co/functions/v1/eventos-inbox',
-       '{pedido.despachado,pedido.entregue}',
+       '{pedido.despachado,pedido.entregue,romaneio.pronto}',
        'PROMO_EVENTOS_ESTOKI', false, 7
 where not exists (select 1 from public.evento_destinos d where d.nome = 'estoki');
 -- `ativo = false` de proposito: o item 3 da #234 (o Loggi so passa a publicar com o rastreio) entra antes. Quem
 -- liga e a migration que a #234 produzir, sem tocar neste arquivo.
+-- `romaneio.pronto` entra na lista de tipos mesmo com a linha desligada: sem destino ativo que assine o tipo, o kit
+-- nao grava na outbox e nao ha o que entregar quando a #234 ligar a linha.
+update public.evento_destinos
+   set tipos = (select array_agg(distinct t order by t)
+                  from unnest(tipos || '{romaneio.pronto}'::text[]) t)
+ where nome = 'estoki'
+   and not ('romaneio.pronto' = any (tipos));
 
 -- -----------------------------------------------------------------------------
 -- 6. Prova (roda na aplicacao; em banco real so le). Fica aqui para o replay e para o teste de banco.
