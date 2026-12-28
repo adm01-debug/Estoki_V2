@@ -26,6 +26,8 @@ interface Props {
   podeDecidir: boolean;
   /** Só administrador. */
   podeReabrir: boolean;
+  /** Lote sem compra ligada: espera sem cobrar atraso. */
+  semAtraso?: boolean;
 }
 
 /**
@@ -43,7 +45,7 @@ export function AcoesDaChegada(props: Props) {
   return temPendencia ? <Pendencias {...props} /> : null;
 }
 
-function Pendencias({ lote, podeReceber, podeDecidir, podeReabrir }: Props) {
+function Pendencias({ lote, podeReceber, podeDecidir, podeReabrir, semAtraso }: Props) {
   const { t } = useTranslation();
   const { informarNota, lancarNoEstoque, reabrirNota } = useRegistrarChegada();
   const [janela, setJanela] = useState<"chegada" | "nota" | "lancar" | "reabrir" | null>(null);
@@ -64,7 +66,9 @@ function Pendencias({ lote, podeReceber, podeDecidir, podeReabrir }: Props) {
       className="mt-3 flex flex-wrap items-center gap-2"
       onClick={(e) => e.stopPropagation()}
     >
-      {chegadaAtrasada(lote) && <Badge variant="destructive">{t("chegada.badgeAtrasado")}</Badge>}
+      {!semAtraso && chegadaAtrasada(lote) && (
+        <Badge variant="destructive">{t("chegada.badgeAtrasado")}</Badge>
+      )}
       {semNota && <Badge variant="outline">{t("chegada.badgeSemNota")}</Badge>}
       {naoLancada && <Badge variant="destructive">{t("chegada.badgeNaoLancado")}</Badge>}
 

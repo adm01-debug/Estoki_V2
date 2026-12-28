@@ -42,8 +42,7 @@
     "rejectWarning": "A recusa é definitiva para o cliente. O motivo fica registrado no histórico.",
     "justification": "Justificativa",
     "justificationPlaceholder": "Descreva o motivo da recusa",
-    "reject": "Recusar",
-    "selected": "selecionado"
+    "reject": "Recusar"
   },
   "ondas": {
     "planejar": {
@@ -656,6 +655,33 @@
       "grande": "Grande",
       "muitoGrande": "Muito grande"
     }
+  },
+  "vaiChegar": {
+    "titulo": "O que vai chegar",
+    "compra": "Compra {{numero}}",
+    "pecas_one": "{{count}} peça",
+    "pecas_other": "{{count}} peças",
+    "grupo": {
+      "atrasadas": "Atrasadas",
+      "hoje": "Chegam hoje",
+      "estaSemana": "Esta semana",
+      "depois": "Depois",
+      "semPrevisao": "Sem previsão"
+    },
+    "vazio": "Nenhuma compra a caminho",
+    "vazioDescricao": "As compras feitas em Compras aparecem aqui com a data prevista.",
+    "semCompra_one": "{{count}} lote sem compra ligada",
+    "semCompra_other": "{{count}} lotes sem compra ligada",
+    "semCompraDescricao": "Lotes antigos ou criados à mão, sem número de compra. Ficam aqui até alguém registrar a chegada. Nada é apagado.",
+    "comprasSemLote_one": "{{count}} compra não virou lote",
+    "comprasSemLote_other": "{{count}} compras não viraram lote",
+    "comprasSemLoteOrientacao": "A mercadoria pode chegar sem estar na lista. Corrija o que falta (em geral, cadastrar o produto) e peça ao administrador para tentar de novo.",
+    "semNumero": "Compra sem número",
+    "motivoDesconhecido": "Falha ao tratar a compra. Chame o administrador.",
+    "tentarDeNovo": "Tentar de novo",
+    "virouLote": "A compra virou lote",
+    "aindaNao": "A compra ainda não virou lote. Confira o motivo.",
+    "erroCompras": "Não foi possível conferir se há compra sem lote."
   },
   "chegada": {
     "registrar": "Registrar chegada",
@@ -1402,6 +1428,7 @@
     },
     "repescar": "Repescar ({{n}}/{{max}})",
     "repescagem": "Repescagem {{n}}",
+    "limiteRepescagens": "Reprovada nas {{max}} repescagens. Avise Compras: ela decide se encerra a ordem com as peças aprovadas.",
     "repescagemAberta": "Repescagem aberta",
     "repescagemFalhou": "Não foi possível repescar"
   },
@@ -1574,31 +1601,6 @@
       "feito": "Check-in feito: {{dias}} dias seguidos",
       "feitoTexto": "Check-in de hoje já registrado."
     }
-  },
-  "wms": {
-    "location": {
-      "placeholder": "Selecionar localização...",
-      "search": "Buscar localização...",
-      "empty": "Nenhuma localização encontrada",
-      "zone": "Zona {{zone}}",
-      "status": {
-        "available": "Livre",
-        "occupied": "Ocupada",
-        "reserved": "Reservada",
-        "blocked": "Bloqueada"
-      }
-    }
-  },
-  "editor": {
-    "modes": "Modos do editor",
-    "edit": "Editar",
-    "preview": "Pré-visualização",
-    "bold": "Negrito",
-    "italic": "Itálico",
-    "bulletList": "Lista com marcadores",
-    "orderedList": "Lista numerada",
-    "blockquote": "Citação",
-    "formatting": "Formatação"
   },
   "saudeBackend": {
     "semColeta": "Sem coleta",

@@ -47,7 +47,6 @@
     "https://esm.sh/get-proto@%5E1.0.1/Reflect.getPrototypeOf?target=deno": "https://esm.sh/get-proto@1.0.1/Reflect.getPrototypeOf?target=deno",
     "https://esm.sh/get-proto@%5E1.0.1?target=deno": "https://esm.sh/get-proto@1.0.1?target=deno",
     "https://esm.sh/iceberg-js@%5E0.8.1?target=denonext": "https://esm.sh/iceberg-js@0.8.1?target=denonext",
-    "https://esm.sh/iceberg-js@^0.8.1?target=denonext": "https://esm.sh/iceberg-js@0.8.1?target=denonext",
     "https://esm.sh/math-intrinsics@%5E1.1.0/abs?target=deno": "https://esm.sh/math-intrinsics@1.1.0/abs?target=deno",
     "https://esm.sh/math-intrinsics@%5E1.1.0/floor?target=deno": "https://esm.sh/math-intrinsics@1.1.0/floor?target=deno",
     "https://esm.sh/math-intrinsics@%5E1.1.0/max?target=deno": "https://esm.sh/math-intrinsics@1.1.0/max?target=deno",
