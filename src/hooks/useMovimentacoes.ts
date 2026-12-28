@@ -26,6 +26,12 @@ export function useMovimentacoes(options?: {
   const subscriptionRef = useRef<any>(null);
 
   const requestIdRef = useRef(0);
+  // F379: o hook so pedia a pagina 1 (50 linhas). O historico de rastreamento e
+  // append-only: o que passasse da 50a movimentacao ficava inacessivel na tela.
+  const [paginaAtual, setPaginaAtual] = useState(1);
+  const [carregandoMais, setCarregandoMais] = useState(false);
+  const [temMais, setTemMais] = useState(false);
+  const paginaSize = pageSizeConfig ?? 50;
 
   const fetchMovimentacoes = useCallback(
     async (page = 1, pageSize = pageSizeConfig ?? 50) => {
@@ -37,6 +43,8 @@ export function useMovimentacoes(options?: {
         const result = await movimentacaoService.getAll({ page, pageSize, dataInicio, dataFim });
         if (requestId !== requestIdRef.current) return;
         setMovimentacoes(result.data);
+        setPaginaAtual(page);
+        setTemMais(result.data.length === pageSize);
       } catch (err) {
         if (requestId !== requestIdRef.current) return;
         const message = err instanceof Error ? err.message : "Erro ao buscar movimentações";
@@ -47,6 +55,34 @@ export function useMovimentacoes(options?: {
     },
     [pageSizeConfig, dataInicio, dataFim]
   );
+
+  const carregarMais = useCallback(async () => {
+    if (carregandoMais || !temMais) return;
+    const requestId = requestIdRef.current;
+    setCarregandoMais(true);
+    try {
+      const proxima = paginaAtual + 1;
+      const result = await movimentacaoService.getAll({
+        page: proxima,
+        pageSize: paginaSize,
+        dataInicio,
+        dataFim,
+      });
+      if (requestId !== requestIdRef.current) return;
+      setMovimentacoes((anteriores) => {
+        const vistos = new Set(anteriores.map((m) => m.id));
+        return [...anteriores, ...result.data.filter((m) => !vistos.has(m.id))];
+      });
+      setPaginaAtual(proxima);
+      setTemMais(result.data.length === paginaSize);
+    } catch (err) {
+      if (requestId !== requestIdRef.current) return;
+      const message = err instanceof Error ? err.message : "Erro ao buscar movimentações";
+      setError(message);
+    } finally {
+      setCarregandoMais(false);
+    }
+  }, [carregandoMais, temMais, paginaAtual, paginaSize, dataInicio, dataFim]);
 
   useEffect(() => {
     fetchMovimentacoes();
@@ -177,6 +213,9 @@ export function useMovimentacoes(options?: {
     loading,
     error,
     refetch: fetchMovimentacoes,
+    carregarMais,
+    carregandoMais,
+    temMais,
     registrarMovimentacao,
     transferir,
     registrarEntrada,
