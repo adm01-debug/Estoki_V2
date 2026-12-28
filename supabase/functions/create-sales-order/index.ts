@@ -1,11 +1,7 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-<<<<<<< HEAD
 import { exigirPapel } from "../_shared/auth.ts";
-=======
-import { exigirSupervisao } from "../_shared/auth.ts";
->>>>>>> 988729887 (fix(seguranca): 18 edges passam a filtrar por tenant e exigir o papel da RLS)
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   CODIGOS,
@@ -29,15 +25,10 @@ type Cliente = any;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-<<<<<<< HEAD
-  // Mesma regra das funcoes de movimentacao: quem grava tem papel na unidade.
-  const autorizacao = await exigirPapel(req, ["admin", "supervisor", "operador"]);
-  if (autorizacao instanceof Response) return autorizacao;
-=======
   // Mesma regra da RLS de `orders` (escrita so admin/supervisor); service_role a ignora.
-  const aut = await exigirSupervisao(req);
+  // Mesma regra das funcoes de movimentacao: quem grava tem papel na unidade.
+  const aut = await exigirPapel(req, ["admin", "supervisor", "operador"]);
   if (aut instanceof Response) return aut;
->>>>>>> 988729887 (fix(seguranca): 18 edges passam a filtrar por tenant e exigir o papel da RLS)
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
