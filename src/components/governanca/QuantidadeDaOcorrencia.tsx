@@ -5,38 +5,19 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-/** Texto do campo, e não número: vazio não pode virar zero. */
-export interface QuantidadeInformada {
-  quantidade: string;
-  desconhecida: boolean;
-  motivo: string;
-}
-
-export const QUANTIDADE_VAZIA: QuantidadeInformada = {
-  quantidade: "",
-  desconhecida: false,
-  motivo: "",
-};
-
-/** O que vai para o banco, ou `null` quando ainda falta preencher. */
-export function lerQuantidade(valor: QuantidadeInformada) {
-  if (valor.desconhecida) {
-    const motivo = valor.motivo.trim();
-    return motivo.length >= 3 ? { quantidade: null, quantidade_desconhecida_motivo: motivo } : null;
-  }
-  const quantidade = Number(valor.quantidade);
-  return Number.isInteger(quantidade) && quantidade > 0
-    ? { quantidade, quantidade_desconhecida_motivo: null }
-    : null;
-}
+import {
+  lerDevolvida,
+  lerQuantidade,
+  QUANTIDADE_VAZIA,
+  type QuantidadeInformada,
+} from "@/services/quantidadeDaOcorrencia";
 
 interface CamposProps {
   valor: QuantidadeInformada;
   onChange: (valor: QuantidadeInformada) => void;
 }
 
-/** Peças da ocorrência. Quem não sabe diz por quê: o saldo do fornecedor espera até alguém informar. */
+/** Pecas da ocorrencia. Quem nao sabe diz por que: o saldo do fornecedor espera ate alguem informar. */
 export function CamposDaQuantidade({ valor, onChange }: CamposProps) {
   const { t } = useTranslation();
   const id = useId();
@@ -114,12 +95,8 @@ export function QuantidadeDaOcorrenciaDialog({
   });
   const [devolvida, setDevolvida] = useState(ocorrencia.quantidade_devolvida?.toString() ?? "");
   const lida = lerQuantidade(valor);
-  const pecasDevolvidas = devolvida.trim() === "" ? null : Number(devolvida);
-  const devolvidaValida =
-    pecasDevolvidas === null ||
-    (Number.isInteger(pecasDevolvidas) &&
-      pecasDevolvidas >= 0 &&
-      pecasDevolvidas <= (lida?.quantidade ?? pecasDevolvidas));
+  const pecasDevolvidas = lerDevolvida(devolvida, lida?.quantidade);
+  const podeEnviar = lida !== null && pecasDevolvidas !== undefined && !enviando;
 
   return (
     <Dialog open onOpenChange={(aberto) => !aberto && onFechar()}>
@@ -135,7 +112,7 @@ export function QuantidadeDaOcorrenciaDialog({
           className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault();
-            if (!lida || !devolvidaValida || enviando) return;
+            if (!podeEnviar) return;
             onConfirmar({ ...lida, quantidade_devolvida: pecasDevolvidas });
           }}
         >
@@ -153,7 +130,7 @@ export function QuantidadeDaOcorrenciaDialog({
               />
             </div>
           )}
-          <Button type="submit" className="w-full" disabled={!lida || !devolvidaValida || enviando}>
+          <Button type="submit" className="w-full" disabled={!podeEnviar}>
             {t(reabrir ? "ocorrencia.reabrir" : "ocorrencia.salvar")}
           </Button>
         </form>

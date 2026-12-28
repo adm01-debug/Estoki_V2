@@ -24,12 +24,8 @@ import { useOcorrenciasPerda } from "@/hooks/useGovernanca";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { statusColor, statusLabel } from "./GovernancaHelpers";
-import {
-  CamposDaQuantidade,
-  lerQuantidade,
-  QUANTIDADE_VAZIA,
-  QuantidadeDaOcorrenciaDialog,
-} from "./QuantidadeDaOcorrencia";
+import { CamposDaQuantidade, QuantidadeDaOcorrenciaDialog } from "./QuantidadeDaOcorrencia";
+import { lerQuantidade, QUANTIDADE_VAZIA } from "@/services/quantidadeDaOcorrencia";
 
 export const OcorrenciasTab = memo(function OcorrenciasTab() {
   const { ocorrencias, criarOcorrencia, atualizarOcorrencia, stats } = useOcorrenciasPerda();
