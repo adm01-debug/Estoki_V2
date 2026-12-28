@@ -36,6 +36,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { haptics } from "@/utils/haptics";
 import { TriagemHeaderCard } from "../components/formulario/TriagemHeaderCard";
+import { AceiteDeCompras } from "../components/AceiteDeCompras";
 import { ChecklistCard } from "../components/formulario/ChecklistCard";
 import { ResultadoInspecaoCard } from "../components/formulario/ResultadoInspecaoCard";
 import { checklistItems } from "../components/formulario/constants";
@@ -318,7 +319,9 @@ export default function FormularioTriagem() {
         reportado_por: user.id,
         produto_id: triagem?.produto_id ?? null,
         lote_id: triagem?.lote_id ?? null,
-        quantidade: 1,
+        // Falta um volume, e ninguém sabe quantas peças havia nele.
+        quantidade: null,
+        quantidade_desconhecida_motivo: `Volume ${volId} ausente: peças não contadas`,
         tipo: "extravio",
         status: "aberto",
         zona_detectada: `Volume ${volId} ausente na triagem ${id ?? ""}`.trim(),
@@ -674,6 +677,7 @@ export default function FormularioTriagem() {
           }}
           onValidarParcial={validarParcial}
         />
+        <AceiteDeCompras triagem={triagem} />
 
         {/* Operator HUD - Real-time stats */}
         <motion.div

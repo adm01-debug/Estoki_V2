@@ -5,6 +5,7 @@ import { CheckSquare, User, Clock, ChevronRight, CheckCircle } from "lucide-reac
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { getStatus, statusConfig, formatDate } from "../formulario/triagemHelpers";
+import { AceiteDeCompras } from "../AceiteDeCompras";
 import { RepescarTriagemButton } from "./RepescarTriagemButton";
 
 interface TriagemListItemProps {
@@ -170,6 +171,7 @@ export function TriagemListItem({
               </>
             )}
           </Button>
+          <AceiteDeCompras triagem={item} />
           <RepescarTriagemButton item={item} onAberta={onNavigate} />
           {item.data_fim && (
             <p className="mt-2 text-[9px] font-bold text-muted-foreground uppercase">
