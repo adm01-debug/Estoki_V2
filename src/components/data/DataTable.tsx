@@ -11,11 +11,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search } from "lucide-react";
 
-interface Column<T> {
+export interface Column<T> {
   key: keyof T | string;
   header: string;
   render?: (item: T) => React.ReactNode;
   sortable?: boolean;
+  align?: "left" | "center" | "right";
 }
 
 interface DataTableProps<T> {
@@ -87,6 +88,7 @@ export function DataTable<T extends Record<string, any>>({
                     (setSortKey(String(col.key)), setSortDir(sortDir === "asc" ? "desc" : "asc"))
                   }
                   className={col.sortable ? "cursor-pointer hover:bg-muted" : ""}
+                  style={col.align ? { textAlign: col.align } : undefined}
                 >
                   {col.header}
                 </TableHead>
@@ -97,7 +99,10 @@ export function DataTable<T extends Record<string, any>>({
             {pagedData.map((item, i) => (
               <TableRow key={i}>
                 {columns.map((col) => (
-                  <TableCell key={String(col.key)}>
+                  <TableCell
+                    key={String(col.key)}
+                    style={col.align ? { textAlign: col.align } : undefined}
+                  >
                     {col.render ? col.render(item) : item[col.key as keyof T]}
                   </TableCell>
                 ))}
