@@ -3671,8 +3671,12 @@ export type Database = {
           id: string
           observacoes: string | null
           prioridade: number | null
+          // Colunas do LOTE 7 (20270105160000_envio_ligado_ao_pedido), pendente de
+          // liberacao de banco. Remover quando a migration entrar no ledger.
+          shipment_id: string | null
           status: Database["public"]["Enums"]["order_status"] | null
           tenant_id: string
+          tracking_number: string | null
           updated_at: string | null
           warehouse_id: string | null
         }
@@ -5361,6 +5365,9 @@ export type Database = {
           current_status: string | null
           id: string
           last_tracking_update: string | null
+          // Colunas do LOTE 7 (20270105160000_envio_ligado_ao_pedido), pendente de
+          // liberacao de banco. Remover quando a migration entrar no ledger.
+          order_id: string | null
           tenant_id: string
           tracking_events: Json | null
           tracking_number: string
@@ -5373,6 +5380,7 @@ export type Database = {
           current_status?: string | null
           id?: string
           last_tracking_update?: string | null
+          order_id?: string | null
           tenant_id?: string
           tracking_events?: Json | null
           tracking_number: string
@@ -5384,12 +5392,20 @@ export type Database = {
           current_status?: string | null
           id?: string
           last_tracking_update?: string | null
+          order_id?: string | null
           tenant_id?: string
           tracking_events?: Json | null
           tracking_number?: string
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "shipments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "shipments_tenant_id_fkey"
             columns: ["tenant_id"]
