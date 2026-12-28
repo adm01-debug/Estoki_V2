@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Highlight } from "@/components/display/Highlight";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search } from "lucide-react";
 
 export interface Column<T> {
@@ -25,6 +26,13 @@ interface DataTableProps<T> {
   searchable?: boolean;
   pagination?: boolean;
   pageSize?: number;
+}
+
+function renderCelula(valor: unknown, busca: string): React.ReactNode {
+  if (typeof valor === "string" && busca) {
+    return <Highlight query={busca}>{valor}</Highlight>;
+  }
+  return valor as React.ReactNode;
 }
 
 export function DataTable<T extends Record<string, any>>({
@@ -103,7 +111,9 @@ export function DataTable<T extends Record<string, any>>({
                     key={String(col.key)}
                     style={col.align ? { textAlign: col.align } : undefined}
                   >
-                    {col.render ? col.render(item) : item[col.key as keyof T]}
+                    {col.render
+                      ? col.render(item)
+                      : renderCelula(item[col.key as keyof T], search)}
                   </TableCell>
                 ))}
               </TableRow>
