@@ -213,6 +213,23 @@ teste("adjust-inventory: grava com tenant_id e sem a coluna gerada `diferenca`",
   assertEquals("diferenca" in corpo, false);
 });
 
+teste("adjust-inventory: lote em dois enderecos compara com o do pedido, nao com o total", async () => {
+  const res = await chamar("adjust-inventory", { ...AJUSTE, lote_id: ID, quantidade_nova: 55 }, {
+    tabelas: {
+      produtos: [{ id: ID, tenant_id: MEU }],
+      posicoes_estoque: [{ id: ID, tenant_id: MEU }],
+      lotes: [{ id: ID, produto_id: ID, tenant_id: MEU, quantidade_atual: 100 }],
+      estoque_posicao: [
+        { produto_id: ID, posicao_id: ID, lote_id: ID, tenant_id: MEU, quantidade: 60 },
+        { produto_id: ID, posicao_id: OUTRO, lote_id: ID, tenant_id: MEU, quantidade: 40 },
+      ],
+    },
+  });
+  assertEquals(res.status, 200);
+  const corpo = JSON.parse(escritas()[0].corpo);
+  assertEquals([corpo.quantidade_anterior, corpo.quantidade_nova], [60, 55]);
+});
+
 teste("cycle-count: ciclo de outro tenant e 404 sem escrita", async () => {
   const res = await chamar(
     "cycle-count",
