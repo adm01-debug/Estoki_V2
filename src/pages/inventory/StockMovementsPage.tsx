@@ -18,6 +18,7 @@ import {
   Clock,
   CalendarDays,
   Plus,
+  Loader2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -80,10 +81,11 @@ export default function StockMovementsPage() {
 
   // F372: o hook ja expunha `error`, mas a tela o descartava — com a API fora do ar ela
   // mostrava "Nenhum registro encontrado", que o operador lia como historico vazio.
-  const { movimentacoes, loading, error, registrarMovimentacao, refetch } = useMovimentacoes({
-    dataInicio,
-    enableRealtime: true,
-  });
+  const { movimentacoes, loading, error, registrarMovimentacao, refetch, carregarMais, carregandoMais, temMais } =
+    useMovimentacoes({
+      dataInicio,
+      enableRealtime: true,
+    });
 
   const filtrosAtuais = useMemo(
     () => ({ search: searchTerm, tipo: filtroTipo, periodo: periodoFiltro }),
@@ -432,6 +434,24 @@ export default function StockMovementsPage() {
                       </motion.div>
                     ))}
                   </AnimatePresence>
+                </div>
+              )}
+              {/* F379: antes a tela parava na 50a movimentacao sem avisar. */}
+              {!loading && !error && temMais && (
+                <div className="mt-6 flex justify-center">
+                  <Button variant="outline" onClick={() => carregarMais()} disabled={carregandoMais}>
+                    {carregandoMais ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Carregando...
+                      </>
+                    ) : (
+                      <>
+                        <RefreshCw className="mr-2 h-4 w-4" />
+                        Carregar mais registros
+                      </>
+                    )}
+                  </Button>
                 </div>
               )}
             </CardContent>

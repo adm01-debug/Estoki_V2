@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Highlight } from "@/components/display/Highlight";
 import { useExportData, type ExportFormat } from "@/hooks/useExportData";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search } from "lucide-react";
@@ -29,6 +30,10 @@ export interface DataTableProps<T> {
   pageSize?: number;
   exportable?: boolean;
   exportFileName?: string;
+  /** Ligar em telas que têm ação em lote: mostra checkbox por linha. */
+  selectable?: boolean;
+  selectedIds?: Set<string>;
+  onSelectionChange?: (ids: Set<string>) => void;
 }
 
 function renderCelula(valor: unknown, busca: string): React.ReactNode {
@@ -46,6 +51,9 @@ export function DataTable<T extends Record<string, any>>({
   pageSize = 10,
   exportable = false,
   exportFileName = "dados",
+  selectable = false,
+  selectedIds,
+  onSelectionChange,
 }: DataTableProps<T>) {
   const [search, setSearch] = React.useState("");
   const [page, setPage] = React.useState(0);
@@ -74,6 +82,30 @@ export function DataTable<T extends Record<string, any>>({
   const pagedData = pagination
     ? filteredData.slice(page * pageSize, (page + 1) * pageSize)
     : filteredData;
+
+  const idDe = React.useCallback((item: T, indice: number) => String(item.id ?? indice), []);
+
+  const idsDaPagina = React.useMemo(
+    () => (selectable ? pagedData.map((item, i) => idDe(item, page * pageSize + i)) : []),
+    [selectable, pagedData, page, pageSize, idDe]
+  );
+  const todosMarcados = idsDaPagina.length > 0 && idsDaPagina.every((id) => selectedIds?.has(id));
+
+  const alternarTodos = () => {
+    if (!onSelectionChange) return;
+    const proximo = new Set(selectedIds);
+    if (todosMarcados) idsDaPagina.forEach((id) => proximo.delete(id));
+    else idsDaPagina.forEach((id) => proximo.add(id));
+    onSelectionChange(proximo);
+  };
+
+  const alternarUm = (id: string) => {
+    if (!onSelectionChange) return;
+    const proximo = new Set(selectedIds);
+    if (proximo.has(id)) proximo.delete(id);
+    else proximo.add(id);
+    onSelectionChange(proximo);
+  };
 
   const { exportData, isExporting } = useExportData<T>({
     columns: columns.map((c) => ({
@@ -120,6 +152,15 @@ export function DataTable<T extends Record<string, any>>({
         <Table>
           <TableHeader>
             <TableRow>
+              {selectable && (
+                <TableHead className="w-10">
+                  <Checkbox
+                    aria-label="Selecionar todos"
+                    checked={todosMarcados}
+                    onCheckedChange={alternarTodos}
+                  />
+                </TableHead>
+              )}
               {columns.map((col) => (
                 <TableHead
                   key={String(col.key)}
@@ -136,20 +177,32 @@ export function DataTable<T extends Record<string, any>>({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {pagedData.map((item, i) => (
-              <TableRow key={i}>
-                {columns.map((col) => (
-                  <TableCell
-                    key={String(col.key)}
-                    style={col.align ? { textAlign: col.align } : undefined}
-                  >
-                    {col.render
-                      ? col.render(item)
-                      : renderCelula(item[col.key as keyof T], search)}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
+            {pagedData.map((item, i) => {
+              const idLinha = idDe(item, page * pageSize + i);
+              return (
+                <TableRow key={idLinha} data-state={selectedIds?.has(idLinha) ? "selected" : undefined}>
+                  {selectable && (
+                    <TableCell className="w-10">
+                      <Checkbox
+                        aria-label="Selecionar linha"
+                        checked={selectedIds?.has(idLinha) ?? false}
+                        onCheckedChange={() => alternarUm(idLinha)}
+                      />
+                    </TableCell>
+                  )}
+                  {columns.map((col) => (
+                    <TableCell
+                      key={String(col.key)}
+                      style={col.align ? { textAlign: col.align } : undefined}
+                    >
+                      {col.render
+                        ? col.render(item)
+                        : renderCelula(item[col.key as keyof T], search)}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </div>
