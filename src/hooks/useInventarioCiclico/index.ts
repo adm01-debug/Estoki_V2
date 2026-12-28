@@ -2,11 +2,13 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 import { Ciclo, TipoCiclo, StatusCiclo, Contagem, StatusContagem } from "./types";
 import { contarEscopoCiclo, mapCiclo, mapContagem, updateCicloProgress } from "./utils";
 import { INVENTARIO_CONFIG_PADRAO, divergenciaExcedeTolerancia } from "@/hooks/useInventarioConfig";
 import { canTransition } from "@/lib/state-machines";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { mensagemDeErro } from "@/lib/erroPermissao";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 export function useInventarioCiclico() {
@@ -15,6 +17,7 @@ export function useInventarioCiclico() {
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [thresholdDivergencia, setThresholdDivergencia] = useState<number>(
     INVENTARIO_CONFIG_PADRAO.threshold_divergencia
   );
@@ -115,60 +118,29 @@ export function useInventarioCiclico() {
     }
   };
 
+  /**
+   * Inicia o ciclo e cria as contagens do escopo na mesma transação. Em ciclo aberto sem contagem, só gera.
+   * O banco trava a linha do ciclo: clique duplo ou duas pessoas não criam nada em dobro.
+   */
   const iniciarCiclo = async (id: string): Promise<boolean> => {
     try {
-      const { data: atual, error: selectError } = await supabase
-        .from("inventario_ciclos")
-        .select("status, data_inicio")
-        .eq("id", id)
-        .maybeSingle();
+      const { data, error: rpcError } = await supabase.rpc(
+        "iniciar_ciclo_inventario" as never,
+        { p_ciclo_id: id } as never
+      );
+      if (rpcError) throw new Error(rpcError.message);
 
-      if (selectError) throw selectError;
-      if (!atual) {
-        toast({ title: "Erro", description: "Ciclo não encontrado", variant: "destructive" });
-        return false;
-      }
-
-      if (!canTransition("ciclo", atual.status, "em_andamento")) {
-        toast({
-          title: "Transição inválida",
-          description: `Não é possível iniciar um ciclo com status "${atual.status}"`,
-          variant: "destructive",
-        });
-        return false;
-      }
-
-      const payload: { status: "em_andamento"; data_inicio?: string } = {
-        status: "em_andamento" as const,
-      };
-      if (!atual.data_inicio) payload.data_inicio = new Date().toISOString();
-
-      const { data: updated, error: updateError } = await supabase
-        .from("inventario_ciclos")
-        .update(payload)
-        .eq("id", id)
-        .eq("status", "agendado")
-        .select("id");
-
-      if (updateError) throw updateError;
-      if (!updated || updated.length === 0) {
-        toast({
-          title: "Transição inválida",
-          description: "O ciclo foi alterado por outro usuário. Recarregue a lista.",
-          variant: "destructive",
-        });
-        return false;
-      }
-
+      const { contagens } = data as unknown as { contagens: number };
       toast({
-        title: "Ciclo iniciado",
-        description: "Inventário em andamento",
+        title: t("inventarioCiclico.gerar.sucesso"),
+        description: t("inventarioCiclico.gerar.sucessoDesc", { total: contagens }),
       });
-
       return true;
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Erro ao iniciar ciclo";
-      toast({ title: "Erro", description: message, variant: "destructive" });
+      toast({
+        title: mensagemDeErro(err, t("inventarioCiclico.gerar.acao")),
+        variant: "destructive",
+      });
       return false;
     }
   };
@@ -333,9 +305,25 @@ export function useInventarioCiclico() {
         return true;
       }
 
+      // A linha nasce ao iniciar o ciclo, e o estoque anda até alguém contar: compara com o saldo de
+      // agora, senão toda saída no meio do ciclo viraria divergência.
+      let saldoAgora = supabase
+        .from("estoque_posicao")
+        .select("quantidade")
+        .eq("posicao_id", posicaoId);
+      if (contagem.produto_id) {
+        saldoAgora = saldoAgora.eq("produto_id", contagem.produto_id);
+        saldoAgora = contagem.lote_id
+          ? saldoAgora.eq("lote_id", contagem.lote_id)
+          : saldoAgora.is("lote_id", null);
+      }
+      const { data: saldos, error: saldoError } = await saldoAgora.limit(500);
+      if (saldoError) throw saldoError;
+      const quantidadeSistema = (saldos ?? []).reduce((soma, s) => soma + (s.quantidade ?? 0), 0);
+
       const divergencia = divergenciaExcedeTolerancia(
         quantidadeContada,
-        contagem.quantidade_sistema,
+        quantidadeSistema,
         thresholdDivergencia
       );
       const newStatus: StatusContagem = divergencia ? "divergencia" : "concluido";
@@ -343,6 +331,7 @@ export function useInventarioCiclico() {
       const resultado = await supabase
         .from("inventario_contagens")
         .update({
+          quantidade_sistema: quantidadeSistema,
           quantidade_contada: quantidadeContada,
           status: newStatus,
           recontagem_necessaria: divergencia,
@@ -372,16 +361,23 @@ export function useInventarioCiclico() {
 
   const getContagensCiclo = useCallback(async (cicloId: string): Promise<Contagem[]> => {
     try {
-      const { data, error: fetchError } = await supabase
-        .from("inventario_contagens")
-        .select("*")
-        .eq("ciclo_id", cicloId)
-        .order("created_at")
-        .limit(500);
+      // As contagens nascem todas de uma vez: um ciclo completo passa de 500 linhas.
+      const { linhas } = await buscarPaginado<unknown>((de, ate) =>
+        supabase
+          .from("inventario_contagens")
+          .select(
+            "*, posicao:posicoes_estoque(codigo), produto:produtos(nome, sku), lote:lotes(numero_lote)"
+          )
+          .eq("ciclo_id", cicloId)
+          .order("id")
+          .range(de, ate)
+      );
 
-      if (fetchError) throw fetchError;
-
-      return (data || []).map(mapContagem);
+      return linhas.map(mapContagem).sort((a, b) =>
+        (a.posicao_codigo ?? "").localeCompare(b.posicao_codigo ?? "", undefined, {
+          numeric: true,
+        })
+      );
     } catch (err) {
       if (import.meta.env.DEV) console.error("Erro ao buscar contagens:", err);
       return [];

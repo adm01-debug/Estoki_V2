@@ -46,11 +46,11 @@ documentados em detalhe neste arquivo (lacuna aberta, não decisão): `automatio
 `edges-guarda-cron.yml`, `edges-obsoletas.yml`, `edges-produtos-sync.yml`, `inventario-estado.yml`,
 `migrations-producao.yml`, `notifica-falha-main.yml`, `tipos-supabase.yml`.
 
-| Arquivo                                | Gatilho                                | O que faz                                                                                                                                                                                                                                                                                      |
-| -------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ci.yml` ("CI Pipeline")               | push e PR em `main`/`master`/`develop` | job `validate`: `npm ci` → `format:check` → `lint` → `typecheck` → `test` → `build`. Job `e2e-tests` (matriz `preview`/`build`, depende de `validate`): Playwright com `SUPABASE_URL`/`SUPABASE_ANON_KEY` dos secrets, sobe relatório HTML e artefatos de falha                                |
-| `qa.yml` ("QA Checklist (PR)")         | PR em `main`/`master`/`develop`        | roda tudo com `continue-on-error: true`, consolida em `.qa-report/` via `scripts/qa-report.mjs`, comenta/atualiza um único comentário no PR, e **só no fim** derruba o job                                                                                                                     |
-| `cd.yml` ("CD — Staging & Production") | push em `main` e `workflow_dispatch`   | `build` (lint, typecheck, test, build, `size-limit`, artefato `dist-<sha>`) → `deploy_staging` (smoke em staging) → `deploy_production` (só via dispatch com `environment=production`; smoke + `gh release create`). A publicação em si é da hospedagem Lovable — ver `docs/agentes/deploy.md` |
+| Arquivo                         | Gatilho                                | O que faz                                                                                                                                                                                                                                                                                      |
+| ------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml` ("CI Pipeline")        | push e PR em `main`/`master`/`develop` | job `validate`: `npm ci` → `format:check` → `lint` → `typecheck` → `test` → `build`. Job `e2e-tests` (matriz `preview`/`build`, depende de `validate`): Playwright com `SUPABASE_URL`/`SUPABASE_ANON_KEY` dos secrets, sobe relatório HTML e artefatos de falha                                |
+| `qa.yml` ("QA Checklist (PR)")  | PR em `main`/`master`/`develop`        | roda tudo com `continue-on-error: true`, consolida em `.qa-report/` via `scripts/qa-report.mjs`, comenta/atualiza um único comentário no PR, e **só no fim** derruba o job                                                                                                                     |
+| `cd.yml` ("CD - Deploy Vercel") | push em `main` e `workflow_dispatch`   | `build` (lint, typecheck, test, build, `size-limit`, artefato `dist-<sha>`) → `deploy_staging` (smoke em staging) → `deploy_production` (só via dispatch com `environment=production`; smoke + `gh release create`). A publicação em si é da hospedagem Lovable — ver `docs/agentes/deploy.md` |
 
 ### Quais checks realmente barram a PR
 
@@ -63,7 +63,7 @@ antes de culpar o seu diff.
 26/12/2026 — número de linha já mudou algumas vezes, confira no arquivo antes de citar) que reavalia os
 outcomes. A acessibilidade (axe-core, `qa.yml:151-157`) fica fora desse passo mas também barra o job, por
 não ter `continue-on-error`. **Bloqueiam (13, lista em `AGENTS.md` seção "Qualidade e guardas"):**
-`check-agents-integrity`, `lint`, `typecheck`, testes unitários, `build`, **`size-limit`**, `rls-audit`,
+`check-agents-integrity`, `audit-zod`, `lint`, `typecheck`, testes unitários, `build`, **`size-limit`**, `rls-audit`,
 **`casca de edge function`** (`edge-stub`), `i18n:hardcoded`, `deno check`+`deno test` das edge functions, `dep-audit` e E2E smoke
 (`tests/e2e/routes-smoke.spec.ts`). `size-limit` tem `continue-on-error: true` no próprio step, mas o
 gate final lê `steps.size.outcome` (resultado real, não mascarado por `continue-on-error` — só
@@ -72,7 +72,7 @@ seção já listou `i18n:hardcoded`/E2E smoke como informativos (errado, custou 
 depois `size-limit` como informativo (também errado) — **não repita esse padrão**: confira o bloco
 `qa.yml:224-241` linha por linha antes de classificar um check.
 
-**São informativos de verdade** (rodam, relatam, não entram no gate final): cobertura Zod, `i18n:check`,
+**São informativos de verdade** (rodam, relatam, não entram no gate final): `i18n:check`,
 `migrations-todo-check`, `npm audit`.
 
 `check-agents-integrity` é a **primeira** linha do bloco de propósito: o step `Install` não tem

@@ -1,25 +1,25 @@
 # Componentes e paginas acima de 150 linhas (F415/F421)
 
-Total: **117** (acima de 300 linhas: **28**)
+Total: **121** (acima de 300 linhas: **28**)
 
 | Arquivo | Linhas |
 | --- | --- |
 | src/features/quality/pages/FormularioTriagem.tsx | 1109 |
-| src/features/receiving/pages/ConferenciaRecebimento.tsx | 970 |
+| src/features/receiving/pages/ConferenciaRecebimento.tsx | 981 |
 | src/features/quality/pages/TriagemPage.tsx | 893 |
 | src/features/quality/pages/DashboardTriador.tsx | 753 |
 | src/features/inventory/pages/EstoquePage.tsx | 703 |
+| src/features/receiving/pages/RecebimentoPage.tsx | 636 |
 | src/features/picking/pages/PickingPage.tsx | 629 |
-| src/features/receiving/pages/RecebimentoPage.tsx | 622 |
 | src/features/analytics/pages/DemandForecastPage.tsx | 589 |
 | src/features/analytics/pages/KPIsPage.tsx | 478 |
 | src/features/analytics/pages/RealtimeDashboardPage.tsx | 464 |
 | src/components/trocas-page/DetalheRegistroDialog.tsx | 428 |
+| src/features/receiving/components/ImportarNFDialog.tsx | 421 |
 | src/components/charts/TriagemCharts.tsx | 419 |
 | src/features/quality/components/VolumeContagem.tsx | 401 |
 | src/features/analytics/pages/OperationalMonitorPage.tsx | 386 |
 | src/features/multiWarehouse/pages/MultiWarehouseDashboardPage.tsx | 378 |
-| src/features/receiving/components/ImportarNFDialog.tsx | 377 |
 | src/features/inventory/components/EstoqueMapaTab.tsx | 375 |
 | src/components/romaneios/RomaneioDetalhesDialog.tsx | 364 |
 | src/components/security/MFASettings.tsx | 362 |
@@ -36,8 +36,10 @@ Total: **117** (acima de 300 linhas: **28**)
 | src/components/security/SecurityOverview.tsx | 293 |
 | src/components/gamificacao/DesafiosDiarios.tsx | 289 |
 | src/components/alertas/AlertasConfigTable.tsx | 288 |
+| src/components/inventario/NovoCicloDialog.tsx | 286 |
 | src/components/governanca/OcorrenciasTab.tsx | 284 |
 | src/components/trocas-page/NovoRegistroDialog.tsx | 276 |
+| src/components/layout/AppLayout.tsx | 275 |
 | src/components/fornecedores/DashboardFornecedores.tsx | 274 |
 | src/components/scanner/ScannerOCR.tsx | 274 |
 | src/components/gamificacao/ConquistaNotificacoes.tsx | 271 |
@@ -46,7 +48,6 @@ Total: **117** (acima de 300 linhas: **28**)
 | src/components/security/AccessControl.tsx | 264 |
 | src/components/mobile/SwipeableListItem.tsx | 263 |
 | src/components/admin/telemetry/TelemetryCharts.tsx | 261 |
-| src/components/layout/AppLayout.tsx | 258 |
 | src/components/romaneios/NovoRomaneioDialog.tsx | 256 |
 | src/features/quality/components/FotosLoteObrigatorias.tsx | 255 |
 | src/components/ondas/NovoOndaDialog.tsx | 252 |
@@ -56,14 +57,16 @@ Total: **117** (acima de 300 linhas: **28**)
 | src/components/security/DeviceManagement.tsx | 245 |
 | src/components/common/ErrorBoundary.tsx | 244 |
 | src/features/quality/components/DefeitoHistorico.tsx | 240 |
-| src/components/organisms/layout/Sidebar.tsx | 237 |
+| src/features/receiving/components/RegistrarChegadaDialog.tsx | 237 |
 | src/components/common/PageSkeleton.tsx | 236 |
 | src/components/security/CodigosDeRecuperacao.tsx | 236 |
 | src/components/fornecedores/FornecedoresVisaoGeral.tsx | 235 |
+| src/components/organisms/layout/Sidebar.tsx | 232 |
+| src/features/receiving/components/NovoRecebimentoDialog.tsx | 229 |
 | src/features/receiving/components/novo-recebimento/FormFields.tsx | 227 |
 | src/components/filters/SavedFiltersDropdown.tsx | 225 |
 | src/features/dashboard/components/IndexAtividade.tsx | 225 |
-| src/features/inventory/pages/InventarioCiclico.tsx | 224 |
+| src/features/inventory/pages/InventarioCiclico.tsx | 221 |
 | src/components/etiquetas/EtiquetaPreview.tsx | 220 |
 | src/components/governanca/CustodiaTab.tsx | 220 |
 | src/components/organisms/layout/MobileNavigation.tsx | 220 |
@@ -72,16 +75,15 @@ Total: **117** (acima de 300 linhas: **28**)
 | src/components/scanner/QRScanner.tsx | 218 |
 | src/components/etiquetas/GeradorEtiquetas.tsx | 216 |
 | src/components/gamificacao/PlacarLideres.tsx | 211 |
+| src/components/DataImporter.tsx | 210 |
 | src/components/alertas/AlertasHistoricoTable.tsx | 209 |
 | src/components/versioning/VersionHistory.tsx | 209 |
-| src/components/DataImporter.tsx | 206 |
 | src/components/notifications/NotificationCenter.tsx | 205 |
 | src/components/MFAEnroll.tsx | 204 |
 | src/components/layout/SidebarContent.tsx | 203 |
 | src/features/inventory/components/NovoLoteDialog.tsx | 201 |
 | src/features/quality/components/formulario/TriagemHeaderCard.tsx | 201 |
 | src/components/security/GeoBlockingManager.tsx | 194 |
-| src/components/inventario/NovoCicloDialog.tsx | 192 |
 | src/components/security/ActiveSessions.tsx | 191 |
 | src/features/dashboard/pages/DashboardPage.tsx | 191 |
 | src/components/common/SavedFiltersManager.tsx | 188 |
@@ -91,20 +93,21 @@ Total: **117** (acima de 300 linhas: **28**)
 | src/features/quality/components/AmostragemAutomatica.tsx | 183 |
 | src/components/compras/PedidoCompraDialog.tsx | 182 |
 | src/components/ocupacao/OcupacaoToolbar.tsx | 182 |
-| src/features/receiving/components/NovoRecebimentoDialog.tsx | 182 |
 | src/features/inventory/components/BoxForm.tsx | 181 |
 | src/components/governanca/CheckpointsTab.tsx | 178 |
 | src/components/relatorios/RelatorioFilters.tsx | 178 |
 | src/components/configuracoes/PreferenciasCard.tsx | 177 |
 | src/components/armazenamento/WarehouseVisualMap.tsx | 176 |
 | src/components/dashboard/DynamicAIInsights.tsx | 176 |
+| src/features/quality/components/IniciarTriagemDialog.tsx | 176 |
 | src/features/inventory/components/PosicaoDetalhesDialog.tsx | 175 |
-| src/features/quality/components/IniciarTriagemDialog.tsx | 175 |
 | src/components/analytics/abc/ABCCharts.tsx | 174 |
+| src/components/data/BulkActionsBar.tsx | 173 |
 | src/features/quality/components/AmostragemSelecao.tsx | 172 |
 | src/components/conferencia/AssinaturaDigital.tsx | 168 |
 | src/components/telemetry/TelemetryTable.tsx | 166 |
 | src/features/quality/components/formulario/RepairControlWorkflow.tsx | 166 |
+| src/features/receiving/components/AcoesDaChegada.tsx | 166 |
 | src/features/shipping/components/ExpedicaoTimeline.tsx | 166 |
 | src/components/common/OnboardingTour.tsx | 162 |
 | src/features/inventory/components/estoque-page/EstoqueVirtualList.tsx | 162 |
@@ -113,6 +116,7 @@ Total: **117** (acima de 300 linhas: **28**)
 | src/features/inventory/components/EstoqueFilterSheet.tsx | 159 |
 | src/features/quality/components/formulario/ResultadoInspecaoCard.tsx | 159 |
 | src/components/molecules/navigation/PersistentStepper.tsx | 158 |
+| src/components/data/DataTable.tsx | 157 |
 | src/components/layout/sidebar/SidebarAccordionGroup.tsx | 156 |
 | src/components/dashboard/KPICard.tsx | 154 |
 | src/components/conferencia/AssinaturaConferenciaDialog.tsx | 153 |

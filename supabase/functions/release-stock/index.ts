@@ -34,14 +34,16 @@ Deno.serve(async (req) => {
     let consulta = supabase
       .from("posicoes_estoque")
       .select("id")
-      .not("reservado_por", "is", null);
+      .not("reservado_por", "is", null)
+      .limit(20_000);
     if (pedido_id) consulta = consulta.eq("reservado_por", pedido_id);
     if (posicao_id) consulta = consulta.eq("id", posicao_id);
     if (produto_id) {
       const { data: saldos, error } = await supabase
         .from("estoque_posicao")
         .select("posicao_id")
-        .eq("produto_id", produto_id);
+        .eq("produto_id", produto_id)
+        .limit(20_000);
       if (error) throw error;
       const ids = [...new Set((saldos ?? []).map((s: { posicao_id: string }) => s.posicao_id))];
       if (!ids.length) {

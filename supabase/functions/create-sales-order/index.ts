@@ -1,7 +1,7 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirPapel } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   CODIGOS,
@@ -25,8 +25,10 @@ type Cliente = any;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
+  // Mesma regra da RLS de `orders` (escrita so admin/supervisor); service_role a ignora.
+  // Mesma regra das funcoes de movimentacao: quem grava tem papel na unidade.
+  const aut = await exigirPapel(req, ["admin", "supervisor", "operador"]);
+  if (aut instanceof Response) return aut;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
@@ -50,10 +52,13 @@ Deno.serve(async (req) => {
     );
 
     const ids = itens.map((i) => i.produto_id);
-    const { data: produtos, error: erroProdutos } = await supabase
+    let consultaProdutos = supabase
       .from("produtos")
-      .select("id, sku, nome")
+      .select("id, sku, nome, tenant_id")
       .in("id", ids);
+    // service_role ignora RLS: produto de outro tenant conta como inexistente.
+    if (aut.tenantId) consultaProdutos = consultaProdutos.eq("tenant_id", aut.tenantId);
+    const { data: produtos, error: erroProdutos } = await consultaProdutos;
     if (erroProdutos) throw erroProdutos;
 
     const encontrados = new Set((produtos ?? []).map((p: Cliente) => p.id));
@@ -64,10 +69,34 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Sob service_role o default `effective_tenant_id()` e nulo e a coluna e NOT NULL. Na
+    // chamada interna o tenant vem dos produtos, e um pedido nao mistura tenants.
+    const tenants = new Set((produtos ?? []).map((p: Cliente) => p.tenant_id as string));
+    const tenantId = aut.tenantId ?? (produtos?.[0]?.tenant_id as string | undefined);
+    if (!tenantId || tenants.size > 1) {
+      return erro(req, 422, CODIGOS.VALIDATION_ERROR, "Produtos de empresas diferentes no pedido.");
+    }
+
+    if (cliente_id) {
+      const { data: cliente, error: erroCliente } = await supabase
+        .from("clientes")
+        .select("id")
+        .eq("id", cliente_id)
+        .eq("tenant_id", tenantId)
+        .maybeSingle();
+      if (erroCliente) throw erroCliente;
+      if (!cliente) {
+        return erro(req, 422, CODIGOS.VALIDATION_ERROR, "Cliente inexistente no cadastro.", {
+          cliente_id,
+        });
+      }
+    }
+
     const codigo = `PED-${Date.now().toString().slice(-10)}`;
     const { data: pedido, error: erroPedido } = await supabase
       .from("orders")
       .insert({
+        tenant_id: tenantId,
         codigo,
         cliente_id: cliente_id ?? null,
         cliente_nome,
@@ -82,6 +111,7 @@ Deno.serve(async (req) => {
 
     const { error: erroItens } = await supabase.from("order_items").insert(
       itens.map((item) => ({
+        tenant_id: tenantId,
         order_id: pedido.id,
         produto_id: item.produto_id,
         quantidade: item.quantidade,

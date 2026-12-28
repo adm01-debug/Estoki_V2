@@ -29,9 +29,13 @@ export interface Contagem {
   id: string;
   ciclo_id: string;
   posicao_id: string;
+  posicao_codigo?: string;
+  /** Sem produto: o endereço está vazio no sistema. */
   produto_id?: string;
   produto_nome?: string;
+  produto_sku?: string;
   lote_id?: string;
+  numero_lote?: string;
   quantidade_sistema: number;
   quantidade_contada?: number;
   quantidade_recontada?: number;

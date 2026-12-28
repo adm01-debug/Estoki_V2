@@ -7,6 +7,7 @@ const estado = vi.hoisted(() => ({
 }));
 
 const toast = vi.hoisted(() => vi.fn());
+const rpc = vi.hoisted(() => vi.fn());
 
 vi.mock("@/integrations/supabase/client", () => {
   const chain: any = new Proxy({} as any, {
@@ -27,6 +28,7 @@ vi.mock("@/integrations/supabase/client", () => {
   });
   return {
     supabase: {
+      rpc,
       from: (tabela: string) => {
         estado.registros.push({ tabela, metodo: "from", args: [] });
         const novo: any = new Proxy({} as any, {
@@ -65,17 +67,35 @@ describe("useInventarioCiclico — transicoes do ciclo (etapa 244)", () => {
     registrar();
     estado.resposta = { data: [], error: null };
     toast.mockClear();
+    rpc.mockReset();
   });
 
-  it("nao chama update ao iniciar ciclo concluido", async () => {
+  it("iniciar cria as contagens no banco, numa chamada so, sem escrever nas tabelas", async () => {
     const { result } = renderHook(() => useInventarioCiclico());
     await waitFor(() => expect(estado.registros.some((r) => r.metodo === "order")).toBe(true));
 
     registrar();
-    estado.resposta = {
-      data: { status: "concluido", data_inicio: "2026-11-01T00:00:00Z" },
-      error: null,
-    };
+    rpc.mockResolvedValueOnce({ data: { contagens: 12, geradas: 12 }, error: null });
+
+    let retorno = false;
+    await act(async () => {
+      retorno = await result.current.iniciarCiclo("c1");
+    });
+
+    expect(retorno).toBe(true);
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith("iniciar_ciclo_inventario", { p_ciclo_id: "c1" });
+    expect(estado.registros.some((r) => ["update", "insert"].includes(r.metodo))).toBe(false);
+  });
+
+  it("recusa do banco aparece na tela e nao vira sucesso", async () => {
+    const { result } = renderHook(() => useInventarioCiclico());
+    await waitFor(() => expect(estado.registros.some((r) => r.metodo === "order")).toBe(true));
+
+    rpc.mockResolvedValueOnce({
+      data: null,
+      error: { code: "22023", message: "Ciclo concluido não pode ser iniciado" },
+    });
 
     let retorno = true;
     await act(async () => {
@@ -83,48 +103,10 @@ describe("useInventarioCiclico — transicoes do ciclo (etapa 244)", () => {
     });
 
     expect(retorno).toBe(false);
-    expect(estado.registros.some((r) => r.metodo === "update")).toBe(false);
-    expect(toast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "Transição inválida", variant: "destructive" })
-    );
-  });
-
-  it("nao reescreve data_inicio quando o ciclo ja tem valor", async () => {
-    const { result } = renderHook(() => useInventarioCiclico());
-    await waitFor(() => expect(estado.registros.some((r) => r.metodo === "order")).toBe(true));
-
-    registrar();
-    estado.resposta = {
-      data: { status: "agendado", data_inicio: "2026-11-01T00:00:00Z" },
-      error: null,
-    };
-
-    await act(async () => {
-      await result.current.iniciarCiclo("c1");
+    expect(toast).toHaveBeenCalledWith({
+      title: "Ciclo concluido não pode ser iniciado",
+      variant: "destructive",
     });
-
-    const update = estado.registros.find((r) => r.metodo === "update");
-    if (update) {
-      expect(update.args[0]).toEqual({ status: "em_andamento" });
-    }
-  });
-
-  it("filtra o update de iniciar por status agendado", async () => {
-    const { result } = renderHook(() => useInventarioCiclico());
-    await waitFor(() => expect(estado.registros.some((r) => r.metodo === "order")).toBe(true));
-
-    registrar();
-    estado.resposta = {
-      data: { status: "agendado", data_inicio: "2026-11-01T00:00:00Z" },
-      error: null,
-    };
-
-    await act(async () => {
-      await result.current.iniciarCiclo("c1");
-    });
-
-    const eqs = estado.registros.filter((r) => r.metodo === "eq").map((r) => r.args);
-    expect(eqs).toContainEqual(["status", "agendado"]);
   });
 
   it("filtra o update de finalizar por status em_andamento", async () => {

@@ -15,7 +15,8 @@
     "scripts/ci/f068-queries-sem-limite.test.mjs",
     "scripts/ci/f153-controles-sem-nome.test.mjs",
     "scripts/ci/f415-arquivos-grandes.test.mjs",
-    "scripts/ci/f697-select-estreito.test.mjs"
+    "scripts/ci/f697-select-estreito.test.mjs",
+    "scripts/ci/migrations-preservadas.test.mjs"
   ],
   "motor": ["sh", "scripts/maintenance/run.sh"],
   "motorConfig": "scripts/maintenance/config.json",
@@ -122,6 +123,16 @@
       "triggers": ["manual", "PR"]
     },
     {
+      "id": "migrations-preservadas",
+      "kind": "test",
+      "files": [
+        "scripts/ci/migrations-preservadas.mjs",
+        "scripts/ci/migrations-preservadas.test.mjs"
+      ],
+      "manual": ["node", "scripts/ci/migrations-preservadas.mjs"],
+      "triggers": ["manual", "PR"]
+    },
+    {
       "id": "motor-isolado",
       "kind": "motor",
       "files": [
@@ -171,6 +182,14 @@
       "manual": ["node", "scripts/audit-zod.mjs"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/qa.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-a11y-campos-audit",
+      "kind": "legacy",
+      "files": ["scripts/audit-a11y-campos.mjs"],
+      "manual": ["node", "scripts/audit-a11y-campos.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate de nome acessivel em campos de formulario (F153). Referencias literais: package.json:scripts (qa:a11y-campos), .github/workflows/qa.yml. Falha so em regressao contra .a11y-campos-baseline.json; --update regrava o baseline. O dispatcher nao executa esta operacao."
     },
     {
       "id": "legacy-edge-stub-audit",

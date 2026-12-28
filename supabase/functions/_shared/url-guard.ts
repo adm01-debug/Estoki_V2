@@ -57,14 +57,26 @@ export function assertExternalHttpsUrl(raw: string): URL {
   if (host.endsWith(".localhost") || host.endsWith(".internal")) throw new Error(MSG);
   if (ipPrivado(host)) throw new Error(MSG);
 
-  const permitidos = Deno.env.get("ERP_ALLOWED_HOSTS");
-  if (permitidos) {
-    const lista = permitidos
-      .split(",")
-      .map((h) => h.trim().toLowerCase())
-      .filter(Boolean);
-    if (!lista.includes(host)) throw new Error(MSG);
-  }
+  const lista = hostsPermitidos();
+  if (lista.length && !lista.includes(host)) throw new Error(MSG);
 
+  return url;
+}
+
+/** Hosts da env `ERP_ALLOWED_HOSTS` (CSV). Vazio quando a env falta ou so tem separador. */
+function hostsPermitidos(): string[] {
+  return (Deno.env.get("ERP_ALLOWED_HOSTS") ?? "")
+    .split(",")
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/**
+ * Para onde a credencial SALVA pode ir. Mais rigida que `assertExternalHttpsUrl`: sem lista, ninguem.
+ * Quem pede o teste nao conhece o segredo; se pudesse escolher o endereco, receberia o segredo la.
+ */
+export function assertDestinoDeCredencial(raw: string): URL {
+  const url = assertExternalHttpsUrl(raw);
+  if (!hostsPermitidos().includes(url.hostname.toLowerCase())) throw new Error(MSG);
   return url;
 }

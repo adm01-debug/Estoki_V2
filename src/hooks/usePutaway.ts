@@ -18,6 +18,9 @@ export interface PutawayTask {
   quantidade: number;
   quantidade_executada: number;
   zona: string;
+  created_at?: string;
+  /** Peças na origem. `undefined` enquanto o banco não informa: a tarefa segue como executável. */
+  disponivel?: number;
   data_inicio?: string;
 }
 
@@ -45,14 +48,25 @@ export function usePutaway() {
         .limit(500);
       // Sem filial resolvida a consulta segue sem filtro, como antes.
       if (filialAtual) consulta = consulta.eq("warehouse_id", filialAtual);
-      const { data, error } = await consulta;
+      // 20270105210000: sem a funcao no banco a lista fica como era, sem separar.
+      const [{ data, error }, saldos] = await Promise.all([
+        consulta,
+        supabase.rpc("armazenagem_saldo_na_origem" as never),
+      ]);
 
       if (error) throw error;
+      const naOrigem = new Map(
+        ((saldos.data ?? []) as unknown as { tarefa_id: string; disponivel: number }[]).map((s) => [
+          s.tarefa_id,
+          s.disponivel,
+        ])
+      );
       return (data || []).map((t) => ({
         ...t,
         produto_nome: t.produto?.nome,
         posicao_origem_codigo: t.posicao_origem?.codigo,
         posicao_destino_codigo: t.posicao_destino?.codigo,
+        disponivel: naOrigem.get(t.id),
       })) as PutawayTask[];
     },
   });
@@ -93,13 +107,36 @@ export function usePutaway() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["putaway-tasks"] });
     },
+    // O banco manda o motivo em `message` e o que fazer em `hint`; o aviso geral so mostra o motivo.
+    onError: (erro: Error & { hint?: string | null }) => {
+      toast.error("Não foi possível concluir a ação", {
+        description: [erro.message, erro.hint].filter(Boolean).join(". "),
+        duration: 15000,
+      });
+    },
+  });
+
+  const cancelar = useMutation({
+    mutationFn: async ({ taskId, motivo }: { taskId: string; motivo: string }) => {
+      const { error } = await supabase.rpc(
+        "cancelar_tarefa_armazenagem" as never,
+        { p_tarefa_id: taskId, p_motivo: motivo } as never
+      );
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["putaway-tasks"] });
+    },
   });
 
   return {
     tasks,
     isLoading,
+    cancelarTarefa: cancelar.mutate,
+    cancelando: cancelar.isPending,
     startTask: (taskId: string) => updateTaskStatus.mutate({ taskId, status: "em_andamento" }),
-    finishTask: (taskId: string, qty: number) =>
-      updateTaskStatus.mutate({ taskId, status: "concluida", qty }),
+    isFinishing: updateTaskStatus.isPending,
+    finishTask: (taskId: string, qty: number, aoConcluir?: () => void) =>
+      updateTaskStatus.mutate({ taskId, status: "concluida", qty }, { onSuccess: aoConcluir }),
   };
 }

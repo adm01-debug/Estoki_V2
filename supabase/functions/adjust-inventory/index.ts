@@ -1,7 +1,8 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+import { exigirPapel, usuarioDaSessao } from "../_shared/auth.ts";
+import { escopoDeTenant } from "../_shared/escopo-tenant.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   CODIGOS,
@@ -9,6 +10,7 @@ import {
   erro,
   erroInterno,
   metodoNaoPermitido,
+  naoEncontrado,
 } from "../_shared/envelope.ts";
 import { withLogging } from "../_shared/logger.ts";
 import { InventoryAdjustSchema } from "../_shared/schemas.ts";
@@ -25,20 +27,25 @@ import { InventoryAdjustSchema } from "../_shared/schemas.ts";
  */
 type Cliente = any;
 
+/** Saldo atual, sempre dentro do tenant. `null` = lote nao e deste produto/tenant. */
 async function saldoDoSistema(
   supabase: Cliente,
+  tenantId: string,
   produtoId: string,
   posicaoId: string,
   loteId: string | null,
-): Promise<number> {
+): Promise<number | null> {
   if (loteId) {
+    // Sem os filtros, aprovar o ajuste alteraria o lote de outro produto ou de outro tenant.
     const { data, error } = await supabase
       .from("lotes")
       .select("quantidade_atual")
       .eq("id", loteId)
+      .eq("produto_id", produtoId)
+      .eq("tenant_id", tenantId)
       .maybeSingle();
     if (error) throw error;
-    return (data?.quantidade_atual as number | null) ?? 0;
+    return data ? ((data.quantidade_atual as number | null) ?? 0) : null;
   }
 
   const { data, error } = await supabase
@@ -46,6 +53,7 @@ async function saldoDoSistema(
     .select("quantidade")
     .eq("produto_id", produtoId)
     .eq("posicao_id", posicaoId)
+    .eq("tenant_id", tenantId)
     .maybeSingle();
   if (error) throw error;
   return (data?.quantidade as number | null) ?? 0;
@@ -54,8 +62,9 @@ async function saldoDoSistema(
 Deno.serve(
   withLogging("adjust-inventory", async (req, log) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
+  // Mesma regra das funcoes de movimentacao: quem grava tem papel na unidade.
+  const recusaSemSessao = await exigirPapel(req, ["admin", "supervisor", "operador"]);
+  if (recusaSemSessao instanceof Response) return recusaSemSessao;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
@@ -71,10 +80,30 @@ Deno.serve(
     );
     const autor = await usuarioDaSessao(req);
 
+    // service_role ignora RLS: produto e posicao precisam ser do tenant de quem pede.
+    const escopo = await escopoDeTenant(req);
+    if (escopo instanceof Response) return escopo;
+    let buscaProduto = supabase.from("produtos").select("id, tenant_id").eq("id", produto_id);
+    if (escopo) buscaProduto = buscaProduto.eq("tenant_id", escopo);
+    const { data: produto, error: erroProduto } = await buscaProduto.maybeSingle();
+    if (erroProduto) throw erroProduto;
+    if (!produto) return naoEncontrado(req, "Produto não encontrado");
+    const tenantId = produto.tenant_id as string;
+
+    const { data: posicao, error: erroPosicao } = await supabase
+      .from("posicoes_estoque")
+      .select("id")
+      .eq("id", posicao_id)
+      .eq("tenant_id", tenantId)
+      .maybeSingle();
+    if (erroPosicao) throw erroPosicao;
+    if (!posicao) return naoEncontrado(req, "Posição não encontrada");
+
     const { count: lotesDoProduto, error: erroLotes } = await supabase
       .from("lotes")
       .select("id", { count: "exact", head: true })
-      .eq("produto_id", produto_id);
+      .eq("produto_id", produto_id)
+      .eq("tenant_id", tenantId);
     if (erroLotes) throw erroLotes;
 
     if (!lote_id && (lotesDoProduto ?? 0) > 0) {
@@ -87,18 +116,26 @@ Deno.serve(
       );
     }
 
-    const anterior = await saldoDoSistema(supabase, produto_id, posicao_id, lote_id ?? null);
+    const anterior = await saldoDoSistema(
+      supabase,
+      tenantId,
+      produto_id,
+      posicao_id,
+      lote_id ?? null,
+    );
+    if (anterior === null) return naoEncontrado(req, "Lote não encontrado para este produto");
     const diferenca = Number((quantidade_nova - anterior).toFixed(3));
 
     const { data: ajuste, error } = await supabase
       .from("ajustes_estoque")
       .insert({
+        // Sob service_role o default `effective_tenant_id()` e nulo e a coluna e NOT NULL.
+        tenant_id: tenantId,
         produto_id,
         posicao_id,
         lote_id: lote_id ?? null,
         quantidade_anterior: anterior,
         quantidade_nova,
-        diferenca,
         motivo,
         status: "pendente",
         operador_id: autor,

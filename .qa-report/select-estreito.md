@@ -1,6 +1,6 @@
 # Consultas que trazem a tabela inteira (F697)
 
-Total: **74**
+Total: **77**
 
 | Arquivo | Linha |
 | --- | --- |
@@ -18,12 +18,16 @@ Total: **74**
 | src/features/analytics/pages/RealtimeDashboardPage.tsx | 99 |
 | src/features/quality/pages/DashboardTriador.tsx | 153 |
 | src/features/shipping/services/shippingService.ts | 592 |
+| src/hooks/useBulkActions.ts | 133 |
 | src/hooks/useCRUD.ts | 64 |
 | src/hooks/useCRUD.ts | 103 |
 | src/hooks/useConquistas.ts | 119 |
 | src/hooks/useConquistas.ts | 136 |
 | src/hooks/useDesafiosDiarios.ts | 76 |
 | src/hooks/useDesafiosDiarios.ts | 93 |
+| src/hooks/useDuplicate.ts | 41 |
+| src/hooks/useDuplicate.ts | 97 |
+| src/hooks/useDuplicate.ts | 129 |
 | src/hooks/useEntityVersions.ts | 47 |
 | src/hooks/useExport.ts | 65 |
 | src/hooks/useGamificacao.ts | 30 |
@@ -34,9 +38,7 @@ Total: **74**
 | src/hooks/useGovernanca.ts | 133 |
 | src/hooks/useGovernanca.ts | 149 |
 | src/hooks/useGovernanca.ts | 188 |
-| src/hooks/useInventarioCiclico/index.ts | 245 |
-| src/hooks/useInventarioCiclico/index.ts | 377 |
-| src/hooks/useInventarioCiclico/utils.ts | 85 |
+| src/hooks/useInventarioCiclico/index.ts | 217 |
 | src/hooks/useNotificationOperations.ts | 25 |
 | src/hooks/useNotificationOperations.ts | 32 |
 | src/hooks/usePasswordResetRequests.ts | 29 |
@@ -47,6 +49,7 @@ Total: **74**
 | src/hooks/useStreaks.ts | 55 |
 | src/hooks/useTarefas.ts | 29 |
 | src/hooks/useTrocasDevolucoes.ts | 92 |
+| src/hooks/useVersions.ts | 25 |
 | src/hooks/useWebhookEvents.ts | 30 |
 | src/lib/featureFlags.ts | 67 |
 | src/pages/AlertasInteligentes.tsx | 69 |

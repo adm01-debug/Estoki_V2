@@ -72,7 +72,8 @@ Deno.serve(async (req) => {
       .from("romaneio_itens")
       .select("id")
       .eq("romaneio_id", romaneio_id)
-      .not("id", "in", `(${item_ids!.join(",")})`);
+      .not("id", "in", `(${item_ids!.join(",")})`)
+      .limit(20_000);
     if (erroRestantes) throw erroRestantes;
     if ((restantes ?? []).length === 0) {
       return erro(req, 409, CODIGOS.CONFLICT, "nao da para mover todos os itens: o romaneio de origem ficaria vazio");
@@ -108,9 +109,9 @@ Deno.serve(async (req) => {
       throw erroMover;
     }
 
-    const itensOrigem = await supabase.from("romaneio_itens").select("peso_kg").eq("romaneio_id", romaneio_id);
+    const itensOrigem = await supabase.from("romaneio_itens").select("peso_kg").eq("romaneio_id", romaneio_id).limit(20_000);
     if (itensOrigem.error) throw itensOrigem.error;
-    const itensNovo = await supabase.from("romaneio_itens").select("peso_kg").eq("romaneio_id", novo.id);
+    const itensNovo = await supabase.from("romaneio_itens").select("peso_kg").eq("romaneio_id", novo.id).limit(20_000);
     if (itensNovo.error) throw itensNovo.error;
     const totaisOrigem = somar(itensOrigem.data);
     const totaisNovo = somar(itensNovo.data);

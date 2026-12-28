@@ -64,3 +64,20 @@ test("req.json() mencionado so em comentario nao conta como leitura de corpo", (
   `);
   assert.equal(r.hasBody, false);
 });
+
+test("import morto de _shared nao conta como validacao", () => {
+  // Caso real (picking-cancel e mais 8): envelope importado so pelo erroInterno, corpo lido cru.
+  const r = cls(`
+    import { erroInterno, semValidacao } from "../_shared/envelope.ts";
+    import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+    const raw = await req.json();
+    const x = JSON.parse(raw.texto);
+  `);
+  assert.equal(r.hasBody, true);
+  assert.equal(r.hasZod, false);
+});
+
+test("parse direto de um schema conta como validacao", () => {
+  assert.equal(cls(`const p = PedidoSchema.parse(await req.json());`).hasZod, true);
+  assert.equal(cls(`const p = z.object({ id: z.string() }).parse(await req.json());`).hasZod, true);
+});

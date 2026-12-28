@@ -67,6 +67,29 @@ enxergava tabela criada por migration, passou a ver o schema inteiro e revelou `
 `00000000000000`; sem registrar, o push tentaria reaplicar o baseline e falharia em `type "app_role"
 already exists`. Rode `supabase migration repair --status applied 00000000000000` (dono).
 
+## Migrations: `main` × banco em 27/12/2026
+
+Vence o quadro de 12/12 mais abaixo. Conferido objeto por objeto, só leitura: montado do zero com a
+`main` já aplicada, o banco de ensaio fica igual ao de produção em colunas, chaves, índices, policies,
+gatilhos e permissões.
+
+- 25 migrations da `main` nunca tinham ido ao banco, 4 delas escondidas atrás de um número já usado.
+  Estão em `supabase/migrations/_archived/2026-12-27-nunca-aplicadas/`, com o motivo e o destino de cada
+  uma. O que valia virou os lotes `20270105100000` a `20270105180000`.
+- Destino de cada uma e das 97 versões que só o banco tem: `docs/banco/versoes-main-e-banco.md`. A trava
+  `scripts/ci/migrations-preservadas.mjs` recusa, em toda PR, a volta de qualquer uma para a pasta. A
+  "Lista 3" mais abaixo é a medição antiga da mesma coisa.
+- Aplicar é uma por vez: `migrations-producao.yml` com o campo `arquivo`. Sem ele, com mais de uma
+  pendente, o aplicador para antes de tocar no banco.
+- Antes de criar migration, confira se o número já existe na `main` **e** em
+  `supabase_migrations.schema_migrations`: número repetido é aplicado uma vez só, em silêncio.
+- **Função nova ou recriada em `public` nasce executável por `authenticated`** (gatilho de evento
+  `fechar_execute_anon_funcao_nova`, em produção; o replay do CI não o tem). `revoke ... from public, anon`
+  não basta: função só do servidor precisa de `revoke ... from public, anon, authenticated` depois do
+  `create or replace`.
+- Tabela nova com chave estrangeira leva índice na coluna, senão a prova da `20261126150000` volta a acusar
+  pendência.
+
 ## Onde se trabalha
 
 | Situação                                    | Onde                                               | Como                                                             |
@@ -349,7 +372,7 @@ Idempotency-Key>`), não vem de sistema externo — repetir entre tenants é leg
 | Script                              | O que faz                                                                                                                                                                                                    | Falha quando                                                                                                                                                                                                                                                 |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `scripts/rls-audit.mjs`             | Estático: lê só `supabase/migrations/*.sql`, cruza `CREATE TABLE` × `ENABLE ROW LEVEL SECURITY` × `CREATE POLICY` × `DROP TABLE` e lê o **corpo** de cada `CREATE POLICY`. Escreve `.qa-report/rls-audit.md` | exit 1 em 4 casos: tabela de `public` sem `ENABLE ROW LEVEL SECURITY`; tabela de `public` **sem nenhuma policy**; e regressão por arquivo contra `.rls-audit-baseline.json` de policy sem `TO` (hoje 150) ou de policy de escrita sem `WITH CHECK` (hoje 88) |
-| `scripts/audit-zod.mjs`             | Cobertura de validação Zod nas edge functions; escreve `.qa-report/zod-coverage.md`                                                                                                                          | **nunca** (exit 0 sempre)                                                                                                                                                                                                                                    |
+| `scripts/audit-zod.mjs`             | Cobertura de validação Zod nas edge functions; escreve `.qa-report/zod-coverage.md`                                                                                                                          | exit 1 em regressão contra `.zod-audit-baseline.json` (barra a PR no `qa.yml`)                                                                                                                                                                               |
 | `scripts/migrations-todo-check.mjs` | Marcador pendente em migration                                                                                                                                                                               | exit 1 por violação, mas **não está na lista de gates** do `qa.yml` → na prática não barra a PR                                                                                                                                                              |
 
 **Limites de evidência do `rls-audit` — três, e todos deixam passar:**

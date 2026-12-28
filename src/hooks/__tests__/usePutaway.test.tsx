@@ -24,6 +24,7 @@ function montar() {
 describe("usePutaway — conclusao de armazenagem", () => {
   beforeEach(() => {
     rpc.mockReset();
+    rpc.mockResolvedValue({ data: [], error: null });
     from.mockReset();
     // A listagem de tarefas devolve vazio: o teste olha so a escrita.
     from.mockReturnValue({

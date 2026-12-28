@@ -2,7 +2,7 @@
 #   gatilho: workflow_dispatch apenas (modo `ler` por padrao; `aplicar` exige confirmacao explicita).
 #   prova: system_settings e as RPC iniciar/concluir_tarefa_picking existem no banco oficial, com as policies e grants do repo, e `anon` nao executa as funcoes revogadas em 20261124120000.
 #   falha: sem token, dependencia ausente, SQL que nao roda ou objeto continuando ausente depois de aplicar.
-#   avisa: notifica-falha-main.yml nao cobre dispatch manual; a falha aparece no run e no log do job.
+#   avisa: notifica-falha-main.yml abre issue; o detalhe fica no run e no log do job.
 # nao-e-bug:
 #   - sem-token: sem SUPABASE_MANAGEMENT_TOKEN/SUPABASE_ACCESS_TOKEN o job avisa e sai verde sem tocar no banco
 #   - modo-ler: e somente leitura (endpoint read-only), nao altera o banco
@@ -22,7 +22,7 @@ on:
         type: string
         default: ""
       arquivo:
-        description: "uma migration so (ex. 2026..._NOME.sql); vazio = todas as pendentes"
+        description: "a migration (ex. 2026..._NOME.sql). Para aplicar com mais de uma pendente e obrigatorio; vazio so le"
         type: string
         default: ""
 
@@ -62,6 +62,11 @@ jobs:
           fi
           if [ "${MODO}" = "aplicar" ] && [ "${CONFIRMACAO}" != "APLICAR" ]; then
             echo "::error::modo aplicar exige confirmacao = APLICAR"
+            exit 1
+          fi
+          # Vazio aplicaria todas as pendentes de uma vez, inclusive as que nao devem rodar (27/12/2026: 23).
+          if [ "${MODO}" = "aplicar" ] && [ -z "${ARQUIVO//[[:space:]]/}" ]; then
+            echo "::error::modo aplicar exige o campo arquivo: uma migration por vez. Nada foi aplicado."
             exit 1
           fi
           node scripts/db-audit/aplicar-pendentes.mjs

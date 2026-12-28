@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { erroInterno, semPermissao, semSessao } from "../_shared/envelope.ts";
+import { exigirAdmin, tokenDoBearer } from "../_shared/auth.ts";
+import { erroInterno, semSessao } from "../_shared/envelope.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -29,45 +30,15 @@ function pct(sorted: number[], q: number) {
   return Math.round(sorted[Math.floor(sorted.length * q)] ?? 0);
 }
 
-/**
- * `motivo` existe para a recusa sair no envelope com o CODIGO certo: sem token e sessao invalida
- * sao 401 UNAUTHORIZED ("faca login"), falta de papel e 403 FORBIDDEN ("sem permissao"). Antes os
- * tres casos saiam como 403 com `{ "error": "Admin required" }` cru, e a tela nao distinguia
- * "sua sessao caiu" de "voce nao e admin".
- */
-type RecusaAdmin = "sem_token" | "sessao_invalida" | "sem_papel";
-
-async function requireAdmin(
-  req: Request,
-): Promise<{ ok: true; userId: string; token: string } | { ok: false; motivo: RecusaAdmin }> {
-  const authHeader = req.headers.get("Authorization") ?? "";
-  const token = authHeader.replace(/^Bearer\s+/i, "");
-  if (!token) return { ok: false, motivo: "sem_token" };
-
-  const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-  });
-  const { data: userData, error: userErr } = await userClient.auth.getUser();
-  if (userErr || !userData?.user) return { ok: false, motivo: "sessao_invalida" };
-
-  const { data: roleData } = await admin
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", userData.user.id);
-  const isAdmin = (roleData ?? []).some((r: { role: string }) => r.role === "admin");
-  if (!isAdmin) return { ok: false, motivo: "sem_papel" };
-  return { ok: true, userId: userData.user.id, token };
-}
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
-  const auth = await requireAdmin(req);
-  if (!auth.ok) {
-    return auth.motivo === "sem_papel"
-      ? semPermissao(req, ["admin"])
-      : semSessao(req);
-  }
+  // Admin NO TENANT da sessao: o papel em outro tenant nao vale aqui.
+  const aut = await exigirAdmin(req);
+  if (aut instanceof Response) return aut;
+  // `get_backend_health` decide por `auth.uid()`: chamada interna, sem usuario, nao serve.
+  const token = tokenDoBearer(req);
+  if (aut.interno || !aut.tenantId || !token) return semSessao(req);
 
   try {
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -77,10 +48,10 @@ Deno.serve(async (req) => {
     // `has_role(auth.uid(), 'admin')`. Chamada com o cliente service_role nao ha
     // JWT, `auth.uid()` volta NULL e a funcao levanta "Acesso restrito a
     // administradores" — era esse erro que virava 500 em /admin/saude-backend.
-    // O papel de admin ja foi conferido em requireAdmin acima; aqui a chamada vai
+    // O papel de admin ja foi conferido em exigirAdmin acima; aqui a chamada vai
     // com o JWT de quem pediu, para a funcao resolver auth.uid().
     const callerClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      global: { headers: { Authorization: `Bearer ${auth.token}` } },
+      global: { headers: { Authorization: `Bearer ${token}` } },
     });
     const { data: dbHealth, error: dbErr } = await callerClient.rpc("get_backend_health");
     if (dbErr) throw dbErr;
@@ -144,6 +115,7 @@ Deno.serve(async (req) => {
     const { data: auditRows } = await admin
       .from("audit_log")
       .select("action")
+      .eq("tenant_id", aut.tenantId)
       .gte("created_at", since)
       .limit(5000);
     const auditByAction: Record<string, number> = {};
@@ -155,6 +127,7 @@ Deno.serve(async (req) => {
     const { data: alertRows } = await admin
       .from("alertas_historico")
       .select("severidade")
+      .eq("tenant_id", aut.tenantId)
       .gte("created_at", since)
       .limit(5000);
     const alertsBySeverity: Record<string, number> = {};

@@ -1,7 +1,7 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessao, usuarioDaSessao } from "../_shared/auth.ts";
+import { exigirPapel, usuarioDaSessao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   CODIGOS,
@@ -28,8 +28,9 @@ type Cliente = any;
 Deno.serve(
   withLogging("receiving-putaway", async (req, log) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
+  // service_role nao passa por RLS: sem conferir o papel, qualquer conta com login mexia em saldo.
+  const autorizacao = await exigirPapel(req, ["admin", "supervisor", "operador"]);
+  if (autorizacao instanceof Response) return autorizacao;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
@@ -107,7 +108,8 @@ Deno.serve(
         .from("estoque_posicao")
         .select("id, quantidade, version")
         .eq("produto_id", itemRecebimento.product_id)
-        .eq("posicao_id", item.location_id);
+        .eq("posicao_id", item.location_id)
+        .limit(1);
       const { data: existente } = await (lote_id
         ? busca.eq("lote_id", lote_id)
         : busca.is("lote_id", null)

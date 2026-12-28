@@ -42,7 +42,8 @@
     "justificationPlaceholder": "Describa el motivo del rechazo",
     "reject": "Rechazar",
     "label": "Etiqueta",
-    "selectPositionForLabel": "Seleccione una posicion en el mapa para generar la etiqueta"
+    "selectPositionForLabel": "Seleccione una posicion en el mapa para generar la etiqueta",
+    "selected": "seleccionado"
   },
   "ondas": {
     "planejar": {
@@ -86,7 +87,7 @@
   "inventarioCiclico": {
     "aceitar": {
       "titulo": "Aceptar conteo",
-      "descricao": "Sistema: {{sistema}} · Contado: {{contado}}. El saldo de la posición pasa a ser {{contado}} ({{produto}}). La corrección queda registrada en Ajustes de Stock y en la auditoría.",
+      "descricao": "Sistema: {{sistema}} · Contado: {{contado}}. El saldo de la posición cambia por la diferencia entre los dos ({{produto}}). La corrección queda registrada en Ajustes de Stock y en la auditoría.",
       "justificativa": "Justificación *",
       "placeholder": "Ej.: verificado físicamente con el supervisor",
       "aviso": "Mínimo {{minimo}} caracteres. Esta acción modifica el stock y no se puede repetir.",
@@ -94,13 +95,30 @@
       "botao": "Aceptar conteo",
       "ajustado": "Ajustado",
       "sucesso": "Stock ajustado",
-      "sucessoDesc": "El saldo se corrigió a la cantidad contada."
+      "sucessoDesc": "El saldo se corrigió por la diferencia del conteo."
     },
     "excluir": {
       "botao": "Eliminar ciclo",
       "titulo": "Eliminar ciclo de inventario",
       "descricao": "Este ciclo no tiene ningún conteo registrado, así que eliminarlo no borra auditoría. El encabezado del ciclo sale de la lista de inventario y la acción no se puede deshacer.",
       "confirmar": "Eliminar ciclo"
+    },
+    "gerar": {
+      "acao": "iniciar el ciclo",
+      "botao": "Generar conteos",
+      "vazio": "Este ciclo todavía no tiene conteos.",
+      "sucesso": "Ciclo en curso",
+      "sucessoDesc": "{{total}} conteos listos para hacer"
+    },
+    "contarDeNovo": "Contar de nuevo",
+    "enderecoVazio": "Dirección vacía en el sistema",
+    "lote": "lote {{numero}}",
+    "novo": {
+      "todasZonas": "Todas las zonas",
+      "portaPalete": "Estantería",
+      "todosPortaPaletes": "Todas",
+      "faltaZona": "Elija la zona",
+      "faltaPortaPalete": "Elija la zona y la estantería"
     }
   },
   "nav": {
@@ -221,6 +239,7 @@
     "motivo": "Motivo",
     "status": "Status",
     "criadoEm": "Criado em",
+    "saldoNaoAlterado": "Saldo no modificado: sin lote ni dirección",
     "decididoEm": "Decidido em",
     "observacoes": "Observações",
     "fechar": "Fechar",
@@ -637,6 +656,91 @@
       "grande": "Grande",
       "muitoGrande": "Muy grande"
     }
+  },
+  "chegada": {
+    "registrar": "Registrar llegada",
+    "titulo": "Registrar llegada",
+    "descricao": "Lote {{lote}}, {{pedida}} un esperadas. Informe lo que dice la factura, sin abrir las cajas: el conteo es en la verificación.",
+    "quantidade": "Piezas en la factura",
+    "volumes": "Bultos que llegaron",
+    "nota": "Número de la factura",
+    "semNota": "Llegó sin factura",
+    "avaria": "Hay un bulto dañado",
+    "restoVem": "Faltan {{falta}} un. ¿El resto todavía viene?",
+    "sim": "Sí, después",
+    "nao": "No viene",
+    "observacao": "Observación",
+    "observacaoMotivo": "Motivo",
+    "naoVem": "El material ya no viene",
+    "naoVemDescricao": "El lote {{lote}} pasa a divergencia con conteo cero y Compras recibe el aviso de la falta. Si llega después, registre la llegada.",
+    "voltar": "Volver",
+    "cancelar": "Cancelar",
+    "confirmar": "Confirmar llegada",
+    "confirmarNaoVem": "Confirmar que no viene",
+    "sucesso": "Llegada registrada",
+    "sucessoNaoVem": "Material marcado como no entregado",
+    "restoAguardando": "El resto quedó esperando en el lote {{lote}}.",
+    "notaPendente": "Falta informar la factura.",
+    "badgeSemNota": "Sin factura",
+    "badgeAtrasado": "Atrasado",
+    "informarNota": "Informar factura",
+    "informarNotaDescricao": "El lote {{lote}} se recibió sin factura.",
+    "salvarNota": "Guardar factura",
+    "notaSalva": "Factura informada",
+    "semNotaSupervisor": "Sin el número de la factura, llame a un supervisor para recibirlo.",
+    "badgeNaoLancado": "Fuera del stock",
+    "lancar": "Registrar en el stock",
+    "lancarDescricao": "El lote {{lote}} fue contado ({{quantidade}} un), pero el conteo no entró al stock. Confirme la posición donde está el material.",
+    "posicao": "Código de la posición",
+    "posicaoInexistente": "Posición no encontrada",
+    "lancado": "Conteo registrado en el stock",
+    "posicaoOutraFilial": "La posición {{codigo}} es de otra sucursal.",
+    "notaRepetida": "La factura {{nota}} ya tiene lote. Compare:",
+    "colunaCompra": "Esta compra",
+    "colunaLote": "Lote",
+    "colunaFornecedor": "Proveedor",
+    "colunaNota": "Factura",
+    "colunaPecas": "Piezas",
+    "compareNotas": "Si es la misma mercancía, vale el lote de la compra, y estas piezas salen del importado. Si es otra parte de la factura, u otra factura con el mismo número, siguen los dos.",
+    "passaDaNota": "Informó más piezas de las que trae la factura importada. Verifique la cantidad; siga solo si es otra mercancía.",
+    "chameSupervisor": "Llame a un supervisor para comparar y responder.",
+    "mesmaMercadoria": "Es la misma mercancía",
+    "reabrirNota": "Reabrir factura",
+    "reabrirDescricao": "Devuelve al lote {{lote}} las {{quantidade}} un que se confirmaron como de la compra. Vuelve a esperar la verificación. Queda registrado quién la reabrió y por qué.",
+    "notaReaberta": "Factura reabierta",
+    "colunaExistente": "Lote que ya existe",
+    "jaEntrou": "La mercancía de este lote ya entró. Si es la misma, cierre sin registrar. Si es otra parte de la factura, siga.",
+    "outraParte": "Es otra parte",
+    "pecas": "{{quantidade}} un",
+    "perguntaNota": "¿Es la misma mercancía u otra parte de la factura?",
+    "mesmaNaoCriar": "Es la misma, no crear",
+    "perguntaImportar": "¿Es la factura de estos lotes? Si lo es, entra solo lo que falta. Si es otra factura con el mismo número, entra todo.",
+    "mesmaNota": "Es la misma factura",
+    "outraNota": "Es otra factura",
+    "chegouSemNota": "llegó sin factura",
+    "haMaterialSemNota": "Llegó material de estos productos sin factura:",
+    "perguntaSemNota": "¿Es el de la factura {{nota}}? Si lo es, informe la factura en el lote, con el botón de la lista de recepción, e importe después: entra solo lo que falta. Importar ahora contaría la misma mercancía dos veces.",
+    "informarAntes": "Sí, la informaré en el lote",
+    "outroMaterial": "No es, importar",
+    "notaImportadaAntes": "Llegó sin el papel, pero la factura {{nota}} de este producto ya fue importada. Compare:",
+    "jaContado": "Las piezas de este lote ya fueron contadas. Si es la misma mercancía, la compra se cierra por él y el stock no cambia. Si es otra parte de la factura, siga.",
+    "jaEntrouPelaNota": "Ya entró por esta factura",
+    "notasContadas": "De este producto también ya se contaron: factura {{notas}}. Si es una de ellas, no responda aquí: escriba el número de la factura.",
+    "fechadaPelaNota": "Compra cerrada por el lote {{lote}}",
+    "saldoNaoMudou": "El stock no cambió."
+  },
+  "putaway": {
+    "daParaGuardar": "Se puede guardar",
+    "semMaterial": "Sin material en el origen",
+    "semMaterialAjuda": "Estas tareas no se pueden concluir: la posición de origen no tiene las piezas. Si el material acaba de llegar, verifique la recepción leyendo esa posición. Si ya no existe, un supervisor cancela la tarea.",
+    "naOrigem": "En el origen {{origem}}: {{disponivel}} de {{quantidade}} un",
+    "cancelar": "Cancelar tarea",
+    "cancelarDescricao": "{{produto}}, {{quantidade}} un. La tarea sale de la lista y queda guardada con su nombre y el motivo. El stock no cambia.",
+    "motivo": "Motivo",
+    "voltar": "Volver",
+    "confirmar": "Cancelar la tarea",
+    "cancelada": "Tarea cancelada",
+    "criada": "Creada {{data}}"
   },
   "fluxo": {
     "fila": {
@@ -1459,6 +1563,7 @@
   "integracoesCredenciais": {
     "informeCredencial": "Indique la credencial",
     "credencialUmaVez": "Rellene el token una vez; después queda guardado en el servidor.",
+    "credencialApagada": "La dirección cambió y la credencial anterior se eliminó: solo vale para la dirección con la que se guardó. Escriba la credencial y guarde de nuevo.",
     "configGravada": "Configuración guardada.",
     "naoSalvar": "No fue posible guardar",
     "salvarIntegracao": "guardar la integración {{nome}}",
@@ -1469,6 +1574,31 @@
     "carregarSalvas": "cargar las configuraciones guardadas",
     "salvarConfiguracao": "Guardar configuración",
     "testarConexao": "Probar conexión"
+  },
+  "wms": {
+    "location": {
+      "placeholder": "Seleccionar ubicación...",
+      "search": "Buscar ubicación...",
+      "empty": "No se encontró ninguna ubicación",
+      "zone": "Zona {{zone}}",
+      "status": {
+        "available": "Libre",
+        "occupied": "Ocupada",
+        "reserved": "Reservada",
+        "blocked": "Bloqueada"
+      }
+    }
+  },
+  "editor": {
+    "modes": "Modos del editor",
+    "edit": "Editar",
+    "preview": "Vista previa",
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "bulletList": "Lista con viñetas",
+    "orderedList": "Lista numerada",
+    "blockquote": "Cita",
+    "formatting": "Formato"
   },
   "saudeBackend": {
     "semColeta": "Sin datos",
