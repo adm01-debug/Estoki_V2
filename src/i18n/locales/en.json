@@ -656,6 +656,21 @@
       "muitoGrande": "Extra large"
     }
   },
+  "ocorrencia": {
+    "quantidade": "How many pieces",
+    "naoSei": "I do not know how many pieces",
+    "motivo": "Why it is not known",
+    "desconhecida": "Unknown quantity: {{motivo}}",
+    "devolvidas": "Of these, how many already went back to the supplier",
+    "devolvidasResumo_one": "{{count}} returned",
+    "devolvidasResumo_other": "{{count}} returned",
+    "informar": "Enter quantity",
+    "corrigir": "Correct quantity",
+    "reabrir": "Reopen",
+    "salvar": "Save",
+    "informarTitulo": "Quantity of incident {{codigo}}",
+    "reabrirTitulo": "Reopen incident {{codigo}}"
+  },
   "vaiChegar": {
     "titulo": "What is coming",
     "compra": "Purchase {{numero}}",
@@ -1428,6 +1443,10 @@
     },
     "repescar": "Re-inspect ({{n}}/{{max}})",
     "repescagem": "Re-inspection {{n}}",
+    "aceite": {
+      "aceita_com_desconto": "Purchasing accepted these pieces with a supplier discount. Check and approve. If they are still not good, reject them again.",
+      "aceita_como_veio": "Purchasing accepted these pieces as they came. Check and approve. If they are still not good, reject them again."
+    },
     "limiteRepescagens": "Rejected in all {{max}} re-inspections. Tell Purchasing: they decide whether to close the order with the approved pieces.",
     "repescagemAberta": "Re-inspection opened",
     "repescagemFalhou": "Could not open the re-inspection"
