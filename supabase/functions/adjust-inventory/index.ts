@@ -22,12 +22,12 @@ import { InventoryAdjustSchema } from "../_shared/schemas.ts";
  *
  * O ajuste NÃO altera saldo aqui: quem aplica é o trigger
  * `trigger_aplicar_ajuste_estoque` ao passar `status` de 'pendente' para
- * 'aprovado' (migration 20260512184350), e ele só escreve em `lotes` quando
- * há `lote_id`. Por isso o lote é obrigatório quando o produto tem lote.
+ * 'aprovado', no endereço e no lote juntos (migration 20270105215000). O lote
+ * é obrigatório quando o produto tem lote: o endereço pode ter mais de um.
  */
 type Cliente = any;
 
-/** Saldo atual, sempre dentro do tenant. `null` = lote nao e deste produto/tenant. */
+/** Saldo do endereco, sempre dentro do tenant. `null` = lote nao e deste produto/tenant. */
 async function saldoDoSistema(
   supabase: Cliente,
   tenantId: string,
@@ -37,23 +37,27 @@ async function saldoDoSistema(
 ): Promise<number | null> {
   if (loteId) {
     // Sem os filtros, aprovar o ajuste alteraria o lote de outro produto ou de outro tenant.
-    const { data, error } = await supabase
+    const { data: lote, error: erroLote } = await supabase
       .from("lotes")
-      .select("quantidade_atual")
+      .select("id")
       .eq("id", loteId)
       .eq("produto_id", produtoId)
       .eq("tenant_id", tenantId)
       .maybeSingle();
-    if (error) throw error;
-    return data ? ((data.quantidade_atual as number | null) ?? 0) : null;
+    if (erroLote) throw erroLote;
+    if (!lote) return null;
   }
 
+  // O pedido e por endereco: comparar com o total do lote daria a diferenca errada quando ele esta em dois.
   const { data, error } = await supabase
     .from("estoque_posicao")
     .select("quantidade")
-    .eq("produto_id", produtoId)
-    .eq("posicao_id", posicaoId)
-    .eq("tenant_id", tenantId)
+    .match({
+      produto_id: produtoId,
+      posicao_id: posicaoId,
+      tenant_id: tenantId,
+      ...(loteId ? { lote_id: loteId } : {}),
+    })
     .maybeSingle();
   if (error) throw error;
   return (data?.quantidade as number | null) ?? 0;
@@ -136,6 +140,7 @@ Deno.serve(
         lote_id: lote_id ?? null,
         quantidade_anterior: anterior,
         quantidade_nova,
+        // `diferenca` é calculada pelo banco e recusa valor escrito.
         motivo,
         status: "pendente",
         operador_id: autor,
@@ -154,7 +159,7 @@ Deno.serve(
       JSON.stringify({
         success: true,
         ajuste,
-        origem_do_saldo: lote_id ? "lotes.quantidade_atual" : "estoque_posicao.quantidade",
+        origem_do_saldo: "estoque_posicao.quantidade",
         observacao: "O saldo muda quando o ajuste for aprovado (trigger aplicar_ajuste_estoque).",
       }),
       { headers },
