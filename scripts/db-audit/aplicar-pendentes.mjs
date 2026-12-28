@@ -217,8 +217,8 @@ const ANON_SEM_ESCRITA =
 // pelo predicado -- `tenant_id = effective_tenant_id()`, sem `is null` --, entao linha sem unidade
 // fica invisivel para qualquer sessao e so o service_role (que ignora RLS) a le.
 const TENANT_NULLABLE_POR_DESIGN = ["integration_logs"];
-// Kit promo-tarefas (20261228100000): RLS ligada sem policy de proposito (so service_role le).
-const SEM_POLICY_POR_DESIGN = ["tarefa_rodizio_posicao", "tarefa_carteira", "tarefa_papeis_vagos", "tarefa_inbox"];
+// Kit promo-tarefas (20270105190000): RLS ligada sem policy de proposito (so service_role le).
+const SEM_POLICY_POR_DESIGN = ["tarefa_rodizio_posicao", "tarefa_carteira", "tarefa_papeis_vagos", "tarefa_inbox", "tarefa_ferias"];
 
 const TENANT_NOT_NULL =
   // (1) e (2) sao o efeito permanente e verificavel direto no catalogo.
@@ -3366,6 +3366,23 @@ const LOTES_261227 = [
     dependencias: [
       ["public.stock_movements", "to_regclass('public.stock_movements') is not null"],
       ["public.produtos", "to_regclass('public.produtos') is not null"],
+    ],
+  },
+  {
+    // Pessoas e tarefas do kit 0.23.1. Substitui 20261228090000 e 20261228100000 (0.19.31), que
+    // nunca foram ao banco (_archived/2026-12-27-nunca-aplicadas). Os crons do kit ficam fora da
+    // prova: so nascem onde ha pg_cron.
+    arquivo: "20270105190000_LOTE10_INTEG_pessoas_e_tarefas_0231.sql",
+    nome: "lote10_pessoas_e_tarefas_0231",
+    aplicado:
+      "to_regclass('public.tarefas_kit') is not null and " +
+      "to_regclass('public.tarefa_ferias') is not null and " +
+      "to_regprocedure('public.tarefas_processar_evento(uuid,text,text,jsonb)') is not null and " +
+      "to_regprocedure('public.tarefas_trata_tipo(text)') is not null and " +
+      "to_regprocedure('public.acesso_colegas_do_time()') is not null",
+    dependencias: [
+      ["kit de eventos 0.23.0 no banco (20270104110000)", KIT_EVENTOS_0230_NO_BANCO],
+      ["public.outbox", "to_regclass('public.outbox') is not null"],
     ],
   },
 ];
