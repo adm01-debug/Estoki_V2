@@ -9,6 +9,7 @@ import {
   erroInterno,
   ErroPublico,
   naoEncontrado,
+  semPermissao,
 } from "../_shared/envelope.ts";
 
 /**
@@ -46,6 +47,16 @@ Deno.serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // O arquivo (e o bucket) traz TODOS os tenants: admin de outro tenant nao gera, lista nem
+    // baixa. So o admin do tenant padrao (a empresa dona da instalacao), o cron e o interno.
+    if (aut.tenantId) {
+      const { data: tenantPadrao, error: erroTenant } = await supabase.rpc("default_tenant_id");
+      if (erroTenant) throw erroTenant;
+      if (aut.tenantId !== tenantPadrao) {
+        return semPermissao(req, ["admin"], "Backup disponível só para o admin do tenant principal");
+      }
+    }
 
     const bruto = await req.clone().json().catch(() => null);
     if (bruto && typeof bruto === "object" && "acao" in bruto) {

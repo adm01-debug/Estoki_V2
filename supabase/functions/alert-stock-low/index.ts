@@ -1,7 +1,7 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirSupervisao } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { corpoValidado, erroInterno, metodoNaoPermitido } from "../_shared/envelope.ts";
 import { AlertStockLowSchema } from "../_shared/schemas.ts";
@@ -14,14 +14,19 @@ import { AlertStockLowSchema } from "../_shared/schemas.ts";
  */
 const TAMANHO_LOTE = 500;
 
-async function estoquePorProduto(supabase: any): Promise<Map<string, number>> {
+async function estoquePorProduto(
+  supabase: any,
+  tenantId: string | null,
+): Promise<Map<string, number>> {
   const mapa = new Map<string, number>();
   let inicio = 0;
   for (;;) {
-    const { data, error } = await supabase
+    let consulta = supabase
       .from("estoque_posicao")
       .select("produto_id, quantidade")
       .range(inicio, inicio + TAMANHO_LOTE - 1);
+    if (tenantId) consulta = consulta.eq("tenant_id", tenantId);
+    const { data, error } = await consulta;
     if (error) throw error;
     const linhas = (data ?? []) as { produto_id: string | null; quantidade: number | null }[];
     for (const linha of linhas) {
@@ -36,8 +41,9 @@ async function estoquePorProduto(supabase: any): Promise<Map<string, number>> {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
+  // Grava em stock_alerts (RLS: so admin/supervisor). Cron e service role passam.
+  const aut = await exigirSupervisao(req);
+  if (aut instanceof Response) return aut;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
@@ -54,12 +60,15 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
+    // service_role ignora RLS: sessao de usuario so ve e alerta o proprio tenant.
+    let consultaProdutos = supabase
+      .from("produtos")
+      .select("id, sku, nome, estoque_minimo, ponto_pedido, giro_mensal, tenant_id")
+      .gt("ponto_pedido", 0);
+    if (aut.tenantId) consultaProdutos = consultaProdutos.eq("tenant_id", aut.tenantId);
     const [{ data: produtos, error: erroProdutos }, estoque] = await Promise.all([
-      supabase
-        .from("produtos")
-        .select("id, sku, nome, estoque_minimo, ponto_pedido, giro_mensal")
-        .gt("ponto_pedido", 0),
-      estoquePorProduto(supabase),
+      consultaProdutos,
+      estoquePorProduto(supabase, aut.tenantId),
     ]);
     if (erroProdutos) throw erroProdutos;
 
@@ -70,6 +79,7 @@ Deno.serve(async (req) => {
       estoque_minimo: number | null;
       ponto_pedido: number | null;
       giro_mensal: number | null;
+      tenant_id: string;
     }[])
       .map((produto) => {
         const atual = estoque.get(produto.id) ?? 0;
@@ -79,6 +89,8 @@ Deno.serve(async (req) => {
       .filter((item) => item.atual <= item.ponto)
       .map(({ produto, atual, ponto }) => ({
         product_id: produto.id,
+        // Sob service_role o default `effective_tenant_id()` e nulo e a coluna e NOT NULL.
+        tenant_id: produto.tenant_id,
         type: "stock_low",
         severity: atual === 0 ? "critical" : "warning",
         message: `${produto.sku} — ${produto.nome}: ${atual} em estoque, ` +

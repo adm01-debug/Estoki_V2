@@ -22,6 +22,8 @@ const TABELAS_CRIADAS_POR_MIGRATION_PENDENTE = new Set([
   "integration_credenciais",
   // F181: tabela do canal Web Push; entra quando a migration dona for aplicada.
   "push_subscriptions",
+  // Lote 10 (20270105190000, PR #1521): tabuleiro de tarefas do kit 0.23.1.
+  "tarefas_kit",
 ]);
 const BASELINE = resolve(RAIZ, ".edges-tabelas-baseline.json");
 const FUNCTIONS = resolve(RAIZ, "supabase/functions");

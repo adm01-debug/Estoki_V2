@@ -1,7 +1,7 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessaoOuCron } from "../_shared/auth.ts";
+import { exigirAdmin } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   CODIGOS,
@@ -27,8 +27,9 @@ type Cliente = any;
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
-  const semSessao = await exigirSessaoOuCron(req);
-  if (semSessao) return semSessao;
+  // Apaga dados: antes bastava qualquer sessao. So admin (cron e service role passam).
+  const aut = await exigirAdmin(req);
+  if (aut instanceof Response) return aut;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
   try {
@@ -44,6 +45,9 @@ Deno.serve(async (req) => {
     const corte = new Date(Date.now() - max_age_hours * 60 * 60 * 1000).toISOString();
     const resultado: Record<string, unknown> = { corte, dry_run };
 
+    // service_role ignora RLS: admin com sessao so conta e apaga o proprio tenant.
+    const doTenant = (q: Cliente) => (aut.tenantId ? q.eq("tenant_id", aut.tenantId) : q);
+
     const contar = async (tabela: string, filtro: (q: Cliente) => Cliente) => {
       const { count, error } = await filtro(
         supabase.from(tabela).select("id", { count: "exact", head: true }),
@@ -53,7 +57,7 @@ Deno.serve(async (req) => {
     };
 
     // Notificações lidas há mais que o corte.
-    const filtroLidas = (q: Cliente) => q.eq("lida", true).lt("created_at", corte);
+    const filtroLidas = (q: Cliente) => doTenant(q.eq("lida", true).lt("created_at", corte));
     const lidas = await contar("notificacoes", filtroLidas);
     if (!dry_run && lidas > 0) {
       const { error } = await filtroLidas(supabase.from("notificacoes").delete());
@@ -62,7 +66,7 @@ Deno.serve(async (req) => {
     resultado.notificacoes_lidas = lidas;
 
     // Eventos de rastreamento muito antigos.
-    const filtroEventos = (q: Cliente) => q.lt("created_at", corte);
+    const filtroEventos = (q: Cliente) => doTenant(q.lt("created_at", corte));
     const eventos = await contar("rastreamento_historico", filtroEventos);
     if (!dry_run && eventos > 0) {
       const { error } = await filtroEventos(supabase.from("rastreamento_historico").delete());

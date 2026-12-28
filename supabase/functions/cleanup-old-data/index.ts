@@ -38,18 +38,27 @@ Deno.serve(async (req) => {
     // delete e por isso o `deno check` desta funcao estava vermelho.
     // F266: alerta ativo ou reconhecido ainda esta na fila do operador; apagar por idade
     // sumia com o alerta antes de alguem tratar. O expurgo so alcanca os ja encerrados.
-    const { count: logsDeleted, error: erroLogs } = await supabase
-      .from("alertas_historico")
-      .delete({ count: "exact" })
-      .in("status", ["resolvido", "ignorado"])
-      .lt("created_at", cutoffDate.toISOString());
+    // service_role ignora RLS: admin com sessao so apaga o que e do proprio tenant.
+    // Cron e service role (tenantId nulo) continuam expurgando tudo.
+    const doTenant = <T extends { eq(coluna: string, valor: string): T }>(q: T): T =>
+      aut.tenantId ? q.eq("tenant_id", aut.tenantId) : q;
+
+    const { count: logsDeleted, error: erroLogs } = await doTenant(
+      supabase
+        .from("alertas_historico")
+        .delete({ count: "exact" })
+        .in("status", ["resolvido", "ignorado"])
+        .lt("created_at", cutoffDate.toISOString()),
+    );
     if (erroLogs) throw erroLogs;
 
-    const { count: notifsDeleted, error: erroNotifs } = await supabase
-      .from("notificacoes")
-      .delete({ count: "exact" })
-      .eq("lida", true)
-      .lt("created_at", cutoffDate.toISOString());
+    const { count: notifsDeleted, error: erroNotifs } = await doTenant(
+      supabase
+        .from("notificacoes")
+        .delete({ count: "exact" })
+        .eq("lida", true)
+        .lt("created_at", cutoffDate.toISOString()),
+    );
     if (erroNotifs) throw erroNotifs;
 
     // Etapa 127: expurgo de integration_logs com retencao fixa de 90 dias.
@@ -57,10 +66,12 @@ Deno.serve(async (req) => {
     // logs de integracao tem obrigacao de rastreabilidade de 90 dias.
     const cutoffIntegrationLogs = new Date();
     cutoffIntegrationLogs.setDate(cutoffIntegrationLogs.getDate() - 90);
-    const { count: integrationLogsDeleted, error: erroIntegrationLogs } = await supabase
-      .from("integration_logs")
-      .delete({ count: "exact" })
-      .lt("created_at", cutoffIntegrationLogs.toISOString());
+    const { count: integrationLogsDeleted, error: erroIntegrationLogs } = await doTenant(
+      supabase
+        .from("integration_logs")
+        .delete({ count: "exact" })
+        .lt("created_at", cutoffIntegrationLogs.toISOString()),
+    );
     if (erroIntegrationLogs) throw erroIntegrationLogs;
 
     return new Response(

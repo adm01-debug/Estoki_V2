@@ -61,7 +61,7 @@ describe("OcorrenciasTab", () => {
 
   it("sem quantidade não registra; quem não sabe diz o motivo e vai vazia", () => {
     abrir();
-    fireEvent.click(botao(/nova ocorrência/i));
+    fireEvent.click(botao(/registrar ocorrência/i));
     expect(botao(/registrar ocorrência/i)).toBeDisabled();
     fireEvent.click(screen.getByLabelText("ocorrencia.naoSei"));
     expect(botao(/registrar ocorrência/i)).toBeDisabled();
