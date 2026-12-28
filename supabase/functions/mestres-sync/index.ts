@@ -20,6 +20,9 @@
  * - idempotente: upsert por (origem, origem_id);
  * - paginacao por keyset (updated_at, id) com cursor em `mestres_sync_estado`:
  *   cada execucao e limitada e retoma de onde parou;
+ * - empresas do Singu: uma vez por semana passa por todas, com um cursor a parte que anda um
+ *   pouco a cada execucao. Pega o que a data de alteracao nao mostrar e os contatos que
+ *   mudaram sem a empresa mudar. As novidades continuam chegando na frente;
  * - registros removidos na origem sao marcados `ativo=false` (soft delete),
  *   nunca apagados, para nao quebrar historico de lotes/movimentacoes.
  *
@@ -55,12 +58,11 @@ export function lotesDeContatos<T>(ids: T[], tamanho = EMPRESAS_POR_CONSULTA_CON
 }
 
 /**
- * `companies` e paginada por `created_at`, entao o cursor e o `created_at` da ultima linha.
- * Usar `nome_crm_atualizado_em` fazia o cursor voltar no tempo: o sync relia a mesma pagina
- * para sempre. Esse campo continua indo apenas para `origem_atualizada_em` do registro replicado.
+ * `companies` e paginada por `updated_at`: pela data de criacao so chegava empresa nova, e quem mudava
+ * no Singu ficava velho aqui para sempre.
  */
 export function cursorDaEmpresa(empresa: EmpresaSingu): Cursor {
-  return { atualizadoAte: empresa.created_at ?? atualizadoEm(empresa), id: empresa.id };
+  return { atualizadoAte: atualizadoEm(empresa), id: empresa.id };
 }
 
 type Tema = "fornecedores" | "clientes" | "transportadoras" | "colaboradores";
@@ -90,8 +92,7 @@ type EmpresaSingu = {
   situacao_rf: string | null;
   logo_url: string | null;
   deleted_at: string | null;
-  // updated_at nao existe em companies: o Singu marca a data em nome_crm_atualizado_em
-  nome_crm_atualizado_em: string | null;
+  updated_at: string | null;
   created_at: string | null;
 };
 
@@ -171,9 +172,8 @@ function limpar(valor: string | null | undefined): string | null {
   return texto === "" ? null : texto;
 }
 
-/** companies nao tem updated_at; nome_crm_atualizado_em e o mais proximo. */
 function atualizadoEm(empresa: EmpresaSingu): string {
-  return empresa.nome_crm_atualizado_em ?? empresa.created_at ?? new Date(0).toISOString();
+  return empresa.updated_at ?? empresa.created_at ?? new Date(0).toISOString();
 }
 
 function nomeDaEmpresa(empresa: EmpresaSingu): string {
@@ -267,15 +267,15 @@ async function buscarEmpresas(
   tamanho: number
 ): Promise<EmpresaSingu[]> {
   const partes = [
-    "select=id,nome_crm,razao_social,nome_fantasia,cnpj,inscricao_estadual,situacao_rf,logo_url,deleted_at,nome_crm_atualizado_em,created_at",
+    "select=id,nome_crm,razao_social,nome_fantasia,cnpj,inscricao_estadual,situacao_rf,logo_url,deleted_at,updated_at,created_at",
     `${flag}=is.true`,
-    "order=created_at.asc,id.asc",
+    "order=updated_at.asc,id.asc",
     `limit=${tamanho}`,
   ];
   if (cursor) {
     const data = encodeURIComponent(`"${cursor.atualizadoAte}"`);
     const id = encodeURIComponent(cursor.id);
-    partes.push(`or=(created_at.gt.${data},and(created_at.eq.${data},id.gt.${id}))`);
+    partes.push(`or=(updated_at.gt.${data},and(updated_at.eq.${data},id.gt.${id}))`);
   }
   return fetchExternoJson<EmpresaSingu[]>(
     `${origem.url}/rest/v1/companies?${partes.join("&")}`,
@@ -355,6 +355,13 @@ export function cursorAvancou(novo: Cursor, antigo: Cursor): boolean {
   return novo.id > antigo.id;
 }
 
+/** Passada completa da semana: guardada em `ultimo_resultado`, anda um pouco a cada execucao. */
+export type PassadaCompleta = {
+  iniciada_em: string;
+  terminada_em: string | null;
+  cursor: Cursor;
+};
+
 type Resultado = {
   tema: Tema;
   paginas: number;
@@ -362,22 +369,82 @@ type Resultado = {
   replicados: number;
   contatos: number;
   duracao_ms: number;
+  completa?: PassadaCompleta;
 };
+
+const UMA_SEMANA_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** A passada em curso, uma nova quando a ultima terminou ha uma semana, ou `null` se ainda nao e hora. */
+export function passadaDaVez(
+  ultima: PassadaCompleta | null | undefined,
+  agora: Date,
+  forcar = false
+): PassadaCompleta | null {
+  if (!forcar && ultima && !ultima.terminada_em) return ultima;
+  if (!forcar && ultima?.terminada_em &&
+    agora.getTime() - Date.parse(ultima.terminada_em) < UMA_SEMANA_MS) return null;
+  return { iniciada_em: agora.toISOString(), terminada_em: null, cursor: null };
+}
+
+type Trecho = {
+  cursor: Cursor;
+  paginas: number;
+  processados: number;
+  replicados: number;
+  contatos: number;
+  /** A origem acabou: nao ha mais nada depois do cursor. */
+  terminou: boolean;
+};
+
+/** Le a origem em paginas a partir do cursor e grava cada uma, ate acabar ou bater o limite. */
+export async function percorrerEmpresas(
+  inicio: Cursor,
+  limite: number,
+  buscar: (cursor: Cursor, tamanho: number) => Promise<EmpresaSingu[]>,
+  gravar: (empresas: EmpresaSingu[]) => Promise<{ replicados: number; contatos: number }>
+): Promise<Trecho> {
+  const trecho: Trecho = {
+    cursor: inicio,
+    paginas: 0,
+    processados: 0,
+    replicados: 0,
+    contatos: 0,
+    terminou: false,
+  };
+  while (trecho.processados < limite) {
+    const tamanho = Math.min(PAGINA_ORIGEM, limite - trecho.processados);
+    const empresas = await buscar(trecho.cursor, tamanho);
+    trecho.paginas += 1;
+    if (empresas.length > 0) {
+      const gravados = await gravar(empresas);
+      trecho.processados += empresas.length;
+      trecho.replicados += gravados.replicados;
+      trecho.contatos += gravados.contatos;
+      trecho.cursor = cursorDaEmpresa(empresas[empresas.length - 1]);
+    }
+    if (empresas.length < tamanho) {
+      trecho.terminou = true;
+      break;
+    }
+  }
+  return trecho;
+}
 
 async function lerCursor(
   admin: ReturnType<typeof criarAdmin>,
   tema: Tema
-): Promise<{ cursor: Cursor; erro: string | null }> {
+): Promise<{ cursor: Cursor; completa: PassadaCompleta | null; erro: string | null }> {
   const { data, error } = await admin
     .from("mestres_sync_estado")
-    .select("origem_atualizada_ate,origem_id")
+    .select("origem_atualizada_ate,origem_id,ultimo_resultado")
     .eq("tema", tema)
     .maybeSingle();
-  if (error) return { cursor: null, erro: error.message };
+  if (error) return { cursor: null, completa: null, erro: error.message };
   return {
     cursor: data?.origem_atualizada_ate
       ? { atualizadoAte: data.origem_atualizada_ate as string, id: (data.origem_id as string) ?? "" }
       : null,
+    completa: (data?.ultimo_resultado as Partial<Resultado> | null)?.completa ?? null,
     erro: null,
   };
 }
@@ -419,66 +486,63 @@ async function sincronizarParceiros(
     papel === "fornecedor" ? "is_supplier" : papel === "cliente" ? "is_customer" : "is_carrier";
   const origem = configuracaoDaOrigem("SINGU");
 
-  const { cursor: guardado, erro } = await lerCursor(admin, tema);
+  const { cursor: guardado, completa: ultimaCompleta, erro } = await lerCursor(admin, tema);
   if (erro) {
     throw new Error(
       `mestres_sync_estado indisponivel (migration da sincronizacao mestres): ${erro}`
     );
   }
 
-  let cursor: Cursor = modo === "completo" ? null : guardado;
-  let ultimoCursor: Cursor = cursor;
-  let processados = 0;
-  let replicados = 0;
-  let contatosGravados = 0;
-  let paginas = 0;
-
-  while (processados < limite) {
-    const tamanho = Math.min(PAGINA_ORIGEM, limite - processados);
-    const empresas = await buscarEmpresas(origem, flag, cursor, tamanho);
-    paginas += 1;
-    if (empresas.length === 0) break;
-
-    const idsSincronizados: string[] = [];
-    const linhas: LinhaParceiro[] = [];
-    for (const empresa of empresas) {
-      processados += 1;
-      idsSincronizados.push(empresa.id);
-      linhas.push(montarParceiro(empresa, papel));
-      ultimoCursor = cursorDaEmpresa(empresa);
-    }
-
+  const buscar = (cursor: Cursor, tamanho: number) => buscarEmpresas(origem, flag, cursor, tamanho);
+  const gravar = async (empresas: EmpresaSingu[]) => {
+    const linhas = empresas.map((empresa) => montarParceiro(empresa, papel));
     for (let i = 0; i < linhas.length; i += LOTE_DESTINO) {
       const lote = linhas.slice(i, i + LOTE_DESTINO);
       const { error: erroUpsert } = await admin
         .from("cadastros_parceiros")
         .upsert(lote.map((l) => ({ ...l, tenant_id: tenantId })), { onConflict: "origem,origem_id,papel" });
       if (erroUpsert) throw new Error(`upsert em cadastros_parceiros falhou: ${erroUpsert.message}`);
-      replicados += lote.length;
     }
 
-    const contatos = await buscarContatos(origem, idsSincronizados);
+    const contatos = await buscarContatos(origem, empresas.map((empresa) => empresa.id));
     if (contatos.length > 0) {
       const { error: erroContatos } = await admin
         .from("cadastros_contatos")
         .upsert(contatos.map((c) => ({ ...c, tenant_id: tenantId })), { onConflict: "origem,origem_id" });
       if (erroContatos) throw new Error(`upsert em cadastros_contatos falhou: ${erroContatos.message}`);
-      contatosGravados += contatos.length;
     }
+    return { replicados: linhas.length, contatos: contatos.length };
+  };
 
-    cursor = ultimoCursor;
-    if (empresas.length < tamanho) break;
+  // Primeiro o que mudou desde a ultima execucao; com o que sobrar do limite, a passada da semana.
+  const novidades = await percorrerEmpresas(guardado, limite, buscar, gravar);
+  let completa = passadaDaVez(ultimaCompleta, new Date(inicio), modo === "completo");
+  let resto: Trecho | null = null;
+  if (completa && !guardado) {
+    // Primeira carga: as novidades ja foram a passada completa.
+    completa = { ...completa, cursor: novidades.cursor };
+    if (novidades.terminou) completa.terminada_em = new Date().toISOString();
+  } else if (completa && limite > novidades.processados) {
+    resto = await percorrerEmpresas(
+      completa.cursor, limite - novidades.processados, buscar, gravar
+    );
+    completa = {
+      ...completa,
+      cursor: resto.cursor,
+      terminada_em: resto.terminou ? new Date().toISOString() : null,
+    };
   }
 
   const resultado: Resultado = {
     tema,
-    paginas,
-    processados,
-    replicados,
-    contatos: contatosGravados,
+    paginas: novidades.paginas + (resto?.paginas ?? 0),
+    processados: novidades.processados + (resto?.processados ?? 0),
+    replicados: novidades.replicados + (resto?.replicados ?? 0),
+    contatos: novidades.contatos + (resto?.contatos ?? 0),
     duracao_ms: Date.now() - inicio,
+    completa: completa ?? ultimaCompleta ?? undefined,
   };
-  const cursorSalvo = cursorAvancou(ultimoCursor, guardado) ? ultimoCursor : guardado;
+  const cursorSalvo = cursorAvancou(novidades.cursor, guardado) ? novidades.cursor : guardado;
   await gravarCursor(admin, tema, "singu", cursorSalvo, resultado, tenantId);
   return resultado;
 }
