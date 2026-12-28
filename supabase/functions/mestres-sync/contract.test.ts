@@ -1,5 +1,11 @@
 import { assertEquals } from "https://deno.land/std@0.203.0/assert/mod.ts";
-import { cursorAvancou, cursorDaEmpresa, lotesDeContatos } from "./index.ts";
+import {
+  cursorAvancou,
+  cursorDaEmpresa,
+  lotesDeContatos,
+  passadaDaVez,
+  percorrerEmpresas,
+} from "./index.ts";
 
 // Medido em 21/12: a URL de `company_id=in.(...)` com os 500 ids da pagina passava de
 // 18000 caracteres e o Singu derrubava a conexao; clientes e fornecedores respondiam 500.
@@ -20,28 +26,92 @@ Deno.test("mestres-sync: uma URL de contatos com 300 ids cabe no limite do Singu
   assertEquals(maiorUrl < 15000, true);
 });
 
-// O cursor de `companies` e por `created_at`, que e a coluna da paginacao. Usar
-// `nome_crm_atualizado_em` fazia o cursor voltar no tempo e o sync reler a mesma pagina.
-Deno.test("mestres-sync: cursor de empresa usa created_at, nao a data de atualizacao do CRM", () => {
-  const empresa = {
-    id: "e1",
-    nome_crm: null,
-    razao_social: null,
-    nome_fantasia: null,
-    cnpj: null,
-    inscricao_estadual: null,
-    situacao_rf: null,
-    logo_url: null,
-    deleted_at: null,
-    nome_crm_atualizado_em: "2026-12-20T10:00:00+00:00",
-    created_at: "2026-12-09T15:00:28.223205+00:00",
+const empresa = (id: string, updated_at: string, extra: Record<string, unknown> = {}) => ({
+  id,
+  nome_crm: `Empresa ${id}`,
+  razao_social: null,
+  nome_fantasia: null,
+  cnpj: null,
+  inscricao_estadual: null,
+  situacao_rf: null,
+  logo_url: null,
+  deleted_at: null,
+  updated_at,
+  created_at: "2026-12-09T15:00:28.223205+00:00",
+  ...extra,
+});
+type Empresa = ReturnType<typeof empresa>;
+
+/** Singu e Estoki de mentira: a origem responde como o PostgREST, por (updated_at, id). */
+function cenario(iniciais: Empresa[]) {
+  const origem = new Map(iniciais.map((e) => [e.id, e]));
+  const espelho = new Map<string, Empresa>();
+  let lidas = 0;
+  const chave = (e: { updated_at?: string | null; id: string }) => `${e.updated_at}|${e.id}`;
+  const buscar = (cursor: { atualizadoAte: string; id: string } | null, tamanho: number) => {
+    const depois = cursor ? `${cursor.atualizadoAte}|${cursor.id}` : "";
+    return Promise.resolve(
+      [...origem.values()].filter((e) => chave(e) > depois)
+        .sort((a, b) => (chave(a) < chave(b) ? -1 : 1)).slice(0, tamanho),
+    );
   };
-  assertEquals(cursorDaEmpresa(empresa), {
-    atualizadoAte: "2026-12-09T15:00:28.223205+00:00",
-    id: "e1",
-  });
-  const semCreated = { ...empresa, created_at: null };
-  assertEquals(cursorDaEmpresa(semCreated)?.atualizadoAte, "2026-12-20T10:00:00+00:00");
+  const gravar = (empresas: { id: string }[]) => {
+    lidas += empresas.length;
+    for (const e of empresas) espelho.set(e.id, e as Empresa);
+    return Promise.resolve({ replicados: empresas.length, contatos: 0 });
+  };
+  return { origem, espelho, buscar, gravar, zerar: () => (lidas = 0), lidas: () => lidas };
+}
+
+Deno.test("mestres-sync: cursor de empresa usa a data de alteracao", () => {
+  const e = empresa("e1", "2026-12-20T10:00:00+00:00");
+  assertEquals(cursorDaEmpresa(e), { atualizadoAte: "2026-12-20T10:00:00+00:00", id: "e1" });
+});
+
+Deno.test("mestres-sync: empresa antiga que muda na origem chega na proxima execucao, e so ela", async () => {
+  const c = cenario(
+    Array.from({ length: 1201 }, (_, i) =>
+      empresa(`e${String(i).padStart(4, "0")}`, "2026-12-09T15:00:28.223205+00:00")),
+  );
+  const primeira = await percorrerEmpresas(null, 5000, c.buscar, c.gravar);
+  assertEquals([primeira.processados, primeira.paginas, primeira.terminou], [1201, 3, true]);
+  assertEquals(c.espelho.size, 1201);
+
+  c.zerar();
+  c.origem.set("e0007", empresa("e0007", "2026-12-27T19:00:00+00:00", { nome_crm: "Nome novo" }));
+  const segunda = await percorrerEmpresas(primeira.cursor, 5000, c.buscar, c.gravar);
+  assertEquals(c.lidas(), 1);
+  assertEquals(c.espelho.get("e0007")?.nome_crm, "Nome novo");
+  assertEquals(segunda.cursor?.id, "e0007");
+});
+
+Deno.test("mestres-sync: passada da semana retoma de onde parou e pega o que a data nao mostrou", async () => {
+  const c = cenario(
+    Array.from({ length: 900 }, (_, i) =>
+      empresa(`e${String(i).padStart(4, "0")}`, "2026-12-09T15:00:28.223205+00:00")),
+  );
+  const carga = await percorrerEmpresas(null, 5000, c.buscar, c.gravar);
+  // Mudou sem mexer na data: as novidades nao enxergam.
+  c.origem.set("e0800", empresa("e0800", "2026-12-09T15:00:28.223205+00:00", { nome_crm: "Outro" }));
+  const novidades = await percorrerEmpresas(carga.cursor, 600, c.buscar, c.gravar);
+  assertEquals(novidades.processados, 0);
+
+  const agora = new Date("2026-12-28T06:00:00Z");
+  const passada = passadaDaVez(null, agora)!;
+  const parte1 = await percorrerEmpresas(passada.cursor, 600, c.buscar, c.gravar);
+  assertEquals([parte1.processados, parte1.terminou], [600, false]);
+  const emCurso = passadaDaVez({ ...passada, cursor: parte1.cursor }, agora)!;
+  const parte2 = await percorrerEmpresas(emCurso.cursor, 600, c.buscar, c.gravar);
+  assertEquals([parte2.processados, parte2.terminou], [300, true]);
+  assertEquals(c.espelho.get("e0800")?.nome_crm, "Outro");
+});
+
+Deno.test("mestres-sync: a passada completa e semanal, e o modo completo a antecipa", () => {
+  const agora = new Date("2026-12-28T06:00:00Z");
+  const feita = (terminada_em: string) => ({ iniciada_em: terminada_em, terminada_em, cursor: null });
+  assertEquals(passadaDaVez(feita("2026-12-22T06:00:00Z"), agora), null);
+  assertEquals(passadaDaVez(feita("2026-12-21T06:00:00Z"), agora)?.cursor, null);
+  assertEquals(passadaDaVez(feita("2026-12-27T06:00:00Z"), agora, true)?.terminada_em, null);
 });
 
 Deno.test("mestres-sync: cursor so avanca e compara datas por instante", () => {

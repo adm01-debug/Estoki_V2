@@ -6,6 +6,7 @@
 --
 -- 1. Quantidade: o numero real, ou vazia com o motivo quando ninguem sabe. Nunca zero no lugar de "nao sei". Em falta,
 --    recusadas e devolvidas vao separadas. "Aceita com desconto" nao vai daqui: quem decide e Compras.
+--    Toda ocorrencia leva `estoki_lote_id`: a aprovacao de um lote nao serve ao aceite de outro.
 -- 2. Corrigir a quantidade ou reabrir manda aviso novo da mesma ocorrencia.
 -- 3. Toda reprovacao na triagem abre ocorrencia, com o id da primeira triagem; a repescagem usa o mesmo id. Se
 --    reprova de novo, vai o que sobrou. Se aprova tudo, vai zero, com `zerada_por`, e o Supply resolve sozinho.
@@ -266,6 +267,8 @@ BEGIN
     'codigo', v_oc.codigo,
     'lote', nullif(btrim(v_oc.numero_lote), ''),
     'lote_id', v_oc.lote_id::text,
+    -- Mesmo nome dos avisos da falta e da triagem: o Supply liga a ocorrencia ao lote por ele.
+    'estoki_lote_id', v_oc.lote_id::text,
     'produto_id', v_oc.produto_id::text,
     'valor_prejuizo', v_oc.valor_prejuizo
   -- Vazia quer dizer "ninguem sabe", e o campo vai assim mesmo: zero nao segura o saldo.

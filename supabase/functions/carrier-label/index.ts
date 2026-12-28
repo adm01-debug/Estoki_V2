@@ -1,7 +1,7 @@
 // E-116: `Deno.serve` no lugar do `serve()` do std 0.168 — o std novo sobe servidor de verdade e quebra o harness de contract test.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { exigirSessao } from "../_shared/auth.ts";
+import { exigirPapel } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   CODIGOS,
@@ -36,8 +36,9 @@ const FALTA_ETIQUETA =
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
-  const recusaSemSessao = await exigirSessao(req);
-  if (recusaSemSessao) return recusaSemSessao;
+  // Mesma regra da RLS `shipments_update_tenant`: qualquer papel, no tenant do envio.
+  const aut = await exigirPapel(req, ["operador", "supervisor", "admin"]);
+  if (aut instanceof Response) return aut;
   if (req.method !== "POST") return metodoNaoPermitido(req, ["POST", "OPTIONS"]);
 
   const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
@@ -58,11 +59,13 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    const { data: envio, error: erroEnvio } = await supabase
+    let busca = supabase
       .from("shipments")
       .select("id, tracking_number, carrier, current_status, tracking_events")
-      .eq("id", shipment_id)
-      .maybeSingle();
+      .eq("id", shipment_id);
+    // service_role ignora RLS: envio de outro tenant responde 404 e nao chega ao UPDATE.
+    if (aut.tenantId) busca = busca.eq("tenant_id", aut.tenantId);
+    const { data: envio, error: erroEnvio } = await busca.maybeSingle();
     if (erroEnvio) throw erroEnvio;
     if (!envio) return erro(req, 404, CODIGOS.NOT_FOUND, `Envio ${shipment_id} não encontrado.`);
 
