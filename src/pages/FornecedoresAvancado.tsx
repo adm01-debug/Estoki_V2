@@ -37,6 +37,7 @@ import { DataTable, type Column } from "@/components/data/DataTable";
 export default function FornecedoresAvancado() {
   const queryClient = useQueryClient();
   const [recalculando, setRecalculando] = useState(false);
+  const [selecionados, setSelecionados] = useState<Set<string>>(new Set());
   const {
     data: fornecedores = [],
     isLoading: loading,
@@ -69,6 +70,27 @@ export default function FornecedoresAvancado() {
       }
 
       queryClient.invalidateQueries({ queryKey: ["fornecedor-scores"] });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao recalcular scores");
+    } finally {
+      setRecalculando(false);
+    }
+  };
+
+  const recalcularSelecionados = async () => {
+    const nomes = fornecedores.filter((f) => selecionados.has(f.id)).map((f) => f.fornecedor);
+    if (nomes.length === 0) return;
+    setRecalculando(true);
+    try {
+      const resultado = await recalcularFornecedorScores();
+      const naSelecao = resultado.falhas.filter((n) => nomes.includes(n));
+      if (naSelecao.length > 0) {
+        toast.error(`Falha ao recalcular: ${naSelecao.join(", ")}`);
+      } else {
+        toast.success(`${nomes.length} fornecedor(es) recalculado(s)`);
+      }
+      queryClient.invalidateQueries({ queryKey: ["fornecedor-scores"] });
+      setSelecionados(new Set());
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao recalcular scores");
     } finally {
@@ -314,7 +336,32 @@ export default function FornecedoresAvancado() {
               pageSize={15}
               exportable
               exportFileName="fornecedores-score"
+              selectable
+              selectedIds={selecionados}
+              onSelectionChange={setSelecionados}
             />
+            {/* Recalcular era so em massa (todos). Com a selecao o comprador
+                atualiza os fornecedores que estao negociando agora. */}
+            {selecionados.size > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border bg-muted/40 p-3">
+                <Badge variant="secondary">
+                  {selecionados.size} fornecedor{selecionados.size > 1 ? "es" : ""} selecionado
+                  {selecionados.size > 1 ? "s" : ""}
+                </Badge>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void recalcularSelecionados()}
+                  disabled={recalculando}
+                >
+                  <RefreshCw className={`mr-2 h-4 w-4 ${recalculando ? "animate-spin" : ""}`} />
+                  Recalcular selecionados
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setSelecionados(new Set())}>
+                  Limpar seleção
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
