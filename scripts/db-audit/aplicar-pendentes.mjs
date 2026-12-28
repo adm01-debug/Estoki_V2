@@ -3236,6 +3236,50 @@ const PENDENCIAS = [
       ],
     ],
   },
+  {
+    arquivo: "20270105225000_INVENTARIO_hora_do_servidor.sql",
+    nome: "inventario_hora_do_servidor",
+    aplicado:
+      "exists (select 1 from pg_trigger where tgname = 'hora_da_contagem' and not tgisinternal) and " +
+      "exists (select 1 from pg_proc where proname = 'aceitar_contagem_ciclica' and prosrc like '%10 seconds%')",
+    dependencias: [
+      [
+        "20270105220000 (ciclo gera contagens)",
+        "to_regprocedure('public.iniciar_ciclo_inventario(uuid)') is not null",
+      ],
+    ],
+  },
+  {
+    arquivo: "20270105230000_RECEBIMENTO_compras_sem_lote.sql",
+    nome: "recebimento_compras_sem_lote",
+    aplicado: "to_regprocedure('public.compras_sem_lote()') is not null",
+    dependencias: [
+      ["public.evento_inbox", "to_regclass('public.evento_inbox') is not null"],
+      ["public.evento_inbox_erros", "to_regclass('public.evento_inbox_erros') is not null"],
+    ],
+  },
+  {
+    arquivo: "20270105240000_INTEG_ocorrencia_ao_finance_desligada.sql",
+    nome: "integ_ocorrencia_ao_finance_desligada",
+    aplicado: "exists (select 1 from public.evento_destinos where nome = 'finance_ocorrencias')",
+    dependencias: [
+      ["destino finance", "exists (select 1 from public.evento_destinos where nome = 'finance')"],
+    ],
+  },
+  {
+    arquivo: "20270105250000_INTEG_ocorrencia_resolvida.sql",
+    nome: "integ_ocorrencia_resolvida",
+    aplicado:
+      "to_regprocedure('public.registrar_ocorrencia_resolvida(jsonb,jsonb)') is not null and " +
+      "exists (select 1 from pg_proc where proname = 'eventos_tratador_do_sistema' and prosrc like '%ocorrencia.resolvida%')",
+    dependencias: [
+      ["public.ocorrencias_perda", "to_regclass('public.ocorrencias_perda') is not null"],
+      [
+        "tratador do kit 0.23",
+        "to_regprocedure('public.eventos_tratador_do_sistema(uuid)') is not null",
+      ],
+    ],
+  },
 ];
 
 /**
