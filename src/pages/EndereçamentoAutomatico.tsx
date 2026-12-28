@@ -12,6 +12,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { ErrorState } from "@/components/common/AsyncStates";
+import { QRCode } from "@/components/display/QRCode";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import {
@@ -319,6 +320,7 @@ export default function EndereçamentoAutomatico() {
                         <span className="text-lg font-bold text-foreground">
                           {sug.posicao.codigo}
                         </span>
+                        <QRCode value={sug.posicao.codigo} size={48} includeMargin={false} />
                       </div>
                       <Badge
                         variant="outline"
