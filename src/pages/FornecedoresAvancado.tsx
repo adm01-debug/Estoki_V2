@@ -308,7 +308,13 @@ export default function FornecedoresAvancado() {
             <CardTitle className="text-sm font-semibold">Todos os Fornecedores</CardTitle>
           </CardHeader>
           <CardContent>
-            <DataTable columns={colunasFornecedores} data={fornecedores} pageSize={15} />
+            <DataTable
+              columns={colunasFornecedores}
+              data={fornecedores}
+              pageSize={15}
+              exportable
+              exportFileName="fornecedores-score"
+            />
           </CardContent>
         </Card>
       )}

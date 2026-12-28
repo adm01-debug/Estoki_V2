@@ -580,7 +580,13 @@ export default function PrevisaoDemandaIA() {
                 )}
               </div>
             )}
-            <DataTable columns={colunasPrevisao} data={previsoesIA} pageSize={15} />
+            <DataTable
+              columns={colunasPrevisao}
+              data={previsoesIA}
+              pageSize={15}
+              exportable
+              exportFileName="previsao-demanda-ia"
+            />
           </CardContent>
         </Card>
       )}

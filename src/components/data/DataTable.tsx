@@ -10,6 +10,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Highlight } from "@/components/display/Highlight";
+import { useExportData, type ExportFormat } from "@/hooks/useExportData";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search } from "lucide-react";
 
 export interface Column<T> {
@@ -20,12 +21,14 @@ export interface Column<T> {
   align?: "left" | "center" | "right";
 }
 
-interface DataTableProps<T> {
+export interface DataTableProps<T> {
   data: T[];
   columns: Column<T>[];
   searchable?: boolean;
   pagination?: boolean;
   pageSize?: number;
+  exportable?: boolean;
+  exportFileName?: string;
 }
 
 function renderCelula(valor: unknown, busca: string): React.ReactNode {
@@ -41,6 +44,8 @@ export function DataTable<T extends Record<string, any>>({
   searchable = true,
   pagination = true,
   pageSize = 10,
+  exportable = false,
+  exportFileName = "dados",
 }: DataTableProps<T>) {
   const [search, setSearch] = React.useState("");
   const [page, setPage] = React.useState(0);
@@ -70,18 +75,45 @@ export function DataTable<T extends Record<string, any>>({
     ? filteredData.slice(page * pageSize, (page + 1) * pageSize)
     : filteredData;
 
+  const { exportData, isExporting } = useExportData<T>({
+    columns: columns.map((c) => ({
+      key: c.key as keyof T,
+      header: c.header,
+    })),
+    fileName: exportFileName,
+  });
+
   return (
     <div className="space-y-4">
-      {searchable && (
-        <div className="relative max-w-sm">
-          <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            aria-label="Buscar"
-            placeholder="Buscar..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-10"
-          />
+      {(searchable || exportable) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {searchable && (
+            <div className="relative max-w-sm flex-1">
+              <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                aria-label="Buscar"
+                placeholder="Buscar..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          )}
+          {exportable && (
+            <div className="flex gap-1">
+              {(["csv", "xlsx", "pdf"] as ExportFormat[]).map((formato) => (
+                <Button
+                  key={formato}
+                  variant="outline"
+                  size="sm"
+                  disabled={isExporting || !filteredData.length}
+                  onClick={() => void exportData(filteredData, formato)}
+                >
+                  {formato.toUpperCase()}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
       )}
       <div className="rounded-md border">
