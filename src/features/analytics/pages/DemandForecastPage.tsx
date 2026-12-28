@@ -9,8 +9,7 @@ import {
   type DemandData,
   type PrevisaoDemanda,
 } from "../hooks/useDemandForecast";
-import { DataTable } from "@/components/data/DataTable";
-import type { Column } from "@/types/data-table";
+import { DataTable, type Column } from "@/components/data/DataTable";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

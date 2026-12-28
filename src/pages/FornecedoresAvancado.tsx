@@ -32,8 +32,7 @@ import {
   Cell,
 } from "recharts";
 import { Progress } from "@/components/ui/progress";
-import { DataTable } from "@/components/data/DataTable";
-import type { Column } from "@/types/data-table";
+import { DataTable, type Column } from "@/components/data/DataTable";
 
 export default function FornecedoresAvancado() {
   const queryClient = useQueryClient();
