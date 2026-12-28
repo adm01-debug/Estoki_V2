@@ -1430,7 +1430,11 @@
     "repescagem": "Repescagem {{n}}",
     "limiteRepescagens": "Reprovada nas {{max}} repescagens. Avise Compras: ela decide se encerra a ordem com as peças aprovadas.",
     "repescagemAberta": "Repescagem aberta",
-    "repescagemFalhou": "Não foi possível repescar"
+    "repescagemFalhou": "Não foi possível repescar",
+    "aceite": {
+      "aceita_com_desconto": "Compras aceitou estas peças com desconto do fornecedor. Confira e aprove. Se ainda não servirem, reprove de novo.",
+      "aceita_como_veio": "Compras aceitou estas peças como vieram. Confira e aprove. Se ainda não servirem, reprove de novo."
+    }
   },
   "clientes": {
     "pagina": "Página {{atual}} de {{total}}",
@@ -1606,5 +1610,20 @@
     "semColeta": "Sem coleta",
     "nadaGravado": "Nenhuma telemetria gravada nas últimas 24h",
     "errosSemColeta": "Sem coleta de telemetria: a lista vazia não significa que não houve erro."
+  },
+  "ocorrencia": {
+    "quantidade": "Quantas peças",
+    "naoSei": "Não sei quantas peças",
+    "motivo": "Por que não se sabe",
+    "desconhecida": "Quantidade desconhecida: {{motivo}}",
+    "devolvidas": "Dessas, quantas já voltaram ao fornecedor",
+    "devolvidasResumo_one": "{{count}} devolvida",
+    "devolvidasResumo_other": "{{count}} devolvidas",
+    "informar": "Informar quantidade",
+    "corrigir": "Corrigir quantidade",
+    "reabrir": "Reabrir",
+    "salvar": "Salvar",
+    "informarTitulo": "Quantidade da ocorrência {{codigo}}",
+    "reabrirTitulo": "Reabrir a ocorrência {{codigo}}"
   }
 }
