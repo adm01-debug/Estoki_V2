@@ -201,9 +201,7 @@ export function useOcorrenciasPerda() {
       tipo: string;
       produto_id?: string;
       lote_id?: string;
-      /** `null`: ninguém sabe ainda, e o motivo é obrigatório. Nunca zero. */
-      quantidade: number | null;
-      quantidade_desconhecida_motivo: string | null;
+      quantidade: number;
       zona_detectada?: string;
       valor_prejuizo?: number;
     }) => {
@@ -239,9 +237,6 @@ export function useOcorrenciasPerda() {
       parecer?: string;
       acao_corretiva?: string;
       investigado_por?: string;
-      quantidade?: number | null;
-      quantidade_desconhecida_motivo?: string | null;
-      quantidade_devolvida?: number | null;
     }) => {
       const resultado = await supabase
         .from("ocorrencias_perda")
@@ -250,7 +245,6 @@ export function useOcorrenciasPerda() {
           ...(updates.status === "encerrado"
             ? { data_encerramento: new Date().toISOString() }
             : {}),
-          ...(updates.status === "aberto" ? { data_encerramento: null } : {}),
           ...(updates.status === "investigacao"
             ? { data_investigacao: new Date().toISOString(), investigado_por: user?.id }
             : {}),

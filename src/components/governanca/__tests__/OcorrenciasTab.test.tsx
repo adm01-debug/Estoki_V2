@@ -10,7 +10,7 @@ const hook = vi.hoisted(() => ({
 vi.mock("@/hooks/useGovernanca", () => ({ useOcorrenciasPerda: () => hook }));
 
 import { OcorrenciasTab } from "../OcorrenciasTab";
-import { lerQuantidade } from "../QuantidadeDaOcorrencia";
+import { lerQuantidade } from "@/services/quantidadeDaOcorrencia";
 
 globalThis.ResizeObserver ??= class {
   observe() {}
