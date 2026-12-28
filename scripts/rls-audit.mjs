@@ -163,6 +163,7 @@ const ISOLAMENTO_EXCECOES = {
   tarefa_rodizio_posicao: "estado técnico do kit — só service_role (20261228100000)",
   tarefa_carteira: "espelho do Singu — só service_role (20261228100000)",
   tarefa_papeis_vagos: "estado técnico do kit — só service_role (20261228100000)",
+  tarefa_ferias: "férias de colega não é dado de tela — só service_role (20270105190000)",
 };
 
 /**
@@ -181,6 +182,9 @@ const SEM_POLICY_EXCECOES = {
   tarefa_rodizio_posicao: "só service_role (20261228100000)",
   tarefa_carteira: "só service_role (20261228100000)",
   tarefa_papeis_vagos: "só service_role (20261228100000)",
+  // Lote 10 (20270105190000): ferias de colega nao e dado de tela. RLS ligado,
+  // sem policy por desenho — so o servidor le (revoke all de anon/authenticated).
+  tarefa_ferias: "só service_role (20270105190000)",
 };
 
 if (!existsSync(MIGRATIONS_DIR)) {
