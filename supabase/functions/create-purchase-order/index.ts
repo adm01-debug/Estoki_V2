@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { exigirSupervisao } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { CreatePurchaseOrderSchema, validateInput } from "../_shared/schemas.ts";
-import { erroInterno, semValidacao } from "../_shared/envelope.ts";
+import { erroInterno, naoEncontrado, semValidacao } from "../_shared/envelope.ts";
 import {
   chaveIdempotencia,
   ehViolacaoDeUnicidade,
@@ -39,9 +39,23 @@ Deno.serve(async (req) => {
     // F715: `purchase_orders.tenant_id` tem DEFAULT `effective_tenant_id()`, que e NULL
     // para o service role (sem JWT de usuario no cliente admin): o pedido nasceria sem
     // tenant e ficaria invisivel ao app por causa da policy `tenant_isolation`.
-    const { data: tenantId, error: erroTenant } = await supabase.rpc("default_tenant_id");
-    if (erroTenant) throw erroTenant;
-    if (!tenantId) throw new Error("Nenhum tenant padrao configurado para gravar o pedido");
+    // O pedido nasce no tenant de quem pediu; so a chamada interna usa o tenant padrao.
+    let tenantId = aut.tenantId;
+    if (!tenantId) {
+      const { data: tenantPadrao, error: erroTenant } = await supabase.rpc("default_tenant_id");
+      if (erroTenant) throw erroTenant;
+      if (!tenantPadrao) throw new Error("Nenhum tenant padrao configurado para gravar o pedido");
+      tenantId = tenantPadrao as string;
+    }
+    // A FK de `supplier_id` nao olha tenant: confere aqui.
+    const { data: fornecedor, error: erroFornecedor } = await supabase
+      .from("suppliers")
+      .select("id")
+      .eq("id", supplierId)
+      .eq("tenant_id", tenantId)
+      .maybeSingle();
+    if (erroFornecedor) throw erroFornecedor;
+    if (!fornecedor) return naoEncontrado(req, "Fornecedor não encontrado");
     const { data: order, error } = await supabase
       .from("purchase_orders")
       .insert({

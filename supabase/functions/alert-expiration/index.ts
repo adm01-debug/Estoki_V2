@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { AlertExpirationSchema, validateInput } from "../_shared/schemas.ts";
-import { exigirSessaoOuCron } from "../_shared/auth.ts";
+import { exigirSupervisao } from "../_shared/auth.ts";
 import { semValidacao } from "../_shared/envelope.ts";
 
 Deno.serve(async (req) => {
@@ -12,8 +12,9 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
 
-  const recusaSemSessao = await exigirSessaoOuCron(req);
-  if (recusaSemSessao) return recusaSemSessao;
+  // Grava em alertas_historico (RLS: so admin/supervisor). Cron e service role passam.
+  const aut = await exigirSupervisao(req);
+  if (aut instanceof Response) return aut;
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -45,10 +46,13 @@ Deno.serve(async (req) => {
     );
 
     // Lotes reais (schema PT) com validade dentro do threshold e estoque > 0
-    const { data: lotes, error } = await supabase
+    let consultaLotes = supabase
       .from("lotes")
       .select("id, produto_id, numero_lote, data_validade, quantidade_atual")
       .lte("data_validade", thresholdDate.toISOString().slice(0, 10));
+    // service_role ignora RLS: sessao de usuario so alerta lotes do proprio tenant.
+    if (aut.tenantId) consultaLotes = consultaLotes.eq("tenant_id", aut.tenantId);
+    const { data: lotes, error } = await consultaLotes;
     if (error) throw error;
 
     // F006 (etapa 4): a funcao rodava sem nenhuma nocao de tenant -- o insert em

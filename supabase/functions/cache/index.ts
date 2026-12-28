@@ -2,6 +2,7 @@
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 import { exigirSessao } from "../_shared/auth.ts";
+import { escopoDeTenant } from "../_shared/escopo-tenant.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
 import { CacheSchema, validateInput } from "../_shared/schemas.ts";
 import { mensagemDeErro, semValidacao } from "../_shared/envelope.ts";
@@ -15,12 +16,16 @@ Deno.serve(async (req) => {
 
   const semSessao = await exigirSessao(req);
   if (semSessao) return semSessao;
+  const tenantId = await escopoDeTenant(req);
+  if (tenantId instanceof Response) return tenantId;
 
   try {
     const raw = await req.json().catch(() => ({}));
     const v = validateInput<z.infer<typeof CacheSchema>>(CacheSchema, raw);
     if (!v.success) return semValidacao(req, v.details ?? {}, "Dados invalidos");
-    const { action, key, value, ttl = 300 } = v.data;
+    const { action, value, ttl = 300 } = v.data;
+    // O Map e do processo, comum a todos: sem prefixo, um tenant lia e apagava a chave de outro.
+    const key = `${tenantId ?? "interno"}:${v.data.key}`;
     const now = Date.now();
 
     if (action === "get") {
