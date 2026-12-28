@@ -8,6 +8,7 @@ import { ErrorState } from "@/components/common/AsyncStates";
 import {
   fetchFornecedorScores,
   recalcularFornecedorScores,
+  type FornecedorScore,
 } from "@/services/fornecedorScoreService";
 import {
   Building2,
@@ -31,6 +32,8 @@ import {
   Cell,
 } from "recharts";
 import { Progress } from "@/components/ui/progress";
+import { DataTable } from "@/components/data/DataTable";
+import type { Column } from "@/types/data-table";
 
 export default function FornecedoresAvancado() {
   const queryClient = useQueryClient();
@@ -88,6 +91,43 @@ export default function FornecedoresAvancado() {
 
   const corScore = (score: number | null) =>
     score === null ? "text-muted-foreground" : getScoreColor(score);
+
+  const colunasFornecedores: Column<FornecedorScore>[] = [
+    { key: "fornecedor", header: "Fornecedor", sortable: true, render: (f) => <span className="font-medium">{f.fornecedor}</span> },
+    {
+      key: "score",
+      header: "Score",
+      sortable: true,
+      align: "center",
+      render: (f) => (
+        <Badge className={`${corScore(f.score)} border bg-transparent`}>
+          {f.score === null ? "—" : `${f.score}%`}
+        </Badge>
+      ),
+    },
+    { key: "total_entregas", header: "Entregas", sortable: true, align: "center" },
+    {
+      key: "entregas_conformes",
+      header: "Conformes",
+      sortable: true,
+      align: "center",
+      render: (f) => <span className="text-success">{f.entregas_conformes}</span>,
+    },
+    {
+      key: "entregas_divergentes",
+      header: "Divergentes",
+      sortable: true,
+      align: "center",
+      render: (f) => <span className="text-destructive">{f.entregas_divergentes}</span>,
+    },
+    {
+      key: "lead_time_medio_dias",
+      header: "Lead Time (dias)",
+      sortable: true,
+      align: "center",
+      render: (f) => <span>{f.lead_time_medio_dias ?? "—"}</span>,
+    },
+  ];
 
   const getStars = (score: number) => {
     if (score >= 95) return 5;
@@ -269,48 +309,7 @@ export default function FornecedoresAvancado() {
             <CardTitle className="text-sm font-semibold">Todos os Fornecedores</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th scope="col" className="p-2 text-left font-semibold">
-                      Fornecedor
-                    </th>
-                    <th scope="col" className="p-2 text-center font-semibold">
-                      Score
-                    </th>
-                    <th scope="col" className="p-2 text-center font-semibold">
-                      Entregas
-                    </th>
-                    <th scope="col" className="p-2 text-center font-semibold">
-                      Conformes
-                    </th>
-                    <th scope="col" className="p-2 text-center font-semibold">
-                      Divergentes
-                    </th>
-                    <th scope="col" className="p-2 text-center font-semibold">
-                      Lead Time (dias)
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {fornecedores.map((f) => (
-                    <tr key={f.id} className="border-b border-border/30 hover:bg-muted/20">
-                      <td className="p-2 font-medium">{f.fornecedor}</td>
-                      <td className="p-2 text-center">
-                        <Badge className={`${corScore(f.score)} border bg-transparent`}>
-                          {f.score === null ? "\u2014" : `${f.score}%`}
-                        </Badge>
-                      </td>
-                      <td className="p-2 text-center">{f.total_entregas}</td>
-                      <td className="p-2 text-center text-success">{f.entregas_conformes}</td>
-                      <td className="p-2 text-center text-destructive">{f.entregas_divergentes}</td>
-                      <td className="p-2 text-center">{f.lead_time_medio_dias ?? "\u2014"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTable columns={colunasFornecedores} data={fornecedores} pageSize={15} />
           </CardContent>
         </Card>
       )}
