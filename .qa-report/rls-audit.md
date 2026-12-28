@@ -1,9 +1,9 @@
 # RLS Audit
 
-- Tabelas ativas em `public`: **110**
+- Tabelas ativas em `public`: **136**
 - Sem RLS habilitado: **0**
 - Sem policy: **0**
-- Com RLS e sem isolamento por tenant: **0** (76 em `v_tabelas`, 69 exceções declaradas)
+- Com RLS e sem isolamento por tenant: **0** (76 em `v_tabelas`, 70 exceções declaradas)
 - Policies sem cláusula `TO`: **69** (baseline 69)
 - Policies de escrita sem `WITH CHECK`: **17** (baseline 17)
 - Funções `SECURITY DEFINER` sem `SET search_path`: **0** (baseline —)
