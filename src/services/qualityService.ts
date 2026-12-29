@@ -29,11 +29,12 @@ const TriagemInsertSchema = z.object({
 export const qualityService = {
   async getAll(): Promise<any[]> {
     // Triagem fora das 500 primeiras nao aparecia na lista de qualidade.
-    const { linhas } = await buscarPaginado<any>((de, ate) =>
-      supabase
-        .from("eventos_triagem")
-      .select(
-        `
+    const { linhas } = await buscarPaginado<any>(
+      (de, ate) =>
+        supabase
+          .from("eventos_triagem")
+          .select(
+            `
         *,
         lotes (
           quantidade_inicial,
@@ -41,10 +42,10 @@ export const qualityService = {
           produtos (nome, sku)
         )
       `
-      )
-        .order("created_at", { ascending: false })
-        .order("id")
-        .range(de, ate) as never
+          )
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(de, ate) as never
     ).catch((error) => {
       logger.error("Erro ao buscar triagens", error);
       throw error;

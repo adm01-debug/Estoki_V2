@@ -40,7 +40,9 @@ const lote = (over: Partial<LoteFake> & { id: string }): LoteFake => ({
 
 const consultaVazia = () => {
   const resolvido = () => Promise.resolve({ data: [], error: null });
-  return { select: () => ({ not: () => ({ order: () => ({ range: resolvido }) }) }) };
+  return {
+    select: () => ({ not: () => ({ order: () => ({ order: () => ({ range: resolvido }) }) }) }),
+  };
 };
 
 const montarLotes = (lotes: LoteFake[], triagens: TriagemFake[] = []) => {
@@ -49,7 +51,9 @@ const montarLotes = (lotes: LoteFake[], triagens: TriagemFake[] = []) => {
       return {
         select: () => ({
           not: () => ({
-            order: () => ({ range: () => Promise.resolve({ data: lotes, error: null }) }),
+            order: () => ({
+              order: () => ({ range: () => Promise.resolve({ data: lotes, error: null }) }),
+            }),
           }),
         }),
       };
@@ -157,7 +161,9 @@ describe("calcularMetricasPorFornecedor", () => {
       select: () => ({
         not: () => ({
           order: () => ({
-            range: () => Promise.resolve({ data: null, error: { message: "boom" } }),
+            order: () => ({
+              range: () => Promise.resolve({ data: null, error: { message: "boom" } }),
+            }),
           }),
         }),
       }),
@@ -212,14 +218,16 @@ describe("recalcularFornecedorScores", () => {
           select: () => ({
             not: () => ({
               order: () => ({
-                range: () =>
-                  Promise.resolve({
-                    data: [
-                      lote({ id: "l1", data_recebimento: "2026-02-10" }),
-                      lote({ id: "l2", data_recebimento: "2026-01-05" }),
-                    ],
-                    error: null,
-                  }),
+                order: () => ({
+                  range: () =>
+                    Promise.resolve({
+                      data: [
+                        lote({ id: "l1", data_recebimento: "2026-02-10" }),
+                        lote({ id: "l2", data_recebimento: "2026-01-05" }),
+                      ],
+                      error: null,
+                    }),
+                }),
               }),
             }),
           }),
@@ -253,7 +261,9 @@ describe("recalcularFornecedorScores", () => {
           select: () => ({
             not: () => ({
               order: () => ({
-                range: () => Promise.resolve({ data: [lote({ id: "l1" })], error: null }),
+                order: () => ({
+                  range: () => Promise.resolve({ data: [lote({ id: "l1" })], error: null }),
+                }),
               }),
             }),
           }),
@@ -281,7 +291,9 @@ describe("recalcularFornecedorScores", () => {
         return {
           select: () => ({
             not: () => ({
-              order: () => ({ range: () => Promise.resolve({ data: [], error: null }) }),
+              order: () => ({
+                order: () => ({ range: () => Promise.resolve({ data: [], error: null }) }),
+              }),
             }),
           }),
         };

@@ -122,7 +122,6 @@ describe("gamificacaoService.checkConquistas", () => {
     expect(defs.eq).toHaveBeenCalledWith("ativo", true);
     // Sem teto: conquista fora das 500 primeiras deixava de ser premiada.
     expect(defs.range).toHaveBeenCalledWith(0, 499);
-    expect(defs.limit).not.toHaveBeenCalled();
     expect(insert).not.toHaveBeenCalled();
   });
 

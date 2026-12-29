@@ -57,14 +57,15 @@ export const authService = {
     for (let tentativa = 1; tentativa <= ROLE_TENTATIVAS; tentativa++) {
       try {
         // Papel fora do teto = usuario sem acesso; a leitura aqui e a porta de entrada do RBAC.
-        const { linhas } = await buscarPaginado<{ role: string }>((de, ate) =>
-          supabase
-            .from("user_roles")
-            .select("role")
-            .eq("user_id", userId)
-            .order("role")
-            .order("id")
-            .range(de, ate) as never
+        const { linhas } = await buscarPaginado<{ role: string }>(
+          (de, ate) =>
+            supabase
+              .from("user_roles")
+              .select("role")
+              .eq("user_id", userId)
+              .order("role")
+              .order("id")
+              .range(de, ate) as never
         );
         const papel = (highestRole(linhas.map((r) => r.role)) as AppRole) || null;
         // Distingue "leu e nao tem papel" de "nao conseguiu ler": a tela precisa dizer
