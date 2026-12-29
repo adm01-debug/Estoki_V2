@@ -1272,6 +1272,7 @@
     }
   },
   "produtos": {
+    "inativoNoCatalogo": "Inativo no catálogo",
     "form": {
       "barcode": "Código de barras",
       "barcodePlaceholder": "EAN-13 ou código interno",

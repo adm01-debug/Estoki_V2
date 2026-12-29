@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { logger } from "@/utils/logger";
 import { ErrorState } from "@/components/common/AsyncStates";
@@ -58,6 +59,7 @@ export function ProdutoDetailDialog({
   alternandoStatus,
   abaInicial = "detalhes",
 }: Props) {
+  const { t } = useTranslation();
   const {
     data: historico,
     isLoading: loadingHist,
@@ -96,7 +98,7 @@ export function ProdutoDetailDialog({
             {produto?.nome}
             {produto && !produto.ativo && <Badge variant="secondary">Inativo</Badge>}
             {produto?.ativo && produto.ativo_origem === false && (
-              <Badge variant="outline">Inativo no catálogo</Badge>
+              <Badge variant="outline">{t("produtos.inativoNoCatalogo")}</Badge>
             )}
           </DialogTitle>
           <DialogDescription>SKU: {produto?.sku}</DialogDescription>
