@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { LoteKanban } from "./types";
 import { PIPELINE_COLUMNS } from "./constants";
 import { useTenantAtualId } from "@/contexts/TenantContext";
@@ -25,15 +26,18 @@ export function useKanbanData() {
   } = useQuery({
     queryKey: ["kanban-lotes"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("lotes")
-        .select(
-          "id, numero_lote, status, quantidade_atual, quantidade_inicial, quantidade_conferida, fornecedor, nf_entrada, data_recebimento, data_validade, updated_at, produto_id, produtos(nome, sku)"
-        )
-        .order("updated_at", { ascending: false })
-        .limit(500);
-
-      if (error) throw error;
+      // Kanban cortado em 500 escondia lote pendente de recebimento: ele existia
+      // no sistema e nao aparecia em nenhuma coluna do quadro.
+      const { linhas: data } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("lotes")
+          .select(
+            "id, numero_lote, status, quantidade_atual, quantidade_inicial, quantidade_conferida, fornecedor, nf_entrada, data_recebimento, data_validade, updated_at, produto_id, produtos(nome, sku)"
+          )
+          .order("updated_at", { ascending: false })
+          .order("id")
+          .range(de, ate)
+      );
       return (data || []).map((l: any) => ({
         ...l,
         produto: l.produtos || null,
