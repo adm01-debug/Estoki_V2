@@ -275,6 +275,12 @@ def write(path: pathlib.Path, content: str) -> None:
     # Ultima barreira antes do disco: o scrub do nivel da query nao cobre texto
     # montado depois (banners, secoes da Management API). scrub e idempotente.
     texto = scrub(content)
+    if SEGREDO_RE.search(texto):
+        # Sobrou segredo que o scrub nao conhece (chave com nome novo, formato novo).
+        # Nada desse arquivo vai para o disco: fica so o aviso, e a secao entra nos erros.
+        record_error(f"write {path.name}", RuntimeError("conteudo bloqueado: segredo nao reconhecido sobrou do scrub"))
+        path.write_text("[CONTEUDO BLOQUEADO ANTES DE GRAVAR: sobrou segredo que o scrub nao reconhece. A secao aparece vazia; corrija a regra do scrub e rode de novo.]\n", encoding="utf-8")
+        return
     path.write_text(texto if texto.endswith("\n") else texto + "\n", encoding="utf-8")
 
 
@@ -320,6 +326,16 @@ SCRUB_RULES: list[tuple[re.Pattern, str]] = [
     # chaves de provedores comuns
     (re.compile(r"\b(?:sk-[A-Za-z0-9_-]{20,}|sk_live_[A-Za-z0-9]{10,}|sk_test_[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,})\b"), "[REDACTED_KEY]"),
 ]
+
+# Rede depois do scrub: se ainda assim sobrar cara de chave, o arquivo nao vai para o disco.
+# Duas leituras: (1) nome que soa chave seguido de valor longo; (2) cara de chave por formato
+# (base64/base64url sem hifen de 32+ caracteres, e JWT). Caminho, UUID, sha de migration e
+# nome de funcao nao casam — conferido caso a caso ao lado do teste.
+SEGREDO_RE = re.compile(
+    r"(?i)(?:secret|password|passwd|token|api[_-]?key|apikey|private[_-]?key|service[_-]?role"
+    r"|jwt|access[_-]?key|_key)\s*[\"']?\s*[:=]\s*[\"']?[A-Za-z0-9_\-+/]{16,}"
+    r"|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}"
+)
 
 
 def scrub(text: str) -> str:
