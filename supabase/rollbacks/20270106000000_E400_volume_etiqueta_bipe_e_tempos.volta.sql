@@ -57,11 +57,21 @@ $guarda$;
 
 -- 1. Isolamento restritivo sai; as policies anteriores (volumes_select, volumes_write,
 --    volume_movimentos_select, volume_movimentos_insert, setores_tempos_select,
---    setores_tempos_update, setores_tempos_hist_select) ficam como estavam.
+--    setores_tempos_update) e devolvidas na forma anterior (leitura so de linha com empresa).
+DROP POLICY IF EXISTS volumes_sem_empresa ON public.volumes;
+DROP POLICY IF EXISTS volume_movimentos_sem_empresa ON public.volume_movimentos;
 DROP POLICY IF EXISTS tenant_isolation ON public.volumes;
 DROP POLICY IF EXISTS tenant_isolation ON public.volume_movimentos;
 DROP POLICY IF EXISTS tenant_isolation ON public.setores_tempos;
 DROP POLICY IF EXISTS tenant_isolation ON public.setores_tempos_historico;
+
+-- A leitura do tempo de setor volta a enxergar a linha global (tenant_id NULL), que e como era antes.
+DROP POLICY IF EXISTS setores_tempos_select ON public.setores_tempos;
+CREATE POLICY setores_tempos_select ON public.setores_tempos FOR SELECT TO authenticated
+  USING (true);
+DROP POLICY IF EXISTS setores_tempos_hist_select ON public.setores_tempos_historico;
+CREATE POLICY setores_tempos_hist_select ON public.setores_tempos_historico FOR SELECT TO authenticated
+  USING (true);
 
 -- 2. Colunas e indices novos das tabelas de tempo.
 DROP INDEX IF EXISTS public.setores_tempos_tenant_idx;

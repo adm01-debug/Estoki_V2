@@ -178,12 +178,21 @@ CREATE POLICY setores_tempos_update ON public.setores_tempos FOR UPDATE TO authe
     AND (public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'supervisor'))
   );
 
+-- Sem INSERT, empresa nova nao teria como cadastrar os proprios setores. O tenant_id nao tem default: quem
+-- insere manda o da propria empresa, e o WITH CHECK recusa qualquer outro.
+DROP POLICY IF EXISTS setores_tempos_insert ON public.setores_tempos;
+CREATE POLICY setores_tempos_insert ON public.setores_tempos FOR INSERT TO authenticated
+  WITH CHECK (
+    tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id()
+    AND (public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'supervisor'))
+  );
+
 CREATE POLICY tenant_isolation ON public.setores_tempos AS RESTRICTIVE FOR ALL TO authenticated
   USING (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id())
   WITH CHECK (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id());
 
 GRANT SELECT ON public.setores_tempos TO authenticated;
-GRANT UPDATE ON public.setores_tempos TO authenticated;
+GRANT INSERT, UPDATE ON public.setores_tempos TO authenticated;
 GRANT ALL ON public.setores_tempos TO service_role;
 
 -- Historico do tempo: cada edicao fica registrada.
