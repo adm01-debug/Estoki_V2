@@ -472,12 +472,14 @@ export default function FormularioTriagem() {
           description: `Tempo: ${formattedTime}`,
           icon: <Trophy className="h-4 w-4 text-warning" />,
         });
-        if (user) {
+        // `referencia_id` é obrigatório na edge: é ele que impede o mesmo laudo de
+        // creditar XP duas vezes. Sem id, não credita em vez de creditar sem controle.
+        if (user && id) {
           // O EXECUTE de `adicionar_xp` é revogado de anon/authenticated (hardening),
           // então o crédito passa por edge function com service role.
-          invokeFn<{ tipo: string; referencia_id?: string }, { bonus: { quantidade: number } }>(
+          invokeFn<{ tipo: string; referencia_id: string }, { bonus: { quantidade: number } }>(
             "grant-xp",
-            { tipo: "triagem_aprovada", referencia_id: id ?? undefined }
+            { tipo: "triagem_aprovada", referencia_id: id }
           )
             .then((resposta) => {
               const xp = resposta?.bonus?.quantidade ?? 0;

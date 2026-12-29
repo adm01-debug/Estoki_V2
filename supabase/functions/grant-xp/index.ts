@@ -49,12 +49,30 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
+    // `adicionar_xp` credita toda chamada: sem esta leitura, repetir o POST (retry de rede,
+    // clique duplo, tela reaberta) somava o bonus de novo, e o perfil ganhava XP que nao
+    // aconteceu. A chave e (usuario, tipo, referencia): o mesmo fato do negocio so rende uma vez.
+    const { count: jaCreditado, error: erroDaConsulta } = await supabase
+      .from("xp_historico")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", usuarioId)
+      .eq("tipo", tipo)
+      .eq("referencia_id", referencia_id);
+    if (erroDaConsulta) throw erroDaConsulta;
+
+    if ((jaCreditado ?? 0) > 0) {
+      return new Response(
+        JSON.stringify({ success: true, repetido: true, bonus, usuario: { user_id: usuarioId } }),
+        { headers },
+      );
+    }
+
     const { data, error } = await supabase.rpc("adicionar_xp", {
       p_user_id: usuarioId,
       p_quantidade: bonus.quantidade,
       p_tipo: tipo,
       p_descricao: bonus.descricao,
-      p_referencia_id: referencia_id ?? null,
+      p_referencia_id: referencia_id,
     });
     if (error) throw error;
 
@@ -63,6 +81,7 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify({
         success: true,
+        repetido: false,
         bonus,
         usuario: {
           user_id: perfil.user_id ?? usuarioId,
