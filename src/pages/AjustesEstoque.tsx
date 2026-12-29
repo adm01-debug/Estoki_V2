@@ -71,6 +71,10 @@ import {
 const aprovadoSemEfeito = (ajuste: Pick<Adjustment, "status" | "lote_id" | "posicao_id">) =>
   ajuste.status === "aprovado" && !ajuste.lote_id && !ajuste.posicao_id;
 
+// Teto da lista de lotes/posicoes por produto. Era um .limit(500) silencioso:
+// ao passar disso, o operador nao sabia que existiam posicoes fora da lista.
+export const TETO_POSICOES_PRODUTO = 500;
+
 export default function AjustesEstoquePage() {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -124,7 +128,7 @@ export default function AjustesEstoquePage() {
         )
         .eq("produto_id", newAdj.produto_id)
         .order("quantidade", { ascending: false })
-        .limit(500);
+        .limit(TETO_POSICOES_PRODUTO);
       if (error) throw error;
       return data as unknown as {
         posicao_id: string;
@@ -390,6 +394,12 @@ export default function AjustesEstoquePage() {
                         <p className="text-xs text-muted-foreground">
                           O ajuste aprovado altera o saldo do lote ou da posição escolhida.
                         </p>
+                        {(posicoesDoProduto?.length ?? 0) >= TETO_POSICOES_PRODUTO && (
+                          <p className="text-xs text-amber-600" data-testid="aviso-teto-posicoes">
+                            Mostrando as {TETO_POSICOES_PRODUTO} posições de maior saldo — este
+                            produto tem mais lotes/posições do que a lista exibe.
+                          </p>
+                        )}
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">

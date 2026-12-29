@@ -80,24 +80,40 @@ interface SessaoUsuario {
   propria: boolean;
 }
 
-async function fetchUsers(): Promise<UserProfile[]> {
-  const { data: profiles, error: pError } = await supabase.from("profiles").select("*").limit(500);
-  if (pError) throw pError;
+// .limit(500) era um teto silencioso: ao passar de 500 usuarios, os demais
+// desapareciam da gestao de cargos sem nenhum aviso na tela.
+const PAGINA_USUARIOS = 500;
 
-  const { data: roles, error: rError } = await supabase
-    .from("user_roles")
-    .select("user_id, role")
-    .limit(500);
-  if (rError) throw rError;
+async function buscarTodasAsPaginas<T>(
+  montar: (inicio: number, fim: number) => PromiseLike<{ data: T[] | null; error: unknown }>
+): Promise<T[]> {
+  const acumulado: T[] = [];
+  for (let inicio = 0; ; inicio += PAGINA_USUARIOS) {
+    const { data, error } = await montar(inicio, inicio + PAGINA_USUARIOS - 1);
+    if (error) throw error;
+    const lote = data ?? [];
+    acumulado.push(...lote);
+    if (lote.length < PAGINA_USUARIOS) return acumulado;
+  }
+}
+
+async function fetchUsers(): Promise<UserProfile[]> {
+  const profiles = await buscarTodasAsPaginas<UserProfile>((inicio, fim) =>
+    supabase.from("profiles").select("*").order("id").range(inicio, fim)
+  );
+
+  const roles = await buscarTodasAsPaginas<{ user_id: string; role: string }>((inicio, fim) =>
+    supabase.from("user_roles").select("user_id, role").order("user_id").range(inicio, fim)
+  );
 
   const rolesByUser = new Map<string, string[]>();
-  for (const r of roles || []) {
+  for (const r of roles) {
     const list = rolesByUser.get(r.user_id) ?? [];
     list.push(r.role);
     rolesByUser.set(r.user_id, list);
   }
 
-  return (profiles || []).map((p) => ({
+  return profiles.map((p) => ({
     ...p,
     role: highestRole(rolesByUser.get(p.id) ?? []) || "operador",
     // V008: antes era "ativo" fixo; agora o status vem do banco (desativado_em).
