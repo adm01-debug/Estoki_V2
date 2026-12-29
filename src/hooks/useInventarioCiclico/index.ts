@@ -219,7 +219,10 @@ export function useInventarioCiclico() {
         .from("inventario_contagens")
         .select("*")
         .eq("ciclo_id", cicloId)
-        .eq("posicao_id", posicaoId);
+        .eq("posicao_id", posicaoId)
+        // escopo produto+lote identifica no maximo uma linha; sem teto a leitura traz a
+        // tabela toda do ciclo e o maybeSingle() estoura com "multiple rows".
+        .limit(1);
       if (escopo?.produtoId) {
         consulta = consulta.eq("produto_id", escopo.produtoId);
         consulta = escopo.loteId

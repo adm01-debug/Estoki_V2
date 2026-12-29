@@ -41,14 +41,32 @@ function queries(s) {
   const re = /\.from\(\s*['"]([a-z_]+)['"]\s*\)/g;
   let m;
   while ((m = re.exec(s))) {
-    const resto = s.slice(m.index, m.index + 600);
-    const fim = resto.slice(1).search(/\.from\(|;\s*\n|\n\s*\}/);
-    const bloco = fim === -1 ? resto : resto.slice(0, fim + 1);
+    const abre = s.indexOf("(", m.index);
+    let nivel = 0;
+    let fecha = abre;
+    for (let i = abre; i < s.length; i++) {
+      if (s[i] === "(") nivel++;
+      else if (s[i] === ")") {
+        nivel--;
+        if (nivel === 0) {
+          fecha = i;
+          break;
+        }
+      }
+    }
+    const resto = s.slice(fecha + 1, fecha + 601);
+    const fim = resto.search(/\.from\(|;\s*\n|\n\s*\}/);
     // `.from(...).insert/update/upsert/delete(...)` nao e' leitura, mesmo com `.select()` depois
-    // (o `select("id")` final so confere a linha afetada). Pular direto, senao a janela segue
-    // adiante e o `.from()` de escrita seguinte e' contado como lista sem limite.
-    const depois = bloco.slice(1).replace(/^\s*/, "").slice(1).replace(/^\s*/, "");
-    if (/^\.\s*(insert|update|upsert|delete)\s*\(/.test(depois)) continue;
+    // (o `select("id")` final so confere a linha afetada). Sem este corte o `.from()` de escrita
+    // abria uma janela que engolia a leitura seguinte — falso positivo que inflava o teto.
+    if (/^\s*\.\s*(insert|update|upsert|delete)\s*\(/.test(resto)) continue;
+    // Comentario entre o `.from()` e a escrita empurra o `.update(` para fora do teste acima.
+    const semComentario = resto.replace(/\/\/[^\n]*\n/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+    if (/^\s*\.\s*(insert|update|upsert|delete)\s*\(/.test(semComentario)) continue;
+    const bloco = fim === -1 ? resto : resto.slice(0, fim);
+    // `select("*", { count: "exact" })` e' a marca de leitura paginada por tela: o `.range()`
+    // costuma vir num `query` reatribuido depois, fora da janela de 600 caracteres.
+    if (/\.select\(\s*["'`][^"'`]*["'`]\s*,\s*\{\s*count:/.test(bloco)) continue;
     out.push({ tabela: m[1], bloco });
   }
   return out;

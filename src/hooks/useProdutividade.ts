@@ -292,7 +292,11 @@ export function useProdutividade() {
         .gte("updated_at", dataInicio.toISOString());
       // Sem filial resolvida segue sem filtro, como antes.
       if (filialAtual) consultaTarefas = consultaTarefas.eq("warehouse_id", filialAtual);
-      const { data: tarefas } = await consultaTarefas;
+      // Contagem por dia do operador: sem teto, quem tem mais de 500 conclusoes no periodo
+      // aparece com metrica truncada.
+      const { linhas: tarefas } = await buscarPaginado<{ updated_at: string }>((de, ate) =>
+        consultaTarefas.order("id").range(de, ate) as never
+      );
 
       // Agrupar por dia
       const metricasPorDia: Record<string, MetricaDiaria> = {};
