@@ -67,9 +67,20 @@ function queries(s) {
     // `select("*", { count: "exact" })` e' a marca de leitura paginada por tela: o `.range()`
     // costuma vir num `query` reatribuido depois, fora da janela de 600 caracteres.
     if (/\.select\(\s*["'`][^"'`]*["'`]\s*,\s*\{\s*count:/.test(bloco)) continue;
-    out.push({ tabela: m[1], bloco });
+    out.push({ tabela: m[1], bloco, posicao: m.index });
   }
   return out;
+}
+
+// `buscarPaginado((de, ate) => ...)` pagina por dentro do callback: o `.range(de, ate)` fica
+// no fim do bloco, que pode estar a mais de 600 caracteres do `.from()`. Sem esta checagem
+// toda lista paginada pela casa continuava contada como sem limite e o teto nunca chegava a zero.
+/** A consulta e' passada a `buscarPaginado`, que aplica `.range()` por dentro. */
+function alimentaPaginado(s, posicao) {
+  const abre = s.lastIndexOf("buscarPaginado", posicao);
+  if (abre === -1) return false;
+  const fecha = s.indexOf(");", posicao);
+  return fecha === -1 || abre < fecha;
 }
 
 const semLimite = [];
@@ -78,6 +89,9 @@ for (const f of arquivos(RAIZ)) {
   for (const q of queries(s)) {
     if (!q.bloco.includes(".select(")) continue;
     if (q.bloco.includes(".limit(") || q.bloco.includes(".range(")) continue;
+    // `.in("id", ids)` le um conjunto que a chamada ja fechou: nao cresce com o tempo.
+    if (q.bloco.includes(".in(")) continue;
+    if (alimentaPaginado(s, q.posicao)) continue;
     if (q.bloco.includes("single()") || q.bloco.includes("maybeSingle()")) continue;
     if (q.bloco.includes("csv()") || q.bloco.includes("count:")) continue;
     semLimite.push(`${f}::${q.tabela}`);
