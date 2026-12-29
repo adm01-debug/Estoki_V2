@@ -3267,6 +3267,18 @@ const PENDENCIAS = [
     ],
   },
   {
+    arquivo: "20270105245000_INTEG_ocorrencia_ao_finance_ligada.sql",
+    nome: "integ_ocorrencia_ao_finance_ligada",
+    aplicado:
+      "exists (select 1 from public.evento_destinos where nome = 'finance_ocorrencias' and ativo)",
+    dependencias: [
+      [
+        "20270105240000 (destino desligado)",
+        "exists (select 1 from public.evento_destinos where nome = 'finance_ocorrencias')",
+      ],
+    ],
+  },
+  {
     arquivo: "20270105250000_INTEG_ocorrencia_resolvida.sql",
     nome: "integ_ocorrencia_resolvida",
     aplicado:
