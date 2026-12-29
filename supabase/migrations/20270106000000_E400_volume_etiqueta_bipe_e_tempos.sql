@@ -37,21 +37,28 @@ ALTER TABLE public.volumes ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS volumes_select ON public.volumes;
 CREATE POLICY volumes_select ON public.volumes FOR SELECT TO authenticated
-  USING (tenant_id IS NULL OR tenant_id = public.effective_tenant_id());
+  USING (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id());
 
 DROP POLICY IF EXISTS volumes_write ON public.volumes;
 CREATE POLICY volumes_write ON public.volumes FOR ALL TO authenticated
-  USING (tenant_id IS NULL OR tenant_id = public.effective_tenant_id())
-  WITH CHECK (tenant_id IS NULL OR tenant_id = public.effective_tenant_id());
+  USING (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id())
+  WITH CHECK (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id());
 
 -- Isolamento por tenant na forma que o gate de RLS reconhece (RESTRICTIVE + effective_tenant_id).
 DROP POLICY IF EXISTS tenant_isolation ON public.volumes;
 CREATE POLICY tenant_isolation ON public.volumes AS RESTRICTIVE FOR ALL TO authenticated
-  USING (tenant_id IS NULL OR tenant_id = public.effective_tenant_id())
-  WITH CHECK (tenant_id IS NULL OR tenant_id = public.effective_tenant_id());
+  USING (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id())
+  WITH CHECK (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id());
 
 GRANT SELECT, INSERT, UPDATE ON public.volumes TO authenticated;
 GRANT ALL ON public.volumes TO service_role;
+
+-- Volume sem empresa e legado anterior ao isolamento: authenticated le, mas nao cria nem altera. Sem isto
+-- qualquer usuario autenticado, inclusive um sem empresa, criaria volume orfao e mexeria no orfao de outro.
+DROP POLICY IF EXISTS volumes_sem_empresa ON public.volumes;
+CREATE POLICY volumes_sem_empresa ON public.volumes FOR ALL TO authenticated
+  USING (tenant_id IS NULL)
+  WITH CHECK (false);
 
 -- 2. Movimentos com bipe ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.volume_movimentos (
@@ -74,19 +81,25 @@ ALTER TABLE public.volume_movimentos ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS volume_movimentos_select ON public.volume_movimentos;
 CREATE POLICY volume_movimentos_select ON public.volume_movimentos FOR SELECT TO authenticated
-  USING (tenant_id IS NULL OR tenant_id = public.effective_tenant_id());
+  USING (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id());
 
 DROP POLICY IF EXISTS volume_movimentos_insert ON public.volume_movimentos;
 CREATE POLICY volume_movimentos_insert ON public.volume_movimentos FOR INSERT TO authenticated
-  WITH CHECK (tenant_id IS NULL OR tenant_id = public.effective_tenant_id());
+  WITH CHECK (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id());
 
 DROP POLICY IF EXISTS tenant_isolation ON public.volume_movimentos;
 CREATE POLICY tenant_isolation ON public.volume_movimentos AS RESTRICTIVE FOR ALL TO authenticated
-  USING (tenant_id IS NULL OR tenant_id = public.effective_tenant_id())
-  WITH CHECK (tenant_id IS NULL OR tenant_id = public.effective_tenant_id());
+  USING (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id())
+  WITH CHECK (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id());
 
 GRANT SELECT, INSERT ON public.volume_movimentos TO authenticated;
 GRANT ALL ON public.volume_movimentos TO service_role;
+
+-- Mesma regra do volume: movimento sem empresa e legado, leitura so.
+DROP POLICY IF EXISTS volume_movimentos_sem_empresa ON public.volume_movimentos;
+CREATE POLICY volume_movimentos_sem_empresa ON public.volume_movimentos FOR ALL TO authenticated
+  USING (tenant_id IS NULL)
+  WITH CHECK (false);
 
 -- O bipe e obrigatorio e tem de ser do proprio volume: recusar no banco, nao so na tela (R153).
 CREATE OR REPLACE FUNCTION public.volume_movimento_exige_bipe()
@@ -136,32 +149,73 @@ CREATE TABLE IF NOT EXISTS public.setores_tempos (
 ALTER TABLE public.setores_tempos ADD COLUMN IF NOT EXISTS tenant_id uuid REFERENCES public.tenants(id) ON DELETE CASCADE;
 CREATE INDEX IF NOT EXISTS setores_tempos_tenant_idx ON public.setores_tempos (tenant_id);
 
+-- A chave era so `setor`: com duas empresas, a segunda nunca conseguiria cadastrar `expedicao` (a linha global
+-- ja ocupa a chave). Passa a ser (empresa, setor). O global continua unico porque NULL nao se repete na chave.
+DO $chave$
+DECLARE v_def text;
+BEGIN
+  SELECT pg_get_constraintdef(oid) INTO v_def FROM pg_constraint
+   WHERE conrelid = 'public.setores_tempos'::regclass AND contype = 'p';
+  IF v_def IS NULL OR position('tenant_id' in v_def) = 0 THEN
+    IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'setores_tempos_pkey'
+                AND conrelid = 'public.setores_tempos'::regclass) THEN
+      ALTER TABLE public.setores_tempos DROP CONSTRAINT setores_tempos_pkey;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'setores_tempos_tenant_setor_uk'
+                    AND conrelid = 'public.setores_tempos'::regclass) THEN
+      ALTER TABLE public.setores_tempos ADD CONSTRAINT setores_tempos_tenant_setor_uk UNIQUE NULLS NOT DISTINCT (tenant_id, setor);
+    END IF;
+  END IF;
+END
+$chave$;
+
+-- O indice antigo so cobria `setor` e nao serve mais de alvo para ON CONFLICT depois da chave nova.
+DROP INDEX IF EXISTS public.setores_tempos_setor_key;
+
 INSERT INTO public.setores_tempos (setor, rotulo, limite_minutos, ordem) VALUES
   ('recebimento', 'Recebimento', 240, 1),
   ('triagem',     'Triagem',     480, 2),
   ('expedicao',   'Expedicao',  1440, 3),
   ('parado',      'Parado',    43200, 4)
-ON CONFLICT (setor) DO NOTHING;
+ON CONFLICT (tenant_id, setor) DO NOTHING;
 
 ALTER TABLE public.setores_tempos ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS tenant_isolation ON public.setores_tempos;
 
+-- Sem `USING (true)` e sem a linha global (tenant_id NULL) escrita por authenticated: o tempo de setor e
+-- da empresa. A linha sem empresa nasce da semeadura abaixo e so o service_role toca nela (GRANT), o que
+-- impede o admin da empresa A de mudar o prazo que a empresa B le.
 DROP POLICY IF EXISTS setores_tempos_select ON public.setores_tempos;
 CREATE POLICY setores_tempos_select ON public.setores_tempos FOR SELECT TO authenticated
-  USING (true);
+  USING (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id());
 
 DROP POLICY IF EXISTS setores_tempos_update ON public.setores_tempos;
 CREATE POLICY setores_tempos_update ON public.setores_tempos FOR UPDATE TO authenticated
-  USING (public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'supervisor'))
-  WITH CHECK (public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'supervisor'));
+  USING (
+    tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id()
+    AND (public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'supervisor'))
+  )
+  WITH CHECK (
+    tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id()
+    AND (public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'supervisor'))
+  );
+
+-- Sem INSERT, empresa nova nao teria como cadastrar os proprios setores. O tenant_id nao tem default: quem
+-- insere manda o da propria empresa, e o WITH CHECK recusa qualquer outro.
+DROP POLICY IF EXISTS setores_tempos_insert ON public.setores_tempos;
+CREATE POLICY setores_tempos_insert ON public.setores_tempos FOR INSERT TO authenticated
+  WITH CHECK (
+    tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id()
+    AND (public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'supervisor'))
+  );
 
 CREATE POLICY tenant_isolation ON public.setores_tempos AS RESTRICTIVE FOR ALL TO authenticated
-  USING (tenant_id IS NULL OR tenant_id = public.effective_tenant_id())
-  WITH CHECK (tenant_id IS NULL OR tenant_id = public.effective_tenant_id());
+  USING (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id())
+  WITH CHECK (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id());
 
 GRANT SELECT ON public.setores_tempos TO authenticated;
-GRANT UPDATE ON public.setores_tempos TO authenticated;
+GRANT INSERT, UPDATE ON public.setores_tempos TO authenticated;
 GRANT ALL ON public.setores_tempos TO service_role;
 
 -- Historico do tempo: cada edicao fica registrada.
@@ -184,11 +238,11 @@ DROP POLICY IF EXISTS tenant_isolation ON public.setores_tempos_historico;
 
 DROP POLICY IF EXISTS setores_tempos_hist_select ON public.setores_tempos_historico;
 CREATE POLICY setores_tempos_hist_select ON public.setores_tempos_historico FOR SELECT TO authenticated
-  USING (true);
+  USING (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id());
 
 CREATE POLICY tenant_isolation ON public.setores_tempos_historico AS RESTRICTIVE FOR ALL TO authenticated
-  USING (tenant_id IS NULL OR tenant_id = public.effective_tenant_id())
-  WITH CHECK (tenant_id IS NULL OR tenant_id = public.effective_tenant_id());
+  USING (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id())
+  WITH CHECK (tenant_id IS NOT NULL AND tenant_id = public.effective_tenant_id());
 
 GRANT SELECT ON public.setores_tempos_historico TO authenticated;
 GRANT ALL ON public.setores_tempos_historico TO service_role;
@@ -201,8 +255,9 @@ CREATE OR REPLACE FUNCTION public.setores_tempos_guarda_historico()
 AS $function$
 BEGIN
   IF NEW.limite_minutos IS DISTINCT FROM OLD.limite_minutos THEN
-    INSERT INTO public.setores_tempos_historico (setor, limite_minutos_anterior, limite_minutos_novo, alterado_por)
-    VALUES (NEW.setor, OLD.limite_minutos, NEW.limite_minutos, auth.uid());
+    -- tenant_id junto: o historico segue a empresa do setor, senao a linha nasce sem dono e some da leitura.
+    INSERT INTO public.setores_tempos_historico (setor, limite_minutos_anterior, limite_minutos_novo, alterado_por, tenant_id)
+    VALUES (NEW.setor, OLD.limite_minutos, NEW.limite_minutos, auth.uid(), NEW.tenant_id);
   END IF;
   NEW.updated_at := now();
   NEW.updated_by := coalesce(auth.uid(), NEW.updated_by);
