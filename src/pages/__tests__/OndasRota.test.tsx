@@ -57,12 +57,13 @@ vi.mock("@/integrations/supabase/client", () => {
   const ondasChain: Record<string, unknown> = {};
   ondasChain.select = vi.fn(() => ondasChain);
   ondasChain.order = vi.fn(() => ondasChain);
-  ondasChain.limit = vi.fn(() => Promise.resolve({ data: ondas, error: null }));
+  ondasChain.range = vi.fn(() => Promise.resolve({ data: ondas, error: null }));
 
   const tarefasChain: Record<string, unknown> = {};
   tarefasChain.select = vi.fn(() => tarefasChain);
   tarefasChain.not = vi.fn(() => tarefasChain);
-  tarefasChain.limit = vi.fn(() => Promise.resolve({ data: tarefas, error: null }));
+  tarefasChain.order = vi.fn(() => tarefasChain);
+  tarefasChain.range = vi.fn(() => Promise.resolve({ data: tarefas, error: null }));
 
   return {
     supabase: {

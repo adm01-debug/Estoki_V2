@@ -4,6 +4,7 @@ import { LotesCharts } from "@/components/charts/WMSModuleCharts";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { canTransition, type StatusOf } from "@/lib/state-machines";
 import { ErrorState } from "@/components/common/AsyncStates";
@@ -85,13 +86,16 @@ const statusConfig: Record<
 };
 
 async function fetchLotes() {
-  const { data, error } = await supabase
-    .from("lotes")
-    .select("*, produtos(nome, sku)")
-    .order("created_at", { ascending: false })
-    .limit(500);
-  if (error) throw error;
-  return data || [];
+  // .limit(500) sumia com o excedente: lote que nao aparece na lista nao e expedido.
+  const { linhas } = await buscarPaginado((de, ate) =>
+    supabase
+      .from("lotes")
+      .select("*, produtos(nome, sku)")
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(de, ate)
+  );
+  return linhas;
 }
 
 export default function LotesPage() {

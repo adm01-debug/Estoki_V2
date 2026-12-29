@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { armazemSchema, errosPorCampo, UFS } from "@/lib/validations/cadastros";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -115,13 +116,11 @@ export default function WarehousesPage() {
   } = useQuery({
     queryKey: ["armazens"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("armazens")
-        .select("*")
-        .order("codigo")
-        .limit(500);
-      if (error) throw error;
-      return data as Armazem[];
+      // .limit(500) escondia os armazens seguintes do cadastro.
+      const { linhas } = await buscarPaginado((de, ate) =>
+        supabase.from("armazens").select("*").order("codigo").range(de, ate)
+      );
+      return linhas as Armazem[];
     },
   });
 

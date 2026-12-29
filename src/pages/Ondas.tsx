@@ -34,6 +34,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Waves,
@@ -92,21 +93,27 @@ const statusConfig: Record<
 };
 
 async function fetchOndas() {
-  const { data, error } = await supabase
-    .from("ondas_separacao")
-    .select("*")
-    .order("data_criacao", { ascending: false })
-    .limit(500);
-  if (error) throw error;
+  // O progresso da onda conta as tarefas vinculadas: lista truncada em 500 daria
+  // progresso errado, entao as duas consultas leem o conjunto completo.
+  const { linhas: data } = await buscarPaginado((de, ate) =>
+    supabase
+      .from("ondas_separacao")
+      .select("*")
+      .order("data_criacao", { ascending: false })
+      .order("id")
+      .range(de, ate)
+  );
 
   // progresso vem das tarefas vinculadas (onda_id): a verdade esta em tarefas.status,
   // nao nos contadores desnormalizados de ondas_separacao
-  const { data: tarefas, error: tarefasError } = await supabase
-    .from("tarefas")
-    .select("onda_id, status")
-    .not("onda_id", "is", null)
-    .limit(500);
-  if (tarefasError) throw tarefasError;
+  const { linhas: tarefas } = await buscarPaginado((de, ate) =>
+    supabase
+      .from("tarefas")
+      .select("onda_id, status")
+      .not("onda_id", "is", null)
+      .order("id")
+      .range(de, ate)
+  );
 
   const porOnda = new Map<string, { total: number; concluidas: number }>();
   for (const t of tarefas ?? []) {
