@@ -52,7 +52,8 @@
     "prevPage": "Página anterior",
     "nextPage": "Próxima página",
     "lastPage": "Última página",
-    "page": "Página {{page}} de {{total}}"
+    "page": "Página {{page}} de {{total}}",
+    "exportSelected": "Exportar selecionadas ({{count}})"
   },
   "ondas": {
     "planejar": {

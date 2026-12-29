@@ -117,6 +117,12 @@ export function DataTable<T extends Record<string, any>>({
     fileName: exportFileName,
   });
 
+  const selecionadas = React.useMemo(
+    () =>
+      selectedIds?.size ? filteredData.filter((item, i) => selectedIds.has(idDe(item, i))) : [],
+    [selectedIds, filteredData, idDe]
+  );
+
   return (
     <div className="space-y-4">
       {(searchable || exportable) && (
@@ -146,6 +152,19 @@ export function DataTable<T extends Record<string, any>>({
                   {formato.toUpperCase()}
                 </Button>
               ))}
+              {/* Marcar linhas nao servia para nada alem das acoes em lote: o arquivo saia
+                  sempre com a tabela inteira. Aqui o operador leva so o que marcou. */}
+              {selecionadas.length > 0 && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={isExporting}
+                  onClick={() => void exportData(selecionadas, "csv")}
+                  data-testid="exportar-selecionadas"
+                >
+                  {t("exportSelected", { count: selecionadas.length })}
+                </Button>
+              )}
             </div>
           )}
         </div>
