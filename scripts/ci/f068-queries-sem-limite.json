@@ -1,13 +1,6 @@
 {
-  "total": 13,
+  "total": 1,
   "por_arquivo": {
-    "src/hooks/useInventarioCiclico/index.ts": 2,
-    "src/hooks/useProdutividade.ts": 2,
-    "src/hooks/usePutaway.ts": 1,
-    "src/pages/EndereçamentoAutomatico.tsx": 1,
-    "src/pages/Relatorios.tsx": 2,
-    "src/pages/admin/AuditoriaCriticaPage.tsx": 1,
-    "src/services/inventoryService.ts": 3,
     "src/services/pagamentosService.ts": 1
   }
 }
