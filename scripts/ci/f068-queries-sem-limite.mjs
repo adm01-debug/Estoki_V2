@@ -60,9 +60,6 @@ function queries(s) {
     // (o `select("id")` final so confere a linha afetada). Sem este corte o `.from()` de escrita
     // abria uma janela que engolia a leitura seguinte — falso positivo que inflava o teto.
     if (/^\s*\.\s*(insert|update|upsert|delete)\s*\(/.test(resto)) continue;
-    // Comentario entre o `.from()` e a escrita empurra o `.update(` para fora do teste acima.
-    const semComentario = resto.replace(/\/\/[^\n]*\n/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
-    if (/^\s*\.\s*(insert|update|upsert|delete)\s*\(/.test(semComentario)) continue;
     const bloco = fim === -1 ? resto : resto.slice(0, fim);
     // `select("*", { count: "exact" })` e' a marca de leitura paginada por tela: o `.range()`
     // costuma vir num `query` reatribuido depois, fora da janela de 600 caracteres.
