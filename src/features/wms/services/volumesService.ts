@@ -22,6 +22,11 @@ export interface VolumeMovimento {
   created_at: string;
 }
 
+/** Sem paginacao na tela: teto explicito para a lista de um lote nao crescer sem limite. */
+const TETO_VOLUMES_DO_LOTE = 500;
+/** Teto do historico que a tela mostra. */
+const TETO_MOVIMENTOS = 200;
+
 /** Gera o código do volume. Curto o bastante para caber na etiqueta e lido por qualquer leitor. */
 export function gerarCodigoVolume(loteId: string, numeroInterno: number): string {
   return `VOL-${loteId.substring(0, 8).toUpperCase()}-${String(numeroInterno).padStart(3, "0")}`;
@@ -32,7 +37,8 @@ export async function listarVolumesDoLote(loteId: string): Promise<Volume[]> {
     .from("volumes")
     .select("id, codigo, lote_id, numero_interno, quantidade, status, setor_atual, created_at")
     .eq("lote_id", loteId)
-    .order("numero_interno");
+    .order("numero_interno")
+    .limit(TETO_VOLUMES_DO_LOTE);
   if (error) throw error;
   return (data ?? []) as Volume[];
 }
@@ -134,7 +140,8 @@ export async function listarMovimentosDoVolume(volumeId: string): Promise<Volume
     .from("volume_movimentos")
     .select("id, volume_id, setor_origem, setor_destino, codigo_bipado, operador_id, created_at")
     .eq("volume_id", volumeId)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(TETO_MOVIMENTOS);
   if (error) throw error;
   return (data ?? []) as VolumeMovimento[];
 }

@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { rotaDoSetor } from "@/features/wms/services/setores";
 import {
@@ -22,6 +23,7 @@ import {
 } from "@/features/wms/services/temposService";
 
 export default function TemposSetor() {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { role } = useAuth();
@@ -64,26 +66,23 @@ export default function TemposSetor() {
   return (
     <>
       <SEO
-        title="Tempos por setor"
+        title={t("temposSetor.title")}
         path="/tempos-setor"
-        description="Tempo alvo de cada setor do armazém, editável com histórico de alterações."
+        description={t("temposSetor.metaDescription")}
       />
-      <AppLayout title="Tempos por setor" showBack>
+      <AppLayout title={t("temposSetor.title")} showBack>
         <div className="space-y-6 p-4">
           <div>
             <h2 className="flex items-center gap-2 text-lg font-semibold">
               <Clock className="h-5 w-5 text-primary" />
-              Tempo alvo de cada setor
+              {t("temposSetor.heading")}
             </h2>
-            <p className="text-sm text-muted-foreground">
-              Recebimento 4 h, triagem 8 h, expedição 24 h e parado 30 dias. Toda alteração fica no
-              histórico.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("temposSetor.explain")}</p>
           </div>
 
           <Card>
             <CardHeader className="px-4 py-3">
-              <CardTitle className="text-sm">Setores</CardTitle>
+              <CardTitle className="text-sm">{t("temposSetor.sectors")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 p-4">
               {temposQuery.isError ? (
@@ -100,48 +99,50 @@ export default function TemposSetor() {
                   Nenhum setor cadastrado
                 </p>
               ) : (
-                (temposQuery.data ?? []).map((t) => (
+                (temposQuery.data ?? []).map((tempo) => (
                   <div
-                    key={t.setor}
+                    key={tempo.setor}
                     className="flex flex-wrap items-end gap-3 border-b border-border pb-3 last:border-b-0 last:pb-0"
                   >
                     <div className="min-w-0 flex-1">
-                      <Label htmlFor={`tempo-${t.setor}`}>{t.rotulo}</Label>
+                      <Label htmlFor={`tempo-${tempo.setor}`}>{tempo.rotulo}</Label>
                       <p className="text-xs text-muted-foreground">
-                        Hoje: {minutosEmTexto(t.limite_minutos)} ({t.limite_minutos} min) ·{" "}
+                        Hoje: {minutosEmTexto(tempo.limite_minutos)} ({tempo.limite_minutos} min) ·{" "}
                         <Link
                           className="underline underline-offset-2"
-                          to={rotaDoSetor(t.setor).rota}
+                          to={rotaDoSetor(tempo.setor).rota}
                         >
-                          {rotaDoSetor(t.setor).tela}
+                          {rotaDoSetor(tempo.setor).tela}
                         </Link>
                       </p>
                     </div>
                     <div className="w-32">
                       <Input
-                        id={`tempo-${t.setor}`}
+                        id={`tempo-${tempo.setor}`}
                         type="number"
                         min={1}
                         inputMode="numeric"
-                        aria-label={`Tempo em minutos de ${t.rotulo}`}
-                        value={valorAtual(t)}
+                        aria-label={`Tempo em minutos de ${tempo.rotulo}`}
+                        value={valorAtual(tempo)}
                         disabled={!podeEditar}
                         onChange={(e) =>
-                          setEdicoes((prev) => ({ ...prev, [t.setor]: e.target.value }))
+                          setEdicoes((prev) => ({ ...prev, [tempo.setor]: e.target.value }))
                         }
                       />
                     </div>
                     <Button
                       size="sm"
-                      disabled={!podeEditar || !alterado(t) || salvar.isPending}
+                      disabled={!podeEditar || !alterado(tempo) || salvar.isPending}
                       onClick={() =>
-                        salvar.mutate({ setor: t.setor, minutos: Number(valorAtual(t)) })
+                        salvar.mutate({ setor: tempo.setor, minutos: Number(valorAtual(tempo)) })
                       }
                     >
                       <Save className="mr-1 h-4 w-4" />
                       Salvar
                     </Button>
-                    {alterado(t) && <Badge variant="secondary">não salvo</Badge>}
+                    {alterado(tempo) && (
+                      <Badge variant="secondary">{t("temposSetor.naoSalvo")}</Badge>
+                    )}
                   </div>
                 ))
               )}
