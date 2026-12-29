@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import type { TablesInsert } from "@/integrations/supabase/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -56,15 +57,20 @@ export function SavedFiltersManager({
     queryKey: ["saved-filters", modulo, user?.id],
     queryFn: async () => {
       if (!user?.id) return [];
-      const { data, error } = await supabase
-        .from("saved_filters")
-        .select("*")
-        .eq("user_id", user.id)
-        .eq("entity_type", modulo)
-        .order("created_at", { ascending: false })
-        .limit(500);
-      if (error) throw error;
-      return (data || []) as unknown as SavedFilter[];
+      // Paginado: filtro salvo depois do 500o nao aparecia no menu, e o usuario nao achava o
+      // proprio atalho.
+      const { linhas } = await buscarPaginado<SavedFilter>(
+        (de, ate) =>
+          supabase
+            .from("saved_filters")
+            .select("*")
+            .eq("user_id", user.id)
+            .eq("entity_type", modulo)
+            .order("created_at", { ascending: false })
+            .order("id")
+            .range(de, ate) as never
+      );
+      return linhas;
     },
     enabled: !!user?.id,
   });
