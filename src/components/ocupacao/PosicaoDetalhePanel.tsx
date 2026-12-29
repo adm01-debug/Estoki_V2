@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { PosicaoVisual, statusConfig } from "./types";
 
 interface PosicaoDetalhePanelProps {
@@ -26,13 +27,17 @@ export function PosicaoDetalhePanel({ posicao, open, onClose }: PosicaoDetalhePa
     queryKey: ["posicao-detalhe", posicao?.id],
     enabled: !!posicao?.id,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("estoque_posicao")
-        .select("*, produtos(nome, sku, peso_unitario), lotes(numero_lote, data_validade)")
-        .eq("posicao_id", posicao!.id)
-        .limit(500);
-      if (error) throw error;
-      return data;
+      // .limit(500) escondia o que esta na posicao: o detalhe mostrava menos
+      // itens do que a posicao realmente guarda.
+      const { linhas } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("estoque_posicao")
+          .select("*, produtos(nome, sku, peso_unitario), lotes(numero_lote, data_validade)")
+          .eq("posicao_id", posicao!.id)
+          .order("id")
+          .range(de, ate)
+      );
+      return linhas;
     },
   });
 
