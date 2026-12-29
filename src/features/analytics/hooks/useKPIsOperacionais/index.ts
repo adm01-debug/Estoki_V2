@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
@@ -26,15 +27,19 @@ export function useKPIsOperacionais(diasIniciais: number = 30): UseKPIsOperacion
     queryKey: ["metricas-operacionais", periodo],
     queryFn: async () => {
       const dataInicio = subDays(new Date(), periodo);
-      const { data, error } = await supabase
-        .from("metricas_operacionais")
-        .select("*")
-        .gte("data", dataLocalISO(dataInicio))
-        .order("data", { ascending: false })
-        .limit(500);
-
-      if (error) throw error;
-      return (data || []) as MetricaOperacional[];
+      // Periodo longo tem mais de 500 linhas de metrica: o corte fazia a serie do KPI
+      // terminar antes do fim do periodo sem nenhum aviso.
+      const { linhas } = await buscarPaginado<any>(
+        (de, ate) =>
+          supabase
+            .from("metricas_operacionais")
+            .select("*")
+            .gte("data", dataLocalISO(dataInicio))
+            .order("data", { ascending: false })
+            .order("id")
+            .range(de, ate) as never
+      );
+      return linhas as MetricaOperacional[];
     },
     staleTime: 1000 * 60 * 5,
   });
@@ -47,15 +52,17 @@ export function useKPIsOperacionais(diasIniciais: number = 30): UseKPIsOperacion
   } = useQuery({
     queryKey: ["metas-kpi"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("metas_kpi")
-        .select("*")
-        .eq("ativo", true)
-        .order("nome")
-        .limit(500);
-
-      if (error) throw error;
-      return (data || []) as MetaKPI[];
+      const { linhas } = await buscarPaginado<any>(
+        (de, ate) =>
+          supabase
+            .from("metas_kpi")
+            .select("*")
+            .eq("ativo", true)
+            .order("nome")
+            .order("id")
+            .range(de, ate) as never
+      );
+      return linhas as MetaKPI[];
     },
     staleTime: 1000 * 60 * 10,
   });

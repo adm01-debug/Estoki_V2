@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -114,16 +115,19 @@ export function useConquistas() {
 
   const fetchConquistas = useCallback(async () => {
     try {
-      const { data: defsData, error: defsError } = await supabase
-        .from("conquistas_definicoes")
-        .select("*")
-        .eq("ativo", true)
-        .order("categoria", { ascending: true })
-        .limit(500);
+      // Conquista fora do teto nao existia: o usuario podia cumprir e nunca receber.
+      const { linhas: defsData } = await buscarPaginado<any>(
+        (de, ate) =>
+          supabase
+            .from("conquistas_definicoes")
+            .select("*")
+            .eq("ativo", true)
+            .order("categoria", { ascending: true })
+            .order("id")
+            .range(de, ate) as never
+      );
 
-      if (defsError) throw defsError;
-
-      const typedDefs: ConquistaDefinicao[] = (defsData || []).map((d) => ({
+      const typedDefs: ConquistaDefinicao[] = defsData.map((d) => ({
         ...d,
         raridade: d.raridade as BadgeRarity,
         categoria: d.categoria as BadgeCategory,
@@ -131,14 +135,16 @@ export function useConquistas() {
       setDefinicoes(typedDefs);
 
       if (user?.id) {
-        const { data: userAchievements, error: userError } = await supabase
-          .from("conquistas_usuarios")
-          .select("*")
-          .eq("user_id", user.id)
-          .limit(500);
-
-        if (userError) throw userError;
-        setConquistasUsuario((userAchievements as any) || []);
+        const { linhas: userAchievements } = await buscarPaginado<any>(
+          (de, ate) =>
+            supabase
+              .from("conquistas_usuarios")
+              .select("*")
+              .eq("user_id", user.id)
+              .order("id")
+              .range(de, ate) as never
+        );
+        setConquistasUsuario(userAchievements);
       }
     } catch (error) {
       if (import.meta.env.DEV) console.error("Erro ao carregar conquistas:", error);

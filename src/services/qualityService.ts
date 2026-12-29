@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { logger } from "@/utils/logger";
 import type { ResultadoTriagem } from "@/features/quality/types";
 
@@ -27,8 +28,10 @@ const TriagemInsertSchema = z.object({
 
 export const qualityService = {
   async getAll(): Promise<any[]> {
-    const { data, error } = await supabase
-      .from("eventos_triagem")
+    // Triagem fora das 500 primeiras nao aparecia na lista de qualidade.
+    const { linhas } = await buscarPaginado<any>((de, ate) =>
+      supabase
+        .from("eventos_triagem")
       .select(
         `
         *,
@@ -39,14 +42,15 @@ export const qualityService = {
         )
       `
       )
-      .order("created_at", { ascending: false })
-      .limit(500);
-
-    if (error) {
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(de, ate) as never
+    ).catch((error) => {
       logger.error("Erro ao buscar triagens", error);
       throw error;
-    }
-    return data || [];
+    });
+
+    return linhas;
   },
 
   async getById(id: string) {
