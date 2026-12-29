@@ -1430,7 +1430,11 @@
     "repescagem": "Reinspección {{n}}",
     "limiteRepescagens": "Rechazada en las {{max}} reinspecciones. Avise a Compras: decide si cierra la orden con las piezas aprobadas.",
     "repescagemAberta": "Reinspección abierta",
-    "repescagemFalhou": "No se pudo abrir la reinspección"
+    "repescagemFalhou": "No se pudo abrir la reinspección",
+    "aceite": {
+      "aceita_com_desconto": "Compras aceptó estas piezas con descuento del proveedor. Revise y apruebe. Si aún no sirven, rechácelas de nuevo.",
+      "aceita_como_veio": "Compras aceptó estas piezas como vinieron. Revise y apruebe. Si aún no sirven, rechácelas de nuevo."
+    }
   },
   "clientes": {
     "pagina": "Página {{atual}} de {{total}}",
@@ -1606,5 +1610,20 @@
     "semColeta": "Sin datos",
     "nadaGravado": "Sin telemetría registrada en las últimas 24 h",
     "errosSemColeta": "No hay recolección de telemetría: la lista vacía no significa que no hubo errores."
+  },
+  "ocorrencia": {
+    "quantidade": "Cuántas piezas",
+    "naoSei": "No sé cuántas piezas",
+    "motivo": "Por qué no se sabe",
+    "desconhecida": "Cantidad desconocida: {{motivo}}",
+    "devolvidas": "De estas, cuántas ya volvieron al proveedor",
+    "devolvidasResumo_one": "{{count}} devuelta",
+    "devolvidasResumo_other": "{{count}} devueltas",
+    "informar": "Informar cantidad",
+    "corrigir": "Corregir cantidad",
+    "reabrir": "Reabrir",
+    "salvar": "Guardar",
+    "informarTitulo": "Cantidad de la incidencia {{codigo}}",
+    "reabrirTitulo": "Reabrir la incidencia {{codigo}}"
   }
 }
