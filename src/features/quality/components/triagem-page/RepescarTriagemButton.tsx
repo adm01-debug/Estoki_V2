@@ -19,7 +19,18 @@ interface RepescarTriagemButtonProps {
 export function RepescarTriagemButton({ item, onAberta }: RepescarTriagemButtonProps) {
   const { t } = useTranslation();
   const [abrindo, setAbrindo] = useState(false);
-  if (!podeRepescar(item)) return null;
+  if (!podeRepescar(item)) {
+    // Sem isto o botão só some, e ninguém sabe que a peça reprovada passou a ser caso de Compras.
+    const acabou =
+      !!item.data_fim &&
+      (item.quantidade_reprovada ?? 0) > 0 &&
+      (item.repescagem ?? 0) >= MAX_REPESCAGENS;
+    return acabou ? (
+      <p className="mt-2 text-xs text-muted-foreground">
+        {t("triagemConclusao.limiteRepescagens", { max: MAX_REPESCAGENS })}
+      </p>
+    ) : null;
+  }
 
   const repescar = async (evento: React.MouseEvent) => {
     evento.stopPropagation();

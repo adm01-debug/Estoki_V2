@@ -9,7 +9,7 @@ Total: **121** (acima de 300 linhas: **28**)
 | src/features/quality/pages/TriagemPage.tsx | 893 |
 | src/features/quality/pages/DashboardTriador.tsx | 753 |
 | src/features/inventory/pages/EstoquePage.tsx | 703 |
-| src/features/receiving/pages/RecebimentoPage.tsx | 636 |
+| src/features/receiving/pages/RecebimentoPage.tsx | 660 |
 | src/features/picking/pages/PickingPage.tsx | 629 |
 | src/features/analytics/pages/DemandForecastPage.tsx | 589 |
 | src/features/analytics/pages/KPIsPage.tsx | 478 |
@@ -104,10 +104,10 @@ Total: **121** (acima de 300 linhas: **28**)
 | src/components/analytics/abc/ABCCharts.tsx | 174 |
 | src/components/data/BulkActionsBar.tsx | 173 |
 | src/features/quality/components/AmostragemSelecao.tsx | 172 |
+| src/features/receiving/components/AcoesDaChegada.tsx | 170 |
 | src/components/conferencia/AssinaturaDigital.tsx | 168 |
 | src/components/telemetry/TelemetryTable.tsx | 166 |
 | src/features/quality/components/formulario/RepairControlWorkflow.tsx | 166 |
-| src/features/receiving/components/AcoesDaChegada.tsx | 166 |
 | src/features/shipping/components/ExpedicaoTimeline.tsx | 166 |
 | src/components/common/OnboardingTour.tsx | 162 |
 | src/features/inventory/components/estoque-page/EstoqueVirtualList.tsx | 162 |
