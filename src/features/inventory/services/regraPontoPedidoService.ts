@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 /**
  * regras_ponto_pedido e a decisao do comprador por produto: ponto de pedido, estoque
@@ -21,8 +22,8 @@ export const RegraPontoPedidoSchema = z.object({
 
 export type RegraPontoPedido = z.infer<typeof RegraPontoPedidoSchema>;
 
-/** O que a tela edita. `tenant_id` fica de fora: o banco preenche com `effective_tenant_id()`. */
-export const DadosRegraSchema = RegraPontoPedidoSchema.omit({ tenant_id: true });
+/** O que a tela edita. `tenant_id` fica de fora: o banco preenche com `effective_tenant_id()`. */ export const DadosRegraSchema =
+  RegraPontoPedidoSchema.omit({ tenant_id: true });
 export type DadosRegra = z.infer<typeof DadosRegraSchema>;
 
 const COLUNAS =
@@ -30,9 +31,17 @@ const COLUNAS =
 
 export const regraPontoPedidoService = {
   async listar(): Promise<RegraPontoPedido[]> {
-    const { data, error } = await supabase.from("regras_ponto_pedido").select(COLUNAS).limit(500);
-    if (error) throw error;
-    const parsed = z.array(RegraPontoPedidoSchema).safeParse(data ?? []);
+    // Toda a tabela, paginada: `.limit(500)` escondia as regras dos produtos alem do 500o, que
+    // ficavam sem ponto de pedido na tela e no `reorder-check`.
+    const { linhas } = await buscarPaginado(
+      (de, ate) =>
+        supabase
+          .from("regras_ponto_pedido")
+          .select(COLUNAS)
+          .order("produto_id")
+          .range(de, ate) as never
+    );
+    const parsed = z.array(RegraPontoPedidoSchema).safeParse(linhas ?? []);
     if (!parsed.success) throw new Error("Resposta de regras de ponto de pedido inválida");
     return parsed.data;
   },
