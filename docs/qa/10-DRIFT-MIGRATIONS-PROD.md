@@ -429,20 +429,20 @@ leitura), contra `origin/main`:
 
 O README de `docs/banco/aplicadas-sem-arquivo/` decompõe as 97 assim:
 
-| Grupo | Quantas | Onde está a prova |
-| --- | --- | --- |
-| Registro em dobro — o outro número está na `main` e no registro | **92** | `docs/banco/aplicadas-sem-arquivo/README.md`, conferido objeto por objeto no banco em 27/12 |
-| Arquivo guardado em `docs/banco/aplicadas-sem-arquivo/` | **5** | mesmos 5 arquivos, conferidos por efeito no banco |
+| Grupo                                                           | Quantas | Onde está a prova                                                                           |
+| --------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------- |
+| Registro em dobro — o outro número está na `main` e no registro | **92**  | `docs/banco/aplicadas-sem-arquivo/README.md`, conferido objeto por objeto no banco em 27/12 |
+| Arquivo guardado em `docs/banco/aplicadas-sem-arquivo/`         | **5**   | mesmos 5 arquivos, conferidos por efeito no banco                                           |
 
 As 5 com arquivo guardado, uma por uma, com a versão da `main` que faz o mesmo e o que foi conferido no banco:
 
-| Versão no registro                                    | Arquivo guardado                                                         | O que a `main` tem no lugar  | Efeito conferido no banco                                                              |
-| ----------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------- | -------------------------------------------------------------------------------------- |
-| `20261202160000` | `docs/banco/aplicadas-sem-arquivo/20261202160000_WEBHOOK_events.sql`     | `20261222100000`             | tabela `webhook_events`, 2 travas, 2 índices, 2 funções — todas existem                 |
-| `20261212090000` | `docs/banco/aplicadas-sem-arquivo/20261212090000_SEC_produtos_ativo_e_fk_restrict_085_118.sql` | `20261214018000`, `20261214029000` | coluna `ativo`, índice e as 2 FKs `RESTRICT` existem                                   |
-| `20261214023000` | `docs/banco/aplicadas-sem-arquivo/20261214023000_SEC090_integration_logs_leitura_admin.sql`    | `20261214002000`, `20261223121000` | policy `integration_logs_read_admin` existe                                            |
-| `20261214025000` | `docs/banco/aplicadas-sem-arquivo/20261214025000_SEC113_solicitante_ve_ajuste.sql`             | `20261214040000`             | policy `Solicitante ve o proprio ajuste` existe                                        |
-| `20261214027000` | **não existe em lugar nenhum do repositório**                            | `20261214027010` foi apagado pelo próprio `4bcded58f` | `status_recebimento` aceita `em_transito`, `recebido`, `em_conferencia`, `conferido` e `cancelado` |
+| Versão no registro | Arquivo guardado                                                                               | O que a `main` tem no lugar                           | Efeito conferido no banco                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `20261202160000`   | `docs/banco/aplicadas-sem-arquivo/20261202160000_WEBHOOK_events.sql`                           | `20261222100000`                                      | tabela `webhook_events`, 2 travas, 2 índices, 2 funções — todas existem                            |
+| `20261212090000`   | `docs/banco/aplicadas-sem-arquivo/20261212090000_SEC_produtos_ativo_e_fk_restrict_085_118.sql` | `20261214018000`, `20261214029000`                    | coluna `ativo`, índice e as 2 FKs `RESTRICT` existem                                               |
+| `20261214023000`   | `docs/banco/aplicadas-sem-arquivo/20261214023000_SEC090_integration_logs_leitura_admin.sql`    | `20261214002000`, `20261223121000`                    | policy `integration_logs_read_admin` existe                                                        |
+| `20261214025000`   | `docs/banco/aplicadas-sem-arquivo/20261214025000_SEC113_solicitante_ve_ajuste.sql`             | `20261214040000`                                      | policy `Solicitante ve o proprio ajuste` existe                                                    |
+| `20261214027000`   | **não existe em lugar nenhum do repositório**                                                  | `20261214027010` foi apagado pelo próprio `4bcded58f` | `status_recebimento` aceita `em_transito`, `recebido`, `em_conferencia`, `conferido` e `cancelado` |
 
 ### `20261214027000` — o único sem arquivo e sem par
 
