@@ -42,7 +42,17 @@
     "justificationPlaceholder": "Describa el motivo del rechazo",
     "reject": "Rechazar",
     "label": "Etiqueta",
-    "selectPositionForLabel": "Seleccione una posicion en el mapa para generar la etiqueta"
+    "selectPositionForLabel": "Seleccione una posicion en el mapa para generar la etiqueta",
+    "selectAll": "Seleccionar todos",
+    "selectRow": "Seleccionar fila",
+    "loadMore": "Cargar más",
+    "clearSelection": "Limpiar selección",
+    "selectedCount": "{{count}} seleccionado(s)",
+    "firstPage": "Primera página",
+    "prevPage": "Página anterior",
+    "nextPage": "Página siguiente",
+    "lastPage": "Última página",
+    "page": "Página {{page}} de {{total}}"
   },
   "ondas": {
     "planejar": {

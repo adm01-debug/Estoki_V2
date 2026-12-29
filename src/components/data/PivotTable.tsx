@@ -20,6 +20,9 @@ interface PivotTableProps {
   colField: string;
   valueField: string;
   aggregation?: "sum" | "count" | "avg";
+  /** Rotulo do campo de linha. Sem isto o cabecalho mostra a chave tecnica ("zona"). */
+  rowLabel?: string;
+  colLabel?: string;
 }
 export function PivotTable({
   data,
@@ -27,6 +30,8 @@ export function PivotTable({
   colField,
   valueField,
   aggregation = "sum",
+  rowLabel,
+  colLabel,
 }: PivotTableProps) {
   const { rows, cols, pivotData } = useMemo(() => {
     const rowValues = [...new Set(data.map((d) => d[rowField]))];
@@ -49,11 +54,12 @@ export function PivotTable({
     if (aggregation === "avg") return values.reduce((a, b) => a + b, 0) / values.length;
     return 0;
   };
+  const fmt = (v: number) => (aggregation === "count" ? String(v) : v.toFixed(2));
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>{rowField}</TableHead>
+          <TableHead>{rowLabel ?? rowField}</TableHead>
           {cols.map((c) => (
             <TableHead key={c}>{c}</TableHead>
           ))}
@@ -65,10 +71,10 @@ export function PivotTable({
           <TableRow key={r}>
             <TableCell className="font-medium">{r}</TableCell>
             {cols.map((c) => (
-              <TableCell key={c}>{aggregate(pivotData[r]?.[c] || []).toFixed(2)}</TableCell>
+              <TableCell key={c}>{fmt(aggregate(pivotData[r]?.[c] || []))}</TableCell>
             ))}
             <TableCell className="font-bold">
-              {cols.reduce((sum, c) => sum + aggregate(pivotData[r]?.[c] || []), 0).toFixed(2)}
+              {fmt(cols.reduce((sum, c) => sum + aggregate(pivotData[r]?.[c] || []), 0))}
             </TableCell>
           </TableRow>
         ))}

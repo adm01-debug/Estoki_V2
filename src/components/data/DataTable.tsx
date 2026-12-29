@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Highlight } from "@/components/display/Highlight";
 import { useExportData, type ExportFormat } from "@/hooks/useExportData";
+import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search } from "lucide-react";
 
 export interface Column<T> {
@@ -55,6 +56,7 @@ export function DataTable<T extends Record<string, any>>({
   selectedIds,
   onSelectionChange,
 }: DataTableProps<T>) {
+  const { t } = useTranslation("common");
   const [search, setSearch] = React.useState("");
   const [page, setPage] = React.useState(0);
   const [sortKey, setSortKey] = React.useState<string | null>(null);
@@ -155,7 +157,7 @@ export function DataTable<T extends Record<string, any>>({
               {selectable && (
                 <TableHead className="w-10">
                   <Checkbox
-                    aria-label="Selecionar todos"
+                    aria-label={t("selectAll")}
                     checked={todosMarcados}
                     onCheckedChange={alternarTodos}
                   />
@@ -180,11 +182,14 @@ export function DataTable<T extends Record<string, any>>({
             {pagedData.map((item, i) => {
               const idLinha = idDe(item, page * pageSize + i);
               return (
-                <TableRow key={idLinha} data-state={selectedIds?.has(idLinha) ? "selected" : undefined}>
+                <TableRow
+                  key={idLinha}
+                  data-state={selectedIds?.has(idLinha) ? "selected" : undefined}
+                >
                   {selectable && (
                     <TableCell className="w-10">
                       <Checkbox
-                        aria-label="Selecionar linha"
+                        aria-label={t("selectRow")}
                         checked={selectedIds?.has(idLinha) ?? false}
                         onCheckedChange={() => alternarUm(idLinha)}
                       />
