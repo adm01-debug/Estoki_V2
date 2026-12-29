@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
@@ -48,11 +49,18 @@ export function useGeoWhitelist() {
 
   const fetchEntries = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("geo_whitelist")
-      .select("*")
-      .order("country_name")
-      .limit(500);
+    // Pais fora do teto ficava fora da lista branca e bloqueava operacao legitima.
+    const paginado = await buscarPaginado<any>(
+      (de, ate) =>
+        supabase
+          .from("geo_whitelist")
+          .select("*")
+          .order("country_name")
+          .order("id")
+          .range(de, ate) as never
+    ).catch((error) => ({ linhas: null as any, erro: error }));
+    const data = paginado.linhas;
+    const error = (paginado as { erro?: unknown }).erro;
 
     if (error) {
       toast.error("Erro ao carregar países permitidos");

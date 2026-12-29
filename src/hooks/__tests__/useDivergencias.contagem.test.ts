@@ -10,7 +10,8 @@ vi.mock("@/integrations/supabase/client", () => {
     },
     gte: () => consulta,
     not: () => consulta,
-    limit: async () => ({ data: mocks.linhas, error: null }),
+    order: () => consulta,
+    range: async () => ({ data: mocks.linhas, error: null }),
   };
   return { supabase: { from: () => consulta } };
 });

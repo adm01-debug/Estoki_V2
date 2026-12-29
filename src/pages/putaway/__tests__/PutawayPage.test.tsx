@@ -38,7 +38,9 @@ vi.mock("@/integrations/supabase/client", () => ({
     from: () => ({
       select: () => ({
         eq: () => ({
-          order: () => ({ limit: () => Promise.resolve({ data: [TAREFA], error: null }) }),
+          order: () => ({
+            order: () => ({ range: () => Promise.resolve({ data: [TAREFA], error: null }) }),
+          }),
         }),
       }),
       update: () => ({

@@ -19,6 +19,7 @@ function chain(overrides: Record<string, any> = {}) {
     in: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
     limit: vi.fn().mockReturnThis(),
+    range: vi.fn().mockReturnThis(),
     single: vi.fn(),
     ...overrides,
   };
@@ -30,7 +31,7 @@ describe("qualityService", () => {
 
   it("getAll retorna lista", async () => {
     const mock = chain({
-      limit: vi.fn().mockResolvedValue({ data: [{ id: "t1" }], error: null }),
+      range: vi.fn().mockResolvedValue({ data: [{ id: "t1" }], error: null }),
     });
     (supabase.from as any).mockReturnValue(mock);
     const rows = await qualityService.getAll();
@@ -42,7 +43,7 @@ describe("qualityService", () => {
 
   it("getAll lança erro do banco", async () => {
     const mock = chain({
-      limit: vi.fn().mockResolvedValue({ data: null, error: new Error("boom") }),
+      range: vi.fn().mockResolvedValue({ data: null, error: new Error("boom") }),
     });
     (supabase.from as any).mockReturnValue(mock);
     await expect(qualityService.getAll()).rejects.toThrow("boom");

@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { logger } from "@/utils/logger";
 import { highestRole } from "@/utils/role";
 
@@ -55,14 +56,18 @@ export const authService = {
     if (!userId) return null;
     for (let tentativa = 1; tentativa <= ROLE_TENTATIVAS; tentativa++) {
       try {
-        const { data, error } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", userId)
-          .limit(500);
-
-        if (error) throw error;
-        const papel = (highestRole((data ?? []).map((r) => r.role)) as AppRole) || null;
+        // Papel fora do teto = usuario sem acesso; a leitura aqui e a porta de entrada do RBAC.
+        const { linhas } = await buscarPaginado<{ role: string }>(
+          (de, ate) =>
+            supabase
+              .from("user_roles")
+              .select("role")
+              .eq("user_id", userId)
+              .order("role")
+              .order("id")
+              .range(de, ate) as never
+        );
+        const papel = (highestRole(linhas.map((r) => r.role)) as AppRole) || null;
         // Distingue "leu e nao tem papel" de "nao conseguiu ler": a tela precisa dizer
         // "sem permissao cadastrada" (falar com o admin) e nao "erro, tente de novo".
         authService.ultimaLeituraDePapelFalhou = false;

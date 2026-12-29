@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ROUTES } from "@/constants/routes";
@@ -24,16 +25,20 @@ export function usePasswordResetRequests() {
 
   const fetchAllRequests = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("password_reset_requests")
-      .select("*")
-      .order("solicitado_em", { ascending: false })
-      .limit(500);
-
-    if (error) {
+    try {
+      // Pedido fora dos 500 primeiros ficava sem atendimento e ninguem via.
+      const { linhas } = await buscarPaginado<any>(
+        (de, ate) =>
+          supabase
+            .from("password_reset_requests")
+            .select("*")
+            .order("solicitado_em", { ascending: false })
+            .order("id")
+            .range(de, ate) as never
+      );
+      setRequests(linhas as PasswordResetRequest[]);
+    } catch (error) {
       if (import.meta.env.DEV) console.error("Error fetching requests:", error);
-    } else {
-      setRequests((data || []) as PasswordResetRequest[]);
     }
     setLoading(false);
   };
@@ -44,17 +49,20 @@ export function usePasswordResetRequests() {
     } = await supabase.auth.getUser();
     if (!user) return;
 
-    const { data, error } = await supabase
-      .from("password_reset_requests")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("solicitado_em", { ascending: false })
-      .limit(500);
-
-    if (error) {
+    try {
+      const { linhas } = await buscarPaginado<any>(
+        (de, ate) =>
+          supabase
+            .from("password_reset_requests")
+            .select("*")
+            .eq("user_id", user.id)
+            .order("solicitado_em", { ascending: false })
+            .order("id")
+            .range(de, ate) as never
+      );
+      setMyRequests(linhas as PasswordResetRequest[]);
+    } catch (error) {
       if (import.meta.env.DEV) console.error("Error fetching my requests:", error);
-    } else {
-      setMyRequests((data || []) as PasswordResetRequest[]);
     }
   };
 

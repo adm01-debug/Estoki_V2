@@ -1,4 +1,5 @@
 import React from "react";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { highestRole } from "@/utils/role";
 import { Badge } from "@/components/ui/badge";
@@ -41,13 +42,16 @@ export const SecurityOverview: React.FC = () => {
     queryKey: ["user-devices", user?.id],
     queryFn: async () => {
       if (!user?.id) return [];
-      const { data, error } = await supabase
-        .from("user_devices")
-        .select("*")
-        .eq("user_id", user.id)
-        .limit(500);
-      if (error) throw error;
-      return data || [];
+      const { linhas } = await buscarPaginado<any>(
+        (de, ate) =>
+          supabase
+            .from("user_devices")
+            .select("*")
+            .eq("user_id", user.id)
+            .order("id")
+            .range(de, ate) as never
+      );
+      return linhas;
     },
     enabled: !!user?.id,
   });
@@ -82,13 +86,18 @@ export const SecurityOverview: React.FC = () => {
     queryKey: ["user-role", user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
-      const { data, error } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .limit(500);
-      if (error) throw error;
-      return highestRole((data ?? []).map((r) => r.role)) || "operador";
+      // Papel fora do teto deixava o admin aparecendo como operador na tela de seguranca.
+      const { linhas } = await buscarPaginado<{ role: string }>(
+        (de, ate) =>
+          supabase
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", user.id)
+            .order("role")
+            .order("id")
+            .range(de, ate) as never
+      );
+      return highestRole(linhas.map((r) => r.role)) || "operador";
     },
     enabled: !!user?.id,
   });
