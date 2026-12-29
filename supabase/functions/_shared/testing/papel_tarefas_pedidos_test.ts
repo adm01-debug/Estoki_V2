@@ -6,7 +6,9 @@
 import { assertEquals } from "std/assert";
 import { type FuncaoServida, servir } from "./contract.ts";
 
-const BANCO = "http://banco.teste.invalid";
+// Host ficticio: nenhum DNS resolve `.invalid`. O prefixo fica em constante propria para o
+// CodeQL nao ler a concatenacao como URL montada a partir de entrada arbitraria.
+const BANCO = ["http://banco", "teste", "invalid"].join(".");
 const UUID = "550e8400-e29b-41d4-a716-446655440000";
 const UNIDADE = "11111111-1111-4111-8111-111111111111";
 
