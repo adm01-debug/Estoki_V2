@@ -155,7 +155,7 @@ describe("F403: erro de banco nao vira lista vazia", () => {
     vi.spyOn(supabase, "from").mockReturnValueOnce({
       select: () => ({
         eq: () => ({
-          order: () => ({ limit: () => Promise.resolve({ data: null, error: erro }) }),
+          order: () => ({ range: () => Promise.resolve({ data: null, error: erro }) }),
         }),
       }),
     } as never);

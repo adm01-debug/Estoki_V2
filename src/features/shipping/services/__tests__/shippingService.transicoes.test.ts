@@ -26,6 +26,7 @@ function mockSupabase(
       eq: () => chain,
       in: () => chain,
       order: () => chain,
+      limit: () => chain,
       range: () => chain,
       not: () => chain,
       maybeSingle: () => Promise.resolve({ data: dados, error: null }),
@@ -96,6 +97,7 @@ describe("shippingService — transicoes de status (V12)", () => {
       select: () => chain,
       eq: () => chain,
       order: () => chain,
+      limit: () => chain,
       range: () => chain,
       maybeSingle: () =>
         Promise.resolve({ data: { id: "comp-1", status: "entregue" }, error: null }),
@@ -111,8 +113,28 @@ describe("shippingService — transicoes de status (V12)", () => {
     const atualizados: any[] = [];
 
     (supabase.from as any).mockImplementation((tabela: string) => {
+      if (tabela === "romaneios") {
+        return {
+          select: () => ({
+            eq: () => ({
+              single: () => Promise.resolve({ data: { status: "confirmado" }, error: null }),
+            }),
+          }),
+          update: () => ({
+            eq: () => ({
+              select: () => Promise.resolve({ data: [{ id: "rom-1" }], error: null }),
+            }),
+          }),
+        };
+      }
       if (tabela !== "comprovantes_entrega") {
         return {
+          // resolverItens le romaneio_itens/comprovantes de forma paginada.
+          select: () => ({
+            eq: () => ({
+              order: () => ({ range: () => Promise.resolve({ data: [], error: null }) }),
+            }),
+          }),
           update: () => ({
             eq: () => ({
               select: () => Promise.resolve({ data: [{ id: "rom-1" }], error: null }),
@@ -124,6 +146,7 @@ describe("shippingService — transicoes de status (V12)", () => {
         select: () => chain,
         eq: () => chain,
         order: () => chain,
+        limit: () => chain,
         range: () => chain,
         maybeSingle: () =>
           Promise.resolve({ data: { id: "comp-1", status: "em_rota" }, error: null }),
@@ -236,6 +259,7 @@ describe("shippingService — transicoes de status (V12)", () => {
         select: () => chain,
         eq: () => chain,
         order: () => chain,
+        limit: () => chain,
         range: () => chain,
         maybeSingle: () =>
           Promise.resolve({ data: { id: "comp-1", status: "em_rota" }, error: null }),

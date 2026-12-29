@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import type { PosicaoEstoque } from "@/types/inventory";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -8,11 +9,13 @@ type PosicaoInsert = Database["public"]["Tables"]["posicoes_estoque"]["Insert"];
 type PosicaoUpdate = Database["public"]["Tables"]["posicoes_estoque"]["Update"];
 
 export const inventoryService = {
-  async getAll(limit = 500): Promise<PosicaoEstoque[]> {
-    const { data, error } = await supabase
-      .from("posicoes_estoque")
-      .select(
-        `
+  async getAll(limit?: number): Promise<PosicaoEstoque[]> {
+    // Sem `limit` explicito a lista vinha cortada em 500 posicoes sem nenhum aviso na tela.
+    const consulta = (de: number, ate: number) =>
+      supabase
+        .from("posicoes_estoque")
+        .select(
+          `
         *,
         saldos:estoque_posicao(
           id,
@@ -24,22 +27,38 @@ export const inventoryService = {
           lote:lotes(numero_lote, data_validade)
         )
       `
-      )
-      .order("codigo")
-      .limit(limit);
+        )
+        .order("codigo")
+        .order("id")
+        .range(de, ate);
 
-    if (error) {
+    if (limit !== undefined) {
+      const { data, error } = await consulta(0, Math.max(limit - 1, 0));
+      if (error) {
+        logger.error("Erro ao buscar posições de estoque", error);
+        throw error;
+      }
+      return (data || []) as unknown as PosicaoEstoque[];
+    }
+
+    try {
+      const { linhas } = await buscarPaginado<PosicaoEstoque>(
+        (de, ate) => consulta(de, ate) as never
+      );
+      return linhas;
+    } catch (error) {
       logger.error("Erro ao buscar posições de estoque", error);
       throw error;
     }
-    return (data || []) as unknown as PosicaoEstoque[];
   },
 
   async getAllOccupied(): Promise<PosicaoEstoque[]> {
-    const { data, error } = await supabase
-      .from("posicoes_estoque")
-      .select(
-        `
+    // Endereco ocupado fora do teto nao aparecia: o operador achava posicao livre onde nao havia.
+    const consulta = (de: number, ate: number) =>
+      supabase
+        .from("posicoes_estoque")
+        .select(
+          `
         *,
         saldos:estoque_posicao(
           id,
@@ -51,16 +70,21 @@ export const inventoryService = {
           lote:lotes(numero_lote, data_validade)
         )
       `
-      )
-      .eq("status", "ocupado")
-      .order("updated_at", { ascending: false })
-      .limit(500);
+        )
+        .eq("status", "ocupado")
+        .order("updated_at", { ascending: false })
+        .order("id")
+        .range(de, ate);
 
-    if (error) {
+    try {
+      const { linhas } = await buscarPaginado<PosicaoEstoque>(
+        (de, ate) => consulta(de, ate) as never
+      );
+      return linhas;
+    } catch (error) {
       logger.error("Erro ao buscar posições ocupadas", error);
       throw error;
     }
-    return (data || []) as unknown as PosicaoEstoque[];
   },
 
   async getById(id: string): Promise<PosicaoEstoque | null> {
@@ -115,11 +139,11 @@ export const inventoryService = {
     }
 
     // F404: sem o status anterior o log nao permite reconstruir a mudanca.
+    // Ids conhecidos: `.in()` ja limita o conjunto, o teto de 500 cortaria o log de quem ficou de fora.
     const { data: anteriores, error: erroLeitura } = await supabase
       .from("posicoes_estoque")
       .select("id, status, codigo")
-      .in("id", ids)
-      .limit(500);
+      .in("id", ids);
 
     if (erroLeitura) {
       logger.error("Erro ao ler status anterior das posições", erroLeitura, { ids });
@@ -136,8 +160,7 @@ export const inventoryService = {
       const { data: saldos, error: erroSaldos } = await supabase
         .from("estoque_posicao")
         .select("posicao_id, quantidade")
-        .in("posicao_id", ids)
-        .limit(500);
+        .in("posicao_id", ids);
 
       if (erroSaldos) {
         logger.error("Erro ao ler saldo das posições a liberar", erroSaldos, { ids });
@@ -198,11 +221,12 @@ export const inventoryService = {
 
   async delete(id: string): Promise<void> {
     // E-144: apagar endereço ocupado levaria o saldo junto (ou falharia por FK, com erro cru).
+    // Lotes podem ser varios por posicao: sem teto, senao o saldo do lote fora da 500a linha
+    // passava batido e a posicao com mercadoria era excluida.
     const { data: saldos, error: erroSaldos } = await supabase
       .from("estoque_posicao")
       .select("quantidade")
-      .eq("posicao_id", id)
-      .limit(500);
+      .eq("posicao_id", id);
 
     if (erroSaldos) {
       logger.error("Erro ao verificar saldo antes de excluir posição", erroSaldos, { id });

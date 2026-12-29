@@ -45,20 +45,23 @@ export function useInventarioCiclico() {
       if (!opts?.silencioso) setLoading(true);
       setError(null);
 
-      const { data, error: fetchError } = await supabase
-        .from("inventario_ciclos")
-        .select(
-          `
+      // Ciclo antigo fora das 500 primeiras linhas sumia da lista inteira.
+      const { linhas } = await buscarPaginado<Record<string, unknown>>(
+        (de, ate) =>
+          supabase
+            .from("inventario_ciclos")
+            .select(
+              `
           *,
           profiles:responsavel_id (nome)
         `
-        )
-        .order("created_at", { ascending: false })
-        .limit(500);
+            )
+            .order("created_at", { ascending: false })
+            .order("id")
+            .range(de, ate) as never
+      );
 
-      if (fetchError) throw fetchError;
-
-      setCiclos((data || []).map(mapCiclo));
+      setCiclos(linhas.map((linha) => mapCiclo(linha as never)));
     } catch (err) {
       const message = err instanceof Error ? err.message : "Erro ao buscar ciclos";
       setError(message);
@@ -216,8 +219,7 @@ export function useInventarioCiclico() {
         .from("inventario_contagens")
         .select("*")
         .eq("ciclo_id", cicloId)
-        .eq("posicao_id", posicaoId)
-        .limit(500);
+        .eq("posicao_id", posicaoId);
       if (escopo?.produtoId) {
         consulta = consulta.eq("produto_id", escopo.produtoId);
         consulta = escopo.loteId
@@ -307,19 +309,22 @@ export function useInventarioCiclico() {
 
       // A linha nasce ao iniciar o ciclo, e o estoque anda até alguém contar: compara com o saldo de
       // agora, senão toda saída no meio do ciclo viraria divergência.
-      let saldoAgora = supabase
-        .from("estoque_posicao")
-        .select("quantidade")
-        .eq("posicao_id", posicaoId);
-      if (contagem.produto_id) {
-        saldoAgora = saldoAgora.eq("produto_id", contagem.produto_id);
-        saldoAgora = contagem.lote_id
-          ? saldoAgora.eq("lote_id", contagem.lote_id)
-          : saldoAgora.is("lote_id", null);
-      }
-      const { data: saldos, error: saldoError } = await saldoAgora.limit(500);
-      if (saldoError) throw saldoError;
-      const quantidadeSistema = (saldos ?? []).reduce((soma, s) => soma + (s.quantidade ?? 0), 0);
+      // Soma o saldo de TODAS as linhas do endereco/produto: com teto de 500 a soma saia
+      // menor que o real e a contagem certa virava divergencia falsa.
+      const { linhas: saldos } = await buscarPaginado<{ quantidade: number | null }>((de, ate) => {
+        let consulta = supabase
+          .from("estoque_posicao")
+          .select("quantidade")
+          .eq("posicao_id", posicaoId);
+        if (contagem.produto_id) {
+          consulta = consulta.eq("produto_id", contagem.produto_id);
+          consulta = contagem.lote_id
+            ? consulta.eq("lote_id", contagem.lote_id)
+            : consulta.is("lote_id", null);
+        }
+        return consulta.order("id").range(de, ate) as never;
+      });
+      const quantidadeSistema = saldos.reduce((soma, s) => soma + (s.quantidade ?? 0), 0);
 
       const divergencia = divergenciaExcedeTolerancia(
         quantidadeContada,

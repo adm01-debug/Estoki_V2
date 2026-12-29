@@ -97,37 +97,32 @@ async function resolverItens(romaneioId: string): Promise<{
  * romaneio a "entregue"/"parcial", senao o status final e inalcancavel.
  */
 async function fecharRomaneioSeCompleto(romaneioId: string): Promise<void> {
-  try {
-    const { data: atual, error } = await supabase
-      .from("romaneios")
-      .select("status")
-      .eq("id", romaneioId)
-      .single();
+  const { data: atual, error } = await supabase
+    .from("romaneios")
+    .select("status")
+    .eq("id", romaneioId)
+    .single();
 
-    if (error || !atual) {
-      logger.error("Erro ao ler romaneio para fechamento automatico", error, { romaneioId });
-      return;
-    }
-    if (atual.status !== "confirmado" && atual.status !== "em_transito") return;
+  if (error || !atual) {
+    logger.error("Erro ao ler romaneio para fechamento automatico", error, { romaneioId });
+    return;
+  }
+  if (atual.status !== "confirmado" && atual.status !== "em_transito") return;
 
-    const { total, concluidos, todosEntregues } = await resolverItens(romaneioId);
-    if (total === 0 || concluidos < total) return;
+  const { total, concluidos, todosEntregues } = await resolverItens(romaneioId);
+  if (total === 0 || concluidos < total) return;
 
-    const alvo: StatusRomaneio = todosEntregues ? "entregue" : "parcial";
-    if (!canTransition("romaneio", atual.status, alvo)) return;
+  const alvo: StatusRomaneio = todosEntregues ? "entregue" : "parcial";
+  if (!canTransition("romaneio", atual.status, alvo)) return;
 
-    const { error: updateError } = await supabase
-      .from("romaneios")
-      .update({ status: alvo, data_retorno: new Date().toISOString() })
-      .eq("id", romaneioId)
-      .eq("status", atual.status);
+  const { error: updateError } = await supabase
+    .from("romaneios")
+    .update({ status: alvo, data_retorno: new Date().toISOString() })
+    .eq("id", romaneioId)
+    .eq("status", atual.status);
 
-    if (updateError) {
-      logger.error("Erro ao fechar romaneio automaticamente", updateError, { romaneioId, alvo });
-    }
-  } catch (err) {
-    // a entrega ja foi gravada; falhar aqui nao pode derrubar o registro
-    logger.error("Erro ao avaliar fechamento automatico do romaneio", err, { romaneioId });
+  if (updateError) {
+    logger.error("Erro ao fechar romaneio automaticamente", updateError, { romaneioId, alvo });
   }
 }
 
