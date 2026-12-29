@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -81,29 +82,14 @@ interface SessaoUsuario {
 }
 
 // .limit(500) era um teto silencioso: ao passar de 500 usuarios, os demais
-// desapareciam da gestao de cargos sem nenhum aviso na tela.
-const PAGINA_USUARIOS = 500;
-
-async function buscarTodasAsPaginas<T>(
-  montar: (inicio: number, fim: number) => PromiseLike<{ data: T[] | null; error: unknown }>
-): Promise<T[]> {
-  const acumulado: T[] = [];
-  for (let inicio = 0; ; inicio += PAGINA_USUARIOS) {
-    const { data, error } = await montar(inicio, inicio + PAGINA_USUARIOS - 1);
-    if (error) throw error;
-    const lote = data ?? [];
-    acumulado.push(...lote);
-    if (lote.length < PAGINA_USUARIOS) return acumulado;
-  }
-}
-
+// desapareciam da gestao de cargos sem nenhum aviso na tela. Mesmo padrao de RolesPage.
 async function fetchUsers(): Promise<UserProfile[]> {
-  const profiles = await buscarTodasAsPaginas<UserProfile>((inicio, fim) =>
-    supabase.from("profiles").select("*").order("id").range(inicio, fim)
+  const { linhas: profiles } = await buscarPaginado<UserProfile>((de, ate) =>
+    supabase.from("profiles").select("*").order("id").range(de, ate)
   );
 
-  const roles = await buscarTodasAsPaginas<{ user_id: string; role: string }>((inicio, fim) =>
-    supabase.from("user_roles").select("user_id, role").order("user_id").range(inicio, fim)
+  const { linhas: roles } = await buscarPaginado<{ user_id: string; role: string }>((de, ate) =>
+    supabase.from("user_roles").select("user_id, role").order("user_id").range(de, ate)
   );
 
   const rolesByUser = new Map<string, string[]>();

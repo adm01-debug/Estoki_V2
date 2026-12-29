@@ -45,14 +45,18 @@ vi.mock("@/integrations/supabase/client", () => ({
 describe("UsersPage — usuarios alem dos primeiros 500", () => {
   it("carrega todas as paginas e mostra o ultimo usuario da base", async () => {
     render(
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
         <MemoryRouter>
           <UsersPage />
         </MemoryRouter>
       </QueryClientProvider>
     );
 
-    await waitFor(() => expect(screen.getByText(new RegExp(USUARIOS[TOTAL - 1].email))).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText(new RegExp(USUARIOS[TOTAL - 1].email))).toBeInTheDocument()
+    );
     // 500 do primeiro lote + 2 do segundo, para profiles e user_roles.
     expect(chamadas.filter((c) => c.inicio === 0).length).toBeGreaterThanOrEqual(1);
     expect(chamadas.some((c) => c.inicio === 500)).toBe(true);
