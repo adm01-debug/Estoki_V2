@@ -117,7 +117,8 @@ corrija no mesmo PR do fix. **Responda sempre em PT-BR** — resposta, código, 
   **presentes no ledger; não estão pendentes**. Medição antiga deste parágrafo (215 arquivos / 125
   registros / "3 pendentes") está vencida. Ordem: arquivo → PR → merge → deploy do código → apply.
   Nada aplica DDL sozinho: é manual (inclusive `migrations-producao.yml`, só por `workflow_dispatch`
-  com confirmação `APLICAR`), registre na PR.
+  com confirmação `APLICAR`), registre na PR. `scripts/db-audit/aplicar-pendentes.mjs` na máquina só confere:
+  aplicar fora do workflow na `main` é recusado.
 - Todo `CREATE TABLE` em `public` leva, na mesma migration, `GRANT` → `ENABLE ROW LEVEL SECURITY` →
   `CREATE POLICY` por `auth.uid()`/`has_role()`; sem `anon` salvo tabela pública; `SECURITY DEFINER` exige
   `SET search_path`, guarda de autorização na 1ª linha do corpo e nasce sem `EXECUTE` para `anon`.
