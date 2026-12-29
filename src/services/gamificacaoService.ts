@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { logger } from "@/utils/logger";
 import { dataLocalISO } from "@/lib/dataLocal";
 
@@ -59,19 +60,26 @@ export const gamificacaoService = {
 
   async checkConquistas(userId: string): Promise<string[]> {
     try {
-      const { data: definicoes } = await supabase
-        .from("conquistas_definicoes")
-        .select("*")
-        .eq("ativo", true)
-        .limit(500);
+      // Conquista fora do teto simplesmente nao existia para o usuario.
+      const { linhas: definicoes } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("conquistas_definicoes")
+          .select("*")
+          .eq("ativo", true)
+          .order("id")
+          .range(de, ate)
+      );
 
-      const { data: obtidas } = await supabase
-        .from("conquistas_usuarios")
-        .select("conquista_id")
-        .eq("user_id", userId)
-        .limit(500);
+      const { linhas: obtidas } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("conquistas_usuarios")
+          .select("conquista_id")
+          .eq("user_id", userId)
+          .order("id")
+          .range(de, ate)
+      );
 
-      const conquistasObtidas = new Set(obtidas?.map((c) => c.conquista_id) || []);
+      const conquistasObtidas = new Set(obtidas.map((c) => c.conquista_id));
       const novasConquistas: string[] = [];
 
       const { data: userData } = await supabase
@@ -115,25 +123,36 @@ export const gamificacaoService = {
   async getDesafiosDiarios(userId: string) {
     const today = dataLocalISO();
 
-    const { data, error } = await supabase
-      .from("desafios_diarios")
-      .select("*")
-      .eq("data_ativo", today)
-      .limit(500);
+    const desafiosDoDia = async () => {
+      // Desafio do dia fora do teto sumia: a tela dizia "nenhum desafio hoje" com desafio aberto.
+      const { linhas } = await buscarPaginado<Record<string, unknown>>(
+        (de, ate) =>
+          supabase
+            .from("desafios_diarios")
+            .select("*")
+            .eq("data_ativo", today)
+            .order("id")
+            .range(de, ate) as never
+      );
+      return linhas;
+    };
 
-    if (error) {
+    let data: Awaited<ReturnType<typeof desafiosDoDia>>;
+    try {
+      data = await desafiosDoDia();
+    } catch (error) {
       logger.error("Erro ao buscar desafios diários", error, { userId });
       // F403: devolver `[]` aqui fazia a tela exibir "nenhum desafio hoje" quando na verdade a
       // consulta falhou. Erro de banco sobe; quem chama trata com `isError` do TanStack Query.
       throw error;
     }
 
+    // Ids conhecidos: `.in()` ja restringe o conjunto, o teto cortaria o progresso em silencio.
     const { data: progresso, error: erroProgresso } = await supabase
       .from("desafios_usuarios")
       .select("*")
       .eq("user_id", userId)
-      .in("desafio_id", data?.map((d) => d.id) || [])
-      .limit(500);
+      .in("desafio_id", data?.map((d) => d.id) || []);
 
     if (erroProgresso) {
       logger.error("Erro ao buscar progresso dos desafios", erroProgresso, { userId });
