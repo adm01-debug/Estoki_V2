@@ -873,5 +873,40 @@ for _auth_error in (False, True):
                 db_stats_case("exercise_recovery", _auth_error, _empty))
 
 
+class WriteBarreiraTests(unittest.TestCase):
+    """O scrub tira o que conhece; o que sobrar de cara de chave nao pode chegar ao disco."""
+
+    def setUp(self):
+        self._dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self._dir, True)
+
+    def _snapshot(self):
+        if "snap" not in sys.modules:
+            self.skipTest("snapshot.py exige dependencias do runner")
+        return sys.modules["snap"]
+
+    def test_segredo_conhecido_e_redigido(self):
+        snap = self._snapshot()
+        self.assertIn("[REDACTED", snap.scrub('"eyJhbGciOiJIUzI1NiJ9.abcdefghij.1234567890"'))
+
+    def test_segredo_desconhecido_nao_vai_para_o_disco(self):
+        snap = self._snapshot()
+        destino = pathlib.Path(self._dir) / "x.md"
+        snap.write(destino, "supabase_key: abcdefghijklmnopqrstuvwxyz0123456789\n")
+        gravado = destino.read_text(encoding="utf-8")
+        self.assertNotIn("abcdefghijklmnopqrstuvwxyz0123456789", gravado)
+        self.assertIn("BLOQUEADO", gravado)
+
+    def test_documento_normal_nao_e_bloqueado(self):
+        snap = self._snapshot()
+        texto = ("CREATE POLICY p ON public.produtos FOR SELECT TO authenticated USING (true);\n"
+                 "migration 20270105310000 — sha256 0f7630ab05f2b1c40e2a9d8f7c6b5a41\n"
+                 "id=3f2b1c40-9a8e-4d7c-b6a5-1e2d3c4b5a60\n"
+                 "C:/Users/joaquim/Documents/supabase/migrations/20270105310000_X.sql\n")
+        destino = pathlib.Path(self._dir) / "y.md"
+        snap.write(destino, texto)
+        self.assertEqual(destino.read_text(encoding="utf-8"), texto)
+
+
 if __name__ == "__main__":
     unittest.main()

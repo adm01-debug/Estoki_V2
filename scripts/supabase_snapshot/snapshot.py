@@ -328,11 +328,13 @@ SCRUB_RULES: list[tuple[re.Pattern, str]] = [
 ]
 
 # Rede depois do scrub: se ainda assim sobrar cara de chave, o arquivo nao vai para o disco.
-# Pega base de token de 32+ caracteres em texto sem espaco (JWT quebrado, chave em base64,
-# hex longo). Nao pega hash de migration nem sha de commit: esses vem com prefixo conhecido.
+# Duas leituras: (1) nome que soa chave seguido de valor longo; (2) cara de chave por formato
+# (base64/base64url sem hifen de 32+ caracteres, e JWT). Caminho, UUID, sha de migration e
+# nome de funcao nao casam — conferido caso a caso ao lado do teste.
 SEGREDO_RE = re.compile(
-    r"(?i)(?:secret|password|passwd|token|api[_-]?key|apikey|private[_-]?key|service[_-]?role|jwt)"
-    r"[^A-Za-z0-9\n]{0,4}[A-Za-z0-9_\-+/=]{20,}"
+    r"(?i)(?:secret|password|passwd|token|api[_-]?key|apikey|private[_-]?key|service[_-]?role"
+    r"|jwt|access[_-]?key|_key)\s*[\"']?\s*[:=]\s*[\"']?[A-Za-z0-9_\-+/]{16,}"
+    r"|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}"
 )
 
 
