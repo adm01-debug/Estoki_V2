@@ -222,15 +222,14 @@ function parseTotais(total: Element | undefined): NFeParsed["totais"] {
  * Parse um arquivo XML de NF-e e retorna os dados estruturados
  */
 export function parseNFeXML(xmlString: string): NFeParsed {
-  // Barreira antes do DOMParser: NF-e nao tem script, DOCTYPE nem entidade
-  // externa. Sem isto o XML escolhido pelo usuario entrava cru no parser.
-  const xmlSeguro = xmlString
-    .replace(/<!DOCTYPE[\s\S]*?>/gi, "")
-    .replace(/<!ENTITY[\s\S]*?>/gi, "")
-    .replace(/<\s*script\b[\s\S]*?<\s*\/\s*script\s*>/gi, "")
-    .replace(/<\s*\/?\s*script\b[^>]*>/gi, "");
+  // NF-e de verdade nunca traz DOCTYPE, ENTITY nem script. Em vez de tentar limpar
+  // essas construcoes (filtrar por regex sempre deixa passar uma variacao), recusa.
+  // O XML so vai para o DOMParser quando e nota; o resto para aqui, com mensagem.
+  if (/<!DOCTYPE|<!ENTITY|<script[\s>\/]|<\/script/i.test(xmlString)) {
+    throw new Error("XML inválido: a nota não pode trazer DOCTYPE, ENTITY ou script");
+  }
   const parser = new DOMParser();
-  const xmlDoc = parser.parseFromString(xmlSeguro, "text/xml");
+  const xmlDoc = parser.parseFromString(xmlString, "text/xml");
 
   // Verificar erros de parsing
   const parseError = xmlDoc.getElementsByTagName("parsererror");
