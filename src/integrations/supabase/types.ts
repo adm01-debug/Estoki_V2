@@ -4134,6 +4134,7 @@ export type Database = {
       produtos: {
         Row: {
           ativo: boolean
+          ativo_origem: boolean | null
           barcode: string | null
           created_at: string
           curva_abc: string | null
@@ -4157,6 +4158,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           ativo?: boolean
+          ativo_origem?: boolean | null
           barcode?: string | null
           created_at?: string
           curva_abc?: string | null
@@ -4179,6 +4181,7 @@ export type Database = {
         }
         Update: {
           ativo?: boolean
+          ativo_origem?: boolean | null
           barcode?: string | null
           created_at?: string
           curva_abc?: string | null

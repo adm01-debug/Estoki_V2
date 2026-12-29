@@ -3325,6 +3325,13 @@ const PENDENCIAS = [
       ["public.cadastros_contatos", "to_regclass('public.cadastros_contatos') is not null"],
     ],
   },
+  {
+    arquivo: "20270105290000_SYNC_produto_situacao_no_catalogo.sql",
+    nome: "sync_produto_situacao_no_catalogo",
+    aplicado:
+      "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'produtos' and column_name = 'ativo_origem')",
+    dependencias: [["public.produtos", "to_regclass('public.produtos') is not null"]],
+  },
 ];
 
 /**

@@ -95,6 +95,9 @@ export function ProdutoDetailDialog({
           <DialogTitle className="flex items-center gap-2">
             {produto?.nome}
             {produto && !produto.ativo && <Badge variant="secondary">Inativo</Badge>}
+            {produto?.ativo && produto.ativo_origem === false && (
+              <Badge variant="outline">Inativo no catálogo</Badge>
+            )}
           </DialogTitle>
           <DialogDescription>SKU: {produto?.sku}</DialogDescription>
         </DialogHeader>

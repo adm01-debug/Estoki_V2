@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { ProductGrid } from "../ProductGrid";
+import type { Produto } from "@/types/product";
 import { describe, it, expect } from "vitest";
 import "@testing-library/jest-dom";
 
@@ -42,6 +43,34 @@ describe("ProductGrid", () => {
     expect(screen.getByText("Produto 1")).toBeInTheDocument();
     expect(screen.getByText("SKU: SKU1")).toBeInTheDocument();
     expect(screen.getByTestId("badge")).toHaveTextContent("A");
+  });
+
+  it("avisa o produto ativo aqui que está inativo no catálogo, e só ele", () => {
+    const produto = (sku: string, ativo: boolean, ativo_origem: boolean | null) => ({
+      ...mockProducts[0],
+      id: sku,
+      sku,
+      ativo,
+      ativo_origem,
+    });
+    render(
+      <ProductGrid
+        produtos={
+          [
+            produto("A", true, false),
+            produto("B", true, true),
+            produto("C", true, null),
+            produto("D", false, false),
+          ] as Produto[]
+        }
+        onSelect={() => {}}
+        getCurvaBadge={() => null}
+      />
+    );
+
+    expect(screen.getAllByText("Inativo no catálogo")).toHaveLength(1);
+    expect(screen.getByTestId("product-item-A")).toHaveTextContent("Inativo no catálogo");
+    expect(screen.getByTestId("product-item-D")).toHaveTextContent("Inativo");
   });
 
   it("should display empty state when no products and not loading", () => {
