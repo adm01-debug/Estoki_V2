@@ -74,6 +74,9 @@ export const ProductGrid = memo(({ produtos, loading, onSelect, getCurvaBadge }:
                     <p className="truncate font-semibold">{produto.nome}</p>
                     {getCurvaBadge(produto.curva_abc)}
                     {!produto.ativo && <Badge variant="secondary">Inativo</Badge>}
+                    {produto.ativo && produto.ativo_origem === false && (
+                      <Badge variant="outline">Inativo no catálogo</Badge>
+                    )}
                   </div>
                   <div className="flex gap-4 text-sm text-muted-foreground">
                     <span>SKU: {produto.sku}</span>
