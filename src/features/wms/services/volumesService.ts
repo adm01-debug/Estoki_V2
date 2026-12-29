@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export interface Volume {
   id: string;
@@ -114,11 +115,16 @@ export async function moverVolume(
     .single();
   if (error) throw error;
 
-  const { error: erroSetor } = await supabase
+  const resultadoSetor = await supabase
     .from("volumes")
-    .update({ setor_atual: setorDestino, status: "em_transito", updated_at: new Date().toISOString() })
-    .eq("id", volume.id);
-  if (erroSetor) throw erroSetor;
+    .update({
+      setor_atual: setorDestino,
+      status: "em_transito",
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", volume.id)
+    .select("id");
+  exigirLinhaAfetada(resultadoSetor, "mover o volume de setor");
 
   return data as VolumeMovimento;
 }

@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
 export interface SetorTempo {
   setor: string;
@@ -30,11 +31,14 @@ export async function atualizarTempoSetor(setor: string, limiteMinutos: number):
   if (!Number.isFinite(limiteMinutos) || limiteMinutos <= 0) {
     throw new Error("O tempo tem de ser maior que zero minutos.");
   }
-  const { error } = await supabase
+  // RLS barrando supervisor de outro tenant devolve "sucesso com 0 linhas": sem o select, a tela
+  // diria "tempo atualizado" sem ter atualizado nada.
+  const resultado = await supabase
     .from("setores_tempos")
     .update({ limite_minutos: Math.round(limiteMinutos) })
-    .eq("setor", setor);
-  if (error) throw error;
+    .eq("setor", setor)
+    .select("setor");
+  exigirLinhaAfetada(resultado, "alterar o tempo do setor");
 }
 
 export async function listarHistoricoTempos(limite = 50): Promise<SetorTempoHistorico[]> {

@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { Link } from "react-router-dom";
+import { rotaDoSetor } from "@/features/wms/services/setores";
 import {
   listarTemposSetor,
   atualizarTempoSetor,
@@ -27,7 +29,10 @@ export default function TemposSetor() {
   const [edicoes, setEdicoes] = useState<Record<string, string>>({});
 
   const temposQuery = useQuery({ queryKey: ["setores-tempos"], queryFn: listarTemposSetor });
-  const historicoQuery = useQuery({ queryKey: ["setores-tempos-historico"], queryFn: () => listarHistoricoTempos(30) });
+  const historicoQuery = useQuery({
+    queryKey: ["setores-tempos-historico"],
+    queryFn: () => listarHistoricoTempos(30),
+  });
 
   const salvar = useMutation({
     mutationFn: async ({ setor, minutos }: { setor: string; minutos: number }) => {
@@ -103,7 +108,13 @@ export default function TemposSetor() {
                     <div className="min-w-0 flex-1">
                       <Label htmlFor={`tempo-${t.setor}`}>{t.rotulo}</Label>
                       <p className="text-xs text-muted-foreground">
-                        Hoje: {minutosEmTexto(t.limite_minutos)} ({t.limite_minutos} min)
+                        Hoje: {minutosEmTexto(t.limite_minutos)} ({t.limite_minutos} min) ·{" "}
+                        <Link
+                          className="underline underline-offset-2"
+                          to={rotaDoSetor(t.setor).rota}
+                        >
+                          {rotaDoSetor(t.setor).tela}
+                        </Link>
                       </p>
                     </div>
                     <div className="w-32">
@@ -123,7 +134,9 @@ export default function TemposSetor() {
                     <Button
                       size="sm"
                       disabled={!podeEditar || !alterado(t) || salvar.isPending}
-                      onClick={() => salvar.mutate({ setor: t.setor, minutos: Number(valorAtual(t)) })}
+                      onClick={() =>
+                        salvar.mutate({ setor: t.setor, minutos: Number(valorAtual(t)) })
+                      }
                     >
                       <Save className="mr-1 h-4 w-4" />
                       Salvar
