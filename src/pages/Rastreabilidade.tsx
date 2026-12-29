@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useMovimentacoes } from "@/hooks/useMovimentacoes";
+import { Button } from "@/components/ui/button";
 import { Search, History, Loader2, Filter } from "lucide-react";
 import { tipoLabels } from "@/components/rastreabilidade/constants";
 import { MovimentacaoCard } from "@/components/rastreabilidade/MovimentacaoCard";
@@ -21,7 +22,16 @@ import { RastreabilidadeKPIs } from "@/components/rastreabilidade/Rastreabilidad
 import { FluxoOperacionalPainel } from "@/components/rastreabilidade/FluxoOperacionalPainel";
 
 export default function RastreabilidadePage() {
-  const { movimentacoes, loading, error, refetch, getMovimentacoesPorProduto } = useMovimentacoes();
+  const {
+    movimentacoes,
+    loading,
+    error,
+    refetch,
+    getMovimentacoesPorProduto,
+    carregarMais,
+    carregandoMais,
+    temMais,
+  } = useMovimentacoes();
 
   // Chegada por link (alerta de perda, detalhe de posicao) ja abre filtrada pelo codigo/SKU.
   const [searchParams] = useSearchParams();
@@ -139,7 +149,6 @@ export default function RastreabilidadePage() {
               <div className="relative">
                 {/* Linha vertical */}
                 <div className="absolute top-0 bottom-0 left-6 w-0.5 bg-border" />
-
                 <div className="space-y-4">
                   {movimentacoesFiltradas.length === 0 ? (
                     <div className="py-12 text-center text-muted-foreground">
@@ -147,17 +156,29 @@ export default function RastreabilidadePage() {
                       <p>Nenhuma movimentação encontrada</p>
                     </div>
                   ) : (
-                    movimentacoesFiltradas
-                      .slice(0, 50)
-                      .map((mov) => <MovimentacaoCard key={mov.id} mov={mov} />)
+                    movimentacoesFiltradas.map((mov) => <MovimentacaoCard key={mov.id} mov={mov} />)
                   )}
                 </div>
-
-                {movimentacoesFiltradas.length > 50 && (
-                  <p className="mt-4 text-center text-sm text-muted-foreground">
-                    Exibindo 50 de {movimentacoesFiltradas.length} movimentações
-                  </p>
-                )}
+                {/* A lista cortava em 50 e so avisava "Exibindo 50 de N": nao havia como
+                    chegar no resto, entao auditoria de historico antigo parava ali. */}
+                {temMais && (
+                  <div className="mt-4 flex justify-center">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void carregarMais()}
+                      disabled={carregandoMais}
+                      data-testid="carregar-mais-rastreabilidade"
+                    >
+                      {carregandoMais ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <History className="mr-2 h-4 w-4" />
+                      )}
+                      Carregar mais movimentações
+                    </Button>
+                  </div>
+                )}{" "}
               </div>
             </TabsContent>
 
