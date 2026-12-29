@@ -225,7 +225,7 @@ export function parseNFeXML(xmlString: string): NFeParsed {
   // NF-e de verdade nunca traz DOCTYPE, ENTITY nem script. Em vez de tentar limpar
   // essas construcoes (filtrar por regex sempre deixa passar uma variacao), recusa.
   // O XML so vai para o DOMParser quando e nota; o resto para aqui, com mensagem.
-  if (/<!DOCTYPE|<!ENTITY|<script[\s>\/]|<\/script/i.test(xmlString)) {
+  if (/<!DOCTYPE|<!ENTITY|<script[\s>/]|<\/script/i.test(xmlString)) {
     throw new Error("XML inválido: a nota não pode trazer DOCTYPE, ENTITY ou script");
   }
   const parser = new DOMParser();
