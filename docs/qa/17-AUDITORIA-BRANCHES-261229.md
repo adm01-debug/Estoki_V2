@@ -43,3 +43,28 @@ pontos, que marcava `D` para arquivo que a branch simplesmente nao tem).
 
 As branches `arquivo/bundles/*` sao copia de backup do proprio repositorio (bundle do
 `Estoki_V2.git`), nao trabalho novo.
+
+## Terceira rodada: as `claude/*` de conteudo grande
+
+Fecham o inventario as tres branches `claude/*` que ainda tinham arquivo exclusivo
+significativo. Metodo igual ao anterior: `comm -23` de `git ls-tree -r` contra a `main`,
+depois busca por **hash do blob** na arvore inteira da `main` (pega o arquivo mesmo com outro
+caminho, o que `git diff` entre dois pontos nao encontra).
+
+| Branch                                           | Exclusivos                                             | Veredito e prova                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `claude/chore-provas-migrations-261226-1630`     | 96 (72 `src/` + 24 migrations + `capacitor.config.ts`) | **Removidos de proposito**. Os 72 `src/` sao o mesmo lote orfao da #1265/#1475. As 24 migrations estao em `_archived/2026-12-27-nunca-aplicadas/` com blob identico. `capacitor.config.ts` saiu em `156946d99 chore(F383): remove 13 dependencias que nenhum arquivo importava (#1487)` — blob `167c947c050` e o mesmo da branch, e a `main` nao tem nenhuma referencia a `capacitor`. |
+| `claude/fix-papel-tarefas-e-pedidos-261227-1014` | 29                                                     | **Tudo preservado.** As 28 migrations tem blob identico em `_archived/2026-12-27-nunca-aplicadas/`. O restante e o `capacitor.config.ts` acima.                                                                                                                                                                                                                                        |
+| `claude/fix-f367-armazens`                       | 0                                                      | **Superada**: diff grande, zero arquivo exclusivo.                                                                                                                                                                                                                                                                                                                                     |
+
+### Residuo do worktree
+
+`supabase/migrations/20261226110000_F313_move_stock_saldo_todos_eventos.sql` estava solto
+(untracked) no worktree de auditoria, heranca da sessao anterior. Conferido contra o arquivado:
+o corpo SQL e **equivalente** — a unica diferenca real e a extraccao das listas de eventos para
+`v_baixa` / `v_entrada`, ja que na `main` o trabalho entrou completo na #1443
+(`0d02b12a5 fix: move_stock ajusta saldo do lote nos 14 eventos (F313)`) e foi refinado na #1506.
+Nada novo a preservar; o orfao foi removido para nao poluir a arvore.
+
+**Conclusao do inventario**: nenhuma branch do remoto contem trabalho de agente que nao esteja
+na `main`, arquivado de proposito ou preservado em PR aberta.
