@@ -287,6 +287,9 @@ AS $function$
   END;
 $function$;
 
+-- Funcao nasce com EXECUTE para PUBLIC (padrao do Postgres), o que daria a visitante sem login o direito de
+-- chamar direto pela API. Sai de PUBLIC e de anon; so quem tem sessao e o service_role executam.
+REVOKE ALL ON FUNCTION public.alcada_baixa_perda(numeric) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.alcada_baixa_perda(numeric) TO authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.ocorrencias_perda_calcula_alcada()
@@ -306,6 +309,11 @@ DROP TRIGGER IF EXISTS ocorrencias_perda_alcada ON public.ocorrencias_perda;
 CREATE TRIGGER ocorrencias_perda_alcada
   BEFORE INSERT OR UPDATE OF valor_prejuizo ON public.ocorrencias_perda
   FOR EACH ROW EXECUTE FUNCTION public.ocorrencias_perda_calcula_alcada();
+
+-- As tres funcoes de gatilho nao sao para ser chamadas pela API: o gatilho chama como dono, e ninguem mais.
+REVOKE ALL ON FUNCTION public.volume_movimento_exige_bipe() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.setores_tempos_guarda_historico() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ocorrencias_perda_calcula_alcada() FROM PUBLIC, anon, authenticated;
 
 -- Preenche as ocorrencias ja existentes sem mexer no resto.
 UPDATE public.ocorrencias_perda

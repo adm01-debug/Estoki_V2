@@ -110,3 +110,34 @@ ALTER TABLE public.setores_tempos_historico DROP COLUMN IF EXISTS tenant_id;
 
 -- 3. Nas tabelas que ja tinham tenant_id (volumes, volume_movimentos) a coluna e mantida:
 --    a migration nao a criou com dado novo e apaga-la quebraria referencias do resto do sistema.
+
+-- 4. Devolve os acessos como estavam. Privilégio é dado por NOME: o DROP TABLE/FUNCTION daqui de cima não leva
+--    junto o que a ida concedeu, e sem este trecho a volta deixava 88 acessos a mais (conferente: #1559).
+--    Nenhuma das quatro tabelas/funções existia antes da E400, então o original é não ter nada.
+DO $acesso_volta$
+BEGIN
+  IF to_regclass('public.volumes') IS NULL THEN
+    REVOKE ALL ON TABLE public.volumes FROM PUBLIC, anon, authenticated, service_role;
+  END IF;
+  IF to_regclass('public.volume_movimentos') IS NULL THEN
+    REVOKE ALL ON TABLE public.volume_movimentos FROM PUBLIC, anon, authenticated, service_role;
+  END IF;
+  IF to_regclass('public.setores_tempos_historico') IS NULL THEN
+    REVOKE ALL ON TABLE public.setores_tempos_historico FROM PUBLIC, anon, authenticated, service_role;
+  END IF;
+  -- setores_tempos é anterior à E400: volta só o que a ida acrescentou.
+  REVOKE INSERT ON TABLE public.setores_tempos FROM authenticated;
+  IF to_regprocedure('public.alcada_baixa_perda(numeric)') IS NOT NULL THEN
+    REVOKE ALL ON FUNCTION public.alcada_baixa_perda(numeric) FROM PUBLIC, anon, authenticated, service_role;
+  END IF;
+  IF to_regprocedure('public.volume_movimento_exige_bipe()') IS NOT NULL THEN
+    REVOKE ALL ON FUNCTION public.volume_movimento_exige_bipe() FROM PUBLIC, anon, authenticated, service_role;
+  END IF;
+  IF to_regprocedure('public.setores_tempos_guarda_historico()') IS NOT NULL THEN
+    REVOKE ALL ON FUNCTION public.setores_tempos_guarda_historico() FROM PUBLIC, anon, authenticated, service_role;
+  END IF;
+  IF to_regprocedure('public.ocorrencias_perda_calcula_alcada()') IS NOT NULL THEN
+    REVOKE ALL ON FUNCTION public.ocorrencias_perda_calcula_alcada() FROM PUBLIC, anon, authenticated, service_role;
+  END IF;
+END
+$acesso_volta$;
