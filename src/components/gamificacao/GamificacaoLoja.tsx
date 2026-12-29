@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { ShoppingCart, Coins, Star, Zap, Coffee, Gift, Loader2 } from "lucide-react";
@@ -88,12 +89,23 @@ export function GamificacaoLoja() {
   async function fetchLoja() {
     // `const { data } = ...` descartava o `error`: RLS/rede falhando mostrava uma loja vazia
     // como se nao houvesse item a vender (F341).
-    const { data, error } = await supabase
-      .from("gamificacao_loja")
-      .select("*")
-      .eq("ativo", true)
-      .order("preco")
-      .limit(500);
+    let data: Record<string, unknown>[] = [];
+    let error: { message: string } | null = null;
+    try {
+      // .limit(500) escondia itens da loja, que ficavam impossiveis de resgatar.
+      const res = await buscarPaginado<Record<string, unknown>>((de, ate) =>
+        supabase
+          .from("gamificacao_loja")
+          .select("*")
+          .eq("ativo", true)
+          .order("preco")
+          .order("id")
+          .range(de, ate)
+      );
+      data = res.linhas;
+    } catch (e) {
+      error = { message: (e as Error).message };
+    }
     if (error) {
       setErro(error.message);
       setLoading(false);

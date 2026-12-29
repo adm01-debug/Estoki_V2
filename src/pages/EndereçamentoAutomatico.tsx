@@ -63,23 +63,32 @@ export default function EndereçamentoAutomatico() {
 
   const carregar = useCallback(async () => {
     setErro(null);
-    const [{ data: prods, error: erroProdutos }, { data: poss, error: erroPosicoes }] =
-      await Promise.all([
-        supabase
-          .from("produtos")
-          .select("id, nome, sku, curva_abc, peso_unitario, volume_unitario")
-          .limit(500),
-        supabase
-          .from("posicoes_estoque")
-          .select("id, codigo, zona, secao, nivel, status, tipo, capacidade_kg")
-          .limit(500),
+    // .limit(500) aqui nao podia cortar: as posicoes "livres" saem deste conjunto,
+    // entao posicao fora do teto nunca aparecia como candidata a endereco.
+    try {
+      const [{ linhas: prods }, { linhas: poss }] = await Promise.all([
+        buscarPaginado<Produto>((de, ate) =>
+          supabase
+            .from("produtos")
+            .select("id, nome, sku, curva_abc, peso_unitario, volume_unitario")
+            .order("nome")
+            .order("id")
+            .range(de, ate)
+        ),
+        buscarPaginado<Posicao>((de, ate) =>
+          supabase
+            .from("posicoes_estoque")
+            .select("id, codigo, zona, secao, nivel, status, tipo, capacidade_kg")
+            .order("codigo")
+            .order("id")
+            .range(de, ate)
+        ),
       ]);
-    if (erroProdutos || erroPosicoes) {
-      setErro((erroProdutos ?? erroPosicoes)?.message ?? "Falha ao carregar produtos e posições");
-      return;
+      setProdutos(prods);
+      setPosicoes(poss);
+    } catch (e) {
+      setErro((e as Error)?.message ?? "Falha ao carregar produtos e posições");
     }
-    setProdutos((prods as Produto[] | null) || []);
-    setPosicoes((poss as Posicao[] | null) || []);
   }, []);
 
   useEffect(() => {
@@ -112,19 +121,29 @@ export default function EndereçamentoAutomatico() {
     const posicoesComProduto = new Set((estoqueExistente || []).map((e) => e.posicao_id));
 
     // Buscar posições com produtos da mesma curva ABC
-    const { data: produtosMesmaCurva } = await supabase
-      .from("produtos")
-      .select("id")
-      .eq("curva_abc", produto.curva_abc || "C")
-      .limit(500);
+    const { linhas: produtosMesmaCurva } = await buscarPaginado<{ id: string }>((de, ate) =>
+      supabase
+        .from("produtos")
+        .select("id")
+        .eq("curva_abc", produto.curva_abc || "C")
+        .order("id")
+        .range(de, ate)
+    );
 
     const idsMesmaCurva = new Set((produtosMesmaCurva || []).map((p) => p.id));
 
-    const { data: estoquesMesmaCurva } = await supabase
-      .from("estoque_posicao")
-      .select("posicao_id, produto_id")
-      .in("produto_id", Array.from(idsMesmaCurva))
-      .limit(500);
+    // Subconjunto arbitrario aqui sugeria posicao longe dos itens da mesma curva.
+    const { linhas: estoquesMesmaCurva } = await buscarPaginado<{
+      posicao_id: string | null;
+      produto_id: string;
+    }>((de, ate) =>
+      supabase
+        .from("estoque_posicao")
+        .select("posicao_id, produto_id")
+        .in("produto_id", Array.from(idsMesmaCurva))
+        .order("id")
+        .range(de, ate)
+    );
 
     const posicoesProximas = new Set((estoquesMesmaCurva || []).map((e) => e.posicao_id));
 

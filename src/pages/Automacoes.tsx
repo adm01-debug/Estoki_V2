@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { PageHeader } from "@/components/ui/page-header";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
@@ -123,14 +124,17 @@ export default function Automacoes() {
       switch (wf.tipo) {
         case "auto_block_vencido": {
           // Find expired lots and update status
-          const { data: lotesVencidos, error } = await supabase
-            .from("lotes")
-            .select("id, numero_lote, data_validade, produto_id, status")
-            .lt("data_validade", new Date().toISOString())
-            .neq("status", "quarentena")
-            .limit(500);
-
-          if (error) throw error;
+          // .limit(500) aqui deixava lote vencido fora do bloqueio, ou seja,
+          // disponivel para venda. A automacao precisa varrer o conjunto inteiro.
+          const { linhas: lotesVencidos } = await buscarPaginado((de, ate) =>
+            supabase
+              .from("lotes")
+              .select("id, numero_lote, data_validade, produto_id, status")
+              .lt("data_validade", new Date().toISOString())
+              .neq("status", "quarentena")
+              .order("id")
+              .range(de, ate)
+          );
 
           let blocked = 0;
           for (const lote of lotesVencidos || []) {
