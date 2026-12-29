@@ -1,4 +1,5 @@
 import { useState, memo } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -23,13 +24,17 @@ import { useOcorrenciasPerda } from "@/hooks/useGovernanca";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { statusColor, statusLabel } from "./GovernancaHelpers";
+import { CamposDaQuantidade, QuantidadeDaOcorrenciaDialog } from "./QuantidadeDaOcorrencia";
+import { lerQuantidade, QUANTIDADE_VAZIA } from "@/services/quantidadeDaOcorrencia";
 
 export const OcorrenciasTab = memo(function OcorrenciasTab() {
   const { ocorrencias, criarOcorrencia, atualizarOcorrencia, stats } = useOcorrenciasPerda();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [quantidade, setQuantidade] = useState(QUANTIDADE_VAZIA);
+  const [corrigindo, setCorrigindo] = useState<{ ocorrencia: any; reabrir: boolean } | null>(null);
   const [form, setForm] = useState({
     tipo: "perda",
-    quantidade: 1,
     zona_detectada: "",
     valor_prejuizo: 0,
   });
@@ -37,15 +42,19 @@ export const OcorrenciasTab = memo(function OcorrenciasTab() {
   const [parecer, setParecer] = useState("");
   const [acao, setAcao] = useState("");
 
+  const quantidadeLida = lerQuantidade(quantidade);
+
   const handleSubmit = () => {
+    if (!quantidadeLida) return;
     criarOcorrencia.mutate({
       tipo: form.tipo,
-      quantidade: form.quantidade,
+      ...quantidadeLida,
       zona_detectada: form.zona_detectada || undefined,
       valor_prejuizo: form.valor_prejuizo || undefined,
     });
     setOpen(false);
-    setForm({ tipo: "perda", quantidade: 1, zona_detectada: "", valor_prejuizo: 0 });
+    setForm({ tipo: "perda", zona_detectada: "", valor_prejuizo: 0 });
+    setQuantidade(QUANTIDADE_VAZIA);
   };
 
   const s = stats.data;
@@ -135,14 +144,7 @@ export const OcorrenciasTab = memo(function OcorrenciasTab() {
                   ))}
                 </SelectContent>
               </Select>
-              <Input
-                aria-label="Quantidade"
-                type="number"
-                min={1}
-                placeholder="Quantidade"
-                value={form.quantidade}
-                onChange={(e) => setForm((f) => ({ ...f, quantidade: Number(e.target.value) }))}
-              />
+              <CamposDaQuantidade valor={quantidade} onChange={setQuantidade} />
               <Input
                 aria-label="Valor do prejuízo (R$)"
                 type="number"
@@ -156,7 +158,7 @@ export const OcorrenciasTab = memo(function OcorrenciasTab() {
                 type="submit"
                 className="w-full"
                 variant="destructive"
-                disabled={criarOcorrencia.isPending}
+                disabled={criarOcorrencia.isPending || !quantidadeLida}
               >
                 Registrar Ocorrência
               </Button>
@@ -182,7 +184,15 @@ export const OcorrenciasTab = memo(function OcorrenciasTab() {
                       <Badge variant="outline">{oc.tipo}</Badge>
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Zona: {oc.zona_detectada || "—"} • Qtd: {oc.quantidade}
+                      Zona: {oc.zona_detectada || "—"} •{" "}
+                      {oc.quantidade == null
+                        ? t("ocorrencia.desconhecida", {
+                            motivo: oc.quantidade_desconhecida_motivo ?? "",
+                          })
+                        : `Qtd: ${oc.quantidade}`}
+                      {oc.quantidade_devolvida
+                        ? ` • ${t("ocorrencia.devolvidasResumo", { count: oc.quantidade_devolvida })}`
+                        : ""}
                       {oc.valor_prejuizo
                         ? ` • R$ ${Number(oc.valor_prejuizo).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
                         : ""}
@@ -195,6 +205,21 @@ export const OcorrenciasTab = memo(function OcorrenciasTab() {
                   </div>
                 </div>
                 <div className="flex gap-1">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      setCorrigindo({ ocorrencia: oc, reabrir: oc.status === "encerrado" })
+                    }
+                  >
+                    {t(
+                      oc.status === "encerrado"
+                        ? "ocorrencia.reabrir"
+                        : oc.quantidade == null
+                          ? "ocorrencia.informar"
+                          : "ocorrencia.corrigir"
+                    )}
+                  </Button>
                   {oc.status === "aberto" && (
                     <Button
                       size="sm"
@@ -274,6 +299,25 @@ export const OcorrenciasTab = memo(function OcorrenciasTab() {
             </CardContent>
           </Card>
         ))}
+        {corrigindo && (
+          <QuantidadeDaOcorrenciaDialog
+            key={corrigindo.ocorrencia.id}
+            ocorrencia={corrigindo.ocorrencia}
+            reabrir={corrigindo.reabrir}
+            enviando={atualizarOcorrencia.isPending}
+            onFechar={() => setCorrigindo(null)}
+            onConfirmar={(dados) =>
+              atualizarOcorrencia.mutate(
+                {
+                  id: corrigindo.ocorrencia.id,
+                  ...dados,
+                  ...(corrigindo.reabrir ? { status: "aberto" } : {}),
+                },
+                { onSuccess: () => setCorrigindo(null) }
+              )
+            }
+          />
+        )}
         {!ocorrencias.isLoading && (ocorrencias.data || []).length === 0 && (
           <p className="py-8 text-center text-muted-foreground">Nenhuma ocorrência registrada</p>
         )}

@@ -3435,7 +3435,9 @@ export type Database = {
           lote_id: string | null
           parecer: string | null
           produto_id: string | null
-          quantidade: number
+          quantidade: number | null
+          quantidade_desconhecida_motivo: string | null
+          quantidade_devolvida: number | null
           reportado_por: string
           status: string
           tenant_id: string
@@ -3459,7 +3461,9 @@ export type Database = {
           lote_id?: string | null
           parecer?: string | null
           produto_id?: string | null
-          quantidade?: number
+          quantidade?: number | null
+          quantidade_desconhecida_motivo?: string | null
+          quantidade_devolvida?: number | null
           reportado_por: string
           status?: string
           tenant_id?: string
@@ -3482,7 +3486,9 @@ export type Database = {
           lote_id?: string | null
           parecer?: string | null
           produto_id?: string | null
-          quantidade?: number
+          quantidade?: number | null
+          quantidade_desconhecida_motivo?: string | null
+          quantidade_devolvida?: number | null
           reportado_por?: string
           status?: string
           tenant_id?: string

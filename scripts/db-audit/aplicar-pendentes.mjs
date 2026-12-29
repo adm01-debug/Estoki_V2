@@ -3280,6 +3280,36 @@ const PENDENCIAS = [
       ],
     ],
   },
+  {
+    arquivo: "20270105260000_OCORRENCIA_quantidade_real_e_reprovacao.sql",
+    nome: "ocorrencia_quantidade_real_e_reprovacao",
+    aplicado:
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'ocorrencias_perda' and column_name in ('quantidade_devolvida','quantidade_desconhecida_motivo')) = 2 and " +
+      "(select count(*) from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'eventos_triagem' and column_name = 'aceite_de_compras') = 1",
+    dependencias: [
+      ["public.ocorrencias_perda", "to_regclass('public.ocorrencias_perda') is not null"],
+      ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
+      [
+        "integracao da ocorrencia resolvida",
+        "to_regprocedure('public.registrar_ocorrencia_resolvida(jsonb,jsonb)') is not null",
+      ],
+    ],
+  },
+  {
+    arquivo: "20270105270000_OCORRENCIA_com_o_lote_e_compras_sem_lote.sql",
+    nome: "ocorrencia_com_o_lote_e_compras_sem_lote",
+    aplicado:
+      "exists (select 1 from pg_proc where oid = to_regprocedure('public.publicar_ocorrencia_aberta_da_ocorrencia(uuid)') and prosrc like '%estoki_lote_id%') and " +
+      "exists (select 1 from pg_proc where oid = to_regprocedure('public.compras_sem_lote()') and prosrc like '%public.lotes%')",
+    dependencias: [
+      [
+        "20270105260000 (quantidade real)",
+        "to_regprocedure('public.publicar_ocorrencia_da_triagem(uuid)') is not null",
+      ],
+    ],
+  },
 ];
 
 /**

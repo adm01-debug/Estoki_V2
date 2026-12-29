@@ -48,7 +48,9 @@ export function AlertaPerdaLogistica() {
         id: o.id as string,
         codigo: (o.codigo as string) ?? "sem codigo",
         tipo: o.tipo as string,
-        detalhe: `${ROTULO_TIPO[o.tipo as string] ?? o.tipo} · ${o.quantidade ?? 1} un.`,
+        detalhe: `${ROTULO_TIPO[o.tipo as string] ?? o.tipo} · ${
+          o.quantidade == null ? "quantidade desconhecida" : `${o.quantidade} un.`
+        }`,
         localizacao: (o.zona_detectada as string) ?? "nao registrada",
         tempoAtraso: formatarAtraso(o.created_at as string),
       }));
