@@ -20,7 +20,7 @@ async function chamar(funcao: string, corpo: unknown, papeis: string[]) {
     new Response(JSON.stringify(dado), { headers: { "Content-Type": "application/json" } });
   globalThis.fetch = (async (entrada: string | URL | Request, init: RequestInit = {}) => {
     const pedido = entrada instanceof Request ? entrada : new Request(entrada, init);
-    if (!pedido.url.startsWith(`${BANCO}/`)) return original(entrada, init);
+    if (!pedido.url.startsWith(BANCO)) return original(entrada, init);
     const caminho = new URL(pedido.url).pathname;
     if (caminho.endsWith("/auth/v1/user")) return json({ id: UUID, aud: "authenticated" });
     if (caminho.endsWith("/rpc/effective_tenant_id")) return json(UNIDADE);
