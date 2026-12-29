@@ -35,7 +35,8 @@ create table if not exists public.indicadores_360_chaves (
   chave_hash text not null unique,
   ativo      boolean not null default true,
   expira_em  timestamptz,
-  criado_em  timestamptz not null default now()
+  criado_em  timestamptz not null default now(),
+  tenant_id  uuid references public.tenants(id) on delete cascade
 );
 
 comment on table public.indicadores_360_chaves is
@@ -43,6 +44,17 @@ comment on table public.indicadores_360_chaves is
 
 alter table public.indicadores_360_chaves enable row level security;
 revoke all on public.indicadores_360_chaves from anon, authenticated;
+
+create index if not exists indicadores_360_chaves_tenant_idx
+  on public.indicadores_360_chaves (tenant_id);
+
+-- A tabela guarda segredo (hash da chave): nao existe leitura por PostgREST. A policy existe para
+-- o isolamento por tenant ser explicito no banco e o auditor nao a tratar como tabela aberta.
+DROP POLICY IF EXISTS tenant_isolation ON public.indicadores_360_chaves;
+create policy tenant_isolation on public.indicadores_360_chaves
+  as restrictive for all to authenticated
+  using (tenant_id is null or tenant_id = public.effective_tenant_id())
+  with check (tenant_id is null or tenant_id = public.effective_tenant_id());
 
 -- Ninguem le a tabela por PostgREST: a funcao SECURITY DEFINER e a unica porta.
 
