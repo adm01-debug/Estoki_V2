@@ -81,15 +81,18 @@ interface Previsao {
 const COLUNAS_PREVISAO = "id, nome, sku, giro_mensal, estoque_minimo, ponto_pedido";
 
 async function fetchProdutosPrevisao(produtoId: string): Promise<Produto[]> {
-  const { data, error } = await supabase
-    .from("produtos")
-    .select(COLUNAS_PREVISAO)
-    // F349: a consulta baixava o catalogo inteiro a cada visita.
-    .order("nome")
-    .limit(500);
-  if (error) throw error;
-  const lista = (data as Produto[]) || [];
-  // O produto pedido por ?produto= pode estar além do teto de 500.
+  // Paginado: `.limit(500)` cortava o catalogo em silencio e produto alem do teto sumia do seletor
+  // de previsao (o `?produto=` era remendado, o resto nao).
+  const { linhas } = await buscarPaginado<Produto>(
+    (de, ate) =>
+      supabase
+        .from("produtos")
+        .select(COLUNAS_PREVISAO)
+        .order("nome")
+        .order("id")
+        .range(de, ate) as never
+  );
+  const lista = linhas;
   if (!produtoId || lista.some((p) => p.id === produtoId)) return lista;
   const pedido = await supabase
     .from("produtos")
