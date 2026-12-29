@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { normalizeOcorrenciaStatus } from "@/components/governanca/GovernancaHelpers";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 // ── Cadeia de Custódia ──
 export function useCustodiaTransferencias() {
@@ -13,13 +14,16 @@ export function useCustodiaTransferencias() {
   const transferencias = useQuery({
     queryKey: ["custodia-transferencias"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("custodia_transferencias")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(200);
-      if (error) throw error;
-      return data;
+      // Transferencia antiga fora do teto sumia da governanca: custodia sem rastro na tela.
+      const { linhas } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("custodia_transferencias")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(de, ate)
+      );
+      return linhas;
     },
   });
 
@@ -85,13 +89,15 @@ export function useCheckpointsZona() {
   const checkpoints = useQuery({
     queryKey: ["checkpoints-zona"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("checkpoints_zona")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(200);
-      if (error) throw error;
-      return data;
+      const { linhas } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("checkpoints_zona")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(de, ate)
+      );
+      return linhas;
     },
   });
 
@@ -128,13 +134,17 @@ export function useCheckpointsZona() {
   const itensPresos = useQuery({
     queryKey: ["checkpoints-itens-presos"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("checkpoints_zona")
-        .select("*")
-        .eq("tipo", "entrada")
-        .order("created_at", { ascending: true })
-        .limit(500);
-      if (error) throw error;
+      // Entrada e saida precisam da serie completa: com um lado truncado a entrada sem saida
+      // aparecia como "item preso" e o item desaparecido passava batido.
+      const { linhas: data } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("checkpoints_zona")
+          .select("*")
+          .eq("tipo", "entrada")
+          .order("created_at", { ascending: true })
+          .order("id")
+          .range(de, ate)
+      );
 
       // Group by lote_id+zona and find entries without a corresponding exit
       const entradas = new Map<string, (typeof data)[number]>();
@@ -144,11 +154,15 @@ export function useCheckpointsZona() {
       });
 
       // Get exits
-      const { data: saidas } = await supabase
-        .from("checkpoints_zona")
-        .select("*")
-        .eq("tipo", "saida")
-        .limit(500);
+      const { linhas: saidas } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("checkpoints_zona")
+          .select("*")
+          .eq("tipo", "saida")
+          .order("created_at", { ascending: true })
+          .order("id")
+          .range(de, ate)
+      );
 
       (saidas || []).forEach((cp) => {
         const key = `${cp.lote_id || cp.produto_id}-${cp.zona}`;
@@ -183,13 +197,15 @@ export function useOcorrenciasPerda() {
   const ocorrencias = useQuery({
     queryKey: ["ocorrencias-perda"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("ocorrencias_perda")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(200);
-      if (error) throw error;
-      return (data ?? []).map((o) => ({
+      const { linhas } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("ocorrencias_perda")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(de, ate)
+      );
+      return linhas.map((o) => ({
         ...o,
         status: normalizeOcorrenciaStatus(o.status),
       }));
@@ -270,12 +286,15 @@ export function useOcorrenciasPerda() {
   const stats = useQuery({
     queryKey: ["ocorrencias-stats"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("ocorrencias_perda")
-        .select("status, tipo, valor_prejuizo, zona_detectada")
-        .limit(500);
-      if (error) throw error;
-      const items = (data || []).map((o) => ({
+      // O total de prejuizo e a contagem de ocorrencias sao soma de todas as linhas.
+      const { linhas } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("ocorrencias_perda")
+          .select("status, tipo, valor_prejuizo, zona_detectada")
+          .order("id")
+          .range(de, ate)
+      );
+      const items = linhas.map((o) => ({
         ...o,
         status: normalizeOcorrenciaStatus(o.status),
       }));

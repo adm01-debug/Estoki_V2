@@ -5,6 +5,7 @@ import { useTenant } from "@/contexts/TenantContext";
 import { toast } from "sonner";
 import { highestRole } from "@/utils/role";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 interface Permission {
   id: string;
@@ -37,16 +38,30 @@ export function usePermissions() {
   const fetchPermissions = useCallback(async () => {
     setLoading(true);
     try {
-      const [permissionsRes, rolePermissionsRes] = await Promise.all([
-        supabase.from("permissions").select("*").order("category", { ascending: true }).limit(500),
-        supabase.from("role_permissions").select("*").limit(500),
+      // Permissao fora do teto = usuario sem acesso ao que deveria ver.
+      const [perms, vinculos] = await Promise.all([
+        buscarPaginado<Permission>(
+          (de, ate) =>
+            supabase
+              .from("permissions")
+              .select("*")
+              .order("category", { ascending: true })
+              .order("id")
+              .range(de, ate) as never
+        ),
+        buscarPaginado<RolePermission>(
+          (de, ate) =>
+            supabase
+              .from("role_permissions")
+              .select("*")
+              .order("permission_id")
+              .order("id")
+              .range(de, ate) as never
+        ),
       ]);
 
-      if (permissionsRes.error) throw permissionsRes.error;
-      if (rolePermissionsRes.error) throw rolePermissionsRes.error;
-
-      setPermissions(permissionsRes.data || []);
-      setRolePermissions(rolePermissionsRes.data || []);
+      setPermissions(perms.linhas);
+      setRolePermissions(vinculos.linhas);
     } catch (error: unknown) {
       if (import.meta.env.DEV) console.error("Error fetching permissions:", error);
     } finally {
@@ -59,12 +74,20 @@ export function usePermissions() {
     try {
       // Mesmo filtro de public.has_role(): tenant_id nulo (role global) OU do tenant efetivo.
       // Sem isso a policy de SELECT (user_id = auth.uid()) devolve role de todos os tenants.
-      let consulta = supabase.from("user_roles").select("role").eq("user_id", user.id).limit(500);
-      if (tenantAtual) {
-        consulta = consulta.or(`tenant_id.is.null,tenant_id.eq.${tenantAtual}`);
-      }
-      const { data } = await consulta;
-      setUserRole(highestRole((data ?? []).map((r) => r.role)));
+      const { linhas } = await buscarPaginado<{ role: string }>((de, ate) => {
+        let consulta = supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", user.id)
+          .order("role")
+          .order("id")
+          .range(de, ate);
+        if (tenantAtual) {
+          consulta = consulta.or(`tenant_id.is.null,tenant_id.eq.${tenantAtual}`);
+        }
+        return consulta as never;
+      });
+      setUserRole(highestRole(linhas.map((r) => r.role)));
     } catch (error) {
       setUserRole(null);
     }

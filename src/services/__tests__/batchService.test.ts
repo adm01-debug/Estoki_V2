@@ -105,18 +105,20 @@ describe("batchService", () => {
   });
 
   it("getByProduct expõe esgotado como status derivado", async () => {
-    const limit = vi.fn().mockResolvedValue({
+    const range = vi.fn().mockResolvedValue({
       data: [lote({ quantidade_atual: 0 }), lote({ id: "l2" })],
       error: null,
     });
-    const mock = chain({ limit });
+    const mock = chain({ range });
     (supabase.from as any).mockReturnValue(mock);
 
     const lotes = await batchService.getByProduct("p1");
 
     expect(lotes[0].status).toBe("esgotado");
     expect(lotes[1].status).toBe("recebido");
-    expect(limit).toHaveBeenCalledWith(500);
+    // Le a janela paginada inteira, nao so os 500 primeiros lotes do produto.
+    expect(range).toHaveBeenCalledWith(0, 499);
+    expect(mock.limit).not.toHaveBeenCalled();
   });
 
   it("grava com a version lida (trava otimista, F401)", async () => {
@@ -191,20 +193,20 @@ describe("batchService", () => {
       },
     ];
 
-    // lot_movements: select -> eq -> order -> limit
-    const limitExternos = vi.fn().mockResolvedValue({ data: externos, error: null });
+    // lot_movements: select -> eq -> order -> order -> range (leitura paginada)
+    const rangeExternos = vi.fn().mockResolvedValue({ data: externos, error: null });
     const chainExternos: any = {};
     chainExternos.select = vi.fn().mockReturnValue(chainExternos);
     chainExternos.eq = vi.fn().mockReturnValue(chainExternos);
     chainExternos.order = vi.fn().mockReturnValue(chainExternos);
-    chainExternos.limit = limitExternos;
+    chainExternos.range = rangeExternos;
 
-    const limitProprios = vi.fn().mockResolvedValue({ data: proprio, error: null });
+    const rangeProprios = vi.fn().mockResolvedValue({ data: proprio, error: null });
     const chainProprios: any = {};
     chainProprios.select = vi.fn().mockReturnValue(chainProprios);
     chainProprios.eq = vi.fn().mockReturnValue(chainProprios);
     chainProprios.order = vi.fn().mockReturnValue(chainProprios);
-    chainProprios.limit = limitProprios;
+    chainProprios.range = rangeProprios;
 
     (supabase.from as any).mockImplementation((tabela: string) =>
       tabela === "lot_movements" ? chainExternos : chainProprios
@@ -217,6 +219,9 @@ describe("batchService", () => {
     expect(chainProprios.eq).toHaveBeenCalledWith("from_location", "lotes.ajuste/l1");
     expect(trilha.map((m) => m.id)).toEqual(["s1", "m1"]);
     expect(trilha[0]).toMatchObject({ tipo: "saida", quantidade: 4 });
+    // Historico do lote e lido inteiro: cortar em 100 escondia a origem do saldo.
+    expect(rangeExternos).toHaveBeenCalledWith(0, 499);
+    expect(rangeProprios).toHaveBeenCalledWith(0, 499);
   });
 
   it("updateQuantity registra a diferenca aplicada em stock_movements", async () => {
