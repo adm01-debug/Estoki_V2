@@ -27,3 +27,19 @@ As demais branches sem conteudo pendente ja estao integralmente na `main`.
 Nenhum trabalho de agente de IA ficou perdido. O que parecia pendente se divide em tres
 casos: trabalho **superado** por versoes melhores ja na `main`, migrations **descartadas
 de proposito** (arquivadas) e um conjunto **preservado em PR aberta** (#1521 e #1549).
+
+## Segunda rodada: `claude/*` recentes, `resgate/*` e `arquivo/*`
+
+Mesmo metodo (`comm -23` de `git ls-tree -r`, nunca `git cherry` nem `git diff` de dois
+pontos, que marcava `D` para arquivo que a branch simplesmente nao tem).
+
+| Branch                                                                  | Pendencia real                      | Veredito                                                                                                                                                                                                                                                                                         |
+| ----------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `claude/feat-ocorrencia-ao-finance-ligada-261229-0900`                  | 1 migration                         | **Preservada na PR #1542**. O destino `finance_ocorrencias` existe desligado em producao; a migration liga. O pre-requisito (`20261229190300` no Finance, `745f446b0`) foi conferido em producao: `GET /rest/v1/compras_ajustes` responde 200. Aguarda liberacao do dono porque altera producao. |
+| `claude/fix-xp-tenant-sem-sessao-261227-1516`                           | 1 migration                         | **Preservada na PR #1510** (aberta, DDL). Aproveitada a pendencia que ela mesma listava sobre repeticao de `grant-xp`: corrigida na PR #1554, que nao depende da DDL.                                                                                                                            |
+| `resgate/20261223/NAO-COMMITADO-3eaacb2`                                | 6+ arquivos `src/`                  | **Removidos de proposito**. `src/hooks/useAsync.ts` saiu em `f3189582d chore: remove 282 arquivos de src/ sem nenhum consumidor (#1475)`.                                                                                                                                                        |
+| `arquivo/2026-12-18/*` e `arquivo/soltos-*`                             | dezenas                             | **Removidos de proposito**. Amostra rastreada um a um: `VersionHistory.tsx` e `SavedFiltersDropdown.tsx` sairam em `b2da92f47 chore(limpeza): remove 149 arquivos orfaos verificados um a um (#1265)`. Mesmo padrao para o resto: snapshot de 17/12 de pastas sem consumidor.                    |
+| `resgate/20261228/*`, `resgate/f181-1319`, `resgate/20261223/copilot/*` | diff grande, zero arquivo exclusivo | **Superadas**: nenhum arquivo ou migration exclusiva.                                                                                                                                                                                                                                            |
+
+As branches `arquivo/bundles/*` sao copia de backup do proprio repositorio (bundle do
+`Estoki_V2.git`), nao trabalho novo.
