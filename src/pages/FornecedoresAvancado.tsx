@@ -114,7 +114,12 @@ export default function FornecedoresAvancado() {
     score === null ? "text-muted-foreground" : getScoreColor(score);
 
   const colunasFornecedores: Column<FornecedorScore>[] = [
-    { key: "fornecedor", header: "Fornecedor", sortable: true, render: (f) => <span className="font-medium">{f.fornecedor}</span> },
+    {
+      key: "fornecedor",
+      header: "Fornecedor",
+      sortable: true,
+      render: (f) => <span className="font-medium">{f.fornecedor}</span>,
+    },
     {
       key: "score",
       header: "Score",

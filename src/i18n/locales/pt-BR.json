@@ -42,7 +42,17 @@
     "rejectWarning": "A recusa é definitiva para o cliente. O motivo fica registrado no histórico.",
     "justification": "Justificativa",
     "justificationPlaceholder": "Descreva o motivo da recusa",
-    "reject": "Recusar"
+    "reject": "Recusar",
+    "selectAll": "Selecionar todos",
+    "selectRow": "Selecionar linha",
+    "loadMore": "Carregar mais",
+    "clearSelection": "Limpar seleção",
+    "selectedCount": "{{count}} selecionado(s)",
+    "firstPage": "Primeira página",
+    "prevPage": "Página anterior",
+    "nextPage": "Próxima página",
+    "lastPage": "Última página",
+    "page": "Página {{page}} de {{total}}"
   },
   "ondas": {
     "planejar": {
