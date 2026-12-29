@@ -102,7 +102,8 @@ const ISOLAMENTO_EXCECOES = {
     "isolada na própria migration (20270106000000: coluna tenant_id + policy tenant_isolation RESTRICTIVE)",
   setores_tempos_historico:
     "isolada na própria migration (20270106000000: coluna tenant_id + policy tenant_isolation RESTRICTIVE)",
-  volumes: "isolada na própria migration (20270106000000: coluna tenant_id + policy tenant_isolation RESTRICTIVE)",
+  volumes:
+    "isolada na própria migration (20270106000000: coluna tenant_id + policy tenant_isolation RESTRICTIVE)",
   volume_movimentos:
     "isolada na própria migration (20270106000000: coluna tenant_id + policy tenant_isolation RESTRICTIVE)",
   // A #517 fechou apenas o `anon` destas duas (20261202143000); `tenant_id` continua inexistente.
