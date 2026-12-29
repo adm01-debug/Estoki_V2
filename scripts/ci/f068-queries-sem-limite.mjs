@@ -33,6 +33,9 @@ function arquivos(dir, acc = []) {
 }
 
 // Recorta a janela entre o .from('x') e o fim da cadeia (proximo .from/, ; ou }).
+// `.from()` de escrita (`insert`/`update`/`upsert`/`delete`) nao e' query de lista: sem o
+// `continue` o laco seguia e capturava o `.from()` de escrita seguinte, e o bloco sem
+// `.select()` era contado como leitura sem limite (falso positivo que inflava o teto).
 function queries(s) {
   const out = [];
   const re = /\.from\(\s*['"]([a-z_]+)['"]\s*\)/g;
@@ -40,7 +43,13 @@ function queries(s) {
   while ((m = re.exec(s))) {
     const resto = s.slice(m.index, m.index + 600);
     const fim = resto.slice(1).search(/\.from\(|;\s*\n|\n\s*\}/);
-    out.push({ tabela: m[1], bloco: fim === -1 ? resto : resto.slice(0, fim + 1) });
+    const bloco = fim === -1 ? resto : resto.slice(0, fim + 1);
+    // `.from(...).insert/update/upsert/delete(...)` nao e' leitura, mesmo com `.select()` depois
+    // (o `select("id")` final so confere a linha afetada). Pular direto, senao a janela segue
+    // adiante e o `.from()` de escrita seguinte e' contado como lista sem limite.
+    const depois = bloco.slice(1).replace(/^\s*/, "").slice(1).replace(/^\s*/, "");
+    if (/^\.\s*(insert|update|upsert|delete)\s*\(/.test(depois)) continue;
+    out.push({ tabela: m[1], bloco });
   }
   return out;
 }
