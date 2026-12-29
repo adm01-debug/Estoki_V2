@@ -42,6 +42,7 @@ const EndereçamentoAutomatico = lazy(() => import("@/pages/EndereçamentoAutoma
 const IntegracaoTransportadoras = lazy(() => import("@/pages/IntegracaoTransportadoras"));
 const PrevisaoDemandaIA = lazy(() => import("@/features/analytics/pages/DemandForecastPage"));
 const Etiquetas = lazy(() => import("@/pages/Etiquetas"));
+const TemposSetor = lazy(() => import("@/pages/TemposSetor"));
 const TarefasKit = lazy(() => import("@/features/tarefas/pages/TarefasPage"));
 
 export const featureRoutes = (
@@ -368,6 +369,16 @@ export const featureRoutes = (
           <RouteErrorBoundary>
             <Suspense fallback={<RouteLoadingFallback type="form" />}>
               <Etiquetas />
+            </Suspense>
+          </RouteErrorBoundary>
+        }
+      />
+      <Route
+        path="tempos-setor"
+        element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback type="form" />}>
+              <TemposSetor />
             </Suspense>
           </RouteErrorBoundary>
         }
