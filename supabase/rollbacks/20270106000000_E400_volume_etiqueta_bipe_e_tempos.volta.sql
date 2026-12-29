@@ -111,33 +111,36 @@ ALTER TABLE public.setores_tempos_historico DROP COLUMN IF EXISTS tenant_id;
 -- 3. Nas tabelas que ja tinham tenant_id (volumes, volume_movimentos) a coluna e mantida:
 --    a migration nao a criou com dado novo e apaga-la quebraria referencias do resto do sistema.
 
--- 4. Devolve os acessos como estavam. Privilégio é dado por NOME: o DROP TABLE/FUNCTION daqui de cima não leva
---    junto o que a ida concedeu, e sem este trecho a volta deixava 88 acessos a mais (conferente: #1559).
---    Nenhuma das quatro tabelas/funções existia antes da E400, então o original é não ter nada.
+-- 4. Devolve os acessos como estavam. Privilégio é dado por NOME do objeto: o que a ida concedeu a
+--    volume_movimentos, volumes, setores_tempos_historico e às quatro funções FICA no banco mesmo depois do DROP
+--    (não existe o objeto, mas o privilégio reaparece se outro criar um objeto com o mesmo nome). O conferente
+--    mediu: 88 acessos a mais antes deste trecho. O SQL é montado em texto porque o objeto pode não existir
+--    quando a volta roda pela segunda vez.
 DO $acesso_volta$
+DECLARE
+  v_obj text;
+  v_op  text;
 BEGIN
-  IF to_regclass('public.volumes') IS NULL THEN
-    REVOKE ALL ON TABLE public.volumes FROM PUBLIC, anon, authenticated, service_role;
-  END IF;
-  IF to_regclass('public.volume_movimentos') IS NULL THEN
-    REVOKE ALL ON TABLE public.volume_movimentos FROM PUBLIC, anon, authenticated, service_role;
-  END IF;
-  IF to_regclass('public.setores_tempos_historico') IS NULL THEN
-    REVOKE ALL ON TABLE public.setores_tempos_historico FROM PUBLIC, anon, authenticated, service_role;
-  END IF;
+  FOREACH v_obj IN ARRAY ARRAY[
+      'public.alcada_baixa_perda(numeric)',
+      'public.volume_movimento_exige_bipe()',
+      'public.setores_tempos_guarda_historico()',
+      'public.ocorrencias_perda_calcula_alcada()'] LOOP
+    IF to_regprocedure(v_obj) IS NOT NULL THEN
+      EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', v_obj);
+    END IF;
+  END LOOP;
+
+  FOREACH v_obj IN ARRAY ARRAY['public.volumes', 'public.volume_movimentos',
+                               'public.setores_tempos_historico'] LOOP
+    IF to_regclass(v_obj) IS NULL THEN
+      -- O objeto não existe: a ida não tem o que ter concedido a ele.
+      CONTINUE;
+    END IF;
+    EXECUTE format('REVOKE ALL ON TABLE %s FROM PUBLIC, anon, authenticated, service_role', v_obj);
+  END LOOP;
+
   -- setores_tempos é anterior à E400: volta só o que a ida acrescentou.
-  REVOKE INSERT ON TABLE public.setores_tempos FROM authenticated;
-  IF to_regprocedure('public.alcada_baixa_perda(numeric)') IS NOT NULL THEN
-    REVOKE ALL ON FUNCTION public.alcada_baixa_perda(numeric) FROM PUBLIC, anon, authenticated, service_role;
-  END IF;
-  IF to_regprocedure('public.volume_movimento_exige_bipe()') IS NOT NULL THEN
-    REVOKE ALL ON FUNCTION public.volume_movimento_exige_bipe() FROM PUBLIC, anon, authenticated, service_role;
-  END IF;
-  IF to_regprocedure('public.setores_tempos_guarda_historico()') IS NOT NULL THEN
-    REVOKE ALL ON FUNCTION public.setores_tempos_guarda_historico() FROM PUBLIC, anon, authenticated, service_role;
-  END IF;
-  IF to_regprocedure('public.ocorrencias_perda_calcula_alcada()') IS NOT NULL THEN
-    REVOKE ALL ON FUNCTION public.ocorrencias_perda_calcula_alcada() FROM PUBLIC, anon, authenticated, service_role;
-  END IF;
+  EXECUTE 'REVOKE INSERT ON TABLE public.setores_tempos FROM authenticated';
 END
 $acesso_volta$;
