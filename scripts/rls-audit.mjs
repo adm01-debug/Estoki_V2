@@ -96,6 +96,16 @@ const ISOLAMENTO_EXCECOES = {
   // nunca foi somada ao ARRAY `v_tabelas` da Fase 2 — e somar agora quebraria o replay, porque a
   // Fase 2 roda antes de a coluna existir. Fica isenta com o motivo real, como entity_versions.
   products: "isolada na própria migration (20261202141000:48, policy tenant_isolation RESTRICTIVE)",
+  // E400: nasceu com tenant_id e policy tenant_isolation RESTRICTIVE (USING e WITH CHECK) na própria
+  // migration; o global (tenant NULL) fica legível para todos e intocável pela aplicação.
+  setores_tempos:
+    "isolada na própria migration (20270106000000: coluna tenant_id + policy tenant_isolation RESTRICTIVE)",
+  setores_tempos_historico:
+    "isolada na própria migration (20270106000000: coluna tenant_id + policy tenant_isolation RESTRICTIVE)",
+  volumes:
+    "isolada na própria migration (20270106000000: coluna tenant_id + policy tenant_isolation RESTRICTIVE)",
+  volume_movimentos:
+    "isolada na própria migration (20270106000000: coluna tenant_id + policy tenant_isolation RESTRICTIVE)",
   // A #517 fechou apenas o `anon` destas duas (20261202143000); `tenant_id` continua inexistente.
   inventory_counts: "PENDENTE — a #517 (20261202143000) só fechou o anon; ainda não tem tenant_id",
   inventory_count_items:
