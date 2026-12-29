@@ -1,9 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { ProductGrid } from "../ProductGrid";
 import type { Produto } from "@/types/product";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import "@testing-library/jest-dom";
-import "@/i18n";
+import i18n from "@/i18n";
 
 const mockProducts = [
   {
@@ -18,6 +18,11 @@ const mockProducts = [
 ];
 
 describe("ProductGrid", () => {
+  // O aviso do catalogo vem do dicionario: sem fixar pt-BR o texto sai em ingles.
+  beforeAll(async () => {
+    await i18n.changeLanguage("pt-BR");
+  });
+
   it("should display skeletons when loading prop is true", () => {
     render(
       <ProductGrid produtos={[]} loading={true} onSelect={() => {}} getCurvaBadge={() => null} />
