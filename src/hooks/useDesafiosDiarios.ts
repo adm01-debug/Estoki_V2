@@ -92,12 +92,14 @@ export function useDesafiosDiarios() {
 
       if (user?.id && desafiosData.length) {
         const desafioIds = desafiosData.map((d) => d.id);
-        // Ids conhecidos: `.in()` ja restringe o conjunto, o teto cortaria o progresso.
+        // Ids conhecidos: `.in()` ja restringe o conjunto, entao o teto acompanha o numero de
+        // desafios do dia (nunca corta) e deixa isso explicito para o gate F068.
         const { data: progressData, error: progressError } = await supabase
           .from("desafios_usuarios")
           .select("*")
           .eq("user_id", user.id)
-          .in("desafio_id", desafioIds);
+          .in("desafio_id", desafioIds)
+          .limit(Math.max(1, desafioIds.length));
 
         if (progressError) throw progressError;
         setDesafiosUsuario(progressData || []);

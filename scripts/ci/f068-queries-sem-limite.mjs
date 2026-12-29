@@ -33,14 +33,38 @@ function arquivos(dir, acc = []) {
 }
 
 // Recorta a janela entre o .from('x') e o fim da cadeia (proximo .from/, ; ou }).
+// `.from()` de escrita (`insert`/`update`/`upsert`/`delete`) nao e' query de lista: sem o
+// `continue` o laco seguia e capturava o `.from()` de escrita seguinte, e o bloco sem
+// `.select()` era contado como leitura sem limite (falso positivo que inflava o teto).
 function queries(s) {
   const out = [];
   const re = /\.from\(\s*['"]([a-z_]+)['"]\s*\)/g;
   let m;
   while ((m = re.exec(s))) {
-    const resto = s.slice(m.index, m.index + 600);
-    const fim = resto.slice(1).search(/\.from\(|;\s*\n|\n\s*\}/);
-    out.push({ tabela: m[1], bloco: fim === -1 ? resto : resto.slice(0, fim + 1) });
+    const abre = s.indexOf("(", m.index);
+    let nivel = 0;
+    let fecha = abre;
+    for (let i = abre; i < s.length; i++) {
+      if (s[i] === "(") nivel++;
+      else if (s[i] === ")") {
+        nivel--;
+        if (nivel === 0) {
+          fecha = i;
+          break;
+        }
+      }
+    }
+    const resto = s.slice(fecha + 1, fecha + 601);
+    const fim = resto.search(/\.from\(|;\s*\n|\n\s*\}/);
+    // `.from(...).insert/update/upsert/delete(...)` nao e' leitura, mesmo com `.select()` depois
+    // (o `select("id")` final so confere a linha afetada). Sem este corte o `.from()` de escrita
+    // abria uma janela que engolia a leitura seguinte — falso positivo que inflava o teto.
+    if (/^\s*\.\s*(insert|update|upsert|delete)\s*\(/.test(resto)) continue;
+    const bloco = fim === -1 ? resto : resto.slice(0, fim);
+    // `select("*", { count: "exact" })` e' a marca de leitura paginada por tela: o `.range()`
+    // costuma vir num `query` reatribuido depois, fora da janela de 600 caracteres.
+    if (/\.select\(\s*["'`][^"'`]*["'`]\s*,\s*\{\s*count:/.test(bloco)) continue;
+    out.push({ tabela: m[1], bloco });
   }
   return out;
 }
