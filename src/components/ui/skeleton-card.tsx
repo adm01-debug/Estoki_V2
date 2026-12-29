@@ -23,8 +23,10 @@ export function SkeletonCard({
         </CardHeader>
       )}
       <CardContent className="space-y-3">
+        {/* Largura fixa por linha: Math.random() mudava o desenho a cada render
+            (a barra "pulava") e impedia teste estavel. */}
         {Array.from({ length: lines }).map((_, i) => (
-          <Skeleton key={i} className="h-4" style={{ width: `${Math.random() * 40 + 60}%` }} />
+          <Skeleton key={i} className="h-4" style={{ width: `${60 + ((i * 13) % 40)}%` }} />
         ))}
       </CardContent>
       {showFooter && (

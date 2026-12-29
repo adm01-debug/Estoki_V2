@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SkeletonCard } from "@/components/ui/skeleton-card";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -241,11 +242,7 @@ export default function LotesPage() {
               ))}
             </div>
             {[1, 2, 3, 4].map((i) => (
-              <Card key={i}>
-                <CardContent className="p-4">
-                  <Skeleton className="h-20 w-full" />
-                </CardContent>
-              </Card>
+              <SkeletonCard key={i} lines={2} />
             ))}
           </div>
         </PageTransition>

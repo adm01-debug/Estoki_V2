@@ -89,11 +89,20 @@ export function GamificacaoLoja() {
   async function fetchLoja() {
     // `const { data } = ...` descartava o `error`: RLS/rede falhando mostrava uma loja vazia
     // como se nao houvesse item a vender (F341).
-    let data: Record<string, unknown>[] = [];
+    type ItemLoja = {
+      id: string;
+      nome: string;
+      descricao: string | null;
+      preco: number;
+      imagem_url: string | null;
+      categoria: string | null;
+      estoque: number | null;
+    };
+    let data: ItemLoja[] = [];
     let error: { message: string } | null = null;
     try {
       // .limit(500) escondia itens da loja, que ficavam impossiveis de resgatar.
-      const res = await buscarPaginado<Record<string, unknown>>((de, ate) =>
+      const res = await buscarPaginado<ItemLoja>((de, ate) =>
         supabase
           .from("gamificacao_loja")
           .select("*")
