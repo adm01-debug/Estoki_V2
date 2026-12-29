@@ -23,7 +23,7 @@ vi.mock("@/integrations/supabase/client", () => ({
           return builder;
         },
         order: () => builder,
-        limit: async () => ({ data: linhas, error: null }),
+        range: async () => ({ data: linhas, error: null }),
       };
       return builder;
     },

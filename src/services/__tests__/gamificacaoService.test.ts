@@ -68,12 +68,14 @@ describe("gamificacaoService.checkConquistas", () => {
     const defs: any = {
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockResolvedValue({ data: definicoes, error: null }),
+      order: vi.fn().mockReturnThis(),
+      range: vi.fn().mockResolvedValue({ data: definicoes, error: null }),
     };
     const obt: any = {
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockResolvedValue({ data: obtidas, error: null }),
+      order: vi.fn().mockReturnThis(),
+      range: vi.fn().mockResolvedValue({ data: obtidas, error: null }),
     };
     const gam: any = {
       select: vi.fn().mockReturnThis(),
@@ -112,13 +114,15 @@ describe("gamificacaoService.checkConquistas", () => {
     expect(novas).toEqual(["Primeiro XP", "Nivel 2"]);
   });
 
-  it("so consulta conquistas ativas e limita a consulta", async () => {
+  it("so consulta conquistas ativas e le todas as paginas", async () => {
     const { defs, insert } = montar([], [], { xp_total: 0, nivel: 1 });
 
     await gamificacaoService.checkConquistas("u1");
 
     expect(defs.eq).toHaveBeenCalledWith("ativo", true);
-    expect(defs.limit).toHaveBeenCalledWith(500);
+    // Sem teto: conquista fora das 500 primeiras deixava de ser premiada.
+    expect(defs.range).toHaveBeenCalledWith(0, 499);
+    expect(defs.limit).not.toHaveBeenCalled();
     expect(insert).not.toHaveBeenCalled();
   });
 
@@ -151,7 +155,11 @@ describe("F403: erro de banco nao vira lista vazia", () => {
   it("getDesafiosDiarios propaga o erro em vez de devolver []", async () => {
     const erro = { message: "timeout", code: "57014" };
     vi.spyOn(supabase, "from").mockReturnValueOnce({
-      select: () => ({ eq: () => ({ limit: () => Promise.resolve({ data: null, error: erro }) }) }),
+      select: () => ({
+        eq: () => ({
+          order: () => ({ range: () => Promise.resolve({ data: null, error: erro }) }),
+        }),
+      }),
     } as never);
 
     await expect(gamificacaoService.getDesafiosDiarios("u1")).rejects.toEqual(erro);

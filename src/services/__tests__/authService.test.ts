@@ -10,7 +10,9 @@ function roleChain(overrides: Record<string, unknown> = {}) {
   const base: any = {
     select: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
-    limit: vi.fn().mockResolvedValue({ data: null, error: null }),
+    order: vi.fn().mockReturnThis(),
+    range: vi.fn().mockResolvedValue({ data: null, error: null }),
+    range: vi.fn().mockResolvedValue({ data: null, error: null }),
     ...overrides,
   };
   return base;
@@ -32,28 +34,28 @@ describe("authService.getRole fail-closed", () => {
 
   it("retorna null quando usuario nao tem role cadastrada", async () => {
     const mock = roleChain({
-      limit: vi.fn().mockResolvedValue({ data: null, error: null }),
+      range: vi.fn().mockResolvedValue({ data: null, error: null }),
     });
     (supabase.from as any).mockReturnValue(mock);
     await expect(authService.getRole("user-1")).resolves.toBeNull();
   });
 
   it("tenta de novo e devolve a role quando a 1a leitura falha por erro transitorio", async () => {
-    const limit = vi
+    const range = vi
       .fn()
       .mockResolvedValueOnce({ data: null, error: new Error("rede instavel") })
       .mockResolvedValueOnce({ data: [{ role: "supervisor" }], error: null });
     (supabase.from as unknown as { mockReturnValue: (v: unknown) => void }).mockReturnValue(
-      roleChain({ limit })
+      roleChain({ range })
     );
 
     await expect(authService.getRole("user-1")).resolves.toBe("supervisor");
-    expect(limit).toHaveBeenCalledTimes(2);
+    expect(range).toHaveBeenCalledTimes(2);
   });
 
   it("retorna role legitima quando existe", async () => {
     const mock = roleChain({
-      limit: vi.fn().mockResolvedValue({ data: [{ role: "admin" }], error: null }),
+      range: vi.fn().mockResolvedValue({ data: [{ role: "admin" }], error: null }),
     });
     (supabase.from as any).mockReturnValue(mock);
     await expect(authService.getRole("user-1")).resolves.toBe("admin");
@@ -64,7 +66,7 @@ describe("authService.getRole fail-closed", () => {
   // Etapa 101: a tela precisa distinguir "nao consegui ler" de "nao tem papel".
   it("marca falha de leitura quando as tentativas esgotam", async () => {
     const mock = roleChain({
-      limit: vi.fn().mockResolvedValue({ data: null, error: new Error("500 do PostgREST") }),
+      range: vi.fn().mockResolvedValue({ data: null, error: new Error("500 do PostgREST") }),
     });
     (supabase.from as any).mockReturnValue(mock);
     await expect(authService.getRole("user-1")).resolves.toBeNull();
@@ -73,7 +75,7 @@ describe("authService.getRole fail-closed", () => {
 
   it("nao marca falha de leitura quando o usuario simplesmente nao tem papel", async () => {
     const mock = roleChain({
-      limit: vi.fn().mockResolvedValue({ data: [], error: null }),
+      range: vi.fn().mockResolvedValue({ data: [], error: null }),
     });
     (supabase.from as any).mockReturnValue(mock);
     await expect(authService.getRole("user-1")).resolves.toBeNull();

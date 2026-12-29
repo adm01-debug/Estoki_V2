@@ -40,7 +40,7 @@ const lote = (over: Partial<LoteFake> & { id: string }): LoteFake => ({
 
 const consultaVazia = () => {
   const resolvido = () => Promise.resolve({ data: [], error: null });
-  return { select: () => ({ not: () => ({ limit: resolvido }), limit: resolvido }) };
+  return { select: () => ({ not: () => ({ order: () => ({ range: resolvido }) }) }) };
 };
 
 const montarLotes = (lotes: LoteFake[], triagens: TriagemFake[] = []) => {
@@ -48,12 +48,18 @@ const montarLotes = (lotes: LoteFake[], triagens: TriagemFake[] = []) => {
     if (tabela === "lotes") {
       return {
         select: () => ({
-          not: () => ({ limit: () => Promise.resolve({ data: lotes, error: null }) }),
+          not: () => ({
+            order: () => ({ range: () => Promise.resolve({ data: lotes, error: null }) }),
+          }),
         }),
       };
     }
     if (tabela === "eventos_triagem") {
-      return { select: () => ({ limit: () => Promise.resolve({ data: triagens, error: null }) }) };
+      return {
+        select: () => ({
+          order: () => ({ range: () => Promise.resolve({ data: triagens, error: null }) }),
+        }),
+      };
     }
     return consultaVazia();
   });
@@ -149,7 +155,11 @@ describe("calcularMetricasPorFornecedor", () => {
   it("propaga erro da consulta de lotes", async () => {
     mockFrom.mockImplementation(() => ({
       select: () => ({
-        not: () => ({ limit: () => Promise.resolve({ data: null, error: { message: "boom" } }) }),
+        not: () => ({
+          order: () => ({
+            range: () => Promise.resolve({ data: null, error: { message: "boom" } }),
+          }),
+        }),
       }),
     }));
 
@@ -201,20 +211,26 @@ describe("recalcularFornecedorScores", () => {
         return {
           select: () => ({
             not: () => ({
-              limit: () =>
-                Promise.resolve({
-                  data: [
-                    lote({ id: "l1", data_recebimento: "2026-02-10" }),
-                    lote({ id: "l2", data_recebimento: "2026-01-05" }),
-                  ],
-                  error: null,
-                }),
+              order: () => ({
+                range: () =>
+                  Promise.resolve({
+                    data: [
+                      lote({ id: "l1", data_recebimento: "2026-02-10" }),
+                      lote({ id: "l2", data_recebimento: "2026-01-05" }),
+                    ],
+                    error: null,
+                  }),
+              }),
             }),
           }),
         };
       }
       if (tabela === "eventos_triagem") {
-        return { select: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }) };
+        return {
+          select: () => ({
+            order: () => ({ range: () => Promise.resolve({ data: [], error: null }) }),
+          }),
+        };
       }
       return { upsert };
     });
@@ -236,13 +252,19 @@ describe("recalcularFornecedorScores", () => {
         return {
           select: () => ({
             not: () => ({
-              limit: () => Promise.resolve({ data: [lote({ id: "l1" })], error: null }),
+              order: () => ({
+                range: () => Promise.resolve({ data: [lote({ id: "l1" })], error: null }),
+              }),
             }),
           }),
         };
       }
       if (tabela === "eventos_triagem") {
-        return { select: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }) };
+        return {
+          select: () => ({
+            order: () => ({ range: () => Promise.resolve({ data: [], error: null }) }),
+          }),
+        };
       }
       return { upsert: () => Promise.resolve({ error: { message: "RLS" } }) };
     });
@@ -258,12 +280,18 @@ describe("recalcularFornecedorScores", () => {
       if (tabela === "lotes") {
         return {
           select: () => ({
-            not: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }),
+            not: () => ({
+              order: () => ({ range: () => Promise.resolve({ data: [], error: null }) }),
+            }),
           }),
         };
       }
       if (tabela === "eventos_triagem") {
-        return { select: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }) };
+        return {
+          select: () => ({
+            order: () => ({ range: () => Promise.resolve({ data: [], error: null }) }),
+          }),
+        };
       }
       return { upsert };
     });
