@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { invokeFn } from "@/lib/edge/invoke";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
@@ -62,13 +63,17 @@ export function totalDosItens(itens: ItemPedido[]): number {
 }
 
 export async function listarFornecedores(): Promise<Fornecedor[]> {
-  const { data, error } = await supabase
-    .from("suppliers")
-    .select("id, name, email, lead_time_days")
-    .order("name")
-    .limit(500);
-  if (error) throw error;
-  return data ?? [];
+  // Fornecedor fora das 500 primeiras letras do alfabeto nao aparecia para escolher.
+  const { linhas } = await buscarPaginado<Fornecedor>(
+    (de, ate) =>
+      supabase
+        .from("suppliers")
+        .select("id, name, email, lead_time_days")
+        .order("name")
+        .order("id")
+        .range(de, ate) as never
+  );
+  return linhas;
 }
 
 export async function salvarFornecedor(dados: DadosFornecedor): Promise<void> {
@@ -97,15 +102,28 @@ export async function excluirFornecedor(id: string): Promise<void> {
 }
 
 export async function listarPedidos(): Promise<PedidoCompra[]> {
-  const { data, error } = await supabase
-    .from("purchase_orders")
-    .select(
-      "id, order_number, supplier_id, status, items, total, expected_delivery, notes, created_at"
-    )
-    .order("created_at", { ascending: false })
-    .limit(500);
-  if (error) throw error;
-  return (data ?? []).map((p) => ({
+  const { linhas } = await buscarPaginado<{
+    id: string;
+    order_number: string;
+    supplier_id: string | null;
+    status: StatusPedido | null;
+    items: unknown;
+    total: number;
+    expected_delivery: string | null;
+    notes: string | null;
+    created_at: string | null;
+  }>(
+    (de, ate) =>
+      supabase
+        .from("purchase_orders")
+        .select(
+          "id, order_number, supplier_id, status, items, total, expected_delivery, notes, created_at"
+        )
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(de, ate) as never
+  );
+  return linhas.map((p) => ({
     ...p,
     status: (p.status ?? "draft") as StatusPedido,
     items: (Array.isArray(p.items) ? p.items : []) as unknown as ItemPedido[],

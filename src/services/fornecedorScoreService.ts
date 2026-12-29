@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import {
   calcularScoreFornecedor,
   calcularTendencia,
@@ -66,22 +67,25 @@ const vazio = (nome: string): MetricasFornecedor => ({
 
 /** Fórmula única das métricas de fornecedor, a partir dos lotes e das triagens reais. */
 export async function calcularMetricasPorFornecedor(): Promise<MetricasFornecedor[]> {
-  const { data: lotes, error: erroLotes } = await supabase
-    .from("lotes")
-    .select(
-      "id, fornecedor, quantidade_inicial, status, created_at, data_recebimento, previsao_chegada"
-    )
-    .not("fornecedor", "is", null)
-    .limit(2000);
-  if (erroLotes) throw erroLotes;
+  // O score do fornecedor e calculado sobre TODO o historico: cortar em 2000 deixava
+  // fornecedor antigo com metrica calculada sobre uma fracao dos lotes.
+  const { linhas: lotes } = await buscarPaginado((de, ate) =>
+    supabase
+      .from("lotes")
+      .select(
+        "id, fornecedor, quantidade_inicial, status, created_at, data_recebimento, previsao_chegada"
+      )
+      .not("fornecedor", "is", null)
+      .order("created_at")
+      .order("id")
+      .range(de, ate)
+  );
 
-  const { data: triagens, error: erroTriagens } = await supabase
-    .from("eventos_triagem")
-    .select("id, resultado, lote_id")
-    .limit(2000);
-  if (erroTriagens) throw erroTriagens;
+  const { linhas: triagens } = await buscarPaginado((de, ate) =>
+    supabase.from("eventos_triagem").select("id, resultado, lote_id").order("id").range(de, ate)
+  );
 
-  const referencia = (lotes || []).reduce<string | null>((maior, lote) => {
+  const referencia = lotes.reduce<string | null>((maior, lote) => {
     const data = lote.data_recebimento || lote.created_at;
     if (!data) return maior;
     return !maior || data > maior ? data : maior;
@@ -160,13 +164,17 @@ export function tendenciaDasMetricas(metricas: MetricasFornecedor): TendenciaFor
 }
 
 export async function fetchFornecedorScores(): Promise<FornecedorScore[]> {
-  const { data, error } = await supabase
-    .from("fornecedor_scores")
-    .select("*")
-    .order("score", { ascending: false })
-    .limit(500);
-  if (error) throw error;
-  return (data as FornecedorScore[]) || [];
+  // Ranking completo: fornecedor fora dos 500 primeiros nao aparecia na tela.
+  const { linhas } = await buscarPaginado<FornecedorScore>(
+    (de, ate) =>
+      supabase
+        .from("fornecedor_scores")
+        .select("*")
+        .order("score", { ascending: false })
+        .order("fornecedor")
+        .range(de, ate) as never
+  );
+  return linhas;
 }
 
 /**

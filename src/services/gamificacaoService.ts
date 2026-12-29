@@ -125,7 +125,7 @@ export const gamificacaoService = {
 
     const desafiosDoDia = async () => {
       // Desafio do dia fora do teto sumia: a tela dizia "nenhum desafio hoje" com desafio aberto.
-      const { linhas } = await buscarPaginado<Record<string, unknown>>(
+      const { linhas } = await buscarPaginado<{ id: string }>(
         (de, ate) =>
           supabase
             .from("desafios_diarios")
