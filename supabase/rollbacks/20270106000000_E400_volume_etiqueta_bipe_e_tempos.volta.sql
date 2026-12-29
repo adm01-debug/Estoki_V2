@@ -127,7 +127,9 @@ BEGIN
       'public.setores_tempos_guarda_historico()',
       'public.ocorrencias_perda_calcula_alcada()'] LOOP
     IF to_regprocedure(v_obj) IS NOT NULL THEN
-      EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', v_obj);
+      -- Nesta ordem: enquanto PUBLIC tem o direito, anon tem por herança e o REVOKE dele não pega.
+      EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC', v_obj);
+      EXECUTE format('REVOKE ALL ON FUNCTION %s FROM anon, authenticated, service_role', v_obj);
     END IF;
   END LOOP;
 
@@ -137,7 +139,8 @@ BEGIN
       -- O objeto não existe: a ida não tem o que ter concedido a ele.
       CONTINUE;
     END IF;
-    EXECUTE format('REVOKE ALL ON TABLE %s FROM PUBLIC, anon, authenticated, service_role', v_obj);
+    EXECUTE format('REVOKE ALL ON TABLE %s FROM PUBLIC', v_obj);
+    EXECUTE format('REVOKE ALL ON TABLE %s FROM anon, authenticated, service_role', v_obj);
   END LOOP;
 
   -- setores_tempos é anterior à E400: volta só o que a ida acrescentou.
