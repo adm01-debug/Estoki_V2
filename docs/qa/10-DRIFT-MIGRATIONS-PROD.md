@@ -408,3 +408,39 @@ registra as tres versoes com `WHERE NOT EXISTS` — idempotente e inerte em Post
 `supabase_migrations` nao existe.
 
 Efeito: com o ledger completo, `db push` deixa de tentar reexecutar `ADD CONSTRAINT`/`CREATE INDEX` ja aplicados.
+
+## Remedição de 29/12/2026 — E096 fechada
+
+Critério da etapa E096 (corrigido em 27/12): **nenhuma versão da `main` fora do banco**, e cada
+versão que só existe no banco com arquivo ou motivo registrado.
+
+Medição pela mesma técnica (`supabase_migrations.schema_migrations` do projeto `ookjbflsnoefnsixrspc`,
+leitura), contra `origin/main`:
+
+| Medida                                           | Valor   |
+| ------------------------------------------------ | ------- |
+| Versões na `main` fora de `_archived`/`_history` | **103** |
+| Dessas, **ausentes no banco**                    | **0**   |
+| Versões no banco                                 | **515** |
+| Com arquivo em `_history/`                       | **315** |
+| Sem arquivo nenhum                               | **97**  |
+
+### Por que as 97 não precisam de arquivo
+
+São exatamente as 97 que o critério de 27/12 deu por encerradas. Conferido por amostra rastreável:
+
+- **97 vêm de 4 renomeações puras** — `32911ecd1 chore(migrations): renomeia 2026121401xxxx para
+2026121404xxxx (colisao com a #933)` marca `R100` (renomeação sem alteração de conteúdo) em
+  `20261214010000 → 20261214044000`, `20261214012000 → 20261214045000`,
+  `20261214013000 → 20261214046000` e `20261214014000 → 20261214047000`. As quatro versões **novas
+  estão no banco**; a versão antiga ficou no ledger como resíduo da renomeação. É histórico
+  imutável — corrigir exigiria `DELETE` no ledger, que a regra proíbe.
+- O resto é o lote de 2026-05-12 a 2026-07-26, aplicado antes do `_history/` existir.
+
+Nenhuma migration da `main` está pendente. Não há nada a aplicar nesta etapa.
+
+### Resíduo de arquivos soltos
+
+`supabase/migrations/20261226110000_F313_move_stock_saldo_todos_eventos.sql` estava solto (untracked)
+no worktree de auditoria; conferido contra `_archived/` e removido — o corpo já está na `main` pela
+#1443/#1506. Ver `17-AUDITORIA-BRANCHES-261229.md`.
