@@ -10,7 +10,8 @@
  * Falhar aqui e melhor que criar funcao apontando para coluna que nao existe.
  *
  *   SUPABASE_ACCESS_TOKEN=... node scripts/db-audit/aplicar-pendentes.mjs          # so le
- *   SUPABASE_ACCESS_TOKEN=... MODO=aplicar node scripts/db-audit/aplicar-pendentes.mjs
+ *   MODO=aplicar so funciona dentro do workflow "Migrations pendentes em producao", disparado na main
+ *   (migrations-producao.yml): em 28/12/2026 uma migration fora da main foi ao banco por este script.
  *   ... ARQUIVO=<migration>.sql limita leitura e aplicacao a essa migration (ela precisa de entrada)
  *
  * Exit: 0 = estado esperado (nada pendente, ou tudo aplicado); 1 = dependency faltando,
@@ -26,6 +27,11 @@ const API = `${(process.env.SUPABASE_API_URL || "https://api.supabase.com").repl
 const MODO = (process.env.MODO || "ler").trim();
 const ARQUIVO = (process.env.ARQUIVO || "").trim();
 const TOKEN = process.env.SUPABASE_ACCESS_TOKEN?.trim();
+
+// Na main a migration ja passou pela conferencia e pela liberacao de banco. De uma pasta de trabalho, nao.
+const FLUXO_OFICIAL = "/.github/workflows/migrations-producao.yml@refs/heads/main";
+const NO_FLUXO_OFICIAL =
+  process.env.GITHUB_ACTIONS === "true" && (process.env.GITHUB_WORKFLOW_REF || "").endsWith(FLUXO_OFICIAL);
 
 // Colunas que o SQL das migrations pendentes usa. Sem todas, aplicar criaria funcao quebrada.
 const COLUNAS = {
@@ -3579,6 +3585,11 @@ from (
 }
 
 async function main() {
+  if (MODO === "aplicar" && !NO_FLUXO_OFICIAL) {
+    throw new Error(
+      'este script so confere. Para aplicar, entre com a migration na main e use o workflow "Migrations pendentes em producao" (nada foi lido nem aplicado)',
+    );
+  }
   if (!TOKEN) throw new Error("sem SUPABASE_ACCESS_TOKEN: nada foi lido nem aplicado");
   if (MODO === "diagnostico") {
     await diagnosticoTenantNulo();
@@ -3606,7 +3617,7 @@ async function main() {
     return;
   }
   if (!aplicar) {
-    console.log(`${faltando.length} migration(oes) pendente(s); rode com MODO=aplicar para aplicar`);
+    console.log(`${faltando.length} migration(oes) pendente(s); para aplicar, use o workflow "Migrations pendentes em producao" na main`);
     return;
   }
 
