@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { supabase } from "@/integrations/supabase/client";
 
 export interface TenantSummary {
@@ -25,13 +26,17 @@ export function useUserTenants() {
         data: { session },
       } = await supabase.auth.getSession();
       if (!session) return [];
-      const { data, error } = await supabase
-        .from("tenant_members")
-        .select("papel, tenants:tenant_id ( id, nome, slug, plano )")
-        .eq("user_id", session.user.id)
-        .order("created_at", { ascending: true })
-        .limit(500);
-      if (error) throw error;
+      // Empresa fora do teto nao aparecia no seletor de tenant do usuario.
+      const { linhas: data } = await buscarPaginado<any>(
+        (de, ate) =>
+          supabase
+            .from("tenant_members")
+            .select("papel, tenants:tenant_id ( id, nome, slug, plano )")
+            .eq("user_id", session.user.id)
+            .order("created_at", { ascending: true })
+            .order("id")
+            .range(de, ate) as never
+      );
       return (data ?? [])
         .map((row: any) => {
           const t = row.tenants;

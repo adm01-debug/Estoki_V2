@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFilialAtual } from "@/contexts/TenantContext";
@@ -33,35 +34,42 @@ export function usePutaway() {
     // A filial entra na chave: sem isso a troca serve o cache da filial anterior.
     queryKey: ["putaway-tasks", filialAtual],
     queryFn: async () => {
-      let consulta = supabase
-        .from("tarefas")
-        .select(
-          `
+      // Tarefa de armazenagem fora das 500 primeiras nao aparecia para o operador executar.
+      const consultaPaginada = async () => {
+        const { linhas } = await buscarPaginado<any>((de, ate) => {
+          let consulta = supabase
+            .from("tarefas")
+            .select(
+              `
           *,
           produto:produtos(nome),
           posicao_origem:posicoes_estoque!posicao_origem_id(codigo),
           posicao_destino:posicoes_estoque!posicao_destino_id(codigo)
         `
-        )
-        .eq("tipo", "armazenagem")
-        .order("created_at", { ascending: false })
-        .limit(500);
-      // Sem filial resolvida a consulta segue sem filtro, como antes.
-      if (filialAtual) consulta = consulta.eq("warehouse_id", filialAtual);
+            )
+            .eq("tipo", "armazenagem");
+          // Sem filial resolvida a consulta segue sem filtro, como antes.
+          if (filialAtual) consulta = consulta.eq("warehouse_id", filialAtual);
+          return consulta
+            .order("created_at", { ascending: false })
+            .order("id")
+            .range(de, ate) as never;
+        });
+        return linhas;
+      };
       // 20270105210000: sem a funcao no banco a lista fica como era, sem separar.
-      const [{ data, error }, saldos] = await Promise.all([
-        consulta,
+      const [data, saldos] = await Promise.all([
+        consultaPaginada(),
         supabase.rpc("armazenagem_saldo_na_origem" as never),
       ]);
 
-      if (error) throw error;
       const naOrigem = new Map(
         ((saldos.data ?? []) as unknown as { tarefa_id: string; disponivel: number }[]).map((s) => [
           s.tarefa_id,
           s.disponivel,
         ])
       );
-      return (data || []).map((t) => ({
+      return data.map((t) => ({
         ...t,
         produto_nome: t.produto?.nome,
         posicao_origem_codigo: t.posicao_origem?.codigo,

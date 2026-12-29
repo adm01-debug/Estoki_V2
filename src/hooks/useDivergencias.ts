@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeFn } from "@/lib/edge/invoke";
 import { contagemDoLote } from "@/lib/contagemDoLote";
@@ -78,14 +79,20 @@ export function useDivergencias(diasIniciais: number = 30): UseDivergenciasRetur
       try {
         const dataInicio = subDays(new Date(), dias).toISOString();
 
-        const { data: lotes, error: queryError } = await supabase
-          .from("lotes")
-          // `*` e nao a lista: `quantidade_conferida` so existe depois da 20270105100000, e coluna
-          // pedida que nao existe derruba a consulta inteira.
-          .select("*, produtos (nome)")
-          .gte("data_recebimento", dataInicio)
-          .not("quantidade_pedida", "is", null)
-          .limit(500);
+        // Divergencia fora das 500 primeiras linhas nao entrava no relatorio.
+        const { linhas: lotes } = await buscarPaginado<any>(
+          (de, ate) =>
+            supabase
+              .from("lotes")
+              // `*` e nao a lista: `quantidade_conferida` so existe depois da 20270105100000, e coluna
+              // pedida que nao existe derruba a consulta inteira.
+              .select("*, produtos (nome)")
+              .gte("data_recebimento", dataInicio)
+              .not("quantidade_pedida", "is", null)
+              .order("id")
+              .range(de, ate) as never
+        );
+        const queryError = null as unknown;
 
         if (queryError) throw queryError;
 
