@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { toast } from "@/hooks/use-toast";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 
@@ -25,19 +26,22 @@ export function useQualityControl() {
   } = useQuery({
     queryKey: ["quality-inspections"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("inspecoes_qualidade")
-        .select(
-          `
+      // Inspecao alem da 500a sumia do historico: o laudo existia mas nao podia ser consultado.
+      const { linhas } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("inspecoes_qualidade")
+          .select(
+            `
           *,
           lote:lotes(numero_lote, produto:produtos(nome))
         `
-        )
-        .order("created_at", { ascending: false })
-        .limit(500);
+          )
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(de, ate)
+      );
 
-      if (error) throw error;
-      return data as any[];
+      return linhas as any[];
     },
   });
 

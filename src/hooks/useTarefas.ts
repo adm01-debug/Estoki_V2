@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { useToast } from "@/hooks/use-toast";
 import { useFilialAtual } from "@/contexts/TenantContext";
 import { canTransition } from "@/lib/state-machines";
@@ -24,17 +25,20 @@ export const useTarefas = () => {
     // A filial entra na chave: sem isso o TanStack Query serve o cache da filial anterior.
     queryKey: ["tarefas", filialAtual],
     queryFn: async () => {
-      let consulta = supabase
-        .from("tarefas")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(500);
-      // Sem filial resolvida (provider ainda carregando ou tenant sem armazem) a consulta segue
-      // sem filtro, como antes — filtrar por `null` esconderia tudo.
-      if (filialAtual) consulta = consulta.eq("warehouse_id", filialAtual);
-      const { data, error } = await consulta;
-      if (error) throw error;
-      return data;
+      // Tarefa alem da 500a ficava fora da lista: continuava pendente sem aparecer para ninguem.
+      const { linhas } = await buscarPaginado((de, ate) => {
+        let consulta = supabase
+          .from("tarefas")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(de, ate);
+        // Sem filial resolvida (provider ainda carregando ou tenant sem armazem) a consulta segue
+        // sem filtro, como antes — filtrar por `null` esconderia tudo.
+        if (filialAtual) consulta = consulta.eq("warehouse_id", filialAtual);
+        return consulta;
+      });
+      return linhas;
     },
   });
 

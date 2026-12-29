@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import {
+import { buscarPaginado } from "@/lib/supabasePaginacao";
   calcularScoreFornecedor,
   calcularTendencia,
   RESULTADO_APROVADO,
@@ -66,22 +67,28 @@ const vazio = (nome: string): MetricasFornecedor => ({
 
 /** Fórmula única das métricas de fornecedor, a partir dos lotes e das triagens reais. */
 export async function calcularMetricasPorFornecedor(): Promise<MetricasFornecedor[]> {
-  const { data: lotes, error: erroLotes } = await supabase
-    .from("lotes")
-    .select(
-      "id, fornecedor, quantidade_inicial, status, created_at, data_recebimento, previsao_chegada"
-    )
-    .not("fornecedor", "is", null)
-    .limit(2000);
-  if (erroLotes) throw erroLotes;
+  // O score e uma media sobre o historico: com `.limit(2000)` o fornecedor mais antigo ficava com
+  // a nota calculada sobre um recorte arbitrario, que mudava a cada clique.
+  const { linhas: lotes } = await buscarPaginado((de, ate) =>
+    supabase
+      .from("lotes")
+      .select(
+        "id, fornecedor, quantidade_inicial, status, created_at, data_recebimento, previsao_chegada"
+      )
+      .not("fornecedor", "is", null)
+      .order("id")
+      .range(de, ate)
+  );
 
-  const { data: triagens, error: erroTriagens } = await supabase
-    .from("eventos_triagem")
-    .select("id, resultado, lote_id")
-    .limit(2000);
-  if (erroTriagens) throw erroTriagens;
+  const { linhas: triagens } = await buscarPaginado((de, ate) =>
+    supabase
+      .from("eventos_triagem")
+      .select("id, resultado, lote_id")
+      .order("id")
+      .range(de, ate)
+  );
 
-  const referencia = (lotes || []).reduce<string | null>((maior, lote) => {
+  const referencia = lotes.reduce<string | null>((maior, lote) => {
     const data = lote.data_recebimento || lote.created_at;
     if (!data) return maior;
     return !maior || data > maior ? data : maior;
@@ -91,7 +98,7 @@ export async function calcularMetricasPorFornecedor(): Promise<MetricasFornecedo
   const acumulados = new Map<string, MetricasFornecedor>();
   const fornecedorDoLote = new Map<string, string>();
 
-  (lotes || []).forEach((lote) => {
+  lotes.forEach((lote) => {
     const nome = lote.fornecedor;
     if (!nome) return;
 
@@ -133,7 +140,7 @@ export async function calcularMetricasPorFornecedor(): Promise<MetricasFornecedo
     if (!divergente) janela.conformes++;
   });
 
-  (triagens || []).forEach((triagem) => {
+  triagens.forEach((triagem) => {
     const nome = triagem.lote_id ? fornecedorDoLote.get(triagem.lote_id) : undefined;
     if (!nome) return;
 
@@ -160,13 +167,15 @@ export function tendenciaDasMetricas(metricas: MetricasFornecedor): TendenciaFor
 }
 
 export async function fetchFornecedorScores(): Promise<FornecedorScore[]> {
-  const { data, error } = await supabase
-    .from("fornecedor_scores")
-    .select("*")
-    .order("score", { ascending: false })
-    .limit(500);
-  if (error) throw error;
-  return (data as FornecedorScore[]) || [];
+  const { linhas } = await buscarPaginado((de, ate) =>
+    supabase
+      .from("fornecedor_scores")
+      .select("*")
+      .order("score", { ascending: false })
+      .order("fornecedor")
+      .range(de, ate)
+  );
+  return linhas as FornecedorScore[];
 }
 
 /**
