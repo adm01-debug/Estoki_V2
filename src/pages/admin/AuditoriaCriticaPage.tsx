@@ -14,6 +14,7 @@ import {
   UserCircle,
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -59,14 +60,18 @@ function useProfileMap(userIds: (string | null | undefined)[]) {
     enabled: ids.length > 0,
     staleTime: 60_000,
     queryFn: async (): Promise<ProfileMap> => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, nome, email")
-        .in("id", ids)
-        .limit(500);
-      if (error) throw error;
+      // Paginado: com mais de 500 ids o map ficava sem nome/e-mail para o resto da lista.
+      const { linhas } = await buscarPaginado<{ id: string; nome: string; email: string | null }>(
+        (de, ate) =>
+          supabase
+            .from("profiles")
+            .select("id, nome, email")
+            .in("id", ids)
+            .order("id")
+            .range(de, ate) as never
+      );
       const map: ProfileMap = {};
-      for (const p of data ?? []) {
+      for (const p of linhas) {
         map[p.id] = { nome: p.nome, email: p.email };
       }
       return map;

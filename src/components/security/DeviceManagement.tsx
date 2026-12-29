@@ -8,7 +8,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import type { Tables } from "@/integrations/supabase/types";
 import { format, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
@@ -38,15 +40,19 @@ export const DeviceManagement: React.FC = () => {
     queryKey: ["user-devices-management", user?.id],
     queryFn: async () => {
       if (!user?.id) return [];
-      const { data, error } = await supabase
-        .from("user_devices")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("last_seen_at", { ascending: false })
-        .limit(500);
-
-      if (error) throw error;
-      return data || [];
+      // Paginado: dispositivo cadastrado depois do 500o nao aparecia na lista, e o usuario nao
+      // conseguia revogar um acesso antigo que nao via.
+      const { linhas } = await buscarPaginado<Tables<"user_devices">>(
+        (de, ate) =>
+          supabase
+            .from("user_devices")
+            .select("*")
+            .eq("user_id", user.id)
+            .order("last_seen_at", { ascending: false })
+            .order("id")
+            .range(de, ate) as never
+      );
+      return linhas;
     },
     enabled: !!user?.id,
   });

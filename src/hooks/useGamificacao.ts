@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEffect } from "react";
 import { useTenantAtualId } from "@/contexts/TenantContext";
 import { filtroRealtimePorTenant } from "@/lib/realtime";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 export const useGamificacao = () => {
   // F241: o canal entrega toda linha que passe na RLS. `tenantAtual` nasce null e so resolve
@@ -39,9 +40,21 @@ export const useGamificacao = () => {
   const { data: conquistas } = useQuery({
     queryKey: ["gamificacao-conquistas"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("conquistas_definicoes").select("*").limit(500);
-      if (error) throw error;
-      return data;
+      // Paginado, nao `.limit(500)`: conquista fora da primeira pagina sumia da tela e o usuario
+      // ficava sem saber que existia (nem do progresso dela).
+      const { linhas } = await buscarPaginado<{
+        id: string;
+        nome: string;
+        descricao: string | null;
+        icone: string | null;
+        pontos: number;
+        ativa: boolean;
+        [chave: string]: unknown;
+      }>(
+        (de, ate) =>
+          supabase.from("conquistas_definicoes").select("*").order("id").range(de, ate) as never
+      );
+      return linhas;
     },
   });
 
