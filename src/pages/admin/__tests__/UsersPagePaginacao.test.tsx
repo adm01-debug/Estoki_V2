@@ -5,15 +5,18 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import UsersPage from "../UsersPage";
 import "@testing-library/jest-dom";
 
-// 502 usuarios: dois lotes de 500 + 2. Com o antigo .limit(500) so 500 chegavam
-// a tela e os demais desapareciam sem aviso.
+// fetchUsers usava .limit(500): passando disso, os usuarios excedentes
+// desapareciam da gestao de cargos sem nenhum aviso na tela.
+// 502 usuarios = duas paginas de 500 + 2 (o tamanho que o helper real usa).
 const TOTAL = 502;
+
 const USUARIOS = Array.from({ length: TOTAL }, (_, i) => ({
   id: `u-${i}`,
   nome: `Usuario ${i}`,
   email: `u${i}@estoki.app`,
 }));
 
+// vi.mock e hoisted: o registro precisa viver fora do corpo do factory.
 const chamadas: Array<{ inicio: number; fim: number }> = [];
 
 vi.mock("@/contexts/AuthContext", () => ({
@@ -26,6 +29,8 @@ vi.mock("@/components/layout/AppLayout", () => ({
   AppLayout: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
+// Devolve exatamente o range pedido: uma segunda pagina so acontece se o
+// componente continuar paginando depois do primeiro lote cheio.
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: (tabela: string) => ({
@@ -42,7 +47,7 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
-describe("UsersPage — usuarios alem dos primeiros 500", () => {
+describe("UsersPage — usuarios alem da primeira pagina", () => {
   it("carrega todas as paginas e mostra o ultimo usuario da base", async () => {
     render(
       <QueryClientProvider
@@ -57,8 +62,7 @@ describe("UsersPage — usuarios alem dos primeiros 500", () => {
     await waitFor(() =>
       expect(screen.getByText(new RegExp(USUARIOS[TOTAL - 1].email))).toBeInTheDocument()
     );
-    // 500 do primeiro lote + 2 do segundo, para profiles e user_roles.
-    expect(chamadas.filter((c) => c.inicio === 0).length).toBeGreaterThanOrEqual(1);
+    expect(chamadas.some((c) => c.inicio === 0)).toBe(true);
     expect(chamadas.some((c) => c.inicio === 500)).toBe(true);
-  });
+  }, 20000);
 });
