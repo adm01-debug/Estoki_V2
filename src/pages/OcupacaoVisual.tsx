@@ -13,6 +13,7 @@ import { PosicaoVisual, ViewMode } from "@/components/ocupacao/types";
 import { KPICard } from "@/components/ocupacao/KPICard";
 import { RackView } from "@/components/ocupacao/RackView";
 import { PosicaoDetalhePanel } from "@/components/ocupacao/PosicaoDetalhePanel";
+import { PivotTable } from "@/components/data/PivotTable";
 import { OcupacaoToolbar } from "@/components/ocupacao/OcupacaoToolbar";
 
 export default function OcupacaoVisualPage() {
@@ -238,6 +239,24 @@ export default function OcupacaoVisualPage() {
                       ? "Tente ajustar os filtros de busca"
                       : "Cadastre posições para visualizar o mapa"}
                   </p>
+                </CardContent>
+              </Card>
+            ) : viewMode === "grid" ? (
+              /* O botao "Grade" da toolbar trocava o icone mas o mapa continuava igual ao
+                 modo rack: nenhuma leitura de conjunto aparecia. A grade agora e o
+                 cruzamento zona x status, que responde "quantas posicoes de cada situacao
+                 existem em cada zona" sem precisar contar card por card. */
+              <Card>
+                <CardContent className="overflow-x-auto p-4">
+                  <PivotTable
+                    data={posicoesFiltradas}
+                    rowField="zona"
+                    colField="status"
+                    valueField="id"
+                    aggregation="count"
+                    rowLabel="Zona"
+                    colLabel="Status"
+                  />
                 </CardContent>
               </Card>
             ) : (
