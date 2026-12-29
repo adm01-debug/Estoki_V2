@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 import { Database } from "@/integrations/supabase/types";
 
@@ -61,15 +62,18 @@ function toBatch(item: Lote): Batch {
 
 export const batchService = {
   async getByProduct(productId: string): Promise<Batch[]> {
-    const { data, error } = await supabase
-      .from("lotes")
-      .select("*")
-      .eq("produto_id", productId)
-      .order("data_validade", { ascending: true })
-      .limit(500);
-
-    if (error) throw error;
-    return ((data as Lote[]) || []).map(toBatch);
+    // Lote fora das 500 primeiras linhas simplesmente nao existia na tela do produto.
+    const { linhas } = await buscarPaginado<Lote>(
+      (de, ate) =>
+        supabase
+          .from("lotes")
+          .select("*")
+          .eq("produto_id", productId)
+          .order("data_validade", { ascending: true })
+          .order("id")
+          .range(de, ate) as never
+    );
+    return linhas.map(toBatch);
   },
 
   async createBatch(batch: Omit<Batch, "id" | "status">): Promise<Batch> {
@@ -161,14 +165,24 @@ export const batchService = {
   async getTrilha(numeroLote: string, loteId?: string): Promise<LoteMovimento[]> {
     const trilha: LoteMovimento[] = [];
 
-    const { data: externos, error: erroExternos } = await supabase
-      .from("lot_movements")
-      .select("id, movement_type, quantity, to_location, created_at")
-      .eq("lot_number", numeroLote)
-      .order("created_at", { ascending: false })
-      .limit(100);
-    if (erroExternos) throw erroExternos;
-    for (const m of externos ?? []) {
+    // A trilha do lote e o historico dele: cortar em 100 escondia a origem do saldo.
+    const { linhas: externos } = await buscarPaginado<{
+      id: string;
+      movement_type: string;
+      quantity: number | null;
+      to_location: string | null;
+      created_at: string | null;
+    }>(
+      (de, ate) =>
+        supabase
+          .from("lot_movements")
+          .select("id, movement_type, quantity, to_location, created_at")
+          .eq("lot_number", numeroLote)
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(de, ate) as never
+    );
+    for (const m of externos) {
       trilha.push({
         id: m.id,
         tipo: m.movement_type,
@@ -179,14 +193,23 @@ export const batchService = {
     }
 
     if (loteId) {
-      const { data: proprios, error: erroProprios } = await supabase
-        .from("stock_movements")
-        .select("id, type, quantity, to_location, created_at")
-        .eq("from_location", `lotes.ajuste/${loteId}`)
-        .order("created_at", { ascending: false })
-        .limit(100);
-      if (erroProprios) throw erroProprios;
-      for (const m of proprios ?? []) {
+      const { linhas: proprios } = await buscarPaginado<{
+        id: string;
+        type: string;
+        quantity: number | null;
+        to_location: string | null;
+        created_at: string | null;
+      }>(
+        (de, ate) =>
+          supabase
+            .from("stock_movements")
+            .select("id, type, quantity, to_location, created_at")
+            .eq("from_location", `lotes.ajuste/${loteId}`)
+            .order("created_at", { ascending: false })
+            .order("id")
+            .range(de, ate) as never
+      );
+      for (const m of proprios) {
         trilha.push({
           id: m.id,
           tipo: m.type,
