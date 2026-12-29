@@ -3325,6 +3325,21 @@ const PENDENCIAS = [
       ["public.cadastros_contatos", "to_regclass('public.cadastros_contatos') is not null"],
     ],
   },
+  {
+    arquivo: "20270105310000_INTEG_pedido_formalizado.sql",
+    nome: "integ_pedido_formalizado",
+    aplicado:
+      "to_regclass('public.pedidos_esperados') is not null and to_regprocedure('public.registrar_pedido_formalizado(uuid,timestamptz,jsonb,jsonb)') is not null and exists (select 1 from pg_proc where proname = 'eventos_tratador_do_sistema' and prosrc like '%registrar_pedido_formalizado%')",
+    dependencias: [
+      ["public.tenants", "to_regclass('public.tenants') is not null"],
+      ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+      [
+        "public.registrar_ocorrencia_resolvida(jsonb,jsonb)",
+        "to_regprocedure('public.registrar_ocorrencia_resolvida(jsonb,jsonb)') is not null",
+      ],
+    ],
+  },
 ];
 
 /**
