@@ -18,7 +18,13 @@ vi.mock("@/integrations/supabase/client", () => ({
     auth: { getUser: () => Promise.resolve({ data: { user: { id: "u-1" } } }) },
     from: () => ({
       // fetchRegistros roda no mount; devolve lista vazia para nao poluir o teste.
-      select: () => ({ order: () => Promise.resolve({ data: [], error: null }) }),
+      // fetchRegistros pagina (order -> order -> range): sem `range` o mock estourava e a
+      // lista ficava vazia por erro engolido, nao por lista vazia.
+      select: () => ({
+        order: () => ({
+          order: () => ({ range: () => Promise.resolve({ data: [], error: null }) }),
+        }),
+      }),
       update: updateChain.mockImplementation(() => ({
         eq: () => ({
           select: () => Promise.resolve({ data: linhasAfetadas.valor, error: null }),

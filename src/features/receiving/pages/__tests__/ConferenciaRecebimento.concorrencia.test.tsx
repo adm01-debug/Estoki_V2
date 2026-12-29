@@ -15,17 +15,20 @@ import i18n from "@/i18n";
 configure({ asyncUtilTimeout: 10_000 });
 vi.setConfig({ testTimeout: 40_000 });
 
-const { estado, updateMock, upsertMock, navigateMock, toastMock } = vi.hoisted(() => ({
-  estado: {
-    linhasAfetadas: [] as { id: string }[],
-    filtros: [] as [string, unknown][],
-    lotes: [] as Record<string, unknown>[],
-  },
-  updateMock: vi.fn(),
-  upsertMock: vi.fn(),
-  navigateMock: vi.fn(),
-  toastMock: vi.fn(),
-}));
+const { estado, updateMock, upsertMock, insertRastreamento, navigateMock, toastMock } = vi.hoisted(
+  () => ({
+    estado: {
+      linhasAfetadas: [] as { id: string }[],
+      filtros: [] as [string, unknown][],
+      lotes: [] as Record<string, unknown>[],
+    },
+    updateMock: vi.fn(),
+    upsertMock: vi.fn(),
+    insertRastreamento: vi.fn(),
+    navigateMock: vi.fn(),
+    toastMock: vi.fn(),
+  })
+);
 
 vi.mock("react-router-dom", async () => {
   const real = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
@@ -119,6 +122,11 @@ vi.mock("@/integrations/supabase/client", () => {
         }
         if (tabela === "estoque_posicao") {
           return { upsert: upsertMock.mockResolvedValue({ error: null }) };
+        }
+        if (tabela === "rastreamento_historico") {
+          // Evento de conferencia: o save o registra e segue; sem este mock o insert estourava
+          // e o erro era engolido pelo log, escondendo falha real de gravacao.
+          return { insert: insertRastreamento.mockResolvedValue({ error: null }) };
         }
         return {
           update: updateMock.mockImplementation(() => cadeia),
