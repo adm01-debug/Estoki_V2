@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 /**
  * Hook para rotação de estoque LIFO (Last-In, First-Out).
@@ -9,30 +10,31 @@ export function useLIFO(produtoId?: string) {
   return useQuery({
     queryKey: ["lifo", produtoId],
     queryFn: async () => {
-      let query = supabase
-        .from("lotes")
-        .select(
-          `
+      // Lote acima do teto sumia da rotacao LIFO: o ultimo a entrar e justamente o primeiro da lista.
+      const { linhas } = await buscarPaginado((de, ate) => {
+        let query = supabase
+          .from("lotes")
+          .select(
+            `
           id,
           numero_lote,
           data_recebimento,
           quantidade_atual,
           produto:produtos(nome, sku)
         `
-        )
-        .gt("quantidade_atual", 0)
-        .order("data_recebimento", { ascending: false })
-        .limit(500);
+          )
+          .gt("quantidade_atual", 0)
+          .order("data_recebimento", { ascending: false })
+          .order("id")
+          .range(de, ate);
 
-      if (produtoId) {
-        query = query.eq("produto_id", produtoId);
-      }
+        if (produtoId) {
+          query = query.eq("produto_id", produtoId);
+        }
+        return query;
+      });
 
-      const { data, error } = await query;
-
-      if (error) throw error;
-
-      return data;
+      return linhas;
     },
   });
 }
