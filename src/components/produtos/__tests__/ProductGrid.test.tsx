@@ -3,6 +3,7 @@ import { ProductGrid } from "../ProductGrid";
 import type { Produto } from "@/types/product";
 import { describe, it, expect } from "vitest";
 import "@testing-library/jest-dom";
+import "@/i18n";
 
 const mockProducts = [
   {
