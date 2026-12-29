@@ -42,7 +42,18 @@
     "justificationPlaceholder": "Describe the reason for the rejection",
     "reject": "Reject",
     "label": "Label",
-    "selectPositionForLabel": "Select a position on the map to generate the label"
+    "selectPositionForLabel": "Select a position on the map to generate the label",
+    "selectAll": "Select all",
+    "selectRow": "Select row",
+    "loadMore": "Load more",
+    "clearSelection": "Clear selection",
+    "selectedCount": "{{count}} selected",
+    "firstPage": "First page",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "lastPage": "Last page",
+    "page": "Page {{page}} of {{total}}",
+    "exportSelected": "Export selected ({{count}})"
   },
   "ondas": {
     "planejar": {

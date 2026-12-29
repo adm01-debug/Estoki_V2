@@ -30,6 +30,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useRouteSideEffects } from "@/hooks/useRouteSideEffects";
 import { useReenvioFilaOffline } from "@/hooks/useReenvioFilaOffline";
 import { usePonteiroGrosso } from "@/hooks/useBreakpoint";
+import { useKeyboardShortcut } from "@/hooks/use-keyboard-shortcuts";
 import { AuthLoading } from "./AuthLoading";
 // F424: motion (~142 KB) sai do caminho critico. Sem ele a rota aparece direto,
 // so sem a animacao de saida — nenhuma logica depende do import.
@@ -57,6 +58,13 @@ const ShortcutsHUD = lazy(() =>
 const PerformanceHUD = lazy(() =>
   import("../telemetry/PerformanceHUD").then((m) => ({ default: m.PerformanceHUD }))
 );
+// F355: o painel de ajuda dos atalhos (? ) ficou orfao desde o U-041 — o #640
+// removeu o import morto do AppProviders, mas nada o renderizava de volta.
+const KeyboardShortcutsHelp = lazy(() =>
+  import("@/components/ui/keyboard-shortcuts-help").then((m) => ({
+    default: m.KeyboardShortcutsHelp,
+  }))
+);
 
 interface AppLayoutContextValue {
   /** `true` dentro do layout externo: a instância aninhada só repassa children. */
@@ -83,7 +91,13 @@ export function AppLayout({ children, title, showBack = false, rightAction }: Ap
   const { user, profile, role, loading } = useAuth();
   const mainRef = useRef<HTMLElement>(null);
   const [tituloPagina, setTituloPagina] = useState<string | undefined>(undefined);
+  const [ajudaAtalhosAberta, setAjudaAtalhosAberta] = useState(false);
   const ponteiroGrosso = usePonteiroGrosso();
+
+  // "?" abre a lista completa de atalhos; o ShortcutsHUD usa Alt+/.
+  useKeyboardShortcut("?", () => setAjudaAtalhosAberta(true), ["shift"], {
+    enabled: Boolean(user),
+  });
 
   const {
     location,
@@ -263,6 +277,11 @@ export function AppLayout({ children, title, showBack = false, rightAction }: Ap
           </Suspense>
           <Suspense fallback={null}>
             <ShortcutsHUD />
+            <KeyboardShortcutsHelp
+              open={ajudaAtalhosAberta}
+              onOpenChange={setAjudaAtalhosAberta}
+              withTrigger={false}
+            />
             <PerformanceHUD />
           </Suspense>
         </div>

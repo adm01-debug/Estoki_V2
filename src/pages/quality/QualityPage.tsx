@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/sheet";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { toast } from "sonner";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -59,13 +60,11 @@ export default function QualityPage() {
     queryKey: ["qualidade-produtos"],
     enabled: dialogAberto,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("produtos")
-        .select("id, nome, sku")
-        .order("nome")
-        .limit(500);
-      if (error) throw error;
-      return data as { id: string; nome: string; sku: string }[];
+      // .limit(500) escondia produtos do seletor de controle de qualidade.
+      const { linhas } = await buscarPaginado((de, ate) =>
+        supabase.from("produtos").select("id, nome, sku").order("nome").order("id").range(de, ate)
+      );
+      return linhas as { id: string; nome: string; sku: string }[];
     },
   });
 
@@ -74,14 +73,18 @@ export default function QualityPage() {
     queryKey: ["qualidade-lotes", nova.produto_id],
     enabled: dialogAberto && Boolean(nova.produto_id),
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("lotes")
-        .select("id, numero_lote, quantidade_atual")
-        .eq("produto_id", nova.produto_id)
-        .order("data_validade", { ascending: true, nullsFirst: false })
-        .limit(500);
-      if (error) throw error;
-      return data as { id: string; numero_lote: string; quantidade_atual: number }[];
+      // .limit(500) escondia lotes do seletor: o lote que existe nao podia ser
+      // escolhido na nova inspecao.
+      const { linhas } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("lotes")
+          .select("id, numero_lote, quantidade_atual")
+          .eq("produto_id", nova.produto_id)
+          .order("data_validade", { ascending: true, nullsFirst: false })
+          .order("id")
+          .range(de, ate)
+      );
+      return linhas as { id: string; numero_lote: string; quantidade_atual: number }[];
     },
   });
 

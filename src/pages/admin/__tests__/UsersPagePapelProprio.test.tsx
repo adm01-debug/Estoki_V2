@@ -20,14 +20,18 @@ vi.mock("@/components/layout/AppLayout", () => ({
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({
+  // fetchUsers pagina com .order().range(); o mock precisa expor a mesma cadeia.
   supabase: {
     from: (tabela: string) => {
-      if (tabela === "profiles") {
-        return {
-          select: () => ({ limit: () => Promise.resolve({ data: [EU, OUTRO], error: null }) }),
-        };
-      }
-      return { select: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }) };
+      const linhas = tabela === "profiles" ? [EU, OUTRO] : [];
+      return {
+        select: () => ({
+          order: () => ({
+            range: (inicio: number, fim: number) =>
+              Promise.resolve({ data: linhas.slice(inicio, fim + 1), error: null }),
+          }),
+        }),
+      };
     },
   },
 }));

@@ -50,7 +50,7 @@ export function StatusBadge({
     variant: variant || "bg-gray-100 text-gray-800",
     icon: AlertCircle,
   };
-  const Icon = config.icon as any;
+  const Icon = config.icon as React.ElementType;
   const displayLabel = children || label || config.label;
   const appliedVariant = variant || config.variant;
 

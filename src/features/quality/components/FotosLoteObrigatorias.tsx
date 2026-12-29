@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useTriagemFotos, type FotoTriagem } from "@/hooks/useTriagemFotos";
+import { Lightbox } from "@/components/data/Lightbox";
 
 interface FotosLoteProps {
   triagemId?: string;
@@ -47,6 +48,7 @@ export function FotosLoteObrigatorias({
 }: FotosLoteProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [tipoSelecionado, setTipoSelecionado] = useState<FotoTriagem["tipo"]>("geral");
+  const [fotoAberta, setFotoAberta] = useState(-1);
 
   const fotosCompletas = fotos.filter((f) => !f.uploading).length >= minFotos;
   const temFotoGeral = fotos.some((f) => f.tipo === "geral" && !f.uploading);
@@ -192,8 +194,9 @@ export function FotosLoteObrigatorias({
                     alt={tipoInfo?.label || "Foto"}
                     loading="lazy"
                     decoding="async"
+                    onClick={() => setFotoAberta(fotos.indexOf(foto))}
                     className={cn(
-                      "aspect-square w-full rounded-lg border border-border object-cover",
+                      "aspect-square w-full cursor-zoom-in rounded-lg border border-border object-cover",
                       foto.uploading && "opacity-50"
                     )}
                   />
@@ -238,6 +241,13 @@ export function FotosLoteObrigatorias({
           <p className="mt-1 text-xs">Fotos são salvas automaticamente na nuvem</p>
         </div>
       )}
+
+      <Lightbox
+        images={fotos.map((f) => f.url)}
+        initialIndex={fotoAberta}
+        isOpen={fotoAberta >= 0}
+        onClose={() => setFotoAberta(-1)}
+      />
 
       {/* Alerta se não atende requisitos */}
       {!requisitosAtendidos && fotos.length > 0 && (
