@@ -52,7 +52,8 @@
     "prevPage": "Previous page",
     "nextPage": "Next page",
     "lastPage": "Last page",
-    "page": "Page {{page}} of {{total}}"
+    "page": "Page {{page}} of {{total}}",
+    "exportSelected": "Export selected ({{count}})"
   },
   "ondas": {
     "planejar": {
