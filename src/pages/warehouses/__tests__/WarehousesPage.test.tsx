@@ -55,7 +55,7 @@ beforeEach(() => {
       return {
         select: () => ({
           order: () => ({
-            limit: () => Promise.resolve({ data: armazens, error: null }),
+            range: () => Promise.resolve({ data: armazens, error: null }),
             then: (r: any) => r({ data: armazens, error: null }),
           }),
         }),

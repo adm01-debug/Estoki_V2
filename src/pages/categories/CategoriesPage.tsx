@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import {
   categoriaSchema,
@@ -102,13 +103,11 @@ export default function CategoriesPage() {
   } = useQuery({
     queryKey: ["categorias"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("categorias")
-        .select("*")
-        .order("nome")
-        .limit(500);
-      if (error) throw error;
-      return data as Categoria[];
+      // .limit(500) escondia as categorias seguintes do cadastro.
+      const { linhas } = await buscarPaginado((de, ate) =>
+        supabase.from("categorias").select("*").order("nome").range(de, ate)
+      );
+      return linhas as Categoria[];
     },
   });
 
