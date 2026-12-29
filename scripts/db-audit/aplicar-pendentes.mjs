@@ -3347,6 +3347,29 @@ const PENDENCIAS = [
       "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'produtos' and column_name = 'ativo_origem')",
     dependencias: [["public.produtos", "to_regclass('public.produtos') is not null"]],
   },
+  {
+    arquivo: "20270107000000_E265_compra_emitida_aceita_sondas.sql",
+    nome: "e265_compra_emitida_aceita_sondas",
+    aplicado:
+      "exists (select 1 from pg_proc where oid = to_regprocedure('public.eventos_tratador_do_sistema(uuid)') and prosrc like '%supply-sonda%')",
+    dependencias: [
+      ["public.evento_inbox", "to_regclass('public.evento_inbox') is not null"],
+      [
+        "public.lote_previsto_de_compra_emitida",
+        "to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)') is not null",
+      ],
+    ],
+  },
+  {
+    arquivo: "20270108000000_E315_porta_indicadores_360_estoki.sql",
+    nome: "e315_porta_indicadores_360",
+    aplicado:
+      "to_regclass('public.indicadores_360_chaves') is not null and to_regprocedure('public.indicadores_360_estoki(text)') is not null",
+    dependencias: [
+      ["public.tenants", "to_regclass('public.tenants') is not null"],
+      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
+    ],
+  },
 ];
 
 /**
