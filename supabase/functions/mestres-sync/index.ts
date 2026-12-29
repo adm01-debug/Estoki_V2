@@ -239,12 +239,22 @@ function montarParceiro(empresa: EmpresaSingu, papel: Papel): LinhaParceiro {
   };
 }
 
+/**
+ * Contato sem nome no Singu entra pelo final do telefone, so para mostrar (1.035 ficavam de fora, 29/12).
+ * A coluna `falta_nome` se marca por este comeco; quando o Singu tiver o nome, o upsert troca os dois.
+ */
+export function nomeDoContato(contato: ContatoSingu): string | null {
+  const nome =
+    limpar(contato.full_name) ??
+    limpar([contato.first_name, contato.last_name].filter(Boolean).join(" "));
+  if (nome) return nome;
+  const digitos = (limpar(contato.phone) ?? limpar(contato.whatsapp) ?? "").replace(/\D/g, "");
+  return digitos ? `Sem nome (telefone final ${digitos.slice(-4)})` : null;
+}
+
 function montarContato(contato: ContatoSingu): LinhaContato | null {
   if (!contato.company_id) return null;
-  const nome = limpar(
-    contato.full_name ??
-      [contato.first_name, contato.last_name].filter(Boolean).join(" ")
-  );
+  const nome = nomeDoContato(contato);
   if (!nome) return null;
   return {
     origem: "singu",
