@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
@@ -54,20 +55,23 @@ export function useAdjustments() {
   } = useQuery({
     queryKey: ["adjustments"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("ajustes_estoque")
-        .select(
-          `
+      // Ajuste alem do 500o nao aparecia: pedido de ajuste antigo ficava pendente e invisivel.
+      const { linhas } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("ajustes_estoque")
+          .select(
+            `
           *,
           produto:produtos(nome, sku),
           lote:lotes(numero_lote)
         `
-        )
-        .order("created_at", { ascending: false })
-        .limit(500);
+          )
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(de, ate)
+      );
 
-      if (error) throw error;
-      return data as (Adjustment & {
+      return linhas as (Adjustment & {
         produto: { nome: string; sku: string } | null;
         lote: { numero_lote: string } | null;
       })[];

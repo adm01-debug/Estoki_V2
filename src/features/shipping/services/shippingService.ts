@@ -11,6 +11,7 @@ import type {
 } from "../types";
 import type { Tables, TablesUpdate } from "@/integrations/supabase/types";
 import { canTransition, getNextStatuses } from "@/lib/state-machines";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 /** Espelha `RomaneioInput`/`RomaneioItemInput` (../types) — todo campo aqui opcional segue opcional lá. */
 const RomaneioInputSchema = z.object({
@@ -60,30 +61,28 @@ async function resolverItens(romaneioId: string): Promise<{
   concluidos: number;
   todosEntregues: boolean;
 }> {
-  const { data: itens, error: itensError } = await supabase
-    .from("romaneio_itens")
-    .select("id")
-    .eq("romaneio_id", romaneioId)
-    .limit(500);
+  // `total` abaixo e o denominador de "todos entregues": romaneio com item alem do teto nunca
+  // fechava, porque a contagem de entregues passava do total lido.
+  const { linhas: itens } = await buscarPaginado((de, ate) =>
+    supabase
+      .from("romaneio_itens")
+      .select("id")
+      .eq("romaneio_id", romaneioId)
+      .order("id")
+      .range(de, ate)
+  );
 
-  if (itensError) {
-    logger.error("Erro ao buscar itens do romaneio", itensError, { romaneioId });
-    throw itensError;
-  }
+  const { linhas: comprovantes } = await buscarPaginado((de, ate) =>
+    supabase
+      .from("comprovantes_entrega")
+      .select("romaneio_item_id, status")
+      .eq("romaneio_id", romaneioId)
+      .order("id")
+      .range(de, ate)
+  );
 
-  const { data: comprovantes, error: comprovantesError } = await supabase
-    .from("comprovantes_entrega")
-    .select("romaneio_item_id, status")
-    .eq("romaneio_id", romaneioId)
-    .limit(500);
-
-  if (comprovantesError) {
-    logger.error("Erro ao buscar comprovantes do romaneio", comprovantesError, { romaneioId });
-    throw comprovantesError;
-  }
-
-  const total = itens?.length ?? 0;
-  const linhas = (comprovantes || []) as ComprovanteResumo[];
+  const total = itens.length;
+  const linhas = comprovantes as ComprovanteResumo[];
   const concluidos = contarItensConcluidos(linhas);
   const todosEntregues =
     total > 0 &&
@@ -98,53 +97,53 @@ async function resolverItens(romaneioId: string): Promise<{
  * romaneio a "entregue"/"parcial", senao o status final e inalcancavel.
  */
 async function fecharRomaneioSeCompleto(romaneioId: string): Promise<void> {
-  try {
-    const { data: atual, error } = await supabase
-      .from("romaneios")
-      .select("status")
-      .eq("id", romaneioId)
-      .single();
+  const { data: atual, error } = await supabase
+    .from("romaneios")
+    .select("status")
+    .eq("id", romaneioId)
+    .single();
 
-    if (error || !atual) {
-      logger.error("Erro ao ler romaneio para fechamento automatico", error, { romaneioId });
-      return;
-    }
-    if (atual.status !== "confirmado" && atual.status !== "em_transito") return;
+  if (error || !atual) {
+    logger.error("Erro ao ler romaneio para fechamento automatico", error, { romaneioId });
+    return;
+  }
+  if (atual.status !== "confirmado" && atual.status !== "em_transito") return;
 
-    const { total, concluidos, todosEntregues } = await resolverItens(romaneioId);
-    if (total === 0 || concluidos < total) return;
+  const { total, concluidos, todosEntregues } = await resolverItens(romaneioId);
+  if (total === 0 || concluidos < total) return;
 
-    const alvo: StatusRomaneio = todosEntregues ? "entregue" : "parcial";
-    if (!canTransition("romaneio", atual.status, alvo)) return;
+  const alvo: StatusRomaneio = todosEntregues ? "entregue" : "parcial";
+  if (!canTransition("romaneio", atual.status, alvo)) return;
 
-    const { error: updateError } = await supabase
-      .from("romaneios")
-      .update({ status: alvo, data_retorno: new Date().toISOString() })
-      .eq("id", romaneioId)
-      .eq("status", atual.status);
+  const { error: updateError } = await supabase
+    .from("romaneios")
+    .update({ status: alvo, data_retorno: new Date().toISOString() })
+    .eq("id", romaneioId)
+    .eq("status", atual.status);
 
-    if (updateError) {
-      logger.error("Erro ao fechar romaneio automaticamente", updateError, { romaneioId, alvo });
-    }
-  } catch (err) {
-    // a entrega ja foi gravada; falhar aqui nao pode derrubar o registro
-    logger.error("Erro ao avaliar fechamento automatico do romaneio", err, { romaneioId });
+  if (updateError) {
+    logger.error("Erro ao fechar romaneio automaticamente", updateError, { romaneioId, alvo });
   }
 }
 
 async function sincronizarEntregasRealizadas(romaneioId: string): Promise<void> {
-  const { data, error } = await supabase
-    .from("comprovantes_entrega")
-    .select("romaneio_item_id, status")
-    .eq("romaneio_id", romaneioId)
-    .limit(500);
-
-  if (error) {
+  let comprovantes: ComprovanteResumo[];
+  try {
+    const { linhas } = await buscarPaginado((de, ate) =>
+      supabase
+        .from("comprovantes_entrega")
+        .select("romaneio_item_id, status")
+        .eq("romaneio_id", romaneioId)
+        .order("id")
+        .range(de, ate)
+    );
+    comprovantes = linhas as ComprovanteResumo[];
+  } catch (error) {
     logger.error("Erro ao recalcular entregas realizadas", error, { romaneioId });
     return;
   }
 
-  const concluidos = contarItensConcluidos((data || []) as ComprovanteResumo[]);
+  const concluidos = contarItensConcluidos(comprovantes);
 
   const resultado = await supabase
     .from("romaneios")
@@ -173,24 +172,23 @@ async function sincronizarEntregasRealizadas(romaneioId: string): Promise<void> 
 
 export const shippingService = {
   async getRomaneios(): Promise<Romaneio[]> {
-    const { data, error } = await supabase
-      .from("romaneios")
-      .select(
-        `
+    // Romaneio alem do teto saia da tela de expedicao: carga em rota sem ninguem acompanhar.
+    const { linhas } = await buscarPaginado((de, ate) =>
+      supabase
+        .from("romaneios")
+        .select(
+          `
         *,
         romaneio_itens (*),
         comprovantes_entrega (romaneio_item_id, status, created_at)
       `
-      )
-      .order("created_at", { ascending: false })
-      .limit(500);
+        )
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(de, ate)
+    );
 
-    if (error) {
-      logger.error("Erro ao buscar romaneios", error);
-      throw error;
-    }
-
-    return (data || []).map((r) => {
+    return linhas.map((r) => {
       const comprovantes = [...((r.comprovantes_entrega || []) as ComprovanteResumo[])].sort(
         (a, b) => String(a.created_at).localeCompare(String(b.created_at))
       );
@@ -411,17 +409,19 @@ export const shippingService = {
       const { data: authData } = await supabase.auth.getUser();
       const operadorId = authData?.user?.id ?? null;
 
-      const { data: itens, error: itensErr } = await supabase
-        .from("romaneio_itens")
-        .select("id, lote_id, quantidade")
-        .eq("romaneio_id", id)
-        .not("lote_id", "is", null)
-        .limit(500);
+      // Item fora do teto nao tinha baixa: o lote continuava com saldo depois de sair na carga.
+      const { linhas: itens } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("romaneio_itens")
+          .select("id, lote_id, quantidade")
+          .eq("romaneio_id", id)
+          .not("lote_id", "is", null)
+          .order("id")
+          .range(de, ate)
+      );
 
-      if (itensErr) {
-        logger.error("Erro ao buscar itens do romaneio para baixa de estoque", itensErr, { id });
-        // Não bloqueia o despacho — estoque pode ser ajustado manualmente
-      } else if (itens && itens.length > 0) {
+      // Não bloqueia o despacho — estoque pode ser ajustado manualmente
+      if (itens.length > 0) {
         for (const item of itens) {
           if (!item.lote_id) continue;
 

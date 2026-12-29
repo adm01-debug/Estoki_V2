@@ -48,7 +48,8 @@ describe("comprasService", () => {
   });
 
   it("lista os pedidos normalizando status e itens", async () => {
-    const limit = vi.fn().mockResolvedValue({
+    // Leitura paginada: `.order("created_at").order("id").range(de, ate)`.
+    const range = vi.fn().mockResolvedValue({
       data: [
         { id: "1", order_number: "PO-1", status: null, items: null, total: 0 },
         { id: "2", order_number: "PO-2", status: "sent", items: [{ quantity: 1 }], total: 9 },
@@ -56,13 +57,13 @@ describe("comprasService", () => {
       error: null,
     });
     vi.mocked(supabase.from).mockReturnValue({
-      select: () => ({ order: () => ({ limit }) }),
+      select: () => ({ order: () => ({ order: () => ({ range }) }) }),
     } as never);
 
     const pedidos = await listarPedidos();
     expect(pedidos[0]).toMatchObject({ status: "draft", items: [] });
     expect(pedidos[1]).toMatchObject({ status: "sent", items: [{ quantity: 1 }] });
-    expect(limit).toHaveBeenCalledWith(500);
+    expect(range).toHaveBeenCalledWith(0, 499);
   });
 
   it("propaga erro do banco ao mudar o status", async () => {

@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 export interface CountItem {
   sku: string;
@@ -43,16 +44,20 @@ const JANELA_CONTAGEM_MS = 24 * 60 * 60 * 1000;
 
 async function fetchContagens(): Promise<CountItem[]> {
   const desde = new Date(Date.now() - JANELA_CONTAGEM_MS).toISOString();
-  const { data, error } = await supabase
-    .from("inventario_contagens")
-    .select("quantidade_sistema, quantidade_contada, produto:produtos(sku)")
-    .not("quantidade_contada", "is", null)
-    .gte("data_contagem", desde)
-    .order("data_contagem", { ascending: false })
-    .limit(500);
-  if (error) throw error;
+  // O acuracidade e uma media: contar so as 500 primeiras contagens do dia distorce o numero,
+  // e justamente as contagens mais antigas da janela ficavam de fora.
+  const { linhas } = await buscarPaginado((de, ate) =>
+    supabase
+      .from("inventario_contagens")
+      .select("quantidade_sistema, quantidade_contada, produto:produtos(sku)")
+      .not("quantidade_contada", "is", null)
+      .gte("data_contagem", desde)
+      .order("data_contagem", { ascending: false })
+      .order("id")
+      .range(de, ate)
+  );
 
-  return agregarContagensPorSku(data ?? []);
+  return agregarContagensPorSku(linhas);
 }
 
 export function useInventoryCount() {

@@ -32,7 +32,7 @@ describe("shippingService", () => {
     (supabase.from as any).mockImplementation(() => ({
       select: vi.fn().mockReturnThis(),
       order: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockResolvedValue({ data: mockData, error: null }),
+      range: vi.fn().mockResolvedValue({ data: mockData, error: null }),
     }));
 
     const result = await shippingService.getRomaneios();
@@ -44,7 +44,7 @@ describe("shippingService", () => {
     (supabase.from as any).mockImplementation(() => ({
       select: vi.fn().mockReturnThis(),
       order: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockResolvedValue({ data: null, error: new Error("DB Error") }),
+      range: vi.fn().mockResolvedValue({ data: null, error: new Error("DB Error") }),
     }));
 
     await expect(shippingService.getRomaneios()).rejects.toThrow("DB Error");
@@ -86,6 +86,7 @@ describe("shippingService", () => {
           eq: () => chain,
           order: () => chain,
           limit: () => chain,
+          range: () => chain,
           maybeSingle: () => Promise.resolve({ data: null, error: null }),
           insert: (payload: any) => {
             inserted.push(payload);
@@ -95,7 +96,33 @@ describe("shippingService", () => {
         };
         return chain;
       }
+      if (table === "romaneios") {
+        return {
+          // fecharRomaneioSeCompleto le o status atual antes de decidir o fechamento.
+          select: () => ({
+            eq: () => ({
+              single: () => Promise.resolve({ data: { status: "em_transito" }, error: null }),
+            }),
+          }),
+          update: (payload: any) => {
+            updates.push(payload);
+            return {
+              eq: () => ({
+                select: () => Promise.resolve({ data: [{ id: "rom-1" }], error: null }),
+              }),
+            };
+          },
+        };
+      }
       return {
+        select: () => ({
+          eq: () => ({
+            order: () => ({
+              range: () =>
+                Promise.resolve({ data: [{ id: "item-1" }, { id: "item-2" }], error: null }),
+            }),
+          }),
+        }),
         update: (payload: any) => {
           updates.push(payload);
           return {
@@ -128,6 +155,7 @@ describe("shippingService", () => {
           eq: () => chain,
           order: () => chain,
           limit: () => chain,
+          range: () => chain,
           maybeSingle: () => Promise.resolve({ data: { id: "comp-1" }, error: null }),
           insert: (payload: any) => {
             inserted.push(payload);
@@ -148,7 +176,30 @@ describe("shippingService", () => {
         };
         return chain;
       }
+      if (table === "romaneios") {
+        return {
+          select: () => ({
+            eq: () => ({
+              single: () => Promise.resolve({ data: { status: "confirmado" }, error: null }),
+              order: () => ({ range: () => Promise.resolve({ data: [], error: null }) }),
+            }),
+          }),
+          update: () => ({
+            eq: () => ({
+              select: () => Promise.resolve({ data: [{ id: "rom-1" }], error: null }),
+            }),
+          }),
+        };
+      }
       return {
+        select: () => ({
+          eq: () => ({
+            order: () => ({
+              range: () =>
+                Promise.resolve({ data: [{ id: "item-1" }, { id: "item-2" }], error: null }),
+            }),
+          }),
+        }),
         update: () => ({
           eq: () => ({
             select: () => Promise.resolve({ data: [{ id: "rom-1" }], error: null }),
@@ -186,7 +237,7 @@ describe("shippingService", () => {
     (supabase.from as any).mockImplementation(() => ({
       select: vi.fn().mockReturnThis(),
       order: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockResolvedValue({ data: mockData, error: null }),
+      range: vi.fn().mockResolvedValue({ data: mockData, error: null }),
     }));
 
     const [romaneio] = await shippingService.getRomaneios();
@@ -208,6 +259,10 @@ describe("shippingService", () => {
           single: vi.fn().mockResolvedValue({ data: { id: "new-id" }, error: null }),
         };
       }),
+      // criarRomaneio confere o codigo colidido (E-149): leitura sem teto fixo.
+      select: vi.fn(() => ({
+        eq: () => ({ order: () => ({ range: () => Promise.resolve({ data: [], error: null }) }) }),
+      })),
     }));
 
     await shippingService.criarRomaneio({ motorista: "João", placa_veiculo: "ABC-1234" } as any, [
@@ -237,6 +292,10 @@ describe("shippingService", () => {
         insert: vi.fn().mockReturnThis(),
         select: vi.fn().mockReturnThis(),
         single: vi.fn().mockResolvedValue({ data: { id: "new-id" }, error: null }),
+        // fecharRomaneioSeCompleto confere o romaneio antes de fechar: aqui ja esta fechado.
+        eq: vi.fn(() => ({
+          single: () => Promise.resolve({ data: { status: "entregue" }, error: null }),
+        })),
         delete: vi.fn(() => ({
           eq: vi.fn((_col: string, value: string) => {
             deleted.push(value);

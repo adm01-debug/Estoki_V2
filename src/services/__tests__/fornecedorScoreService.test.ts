@@ -38,23 +38,23 @@ const lote = (over: Partial<LoteFake> & { id: string }): LoteFake => ({
   ...over,
 });
 
-const consultaVazia = () => {
-  const resolvido = () => Promise.resolve({ data: [], error: null });
-  return { select: () => ({ not: () => ({ limit: resolvido }), limit: resolvido }) };
+/** Cadeia da leitura paginada: `.select().not?().order().range(de, ate)` -> { data, error }. */
+const cadeia = (data: unknown, error: unknown = null) => {
+  const range = () => Promise.resolve({ data, error });
+  const builder: Record<string, unknown> = {};
+  builder.order = () => ({ range });
+  builder.range = range;
+  builder.eq = () => builder;
+  builder.not = () => builder;
+  return builder;
 };
+
+const consultaVazia = () => ({ select: () => cadeia([]) });
 
 const montarLotes = (lotes: LoteFake[], triagens: TriagemFake[] = []) => {
   mockFrom.mockImplementation((tabela: string) => {
-    if (tabela === "lotes") {
-      return {
-        select: () => ({
-          not: () => ({ limit: () => Promise.resolve({ data: lotes, error: null }) }),
-        }),
-      };
-    }
-    if (tabela === "eventos_triagem") {
-      return { select: () => ({ limit: () => Promise.resolve({ data: triagens, error: null }) }) };
-    }
+    if (tabela === "lotes") return { select: () => cadeia(lotes) };
+    if (tabela === "eventos_triagem") return { select: () => cadeia(triagens) };
     return consultaVazia();
   });
 };
@@ -147,11 +147,7 @@ describe("calcularMetricasPorFornecedor", () => {
   });
 
   it("propaga erro da consulta de lotes", async () => {
-    mockFrom.mockImplementation(() => ({
-      select: () => ({
-        not: () => ({ limit: () => Promise.resolve({ data: null, error: { message: "boom" } }) }),
-      }),
-    }));
+    mockFrom.mockImplementation(() => ({ select: () => cadeia(null, { message: "boom" }) }));
 
     await expect(calcularMetricasPorFornecedor()).rejects.toEqual({ message: "boom" });
   });
@@ -199,23 +195,14 @@ describe("recalcularFornecedorScores", () => {
     mockFrom.mockImplementation((tabela: string) => {
       if (tabela === "lotes") {
         return {
-          select: () => ({
-            not: () => ({
-              limit: () =>
-                Promise.resolve({
-                  data: [
-                    lote({ id: "l1", data_recebimento: "2026-02-10" }),
-                    lote({ id: "l2", data_recebimento: "2026-01-05" }),
-                  ],
-                  error: null,
-                }),
-            }),
-          }),
+          select: () =>
+            cadeia([
+              lote({ id: "l1", data_recebimento: "2026-02-10" }),
+              lote({ id: "l2", data_recebimento: "2026-01-05" }),
+            ]),
         };
       }
-      if (tabela === "eventos_triagem") {
-        return { select: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }) };
-      }
+      if (tabela === "eventos_triagem") return consultaVazia();
       return { upsert };
     });
 
@@ -232,18 +219,8 @@ describe("recalcularFornecedorScores", () => {
 
   it("reporta falha de gravação em vez de dizer que deu tudo certo", async () => {
     mockFrom.mockImplementation((tabela: string) => {
-      if (tabela === "lotes") {
-        return {
-          select: () => ({
-            not: () => ({
-              limit: () => Promise.resolve({ data: [lote({ id: "l1" })], error: null }),
-            }),
-          }),
-        };
-      }
-      if (tabela === "eventos_triagem") {
-        return { select: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }) };
-      }
+      if (tabela === "lotes") return { select: () => cadeia([lote({ id: "l1" })]) };
+      if (tabela === "eventos_triagem") return consultaVazia();
       return { upsert: () => Promise.resolve({ error: { message: "RLS" } }) };
     });
 
@@ -255,16 +232,8 @@ describe("recalcularFornecedorScores", () => {
   it("não chama upsert quando não há lote com fornecedor", async () => {
     const upsert = vi.fn();
     mockFrom.mockImplementation((tabela: string) => {
-      if (tabela === "lotes") {
-        return {
-          select: () => ({
-            not: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }),
-          }),
-        };
-      }
-      if (tabela === "eventos_triagem") {
-        return { select: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }) };
-      }
+      if (tabela === "lotes") return consultaVazia();
+      if (tabela === "eventos_triagem") return consultaVazia();
       return { upsert };
     });
 
