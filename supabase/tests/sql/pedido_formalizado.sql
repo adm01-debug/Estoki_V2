@@ -21,17 +21,17 @@ create function pg_temp.dados(numero text, prazo text default '2027-02-10', iten
     'entregas', '[{"entrega_ref":"1","logradouro":"Rua","numero":"1","bairro":"B","cidade":"C","uf":"SP","cep":"01000000"}]'::jsonb,
     'itens', coalesce(itens, '[{"champions_item_id":"I1","gifts_produto_id":"G1","nome":"Garrafa","sku":"GAR-1","cor":"azul","fornecimento":"liso","quantidade":100,"valor_unitario":10,"valor_total":1000},
       {"champions_item_id":"I2","gifts_produto_id":"G2","nome":"Caneca","fornecimento":"fabricado","gravacao_externa":true,"quantidade":50,"valor_unitario":10}]'::jsonb)) $$;
--- Entra pela caixa de entrada, como na producao, e diz como terminou.
+-- Entra pela caixa de entrada, como na producao: o gatilho da caixa ja processa. Diz se foi aceito ou o erro.
 create function pg_temp.chega(ev uuid, pedido text, dados jsonb, origem text default 'promo_champions', quando timestamptz default '2026-12-29 14:00-03')
 returns text language plpgsql as $$
-declare r jsonb; e text;
+declare e text;
 begin
   insert into public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados)
   values (ev, 'pedido.formalizado', origem, quando, jsonb_strip_nulls(jsonb_build_object('champions_pedido_id', pedido, 'singu_empresa_id', 'E1')), dados)
   on conflict (evento_id) do nothing;
-  r := public.evento_inbox_processar(ev);
+  perform public.evento_inbox_processar(ev);
   select x.erro into e from public.evento_inbox_erros x where x.evento_id = ev and x.resolvido_em is null;
-  return coalesce('ERRO ' || e, r ->> 'resultado', '(ja processado)');
+  return coalesce('ERRO ' || e, 'aceito');
 end $$;
 create function pg_temp.como(quem text, q text) returns text language plpgsql as $$
 declare n bigint; r text;
@@ -44,25 +44,27 @@ begin
   perform set_config('role', 'none', true); perform set_config('request.jwt.claims', '', true);
   return r;
 end $$;
-create temp table antes as select (select count(*) from public.lotes) lotes, (select count(*) from public.movimentacoes) movs,
+create temp table antes as select (select count(*) from public.lotes) lotes, (select count(*) from public.rastreamento_historico) movs,
   (select count(*) from public.outbox) saida;
 
-select pg_temp.ok('registra o pedido', x = 'registrado', x) from pg_temp.chega('99999999-1111-4000-8000-000000000001', 'P1', pg_temp.dados('TESTE-0001')) x;
+select pg_temp.ok('aceita o pedido', x = 'aceito', x) from pg_temp.chega('99999999-1111-4000-8000-000000000001', 'P1', pg_temp.dados('TESTE-0001')) x;
 select pg_temp.ok('guarda numero, prazo, itens e a marca de teste', count(*) = 1 and bool_and(numero = 'TESTE-0001' and entrega_prometida_ate = '2027-02-10' and jsonb_array_length(itens) = 2 and eh_teste))
   from public.pedidos_esperados where champions_pedido_id = 'P1';
 select pg_temp.ok('nao guarda preco nem dado do cliente', to_jsonb(p)::text !~ 'valor|razao|cnpj|logradouro') from public.pedidos_esperados p where champions_pedido_id = 'P1';
 select pg_temp.ok('o item vem inteiro no que o Estoque usa', p.itens -> 1 = '{"champions_item_id":"I2","gifts_produto_id":"G2","nome":"Caneca","fornecimento":"fabricado","gravacao_externa":true,"quantidade":50}'::jsonb, p.itens ->> 1)
   from public.pedidos_esperados p where champions_pedido_id = 'P1';
 select pg_temp.ok('o aviso sai da fila', processado_em is not null and motivo is null) from public.evento_inbox where evento_id = '99999999-1111-4000-8000-000000000001';
-select pg_temp.ok('o mesmo aviso de novo nao processa', x = '(ja processado)', x) from pg_temp.chega('99999999-1111-4000-8000-000000000001', 'P1', pg_temp.dados('TESTE-0001')) x;
+create temp table foto as select * from public.pedidos_esperados where champions_pedido_id = 'P1';
+select pg_temp.ok('o mesmo aviso de novo nao muda nada', x = 'aceito' and (select to_jsonb(f) from foto f) = (select to_jsonb(p) from public.pedidos_esperados p where champions_pedido_id = 'P1'), x)
+  from pg_temp.chega('99999999-1111-4000-8000-000000000001', 'P1', pg_temp.dados('TESTE-0001')) x;
 select pg_temp.ok('reprocessado a forca, diz que repetiu', r ->> 'resultado' = 'repetido', r::text)
   from public.registrar_pedido_formalizado('99999999-1111-4000-8000-000000000001', '2026-12-29 14:00-03', '{"champions_pedido_id":"P1"}', pg_temp.dados('TESTE-0001', '2030-01-01')) r;
-select pg_temp.ok('aviso mais novo atualiza a mesma linha', x = 'atualizado', x)
+select pg_temp.ok('aviso mais novo e aceito', x = 'aceito', x)
   from pg_temp.chega('99999999-1111-4000-8000-000000000002', 'P1', pg_temp.dados('TESTE-0001', '2027-03-01'), quando => '2026-12-30 09:00-03') x;
-select pg_temp.ok('aviso atrasado nao desfaz', x = 'aviso_antigo', x)
+select pg_temp.ok('aviso atrasado e aceito', x = 'aceito', x)
   from pg_temp.chega('99999999-1111-4000-8000-000000000003', 'P1', pg_temp.dados('TESTE-0001', '2027-01-05'), quando => '2026-12-29 15:00-03') x;
-select pg_temp.ok('continua uma linha so, com o prazo novo', count(*) = 1 and min(entrega_prometida_ate) = '2027-03-01') from public.pedidos_esperados where champions_pedido_id = 'P1';
-select pg_temp.ok('aceita o nome curto da origem', x = 'registrado', x) from pg_temp.chega('99999999-1111-4000-8000-000000000004', 'P2', pg_temp.dados('10001'), 'champions') x;
+select pg_temp.ok('continua uma linha so, com o prazo do aviso mais novo', count(*) = 1 and min(entrega_prometida_ate) = '2027-03-01') from public.pedidos_esperados where champions_pedido_id = 'P1';
+select pg_temp.ok('aceita o nome curto da origem', x = 'aceito', x) from pg_temp.chega('99999999-1111-4000-8000-000000000004', 'P2', pg_temp.dados('10001'), 'champions') x;
 select pg_temp.ok('pedido comum nao e marcado como teste', not eh_teste) from public.pedidos_esperados where champions_pedido_id = 'P2';
 
 select pg_temp.ok('recusa outra origem', x like 'ERRO pedido.formalizado de origem não aceita: supply', x) from pg_temp.chega('99999999-1111-4000-8000-000000000011', 'R1', pg_temp.dados('TESTE-R'), 'supply') x;
@@ -81,7 +83,7 @@ select pg_temp.ok('nenhum recusado virou linha', count(*) = 0) from public.pedid
 select pg_temp.ok('e todos ficaram guardados, com erro aberto', count(*) = 12, count(*)::text)
   from public.evento_inbox i join public.evento_inbox_erros e using (evento_id) where i.evento_id::text like '99999999-1111-%' and i.processado_em is null and e.resolvido_em is null;
 
-select pg_temp.ok('nao cria lote, movimento nem aviso de saida', a.lotes = (select count(*) from public.lotes) and a.movs = (select count(*) from public.movimentacoes)
+select pg_temp.ok('nao cria lote, movimento nem aviso de saida', a.lotes = (select count(*) from public.lotes) and a.movs = (select count(*) from public.rastreamento_historico)
   and a.saida = (select count(*) from public.outbox)) from antes a;
 
 select pg_temp.ok('quem e da empresa ve', x = 'ok 2', x) from pg_temp.como('a', 'select 1 from public.pedidos_esperados') x;
@@ -97,7 +99,8 @@ select pg_temp.ok(quem || ' nao ' || oque, x = '42501', x)
 -- O que ja funcionava segue igual.
 insert into public.evento_inbox (evento_id, tipo, origem, ids, dados) values ('99999999-1111-4000-8000-000000000031', 'kit.rota.teste', 'x', '{}', '{}'),
   ('99999999-1111-4000-8000-000000000032', 'compra.emitida', 'promo_champions', '{}', '{}');
-select pg_temp.ok('o teste de rota segue igual', r ->> 'resultado' = 'teste_de_rota', r::text) from public.evento_inbox_processar('99999999-1111-4000-8000-000000000031') r;
+select pg_temp.ok('o teste de rota segue igual', processado_em is not null) from public.evento_inbox where evento_id = '99999999-1111-4000-8000-000000000031';
+select pg_temp.ok('e o tratador responde como antes', r ->> 'resultado' = 'teste_de_rota', r::text) from public.eventos_tratador_do_sistema('99999999-1111-4000-8000-000000000031') r;
 select pg_temp.ok('a compra segue so do Supply', erro like 'compra.emitida de origem não aceita%', erro)
   from (select public.evento_inbox_processar('99999999-1111-4000-8000-000000000032')) p, public.evento_inbox_erros where evento_id = '99999999-1111-4000-8000-000000000032';
 rollback;
