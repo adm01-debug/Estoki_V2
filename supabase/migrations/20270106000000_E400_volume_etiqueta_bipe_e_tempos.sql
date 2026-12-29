@@ -44,6 +44,12 @@ CREATE POLICY volumes_write ON public.volumes FOR ALL TO authenticated
   USING (tenant_id IS NULL OR tenant_id = public.effective_tenant_id())
   WITH CHECK (tenant_id IS NULL OR tenant_id = public.effective_tenant_id());
 
+-- Isolamento por tenant na forma que o gate de RLS reconhece (RESTRICTIVE + effective_tenant_id).
+DROP POLICY IF EXISTS tenant_isolation ON public.volumes;
+CREATE POLICY tenant_isolation ON public.volumes AS RESTRICTIVE FOR ALL TO authenticated
+  USING (tenant_id IS NULL OR tenant_id = public.effective_tenant_id())
+  WITH CHECK (tenant_id IS NULL OR tenant_id = public.effective_tenant_id());
+
 GRANT SELECT, INSERT, UPDATE ON public.volumes TO authenticated;
 GRANT ALL ON public.volumes TO service_role;
 
@@ -72,6 +78,11 @@ CREATE POLICY volume_movimentos_select ON public.volume_movimentos FOR SELECT TO
 
 DROP POLICY IF EXISTS volume_movimentos_insert ON public.volume_movimentos;
 CREATE POLICY volume_movimentos_insert ON public.volume_movimentos FOR INSERT TO authenticated
+  WITH CHECK (tenant_id IS NULL OR tenant_id = public.effective_tenant_id());
+
+DROP POLICY IF EXISTS tenant_isolation ON public.volume_movimentos;
+CREATE POLICY tenant_isolation ON public.volume_movimentos AS RESTRICTIVE FOR ALL TO authenticated
+  USING (tenant_id IS NULL OR tenant_id = public.effective_tenant_id())
   WITH CHECK (tenant_id IS NULL OR tenant_id = public.effective_tenant_id());
 
 GRANT SELECT, INSERT ON public.volume_movimentos TO authenticated;
@@ -118,8 +129,12 @@ CREATE TABLE IF NOT EXISTS public.setores_tempos (
   ordem integer NOT NULL DEFAULT 0,
   ativo boolean NOT NULL DEFAULT true,
   updated_at timestamptz NOT NULL DEFAULT now(),
-  updated_by uuid
+  updated_by uuid,
+  tenant_id uuid REFERENCES public.tenants(id) ON DELETE CASCADE
 );
+
+ALTER TABLE public.setores_tempos ADD COLUMN IF NOT EXISTS tenant_id uuid REFERENCES public.tenants(id) ON DELETE CASCADE;
+CREATE INDEX IF NOT EXISTS setores_tempos_tenant_idx ON public.setores_tempos (tenant_id);
 
 INSERT INTO public.setores_tempos (setor, rotulo, limite_minutos, ordem) VALUES
   ('recebimento', 'Recebimento', 240, 1),
@@ -130,6 +145,8 @@ ON CONFLICT (setor) DO NOTHING;
 
 ALTER TABLE public.setores_tempos ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS tenant_isolation ON public.setores_tempos;
+
 DROP POLICY IF EXISTS setores_tempos_select ON public.setores_tempos;
 CREATE POLICY setores_tempos_select ON public.setores_tempos FOR SELECT TO authenticated
   USING (true);
@@ -138,6 +155,10 @@ DROP POLICY IF EXISTS setores_tempos_update ON public.setores_tempos;
 CREATE POLICY setores_tempos_update ON public.setores_tempos FOR UPDATE TO authenticated
   USING (public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'supervisor'))
   WITH CHECK (public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'supervisor'));
+
+CREATE POLICY tenant_isolation ON public.setores_tempos AS RESTRICTIVE FOR ALL TO authenticated
+  USING (tenant_id IS NULL OR tenant_id = public.effective_tenant_id())
+  WITH CHECK (tenant_id IS NULL OR tenant_id = public.effective_tenant_id());
 
 GRANT SELECT ON public.setores_tempos TO authenticated;
 GRANT UPDATE ON public.setores_tempos TO authenticated;
@@ -150,14 +171,24 @@ CREATE TABLE IF NOT EXISTS public.setores_tempos_historico (
   limite_minutos_anterior integer,
   limite_minutos_novo integer NOT NULL,
   alterado_por uuid,
-  alterado_em timestamptz NOT NULL DEFAULT now()
+  alterado_em timestamptz NOT NULL DEFAULT now(),
+  tenant_id uuid REFERENCES public.tenants(id) ON DELETE CASCADE
 );
 
+ALTER TABLE public.setores_tempos_historico ADD COLUMN IF NOT EXISTS tenant_id uuid REFERENCES public.tenants(id) ON DELETE CASCADE;
+CREATE INDEX IF NOT EXISTS setores_tempos_historico_tenant_idx ON public.setores_tempos_historico (tenant_id);
+
 ALTER TABLE public.setores_tempos_historico ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS tenant_isolation ON public.setores_tempos_historico;
 
 DROP POLICY IF EXISTS setores_tempos_hist_select ON public.setores_tempos_historico;
 CREATE POLICY setores_tempos_hist_select ON public.setores_tempos_historico FOR SELECT TO authenticated
   USING (true);
+
+CREATE POLICY tenant_isolation ON public.setores_tempos_historico AS RESTRICTIVE FOR ALL TO authenticated
+  USING (tenant_id IS NULL OR tenant_id = public.effective_tenant_id())
+  WITH CHECK (tenant_id IS NULL OR tenant_id = public.effective_tenant_id());
 
 GRANT SELECT ON public.setores_tempos_historico TO authenticated;
 GRANT ALL ON public.setores_tempos_historico TO service_role;

@@ -18,11 +18,17 @@ export interface SetorTempoHistorico {
   alterado_em: string;
 }
 
+/**
+ * Tempos por setor. Hoje sao 4; o teto e a coordenacao nao criar setor em loop sem a tela paginar.
+ */
+const TETO_SETORES = 50;
+
 export async function listarTemposSetor(): Promise<SetorTempo[]> {
   const { data, error } = await supabase
     .from("setores_tempos")
     .select("setor, rotulo, limite_minutos, ordem, ativo, updated_at")
-    .order("ordem");
+    .order("ordem")
+    .limit(TETO_SETORES);
   if (error) throw error;
   return (data ?? []) as SetorTempo[];
 }
