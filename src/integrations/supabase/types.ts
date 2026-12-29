@@ -657,6 +657,7 @@ export type Database = {
           created_at: string
           email: string | null
           empresa_origem_id: string
+          falta_nome: boolean | null
           id: string
           nome: string
           origem: string
@@ -675,6 +676,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           empresa_origem_id: string
+          falta_nome?: boolean | null
           id?: string
           nome: string
           origem: string
@@ -692,6 +694,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           empresa_origem_id?: string
+          falta_nome?: boolean | null
           id?: string
           nome?: string
           origem?: string
