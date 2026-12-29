@@ -8,14 +8,14 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
-const limitMock = vi.fn();
+const rangeMock = vi.fn();
 
 function mockRomaneios(rows: unknown[]) {
-  limitMock.mockResolvedValue({ data: rows, error: null });
+  rangeMock.mockResolvedValue({ data: rows, error: null });
   (supabase.from as unknown as ReturnType<typeof vi.fn>).mockImplementation(() => ({
     select: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
-    limit: limitMock,
+    range: rangeMock,
   }));
 }
 
@@ -38,15 +38,15 @@ function romaneioBase(overrides: Record<string, unknown> = {}) {
 describe("shippingService.getRomaneios", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    limitMock.mockReset();
+    rangeMock.mockReset();
   });
 
-  it("limita a consulta a 500 romaneios", async () => {
+  it("le a lista de romaneios de forma paginada, sem teto fixo", async () => {
     mockRomaneios([]);
 
     await shippingService.getRomaneios();
 
-    expect(limitMock).toHaveBeenCalledWith(500);
+    expect(rangeMock).toHaveBeenCalledWith(0, 499);
   });
 
   it("ignora o campo status do item (coluna inexistente em romaneio_itens) e usa pendente", async () => {

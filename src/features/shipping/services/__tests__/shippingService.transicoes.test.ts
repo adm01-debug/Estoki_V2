@@ -26,7 +26,7 @@ function mockSupabase(
       eq: () => chain,
       in: () => chain,
       order: () => chain,
-      limit: () => chain,
+      range: () => chain,
       not: () => chain,
       maybeSingle: () => Promise.resolve({ data: dados, error: null }),
       then: (resolve: any, rejeitar?: any) =>
@@ -96,7 +96,7 @@ describe("shippingService — transicoes de status (V12)", () => {
       select: () => chain,
       eq: () => chain,
       order: () => chain,
-      limit: () => chain,
+      range: () => chain,
       maybeSingle: () =>
         Promise.resolve({ data: { id: "comp-1", status: "entregue" }, error: null }),
     };
@@ -124,7 +124,7 @@ describe("shippingService — transicoes de status (V12)", () => {
         select: () => chain,
         eq: () => chain,
         order: () => chain,
-        limit: () => chain,
+        range: () => chain,
         maybeSingle: () =>
           Promise.resolve({ data: { id: "comp-1", status: "em_rota" }, error: null }),
         update: (payload: unknown) => {
@@ -170,7 +170,8 @@ describe("shippingService — transicoes de status (V12)", () => {
         select: () => cadeia,
         eq: () => cadeia,
         not: () => cadeia,
-        limit: () => Promise.resolve({ data: [], error: null }),
+        order: () => cadeia,
+        range: () => Promise.resolve({ data: [], error: null }),
         single: () => Promise.resolve({ data: { status: "confirmado", version: 7 }, error: null }),
         update: (payload: any) => {
           updates.push(payload);
@@ -205,7 +206,8 @@ describe("shippingService — transicoes de status (V12)", () => {
         const chain: any = {
           select: () => chain,
           eq: () => chain,
-          limit: () => Promise.resolve({ data: [], error: null }),
+          order: () => chain,
+          range: () => Promise.resolve({ data: [], error: null }),
           not: () => Promise.resolve({ data: [], error: null }),
           single: () =>
             Promise.resolve({ data: { status: "em_transito", version: 2 }, error: null }),
@@ -225,7 +227,8 @@ describe("shippingService — transicoes de status (V12)", () => {
         const chain: any = {
           select: () => chain,
           eq: () => chain,
-          limit: () => Promise.resolve({ data: [{ id: "item-1" }], error: null }),
+          order: () => chain,
+          range: () => Promise.resolve({ data: [{ id: "item-1" }], error: null }),
         };
         return chain;
       }
@@ -233,7 +236,7 @@ describe("shippingService — transicoes de status (V12)", () => {
         select: () => chain,
         eq: () => chain,
         order: () => chain,
-        limit: () => chain,
+        range: () => chain,
         maybeSingle: () =>
           Promise.resolve({ data: { id: "comp-1", status: "em_rota" }, error: null }),
         update: (payload: any) => {

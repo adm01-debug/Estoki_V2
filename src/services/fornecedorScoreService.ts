@@ -1,6 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
 import {
-import { buscarPaginado } from "@/lib/supabasePaginacao";
   calcularScoreFornecedor,
   calcularTendencia,
   RESULTADO_APROVADO,
@@ -8,6 +7,7 @@ import { buscarPaginado } from "@/lib/supabasePaginacao";
   diferencaEmDias,
   type TendenciaFornecedor,
 } from "@/lib/fornecedorScore";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 export interface FornecedorScore {
   id: string;
@@ -81,11 +81,7 @@ export async function calcularMetricasPorFornecedor(): Promise<MetricasFornecedo
   );
 
   const { linhas: triagens } = await buscarPaginado((de, ate) =>
-    supabase
-      .from("eventos_triagem")
-      .select("id, resultado, lote_id")
-      .order("id")
-      .range(de, ate)
+    supabase.from("eventos_triagem").select("id, resultado, lote_id").order("id").range(de, ate)
   );
 
   const referencia = lotes.reduce<string | null>((maior, lote) => {

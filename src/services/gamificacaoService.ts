@@ -123,22 +123,16 @@ export const gamificacaoService = {
   async getDesafiosDiarios(userId: string) {
     const today = dataLocalISO();
 
-    let data: { id: string }[] & Record<string, unknown>[];
-    try {
-      const { linhas } = await buscarPaginado((de, ate) =>
-        supabase
-          .from("desafios_diarios")
-          .select("*")
-          .eq("data_ativo", today)
-          .order("id")
-          .range(de, ate)
-      );
-      data = linhas as unknown as typeof data;
-    } catch (error) {
-      // F403: devolver `[]` aqui fazia a tela exibir "nenhum desafio hoje" quando na verdade a
-      // consulta falhou. Erro de banco sobe; quem chama trata com `isError` do TanStack Query.
-      throw error;
-    }
+    // F403: devolver `[]` aqui fazia a tela exibir "nenhum desafio hoje" quando na verdade a
+    // consulta falhou. Erro de banco sobe; quem chama trata com `isError` do TanStack Query.
+    const { linhas: data } = await buscarPaginado((de, ate) =>
+      supabase
+        .from("desafios_diarios")
+        .select("*")
+        .eq("data_ativo", today)
+        .order("id")
+        .range(de, ate)
+    );
 
     let progresso: Record<string, unknown>[] = [];
     try {

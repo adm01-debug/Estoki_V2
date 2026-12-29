@@ -32,7 +32,7 @@ describe("shippingService", () => {
     (supabase.from as any).mockImplementation(() => ({
       select: vi.fn().mockReturnThis(),
       order: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockResolvedValue({ data: mockData, error: null }),
+      range: vi.fn().mockResolvedValue({ data: mockData, error: null }),
     }));
 
     const result = await shippingService.getRomaneios();
@@ -44,7 +44,7 @@ describe("shippingService", () => {
     (supabase.from as any).mockImplementation(() => ({
       select: vi.fn().mockReturnThis(),
       order: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockResolvedValue({ data: null, error: new Error("DB Error") }),
+      range: vi.fn().mockResolvedValue({ data: null, error: new Error("DB Error") }),
     }));
 
     await expect(shippingService.getRomaneios()).rejects.toThrow("DB Error");
@@ -85,7 +85,7 @@ describe("shippingService", () => {
           select: () => chain,
           eq: () => chain,
           order: () => chain,
-          limit: () => chain,
+          range: () => chain,
           maybeSingle: () => Promise.resolve({ data: null, error: null }),
           insert: (payload: any) => {
             inserted.push(payload);
@@ -127,7 +127,7 @@ describe("shippingService", () => {
           select: () => chain,
           eq: () => chain,
           order: () => chain,
-          limit: () => chain,
+          range: () => chain,
           maybeSingle: () => Promise.resolve({ data: { id: "comp-1" }, error: null }),
           insert: (payload: any) => {
             inserted.push(payload);
@@ -186,7 +186,7 @@ describe("shippingService", () => {
     (supabase.from as any).mockImplementation(() => ({
       select: vi.fn().mockReturnThis(),
       order: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockResolvedValue({ data: mockData, error: null }),
+      range: vi.fn().mockResolvedValue({ data: mockData, error: null }),
     }));
 
     const [romaneio] = await shippingService.getRomaneios();
