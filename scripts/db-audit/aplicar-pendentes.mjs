@@ -3316,6 +3316,15 @@ const PENDENCIAS = [
       ],
     ],
   },
+  {
+    arquivo: "20270105280000_SYNC_contato_falta_nome.sql",
+    nome: "sync_contato_falta_nome",
+    aplicado:
+      "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'cadastros_contatos' and column_name = 'falta_nome')",
+    dependencias: [
+      ["public.cadastros_contatos", "to_regclass('public.cadastros_contatos') is not null"],
+    ],
+  },
 ];
 
 /**
