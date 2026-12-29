@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 export const relatorioService = {
   async getOcupacaoEstoque() {
@@ -24,13 +25,17 @@ export const relatorioService = {
   },
 
   async getRelatorioTriagem(inicio: string, fim: string) {
-    const { data, error } = await supabase
-      .from("eventos_triagem")
-      .select("*")
-      .gte("created_at", inicio)
-      .lte("created_at", fim);
-    if (error) throw error;
-    return data;
+    const { linhas } = await buscarPaginado<Record<string, unknown>>(
+      (de, ate) =>
+        supabase
+          .from("eventos_triagem")
+          .select("*")
+          .gte("created_at", inicio)
+          .lte("created_at", fim)
+          .order("id")
+          .range(de, ate) as never
+    );
+    return linhas;
   },
 
   async getRelatorioEstoque() {
@@ -38,12 +43,16 @@ export const relatorioService = {
   },
 
   async getRelatorioMovimentacao(inicio: string, fim: string) {
-    const { data, error } = await supabase
-      .from("rastreamento_historico")
-      .select("tipo_evento")
-      .gte("created_at", inicio)
-      .lte("created_at", fim);
-    if (error) throw error;
+    const { linhas: data } = await buscarPaginado<{ tipo_evento: string }>(
+      (de, ate) =>
+        supabase
+          .from("rastreamento_historico")
+          .select("tipo_evento")
+          .gte("created_at", inicio)
+          .lte("created_at", fim)
+          .order("id")
+          .range(de, ate) as never
+    );
 
     const grouped = (data || []).reduce(
       (acc: Record<string, number>, m: { tipo_evento: string }) => {
@@ -57,12 +66,16 @@ export const relatorioService = {
   },
 
   async getProdutividadePorOperador(inicio: string, fim: string) {
-    const { data, error } = await supabase
-      .from("eventos_triagem")
-      .select("operador_id")
-      .gte("created_at", inicio)
-      .lte("created_at", fim);
-    if (error) throw error;
+    const { linhas: data } = await buscarPaginado<{ operador_id: string | null }>(
+      (de, ate) =>
+        supabase
+          .from("eventos_triagem")
+          .select("operador_id")
+          .gte("created_at", inicio)
+          .lte("created_at", fim)
+          .order("id")
+          .range(de, ate) as never
+    );
 
     const grouped = (data || []).reduce(
       (acc: Record<string, number>, t: { operador_id: string | null }) => {
