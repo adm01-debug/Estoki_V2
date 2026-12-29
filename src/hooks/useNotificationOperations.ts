@@ -35,16 +35,20 @@ export function useNotificationOperations(user: { id: string } | null, role?: st
               .limit(20)
           : Promise.resolve({ data: [], error: null }),
         // Fila de tarefas da filial atual. Sem filial resolvida segue sem filtro, como antes.
-        (filialAtual
+        filialAtual
           ? supabase
               .from("tarefas")
               .select("id, tipo, prioridade, created_at, produto_id")
               .eq("warehouse_id", filialAtual)
-          : supabase.from("tarefas").select("id, tipo, prioridade, created_at, produto_id")
-        )
-          .in("status", ["pendente", "em_andamento"])
-          .order("created_at", { ascending: true })
-          .limit(5),
+              .in("status", ["pendente", "em_andamento"])
+              .order("created_at", { ascending: true })
+              .limit(5)
+          : supabase
+              .from("tarefas")
+              .select("id, tipo, prioridade, created_at, produto_id")
+              .in("status", ["pendente", "em_andamento"])
+              .order("created_at", { ascending: true })
+              .limit(5),
       ]);
 
       const notifs: Notification[] = [];

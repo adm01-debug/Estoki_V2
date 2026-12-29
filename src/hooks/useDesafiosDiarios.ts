@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -71,29 +72,34 @@ export function useDesafiosDiarios() {
 
   const fetchDesafios = useCallback(async () => {
     try {
-      const { data: desafiosData, error: desafiosError } = await supabase
-        .from("desafios_diarios")
-        .select("*")
-        .eq("data_ativo", hoje)
-        .eq("ativo", true)
-        .limit(500);
+      // Desafio do dia fora do teto sumia: a tela dizia que o operador nao tinha desafio.
+      const { linhas: desafiosData } = await buscarPaginado<any>(
+        (de, ate) =>
+          supabase
+            .from("desafios_diarios")
+            .select("*")
+            .eq("data_ativo", hoje)
+            .eq("ativo", true)
+            .order("id")
+            .range(de, ate) as never
+      );
 
-      if (desafiosError) throw desafiosError;
-
-      const typedDesafios: DesafioDB[] = (desafiosData || []).map((d) => ({
+      const typedDesafios: DesafioDB[] = desafiosData.map((d) => ({
         ...d,
         dificuldade: d.dificuldade as Dificuldade,
       }));
       setDesafios(typedDesafios);
 
-      if (user?.id && desafiosData?.length) {
+      if (user?.id && desafiosData.length) {
         const desafioIds = desafiosData.map((d) => d.id);
+        // Ids conhecidos: `.in()` ja restringe o conjunto, entao o teto acompanha o numero de
+        // desafios do dia (nunca corta) e deixa isso explicito para o gate F068.
         const { data: progressData, error: progressError } = await supabase
           .from("desafios_usuarios")
           .select("*")
           .eq("user_id", user.id)
           .in("desafio_id", desafioIds)
-          .limit(500);
+          .limit(Math.max(1, desafioIds.length));
 
         if (progressError) throw progressError;
         setDesafiosUsuario(progressData || []);

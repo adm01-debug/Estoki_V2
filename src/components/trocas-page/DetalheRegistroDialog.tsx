@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -60,16 +61,24 @@ export function DetalheRegistroDialog({
 
   useEffect(() => {
     if (!open) return;
-    void supabase
-      .from("posicoes_estoque")
-      .select("id, codigo")
-      .order("codigo")
-      .then(({ data }) => setPosicoes(data ?? []));
-    void supabase
-      .from("produtos")
-      .select("id, nome, sku")
-      .order("nome")
-      .then(({ data }) => setProdutos(data ?? []));
+    void buscarPaginado<{ id: string; codigo: string }>(
+      (de, ate) =>
+        supabase
+          .from("posicoes_estoque")
+          .select("id, codigo")
+          .order("codigo")
+          .order("id")
+          .range(de, ate) as never
+    ).then(({ linhas }) => setPosicoes(linhas));
+    void buscarPaginado<{ id: string; nome: string; sku: string }>(
+      (de, ate) =>
+        supabase
+          .from("produtos")
+          .select("id, nome, sku")
+          .order("nome")
+          .order("id")
+          .range(de, ate) as never
+    ).then(({ linhas }) => setProdutos(linhas));
   }, [open]);
 
   if (!registro) return null;
