@@ -2,6 +2,59 @@
 -- Desfaz apenas o que a migration acrescentou: o isolamento por tenant das quatro tabelas.
 -- As tabelas e o que estava nelas NAO sao apagados (nenhum dado se perde).
 
+-- Guarda (regra do coordenador): desfazer que tira tabela ou coluna para com erro se ela nao estiver vazia.
+DO $guarda$
+DECLARE
+  v_com_dado text := '';
+  v_tem_coluna boolean;
+  v_tem_dado boolean;
+BEGIN
+  -- A volta tem de poder rodar duas vezes seguidas: so olha tenant_id se ele ainda existe.
+  SELECT EXISTS (
+    SELECT 1 FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = 'setores_tempos' AND column_name = 'tenant_id'
+  ) INTO v_tem_coluna;
+
+  -- reltuples e estimativa e nao cai depois de DELETE: aqui a pergunta e exata.
+  IF EXISTS (SELECT 1 FROM public.volumes) THEN
+    v_com_dado := v_com_dado || 'volumes ';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.volume_movimentos) THEN
+    v_com_dado := v_com_dado || 'volume_movimentos ';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.setores_tempos
+     WHERE setor NOT IN ('recebimento', 'triagem', 'expedicao', 'parado')
+  ) THEN
+    v_com_dado := v_com_dado || 'setores_tempos ';
+  END IF;
+  IF v_tem_coluna AND v_com_dado NOT LIKE '%setores_tempos %' THEN
+    -- Depois da 1a volta a coluna nao existe mais: consultar aqui exige SQL montado em texto.
+    EXECUTE 'SELECT EXISTS (SELECT 1 FROM public.setores_tempos WHERE tenant_id IS NOT NULL)'
+      INTO v_tem_dado;
+    IF v_tem_dado THEN
+      v_com_dado := v_com_dado || 'setores_tempos ';
+    END IF;
+  END IF;
+  -- tenant_id do historico so pode ser citado se existir: por isso a consulta e montada em texto.
+  IF v_tem_coluna AND EXISTS (
+    SELECT 1 FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = 'setores_tempos_historico' AND column_name = 'tenant_id'
+  ) THEN
+    EXECUTE 'SELECT EXISTS (SELECT 1 FROM public.setores_tempos_historico WHERE tenant_id IS NOT NULL)'
+      INTO v_tem_dado;
+    IF v_tem_dado THEN
+      v_com_dado := v_com_dado || 'setores_tempos_historico ';
+    END IF;
+  END IF;
+
+  IF v_com_dado <> '' THEN
+    RAISE EXCEPTION 'volta recusada: ha dado nas tabelas afetadas (%). A volta so tira as policies e as colunas novas de tempo; com dado, a limpeza e decisao do dono.', btrim(v_com_dado)
+      USING ERRCODE = '55000';
+  END IF;
+END
+$guarda$;
+
 -- 1. Isolamento restritivo sai; as policies anteriores (volumes_select, volumes_write,
 --    volume_movimentos_select, volume_movimentos_insert, setores_tempos_select,
 --    setores_tempos_update, setores_tempos_hist_select) ficam como estavam.
