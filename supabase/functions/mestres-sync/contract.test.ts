@@ -2,6 +2,7 @@ import { assertEquals, assertRejects } from "https://deno.land/std@0.203.0/asser
 import {
   cursorAvancou,
   cursorDaEmpresa,
+  depoisDoCursor,
   inicioDaLeitura,
   lotesDeContatos,
   passadaDaVez,
@@ -25,6 +26,16 @@ Deno.test("mestres-sync: uma URL de contatos com 300 ids cabe no limite do Singu
     ...lotesDeContatos(ids).map((l) => `company_id=in.(${l.join(",")})&limit=1000`.length)
   );
   assertEquals(maiorUrl < 15000, true);
+});
+
+// Medido em 29/12 no Singu: so com o `or`, 43.630 linhas lidas e jogadas fora por pagina; com o `gte`, 104.
+Deno.test("mestres-sync: a pagina seguinte comeca na data do cursor, para o Singu usar o indice", () => {
+  const [inicio, desempate] = depoisDoCursor({ atualizadoAte: "2026-12-08T23:34:29.251533+00:00", id: "a1" });
+  assertEquals(new URLSearchParams(inicio).get("updated_at"), "gte.2026-12-08T23:34:29.251533+00:00");
+  assertEquals(
+    new URLSearchParams(desempate).get("or"),
+    '(updated_at.gt."2026-12-08T23:34:29.251533+00:00",and(updated_at.eq."2026-12-08T23:34:29.251533+00:00",id.gt.a1))'
+  );
 });
 
 const empresa = (id: string, updated_at: string, extra: Record<string, unknown> = {}) => ({
