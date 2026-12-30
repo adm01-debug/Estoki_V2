@@ -14,7 +14,7 @@
 -- Idempotente: CREATE OR REPLACE. Volta: supabase/rollbacks/<esta versao>.volta.sql
 
 -- Trava unica das duas funcoes: papel de gestao na empresa certa.
-CREATE OR REPLACE FUNCTION public.devolucao_exige_gestao(p_tenant_id uuid)
+CREATE OR REPLACE FUNCTION public.devolucao_exige_papel(p_tenant_id uuid, p_para_que text)
 RETURNS void
 LANGUAGE plpgsql
 STABLE
@@ -31,17 +31,19 @@ begin
   if not exists (
     select 1 from public.user_roles ur
      where ur.user_id = v_uid
-       and ur.role in ('admin'::public.app_role, 'supervisor'::public.app_role)
+       and ur.role = any (case when p_para_que = 'registrar'
+             then array['admin','supervisor','operador']::public.app_role[]
+             else array['admin','supervisor']::public.app_role[] end)
        and (ur.tenant_id is null or p_tenant_id is null or ur.tenant_id = p_tenant_id)
   ) then
-    raise exception 'Sem permissao para mexer em devolucao (exige admin ou supervisor)'
+    raise exception 'Sem permissao para % em devolucao (registrar exige operador, supervisor ou admin; mover exige supervisor ou admin)', p_para_que
       using errcode = '42501';
   end if;
 end;
 $function$;
 
-revoke all on function public.devolucao_exige_gestao(uuid) from public, anon;
-grant execute on function public.devolucao_exige_gestao(uuid) to authenticated, service_role;
+revoke all on function public.devolucao_exige_papel(uuid, text) from public, anon;
+grant execute on function public.devolucao_exige_papel(uuid, text) to authenticated, service_role;
 
 DROP FUNCTION IF EXISTS public.registrar_devolucao(public.tipo_registro_td, text, text, integer, public.motivo_td, text, text, text, text);
 
@@ -60,7 +62,7 @@ BEGIN
     IF auth.uid() IS NULL THEN
         RAISE EXCEPTION 'Nao autenticado';
     END IF;
-    PERFORM public.devolucao_exige_gestao(effective_tenant_id());
+    PERFORM public.devolucao_exige_papel(effective_tenant_id(), 'registrar');
     IF p_quantidade IS NULL OR p_quantidade <= 0 THEN
         RAISE EXCEPTION 'Quantidade invalida';
     END IF;
@@ -111,7 +113,7 @@ BEGIN
 
   -- A trava entra DEPOIS de achar o registro para valer a empresa DO REGISTRO, nao a da sessao:
   -- gestor de uma empresa nao move devolucao de outra.
-  PERFORM public.devolucao_exige_gestao(v_reg.tenant_id);
+  PERFORM public.devolucao_exige_papel(v_reg.tenant_id, 'mover');
 
   -- F031: a transicao ja aconteceu (duplo clique, duas abas, retry). Nao
   -- reaplica estoque nem sobrescreve a resolucao gravada.
@@ -206,5 +208,5 @@ revoke all on function public.mover_status_devolucao(uuid, public.status_registr
 grant execute on function public.registrar_devolucao(public.tipo_registro_td, text, text, integer, public.motivo_td, text, text, text, text) to authenticated, service_role;
 grant execute on function public.mover_status_devolucao(uuid, public.status_registro_td, text, uuid, uuid, integer, uuid) to authenticated, service_role;
 
-COMMENT ON FUNCTION public.devolucao_exige_gestao(uuid) IS
-  'Trava das funcoes de devolucao: so admin ou supervisor da empresa do registro.';
+COMMENT ON FUNCTION public.devolucao_exige_papel(uuid, text) IS
+  'Trava das funcoes de devolucao, na empresa do registro. Registrar exige operador, supervisor ou admin; mover status exige supervisor ou admin (mesma regra das policies Operadores podem inserir/alterar trocas).';

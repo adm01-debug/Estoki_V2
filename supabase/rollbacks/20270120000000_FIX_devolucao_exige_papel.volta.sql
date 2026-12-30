@@ -163,5 +163,5 @@ grant execute on function public.registrar_devolucao(public.tipo_registro_td, te
 grant execute on function public.mover_status_devolucao(uuid, public.status_registro_td, text, uuid, uuid, integer, uuid) to authenticated, service_role;
 
 -- A trava nasceu nesta mudanca: sai junto.
-revoke all on function public.devolucao_exige_gestao(uuid) from public, anon, authenticated, service_role;
-DROP FUNCTION IF EXISTS public.devolucao_exige_gestao(uuid);
+
+DROP FUNCTION IF EXISTS public.devolucao_exige_papel(uuid, text);
