@@ -12,7 +12,12 @@ export async function generateLotePDF(
   doc: InstanceType<typeof import("jspdf").jsPDF>,
   lotesToPrint: LoteItem[],
   tamanho: TamanhoEtiqueta,
-  volumesPorLote: number
+  volumesPorLote: number,
+  /**
+   * Codigo do volume fisico gravado em `volumes`. Quando vem preenchido, e ele que vai no QR: cada
+   * volume tem o proprio codigo, e o bipe confere com o que esta gravado no banco.
+   */
+  codigosPorLote?: Record<string, string[]>
 ) {
   const { width, height } = tamanhos[tamanho];
   let pageIndex = 0;
@@ -20,7 +25,7 @@ export async function generateLotePDF(
     for (let vol = 1; vol <= volumesPorLote; vol++) {
       if (pageIndex > 0) doc.addPage([width, height]);
       pageIndex++;
-      const code = gerarCodigoUnico("MAT", lote.id);
+      const code = codigosPorLote?.[lote.id]?.[vol - 1] ?? gerarCodigoUnico("MAT", lote.id);
       const qrDataUrl = await QRCode.toDataURL(code, { width: 400, margin: 1 });
       doc.setFillColor(255, 255, 255);
       doc.rect(0, 0, width, height, "F");

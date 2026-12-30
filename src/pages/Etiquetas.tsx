@@ -47,6 +47,7 @@ import {
 } from "@/components/etiquetas/types";
 import { gerarCodigoUnico } from "@/components/etiquetas/etiquetaUtils";
 import { generateLotePDF, generateEntregaPDF } from "@/components/etiquetas/pdfGenerators";
+import { criarVolumesDoLote, type Volume } from "@/features/wms/services/volumesService";
 
 async function fetchLotesList(): Promise<LoteItem[]> {
   const { data, error } = await supabase
@@ -107,6 +108,8 @@ export default function Etiquetas() {
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [qrUrl, setQrUrl] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [volumes, setVolumes] = useState<Volume[]>([]);
+  const [gerandoVolumes, setGerandoVolumes] = useState(false);
 
   const lotesQuery = useQuery({
     queryKey: ["etiquetas-lotes"],
@@ -212,6 +215,35 @@ export default function Etiquetas() {
     else setSelectedIds(new Set(currentItems.map((i) => i.id)));
   };
 
+  // Gera (uma unica vez) os volumes fisicos do lote e passa a imprimir o codigo real de cada um.
+  const handleCriarVolumes = async () => {
+    if (!previewLote) {
+      toast({ title: "Selecione um lote", variant: "destructive" });
+      return;
+    }
+    setGerandoVolumes(true);
+    try {
+      const criados = await criarVolumesDoLote(
+        previewLote.id,
+        previewLote.quantidade_atual,
+        qtdPorVolumeCalculada
+      );
+      setVolumes(criados);
+      toast({
+        title: "Volumes gravados",
+        description: `${criados.length} volume(s) deste lote com QR proprio.`,
+      });
+    } catch (err: unknown) {
+      toast({
+        title: "Erro ao gravar volumes",
+        description: err instanceof Error ? err.message : String(err),
+        variant: "destructive",
+      });
+    } finally {
+      setGerandoVolumes(false);
+    }
+  };
+
   const handleGenerate = async (action: "download" | "print") => {
     const ids =
       selectedIds.size > 0 ? selectedIds : previewId ? new Set([previewId]) : new Set<string>();
@@ -230,11 +262,18 @@ export default function Etiquetas() {
       });
       let total = 0;
       if (fonte === "lotes") {
+        const codigosPorLote: Record<string, string[]> = {};
+        for (const l of lotes.filter((x) => ids.has(x.id))) {
+          if (volumes.length > 0 && volumes[0].lote_id === l.id) {
+            codigosPorLote[l.id] = volumes.map((v) => v.codigo);
+          }
+        }
         total = await generateLotePDF(
           doc,
           lotes.filter((l) => ids.has(l.id)),
           tamanho,
-          volumesPorLote
+          volumesPorLote,
+          codigosPorLote
         );
       } else {
         total = await generateEntregaPDF(
@@ -271,6 +310,9 @@ export default function Etiquetas() {
   };
 
   const previewLote = lotes.find((l) => l.id === previewId) || null;
+  const qtdPorVolumeCalculada = previewLote
+    ? Math.max(1, Math.ceil(previewLote.quantidade_atual / Math.max(1, volumesPorLote)))
+    : 1;
   const previewEntrega = entregas.find((e) => e.id === previewId) || null;
 
   return (
@@ -466,6 +508,25 @@ export default function Etiquetas() {
                       />
                       <p className="mt-1 text-xs text-muted-foreground">
                         Total: {(selectedIds.size || 1) * volumesPorLote} etiqueta(s)
+                      </p>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="mt-2 w-full gap-2"
+                        onClick={handleCriarVolumes}
+                        disabled={gerandoVolumes || !previewLote}
+                      >
+                        {gerandoVolumes ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <QrCode className="h-4 w-4" />
+                        )}
+                        {volumes.length > 0 ? "Regravar volumes" : "Gravar volumes do lote"}
+                      </Button>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {volumes.length > 0
+                          ? `${volumes.length} volume(s) gravado(s). O QR passa a ser o código do volume — é ele que o operador bipa.`
+                          : "Grave os volumes para que cada etiqueta receba o código que o bipe vai conferir."}
                       </p>
                     </div>
                   )}
