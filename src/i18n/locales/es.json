@@ -1272,6 +1272,9 @@
     }
   },
   "produtos": {
+    "inativo": "Inactivo",
+    "skuRotulo": "SKU",
+    "unidadeRotulo": "Unidad",
     "inativoNoCatalogo": "Inactivo en el catálogo",
     "form": {
       "barcode": "Código de barras",

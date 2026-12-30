@@ -1278,6 +1278,9 @@
       "gerarBarcode": "Generate barcode",
       "erroGerarBarcode": "Could not generate the barcode. Try again."
     },
+    "inativo": "Inactive",
+    "skuRotulo": "SKU",
+    "unidadeRotulo": "Unit",
     "inativoNoCatalogo": "Inactive in catalog"
   },
   "usuarios": {
