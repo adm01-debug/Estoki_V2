@@ -3773,6 +3773,14 @@ async function main() {
       'este script so confere. Para aplicar, entre com a migration na main e use o workflow "Migrations pendentes em producao" (nada foi lido nem aplicado)',
     );
   }
+  // Segunda camada da trava: mesmo dentro do workflow, aplicar so da main (o disparo por
+  // `gh workflow run --ref <ramo>` mantem o nome do workflow e so o ref denuncia o ramo).
+  if (MODO === "aplicar" && process.env.GITHUB_REF !== "refs/heads/main") {
+    throw new Error(
+      `modo aplicar so roda da main; este disparo veio de ${process.env.GITHUB_REF || "(sem ref)"} ` +
+        "(nada foi lido nem aplicado)",
+    );
+  }
   if (!TOKEN) throw new Error("sem SUPABASE_ACCESS_TOKEN: nada foi lido nem aplicado");
   if (MODO === "diagnostico") {
     await diagnosticoTenantNulo();
