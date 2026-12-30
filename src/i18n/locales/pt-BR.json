@@ -1278,6 +1278,9 @@
       "gerarBarcode": "Gerar código automático",
       "erroGerarBarcode": "Não foi possível gerar o código. Tente novamente."
     },
+    "inativo": "Inativo",
+    "skuRotulo": "SKU",
+    "unidadeRotulo": "Unidade",
     "inativoNoCatalogo": "Inativo no catálogo"
   },
   "usuarios": {

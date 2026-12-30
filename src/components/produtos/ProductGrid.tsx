@@ -75,14 +75,14 @@ export const ProductGrid = memo(({ produtos, loading, onSelect, getCurvaBadge }:
                   <div className="mb-1 flex items-center gap-2">
                     <p className="truncate font-semibold">{produto.nome}</p>
                     {getCurvaBadge(produto.curva_abc)}
-                    {!produto.ativo && <Badge variant="secondary">Inativo</Badge>}
+                    {!produto.ativo && <Badge variant="secondary">{t("produtos.inativo")}</Badge>}
                     {produto.ativo && produto.ativo_origem === false && (
                       <Badge variant="outline">{t("produtos.inativoNoCatalogo")}</Badge>
                     )}
                   </div>
                   <div className="flex gap-4 text-sm text-muted-foreground">
-                    <span>SKU: {produto.sku}</span>
-                    {produto.unidade && <span>Unidade: {produto.unidade}</span>}
+                    <span>{t("produtos.skuRotulo")}: {produto.sku}</span>
+                    {produto.unidade && <span>{t("produtos.unidadeRotulo")}: {produto.unidade}</span>}
                     {produto.peso_unitario && <span>{produto.peso_unitario}kg</span>}
                   </div>
                 </div>
