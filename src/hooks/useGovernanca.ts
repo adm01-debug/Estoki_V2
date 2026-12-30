@@ -248,6 +248,8 @@ export function useOcorrenciasPerda() {
   const atualizarOcorrencia = useMutation({
     mutationFn: async ({
       id,
+      posicao_id,
+      observacao_baixa,
       ...updates
     }: {
       id: string;
@@ -258,7 +260,23 @@ export function useOcorrenciasPerda() {
       quantidade?: number | null;
       quantidade_desconhecida_motivo?: string | null;
       quantidade_devolvida?: number | null;
+      /** E400/R157: de onde o material sai quando a ocorrencia e encerrada. */
+      posicao_id?: string | null;
+      observacao_baixa?: string | null;
     }) => {
+      const encerrando = updates.status === "encerrado";
+      // Encerrar tira o material do estoque. Primeiro a baixa (que o banco faz uma vez so e confere
+      // a alcada); se ela falhar, a ocorrencia NAO e encerrada — nada muda pela metade.
+      if (encerrando) {
+        if (!posicao_id) throw new Error("Informe de onde o material sai para encerrar a perda");
+        const baixa = await supabase.rpc("baixar_ocorrencia_perda" as never, {
+          p_ocorrencia_id: id,
+          p_posicao_id: posicao_id,
+          p_observacao: observacao_baixa ?? null,
+        } as never);
+        if (baixa.error) throw baixa.error;
+      }
+
       const resultado = await supabase
         .from("ocorrencias_perda")
         .update({
@@ -277,9 +295,13 @@ export function useOcorrenciasPerda() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ocorrencias-perda"] });
+      queryClient.invalidateQueries({ queryKey: ["ocorrencias-stats"] });
       toast.success("Ocorrência atualizada");
     },
-    onError: () => toast.error("Erro ao atualizar ocorrência"),
+    onError: (erro: unknown) =>
+      toast.error("Erro ao atualizar ocorrência", {
+        description: erro instanceof Error ? erro.message : undefined,
+      }),
   });
 
   // Stats

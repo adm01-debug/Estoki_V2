@@ -126,9 +126,9 @@ BEGIN
   END IF;
 
   -- R157: acima de R$ 500 so a direcao. Sem papel de direcao, a baixa nao existe (nada e tirado antes).
+  -- `app_role` so tem operador, supervisor e admin: a direcao e quem tem `admin`.
   v_alcada := public.alcada_baixa_perda(v_oc.valor_prejuizo);
-  IF v_alcada = 'diretor'
-     AND NOT (public.has_role(v_uid, 'admin') OR public.has_role(v_uid, 'diretor')) THEN
+  IF v_alcada = 'diretor' AND NOT public.has_role(v_uid, 'admin') THEN
     RAISE EXCEPTION 'Prejuizo de R$ % passa da alçada da Coordenação de Logística: só a direção dá esta baixa',
       round(coalesce(v_oc.valor_prejuizo, 0), 2)
       USING ERRCODE = 'insufficient_privilege';
