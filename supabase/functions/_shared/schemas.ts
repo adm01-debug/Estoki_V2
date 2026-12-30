@@ -647,6 +647,9 @@ export const CreateLotSchema = z.object({
   manufacturingDate: z.string().max(40).optional(),
   expirationDate: z.string().max(40).optional(),
   supplierId: z.string().uuid().optional(),
+  // E314: a prova diaria declara que o lote e prova. Sem isso o lote dela entra no estoque
+  // exibido e o numero de unidades deixa de ser o real (eram 1.200 de 4.185 em producao).
+  ehTeste: z.boolean().optional(),
 });
 
 export const CreatePaymentIntentSchema = z.object({
