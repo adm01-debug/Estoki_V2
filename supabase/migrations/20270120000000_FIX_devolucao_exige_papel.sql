@@ -43,6 +43,8 @@ $function$;
 revoke all on function public.devolucao_exige_gestao(uuid) from public, anon;
 grant execute on function public.devolucao_exige_gestao(uuid) to authenticated, service_role;
 
+DROP FUNCTION IF EXISTS public.registrar_devolucao(public.tipo_registro_td, text, text, integer, public.motivo_td, text, text, text, text);
+
 CREATE OR REPLACE FUNCTION public.registrar_devolucao(
   p_tipo public.tipo_registro_td, p_pedido text, p_produto text, p_quantidade integer,
   p_motivo public.motivo_td, p_descricao text, p_sku text DEFAULT NULL::text,
