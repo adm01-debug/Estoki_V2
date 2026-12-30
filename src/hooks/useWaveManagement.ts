@@ -1,7 +1,12 @@
 import { useState, useCallback, useMemo } from "react";
-interface WaveOrder {
+export type Priority = "baixa" | "media" | "alta" | "urgente";
+
+const PESO: Record<Priority, number> = { baixa: 0, media: 1, alta: 2, urgente: 3 };
+
+export interface WaveOrder {
   id: string;
-  priority: number;
+  /** prioridade_tarefa do banco: baixa < media < alta < urgente */
+  priority: Priority;
   items: number;
   zone: string;
   dueAt: Date;
@@ -20,7 +25,8 @@ export function useWaveManagement(orders: WaveOrder[]) {
     (maxItemsPerWave = 100) => {
       const sorted = [...orders].sort(
         (a, b) =>
-          a.priority - b.priority || new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime()
+          PESO[b.priority] - PESO[a.priority] ||
+          new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime()
       );
       const newWaves: WaveOrder[][] = [];
       let current: WaveOrder[] = [];

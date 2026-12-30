@@ -2,6 +2,7 @@ import { OndasCharts } from "@/components/charts/WMSModuleCharts";
 import { SEO } from "@/components/common/SEO";
 import { exportRowsToCSV } from "@/lib/export";
 import { NovoOndaDialog } from "@/components/ondas/NovoOndaDialog";
+import { useWaveManagement, type WaveOrder } from "@/hooks/useWaveManagement";
 import {
   Dialog,
   DialogContent,
@@ -71,6 +72,9 @@ interface RespostaOtimizacao {
   optimization: { improvement_pct: number };
 }
 
+/** O mesmo numero vai na previa do hook e na chamada da edge — se um mudar, muda o outro. */
+const MAX_TAREFAS_POR_ONDA = 20;
+
 interface RespostaPlanejamento {
   success: boolean;
   ondas_criadas: number;
@@ -91,6 +95,27 @@ const statusConfig: Record<
   concluida: { label: "Concluída", variant: "secondary", icon: CheckCircle2 },
   cancelada: { label: "Cancelada", variant: "destructive", icon: X },
 };
+
+/** Tarefas de separacao que ainda nao tem onda — o universo que "Planejar" agrupa. */
+async function fetchTarefasSemOnda(): Promise<WaveOrder[]> {
+  const { linhas } = await buscarPaginado((de, ate) =>
+    supabase
+      .from("tarefas")
+      .select("id, quantidade, prioridade, zona, created_at")
+      .eq("tipo", "separacao")
+      .in("status", ["pendente", "em_separacao"])
+      .is("onda_id", null)
+      .order("id")
+      .range(de, ate)
+  );
+  return (linhas ?? []).map((t) => ({
+    id: t.id,
+    priority: (t.prioridade ?? "media") as WaveOrder["priority"],
+    items: Number(t.quantidade) || 1,
+    zone: t.zona ?? "",
+    dueAt: new Date(t.created_at ?? Date.now()),
+  }));
+}
 
 async function fetchOndas() {
   // O progresso da onda conta as tarefas vinculadas: lista truncada em 500 daria
@@ -138,6 +163,11 @@ export default function OndasPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("todos");
   const [planejando, setPlanejando] = useState(false);
+  const [previaOndas, setPreviaOndas] = useState<{
+    ondas: number;
+    tarefas: number;
+    porOnda: number[];
+  } | null>(null);
   const [otimizandoId, setOtimizandoId] = useState<string | null>(null);
   const [dividindoId, setDividindoId] = useState<string | null>(null);
   const [splitDialog, setSplitDialog] = useState<{ id: string; codigo: string } | null>(null);
@@ -165,6 +195,16 @@ export default function OndasPage() {
     staleTime: 1000 * 60 * 5,
     gcTime: 1000 * 60 * 30,
   });
+
+  const { data: tarefasSemOnda = [] } = useQuery({
+    queryKey: ["tarefas-sem-onda"],
+    queryFn: fetchTarefasSemOnda,
+    staleTime: 1000 * 60,
+  });
+  // useWaveManagement monta a previa em memoria; quem grava de verdade e a edge
+  // wave-planning (mesmo limite de 20 por onda), entao a previa e o retrato do
+  // que vai acontecer — antes o botao criava ondas sem avisar quantas.
+  const simuladorOndas = useWaveManagement(tarefasSemOnda);
   if (error) toast.error("Erro ao carregar ondas de separação");
 
   const reloadOndas = () => queryClient.invalidateQueries({ queryKey: ["ondas-list"] });
@@ -373,11 +413,25 @@ export default function OndasPage() {
     }
   };
 
+  const handleSimularPlanejamento = () => {
+    const previstas = simuladorOndas.autoCreateWaves(MAX_TAREFAS_POR_ONDA);
+    if (previstas.length === 0) {
+      toast.info(t("ondas.planejar.vazio"));
+      setPreviaOndas(null);
+      return;
+    }
+    setPreviaOndas({
+      ondas: previstas.length,
+      tarefas: previstas.flat().length,
+      porOnda: previstas.map((onda) => onda.length),
+    });
+  };
+
   const handlePlanejarOndas = async () => {
     setPlanejando(true);
     try {
       const res = await invokeFn<Record<string, unknown>, RespostaPlanejamento>("wave-planning", {
-        max_tarefas_por_onda: 20,
+        max_tarefas_por_onda: MAX_TAREFAS_POR_ONDA,
       });
       if (res.ondas_criadas > 0) {
         toast.success(t("ondas.planejar.sucesso", { ondas: res.ondas_criadas }), {
@@ -389,6 +443,7 @@ export default function OndasPage() {
       }
     } catch {
       toast.error(t("ondas.planejar.erro"));
+      setPreviaOndas(null);
     } finally {
       setPlanejando(false);
     }
@@ -564,9 +619,16 @@ export default function OndasPage() {
               </Select>
               <Button
                 variant="outline"
-                onClick={handlePlanejarOndas}
-                disabled={planejando}
+                onClick={previaOndas ? handlePlanejarOndas : handleSimularPlanejamento}
+                disabled={planejando || tarefasSemOnda.length === 0}
                 className="gap-2"
+                title={
+                  tarefasSemOnda.length === 0
+                    ? "Nenhuma tarefa de separação pendente sem onda"
+                    : previaOndas
+                      ? `${previaOndas.tarefas} tarefa(s) em ${previaOndas.ondas} onda(s) — clique para gravar`
+                      : `${tarefasSemOnda.length} tarefa(s) sem onda — clique para simular`
+                }
               >
                 {planejando ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -574,10 +636,28 @@ export default function OndasPage() {
                   <Wand2 className="h-4 w-4" />
                 )}
                 <span className="sr-only sm:not-sr-only sm:inline">
-                  {planejando ? t("ondas.planejar.carregando") : t("ondas.planejar.botao")}
+                  {planejando
+                    ? t("ondas.planejar.carregando")
+                    : previaOndas
+                      ? `${previaOndas.ondas} onda(s) · gravar`
+                      : t("ondas.planejar.botao")}
                 </span>
               </Button>
             </div>
+
+            {previaOndas && (
+              <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed p-3 text-sm">
+                <span className="font-medium">
+                  Prévia: {previaOndas.tarefas} tarefa(s) em {previaOndas.ondas} onda(s)
+                </span>
+                <span className="text-muted-foreground">
+                  ({previaOndas.porOnda.join(" · ")} por onda)
+                </span>
+                <Button size="sm" variant="ghost" onClick={() => setPreviaOndas(null)}>
+                  <X className="mr-1 h-3 w-3" /> Cancelar
+                </Button>
+              </div>
+            )}
 
             {/* Waves List */}
             <div className="space-y-3">
