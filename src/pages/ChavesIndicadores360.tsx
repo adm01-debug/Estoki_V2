@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 import { useChavesIndicadores360, type ChaveEmitida } from "@/hooks/useChavesIndicadores360";
 
 const dataBR = (iso: string | null) =>
@@ -31,6 +32,7 @@ const dataBR = (iso: string | null) =>
 // Chaves da porta indicadores-360: e por aqui que o painel Promo 360 le os numeros do Estoque.
 // Sem chave emitida a porta recusa, e o painel nao mostra nada deste sistema.
 export default function ChavesIndicadores360() {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const {
     data: chaves = [],
@@ -104,49 +106,44 @@ export default function ChavesIndicadores360() {
   return (
     <AppLayout>
       <SEO
-        title="Chaves dos indicadores 360"
+        title={t("chaves360.titulo")}
         description="Chaves de leitura da porta indicadores-360 do Estoque."
       />
       <PageTransition>
         <div className="space-y-6 p-4 md:p-6">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Chaves dos indicadores 360</h1>
-            <p className="text-sm text-muted-foreground">
-              É por esta chave que o painel Promo 360 lê os números do Estoque. Sem chave ativa, a
-              porta recusa a leitura.
-            </p>
+            <h1 className="text-2xl font-semibold tracking-tight">{t("chaves360.titulo")}</h1>
+            <p className="text-sm text-muted-foreground">{t("chaves360.explicacao")}</p>
           </div>
 
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Plus className="h-5 w-5" /> Emitir chave
+                <Plus className="h-5 w-5" /> {t("chaves360.emitir")}
               </CardTitle>
-              <CardDescription>
-                O segredo aparece uma única vez, logo depois de emitir.
-              </CardDescription>
+              <CardDescription>{t("chaves360.descricaoEmissao")}</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-2">
-                <Label htmlFor="chave-nome">Nome</Label>
+                <Label htmlFor="chave-nome">{t("chaves360.nomeLabel")}</Label>
                 <Input
                   id="chave-nome"
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
-                  placeholder="Promo 360"
+                  placeholder={t("chaves360.exemploNome")}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="chave-empresa">Empresa (opcional)</Label>
+                <Label htmlFor="chave-empresa">{t("chaves360.empresa")}</Label>
                 <Input
                   id="chave-empresa"
                   value={empresaId}
                   onChange={(e) => setEmpresaId(e.target.value)}
-                  placeholder="CNPJ ou código"
+                  placeholder={t("chaves360.exemploEmpresa")}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="chave-expira">Vale até (opcional)</Label>
+                <Label htmlFor="chave-expira">{t("chaves360.valeAte")}</Label>
                 <Input
                   id="chave-expira"
                   type="date"
@@ -170,7 +167,7 @@ export default function ChavesIndicadores360() {
           {emitida && (
             <Card className="border-primary/40">
               <CardHeader>
-                <CardTitle>Guarde agora</CardTitle>
+                <CardTitle>{t("chaves360.guardeAgora")}</CardTitle>
                 <CardDescription>{emitida.aviso}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -182,7 +179,7 @@ export default function ChavesIndicadores360() {
                     <Copy className="mr-2 h-4 w-4" /> Copiar
                   </Button>
                   <Button variant="ghost" onClick={() => setEmitida(null)}>
-                    Já guardei
+                    {t("chaves360.jaGuardei")}
                   </Button>
                 </div>
               </CardContent>
@@ -191,15 +188,13 @@ export default function ChavesIndicadores360() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Chaves emitidas</CardTitle>
-              <CardDescription>
-                A tabela guarda só o código embaralhado; a chave em si não pode ser lida de novo.
-              </CardDescription>
+              <CardTitle>{t("chaves360.emitidas")}</CardTitle>
+              <CardDescription>{t("chaves360.descricaoLista")}</CardDescription>
             </CardHeader>
             <CardContent>
               {isLoading && (
                 <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" /> Carregando chaves…
+                  <Loader2 className="h-4 w-4 animate-spin" /> {t("chaves360.carregando")}
                 </div>
               )}
               {isError && (
@@ -211,27 +206,24 @@ export default function ChavesIndicadores360() {
                       {error instanceof Error ? error.message : "erro desconhecido"}.
                     </p>
                     <Button variant="outline" size="sm" className="mt-2" onClick={() => refetch()}>
-                      Tentar de novo
+                      {t("chaves360.tentarDeNovo")}
                     </Button>
                   </div>
                 </div>
               )}
               {!isLoading && !isError && chaves.length === 0 && (
-                <p className="py-6 text-sm text-muted-foreground">
-                  Nenhuma chave emitida. Enquanto não existir uma, o painel Promo 360 não consegue
-                  ler o Estoque.
-                </p>
+                <p className="py-6 text-sm text-muted-foreground">{t("chaves360.vazio")}</p>
               )}
               {chaves.length > 0 && (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Nome</TableHead>
-                      <TableHead>Empresa</TableHead>
-                      <TableHead>Criada</TableHead>
-                      <TableHead>Vale até</TableHead>
-                      <TableHead>Situação</TableHead>
-                      <TableHead className="text-right">Ação</TableHead>
+                      <TableHead>{t("chaves360.colunaNome")}</TableHead>
+                      <TableHead>{t("chaves360.colunaEmpresa")}</TableHead>
+                      <TableHead>{t("chaves360.colunaCriada")}</TableHead>
+                      <TableHead>{t("chaves360.colunaValeAte")}</TableHead>
+                      <TableHead>{t("chaves360.colunaSituacao")}</TableHead>
+                      <TableHead className="text-right">{t("chaves360.colunaAcao")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -243,7 +235,9 @@ export default function ChavesIndicadores360() {
                         <TableCell>{dataBR(c.expira_em)}</TableCell>
                         <TableCell>
                           <Badge variant={c.ativo ? "default" : "secondary"}>
-                            {c.ativo ? "Ativa" : "Revogada"}
+                            {c.ativo
+                              ? t("chaves360.situacaoAtiva")
+                              : t("chaves360.situacaoRevogada")}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">

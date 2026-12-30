@@ -1648,5 +1648,31 @@
     "explain": "Recebimento 4 h, triagem 8 h, expedição 24 h e parado 30 dias. Toda alteração fica no histórico.",
     "sectors": "Setores",
     "naoSalvo": "não salvo"
+  },
+  "chaves360": {
+    "titulo": "Chaves dos indicadores 360",
+    "valeAte": "Vale até (opcional)",
+    "emitidas": "Chaves emitidas",
+    "colunaValeAte": "Vale até",
+    "colunaSituacao": "Situação",
+    "colunaAcao": "Ação",
+    "situacaoAtiva": "Ativa",
+    "situacaoRevogada": "Revogada",
+    "explicacao": "É por esta chave que o painel Promo 360 lê os números do Estoque. Sem chave ativa, a porta recusa a leitura.",
+    "descricaoEmissao": "O segredo aparece uma única vez, logo depois de emitir.",
+    "emitir": "Emitir chave",
+    "empresa": "Empresa (opcional)",
+    "guardeAgora": "Guarde agora",
+    "jaGuardei": "Já guardei",
+    "descricaoLista": "A tabela guarda só o código embaralhado; a chave em si não pode ser lida de novo.",
+    "carregando": "Carregando chaves…",
+    "tentarDeNovo": "Tentar de novo",
+    "vazio": "Nenhuma chave emitida. Enquanto não existir uma, o painel Promo 360 não consegue ler o Estoque.",
+    "colunaEmpresa": "Empresa",
+    "colunaCriada": "Criada",
+    "exemploNome": "Promo 360",
+    "exemploEmpresa": "CNPJ ou código",
+    "colunaNome": "Nome",
+    "nomeLabel": "Nome da chave"
   }
 }

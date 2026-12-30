@@ -40,6 +40,7 @@ const ROUTES: string[] = [
   "/admin/configuracoes",
   "/admin/auditoria",
   "/admin/integracoes",
+  "/admin/chaves-360",
   "/admin/telemetria",
   "/seguranca",
   "/governanca",
