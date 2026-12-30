@@ -27,7 +27,8 @@ describe("cruzamento com o inventario", () => {
   });
 
   it("mantem e publicada tem de responder", () => {
-    for (const d of ["mantem", "publicada", "publica-por-design"]) assert.equal(esperado(d), "viva", d);
+    for (const d of ["mantem", "publicada", "publica-por-design"])
+      assert.equal(esperado(d), "viva", d);
   });
 
   it("so aponta divergencia quando os dois lados respondem", () => {
@@ -38,7 +39,10 @@ describe("cruzamento com o inventario", () => {
       { slug: "d", estado: "instavel", esperado: "viva" },
       { slug: "e", estado: "viva", esperado: "desconhecido" },
     ];
-    assert.deepEqual(divergencias(linhas).map((l) => l.slug), ["a", "c"]);
+    assert.deepEqual(
+      divergencias(linhas).map((l) => l.slug),
+      ["a", "c"]
+    );
   });
 });
 

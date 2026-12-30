@@ -47,14 +47,15 @@ export function lerResposta(codigo) {
 /** O que o inventario espera de cada funcao medido pela Management API em 2026-12-22. */
 export function esperado(decisao) {
   if (decisao === "nao-publicada" || decisao === "removido") return "ausente";
-  if (decisao === "mantem" || decisao === "publicada" || decisao === "publica-por-design") return "viva";
+  if (decisao === "mantem" || decisao === "publicada" || decisao === "publica-por-design")
+    return "viva";
   return "desconhecido";
 }
 
 /** Divergencia e resposta conclusiva que nao bate. Instavel (5xx/sem resposta) e "nao sei", nao "divergente". */
 export function divergencias(linhas) {
   return linhas.filter(
-    (l) => l.esperado !== "desconhecido" && l.estado !== "instavel" && l.estado !== l.esperado,
+    (l) => l.esperado !== "desconhecido" && l.estado !== "instavel" && l.estado !== l.esperado
   );
 }
 
@@ -90,7 +91,7 @@ async function principal() {
   const chave = valor("--chave", process.env.ESTOKI_CHAVE_PUBLICA ?? CHAVE_PADRAO);
 
   const decisao = new Map(
-    JSON.parse(readFileSync(DECISOES, "utf8")).funcoes.map((f) => [f.slug, f.decisao]),
+    JSON.parse(readFileSync(DECISOES, "utf8")).funcoes.map((f) => [f.slug, f.decisao])
   );
   const slugs = funcoesDoRepo();
   const linhas = new Array(slugs.length);
@@ -109,7 +110,7 @@ async function principal() {
           esperado: esperado(decisao.get(slug) ?? "fora-do-inventario"),
         };
       }
-    }),
+    })
   );
 
   const fora = divergencias(linhas);
@@ -122,18 +123,27 @@ async function principal() {
     console.log(`funcoes no repositorio: ${linhas.length}`);
     console.log(`estado: ${JSON.stringify(porEstado)}`);
     if (fora.length === 0) {
-      console.log("SEM DIVERGENCIA: cada funcao do repositorio esta no estado que o inventario diz.");
+      console.log(
+        "SEM DIVERGENCIA: cada funcao do repositorio esta no estado que o inventario diz."
+      );
     } else {
       console.log(`DIVERGENCIA: ${fora.length}`);
       for (const l of fora) {
-        console.log(`  ${l.slug}: inventario diz ${l.esperado} (${l.decisao}), porta publica diz ${l.estado} (HTTP ${l.codigo})`);
+        console.log(
+          `  ${l.slug}: inventario diz ${l.esperado} (${l.decisao}), porta publica diz ${l.estado} (HTTP ${l.codigo})`
+        );
       }
     }
     if (instaveis.length) {
-      console.log(`instavel (5xx ou sem resposta apos ${TENTATIVAS} tentativas): ${instaveis.map((l) => l.slug).join(", ")}`);
+      console.log(
+        `instavel (5xx ou sem resposta apos ${TENTATIVAS} tentativas): ${instaveis.map((l) => l.slug).join(", ")}`
+      );
     }
   }
   return fora.length;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) { const fora = await principal(); process.exit(fora > 0 ? 1 : 0); }
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const fora = await principal();
+  process.exit(fora > 0 ? 1 : 0);
+}
