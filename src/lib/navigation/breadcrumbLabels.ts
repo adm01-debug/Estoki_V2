@@ -77,6 +77,7 @@ export const routeLabels: Record<string, string> = {
   "/admin/configuracoes": "Config Admin",
   "/admin/auditoria": "Auditoria",
   "/admin/integracoes": "Integrações",
+  "/admin/chaves-360": "Chaves 360",
   "/admin/observabilidade": "Observabilidade",
   "/admin/automacoes": "Automações",
   "/admin/cobrancas": "Cobranças",
