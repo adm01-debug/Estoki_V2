@@ -3573,20 +3573,12 @@ const LOTES_261227 = [
       "exists (select 1 from pg_trigger where not tgisinternal and tgname = 'trg_xp_historico_fill_tenant')",
     dependencias: [["public.xp_historico", "to_regclass('public.xp_historico') is not null"]],
   },
-  {
-    // Chegou na main pela #1521: o arquivo de desfazer dela vem na #1572.
-    arquivo: "20270105190000_LOTE10_INTEG_pessoas_e_tarefas_0231.sql",
-    nome: "lote10_integ_pessoas_e_tarefas",
-    aplicado:
-      "to_regclass('public.tarefa_quadros') is not null and to_regclass('public.tarefa_inbox_sem_tratador') is not null and " +
-      "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'tarefas' " +
-      "and column_name = 'onda_id')",
-    dependencias: [
-      ["public.tarefas", "to_regclass('public.tarefas') is not null"],
-      ["public.tarefas.onda_id", "exists (select 1 from information_schema.columns where table_schema = 'public' " +
-        "and table_name = 'tarefas' and column_name = 'onda_id')"],
-    ],
-  },
+  // 20270105190000_LOTE10_INTEG_pessoas_e_tarefas_0231: entrada removida em 31/12.
+  // O arquivo so existiu em ramos de trabalho (claude/feat-pessoas-tarefas-0231-261227-0103,
+  // claude/chore-lote10-sem-apagar-migrations-261228-0135) e nunca entrou na main. A #1572
+  // acrescentou o arquivo de desfazer e, junto, a entrada que apontava para o arquivo ausente.
+  // Em producao nada dela existe (sem tarefa_quadros, sem tarefa_inbox_sem_tratador, versao
+  // fora do ledger). Volta quando o arquivo entrar na main de verdade; o .volta.sql fica.
 ];
 
 /** Migration arquivada nao e lida nem aplicada, mesmo que alguem a peca pelo nome. */
