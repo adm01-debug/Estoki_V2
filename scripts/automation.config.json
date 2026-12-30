@@ -718,6 +718,17 @@
       "manual": ["node", "scripts/edge-functions/medir-stubs.mjs"],
       "triggers": ["manual"],
       "reason": "Classifica cada edge function em real/stub/auth e detecta uso do envelope de erro; gera inventario/estado/edges-por-tipo.json, consumido pelos numeros do PLANO_190. Roda a mao quando o conjunto de edges mudar."
+    },
+    {
+      "id": "legacy-conferir-funcoes-edges",
+      "kind": "legacy",
+      "files": [
+        "scripts/edge-functions/conferir-funcoes.mjs",
+        "scripts/edge-functions/conferir-funcoes.unit.mjs"
+      ],
+      "manual": ["node", "scripts/edge-functions/conferir-funcoes.mjs"],
+      "triggers": ["manual"],
+      "reason": "Sonda a porta publica de cada edge function do repo (404 = ausente; 401/403/405/422/200 = viva; 5xx/sem resposta = instavel) e compara com scripts/edge-functions/decisao-edges.json. Roda a mao depois de publicar functions. O .unit.mjs roda no test:scripts."
     }
   ],
   "ci": [
