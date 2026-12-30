@@ -81,8 +81,14 @@ export const ProductGrid = memo(({ produtos, loading, onSelect, getCurvaBadge }:
                     )}
                   </div>
                   <div className="flex gap-4 text-sm text-muted-foreground">
-                    <span>{t("produtos.skuRotulo")}: {produto.sku}</span>
-                    {produto.unidade && <span>{t("produtos.unidadeRotulo")}: {produto.unidade}</span>}
+                    <span>
+                      {t("produtos.skuRotulo")}: {produto.sku}
+                    </span>
+                    {produto.unidade && (
+                      <span>
+                        {t("produtos.unidadeRotulo")}: {produto.unidade}
+                      </span>
+                    )}
                     {produto.peso_unitario && <span>{produto.peso_unitario}kg</span>}
                   </div>
                 </div>
