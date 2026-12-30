@@ -3502,6 +3502,67 @@ const LOTES_261227 = [
       ["public.produtos", "to_regclass('public.produtos') is not null"],
     ],
   },
+  {
+    // Chegou na main pela #1571 e nunca teve entrada: a entrega ficava presa fora do registro.
+    arquivo: "20270103120000_F367_armazens_codigo_por_tenant.sql",
+    nome: "f367_armazens_codigo_por_tenant",
+    aplicado:
+      "exists (select 1 from pg_constraint where conrelid = 'public.armazens'::regclass " +
+      "and conname = 'armazens_tenant_codigo_key') and " +
+      "not exists (select 1 from pg_index i join pg_attribute a on a.attrelid = i.indrelid and a.attnum = any (i.indkey) " +
+      "where i.indrelid = 'public.armazens'::regclass and i.indisunique and i.indnatts = 1 and a.attname = 'codigo')",
+    dependencias: [["public.armazens", "to_regclass('public.armazens') is not null"]],
+  },
+  {
+    // Chegou na main pela #1570 e nunca teve entrada.
+    arquivo: "20270105245000_INTEG_ocorrencia_ao_finance_ligada.sql",
+    nome: "ocorrencia_ao_finance_ligada",
+    aplicado:
+      "exists (select 1 from public.evento_destinos d where d.nome = 'finance_ocorrencias' and d.ativo) and " +
+      "not exists (select 1 from public.outbox o join public.evento_destinos d on d.nome = 'finance_ocorrencias' " +
+      "and d.ativo and o.tipo = any (d.tipos) where not exists (select 1 from public.outbox_entregas e " +
+      "where e.evento_id = o.evento_id and e.destino = d.nome))",
+    dependencias: [
+      ["public.evento_destinos", "to_regclass('public.evento_destinos') is not null"],
+      ["public.outbox_entregas", "to_regclass('public.outbox_entregas') is not null"],
+    ],
+  },
+  {
+    // Chegou na main pela #1568 e nunca teve entrada.
+    arquivo: "20270106000000_E400_volume_etiqueta_bipe_e_tempos.sql",
+    nome: "e400_volume_etiqueta_bipe_e_tempos",
+    aplicado:
+      "to_regprocedure('public.volume_movimento_exige_bipe()') is not null and " +
+      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+      "and table_name = 'ocorrencias_perda' and column_name = 'requer_diretor')",
+    dependencias: [
+      ["public.volumes", "to_regclass('public.volumes') is not null"],
+      ["public.volume_movimentos", "to_regclass('public.volume_movimentos') is not null"],
+    ],
+  },
+  {
+    // Chegou na main pela #1569 e nunca teve entrada.
+    arquivo: "20270106090000_FIX_xp_tenant_sem_sessao.sql",
+    nome: "fix_xp_tenant_sem_sessao",
+    aplicado:
+      "to_regprocedure('public.tg_gamificacao_fill_tenant()') is not null and " +
+      "exists (select 1 from pg_trigger where not tgisinternal and tgname = 'trg_xp_historico_fill_tenant')",
+    dependencias: [["public.xp_historico", "to_regclass('public.xp_historico') is not null"]],
+  },
+  {
+    // Chegou na main pela #1521: o arquivo de desfazer dela vem na #1572.
+    arquivo: "20270105190000_LOTE10_INTEG_pessoas_e_tarefas_0231.sql",
+    nome: "lote10_integ_pessoas_e_tarefas",
+    aplicado:
+      "to_regclass('public.tarefa_quadros') is not null and to_regclass('public.tarefa_inbox_sem_tratador') is not null and " +
+      "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'tarefas' " +
+      "and column_name = 'onda_id')",
+    dependencias: [
+      ["public.tarefas", "to_regclass('public.tarefas') is not null"],
+      ["public.tarefas.onda_id", "exists (select 1 from information_schema.columns where table_schema = 'public' " +
+        "and table_name = 'tarefas' and column_name = 'onda_id')"],
+    ],
+  },
 ];
 
 /** Migration arquivada nao e lida nem aplicada, mesmo que alguem a peca pelo nome. */
