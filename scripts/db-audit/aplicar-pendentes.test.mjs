@@ -53,9 +53,22 @@ test("aplicar fora do fluxo oficial e recusado sem falar com o banco", async () 
 test("conferir continua livre, e o fluxo oficial na main continua aplicando", async () => {
   const conferir = await rodar({ MODO: "ler" });
   assert.ok(conferir.chamadas > 0);
-  const oficial = await rodar({ MODO: "aplicar", GITHUB_ACTIONS: "true", GITHUB_WORKFLOW_REF: OFICIAL });
+  const oficial = await rodar({ MODO: "aplicar", GITHUB_ACTIONS: "true", GITHUB_WORKFLOW_REF: OFICIAL, GITHUB_REF: "refs/heads/main" });
   assert.ok(oficial.chamadas > 0);
   assert.doesNotMatch(oficial.err, /este script so confere/);
+});
+
+// 28/12/2026: uma migration que nao estava na main foi ao banco por este script. O nome do
+// workflow nao denuncia o ramo (`gh workflow run --ref <ramo>` mantem o nome), so o ref.
+test("o workflow oficial disparado de outro ramo nao aplica", async () => {
+  for (const ref of ["refs/heads/claude/teste", "refs/pull/9/merge", ""]) {
+    const r = await rodar({ MODO: "aplicar", GITHUB_ACTIONS: "true", GITHUB_WORKFLOW_REF: OFICIAL, GITHUB_REF: ref });
+    assert.equal(r.codigo, 1, `ref ${ref || "(vazio)"}`);
+    assert.match(r.err, /so roda da main/, `ref ${ref || "(vazio)"}`);
+    assert.equal(r.chamadas, 0, `ref ${ref || "(vazio)"}`);
+  }
+  const ler = await rodar({ MODO: "ler", GITHUB_ACTIONS: "true", GITHUB_WORKFLOW_REF: OFICIAL, GITHUB_REF: "refs/heads/claude/teste" });
+  assert.ok(ler.chamadas > 0, "conferir de um ramo continua livre");
 });
 
 // 29 e 30/12/2026: a E265 reescreveu `eventos_tratador_do_sistema` e as duas INTEG que ela engoliu
@@ -90,6 +103,7 @@ test("versao que o ledger ja carimba nao e reaplicada, mesmo com o objeto ausent
     MODO: "aplicar",
     GITHUB_ACTIONS: "true",
     GITHUB_WORKFLOW_REF: OFICIAL,
+    GITHUB_REF: "refs/heads/main",
     ARQUIVO: "20270105310000_INTEG_pedido_formalizado.sql",
   };
   const saida = await new Promise((fim) =>
