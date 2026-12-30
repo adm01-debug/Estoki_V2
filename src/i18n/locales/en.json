@@ -42,7 +42,18 @@
     "justificationPlaceholder": "Describe the reason for the rejection",
     "reject": "Reject",
     "label": "Label",
-    "selectPositionForLabel": "Select a position on the map to generate the label"
+    "selectPositionForLabel": "Select a position on the map to generate the label",
+    "selectAll": "Select all",
+    "selectRow": "Select row",
+    "loadMore": "Load more",
+    "clearSelection": "Clear selection",
+    "selectedCount": "{{count}} selected",
+    "firstPage": "First page",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "lastPage": "Last page",
+    "page": "Page {{page}} of {{total}}",
+    "exportSelected": "Export selected ({{count}})"
   },
   "ondas": {
     "planejar": {
@@ -1261,6 +1272,7 @@
     }
   },
   "produtos": {
+    "inativoNoCatalogo": "Inactive in catalog",
     "form": {
       "barcode": "Barcode",
       "barcodePlaceholder": "EAN-13 or internal code",
@@ -1430,7 +1442,11 @@
     "repescagem": "Re-inspection {{n}}",
     "limiteRepescagens": "Rejected in all {{max}} re-inspections. Tell Purchasing: they decide whether to close the order with the approved pieces.",
     "repescagemAberta": "Re-inspection opened",
-    "repescagemFalhou": "Could not open the re-inspection"
+    "repescagemFalhou": "Could not open the re-inspection",
+    "aceite": {
+      "aceita_com_desconto": "Purchasing accepted these pieces with a supplier discount. Check and approve. If they are still not good, reject them again.",
+      "aceita_como_veio": "Purchasing accepted these pieces as they came. Check and approve. If they are still not good, reject them again."
+    }
   },
   "clientes": {
     "pagina": "Page {{atual}} of {{total}}",
@@ -1606,5 +1622,20 @@
     "semColeta": "No data",
     "nadaGravado": "No telemetry recorded in the last 24h",
     "errosSemColeta": "No telemetry is being collected: an empty list does not mean there were no errors."
+  },
+  "ocorrencia": {
+    "quantidade": "How many pieces",
+    "naoSei": "I do not know how many pieces",
+    "motivo": "Why it is not known",
+    "desconhecida": "Unknown quantity: {{motivo}}",
+    "devolvidas": "Of these, how many already went back to the supplier",
+    "devolvidasResumo_one": "{{count}} returned",
+    "devolvidasResumo_other": "{{count}} returned",
+    "informar": "Enter quantity",
+    "corrigir": "Correct quantity",
+    "reabrir": "Reopen",
+    "salvar": "Save",
+    "informarTitulo": "Quantity of incident {{codigo}}",
+    "reabrirTitulo": "Reopen incident {{codigo}}"
   }
 }

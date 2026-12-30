@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 export interface FeatureFlag {
   key: string;
@@ -62,16 +63,25 @@ class FeatureFlagsService {
       } = await supabase.auth.getSession();
       if (!session) return;
 
-      const { data, error } = await supabase
-        .from("feature_flags")
-        .select("*")
-        .eq("active", true)
-        .limit(500);
-
-      if (error) {
+      // Flag fora do teto ficava desligada para todo mundo, sem aviso.
+      const { linhas: data } = await buscarPaginado<{
+        key: string;
+        enabled: boolean;
+        value?: unknown;
+        description?: string | null;
+        updated_at?: string;
+      }>(
+        (de, ate) =>
+          supabase
+            .from("feature_flags")
+            .select("*")
+            .eq("active", true)
+            .order("id")
+            .range(de, ate) as never
+      ).catch((error) => {
         if (import.meta.env.DEV) console.error("Failed to load feature flags:", error);
-        return;
-      }
+        throw error;
+      });
 
       if (data) {
         // `active=false` e "oculta": o cadastro fica no admin, mas o app deixa de

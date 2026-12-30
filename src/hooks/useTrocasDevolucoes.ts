@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { slaDoRegistro } from "@/lib/slaTrocas";
 import type { TablesUpdate } from "@/integrations/supabase/types";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 export type TipoRegistro = "troca" | "devolucao";
 export type StatusRegistro =
@@ -87,15 +88,16 @@ export function useTrocasDevolucoes() {
     setError(null);
 
     try {
-      const { data, error: fetchError } = await supabase
-        .from("trocas_devolucoes")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(500);
-
-      if (fetchError) throw fetchError;
-
-      setRegistros((data || []) as TrocaDevolucao[]);
+      // Troca alem da 500a nao aparecia na lista: a devolucao existia e ninguem conseguia cobrar.
+      const { linhas } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("trocas_devolucoes")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(de, ate)
+      );
+      setRegistros(linhas as TrocaDevolucao[]);
     } catch (err: unknown) {
       if (import.meta.env.DEV) console.error("Erro ao buscar registros:", err);
       // F294: mensagem tecnica do banco/rede nao vai para a tela; o detalhe fica no console.

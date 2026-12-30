@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -43,15 +44,18 @@ export function useSavedFilters(entityType: string) {
   } = useQuery({
     queryKey,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("saved_filters")
-        .select("*")
-        .eq("entity_type", entityType)
-        .order("usage_count", { ascending: false })
-        .limit(500);
-
-      if (error) throw error;
-      return data as unknown as SavedFilter[];
+      // Filtro salvo fora do teto nao aparecia para reutilizar.
+      const { linhas } = await buscarPaginado<any>(
+        (de, ate) =>
+          supabase
+            .from("saved_filters")
+            .select("*")
+            .eq("entity_type", entityType)
+            .order("usage_count", { ascending: false })
+            .order("id")
+            .range(de, ate) as never
+      );
+      return linhas as unknown as SavedFilter[];
     },
   });
 

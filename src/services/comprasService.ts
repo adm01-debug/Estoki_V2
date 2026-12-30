@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { invokeFn } from "@/lib/edge/invoke";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 
 export type StatusPedido = "draft" | "pending" | "sent" | "received" | "cancelled";
 
@@ -62,13 +63,21 @@ export function totalDosItens(itens: ItemPedido[]): number {
 }
 
 export async function listarFornecedores(): Promise<Fornecedor[]> {
-  const { data, error } = await supabase
-    .from("suppliers")
-    .select("id, name, email, lead_time_days")
-    .order("name")
-    .limit(500);
-  if (error) throw error;
-  return data ?? [];
+  // Fornecedor fora do teto nao aparecia para escolher no pedido de compra.
+  const { linhas } = await buscarPaginado((de, ate) =>
+    supabase
+      .from("suppliers")
+      .select("id, name, email, lead_time_days")
+      .order("name")
+      .order("id")
+      .range(de, ate)
+  );
+  return linhas.map((f) => ({
+    id: f.id,
+    name: f.name,
+    email: f.email ?? null,
+    lead_time_days: f.lead_time_days ?? 0,
+  }));
 }
 
 export async function salvarFornecedor(dados: DadosFornecedor): Promise<void> {
@@ -97,15 +106,18 @@ export async function excluirFornecedor(id: string): Promise<void> {
 }
 
 export async function listarPedidos(): Promise<PedidoCompra[]> {
-  const { data, error } = await supabase
-    .from("purchase_orders")
-    .select(
-      "id, order_number, supplier_id, status, items, total, expected_delivery, notes, created_at"
-    )
-    .order("created_at", { ascending: false })
-    .limit(500);
-  if (error) throw error;
-  return (data ?? []).map((p) => ({
+  // Pedido alem do teto nao aparecia: continuava aberto sem ninguem cobrar a entrega.
+  const { linhas } = await buscarPaginado((de, ate) =>
+    supabase
+      .from("purchase_orders")
+      .select(
+        "id, order_number, supplier_id, status, items, total, expected_delivery, notes, created_at"
+      )
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(de, ate)
+  );
+  return linhas.map((p) => ({
     ...p,
     status: (p.status ?? "draft") as StatusPedido,
     items: (Array.isArray(p.items) ? p.items : []) as unknown as ItemPedido[],

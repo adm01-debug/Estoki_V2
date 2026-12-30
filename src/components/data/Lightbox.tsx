@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -10,6 +10,11 @@ interface LightboxProps {
 }
 export function Lightbox({ images, initialIndex = 0, isOpen, onClose }: LightboxProps) {
   const [index, setIndex] = useState(initialIndex);
+  // Abrir clicando na 3a foto tem de mostrar a 3a, nao a 1a: o state nasce com o
+  // valor inicial do primeiro render e nao acompanha mudancas de initialIndex.
+  useEffect(() => {
+    if (isOpen) setIndex(initialIndex);
+  }, [isOpen, initialIndex]);
   const prev = () => setIndex((i) => (i - 1 + images.length) % images.length);
   const next = () => setIndex((i) => (i + 1) % images.length);
   return (

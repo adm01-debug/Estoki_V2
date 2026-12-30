@@ -239,12 +239,22 @@ function montarParceiro(empresa: EmpresaSingu, papel: Papel): LinhaParceiro {
   };
 }
 
+/**
+ * Contato sem nome no Singu entra pelo final do telefone, so para mostrar (1.035 ficavam de fora, 29/12).
+ * A coluna `falta_nome` se marca por este comeco; quando o Singu tiver o nome, o upsert troca os dois.
+ */
+export function nomeDoContato(contato: ContatoSingu): string | null {
+  const nome =
+    limpar(contato.full_name) ??
+    limpar([contato.first_name, contato.last_name].filter(Boolean).join(" "));
+  if (nome) return nome;
+  const digitos = (limpar(contato.phone) ?? limpar(contato.whatsapp) ?? "").replace(/\D/g, "");
+  return digitos ? `Sem nome (telefone final ${digitos.slice(-4)})` : null;
+}
+
 function montarContato(contato: ContatoSingu): LinhaContato | null {
   if (!contato.company_id) return null;
-  const nome = limpar(
-    contato.full_name ??
-      [contato.first_name, contato.last_name].filter(Boolean).join(" ")
-  );
+  const nome = nomeDoContato(contato);
   if (!nome) return null;
   return {
     origem: "singu",
@@ -264,6 +274,19 @@ function cabecalhosOrigem(origem: { chave: string }) {
   return { apikey: origem.chave, Authorization: `Bearer ${origem.chave}` };
 }
 
+/**
+ * O que vem depois do cursor. O `gte` parece repetir o `or`, mas e ele que usa o indice: so com o `or`, o Singu
+ * relia tudo desde o comeco a cada pagina e, com o cursor adiantado, passava do limite de 8 s dele (500, 29/12).
+ */
+export function depoisDoCursor(cursor: { atualizadoAte: string; id: string }): string[] {
+  const data = encodeURIComponent(`"${cursor.atualizadoAte}"`);
+  const id = encodeURIComponent(cursor.id);
+  return [
+    `updated_at=gte.${encodeURIComponent(cursor.atualizadoAte)}`,
+    `or=(updated_at.gt.${data},and(updated_at.eq.${data},id.gt.${id}))`,
+  ];
+}
+
 async function buscarEmpresas(
   origem: { url: string; chave: string },
   flag: "is_supplier" | "is_customer" | "is_carrier",
@@ -277,9 +300,7 @@ async function buscarEmpresas(
     `limit=${tamanho}`,
   ];
   if (cursor) {
-    const data = encodeURIComponent(`"${cursor.atualizadoAte}"`);
-    const id = encodeURIComponent(cursor.id);
-    partes.push(`or=(updated_at.gt.${data},and(updated_at.eq.${data},id.gt.${id}))`);
+    partes.push(...depoisDoCursor(cursor));
   }
   return fetchExternoJson<EmpresaSingu[]>(
     `${origem.url}/rest/v1/companies?${partes.join("&")}`,
@@ -339,9 +360,7 @@ async function buscarColaboradores(
     `limit=${tamanho}`,
   ];
   if (cursor) {
-    const data = encodeURIComponent(`"${cursor.atualizadoAte}"`);
-    const id = encodeURIComponent(cursor.id);
-    partes.push(`or=(updated_at.gt.${data},and(updated_at.eq.${data},id.gt.${id}))`);
+    partes.push(...depoisDoCursor(cursor));
   }
   return fetchExternoJson<ColaboradorDp[]>(
     `${origem.url}/rest/v1/colaboradores?${partes.join("&")}`,

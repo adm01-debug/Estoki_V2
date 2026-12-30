@@ -17,7 +17,7 @@ describe("CategoriesPage — desativação bloqueada pela RLS", () => {
     vi.mocked(supabase.from).mockReturnValue({
       select: vi.fn().mockReturnValue({
         order: vi.fn().mockReturnValue({
-          limit: vi.fn().mockResolvedValue({
+          range: vi.fn().mockResolvedValue({
             data: [
               {
                 id: "c1",

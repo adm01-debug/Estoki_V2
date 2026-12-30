@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { invokeFn } from "@/lib/edge/invoke";
 import { toast } from "sonner";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
@@ -40,13 +41,16 @@ interface RelatorioAgendado {
 }
 
 async function fetchRelatorios(): Promise<RelatorioAgendado[]> {
-  const { data, error } = await supabase
-    .from("relatorios_agendados")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(500);
-  if (error) throw error;
-  return (data as RelatorioAgendado[]) || [];
+  // .limit(500) escondia os agendamentos mais antigos, que continuavam rodando
+  // sem aparecer na tela para editar ou desligar.
+  const { linhas } = await buscarPaginado((de, ate) =>
+    supabase
+      .from("relatorios_agendados")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .range(de, ate)
+  );
+  return (linhas as RelatorioAgendado[]) || [];
 }
 
 export default function RelatoriosAgendados() {

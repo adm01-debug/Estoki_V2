@@ -1,6 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
+import type { Tables } from "@/integrations/supabase/types";
 import type { Produto, ProdutoInsert, ProdutoUpdate, ProdutoComEstoque } from "@/types/product";
 
 export const productService = {
@@ -148,16 +150,17 @@ export const productService = {
   },
 
   async getHistory(produtoId: string) {
-    const { data, error } = await supabase
-      .from("rastreamento_historico")
-      .select("*")
-      .eq("produto_id", produtoId)
-      .order("data_evento", { ascending: false });
-
-    if (error) {
-      logger.error("Erro ao buscar histórico do produto", error, { produtoId });
-      throw error;
-    }
-    return data;
+    // Historico completo do produto: com o teto de 500 eventos o mais antigo desaparecia.
+    const { linhas } = await buscarPaginado<Tables<"rastreamento_historico">>(
+      (de, ate) =>
+        supabase
+          .from("rastreamento_historico")
+          .select("*")
+          .eq("produto_id", produtoId)
+          .order("data_evento", { ascending: false })
+          .order("id")
+          .range(de, ate) as never
+    );
+    return linhas;
   },
 };

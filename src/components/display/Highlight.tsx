@@ -13,7 +13,8 @@ export function Highlight({
   highlightClassName = "bg-yellow-200",
 }: HighlightProps) {
   if (!query) return <span className={className}>{children}</span>;
-  const parts = children.split(new RegExp(`(${query})`, "gi"));
+  const escapado = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const parts = children.split(new RegExp(`(${escapado})`, "gi"));
   return (
     <span className={className}>
       {parts.map((part, i) =>

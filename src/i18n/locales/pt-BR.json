@@ -42,7 +42,18 @@
     "rejectWarning": "A recusa é definitiva para o cliente. O motivo fica registrado no histórico.",
     "justification": "Justificativa",
     "justificationPlaceholder": "Descreva o motivo da recusa",
-    "reject": "Recusar"
+    "reject": "Recusar",
+    "selectAll": "Selecionar todos",
+    "selectRow": "Selecionar linha",
+    "loadMore": "Carregar mais",
+    "clearSelection": "Limpar seleção",
+    "selectedCount": "{{count}} selecionado(s)",
+    "firstPage": "Primeira página",
+    "prevPage": "Página anterior",
+    "nextPage": "Próxima página",
+    "lastPage": "Última página",
+    "page": "Página {{page}} de {{total}}",
+    "exportSelected": "Exportar selecionadas ({{count}})"
   },
   "ondas": {
     "planejar": {
@@ -1261,6 +1272,7 @@
     }
   },
   "produtos": {
+    "inativoNoCatalogo": "Inativo no catálogo",
     "form": {
       "barcode": "Código de barras",
       "barcodePlaceholder": "EAN-13 ou código interno",
@@ -1430,7 +1442,11 @@
     "repescagem": "Repescagem {{n}}",
     "limiteRepescagens": "Reprovada nas {{max}} repescagens. Avise Compras: ela decide se encerra a ordem com as peças aprovadas.",
     "repescagemAberta": "Repescagem aberta",
-    "repescagemFalhou": "Não foi possível repescar"
+    "repescagemFalhou": "Não foi possível repescar",
+    "aceite": {
+      "aceita_com_desconto": "Compras aceitou estas peças com desconto do fornecedor. Confira e aprove. Se ainda não servirem, reprove de novo.",
+      "aceita_como_veio": "Compras aceitou estas peças como vieram. Confira e aprove. Se ainda não servirem, reprove de novo."
+    }
   },
   "clientes": {
     "pagina": "Página {{atual}} de {{total}}",
@@ -1606,5 +1622,20 @@
     "semColeta": "Sem coleta",
     "nadaGravado": "Nenhuma telemetria gravada nas últimas 24h",
     "errosSemColeta": "Sem coleta de telemetria: a lista vazia não significa que não houve erro."
+  },
+  "ocorrencia": {
+    "quantidade": "Quantas peças",
+    "naoSei": "Não sei quantas peças",
+    "motivo": "Por que não se sabe",
+    "desconhecida": "Quantidade desconhecida: {{motivo}}",
+    "devolvidas": "Dessas, quantas já voltaram ao fornecedor",
+    "devolvidasResumo_one": "{{count}} devolvida",
+    "devolvidasResumo_other": "{{count}} devolvidas",
+    "informar": "Informar quantidade",
+    "corrigir": "Corrigir quantidade",
+    "reabrir": "Reabrir",
+    "salvar": "Salvar",
+    "informarTitulo": "Quantidade da ocorrência {{codigo}}",
+    "reabrirTitulo": "Reabrir a ocorrência {{codigo}}"
   }
 }

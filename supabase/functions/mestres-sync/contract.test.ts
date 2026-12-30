@@ -2,8 +2,10 @@ import { assertEquals, assertRejects } from "https://deno.land/std@0.203.0/asser
 import {
   cursorAvancou,
   cursorDaEmpresa,
+  depoisDoCursor,
   inicioDaLeitura,
   lotesDeContatos,
+  nomeDoContato,
   passadaDaVez,
   percorrerEmpresas,
 } from "./index.ts";
@@ -25,6 +27,16 @@ Deno.test("mestres-sync: uma URL de contatos com 300 ids cabe no limite do Singu
     ...lotesDeContatos(ids).map((l) => `company_id=in.(${l.join(",")})&limit=1000`.length)
   );
   assertEquals(maiorUrl < 15000, true);
+});
+
+// Medido em 29/12 no Singu: so com o `or`, 43.630 linhas lidas e jogadas fora por pagina; com o `gte`, 104.
+Deno.test("mestres-sync: a pagina seguinte comeca na data do cursor, para o Singu usar o indice", () => {
+  const [inicio, desempate] = depoisDoCursor({ atualizadoAte: "2026-12-08T23:34:29.251533+00:00", id: "a1" });
+  assertEquals(new URLSearchParams(inicio).get("updated_at"), "gte.2026-12-08T23:34:29.251533+00:00");
+  assertEquals(
+    new URLSearchParams(desempate).get("or"),
+    '(updated_at.gt."2026-12-08T23:34:29.251533+00:00",and(updated_at.eq."2026-12-08T23:34:29.251533+00:00",id.gt.a1))'
+  );
 });
 
 const empresa = (id: string, updated_at: string, extra: Record<string, unknown> = {}) => ({
@@ -184,4 +196,17 @@ Deno.test("mestres-sync: cursor so avanca e compara datas por instante", () => {
   );
   assertEquals(cursorAvancou(base, null), true);
   assertEquals(cursorAvancou(null, base), false);
+});
+
+Deno.test("mestres-sync: contato sem nome entra pelo final do telefone, e o nome do Singu sempre vence", () => {
+  const contato = (dados: Partial<Parameters<typeof nomeDoContato>[0]>) =>
+    nomeDoContato({
+      id: "c1", company_id: "e1", full_name: null, first_name: null, last_name: null, email: null, phone: null,
+      whatsapp: null, cargo: null, role_title: null, deleted_at: null, updated_at: null, ...dados,
+    });
+  assertEquals(contato({ phone: "+55 (17) 99999-1234" }), "Sem nome (telefone final 1234)");
+  assertEquals(contato({ full_name: "  ", phone: " ", whatsapp: "5517988885678" }), "Sem nome (telefone final 5678)");
+  assertEquals(contato({ full_name: "Ana Lima", phone: "17999991234" }), "Ana Lima");
+  assertEquals(contato({ full_name: "", first_name: "Ana", last_name: "Lima", phone: "17999991234" }), "Ana Lima");
+  assertEquals(contato({ email: "a@teste.invalid" }), null);
 });

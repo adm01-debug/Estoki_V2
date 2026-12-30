@@ -408,3 +408,85 @@ registra as tres versoes com `WHERE NOT EXISTS` — idempotente e inerte em Post
 `supabase_migrations` nao existe.
 
 Efeito: com o ledger completo, `db push` deixa de tentar reexecutar `ADD CONSTRAINT`/`CREATE INDEX` ja aplicados.
+
+## Remedição de 29/12/2026 — E096 fechada
+
+Critério da etapa E096 (corrigido em 27/12): **nenhuma versão da `main` fora do banco**, e cada
+versão que só existe no banco com arquivo ou motivo registrado.
+
+Medição pela mesma técnica (`supabase_migrations.schema_migrations` do projeto `ookjbflsnoefnsixrspc`,
+leitura), contra `origin/main`:
+
+| Medida                                           | Valor   |
+| ------------------------------------------------ | ------- |
+| Versões na `main` fora de `_archived`/`_history` | **103** |
+| Dessas, **ausentes no banco**                    | **0**   |
+| Versões no banco                                 | **515** |
+| Com arquivo em `_history/`                       | **315** |
+| Sem arquivo nenhum                               | **92**  |
+
+### Conta das 97 do critério de 27/12 — onde estão as 5 restantes
+
+O README de `docs/banco/aplicadas-sem-arquivo/` decompõe as 97 assim:
+
+| Grupo                                                           | Quantas | Onde está a prova                                                                           |
+| --------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------- |
+| Registro em dobro — o outro número está na `main` e no registro | **92**  | `docs/banco/aplicadas-sem-arquivo/README.md`, conferido objeto por objeto no banco em 27/12 |
+| Arquivo guardado em `docs/banco/aplicadas-sem-arquivo/`         | **5**   | mesmos 5 arquivos, conferidos por efeito no banco                                           |
+
+As 5 com arquivo guardado, uma por uma, com a versão da `main` que faz o mesmo e o que foi conferido no banco:
+
+| Versão no registro | Arquivo guardado                                                                               | O que a `main` tem no lugar                           | Efeito conferido no banco                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `20261202160000`   | `docs/banco/aplicadas-sem-arquivo/20261202160000_WEBHOOK_events.sql`                           | `20261222100000`                                      | tabela `webhook_events`, 2 travas, 2 índices, 2 funções — todas existem                            |
+| `20261212090000`   | `docs/banco/aplicadas-sem-arquivo/20261212090000_SEC_produtos_ativo_e_fk_restrict_085_118.sql` | `20261214018000`, `20261214029000`                    | coluna `ativo`, índice e as 2 FKs `RESTRICT` existem                                               |
+| `20261214023000`   | `docs/banco/aplicadas-sem-arquivo/20261214023000_SEC090_integration_logs_leitura_admin.sql`    | `20261214002000`, `20261223121000`                    | policy `integration_logs_read_admin` existe                                                        |
+| `20261214025000`   | `docs/banco/aplicadas-sem-arquivo/20261214025000_SEC113_solicitante_ve_ajuste.sql`             | `20261214040000`                                      | policy `Solicitante ve o proprio ajuste` existe                                                    |
+| `20261214027000`   | **não existe em lugar nenhum do repositório**                                                  | `20261214027010` foi apagado pelo próprio `4bcded58f` | `status_recebimento` aceita `em_transito`, `recebido`, `em_conferencia`, `conferido` e `cancelado` |
+
+### `20261214027000` — o único sem arquivo e sem par
+
+Rastreado no Git:
+
+- Nasceu em `010658113 perf(lotes, tarefas): coluna status e indices de Kanban/atividade recente` junto com
+  `20261214027010_PERF204_lotes_status_e_indices.sql` e `20261214028000_PERF215_tarefas_operador_updated_at.sql`.
+- `4bcded58f fix(enum): alinha status_recebimento com o vocabulario que o codigo escreve` **reescreveu** o
+  `27000` (só `ENUM`) e **apagou os dois vizinhos** `27010` e `28000`, que nunca chegaram à `main`.
+- O conteúdo do `27000` é puramente aditivo (`alter type ... add value if not exists`), idempotente, e o
+  efeito está no banco. **Não há o que preservar** — o corpo está registrado abaixo, extraído do Git.
+
+Corpo, do commit `4bcded58f` (o único efeito no banco é a linha do enum):
+
+```sql
+alter type public.status_recebimento add value if not exists 'em_transito';
+alter type public.status_recebimento add value if not exists 'recebido';
+alter type public.status_recebimento add value if not exists 'em_conferencia';
+alter type public.status_recebimento add value if not exists 'conferido';
+alter type public.status_recebimento add value if not exists 'cancelado';
+```
+
+A única parte que dependia do arquivo apagado era `PERF204_lotes_status_e_indices` (coluna `status` e índices
+de Kanban em `lotes`). Esse efeito está na `main` por outra rota e não depende do `27010`.
+
+### Por que as 92 (registro em dobro) não precisam de arquivo
+
+Conferido por amostra rastreável:
+
+- **4 vêm de renomeações puras** — `32911ecd1 chore(migrations): renomeia 2026121401xxxx para
+2026121404xxxx (colisao com a #933)` marca `R100` (renomeação sem alteração de conteúdo) em
+  `20261214010000 → 20261214044000`, `20261214012000 → 20261214045000`,
+  `20261214013000 → 20261214046000` e `20261214014000 → 20261214047000`. As quatro versões **novas
+  estão no banco**; a versão antiga ficou no ledger como resíduo da renomeação. É histórico
+  imutável — corrigir exigiria `DELETE` no ledger, que a regra proíbe.
+- **36** o nome guardado no registro é o nome do arquivo da `main`.
+- **52** só pelo horário: 1 a 4 segundos antes do arquivo da `main`, um para um. O registro não guardou
+  nome nem conteúdo; é a melhor prova que existe.
+- O resto é o lote de 2026-05-12 a 2026-07-26, aplicado antes do `_history/` existir.
+
+Nenhuma migration da `main` está pendente. Não há nada a aplicar nesta etapa.
+
+### Resíduo de arquivos soltos
+
+`supabase/migrations/20261226110000_F313_move_stock_saldo_todos_eventos.sql` estava solto (untracked)
+no worktree de auditoria; conferido contra `_archived/` e removido — o corpo já está na `main` pela
+#1443/#1506. Ver `17-AUDITORIA-BRANCHES-261229.md`.

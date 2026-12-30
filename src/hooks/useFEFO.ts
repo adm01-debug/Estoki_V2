@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import {
   diasParaVencer,
   estrategiaDeConsumo,
@@ -26,15 +27,18 @@ export function useFEFO(produtoId?: string, estrategia?: EstrategiaConsumo) {
     queryKey: ["lotes-rotacao", produtoId],
     enabled: Boolean(produtoId),
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("lotes")
-        .select("id, numero_lote, data_validade, data_recebimento, quantidade_atual, produto_id")
-        .eq("produto_id", produtoId!)
-        .gt("quantidade_atual", 0)
-        .order("data_validade", { ascending: true, nullsFirst: false })
-        .limit(500);
-      if (error) throw error;
-      return (data ?? []) as LoteEmRotacao[];
+      // Lote fora do teto ficava fora da rotacao: a sugestao mandava separar do lote errado.
+      const { linhas } = await buscarPaginado((de, ate) =>
+        supabase
+          .from("lotes")
+          .select("id, numero_lote, data_validade, data_recebimento, quantidade_atual, produto_id")
+          .eq("produto_id", produtoId!)
+          .gt("quantidade_atual", 0)
+          .order("data_validade", { ascending: true, nullsFirst: false })
+          .order("id")
+          .range(de, ate)
+      );
+      return linhas as LoteEmRotacao[];
     },
   });
 

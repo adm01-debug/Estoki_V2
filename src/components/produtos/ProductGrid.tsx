@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 import { Package, Eye } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import type { Produto } from "@/types/product";
 
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export const ProductGrid = memo(({ produtos, loading, onSelect, getCurvaBadge }: Props) => {
+  const { t } = useTranslation();
   if (loading) {
     return (
       <div className="space-y-3" data-testid="product-grid-loading">
@@ -74,6 +76,9 @@ export const ProductGrid = memo(({ produtos, loading, onSelect, getCurvaBadge }:
                     <p className="truncate font-semibold">{produto.nome}</p>
                     {getCurvaBadge(produto.curva_abc)}
                     {!produto.ativo && <Badge variant="secondary">Inativo</Badge>}
+                    {produto.ativo && produto.ativo_origem === false && (
+                      <Badge variant="outline">{t("produtos.inativoNoCatalogo")}</Badge>
+                    )}
                   </div>
                   <div className="flex gap-4 text-sm text-muted-foreground">
                     <span>SKU: {produto.sku}</span>

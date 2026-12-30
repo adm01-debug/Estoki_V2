@@ -36,6 +36,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { haptics } from "@/utils/haptics";
 import { TriagemHeaderCard } from "../components/formulario/TriagemHeaderCard";
+import { AceiteDeCompras } from "../components/AceiteDeCompras";
 import { ChecklistCard } from "../components/formulario/ChecklistCard";
 import { ResultadoInspecaoCard } from "../components/formulario/ResultadoInspecaoCard";
 import { checklistItems } from "../components/formulario/constants";
@@ -318,7 +319,9 @@ export default function FormularioTriagem() {
         reportado_por: user.id,
         produto_id: triagem?.produto_id ?? null,
         lote_id: triagem?.lote_id ?? null,
-        quantidade: 1,
+        // Falta um volume, e ninguém sabe quantas peças havia nele.
+        quantidade: null,
+        quantidade_desconhecida_motivo: `Volume ${volId} ausente: peças não contadas`,
         tipo: "extravio",
         status: "aberto",
         zona_detectada: `Volume ${volId} ausente na triagem ${id ?? ""}`.trim(),
@@ -469,12 +472,14 @@ export default function FormularioTriagem() {
           description: `Tempo: ${formattedTime}`,
           icon: <Trophy className="h-4 w-4 text-warning" />,
         });
-        if (user) {
+        // `referencia_id` é obrigatório na edge: é ele que impede o mesmo laudo de
+        // creditar XP duas vezes. Sem id, não credita em vez de creditar sem controle.
+        if (user && id) {
           // O EXECUTE de `adicionar_xp` é revogado de anon/authenticated (hardening),
           // então o crédito passa por edge function com service role.
-          invokeFn<{ tipo: string; referencia_id?: string }, { bonus: { quantidade: number } }>(
+          invokeFn<{ tipo: string; referencia_id: string }, { bonus: { quantidade: number } }>(
             "grant-xp",
-            { tipo: "triagem_aprovada", referencia_id: id ?? undefined }
+            { tipo: "triagem_aprovada", referencia_id: id }
           )
             .then((resposta) => {
               const xp = resposta?.bonus?.quantidade ?? 0;
@@ -674,6 +679,7 @@ export default function FormularioTriagem() {
           }}
           onValidarParcial={validarParcial}
         />
+        <AceiteDeCompras triagem={triagem} />
 
         {/* Operator HUD - Real-time stats */}
         <motion.div

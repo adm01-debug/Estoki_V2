@@ -7,12 +7,14 @@ import { Warehouse, BarChart3, CheckCircle, Clock, XCircle } from "lucide-react"
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { motion, AnimatePresence } from "framer-motion";
 import { PosicaoVisual, ViewMode } from "@/components/ocupacao/types";
 import { KPICard } from "@/components/ocupacao/KPICard";
 import { RackView } from "@/components/ocupacao/RackView";
 import { PosicaoDetalhePanel } from "@/components/ocupacao/PosicaoDetalhePanel";
+import { PivotTable } from "@/components/data/PivotTable";
 import { OcupacaoToolbar } from "@/components/ocupacao/OcupacaoToolbar";
 
 export default function OcupacaoVisualPage() {
@@ -35,15 +37,19 @@ export default function OcupacaoVisualPage() {
   } = useQuery({
     queryKey: ["ocupacao-visual-v2"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("posicoes_estoque")
-        .select("id, codigo, zona, porta_palete, secao, nivel, box, status, tipo, capacidade_kg")
-        .order("porta_palete")
-        .order("secao")
-        .order("nivel")
-        .limit(500);
-      if (error) throw error;
-      return data as PosicaoVisual[];
+      // Ocupacao e mapa: posicao fora do teto de 500 sumia do desenho e o
+      // armazem parecia ter corredor vazio.
+      const { linhas } = await buscarPaginado<PosicaoVisual>((de, ate) =>
+        supabase
+          .from("posicoes_estoque")
+          .select("id, codigo, zona, porta_palete, secao, nivel, box, status, tipo, capacidade_kg")
+          .order("porta_palete")
+          .order("secao")
+          .order("nivel")
+          .order("id")
+          .range(de, ate)
+      );
+      return linhas;
     },
     // O mapa precisa de todas as posicoes (nao da para paginar), mas a varredura de 30 s
     // continuava rodando com a aba em segundo plano — tela de WMS fica aberta o dia inteiro.
@@ -238,6 +244,24 @@ export default function OcupacaoVisualPage() {
                       ? "Tente ajustar os filtros de busca"
                       : "Cadastre posições para visualizar o mapa"}
                   </p>
+                </CardContent>
+              </Card>
+            ) : viewMode === "grid" ? (
+              /* O botao "Grade" da toolbar trocava o icone mas o mapa continuava igual ao
+                 modo rack: nenhuma leitura de conjunto aparecia. A grade agora e o
+                 cruzamento zona x status, que responde "quantas posicoes de cada situacao
+                 existem em cada zona" sem precisar contar card por card. */
+              <Card>
+                <CardContent className="overflow-x-auto p-4">
+                  <PivotTable
+                    data={posicoesFiltradas}
+                    rowField="zona"
+                    colField="status"
+                    valueField="id"
+                    aggregation="count"
+                    rowLabel="Zona"
+                    colLabel="Status"
+                  />
                 </CardContent>
               </Card>
             ) : (

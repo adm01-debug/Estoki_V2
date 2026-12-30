@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
   Activity,
   Boxes,
+  ChevronDown,
+  Loader2,
   RefreshCw,
   Search,
   ShieldAlert,
@@ -12,6 +14,7 @@ import {
   UserCircle,
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -57,14 +60,18 @@ function useProfileMap(userIds: (string | null | undefined)[]) {
     enabled: ids.length > 0,
     staleTime: 60_000,
     queryFn: async (): Promise<ProfileMap> => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, nome, email")
-        .in("id", ids)
-        .limit(500);
-      if (error) throw error;
+      // Paginado: com mais de 500 ids o map ficava sem nome/e-mail para o resto da lista.
+      const { linhas } = await buscarPaginado<{ id: string; nome: string; email: string | null }>(
+        (de, ate) =>
+          supabase
+            .from("profiles")
+            .select("id, nome, email")
+            .in("id", ids)
+            .order("id")
+            .range(de, ate) as never
+      );
       const map: ProfileMap = {};
-      for (const p of data ?? []) {
+      for (const p of linhas) {
         map[p.id] = { nome: p.nome, email: p.email };
       }
       return map;
@@ -115,23 +122,41 @@ function LoadingRows({ cols }: { cols: number }) {
 }
 
 // ============ Ações Críticas (audit_log) ============
+interface CriticalActionRow {
+  id: string;
+  user_id: string | null;
+  action: string | null;
+  entity_type: string | null;
+  entity_id: string | null;
+  entity_label: string | null;
+  ip_address: string | null;
+  created_at: string | null;
+}
+
 function CriticalActionsTab({ search }: { search: string }) {
-  const query = useQuery({
+  const PAGE = 300;
+  const query = useInfiniteQuery<CriticalActionRow[]>({
     queryKey: ["auditoria-critica", "actions"],
     staleTime: 30_000,
-    queryFn: async () => {
+    initialPageParam: 0,
+    // O teto fixo de 300 linhas fazia uma auditoria com mais de 300 acoes criticas
+    // parecer completa. Agora a pagina existe e o auditor alcanca o historico inteiro.
+    getNextPageParam: (ultima, paginas) =>
+      ultima.length === PAGE ? paginas.length * PAGE : undefined,
+    queryFn: async ({ pageParam }) => {
+      const inicio = pageParam as number;
       const { data, error } = await supabase
         .from("audit_log")
         .select("id, user_id, action, entity_type, entity_id, entity_label, ip_address, created_at")
         .in("action", Array.from(CRITICAL_ACTIONS))
         .order("created_at", { ascending: false })
-        .limit(300);
+        .range(inicio, inicio + PAGE - 1);
       if (error) throw error;
       return data ?? [];
     },
   });
 
-  const rows = query.data ?? [];
+  const rows = useMemo(() => (query.data?.pages ?? []).flat(), [query.data]);
   const { data: profiles = {} } = useProfileMap(rows.map((r) => r.user_id));
 
   const filtered = rows.filter((r) => {
@@ -148,60 +173,80 @@ function CriticalActionsTab({ search }: { search: string }) {
   });
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead className="w-[180px]">Quando</TableHead>
-          <TableHead>Quem</TableHead>
-          <TableHead>Ação</TableHead>
-          <TableHead>Entidade</TableHead>
-          <TableHead>Detalhes</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {query.isError ? (
+    <>
+      <Table>
+        <TableHeader>
           <TableRow>
-            <TableCell colSpan={5} className="p-2">
-              <ErrorState
-                message="Não foi possível carregar as ações críticas."
-                onRetry={() => void query.refetch()}
-              />
-            </TableCell>
+            <TableHead className="w-[180px]">Quando</TableHead>
+            <TableHead>Quem</TableHead>
+            <TableHead>Ação</TableHead>
+            <TableHead>Entidade</TableHead>
+            <TableHead>Detalhes</TableHead>
           </TableRow>
-        ) : query.isLoading ? (
-          <LoadingRows cols={5} />
-        ) : filtered.length === 0 ? (
-          <TableRow>
-            <TableCell colSpan={5} className="text-center text-sm text-muted-foreground">
-              Nenhuma ação crítica registrada.
-            </TableCell>
-          </TableRow>
-        ) : (
-          filtered.map((r) => (
-            <TableRow key={r.id}>
-              <TableCell className="font-mono text-xs">{formatDate(r.created_at)}</TableCell>
-              <TableCell>
-                <UserCell userId={r.user_id} profiles={profiles} />
+        </TableHeader>
+        <TableBody>
+          {query.isError ? (
+            <TableRow>
+              <TableCell colSpan={5} className="p-2">
+                <ErrorState
+                  message="Não foi possível carregar as ações críticas."
+                  onRetry={() => void query.refetch()}
+                />
               </TableCell>
-              <TableCell>
-                <Badge variant="destructive" className="uppercase">
-                  {r.action}
-                </Badge>
-              </TableCell>
-              <TableCell>
-                <div className="flex flex-col">
-                  <span className="text-xs font-semibold uppercase">{r.entity_type}</span>
-                  <span className="font-mono text-[10px] text-muted-foreground">
-                    {r.entity_id?.slice(0, 12) ?? "-"}
-                  </span>
-                </div>
-              </TableCell>
-              <TableCell className="max-w-md truncate text-sm">{r.entity_label ?? "-"}</TableCell>
             </TableRow>
-          ))
-        )}
-      </TableBody>
-    </Table>
+          ) : query.isLoading ? (
+            <LoadingRows cols={5} />
+          ) : filtered.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={5} className="text-center text-sm text-muted-foreground">
+                Nenhuma ação crítica registrada.
+              </TableCell>
+            </TableRow>
+          ) : (
+            filtered.map((r) => (
+              <TableRow key={r.id}>
+                <TableCell className="font-mono text-xs">{formatDate(r.created_at)}</TableCell>
+                <TableCell>
+                  <UserCell userId={r.user_id} profiles={profiles} />
+                </TableCell>
+                <TableCell>
+                  <Badge variant="destructive" className="uppercase">
+                    {r.action}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div className="flex flex-col">
+                    <span className="text-xs font-semibold uppercase">{r.entity_type}</span>
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      {r.entity_id?.slice(0, 12) ?? "-"}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell className="max-w-md truncate text-sm">{r.entity_label ?? "-"}</TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+      {query.hasNextPage && (
+        <div className="flex justify-center pt-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void query.fetchNextPage()}
+            disabled={query.isFetchingNextPage}
+            data-testid="auditoria-carregar-mais"
+          >
+            {query.isFetchingNextPage ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <ChevronDown className="mr-2 h-4 w-4" />
+            )}
+            Carregar mais ações
+          </Button>
+        </div>
+      )}
+    </>
   );
 }
 

@@ -4,7 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { ErrorState } from "@/components/common/AsyncStates";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { useDemandForecast, type DemandData } from "../hooks/useDemandForecast";
+import {
+  useDemandForecast,
+  type DemandData,
+  type PrevisaoDemanda,
+} from "../hooks/useDemandForecast";
+import { DataTable, type Column } from "@/components/data/DataTable";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -76,15 +81,18 @@ interface Previsao {
 const COLUNAS_PREVISAO = "id, nome, sku, giro_mensal, estoque_minimo, ponto_pedido";
 
 async function fetchProdutosPrevisao(produtoId: string): Promise<Produto[]> {
-  const { data, error } = await supabase
-    .from("produtos")
-    .select(COLUNAS_PREVISAO)
-    // F349: a consulta baixava o catalogo inteiro a cada visita.
-    .order("nome")
-    .limit(500);
-  if (error) throw error;
-  const lista = (data as Produto[]) || [];
-  // O produto pedido por ?produto= pode estar além do teto de 500.
+  // Paginado: `.limit(500)` cortava o catalogo em silencio e produto alem do teto sumia do seletor
+  // de previsao (o `?produto=` era remendado, o resto nao).
+  const { linhas } = await buscarPaginado<Produto>(
+    (de, ate) =>
+      supabase
+        .from("produtos")
+        .select(COLUNAS_PREVISAO)
+        .order("nome")
+        .order("id")
+        .range(de, ate) as never
+  );
+  const lista = linhas;
   if (!produtoId || lista.some((p) => p.id === produtoId)) return lista;
   const pedido = await supabase
     .from("produtos")
@@ -315,6 +323,54 @@ export default function PrevisaoDemandaIA() {
     baixa: { color: "text-success", label: "🟢 Baixa" },
   };
 
+  const colunasPrevisao: Column<PrevisaoDemanda>[] = [
+    {
+      key: "produto_nome",
+      header: "Produto",
+      sortable: true,
+      render: (p) => <span className="font-medium">{p.produto_nome}</span>,
+    },
+    {
+      key: "demanda_prevista",
+      header: "Demanda Prevista",
+      sortable: true,
+      align: "center",
+      render: (p) => <span className="font-bold text-primary">{p.demanda_prevista} un</span>,
+    },
+    {
+      key: "tendencia",
+      header: "Tendência",
+      sortable: true,
+      align: "center",
+      render: (p) => (
+        <Badge
+          variant="outline"
+          className={
+            p.tendencia === "alta"
+              ? "text-success"
+              : p.tendencia === "baixa"
+                ? "text-destructive"
+                : ""
+          }
+        >
+          {p.tendencia.toUpperCase()}
+        </Badge>
+      ),
+    },
+    {
+      key: "confianca",
+      header: "Confiança",
+      sortable: true,
+      align: "center",
+      render: (p) => <span>{p.confianca}%</span>,
+    },
+    {
+      key: "recomendacao",
+      header: "Recomendação IA",
+      render: (p) => <span className="text-muted-foreground italic">"{p.recomendacao}"</span>,
+    },
+  ];
+
   return (
     <div className="space-y-6 p-4 md:p-6">
       <div className="flex items-center justify-between">
@@ -527,59 +583,13 @@ export default function PrevisaoDemandaIA() {
                 )}
               </div>
             )}
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th scope="col" className="p-2 text-left">
-                      Produto
-                    </th>
-                    <th scope="col" className="p-2 text-center">
-                      Demanda Prevista
-                    </th>
-                    <th scope="col" className="p-2 text-center">
-                      Tendência
-                    </th>
-                    <th scope="col" className="p-2 text-center">
-                      Confiança
-                    </th>
-                    <th scope="col" className="p-2 text-left">
-                      Recomendação IA
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {previsoesIA.map((p: any) => (
-                    <tr key={p.produto_id} className="border-b border-border/30 hover:bg-muted/20">
-                      <td className="p-2">
-                        <span className="font-medium">{p.produto_nome}</span>
-                      </td>
-                      <td className="p-2 text-center font-bold text-primary">
-                        {p.demanda_prevista} un
-                      </td>
-                      <td className="p-2 text-center">
-                        <Badge
-                          variant="outline"
-                          className={
-                            p.tendencia === "alta"
-                              ? "text-success"
-                              : p.tendencia === "baixa"
-                                ? "text-destructive"
-                                : ""
-                          }
-                        >
-                          {p.tendencia.toUpperCase()}
-                        </Badge>
-                      </td>
-                      <td className="p-2 text-center">{p.confianca}%</td>
-                      <td className="p-2 text-left text-muted-foreground italic">
-                        "{p.recomendacao}"
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTable
+              columns={colunasPrevisao}
+              data={previsoesIA}
+              pageSize={15}
+              exportable
+              exportFileName="previsao-demanda-ia"
+            />
           </CardContent>
         </Card>
       )}

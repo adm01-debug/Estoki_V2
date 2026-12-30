@@ -14,6 +14,7 @@ import { exportToExcel } from "@/utils/exportExcel";
 import { exportToCSV } from "@/lib/export";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import {
   AreaChart,
   Area,
@@ -352,7 +353,17 @@ export default function RelatoriosPage() {
       const em30dias = dataLocalISO(new Date(Date.now() + 30 * 86400000));
       const [produtosRes, posicoesRes, fefoRes] = await Promise.all([
         supabase.from("produtos").select("id, estoque_minimo"),
-        supabase.from("estoque_posicao").select("produto_id, quantidade"),
+        // O saldo alimenta dois KPIs de estoque: sem paginar, o recorte silencioso de 1000
+        // linhas do PostgREST subcontava o saldo e os numeros apareciam menores que o real.
+        buscarPaginado<{ produto_id: string; quantidade: number | null }>(
+          (de, ate) =>
+            supabase
+              .from("estoque_posicao")
+              .select("produto_id, quantidade")
+              .order("posicao_id")
+              .order("produto_id")
+              .range(de, ate) as never
+        ),
         supabase
           .from("lotes")
           .select("id", { count: "exact", head: true })
@@ -361,10 +372,9 @@ export default function RelatoriosPage() {
           .lte("data_validade", em30dias),
       ]);
       if (produtosRes.error) throw produtosRes.error;
-      if (posicoesRes.error) throw posicoesRes.error;
       if (fefoRes.error) throw fefoRes.error;
       const saldoPorProduto = new Map<string, number>();
-      for (const p of (posicoesRes.data ?? []) as Array<{
+      for (const p of posicoesRes.linhas as Array<{
         produto_id: string;
         quantidade: number | null;
       }>) {

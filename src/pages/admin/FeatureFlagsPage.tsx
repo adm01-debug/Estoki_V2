@@ -6,6 +6,7 @@ import { ptBR } from "date-fns/locale";
 import { Eye, EyeOff, Flag, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
 import { featureFlags } from "@/lib/featureFlags";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
@@ -43,13 +44,11 @@ export default function FeatureFlagsPage() {
   const flagsQuery = useQuery({
     queryKey: ["feature-flags-admin"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("feature_flags")
-        .select("*")
-        .order("key")
-        .limit(500);
-      if (error) throw error;
-      return (data ?? []) as FeatureFlagRow[];
+      // Flag fora do teto de 500 ficava invisivel: nao dava para desligar.
+      const { linhas } = await buscarPaginado<FeatureFlagRow>((de, ate) =>
+        supabase.from("feature_flags").select("*").order("key").range(de, ate)
+      );
+      return linhas;
     },
     staleTime: 30_000,
   });

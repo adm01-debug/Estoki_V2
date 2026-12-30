@@ -1386,9 +1386,11 @@ export const AlertaDivergenciaFornecedorSchema = z
 
 // ── Bônus de XP por ação concluída ────────────────────────
 // A quantidade vem do servidor (`_shared/xp.ts`); o cliente só diz o que fez.
+// `referencia_id` e obrigatorio: e a chave que impede o mesmo bonus de ser creditado duas
+// vezes quando o front repete a chamada (retry de rede, clique duplo, reabertura da tela).
 export const GrantXpSchema = z.object({
   tipo: z.enum(["triagem_aprovada"]),
-  referencia_id: z.string().uuid("Referência inválida").optional(),
+  referencia_id: z.string().uuid("Referência inválida"),
 });
 
 // --- E-mail transacional (send-email-alert) ----------------

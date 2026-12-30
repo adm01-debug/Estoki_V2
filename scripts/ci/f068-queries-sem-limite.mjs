@@ -33,16 +33,54 @@ function arquivos(dir, acc = []) {
 }
 
 // Recorta a janela entre o .from('x') e o fim da cadeia (proximo .from/, ; ou }).
+// `.from()` de escrita (`insert`/`update`/`upsert`/`delete`) nao e' query de lista: sem o
+// `continue` o laco seguia e capturava o `.from()` de escrita seguinte, e o bloco sem
+// `.select()` era contado como leitura sem limite (falso positivo que inflava o teto).
 function queries(s) {
   const out = [];
   const re = /\.from\(\s*['"]([a-z_]+)['"]\s*\)/g;
   let m;
   while ((m = re.exec(s))) {
-    const resto = s.slice(m.index, m.index + 600);
-    const fim = resto.slice(1).search(/\.from\(|;\s*\n|\n\s*\}/);
-    out.push({ tabela: m[1], bloco: fim === -1 ? resto : resto.slice(0, fim + 1) });
+    const abre = s.indexOf("(", m.index);
+    let nivel = 0;
+    let fecha = abre;
+    for (let i = abre; i < s.length; i++) {
+      if (s[i] === "(") nivel++;
+      else if (s[i] === ")") {
+        nivel--;
+        if (nivel === 0) {
+          fecha = i;
+          break;
+        }
+      }
+    }
+    const resto = s.slice(fecha + 1, fecha + 601);
+    const fim = resto.search(/\.from\(|;\s*\n|\n\s*\}/);
+    // `.from(...).insert/update/upsert/delete(...)` nao e' leitura, mesmo com `.select()` depois
+    // (o `select("id")` final so confere a linha afetada). Sem este corte o `.from()` de escrita
+    // abria uma janela que engolia a leitura seguinte — falso positivo que inflava o teto.
+    if (/^\s*\.\s*(insert|update|upsert|delete)\s*\(/.test(resto)) continue;
+    // Comentario entre o `.from()` e a escrita empurra o `.update(` para fora do teste acima.
+    const semComentario = resto.replace(/\/\/[^\n]*\n/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+    if (/^\s*\.\s*(insert|update|upsert|delete)\s*\(/.test(semComentario)) continue;
+    const bloco = fim === -1 ? resto : resto.slice(0, fim);
+    // `select("*", { count: "exact" })` e' a marca de leitura paginada por tela: o `.range()`
+    // costuma vir num `query` reatribuido depois, fora da janela de 600 caracteres.
+    if (/\.select\(\s*["'`][^"'`]*["'`]\s*,\s*\{\s*count:/.test(bloco)) continue;
+    out.push({ tabela: m[1], bloco, posicao: m.index });
   }
   return out;
+}
+
+// `buscarPaginado((de, ate) => ...)` pagina por dentro do callback: o `.range(de, ate)` fica
+// no fim do bloco, que pode estar a mais de 600 caracteres do `.from()`. Sem esta checagem
+// toda lista paginada pela casa continuava contada como sem limite e o teto nunca chegava a zero.
+/** A consulta e' passada a `buscarPaginado`, que aplica `.range()` por dentro. */
+function alimentaPaginado(s, posicao) {
+  const abre = s.lastIndexOf("buscarPaginado", posicao);
+  if (abre === -1) return false;
+  const fecha = s.indexOf(");", posicao);
+  return fecha === -1 || abre < fecha;
 }
 
 const semLimite = [];
@@ -51,6 +89,9 @@ for (const f of arquivos(RAIZ)) {
   for (const q of queries(s)) {
     if (!q.bloco.includes(".select(")) continue;
     if (q.bloco.includes(".limit(") || q.bloco.includes(".range(")) continue;
+    // `.in("id", ids)` le um conjunto que a chamada ja fechou: nao cresce com o tempo.
+    if (q.bloco.includes(".in(")) continue;
+    if (alimentaPaginado(s, q.posicao)) continue;
     if (q.bloco.includes("single()") || q.bloco.includes("maybeSingle()")) continue;
     if (q.bloco.includes("csv()") || q.bloco.includes("count:")) continue;
     semLimite.push(`${f}::${q.tabela}`);

@@ -1,20 +1,20 @@
 # Componentes e paginas acima de 150 linhas (F415/F421)
 
-Total: **121** (acima de 300 linhas: **28**)
+Total: **121** (acima de 300 linhas: **31**)
 
 | Arquivo | Linhas |
 | --- | --- |
-| src/features/quality/pages/FormularioTriagem.tsx | 1109 |
+| src/features/quality/pages/FormularioTriagem.tsx | 1115 |
 | src/features/receiving/pages/ConferenciaRecebimento.tsx | 981 |
 | src/features/quality/pages/TriagemPage.tsx | 893 |
 | src/features/quality/pages/DashboardTriador.tsx | 753 |
 | src/features/inventory/pages/EstoquePage.tsx | 703 |
 | src/features/receiving/pages/RecebimentoPage.tsx | 660 |
 | src/features/picking/pages/PickingPage.tsx | 629 |
-| src/features/analytics/pages/DemandForecastPage.tsx | 589 |
+| src/features/analytics/pages/DemandForecastPage.tsx | 599 |
 | src/features/analytics/pages/KPIsPage.tsx | 478 |
 | src/features/analytics/pages/RealtimeDashboardPage.tsx | 464 |
-| src/components/trocas-page/DetalheRegistroDialog.tsx | 428 |
+| src/components/trocas-page/DetalheRegistroDialog.tsx | 437 |
 | src/features/receiving/components/ImportarNFDialog.tsx | 421 |
 | src/components/charts/TriagemCharts.tsx | 419 |
 | src/features/quality/components/VolumeContagem.tsx | 401 |
@@ -28,33 +28,34 @@ Total: **121** (acima de 300 linhas: **28**)
 | src/components/security/SecurityAlerts.tsx | 345 |
 | src/components/security/PermissionsManager.tsx | 335 |
 | src/components/gamificacao/ConquistasSystem.tsx | 330 |
+| src/components/governanca/OcorrenciasTab.tsx | 328 |
 | src/components/produtos/ProdutoFormDialog.tsx | 325 |
+| src/components/gamificacao/GamificacaoLoja.tsx | 316 |
 | src/components/dashboard/DashboardCharts.tsx | 313 |
 | src/components/security/PasskeySettings.tsx | 310 |
+| src/components/security/SecurityOverview.tsx | 302 |
 | src/components/gamificacao/StreakSystem.tsx | 301 |
-| src/components/gamificacao/GamificacaoLoja.tsx | 295 |
-| src/components/security/SecurityOverview.tsx | 293 |
+| src/components/layout/AppLayout.tsx | 294 |
 | src/components/gamificacao/DesafiosDiarios.tsx | 289 |
 | src/components/alertas/AlertasConfigTable.tsx | 288 |
 | src/components/inventario/NovoCicloDialog.tsx | 286 |
-| src/components/governanca/OcorrenciasTab.tsx | 284 |
+| src/components/data/DataTable.tsx | 281 |
 | src/components/trocas-page/NovoRegistroDialog.tsx | 276 |
-| src/components/layout/AppLayout.tsx | 275 |
 | src/components/fornecedores/DashboardFornecedores.tsx | 274 |
 | src/components/scanner/ScannerOCR.tsx | 274 |
+| src/components/produtos/ProdutoDetailDialog.tsx | 272 |
 | src/components/gamificacao/ConquistaNotificacoes.tsx | 271 |
-| src/components/produtos/ProdutoDetailDialog.tsx | 267 |
 | src/components/scanner/BarcodeScanner.tsx | 265 |
+| src/features/quality/components/FotosLoteObrigatorias.tsx | 265 |
 | src/components/security/AccessControl.tsx | 264 |
 | src/components/mobile/SwipeableListItem.tsx | 263 |
 | src/components/admin/telemetry/TelemetryCharts.tsx | 261 |
 | src/components/romaneios/NovoRomaneioDialog.tsx | 256 |
-| src/features/quality/components/FotosLoteObrigatorias.tsx | 255 |
 | src/components/ondas/NovoOndaDialog.tsx | 252 |
 | src/components/ImportExport/ImportSection.tsx | 251 |
+| src/components/security/DeviceManagement.tsx | 251 |
 | src/components/ocupacao/RackView.tsx | 250 |
 | src/components/dashboard/DashboardKPIs.tsx | 249 |
-| src/components/security/DeviceManagement.tsx | 245 |
 | src/components/common/ErrorBoundary.tsx | 244 |
 | src/features/quality/components/DefeitoHistorico.tsx | 240 |
 | src/features/receiving/components/RegistrarChegadaDialog.tsx | 237 |
@@ -83,13 +84,13 @@ Total: **121** (acima de 300 linhas: **28**)
 | src/components/layout/SidebarContent.tsx | 203 |
 | src/features/inventory/components/NovoLoteDialog.tsx | 201 |
 | src/features/quality/components/formulario/TriagemHeaderCard.tsx | 201 |
+| src/components/common/SavedFiltersManager.tsx | 194 |
 | src/components/security/GeoBlockingManager.tsx | 194 |
 | src/components/security/ActiveSessions.tsx | 191 |
 | src/features/dashboard/pages/DashboardPage.tsx | 191 |
-| src/components/common/SavedFiltersManager.tsx | 188 |
 | src/components/inventario/InventarioConfigTab.tsx | 188 |
+| src/features/quality/components/triagem-page/TriagemListItem.tsx | 186 |
 | src/components/common/EmptyState.tsx | 185 |
-| src/features/quality/components/triagem-page/TriagemListItem.tsx | 184 |
 | src/features/quality/components/AmostragemAutomatica.tsx | 183 |
 | src/components/compras/PedidoCompraDialog.tsx | 182 |
 | src/components/ocupacao/OcupacaoToolbar.tsx | 182 |
@@ -116,12 +117,11 @@ Total: **121** (acima de 300 linhas: **28**)
 | src/features/inventory/components/EstoqueFilterSheet.tsx | 159 |
 | src/features/quality/components/formulario/ResultadoInspecaoCard.tsx | 159 |
 | src/components/molecules/navigation/PersistentStepper.tsx | 158 |
-| src/components/data/DataTable.tsx | 157 |
 | src/components/layout/sidebar/SidebarAccordionGroup.tsx | 156 |
+| src/components/ocupacao/PosicaoDetalhePanel.tsx | 156 |
 | src/components/dashboard/KPICard.tsx | 154 |
 | src/components/conferencia/AssinaturaConferenciaDialog.tsx | 153 |
 | src/components/kpis-page/KPICharts.tsx | 153 |
 | src/components/produtos/BulkImportDialog.tsx | 153 |
 | src/components/admin/AuditoriaEnterpriseViewer.tsx | 151 |
 | src/components/layout/sidebar/SidebarNavButton.tsx | 151 |
-| src/components/ocupacao/PosicaoDetalhePanel.tsx | 151 |

@@ -8,6 +8,7 @@ import { ErrorState } from "@/components/common/AsyncStates";
 import {
   fetchFornecedorScores,
   recalcularFornecedorScores,
+  type FornecedorScore,
 } from "@/services/fornecedorScoreService";
 import {
   Building2,
@@ -31,10 +32,12 @@ import {
   Cell,
 } from "recharts";
 import { Progress } from "@/components/ui/progress";
+import { DataTable, type Column } from "@/components/data/DataTable";
 
 export default function FornecedoresAvancado() {
   const queryClient = useQueryClient();
   const [recalculando, setRecalculando] = useState(false);
+  const [selecionados, setSelecionados] = useState<Set<string>>(new Set());
   const {
     data: fornecedores = [],
     isLoading: loading,
@@ -74,6 +77,27 @@ export default function FornecedoresAvancado() {
     }
   };
 
+  const recalcularSelecionados = async () => {
+    const nomes = fornecedores.filter((f) => selecionados.has(f.id)).map((f) => f.fornecedor);
+    if (nomes.length === 0) return;
+    setRecalculando(true);
+    try {
+      const resultado = await recalcularFornecedorScores();
+      const naSelecao = resultado.falhas.filter((n) => nomes.includes(n));
+      if (naSelecao.length > 0) {
+        toast.error(`Falha ao recalcular: ${naSelecao.join(", ")}`);
+      } else {
+        toast.success(`${nomes.length} fornecedor(es) recalculado(s)`);
+      }
+      queryClient.invalidateQueries({ queryKey: ["fornecedor-scores"] });
+      setSelecionados(new Set());
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao recalcular scores");
+    } finally {
+      setRecalculando(false);
+    }
+  };
+
   const getScoreColor = (score: number) => {
     if (score >= 90) return "text-success";
     if (score >= 70) return "text-warning";
@@ -88,6 +112,48 @@ export default function FornecedoresAvancado() {
 
   const corScore = (score: number | null) =>
     score === null ? "text-muted-foreground" : getScoreColor(score);
+
+  const colunasFornecedores: Column<FornecedorScore>[] = [
+    {
+      key: "fornecedor",
+      header: "Fornecedor",
+      sortable: true,
+      render: (f) => <span className="font-medium">{f.fornecedor}</span>,
+    },
+    {
+      key: "score",
+      header: "Score",
+      sortable: true,
+      align: "center",
+      render: (f) => (
+        <Badge className={`${corScore(f.score)} border bg-transparent`}>
+          {f.score === null ? "—" : `${f.score}%`}
+        </Badge>
+      ),
+    },
+    { key: "total_entregas", header: "Entregas", sortable: true, align: "center" },
+    {
+      key: "entregas_conformes",
+      header: "Conformes",
+      sortable: true,
+      align: "center",
+      render: (f) => <span className="text-success">{f.entregas_conformes}</span>,
+    },
+    {
+      key: "entregas_divergentes",
+      header: "Divergentes",
+      sortable: true,
+      align: "center",
+      render: (f) => <span className="text-destructive">{f.entregas_divergentes}</span>,
+    },
+    {
+      key: "lead_time_medio_dias",
+      header: "Lead Time (dias)",
+      sortable: true,
+      align: "center",
+      render: (f) => <span>{f.lead_time_medio_dias ?? "—"}</span>,
+    },
+  ];
 
   const getStars = (score: number) => {
     if (score >= 95) return 5;
@@ -269,48 +335,38 @@ export default function FornecedoresAvancado() {
             <CardTitle className="text-sm font-semibold">Todos os Fornecedores</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th scope="col" className="p-2 text-left font-semibold">
-                      Fornecedor
-                    </th>
-                    <th scope="col" className="p-2 text-center font-semibold">
-                      Score
-                    </th>
-                    <th scope="col" className="p-2 text-center font-semibold">
-                      Entregas
-                    </th>
-                    <th scope="col" className="p-2 text-center font-semibold">
-                      Conformes
-                    </th>
-                    <th scope="col" className="p-2 text-center font-semibold">
-                      Divergentes
-                    </th>
-                    <th scope="col" className="p-2 text-center font-semibold">
-                      Lead Time (dias)
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {fornecedores.map((f) => (
-                    <tr key={f.id} className="border-b border-border/30 hover:bg-muted/20">
-                      <td className="p-2 font-medium">{f.fornecedor}</td>
-                      <td className="p-2 text-center">
-                        <Badge className={`${corScore(f.score)} border bg-transparent`}>
-                          {f.score === null ? "\u2014" : `${f.score}%`}
-                        </Badge>
-                      </td>
-                      <td className="p-2 text-center">{f.total_entregas}</td>
-                      <td className="p-2 text-center text-success">{f.entregas_conformes}</td>
-                      <td className="p-2 text-center text-destructive">{f.entregas_divergentes}</td>
-                      <td className="p-2 text-center">{f.lead_time_medio_dias ?? "\u2014"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTable
+              columns={colunasFornecedores}
+              data={fornecedores}
+              pageSize={15}
+              exportable
+              exportFileName="fornecedores-score"
+              selectable
+              selectedIds={selecionados}
+              onSelectionChange={setSelecionados}
+            />
+            {/* Recalcular era so em massa (todos). Com a selecao o comprador
+                atualiza os fornecedores que estao negociando agora. */}
+            {selecionados.size > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border bg-muted/40 p-3">
+                <Badge variant="secondary">
+                  {selecionados.size} fornecedor{selecionados.size > 1 ? "es" : ""} selecionado
+                  {selecionados.size > 1 ? "s" : ""}
+                </Badge>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void recalcularSelecionados()}
+                  disabled={recalculando}
+                >
+                  <RefreshCw className={`mr-2 h-4 w-4 ${recalculando ? "animate-spin" : ""}`} />
+                  Recalcular selecionados
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setSelecionados(new Set())}>
+                  Limpar seleção
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

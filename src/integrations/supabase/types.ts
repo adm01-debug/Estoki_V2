@@ -657,6 +657,7 @@ export type Database = {
           created_at: string
           email: string | null
           empresa_origem_id: string
+          falta_nome: boolean | null
           id: string
           nome: string
           origem: string
@@ -675,6 +676,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           empresa_origem_id: string
+          falta_nome?: boolean | null
           id?: string
           nome: string
           origem: string
@@ -692,6 +694,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           empresa_origem_id?: string
+          falta_nome?: boolean | null
           id?: string
           nome?: string
           origem?: string
@@ -3435,7 +3438,9 @@ export type Database = {
           lote_id: string | null
           parecer: string | null
           produto_id: string | null
-          quantidade: number
+          quantidade: number | null
+          quantidade_desconhecida_motivo: string | null
+          quantidade_devolvida: number | null
           reportado_por: string
           status: string
           tenant_id: string
@@ -3459,7 +3464,9 @@ export type Database = {
           lote_id?: string | null
           parecer?: string | null
           produto_id?: string | null
-          quantidade?: number
+          quantidade?: number | null
+          quantidade_desconhecida_motivo?: string | null
+          quantidade_devolvida?: number | null
           reportado_por: string
           status?: string
           tenant_id?: string
@@ -3482,7 +3489,9 @@ export type Database = {
           lote_id?: string | null
           parecer?: string | null
           produto_id?: string | null
-          quantidade?: number
+          quantidade?: number | null
+          quantidade_desconhecida_motivo?: string | null
+          quantidade_devolvida?: number | null
           reportado_por?: string
           status?: string
           tenant_id?: string
@@ -3966,6 +3975,56 @@ export type Database = {
         }
         Relationships: []
       }
+      pedidos_esperados: {
+        Row: {
+          atualizado_em: string
+          champions_pedido_id: string
+          eh_teste: boolean
+          entrega_prometida_ate: string
+          evento_id: string
+          id: string
+          itens: Json
+          numero: string
+          ocorrido_em: string
+          recebido_em: string
+          tenant_id: string
+        }
+        Insert: {
+          atualizado_em?: string
+          champions_pedido_id: string
+          eh_teste?: never
+          entrega_prometida_ate: string
+          evento_id: string
+          id?: string
+          itens: Json
+          numero: string
+          ocorrido_em: string
+          recebido_em?: string
+          tenant_id: string
+        }
+        Update: {
+          atualizado_em?: string
+          champions_pedido_id?: string
+          eh_teste?: never
+          entrega_prometida_ate?: string
+          evento_id?: string
+          id?: string
+          itens?: Json
+          numero?: string
+          ocorrido_em?: string
+          recebido_em?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedidos_esperados_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       permissions: {
         Row: {
           category: string
@@ -4125,6 +4184,7 @@ export type Database = {
       produtos: {
         Row: {
           ativo: boolean
+          ativo_origem: boolean | null
           barcode: string | null
           created_at: string
           curva_abc: string | null
@@ -4148,6 +4208,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           ativo?: boolean
+          ativo_origem?: boolean | null
           barcode?: string | null
           created_at?: string
           curva_abc?: string | null
@@ -4170,6 +4231,7 @@ export type Database = {
         }
         Update: {
           ativo?: boolean
+          ativo_origem?: boolean | null
           barcode?: string | null
           created_at?: string
           curva_abc?: string | null

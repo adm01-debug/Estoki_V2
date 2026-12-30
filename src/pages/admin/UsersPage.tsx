@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -80,24 +81,25 @@ interface SessaoUsuario {
   propria: boolean;
 }
 
+// .limit(500) era um teto silencioso: ao passar de 500 usuarios, os demais
+// desapareciam da gestao de cargos sem nenhum aviso na tela. Mesmo padrao de RolesPage.
 async function fetchUsers(): Promise<UserProfile[]> {
-  const { data: profiles, error: pError } = await supabase.from("profiles").select("*").limit(500);
-  if (pError) throw pError;
+  const { linhas: profiles } = await buscarPaginado<UserProfile>((de, ate) =>
+    supabase.from("profiles").select("*").order("id").range(de, ate)
+  );
 
-  const { data: roles, error: rError } = await supabase
-    .from("user_roles")
-    .select("user_id, role")
-    .limit(500);
-  if (rError) throw rError;
+  const { linhas: roles } = await buscarPaginado<{ user_id: string; role: string }>((de, ate) =>
+    supabase.from("user_roles").select("user_id, role").order("user_id").range(de, ate)
+  );
 
   const rolesByUser = new Map<string, string[]>();
-  for (const r of roles || []) {
+  for (const r of roles) {
     const list = rolesByUser.get(r.user_id) ?? [];
     list.push(r.role);
     rolesByUser.set(r.user_id, list);
   }
 
-  return (profiles || []).map((p) => ({
+  return profiles.map((p) => ({
     ...p,
     role: highestRole(rolesByUser.get(p.id) ?? []) || "operador",
     // V008: antes era "ativo" fixo; agora o status vem do banco (desativado_em).

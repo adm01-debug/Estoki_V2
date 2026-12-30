@@ -17,7 +17,8 @@ vi.mock("sonner", () => ({
 vi.mock("@/integrations/supabase/client", () => {
   const cadeia = {
     select: () => cadeia,
-    order: () => Promise.resolve({ data: [], error: null }),
+    order: () => cadeia,
+    limit: () => Promise.resolve({ data: [], error: null }),
     delete: () => cadeia,
     eq: () => Promise.resolve({ data: null, error: null }),
   };

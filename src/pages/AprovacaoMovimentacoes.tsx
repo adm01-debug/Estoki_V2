@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { exigirLinhaAfetada } from "@/lib/exigirLinhaAfetada";
@@ -29,13 +30,16 @@ interface Aprovacao {
 }
 
 async function fetchAprovacoes(): Promise<Aprovacao[]> {
-  const { data, error } = await supabase
-    .from("aprovacoes_movimentacao")
-    .select("*")
-    .order("data_solicitacao", { ascending: false })
-    .limit(500);
-  if (error) throw error;
-  return (data as Aprovacao[]) || [];
+  // .limit(500) escondia as solicitacoes mais antigas: aprovacao pendente que
+  // nao aparece na lista nunca e aprovada por ninguem.
+  const { linhas } = await buscarPaginado((de, ate) =>
+    supabase
+      .from("aprovacoes_movimentacao")
+      .select("*")
+      .order("data_solicitacao", { ascending: false })
+      .range(de, ate)
+  );
+  return (linhas as Aprovacao[]) || [];
 }
 
 export default function AprovacaoMovimentacoes() {

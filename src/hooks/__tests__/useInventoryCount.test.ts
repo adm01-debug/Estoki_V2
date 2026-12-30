@@ -99,10 +99,10 @@ describe("useInventoryCount — consulta enviada ao banco (etapas 224/247)", () 
     resposta.atual = { data: [], error: null };
   });
 
-  it("le as 500 linhas mais recentes com o SKU do produto", async () => {
+  it("le a janela inteira paginada, nao so as 500 primeiras contagens", async () => {
     renderInventoryCount();
 
-    await waitFor(() => expect(chamadas.map((c) => c.metodo)).toContain("limit"));
+    await waitFor(() => expect(chamadas.map((c) => c.metodo)).toContain("range"));
 
     const porMetodo = (metodo: string) => chamadas.find((c) => c.metodo === metodo)?.args;
     expect(porMetodo("from")).toEqual(["inventario_contagens"]);
@@ -111,7 +111,9 @@ describe("useInventoryCount — consulta enviada ao banco (etapas 224/247)", () 
     ]);
     expect(porMetodo("not")).toEqual(["quantidade_contada", "is", null]);
     expect(porMetodo("order")).toEqual(["data_contagem", { ascending: false }]);
-    expect(porMetodo("limit")).toEqual([500]);
+    // Sem teto de 500: a acuracidade e media sobre todas as contagens da janela.
+    expect(chamadas.map((c) => c.metodo)).not.toContain("limit");
+    expect(porMetodo("range")).toEqual([0, 499]);
   });
 
   it("filtra a janela de 24 horas que a lista anuncia", async () => {
