@@ -54,6 +54,18 @@ begin
     return;
   end if;
 
+  -- Configuracao que a propria ida semeia (chaves fixas, tenant_id nulo) nao conta como dado do
+  -- cliente: sai antes da guarda para a volta poder desfazer o que ela mesmo criou.
+  if to_regclass('public.tarefa_config') is not null then
+    delete from public.tarefa_config
+     where chave in ('papel_coordenador', 'papel_vago_sla_horas_uteis',
+                     'papeis_aprovam_aviso', 'robo_parado_sla_horas_uteis');
+  end if;
+  -- Os 4 motivos padrao (quadro_id nulo) tambem nascem na ida.
+  if to_regclass('public.tarefa_motivos_cancelamento') is not null then
+    delete from public.tarefa_motivos_cancelamento where quadro_id is null;
+  end if;
+
   -- guarda: nenhuma tabela da entrega pode ter dado
   foreach t in array v_tabelas loop
     if to_regclass('public.' || quote_ident(t)) is null then continue; end if;
@@ -270,7 +282,6 @@ begin
   drop table if exists public."tarefa_feriados";
   drop table if exists public."tarefa_modelos_aviso";
   drop table if exists public."tarefa_config";
-  drop table if exists public."regras_ponto_pedido";
   drop table if exists public."acesso_delegacao";
   drop table if exists public."acesso_auditoria";
   drop table if exists public."acesso_papeis";
