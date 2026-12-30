@@ -1272,13 +1272,16 @@
     }
   },
   "produtos": {
-    "inativoNoCatalogo": "Inativo no catálogo",
     "form": {
       "barcode": "Código de barras",
       "barcodePlaceholder": "EAN-13 ou código interno",
       "gerarBarcode": "Gerar código automático",
       "erroGerarBarcode": "Não foi possível gerar o código. Tente novamente."
-    }
+    },
+    "inativo": "Inativo",
+    "skuRotulo": "SKU",
+    "unidadeRotulo": "Unidade",
+    "inativoNoCatalogo": "Inativo no catálogo"
   },
   "usuarios": {
     "titulo": "Gerenciamento de Usuários",
@@ -1637,5 +1640,13 @@
     "salvar": "Salvar",
     "informarTitulo": "Quantidade da ocorrência {{codigo}}",
     "reabrirTitulo": "Reabrir a ocorrência {{codigo}}"
+  },
+  "temposSetor": {
+    "title": "Tempos por setor",
+    "metaDescription": "Tempo alvo de cada setor do armazém, editável com histórico de alterações.",
+    "heading": "Tempo alvo de cada setor",
+    "explain": "Recebimento 4 h, triagem 8 h, expedição 24 h e parado 30 dias. Toda alteração fica no histórico.",
+    "sectors": "Setores",
+    "naoSalvo": "não salvo"
   }
 }

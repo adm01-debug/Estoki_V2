@@ -56,6 +56,12 @@ jobs:
           ARQUIVO: ${{ inputs.arquivo }}
         run: |
           set -euo pipefail
+          # Em 28/12/2026 uma migration que nao estava na main foi ao banco por este script. Modo
+          # aplicar so vale da main; os modos de leitura nao tocam no banco e continuam livres.
+          if [ "${MODO}" = "aplicar" ] && [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "::error::modo aplicar so roda da main; este disparo veio de ${GITHUB_REF}. Nada foi lido nem aplicado."
+            exit 1
+          fi
           if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
             echo "::warning::sem SUPABASE_MANAGEMENT_TOKEN/SUPABASE_ACCESS_TOKEN: nada foi lido nem aplicado."
             exit 0

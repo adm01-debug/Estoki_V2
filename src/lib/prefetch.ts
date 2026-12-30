@@ -62,6 +62,7 @@ const routeImports: Record<string, () => Promise<unknown>> = {
   "/divergencias": () => import("../pages/RelatorioDivergencias"),
   "/enderecamento": () => import("../pages/EndereçamentoAutomatico"),
   "/etiquetas": () => import("../pages/Etiquetas"),
+  "/tempos-setor": () => import("../pages/TemposSetor"),
   "/formulario-triagem": () => import("../features/quality/pages/FormularioTriagem"),
   "/fornecedores": () => import("../pages/RelatorioFornecedores"),
   "/fornecedores-avancado": () => import("../pages/FornecedoresAvancado"),

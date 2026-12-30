@@ -3573,20 +3573,12 @@ const LOTES_261227 = [
       "exists (select 1 from pg_trigger where not tgisinternal and tgname = 'trg_xp_historico_fill_tenant')",
     dependencias: [["public.xp_historico", "to_regclass('public.xp_historico') is not null"]],
   },
-  {
-    // Chegou na main pela #1521: o arquivo de desfazer dela vem na #1572.
-    arquivo: "20270105190000_LOTE10_INTEG_pessoas_e_tarefas_0231.sql",
-    nome: "lote10_integ_pessoas_e_tarefas",
-    aplicado:
-      "to_regclass('public.tarefa_quadros') is not null and to_regclass('public.tarefa_inbox_sem_tratador') is not null and " +
-      "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'tarefas' " +
-      "and column_name = 'onda_id')",
-    dependencias: [
-      ["public.tarefas", "to_regclass('public.tarefas') is not null"],
-      ["public.tarefas.onda_id", "exists (select 1 from information_schema.columns where table_schema = 'public' " +
-        "and table_name = 'tarefas' and column_name = 'onda_id')"],
-    ],
-  },
+  // 20270105190000_LOTE10_INTEG_pessoas_e_tarefas_0231: entrada removida em 31/12.
+  // O arquivo so existiu em ramos de trabalho (claude/feat-pessoas-tarefas-0231-261227-0103,
+  // claude/chore-lote10-sem-apagar-migrations-261228-0135) e nunca entrou na main. A #1572
+  // acrescentou o arquivo de desfazer e, junto, a entrada que apontava para o arquivo ausente.
+  // Em producao nada dela existe (sem tarefa_quadros, sem tarefa_inbox_sem_tratador, versao
+  // fora do ledger). Volta quando o arquivo entrar na main de verdade; o .volta.sql fica.
 ];
 
 /** Migration arquivada nao e lida nem aplicada, mesmo que alguem a peca pelo nome. */
@@ -3779,6 +3771,14 @@ async function main() {
   if (MODO === "aplicar" && !NO_FLUXO_OFICIAL) {
     throw new Error(
       'este script so confere. Para aplicar, entre com a migration na main e use o workflow "Migrations pendentes em producao" (nada foi lido nem aplicado)',
+    );
+  }
+  // Segunda camada da trava: mesmo dentro do workflow, aplicar so da main (o disparo por
+  // `gh workflow run --ref <ramo>` mantem o nome do workflow e so o ref denuncia o ramo).
+  if (MODO === "aplicar" && process.env.GITHUB_REF !== "refs/heads/main") {
+    throw new Error(
+      `modo aplicar so roda da main; este disparo veio de ${process.env.GITHUB_REF || "(sem ref)"} ` +
+        "(nada foi lido nem aplicado)",
     );
   }
   if (!TOKEN) throw new Error("sem SUPABASE_ACCESS_TOKEN: nada foi lido nem aplicado");
