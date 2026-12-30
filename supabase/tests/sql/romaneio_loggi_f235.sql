@@ -7,6 +7,23 @@ select set_config('request.jwt.claims',
   '{"sub":"22222222-2222-2222-2222-222222222222","tenant_id":"11111111-1111-1111-1111-111111111111"}', false);
 
 -- Limpeza da execucao anterior (so o que esta prova cria) ---------------------
+-- O gatilho de unidade so prende o evento a uma unidade quando existe UMA unidade no banco (quirk de
+-- `fn_evento_inbox_tenant`). Por isso a prova cria a unidade dela e tira a unidade do ensaio do caminho,
+-- devolvendo-a no fim. Tudo dentro de uma transacao: erro no meio nao deixa unidade solta.
+begin;
+
+create temp table if not exists _f235_unidade_do_ensaio on commit drop as
+  select * from public.tenants where slug = 'ensaio';
+
+update public.evento_inbox set tenant_id = null where tenant_id in
+  (select id from public.tenants where slug = 'ensaio');
+
+delete from public.tenants where slug = 'ensaio';
+
+insert into public.tenants (id, name, slug) values
+  ('11111111-1111-1111-1111-111111111111', 'Unidade da prova', 'ensaio')
+on conflict (id) do update set name = excluded.name, slug = excluded.slug;
+
 delete from public.evento_inbox_erros where evento_id in (
   'aaaaaaaa-0000-0000-0000-0000000000f1','aaaaaaaa-0000-0000-0000-0000000000f2',
   'aaaaaaaa-0000-0000-0000-0000000000f3','aaaaaaaa-0000-0000-0000-0000000000f4');

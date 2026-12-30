@@ -342,6 +342,7 @@ set search_path = ''
 as $fn$
 declare
   v_ev        public.evento_inbox%rowtype;
+  v_ret       jsonb;
   v_pedido    uuid;
   v_remessa   text;
   v_rastreio  text;
@@ -356,111 +357,159 @@ begin
     return jsonb_build_object('tratado', false, 'motivo', 'evento_desconhecido');
   end if;
 
-  -- Origem aceita: `estoki` e o nome que este banco assina; `Loggi_Flow_V2` e o nome do sistema dono do aviso no
-  -- registro. Qualquer outra origem nao e tratada aqui e continua com `sem_tratador` (sem olhar o tipo).
-  if coalesce(v_ev.origem, '') not in ('estoki', 'Estoki_V2', 'Loggi_Flow_V2', 'loggi') then
-    update public.evento_inbox set motivo = 'sem_tratador'
-     where evento_id = p_evento_id and motivo is distinct from 'sem_tratador';
-    return jsonb_build_object('tratado', false, 'motivo', 'sem_tratador');
+  -- ---------------------------------------------------------------------------------------------
+  -- Tipos que ja eram tratados ANTES da F235 (corpo que esta em producao): nao mudam de comportamento.
+  -- ---------------------------------------------------------------------------------------------
+  if v_ev.tipo = 'compra.emitida' then
+    if coalesce(v_ev.origem, '') not in ('supply', 'promo_supply') then
+      raise exception 'compra.emitida de origem nao aceita: %', coalesce(v_ev.origem, '(vazia)');
+    end if;
+    v_ret := public.lote_previsto_de_compra_emitida(v_ev.ids, v_ev.dados);
+    return jsonb_build_object('tratador', 'estoki', 'tipo', v_ev.tipo, 'lotes_criados', v_ret);
   end if;
 
-  if v_ev.tipo not in ('pedido.despachado', 'pedido.entregue') then
-    update public.evento_inbox set motivo = 'sem_tratador'
-     where evento_id = p_evento_id and motivo is distinct from 'sem_tratador';
-    return jsonb_build_object('tratado', false, 'motivo', 'sem_tratador');
+  if v_ev.tipo = 'ocorrencia.resolvida' then
+    if coalesce(v_ev.origem, '') not in ('supply', 'promo_supply') then
+      raise exception 'ocorrencia.resolvida de origem nao aceita: %', coalesce(v_ev.origem, '(vazia)');
+    end if;
+    return jsonb_build_object('tratador', 'estoki', 'tipo', v_ev.tipo)
+           || public.registrar_ocorrencia_resolvida(v_ev.ids, v_ev.dados);
   end if;
 
-  v_remessa := nullif(btrim(coalesce(v_ev.dados ->> 'remessa_id', '')), '');
-  if v_remessa is null then
-    -- O contrato exige; se chegou sem, o evento em si esta errado e fica com o erro na inbox.
-    raise exception 'aviso % sem remessa_id', v_ev.tipo using errcode = '22023';
+  -- Pedido fechado no Champions: so guarda o que vem por ai. Lote nasce com a compra emitida.
+  if v_ev.tipo = 'pedido.formalizado' then
+    if coalesce(v_ev.origem, '') not in ('promo_champions', 'champions') then
+      raise exception 'pedido.formalizado de origem nao aceita: %', coalesce(v_ev.origem, '(vazia)');
+    end if;
+    return jsonb_build_object('tratador', 'estoki', 'tipo', v_ev.tipo)
+           || public.registrar_pedido_formalizado(v_ev.evento_id, coalesce(v_ev.ocorrido_em, v_ev.recebido_em),
+                                                  v_ev.ids, v_ev.dados);
   end if;
 
-  v_pedido := public.pedido_do_aviso(v_ev.tenant_id, v_ev.ids, v_ev.dados);
-  if v_pedido is null then
-    raise exception 'pedido_nao_vinculado: champions=% numero=%', coalesce(v_ev.ids ->> 'champions_pedido_id', ''),
-      coalesce(v_ev.dados ->> 'pedido_numero', '') using errcode = 'P0002';
+  if v_ev.tipo = 'kit.rota.teste' then
+    return jsonb_build_object('tratador', 'estoki', 'tipo', v_ev.tipo, 'resultado', 'teste_de_rota');
   end if;
 
-  if v_ev.tipo = 'pedido.despachado' then
-    v_rastreio := nullif(btrim(coalesce(v_ev.dados ->> 'rastreio', '')), '');     -- nunca inventado
-    v_transp   := nullif(btrim(coalesce(v_ev.dados ->> 'transportadora', '')), '');
-    begin
-      v_quando := nullif(btrim(coalesce(v_ev.dados ->> 'despachado_em', '')), '')::timestamptz;
-    exception when others then
-      v_quando := null;
-    end;
-    v_quando := coalesce(v_quando, v_ev.ocorrido_em, now());
-    v_total  := coalesce(nullif(coalesce(v_ev.dados ->> 'entrega_total', ''), '')::boolean, false);
+  -- ---------------------------------------------------------------------------------------------
+  -- Despacho do Loggi (F235). Origem aceita: `estoki`/`Estoki_V2` (este banco) e `Loggi_Flow_V2`/`loggi`
+  -- (sistema dono do aviso). Qualquer outra origem segue para o roteador abaixo, como antes.
+  -- ---------------------------------------------------------------------------------------------
+  if coalesce(v_ev.origem, '') in ('estoki', 'Estoki_V2', 'Loggi_Flow_V2', 'loggi')
+     and v_ev.tipo in ('pedido.despachado', 'pedido.entregue') then
 
-    perform 1 from public.orders o where o.id = v_pedido for update;
-
-    -- Ja vinculado a este pedido? Repetido nao muda nada.
-    select s.id into v_ship
-      from public.shipments s
-      join public.orders o on o.shipment_id = s.id
-     where s.order_id = v_pedido
-       and s.label_data ->> 'remessa_id' = v_remessa
-     limit 1;
-
-    if v_ship is null then
-      insert into public.shipments (tenant_id, order_id, tracking_number, carrier, current_status,
-                                    status, shipped_at, label_data)
-      values (v_ev.tenant_id, v_pedido, coalesce(v_rastreio, v_remessa), v_transp,
-              'em_transito', 'enviado', v_quando,
-              jsonb_strip_nulls(jsonb_build_object(
-                'remessa_id', v_remessa,
-                'loggi_entrega_id', nullif(btrim(coalesce(v_ev.ids ->> 'loggi_entrega_id', '')), ''),
-                'entrega_total', v_total,
-                'origem', 'loggi'
-              )))
-      returning id into v_ship;
-      v_ja := false;
-    else
-      -- O rastreio pode chegar depois (o Loggi preenche quando a transportadora devolve). Nunca apagar o que ha.
-      update public.shipments s
-         set tracking_number = coalesce(nullif(s.tracking_number, ''), v_rastreio),
-             carrier = coalesce(s.carrier, v_transp),
-             updated_at = now()
-       where s.id = v_ship;
-      v_ja := true;
+    v_remessa := nullif(btrim(coalesce(v_ev.dados ->> 'remessa_id', '')), '');
+    if v_remessa is null then
+      -- O contrato exige; se chegou sem, o evento em si esta errado e fica com o erro na inbox.
+      raise exception 'aviso % sem remessa_id', v_ev.tipo using errcode = '22023';
     end if;
 
+    v_pedido := public.pedido_do_aviso(v_ev.tenant_id, v_ev.ids, v_ev.dados);
+    if v_pedido is null then
+      raise exception 'pedido_nao_vinculado: champions=% numero=%', coalesce(v_ev.ids ->> 'champions_pedido_id', ''),
+        coalesce(v_ev.dados ->> 'pedido_numero', '') using errcode = 'P0002';
+    end if;
+
+    if v_ev.tipo = 'pedido.despachado' then
+      v_rastreio := nullif(btrim(coalesce(v_ev.dados ->> 'rastreio', '')), '');
+      v_transp   := nullif(btrim(coalesce(v_ev.dados ->> 'transportadora', '')), '');
+      begin
+        v_quando := nullif(btrim(coalesce(v_ev.dados ->> 'despachado_em', '')), '')::timestamptz;
+      exception when others then
+        v_quando := null;
+      end;
+      v_quando := coalesce(v_quando, v_ev.ocorrido_em, now());
+      v_total  := coalesce(nullif(coalesce(v_ev.dados ->> 'entrega_total', ''), '')::boolean, false);
+
+      perform 1 from public.orders o where o.id = v_pedido for update;
+
+      -- Ja vinculado a este pedido? Repetido nao muda nada.
+      select s.id into v_ship
+        from public.shipments s
+        join public.orders o on o.shipment_id = s.id
+       where s.order_id = v_pedido
+         and s.label_data ->> 'remessa_id' = v_remessa
+       limit 1;
+
+      if v_ship is null then
+        insert into public.shipments (tenant_id, order_id, tracking_number, carrier, current_status,
+                                      status, shipped_at, label_data)
+        values (v_ev.tenant_id, v_pedido, coalesce(v_rastreio, v_remessa), v_transp,
+                'em_transito', 'enviado', v_quando,
+                jsonb_strip_nulls(jsonb_build_object(
+                  'remessa_id', v_remessa,
+                  'loggi_entrega_id', nullif(btrim(coalesce(v_ev.ids ->> 'loggi_entrega_id', '')), ''),
+                  'entrega_total', v_total,
+                  'origem', 'loggi'
+                )))
+        returning id into v_ship;
+        v_ja := false;
+      else
+        update public.shipments s
+           set tracking_number = coalesce(nullif(s.tracking_number, ''), v_rastreio),
+               carrier = coalesce(s.carrier, v_transp),
+               updated_at = now()
+         where s.id = v_ship;
+        v_ja := true;
+      end if;
+
+      update public.orders o
+         set shipment_id = v_ship,
+             tracking_number = coalesce(v_rastreio, o.tracking_number),
+             -- So vira enviado por este aviso; `entrega_total` guarda se ainda ha remessa para sair.
+             status = case when v_total then 'enviado'::public.order_status else o.status end,
+             updated_at = now()
+       where o.id = v_pedido;
+
+      return jsonb_build_object('tratado', true, 'pedido_id', v_pedido, 'shipment_id', v_ship,
+                                'repetido', v_ja, 'entrega_total', v_total);
+    end if;
+
+    -- pedido.entregue: registra a entrega na remessa.
+    perform 1 from public.orders o where o.id = v_pedido for update;
+
+    update public.shipments s
+       set current_status = 'entregue',
+           last_tracking_update = coalesce(nullif(btrim(coalesce(v_ev.dados ->> 'entregue_em', '')), '')::timestamptz,
+                                           v_ev.ocorrido_em, now()),
+           tracking_events = coalesce(s.tracking_events, '[]'::jsonb)
+                             || jsonb_build_array(jsonb_strip_nulls(jsonb_build_object(
+                                  'status', 'entregue', 'remessa_id', v_remessa,
+                                  'em', coalesce(v_ev.ocorrido_em, now())))),
+           updated_at = now()
+     where s.order_id = v_pedido
+       and s.label_data ->> 'remessa_id' = v_remessa;
+
     update public.orders o
-       set shipment_id = v_ship,
-           tracking_number = coalesce(v_rastreio, o.tracking_number),
-           -- So vira enviado por este aviso; `entrega_total` guarda se ainda ha remessa para sair.
-           status = case when v_total then 'enviado'::public.order_status else o.status end,
+       set status = case when coalesce(nullif(coalesce(v_ev.dados ->> 'entrega_total', ''), '')::boolean, false)
+                         then 'enviado'::public.order_status else o.status end,
            updated_at = now()
      where o.id = v_pedido;
 
-    return jsonb_build_object('tratado', true, 'pedido_id', v_pedido, 'shipment_id', v_ship,
-                              'repetido', v_ja, 'entrega_total', v_total);
+    return jsonb_build_object('tratado', true, 'pedido_id', v_pedido, 'tipo', v_ev.tipo);
   end if;
 
-  -- pedido.entregue: fecha a remessa e, se ela completa o pedido, fecha o despacho.
-  perform 1 from public.orders o where o.id = v_pedido for update;
+  -- ---------------------------------------------------------------------------------------------
+  -- Resto: roteador de tarefas, como antes da F235.
+  -- ---------------------------------------------------------------------------------------------
+  if to_regprocedure('public.tarefas_processar_evento(uuid,text,text,jsonb)') is null then
+    raise exception 'tipo_nao_tratado: %', v_ev.tipo;
+  end if;
 
-  update public.shipments s
-     set current_status = 'entregue',
-         last_tracking_update = coalesce(nullif(btrim(coalesce(v_ev.dados ->> 'entregue_em', '')), '')::timestamptz,
-                                         v_ev.ocorrido_em, now()),
-         tracking_events = coalesce(s.tracking_events, '[]'::jsonb)
-                           || jsonb_build_array(jsonb_strip_nulls(jsonb_build_object(
-                                'status', 'entregue', 'remessa_id', v_remessa,
-                                'em', coalesce(v_ev.ocorrido_em, now())))),
-         updated_at = now()
-   where s.order_id = v_pedido
-     and s.label_data ->> 'remessa_id' = v_remessa;
+  execute 'select public.tarefas_processar_evento($1, $2, $3, $4)'
+     into v_ret
+    using v_ev.evento_id, v_ev.tipo, v_ev.origem, coalesce(v_ev.ids, '{}'::jsonb) || coalesce(v_ev.dados, '{}'::jsonb);
 
-  update public.orders o
-     set status = case when v_ev.tipo = 'pedido.entregue' then 'enviado'::public.order_status
-                       when coalesce(nullif(coalesce(v_ev.dados ->> 'entrega_total', ''), '')::boolean, false)
-                       then 'enviado'::public.order_status else o.status end,
-         updated_at = now()
-   where o.id = v_pedido;
-
-  return jsonb_build_object('tratado', true, 'pedido_id', v_pedido, 'tipo', v_ev.tipo);
+  if not coalesce((v_ret ->> 'repetido')::boolean, false)
+     and (v_ret - 'repetido' - 'criadas' - 'concluidas') = '{}'::jsonb
+     and coalesce(jsonb_array_length(v_ret -> 'criadas'), 0) = 0
+     and coalesce(jsonb_array_length(v_ret -> 'concluidas'), 0) = 0
+     and v_ev.tipo not like 'calendario.feriado.%'
+     and v_ev.tipo not like 'colaborador.%'
+     and v_ev.tipo not like 'acesso.%'
+     and v_ev.tipo not in ('singu.carteira.transferida', 'tarefa.solicitada') then
+    raise exception 'tipo_nao_tratado: %', v_ev.tipo;
+  end if;
+  return v_ret;
 end
 $fn$;
 
