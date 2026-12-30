@@ -56,6 +56,22 @@ export function useBulkActions<T extends { id: string }>(options: BulkActionOpti
 
   const bulkDeleteMutation = useMutation({
     mutationFn: async (ids: string[]) => {
+      // E150: exclusao em massa so em tabela de apoio. As tabelas de negocio
+      // (pedidos, lotes, estoque, romaneios) sao recusadas pelo banco: nelas, arquivar.
+      const PERMITE_EXCLUSAO_EM_MASSA = new Set([
+        "saved_filters",
+        "feature_flags",
+        "geo_whitelist",
+        "ip_whitelist",
+        "metas_kpi",
+        "regras_ponto_pedido",
+      ]);
+      if (!PERMITE_EXCLUSAO_EM_MASSA.has(table)) {
+        throw new Error(
+          `${table} nao permite exclusao em massa: essa tabela guarda historico. Arquive em vez de excluir.`
+        );
+      }
+
       setIsProcessing(true);
       setProgress(0);
 
