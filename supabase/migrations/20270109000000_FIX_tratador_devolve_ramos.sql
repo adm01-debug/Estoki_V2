@@ -65,10 +65,18 @@ begin
     raise exception 'tipo_nao_tratado: %', e.tipo;
   end if;
 
+  -- Mesma mescla do roteador do kit: os ids universais entram como campos de dados.
+  -- Chamada dinâmica porque o módulo de tarefas pode não existir neste banco.
   execute 'select public.tarefas_processar_evento($1, $2, $3, $4)'
      into v_ret
     using e.evento_id, e.tipo, e.origem, coalesce(e.ids, '{}'::jsonb) || coalesce(e.dados, '{}'::jsonb);
 
+  -- O módulo de tarefas devolve só {repetido, criadas, concluidas} vazios quando
+  -- nenhuma regra, robô ou espelho usou o evento. Fora das famílias que ele espelha
+  -- sem devolver nada (feriado e colaborador do DP, acesso, carteira do Singu,
+  -- tarefa pedida por outro sistema), isso é tipo sem tratamento: a exceção faz o
+  -- kit registrar o erro ABERTO e deixar `processado_em` nulo, para o evento ser
+  -- reprocessado quando a regra existir.
   if not coalesce((v_ret ->> 'repetido')::boolean, false)
      and (v_ret - 'repetido' - 'criadas' - 'concluidas') = '{}'::jsonb
      and coalesce(jsonb_array_length(v_ret -> 'criadas'), 0) = 0
