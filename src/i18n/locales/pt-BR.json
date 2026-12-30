@@ -1277,7 +1277,8 @@
       "barcodePlaceholder": "EAN-13 ou código interno",
       "gerarBarcode": "Gerar código automático",
       "erroGerarBarcode": "Não foi possível gerar o código. Tente novamente."
-    }
+    },
+    "inativoNoCatalogo": "Inativo no catálogo"
   },
   "usuarios": {
     "titulo": "Gerenciamento de Usuários",
