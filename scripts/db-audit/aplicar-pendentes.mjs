@@ -3651,11 +3651,33 @@ function linhas(resposta) {
   return [];
 }
 
+// O ledger e a unica prova de que o banco JA VIU aquela versao. `aplicado` responde pelo objeto,
+// e objeto some quando outra migration reescreve a funcao: sem o ledger o script conclui "pendente"
+// e reaplica uma versao antiga por cima da nova (29 e 30/12/2026).
+async function lerRegistro() {
+  const sql =
+    "select coalesce(json_agg(version), '[]'::json) as versoes from supabase_migrations.schema_migrations";
+  const resposta = await chamarApi("/database/query/read-only", { method: "POST", body: JSON.stringify({ query: sql }) });
+  const versoes = linhas(resposta)[0]?.versoes ?? linhas(resposta)[0]?.json_agg ?? [];
+  return new Set((Array.isArray(versoes) ? versoes : []).map(String));
+}
+
 async function lerEstado() {
   const resposta = await chamarApi("/database/query/read-only", { method: "POST", body: JSON.stringify({ query: sqlEstado() }) });
   const estado = linhas(resposta)[0]?.estado ?? linhas(resposta)[0];
   if (!estado?.aplicado || !estado?.dependencias) throw new Error("resposta sem o objeto esperado: nada foi aplicado");
+  estado.registro = await lerRegistro();
   return estado;
+}
+
+/** Versao que o ledger ja carimba: reaplicar poria a versao antiga por cima da atual. */
+function jaNoRegistro(p, registro) {
+  return Boolean(registro?.has(p.arquivo.split("_")[0]));
+}
+
+/** Pendencias que o lote aplicaria DEPOIS desta, em ordem de nome (a mesma do loop). */
+function filaPosterior(p, registro) {
+  return ATIVAS.filter((x) => x.arquivo > p.arquivo && !jaNoRegistro(x, registro));
 }
 
 function imprimir(estado) {
@@ -3778,9 +3800,31 @@ async function main() {
 
   const antes = await lerEstado();
   imprimir(antes);
+  // Uma migration so pode ir ao banco se nenhuma pendente vem DEPOIS dela: o lote roda em ordem de
+  // nome e a seguinte pode reescrever objeto que ela acabou de criar (30/12/2026: a 20270109 pedia
+  // sozinha, mas a 20270101 ficava na fila e reescreveria o tratador na proxima execucao).
+  const posteriores = ARQUIVO ? filaPosterior(alvo[0], antes?.registro ?? new Set()) : [];
+  if (posteriores.length) {
+    // Avisa em vez de recusar: o lote roda uma por vez e as vezes a ordem nao importa. Quem le o log
+    // precisa saber que a proxima execucao vai aplicar o que vem depois.
+    console.error(
+      `::warning::${ARQUIVO} nao e a ultima pendente da fila; o lote aplica depois, nesta ordem: ` +
+        posteriores.map((p) => p.arquivo).join(", "),
+    );
+  }
 
+  // Versao ja vista pelo banco nao roda de novo: entre 29 e 30/12/2026 as duas INTEG que a E265
+  // tinha apagado apareciam pendentes pelo objeto e foram reaplicadas, reescrevendo o tratador com a
+  // versao antiga. O que o banco ja viu fica como esta; o conserto entra por migration nova.
+  const jaVista = alvo.filter((p) => jaNoRegistro(p, antes.registro));
+  if (jaVista.length) {
+    console.error(
+      `ja estao no registro do banco e nao rodam de novo (se o objeto aparece pendente, e porque outra ` +
+        `migration o sobrescreveu; o conserto entra por migration nova): ${jaVista.map((p) => p.arquivo).join(", ")}`,
+    );
+  }
   const aplicar = MODO === "aplicar";
-  const faltando = alvo.filter((p) => !antes.aplicado[p.nome]);
+  const faltando = alvo.filter((p) => !antes.aplicado[p.nome] && !jaNoRegistro(p, antes.registro));
   if (!faltando.length) {
     console.log("nada pendente: banco ja tem os objetos das migrations do repo");
     return;
