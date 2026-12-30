@@ -57,3 +57,46 @@ test("conferir continua livre, e o fluxo oficial na main continua aplicando", as
   assert.ok(oficial.chamadas > 0);
   assert.doesNotMatch(oficial.err, /este script so confere/);
 });
+
+// 29 e 30/12/2026: a E265 reescreveu `eventos_tratador_do_sistema` e as duas INTEG que ela engoliu
+// voltaram a parecer pendentes. O script as reaplicou e desfez o conserto. O ledger e a unica prova
+// de que o banco ja viu a versao; `aplicado` nao serve, porque o objeto sumiu.
+test("versao que o ledger ja carimba nao e reaplicada, mesmo com o objeto ausente", async () => {
+  const pedidas = [];
+  const api = http.createServer((req, res) => {
+    let corpo = "";
+    req.on("data", (c) => (corpo += c));
+    req.on("end", () => {
+      const sql = JSON.parse(corpo || "{}").query || "";
+      // A consulta de estado tambem toca o ledger; o que discrimina e o agregado de versoes.
+      if (sql.includes("json_agg(version)")) {
+        // O banco JA VIU estas versoes. A consulta de estado diria "PENDENTE", porque a funcao que
+        // elas criavam foi sobrescrita por outra migration.
+        pedidas.push("registro");
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify([{ versoes: ["20270105310000"] }]));
+        return;
+      }
+      pedidas.push("estado");
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify([{ estado: { aplicado: {}, dependencias: {} } }]));
+    });
+  });
+  await new Promise((pronto) => api.listen(0, "127.0.0.1", pronto));
+  const env = {
+    PATH: process.env.PATH,
+    SUPABASE_API_URL: `http://127.0.0.1:${api.address().port}`,
+    SUPABASE_ACCESS_TOKEN: "teste",
+    MODO: "aplicar",
+    GITHUB_ACTIONS: "true",
+    GITHUB_WORKFLOW_REF: OFICIAL,
+    ARQUIVO: "20270105310000_INTEG_pedido_formalizado.sql",
+  };
+  const saida = await new Promise((fim) =>
+    execFile(process.execPath, [SCRIPT], { env }, (erro, _o, err) => fim({ codigo: erro?.code ?? 0, err })),
+  );
+  api.close();
+  assert.equal(saida.codigo, 0, saida.err);
+  assert.match(saida.err, /ja estao no registro/);
+  assert.doesNotMatch(saida.err, /aplicado 20270105310000/, "nao pode ter aplicado a versao ja registrada");
+});
