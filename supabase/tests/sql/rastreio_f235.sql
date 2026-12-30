@@ -8,25 +8,26 @@
 \set ON_ERROR_STOP on
 
 
--- Depende de precedentes.sql (tenant, usuario, produto). O tenant desta prova e o da corrente.
+-- Depende de precedentes.sql (tenant, usuario, produto). A unidade desta prova e criada dentro da
+-- transacao e sai no rollback: o banco fica como estava.
+begin;
 insert into public.tenants (id, nome, slug) values
   ('f2350000-0000-4000-8000-000000000001', 'Tenant do rastreio', 'prova-rastreio')
   on conflict (id) do nothing;
-insert into auth.users (id, email) values
-  ('55555555-5555-5555-5555-555555555555', 'rastreio@teste.local')
-  on conflict (id) do nothing;
 
--- Reexecutavel: limpa so o que esta prova cria, na ordem das dependencias.
+-- (limpeza abaixo roda antes do rollback; os restos desta prova nunca chegam ao disco)
 delete from public.shipments where order_id in
   (select id from public.orders where tenant_id = 'f2350000-0000-4000-8000-000000000001');
 delete from public.orders where tenant_id = 'f2350000-0000-4000-8000-000000000001';
 delete from public.lotes where tenant_id = 'f2350000-0000-4000-8000-000000000001';
-begin;
-
 -- O trigger de auditoria grava `audit_log` sem `tenant_id`, e a coluna e NOT NULL: o pedido so
 -- entra se a sessao tiver unidade, que e como o app grava. `request.jwt.claims` alimenta
 -- `current_tenant_id()`.
 select set_config('request.jwt.claims', '{"tenant_id":"f2350000-0000-4000-8000-000000000001"}', true);
+
+insert into auth.users (id, email) values
+  ('55555555-5555-5555-5555-555555555555', 'rastreio@teste.local')
+  on conflict (id) do nothing;
 
 -- (1) colunas
 do $$

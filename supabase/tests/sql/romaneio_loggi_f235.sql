@@ -12,17 +12,20 @@ select set_config('request.jwt.claims',
 -- devolvendo-a no fim. Tudo dentro de uma transacao: erro no meio nao deixa unidade solta.
 begin;
 
-create temp table if not exists _f235_unidade_do_ensaio on commit drop as
+create temp table _f235_unidade_do_ensaio on commit drop as
   select * from public.tenants where slug = 'ensaio';
 
+-- A prova precisa da unidade dela como A unica do banco: se o ensaio ja tem unidade, ela sai do caminho.
 update public.evento_inbox set tenant_id = null where tenant_id in
   (select id from public.tenants where slug = 'ensaio');
 
-delete from public.tenants where slug = 'ensaio';
-
-insert into public.tenants (id, name, slug) values
-  ('11111111-1111-1111-1111-111111111111', 'Unidade da prova', 'ensaio')
-on conflict (id) do update set name = excluded.name, slug = excluded.slug;
+do $$
+begin
+  if exists (select 1 from public.tenants where slug = 'ensaio') then
+    update public.tenants set slug = 'ensaio-fora-do-caminho' where slug = 'ensaio';
+  end if;
+end
+$$;
 
 delete from public.evento_inbox_erros where evento_id in (
   'aaaaaaaa-0000-0000-0000-0000000000f1','aaaaaaaa-0000-0000-0000-0000000000f2',
@@ -184,4 +187,11 @@ select ok(9, 'usuario logado nao executa o tratador nem a publicadora direto',
   and not has_function_privilege('anon', 'public.eventos_tratador_do_sistema(uuid)', 'execute'));
 
 update public.evento_destinos set ativo = false where nome = 'estoki';
+
+-- Devolve o banco como estava: a unidade da prova sai, a do ensaio volta para o lugar dela.
+delete from public.tenants where id = '11111111-1111-1111-1111-111111111111' and slug = 'ensaio';
+update public.tenants set slug = 'ensaio' where slug = 'ensaio-fora-do-caminho';
+insert into public.tenants select * from _f235_unidade_do_ensaio on conflict (id) do nothing;
+
+commit;
 \echo 'PROVA DE F235 (romaneio + Loggi): 9/9'
