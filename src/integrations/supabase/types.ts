@@ -3440,6 +3440,7 @@ export type Database = {
           produto_id: string | null
           quantidade: number | null
           quantidade_desconhecida_motivo: string | null
+          requer_diretor: boolean | null
           quantidade_devolvida: number | null
           reportado_por: string
           status: string
@@ -3466,6 +3467,7 @@ export type Database = {
           produto_id?: string | null
           quantidade?: number | null
           quantidade_desconhecida_motivo?: string | null
+          requer_diretor?: boolean | null
           quantidade_devolvida?: number | null
           reportado_por: string
           status?: string
@@ -3491,6 +3493,7 @@ export type Database = {
           produto_id?: string | null
           quantidade?: number | null
           quantidade_desconhecida_motivo?: string | null
+          requer_diretor?: boolean | null
           quantidade_devolvida?: number | null
           reportado_por?: string
           status?: string
@@ -4184,7 +4187,6 @@ export type Database = {
       produtos: {
         Row: {
           ativo: boolean
-          ativo_origem: boolean | null
           barcode: string | null
           created_at: string
           curva_abc: string | null
@@ -4208,7 +4210,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           ativo?: boolean
-          ativo_origem?: boolean | null
           barcode?: string | null
           created_at?: string
           curva_abc?: string | null
@@ -4231,7 +4232,6 @@ export type Database = {
         }
         Update: {
           ativo?: boolean
-          ativo_origem?: boolean | null
           barcode?: string | null
           created_at?: string
           curva_abc?: string | null
@@ -5412,6 +5412,171 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      setores_tempos: {
+        Row: {
+          ativo: boolean
+          limite_minutos: number
+          ordem: number
+          rotulo: string
+          setor: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          limite_minutos: number
+          ordem?: number
+          rotulo: string
+          setor: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          limite_minutos?: number
+          ordem?: number
+          rotulo?: string
+          setor?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      setores_tempos_historico: {
+        Row: {
+          alterado_em: string
+          alterado_por: string | null
+          id: string
+          limite_minutos_anterior: number | null
+          limite_minutos_novo: number
+          setor: string
+        }
+        ComputedFields: never
+        Insert: {
+          alterado_em?: string
+          alterado_por?: string | null
+          id?: string
+          limite_minutos_anterior?: number | null
+          limite_minutos_novo: number
+          setor: string
+        }
+        Update: {
+          alterado_em?: string
+          alterado_por?: string | null
+          id?: string
+          limite_minutos_anterior?: number | null
+          limite_minutos_novo?: number
+          setor?: string
+        }
+        Relationships: []
+      }
+      volume_movimentos: {
+        Row: {
+          codigo_bipado: string
+          created_at: string
+          id: string
+          lote_id: string
+          observacoes: string | null
+          operador_id: string | null
+          setor_destino: string
+          setor_origem: string | null
+          tenant_id: string | null
+          volume_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          codigo_bipado: string
+          created_at?: string
+          id?: string
+          lote_id: string
+          observacoes?: string | null
+          operador_id?: string | null
+          setor_destino: string
+          setor_origem?: string | null
+          tenant_id?: string | null
+          volume_id: string
+        }
+        Update: {
+          codigo_bipado?: string
+          created_at?: string
+          id?: string
+          lote_id?: string
+          observacoes?: string | null
+          operador_id?: string | null
+          setor_destino?: string
+          setor_origem?: string | null
+          tenant_id?: string | null
+          volume_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "volume_movimentos_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "lotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "volume_movimentos_volume_id_fkey"
+            columns: ["volume_id"]
+            isOneToOne: false
+            referencedRelation: "volumes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      volumes: {
+        Row: {
+          codigo: string
+          created_at: string
+          criado_por: string | null
+          id: string
+          lote_id: string
+          numero_interno: number
+          quantidade: number
+          setor_atual: string | null
+          status: string
+          tenant_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          codigo: string
+          created_at?: string
+          criado_por?: string | null
+          id?: string
+          lote_id: string
+          numero_interno: number
+          quantidade: number
+          setor_atual?: string | null
+          status?: string
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          codigo?: string
+          created_at?: string
+          criado_por?: string | null
+          id?: string
+          lote_id?: string
+          numero_interno?: number
+          quantidade?: number
+          setor_atual?: string | null
+          status?: string
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "volumes_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "lotes"
             referencedColumns: ["id"]
           },
         ]

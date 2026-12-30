@@ -31,6 +31,7 @@ import {
   Sparkles,
   Radio,
   CalendarClock,
+  Clock,
   ShieldCheck,
   WifiOff,
   MapPin,
@@ -179,6 +180,12 @@ export const sidebarGroups: SidebarGroup[] = [
       },
       { path: "/seriais", icon: QrCode, label: "Seriais" },
       { path: "/etiquetas", icon: Tag, label: "Etiquetas QR" },
+      {
+        path: "/tempos-setor",
+        icon: Clock,
+        label: "Tempos por setor",
+        allowedRoles: ["admin", "supervisor"],
+      },
     ],
   },
   {

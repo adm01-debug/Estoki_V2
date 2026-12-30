@@ -1272,7 +1272,6 @@
     }
   },
   "produtos": {
-    "inativoNoCatalogo": "Inactive in catalog",
     "form": {
       "barcode": "Barcode",
       "barcodePlaceholder": "EAN-13 or internal code",
@@ -1637,5 +1636,13 @@
     "salvar": "Save",
     "informarTitulo": "Quantity of incident {{codigo}}",
     "reabrirTitulo": "Reopen incident {{codigo}}"
+  },
+  "temposSetor": {
+    "title": "Sector times",
+    "metaDescription": "Target time for each warehouse sector, editable with change history.",
+    "heading": "Target time per sector",
+    "explain": "Receiving 4 h, sorting 8 h, shipping 24 h and stalled 30 days. Every change is logged.",
+    "sectors": "Sectors",
+    "naoSalvo": "unsaved"
   }
 }
