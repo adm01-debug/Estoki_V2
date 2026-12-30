@@ -1648,5 +1648,31 @@
     "explain": "Receiving 4 h, sorting 8 h, shipping 24 h and stalled 30 days. Every change is logged.",
     "sectors": "Sectors",
     "naoSalvo": "unsaved"
+  },
+  "chaves360": {
+    "titulo": "360 indicators keys",
+    "valeAte": "Valid until (optional)",
+    "emitidas": "Issued keys",
+    "colunaValeAte": "Valid until",
+    "colunaSituacao": "Status",
+    "colunaAcao": "Action",
+    "situacaoAtiva": "Active",
+    "situacaoRevogada": "Revoked",
+    "explicacao": "This key is how the Promo 360 panel reads the numbers from Estoque. Without an active key, the gate refuses the read.",
+    "descricaoEmissao": "The secret is shown only once, right after issuing.",
+    "emitir": "Issue key",
+    "empresa": "Company (optional)",
+    "guardeAgora": "Save it now",
+    "jaGuardei": "I saved it",
+    "descricaoLista": "The table keeps only the scrambled code; the key itself cannot be read again.",
+    "carregando": "Loading keys…",
+    "tentarDeNovo": "Try again",
+    "vazio": "No key issued yet. Until there is one, the Promo 360 panel cannot read Estoque.",
+    "colunaEmpresa": "Company",
+    "colunaCriada": "Created",
+    "exemploNome": "Promo 360",
+    "exemploEmpresa": "CNPJ or code",
+    "colunaNome": "Name",
+    "nomeLabel": "Key name"
   }
 }

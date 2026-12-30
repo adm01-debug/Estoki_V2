@@ -1640,5 +1640,31 @@
     "salvar": "Guardar",
     "informarTitulo": "Cantidad de la incidencia {{codigo}}",
     "reabrirTitulo": "Reabrir la incidencia {{codigo}}"
+  },
+  "chaves360": {
+    "titulo": "Claves de los indicadores 360",
+    "valeAte": "Válida hasta (opcional)",
+    "emitidas": "Claves emitidas",
+    "colunaValeAte": "Válida hasta",
+    "colunaSituacao": "Situación",
+    "colunaAcao": "Acción",
+    "situacaoAtiva": "Activa",
+    "situacaoRevogada": "Revocada",
+    "explicacao": "Con esta clave el panel Promo 360 lee los números de Estoque. Sin una clave activa, la puerta rechaza la lectura.",
+    "descricaoEmissao": "El secreto aparece una sola vez, justo después de emitir.",
+    "emitir": "Emitir clave",
+    "empresa": "Empresa (opcional)",
+    "guardeAgora": "Guárdala ahora",
+    "jaGuardei": "Ya la guardé",
+    "descricaoLista": "La tabla guarda solo el código mezclado; la clave en sí no puede leerse de nuevo.",
+    "carregando": "Cargando claves…",
+    "tentarDeNovo": "Intentar de nuevo",
+    "vazio": "Ninguna clave emitida. Mientras no exista una, el panel Promo 360 no puede leer Estoque.",
+    "colunaEmpresa": "Empresa",
+    "colunaCriada": "Creada",
+    "exemploNome": "Promo 360",
+    "exemploEmpresa": "CNPJ o código",
+    "colunaNome": "Nombre",
+    "nomeLabel": "Nombre de la clave"
   }
 }
