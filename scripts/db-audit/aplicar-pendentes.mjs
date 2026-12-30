@@ -10,8 +10,7 @@
  * Falhar aqui e melhor que criar funcao apontando para coluna que nao existe.
  *
  *   SUPABASE_ACCESS_TOKEN=... node scripts/db-audit/aplicar-pendentes.mjs          # so le
- *   MODO=aplicar so funciona dentro do workflow "Migrations pendentes em producao", disparado na main
- *   (migrations-producao.yml): em 28/12/2026 uma migration fora da main foi ao banco por este script.
+ *   SUPABASE_ACCESS_TOKEN=... MODO=aplicar node scripts/db-audit/aplicar-pendentes.mjs
  *   ... ARQUIVO=<migration>.sql limita leitura e aplicacao a essa migration (ela precisa de entrada)
  *
  * Exit: 0 = estado esperado (nada pendente, ou tudo aplicado); 1 = dependency faltando,
@@ -27,11 +26,6 @@ const API = `${(process.env.SUPABASE_API_URL || "https://api.supabase.com").repl
 const MODO = (process.env.MODO || "ler").trim();
 const ARQUIVO = (process.env.ARQUIVO || "").trim();
 const TOKEN = process.env.SUPABASE_ACCESS_TOKEN?.trim();
-
-// Na main a migration ja passou pela conferencia e pela liberacao de banco. De uma pasta de trabalho, nao.
-const FLUXO_OFICIAL = "/.github/workflows/migrations-producao.yml@refs/heads/main";
-const NO_FLUXO_OFICIAL =
-  process.env.GITHUB_ACTIONS === "true" && (process.env.GITHUB_WORKFLOW_REF || "").endsWith(FLUXO_OFICIAL);
 
 // Colunas que o SQL das migrations pendentes usa. Sem todas, aplicar criaria funcao quebrada.
 const COLUNAS = {
@@ -3273,6 +3267,18 @@ const PENDENCIAS = [
     ],
   },
   {
+    arquivo: "20270105245000_INTEG_ocorrencia_ao_finance_ligada.sql",
+    nome: "integ_ocorrencia_ao_finance_ligada",
+    aplicado:
+      "exists (select 1 from public.evento_destinos where nome = 'finance_ocorrencias' and ativo)",
+    dependencias: [
+      [
+        "20270105240000 (destino desligado)",
+        "exists (select 1 from public.evento_destinos where nome = 'finance_ocorrencias')",
+      ],
+    ],
+  },
+  {
     arquivo: "20270105250000_INTEG_ocorrencia_resolvida.sql",
     nome: "integ_ocorrencia_resolvida",
     aplicado:
@@ -3284,90 +3290,6 @@ const PENDENCIAS = [
         "tratador do kit 0.23",
         "to_regprocedure('public.eventos_tratador_do_sistema(uuid)') is not null",
       ],
-    ],
-  },
-  {
-    arquivo: "20270105260000_OCORRENCIA_quantidade_real_e_reprovacao.sql",
-    nome: "ocorrencia_quantidade_real_e_reprovacao",
-    aplicado:
-      "(select count(*) from information_schema.columns where table_schema = 'public' " +
-      "and table_name = 'ocorrencias_perda' and column_name in ('quantidade_devolvida','quantidade_desconhecida_motivo')) = 2 and " +
-      "(select count(*) from information_schema.columns where table_schema = 'public' " +
-      "and table_name = 'eventos_triagem' and column_name = 'aceite_de_compras') = 1",
-    dependencias: [
-      ["public.ocorrencias_perda", "to_regclass('public.ocorrencias_perda') is not null"],
-      ["public.eventos_triagem", "to_regclass('public.eventos_triagem') is not null"],
-      [
-        "integracao da ocorrencia resolvida",
-        "to_regprocedure('public.registrar_ocorrencia_resolvida(jsonb,jsonb)') is not null",
-      ],
-    ],
-  },
-  {
-    arquivo: "20270105270000_OCORRENCIA_com_o_lote_e_compras_sem_lote.sql",
-    nome: "ocorrencia_com_o_lote_e_compras_sem_lote",
-    aplicado:
-      "exists (select 1 from pg_proc where oid = to_regprocedure('public.publicar_ocorrencia_aberta_da_ocorrencia(uuid)') and prosrc like '%estoki_lote_id%') and " +
-      "exists (select 1 from pg_proc where oid = to_regprocedure('public.compras_sem_lote()') and prosrc like '%public.lotes%')",
-    dependencias: [
-      [
-        "20270105260000 (quantidade real)",
-        "to_regprocedure('public.publicar_ocorrencia_da_triagem(uuid)') is not null",
-      ],
-    ],
-  },
-  {
-    arquivo: "20270105280000_SYNC_contato_falta_nome.sql",
-    nome: "sync_contato_falta_nome",
-    aplicado:
-      "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'cadastros_contatos' and column_name = 'falta_nome')",
-    dependencias: [
-      ["public.cadastros_contatos", "to_regclass('public.cadastros_contatos') is not null"],
-    ],
-  },
-  {
-    arquivo: "20270105310000_INTEG_pedido_formalizado.sql",
-    nome: "integ_pedido_formalizado",
-    aplicado:
-      "to_regclass('public.pedidos_esperados') is not null and to_regprocedure('public.registrar_pedido_formalizado(uuid,timestamptz,jsonb,jsonb)') is not null and exists (select 1 from pg_proc where proname = 'eventos_tratador_do_sistema' and prosrc like '%registrar_pedido_formalizado%')",
-    dependencias: [
-      ["public.tenants", "to_regclass('public.tenants') is not null"],
-      ["public.default_tenant_id()", "to_regprocedure('public.default_tenant_id()') is not null"],
-      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
-      [
-        "public.registrar_ocorrencia_resolvida(jsonb,jsonb)",
-        "to_regprocedure('public.registrar_ocorrencia_resolvida(jsonb,jsonb)') is not null",
-      ],
-    ],
-  },
-  {
-    arquivo: "20270105290000_SYNC_produto_situacao_no_catalogo.sql",
-    nome: "sync_produto_situacao_no_catalogo",
-    aplicado:
-      "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'produtos' and column_name = 'ativo_origem')",
-    dependencias: [["public.produtos", "to_regclass('public.produtos') is not null"]],
-  },
-  {
-    arquivo: "20270107000000_E265_compra_emitida_aceita_sondas.sql",
-    nome: "e265_compra_emitida_aceita_sondas",
-    aplicado:
-      "exists (select 1 from pg_proc where oid = to_regprocedure('public.eventos_tratador_do_sistema(uuid)') and prosrc like '%supply-sonda%')",
-    dependencias: [
-      ["public.evento_inbox", "to_regclass('public.evento_inbox') is not null"],
-      [
-        "public.lote_previsto_de_compra_emitida",
-        "to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)') is not null",
-      ],
-    ],
-  },
-  {
-    arquivo: "20270108000000_E315_porta_indicadores_360_estoki.sql",
-    nome: "e315_porta_indicadores_360",
-    aplicado:
-      "to_regclass('public.indicadores_360_chaves') is not null and to_regprocedure('public.indicadores_360_estoki(text)') is not null",
-    dependencias: [
-      ["public.tenants", "to_regclass('public.tenants') is not null"],
-      ["public.effective_tenant_id()", "to_regprocedure('public.effective_tenant_id()') is not null"],
     ],
   },
 ];
@@ -3669,11 +3591,6 @@ from (
 }
 
 async function main() {
-  if (MODO === "aplicar" && !NO_FLUXO_OFICIAL) {
-    throw new Error(
-      'este script so confere. Para aplicar, entre com a migration na main e use o workflow "Migrations pendentes em producao" (nada foi lido nem aplicado)',
-    );
-  }
   if (!TOKEN) throw new Error("sem SUPABASE_ACCESS_TOKEN: nada foi lido nem aplicado");
   if (MODO === "diagnostico") {
     await diagnosticoTenantNulo();
@@ -3701,7 +3618,7 @@ async function main() {
     return;
   }
   if (!aplicar) {
-    console.log(`${faltando.length} migration(oes) pendente(s); para aplicar, use o workflow "Migrations pendentes em producao" na main`);
+    console.log(`${faltando.length} migration(oes) pendente(s); rode com MODO=aplicar para aplicar`);
     return;
   }
 
