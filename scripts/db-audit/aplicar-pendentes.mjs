@@ -223,8 +223,8 @@ const ANON_SEM_ESCRITA =
 // pelo predicado -- `tenant_id = effective_tenant_id()`, sem `is null` --, entao linha sem unidade
 // fica invisivel para qualquer sessao e so o service_role (que ignora RLS) a le.
 const TENANT_NULLABLE_POR_DESIGN = ["integration_logs"];
-// Kit promo-tarefas (20261228100000): RLS ligada sem policy de proposito (so service_role le).
-const SEM_POLICY_POR_DESIGN = ["tarefa_rodizio_posicao", "tarefa_carteira", "tarefa_papeis_vagos", "tarefa_inbox"];
+// Kit promo-tarefas (20270105190000): RLS ligada sem policy de proposito (so service_role le).
+const SEM_POLICY_POR_DESIGN = ["tarefa_rodizio_posicao", "tarefa_carteira", "tarefa_papeis_vagos", "tarefa_inbox", "tarefa_ferias"];
 
 const TENANT_NOT_NULL =
   // (1) e (2) sao o efeito permanente e verificavel direto no catalogo.
@@ -3525,60 +3525,22 @@ const LOTES_261227 = [
     ],
   },
   {
-    // Chegou na main pela #1571 e nunca teve entrada: a entrega ficava presa fora do registro.
-    arquivo: "20270103120000_F367_armazens_codigo_por_tenant.sql",
-    nome: "f367_armazens_codigo_por_tenant",
+    // Pessoas e tarefas do kit 0.23.1. Substitui 20261228090000 e 20261228100000 (0.19.31), que
+    // nunca foram ao banco (_archived/2026-12-27-nunca-aplicadas). Os crons do kit ficam fora da
+    // prova: so nascem onde ha pg_cron.
+    arquivo: "20270105190000_LOTE10_INTEG_pessoas_e_tarefas_0231.sql",
+    nome: "lote10_pessoas_e_tarefas_0231",
     aplicado:
-      "exists (select 1 from pg_constraint where conrelid = 'public.armazens'::regclass " +
-      "and conname = 'armazens_tenant_codigo_key') and " +
-      "not exists (select 1 from pg_index i join pg_attribute a on a.attrelid = i.indrelid and a.attnum = any (i.indkey) " +
-      "where i.indrelid = 'public.armazens'::regclass and i.indisunique and i.indnatts = 1 and a.attname = 'codigo')",
-    dependencias: [["public.armazens", "to_regclass('public.armazens') is not null"]],
-  },
-  {
-    // Chegou na main pela #1570 e nunca teve entrada.
-    arquivo: "20270105245000_INTEG_ocorrencia_ao_finance_ligada.sql",
-    nome: "ocorrencia_ao_finance_ligada",
-    aplicado:
-      "exists (select 1 from public.evento_destinos d where d.nome = 'finance_ocorrencias' and d.ativo) and " +
-      "not exists (select 1 from public.outbox o join public.evento_destinos d on d.nome = 'finance_ocorrencias' " +
-      "and d.ativo and o.tipo = any (d.tipos) where not exists (select 1 from public.outbox_entregas e " +
-      "where e.evento_id = o.evento_id and e.destino = d.nome))",
+      "to_regclass('public.tarefas_kit') is not null and " +
+      "to_regclass('public.tarefa_ferias') is not null and " +
+      "to_regprocedure('public.tarefas_processar_evento(uuid,text,text,jsonb)') is not null and " +
+      "to_regprocedure('public.tarefas_trata_tipo(text)') is not null and " +
+      "to_regprocedure('public.acesso_colegas_do_time()') is not null",
     dependencias: [
-      ["public.evento_destinos", "to_regclass('public.evento_destinos') is not null"],
-      ["public.outbox_entregas", "to_regclass('public.outbox_entregas') is not null"],
+      ["kit de eventos 0.23.0 no banco (20270104110000)", KIT_EVENTOS_0230_NO_BANCO],
+      ["public.outbox", "to_regclass('public.outbox') is not null"],
     ],
   },
-  {
-    // Chegou na main pela #1568 e nunca teve entrada.
-    arquivo: "20270106000000_E400_volume_etiqueta_bipe_e_tempos.sql",
-    nome: "e400_volume_etiqueta_bipe_e_tempos",
-    aplicado:
-      "to_regprocedure('public.volume_movimento_exige_bipe()') is not null and " +
-      "exists (select 1 from information_schema.columns where table_schema = 'public' " +
-      "and table_name = 'ocorrencias_perda' and column_name = 'requer_diretor')",
-    // volumes e volume_movimentos sao criados POR esta migration, entao nao entram como
-    // dependencia: declara-las ali fazia o aplicador recusar a propria entrega.
-    dependencias: [
-      ["public.lotes", "to_regclass('public.lotes') is not null"],
-      ["public.ocorrencias_perda", "to_regclass('public.ocorrencias_perda') is not null"],
-    ],
-  },
-  {
-    // Chegou na main pela #1569 e nunca teve entrada.
-    arquivo: "20270106090000_FIX_xp_tenant_sem_sessao.sql",
-    nome: "fix_xp_tenant_sem_sessao",
-    aplicado:
-      "to_regprocedure('public.tg_gamificacao_fill_tenant()') is not null and " +
-      "exists (select 1 from pg_trigger where not tgisinternal and tgname = 'trg_xp_historico_fill_tenant')",
-    dependencias: [["public.xp_historico", "to_regclass('public.xp_historico') is not null"]],
-  },
-  // 20270105190000_LOTE10_INTEG_pessoas_e_tarefas_0231: entrada removida em 31/12.
-  // O arquivo so existiu em ramos de trabalho (claude/feat-pessoas-tarefas-0231-261227-0103,
-  // claude/chore-lote10-sem-apagar-migrations-261228-0135) e nunca entrou na main. A #1572
-  // acrescentou o arquivo de desfazer e, junto, a entrada que apontava para o arquivo ausente.
-  // Em producao nada dela existe (sem tarefa_quadros, sem tarefa_inbox_sem_tratador, versao
-  // fora do ledger). Volta quando o arquivo entrar na main de verdade; o .volta.sql fica.
 ];
 
 /** Migration arquivada nao e lida nem aplicada, mesmo que alguem a peca pelo nome. */
