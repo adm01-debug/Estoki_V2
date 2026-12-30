@@ -282,6 +282,7 @@ export default function FormularioTriagem() {
 
   // Bônus de XP real: a RPC adicionar_xp credita no perfil do operador.
   const [xpGanho, setXpGanho] = useState(0);
+  const [nivelAtual, setNivelAtual] = useState<number | null>(null);
 
   const handleChecklistChange = (itemId: string, checked: boolean) => {
     setHasChanges(true);
@@ -485,6 +486,20 @@ export default function FormularioTriagem() {
               const xp = resposta?.bonus?.quantidade ?? 0;
               setXpGanho(xp);
               if (xp > 0) eventosPlugin.xpGanho(user.id, xp, "triagem_aprovada");
+              // F4/G022: antes era o texto fixo "Novo nível em breve". O nível real sai do
+              // perfil do operador (gamificacao_usuarios), mesma conta da RPC adicionar_xp.
+              void supabase
+                .from("gamificacao_usuarios")
+                .select("nivel")
+                .eq("user_id", user.id)
+                .maybeSingle()
+                .then(({ data, error: erroNivel }) => {
+                  if (erroNivel) {
+                    logger.warn("Falha ao ler o nível do operador", erroNivel);
+                    return;
+                  }
+                  if (typeof data?.nivel === "number") setNivelAtual(data.nivel);
+                });
             })
             .catch((erroXp) => logger.warn("Falha ao creditar XP da triagem", erroXp));
         }
@@ -1091,7 +1106,11 @@ export default function FormularioTriagem() {
 
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Sparkles className="h-4 w-4 text-warning" />
-                <span>Novo nível em breve!</span>
+                <span>
+                  {nivelAtual !== null
+                    ? `Nível ${nivelAtual} · ${xpGanho} XP`
+                    : "Novo nível em breve!"}
+                </span>
               </div>
 
               {/* U-137: encadeia a fila sem passar pela lista. */}
