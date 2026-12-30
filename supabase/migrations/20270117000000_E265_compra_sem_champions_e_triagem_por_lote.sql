@@ -51,13 +51,15 @@ SECURITY DEFINER
 SET search_path = ''
 AS $fn$
 DECLARE
+  v_ids        jsonb := COALESCE(p_ids, '{}'::jsonb);
   v_dados      jsonb := COALESCE(p_dados, '{}'::jsonb);
-  v_oc         text := nullif(btrim(coalesce(v_ids ->> 'supply_pedido_compra_id', p_dados ->> 'supply_pedido_compra_id', '')), '');
-  v_numero     text := nullif(btrim(coalesce(v_dados ->> 'numero', '')), '');
+  v_oc         text := nullif(btrim(v_ids ->> 'supply_pedido_compra_id'), '');
+  v_numero     text := nullif(btrim(v_dados ->> 'numero'), '');
+  v_singu      text := nullif(btrim(v_ids ->> 'singu_fornecedor_id'), '');
   v_fornecedor text;
   v_itens      jsonb;
   v_item       jsonb;
-  v_ord        integer;
+  v_ord        bigint;
   v_item_id    text;
   v_pedido_id  text;
   v_supply_item text;
