@@ -3535,9 +3535,11 @@ const LOTES_261227 = [
       "to_regprocedure('public.volume_movimento_exige_bipe()') is not null and " +
       "exists (select 1 from information_schema.columns where table_schema = 'public' " +
       "and table_name = 'ocorrencias_perda' and column_name = 'requer_diretor')",
+    // volumes e volume_movimentos sao criados POR esta migration, entao nao entram como
+    // dependencia: declara-las ali fazia o aplicador recusar a propria entrega.
     dependencias: [
-      ["public.volumes", "to_regclass('public.volumes') is not null"],
-      ["public.volume_movimentos", "to_regclass('public.volume_movimentos') is not null"],
+      ["public.lotes", "to_regclass('public.lotes') is not null"],
+      ["public.ocorrencias_perda", "to_regclass('public.ocorrencias_perda') is not null"],
     ],
   },
   {
