@@ -1,4 +1,5 @@
 import { Suspense, lazy } from "react";
+import ChavesIndicadores360 from "@/pages/chavesIndicadores360Lazy";
 import { Navigate, Route } from "react-router-dom";
 import { RouteLoadingFallback } from "@/components/common/RouteLoadingFallback";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
@@ -25,7 +26,6 @@ const FeatureFlagsPage = lazy(() => import("@/pages/admin/FeatureFlagsPage"));
 const CobrancasPage = lazy(() => import("@/pages/admin/CobrancasPage"));
 const AcessoIpPage = lazy(() => import("@/pages/admin/AcessoIpPage"));
 const MalhaEventosPage = lazy(() => import("@/pages/admin/MalhaEventosPage"));
-const ChavesIndicadores360 = lazy(() => import("@/pages/ChavesIndicadores360"));
 
 export const adminRoutes = (
   <>
