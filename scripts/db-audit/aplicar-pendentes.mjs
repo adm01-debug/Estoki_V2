@@ -3361,6 +3361,28 @@ const PENDENCIAS = [
     ],
   },
   {
+    arquivo: "20270109000000_FIX_tratador_devolve_ramos.sql",
+    nome: "fix_tratador_devolve_ramos",
+    aplicado:
+      "exists (select 1 from pg_proc where oid = to_regprocedure('public.eventos_tratador_do_sistema(uuid)') and prosrc like '%pedido.formalizado%' and prosrc like '%ocorrencia.resolvida%')",
+    dependencias: [
+      ["public.evento_inbox", "to_regclass('public.evento_inbox') is not null"],
+      ["public.pedidos_esperados", "to_regclass('public.pedidos_esperados') is not null"],
+      [
+        "public.registrar_pedido_formalizado",
+        "to_regprocedure('public.registrar_pedido_formalizado(uuid,timestamp with time zone,jsonb,jsonb)') is not null",
+      ],
+      [
+        "public.registrar_ocorrencia_resolvida",
+        "to_regprocedure('public.registrar_ocorrencia_resolvida(jsonb,jsonb)') is not null",
+      ],
+      [
+        "public.lote_previsto_de_compra_emitida",
+        "to_regprocedure('public.lote_previsto_de_compra_emitida(jsonb,jsonb)') is not null",
+      ],
+    ],
+  },
+  {
     arquivo: "20270108000000_E315_porta_indicadores_360_estoki.sql",
     nome: "e315_porta_indicadores_360",
     aplicado:
