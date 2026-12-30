@@ -43,6 +43,7 @@ const routeImports: Record<string, () => Promise<unknown>> = {
   "/admin/configuracoes": () => import("../pages/admin/SettingsPage"),
   "/admin/funcionalidades": () => import("../pages/admin/FeatureFlagsPage"),
   "/admin/integracoes": () => import("../pages/admin/IntegrationsPage"),
+  "/admin/chaves-360": () => import("../pages/ChavesIndicadores360"),
   "/admin/observabilidade": () => import("../pages/admin/ObservabilidadePage"),
   "/admin/roles": () => import("../pages/admin/RolesPage"),
   "/admin/saude-backend": () => import("../pages/admin/BackendHealthPage"),

@@ -25,6 +25,7 @@ const FeatureFlagsPage = lazy(() => import("@/pages/admin/FeatureFlagsPage"));
 const CobrancasPage = lazy(() => import("@/pages/admin/CobrancasPage"));
 const AcessoIpPage = lazy(() => import("@/pages/admin/AcessoIpPage"));
 const MalhaEventosPage = lazy(() => import("@/pages/admin/MalhaEventosPage"));
+const ChavesIndicadores360 = lazy(() => import("@/pages/ChavesIndicadores360"));
 
 export const adminRoutes = (
   <>
@@ -181,6 +182,18 @@ export const adminRoutes = (
           <Suspense fallback={<RouteLoadingFallback type="table" />}>
             <ProtectedRoute allowedRoles={["admin"]}>
               <IntegrationsPage />
+            </ProtectedRoute>
+          </Suspense>
+        </RouteErrorBoundary>
+      }
+    />
+    <Route
+      path="admin/chaves-360"
+      element={
+        <RouteErrorBoundary>
+          <Suspense fallback={<RouteLoadingFallback type="table" />}>
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <ChavesIndicadores360 />
             </ProtectedRoute>
           </Suspense>
         </RouteErrorBoundary>
