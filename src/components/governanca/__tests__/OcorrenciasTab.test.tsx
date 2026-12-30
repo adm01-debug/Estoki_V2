@@ -8,6 +8,10 @@ const hook = vi.hoisted(() => ({
   stats: { data: null },
 }));
 vi.mock("@/hooks/useGovernanca", () => ({ useOcorrenciasPerda: () => hook }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: vi.fn() } }));
+vi.mock("@/lib/supabasePaginacao", () => ({
+  buscarPaginado: vi.fn().mockResolvedValue({ linhas: [] }),
+}));
 
 import { OcorrenciasTab } from "../OcorrenciasTab";
 import { lerQuantidade } from "@/services/quantidadeDaOcorrencia";
@@ -117,5 +121,12 @@ describe("OcorrenciasTab", () => {
       expect.objectContaining({ id: "o1", status: "aberto", quantidade: 8 }),
       expect.anything()
     );
+  });
+
+  it("encerrar sem dizer de onde o material sai não envia nada", () => {
+    abrir(ocorrencia({ status: "investigacao" }));
+    fireEvent.click(botao("Parecer"));
+    expect(screen.getByRole("button", { name: "Encerrar com Parecer" })).toBeDisabled();
+    expect(hook.atualizarOcorrencia.mutate).not.toHaveBeenCalled();
   });
 });

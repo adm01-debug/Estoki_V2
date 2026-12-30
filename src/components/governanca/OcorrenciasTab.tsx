@@ -1,8 +1,9 @@
-import { useState, memo } from "react";
+import { useState, useEffect, memo } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -21,6 +22,8 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { FileWarning, Eye, Gavel, Plus } from "lucide-react";
 import { useOcorrenciasPerda } from "@/hooks/useGovernanca";
+import { supabase } from "@/integrations/supabase/client";
+import { buscarPaginado } from "@/lib/supabasePaginacao";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { statusColor, statusLabel } from "./GovernancaHelpers";
@@ -33,6 +36,21 @@ export const OcorrenciasTab = memo(function OcorrenciasTab() {
   const [open, setOpen] = useState(false);
   const [quantidade, setQuantidade] = useState(QUANTIDADE_VAZIA);
   const [corrigindo, setCorrigindo] = useState<{ ocorrencia: any; reabrir: boolean } | null>(null);
+  const [posicoes, setPosicoes] = useState<{ id: string; codigo: string }[]>([]);
+  const [posicaoBaixa, setPosicaoBaixa] = useState<string>("");
+  const [parecerAberto, setParecerAberto] = useState(false);
+  // Encerrar so vale com o de onde sai: sem isso a tela nao mente, o botao fica travado.
+  useEffect(() => {
+    if (!open && !parecerAberto) return;
+    void buscarPaginado<{ id: string; codigo: string }>((de, ate) =>
+      supabase
+        .from("posicoes_estoque")
+        .select("id, codigo")
+        .order("codigo")
+        .order("id")
+        .range(de, ate) as never
+    ).then(({ linhas }) => setPosicoes(linhas));
+  }, [open, parecerAberto]);
   const [form, setForm] = useState({
     tipo: "perda",
     zona_detectada: "",
@@ -233,7 +251,12 @@ export const OcorrenciasTab = memo(function OcorrenciasTab() {
                     </Button>
                   )}
                   {oc.status === "investigacao" && (
-                    <Dialog>
+                    <Dialog
+                      onOpenChange={(aberto) => {
+                        setParecerAberto(aberto);
+                        if (!aberto) setPosicaoBaixa("");
+                      }}
+                    >
                       <DialogTrigger asChild>
                         <Button size="sm" variant="outline" onClick={() => setDetailId(oc.id)}>
                           <Gavel className="mr-1 h-4 w-4" />
@@ -254,9 +277,11 @@ export const OcorrenciasTab = memo(function OcorrenciasTab() {
                               status: "encerrado",
                               parecer,
                               acao_corretiva: acao,
+                              posicao_id: posicaoBaixa || null,
                             });
                             setParecer("");
                             setAcao("");
+                            setPosicaoBaixa("");
                           }}
                         >
                           <Textarea
@@ -271,10 +296,29 @@ export const OcorrenciasTab = memo(function OcorrenciasTab() {
                             value={acao}
                             onChange={(e) => setAcao(e.target.value)}
                           />
+                          <div className="space-y-1">
+                            <Label htmlFor="posicao-baixa">De onde o material sai</Label>
+                            <Select value={posicaoBaixa} onValueChange={setPosicaoBaixa}>
+                              <SelectTrigger id="posicao-baixa">
+                                <SelectValue placeholder="Escolha a posição" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {posicoes.map((p) => (
+                                  <SelectItem key={p.id} value={p.id}>
+                                    {p.codigo}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <p className="text-xs text-muted-foreground">
+                              Encerrar tira do estoque a quantidade desta perda, uma vez só. Acima de
+                              R$ 500 a baixa é da direção.
+                            </p>
+                          </div>
                           <Button
                             type="submit"
                             className="w-full"
-                            disabled={atualizarOcorrencia.isPending}
+                            disabled={atualizarOcorrencia.isPending || !posicaoBaixa}
                           >
                             Encerrar com Parecer
                           </Button>
