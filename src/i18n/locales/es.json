@@ -692,7 +692,16 @@
     "tentarDeNovo": "Intentar de nuevo",
     "virouLote": "La compra se convirtió en lote",
     "aindaNao": "La compra todavía no se convirtió en lote. Revise el motivo.",
-    "erroCompras": "No fue posible verificar si hay compras sin lote."
+    "erroCompras": "No fue posible verificar si hay compras sin lote.",
+    "mudarPrevisao": "Cambiar fecha prevista",
+    "mudarPrevisaoDescricao": "Lote {{lote}}. La fecha informada aqu? vale en la pantalla y en el historial del lote.",
+    "novaData": "Nueva fecha prevista",
+    "motivoPrevisao": "Motivo",
+    "motivoPrevisaoExemplo": "Ej.: el proveedor avis? un retraso de 2 semanas",
+    "salvarPrevisao": "Guardar fecha",
+    "cancelarPrevisao": "Cancelar",
+    "previsaoMudou": "Fecha prevista actualizada",
+    "previsaoIgual": "La fecha prevista ya era esa"
   },
   "chegada": {
     "registrar": "Registrar llegada",

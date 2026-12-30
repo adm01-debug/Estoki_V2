@@ -692,7 +692,16 @@
     "tentarDeNovo": "Try again",
     "virouLote": "The purchase became a lot",
     "aindaNao": "The purchase has not become a lot yet. Check the reason.",
-    "erroCompras": "Could not check for purchases without a lot."
+    "erroCompras": "Could not check for purchases without a lot.",
+    "mudarPrevisao": "Change expected date",
+    "mudarPrevisaoDescricao": "Lot {{lote}}. The date entered here applies on screen and in the lot history.",
+    "novaData": "New expected date",
+    "motivoPrevisao": "Reason",
+    "motivoPrevisaoExemplo": "e.g. supplier reported a 2-week delay",
+    "salvarPrevisao": "Save date",
+    "cancelarPrevisao": "Cancel",
+    "previsaoMudou": "Expected date updated",
+    "previsaoIgual": "The expected date was already that one"
   },
   "chegada": {
     "registrar": "Register arrival",

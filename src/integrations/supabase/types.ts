@@ -6605,6 +6605,14 @@ export type Database = {
         }
         Returns: number
       }
+      atualizar_previsao_chegada: {
+        Args: {
+          p_lote_id: string
+          p_motivo: string
+          p_previsao: string
+        }
+        Returns: Json
+      }
       cancelar_onda_separacao: {
         Args: { p_motivo?: string; p_onda_id: string }
         Returns: number

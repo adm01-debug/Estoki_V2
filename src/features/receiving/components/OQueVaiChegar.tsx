@@ -1,11 +1,13 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Truck } from "lucide-react";
+import { CalendarClock, Truck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/common/EmptyState";
 import { quantidadeEsperada } from "../utils/chegada";
 import { chegadasPrevistas, type LotePrevisto } from "../utils/chegadasPrevistas";
 import { AcoesDaChegada } from "./AcoesDaChegada";
+import { MudarPrevisaoDialog } from "./MudarPrevisaoDialog";
 import { ComprasSemLote } from "./ComprasSemLote";
 
 interface Props {
@@ -18,6 +20,7 @@ export function OQueVaiChegar({ lotes, papel }: Props) {
   const { t } = useTranslation();
   const { grupos, semCompra } = useMemo(() => chegadasPrevistas(lotes), [lotes]);
   const podeDecidir = papel === "admin" || papel === "supervisor";
+  const [mudandoData, setMudandoData] = useState<LotePrevisto | null>(null);
 
   const linha = (lote: LotePrevisto, semAtraso = false) => (
     <li key={lote.id} className="rounded-2xl border border-border/50 bg-card p-4 shadow-xs">
@@ -45,6 +48,17 @@ export function OQueVaiChegar({ lotes, papel }: Props) {
               ? new Date(`${lote.previsao_chegada}T00:00`).toLocaleDateString("pt-BR")
               : t("vaiChegar.grupo.semPrevisao")}
           </p>
+          {podeDecidir && (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="mt-1 h-7 text-xs"
+              onClick={() => setMudandoData(lote)}
+            >
+              <CalendarClock aria-hidden="true" className="mr-1 h-3.5 w-3.5" />
+              {t("vaiChegar.mudarPrevisao")}
+            </Button>
+          )}
         </div>
       </div>
       <AcoesDaChegada
@@ -94,6 +108,15 @@ export function OQueVaiChegar({ lotes, papel }: Props) {
           <p className="mt-2 text-sm text-muted-foreground">{t("vaiChegar.semCompraDescricao")}</p>
           <ul className="mt-3 grid gap-3">{semCompra.map((lote) => linha(lote, true))}</ul>
         </details>
+      )}
+
+      {mudandoData && (
+        <MudarPrevisaoDialog
+          loteId={mudandoData.id}
+          numeroLote={mudandoData.numero_lote}
+          previsaoAtual={mudandoData.previsao_chegada ?? null}
+          onFechar={() => setMudandoData(null)}
+        />
       )}
     </div>
   );
