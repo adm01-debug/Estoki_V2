@@ -1666,5 +1666,13 @@
     "exemploEmpresa": "CNPJ o código",
     "colunaNome": "Nombre",
     "nomeLabel": "Nombre de la clave"
+  },
+  "temposSetor": {
+    "title": "Tiempos por sector",
+    "metaDescription": "Tiempo objetivo de cada sector del almacén, editable con historial de cambios.",
+    "heading": "Tiempo objetivo de cada sector",
+    "explain": "Recepción 4 h, triaje 8 h, expedición 24 h y detenido 30 días. Todo cambio queda en el historial.",
+    "sectors": "Sectores",
+    "naoSalvo": "sin guardar"
   }
 }
