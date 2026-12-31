@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/utils/logger";
 import type { Json } from "@/integrations/supabase/types";
+import { filtroBuscaAuditoria } from "@/lib/auditoriaFiltros";
 
 export type AuditAction =
   | "create"
@@ -39,6 +40,8 @@ export interface AuditFilter {
   action?: string;
   entity_type?: string;
   user_email?: string;
+  /** Texto livre: começo do e-mail, da entidade ou do ID. */
+  busca?: string;
   startDate?: string;
   endDate?: string;
   page?: number;
@@ -51,6 +54,7 @@ export const auditService = {
       action,
       entity_type,
       user_email,
+      busca,
       startDate,
       endDate,
       page = 1,
@@ -64,6 +68,8 @@ export const auditService = {
     if (entity_type) query = query.eq("entity_type", entity_type);
     // Prefixo (nao `%texto%`) para usar o indice audit_log(user_email).
     if (user_email) query = query.ilike("user_email", `${user_email}%`);
+    const filtroBusca = filtroBuscaAuditoria(busca);
+    if (filtroBusca) query = query.or(filtroBusca);
     if (startDate) query = query.gte("created_at", startDate);
     if (endDate) query = query.lte("created_at", endDate);
 

@@ -15,6 +15,8 @@ interface ExportOptions<T> {
     transform?: (value: unknown, row: T) => string;
   }>;
   filters?: Record<string, any>;
+  /** Filtro `or` do PostgREST, somado aos `filters`. */
+  or?: string;
   orderBy?: { column: string; ascending?: boolean };
   limit?: number;
   onProgress?: (progress: number) => void;
@@ -36,6 +38,7 @@ export function useTableExport<T extends Record<string, any>>(
     filename,
     columns,
     filters = {},
+    or,
     orderBy = { column: "created_at", ascending: false },
     limit = 10000,
     onProgress,
@@ -76,6 +79,8 @@ export function useTableExport<T extends Record<string, any>>(
           }
         });
 
+        if (or) query = query.or(or);
+
         const { data, error } = await query;
 
         if (error) throw error;
@@ -95,7 +100,7 @@ export function useTableExport<T extends Record<string, any>>(
 
       return allData;
     },
-    [table, filters, orderBy, limit, updateProgress]
+    [table, filters, or, orderBy, limit, updateProgress]
   );
 
   const transformData = useCallback(
