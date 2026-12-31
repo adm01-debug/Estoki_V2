@@ -14,6 +14,8 @@ interface AlertaPerda {
   detalhe: string;
   localizacao: string;
   tempoAtraso: string;
+  /** E400/R157: acima de R$ 500 a baixa so o diretor aprova. */
+  requerDiretor: boolean;
 }
 
 const ROTULO_TIPO: Record<string, string> = {
@@ -39,7 +41,7 @@ export function AlertaPerdaLogistica() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("ocorrencias_perda")
-        .select("id, codigo, tipo, zona_detectada, quantidade, created_at")
+        .select("id, codigo, tipo, zona_detectada, quantidade, created_at, requer_diretor")
         .in("status", ["aberto", "investigando"])
         .order("created_at", { ascending: true })
         .limit(5);
@@ -53,6 +55,7 @@ export function AlertaPerdaLogistica() {
         }`,
         localizacao: (o.zona_detectada as string) ?? "nao registrada",
         tempoAtraso: formatarAtraso(o.created_at as string),
+        requerDiretor: o.requer_diretor === true,
       }));
     },
     refetchInterval: 60_000,
@@ -92,6 +95,15 @@ export function AlertaPerdaLogistica() {
                       >
                         Há {alerta.tempoAtraso}
                       </Badge>
+                      {alerta.requerDiretor && (
+                        <Badge
+                          variant="secondary"
+                          className="h-4 text-[10px]"
+                          title="Acima de R$ 500 a baixa por perda só o diretor aprova"
+                        >
+                          Alçada do diretor
+                        </Badge>
+                      )}
                     </div>
                     <p className="text-sm font-medium">{alerta.detalhe}</p>
                     <div className="flex items-center gap-2 pt-1 text-xs text-muted-foreground">
