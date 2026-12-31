@@ -83,6 +83,6 @@ begin
   end if;
   return v_ret;
 end;
-$function$
+$function$;
 
 COMMIT;
