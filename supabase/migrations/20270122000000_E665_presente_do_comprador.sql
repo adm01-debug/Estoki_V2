@@ -549,3 +549,25 @@ comment on table public.presentes_catalogo is
   'E665: produto oferecido como presente do comprador, por faixa de valor do pedido.';
 comment on table public.pedido_presentes is
   'E665: presente reservado a um pedido; o saldo so cai quando a saida e confirmada com foto.';
+
+-- Isolamento por tenant em RESTRICTIVE (padrao da Fase 2), no FIM do arquivo: o `rls-audit`
+-- le com regex gulosa e so casa `CREATE POLICY ... ON tabela ... AS RESTRICTIVE` numa passada;
+-- policy permissiva no meio faz o casamento pular tabela. Nome + `as restrictive` + `using`
+-- com `effective_tenant_id()` na mesma linha e o formato que o gate reconhece.
+--
+-- `for all` NAO serve aqui: inclui DELETE, e nenhuma destas duas tabelas pode ser apagada
+-- (o catalogo se desativa com ativo=false; a reserva so sai por estorno). Por isso o
+-- restritivo cobre so as operacoes permitidas.
+drop policy if exists tenant_isolation on public.presentes_catalogo;
+create policy tenant_isolation on public.presentes_catalogo as restrictive for select to authenticated using (tenant_id = effective_tenant_id());
+drop policy if exists tenant_isolation_insert on public.presentes_catalogo;
+create policy tenant_isolation_insert on public.presentes_catalogo as restrictive for insert to authenticated with check (tenant_id = effective_tenant_id());
+drop policy if exists tenant_isolation_update on public.presentes_catalogo;
+create policy tenant_isolation_update on public.presentes_catalogo as restrictive for update to authenticated using (tenant_id = effective_tenant_id()) with check (tenant_id = effective_tenant_id());
+
+drop policy if exists tenant_isolation on public.pedido_presentes;
+create policy tenant_isolation on public.pedido_presentes as restrictive for select to authenticated using (tenant_id = effective_tenant_id());
+drop policy if exists tenant_isolation_insert on public.pedido_presentes;
+create policy tenant_isolation_insert on public.pedido_presentes as restrictive for insert to authenticated with check (tenant_id = effective_tenant_id());
+drop policy if exists tenant_isolation_update on public.pedido_presentes;
+create policy tenant_isolation_update on public.pedido_presentes as restrictive for update to authenticated using (tenant_id = effective_tenant_id()) with check (tenant_id = effective_tenant_id());
