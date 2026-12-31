@@ -23,7 +23,7 @@ export const inventoryService = {
           lote_id,
           quantidade,
           data_entrada,
-          produto:produtos(nome, sku, curva_abc),
+          produto:produtos(nome, sku, curva_abc, peso_unitario),
           lote:lotes(numero_lote, data_validade)
         )
       `
@@ -66,7 +66,7 @@ export const inventoryService = {
           lote_id,
           quantidade,
           data_entrada,
-          produto:produtos(nome, sku, curva_abc),
+          produto:produtos(nome, sku, curva_abc, peso_unitario),
           lote:lotes(numero_lote, data_validade)
         )
       `
@@ -99,7 +99,7 @@ export const inventoryService = {
           lote_id,
           quantidade,
           data_entrada,
-          produto:produtos(nome, sku, curva_abc),
+          produto:produtos(nome, sku, curva_abc, peso_unitario),
           lote:lotes(numero_lote, data_validade)
         )
       `

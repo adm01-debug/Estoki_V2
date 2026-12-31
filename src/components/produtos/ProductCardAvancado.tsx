@@ -2,6 +2,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { ValidadeProxima } from "./ValidadeProxima";
 import {
   BarChart3,
   AlertTriangle,
@@ -26,6 +27,7 @@ interface ProductCardProps {
     estoque_atual: number;
     estoque_minimo: number;
     curva_abc: string | null;
+    proxima_validade?: string;
   };
   onViewDetails: (id: string) => void;
   onViewHistory: (id: string) => void;
@@ -111,6 +113,8 @@ export function ProductCardAvancado({
             </Badge>
           )}
         </div>
+
+        <ValidadeProxima data={produto.proxima_validade} />
 
         <div className="space-y-1">
           <div className="flex justify-between text-[10px]">

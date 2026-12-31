@@ -1271,7 +1271,17 @@
       "fornecedorExcluirErro": "Não foi possível excluir o fornecedor"
     }
   },
+  "endereco": {
+    "ocupacao": "Ocupação",
+    "ocupacaoValor": "{{percentual}}% ({{kg}} de {{capacidade}} kg)",
+    "semPeso": "{{itens}} item(ns) sem peso no cadastro: a ocupação real é maior",
+    "ultimaContagem": "Última contagem",
+    "nuncaContado": "Nunca contado",
+    "contagemIndisponivel": "Não foi possível consultar"
+  },
   "produtos": {
+    "loteVencido": "Lote vencido",
+    "loteVence": "Vence em {{dias}} dia(s)",
     "form": {
       "barcode": "Código de barras",
       "barcodePlaceholder": "EAN-13 ou código interno",

@@ -1271,7 +1271,17 @@
       "fornecedorExcluirErro": "No se pudo eliminar el proveedor"
     }
   },
+  "endereco": {
+    "ocupacao": "Ocupación",
+    "ocupacaoValor": "{{percentual}}% ({{kg}} de {{capacidade}} kg)",
+    "semPeso": "{{itens}} artículo(s) sin peso registrado: la ocupación real es mayor",
+    "ultimaContagem": "Último conteo",
+    "nuncaContado": "Nunca contado",
+    "contagemIndisponivel": "No se pudo consultar"
+  },
   "produtos": {
+    "loteVencido": "Lote vencido",
+    "loteVence": "Vence en {{dias}} día(s)",
     "inativo": "Inactivo",
     "skuRotulo": "SKU",
     "unidadeRotulo": "Unidad",

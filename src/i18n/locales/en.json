@@ -1271,7 +1271,17 @@
       "fornecedorExcluirErro": "Could not delete the supplier"
     }
   },
+  "endereco": {
+    "ocupacao": "Occupancy",
+    "ocupacaoValor": "{{percentual}}% ({{kg}} of {{capacidade}} kg)",
+    "semPeso": "{{itens}} item(s) without a registered weight: the real occupancy is higher",
+    "ultimaContagem": "Last count",
+    "nuncaContado": "Never counted",
+    "contagemIndisponivel": "Could not be checked"
+  },
   "produtos": {
+    "loteVencido": "Expired lot",
+    "loteVence": "Expires in {{dias}} day(s)",
     "form": {
       "barcode": "Barcode",
       "barcodePlaceholder": "EAN-13 or internal code",
