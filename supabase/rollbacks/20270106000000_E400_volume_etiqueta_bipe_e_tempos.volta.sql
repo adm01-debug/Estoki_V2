@@ -1,12 +1,11 @@
 -- Volta da 20270106000000_E400_volume_etiqueta_bipe_e_tempos.sql
+-- Rodar com: psql -v ON_ERROR_STOP=1 -f <este arquivo>
+-- (o BEGIN/COMMIT esta no arquivo; NAO usar --single-transaction junto.)
 -- Desfaz apenas o que a migration acrescentou: o isolamento por tenant das quatro tabelas.
 -- As tabelas e o que estava nelas NAO sao apagados (nenhum dado se perde).
 
 -- Guarda (regra do coordenador): desfazer que tira tabela ou coluna para com erro se ela nao estiver vazia.
--- Rodar com: psql -v ON_ERROR_STOP=1 -f <este arquivo>
--- (o BEGIN/COMMIT esta no arquivo; NAO usar --single-transaction junto.)
 BEGIN;
-
 
 DO $guarda$
 DECLARE
