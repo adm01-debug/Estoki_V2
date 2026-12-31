@@ -695,6 +695,13 @@
       "pedidos": "Pedidos"
     }
   },
+  "estoqueContagem": {
+    "botao": "Baixar contagem",
+    "vazia": "As posições selecionadas não têm produto para contar.",
+    "pronta": "Planilha com {{n}} linha(s) para contar",
+    "proximoPasso": "Corrija as quantidades e importe em Ajustes de Estoque.",
+    "erro": "Não foi possível gerar a planilha."
+  },
   "acessibilidade": {
     "atalhos": {
       "titulo": "Atalhos de teclado",
