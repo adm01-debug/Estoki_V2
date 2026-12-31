@@ -19,13 +19,6 @@ begin
     raise exception 'evento % não está na caixa de entrada', p_evento_id using errcode = '22023';
   end if;
 
-  -- SONDA: aviso com dados.sonda = true nao e pedido de verdade. Responde "sonda recebida" e nao cria lote,
-  -- nao mexe em estoque e nao grava nada. Vale para TODOS os tipos (decisao do dono via coordenacao, 30/12/2026).
-  -- Vem antes de qualquer ramo para que a sonda nunca caia em validacao de payload, origem ou pre-requisito.
-  if coalesce((e.dados ->> 'sonda')::boolean, false) then
-    return jsonb_build_object('tratador', 'estoki', 'tipo', e.tipo, 'resultado', 'sonda_recebida');
-  end if;
-
   if e.tipo = 'compra.emitida' then
     if coalesce(e.origem, '') not in ('supply', 'promo_supply', 'supply-sonda', 'supply-sonda-ensaio') then
       raise exception 'compra.emitida de origem não aceita: %', coalesce(e.origem, '(vazia)');
@@ -82,7 +75,8 @@ begin
   end if;
   return v_ret;
 end;
-$function$;
+$function$
+
 -- Por ultimo: o tratador original volta a chamar o helper, entao ele so pode sair depois da recriacao.
 drop function if exists public.exigir_ramo_do_tratador(text);
 
