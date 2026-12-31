@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 const hook = vi.hoisted(() => ({
@@ -112,6 +112,24 @@ describe("InventarioCicloDetalhe", () => {
       })
     );
     await waitFor(() => expect(screen.queryByRole("button", { name: "Salvar" })).toBeNull());
+  });
+
+  it("contagem cega esconde o saldo do sistema e continua ligada ao reabrir", async () => {
+    localStorage.clear();
+    hook.getContagensCiclo.mockResolvedValue([
+      { id: "k1", ciclo_id: "c1", posicao_id: "p1", quantidade_sistema: 37, status: "pendente" },
+    ]);
+    abrir("em_andamento");
+    expect(await screen.findByText(/37 un\./)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("switch", { name: "inventarioCiclico.contagemCega" }));
+    expect(screen.queryByText(/37/)).toBeNull();
+    expect(screen.getByLabelText("Contado")).toBeInTheDocument();
+
+    cleanup();
+    abrir("em_andamento");
+    expect(await screen.findByLabelText("Contado")).toBeInTheDocument();
+    expect(screen.queryByText(/37/)).toBeNull();
+    localStorage.clear();
   });
 
   it("ciclo encerrado nao gera", async () => {

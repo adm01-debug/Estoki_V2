@@ -142,6 +142,7 @@
       "sucesso": "Ciclo en curso",
       "sucessoDesc": "{{total}} conteos listos para hacer"
     },
+    "contagemCega": "Ocultar saldo del sistema",
     "contarDeNovo": "Contar de nuevo",
     "enderecoVazio": "Dirección vacía en el sistema",
     "lote": "lote {{numero}}",

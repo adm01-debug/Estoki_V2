@@ -142,6 +142,7 @@
       "sucesso": "Ciclo em andamento",
       "sucessoDesc": "{{total}} contagens prontas para fazer"
     },
+    "contagemCega": "Esconder saldo do sistema",
     "contarDeNovo": "Contar de novo",
     "enderecoVazio": "Endereço vazio no sistema",
     "lote": "lote {{numero}}",

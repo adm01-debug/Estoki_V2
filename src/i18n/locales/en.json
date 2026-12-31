@@ -142,6 +142,7 @@
       "sucesso": "Cycle in progress",
       "sucessoDesc": "{{total}} counts ready to do"
     },
+    "contagemCega": "Hide system balance",
     "contarDeNovo": "Count again",
     "enderecoVazio": "Empty address in the system",
     "lote": "lot {{numero}}",
