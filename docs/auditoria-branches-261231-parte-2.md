@@ -47,10 +47,10 @@ O estado de cada PR está no próprio link. A [#1634](https://github.com/adm01-d
 
 Na mesma leitura apareceu um defeito novo: desde `5fd8a4acb` (29/12) a tabela `feature_flags` era lida com ordenação por uma coluna que não existe, e ligar ou desligar uma função em Admin não valia no app. Corrigido na [#1646](https://github.com/adm01-debug/Estoki_V2/pull/1646).
 
-Para achar outros casos assim, 990 consultas do app e das funções foram comparadas com as colunas de `src/integrations/supabase/types.ts`. Sobraram três, todas em funções que nenhuma tela chama:
+Para achar outros casos assim, 990 consultas do app e das funções foram comparadas com as colunas de `src/integrations/supabase/types.ts`. Sobraram três:
 
-- `audit-log` pedia `profiles.full_name`, que não existe, e respondia sem o nome da pessoa: corrigido em `claude/fix-auditoria-nome-261231-1745`;
-- `reports` lê `lotes.valor_unitario`, que não existe, e o valor do estoque sai zero: espera a escolha do preço de custo oficial (ver `preco_custo` abaixo);
+- `reports` lia `lotes.valor_unitario`, que não existe, e o valor do estoque saía zero. Ao seguir quem usa essa função, apareceu um defeito maior: o relatório agendado, criado em `d1c1757f1` (04/12), nunca mostrou dados, porque o e-mail não entendia a resposta de nenhum dos 13 relatórios. Corrigido na [#1649](https://github.com/adm01-debug/Estoki_V2/pull/1649);
+- `audit-log` pedia `profiles.full_name`, que não existe, e respondia sem o nome da pessoa: [#1648](https://github.com/adm01-debug/Estoki_V2/pull/1648). Nenhuma tela chama;
 - `wave-optimize` com `order_ids` lê colunas inexistentes: a tela usa `picking-optimize`, que cobre o caso. Não foi religado porque usa `service_role` sem filtrar por tenant.
 
 ## Não terminado, por motivo
